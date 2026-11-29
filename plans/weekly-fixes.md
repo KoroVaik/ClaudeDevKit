@@ -20,6 +20,30 @@ against current main first; one that no longer holds is noted as such, not fixed
 7. Experiments showed 0 runs on 27.11 because only finished days count; the report does not say «рахується з
    наступного дня», so 0 reads as broken. Not sure.
 
+## Done (2026-11-29, rules-kit 0.1.5)
+
+Checked against main after the template merge (`rules-kit weekly` on real data, `done.jsonl`, the code):
+
+1. Holds (causes 42+10+7+<1+<1 of 100% of the week's units). Fixed: the causes table ends with
+   «Решта (звичайна робота)» = 100% less the causes (with the previous week's when all its causes are known); left out
+   when the causes reach 100%, since spend-kit's causes may overlap (`collect` doc). Real data: 40%.
+2. Holds (`read_item` summed every sighting). Fixed: a spend row's share is the cost of its sightings dated in the
+   report's window (`weekly_window`, `weekly_items(..., window)`).
+3. Mostly gone after the template: the report already printed `-`, not `0%`, for an unmeasured item. Now: `0%` = costed
+   only in other weeks, `-` = never costed, unmeasured rows sort last. `cost_text` stays for the agent-facing `items`.
+4. Not broken: `done.jsonl` has 2 `worked` rows (2026-11-29) from the retro's post-change check. The template has no
+   «підтверджено»: a confirmed fix drops off and an open one reads «виправлено, не перевірено», which already says it
+   is pending. No change.
+5. Holds. Fixed: a fix counts from the window's first day to today, so a late or skipped report loses none.
+6. Gone: the template prints the count in a «Разів» column; no «бачили N раз» text left.
+7. Not a defect: `experiment_runs` counts finished helper runs, not finished days; the report shows runs today. No
+   change.
+
+Tests: `test_the_causes_end_with_the_rest...`, `test_a_spend_share_counts_only_the_weeks_sightings...`,
+`test_a_fix_counts_from_the_first_day_of_the_window...`; the template test now builds its week from today.
+
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD
+
 ## Success criterion
 
 Each confirmed item fixed with a test; the report on real data adds up and reads right; tests and lint pass; versions

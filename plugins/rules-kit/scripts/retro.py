@@ -255,7 +255,8 @@ Main block: `# Тиждень DD.MM - DD.MM: витрачено N% ліміту`
 autostart 7 days after the last start can see in full: `spend-kit stats --json --week -1`, the archive line of
 `weekly.jsonl` that `stats` writes first; no archived week yet: the current window, `stats --json`), under it `Зараз
 витрачено M%.` (the current window's per cent, only for a closed window and a known per cent), then `Куди пішли токени`
-(causes by share; a third column `Минулий тиждень` once the week before has causes, until then the one line `З минулим
+(causes by share, then the row `Решта (звичайна робота)`: 100% less the causes, left out when they reach 100% since
+they may overlap; a third column `Минулий тиждень` once the week before has causes, until then the one line `З минулим
 тижнем порівняти ще не можна, бо даних немає.`; a week archived before the causes gets them counted by spend-kit from the
 transcripts still kept, and only when none is left: `Причин за цей тиждень не записано.`), `Проєкти` (a project under 1%
 goes into the row `інші`, `<1%` or `~N%`; spend-kit's `~`, the home folder, is `без проєкту`), `Найдорожчі задачі` (top
@@ -270,12 +271,14 @@ tables still print.
 The retro items of every set go into two tables, `Проблема | Частка ліміту | Стан` (spend) and `Проблема | Разів | Стан`
 (work), each at most WEEKLY_LIST_MAX rows, the title with its set in brackets. State `заплановано`: status `waiting`,
 `second-try` or `handed` (handed over as a task: the fix is queued); `виправлено, не перевірено`: status `fixed` with a
-`fixed` or `sign added` done-list line of the last WEEKLY_DAYS days and no `worked` line of the item dated on or after it
-(a confirmed fix, parked, rejected, expired or reverted item is not listed). An item is a spend problem when its sightings
+`fixed` or `sign added` done-list line dated from the first day of the report's window to today (no spend report: the last
+WEEKLY_DAYS days), so a late or skipped report loses no fix, and no `worked` line of the item dated on or after it (a
+confirmed fix, parked, rejected, expired or reverted item is not listed; the retro's post-change check writes `worked`). An item is a spend problem when its sightings
 carry `% of the weekly limit` (cost above 0), or its title names a model, tokens, context or the length of a session
 (SPEND_TITLE), or a sighting counts `units` or `tokens` (SPEND_SEEN: spend-kit's own numbers); every other item is a work
-problem. Spend rows: the largest share first, then the most sightings; work rows: fixed first, then the most
-sightings; `-` where the share is 0 or the sightings 0. `weekly --start` starts the
+problem. A spend row's share is the cost of its sightings dated in the report's window: `0%` when its costed sightings
+are all from other weeks, `-` when no sighting carries a cost. Spend rows: the largest share first, unmeasured last,
+then the most sightings; work rows: fixed first, then the most sightings; `-` where the sightings are 0. `weekly --start` starts the
 session `Retro: тиждень` now (`claude --bg --permission-mode bypassPermissions --model opus --effort medium --
 /rules-kit:weekly-retro`; no Remote Control file: the owner talks with it) in the checkout of the project named
 ClaudeDevKit (the `root` of its state folder; none: it prints why and exits 1), stamps `weekly_started` of the global
@@ -344,6 +347,7 @@ WEEKLY_TOP = 5  # rows of the tasks, helpers and instructions tables
 WEEKLY_NO_SPEND = "spend-kit недоступний"
 WEEKLY_NO_PREVIOUS = "З минулим тижнем порівняти ще не можна, бо даних немає."
 WEEKLY_NO_RUNS = "Ще не було жодного запуску."
+WEEKLY_REST = "Решта (звичайна робота)"  # the last row of the causes: the week's units no cause took
 SPEND_STATS_TIMEOUT_S = 120  # the `spend-kit stats` and `experiments` calls of the report
 # What makes a retro item a spend problem (its title or a `- seen:` line), besides a cost: a model, tokens, session length.
 SPEND_TITLE = re.compile(r"opus|sonnet|haiku|fable|токен|модел|дорог|контекст|роздут|довг\w* сесі|сесі\w* довг|"
@@ -2056,9 +2060,17 @@ def weekly_causes(report):
         return "0%" if share <= 0 else share_cell(share)
 
     head = ["Причина", "Частка тижня"] + (["Минулий тиждень"] if compared else [])
-    lines = md_table(head, [[cause["name"], cell(cause["share"])]
-                            + ([cell(cause["before"]) if cause.get("before") is not None else "-"] if compared else [])
-                            for cause in rows])
+    table = [[cause["name"], cell(cause["share"])]
+             + ([cell(cause["before"]) if cause.get("before") is not None else "-"] if compared else [])
+             for cause in rows]
+    rest = 100 - sum(cause["share"] for cause in rows)
+    if rest >= 0.5:  # the causes may overlap: a sum of 100% or more leaves no row
+        before = None
+        if compared and all(cause.get("before") is not None for cause in rows):
+            before = 100 - sum(cause["before"] for cause in rows)
+        table.append([WEEKLY_REST, cell(rest)]
+                     + ([cell(before) if before is not None and before >= 0 else "-"] if compared else []))
+    lines = md_table(head, table)
     return lines if compared else lines + ["", WEEKLY_NO_PREVIOUS]
 
 
@@ -2099,25 +2111,38 @@ def weekly_experiments(experiments):
     return md_table(["Помічник і варіант", "Запусків", "Ознак на запуск"], rows) if rows else [WEEKLY_NO_RUNS]
 
 
-def weekly_items(data_dir, sets_root):
-    """`(spend rows, work rows)` of the retro items of the report, each a list of `(sort key, title, share, count, state)`.
+def weekly_window(report, today=None):
+    """`(first day, end day)` of the report's window as local dates, the end day not included; no report: the last
+    WEEKLY_DAYS days, today included."""
+    if report:
+        with contextlib.suppress(KeyError, TypeError, ValueError):
+            return tuple(datetime.datetime.fromisoformat(str(report[key]).replace("Z", "+00:00")).astimezone().date()
+                         for key in ("start", "end"))
+    end = (today or datetime.date.today()) + datetime.timedelta(days=1)
+    return end - datetime.timedelta(days=WEEKLY_DAYS), end
+
+
+def weekly_items(data_dir, sets_root, window=None):
+    """`(spend rows, work rows)` of the retro items of the report, each a list of `(sort key, title, share, count, state)`;
+    `window`: `(first day, end day)` of the report (`weekly_window`), by default the last WEEKLY_DAYS days.
 
     Items: `заплановано` for status in WEEKLY_PLANNED; `виправлено, не перевірено` for an item with a `fixed` or `sign
-    added` line in the done list of the last WEEKLY_DAYS days, status still `fixed` and no `worked` line of it dated
-    on or after that day. Others are not listed (confirmed fixes, parked, rejected, expired). An item is a spend problem
-    (module doc, "Weekly") when its sightings carry a share of the weekly limit, or its title names a model, tokens or
-    the length of a session (SPEND_TITLE), or a sighting counts units or tokens (SPEND_SEEN); else a work problem.
-    Spend rows: the largest share first (then the most seen, then by key); work rows: fixed first, then the most seen."""
+    added` line in the done list dated on or after the window's first day (to today, so a late or skipped report loses
+    none), status still `fixed` and no `worked` line of it dated on or after that day. Others are not listed (confirmed
+    fixes, parked, rejected, expired). An item is a spend problem (module doc, "Weekly") when its sightings carry a share
+    of the weekly limit, or its title names a model, tokens or the length of a session (SPEND_TITLE), or a sighting counts
+    units or tokens (SPEND_SEEN); else a work problem. A spend row's share: the cost of its sightings dated in the
+    window, `-` for an item none of whose sightings carries a cost. Spend rows: the largest share first, unmeasured last
+    (then the most seen, then by key); work rows: fixed first, then the most seen."""
+    first, end = window or weekly_window(None)
     fixed_on, worked_on = {}, {}
     for entry in fixes.read_done(data_dir):
         item = (str(entry.get("set")), str(entry.get("key")))
         when = str(entry.get("date"))
         if entry.get("action") == "worked":
             worked_on[item] = max(worked_on.get(item, ""), when)
-    for entry in fixes.read_done(data_dir, WEEKLY_DAYS):
-        if entry.get("action") in WEEKLY_FIXED_ACTIONS:
-            item = (str(entry.get("set")), str(entry.get("key")))
-            fixed_on[item] = max(fixed_on.get(item, ""), str(entry.get("date")))
+        if entry.get("action") in WEEKLY_FIXED_ACTIONS and (fixes.day(when) or datetime.date.min) >= first:
+            fixed_on[item] = max(fixed_on.get(item, ""), when)
     spend, work = [], []
     root = Path(sets_root)
     for folder in sorted(root.iterdir()) if root.is_dir() else []:
@@ -2133,11 +2158,12 @@ def weekly_items(data_dir, sets_root):
             else:
                 continue
             title = f"{item.title} ({item.set})"
-            about_spend = (cost > 0 or SPEND_TITLE.search(item.title)
-                           or any(SPEND_SEEN.search(rest) for _, rest in item.seen()))
+            seen = item.seen()
+            about_spend = cost > 0 or SPEND_TITLE.search(item.title) or any(SPEND_SEEN.search(rest) for _, rest in seen)
             if about_spend:
-                share = "-" if cost <= 0 else "<0.1%" if cost < 0.05 else f"{cost:.1f}%"
-                spend.append(((-cost, -sightings, item.key), title, share, sightings, state))
+                week = sum(seen_cost(rest) for when, rest in seen if when and first <= when < end)
+                share = ("-" if cost <= 0 else "0%" if week <= 0 else "<0.1%" if week < 0.05 else f"{week:.1f}%")
+                spend.append(((cost <= 0, -week, -sightings, item.key), title, share, sightings, state))
             else:
                 work.append(((state != WEEKLY_FIXED_WORD, -sightings, item.key), title, "-", sightings, state))
     spend.sort(key=lambda row: row[0])
@@ -2152,8 +2178,8 @@ def weekly_command(start=False, out=None):
     if start:
         return weekly_start(out)
     data_dir = retro_dir(create=False)
-    spend_rows, work_rows = weekly_items(data_dir, data_dir / SETS_FOLDER)
     report = spend_report()
+    spend_rows, work_rows = weekly_items(data_dir, data_dir / SETS_FOLDER, weekly_window(report))
     experiments, _ = spend_json(["experiments", "--json"]) if report else (None, None)
     lines = []
     if report is None:

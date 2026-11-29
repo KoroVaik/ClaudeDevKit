@@ -1353,19 +1353,28 @@ class LimitSpendTestCase(RetroFixture):
                                 "e-free | waiting | no rule | sightings 3 | cost 0%",
                                 "a-cheap | waiting | no rule | sightings 2 | cost 0%"])
 
-    def weekly_item(self, set_name, key, status, title, *details):
-        """An item file; a detail is the text of one `- seen:` line after the session column."""
+    def weekly_item(self, set_name, key, status, title, *details, days_ago=1):
+        """An item file; a detail is the text of one `- seen:` line after the session column, the n-th dated
+        `days_ago` + n days before today (inside the week of `weekly_report` by default)."""
         path = self.set_folder(set_name) / "items" / f"{key}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
+        today = datetime.date.today()
         path.write_text(f"# {title}\n- status: {status}\n" + "".join(
-            f"- seen: 2026-11-2{n} | S | {detail}\n" for n, detail in enumerate(details)), encoding="utf-8")
+            f"- seen: {today - datetime.timedelta(days=days_ago + n)} | S | {detail}\n"
+            for n, detail in enumerate(details)), encoding="utf-8")
+
+    def week_stamps(self):
+        """`(start, end)` of the closed week of `weekly_report`: the seven days before today, at noon UTC."""
+        today = datetime.date.today()
+        return tuple(f"{today - datetime.timedelta(days=days)}T12:00:00Z" for days in (7, 0))
 
     def weekly_report(self, **changes):
         """The `spend-kit stats --json` object of a closed week with the shares of the template's example."""
         causes = [("large context", "Великий контекст", 45.2, 40.0), ("expensive models", "Дорогі моделі", 10.6, 12.0),
                   ("duplicated work", "Дубльована робота", 4.4, 5.0), ("cold restarts", "Холодні перезапуски", 2.6, None),
                   ("rework", "Переробка", 0.2, 0.0)]
-        report = {"v": 1, "closed": True, "start": "2026-11-18T12:00:00Z", "end": "2026-11-25T12:00:00Z", "pct": 74.0,
+        start, end = self.week_stamps()
+        report = {"v": 1, "closed": True, "start": start, "end": end, "pct": 74.0,
                   "estimated": False, "units": 1000,
                   "causes": [{"key": key, "name": name, "share": share, "before": before}
                              for key, name, share, before in causes],
@@ -1419,13 +1428,13 @@ class LimitSpendTestCase(RetroFixture):
                 {"variant": "opus-low", "runs": 1, "units_per_run": 5, "signs_per_run": 2.0}]},
             {"type": "manager", "old": "opus-medium", "stopped": {}, "decided": None, "reason": "", "variants": [
                 {"variant": "opus-medium", "runs": 0, "units_per_run": 0, "signs_per_run": 0.0}]}])
-        first, last = self.local_date("2026-11-18T12:00:00Z"), self.local_date("2026-11-25T12:00:00Z")
+        first, last = map(self.local_date, self.week_stamps())
         self.assertEqual(self.run_cmd("weekly"), "\n".join([
             f"# Тиждень {first} - {last}: витрачено 74% ліміту", "Зараз витрачено 12%.", "",
             "## Куди пішли токени",
             "| Причина | Частка тижня | Минулий тиждень |", "|---|---|---|",
             "| Великий контекст | 45% | 40% |", "| Дорогі моделі | 11% | 12% |", "| Дубльована робота | 4% | 5% |",
-            "| Холодні перезапуски | 3% | - |", "| Переробка | <1% | 0% |", "",
+            "| Холодні перезапуски | 3% | - |", "| Переробка | <1% | 0% |", "| Решта (звичайна робота) | 37% | - |", "",
             "## Проєкти", "| Проєкт | Частка |", "|---|---|",
             "| Zhratva | 27% |", "| Prishch | 27% |", "| ClaudeDevKit | 18% |", "| без проєкту | 3% |",
             "| інші | ~1% |", "",
@@ -1459,17 +1468,51 @@ class LimitSpendTestCase(RetroFixture):
                   experiments=[{"type": "manager", "old": "opus-medium", "stopped": {}, "decided": None, "reason": "",
                                 "variants": [{"variant": "opus-low", "runs": 0, "units_per_run": 0, "signs_per_run": 0}]}])
         out = self.run_cmd("weekly")  # `stats --week -1` exits 2: the current window stands in, with no «Зараз» line
-        self.assertTrue(out.startswith(f"# Тиждень {self.local_date('2026-11-18T12:00:00Z')} - "
-                                       f"{self.local_date('2026-11-25T12:00:00Z')}: витрачено 74% ліміту\n\n## Куди"))
+        first, last = map(self.local_date, self.week_stamps())
+        self.assertTrue(out.startswith(f"# Тиждень {first} - {last}: витрачено 74% ліміту\n\n## Куди"))
         self.assertNotIn("Зараз витрачено", out)
         self.assertIn("| Причина | Частка тижня |\n|---|---|\n| Великий контекст | 45% |", out)
         self.assertNotIn("Минулий тиждень", out)
-        self.assertIn("| Переробка | <1% |\n\nЗ минулим тижнем порівняти ще не можна, бо даних немає.\n\n## Проєкти", out)
+        self.assertIn("| Переробка | <1% |\n| Решта (звичайна робота) | 37% |\n\n"
+                      "З минулим тижнем порівняти ще не можна, бо даних немає.\n\n## Проєкти", out)
         self.assertTrue(out.endswith("## Перевірка дешевших моделей\nЩе не було жодного запуску.\n"))
         self.fake(stats_closed=self.weekly_report(causes=None, counts=None))  # a week archived before the signals
         out = self.run_cmd("weekly")
         self.assertIn("## Куди пішли токени\nПричин за цей тиждень не записано.\n\n## Проєкти", out)
         self.assertIn("- Ти перепитував: -\n- Модель дорожча, ніж задано: -", out)
+
+    # protects: Edge
+    def test_the_causes_end_with_the_rest_of_the_week_unless_overlapping_causes_reach_all_of_it(self):
+        causes = [{"key": "a", "name": "A", "share": 70.0, "before": 50.0},
+                  {"key": "b", "name": "B", "share": 20.0, "before": 30.0}]
+        self.assertEqual(retro.weekly_causes({"causes": causes})[-1], "| Решта (звичайна робота) | 10% | 20% |")
+        causes[1]["share"] = 40.0  # 110%: the causes overlap, no rest row
+        self.assertEqual(retro.weekly_causes({"causes": causes})[-1], "| B | 40% | 30% |")
+
+    # protects: Rule
+    def test_a_spend_share_counts_only_the_weeks_sightings_and_unmeasured_items_come_last(self):
+        cost = "rework {}% of the weekly limit"
+        self.weekly_item("alpha", "both", "waiting", "Нинішня ціна", cost.format(1.0))
+        path = self.set_folder("alpha") / "items" / "both.md"
+        path.write_text(path.read_text(encoding="utf-8") + f"- seen: 2026-01-05 | S | {cost.format(3.0)}\n",
+                        encoding="utf-8")
+        self.weekly_item("alpha", "old", "waiting", "Давня ціна", cost.format(2.0), days_ago=20)
+        self.weekly_item("alpha", "none", "waiting", "Дорогий помічник", "x")
+        today = datetime.date.today()
+        window = (today - datetime.timedelta(days=7), today)
+        spend, _ = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER, window)
+        self.assertEqual([(row[1], row[2]) for row in spend], [
+            ("Нинішня ціна (alpha)", "1.0%"), ("Давня ціна (alpha)", "0%"), ("Дорогий помічник (alpha)", "-")])
+
+    # protects: Rule
+    def test_a_fix_counts_from_the_first_day_of_the_window_to_today_so_a_late_report_loses_none(self):
+        today = datetime.date.today()
+        for key, days in (("before", 12), ("in", 5), ("after", 1)):
+            self.weekly_item("alpha", key, "fixed", f"Пункт {key}")
+            retro.fixes.record(self.retro, "alpha", key, "fixed", f"Виправлено {key}", today - datetime.timedelta(days=days))
+        window = (today - datetime.timedelta(days=9), today - datetime.timedelta(days=2))  # a week that closed 2 days ago
+        _, work = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER, window)
+        self.assertEqual(sorted(row[1] for row in work), ["Пункт after (alpha)", "Пункт in (alpha)"])
 
     # protects: Edge
     def test_the_weekly_report_without_spend_kit_prints_the_retro_tables_and_one_line_for_the_spend_part(self):
