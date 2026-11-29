@@ -1647,5 +1647,106 @@ class SessionRecordsTestCase(RetroFixture):
         self.assertEqual(self.new_text(), before)  # the marks in the project state: never again
 
 
+class SignalsTestCase(RetroFixture):
+    """`rules-kit signals`: the weak code spot and spend sign records of a project (scripts/record_signs.py)."""
+
+    def commit(self, subject, *files, days_ago=0):
+        """A commit of the retro project that changes each of `files` (the whole text differs each time)."""
+        for name in files:
+            path = self.repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with open(path, "a", encoding="utf-8") as handle:
+                handle.write(f"{subject}\n")
+        stamp = (datetime.datetime.now() - datetime.timedelta(days=days_ago)).strftime("%Y-%m-%dT%H:%M:%S")
+        env = {**os.environ, "GIT_AUTHOR_DATE": stamp, "GIT_COMMITTER_DATE": stamp}
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "add", "-A"], cwd=self.repo, check=True,
+                       capture_output=True)
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", subject],
+                       cwd=self.repo, check=True, capture_output=True, env=env)
+
+    def signals(self, stats=None):
+        """Run `signals`; `stats`: the object the stubbed `spend-kit stats` prints (None: spend-kit is not found)."""
+        done = mock.Mock(returncode=0, stdout=json.dumps(stats)) if stats is not None else None
+        with mock.patch.object(retro.spend_client, "run", return_value=done) as stub:
+            text = self.project_cmd("signals")
+        return text, stub
+
+    # protects: Rule
+    def test_a_weak_code_spot_needs_three_real_bug_fix_commits_in_30_days(self):
+        self.commit("fix: old", "src/c.py", days_ago=40)  # outside the window (the oldest commit: git stops at it)
+        for number in range(3):
+            self.commit(f"fix: crash {number}", "src/a.py", "docs/a.md", "plugin.json")
+        for number in range(3):
+            self.commit(f"retro-fix: dev-kit key{number}", "src/retro.py")  # the retro's own commits
+        for number in range(3):
+            self.commit(f"dev-kit 0.1.{number}: release mark for the fix", "plugin.json", "releases.json")  # bump only
+        for number in range(3):
+            self.commit(f"fix: docs {number}", "notes.md")  # not code
+        for number in range(3):
+            self.commit(f"fix: sweep {number}", *[f"sweep/f{n}.py" for n in range(13)])  # more than a place
+        for number in range(2):
+            self.commit(f"fix: late {number}", "src/c.py")
+        self.commit("review fixes before the merge", "src/c.py")  # no shipped defect
+        self.commit("fix: second", "src/a.py")  # a.py now has four
+        text, _ = self.signals()
+        records = [line for line in self.new_text().splitlines() if "weak code spot" in line]
+        self.assertEqual(len(records), 1, records)
+        self.assertTrue(records[0].startswith("- repo | - | weak code spot | src/a.py: x4 bug-fix commits in 30 days, "
+                                              "maybe weak code structure here; "), records[0])
+        self.assertIn("fix: second", records[0])
+        self.assertIn(records[0], text)
+        self.assertEqual(len(list((self.folder / "new").glob("signals-*.md"))), 1)  # in the project's own set
+
+    # protects: Rule
+    def test_a_weak_code_spot_is_recorded_once_until_a_new_fix_touches_the_file(self):
+        for number in range(3):
+            self.commit(f"fix: crash {number}", "src/a.py")
+        self.signals()
+        text, _ = self.signals()
+        self.assertEqual(text.strip(), "no new records")
+        self.assertEqual(self.new_text().count("weak code spot"), 1)
+        self.commit("fix: again", "src/a.py")
+        self.signals()
+        self.assertEqual(self.new_text().count("weak code spot"), 2)  # a new fix, a new record
+        state = json.loads((self.pfolder / "state.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(state[retro.SIGNALS_SEEN]), 2)
+
+    STATS = {"v": 1, "project": "repo", "days": 3.0, "compare": True, "limit_units": 1000, "units": 120, "share": 12.0,
+             "helpers": [{"type": "coder", "model": "Opus", "units": 80, "share": 8.0, "runs": 4, "per_run": 20,
+                          "before": {"units": 40, "runs": 4, "per_run": 10}, "grew": True},
+                         {"type": "tester", "model": "Opus", "units": 20, "share": 2.0, "runs": 2, "per_run": 10,
+                          "before": {"units": 20, "runs": 5, "per_run": 4}, "grew": True},  # 2 runs: noise
+                         {"type": "docs", "model": "Sonnet", "units": 20, "share": 2.0, "runs": 5, "per_run": 4,
+                          "before": {"units": 20, "runs": 5, "per_run": 4}, "grew": False}],
+             "skills": [], "biggest": {"kind": "helper", "name": "coder · Opus", "units": 80, "share": 8.0},
+             "previous": {"units": 60, "share": 6.0}}
+
+    # protects: Flow
+    def test_spend_signs_name_the_share_the_costlier_helper_and_the_biggest_consumer(self):
+        text, stub = self.signals(self.STATS)
+        self.assertEqual(stub.call_args.args[0], ["stats", "--days", "3", "--project", "repo", "--compare", "--json"])
+        lines = [line for line in self.new_text().splitlines() if "spend sign" in line]
+        self.assertEqual(lines, [
+            "- repo | - | spend sign | share rose: 12.0% of the weekly limit in the last 3 days, before 6.0%",
+            "- repo | - | spend sign | helper coder · Opus costs more per run: 1.00% -> 2.00% of the weekly limit per "
+            "run (x2.0), runs 4 -> 4",
+            "- repo | - | spend sign | biggest consumer: helper coder · Opus, 8.0% of the weekly limit in the last 3 "
+            "days; look for one saving here, test with a two-variant experiment",
+        ])
+        self.assertIn("added 3 record(s)", text)
+        again, _ = self.signals(self.STATS)  # the same window the same day: never twice
+        self.assertEqual(again.strip(), "no new records")
+
+    # protects: Edge
+    def test_a_missing_or_quiet_spend_kit_leaves_only_the_history_records(self):
+        for number in range(3):
+            self.commit(f"fix: crash {number}", "src/a.py")
+        self.signals(None)  # spend-kit not found
+        self.signals({**self.STATS, "units": 0})  # nothing spent: no biggest consumer to name
+        text = self.new_text()
+        self.assertEqual(text.count("weak code spot"), 1)
+        self.assertNotIn("spend sign", text)
+
+
 if __name__ == "__main__":
     unittest.main()

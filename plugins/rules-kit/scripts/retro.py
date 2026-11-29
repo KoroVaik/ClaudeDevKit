@@ -27,6 +27,8 @@ default one when it has no file, is reviewed by that project).
                                                   split the transcripts into parts and write a packet per part with a
                                                   sign for the part reader (see "Parts")
     rules-kit sets                                the sets found, their reviewers, and subscription files that fail
+    rules-kit signals [--project DIR] [--days N]  the project's `weak code spot` and `spend sign` records (see Kinds),
+                                                  N (default 3) the spend window; for the Pult watcher, every 3 days
     rules-kit replay --item KEY [--set S] [--file PATH ...]
                                                   write the replay packets of an item: its problem parts and up to 5
                                                   good parts (`scripts/fixes.py`, "Replay"); one line per packet
@@ -110,7 +112,7 @@ log `scan-<date>.md` (all findings of a full scan and the `## Spend` tables) and
 has `<retro folder>/sets/<set name>/` with:
 - `new/`: findings no review has seen, one file per writer and run, never shared: `scan-<date>-<HHMMSS>.md` (full
   scan), `<date>-<session id8>-<HHMMSS>.md` (one transcript), `notes-<date>-<HHMMSS>.md` (owner notes), `add-...md`
-  (`add`); each finding is a line starting `- `;
+  (`add`), `signals-<date>-<HHMMSS>.md` (`signals`); each finding is a line starting `- `;
 - `seen/`: files moved there by `done`, deleted after SEEN_DAYS days;
 - `items/<cause-key>.md`: one file per item, written by the retro session and the fix-loop commands; its lines:
   `scripts/fixes.py`.
@@ -237,6 +239,18 @@ dev-kit's registry `<state root>/<project folder name>/sessions.json` (read as a
   of that task without result. Each is recorded once: its mark (`stopped:<id>`, `repeat:<id>`) is kept in
   the project's `state.json` key `no_result_seen` (when that state stays locked, nothing is recorded this time).
   Routed to the project's own set. Recorded only, never fixed;
+and per retro project from `rules-kit signals` (not the scan; `scripts/record_signs.py` holds what counts, the formats and
+the thresholds; written to `new/signals-<date>-<HHMMSS>.md` of the project's own set, recorded only, never fixed):
+- `weak code spot`: a file that bug-fix commits touched 3 or more times in the last 30 days of the project's git history
+  (a bug fix: the subject names a fix; no `retro-fix:` commit, no release bump, no docs, plans, tests or sweeps), one
+  line per file, `<file>: x<N> bug-fix commits in 30 days, maybe weak code structure here; <hash7> <subject>; ...`;
+- `spend sign`, from `spend-kit stats --days N --project NAME --compare --json` (a spend-kit that is missing or fails:
+  none): the project's share of the weekly limit when it rose against the N days before, each helper whose cost per run
+  grew (3 or more runs in both periods), and always the biggest consumer with `look for one saving here, test with a
+  two-variant experiment`. A record is made once: the project state key `signals_seen` (mark -> day) keeps the mark of a
+  weak code spot as `weak:<file>@<hash7 of its newest fix commit>` (a new fix makes a new record) and of the spend lines of
+  a run as `spend:<day>:<N>`, marks older than SIGNALS_KEEP_DAYS are dropped (when that state stays locked, `signals`
+  exits 1 and records nothing);
 and across transcripts:
 - `script candidate`: the same Bash command of SCRIPT_MIN_CHARS or more in SCRIPT_SESSIONS or more sessions (subagents
   count with their session).
@@ -330,6 +344,7 @@ import packets  # noqa: E402  the parts with a sign and their packets for the pa
 import parts  # noqa: E402  a transcript split into parts by the skill, agent or hook at work
 import rules_dir  # noqa: E402  the data folder and the one-time copy from dev-kit's retro folder
 import session_titles  # noqa: E402  the new and the old session title prefixes
+import record_signs  # noqa: E402  the weak code spot and spend sign records of `rules-kit signals` (not spend-kit's `signals`)
 import spend_client  # noqa: E402  runs the `spend-kit` command (token spend), no import of its code
 import subscriptions  # noqa: E402  the rule sets, their subscription files and who owns a file
 import talk  # noqa: E402  the talk rules checked on every reply to the owner
@@ -433,6 +448,10 @@ SESSIONS_FILE = "sessions.json"  # dev-kit's registry of the Managers in its pro
 MAIN_BRANCH = "main"  # the branch a Manager's work is merged into
 TASK_PLACEHOLDERS = {"", "none", "-", "0"}  # registry tasks that name no task: never a repeat
 NO_RESULT_SEEN ="no_result_seen"  # the project state key: the `stopped:<id>` and `repeat:<id>` marks already recorded
+SIGNALS_SEEN = "signals_seen"  # the project state key: mark -> day of each `rules-kit signals` record already made
+SIGNALS_DAYS = 3  # the default spend window of `signals`, and how often the Pult watcher runs it
+SIGNALS_KEEP_DAYS = 60  # a mark older than this is dropped (a weak code spot looks back only 30 days)
+SPEND_STATS_TIMEOUT_S = 120  # the `spend-kit stats` call of `signals`
 WAITING_TOOLS = {"AskUserQuestion"}
 OWN_COMMAND = ("dev-kit-", "rules-kit", "spend-kit")  # the plugins' own commands, run by rules at fixed moments (the Lead's checks)
 SCRIPT_MIN_CHARS = 30  # shorter Bash commands (git status, ls) are not worth a script
@@ -1190,6 +1209,72 @@ def record_no_result(project, found):
         data[NO_RESULT_SEEN] = sorted(set(data.get(NO_RESULT_SEEN) or []) | {mark for mark, _ in found})
         save_project(folder, data)
     return True
+
+
+def spend_stats(project, days):
+    """The object of `spend-kit stats --days N --project NAME --compare --json` (a process, never an import), or None
+    when spend-kit is not installed, fails or prints no object."""
+    done = spend_client.run(["stats", "--days", f"{days:g}", "--project", project.name, "--compare", "--json"],
+                            SPEND_STATS_TIMEOUT_S)
+    if not done or done.returncode != 0:
+        return None
+    try:
+        data = json.loads(done.stdout)
+    except ValueError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def signal_records(project, days):
+    """`(mark, lines)` of each record `rules-kit signals` can make now (module doc, Kinds): a weak code spot per file,
+    the spend lines of this run together."""
+    found = [(f"weak:{spot['file']}@{spot['newest']}", [record_signs.weak_line(project.name, spot)])
+             for spot in record_signs.weak_spots(project.root, now_utc())]
+    stats = spend_stats(project, days)
+    if stats is None:
+        print("spend-kit gave no stats: no spend signs this time", file=sys.stderr)
+    else:
+        lines = record_signs.spend_lines(project.name, stats, days)
+        if lines:
+            found.append((f"spend:{today()}:{days:g}", lines))
+    return found
+
+
+def signals_command(directory=None, days=SIGNALS_DAYS, out=None):
+    """Write the records of `signal_records` that no earlier run made to a new file of the project's own set, and keep
+    their marks in the project state; 1 when that state stays locked."""
+    out = out or sys.stdout
+    if days <= 0:
+        print("--days needs a number above 0", file=sys.stderr)
+        return 2
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    registry = prepare(roots=[project.root], out=sys.stderr)
+    records = signal_records(project, days)
+    folder = project_folder(project)
+    with project_lock(folder) as held:
+        if not held:
+            return state_busy()
+        data = load_project(folder)
+        limit = datetime.date.today() - datetime.timedelta(days=SIGNALS_KEEP_DAYS)
+        seen = {}
+        for mark, day in (data.get(SIGNALS_SEEN) or {}).items():
+            with contextlib.suppress(ValueError, TypeError):
+                if datetime.date.fromisoformat(day) >= limit:
+                    seen[mark] = day
+        fresh = [(mark, lines) for mark, lines in records if mark not in seen]
+        lines = [line for _, group in fresh for line in group]
+        stamp = datetime.datetime.now()
+        path = write_new(project_set_name(registry, project),
+                         f"signals-{stamp.date().isoformat()}-{stamp.strftime('%H%M%S')}.md", lines)
+        if fresh:
+            data[SIGNALS_SEEN] = {**seen, **{mark: today() for mark, _ in fresh}}
+            save_project(folder, data)
+    print(f"added {len(lines)} record(s) to {path}" if path else "no new records", file=out)
+    for line in lines:
+        print(line, file=out)
+    return 0
 
 
 def findings_of(result, with_lines=False):
@@ -2557,6 +2642,9 @@ def main(argv=None):
     command.add_argument("--since", help="a date YYYY-MM-DD (default: yesterday)")
     command.add_argument("--limit", type=int, default=PACKETS_MAX)
     sub.add_parser("sets")
+    command = sub.add_parser("signals")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--days", type=float, default=SIGNALS_DAYS, help="the spend window in days")
     for name in ("replay", "fixed", "revert", "mark"):
         command = sub.add_parser(name)
         command.add_argument("--item", required=True, help="the item's cause key")
@@ -2620,6 +2708,8 @@ def main(argv=None):
         return parts_command(args.session, args.since, args.limit)
     if args.command == "sets":
         return list_sets()
+    if args.command == "signals":
+        return signals_command(args.project, args.days)
     return done(args.project, branch=args.branch)
 
 

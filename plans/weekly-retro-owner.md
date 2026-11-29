@@ -112,3 +112,4 @@ Code map: `.claude/helper-notes/retro-map.md` (local). Steps, each merged alone 
 
 Progress:
 - Steps 1 and 2a done (spend-kit 0.1.10, rules-kit 0.1.6), reviewed, repeat rule fixed.
+- Step 2b done (rules-kit 0.1.7): `rules-kit signals`; zero weak spots on this repo history, spend part tested only on a stub.
