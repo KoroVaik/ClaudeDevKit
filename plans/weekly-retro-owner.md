@@ -97,3 +97,17 @@ Build details from the independent review (2026-11-29; they keep the agreed poin
 - Skills to change: `rules-kit` retro and weekly-retro (removed), `retro.py` hook start and `weekly_start` (removed),
   `project-lead` (start/close retro, questions section from the retro, the 3-day report offer; today a fix that failed
   twice is parked with no owner ask, SKILL.md:1168-1185), Pult (all-projects report on request), `spend-kit`.
+
+## Build (M: retro per project)
+
+Spend: ~0% of the weekly limit, estimate; API: 0 USD (updated as steps land).
+
+Code map: `.claude/helper-notes/retro-map.md` (local). Steps, each merged alone with its own bump:
+1. spend-kit `stats --project` and `--days N` (spend data for points 6-7).
+2. New records in the scan: owner correction, session without result (2a); change-history scan, spend signs (2b).
+3. `rules-kit due` flag file and `rules-kit start` for the Lead; hook start and out-of-turn spawn removed; run file keys kept.
+4. Pult watcher calls `rules-kit due`, wakes the Lead; all-projects report on request.
+5. project-lead and retro skills: flag read at start, start/close retro, questions section, 3-day report offer, critical item helper.
+6. Weekly retro removed; `weekly` report becomes `rules-kit report --project --days 3`.
+
+Progress:
