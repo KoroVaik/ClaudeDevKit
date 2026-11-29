@@ -36,3 +36,9 @@ What: rename the roles the owner meets in chat so each name points to one thing:
 Why: owner, 2026-11-25, «Обговорення: Перевірка зібраних екранів»: his «менеджер» read two ways; «дійсно неймінг кривий, треба буде подумати над адекватним потім».
 Cheapest test: list every role name the owner sees in a lead's chat and session titles, and check each has one meaning.
 Verdict (2026-11-25): owner «Можна зараз»: discussion started («Обговорення: Назви ролей сесій»).
+
+## Discovery: start the mechanism check with the first reply
+
+What: in `dev-kit:discovery-round` step 1, when the talk is about how an existing mechanism behaves, start the code check in the background in the same turn as the first «guess to confirm» reply, never after the owner's «так» to the guess; the guess states only what the task file and one read show.
+Why: owner, 2026-11-29, ClaudeDevKit, «Discuss: weekly-retro-owner»: the check started only after his «так», he waited and asked «Чому відразу не дослідив?». Cause: step 1 ties the check to «before a recommendation, a weak spot or a plan line», and the first reply has none (`plugins/dev-kit/skills/discovery-round/SKILL.md:24-26`).
+Cheapest test: the next «Discuss:» about an existing mechanism launches its investigator in the first turn.
