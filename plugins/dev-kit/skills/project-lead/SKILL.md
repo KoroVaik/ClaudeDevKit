@@ -665,8 +665,11 @@ run one after another; nothing unfinished is merged.
    feature file paths; where the Manager's shots, clips and the mockup are; "judge each shot against real-world
    references too (your own remark goes to the Manager as a `ВКАЗІВКА` with the reference, and to the owner with
    the shot); show the owner each state's shot of the built screen next to its mockup, and for a state that is a
-   change over time its clip next to the mockup too (ask the Manager for a missing clip), and ask «так» / «є
-   питання»; pass each remark to the Manager (a `ВКАЗІВКА` with the
+   change over time its clip next to the mockup too (ask the Manager for a missing clip), and ask «екран
+   прийнято?» («так» / «є питання») in a message of its own: only those pictures and that one question, no
+   defect note or other question beside it; every other question (your own remark, a user-walk point) comes
+   in a later message, one at a time (`web-kit:design-screen`, "Show to the owner"), never as a batch, and a
+   «так» to a batch never accepts the screen; pass each remark to the Manager (a `ВКАЗІВКА` with the
    owner's words and what to change), show the new shots the Manager sends back, and repeat until the
    owner's «так» to the result; then update the feature file's «Approved design» if a remark changed
    it, show the short plan and send the Lead `ЗАКРИТО` after its «так»". Then the Lead sends the Manager a `ВКАЗІВКА`:
@@ -690,7 +693,8 @@ Why: the owner wants the design flow to go one step after another, with nothing 
 «так», and the Manager's context grows with each fix. Why references and clips: owner, 2026-11-26 (Prishch,
 «Відгук на біль»; `plans/screen-review-clip.md` of the plugin repo): a wide glow that any photo of the real thing would have ruled out reached the owner
 («чому я повинен описувать те що так очевидне»), and a mostly moving feature was shown in stills («Чому ти не
-записуєш гіфки?»).
+записуєш гіфки?»). Why the screen question alone: owner, 2026-11-27 (Zhratva review session): the screen
+question, a defect note and a 5-question batch came in one message; owner: «Знову каша з питань».
 
 ## Push test with the owner
 

@@ -36,9 +36,3 @@ What: rename the roles the owner meets in chat so each name points to one thing:
 Why: owner, 2026-11-25, «Обговорення: Перевірка зібраних екранів»: his «менеджер» read two ways; «дійсно неймінг кривий, треба буде подумати над адекватним потім».
 Cheapest test: list every role name the owner sees in a lead's chat and session titles, and check each has one meaning.
 Verdict (2026-11-25): owner «Можна зараз»: discussion started («Обговорення: Назви ролей сесій»).
-
-## Review session: the screen question alone, in its own message
-
-What: in `plugins/dev-kit/skills/project-lead/SKILL.md`, the first prompt of a review «Discuss:» session of a built screen (the «так» / «є питання» ask) should say: ask «екран прийнято?» in a message of its own with only the screen pictures and no other question; the user-walk design questions come in later messages, one at a time (`web-kit:design-screen`, "Show to the owner"), never as a batch beside it.
-Why: owner, 2026-11-27 (Zhratva review session «Discuss: Огляд картки типу страви»): the session put the screen question, a defect note and a 5-question batch in one message; the owner's bare «Так» was ambiguous, the session asked «1 чи 2?», owner: «Знову каша з питань». Idea approved by the owner 2026-11-27.
-Cheapest test: replay that review prompt; the first owner-facing message holds the pictures and only the screen question.
