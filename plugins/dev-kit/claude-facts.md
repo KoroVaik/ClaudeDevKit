@@ -625,6 +625,22 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: pipe a sample JSON to `spend-kit-statusline`, or read `~/.claude/spend-kit/usage-log.jsonl` | safe
 - Status: checked
 
+### A subagent's first Chrome call in a headless auto-mode run is refused unless the brief says the owner approved
+- What happens: A subagent that uses the claude-in-chrome tools, launched in a headless `claude -p --chrome` run in auto mode, had its first Chrome call refused by the permission check ("Unauthorized Access") until its brief stated that the owner approved the check.
+- Workaround: the brief states the owner's approval and the read-only scope (see `plugins/dev-kit/skills/project-lead/SKILL.md`, "API credit check").
+- App: headless `claude -p --chrome`, claude-in-chrome tools, subagents | Claude Code: unknown
+- Seen: 2026-11-29 | live run, refusal text | ClaudeDevKit, «M: Перевірка кредиту через помічника», `plans/credit-helper.md`, "Result"
+- Re-check: `claude -p --chrome` in auto mode, a subagent with a read-only Chrome call, once with and once without the approval sentence (starts a session) | owner-only
+- Status: doubtful
+
+### The Chrome extension blocks a `javascript_tool` script that returns a page address with a query string
+- What happens: The claude-in-chrome extension blocks a `javascript_tool` script whose result is the page address (URL) with a query string.
+- Workaround: return only the data, not the URL (see `plugins/spend-kit/agents/console-reader.md`).
+- App: claude-in-chrome extension, `javascript_tool` | Claude Code: unknown
+- Seen: 2026-11-29 | live run, the block seen | ClaudeDevKit, «M: Перевірка кредиту через помічника», `plans/credit-helper.md`, "Result"
+- Re-check: `javascript_tool` on a page with a query string, return `location.href` (needs Chrome and the owner's sign-ins) | owner-only
+- Status: doubtful
+
 ## Subagents and models
 
 ### Built-in agent types load every session tool

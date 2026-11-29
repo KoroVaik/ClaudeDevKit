@@ -47,5 +47,6 @@
   "0.1.148": {"kind": "routine", "date": "2026-11-27", "reason": "the lead merge check ignores the worktrees folder in the main checkout"},
   "0.1.149": {"kind": "routine", "date": "2026-11-28", "reason": "the lead edits its own files through a throwaway worktree, never around the host guard"},
   "0.1.150": {"kind": "routine", "date": "2026-11-29", "reason": "every session messages another session when the owner asks, opening «На прохання власника»"},
-  "0.1.151": {"kind": "routine", "date": "2026-11-29", "reason": "the weekly API credit check runs through a Chrome helper by script; a sign-in page keeps its tab and asks the owner once"}
+  "0.1.151": {"kind": "routine", "date": "2026-11-29", "reason": "the weekly API credit check runs through a Chrome helper by script; a sign-in page keeps its tab and asks the owner once"},
+  "0.1.152": {"kind": "routine", "date": "2026-11-29", "reason": "claude-facts: two Chrome helper behaviours seen in the credit check run"}
 }
