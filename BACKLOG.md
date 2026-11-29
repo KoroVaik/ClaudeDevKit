@@ -30,13 +30,6 @@ Why: owner, 2026-11-21: reuse of experience between projects; today each project
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
 
-## Discovery: start the mechanism check with the first reply
-
-What: in `dev-kit:discovery-round` step 1, when the talk is about how an existing mechanism behaves, start the code check in the background in the same turn as the first «guess to confirm» reply, never after the owner's «так» to the guess; the guess states only what the task file and one read show.
-Why: owner, 2026-11-29, ClaudeDevKit, «Discuss: weekly-retro-owner»: the check started only after his «так», he waited and asked «Чому відразу не дослідив?». Cause: step 1 ties the check to «before a recommendation, a weak spot or a plan line», and the first reply has none (`plugins/dev-kit/skills/discovery-round/SKILL.md:24-26`).
-Cheapest test: the next «Discuss:» about an existing mechanism launches its investigator in the first turn.
-Verdict (2026-11-29): do, in discovery-round step 1: launch the investigator in the background in the same turn as the first reply; drop the entry's «task file and one read» limit (clashes with step 4). Asked the owner.
-
 ## Long commands: suggest new rows from slow runs
 
 What: record commands that took over 60 seconds in a foreground call, to suggest new `## long commands` rows of a project's profile.

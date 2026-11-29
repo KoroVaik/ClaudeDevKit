@@ -39,8 +39,9 @@ dropped with no restart. A lead on dev-kit before 0.1.78 is restarted only when 
 try per version. Any restart takes every waiting
 update with it. An update that renames things moves the lead to a clean context instead, with the warning even
 when it is quiet ([the Lead keeps running](lead-keeps-running.md), «The Lead moves itself to a fresh session»); a
-failed move, or no answer from the lead in 10 minutes, falls back to the plain restart. A lead whose extension
-plugin (web-kit, unity-kit) changed version is restarted when it is idle; a busy one is not woken. Why: owner, 2026-11-23 (`plans/update-timing.md`): updates restarted the leads several times an hour,
+failed move, or no answer from the lead in 10 minutes, falls back to the plain restart. An update of the
+extension plugins web-kit and unity-kit restarts the lead under the same routine and critical release rules
+as dev-kit, by the marks in the plugin's own `releases.json`. Why: owner, 2026-11-23 (`plans/update-timing.md`): updates restarted the leads several times an hour,
 in the middle of talks.
 
 ### A lead past a third of its context moves to a fresh session

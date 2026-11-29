@@ -23,9 +23,11 @@ again. Record it as accepted when the words are an explicit yes, and ask only wh
 
 When the talk is about how an existing mechanism behaves (a script, a hook, a watcher, who starts or
 restarts what), check how it works now in its code and rules before a recommendation, a weak spot or a
-plan line rests on it; a sweep over about 100 lines goes to a `dev-kit:investigator`. Why:
+plan line rests on it; a sweep over about 100 lines goes to a `dev-kit:investigator`, launched in the
+background in the same turn as the first reply (the step 4 guess), never after the owner's «так» to it. Why:
 ClaudeDevKit, 2026-11-22: a discussion told the owner a project lead may stay closed for days and wrote it
-into the plan; Pult's watcher restarts leads.
+into the plan; Pult's watcher restarts leads; owner, 2026-11-29, «Discuss: weekly-retro-owner»: the check
+started only after his «так», «Чому відразу не дослідив?».
 
 The same holds for a new mechanism you recommend: a key fact that code and docs cannot settle (does a
 failed send succeed after a resume) is checked live during the talk, before the question to the owner,
