@@ -434,3 +434,13 @@ class CausesTestCase(SignalsFixture):
         self.assertEqual(self.cause(out, "Дорогі моделі"), ("33%", "минулого тижня немає даних"))
         _, detail, _ = self.run_code("stats", "--detail", "agents")
         self.assertNotIn("Куди пішли токени", detail)  # a detail view shows one group
+
+
+class SameTaskTestCase(SignalsFixture):
+
+    def test_numbered_rounds_of_one_task_are_not_the_same_task(self):
+        self.assertFalse(signals.same_task("Review the login screen, round 2", "Review the login screen, round 3"))
+
+    def test_a_real_repeat_is_the_same_task(self):
+        self.assertTrue(signals.same_task("Review the login screen, round 2", "Review login screen round 2"))
+        self.assertTrue(signals.same_task("Find the cause of the crash", "Find the crash cause"))

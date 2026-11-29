@@ -96,6 +96,17 @@ def jaccard(left, right):
     return len(left & right) / len(union) if union else 0.0
 
 
+NUMBER = re.compile(r"\d+")
+
+
+def same_task(left, right):
+    """True when two `Agent` descriptions name the same task: Jaccard of their words >= SAME_TASK_JACCARD and the same
+    numbers. Numbered rounds of one task («раунд 2», «step 3») differ only in a number and are not repeats."""
+    if set(NUMBER.findall(str(left or ""))) != set(NUMBER.findall(str(right or ""))):
+        return False
+    return jaccard(left, right) >= SAME_TASK_JACCARD
+
+
 def norm_path(path):
     """A file path as one key: resolved, lowercase, forward slashes."""
     try:
@@ -459,7 +470,7 @@ def redone_events(trace, runs, reasks, calls, now):
         if not again:  # a launch counts only when it starts after the first run's tool result (not a parallel one)
             again = any(other["id"] != run["tool_use_id"] and other["type"] == kind and other["stamp"]
                         and other["stamp"] > returned and (later is None or other["stamp"] < later["stamp"])
-                        and jaccard(other["description"], task) >= SAME_TASK_JACCARD for other in trace["agents"])
+                        and same_task(other["description"], task) for other in trace["agents"])
         if again:
             events.append({"kind": "redone", "key": f"redone|{run['id']}", "stamp": run["ended"],
                            "units": run["units"], "count": 1,
@@ -483,7 +494,7 @@ def read_units(chars, weight, price):
 
 def duplicate_events(trace, runs, price, now):
     """(1) files read by 2 or more helper runs, (2) files the main chain reads after a helper that read them returned,
-    (3) an `Agent` call repeating an earlier finished one (same type, description Jaccard >= SAME_TASK_JACCARD). The
+    (3) an `Agent` call repeating an earlier finished one (same type, `same_task` descriptions). The
     units are an estimate (see the module doc of `spend.py`)."""
     events = []
     done = sorted((run for run in runs if is_finished(run, now)),
@@ -518,7 +529,7 @@ def duplicate_events(trace, runs, price, now):
             else:
                 returned = (trace["results"].get(earlier["id"]) or {}).get("stamp")
             if (earlier["type"] == call["type"] and returned and call["stamp"] and returned <= call["stamp"]
-                    and jaccard(earlier["description"], call["description"]) >= SAME_TASK_JACCARD):
+                    and same_task(earlier["description"], call["description"])):
                 again = by_call.get(call["id"])
                 events.append({"kind": "dup_launch", "key": f"launch|{call['id']}", "stamp": call["stamp"],
                                "units": again["units"] if again else 0.0, "count": 1, "detail": call["type"]})

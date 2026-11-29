@@ -11,3 +11,9 @@ The retro's line: «у spend-kit додати same_task у signals.py (:92, :462
 
 A test with numbered rounds of one task gives no repeat signal; a real repeat still gives one; tests and lint pass;
 spend-kit version bumped with its release mark.
+
+## Result
+
+`same_task` in signals.py: same word Jaccard and the same numbers; used by redone and dup_launch. Tests added. spend-kit 0.1.7.
+
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
