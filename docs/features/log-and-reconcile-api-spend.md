@@ -43,7 +43,8 @@ Each project calls with its own API key, named in the Console, and the line carr
 known per key and per project. The client reads the key from env `DEV_KIT_API_KEY`, never `ANTHROPIC_API_KEY` ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A headless `claude -p` bills `ANTHROPIC_API_KEY` if it is set").
 
 ### The weekly check reconciles per key
-The project lead of the plugin repo reads the Console's spend per key for 30 days once a week and runs
+The project lead of the plugin repo has a helper read the Console's spend per key for 30 days once a week (by
+script, read only; a sign-in page keeps its tab open and asks the owner once) and runs
 `spend-kit-api reconcile`; a key whose Console sum and log sum differ by more than 0.50 USD and 10%, a key with
 spend and no lines, or lines under a key the Console does not list, is named to the owner as spend the log
 missed (rule: `dev-kit:project-lead`, "API credit check").
@@ -58,6 +59,7 @@ missed (rule: `dev-kit:project-lead`, "API credit check").
 ## Built in
 - `plugins/spend-kit/bin/spend-kit-api`
 - `plugins/spend-kit/scripts/api_client.py`
+- `plugins/spend-kit/agents/console-reader.md`
 - `plugins/spend-kit/api-prices.json`
 - `docs/tech/api-spend.md`
 - `plugins/dev-kit/skills/manager/SKILL.md`
