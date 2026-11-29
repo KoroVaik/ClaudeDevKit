@@ -221,6 +221,22 @@ of its type; thresholds below):
   <reason>`), detail `<event> x<N> (<plugin>): <reason>`;
 - `talk <check>` (not for a subagent's file; `scripts/talk.py`): the replies to the owner that break a talk rule, one
   line per check and window, detail `<set>: <file>:<line> (<section>): x<N>; L<reply line>: <excerpt>`;
+- `owner correction` (not for a subagent's file): the owner's messages that are a re-ask (`packets.reask`, the same
+  check as the sign of `parts`; the first owner message of an `M:` or `Discuss:` session is its brief and left out;
+  messages older than the previous scan are compared with, not counted), one line per window, detail `x<N>; L<line>:
+  <his words>; ...` (the first QUOTES_MAX, each cut to QUOTE_CHARS, `|` made `/`). Recorded only, never fixed;
+and per retro project (the projects of the transcripts read; the full scan also every known retro project), from
+dev-kit's registry `<state root>/<project folder name>/sessions.json` (read as a file; state root as for `docs.json`):
+- `session without result`: a Manager (title `M:`, the old `C:` too) with status `stopped` that no record names as
+  its `predecessor` (`replaced` is a normal handoff) and whose branch (of its `worktree`, from `git worktree list`) is
+  not in `git branch --merged main`; a worktree git no longer lists, a branch `main` or no `main` is unknown and
+  skipped. Line `- <repo folder> | <name> (<id8>) | session without result | stopped, branch <b> not merged into main,
+  no successor; task: <task>`. Also a task started again: a Manager whose `task` (never the title) is that of an
+  earlier Manager without result as above (a placeholder `none`, `-`, `0`, empty, or the backlog file `BACKLOG.md`
+  never counts); it gets `... | task started again (first: <name> (<id8>)); task: <task>`, naming the first Manager
+  of that task without result. Each is recorded once: its mark (`stopped:<id>`, `repeat:<id>`) is kept in
+  the project's `state.json` key `no_result_seen` (when that state stays locked, nothing is recorded this time).
+  Routed to the project's own set. Recorded only, never fixed;
 and across transcripts:
 - `script candidate`: the same Bash command of SCRIPT_MIN_CHARS or more in SCRIPT_SESSIONS or more sessions (subagents
   count with their session).
@@ -410,6 +426,13 @@ PART_FINDINGS = ("repeated call", "failed calls", "hook refusal")  # the technic
 PACKETS_FOLDER = "packets"  # in the retro folder: the packets of `rules-kit parts`
 PACKETS_MAX = 20  # the packets one `parts` run writes at most (each costs one part reader); a re-ask packet is not counted
 REASK_SIGN = "owner correction"  # the general sign of an owner's re-ask (packets.GENERAL): its packets are always written
+QUOTES_MAX = 3  # the owner's messages an `owner correction` line quotes
+QUOTE_CHARS = 80  # each cut to this many characters
+NO_RESULT_KIND = "session without result"
+SESSIONS_FILE = "sessions.json"  # dev-kit's registry of the Managers in its project state folder (read as a file)
+MAIN_BRANCH = "main"  # the branch a Manager's work is merged into
+TASK_PLACEHOLDERS = {"", "none", "-", "0"}  # registry tasks that name no task: never a repeat
+NO_RESULT_SEEN ="no_result_seen"  # the project state key: the `stopped:<id>` and `repeat:<id>` marks already recorded
 WAITING_TOOLS = {"AskUserQuestion"}
 OWN_COMMAND = ("dev-kit-", "rules-kit", "spend-kit")  # the plugins' own commands, run by rules at fixed moments (the Lead's checks)
 SCRIPT_MIN_CHARS = 30  # shorter Bash commands (git status, ls) are not worth a script
@@ -946,6 +969,7 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
     title = ""
     last_result_time = None
     entries = []
+    owner = []  # (line, text, fresh) of each owner message, for the `owner correction` check
     results_seen = set()  # tool_use ids whose result was counted: a transcript may hold the same block twice
     for index, raw in enumerate(lines):
         try:
@@ -969,6 +993,8 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
         message = entry.get("message") or {}
         content = message.get("content")
         fresh = not (since and stamp and stamp < since)
+        if kind == "user" and parts.prompt_kind(entry) == "owner":
+            owner.append((number, parts.text_of(content), fresh))
         if not isinstance(content, list):
             content = []
         if kind == "assistant":
@@ -1028,6 +1054,7 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
         "error_tools": error_tools, "slow": slow, "pauses": pauses, "bash": bash, "app": app, "version": version,
         "first_line_of": first_line_of, "error_lines": error_lines, "refusals": refusals,
         "parts": parts.split(entries, hooks=hooks), "talk": talk.check_entries(entries, at_start),
+        "owner": owner, "at_start": at_start,
     }
 
 
@@ -1041,7 +1068,128 @@ def merge(a, b):
         "app": a["app"] + b["app"], "version": max(filter(None, (a["version"], b["version"])), default=None),
         "first_line_of": {**b["first_line_of"], **a["first_line_of"]}, "error_lines": a["error_lines"] + b["error_lines"],
         "refusals": a["refusals"] + b["refusals"], "parts": a["parts"] + b["parts"], "talk": a["talk"] + b["talk"],
+        "owner": a["owner"] + b["owner"], "at_start": a["at_start"],
     }
+
+
+def corrections(result, skip_first):
+    """The owner messages of a window that are a re-ask (`packets.reask`, the same check as the sign `owner
+    correction` of `parts`), `(line, text)` each. `skip_first`: the first owner message of the file is another
+    session's brief (an `M:` or `Discuss:` session). Messages a resumed session copied (older than the last scan) are
+    compared with, never counted."""
+    owner = result.get("owner", [])
+    first = owner[0][0] if owner and result.get("at_start") else None
+    found, before = [], []
+    for number, text, fresh in owner:
+        if skip_first and number == first:
+            continue
+        clean = talk.cleaned(text)
+        if fresh and packets.reask(clean, before[-packets.REPEAT_LOOKBACK:]) is not None:
+            found.append((number, text))
+        before.append(clean)
+    return found
+
+
+def correction_detail(found):
+    """`x<N>; L<line>: <words>; ...`: the count and the first QUOTES_MAX messages, each cut to QUOTE_CHARS."""
+    quotes = []
+    for number, text in found[:QUOTES_MAX]:
+        words = " ".join(str(text).split()).replace("|", "/")
+        quotes.append(f"L{number}: {words if len(words) <= QUOTE_CHARS else words[:QUOTE_CHARS - 3] + '...'}")
+    return f"x{len(found)}; " + "; ".join(quotes)
+
+
+def state_root():
+    """dev-kit's state root (env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`)."""
+    return Path(os.environ[STATE_ENV]) if os.environ.get(STATE_ENV) else Path.home() / ".claude" / "dev-kit"
+
+
+def path_key(path):
+    return subscriptions.fold(str(path).replace("\\", "/").rstrip("/"))
+
+
+def worktree_branches(root):
+    """Each worktree git knows of the repository (a deleted but not pruned one too) -> its branch, or None when git
+    fails."""
+    code, text = fixes.git(root, "worktree", "list", "--porcelain")
+    if code != 0:
+        return None
+    found, path = {}, None
+    for line in text.splitlines():
+        if line.startswith("worktree "):
+            path = line[len("worktree "):].strip()
+        elif line.startswith("branch refs/heads/") and path:
+            found[path_key(path)] = line[len("branch refs/heads/"):].strip()
+    return found
+
+
+def merged_branches(root):
+    """The branches merged into MAIN_BRANCH, or None when git fails (no such branch)."""
+    code, text = fixes.git(root, "branch", "--merged", MAIN_BRANCH, "--format=%(refname:short)")
+    return {line.strip() for line in text.splitlines() if line.strip()} if code == 0 else None
+
+
+def no_result_records(project):
+    """`(mark, line)` of each `session without result` of a retro project not recorded before (module doc, Kinds)."""
+    try:
+        records = json.loads((state_root() / project.folder / SESSIONS_FILE).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return []
+    if not isinstance(records, list):
+        return []
+    managers = [record for record in records if isinstance(record, dict) and isinstance(record.get("id"), str)
+                and str(record.get("name") or "").startswith(session_titles.MANAGER_PREFIXES)]
+    seen = set(load_project(retro_dir() / project.folder).get(NO_RESULT_SEEN) or [])
+    successors = {record.get("predecessor") for record in records if isinstance(record, dict)}
+
+    def label(record):
+        return f"{' '.join(str(record.get('name')).split())} ({record['id'][:8]})"
+
+    found = []
+    failed = {}  # task -> the first Manager of it that ended without result
+    branches = merged = None
+    for record in managers:
+        task = task_key(record.get("task"))
+        if task and task in failed:
+            mark = f"repeat:{record['id']}"
+            if mark not in seen:
+                found.append((mark, f"- {project.name} | {label(record)} | {NO_RESULT_KIND} | task started again "
+                                    f"(first: {label(failed[task])}); task: {short(task)}"))
+        if record.get("status") != "stopped" or record["id"] in successors:
+            continue
+        if branches is None:
+            branches, merged = worktree_branches(project.root) or {}, merged_branches(project.root)
+        branch = branches.get(path_key(record.get("worktree") or ""))
+        if not branch or branch == MAIN_BRANCH or merged is None or branch in merged:
+            continue  # a gone worktree or branch is unknown: skipped
+        if task:
+            failed.setdefault(task, record)
+        mark = f"stopped:{record['id']}"
+        if mark not in seen:
+            found.append((mark, f"- {project.name} | {label(record)} | {NO_RESULT_KIND} | stopped, branch {branch} "
+                                f"not merged into {MAIN_BRANCH}, no successor; task: {short(record.get('task') or '-')}"))
+    return found
+
+
+def task_key(task):
+    """A registry `task` as one line, or '' for a placeholder (TASK_PLACEHOLDERS) or the backlog file: many Managers
+    share those, so they mark no repeat."""
+    text = " ".join(str(task or "").split())
+    if text.lower() in TASK_PLACEHOLDERS or text.replace("\\", "/").rsplit("/", 1)[-1].lower() == "backlog.md":
+        return ""
+    return text
+
+
+def record_no_result(project, found):
+    """Store the marks of `found` in the project state; False (record nothing now) when its lock stays taken."""
+    folder = retro_dir() / project.folder
+    with project_lock(folder) as held:
+        if not held:
+            return False
+        data = load_project(folder)
+        data[NO_RESULT_SEEN] = sorted(set(data.get(NO_RESULT_SEEN) or []) | {mark for mark, _ in found})
+        save_project(folder, data)
+    return True
 
 
 def findings_of(result, with_lines=False):
@@ -1292,7 +1440,11 @@ def scan_locked(folder, days, force, out, transcript):
                 target = own if unknown_hook else parts.target(part, registry, own)
                 line += f" | part: {part.label()} | sets: {', '.join(parts.candidates(part, registry, own))}"
                 route_to(project, session, line, target)
-        hits = [hit for hit in result["talk"] if not (
+        found = [] if sub else corrections(
+            result, titles.get((project, session), "").strip().startswith(talk.STARTED_BY_SESSION))
+        if found:
+            route(project, session, f"- {project} | {label} | {REASK_SIGN} | {correction_detail(found)}")
+        hits =[hit for hit in result["talk"] if not (
             hit["first_prompt"] and titles.get((project, session), "").startswith(talk.STARTED_BY_SESSION))]
         if hits and not sub:
             refs = refs or talk.rule_refs(registry)
@@ -1317,6 +1469,18 @@ def scan_locked(folder, days, force, out, transcript):
                     routed[next(iter(owners))].append(line)
                 elif plugin and owners:  # spread over several projects, one of them a retro project
                     routed[own_set(plugin)].append(line)
+    checked = {home.folder: home for home in homes.values() if home}  # the Managers of these projects (module doc)
+    if not transcript:
+        for path in known_root_paths():
+            home = mapper.project_of_cwd(str(path))
+            if home:
+                checked.setdefault(home.folder, home)
+    for home in checked.values():
+        found = no_result_records(home)
+        if found and record_no_result(home, found):
+            for _, line in found:
+                out_lines.append(line)
+                routed[own_set(home)].append(line)
     spend_lines, table = spend_kit_findings(transcript)
     for entry in spend_lines:  # the token findings (long session, opus coder, token spend and waste), see spend-kit
         if str(entry.get("title") or "").strip().startswith(SKIP_TITLES):
@@ -1714,9 +1878,8 @@ def docs_may_run(project):
     """Whether dev-kit's weekly docs session may still run: its `docs.json` (read as a file, never through an import;
     dev-kit's state folder of the project, env DEV_KIT_STATE_DIR else `~/.claude/dev-kit`) has `docs_started` younger
     than START_GUARD_HOURS and newer than `docs_done`. The retro session never starts beside it."""
-    root = Path(os.environ[STATE_ENV]) if os.environ.get(STATE_ENV) else Path.home() / ".claude" / "dev-kit"
     try:
-        docs = json.loads((root / project.folder / "docs.json").read_text(encoding="utf-8-sig"))
+        docs = json.loads((state_root() / project.folder / "docs.json").read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return False
     if not isinstance(docs, dict):

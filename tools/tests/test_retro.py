@@ -101,6 +101,7 @@ class RetroFixture(unittest.TestCase):
                                                subscriptions.PLUGINS_ENV: str(tmp / "plugins"),  # no plugin sets
                                                subscriptions.GLOBAL_ENV: str(tmp / "global"),  # never the real `~/.claude`
                                                retro.NO_START_ENV: "1",
+                                               retro.STATE_ENV: str(tmp / "devkit"),  # never the real dev-kit registry
                                                SPEND_DIR_ENV: str(tmp / "spend"),
                                                "DEV_KIT_USAGE_LOG": str(tmp / "usage")})
         patcher.start()
@@ -1582,6 +1583,68 @@ class LimitSpendTestCase(RetroFixture):
             self.run_cmd("weekly", "--start")  # RULES_KIT_NO_START=1 of setUp
         spawn.assert_not_called()
         self.assertIn("weekly_started", self.global_state())
+
+
+def owner_says(text, stamp="2026-11-19T10:00:00Z"):
+    return {"type": "user", "timestamp": stamp, "origin": {"kind": "human"}, "message": {"content": text}}
+
+
+class SessionRecordsTestCase(RetroFixture):
+    """The scan's records of the owner's corrections and of Managers that ended without a result."""
+
+    # protects: Flow
+    def test_owner_corrections_are_recorded_with_his_words_and_a_managers_brief_is_left_out(self):
+        self.write("proj/abcdef1234.jsonl", [{"type": "custom-title", "customTitle": "M: Task"},
+                                             owner_says("Do the task, check it!!!"),  # the brief: never a re-ask
+                                             owner_says("add a button"),
+                                             owner_says("не так, я ж казав | ще кнопку")])
+        self.run_cmd("scan", "--transcript", str(self.projects / "proj" / "abcdef1234.jsonl"))
+        text = self.new_text()
+        self.assertIn("- proj | M: Task (abcdef12) | owner correction | x1; L4: не так, я ж казав / ще кнопку\n", text)
+        self.assertEqual(text.count("owner correction"), 1)
+
+    def managers(self):
+        """A repo with worktrees: `c/open` has an unmerged commit, `c/merged` is in main; the registry of its Managers."""
+        open_tree, merged_tree = self.tmp / "w-open", self.tmp / "w-merged"
+        git(self.repo, "worktree", "add", "-q", "-b", "c/open", str(open_tree))
+        git(open_tree, "commit", "-q", "--allow-empty", "-m", "work")
+        git(self.repo, "worktree", "add", "-q", "-b", "c/merged", str(merged_tree))
+        record = {"parent": None, "predecessor": None, "status": "stopped", "task": "plans/a.md"}
+        records = [
+            {**record, "id": "aaaa1111x", "name": "M: open", "worktree": str(open_tree)},  # counted
+            {**record, "id": "bbbb2222x", "name": "M: merged", "worktree": str(merged_tree), "task": "plans/b.md"},
+            {**record, "id": "cccc3333x", "name": "M: gone", "worktree": str(self.tmp / "gone"), "task": "plans/c.md"},
+            {**record, "id": "dddd4444x", "name": "M: handed", "worktree": str(open_tree), "status": "replaced",
+             "task": "plans/d.md"},
+            {**record, "id": "eeee5555x", "name": "M: next", "worktree": str(open_tree), "status": "active",
+             "task": "plans/d.md", "predecessor": "dddd4444x"},  # a handoff: no repeat, the old one has a successor
+            {**record, "id": "ffff6666x", "name": "M: again", "worktree": str(merged_tree), "status": "done"},  # repeat of a.md
+            {**record, "id": "gggg7777x", "name": "L: lead", "worktree": str(open_tree)},  # not a Manager
+            {**record, "id": "hhhh8888x", "name": "M: b again", "worktree": str(merged_tree), "status": "done",
+             "task": "plans/b.md"},  # the first b.md one was merged: a later one is no repeat
+            {**record, "id": "iiii9999x", "name": "M: no task", "worktree": str(open_tree), "task": "none"},
+            {**record, "id": "jjjj0000x", "name": "M: no task 2", "worktree": str(merged_tree), "status": "done",
+             "task": "none"},  # a placeholder task is never a repeat
+        ]
+        retro.write_json(self.tmp / "devkit" / folder_naming.folder_name(self.repo) / retro.SESSIONS_FILE, records)
+        retro.write_json(self.pfolder / "state.json", {"root": str(self.repo)})  # a known retro project
+
+    # protects: Rule
+    def test_a_stopped_manager_without_merge_or_successor_and_a_repeated_task_are_recorded_once(self):
+        self.managers()
+        self.run_cmd("scan")
+        lines = sorted(line for line in self.new_text().splitlines() if retro.NO_RESULT_KIND in line)
+        self.assertEqual(lines, [
+            "- repo | M: again (ffff6666) | session without result | task started again (first: M: open (aaaa1111)); "
+            "task: plans/a.md",
+            "- repo | M: no task (iiii9999) | session without result | stopped, branch c/open not merged into main, "
+            "no successor; task: none",
+            "- repo | M: open (aaaa1111) | session without result | stopped, branch c/open not merged into main, "
+            "no successor; task: plans/a.md",
+        ])
+        before = self.new_text()
+        self.run_cmd("scan", "--force")
+        self.assertEqual(self.new_text(), before)  # the marks in the project state: never again
 
 
 if __name__ == "__main__":

@@ -9,6 +9,10 @@ problems. It reads the transcripts and uses no model.
     spend-kit stats [--detail projects|tasks|agents|skills] [--week -1] [--json]
                                                   where the current weekly limit went, as a chat table (see Stats);
                                                   --json: the same numbers as one JSON object (see Stats, JSON)
+    spend-kit stats --days N [--project NAME] [--compare] [--json]
+                                                  one project's share of the weekly limit over the last N days, per helper
+                                                  and skill, with --compare against the N days before (see Stats, Project
+                                                  and period)
     spend-kit critical [--days N]                 scan if not yet scanned today, then print the critical token problems
     spend-kit calibrate                           refit the weekly limit from the status line log and print the result
     spend-kit scan [--force] [--days N]           the scan of every transcript (once a day without --force)
@@ -247,6 +251,31 @@ true for an archived week (`--week` below 0); every list is largest first, in fu
 `causes` is null for a week archived before the signals, `before` the same cause's share in the week before this one
 (null when that week is not archived or has no causes); a window with no units has empty lists and null `causes`.
 `current` is the current window of the status line log (its per cent is null when no reading of it exists yet).
+
+Project and period (`stats --days N [--project NAME] [--compare] [--json]`, for a reader such as the rules plugin's retro
+that asks what one project spent): `--days` replaces the weekly window with the last N days up to now (N above 0, may
+be a fraction); `--project` keeps only the transcripts of the project of that name, as the Проєкти group names it (a
+worktree counts to its repository; case ignored; no such project: no units); without it every project counts.
+`--project` and `--compare` need `--days`; `--days` has no `--week` or `--detail`. Nothing of the weekly table is shown:
+the output is the share of the weekly limit, always units over the limit in units (there is no status line per cent for
+such a window, so it is an estimate), then the helpers (`type · Model`: share, runs, units per run) and the skills
+(share, launches that have units in the window, units; roughly, as above) of that window, each largest first, and
+`Найбільше`: the helper or skill with the most units. With `--compare` the same numbers for the N days before (window
+[now - 2N, now - N)) follow, and a helper whose units per run are above the previous period's is marked `зросло` (a helper
+not in the previous period has `раніше не було`). The previous period reaches only as far as the transcripts do: Claude
+deletes them after about 30 days, so N above about 15 days (two windows in 30) has a thin or empty previous period (an
+empty one prints `витрат не знайдено`); the per-session spend files `sessions/<id>.json` last SESSIONS_KEPT_DAYS (60) days
+but hold no per-skill or per-helper-run split, so they do not extend it. `--json`:
+
+    {"v": 1, "project": "Alpha" or null, "days": 7.0, "compare": true, "start": "<UTC ISO>", "end": "<UTC ISO>",
+     "limit_units": 690000000, "units": 120000000, "share": 17.4,
+     "helpers": [{"type": "coder", "model": "Opus", "units": 60000000, "share": 8.7, "runs": 3, "per_run": 20000000,
+                  "before": {"units": 15000000, "runs": 1, "per_run": 15000000} or null, "grew": true}],
+     "skills": [{"name": "fix-bug", "units": 40000000, "share": 5.8, "runs": 2}],
+     "biggest": {"kind": "helper" or "skill", "name": "coder · Opus", "units": 60000000, "share": 8.7} or null,
+     "previous": {"start": "<UTC ISO>", "end": "<UTC ISO>", "units": 90000000, "share": 13.0} or null}
+
+(`before` and `previous` are null without `--compare`; `grew` is false then. Shares are per cent of the weekly limit.)
 
 Exit codes: 0 done, 1 busy (calibrate), 2 bad arguments, no session or no archived week.
 """
@@ -1732,35 +1761,44 @@ def window_events(path, start, end, causes, counts):
     counts["duplicates"] += sum(cases for units, cases in duplicates.values() if percent(units, limit) >= NOTE_WASTE_PCT)
 
 
-def collect(start, end, root=None):
+def collect(start, end, root=None, project=None):
     """Where the units of the window [start, end) went, over ALL transcripts under `root` (subagents included, a message
-    id once, the scan's weights): `{"units", "projects", "tasks", "agents", "skills", "causes", "counts"}`.
+    id once, the scan's weights): `{"units", "projects", "tasks", "agents", "skills", "skill_runs", "causes",
+    "counts"}`. `project`: only the transcripts of the project of that name (`repo_name`, case ignored).
 
     projects/tasks/skills map a name to units; agents map `type · Model` to `{"units", "runs", "usual"}` (a run is one
-    subagent file with units in the window, usual the median units per run). A subagent's units go to its parent
+    subagent file with units in the window, usual the median units per run); `skill_runs` maps a skill to the number of
+    its launches that have units in the window. A subagent's units go to its parent
     session's task. `causes` maps each of CAUSES to units and `counts` each of COUNTS to a number (the signals of the
     module doc, Waste signals; the causes may overlap). See the module doc, Stats."""
     root = root or projects_dir()
+    wanted = project.casefold() if project else None
     state_titles = load_state(spend_dir.data_dir()).get("titles", {})
     first = start.timestamp()
     seen = set()
     seen_causes = set()
     causes, counts = Counter(), Counter()
     projects, sessions, skills = Counter(), Counter(), Counter()  # sessions: (project folder, session) -> units
+    skill_runs = Counter()
     titles = {}
     runs = defaultdict(list)  # (type, Model) -> units per run
     for path, mtime in sorted(transcripts(root)):
         if mtime < first:
             continue
         folder, session, sub = session_label(path, root)
+        if wanted and repo_name(folder).casefold() != wanted:
+            continue
         total, models = 0.0, Counter()
-        skill = None
+        skill, skill_counted = None, False
         for event in stats_events(path, main=not sub):
             if event[0] == "title":
                 titles[(folder, session)] = event[1]
             elif event[0] == "owner":
                 skill = skill_name(event[1]) if event[1] and event[1].lstrip("/") not in BUILTIN_COMMANDS else None
+                skill_counted = False
             elif event[0] == "skill":
+                if skill_name(event[1]) != skill:  # the same skill again inside its own launch is one run
+                    skill_counted = False
                 skill = skill_name(event[1])
             else:
                 _, stamp, mid, units, model = event
@@ -1772,6 +1810,9 @@ def collect(start, end, root=None):
                 models[model_name(model)] += units
                 if skill and not sub:
                     skills[skill] += units
+                    if not skill_counted:
+                        skill_counted = True
+                        skill_runs[skill] += 1
         large, cold = cause_units(path, start, end, seen_causes)
         causes["large context"] += large
         causes["cold restarts"] += cold
@@ -1793,7 +1834,7 @@ def collect(start, end, root=None):
     agents = {f"{kind} · {model}": {"units": sum(values), "runs": len(values), "usual": median(values)}
               for (kind, model), values in runs.items()}
     return {"units": sum(projects.values()), "projects": dict(projects), "tasks": dict(tasks), "agents": agents,
-            "skills": dict(skills), "causes": {name: causes[name] for name in CAUSES},
+            "skills": dict(skills), "skill_runs": dict(skill_runs), "causes": {name: causes[name] for name in CAUSES},
             "counts": {name: counts[name] for name in COUNTS}}
 
 
@@ -2038,10 +2079,129 @@ def json_report(data, start, end, pct, limit, before, current, closed):
                         "pct": current_pct if current_pct else None}}
 
 
-def stats(detail=None, week=0, out=None, err=None, as_json=False):
+def project_window(project, start, end, limit):
+    """What one project (None: every project) spent in [start, end): units, the share of the weekly limit, its helpers
+    (`type · Model` -> units, runs, units per run) and its skills (name -> units, launches)."""
+    data = collect(start, end, project=project)
+    helpers = {}
+    for key, row in data["agents"].items():
+        if row["units"] > 0:
+            kind, _, model = key.partition(" · ")
+            runs = int(row["runs"])
+            helpers[key] = {"type": kind, "model": model, "units": row["units"], "runs": runs,
+                            "per_run": row["units"] / max(runs, 1)}
+    skills = {name: {"units": units, "runs": int(data.get("skill_runs", {}).get(name, 0))}
+              for name, units in data["skills"].items() if units > 0}
+    name = next(iter(data["projects"]), project) if project else None
+    return {"project": name, "start": start, "end": end, "units": data["units"],
+            "share": percent(data["units"], limit), "helpers": helpers, "skills": skills}
+
+
+def project_report(project, days, compare, now=None):
+    """The numbers of `stats --days N [--project NAME] [--compare]`: the last `days` days up to now (and, with `compare`,
+    the `days` days before them, as far as the transcripts reach), as a dict `{"project", "days", "start", "end",
+    "limit_units", "units", "share", "helpers", "skills", "biggest", "previous"}`. `share` is of the weekly limit (units
+    over the limit in units). `helpers` is largest first, each with `before` (the same helper in the previous period, or
+    None) and `grew` (its units per run are above `before`'s); `skills` the same without those; `biggest` the helper or
+    skill with the most units; `previous` the previous period's `start`, `end`, `units` and `share` (None without
+    `compare`)."""
+    now = now or now_utc()
+    limit = weekly_limit()[0]
+    span = datetime.timedelta(days=days)
+    current = project_window(project, now - span, now, limit)
+    before = project_window(project, now - 2 * span, now - span, limit) if compare else None
+    helpers = []
+    for row in sorted(current["helpers"].values(), key=lambda row: -row["units"]):
+        was = before["helpers"].get(f"{row['type']} · {row['model']}") if before else None
+        helpers.append({**row, "share": percent(row["units"], limit), "before": was,
+                        "grew": bool(was and was["per_run"] > 0 and row["per_run"] > was["per_run"])})
+    skills = [{"name": name, **row, "share": percent(row["units"], limit)}
+              for name, row in sorted(current["skills"].items(), key=lambda item: -item[1]["units"])]
+    candidates = [{"kind": "helper", "name": f"{row['type']} · {row['model']}", "units": row["units"],
+                   "share": row["share"]} for row in helpers]
+    candidates += [{"kind": "skill", "name": row["name"], "units": row["units"], "share": row["share"]}
+                   for row in skills]
+    previous = None
+    if before:
+        previous = {key: before[key] for key in ("start", "end", "units", "share")}
+    return {"project": current["project"] or project, "days": days, "start": current["start"], "end": current["end"],
+            "limit_units": limit, "units": current["units"], "share": current["share"], "helpers": helpers,
+            "skills": skills, "biggest": max(candidates, key=lambda row: row["units"], default=None),
+            "previous": previous}
+
+
+def days_text(days):
+    return f"{days:g} дн."
+
+
+def project_lines(report, compare):
+    """The chat text of `project_report`: the share of the weekly limit, with the previous period's when compared, the
+    biggest consumer, then the helpers (runs, units per run, `зросло` when it grew) and the skills."""
+    def span(start, end):
+        return f"{start.astimezone():%d.%m} - {end.astimezone():%d.%m}"
+
+    who = f"Проєкт {report['project']}" if report["project"] else "Усі проєкти"
+    lines = [f"{who}, останні {days_text(report['days'])} ({span(report['start'], report['end'])}): "
+             f"~{pct_text(report['share'])} тижневого ліміту ({amount(report['units'])} одиниць, обчислено з одиниць і "
+             "ліміту)"]
+    if compare:
+        before = report["previous"]
+        if before["units"]:
+            lines.append(f"Попередні {days_text(report['days'])} ({span(before['start'], before['end'])}): "
+                         f"~{pct_text(before['share'])} ({amount(before['units'])} одиниць)")
+        else:
+            lines.append(f"Попередні {days_text(report['days'])}: витрат не знайдено (транскрипти зберігаються "
+                         "недовго)")
+    if not report["units"]:
+        return lines + ["", "Витрат за цей період не знайдено."]
+    if report["biggest"]:
+        biggest = report["biggest"]
+        lines.append(f"Найбільше: {biggest['name']} ({'помічник' if biggest['kind'] == 'helper' else 'скіл'}), "
+                     f"{pct_text(biggest['share'])} ({amount(biggest['units'])} одиниць)")
+    if report["helpers"]:
+        lines += ["", "Помічники"]
+        for row in report["helpers"]:
+            extra = f"{runs_text(row['runs'])}, {amount(row['per_run'])} на запуск"
+            if compare:
+                was = row["before"]
+                extra += f"; було {amount(was['per_run'])}" if was else "; раніше не було"
+                extra += ", зросло" if row["grew"] else ""
+            lines.append(f"  {row['type']} · {row['model']}   {pct_text(row['share'])}  ({extra})")
+    if report["skills"]:
+        lines += ["", "Скіли (приблизно)"]
+        for row in report["skills"]:
+            lines.append(f"  {row['name']}   {pct_text(row['share'])}  ({runs_text(row['runs'])}, "
+                         f"{amount(row['units'])} одиниць)")
+    return lines
+
+
+def project_json(report, compare):
+    """The `stats --days --json` object (module doc, Stats, Project and period): shares in per cent of the weekly limit."""
+    def helper(row):
+        was = row["before"]
+        return {"type": row["type"], "model": row["model"], "units": round(row["units"]), "share": round(row["share"], 3),
+                "runs": row["runs"], "per_run": round(row["per_run"]),
+                "before": {"units": round(was["units"]), "runs": was["runs"], "per_run": round(was["per_run"])}
+                if was else None, "grew": row["grew"]}
+
+    previous = report["previous"]
+    return {"v": 1, "project": report["project"], "days": report["days"], "compare": compare,
+            "start": stamp_text(report["start"]), "end": stamp_text(report["end"]), "limit_units": round(report["limit_units"]),
+            "units": round(report["units"]), "share": round(report["share"], 3),
+            "helpers": [helper(row) for row in report["helpers"]],
+            "skills": [{"name": row["name"], "units": round(row["units"]), "share": round(row["share"], 3),
+                        "runs": row["runs"]} for row in report["skills"]],
+            "biggest": {**report["biggest"], "units": round(report["biggest"]["units"]),
+                        "share": round(report["biggest"]["share"], 3)} if report["biggest"] else None,
+            "previous": {"start": stamp_text(previous["start"]), "end": stamp_text(previous["end"]),
+                         "units": round(previous["units"]), "share": round(previous["share"], 3)} if previous else None}
+
+
+def stats(detail=None, week=0, out=None, err=None, as_json=False, project=None, days=None, compare=False):
     """Print where the weekly limit went (the current window, or an archived one with `week` -1, -2, ...); first writes
     the archive lines of the closed windows that are missing. `as_json`: the JSON object of the module doc instead of the
-    table. Exit code 2 when the archived week is not there."""
+    table. Exit code 2 when the archived week is not there. `days` (with `project`, `compare`): instead the report of
+    the last `days` days of one project, see `project_report`."""
     out, err = out or sys.stdout, err or sys.stderr
     folder = spend_dir.data_dir()
     migrate_state(folder)
@@ -2050,6 +2210,13 @@ def stats(detail=None, week=0, out=None, err=None, as_json=False):
         archive_previous(now)
     except OSError as problem:
         print(f"the weekly archive was not written: {problem}", file=err)
+    if days is not None:
+        report = project_report(project, days, compare, now)
+        if as_json:
+            print(json.dumps(project_json(report, compare), ensure_ascii=False), file=out)
+        else:
+            print("\n".join(project_lines(report, compare)), file=out)
+        return 0
     limit = weekly_limit()[0]
     current = current_window(read_log(), now)
     if week < 0:
@@ -2151,6 +2318,9 @@ def main(argv=None):
     shown.add_argument("--detail", choices=("projects", "tasks", "agents", "skills"))
     shown.add_argument("--week", type=int, default=0)
     shown.add_argument("--json", action="store_true")
+    shown.add_argument("--project")
+    shown.add_argument("--days", type=float)
+    shown.add_argument("--compare", action="store_true")
     sub.add_parser("experiments").add_argument("--json", action="store_true")
     experiment = sub.add_parser("experiment").add_subparsers(dest="action", required=True)
     following = experiment.add_parser("next")
@@ -2183,7 +2353,12 @@ def main(argv=None):
             parser.error("--week is 0 (this week) or negative: -1 is the last archived week")
         if args.json and args.detail:
             parser.error("--json has no --detail: it always has every group in full")
-        return stats(args.detail, args.week, as_json=args.json)
+        if (args.project or args.compare) and args.days is None:
+            parser.error("--project and --compare need --days N")
+        if args.days is not None and (args.days <= 0 or args.week or args.detail):
+            parser.error("--days is above 0 and has no --week or --detail")
+        return stats(args.detail, args.week, as_json=args.json, project=args.project, days=args.days,
+                     compare=args.compare)
     if args.command == "critical":
         return critical(days=args.days)
     if args.command == "findings":

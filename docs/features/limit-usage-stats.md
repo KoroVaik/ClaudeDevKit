@@ -33,6 +33,24 @@ asked group in full instead of the top 5: e.g. every subagent type with its mode
 usual units per run. Same data, no new tracking. The retro does not need it: it already gets spend-kit's
 `table` (sessions, subagent types and models) with its findings.
 
+### One project over the last N days, with a comparison
+For the retro (and any Lead asked «що з'їв проєкт X за N днів»): `spend-kit stats --days N [--project NAME] [--compare]
+[--json]`.
+- `--days N` replaces the weekly window with the last N days up to now; `--project NAME` keeps one project (the name the
+  Проєкти group shows; a worktree counts to its repository). Without `--project` every project counts. `--project` and
+  `--compare` need `--days`; the view has no `--week` or `--detail`.
+- Shown: the project's share of the weekly limit for that period (always units over the limit in units, so an estimate),
+  its helpers (subagent type and model: share, runs, units per run), its skills (share, launches, units; roughly) and the
+  biggest consumer (the helper or skill with the most units). `--json` gives the same as numbers.
+- `--compare` adds the same numbers for the N days before and marks every helper whose units per run grew against that
+  period (`зросло`); a helper that was not there before is shown as new, not as grown.
+- Limit of the previous period: it is counted from the transcripts, which Claude deletes after about 30 days, so a
+  previous period (days N to 2N back) is complete only when 2N is up to about 30 days; further back it is thin or empty
+  and says so. The per-session spend files `sessions/<id>.json` last 60 days but hold no per-helper-run or per-skill
+  split, so they do not extend it.
+- A run of a helper is one subagent file with units in the period; a skill launch is one `/command` or Skill call that
+  has units in the period. Cost per run is the mean (units over runs).
+
 ### Not done: week-over-week jumps in the retro
 A retro finding «a task's or agent's share jumped versus last week» was dropped (owner «Ок», 2026-11-25): a
 weekly share grows with the amount of work too, so the retro would chase noise; spend-kit already flags
@@ -54,6 +72,8 @@ and no `stats` run within 21 days after it is lost.
 - After a weekly reset, the past week's totals stay readable after its transcripts are deleted.
 - Skills are labelled «приблизно».
 - Asked «покажи детальніше по агентах», the Lead lists every subagent type and model with share, runs and usual units per run.
+- `stats --days N --project NAME --compare` prints that project's share of the weekly limit for the last N days, its
+  helpers and skills with runs, cost per run with the grown helpers marked against the N days before, and the biggest consumer.
 
 ## Approved design
 Mockup (the chat reply; numbers are made up):

@@ -237,6 +237,80 @@ class StatsFixture(SpendFixture):
         self.assertEqual({cause["before"] for cause in report["causes"]}, {0.0})  # the week before has units, no causes
         self.assertEqual(len((self.data / "weekly.jsonl").read_text(encoding="utf-8").splitlines()), 3)
 
+    # protects: Flow
+    def test_stats_days_with_a_project_gives_its_share_of_the_weekly_limit_per_helper_and_skill(self):
+        self.week()  # Alpha 60M units in the window, Beta 40M; no status line log: the seed limit of 690M units
+        code, out, _ = self.run_code("stats", "--days", "7", "--project", "alpha", "--json")
+        self.assertEqual(code, 0)
+        report = json.loads(out)
+        self.assertEqual((report["project"], report["days"], report["units"], report["compare"]),
+                         ("Alpha", 7.0, 60_000_000, False))
+        self.assertEqual(report["end"], "2026-11-25T12:00:00Z")
+        self.assertAlmostEqual(report["share"], 60 * 100 / 690, places=3)
+        self.assertEqual([(row["type"], row["model"], row["units"], row["runs"], row["per_run"], row["before"], row["grew"])
+                          for row in report["helpers"]],
+                         [("coder", "Opus", 15_000_000, 1, 15_000_000, None, False),
+                          ("coder", "Sonnet", 10_000_000, 1, 10_000_000, None, False),
+                          ("reviewer", "Sonnet", 5_000_000, 1, 5_000_000, None, False)])
+        self.assertEqual([(row["name"], row["units"], row["runs"]) for row in report["skills"]],
+                         [("fix-bug", 10_000_000, 1), ("new-feature", 5_000_000, 1)])
+        self.assertEqual(report["biggest"]["name"], "coder · Opus")
+        self.assertEqual((report["biggest"]["kind"], report["biggest"]["units"]), ("helper", 15_000_000))
+        self.assertIsNone(report["previous"])
+        _, text, _ = self.run_code("stats", "--days", "7", "--project", "Alpha")
+        self.assertIn("Проєкт Alpha, останні 7 дн.", text.splitlines()[0])
+        self.assertIn("~8.7% тижневого ліміту", text.splitlines()[0])
+        self.assertIn("Найбільше: coder · Opus (помічник)", text)
+        everyone = json.loads(self.run_code("stats", "--days", "7", "--json")[1])  # no --project: every project
+        self.assertEqual((everyone["project"], everyone["units"]), (None, 100_000_000))
+
+    # protects: Flow
+    def test_compare_gives_the_previous_period_and_marks_the_helpers_whose_cost_per_run_grew(self):
+        self.agent("sess1", "agent-a", "dev-kit:coder", message("a1", 4, "2026-11-24T09:00:00Z"))  # 20M in one run
+        self.agent("sess1", "agent-b", "dev-kit:reviewer", message("b1", 1, "2026-11-24T09:10:00Z"))  # 5M
+        self.agent("sess1", "agent-n", "dev-kit:investigator", message("n1", 1, "2026-11-24T09:20:00Z"))
+        self.agent("sess0", "agent-c", "dev-kit:coder", message("c1", 1, "2026-11-14T09:00:00Z"))  # two runs of 5M
+        self.agent("sess0", "agent-d", "dev-kit:coder", message("d1", 1, "2026-11-14T09:05:00Z"))
+        self.agent("sess0", "agent-e", "dev-kit:reviewer", message("e1", 2, "2026-11-14T09:10:00Z"))  # 10M: got cheaper
+        self.write(f"{BETA_TREE}/sess2.jsonl", [message("z1", 9, "2026-11-14T09:00:00Z")])  # another project
+        report = json.loads(self.run_code("stats", "--days", "7", "--project", "Alpha", "--compare", "--json")[1])
+        self.assertTrue(report["compare"])
+        self.assertEqual({row["type"]: (row["grew"], row["before"] and row["before"]["per_run"])
+                          for row in report["helpers"]},
+                         {"coder": (True, 5_000_000), "reviewer": (False, 10_000_000), "investigator": (False, None)})
+        self.assertEqual((report["previous"]["start"], report["previous"]["end"], report["previous"]["units"]),
+                         ("2026-11-11T12:00:00Z", "2026-11-18T12:00:00Z", 20_000_000))
+        self.assertEqual((report["biggest"]["name"], report["biggest"]["units"]), ("coder · Sonnet", 20_000_000))
+        _, text, _ = self.run_code("stats", "--days", "7", "--project", "Alpha", "--compare")
+        rows = {line.split()[0]: line for line in text.splitlines() if line.startswith("  ")}
+        self.assertIn("було 5.0M, зросло", rows["coder"])
+        self.assertIn("було 10.0M", rows["reviewer"])
+        self.assertNotIn("зросло", rows["reviewer"])
+        self.assertIn("раніше не було", rows["investigator"])
+        self.assertIn("Попередні 7 дн.", text)
+
+    # protects: Rule
+    def test_a_skill_run_is_one_launch_that_has_units_in_the_window(self):
+        command = "<command-name>/dev-kit:fix-bug</command-name>"
+        self.write(f"{ALPHA}/s.jsonl", [
+            owner("2026-11-24T09:00:00Z", command), message("a", 1, "2026-11-24T09:01:00Z", "dev-kit:fix-bug"),
+            message("b", 1, "2026-11-24T09:02:00Z"),  # the Skill call inside the launch is the same run
+            owner("2026-11-24T10:00:00Z", command), message("c", 1, "2026-11-24T10:01:00Z"),
+            owner("2026-11-24T11:00:00Z", command), message("d", 1, "2026-10-01T11:01:00Z")])  # no units in the window
+        data = spend.collect(NOW - spend.WEEK, NOW)
+        self.assertEqual((data["skills"], data["skill_runs"]), ({"fix-bug": 15_000_000}, {"fix-bug": 2}))
+
+    # protects: Edge
+    def test_days_alone_or_a_project_without_days_is_refused_and_an_unknown_project_has_no_units(self):
+        for args in (("--project", "Alpha"), ("--compare",), ("--days", "0"), ("--days", "7", "--week", "-1"),
+                     ("--days", "7", "--detail", "agents")):
+            with self.assertRaises(SystemExit) as refused:
+                self.run_code("stats", *args)
+            self.assertEqual(refused.exception.code, 2, args)
+        self.week()
+        out = self.run_code("stats", "--days", "7", "--project", "Nowhere")[1]
+        self.assertIn("Витрат за цей період не знайдено.", out)
+
     # protects: Bug
     def test_a_week_archived_before_the_signals_gets_causes_and_counts_from_the_transcripts_still_kept(self):
         line = {"v": 1, "start": "2026-11-16T00:00:00Z", "end": "2026-11-23T00:00:00Z", "pct": 90, "units": 305_000,

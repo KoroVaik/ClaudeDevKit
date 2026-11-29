@@ -8,5 +8,6 @@
   "0.1.6": {"kind": "routine", "date": "2026-11-27", "reason": "waste signals and spend by cause in stats; model experiments through an Agent hook with a daily count"},
   "0.1.7": {"kind": "routine", "date": "2026-11-29", "reason": "numbered rounds of one task are not counted as repeated helper launches"},
   "0.1.8": {"kind": "routine", "date": "2026-11-29", "reason": "stats --json and experiments --json for the weekly report; every missing closed week is archived"},
-  "0.1.9": {"kind": "routine", "date": "2026-11-29", "reason": "new console-reader agent reads the Claude Console's credit and per-key spend by script"}
+  "0.1.9": {"kind": "routine", "date": "2026-11-29", "reason": "new console-reader agent reads the Claude Console's credit and per-key spend by script"},
+  "0.1.10": {"kind": "routine", "date": "2026-11-29", "reason": "spend-kit stats --days N with --project and --compare: a project's share, helper cost per run growth, biggest consumer"}
 }

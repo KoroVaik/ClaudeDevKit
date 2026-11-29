@@ -111,3 +111,4 @@ Code map: `.claude/helper-notes/retro-map.md` (local). Steps, each merged alone 
 6. Weekly retro removed; `weekly` report becomes `rules-kit report --project --days 3`.
 
 Progress:
+- Steps 1 and 2a done (spend-kit 0.1.10, rules-kit 0.1.6), reviewed, repeat rule fixed.
