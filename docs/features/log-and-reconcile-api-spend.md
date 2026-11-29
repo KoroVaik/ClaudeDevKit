@@ -29,6 +29,9 @@ Why: owner, 2026-11-21: the API credit was spent unseen on the keys of one proje
 and reconciled weekly. The shared part is the line format and the one file, not a code library, so a project
 keeps its own client where it has one.
 
+Known limits: the deny rules on the API host (`Bash(*api.anthropic.com*)`, `PowerShell(*api.anthropic.com*)`) use a
+leading `*`; whether a leading `*` works in Bash and PowerShell rules is not checked (the hard bans use a middle `*`).
+
 Known limits: a project's worker that is not running (Zhratva's home Docker worker, stopped for two weeks on
 2026-11-21) is not joined to the log yet; it keeps its per-call records in its own database until it runs again.
 
@@ -67,5 +70,3 @@ missed (rule: `dev-kit:project-lead`, "API credit check").
 - `tools/tests/test_api_client.py`
 
 ## Open
-- [x] (checked 2026-11-24: 33 Zhratva calls in the log over 7 days) Zhratva appends one line per paid call from its own call points (`AiProviderClient` for runtime calls, `tools/ai-api` for `run` and, one line per succeeded request with `batch: true`, `batch-collect`), with no switch of client and no dollars computed there; the key name comes from its config next to the key; handed to `L: Zhratva` as its task; `spend-kit-api report --days 1 --by project` shows it after one cheap call
-- [x] (done 2026-11-24 via a desktop .cmd file) The owner adds the deny lines `Bash(*api.anthropic.com*)`, `PowerShell(*api.anthropic.com*)` and `WebFetch(domain:api.anthropic.com)` to the user-level `permissions.deny` (all projects at once); whether a leading `*` works in Bash and PowerShell rules is not checked (the hard bans use a middle `*`)

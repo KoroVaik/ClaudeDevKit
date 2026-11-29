@@ -43,4 +43,3 @@ How the hook works: [hooks](../tech/hooks.md).
 
 ## Open
 - [ ] Zhratva lists its whole-store court commands in its profile's `## long commands`; needs the owner's yes to a migration entry or a Zhratva task
-- [ ] Record commands that took over 60 seconds, to suggest new `## long commands` rows; idea from the backlog entry, not agreed

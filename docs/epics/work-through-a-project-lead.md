@@ -17,6 +17,8 @@ all your sessions belong to [Run all projects from the phone](run-all-projects-f
 ## Features
 
 - [Hand work to the project lead](../features/hand-work-to-the-project-lead.md)
+- [The Lead's messages to the owner](../features/lead-messages-to-the-owner.md)
+- [The Lead keeps running](../features/lead-keeps-running.md)
 - [Take over a session I started](../features/take-over-a-session-i-started.md)
 - [Log and reconcile API spend](../features/log-and-reconcile-api-spend.md)
 - [State cost as a share of the weekly limit](../features/state-cost-as-a-share-of-the-weekly-limit.md)

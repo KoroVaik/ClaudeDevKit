@@ -75,3 +75,6 @@ the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that 
 - Sending to the leads: `plugins/pult/scripts/watch-servers.ps1` (`Invoke-LimitNotices`).
 - What a lead does: `plugins/dev-kit/skills/project-lead/SKILL.md`, "Wake-up", the `ЛІМІТ:` lines.
 - The missed stop: `plugins/dev-kit/scripts/sessions.py` (`usage_limit`).
+
+## Open
+- [ ] A limit notice is lost when no lead is alive at the threshold: the watcher sends it only to running leads

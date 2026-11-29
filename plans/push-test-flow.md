@@ -89,6 +89,6 @@ three texts against points 1-4; dev-kit version bumped as usual.
 ## Build (2026-11-24)
 
 - Built: project-lead section «Push test with the owner»; global rule line on notification tests; discovery-round reading of a readiness «+»; feature doc section and criterion; wake-check and feature open items point to the section; facts entries via the facts keeper; dev-kit 0.1.115 (routine mark).
-- Open: the first phone push test in this form (needs the owner; not run by the C).
+- The first phone push test in this form passed 2026-11-24 («Тест 1» reached the phone; PROGRESS.md of that date).
 
 Spend: ~0.2% of the weekly limit, estimate; API: 0 USD

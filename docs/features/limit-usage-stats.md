@@ -44,6 +44,10 @@ transcripts after 30 days and spend-kit keeps its own per-session totals for 14 
 reset spend-kit stores that week's totals (projects, tasks, agents, skills) in a file that is never cut. The
 table can then compare with past weeks («минулого тижня Zhratva 40%, цього 31%»).
 
+Known limits: a week is stored only when `spend-kit stats` runs or a session ends, not at the reset itself, and a
+week that ended more than 21 days ago is skipped (its transcripts are partly gone), so a week with no session end
+and no `stats` run within 21 days after it is lost.
+
 ## Acceptance criteria
 - The owner writes «покажи статистику витрат» to the Lead and gets the table below for the current limit week.
 - Shares are % of the weekly limit and add up to the header's total, give or take rounding.

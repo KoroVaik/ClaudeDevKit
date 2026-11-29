@@ -215,7 +215,7 @@ the Lead adds the missing fact in plain words) and overwrites the queue item in 
 text before sending, so later windows reuse it unchecked. The reader is not mentioned in the message. If the Lead's session lacks
 that agent type, follow `dev-kit:manager`, "Which subagent type", for the stand-in. Why: owner,
 2026-11-22, retro: «так» to a separate check of every question; the rule above alone did not stop
-«USD-еквівалент за цінами API» in a question (rules of the check: `docs/features/hand-work-to-the-project-lead.md` in the plugin repo).
+«USD-еквівалент за цінами API» in a question (rules of the check: `docs/features/lead-messages-to-the-owner.md` in the plugin repo).
 
 Reading the owner's answer. The numbers are those of the window in the Lead's last message. A bare «так», «ні»
 or «так всім» answers the window shown last, whatever messages came after it: both items («так» to
@@ -1056,7 +1056,7 @@ handoff prompt of step 4; if any of that fails it starts a fresh Lead with the s
    `none` means that failure: the Lead runs `dev-kit-sessions handoff clear` and does not start step 1 again by
    itself; only the owner's «перезапускай» does (step 1 with a new file, then `handoff go`).
 
-Why: the owner, 2026-11-20 and 2026-11-21 (`docs/features/hand-work-to-the-project-lead.md`, "The Lead moves itself to a
+Why: the owner, 2026-11-20 and 2026-11-21 (`docs/features/lead-keeps-running.md`, "The Lead moves itself to a
 fresh session"): leads often missed the moment their own context grew; a bloated lead re-reads its whole context at every wake.
 Owner, 2026-11-23 (`plans/lead-self-move.md` and `plans/push-noise.md` of the plugin repo): the move works like a
 release restart, with no question and no push; a resume of the same session with `/clear` keeps the phone link.

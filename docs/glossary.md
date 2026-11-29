@@ -15,6 +15,8 @@ approved by the owner on 2026-11-19.
 | Start and stop the app | Feature: the project's run-app and stop-app commands run in order and in reverse. | - |
 | Launch only the project's own agents | Feature: a project can start only its own agents and those of its enabled plugins. | - |
 | Hand work to the project lead | Feature: the owner gives work to the Lead, who starts task sessions and merges them. | - |
+| The Lead's messages to the owner | Feature: the Lead writes in one fixed form (session states, a window of the 2 oldest open questions) and pushes only critical items to the phone. | - |
+| The Lead keeps running | Feature: the Lead wakes only when needed, loses no report in a restart and moves itself to a fresh session. | - |
 | Take over a session I started | Feature: the lead watches a session the owner started on their own; it ends its work with "Роботу завершено". | - |
 | Design a screen | Feature: a mockup the owner approves, then polish on real components in the design sandbox. | - |
 | Take a wide screenshot | Feature: a headless full-resolution screenshot of a wide screen. | - |

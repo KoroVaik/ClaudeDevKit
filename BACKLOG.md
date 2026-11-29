@@ -36,3 +36,9 @@ What: in `dev-kit:discovery-round` step 1, when the talk is about how an existin
 Why: owner, 2026-11-29, ClaudeDevKit, «Discuss: weekly-retro-owner»: the check started only after his «так», he waited and asked «Чому відразу не дослідив?». Cause: step 1 ties the check to «before a recommendation, a weak spot or a plan line», and the first reply has none (`plugins/dev-kit/skills/discovery-round/SKILL.md:24-26`).
 Cheapest test: the next «Discuss:» about an existing mechanism launches its investigator in the first turn.
 Verdict (2026-11-29): do, in discovery-round step 1: launch the investigator in the background in the same turn as the first reply; drop the entry's «task file and one read» limit (clashes with step 4). Asked the owner.
+
+## Long commands: suggest new rows from slow runs
+
+What: record commands that took over 60 seconds in a foreground call, to suggest new `## long commands` rows of a project's profile.
+Why: weekly docs review, ClaudeDevKit, 2026-11-29: the idea sat in the Open list of `docs/features/run-long-commands-in-the-background.md` with no owner's yes; ideas live here.
+Cheapest test: run one 70-second foreground command and see it listed as a candidate row.
