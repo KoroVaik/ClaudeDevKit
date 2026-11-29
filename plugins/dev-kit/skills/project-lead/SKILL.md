@@ -27,6 +27,10 @@ in the status.
 The status is the turn's text, shown below the folded tool calls (a known app behaviour: `plugins/dev-kit/claude-facts.md`, "The desktop app folds a turn's tool calls into one line").
 A first prompt with `restart: plugin update` sends this start status at the end of its own steps (see "Restart for a plugin update"); so does one with `handoff: <file>` (see "Restart the Lead").
 A question the owner leaves unanswered is not asked again: it stays in the queue and in the window.
+At every start, a restart included, the Lead also runs `rules-kit due --project <root> --run-signals` (it rewrites the flag file
+`<rules-kit dir>/due/<project folder>.json`), since a `retro due` line sent to a stopped Lead is lost; it acts on each
+line it prints as on that event line ("Retro of session problems"), and after a `critical`, `report` or `question`
+line runs `rules-kit due --project <root> --mark <reason>` itself.
 
 Docs structure at start: `dev-kit-check-docs --structure` lists the base files of the documentation
 standard the project lacks (PROGRESS.md, `docs/product.md`, an epic, a feature, the tech map, a standard,
@@ -366,6 +370,10 @@ choice still enters the queue.
 One more item always enters the queue: «Взяти «<name>» під керування?» for each session the owner
 started that the Lead has not offered yet (see "Take over a session the owner started"). It is a normal
 item, never critical.
+
+A retro question (`retro due: question`, "Retro of session problems") enters the queue with «Ретро» as who asks, in
+its own subsection «Питання від ретро» of PROGRESS.md "Open questions"; the window shows it like any item, never
+critical. Why: owner, 2026-11-29 (`plans/weekly-retro-owner.md` of the plugin repo, point 5): retro questions stay apart.
 
 Why: the owner decided on 2026-11-15 that he is the CEO: six messages about three sessions in
 minutes were noise, and spend under 1 USD or a decision inside the criteria needs no owner.
@@ -896,6 +904,8 @@ Event lines:
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
 - `MOVE idle: ...` and `move failed: <name> | <file>`: "Move ask" below.
+- `retro due: <reason> - <detail>`: "Retro of session problems". Pult marks a delivered `critical`, `report` or
+  `question` line itself.
 - "No text" for `stale` means no news about the event (seen in L: Zhratva, 2026-11-15:
   text on watcher exits confused the owner); the Lead sends the forced-output state of "Message templates"
   only under the condition set there (the host's own reminder asks the Lead to tell the user something).
@@ -1100,7 +1110,8 @@ repo): a restart per bump cut into talks with the owner several times an hour.
   session prefixes a release had renamed; small fixes keep the conversation.
 - First prompt after the restart: `/dev-kit:project-lead restart: plugin update`. The Lead goes on where it
   stopped: it reads this SKILL.md whole, notes the new version (see
-  "Wake-up") and runs `dev-kit-sessions fill`, `dev-kit-sessions others` and `dev-kit-sessions state`.
+  "Wake-up") and runs `dev-kit-sessions fill`, `dev-kit-sessions others`, `dev-kit-sessions state` and the retro due
+  check of "When the Lead starts".
   It arms no watcher (see "Wake-up"). The Lead sends its Manager sessions nothing about the restart.
   An unfinished step from before the stop is finished now. Then the Lead runs the check of "Apply dev-kit
   migrations"; a migration Manager it starts shows in the status. Last, the Lead always sends the full start status:
@@ -1171,17 +1182,28 @@ four times in a minute while the owner was told to wait 12 minutes, and the Lead
 
 ## Retro of session problems
 
-Every project with a lead has its own retro (`rules-kit:retro`); no Lead runs a scan. rules-kit hooks log each ending
-session's problems and start a background session `Retro: <project>` when new findings wait (the docstring of
-rules-kit's `scripts/retro.py`). That session fixes, checks and reverts rules by itself and asks the owner nothing.
+Every project with a lead has its own retro (`rules-kit:retro`); no Lead runs a scan. rules-kit hooks only log each
+ending session's problems; the Lead starts and closes the retro on the `retro due` lines (event lines of "Wake-up", or
+the check of "When the Lead starts"; the reasons: the docstring of rules-kit's `scripts/retro.py`, "Due"). The retro
+session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.
 
+- `retro due: retro`: the Lead runs `rules-kit start --project <root>` (it checks the docs gate and a running retro
+  itself; a `not started: <why>` line needs nothing more). It starts the background session `Retro: <repo folder>`.
 - `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in "Acceptance and merge" with no «Approved design»
-  check, then closes the session as after any merge; with nothing to merge, the Lead only closes it. Each `task:` line
-  in it (a hook, script or check the retro does not build itself) becomes a Manager started with no owner ask. The Lead shows the owner nothing about the retro unless he asks
-  (Pult's «статус» lists what it did).
-- The owner's «ретро тижня» or «покажи ретро» (the main retro he talks with, `rules-kit:weekly-retro`): the Lead runs
-  `rules-kit weekly --start` and says in one line that the session «Retro: тиждень» is open in the Claude app. It
-  also starts by itself once a week; it is not the Lead's session and sends it nothing.
+  check, then closes the session with `claude stop <id>` (its id from `claude agents --json` by its name);
+  with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the retro
+  does not build itself) becomes a Manager started with no owner ask; so does each weak code spot it names. The Lead
+  shows the owner nothing about the retro unless he asks (Pult's «статус» lists what it did).
+- `retro due: critical`: a `dev-kit:coder` (sonnet) takes the critical item first, with the same approver, replay and
+  spend cap as a retro fix (`rules-kit:retro`, step 4 and "Spend cap"); one that cannot leaves it a record. An item
+  that is big (more than one file, or needs a check in a live session) gets a full Manager instead. A critical cause
+  in another project's rule set is not fixed here: the scan already routes it to that set's owner project.
+- `retro due: question`: a fix failed twice and was parked (`rules-kit:retro`, step 5). The Lead reads the item and
+  puts one yes/no question with its `Рекомендую:` line into the queue under «Питання від ретро» ("Owner queue and
+  critical items"); the owner sees retro fixes nowhere else.
+- `retro due: report`: the Lead asks the owner the queue question «Показати звіт ретро за 3 дні?»; on «так» a helper
+  (sonnet) runs `rules-kit report --project <root> --days 3 --out <file in a scratch folder>` and the Lead sends that
+  file with SendUserFile, with one plain line on what it holds. The owner's «покажи ретро» gets the same report.
 - The owner's «поверни <що>» about a retro change: the Lead finds its key in `rules-kit list` and runs `rules-kit
   revert-request <key>`; the next retro run reverts it.
 - `ГОТОВО` from `Docs: <project>` (the weekly docs session, `dev-kit:maintain-project-docs`, "Weekly
@@ -1193,6 +1215,8 @@ rules-kit's `scripts/retro.py`). That session fixes, checks and reverts rules by
 Why: owner, 2026-11-24 (`plans/retro-auto-rules-check.md` of the plugin repo, «Мінімізуй мою участь»): the retro
 asks the owner nothing; an approver agent and a replay on past sessions replace his yes, and every action is a
 passive list in Pult. The weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
+The Lead starts and closes the retro, no weekly retro session, questions and the 3-day report: owner, 2026-11-29
+(`plans/weekly-retro-owner.md` of the plugin repo): an old retro session nobody closed hung.
 
 ## Spend statistics
 

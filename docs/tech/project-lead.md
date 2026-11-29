@@ -46,8 +46,8 @@ entries of `plugins/dev-kit/migrations.md`) to one task session.
 Each project with a lead has its own retro. rules-kit hooks scan, with no model, each ending session's
 transcript (and once a day all of them) for repeated, failed, slow and very many calls, for commands worth a
 script and for token spend (too-long sessions, Opus coder subagents), and sort the findings into the project's
-local item folder. When new findings wait, a session start in that project launches a background «Retro:
-<project>» session (`rules-kit:retro`): it reviews them with the project's rules in view, fixes recurring gaps
+local item folder. When a retro is due (`rules-kit due`, which the Pult watcher runs and sends to the Lead), the
+project's Lead launches a background «Retro: <project>» session with `rules-kit start` and closes it on its `ГОТОВО` (`rules-kit:retro`): it reviews them with the project's rules in view, fixes recurring gaps
 through an approver agent and a replay on past sessions, reverts fixes that did not work, asks the owner nothing and
 lists what it did for Pult's «статус» (`rules-kit list`). Once a
 week, after the retro's branch is merged (or on its own in a week with no retro), a dev-kit hook (`dev-kit-docs`,

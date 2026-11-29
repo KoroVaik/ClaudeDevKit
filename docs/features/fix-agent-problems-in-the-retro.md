@@ -37,12 +37,17 @@ from ClaudeDevKit would write into other repositories, and two sessions writing 
 One folder per set and not per project: owner, 2026-11-24 («Звучить ок»): web-kit has one folder although it runs in
 three projects.
 
-### Collected and started by hooks, no model and no scheduler
+### Collected by hooks, started by the project's Lead
 A SessionEnd hook scans the ending session's transcript; a SessionStart hook runs the full scan once a day (it
-also catches sessions killed by force, which end with no event) and, when new findings wait and the last review is
-old enough, starts a background session «Retro: <project>» that ends after it reports to the Lead.
-Why: owner, 2026-11-22: not Pult («його призначення дещо інше»), no Windows scheduled task, a fixed time not
-required. Leads never wake by themselves, so a step "started by the lead" would not run while you are silent.
+also catches sessions killed by force, which end with no event). The retro starts when enough records piled up (5
+new lines), or a revert, a check or a second try of a fix waits, and the last review is old enough: the project's
+Lead starts a background session «Retro: <project>» that ends after it reports to the Lead. What is due is said by
+one script (`rules-kit due`, which the Pult watcher is to run and pass to the Lead) and kept in a flag file the Lead
+reads when it starts.
+Why: owner, 2026-11-29 (`plans/weekly-retro-owner.md`): each project runs its own retro when enough records piled
+up, not on a timer; its Lead starts and closes it. A cause in a rule of another project is a critical record told to
+that project's Lead, never a retro started out of turn. A fix that failed twice becomes a question in the Lead's
+status.
 
 ### A fix needs a repeat
 A first sighting that is not urgent waits; a fix needs the same cause in a second session or on a second day (a

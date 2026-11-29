@@ -81,9 +81,10 @@ class FixLoopTestCase(RetroFixture):
         self.assertIn("Старе", self.done_list()[0]["text"])
 
     # protects: Flow
-    def test_a_fix_is_recorded_reverted_once_then_parked_on_the_second_failed_try(self):
+    def test_a_fix_is_recorded_reverted_once_then_parked_on_the_second_failed_try_with_a_question_to_the_owner(self):
         self.item("vague-step", "# Нечіткий крок\n- status: waiting\n- kind: no rule\n- seen: 2026-11-20 | S (abcdef12) | x\n"
                                 "\nБуло: ...\n")
+        retro.save_project(self.pfolder, {"root": str(self.repo)})  # a known retro project: it gets the question
         work = self.enter_worktree()
         first = self.commit("CLAUDE.md", "rule v1\n", repo=work)
         out = self.run_cmd("fixed", "--item", "vague-step", "--commit", first, "--what", "merged two lines")
@@ -96,8 +97,11 @@ class FixLoopTestCase(RetroFixture):
         self.assertEqual(self.status("vague-step"), "reverted")
         second = self.commit("CLAUDE.md", "rule v2\n", repo=work)
         self.run_cmd("fixed", "--item", "vague-step", "--commit", second)
+        self.assertNotIn("questions", retro.load_project(self.pfolder))  # the first revert asks nothing
         self.run_cmd("revert", "--item", "vague-step")
         self.assertEqual(self.status("vague-step"), "parked")
+        why = "Зміна «Нечіткий крок» двічі не спрацювала і відкладена: вирішити, що з нею робити"
+        self.assertIn(f"| question | repo/vague-step: {why}\n", self.project_cmd("due"))  # the Lead's status shows it
         self.assertEqual([entry["action"] for entry in self.done_list()],
                          ["fixed", "reverted", "fixed", "reverted", "parked"])
         listing = self.run_cmd("list", "--days", "7")

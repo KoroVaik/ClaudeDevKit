@@ -36,13 +36,14 @@ A new line goes after the last `- ` line of the head (the lines before the first
   first, CHECK_SESSIONS at most, those with the item's part kinds at work when it has any.
 - Revert (`revert`): `git revert --no-edit <last fix hash>` in the current folder (the global set: its folder);
   success adds a `revert:` line and sets `reverted`, or `parked` when the item was reverted before (the second try
-  failed too); a failed revert is aborted, nothing recorded. A revert request of the item is removed.
+  failed too); a failed revert is aborted, nothing recorded. A revert request of the item is removed. A park also
+  asks the owner: `ask(item, why)` (from `retro.py`: a question record in the state of each project that reviews the
+  set, shown by `rules-kit due` as `question`), `why` = `question_why(item)`, one Ukrainian line.
 - Revert request (`request`): `<data>/requests/<set>--<key>.json`; `items` of the reviewing project lists them.
 - Done list: `<data>/done.jsonl`, one JSON object per action: `{"date", "set", "key", "action", "text"}`; `action`
-  one of ACTIONS; `text` one Ukrainian line. The action `out-of-turn retro` is written by `retro.py` when a critical
-  finding starts a project's retro out of turn: its `key` is `out-of-turn-<project>`, its `set` the set that got the
-  critical line, its text `Позачергове ретро <project>: <kind and title of the line>`; Pult's «статус» shows it
-  through `rules-kit list`, and `rules-kit weekly` lists it under what happened in the week.
+  one of ACTIONS; `text` one Ukrainian line. The action `out-of-turn retro` was written by older versions of
+  `retro.py` (a critical finding started a retro out of turn; its text `Позачергове ретро <project>: ...`); it is no
+  longer written, its old lines still show in `rules-kit list` (Pult's «статус»).
 - Spend cap (`budget`): `spend-kit session --id ID` (a process) prints `~X% of the weekly limit`; over BUDGET_PCT is
   `over`; no share (spend-kit missing or failing) is `unknown`. The command exits 0 for `under` and 1 for `over` and
   `unknown`: it fails closed, an unknown spend stops the run like an over one.
@@ -76,7 +77,7 @@ PACKETS_FOLDER = "packets"  # the same folder as `rules-kit parts` (retro.PACKET
 REPLAY_PREFIX = "replay-"
 SKIP_TITLES = session_titles.RETRO_PREFIXES + session_titles.DOCS_PREFIXES
 ACTIONS = ("fixed", "sign added", "reverted", "second try handed", "parked", "expired", "worked", "handed",
-           "revert requested", "out-of-turn retro")  # the last one is written by `retro.start_out_of_turn`
+           "revert requested", "out-of-turn retro")  # the last one: old lines only (module doc)
 MARK_ACTIONS = {"worked": "worked", "second-try": "second try handed", "parked": "parked",
                 "handed": "handed"}  # the marks that go to the done list
 MARK_WORDS = {"worked": "Перевірено, зміна спрацювала", "second try handed": "Друга спроба передана Lead як задача",
@@ -669,8 +670,14 @@ def changed_files(repo, commit, subscription):
     return names
 
 
-def revert(item, data_dir, repo, today=None):
-    """Revert the item's last fix commit in `repo` (module doc); `(ok, text)`."""
+def question_why(item):
+    """The one line of the owner question a park after two failed tries leaves (module doc, Revert)."""
+    return f"Зміна «{item.title}» двічі не спрацювала і відкладена: вирішити, що з нею робити"
+
+
+def revert(item, data_dir, repo, today=None, ask=None):
+    """Revert the item's last fix commit in `repo` (module doc); `(ok, text)`. `ask(item, why)`: called when the item
+    is parked (the second failed try), to leave the owner a question."""
     today = today or datetime.date.today()
     fixes = item.fixes()
     if not fixes:
@@ -691,6 +698,8 @@ def revert(item, data_dir, repo, today=None):
     record(data_dir, item.set, item.key, "reverted", f"Повернуто зміну, бо не спрацювала: {item.title}", today)
     if second:
         record(data_dir, item.set, item.key, "parked", f"Відкладено після двох невдалих спроб: {item.title}", today)
+        if ask:
+            ask(item, question_why(item))
     remove_request(data_dir, item.set, item.key)
     return True, f"reverted {commit[:8]} in {repo}; status {'parked' if second else 'reverted'}"
 

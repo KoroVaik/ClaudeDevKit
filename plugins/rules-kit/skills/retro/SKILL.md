@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Use when a background session named «Retro: <project>» starts (the rules-kit SessionStart hook starts it with "/rules-kit:retro") to review the problems logged from this project's sessions, fix the rules behind them through an approver and a replay, check earlier fixes and revert the ones that did not work, all with no owner ask.
+description: Use when a background session named «Retro: <project>» starts (the project's Lead starts it with `rules-kit start`, which runs "/rules-kit:retro") to review the problems logged from this project's sessions, fix the rules behind them through an approver and a replay, check earlier fixes and revert the ones that did not work, all with no owner ask.
 ---
 
 # Retro of session problems
@@ -13,7 +13,7 @@ owner's ask"). Every `rules-kit` command runs in the Bash tool (in PowerShell it
 nothing); where Bash cannot run it, use `python -X utf8 <this plugin>/scripts/retro.py` with the same arguments. The
 folders, the commands and the item lines: the docstrings of `scripts/retro.py` and `scripts/fixes.py`.
 
-This session is a helper session the owner is not in, so the hook starts it on Sonnet; the approver of step 4 runs on
+This session is a helper session the owner is not in, so `rules-kit start` starts it on Sonnet; the approver of step 4 runs on
 Opus, another model than the one that wrote the fix.
 
 Spend cap: before step 1 and before each fix run `rules-kit budget --session-id <this session's id>` (env
@@ -40,8 +40,17 @@ Spend findings (`long session`, `opus coder`, token spend and waste, `rework`, `
 `dev-kit:reviewer` or `rules-kit:rule-reviewer` led to rework, the fix is that agent file's `model:` / `effort:` lines
 back to Sonnet high. Why: owner, 2026-11-27 (`plans/limit-spend.md`, points 6 and 12).
 
-A run started out of turn (the scan or `rules-kit add --critical` found a critical line: `experiment alarm`, `move
-refusal`, or a token line marked critical) does the critical lines first, then the rest as usual:
+Other record kinds:
+- `owner correction` and `session without result` are ordinary items.
+- `spend sign`: find one concrete saving on the biggest consumer it names and test it with the existing two-variant
+  experiments (spend-kit `experiment`), never by a plain rule edit.
+- `weak code spot`: no rule fix; a `task:` line for the closing `ГОТОВО` (the Lead starts a Manager for it), then
+  `rules-kit mark --item <key> --status handed --note "<task>"`.
+Why: owner, 2026-11-29 (`plans/weekly-retro-owner.md`, points 1, 7 and 8).
+
+There are no out-of-turn runs: a critical line is the Lead's (`rules-kit due`: `critical`). A critical line this run
+finds still waiting (`experiment alarm`, `move refusal`, or a token line marked critical) is done first, then the rest
+as usual:
 - `experiment alarm`: one `spend-kit:run-reader` (model haiku) gets the packet path the line names as its whole brief.
   `obvious: <why>` -> `spend-kit experiment stop --type <type> --variant <variant> --reason "<why>"` the same day, then an
   item `experiment-<type>-<variant>` marked `rules-kit mark --item <key> --status no-fix --note "Експеримент: <variant>
@@ -157,13 +166,16 @@ refuses). Status `reverted`:
 one second try by other means, through step 4 again when it is rule text; a hook, script or check becomes a `task:`
 line for the closing `ГОТОВО` and `rules-kit mark --item <key> --status second-try --note "<task>"`. When the second
 try fails too, `revert` parks a rule-text item itself; a handed one gets `rules-kit mark --item <key> --status
-parked --note "<the actual reason>"`. A parked item is shown in Pult with that reason and never asked.
+parked --note "<the actual reason>"`. A park after two failed tries leaves the Lead a question (`rules-kit due`:
+`question`), which it asks the owner; this session still asks nothing. Other parked items are shown in Pult with their
+reason and never asked.
 
 ## 6. Close
 
 Run `rules-kit done --branch <branch>` (plain `rules-kit done` when nothing was committed): the weekly docs session
 waits for that branch's merge. Then send the Lead one `ГОТОВО` in 3 lines: state, result (fixes landed, reverted, parked),
-what is needed (merge branch `<branch>`, the `task:` lines, or nothing). The session then waits; the Lead closes it.
+what is needed (merge branch `<branch>`, the `task:` lines, or nothing). The session then waits; the Lead closes it
+(`claude stop`). Why: owner, 2026-11-29 (`plans/weekly-retro-owner.md`, point 2): a retro session nobody closed hung.
 
 Why: owner, 2026-11-21 and 2026-11-22 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): the
 retro fixes each project's problems in its own context, only causes that recur. Owner, 2026-11-24

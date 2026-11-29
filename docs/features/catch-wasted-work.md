@@ -39,22 +39,22 @@ the owner sees where the tokens went.
   launch, a failed check). After 3 runs of each, an alarming sign has a cheap model read those runs: an obvious
   problem stops that variant (the old one takes over); unclear goes on to 10 runs per variant, then the decision.
 
-### Out-of-turn retro
+### Critical findings
 A critical finding (an experiment variant with an obvious problem, a critical token problem, a refusal to move to a
-fresh context) starts an out-of-turn ClaudeDevKit retro past the usual start gaps, with no question to the owner,
-one at a time; the owner sees one line in Pult's status. The retro's spend cap stays.
+fresh context) is told once to the Lead of the project that reviews its rules (`rules-kit due`: `critical`); a
+helper takes it first. No retro starts out of turn (owner, 2026-11-29, `plans/weekly-retro-owner.md` point 3).
 
-### Main retro session
-Once a week and on the owner's request a retro session he can talk with opens with the week's spend by cause
-(large context, cold restarts, expensive models, duplicated work, rework), each with last week's share next to it,
-the counts of re-asks and flagged cases, the experiments, and the important retro items, fixed and planned,
-costliest first. It asks nothing on its own. The service retro sessions in the projects stay as they are.
+### Retro report every 3 days
+The weekly retro session is gone (owner, 2026-11-29, point 6). Every 3 days the Lead offers the project's report
+(`rules-kit report --project <root> --days 3`): its share of the weekly limit against the 3 days before, the biggest
+consumer, the helpers whose cost per run grew, and its retro items, fixed and planned, costliest first. Pult can make
+the same report for all projects (`--all`, with the experiments).
 
 ### Moving to a fresh context
 Sessions move to a fresh context through the handoff route at a safe point (no helper, background job or build
 running; the work's state written into the handoff). A live session idle about 50 minutes, before its cache expires,
 is moved. A session may refuse only with a written reason whose effect is critical (work or a decision the handoff
-cannot carry would be lost); a refusal is logged and starts an out-of-turn retro.
+cannot carry would be lost); a refusal is logged as a critical record for the Lead.
 
 ## Acceptance criteria
 - A bare «?» from the owner after a reply shows as a re-ask with its rework share in the retro's findings.
@@ -62,13 +62,13 @@ cannot carry would be lost); a refusal is logged and starts an out-of-turn retro
 - A helper running above its agent file's model or reasoning shows as a finding.
 - Two helpers of one session reading the same files show as a duplicated-work finding.
 - Every other `dev-kit:coder` launch runs on Opus with low reasoning while the experiment runs.
-- An alarming experiment sign starts an out-of-turn retro without waiting 20 hours.
-- The weekly retro session opens with the report in the owner-approved template (`plans/weekly-report-template.md`): the last closed week's spend by cause, projects, tasks, helpers and instructions, and the retro items as spend problems (costliest first) and work problems, each with its state, planned or fixed and not yet checked.
+- An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
+- The 3-day report of a project shows its spend against the period before, the biggest consumer, its helpers, and the retro items as spend problems (costliest first) and work problems, each with its state, planned or fixed and not yet checked.
 - An idle session is moved to a fresh context before its cache expires, or its refusal is logged with the reason.
 
 ## Built in
 - `plugins/spend-kit/scripts/signals.py`, `spend.py` (scan, `findings`, `stats` block «Куди пішли токени», weekly `causes`)
 - `plugins/spend-kit/scripts/experiments.py`, `plugins/spend-kit/hooks/experiment.py`, `plugins/spend-kit/agents/run-reader.md`
-- `plugins/rules-kit/scripts/packets.py` (re-asks), `retro.py` (`items` by cost, out-of-turn start, `weekly`), `plugins/rules-kit/skills/retro/SKILL.md`, `plugins/rules-kit/skills/weekly-retro/SKILL.md`
+- `plugins/rules-kit/scripts/packets.py` (re-asks), `retro.py` (`items` by cost, `due` critical lines, `report`), `plugins/rules-kit/skills/retro/SKILL.md`
 - `plugins/pult/scripts/watch-servers.ps1`, `resume-lib.ps1` (move ask and move), `plugins/dev-kit/scripts/sessions.py` (`handoff --session`, `refuse`, `rekey`)
 - `plugins/dev-kit/agents/investigator.md`, `reviewer.md`, `plugins/rules-kit/agents/rule-reviewer.md`, the `dev-kit:manager` and `dev-kit:project-lead` skills

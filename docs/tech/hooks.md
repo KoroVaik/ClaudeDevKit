@@ -42,11 +42,10 @@ The hook adds no `retro: N items due` line for the lead any more: the retro asks
 lead, print nothing and always exit 0, so a failure never blocks a session. Any other project is left alone.
 
 - SessionEnd (`retro-end.py`): starts a detached scan of the ending session's transcript and returns at once.
-- SessionStart (`retro-start.py`): records the lead's session id (a session titled «L: ...»), starts the
-  daily scan when it has not run today, and, when new findings wait and the last review is old, starts the
-  background «Retro:» session (`/rules-kit:retro`); it also writes the run file
-  `runs/<project folder>.json` in the rules-kit folder for the docs hook below. The «Retro:» and
-  «Docs:» sessions themselves do not trigger it.
+- SessionStart (`retro-start.py`): records the project's main checkout, starts the daily scan when it has not
+  run today, and writes the run file `runs/<project folder>.json` in the rules-kit folder for the docs hook
+  below. It starts no session: the project's Lead starts «Retro:» with `rules-kit start` when `rules-kit due`
+  says a retro is due. The «Retro:» and «Docs:» sessions themselves do not trigger it.
 
 What retro finds and does with it: [project lead](project-lead.md), section "Retro".
 

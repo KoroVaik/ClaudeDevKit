@@ -11,5 +11,6 @@
   "0.1.41": {"kind": "routine", "date": "2026-11-27", "reason": "the hard-ban gate reads master when a project has no main, so its sessions can start"},
   "0.1.42": {"kind": "routine", "date": "2026-11-27", "reason": "Pult passes the owner's requests for a project to its lead as a ДОРУЧЕННЯ message"},
   "0.1.43": {"kind": "routine", "date": "2026-11-27", "reason": "the watcher asks idle Leads, Managers and Discuss sessions to move to a fresh context before the cache expires and moves them"},
-  "0.1.44": {"kind": "routine", "date": "2026-11-29", "reason": "Pult writes to any live session on the owner's ask through its send script"}
+  "0.1.44": {"kind": "routine", "date": "2026-11-29", "reason": "Pult writes to any live session on the owner's ask through its send script"},
+  "0.1.45": {"kind": "routine", "date": "2026-11-29", "reason": "the watcher wakes each Lead when its retro is due; all-projects retro report on request"}
 }

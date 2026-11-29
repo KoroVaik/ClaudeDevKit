@@ -684,11 +684,11 @@ class RetroCommandsTestCase(RetroFixture):
                 code, err = self.exit_code(*command, "--project", str(self.repo))
                 self.assertEqual(code, 1, command)
                 self.assertIn("locked", err)
-            self.assertEqual(self.start(), [])  # hook-start cannot stamp: it starts nothing
+            self.assertEqual(self.retro_start()[:2], (1, []))  # `start` cannot stamp: it starts nothing
         self.assertFalse((self.pfolder / "state.json").exists())
         old = time.time() - retro.PROJECT_LOCK_STALE_S - 5
         os.utime(lock, (old, old))
-        self.assertEqual(len(self.start()), 1)  # a stale lock is taken: the retro session starts
+        self.assertEqual(len(self.retro_start()[1]), 1)  # a stale lock is taken: the retro session starts
         self.assertFalse(lock.exists())  # released
         self.assertIn("retro_started", self.project_state())
 
@@ -756,25 +756,49 @@ class RetroCommandsTestCase(RetroFixture):
         os.utime(lock, (old, old))
         self.assertEqual([argv for argv, _ in self.start()], [scan])  # a stale lock does not hold it
 
+    def findings(self, count, name="new/a.md"):
+        self.put(name, "".join(f"- repo | S (1234567{n}) | many calls | x{n}\n" for n in range(count)))
+
+    def retro_start(self, claude="fake-claude"):
+        """`rules-kit start` with the spawn recorded; `(exit code, recorded commands, output)`."""
+        spawned = []
+        out = io.StringIO()
+        with mock.patch.object(retro, "spawn", lambda argv, cwd=None: spawned.append((argv, cwd))), \
+                mock.patch.object(claude_path, "find_claude", return_value=claude), \
+                mock.patch.dict(os.environ), mock.patch("sys.stdout", out), mock.patch("sys.stderr", io.StringIO()):
+            os.environ.pop(retro.NO_START_ENV, None)
+            code = retro.main(["start", "--project", str(self.repo)])
+        return code, spawned, out.getvalue()
+
+    def due(self, *args):
+        """The `due` lines of the retro project as `(reason, detail)`."""
+        return [tuple(line.split(" | ")[3:5]) for line in self.project_cmd("due", *args).splitlines()]
+
+    def due_reasons(self):
+        return [reason for reason, _ in self.due() if reason not in ("report", "signals")]
+
     # protects: Flow
-    def test_the_retro_session_starts_when_findings_wait_the_review_is_old_and_no_start_is_recent(self):
+    def test_the_hook_starts_no_retro_and_the_lead_starts_it_with_start_until_its_review(self):
         self.scanned_today()
         command = ["fake-claude", "--bg", "--name", "Retro: repo", "--settings", str(retro.NO_REMOTE_CONTROL), "--model", "sonnet", "--effort", "medium",
                    "--permission-mode", "bypassPermissions", "--", "/rules-kit:retro"]  # sonnet: the approver (opus) is another model
-        self.assertEqual(self.start(), [])  # no findings
-        self.put("new/a.md", "- finding\n")
-        self.assertEqual(self.start(claude=None), [])  # no claude command: no stamp, a later session retries
+        self.findings(retro.RETRO_ENOUGH)
+        self.assertEqual(self.start(), [])  # the SessionStart hook never starts a retro now
         self.assertNotIn("retro_started", self.project_state())
-        self.assertEqual(self.start(), [(command, str(self.repo))])  # in the main checkout
+        code, spawned, out = self.retro_start(claude=None)
+        self.assertEqual((code, spawned), (1, []))  # no claude command: no stamp
+        self.assertIn("no claude command", out)
+        self.assertNotIn("retro_started", self.project_state())
+        self.assertEqual(self.retro_start(), (0, [(command, str(self.repo))], "started: Retro: repo\n"))
         self.assertIsNotNone(retro.parse_time(self.project_state()["retro_started"]))
-        self.assertEqual(self.start(), [])  # started a moment ago
+        code, spawned, out = self.retro_start()
+        self.assertEqual((code, spawned), (1, []))  # started a moment ago and not reviewed: it still runs
+        self.assertIn("still runs", out)
         hours = lambda value: (retro.now_utc() - datetime.timedelta(hours=value)).isoformat()  # noqa: E731
-        self.retro_state(retro_started=hours(retro.START_GUARD_HOURS + 1), last_review=hours(retro.REVIEW_HOURS - 1))
-        self.assertEqual(self.start(), [])  # reviewed lately
-        self.retro_state(retro_started=hours(retro.START_GUARD_HOURS - 1), last_review=hours(retro.REVIEW_HOURS + 1))
-        self.assertEqual(self.start(), [])  # the last start may still run
-        self.retro_state(retro_started=hours(retro.START_GUARD_HOURS + 1), last_review=hours(retro.REVIEW_HOURS + 1))
-        self.assertEqual(self.start(), [(command, str(self.repo))])
+        self.retro_state(retro_started=hours(retro.START_GUARD_HOURS + 1))
+        self.assertEqual(len(self.retro_start()[1]), 1)  # a start that long ago is dead
+        self.retro_state(retro_started=hours(2), last_review=hours(1))
+        self.assertEqual(len(self.retro_start()[1]), 1)  # reviewed after its start: finished
 
     # protects: Flow
     def test_the_run_file_tells_the_docs_session_what_the_retro_did(self):
@@ -785,8 +809,8 @@ class RetroCommandsTestCase(RetroFixture):
         self.assertEqual(json.loads(run_file.read_text(encoding="utf-8")),
                          {"root": str(self.repo), "retro_started": None, "last_review": None, "retro_branch": None,
                           "retro_due": False})
-        self.put("new/a.md", "- finding\n")
-        self.start()
+        self.findings(retro.RETRO_ENOUGH)
+        self.retro_start()
         run = json.loads(run_file.read_text(encoding="utf-8"))
         self.assertTrue(run["retro_due"])
         self.assertEqual(retro.parse_time(run["retro_started"]), retro.parse_time(self.project_state()["retro_started"]))
@@ -797,53 +821,90 @@ class RetroCommandsTestCase(RetroFixture):
         self.assertIsNotNone(retro.parse_time(run["last_review"]))
         self.project_cmd("done")
         self.assertIsNone(json.loads(run_file.read_text(encoding="utf-8"))["retro_branch"])  # nothing left to merge
-        self.put("new/b.md", "- finding\n")
+        self.findings(retro.RETRO_ENOUGH, "new/b.md")
         self.retro_state(last_review=hours(retro.REVIEW_HOURS - 1))
         self.start()
         self.assertFalse(json.loads(run_file.read_text(encoding="utf-8"))["retro_due"])  # reviewed lately
 
     # protects: Rule
-    def test_a_retro_is_also_due_for_a_revert_request_a_reverted_item_and_new_sessions_after_a_fix(self):
-        # With no new finding the retro would never start to carry these out.
-        self.scanned_today()
+    def test_a_retro_is_due_for_enough_records_a_revert_request_a_reverted_item_and_new_sessions_after_a_fix(self):
+        # With no new finding the retro would never start to carry out the last three.
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True).stdout.strip()
-        self.assertEqual(self.start(), [], "nothing waits")
-        self.put("items/stuck.md", "# t\n- status: reverted\n")
-        self.assertEqual(len(self.start()), 1, "a reverted item waits for its second try")
-        (self.folder / "items" / "stuck.md").unlink()
         self.retro_state()
+        self.assertEqual(self.due_reasons(), [], "nothing waits")
+        self.findings(retro.RETRO_ENOUGH - 1)
+        self.assertEqual(self.due_reasons(), [], "too few records for a retro run")
+        self.findings(1, "new/b.md")
+        self.assertEqual(self.due()[0], ("retro", f"{retro.RETRO_ENOUGH} new records"))
+        for path in self.new_files():
+            path.unlink()
+        self.put("items/stuck.md", "# t\n- status: reverted\n")
+        self.assertEqual(self.due()[0], ("retro", "second try waits repo/stuck"))
+        (self.folder / "items" / "stuck.md").unlink()
         self.put("items/bad.md", f"# t\n- status: fixed\n- fix: {retro.today()} | repo | {head} | CLAUDE.md | -\n")
-        self.assertEqual(self.start(), [], "a fixed item with no session after it has nothing to check")
+        self.assertEqual(self.due_reasons(), [], "a fixed item with no session after it has nothing to check")
         later = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)).isoformat()
         self.write("proj/cccc3333-0.jsonl", [{"type": "user", "timestamp": later, "message": {"content": "y"}}])
-        self.retro_state()
-        self.assertEqual(len(self.start()), 1, "a session started after the fix is to be read")
+        self.assertEqual(self.due()[0], ("retro", "check waits repo/bad"))
         self.retro_state(last_review=(retro.now_utc() - datetime.timedelta(hours=1)).isoformat())
-        self.assertEqual(self.start(), [], "reviewed lately")
+        self.assertEqual(self.due_reasons(), [], "reviewed lately")
         self.retro_state()
         retro.fixes.request(retro.fixes.Item(self.folder / "items" / "bad.md", "repo"), self.retro)
         (self.folder / "items" / "bad.md").write_text("# t\n- status: worked\n", encoding="utf-8")  # no check left
-        self.assertEqual(len(self.start()), 1, "a revert request waits")
+        self.assertEqual(self.due()[0], ("retro", "revert request repo/bad"))
+        self.retro_state(retro_started=retro.now_utc().isoformat())
+        self.assertEqual(self.due_reasons(), [], "a retro that runs is not due again")
 
     # protects: Rule
-    def test_no_retro_session_starts_while_the_docs_session_may_still_run(self):
-        self.scanned_today()
-        self.put("new/a.md", "- finding\n")
+    def test_no_retro_is_due_or_started_while_the_docs_session_may_still_run(self):
+        self.retro_state()
+        self.findings(retro.RETRO_ENOUGH)
         hours = lambda value: (retro.now_utc() - datetime.timedelta(hours=value)).isoformat()  # noqa: E731
         state_root = self.tmp / "dev-kit-state"
         docs = state_root / folder_naming.folder_name(self.repo) / "docs.json"
         docs.parent.mkdir(parents=True)
         with mock.patch.dict(os.environ, {retro.STATE_ENV: str(state_root)}):
             docs.write_text(json.dumps({"docs_started": hours(1)}), encoding="utf-8")
-            self.assertEqual(self.start(), [])  # started an hour ago, not ended
+            self.assertEqual(self.due_reasons(), [])  # started an hour ago, not ended
+            code, spawned, out = self.retro_start()
+            self.assertEqual((code, spawned), (1, []))
+            self.assertIn("docs session", out)
+            self.assertNotIn("retro_started", self.project_state())
             docs.write_text(json.dumps({"docs_started": hours(2), "docs_done": hours(1)}), encoding="utf-8")
-            self.assertEqual(len(self.start()), 1)  # ended
-            self.retro_state()
+            self.assertEqual(self.due_reasons(), ["retro"])  # ended
             docs.write_text(json.dumps({"docs_started": hours(retro.START_GUARD_HOURS + 1)}), encoding="utf-8")
-            self.assertEqual(len(self.start()), 1)  # ended with no stamp long ago: it does not hold the retro
-            self.retro_state()
+            self.assertEqual(self.due_reasons(), ["retro"])  # ended with no stamp long ago: it does not hold the retro
             docs.write_text("{nope", encoding="utf-8")
-            self.assertEqual(len(self.start()), 1)  # an unreadable file holds nothing
+            self.assertEqual(len(self.retro_start()[1]), 1)  # an unreadable file holds nothing
+
+    # protects: Flow
+    def test_due_tells_a_critical_line_a_question_the_report_and_signals_once_each_until_marked(self):
+        self.retro_state()
+        self.assertEqual(self.due(), [("report", "never"), ("signals", "never")])
+        flag = self.retro / retro.DUE_FOLDER / f"{folder_naming.folder_name(self.repo)}.json"
+        self.assertEqual([entry["reason"] for entry in json.loads(flag.read_text(encoding="utf-8"))["reasons"]],
+                         ["report", "signals"])  # what a Lead reads at its start
+        self.project_cmd("add", "--critical", "--from", "L: repo", "--text", "move refusal | the build would be lost")
+        self.project_cmd("add", "--from", "L: repo", "--text", "a plain line")
+        self.assertEqual(self.due()[0], ("critical", "1 new; first: move refusal: from L: repo"))
+        self.project_cmd("due", "--mark", "critical")
+        self.project_cmd("due", "--mark", "report")
+        self.assertEqual([reason for reason, _ in self.due()], ["signals"])  # each told once
+        self.put("new/scan-x.md", "- repo | S (12345678) | experiment alarm | coder: 3 re-asks\n")
+        self.assertEqual(self.due()[0][0], "critical")  # a new critical line is told again
+        self.project_cmd("due", "--mark", "critical")
+        state = self.project_state()
+        state["questions"] = [{"item": "repo/k", "why": "двічі не спрацювала", "date": retro.today()}]
+        retro.save_project(self.pfolder, state)
+        self.assertEqual(self.due()[0], ("question", "repo/k: двічі не спрацювала"))
+        self.project_cmd("due", "--mark", "question")
+        with mock.patch.object(retro, "signals_command", return_value=0) as signals:
+            self.assertEqual(self.due("--run-signals"), [])  # signals ran instead of a line
+        signals.assert_called_once()
+        self.assertEqual(json.loads(flag.read_text(encoding="utf-8"))["reasons"], [])
+        rows = json.loads(self.project_cmd("due", "--json"))
+        self.assertEqual([row["reason"] for row in rows], ["signals"])  # the stub stamped nothing
+        self.assertEqual(rows[0]["root"], str(self.repo))
 
     # protects: Flow
     def test_the_old_retro_folder_of_dev_kit_is_copied_once_on_the_first_run_and_stays(self):
@@ -866,11 +927,10 @@ class RetroCommandsTestCase(RetroFixture):
 
     # protects: Rule
     def test_no_start_env_stamps_but_does_not_spawn(self):
-        self.scanned_today()
-        self.put("new/a.md", "- finding\n")
         with mock.patch.object(retro, "spawn") as spawn, mock.patch.object(claude_path, "find_claude", return_value="c"):
-            retro.hook_start({"cwd": str(self.repo), "session_id": "s", "session_title": "C: x"})  # env set by setUp
+            out = self.project_cmd("start")  # env set by setUp
         spawn.assert_not_called()
+        self.assertEqual(out, "not started: RULES_KIT_NO_START=1 (stamped)\n")
         self.assertIn("retro_started", self.project_state())
 
     # protects: Flow
@@ -911,7 +971,7 @@ class RetroCommandsTestCase(RetroFixture):
         self.assertEqual((result.returncode, result.stdout), (0, b""))
         state = self.project_state()
         self.assertEqual(state["root"], str(self.repo))
-        self.assertIn("retro_started", state)  # RULES_KIT_NO_START=1: stamped, no session started
+        self.assertNotIn("retro_started", state)  # the hook starts no retro: the Lead does (`rules-kit start`)
 
 
 SUBSCRIPTION = """# Rules subscription: {name}
@@ -969,9 +1029,10 @@ class RetroSetsTestCase(RetroFixture):
         self.assertEqual((self.files(mine, "new"), self.files(mine, "seen"), self.files(theirs, "new")), ([], ["a.md"], ["b.md"]))
 
     # protects: Rule
-    def test_findings_in_a_set_of_another_project_do_not_start_this_retro_nor_make_it_due(self):
+    def test_findings_in_a_set_of_another_project_do_not_make_this_retro_due(self):
         self.plugin_set("beta", reviewer="somebody")
-        self.put(self.set_folder("beta"), "new/b.md", "- in beta\n")
+        many = "".join(f"- line {n}\n" for n in range(retro.RETRO_ENOUGH))
+        self.put(self.set_folder("beta"), "new/b.md", many)
         self.retro.mkdir(parents=True, exist_ok=True)
         (self.retro / "state.json").write_text(json.dumps({"offsets": {}, "last_scan": retro.today()}), encoding="utf-8")
         with mock.patch.object(retro, "spawn") as spawn, mock.patch.object(claude_path, "find_claude", return_value="c"):
@@ -979,7 +1040,7 @@ class RetroSetsTestCase(RetroFixture):
         spawn.assert_not_called()
         run = json.loads((self.retro / retro.RUNS_FOLDER / f"{folder_naming.folder_name(self.repo)}.json").read_text(encoding="utf-8"))
         self.assertFalse(run["retro_due"])
-        self.put(self.folder, "new/a.md", "- in the project\n")
+        self.put(self.folder, "new/a.md", many)
         retro.hook_start({"cwd": str(self.repo), "session_id": "s", "session_title": "C: x"})
         run = json.loads((self.retro / retro.RUNS_FOLDER / f"{folder_naming.folder_name(self.repo)}.json").read_text(encoding="utf-8"))
         self.assertTrue(run["retro_due"])
@@ -1241,34 +1302,27 @@ class LimitSpendTestCase(RetroFixture):
                 retro.main(list(args))
         return spawned, out.getvalue()
 
-    def retro_command(self, name):
-        return ["fake-claude", "--bg", "--name", f"Retro: {name}", "--settings", str(retro.NO_REMOTE_CONTROL), "--model",
-                "sonnet", "--effort", "medium", "--permission-mode", "bypassPermissions", "--", "/rules-kit:retro"]
-
     def scanned_today(self):
         self.retro.mkdir(parents=True, exist_ok=True)
         (self.retro / "state.json").write_text(json.dumps({"offsets": {}, "last_scan": retro.today()}), encoding="utf-8")
 
+    def devkit_due(self):
+        """`(reason, detail)` of the `due` lines of ClaudeDevKit."""
+        return [tuple(line.split(" | ")[3:5])
+                for line in self.run_cmd("due", "--project", str(self.devkit)).splitlines()]
+
     # protects: Flow
-    def test_a_critical_token_line_starts_the_devkit_retro_out_of_turn_but_not_twice_while_it_runs(self):
+    def test_a_critical_token_line_is_told_to_the_reviewers_lead_and_starts_no_retro(self):
         self.plugin_set("spend-kit")
         plain = make_repo(self.tmp / "plain", retro_project=False)
-        self.with_devkit(last_review=self.hours(1))  # reviewed an hour ago: the 20 h gap would hold a normal start
+        self.with_devkit(last_review=self.hours(1))
         self.fake(findings=[{"session": "p/s", "title": "L: Zhratva", "cwd": str(plain), "line": CRITICAL_TOKEN}])
         spawned, out = self.spawned_by("scan", "--force")
-        self.assertEqual(spawned, [(self.retro_command("ClaudeDevKit"), str(self.devkit))])
-        self.assertIn("out-of-turn retro started: ClaudeDevKit", out)
+        self.assertEqual(spawned, [])  # no retro out of turn any more
+        self.assertIn("critical line in spend-kit", out)
         self.assertIn(CRITICAL_TOKEN, self.new_text(self.set_folder("spend-kit")))  # the project has no own set here
-        done = retro.fixes.read_done(self.retro)
-        self.assertEqual([(entry["action"], entry["set"]) for entry in done], [("out-of-turn retro", "spend-kit")])
-        self.assertEqual(done[0]["text"], "Позачергове ретро ClaudeDevKit: token spend: L: Zhratva (abcd1234)")
-        self.assertIn("Позачергове ретро ClaudeDevKit", self.run_cmd("list"))  # what Pult's status shows
-        self.assertEqual(self.spawned_by("scan", "--force")[0], [])  # started a moment ago and not finished
-        self.devkit_state(last_review=self.hours(5), retro_started=self.hours(retro.OUT_OF_TURN_GUARD_HOURS + 1))
-        self.assertEqual(len(self.spawned_by("scan", "--force")[0]), 1)  # the last one started long ago
-        self.devkit_state(last_review=self.hours(0.5), retro_started=self.hours(1))
-        self.assertEqual(len(self.spawned_by("scan", "--force")[0]), 1)  # it finished (reviewed after its start)
-        self.assertEqual(len(retro.fixes.read_done(self.retro)), 3)
+        self.assertEqual(self.devkit_due()[0], ("critical", "1 new; first: token spend: L: Zhratva (abcd1234)"))
+        self.assertEqual(retro.fixes.read_done(self.retro), [])
 
     # protects: Rule
     def test_experiment_lines_go_to_the_spend_kit_set_whatever_their_cwd_and_only_an_alarm_or_a_critical_token_is_critical(self):
@@ -1281,11 +1335,10 @@ class LimitSpendTestCase(RetroFixture):
         rework = f"{detail}rework | 0.4% of the weekly limit"
         alarm = f"{detail}experiment alarm | dev-kit:coder opus-low: 3 re-asks in 3 runs"
         self.fake(findings=[{"title": "L: Zhratva", "cwd": cwd, "line": line} for line in (result, plain, rework)])
-        with mock.patch.object(claude_path, "find_claude", return_value="c"):  # NO_START is on: a start would only stamp
-            self.run_cmd("scan", "--force")
-            self.assertNotIn("retro_started", self.devkit_stamps())  # a result, a plain token line and a rework: not critical
-            self.fake(findings=[{"title": "L: Zhratva", "cwd": cwd, "line": line} for line in (alarm, CRITICAL_TOKEN)])
-            self.run_cmd("scan", "--force")
+        self.run_cmd("scan", "--force")
+        self.assertNotIn("critical", [reason for reason, _ in self.devkit_due()])  # a result, a plain token line, a rework
+        self.fake(findings=[{"title": "L: Zhratva", "cwd": cwd, "line": line} for line in (alarm, CRITICAL_TOKEN)])
+        self.run_cmd("scan", "--force")
         spend, own = self.new_text(self.set_folder("spend-kit")), self.new_text()
         for line in (result, alarm, CRITICAL_TOKEN):
             self.assertIn(line, spend)
@@ -1296,41 +1349,21 @@ class LimitSpendTestCase(RetroFixture):
             self.assertIn(line, own)
         for line in (result, alarm):
             self.assertNotIn(line, own)
-        self.assertIsNotNone(retro.parse_time(self.devkit_stamps()["retro_started"]))
+        self.assertEqual(self.devkit_due()[0], ("critical", "2 new; first: experiment alarm: L: Zhratva (abcd1234)"))
 
     # protects: Flow
-    def test_add_critical_starts_the_retro_of_the_sets_reviewer_out_of_turn_and_a_plain_add_does_not(self):
+    def test_add_critical_is_told_to_the_lead_of_the_sets_reviewer_whatever_it_says_and_a_plain_add_is_not(self):
         self.plugin_set("pult")
         self.with_devkit(last_review=self.hours(1))
-        refusal = ("--set", "pult", "--from", "L: Zhratva", "--text", "move refusal | the build in progress would be lost")
-        spawned, _ = self.spawned_by("add", *refusal)
-        self.assertEqual(spawned, [])  # without --critical a line waits for the normal start
-        spawned, out = self.spawned_by("add", "--critical", *refusal)
-        self.assertEqual(spawned, [(self.retro_command("ClaudeDevKit"), str(self.devkit))])
-        self.assertIn("| move refusal | the build in progress would be lost", self.new_text(self.set_folder("pult")))
-        done = retro.fixes.read_done(self.retro)
-        self.assertEqual((done[0]["action"], done[0]["set"], done[0]["text"]),
-                         ("out-of-turn retro", "pult", "Позачергове ретро ClaudeDevKit: move refusal: from L: Zhratva"))
-        self.assertEqual(self.spawned_by("add", "--critical", *refusal)[0], [])  # the first retro still runs
-
-    # protects: Rule
-    def test_an_out_of_turn_retro_still_waits_for_the_docs_session_and_the_missing_claude_command(self):
-        self.plugin_set("pult")
-        self.with_devkit(last_review=self.hours(1))
-        state_root = self.tmp / "dev-kit-state"
-        docs = state_root / folder_naming.folder_name(self.devkit) / "docs.json"
-        docs.parent.mkdir(parents=True)
-        docs.write_text(json.dumps({"docs_started": self.hours(1)}), encoding="utf-8")
-        args = ("add", "--critical", "--set", "pult", "--text", "move refusal | x")
-        with mock.patch.dict(os.environ, {retro.STATE_ENV: str(state_root)}):
-            self.assertEqual(self.spawned_by(*args)[0], [])  # the docs session may still run
+        line = ("--set", "pult", "--from", "L: Zhratva", "--text", "the watcher lost a message")
+        spawned, _ = self.spawned_by("add", *line)
+        self.assertEqual(spawned, [])
+        self.assertNotIn("critical", [reason for reason, _ in self.devkit_due()])
+        spawned, _ = self.spawned_by("add", "--critical", *line)
+        self.assertEqual(spawned, [])  # no retro out of turn any more
+        self.assertEqual(self.devkit_due()[0],
+                         ("critical", "1 new; first: the watcher lost a message: from L: Zhratva"))
         self.assertNotIn("retro_started", self.devkit_stamps())
-        with mock.patch.object(claude_path, "find_claude", return_value=None), \
-                mock.patch.object(retro, "spawn") as spawn, mock.patch("sys.stdout", io.StringIO()):
-            retro.main(list(args))
-        spawn.assert_not_called()
-        self.assertNotIn("retro_started", self.devkit_stamps())
-        self.assertEqual(len(self.spawned_by(*args)[0]), 1)
 
     # protects: Rule
     def test_items_are_listed_costliest_first_then_most_seen_then_by_key(self):
@@ -1364,44 +1397,39 @@ class LimitSpendTestCase(RetroFixture):
             f"- seen: {today - datetime.timedelta(days=days_ago + n)} | S | {detail}\n"
             for n, detail in enumerate(details)), encoding="utf-8")
 
-    def week_stamps(self):
-        """`(start, end)` of the closed week of `weekly_report`: the seven days before today, at noon UTC."""
+    def window_stamps(self):
+        """`(start, end)` of the stats window of `project_stats`: the three days before today, at noon UTC."""
         today = datetime.date.today()
-        return tuple(f"{today - datetime.timedelta(days=days)}T12:00:00Z" for days in (7, 0))
+        return tuple(f"{today - datetime.timedelta(days=days)}T12:00:00Z" for days in (3, 0))
 
-    def weekly_report(self, **changes):
-        """The `spend-kit stats --json` object of a closed week with the shares of the template's example."""
-        causes = [("large context", "Великий контекст", 45.2, 40.0), ("expensive models", "Дорогі моделі", 10.6, 12.0),
-                  ("duplicated work", "Дубльована робота", 4.4, 5.0), ("cold restarts", "Холодні перезапуски", 2.6, None),
-                  ("rework", "Переробка", 0.2, 0.0)]
-        start, end = self.week_stamps()
-        report = {"v": 1, "closed": True, "start": start, "end": end, "pct": 74.0,
-                  "estimated": False, "units": 1000,
-                  "causes": [{"key": key, "name": name, "share": share, "before": before}
-                             for key, name, share, before in causes],
-                  "counts": {"reasks": 5, "mismatches": 24, "redone": 10, "duplicates": 18},
-                  "projects": [{"name": "Zhratva", "share": 27.4}, {"name": "Prishch", "share": 26.6},
-                               {"name": "ClaudeDevKit", "share": 17.5}, {"name": "~", "share": 3.4},
-                               {"name": "Job", "share": 0.6}, {"name": "Tiny", "share": 0.5}],
-                  "tasks": [{"name": f"M: task {n}", "project": "Zhratva" if n else "~", "share": 7.0 - n}
-                            for n in range(6)],
-                  "agents": [{"type": "coder", "model": "Sonnet", "share": 7.2, "runs": 28},
-                             {"type": "coder", "model": "Opus", "share": 6.4, "runs": 13},
-                             {"type": "dev-kit:catalogue-judge", "model": "Sonnet", "share": 4.4, "runs": 14},
-                             {"type": "investigator", "model": "Sonnet", "share": 3.2, "runs": 38},
-                             {"type": "mystery", "model": "Sonnet", "share": 0.4, "runs": 2},
-                             {"type": "reviewer", "model": "Sonnet", "share": 0.3, "runs": 1}],
-                  "skills": [{"name": "manager", "share": 8.0}, {"name": "edit-rules", "share": 6.4},
-                             {"name": "reuse-court", "share": 0.4}],
-                  "current": {"start": "2026-11-25T12:00:00Z", "end": "2026-12-02T12:00:00Z", "pct": 12.0}}
-        report.update(changes)
-        return report
+    def project_stats(self, **changes):
+        """The `spend-kit stats --days 3 --project NAME --compare --json` object of a project."""
+        start, end = self.window_stamps()
+        stats = {"v": 1, "project": "repo", "days": 3.0, "compare": True, "start": start, "end": end,
+                 "limit_units": 1000, "units": 120, "share": 12.04,
+                 "helpers": [{"type": "coder", "model": "Opus", "units": 60, "share": 6.0, "runs": 3, "per_run": 20,
+                              "before": {"units": 15, "runs": 1, "per_run": 15}, "grew": True},
+                             {"type": "dev-kit:reviewer", "model": "Sonnet", "units": 10, "share": 1.0, "runs": 2,
+                              "per_run": 5, "before": None, "grew": False},
+                             {"type": "mystery", "model": "Sonnet", "units": 1, "share": 0.1, "runs": 1, "per_run": 1,
+                              "before": {"units": 2, "runs": 1, "per_run": 2}, "grew": False}],
+                 "skills": [{"name": "manager", "units": 40, "share": 4.0, "runs": 2}],
+                 "biggest": {"kind": "helper", "name": "coder · Opus", "units": 60, "share": 6.0},
+                 "previous": {"start": start, "end": end, "units": 90, "share": 9.0}}
+        stats.update(changes)
+        return stats
 
     def local_date(self, stamp):
         return datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().strftime("%d.%m")
 
+    def report(self, *args):
+        """`rules-kit report --out <file> ARGS`: `(printed path, the file's text)`."""
+        path = self.tmp / "out" / "report.md"
+        printed = self.run_cmd("report", "--out", str(path), *args).strip()
+        return printed, path.read_text(encoding="utf-8")
+
     # protects: Flow
-    def test_the_weekly_report_is_the_approved_template_for_the_last_closed_week_with_the_week_before_compared(self):
+    def test_the_report_of_a_project_shows_its_spend_against_the_days_before_and_only_its_own_items(self):
         today = datetime.date.today()
         old = today - datetime.timedelta(days=10)
         spend, work = "rework {}% of the weekly limit", "no spend words here"
@@ -1423,72 +1451,47 @@ class LimitSpendTestCase(RetroFixture):
         record(self.retro, "alpha", "work-fixed", "fixed", "Виправлено: Виправлена робота", today)
         record(self.retro, "repo", "parked-one", "parked", "Відкладено: Відкладена", today)
         record(self.retro, "spend-kit", "out-of-turn-x", "out-of-turn retro", "Позачергове ретро x", today)
-        self.fake(stats_closed=self.weekly_report(), stats=self.weekly_report(closed=False), experiments=[
+        self.fake(stats=self.project_stats(), experiments=[
             {"type": "dev-kit:coder", "old": "sonnet-high", "stopped": {}, "decided": None, "reason": "", "variants": [
                 {"variant": "sonnet-high", "runs": 2, "units_per_run": 5, "signs_per_run": 0.0},
                 {"variant": "opus-low", "runs": 1, "units_per_run": 5, "signs_per_run": 2.0}]},
             {"type": "manager", "old": "opus-medium", "stopped": {}, "decided": None, "reason": "", "variants": [
                 {"variant": "opus-medium", "runs": 0, "units_per_run": 0, "signs_per_run": 0.0}]}])
-        first, last = map(self.local_date, self.week_stamps())
-        self.assertEqual(self.run_cmd("weekly"), "\n".join([
-            f"# Тиждень {first} - {last}: витрачено 74% ліміту", "Зараз витрачено 12%.", "",
-            "## Куди пішли токени",
-            "| Причина | Частка тижня | Минулий тиждень |", "|---|---|---|",
-            "| Великий контекст | 45% | 40% |", "| Дорогі моделі | 11% | 12% |", "| Дубльована робота | 4% | 5% |",
-            "| Холодні перезапуски | 3% | - |", "| Переробка | <1% | 0% |", "| Решта (звичайна робота) | 37% | - |", "",
-            "## Проєкти", "| Проєкт | Частка |", "|---|---|",
-            "| Zhratva | 27% |", "| Prishch | 27% |", "| ClaudeDevKit | 18% |", "| без проєкту | 3% |",
-            "| інші | ~1% |", "",
-            "## Найдорожчі задачі", "| Задача | Проєкт | Частка |", "|---|---|---|",
-            "| M: task 0 | без проєкту | 7% |", "| M: task 1 | Zhratva | 6% |", "| M: task 2 | Zhratva | 5% |",
-            "| M: task 3 | Zhratva | 4% |", "| M: task 4 | Zhratva | 3% |", "",
+        first, last = map(self.local_date, self.window_stamps())
+        printed, text = self.report("--project", str(self.repo))
+        self.assertEqual(printed, str((self.tmp / "out" / "report.md").resolve()))
+        self.assertEqual(text, "\n".join([
+            f"# Ретро repo: 3 дн. ({first} - {last}), витрачено 12.0% ліміту", "Попередні 3 дн.: 9.0%.", "",
+            "## Найбільше", "Помічник «пише код» (Opus): 6.0% ліміту", "",
             "## Проблеми з витратами", "| Проблема | Частка ліміту | Стан |", "|---|---|---|",
-            "| Ціна B (repo) | 5.0% | виправлено, не перевірено |",
-            "| Чекає B (alpha) | 3.0% | заплановано |", "| Чекає A (alpha) | 1.0% | заплановано |",
-            "| Помічник повторює крок (alpha) | - | заплановано |",
-            "| Кодер на Opus без причини (alpha) | - | заплановано |", "",
+            "| Ціна B (repo) | 5.0% | виправлено, не перевірено |", "",  # the set `alpha` is not the project's
+            "## Проблеми в роботі", "Немає.", "",
             "---", "# Деталі", "",
-            "## Проблеми в роботі", "| Проблема | Разів | Стан |", "|---|---|---|",
-            "| Виправлена робота (alpha) | - | виправлено, не перевірено |",
-            "| Хук хибно блокує (alpha) | 2 | заплановано |", "",
-            "## Скільки коштували помічники", "| Помічник | Частка | Запусків |", "|---|---|---|",
-            "| пише код (Sonnet) | 7% | 28 |", "| пише код (Opus) | 6% | 13 |", "| оцінює каталог Zhratva | 4% | 14 |",
-            "| шукає причину проблеми | 3% | 38 |", "| mystery | <1% | 2 |", "",
-            "## Скільки коштували інструкції сесій (приблизно)", "| Інструкція | Частка |", "|---|---|",
-            "| ведення задачі | 8% |", "| правка правил | 6% |", "| reuse-court | <1% |", "",
-            "## Скільки разів траплялися помилки",
-            "- Ти перепитував: 5", "- Модель дорожча, ніж задано: 24", "- Крок повторювали: 10",
-            "- Двоє робили одне й те саме: 18", "",
-            "## Перевірка дешевших моделей", "| Помічник і варіант | Запусків | Ознак на запуск |", "|---|---|---|",
-            "| пише код, sonnet-high | 2 | 0.0 |", "| пише код, opus-low | 1 | 2.0 |"]) + "\n")
+            "## Помічники", "| Помічник | Частка | Запусків | Ціна запуску |", "|---|---|---|---|",
+            "| пише код (Opus) | 6.0% | 3 | зросла |", "| перевіряє зміну (Sonnet) | 1.0% | 2 | раніше не було |",
+            "| mystery (Sonnet) | 0.1% | 1 | - |", "",
+            "## Інструкції сесій (приблизно)", "| Інструкція | Частка |", "|---|---|", "| ведення задачі | 4.0% |"]) + "\n")
+        _, text = self.report("--all", "--days", "7")
+        self.assertTrue(text.startswith(f"# Усі проєкти: 7 дн. ({first} - {last}), витрачено 12.0% ліміту\n"))
+        self.assertIn("| Чекає B (alpha) | 3.0% | заплановано |", text)  # every set
+        self.assertIn("| Хук хибно блокує (alpha) | 2 | заплановано |", text)
+        self.assertTrue(text.endswith("## Перевірка дешевших моделей\n| Помічник і варіант | Запусків | Ознак на запуск |\n"
+                                      "|---|---|---|\n| пише код, sonnet-high | 2 | 0.0 |\n| пише код, opus-low | 1 | 2.0 |\n"))
 
     # protects: Edge
-    def test_the_weekly_report_without_a_closed_week_or_a_previous_week_or_runs_says_so_in_one_line(self):
-        no_before = [{**cause, "before": None} for cause in self.weekly_report()["causes"]]
-        self.fake(stats=self.weekly_report(closed=False, causes=no_before),
-                  experiments=[{"type": "manager", "old": "opus-medium", "stopped": {}, "decided": None, "reason": "",
-                                "variants": [{"variant": "opus-low", "runs": 0, "units_per_run": 0, "signs_per_run": 0}]}])
-        out = self.run_cmd("weekly")  # `stats --week -1` exits 2: the current window stands in, with no «Зараз» line
-        first, last = map(self.local_date, self.week_stamps())
-        self.assertTrue(out.startswith(f"# Тиждень {first} - {last}: витрачено 74% ліміту\n\n## Куди"))
-        self.assertNotIn("Зараз витрачено", out)
-        self.assertIn("| Причина | Частка тижня |\n|---|---|\n| Великий контекст | 45% |", out)
-        self.assertNotIn("Минулий тиждень", out)
-        self.assertIn("| Переробка | <1% |\n| Решта (звичайна робота) | 37% |\n\n"
-                      "З минулим тижнем порівняти ще не можна, бо даних немає.\n\n## Проєкти", out)
-        self.assertTrue(out.endswith("## Перевірка дешевших моделей\nЩе не було жодного запуску.\n"))
-        self.fake(stats_closed=self.weekly_report(causes=None, counts=None))  # a week archived before the signals
-        out = self.run_cmd("weekly")
-        self.assertIn("## Куди пішли токени\nПричин за цей тиждень не записано.\n\n## Проєкти", out)
-        self.assertIn("- Ти перепитував: -\n- Модель дорожча, ніж задано: -", out)
+    def test_a_report_with_no_units_or_no_period_before_leaves_those_parts_out(self):
+        self.fake(stats=self.project_stats(units=0, share=0, helpers=[], skills=[], biggest=None, previous=None))
+        _, text = self.report("--project", str(self.repo))
+        first, last = map(self.local_date, self.window_stamps())
+        self.assertEqual(text, "\n".join([
+            f"# Ретро repo: 3 дн. ({first} - {last}), витрачено 0.0% ліміту", "", "## Найбільше", "Немає.", "",
+            "## Проблеми з витратами", "Немає.", "", "## Проблеми в роботі", "Немає."]) + "\n")
+        self.assertEqual(self.exit_code("report", "--project", str(self.repo), "--out", "x.md", "--days", "0"), 2)
+        self.assertEqual(self.exit_code("report", "--project", str(self.tmp), "--out", "x.md"), 2)  # no retro project
 
-    # protects: Edge
-    def test_the_causes_end_with_the_rest_of_the_week_unless_overlapping_causes_reach_all_of_it(self):
-        causes = [{"key": "a", "name": "A", "share": 70.0, "before": 50.0},
-                  {"key": "b", "name": "B", "share": 20.0, "before": 30.0}]
-        self.assertEqual(retro.weekly_causes({"causes": causes})[-1], "| Решта (звичайна робота) | 10% | 20% |")
-        causes[1]["share"] = 40.0  # 110%: the causes overlap, no rest row
-        self.assertEqual(retro.weekly_causes({"causes": causes})[-1], "| B | 40% | 30% |")
+    def exit_code(self, *args):
+        with mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", io.StringIO()):
+            return retro.main(list(args))
 
     # protects: Rule
     def test_a_spend_share_counts_only_the_weeks_sightings_and_unmeasured_items_come_last(self):
@@ -1516,16 +1519,16 @@ class LimitSpendTestCase(RetroFixture):
         self.assertEqual(sorted(row[1] for row in work), ["Пункт after (alpha)", "Пункт in (alpha)"])
 
     # protects: Edge
-    def test_the_weekly_report_without_spend_kit_prints_the_retro_tables_and_one_line_for_the_spend_part(self):
+    def test_the_report_without_spend_kit_prints_the_retro_tables_and_one_line_for_the_spend_part(self):
         self.weekly_item("alpha", "work-two", "waiting", "Хук хибно блокує", "x", "y")
-        self.fake()  # stats and experiments exit 2, as an older spend-kit without `--json` does
+        self.fake()  # stats and experiments exit 2, as an older spend-kit without `--days` does
         expected = "\n".join([
-            "# Тиждень", "spend-kit недоступний", "", "## Проблеми з витратами", "Немає.", "", "---", "# Деталі", "",
+            "# Усі проєкти: 3 дн.", "spend-kit недоступний", "", "## Проблеми з витратами", "Немає.", "",
             "## Проблеми в роботі", "| Проблема | Разів | Стан |", "|---|---|---|",
             "| Хук хибно блокує (alpha) | 2 | заплановано |"]) + "\n"
-        self.assertEqual(self.run_cmd("weekly"), expected)
+        self.assertEqual(self.report("--all")[1], expected)
         with mock.patch.dict(os.environ, {"SPEND_KIT_BIN": str(self.tmp / "none")}):  # a path that is no file
-            self.assertEqual(self.run_cmd("weekly"), expected)
+            self.assertEqual(self.report("--all")[1], expected)
 
     # protects: Rule
     def test_an_item_is_a_spend_problem_by_its_cost_its_title_or_spend_kits_own_numbers_else_a_work_problem(self):
@@ -1551,38 +1554,6 @@ class LimitSpendTestCase(RetroFixture):
         self.assertEqual([(row[1], row[4]) for row in work], [("Пункт a (alpha)", "виправлено, не перевірено")])
         self.assertEqual(spend, [])
 
-    # protects: Flow
-    def test_the_weekly_session_starts_once_in_seven_days_from_any_session_and_on_request(self):
-        self.with_devkit()
-        self.scanned_today()
-        command = ["fake-claude", "--bg", "--name", "Retro: тиждень", "--permission-mode", "bypassPermissions", "--model",
-                   "opus", "--effort", "medium", "--", "/rules-kit:weekly-retro"]  # no `--settings`: the owner talks with it
-        payload = {"cwd": str(self.repo), "session_id": "s", "session_title": "L: Zhratva"}
-        self.assertEqual(self.spawned_by(hook=payload)[0], [(command, str(self.devkit))])
-        self.assertIsNotNone(retro.parse_time(self.global_state()["weekly_started"]))
-        self.assertEqual(self.spawned_by(hook=payload)[0], [])  # once in WEEKLY_DAYS days
-        self.assertEqual(self.spawned_by(hook={**payload, "session_title": "Retro: тиждень"})[0], [])  # skipped like a retro
-        state = self.global_state()
-        state["weekly_started"] = self.hours(retro.WEEKLY_DAYS * 24 + 1)
-        retro.write_json(self.retro / "state.json", state)
-        plain = make_repo(self.tmp / "plain", retro_project=False)
-        self.assertEqual(self.spawned_by(hook={**payload, "cwd": str(plain)})[0], [(command, str(self.devkit))])  # any project
-        spawned, out = self.spawned_by("weekly", "--start")  # on the owner's request, whenever he asks
-        self.assertEqual((spawned, out), ([(command, str(self.devkit))], "started\n"))
-
-    # protects: Rule
-    def test_weekly_start_needs_a_known_devkit_project_and_honours_the_no_start_switch(self):
-        self.scanned_today()
-        spawned, out = self.spawned_by("weekly", "--start")
-        self.assertEqual(spawned, [])
-        self.assertIn("no known ClaudeDevKit", out)
-        self.assertNotIn("weekly_started", self.global_state())  # nothing started, nothing stamped
-        self.assertEqual(self.spawned_by(hook={"cwd": str(self.repo), "session_id": "s", "session_title": "L: x"})[0], [])
-        self.with_devkit()
-        with mock.patch.object(retro, "spawn") as spawn, mock.patch.object(claude_path, "find_claude", return_value="c"):
-            self.run_cmd("weekly", "--start")  # RULES_KIT_NO_START=1 of setUp
-        spawn.assert_not_called()
-        self.assertIn("weekly_started", self.global_state())
 
 
 def owner_says(text, stamp="2026-11-19T10:00:00Z"):

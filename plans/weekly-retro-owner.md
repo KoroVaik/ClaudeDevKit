@@ -113,3 +113,5 @@ Code map: `.claude/helper-notes/retro-map.md` (local). Steps, each merged alone 
 Progress:
 - Steps 1 and 2a done (spend-kit 0.1.10, rules-kit 0.1.6), reviewed, repeat rule fixed.
 - Step 2b done (rules-kit 0.1.7): `rules-kit signals`; zero weak spots on this repo history, spend part tested only on a stub.
+- Steps 3-6 done (rules-kit 0.1.8, dev-kit 0.1.154, pult 0.1.45): due flag, Lead start/close, Pult wake, report, weekly retro removed (Lead yes to delete the skill). Reviewed; full suite 1061 OK.
+- Open for the owner later: all-projects report default 7 days in hub.md; retro questions live as a subsection of the open questions.

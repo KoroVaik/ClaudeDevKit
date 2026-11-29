@@ -14,7 +14,7 @@ default one when it has no file, is reviewed by that project).
                                                   branch the retro session left for its lead to merge
     rules-kit add --text LINE [--from NAME] [--project DIR | --set NAME] [--packet PATH] [--critical]
                                                   add a finding to a set's `new/` (any session, any project);
-                                                  --critical: it counts as a critical line (see "Out-of-turn retro"),
+                                                  --critical: it counts as a critical line (see "Due"),
                                                   e.g. `add --critical --set pult --from "L: Zhratva" --text "move
                                                   refusal | <reason>"` for a session's refusal to move to a fresh
                                                   context; with
@@ -49,8 +49,15 @@ default one when it has no file, is reviewed by that project).
                                                   files (`git commit -- <files>`) and prints the hash, `restore` undoes
                                                   the edit of only those files (a rejected fix)
     rules-kit list [--days N]                     the done list, one plain line per action (Pult's «статус»)
-    rules-kit weekly [--start]                    the main retro summary of the week (see "Weekly"); --start: start the
-                                                  session the owner talks with now
+    rules-kit due [--project DIR] [--json] [--run-signals]
+                                                  what is due for each retro project, one line each `due | <project
+                                                  folder> | <root> | <reason> | <detail>`, and its flag file (see "Due")
+    rules-kit due --project DIR --mark critical|report|question
+                                                  the Lead told the owner: that reason is not repeated
+    rules-kit start --project DIR                 the Lead starts its project's retro session now (see "Start")
+    rules-kit report --out PATH [--project DIR | --all] [--days N]
+                                                  the retro report of the project (or of all) for the last N days
+                                                  (default 3) as a Markdown file; prints its path (see "Report")
     rules-kit budget --session-id ID              the run's spend against the cap: `under`, `over` or `unknown`
                                                   (exit 0 for `under`, 1 otherwise: an unknown spend stops the run)
     rules-kit hook-start | hook-end               SessionStart and SessionEnd hooks of the plugin (JSON on stdin)
@@ -106,8 +113,8 @@ Folders: the retro folder is env RULES_KIT_DIR, else `~/.claude/rules-kit` (loca
 used `~/.claude/dev-kit/retro` before, which `scripts/rules_dir.py` copies here once on the first run and leaves as it
 is). It holds the global `state.json` (byte offsets, `claude_version`: the
 highest Claude Code version seen in the transcripts, a string like `2.1.330`; `facts_recheck`: the day of the
-last weekly facts re-check line; `weekly_started`: the time the main retro session last started; the token keys an older version kept there, `daily`, `fit` and the like, are
-left alone: spend-kit copied them once), `scan.lock`, the human
+last weekly facts re-check line; the keys an older version kept there, `weekly_started` of the removed weekly session,
+the token keys `daily`, `fit` and the like, are left alone: spend-kit copied them once), `scan.lock`, the human
 log `scan-<date>.md` (all findings of a full scan and the `## Spend` tables) and the owner's `notes.md`. Each rule set
 has `<retro folder>/sets/<set name>/` with:
 - `new/`: findings no review has seen, one file per writer and run, never shared: `scan-<date>-<HHMMSS>.md` (full
@@ -119,7 +126,8 @@ has `<retro folder>/sets/<set name>/` with:
 The retro folder also holds `done.jsonl` (the done list) and `requests/` (revert requests): `scripts/fixes.py`.
 Each retro project has `<retro folder>/<repo-folder-name>-<10 hex>/` (`folder_naming.folder_name`, the name of its
 state folder) with `state.json`: `root` (the main checkout), `last_review`, `retro_started`, `retro_branch`,
-`shown` (the `<set>/<file>` entries of `new/` the last `items` showed). Written
+`shown` (the `<set>/<file>` entries of `new/` the last `items` showed), and the keys of "Due" (`critical_announced`,
+`questions`, `report_offered`, `signals_run`) and of the records (`no_result_seen`, `signals_seen`). Written
 atomically (temp file and replace). The state folders of older versions also hold `new/`, `seen/` and `items/` of the
 time before sets: on the first run the retro copies them into the set folders (`migrate_items`: an item goes to the set
 of the files its `fix:` lines or text name, else to the project's own set; the old files stay where they are;
@@ -130,23 +138,57 @@ Transcripts: every `*.jsonl` under env DEV_KIT_PROJECTS_DIR, else `~/.claude/pro
 `<session>/subagents/` included.
 
 Run file: `<retro folder>/runs/<project folder name>.json`, written (atomically, under the project lock) at each
-`hook-start` of the project and by `done`: `{"root": <main checkout>, "retro_started": <ISO time or null>,
+`hook-start` of the project, by `start` and by `done`: `{"root": <main checkout>, "retro_started": <ISO time or null>,
 "last_review": <ISO time or null>, "retro_branch": <branch the retro left for its lead to merge or null>, "retro_due":
-<true when the last review is REVIEW_HOURS old or missing and, in a set the project reviews, findings wait in
-`new/`, or a revert request waits, or an item is `reverted` (its second try waits), or a `fixed` item has sessions
-started since its fix and the last review that its check has not read: `retro_due`>}`. dev-kit's weekly docs session
-start reads it as a file (never an import) to wait for the retro and for the merge of its branch; whether the branch
-is merged it asks git itself. The other way, `hook-start` reads dev-kit's `<state root>/<project folder name>/docs.json`
-(`docs_started`, `docs_done`; env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`) as a file to start no retro session
-while a docs session may still run.
+<true when the last review is REVIEW_HOURS old or missing and, in the sets the project reviews, RETRO_ENOUGH or more
+finding lines wait in `new/`, or a revert request waits, or an item is `reverted` (its second try waits), or a `fixed`
+item has sessions started since its fix and the last review that its check has not read: `retro_due`>}`. dev-kit's
+weekly docs session start reads it as a file (never an import) to wait for the retro and for the merge of its branch;
+whether the branch is merged it asks git itself. The other way, `start` and `due` read dev-kit's `<state root>/<project
+folder name>/docs.json` (`docs_started`, `docs_done`; env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`) as a file to
+start no retro session while a docs session may still run (`docs_may_run`).
+
+Due (owner, 2026-11-29, plans/weekly-retro-owner.md points 2, 3, 5, 6): nothing on a clock runs in a Lead, so the Pult
+watcher runs `rules-kit due` and wakes the Lead with its lines; a Lead reads its flag file at its start, since a
+message to a stopped Lead is lost. For each known retro project (its state folder records a `root` that is a retro
+project; `--project`: only that one) it prints one line per reason (`--json`: a list of `{"project", "root",
+"reason", "detail"}`), in this order:
+- `retro`: `retro_reasons` gives any (as `retro_due` above; detail e.g. `7 new records; check waits <set>/<key>`), no
+  retro still runs (`retro_running`: `retro_started` younger than START_GUARD_HOURS and newer than `last_review`) and
+  no docs session may still run. The Lead then runs `rules-kit start`. RETRO_ENOUGH: see its comment;
+- `critical`: a critical line (`is_critical`: `| experiment alarm |`, `| move refusal |`, or a `| token spend |` /
+  `| token waste |` line whose detail has spend-kit's `critical`; and every line of a file `add --critical` wrote,
+  `add-...-critical.md`) waits in `new/` of a set the project reviews and its mark `<set>/<file>#<line>` is not in the
+  state's `critical_announced`; detail `<N> new; first: <kind>: <session>`. No retro starts out of turn any more: the
+  Lead hands the item to a helper. `--mark critical` puts the marks of all critical lines waiting now there;
+- `question`: one line per record in the state's `questions` (`{"item": "<set>/<key>", "why", "date"}`, left by
+  `revert` when it parks an item after the second failed try, `fixes.question_why`), detail `<set>/<key>: <why>`,
+  until `--mark question` empties the list;
+- `report`: the state's `report_offered` is DUE_DAYS days old or missing (detail `last <date>` or `never`); the Lead
+  offers the owner the report (`rules-kit report`) and runs `--mark report`;
+- `signals`: the state's `signals_run` (stamped by every `rules-kit signals` of the project) is DUE_DAYS days old or
+  missing; with `--run-signals` `signals` runs now for the project (its output on stderr) and, when it succeeds, there
+  is no line.
+Each run also writes, per project it checked, the flag file `<retro folder>/due/<project folder>.json`: `{"root",
+"checked": <ISO time>, "reasons": [{"reason", "detail"}]}` (no reasons: an empty list); `--mark` and a new question
+rewrite it too. `--mark` needs `--project`; a state that stays locked: exit 1.
+
+Start: `rules-kit start --project DIR` (the Lead, on a `retro` due line or the owner's ask) refuses with exit 1 and a
+`not started: <why>` line when a docs session may still run, a retro of the project still runs (`retro_running`) or
+no `claude` command is found; else, under the project lock, it stamps `retro_started` and `root`, writes the run file
+and starts a background `Retro: <repo folder>` session on Sonnet (a helper session the owner is not in; the approver
+runs on another model, Opus) running `/rules-kit:retro`, with the `--settings` file NO_REMOTE_CONTROL (no Remote
+Control, so it stays out of the app), in the main checkout, and prints `started: Retro: <repo folder>` (`claude --bg`
+is detached, so no session id is known here). Env RULES_KIT_NO_START=1: the stamp and the run file, no session,
+`not started: RULES_KIT_NO_START=1 (stamped)`. The retro's `done` stamps `last_review`, which ends `retro_running`.
 
 Locks (lock files made with O_EXCL; a lock older than its limit is taken over): the global `state.json` is read,
 changed and written only while `scan.lock` exists (stale after LOCK_STALE_S). A transcript scan waits up to
 LOCK_WAIT_TRANSCRIPT_S for it and then exits 0 with no output (its lines are read by the next full scan); a full scan
 waits up to LOCK_WAIT_FULL_S. A project's `state.json` is read, changed and written only
 while `state.lock` exists in its item folder (stale after PROJECT_LOCK_STALE_S, wait up to PROJECT_LOCK_WAIT_S): the
-stamps of `hook-start`, `items`, `done` and the scan's `root` record. `hook-start` that cannot get it starts
-nothing, so two sessions starting at once never both start a retro session.
+stamps of `hook-start`, `start`, `items`, `done`, `due --mark` and the scan's `root` record. `start` that cannot get
+it starts nothing, so two starts at once never both start a retro session.
 
 `scan` reads only what was appended to each transcript since the last scan (`state.json` keeps a byte offset per
 file, up to the last complete line, and in `lines` the number of lines before it, so the parts know their line
@@ -182,17 +224,11 @@ the last 7 days (<set>): <N> of FIXES_PER_WEEK` (`fixes.landed`). It records the
 showed (`<set>/<file>`); `done` moves exactly those to `seen/` of their set, sets `last_review`, records `retro_branch`
 (`--branch`, else none) and deletes what is older than SEEN_DAYS in `seen/`. Findings that came after `items` stay
 new. `items`, `add` and `done` print the work of the first run (the migration) on stderr.
-`hook-start` (never fails, exit 0): a session titled `Retro:` or `Docs:` (or the old `Ретро:`, `Документація:`; the weekly
-`Retro: тиждень` too) does nothing; any other session first starts the weekly session when it is due ("Weekly"); in a
-retro project a full scan is spawned
-(detached) when none ran today and the scan lock is free; then, under the project lock, when a retro is due
-(`retro_due`: `new/` of a set the project reviews has files, a revert request, a `reverted` item or a fixed item with
-new sessions to check waits) and `last_review` is older than REVIEW_HOURS (or missing),
-`retro_started` older than START_GUARD_HOURS (or missing) and no docs session may still run (see "Run file"), it
-stamps `retro_started` and starts a background `Retro: <repo folder>` session on Sonnet (a helper session the owner is
-not in; the approver runs on another model, Opus) running `/rules-kit:retro` (env RULES_KIT_NO_START=1 skips that
-start, not the stamp). The session starts with the `--settings` file NO_REMOTE_CONTROL (no Remote Control, so it stays
-out of the app). The weekly docs session is not started here any more: dev-kit's own SessionStart hook starts it.
+`hook-start` (never fails, exit 0): a session titled `Retro:` or `Docs:` (or the old `Ретро:`, `Документація:`) does
+nothing; in a retro project a full scan is spawned (detached) when none ran today and the scan lock is free; then,
+under the project lock, it records `root` and writes the run file. It starts no session: the project's Lead starts the
+retro (`rules-kit start`, see "Due" and "Start"); the weekly retro session is gone (owner, 2026-11-29). The weekly
+docs session is not started here either: dev-kit's own SessionStart hook starts it.
 `hook-end` in a retro project spawns (detached) `scan --transcript` of the ending session when its transcript
 exists. Detached start: on Windows CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP | CREATE_BREAKAWAY_FROM_JOB (not
 DETACHED_PROCESS, which makes the console children, git, open windows); when the session's job forbids the breakaway
@@ -266,54 +302,34 @@ whatever their `cwd` (the experiments belong to the plugins); a critical token l
 set besides the own set of its project. Its other kinds (`rework`, `model mismatch`, `duplicate work`) are routed by
 the `cwd` like the first four.
 
-Out-of-turn retro (owner, 2026-11-27, plans/limit-spend.md point 15): a critical line is a finding line that has
-`| experiment alarm |` or `| move refusal |` (a session's refusal to move to a fresh context; `add --critical` marks
-any added line the same way), or a `| token spend |` / `| token waste |` line whose detail has `critical` (spend-kit's
-`critical (shown in Pult's status)`). After a scan (the full one and a transcript's) and after `add --critical`, for
-every retro project that reviews a set which just got a critical line, the retro starts now, with no question to the
-owner: it skips REVIEW_HOURS and START_GUARD_HOURS (and `retro_due`) but not the docs-session gate, a missing `claude`,
-env RULES_KIT_NO_START (the stamp is made, nothing starts), and "one at a time": not when a retro of that project
-started less than OUT_OF_TURN_GUARD_HOURS ago and has not finished (its `retro_started` is newer than its `last_review`).
-The project is found by the `root` of its state folder (one with none is skipped); the command line and the
-`retro_started` stamp are those of `retro_start_command`. The done list gets `Позачергове ретро <project>: <kind and
-title of the first critical line>` (action `out-of-turn retro`, `scripts/fixes.py`), which Pult's «статус» shows through
-`rules-kit list`. The retro's own spend cap stays.
+A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11-29, point 3): `due` tells the Lead.
 
-Weekly (owner, 2026-11-27, point 7; the template owner-approved 2026-11-29, `plans/weekly-report-template.md`): `rules-kit
-weekly` prints the main retro report as Markdown, 2-3 column tables, no explanation under a heading, no dash but ` - `.
-Main block: `# Тиждень DD.MM - DD.MM: витрачено N% ліміту` (the window of the newest CLOSED weekly limit window, which the
-autostart 7 days after the last start can see in full: `spend-kit stats --json --week -1`, the archive line of
-`weekly.jsonl` that `stats` writes first; no archived week yet: the current window, `stats --json`), under it `Зараз
-витрачено M%.` (the current window's per cent, only for a closed window and a known per cent), then `Куди пішли токени`
-(causes by share, then the row `Решта (звичайна робота)`: 100% less the causes, left out when they reach 100% since
-they may overlap; a third column `Минулий тиждень` once the week before has causes, until then the one line `З минулим
-тижнем порівняти ще не можна, бо даних немає.`; a week archived before the causes gets them counted by spend-kit from the
-transcripts still kept, and only when none is left: `Причин за цей тиждень не записано.`), `Проєкти` (a project under 1%
-goes into the row `інші`, `<1%` or `~N%`; spend-kit's `~`, the home folder, is `без проєкту`), `Найдорожчі задачі` (top
-WEEKLY_TOP, with the project) and `Проблеми з витратами`. Then `---` and `# Деталі`: `Проблеми в роботі`, `Скільки
-коштували помічники` (top WEEKLY_TOP, plain words from HELPER_WORDS, an unknown type keeps its name; the model in
-brackets only for a helper that ran on more than one model), `Скільки коштували інструкції сесій (приблизно)` (SKILL_WORDS),
-`Скільки разів траплялися помилки` (spend-kit's `counts`, `-` when the week has none) and `Перевірка дешевших моделей`
-(`spend-kit experiments --json`: `Ще не було жодного запуску.` while no variant has a run, else a table `Помічник і
-варіант | Запусків | Ознак на запуск`). spend-kit missing or failing (an older one without `--json` too): the main
-block is `# Тиждень` and the line `spend-kit недоступний`, the spend-dependent detail sections are left out, the retro
-tables still print.
-The retro items of every set go into two tables, `Проблема | Частка ліміту | Стан` (spend) and `Проблема | Разів | Стан`
+Report (owner, 2026-11-29, point 6; it replaces the weekly retro session and its `rules-kit weekly`): `rules-kit report
+--out PATH [--project DIR | --all] [--days N]` writes a Markdown file (2-4 column tables, no dash but ` - `) and prints
+its absolute path; the Lead offers it every DUE_DAYS days (`due`: `report`), Pult makes the `--all` one. Spend comes from
+`spend-kit stats --days N --compare --json` (`--project <repo folder>` unless `--all`). Main block: `# Ретро <repo
+folder>: N дн. (DD.MM - DD.MM), витрачено X.Y% ліміту` (`# Усі проєкти: ...` for `--all`; the window of the stats, local
+dates), `Попередні N дн.: X.Y%.` when spend-kit gave the period before, `## Найбільше` (spend-kit's `biggest`: `Помічник
+«<plain words>» (<model>): X.Y% ліміту` or `Інструкція «...»`, `Немає.` for none), then `## Проблеми з витратами` and
+`## Проблеми в роботі` (below). When the window has units: `---`, `# Деталі`, `## Помічники` (`Помічник | Частка |
+Запусків | Ціна запуску`, top WEEKLY_TOP, plain words from HELPER_WORDS with the model; `зросла` when spend-kit says the
+cost per run grew, `раніше не було` for a helper missing from the period before, else `-`) and `## Інструкції сесій
+(приблизно)` (SKILL_WORDS). Only `--all` ends with `## Перевірка дешевших моделей` (`spend-kit experiments --json`, the
+experiments belong to the plugins: `Ще не було жодного запуску.` while no variant has a run, else `Помічник і варіант |
+Запусків | Ознак на запуск`). spend-kit missing or failing: the main block is `# <title>: N дн.` and the line
+`spend-kit недоступний`, the retro tables still print.
+The retro items of the sets the project reviews (`--all`: of every set) go into two tables, `Проблема | Частка ліміту | Стан` (spend) and `Проблема | Разів | Стан`
 (work), each at most WEEKLY_LIST_MAX rows, the title with its set in brackets. State `заплановано`: status `waiting`,
 `second-try` or `handed` (handed over as a task: the fix is queued); `виправлено, не перевірено`: status `fixed` with a
-`fixed` or `sign added` done-list line dated from the first day of the report's window to today (no spend report: the last
-WEEKLY_DAYS days), so a late or skipped report loses no fix, and no `worked` line of the item dated on or after it (a
+`fixed` or `sign added` done-list line dated from the first day of the report's window (the last N days, today
+included) to today, so a late or skipped report loses no fix, and no `worked` line of the item dated on or after it (a
 confirmed fix, parked, rejected, expired or reverted item is not listed; the retro's post-change check writes `worked`). An item is a spend problem when its sightings
 carry `% of the weekly limit` (cost above 0), or its title names a model, tokens, context or the length of a session
 (SPEND_TITLE), or a sighting counts `units` or `tokens` (SPEND_SEEN: spend-kit's own numbers); every other item is a work
 problem. A spend row's share is the cost of its sightings dated in the report's window: `0%` when its costed sightings
-are all from other weeks, `-` when no sighting carries a cost. Spend rows: the largest share first, unmeasured last,
-then the most sightings; work rows: fixed first, then the most sightings; `-` where the sightings are 0. `weekly --start` starts the
-session `Retro: тиждень` now (`claude --bg --permission-mode bypassPermissions --model opus --effort medium --
-/rules-kit:weekly-retro`; no Remote Control file: the owner talks with it) in the checkout of the project named
-ClaudeDevKit (the `root` of its state folder; none: it prints why and exits 1), stamps `weekly_started` of the global
-state under `scan.lock` and prints `started` (env RULES_KIT_NO_START: the stamp, nothing starts). The SessionStart hook
-does the same once in WEEKLY_DAYS days (the stamp missing or that old), from a session of any project.
+are all outside the window, `-` when no sighting carries a cost. Spend rows: the largest share first, unmeasured last,
+then the most sightings; work rows: fixed first, then the most sightings; `-` where the sightings are 0. `report` exits
+2 with no `--out`, `--days` not above 0, or (without `--all`) no retro project.
 
 Findings and item files are read as UTF-8 with a BOM allowed and bad bytes replaced. `notes.md` holds what only a
 session can see; sessions append one line per case (the owner's global `docs/process-mistakes.md`):
@@ -325,7 +341,6 @@ Exit codes: 0 done, 2 bad arguments.
 import argparse
 import contextlib
 import datetime
-import io
 import json
 import os
 import re
@@ -354,31 +369,39 @@ SETS_FOLDER = "sets"  # in the retro folder: one folder per rule set (`new/`, `s
 MIGRATED_FILE = "migrated.json"  # in the sets folder: the per-project folders whose items were taken over once
 FACTS_SET = "dev-kit"  # the set that owns the Claude app facts: the `claude app` lines go to it (else to ClaudeDevKit's set)
 PROJECTS_ENV = "DEV_KIT_PROJECTS_DIR"
-NO_START_ENV = "RULES_KIT_NO_START"  # 1: the SessionStart hook does not start the retro session (tests)
+NO_START_ENV = "RULES_KIT_NO_START"  # 1: `rules-kit start` stamps but does not start the retro session (tests)
 STATE_ENV = "DEV_KIT_STATE_DIR"  # dev-kit's state root (the same env as its `dev_kit_state.py`), read for `docs.json`
 RUNS_FOLDER = "runs"  # in the retro folder: the run file of each project (see the module doc)
 PROFILE_LINE = "## project-lead"  # the line of `.claude/dev-kit.md` that makes a project a retro project
 FIXES_PER_WEEK = fixes.FIXES_PER_WEEK  # the cap of landed fixes per set per week, shown by `items`
-REVIEW_HOURS = 20  # no new retro session while the last review is younger
-START_GUARD_HOURS = 6  # no new retro session while the last start is younger (a session that is still running)
-OUT_OF_TURN_GUARD_HOURS = 2  # no out-of-turn retro while one that started this recently has not finished
-OUT_OF_TURN_ACTION = "out-of-turn retro"  # its done-list action (`fixes.ACTIONS`)
-OUT_OF_TURN_LABEL_CHARS = 100  # the critical line's kind and title in the done-list text
+REVIEW_HOURS = 20  # no retro is due while the last review is younger
+START_GUARD_HOURS = 6  # a retro started this recently and not reviewed since (`done`) still runs: no second start
+# A retro run costs a Sonnet session and an Opus approver; fewer new lines than this rarely show a cause that repeats,
+# so they wait for more (build choice, plans/weekly-retro-owner.md, «Name the script and the "enough" threshold»).
+RETRO_ENOUGH = 5
+DUE_DAYS = 3  # the report offer and the `signals` run are due again after this many days (the owner's «every 3 days»)
+DUE_FOLDER = "due"  # in the retro folder: the due flag file of each project (see the module doc, "Due")
+DUE_REASONS = ("retro", "critical", "question", "report", "signals")  # the order of the `due` lines of a project
+DUE_MARKS = ("critical", "report", "question")  # what `due --mark` stamps
+CRITICAL_SEEN = "critical_announced"  # project state: the `<set>/<file>#<line>` of the critical lines already announced
+QUESTIONS = "questions"  # project state: the owner questions of the retro (`fixes.revert` parks an item)
+REPORT_OFFERED = "report_offered"  # project state: when the Lead last offered the report (`due --mark report`)
+SIGNALS_RUN = "signals_run"  # project state: when `rules-kit signals` last ran for the project
+CRITICAL_FILE_END = "-critical.md"  # an `add --critical` file: every line in it is critical
+CRITICAL_LABEL_CHARS = 100  # the first critical line's kind and title in the `critical` detail
+REPORT_DAYS = 3  # the default window of `rules-kit report`
 SPEND_SET = "spend-kit"  # the set that gets the experiment lines and a copy of every critical token line
 SPEND_SET_KINDS = ("experiment alarm", "experiment result")  # spend-kit's kinds that go to SPEND_SET whatever their cwd
-CRITICAL_KINDS = ("experiment alarm", "move refusal")  # a finding of these kinds starts an out-of-turn retro
-WEEKLY_DAYS = 7  # the SessionStart hook starts the main retro session when the last start is this old
-WEEKLY_TITLE = f"{session_titles.RETRO} тиждень"  # its title; a `Retro:` title is skipped like every retro session
+CRITICAL_KINDS = ("experiment alarm", "move refusal")  # a finding of these kinds is critical (`due`: `critical`)
+WEEKLY_DAYS = 7  # the window of the report's items tables when none is given
 WEEKLY_FIXED_ACTIONS = ("fixed", "sign added")  # the done-list lines that make an item `виправлено` in the report
 WEEKLY_PLANNED = ("waiting", "second-try", "handed")  # the item statuses the report lists as `заплановано`
 WEEKLY_PLANNED_WORD = "заплановано"
 WEEKLY_FIXED_WORD = "виправлено, не перевірено"
 WEEKLY_LIST_MAX = 10  # rows in each problems table of the report
-WEEKLY_TOP = 5  # rows of the tasks, helpers and instructions tables
+WEEKLY_TOP = 5  # rows of the helpers and instructions tables
 WEEKLY_NO_SPEND = "spend-kit недоступний"
-WEEKLY_NO_PREVIOUS = "З минулим тижнем порівняти ще не можна, бо даних немає."
 WEEKLY_NO_RUNS = "Ще не було жодного запуску."
-WEEKLY_REST = "Решта (звичайна робота)"  # the last row of the causes: the week's units no cause took
 SPEND_STATS_TIMEOUT_S = 120  # the `spend-kit stats` and `experiments` calls of the report
 # What makes a retro item a spend problem (its title or a `- seen:` line), besides a cost: a model, tokens, session length.
 SPEND_TITLE = re.compile(r"opus|sonnet|haiku|fable|токен|модел|дорог|контекст|роздут|довг\w* сесі|сесі\w* довг|"
@@ -406,13 +429,10 @@ SKILL_WORDS = {  # a skill (no plugin prefix) in plain words
     "scene-sketch": "ескіз сцени", "unity-editor": "робота в Unity", "user-check": "перевірка гри як користувач",
     "design-screen": "проєктування екрана", "e2e-check": "наскрізна перевірка", "user-walk": "прохід як користувач",
     "visual-check": "візуальна перевірка"}
-COUNT_WORDS = (("reasks", "Ти перепитував"), ("mismatches", "Модель дорожча, ніж задано"),
-               ("redone", "Крок повторювали"), ("duplicates", "Двоє робили одне й те саме"))  # spend-kit's `counts`
 SEEN_DAYS = 30  # `done` deletes what is older in `seen/`
 LOCK_NAME = "scan.lock"
 LOCK_STALE_S = 600
 LOCK_WAIT_TRANSCRIPT_S = 5
-LOCK_WAIT_WEEKLY_S = 2  # the weekly stamp is made in a SessionStart hook (10 s limit): it waits less than a scan does
 LOCK_WAIT_FULL_S = 60
 PROJECT_LOCK_NAME = "state.lock"  # in a project's item folder, for its state.json
 PROJECT_LOCK_STALE_S = 60
@@ -1242,7 +1262,7 @@ def signal_records(project, days):
 
 def signals_command(directory=None, days=SIGNALS_DAYS, out=None):
     """Write the records of `signal_records` that no earlier run made to a new file of the project's own set, and keep
-    their marks in the project state; 1 when that state stays locked."""
+    their marks and the run's time (SIGNALS_RUN) in the project state; 1 when that state stays locked."""
     out = out or sys.stdout
     if days <= 0:
         print("--days needs a number above 0", file=sys.stderr)
@@ -1270,7 +1290,8 @@ def signals_command(directory=None, days=SIGNALS_DAYS, out=None):
                          f"signals-{stamp.date().isoformat()}-{stamp.strftime('%H%M%S')}.md", lines)
         if fresh:
             data[SIGNALS_SEEN] = {**seen, **{mark: today() for mark, _ in fresh}}
-            save_project(folder, data)
+        data[SIGNALS_RUN] = now_utc().isoformat()  # `due` offers the next run DUE_DAYS after this one
+        save_project(folder, data)
     print(f"added {len(lines)} record(s) to {path}" if path else "no new records", file=out)
     for line in lines:
         print(line, file=out)
@@ -1334,7 +1355,7 @@ def finding_kind(line):
 
 
 def is_critical(line):
-    """Whether a finding line is critical (module doc, "Out-of-turn retro"): an experiment alarm, a refusal to move to a
+    """Whether a finding line is critical (module doc, "Due"): an experiment alarm, a refusal to move to a
     fresh context, or a token line spend-kit marked `critical`."""
     return any(f" | {kind} | " in line for kind in CRITICAL_KINDS) or bool(CRITICAL_TOKEN.search(line))
 
@@ -1350,45 +1371,33 @@ def critical_lines(routed):
 
 
 def critical_label(line):
-    """A critical line in a few words for the done list: its kind and its session title (else the line itself)."""
+    """A critical line in a few words for the `critical` detail: its kind and its session title (else the line)."""
     fields = [field.strip() for field in (line[2:] if line.startswith("- ") else line).split(" | ")]
     text = f"{fields[2]}: {fields[1]}" if len(fields) > 2 else line
-    return " ".join(text.split())[:OUT_OF_TURN_LABEL_CHARS]
+    return " ".join(text.split())[:CRITICAL_LABEL_CHARS]
 
 
-def start_out_of_turn(critical, registry, out):
-    """Start the retro of every retro project that reviews a set in `critical` (`{set name: critical line}`) now,
-    past REVIEW_HOURS and START_GUARD_HOURS (`retro_start_command(out_of_turn=True)`), with a done-list line for each;
-    the project's `root` comes from its state folder, one with none is skipped. Returns the project names started."""
-    started = []
-    if not critical:
-        return started
+def critical_waiting(names):
+    """`[(mark, line)]` of the critical lines in the `new/` of the sets `names`, mark `<set>/<file>#<line number>`
+    (each file is written once, so a mark stays): a line `is_critical` says so of, or any line of an `add --critical`
+    file (CRITICAL_FILE_END)."""
+    found = []
+    for name in names:
+        for path in sorted((set_dir(name) / "new").glob("*.md")):
+            for number, line in enumerate(read_lines(path), 1):
+                if path.name.endswith(CRITICAL_FILE_END) or is_critical(line):
+                    found.append((f"{name}/{path.name}#{number}", line))
+    return found
+
+
+def retro_projects():
+    """`(Project, its state folder)` of every known retro project (its state folder records a `root` that still is
+    a retro project)."""
     for state_file in sorted(retro_dir(create=False).glob("*/state.json")):
         folder = state_file.parent
         root = load_project(folder).get("root")
-        if not isinstance(root, str) or not root or not is_retro_project(root):
-            continue
-        project = Project(Path(root), Path(root).name, folder.name)
-        names = reviewed_sets(registry, project)
-        hit = next((name for name in names if name in critical), None)
-        if hit is None:
-            continue
-        command = None
-        with project_lock(folder) as held:
-            if not held:
-                continue
-            state = load_project(folder)
-            before = state.get("retro_started")
-            command = retro_start_command(project, folder, state, names, registry, out_of_turn=True)
-            if state.get("retro_started") != before:  # stamped: a retro starts (or would, with RULES_KIT_NO_START)
-                fixes.record(retro_dir(), hit, f"out-of-turn-{project.name.lower()}", OUT_OF_TURN_ACTION,
-                             f"Позачергове ретро {project.name}: {critical_label(critical[hit])}")
-                write_run_file(project, state, names, registry)
-                started.append(project.name)
-        if command:
-            spawn(command, cwd=str(project.root))
-            print(f"out-of-turn retro started: {project.name}", file=out)
-    return started
+        if isinstance(root, str) and root and is_retro_project(root):
+            yield Project(Path(root), Path(root).name, folder.name), folder
 
 
 def scan(days=1, force=False, out=None, transcript=None):
@@ -1612,7 +1621,8 @@ def scan_locked(folder, days, force, out, transcript):
         state["last_scan"] = day
     save_state(folder, state)
     print(f"scanned {len(windows)} transcript(s), {len(out_lines)} finding(s)", file=out)
-    start_out_of_turn(critical_lines(routed), registry, out)
+    for name in critical_lines(routed):
+        print(f"critical line in {name}: `rules-kit due` tells its reviewer's Lead", file=out)
     return 0
 
 
@@ -1927,26 +1937,38 @@ def older(state, key, hours):
     return not stamp or now_utc() - stamp >= datetime.timedelta(hours=hours)
 
 
-def retro_due(names, state, registry=None):
-    """Whether a retro session is due: the last review is at least REVIEW_HOURS old (or none) and, in the sets (`names`)
-    the project reviews, findings wait in `new/`, or a revert request waits, or a `reverted` item waits for its second
-    try, or a `fixed` item has sessions started since its fix and the last review that its check has not read yet
-    (`registry`: to place the fix in its repository; without it that last case is skipped)."""
+def new_record_count(names):
+    """The finding lines (`- `) waiting in the `new/` of the sets `names`."""
+    return sum(len(read_lines(path)) for name in names for path in (set_dir(name) / "new").glob("*.md"))
+
+
+def retro_reasons(names, state, registry=None):
+    """Why a retro is due, one short English text per reason (empty: not due): the last review is at least
+    REVIEW_HOURS old (or none) and, in the sets (`names`) the project reviews, RETRO_ENOUGH or more finding lines wait
+    in `new/`, or a revert request waits, or a `reverted` item waits for its second try, or a `fixed` item has sessions
+    started since its fix and the last review that its check has not read yet (`registry`: to place the fix in its
+    repository; without it that last case is skipped)."""
     if not older(state, "last_review", REVIEW_HOURS):
-        return False
-    if any((set_dir(name) / "new").is_dir() and any((set_dir(name) / "new").iterdir()) for name in names):
-        return True
-    if fixes.requests(retro_dir(), names):
-        return True
+        return []
+    found = []
+    count = new_record_count(names)
+    if count >= RETRO_ENOUGH:
+        found.append(f"{count} new records")
+    found += [f"revert request {name}/{key}" for name, key in fixes.requests(retro_dir(), names)]
     since = parse_time(state.get("last_review", ""))
     for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
         status = item.status.lower()
         if status == "reverted":
-            return True
-        if status == "fixed" and fixes.has_new_sessions(item, registry.sets.get(item.set) if registry else None,
-                                                        projects_dir(), since):
-            return True
-    return False
+            found.append(f"second try waits {item.set}/{item.key}")
+        elif status == "fixed" and fixes.has_new_sessions(item, registry.sets.get(item.set) if registry else None,
+                                                          projects_dir(), since):
+            found.append(f"check waits {item.set}/{item.key}")
+    return found
+
+
+def retro_due(names, state, registry=None):
+    """Whether a retro is due (`retro_reasons` gives any reason); the run file's `retro_due`."""
+    return bool(retro_reasons(names, state, registry))
 
 
 def write_run_file(project, state, names, registry=None):
@@ -1979,7 +2001,8 @@ def add(text, sender=None, directory=None, out=None, set_name=None, packet=None,
     skill or agent of that set), else for its own set. `packet`: the part reader's packet the finding came from; a set
     none of whose own signs fired for that part also gets a `sign-gap` line in the same file (`packets.gap_line`).
     `critical`: the line counts as critical whatever it says (a refusal to move to a fresh context is written
-    `move refusal | <reason>`), so the retro of every project that reviews the set starts out of turn."""
+    `move refusal | <reason>`): its file name ends CRITICAL_FILE_END, so `rules-kit due` tells the Lead of every
+    project that reviews the set."""
     out = out or sys.stdout
     registry = None
     data = None
@@ -2010,13 +2033,15 @@ def add(text, sender=None, directory=None, out=None, set_name=None, packet=None,
     stamp = datetime.datetime.now()
     line = f"- {stamp.date().isoformat()} | from {sender} | {' '.join(str(text).split())}"
     for name in names:
-        file_name = f"add-{stamp.date().isoformat()}-{stamp.strftime('%H%M%S')}-{secrets.token_hex(3)}.md"
+        file_name = f"add-{stamp.date().isoformat()}-{stamp.strftime('%H%M%S')}-{secrets.token_hex(3)}"
+        if critical:  # its own file, so the sign-gap line is never critical
+            print(f"added to {write_new(name, file_name + CRITICAL_FILE_END, [line])}", file=out)
         gap = packets.gap_line(data, name, stamp.date().isoformat()) if data else None
-        print(f"added to {write_new(name, file_name, [line] + ([gap] if gap else []))}", file=out)
+        lines = ([] if critical else [line]) + ([gap] if gap else [])
+        if lines:
+            print(f"added to {write_new(name, file_name + '.md', lines)}", file=out)
         if gap:
             print(f"sign gap recorded for {name}", file=out)
-    if critical:
-        start_out_of_turn({name: line for name in names}, registry, out)
     return 0
 
 
@@ -2174,9 +2199,30 @@ def revert_command(key, set_name=None, out=None):
     if refusal:  # (a date-only fix has nothing to revert: `fixes.revert` says so)
         print(refusal, file=sys.stderr)
         return 1
-    ok, text = fixes.revert(item, retro_dir(), repo)
+    ok, text = fixes.revert(item, retro_dir(), repo, ask=lambda parked, why: ask_owner(registry, parked, why))
     print(text, file=out if ok else sys.stderr)
     return 0 if ok else 1
+
+
+def ask_owner(registry, item, why):
+    """Leave the owner a question about `item` (`fixes.revert` parked it): a record `{"item": "<set>/<key>", "why",
+    "date"}` in QUESTIONS of the state of every retro project that reviews its set, once per item; `due` shows it as
+    `question` until `due --mark question`. A state that stays locked gets none (said on stderr)."""
+    key = f"{item.set}/{item.key}"
+    for project, folder in retro_projects():
+        if item.set not in reviewed_sets(registry, project):
+            continue
+        with project_lock(folder) as held:
+            if not held:
+                print(f"question not recorded for {project.name}: its state is locked", file=sys.stderr)
+                continue
+            state = load_project(folder)
+            asked = [entry for entry in state.get(QUESTIONS) or [] if isinstance(entry, dict)]
+            if any(entry.get("item") == key for entry in asked):
+                continue
+            state[QUESTIONS] = asked + [{"item": key, "why": why, "date": today()}]
+            save_project(folder, state)
+        write_due_file(project, folder, registry)  # a Lead that starts now reads the question at once
 
 
 def global_command(action, files, message="", out=None):
@@ -2251,30 +2297,11 @@ def spend_json(args):
     return (found if isinstance(found, (dict, list)) else None), done.returncode
 
 
-def spend_report():
-    """The `spend-kit stats --json` object of the week the report shows: the newest closed window (`--week -1`), else (no
-    archived week, exit 2) the current one; None when spend-kit is not there or fails."""
-    report, code = spend_json(["stats", "--json", "--week", "-1"])
-    if report is None and code == 2:
-        report, _ = spend_json(["stats", "--json"])
-    return report if isinstance(report, dict) else None
-
-
 def plain_name(name):
     """A helper type or a skill (a plugin prefix and `·` model parts not included) in plain words; an unknown one keeps
     its own name."""
     name = str(name).rpartition(":")[2]
     return HELPER_WORDS.get(name) or SKILL_WORDS.get(name) or name
-
-
-def share_cell(share):
-    """`<1%` below one per cent, else the rounded per cent."""
-    return "<1%" if share < 1 else f"{int(share + 0.5)}%"
-
-
-def project_label(name):
-    """A project as the report shows it: spend-kit's `~` (sessions in the home folder) is `без проєкту`."""
-    return "без проєкту" if name == "~" else name
 
 
 def md_cell(text):
@@ -2296,53 +2323,31 @@ def weekly_dates(report):
     return f"{first:%d.%m} - {last:%d.%m}"
 
 
-def weekly_causes(report):
-    """The lines of «Куди пішли токени»: the causes by share, with the previous week's column when its causes are known."""
-    causes = report.get("causes")
-    if not causes:
-        return ["Причин за цей тиждень не записано."]
-    rows = sorted(causes, key=lambda cause: -cause["share"])
-    compared = any(cause.get("before") is not None for cause in rows)
-
-    def cell(share):
-        return "0%" if share <= 0 else share_cell(share)
-
-    head = ["Причина", "Частка тижня"] + (["Минулий тиждень"] if compared else [])
-    table = [[cause["name"], cell(cause["share"])]
-             + ([cell(cause["before"]) if cause.get("before") is not None else "-"] if compared else [])
-             for cause in rows]
-    rest = 100 - sum(cause["share"] for cause in rows)
-    if rest >= 0.5:  # the causes may overlap: a sum of 100% or more leaves no row
-        before = None
-        if compared and all(cause.get("before") is not None for cause in rows):
-            before = 100 - sum(cause["before"] for cause in rows)
-        table.append([WEEKLY_REST, cell(rest)]
-                     + ([cell(before) if before is not None and before >= 0 else "-"] if compared else []))
-    lines = md_table(head, table)
-    return lines if compared else lines + ["", WEEKLY_NO_PREVIOUS]
+def pct_cell(share):
+    """A share of the weekly limit with one decimal (a few days of one project are often under 1%)."""
+    return f"{float(share or 0):.1f}%"
 
 
-def weekly_projects(report):
-    """The rows of «Проєкти»: each project of 1% or more, the smaller ones together as `інші`."""
-    rows = [[project_label(row["name"]), share_cell(row["share"])] for row in report["projects"] if row["share"] >= 1]
-    rest = sum(row["share"] for row in report["projects"] if row["share"] < 1)
-    if rest > 0:
-        rows.append(["інші", "<1%" if rest < 1 else f"~{int(rest + 0.5)}%"])
-    return rows
-
-
-def weekly_helpers(report):
-    """The rows of «Скільки коштували помічники»: plain words, the model in brackets when that helper ran on more than
-    one model in the week."""
-    models = defaultdict(set)
-    for row in report["agents"]:
-        models[plain_name(row["type"])].add(row["model"])
+def report_helpers(stats):
+    """The rows of «Помічники» (`spend-kit stats --days --json` helpers): plain words and the model, the share, the
+    runs, and the cost per run against the period before (`зросла`, `раніше не було`, else `-`)."""
     rows = []
-    for row in report["agents"][:WEEKLY_TOP]:
-        name = plain_name(row["type"])
-        rows.append([f"{name} ({row['model']})" if len(models[name]) > 1 else name, share_cell(row["share"]),
-                     row["runs"]])
+    for row in (stats.get("helpers") or [])[:WEEKLY_TOP]:
+        trend = "зросла" if row.get("grew") else "раніше не було" if stats.get("compare") and not row.get("before") \
+            else "-"
+        rows.append([f"{plain_name(row.get('type'))} ({row.get('model')})", pct_cell(row.get("share")), row.get("runs"),
+                     trend])
     return rows
+
+
+def report_biggest(stats):
+    """The line of «Найбільше»: the helper or skill with the most units, in plain words, or `Немає.`"""
+    biggest = stats.get("biggest")
+    if not isinstance(biggest, dict):
+        return "Немає."
+    kind, _, model = str(biggest.get("name")).partition(" · ")
+    word = "Помічник" if biggest.get("kind") == "helper" else "Інструкція"
+    return f"{word} «{plain_name(kind)}»{f' ({model})' if model else ''}: {pct_cell(biggest.get('share'))} ліміту"
 
 
 def weekly_experiments(experiments):
@@ -2359,30 +2364,27 @@ def weekly_experiments(experiments):
     return md_table(["Помічник і варіант", "Запусків", "Ознак на запуск"], rows) if rows else [WEEKLY_NO_RUNS]
 
 
-def weekly_window(report, today=None):
-    """`(first day, end day)` of the report's window as local dates, the end day not included; no report: the last
-    WEEKLY_DAYS days, today included."""
-    if report:
-        with contextlib.suppress(KeyError, TypeError, ValueError):
-            return tuple(datetime.datetime.fromisoformat(str(report[key]).replace("Z", "+00:00")).astimezone().date()
-                         for key in ("start", "end"))
+def report_window(days, today=None):
+    """`(first day, end day)` of the last `days` days as local dates, today included, the end day not included."""
     end = (today or datetime.date.today()) + datetime.timedelta(days=1)
-    return end - datetime.timedelta(days=WEEKLY_DAYS), end
+    first = (datetime.datetime.combine(end, datetime.time()) - datetime.timedelta(days=days)).date()
+    return first, end
 
 
-def weekly_items(data_dir, sets_root, window=None):
+def weekly_items(data_dir, sets_root, window=None, names=None):
     """`(spend rows, work rows)` of the retro items of the report, each a list of `(sort key, title, share, count, state)`;
-    `window`: `(first day, end day)` of the report (`weekly_window`), by default the last WEEKLY_DAYS days.
+    `window`: `(first day, end day)` of the report (`report_window`), by default the last WEEKLY_DAYS days; `names`: only
+    the items of these sets (None: of every set).
 
     Items: `заплановано` for status in WEEKLY_PLANNED; `виправлено, не перевірено` for an item with a `fixed` or `sign
     added` line in the done list dated on or after the window's first day (to today, so a late or skipped report loses
     none), status still `fixed` and no `worked` line of it dated on or after that day. Others are not listed (confirmed
-    fixes, parked, rejected, expired). An item is a spend problem (module doc, "Weekly") when its sightings carry a share
+    fixes, parked, rejected, expired). An item is a spend problem (module doc, "Report") when its sightings carry a share
     of the weekly limit, or its title names a model, tokens or the length of a session (SPEND_TITLE), or a sighting counts
     units or tokens (SPEND_SEEN); else a work problem. A spend row's share: the cost of its sightings dated in the
     window, `-` for an item none of whose sightings carries a cost. Spend rows: the largest share first, unmeasured last
     (then the most seen, then by key); work rows: fixed first, then the most seen."""
-    first, end = window or weekly_window(None)
+    first, end = window or report_window(WEEKLY_DAYS)
     fixed_on, worked_on = {}, {}
     for entry in fixes.read_done(data_dir):
         item = (str(entry.get("set")), str(entry.get("key")))
@@ -2394,6 +2396,8 @@ def weekly_items(data_dir, sets_root, window=None):
     spend, work = [], []
     root = Path(sets_root)
     for folder in sorted(root.iterdir()) if root.is_dir() else []:
+        if names is not None and folder.name not in names:
+            continue
         for item in fixes.items_of(root, [folder.name]):
             status, _, sightings, cost = read_item(item.path)
             fixed_day = fixed_on.get((item.set, item.key))
@@ -2419,85 +2423,65 @@ def weekly_items(data_dir, sets_root, window=None):
     return spend[:WEEKLY_LIST_MAX], work[:WEEKLY_LIST_MAX]
 
 
-def weekly_command(start=False, out=None):
-    """`rules-kit weekly`: the main retro report as Markdown (module doc, "Weekly"); with `start` start its session
-    instead."""
-    out = out or sys.stdout
-    if start:
-        return weekly_start(out)
-    data_dir = retro_dir(create=False)
-    report = spend_report()
-    spend_rows, work_rows = weekly_items(data_dir, data_dir / SETS_FOLDER, weekly_window(report))
-    experiments, _ = spend_json(["experiments", "--json"]) if report else (None, None)
-    lines = []
-    if report is None:
-        lines += ["# Тиждень", WEEKLY_NO_SPEND]
+def report_lines(title, days, stats, spend_rows, work_rows, experiments=False):
+    """The report of `rules-kit report` as Markdown lines (module doc, "Report"); `experiments`: False leaves that
+    section out, else what `spend-kit experiments --json` gave (None: it failed)."""
+    days_text = f"{days:g} дн."
+    if stats is None:
+        lines = [f"# {title}: {days_text}", WEEKLY_NO_SPEND]
     else:
-        pct = f"{'~' if report.get('estimated') else ''}{report['pct']:.0f}%"
-        lines.append(f"# Тиждень {weekly_dates(report)}: витрачено {pct} ліміту")
-        now = (report.get("current") or {}).get("pct")
-        if report.get("closed") and now:
-            lines.append(f"Зараз витрачено {now:.0f}%.")
-        if not report.get("units"):
-            lines += ["", "Витрат у цьому тижні не знайдено."]
-        else:
-            lines += ["", "## Куди пішли токени"] + weekly_causes(report)
-            lines += ["", "## Проєкти"] + md_table(["Проєкт", "Частка"], weekly_projects(report))
-            lines += ["", "## Найдорожчі задачі"] + md_table(
-                ["Задача", "Проєкт", "Частка"],
-                [[row["name"], project_label(row["project"]), share_cell(row["share"])]
-                 for row in report["tasks"][:WEEKLY_TOP]])
+        lines = [f"# {title}: {days_text} ({weekly_dates(stats)}), витрачено {pct_cell(stats.get('share'))} ліміту"]
+        previous = stats.get("previous")
+        if isinstance(previous, dict):
+            lines.append(f"Попередні {days_text}: {pct_cell(previous.get('share'))}.")
+        lines += ["", "## Найбільше", report_biggest(stats)]
     lines += ["", "## Проблеми з витратами"] + md_table(
         ["Проблема", "Частка ліміту", "Стан"], [[title, share, state] for _, title, share, _, state in spend_rows])
-    lines += ["", "---", "# Деталі", "", "## Проблеми в роботі"] + md_table(
+    lines += ["", "## Проблеми в роботі"] + md_table(
         ["Проблема", "Разів", "Стан"], [[title, count or "-", state] for _, title, _, count, state in work_rows])
-    if report is not None and report.get("units"):
-        lines += ["", "## Скільки коштували помічники"] + md_table(["Помічник", "Частка", "Запусків"],
-                                                                    weekly_helpers(report))
-        skills = [[plain_name(row["name"]), share_cell(row["share"])] for row in report["skills"][:WEEKLY_TOP]]
-        lines += ["", "## Скільки коштували інструкції сесій (приблизно)"] + md_table(["Інструкція", "Частка"], skills)
-        counts = report.get("counts") or {}
-        lines += ["", "## Скільки разів траплялися помилки"]
-        lines += [f"- {word}: {counts[key] if key in counts else '-'}" for key, word in COUNT_WORDS]
-    if report is not None:
+    if stats is not None and stats.get("units"):
+        lines += ["", "---", "# Деталі", "", "## Помічники"] + md_table(
+            ["Помічник", "Частка", "Запусків", "Ціна запуску"], report_helpers(stats))
+        skills = [[plain_name(row.get("name")), pct_cell(row.get("share"))]
+                  for row in (stats.get("skills") or [])[:WEEKLY_TOP]]
+        lines += ["", "## Інструкції сесій (приблизно)"] + md_table(["Інструкція", "Частка"], skills)
+    if experiments is not False:
         lines += ["", "## Перевірка дешевших моделей"] + weekly_experiments(experiments)
-    print("\n".join(lines), file=out)
-    return 0
+    return lines
 
 
-def weekly_start(out=None, only_when_due=False):
-    """Start the main retro session now (`claude --bg` on Opus, `/rules-kit:weekly-retro`; the owner talks with it, so
-    no `--settings` file without Remote Control) in the checkout of the project named ClaudeDevKit (the `root` of its
-    state folder) and stamp `weekly_started` of the global state under `scan.lock`. `only_when_due`: only when that stamp
-    is missing or WEEKLY_DAYS old (the SessionStart hook). Env RULES_KIT_NO_START=1 stamps but starts nothing. Prints
-    `started` or the reason it did not; returns the exit code (1 when no ClaudeDevKit root is known)."""
+def report_command(directory=None, days=REPORT_DAYS, every=False, out_path=None, out=None):
+    """`rules-kit report`: write the report of the project (with `every` of all projects) for the last `days` days to
+    `out_path` and print that path (module doc, "Report"). Exit 2 for bad arguments or no retro project."""
     out = out or sys.stdout
-    if only_when_due and not older(load_state(retro_dir(create=False)), "weekly_started", WEEKLY_DAYS * 24):
-        return 0
-    known = known_roots().get(DEVKIT_NAME)
-    if not known:
-        print("not started: no known ClaudeDevKit project (its state folder has no root)", file=out)
-        return 1
-    root = known[1]
-    claude = claude_path.find_claude()
-    if not claude:
-        print("not started: no claude command found", file=out)
-        return 1
-    with scan_lock(retro_dir(), LOCK_WAIT_WEEKLY_S) as held:
-        if not held:
-            print("not started: another scan holds scan.lock", file=out)
-            return 1
-        state = load_state(retro_dir())
-        if only_when_due and not older(state, "weekly_started", WEEKLY_DAYS * 24):
-            return 0
-        state["weekly_started"] = now_utc().isoformat()
-        save_state(retro_dir(), state)
-    if os.environ.get(NO_START_ENV) == "1":
-        print("not started: RULES_KIT_NO_START=1 (stamped)", file=out)
-        return 0
-    spawn([claude, "--bg", "--name", WEEKLY_TITLE, "--permission-mode", "bypassPermissions", "--model", "opus",
-           "--effort", "medium", "--", "/rules-kit:weekly-retro"], cwd=root)
-    print("started", file=out)
+    if days <= 0:
+        print("--days needs a number above 0", file=sys.stderr)
+        return 2
+    if not out_path:
+        print("--out names the report file", file=sys.stderr)
+        return 2
+    args = ["stats", "--days", f"{days:g}", "--compare", "--json"]
+    if every:
+        title, names = "Усі проєкти", None
+    else:
+        project = project_for(directory)
+        if not project:
+            return no_project(directory)
+        registry = prepare(roots=[project.root], out=sys.stderr)
+        title, names = f"Ретро {project.name}", reviewed_sets(registry, project)
+        args += ["--project", project.name]
+    stats, _ = spend_json(args)
+    stats = stats if isinstance(stats, dict) else None
+    data_dir = retro_dir(create=False)
+    spend_rows, work_rows = weekly_items(data_dir, data_dir / SETS_FOLDER, report_window(days), names)
+    experiments = False
+    if every and stats is not None:  # the experiments belong to the plugins: only the all-projects report shows them
+        experiments, _ = spend_json(["experiments", "--json"])
+    path = Path(out_path).resolve()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(report_lines(title, days, stats, spend_rows, work_rows, experiments)) + "\n",
+                    encoding="utf-8")
+    print(path, file=out)
     return 0
 
 
@@ -2537,65 +2521,163 @@ def hook_end(payload):
 
 
 def hook_start(payload):
-    """SessionStart in a retro project: record the lead, start the daily scan and the retro session (module doc)."""
+    """SessionStart in a retro project: record the root, start the daily scan, write the run file (module doc)."""
     project = Mapper().project_of_cwd(payload.get("cwd"))
     title = str(payload.get("session_title") or "").strip()
-    if title.startswith(SKIP_TITLES):
-        return
-    weekly_start(io.StringIO(), only_when_due=True)  # the main retro session, once in WEEKLY_DAYS, from any project
-    if not project:
+    if title.startswith(SKIP_TITLES) or not project:
         return
     folder = project_folder(project)
     retro = retro_dir()
     if load_state(retro)["last_scan"] != today() and lock_free(retro):
         spawn(script_command("scan"))
-    command = None
-    with project_lock(folder) as held:  # two sessions starting at once must not both start a retro session
+    with project_lock(folder) as held:
         if not held:
             return
         state = load_project(folder)
         state["root"] = str(project.root)
         save_project(folder, state)
         registry = load_registry(roots=[project.root])
-        names = reviewed_sets(registry, project)
-        command = retro_start_command(project, folder, state, names, registry)
-        write_run_file(project, state, names, registry)  # after the stamp: dev-kit's docs session start reads it
-    if command:
-        spawn(command, cwd=str(project.root))
+        write_run_file(project, state, reviewed_sets(registry, project), registry)  # dev-kit's docs session reads it
 
 
 def retro_running(state):
-    """Whether a retro of the project started less than OUT_OF_TURN_GUARD_HOURS ago and has not finished: its
+    """Whether a retro of the project started less than START_GUARD_HOURS ago and has not finished: its
     `retro_started` is newer than its `last_review` (the retro's `done` stamps that)."""
-    if older(state, "retro_started", OUT_OF_TURN_GUARD_HOURS):
+    if older(state, "retro_started", START_GUARD_HOURS):
         return False
     reviewed = parse_time(state.get("last_review", ""))
     return not reviewed or parse_time(state.get("retro_started", "")) > reviewed
 
 
-def retro_start_command(project, folder, state, names, registry=None, out_of_turn=False):
-    """The command that starts the retro session when a retro is due in the sets `names` (`retro_due`: findings, a
-    revert request, a reverted item, a fixed item with new sessions to check), the review is old and no
-    start is recent; it stamps `retro_started` (the caller holds the project lock). None otherwise, and with env
-    RULES_KIT_NO_START=1. `out_of_turn`: a critical finding starts it now, so REVIEW_HOURS, START_GUARD_HOURS and
-    `retro_due` are skipped; only a retro still running (`retro_running`) holds it, and the docs session and a missing
-    `claude` as always."""
-    if out_of_turn:
-        if retro_running(state):
-            return None
-    elif not retro_due(names, state, registry) or not older(state, "retro_started", START_GUARD_HOURS):
-        return None
-    if docs_may_run(project):
-        return None  # dev-kit's docs session may still run: never both at once
-    claude = claude_path.find_claude()
-    if not claude:
-        return None
-    state["retro_started"] = now_utc().isoformat()
-    save_project(folder, state)
-    if os.environ.get(NO_START_ENV) == "1":
-        return None
+def retro_command(claude, project):
+    """The command line of the retro session of `project` (module doc, "Start")."""
     return [claude, "--bg", "--name", f"{RETRO_TITLE} {project.name}", "--settings", str(NO_REMOTE_CONTROL),
             "--model", "sonnet", "--effort", "medium", "--permission-mode", "bypassPermissions", "--", "/rules-kit:retro"]
+
+
+def start_command(directory=None, out=None):
+    """`rules-kit start`: the Lead starts its project's retro session now (module doc, "Start"). Exit 1 with the reason
+    when a docs session may still run, a retro still runs, no `claude` command is found or the state stays locked."""
+    out = out or sys.stdout
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    folder = project_folder(project)
+    if docs_may_run(project):
+        print(f"not started: the docs session of {project.name} may still run; try again after it ends", file=out)
+        return 1
+    claude = claude_path.find_claude()
+    if not claude:
+        print("not started: no claude command found", file=out)
+        return 1
+    with project_lock(folder) as held:
+        if not held:
+            return state_busy()
+        state = load_project(folder)
+        if retro_running(state):
+            print(f"not started: the retro of {project.name} started at {state.get('retro_started')} still runs",
+                  file=out)
+            return 1
+        state["root"] = str(project.root)
+        state["retro_started"] = now_utc().isoformat()
+        save_project(folder, state)
+        registry = load_registry(roots=[project.root])
+        write_run_file(project, state, reviewed_sets(registry, project), registry)  # dev-kit's docs session reads it
+    name = f"{RETRO_TITLE} {project.name}"
+    if os.environ.get(NO_START_ENV) == "1":
+        print(f"not started: {NO_START_ENV}=1 (stamped)", file=out)
+        return 0
+    spawn(retro_command(claude, project), cwd=str(project.root))
+    print(f"started: {name}", file=out)
+    return 0
+
+
+def due_reasons(project, folder, state, registry):
+    """`[(reason, detail)]` due for the project now, in DUE_REASONS order (module doc, "Due")."""
+    names = reviewed_sets(registry, project)
+    found = []
+    if not retro_running(state) and not docs_may_run(project):
+        details = retro_reasons(names, state, registry)
+        if details:
+            found.append(("retro", "; ".join(details)))
+    announced = set(state.get(CRITICAL_SEEN) or [])
+    critical = [(mark, line) for mark, line in critical_waiting(names) if mark not in announced]
+    if critical:
+        found.append(("critical", f"{len(critical)} new; first: {critical_label(critical[0][1])}"))
+    for entry in state.get(QUESTIONS) or []:
+        if isinstance(entry, dict):
+            found.append(("question", f"{entry.get('item')}: {entry.get('why')}"))
+    for reason, key in (("report", REPORT_OFFERED), ("signals", SIGNALS_RUN)):
+        if older(state, key, DUE_DAYS * 24):
+            stamp = parse_time(state.get(key, ""))
+            found.append((reason, f"last {stamp.astimezone():%Y-%m-%d}" if stamp else "never"))
+    return found
+
+
+def write_due_file(project, folder, registry, reasons=None):
+    """Write the project's due flag file `<retro folder>/due/<project folder>.json` (module doc, "Due"); `reasons`:
+    `due_reasons` when None. A write failure is ignored: the next `due` writes it again."""
+    if reasons is None:
+        reasons = due_reasons(project, folder, load_project(folder), registry)
+    data = {"root": str(project.root), "checked": now_utc().isoformat(),
+            "reasons": [{"reason": reason, "detail": detail} for reason, detail in reasons]}
+    with contextlib.suppress(OSError):
+        write_json(retro_dir() / DUE_FOLDER / f"{project.folder}.json", data)
+
+
+def mark_due(project, folder, registry, reason, out):
+    """`due --mark REASON`: stamp the announcement so it is not repeated; 1 when the state stays locked."""
+    with project_lock(folder) as held:
+        if not held:
+            return state_busy()
+        state = load_project(folder)
+        if reason == "critical":
+            state[CRITICAL_SEEN] = [mark for mark, _ in critical_waiting(reviewed_sets(registry, project))]
+        elif reason == "report":
+            state[REPORT_OFFERED] = now_utc().isoformat()
+        else:
+            state[QUESTIONS] = []
+        save_project(folder, state)
+    write_due_file(project, folder, registry)
+    print(f"marked: {reason} | {project.folder}", file=out)
+    return 0
+
+
+def due_command(directory=None, as_json=False, mark=None, run_signals=False, out=None):
+    """`rules-kit due`: the due reasons of every known retro project (or the one of `directory`), one line each, and
+    each project's flag file (module doc, "Due")."""
+    out = out or sys.stdout
+    if mark and not directory:
+        print("--mark needs --project", file=sys.stderr)
+        return 2
+    if directory:
+        project = project_for(directory)
+        if not project:
+            return no_project(directory)
+        projects = [(project, project_folder(project))]
+    else:
+        projects = list(retro_projects())
+    registry = load_registry(roots=[project.root for project, _ in projects])
+    if mark:
+        return mark_due(projects[0][0], projects[0][1], registry, mark, out)
+    rows = []
+    for project, folder in projects:
+        reasons = due_reasons(project, folder, load_project(folder), registry)
+        if run_signals and any(reason == "signals" for reason, _ in reasons):
+            with contextlib.redirect_stdout(sys.stderr):
+                code = signals_command(str(project.root), out=sys.stderr)
+            if code == 0:
+                reasons = [(reason, detail) for reason, detail in reasons if reason != "signals"]
+        write_due_file(project, folder, registry, reasons)
+        rows += [{"project": project.folder, "root": str(project.root), "reason": reason, "detail": detail}
+                 for reason, detail in reasons]
+    if as_json:
+        print(json.dumps(rows, ensure_ascii=False), file=out)
+    else:
+        for row in rows:
+            print(f"due | {row['project']} | {row['root']} | {row['reason']} | {' '.join(row['detail'].split())}",
+                  file=out)
+    return 0
 
 
 # A background session the owner need not open starts with no Remote Control, so it stays out of the app: the
@@ -2636,7 +2718,7 @@ def main(argv=None):
             command.add_argument("--set", dest="set_name", help="the rule set that gets the finding (instead of --project)")
             command.add_argument("--packet", help="the part packet the finding came from (adds a sign-gap line)")
             command.add_argument("--critical", action="store_true",
-                                 help="the line is critical: the retro of the sets' reviewers starts out of turn")
+                                 help="the line is critical: `due` tells the Lead of the sets' reviewers")
     command = sub.add_parser("parts")
     command.add_argument("--session", help="the start of a session id")
     command.add_argument("--since", help="a date YYYY-MM-DD (default: yesterday)")
@@ -2668,8 +2750,18 @@ def main(argv=None):
     command.add_argument("--message", default="")
     command = sub.add_parser("list")
     command.add_argument("--days", type=int)
-    command = sub.add_parser("weekly")
-    command.add_argument("--start", action="store_true", help="start the main retro session now instead of printing")
+    command = sub.add_parser("due")
+    command.add_argument("--project", help="only this project (any folder of it, or its repository folder name)")
+    command.add_argument("--json", action="store_true", dest="as_json")
+    command.add_argument("--mark", choices=DUE_MARKS, help="stamp this announcement of --project so it is not repeated")
+    command.add_argument("--run-signals", action="store_true", help="run a due `signals` now instead of a line")
+    command = sub.add_parser("start")
+    command.add_argument("--project", required=True, help="any folder of the project")
+    command = sub.add_parser("report")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--days", type=float, default=REPORT_DAYS)
+    command.add_argument("--all", action="store_true", dest="every", help="every project")
+    command.add_argument("--out", required=True, dest="out_path", help="the report file to write")
     command = sub.add_parser("budget")
     command.add_argument("--session-id", required=True)
     sub.add_parser("hook-start")
@@ -2699,8 +2791,12 @@ def main(argv=None):
         return list_command(args.days)
     if args.command == "budget":
         return budget_command(args.session_id)
-    if args.command == "weekly":
-        return weekly_command(args.start)
+    if args.command == "due":
+        return due_command(args.project, args.as_json, args.mark, args.run_signals)
+    if args.command == "start":
+        return start_command(args.project)
+    if args.command == "report":
+        return report_command(args.project, args.days, args.every, args.out_path)
     if args.command == "add":
         return add(args.text, args.sender, args.project, set_name=args.set_name, packet=args.packet,
                    critical=args.critical)

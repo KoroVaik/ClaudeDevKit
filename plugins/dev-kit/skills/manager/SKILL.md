@@ -78,7 +78,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   misses the silent restart and costs every session a turn.
 - A session named «Discuss: ...» is the exception: it talks with the owner directly and builds
   no product code; how it works and ends is in `dev-kit:project-lead`, "Start a «Discuss:» session".
-- A background session named «Retro: <project>» is started by a rules-kit hook, not by the Lead, and follows
+- A background session named «Retro: <project>» is started and closed by its Lead (`rules-kit start`), and follows
   `rules-kit:retro`; it never talks with the owner and sends its Lead only one `ГОТОВО` (never a `ПИТАННЯ`), plus a
   message the owner asks for (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask").
   The weekly «Docs: <project>» session, started by a dev-kit hook, follows `dev-kit:maintain-project-docs`,

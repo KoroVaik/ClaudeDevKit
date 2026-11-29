@@ -175,6 +175,14 @@
 #     <text>` line goes the same way, only to the leads kept under its key that are live now, and the key is removed:
 #     LIMIT-BACK <limit> leads=<names|none>. A key more than 8 days past its reset with no `back` line is dropped. A
 #     failing call is logged once as a WARN.
+#   - Retro due (plans/weekly-retro-owner.md): every $RetroDueSec s (900), while a lead of the list is live, one
+#     `<RulesKitDir>\scripts\retro.py due --run-signals` call (stopped after $RetroDueWaitSec s, 120). Each `due | <project
+#     folder> | <project root> | <reason> | <detail>` line (reason retro, critical, report or question) whose root is the
+#     Path of a live lead (Get-NoticeLeads) becomes the event line `retro due: <reason> - <detail>` (kind retrodue) for it,
+#     once per project, reason and day (wake-state.json RetroDue, keys older than 3 days dropped); a project with no live
+#     lead is skipped (the lead reads its flag file at start). The message of a critical, report or question line carries a
+#     mark: after the lead took it (the usual delivery check, or the phone fallback) `retro.py due --project <root> --mark
+#     <reason>` stamps it as announced. Logged: RETRO-DUE <lead> <reason> (<folder>). A failing call is logged once as a WARN.
 #   The lines of one target are merged into one message (`[EVT-<id>] Pult server watcher:`, the lines, one fixed
 #   instruction line; control characters removed, each line cut at 300 characters, at most about 1500 per
 #   message, more lines wait for the next one), kept in <StateDir>\wake-pending.json until delivered. At most
@@ -311,11 +319,15 @@
 # .claude-plugin\plugin.json (the installed version) and scripts\sessions.py.
 # -SpendKitDir: the spend-kit plugin folder (default: ..\..\spend-kit next to this plugin); it holds
 # scripts\limit_notices.py, which the limit notices run.
+# -RulesKitDir: the rules-kit plugin folder (default: ..\..\rules-kit); it holds scripts\retro.py (`rules-kit`), which the
+# retro due check runs. -RetroDueSec: the time between those checks (default 900); -RetroDueWaitSec: the longest one may take
+# (default 120; both for tests).
 # Keep this file saved as UTF-8 with BOM (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 misreads
 # Cyrillic in a script saved without a BOM").
 param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 3,
     [string]$ConfigFile, [string]$StateDir, [string]$DevKitStateDir, [string]$DaemonLog, [string]$DevKitDir,
-    [string]$SpendKitDir, [string]$RestartExe = 'powershell.exe', [string]$WakeExe, [string]$SessionsPy,
+    [string]$SpendKitDir, [string]$RulesKitDir, [int]$RetroDueSec = 900, [int]$RetroDueWaitSec = 120,
+    [string]$RestartExe = 'powershell.exe', [string]$WakeExe, [string]$SessionsPy,
     [int]$WakeConfirmSec = 120, [int]$WakeCooldownSec = 120, [int]$WakeDownSec = 600, [int]$HandoffStopWaitSec = 60,
     [int]$ReadyWarnSec = 30, [int]$HandoffClearWaitSec = 120, [int]$HealWaitSec = 300, [int]$LeadRestartWaitSec = 600,
     [int]$HandoffMoveWaitSec = 600, [int]$LimitGraceSec = 180, [int]$LimitRetrySec = 900, [int]$CleanWaitSec = 600,
@@ -333,6 +345,8 @@ if (-not $DevKitDir) { $DevKitDir = Join-Path $PSScriptRoot '..\..\dev-kit' }
 $DevKitDir = [IO.Path]::GetFullPath($DevKitDir)
 if (-not $SpendKitDir) { $SpendKitDir = Join-Path $PSScriptRoot '..\..\spend-kit' }
 $SpendKitDir = [IO.Path]::GetFullPath($SpendKitDir)
+if (-not $RulesKitDir) { $RulesKitDir = Join-Path $PSScriptRoot '..\..\rules-kit' }
+$RulesKitDir = [IO.Path]::GetFullPath($RulesKitDir)
 if (-not $SessionsPy) { $SessionsPy = Join-Path $DevKitDir 'scripts\sessions.py' }
 if (-not $WakeExe) {  # an Application: claude.exe or claude.cmd, never the npm claude.ps1 that Start-Process cannot run
     $WakeExe = [string](Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
@@ -356,6 +370,7 @@ $HandoffWakeQuietSec = 120 # a lead that saved a handoff (not go) is moved only 
 $SizePushShare = 0.7       # a conversation at this share of its window gets one phone push
 $SizeLogMin = 10           # minutes between the SIZE lines
 $LimitNoticeSec = 300      # the limit notices script is called at least this often (its `back` lines are time based)
+$RetroMarkWaitSec = 60     # the longest one `rules-kit due --mark` call may take
 $PingLine = 'PING keep-warm: run dev-kit-sessions fill for your Manager sessions and dev-kit-sessions fill --self for yourself, then answer with your standard status only.'
 # A session idle this long is asked to move to a fresh context before its one-hour prompt cache expires (plugins/dev-kit/
 # claude-facts.md, "A main session's prompt cache lives about one hour"). The ask starts at 50-51 minutes (the round is
@@ -1192,7 +1207,7 @@ function ConvertTo-WakeItem($o) {
     # Not named "Keys": a hashtable's own Keys property would win over such an entry.
     foreach ($k in 'Lines', 'Kinds', 'EventKeys') { $h[$k] = @(@($o.$k) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ }) }
     $h.Marks = @(@($o.Marks) | Where-Object { $null -ne $_ } |
-        ForEach-Object { @{ Project = [string]$_.Project; Kind = [string]$_.Kind; Id = [string]$_.Id; Key = [string]$_.Key } })
+        ForEach-Object { @{ Project = [string]$_.Project; Kind = [string]$_.Kind; Id = [string]$_.Id; Key = [string]$_.Key; Tool = [string]$_.Tool } })
     $h.Tries = [int]$o.Tries
     return $h
 }
@@ -1245,6 +1260,11 @@ function Get-WakeText($Item) {
 
 function Invoke-WakeMarks($Item) {
     foreach ($mk in $Item.Marks) {
+        if ($mk.Tool -ceq 'rules-kit') {  # a retro due line: `rules-kit due --project <root> --mark <reason>` (Invoke-RetroDue)
+            $r = Invoke-RulesKit @('due', '--project', $mk.Project, '--mark', $mk.Kind) $RetroMarkWaitSec
+            if ($r.Code -ne 0) { Write-Log ("WARN retro mark {0} {1} failed (exit {2}): {3}" -f $mk.Project, $mk.Kind, $r.Code, ($r.Out -replace '\s+', ' ')) }
+            continue
+        }
         $words = @('--project', $mk.Project, 'mark', '--kind', $mk.Kind)
         if ($mk.Id) { $words += @('--id', $mk.Id) }
         $r = Invoke-Sessions ($words + @('--key', $mk.Key))
@@ -1448,6 +1468,66 @@ function Invoke-LimitNotices($Targets) {
     foreach ($key in @($wakeState.LimitNotified.Keys)) {
         $reset = 0L
         if (-not [int64]::TryParse(($key -split '\|')[-1], [ref]$reset) -or $reset -lt $cutoff) { $wakeState.LimitNotified.Remove($key); $changed = $true }
+    }
+    if ($changed) { Save-WakeState }
+}
+
+# Runs rules-kit's retro.py (-RulesKitDir) with $Words and waits up to $WaitSec s (Invoke-Bounded): @{ Code; Out; TimedOut }.
+# Env DEV_KIT_STATE_DIR = the dev-kit state folder of this watcher; the output is read as UTF-8 (see Invoke-Python).
+function Invoke-RulesKit([string[]]$Words, [int]$WaitSec) {
+    $oldState = $env:DEV_KIT_STATE_DIR; $oldIo = $env:PYTHONIOENCODING; $oldEnc = $null
+    $env:DEV_KIT_STATE_DIR = $DevKitStateDir
+    $env:PYTHONIOENCODING = 'utf-8'
+    try { $oldEnc = [Console]::OutputEncoding; [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
+    try { return Invoke-Bounded 'python' (@((Join-Path $RulesKitDir 'scripts\retro.py')) + $Words) $WaitSec }
+    finally {
+        if ($oldEnc) { try { [Console]::OutputEncoding = $oldEnc } catch { } }
+        $env:DEV_KIT_STATE_DIR = $oldState; $env:PYTHONIOENCODING = $oldIo
+    }
+}
+
+# The retro due check (see the header): every $RetroDueSec s one `rules-kit due --run-signals` call (at most
+# $RetroDueWaitSec s) while a lead of the list is live. Each `due | <folder> | <root> | <reason> | <detail>` line whose
+# root is the Path of a live lead (Get-NoticeLeads) becomes an event line `retro due: <reason> - <detail>` (kind retrodue)
+# for that lead, once per project, reason and day (wake-state.json RetroDue; keys older than 3 days are dropped). For
+# critical, report and question the message carries a mark: once the lead took it, `rules-kit due --project <root>
+# --mark <reason>` stamps it as announced. A project with no live lead is skipped (the lead reads its flag file at start).
+# Without rules-kit's retro.py in -RulesKitDir the check is skipped silently (Pult can run without rules-kit).
+function Invoke-RetroDue($Targets) {
+    if ((Get-Age $script:lastRetroCall) -lt $RetroDueSec) { return }
+    if (-not (Test-Path -LiteralPath (Join-Path $RulesKitDir 'scripts\retro.py'))) { return }  # no rules-kit next to this plugin: nothing to check
+    $leads = @(Get-NoticeLeads $Targets)
+    if (-not $leads.Count) { return }
+    $script:lastRetroCall = Get-Now
+    $r = Invoke-RulesKit @('due', '--run-signals') $RetroDueWaitSec
+    if ($r.TimedOut -or $r.Code -ne 0) {
+        Write-WarnOnce 'retrodue' ("retro due failed ({0}): {1}" -f $(if ($r.TimedOut) { "timed out after $RetroDueWaitSec s" } else { "exit $($r.Code)" }), ($r.Out -replace '\s+', ' '))
+        return
+    }
+    $warnedOnce.Remove('retrodue')
+    $byRoot = @{}
+    foreach ($s in $servers) {
+        if ($leads -ccontains [string]$s.Session) { $k = Get-FolderKey $s.Path; if ($k) { $byRoot[$k] = [string]$s.Session } }
+    }
+    $day = Get-Date -Format 'yyyy-MM-dd'
+    $changed = $false
+    foreach ($line in ($r.Out -split "`r?`n")) {
+        $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
+        if ($p[0] -cne 'due' -or $p.Count -lt 5 -or @('retro', 'critical', 'report', 'question') -cnotcontains $p[3]) { continue }
+        $name = $byRoot[(Get-FolderKey $p[2])]
+        if (-not $name) { continue }
+        $reason = $p[3]
+        $key = "retrodue|$($p[1])|$reason|$day"
+        if ($wakeState.RetroDue.ContainsKey($key)) { continue }
+        $mark = if ($reason -ceq 'retro') { $null } else { @{ Project = $p[2]; Kind = $reason; Id = ''; Key = $key; Tool = 'rules-kit' } }
+        Add-WakeLine $name 'lead' ("retro due: $reason - " + ($p[4..($p.Count - 1)] -join ' | ')) 'retrodue' $key $mark
+        $wakeState.RetroDue[$key] = Get-Now
+        $changed = $true
+        Write-Log "RETRO-DUE $name $reason ($($p[1]))"
+    }
+    $cutoff = (Get-Now) - 3 * 86400
+    foreach ($key in @($wakeState.RetroDue.Keys)) {
+        if ([double]$wakeState.RetroDue[$key] -lt $cutoff) { $wakeState.RetroDue.Remove($key); $changed = $true }
     }
     if ($changed) { Save-WakeState }
 }
@@ -1685,6 +1765,7 @@ function Invoke-WakePass {
         }
         try { Invoke-SizeCheck $targets } catch { Write-Log "WARN size check failed: $_" }
         try { Invoke-LimitNotices $targets } catch { Write-Log "WARN limit notices failed: $_" }
+        try { Invoke-RetroDue $targets } catch { Write-Log "WARN retro due failed: $_" }
     }
 
     # Sends: one sender at a time; per target only its oldest message, at most one per round. The pass stops after
@@ -2172,9 +2253,11 @@ $wakeStateFile = Join-Path $StateDir 'wake-state.json'
 $wakePending = New-Object System.Collections.ArrayList  # messages not delivered yet (New-WakeItem)
 $lastNoticeWrite = $null  # the usage log's last write time at the last limit notices call (Invoke-LimitNotices)
 $lastNoticeCall = 0.0     # epoch of that call
+$lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # SizePushed: session id -> tokens; LastWake: target -> epoch; LimitNotified: "<week|five>|<reset epoch>" -> lead names told;
-# MoveAsked: lead name or task session registry id -> epoch of the transcript's last write when its move ask was queued
-$wakeState = @{ PultNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; MoveAsked = @{} }
+# MoveAsked: lead name or task session registry id -> epoch of the transcript's last write when its move ask was queued;
+# RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued
+$wakeState = @{ PultNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; MoveAsked = @{}; RetroDue = @{} }
 try {
     if (Test-Path -LiteralPath $wakePendingFile) {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakePendingFile -ErrorAction Stop | ConvertFrom-Json
@@ -2185,7 +2268,7 @@ try {
     if (Test-Path -LiteralPath $wakeStateFile) {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakeStateFile -ErrorAction Stop | ConvertFrom-Json
         $wakeState.PultNote = [bool]$saved.PultNote
-        foreach ($k in 'SizePushed', 'LastWake', 'MoveAsked') {
+        foreach ($k in 'SizePushed', 'LastWake', 'MoveAsked', 'RetroDue') {
             if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$q.Name] = [double]$q.Value } }
         }
         if ($saved.LimitNotified) {

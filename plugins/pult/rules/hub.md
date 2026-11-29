@@ -35,9 +35,11 @@ Read only. Sources, per project:
   its key in that list and runs `python -X utf8 {RULESKIT}/bin/rules-kit revert-request <key>` (the next retro of
   its project reverts it), and says so in one line. Why: owner, 2026-11-24 (`plans/retro-auto-rules-check.md` of
   the dev-kit repo): the retro asks him nothing, everything it did is a passive list here. A line with the action
-  `out-of-turn retro` (a critical finding started a retro before its turn) is shown in the same block. The owner's
-  «ретро тижня» or «покажи ретро»: Pult runs `python -X utf8 {RULESKIT}/bin/rules-kit weekly --start` and says in one
-  line that the session «Retro: тиждень» is open in the Claude app (it starts by itself once a week too).
+  `out-of-turn retro` (written by older versions only; no retro runs out of turn now) is shown in the same block. The
+  owner's ask for a retro report over all projects («покажи ретро», «звіт за N днів»): Pult writes it with
+  `python -X utf8 {RULESKIT}/bin/rules-kit report --all --days N --out <file>` (N = the days he names, else 7; the
+  file in a scratch folder, not in a repository) and sends that file with SendUserFile, with one plain line on what it
+  holds. It is made only on his ask.
 
 Traps:
 - In `claude agents --json`, state "blocked" with status "idle" is not a block or a denial (`{DEVKIT}/claude-facts.md`, "In `claude agents --json`, `blocked` with status `idle` only means the turn ended"); show it as idle. Exception: a session with a LIMIT line in the server history and no LIMIT-END or "WATCH started" after it stopped on the usage limit (see "Server history"). Name a session's state only as idle or busy ("вільна" / "зайнята"); never "працює", which the owner reads as busy on a task.
@@ -255,7 +257,7 @@ answer to that session's question as `ВЛАСНИК ВІДПОВІВ`, anything
 It writes the file and runs `send-to-lead.ps1` as in steps 2-3 above, with `-Lead "<the session's exact name>"` from
 `claude agents --json` (the script takes a name that is not a lead's only for a live session and only with that
 opening). Never its own SendMessage: its session runs in auto mode, and a send from it to a bypassPermissions session
-is not checked. Why: owner, 2026-11-29 («Retro: тиждень»): «Абсолютно всі типи сесій повинні вміти писати іншим
+is not checked. Why: owner, 2026-11-29: «Абсолютно всі типи сесій повинні вміти писати іншим
 сесіям якщо це прошу я».
 
 ## Limits
