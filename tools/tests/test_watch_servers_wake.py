@@ -586,7 +586,7 @@ class WatchServersWakeTest(unittest.TestCase):
                 self.task_chat(51)
                 setup()
                 # (with a marker the watcher tries the move itself; this fake `claude` cannot stop, so the lead is told)
-                self.assertEqual([], self.move_asked(self.run_watch(1)))
+                self.assertEqual([], self.move_asked(self.run_watch(1, "-HandoffStopWaitSec", "1")))
                 if case == "handoff marker":
                     self.sessions_py("handoff", "clear", "--session", TASK)
         self.reset_wakes()

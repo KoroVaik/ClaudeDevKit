@@ -13,3 +13,18 @@ a process, a network call, a lock, a prompt), and fix the cause; add a time limi
 
 The full suite (`tools/tests`, as the repo runs it) finishes with all tests passing; a test that would hang fails on
 its time limit instead.
+
+## Result (2026-11-29)
+
+- No test hangs. The full suite just runs about 9-10 min (1046 tests, many start PowerShell), so an 8-10 min
+  outer limit cut it mid-run, which looked like a hang in `test_watch_servers_wake`.
+- Slowest test `test_idle_registry_session_is_asked_to_move_with_its_own_session_id` took 68 s: its "handoff
+  marker" case waited the watcher's default 60 s stop wait. It now passes `-HandoffStopWaitSec 1`: 9 s.
+- New `tools/tests/test_time_limit.py`: every test of the suite runs under a 180 s limit (env
+  `DEV_KIT_TEST_LIMIT_SEC`, 0 = off); past it faulthandler prints the stacks and the run exits with an error.
+  Checked with a sleeping test and a 3 s limit: exit 1.
+- Full suite after the fix: 1047 tests OK in 552 s.
+- Seen once under full-suite load, not reproduced (3 single runs and the next full run passed):
+  `test_watch_servers_move...test_clear_turn_that_does_not_end_in_time_falls_back_and_stops_the_session_first`
+  recorded only the first fake `claude` call. Possibly flaky under load; cause not checked.
+- Spend: ~2% of the weekly limit, estimate; API: 0 USD.
