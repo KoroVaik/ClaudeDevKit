@@ -85,3 +85,8 @@ Acceptance criteria: the section above, written there at the approval.
 User situation: the owner sees the limit run low and wants to know which work ate it, to decide what to cut
 or run on a cheaper model.
 State: built
+
+## Built in
+- The table, `--detail`, `--week` and `--json`: `plugins/spend-kit/scripts/spend.py` (`stats`, `render_stats`).
+- The never-cut weekly totals: `plugins/spend-kit/scripts/spend.py` (`write-session --archive`, `weekly.jsonl`).
+- What the Lead runs: `plugins/dev-kit/skills/project-lead/SKILL.md` («покажи статистику витрат»).

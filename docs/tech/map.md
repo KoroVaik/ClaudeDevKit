@@ -33,7 +33,7 @@ is listed below.
 
 - The Pult watcher (`plugins/pult/scripts/watch-servers.ps1`, started at logon) checks the leads every minute,
   runs `dev-kit-sessions check` for each lead and wakes the leads and Pult by a cross-session message (a one-shot
-  `claude -p`) only on an event; it also moves a lead that saved a handoff to a fresh context (a resume with `/clear`, or a fresh session as the fallback).
+  `claude -p`) only on an event; it also moves a lead that saved a handoff to a fresh context (a resume with the clear command, or a fresh session as the fallback).
 - The Remote Control server "Pult", with cwd = the home folder, serves the phone; it passes the owner's requests to
   a lead, and on his ask a message to any live session, by `plugins/pult/scripts/send-to-lead.ps1`, the same one-shot
   sender as the watcher's (`send-lib.ps1`).

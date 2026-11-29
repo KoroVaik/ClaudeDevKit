@@ -30,13 +30,6 @@ Why: owner, 2026-11-21: reuse of experience between projects; today each project
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
 
-## Clearer names for the session roles
-
-What: rename the roles the owner meets in chat so each name points to one thing: today a task session works by the `dev-kit:manager` skill, so "менеджер" can mean it or the project lead.
-Why: owner, 2026-11-25, «Обговорення: Перевірка зібраних екранів»: his «менеджер» read two ways; «дійсно неймінг кривий, треба буде подумати над адекватним потім».
-Cheapest test: list every role name the owner sees in a lead's chat and session titles, and check each has one meaning.
-Verdict (2026-11-25): owner «Можна зараз»: discussion started («Обговорення: Назви ролей сесій»).
-
 ## Discovery: start the mechanism check with the first reply
 
 What: in `dev-kit:discovery-round` step 1, when the talk is about how an existing mechanism behaves, start the code check in the background in the same turn as the first «guess to confirm» reply, never after the owner's «так» to the guess; the guess states only what the task file and one read show.
