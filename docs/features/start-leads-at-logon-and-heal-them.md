@@ -21,21 +21,26 @@ on with its other checks.
 
 ### A session stopped by the usage limit goes on after the reset
 A lead or task session that stopped on the 5-hour or weekly limit gets one short «go on» message from the
-watcher a few minutes after the limit resets, and carries on its task with no message from you. Its lead
-hears of the stop only when that message was not taken after 3 tries; then the lead's status shows
-`стоїть, скінчився ліміт`. Why: owner, 2026-11-23 (`plans/limit-resume.md`): sessions waited after the reset
+watcher about 3 minutes after the limit resets (at once when the reset time is unknown), and carries on its
+task with no message from you. A send the account still refuses counts no try and goes again 15 minutes later;
+a message not taken goes again, at most 3 sends per session, also when the session hits the limit again. The
+watcher gives up after those 3 sends or 12 hours after the reset with no luck. Its lead hears of the stop only
+on that give-up; then the lead's status shows `стоїть, скінчився ліміт`. Why: owner, 2026-11-23 (`plans/limit-resume.md`): sessions waited after the reset
 until he wrote to them.
 
 ### A lead on an old version is restarted when the update allows
 Each dev-kit update is marked critical (agents cannot cope without it) or routine by the agent that makes
-it. A routine update reaches a lead once, on a later day, at its first quiet moment: the lead is idle, its
-last message to you is not an open question and you wrote nothing to it for 5 minutes. A critical update
-restarts a quiet lead the same day with no warning; a lead in a talk with you first finishes its step,
+it. A routine update reaches a lead once, on a later day, at its first quiet moment: the lead is idle, no task
+session of it works, its last message to you is not an open question and you wrote nothing to it for 5 minutes.
+A critical update restarts a quiet lead the same day with no warning; a lead in a talk with you first finishes its step,
 writes «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (ОНОВЛЕННЯ ІНСТРУМЕНТІВ)» and restarts 30 seconds later; a
-message you send in those 30 seconds is answered after the restart. Any restart takes every waiting
+message you send in those 30 seconds is answered after the restart. A lead's «ready» older than 10 minutes is
+dropped with no restart. A lead on dev-kit before 0.1.78 is restarted only when quiet. Each lead gets one restart
+try per version. Any restart takes every waiting
 update with it. An update that renames things moves the lead to a clean context instead, with the warning even
-when it is quiet ([the Lead keeps running](lead-keeps-running.md), «The Lead moves itself to a fresh session»). A lead whose extension plugin (web-kit, unity-kit) changed version is restarted when it is
-idle. Why: owner, 2026-11-23 (`plans/update-timing.md`): updates restarted the leads several times an hour,
+when it is quiet ([the Lead keeps running](lead-keeps-running.md), «The Lead moves itself to a fresh session»); a
+failed move, or no answer from the lead in 10 minutes, falls back to the plain restart. A lead whose extension
+plugin (web-kit, unity-kit) changed version is restarted when it is idle; a busy one is not woken. Why: owner, 2026-11-23 (`plans/update-timing.md`): updates restarted the leads several times an hour,
 in the middle of talks.
 
 ### A lead past a third of its context moves to a fresh session

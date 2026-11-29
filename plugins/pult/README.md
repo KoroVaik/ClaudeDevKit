@@ -34,44 +34,40 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
   the same way as at logon (log HEAL; GIVEUP when it gave up; a start still running after 5 minutes is stopped:
   HEAL-TIMEOUT, a failed try). A task session a project lead registered,
   closed by Claude Code (no process, not stopped on purpose), comes back with `claude respawn` (`plugins/dev-kit/claude-facts.md`, "`claude respawn <id>` brings back a session Claude Code closed"; log HEAL-TASK; HEAL-TASK-TIMEOUT when it hangs past the same bound). A live lead or task session that stopped on the
-  usage limit is logged once per stop (LIMIT, with the reset time; LIMIT-END when it goes on). About three
-  minutes after the reset (at once when the reset time is unknown) the watcher sends it one «go on» message by
-  the one-shot sender of the wakes (LIMIT-RESUME; then LIMIT-RESUME-TAKEN or LIMIT-END). A send the account
-  still refuses counts no try and is tried again after 15 minutes (LIMIT-RESUME-FAILED); a message not taken
-  goes out again, at most 3 sends per session even when it hits the limit again; then, or 12 hours after the
-  reset with no luck, LIMIT-RESUME-GIVEUP. Its lead gets the `limited:` event line only after a give-up. It also removes
+  usage limit is logged once per stop (LIMIT, with the reset time; LIMIT-END when it goes on). After the reset the
+  watcher sends it a «go on» message by the one-shot sender of the wakes (LIMIT-RESUME; then LIMIT-RESUME-TAKEN or
+  LIMIT-END; a send the account refuses: LIMIT-RESUME-FAILED; the give-up: LIMIT-RESUME-GIVEUP, and only then the
+  lead's `limited:` event line); when and how often: the feature, «A session stopped by the usage limit goes on
+  after the reset». It also removes
   dev-kit lock files whose owner is gone (log UNLOCK). It restarts a lead that runs on an older dev-kit version
-  than the installed `plugins/dev-kit/.claude-plugin/plugin.json`, with no message from the hub. When depends on
-  the release's mark in `plugins/dev-kit/releases.json`: a routine release waits for a later day (log
-  RESTART-DEFERRED) and then for a quiet moment (the lead idle, no task session of it working, its last
-  message not an open question, no owner message for 5 minutes: `sessions.py quiet`); a critical one
-  restarts a quiet lead at once (log RESTART-LEAD). A critical release when the lead is not quiet: the
+  than the installed `plugins/dev-kit/.claude-plugin/plugin.json`, with no message from the hub; when: the
+  feature, «A lead on an old version is restarted when the update allows», by the release's mark in
+  `plugins/dev-kit/releases.json`. A routine release not yet due is logged RESTART-DEFERRED; the quiet check is
+  `sessions.py quiet`; a restart is RESTART-LEAD. For a critical release and a lead that is not quiet the
   watcher writes a restart request (`restart.json` in the project's dev-kit state folder, RESTART-ASKED) and
-  sends it to the lead as a `restart requested: <V>` event message; the lead reaches a safe point, runs
+  sends it to the lead as a `restart requested: <V>` event message; the lead runs
   `dev-kit-sessions restart ready --version <V>` right after its 30-second warning; the watcher restarts it 30
-  seconds after the mark (RESTART-LEAD with `ready`) if the mark is under 10 minutes old, else it clears it
-  (READY-EXPIRED). A lead on dev-kit before 0.1.78 is restarted only when quiet. A release marked `"clean": true` (a rename or
-  format change) is never a plain restart: when due by its kind, the watcher writes a clean request, also for a
-  quiet lead (`restart requested: <V> clean`); the lead saves a handoff and runs `handoff go`, and the watcher
-  moves it to a clean context as for its own move (HANDOFF-CLEAR). A failed move, or no answer in 10 minutes,
-  falls back to the plain restart (CLEAN-FALLBACK). `scripts/restart-leads.ps1 -Ask`
+  seconds after the mark (RESTART-LEAD with `ready`), or clears an expired mark (READY-EXPIRED). A release
+  marked `"clean": true` makes the watcher write a clean request (`restart requested: <V> clean`); the lead
+  saves a handoff and runs `handoff go`, and the watcher
+  moves it to a clean context as for its own move (HANDOFF-CLEAR; the fall-back to the plain restart:
+  CLEAN-FALLBACK). `scripts/restart-leads.ps1 -Ask`
   is the fast path on your ask: it restarts the idle leads now and writes a request for each busy one
   (`Asked: <name>`), which reaches the lead the same way (an older lead: its session watcher exits 7 once with
-  `restart requested: <V>`). One try per lead per version; a
-  failure is logged as RESTART-LEAD-FAILED; a restart still running after 10 minutes is stopped, logged as
-  RESTART-LEAD-TIMEOUT, and its pause lifted at once (HOLD-STALE). A leftover `restart.json` of a lead already on the new version
+  `restart requested: <V>`). A
+  failure is logged as RESTART-LEAD-FAILED; a hung restart as RESTART-LEAD-TIMEOUT, with its pause lifted
+  (HOLD-STALE). A leftover `restart.json` of a lead already on the new version
   is cleared (RESTART-CLEARED). The versions the lead processes started on (by pid and start time) are kept
   in `~/.claude/pult/lead-versions.json` (log LEAD-VERSION). The same goes for the extension plugins a
-  project enables in its `.claude/settings.json` (web-kit, unity-kit): a lead whose extension changed version
-  is restarted when it is idle; a busy one is not woken and waits until it is idle (the log line names the
+  project enables in its `.claude/settings.json` (web-kit, unity-kit; the log line names the
   changed plugins). The watcher also takes its own new code: when `watch-servers.ps1` or a script it loads
   changed on disk and stayed the same for two checks, it checks that the new file parses and starts a fresh
   copy of itself; once the new copy has written its own "WATCH started" line it logs WATCH-RESTART and exits
   (a broken file, or a new copy that dies at start-up, is logged once as WATCH-RESTART-SKIPPED and the old
-  copy keeps running). It never touches your own sessions, taken-over ones included. `stop-servers.ps1` and
+  copy keeps running). `stop-servers.ps1` and
   `restart-leads.ps1` pause it with a hold file (`~/.claude/pult/hold`; log HOLD on, HOLD off) that a full
-  `start-servers.ps1` run removes. A hold that `restart-leads.ps1` left and whose process is gone (it crashed
-  before its start run) the watcher removes itself (log HOLD-STALE). To retire one project, remove its row from `servers.psd1`.
+  `start-servers.ps1` run removes; a stale hold it removes itself (log HOLD-STALE; when: the feature, «A stop on
+  purpose stays stopped»). To retire one project, remove its row from `servers.psd1`.
 - No Claude session keeps a watcher of its own. Each minute the watcher also runs `dev-kit-sessions check`
   for every lead on dev-kit 0.1.78 or later and sends each new event (a task session gone, finished, on the
   usage limit, waiting 20 minutes, past a third of its context, or a restart request) to the lead as a
@@ -95,7 +91,7 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
   starts a fresh session from that handoff. A message counts as delivered once its id shows in the
   target's transcript; until then it is sent again, then pushed to your phone (for Pult: «Pult не піднявся -
   запусти його на комп'ютері»). A push also goes once per session when a conversation passes 0.7 of its
-  window. Every live lead gets a `ЛІМІТ:` line when the weekly limit reaches 90%, 95% and 98% or the 5-hour one 90%, once per window, and the leads told get one more when that limit resets (log LIMIT-NOTICE, LIMIT-BACK; mark `limit-notices.json`; `docs/features/wind-down-at-weekly-limit.md`). The watcher cannot push by itself (a fresh session's push is refused: `plugins/dev-kit/claude-facts.md`,
+  window. Every live lead gets a `ЛІМІТ:` line at each limit threshold, and the leads told get one more when that limit resets (log LIMIT-NOTICE, LIMIT-BACK; mark `limit-notices.json`; thresholds: [Wind down work near a usage limit](../../docs/features/wind-down-at-weekly-limit.md), «Thresholds»). The watcher cannot push by itself (a fresh session's push is refused: `plugins/dev-kit/claude-facts.md`,
   "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: Pult when it is live, else a
   live lead. Pult's own session is listed by `claude agents` under a system name, not "Pult", so the
   watcher finds it as the session in the home folder (of several, the one the Pult server started) and sends to that name. Its
@@ -122,4 +118,4 @@ The steps of a day with a project lead (Lead) from the phone and the rules behin
 
 - Status page: `python -X utf8 scripts/status-page.py` writes `~/.claude/pult/status.html` (`--out` for another file).
 - All desktop-app sessions of all projects: `python -X utf8 scripts/list-sessions.py`.
-- After a dev-kit plugin update the watcher restarts each Lead by itself (a routine release on a later day); to hurry it, run `scripts/restart-leads.ps1 -Ask`. By hand: `scripts/restart-leads.ps1`, or `scripts/stop-servers.ps1` (graceful stop) and then `scripts/start-servers.ps1`, or restart Windows.
+- After a dev-kit plugin update the watcher restarts each Lead by itself (when: [Start leads at logon and heal them](../../docs/features/start-leads-at-logon-and-heal-them.md)); to hurry it, run `scripts/restart-leads.ps1 -Ask`. By hand: `scripts/restart-leads.ps1`, or `scripts/stop-servers.ps1` (graceful stop) and then `scripts/start-servers.ps1`, or restart Windows.
