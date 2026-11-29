@@ -47,6 +47,6 @@ Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
-- 2026-11-28 · Lead: зайдеш у Claude Console у Chrome? (перевірю, скільки лишилось кредиту, що згорає 5 грудня) Рекомендую: так - зараз Chrome там не залогінений.
+- 2026-11-28 · Lead: увійдеш у Claude Console у Chrome? (перевірю залишок кредиту, що згорає 5 грудня) Рекомендую: так - зараз у Chrome ти там не ввійшов.
 
 
