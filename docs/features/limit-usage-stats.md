@@ -15,6 +15,10 @@ split across projects, tasks, agents and skills, with past weeks kept for compar
 - Period: the current weekly limit window (its start and end dates in the header), shares as % of the weekly
   limit, the same base the Claude app shows.
 
+- `spend-kit stats --json` prints the same numbers as one JSON object (shares as numbers, tasks with their project, agents
+  with their model) for the retro's weekly report, which shows the last closed week in full (`--week -1`) and the current
+  week's per cent in one line.
+
 ### Groups
 - Before the groups, the spend by cause with last week's share: [Catch wasted work](catch-wasted-work.md).
 - Projects: every project with a share, largest first.

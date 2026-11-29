@@ -30,7 +30,8 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   owner. A screen's approved mockup already gives the consent for its checks (`dev-kit:test-change`).
 - The owner sees every Manager in the Claude app and may write in its chat. A message there that is not from
   another session (not a cross-session message, not a subagent or tool notice) is the owner's: the Manager
-  follows it as an instruction for its task, as it would the Lead's `ВКАЗІВКА`, and at once sends the Lead a
+  follows it as an instruction for its task, as it would the Lead's `ВКАЗІВКА` (a message another session sent
+  «На прохання власника» counts as his), and at once sends the Lead a
   `ВЛАСНИК ВІДПОВІВ` message with the owner's words verbatim. It answers the owner in its chat in short,
   under the owner's chat rules, and still asks him nothing: a question goes to the Lead as above, and a step on
   the ask-the-Lead list below still waits for the Lead's yes. Why: owner, 2026-11-24 («Discuss: Видимість сесій
@@ -48,7 +49,8 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   a ban or `.claude/hard-bans.json`; the Lead (or the Pult hub when no Lead runs) writes that file and adds it with
   `dev-kit-bans add-approved` on the owner's «так»; removing a ban stays the owner's.
 - It sends a message only to its own Lead (this limits messages to sessions, not to its own subagents). Another session
-  only when its first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a line «May message: <sessions>». A
+  only when its first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a line «May message: <sessions>», or
+  when the owner asks for it in its chat (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"). A
   Manager so allowed to message a review session of its screen follows that session's `ВКАЗІВКА` as the Lead's and
   replies to it with a `ВІДПОВІДЬ` (`dev-kit:project-lead`, "Build a designed screen").
 - Every message to the Lead starts with its kind word (`ГОТОВО`, `ПИТАННЯ`, `ЗАСТРЯГ`, `ЧЕКАЮ`, `ПРОДОВЖУЮ`,
@@ -77,12 +79,13 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
 - A session named «Discuss: ...» is the exception: it talks with the owner directly and builds
   no product code; how it works and ends is in `dev-kit:project-lead`, "Start a «Discuss:» session".
 - A background session named «Retro: <project>» is started by a rules-kit hook, not by the Lead, and follows
-  `rules-kit:retro`; it never talks with the owner and sends its Lead only one `ГОТОВО` (never a `ПИТАННЯ`).
+  `rules-kit:retro`; it never talks with the owner and sends its Lead only one `ГОТОВО` (never a `ПИТАННЯ`), plus a
+  message the owner asks for (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask").
   The weekly «Docs: <project>» session, started by a dev-kit hook, follows `dev-kit:maintain-project-docs`,
-  "Weekly background run", and sends its Lead only one `ГОТОВО`.
+  "Weekly background run", and sends its Lead only one `ГОТОВО`, plus a message the owner asks for.
 
 A session the owner started that the Lead took over (after the owner's yes) is not a Manager: it keeps talking with
-the owner, the Lead sends it nothing, and the Lead watches it by reading its state. A plugin hook tells it at each
+the owner, the Lead sends it nothing unless the owner asks (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"), and the Lead watches it by reading its state. A plugin hook tells it at each
 owner message that it is watched and ends with the separate line «Роботу завершено» when fully done. A
 session on main (not in a worktree) commits its own work to main after each finished step. The Lead does not
 merge it.

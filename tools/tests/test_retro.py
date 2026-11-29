@@ -1169,11 +1169,14 @@ data = json.loads(Path(__file__).with_name("fake.json").read_text(encoding="utf-
 command = sys.argv[1] if len(sys.argv) > 1 else ""
 if command == "findings":
     print(json.dumps({"findings": data.get("findings", []), "table": []}, ensure_ascii=False))
-elif command in ("stats", "experiments") and data.get(command) is not None:
-    print(data[command])
+elif command in ("stats", "experiments") and "--json" in sys.argv:
+    key = "stats_closed" if "-1" in sys.argv else command
+    if data.get(key) is None:
+        sys.exit(2)
+    print(json.dumps(data[key], ensure_ascii=False))
 else:
     sys.exit(2)
-"""  # a spend-kit that prints what the test put in fake.json; `stats` / `experiments` exit 2 when the test left them out
+"""  # a spend-kit that prints what the test put in fake.json as JSON (`stats_closed`: `stats --week -1`); exit 2 when left out
 CRITICAL_TOKEN = ("- Zhratva | L: Zhratva (abcd1234) | token spend | 2026-11-27: spent 12% of the weekly limit; "
                   "critical (shown in Pult's status)")
 
@@ -1350,51 +1353,159 @@ class LimitSpendTestCase(RetroFixture):
                                 "e-free | waiting | no rule | sightings 3 | cost 0%",
                                 "a-cheap | waiting | no rule | sightings 2 | cost 0%"])
 
+    def weekly_item(self, set_name, key, status, title, *details):
+        """An item file; a detail is the text of one `- seen:` line after the session column."""
+        path = self.set_folder(set_name) / "items" / f"{key}.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"# {title}\n- status: {status}\n" + "".join(
+            f"- seen: 2026-11-2{n} | S | {detail}\n" for n, detail in enumerate(details)), encoding="utf-8")
+
+    def weekly_report(self, **changes):
+        """The `spend-kit stats --json` object of a closed week with the shares of the template's example."""
+        causes = [("large context", "Великий контекст", 45.2, 40.0), ("expensive models", "Дорогі моделі", 10.6, 12.0),
+                  ("duplicated work", "Дубльована робота", 4.4, 5.0), ("cold restarts", "Холодні перезапуски", 2.6, None),
+                  ("rework", "Переробка", 0.2, 0.0)]
+        report = {"v": 1, "closed": True, "start": "2026-11-18T12:00:00Z", "end": "2026-11-25T12:00:00Z", "pct": 74.0,
+                  "estimated": False, "units": 1000,
+                  "causes": [{"key": key, "name": name, "share": share, "before": before}
+                             for key, name, share, before in causes],
+                  "counts": {"reasks": 5, "mismatches": 24, "redone": 10, "duplicates": 18},
+                  "projects": [{"name": "Zhratva", "share": 27.4}, {"name": "Prishch", "share": 26.6},
+                               {"name": "ClaudeDevKit", "share": 17.5}, {"name": "~", "share": 3.4},
+                               {"name": "Job", "share": 0.6}, {"name": "Tiny", "share": 0.5}],
+                  "tasks": [{"name": f"M: task {n}", "project": "Zhratva" if n else "~", "share": 7.0 - n}
+                            for n in range(6)],
+                  "agents": [{"type": "coder", "model": "Sonnet", "share": 7.2, "runs": 28},
+                             {"type": "coder", "model": "Opus", "share": 6.4, "runs": 13},
+                             {"type": "dev-kit:catalogue-judge", "model": "Sonnet", "share": 4.4, "runs": 14},
+                             {"type": "investigator", "model": "Sonnet", "share": 3.2, "runs": 38},
+                             {"type": "mystery", "model": "Sonnet", "share": 0.4, "runs": 2},
+                             {"type": "reviewer", "model": "Sonnet", "share": 0.3, "runs": 1}],
+                  "skills": [{"name": "manager", "share": 8.0}, {"name": "edit-rules", "share": 6.4},
+                             {"name": "reuse-court", "share": 0.4}],
+                  "current": {"start": "2026-11-25T12:00:00Z", "end": "2026-12-02T12:00:00Z", "pct": 12.0}}
+        report.update(changes)
+        return report
+
+    def local_date(self, stamp):
+        return datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().strftime("%d.%m")
+
     # protects: Flow
-    def test_the_weekly_summary_has_the_four_blocks_costliest_first_and_says_whether_a_fix_is_confirmed(self):
+    def test_the_weekly_report_is_the_approved_template_for_the_last_closed_week_with_the_week_before_compared(self):
         today = datetime.date.today()
         old = today - datetime.timedelta(days=10)
-
-        def item(set_name, key, status, title, *costs):
-            path = self.set_folder(set_name) / "items" / f"{key}.md"
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(f"# {title}\n- status: {status}\n" + "".join(
-                f"- seen: 2026-11-2{n} | S | rework {cost}% of the weekly limit\n" for n, cost in enumerate(costs)),
-                encoding="utf-8")
-
-        item("repo", "fixed-ok", "worked", "Ціна A", 2.0)
-        item("repo", "fixed-open", "fixed", "Ціна B", 5.0)
-        item("repo", "long-ago", "fixed", "Давня", 9.0)
-        item("alpha", "wait-a", "waiting", "Чекає A", 1.0)
-        item("alpha", "wait-b", "second-try", "Чекає B", 1.5, 1.5)
-        item("repo", "parked-one", "parked", "Відкладена", 8.0)
+        spend, work = "rework {}% of the weekly limit", "no spend words here"
+        self.weekly_item("repo", "fixed-ok", "worked", "Ціна A", spend.format(2.0))
+        self.weekly_item("repo", "fixed-open", "fixed", "Ціна B", spend.format(5.0))
+        self.weekly_item("repo", "long-ago", "fixed", "Давня", spend.format(9.0))
+        self.weekly_item("alpha", "wait-a", "waiting", "Чекає A", spend.format(1.0))
+        self.weekly_item("alpha", "wait-b", "second-try", "Чекає B", spend.format(1.5), spend.format(1.5))
+        self.weekly_item("alpha", "handed-opus", "handed", "Кодер на Opus без причини")
+        self.weekly_item("alpha", "tokens-seen", "waiting", "Помічник повторює крок", "re-paid 362k cache tokens")
+        self.weekly_item("alpha", "work-two", "waiting", "Хук хибно блокує", work, work)
+        self.weekly_item("alpha", "work-fixed", "fixed", "Виправлена робота")
+        self.weekly_item("repo", "parked-one", "parked", "Відкладена", spend.format(8.0))
         record = retro.fixes.record
         record(self.retro, "repo", "fixed-ok", "fixed", "Виправлено: Ціна A", today)
         record(self.retro, "repo", "fixed-ok", "worked", "Перевірено: Ціна A", today)
         record(self.retro, "repo", "fixed-open", "fixed", "Виправлено: Ціна B", today)
         record(self.retro, "repo", "long-ago", "fixed", "Виправлено: Давня", old)
-        record(self.retro, "repo", "parked-one", "parked", "Відкладено: Відкладена", today)  # not an action of the summary
-        record(self.retro, "spend-kit", "out-of-turn-claudedevkit", "out-of-turn retro", "Позачергове ретро ClaudeDevKit: x", today)
-        self.fake(stats="Тиждень ліміту: 25.11 - 02.12, витрачено 69%", experiments="coder: Opus low 4 запуски")
+        record(self.retro, "alpha", "work-fixed", "fixed", "Виправлено: Виправлена робота", today)
+        record(self.retro, "repo", "parked-one", "parked", "Відкладено: Відкладена", today)
+        record(self.retro, "spend-kit", "out-of-turn-x", "out-of-turn retro", "Позачергове ретро x", today)
+        self.fake(stats_closed=self.weekly_report(), stats=self.weekly_report(closed=False), experiments=[
+            {"type": "dev-kit:coder", "old": "sonnet-high", "stopped": {}, "decided": None, "reason": "", "variants": [
+                {"variant": "sonnet-high", "runs": 2, "units_per_run": 5, "signs_per_run": 0.0},
+                {"variant": "opus-low", "runs": 1, "units_per_run": 5, "signs_per_run": 2.0}]},
+            {"type": "manager", "old": "opus-medium", "stopped": {}, "decided": None, "reason": "", "variants": [
+                {"variant": "opus-medium", "runs": 0, "units_per_run": 0, "signs_per_run": 0.0}]}])
+        first, last = self.local_date("2026-11-18T12:00:00Z"), self.local_date("2026-11-25T12:00:00Z")
         self.assertEqual(self.run_cmd("weekly"), "\n".join([
-            "Витрати", "Тиждень ліміту: 25.11 - 02.12, витрачено 69%", "",
-            "Експерименти", "coder: Opus low 4 запуски", "",
-            "Виправлено за тиждень",
-            "- Ціна B (repo): виправлено, ще не підтверджено",
-            "- Ціна A (repo): виправлено, спрацювало, підтверджено",
-            "- Позачергове ретро ClaudeDevKit: x (spend-kit)", "",
-            "Заплановано",
-            "- Чекає B (alpha) - бачили 2 раз, 3.0% тижневого ліміту",
-            "- Чекає A (alpha) - бачили 1 раз, 1.0% тижневого ліміту", ""]))
+            f"# Тиждень {first} - {last}: витрачено 74% ліміту", "Зараз витрачено 12%.", "",
+            "## Куди пішли токени",
+            "| Причина | Частка тижня | Минулий тиждень |", "|---|---|---|",
+            "| Великий контекст | 45% | 40% |", "| Дорогі моделі | 11% | 12% |", "| Дубльована робота | 4% | 5% |",
+            "| Холодні перезапуски | 3% | - |", "| Переробка | <1% | 0% |", "",
+            "## Проєкти", "| Проєкт | Частка |", "|---|---|",
+            "| Zhratva | 27% |", "| Prishch | 27% |", "| ClaudeDevKit | 18% |", "| без проєкту | 3% |",
+            "| інші | ~1% |", "",
+            "## Найдорожчі задачі", "| Задача | Проєкт | Частка |", "|---|---|---|",
+            "| M: task 0 | без проєкту | 7% |", "| M: task 1 | Zhratva | 6% |", "| M: task 2 | Zhratva | 5% |",
+            "| M: task 3 | Zhratva | 4% |", "| M: task 4 | Zhratva | 3% |", "",
+            "## Проблеми з витратами", "| Проблема | Частка ліміту | Стан |", "|---|---|---|",
+            "| Ціна B (repo) | 5.0% | виправлено, не перевірено |",
+            "| Чекає B (alpha) | 3.0% | заплановано |", "| Чекає A (alpha) | 1.0% | заплановано |",
+            "| Помічник повторює крок (alpha) | - | заплановано |",
+            "| Кодер на Opus без причини (alpha) | - | заплановано |", "",
+            "---", "# Деталі", "",
+            "## Проблеми в роботі", "| Проблема | Разів | Стан |", "|---|---|---|",
+            "| Виправлена робота (alpha) | - | виправлено, не перевірено |",
+            "| Хук хибно блокує (alpha) | 2 | заплановано |", "",
+            "## Скільки коштували помічники", "| Помічник | Частка | Запусків |", "|---|---|---|",
+            "| пише код (Sonnet) | 7% | 28 |", "| пише код (Opus) | 6% | 13 |", "| оцінює каталог Zhratva | 4% | 14 |",
+            "| шукає причину проблеми | 3% | 38 |", "| mystery | <1% | 2 |", "",
+            "## Скільки коштували інструкції сесій (приблизно)", "| Інструкція | Частка |", "|---|---|",
+            "| ведення задачі | 8% |", "| правка правил | 6% |", "| reuse-court | <1% |", "",
+            "## Скільки разів траплялися помилки",
+            "- Ти перепитував: 5", "- Модель дорожча, ніж задано: 24", "- Крок повторювали: 10",
+            "- Двоє робили одне й те саме: 18", "",
+            "## Перевірка дешевших моделей", "| Помічник і варіант | Запусків | Ознак на запуск |", "|---|---|---|",
+            "| пише код, sonnet-high | 2 | 0.0 |", "| пише код, opus-low | 1 | 2.0 |"]) + "\n")
 
     # protects: Edge
-    def test_the_weekly_summary_without_spend_kit_or_experiments_or_items_still_prints(self):
-        self.fake()  # stats and experiments exit 2
+    def test_the_weekly_report_without_a_closed_week_or_a_previous_week_or_runs_says_so_in_one_line(self):
+        no_before = [{**cause, "before": None} for cause in self.weekly_report()["causes"]]
+        self.fake(stats=self.weekly_report(closed=False, causes=no_before),
+                  experiments=[{"type": "manager", "old": "opus-medium", "stopped": {}, "decided": None, "reason": "",
+                                "variants": [{"variant": "opus-low", "runs": 0, "units_per_run": 0, "signs_per_run": 0}]}])
+        out = self.run_cmd("weekly")  # `stats --week -1` exits 2: the current window stands in, with no «Зараз» line
+        self.assertTrue(out.startswith(f"# Тиждень {self.local_date('2026-11-18T12:00:00Z')} - "
+                                       f"{self.local_date('2026-11-25T12:00:00Z')}: витрачено 74% ліміту\n\n## Куди"))
+        self.assertNotIn("Зараз витрачено", out)
+        self.assertIn("| Причина | Частка тижня |\n|---|---|\n| Великий контекст | 45% |", out)
+        self.assertNotIn("Минулий тиждень", out)
+        self.assertIn("| Переробка | <1% |\n\nЗ минулим тижнем порівняти ще не можна, бо даних немає.\n\n## Проєкти", out)
+        self.assertTrue(out.endswith("## Перевірка дешевших моделей\nЩе не було жодного запуску.\n"))
+        self.fake(stats_closed=self.weekly_report(causes=None, counts=None))  # a week archived before the signals
         out = self.run_cmd("weekly")
-        self.assertEqual(out, "Витрати\nspend-kit недоступний\n\nВиправлено за тиждень\n(нічого)\n\nЗаплановано\n(нічого)\n")
-        self.assertNotIn("Експерименти", out)
+        self.assertIn("## Куди пішли токени\nПричин за цей тиждень не записано.\n\n## Проєкти", out)
+        self.assertIn("- Ти перепитував: -\n- Модель дорожча, ніж задано: -", out)
+
+    # protects: Edge
+    def test_the_weekly_report_without_spend_kit_prints_the_retro_tables_and_one_line_for_the_spend_part(self):
+        self.weekly_item("alpha", "work-two", "waiting", "Хук хибно блокує", "x", "y")
+        self.fake()  # stats and experiments exit 2, as an older spend-kit without `--json` does
+        expected = "\n".join([
+            "# Тиждень", "spend-kit недоступний", "", "## Проблеми з витратами", "Немає.", "", "---", "# Деталі", "",
+            "## Проблеми в роботі", "| Проблема | Разів | Стан |", "|---|---|---|",
+            "| Хук хибно блокує (alpha) | 2 | заплановано |"]) + "\n"
+        self.assertEqual(self.run_cmd("weekly"), expected)
         with mock.patch.dict(os.environ, {"SPEND_KIT_BIN": str(self.tmp / "none")}):  # a path that is no file
-            self.assertTrue(self.run_cmd("weekly").startswith("Витрати\nspend-kit недоступний\n"))
+            self.assertEqual(self.run_cmd("weekly"), expected)
+
+    # protects: Rule
+    def test_an_item_is_a_spend_problem_by_its_cost_its_title_or_spend_kits_own_numbers_else_a_work_problem(self):
+        self.weekly_item("alpha", "cost", "waiting", "Нічого особливого", "rework 0.4% of the weekly limit")
+        self.weekly_item("alpha", "title", "waiting", "Дорогий помічник")
+        self.weekly_item("alpha", "units", "waiting", "Нічого", "about 1-2M units")
+        self.weekly_item("alpha", "memory", "waiting", "Брак пам'яті вбиває команди", "RAM ran out")
+        self.weekly_item("alpha", "plugin-cache", "waiting", "Стара версія плагіна в кеші", "checked the cache folder")
+        spend, work = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER)
+        self.assertEqual(sorted(row[1] for row in spend),
+                         ["Дорогий помічник (alpha)", "Нічого (alpha)", "Нічого особливого (alpha)"])
+        self.assertEqual(sorted(row[1] for row in work),
+                         ["Брак пам'яті вбиває команди (alpha)", "Стара версія плагіна в кеші (alpha)"])
+
+    # protects: Rule
+    def test_an_item_fixed_in_the_week_stays_unconfirmed_until_a_later_worked_line_and_a_reverted_one_is_dropped(self):
+        today = datetime.date.today()
+        for key, status in (("a", "fixed"), ("b", "fixed"), ("c", "reverted")):
+            self.weekly_item("alpha", key, status, f"Пункт {key}", "x")
+            retro.fixes.record(self.retro, "alpha", key, "fixed", f"Виправлено {key}", today - datetime.timedelta(days=2))
+        retro.fixes.record(self.retro, "alpha", "b", "worked", "Перевірено b", today - datetime.timedelta(days=1))
+        spend, work = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER)
+        self.assertEqual([(row[1], row[4]) for row in work], [("Пункт a (alpha)", "виправлено, не перевірено")])
+        self.assertEqual(spend, [])
 
     # protects: Flow
     def test_the_weekly_session_starts_once_in_seven_days_from_any_session_and_on_request(self):

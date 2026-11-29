@@ -30,6 +30,27 @@ arrive mid-work). Keep a ban's other reasons if one is found (for example the pe
 session: say how such a send goes, e.g. through `plugins/pult/scripts/send-to-lead.ps1` or the default-mode sender).
 Rule edits follow `rules-kit:edit-rules`.
 
+## 3. The main block shows the last closed week (owner, «Retro: тиждень», 2026-11-29, relayed by the Lead)
+
+The main part of the report shows the last closed weekly-limit window in full (the weekly.jsonl archive, or `collect`
+over that window), compared with the window before it; the current window is one line «Зараз витрачено N%». Why:
+the report took the current window while the autostart runs every 7 days, so the owner never saw a full week. Also
+check that a missed start day does not lose that day's data. Check: after 02.12 the heading reads 25.11 - 02.12.
+
+## Done (2026-11-29)
+
+- 1 and 3: `rules-kit weekly` renders the template from `spend-kit stats --json --week -1` (the last closed window;
+  causes counted from transcripts when the archive line lacks them) plus the retro items; the current window is the
+  line «Зараз витрачено N%.». A missed start day lost data: `archive_previous` archived only the newest closed window;
+  it now archives every missing one up to 21 days old (`spend.py`, `closed_windows`). Items with status `handed`
+  count as planned. rules-kit and spend-kit must be released together (an old spend-kit has no `--json`).
+- 2: the owner-ask rule lives in `plugins/dev-kit/messages.md` ("On the owner's ask"); each ban (Manager, Lead to
+  owner-started sessions, Discuss, Retro, Docs, Retro: тиждень, Pult hub) points to it. `send-to-lead.ps1` takes a
+  non-lead name only for a live session and only with a kind word then «На прохання власника» (Lead's yes, 2026-11-29).
+  Not checked: delivery from the bypassPermissions sender to a default-mode owner session or to the hub.
+
+Spend: ~0.7% of the weekly limit, estimate; API: 0 USD
+
 ## Success criterion
 
 `rules-kit weekly` prints the report in the approved template on real data; every session type's rules allow a

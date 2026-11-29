@@ -1,5 +1,8 @@
-# Passes the owner's request from the Pult hub to a project's lead (hub.md, "Passing work to a lead"). ASCII only.
-# Usage: powershell -NoProfile -File send-to-lead.ps1 -Lead "L: <project>" -TextFile <path to a UTF-8 file>
+# Passes the owner's request from the Pult hub to a project's lead (hub.md, "Passing work to a lead"), or, on the
+# owner's ask, a message to any live session (hub.md, "A message on the owner's ask"). ASCII only.
+# Usage: powershell -NoProfile -File send-to-lead.ps1 -Lead "<session name>" -TextFile <path to a UTF-8 file>
+# A name that is not a lead's ("L: <project>") must be a live session of `claude agents --json`, and the text after the
+# kind word must open with the owner-ask words (dev-kit's messages.md, "On the owner's ask").
 # The file holds the whole message, kind word first. The hub's own SendMessage is not used: the hub's session runs
 # in auto mode, and a send from it to a bypassPermissions lead is not checked; a one-shot bypassPermissions sender
 # is the one the watcher reaches the leads with every day (watch-servers.ps1, $WakeMode).
@@ -11,9 +14,20 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'resume-lib.ps1')  # Test-LeadName
 . (Join-Path $PSScriptRoot 'send-lib.ps1')  # Send-Wake
 
-if (-not (Test-LeadName $Lead)) { Write-Output "failed: not a lead name: $Lead"; exit 1 }
 try { $text = [IO.File]::ReadAllText($TextFile, [Text.Encoding]::UTF8).Trim() } catch { Write-Output "failed: cannot read $TextFile"; exit 1 }
 if (-not $text) { Write-Output "failed: the message file is empty"; exit 1 }
+if (-not (Test-LeadName $Lead)) {
+    # the owner-ask words (Ukrainian "at the owner's request"), written with char codes so the file stays ASCII
+    $ask = -join ([char[]](0x041D, 0x0430, 0x0020, 0x043F, 0x0440, 0x043E, 0x0445, 0x0430, 0x043D, 0x043D, 0x044F, 0x0020,
+        0x0432, 0x043B, 0x0430, 0x0441, 0x043D, 0x0438, 0x043A, 0x0430))
+    if (-not ($text -cmatch ('^\p{Lu}[\p{Lu} ]* - ' +[regex]::Escape($ask)))) {
+        Write-Output "failed: not a lead name, and the text does not open with the owner-ask words: $Lead"; exit 1
+    }
+    $live = @()
+    try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }  # else the list is read in the console code page and Cyrillic names never match
+    try { $live = @((claude agents --json | Out-String | ConvertFrom-Json) | ForEach-Object { [string]$_.name }) } catch { }
+    if ($live -cnotcontains $Lead) { Write-Output "failed: no live session named $Lead"; exit 1 }
+}
 if (-not $WakeExe) {  # an Application: claude.exe or claude.cmd, never the npm claude.ps1 that Start-Process cannot run
     $WakeExe = [string](Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 }

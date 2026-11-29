@@ -6,8 +6,9 @@ problems. It reads the transcripts and uses no model.
     spend-kit write-session [--id SESSION_ID | --path TRANSCRIPT.jsonl] [--archive]
                                                   write the session's spend file `sessions/<session id>.json` (see below);
                                                   --archive: then the weekly archive line, if missing (see Stats)
-    spend-kit stats [--detail projects|tasks|agents|skills] [--week -1]
-                                                  where the current weekly limit went, as a chat table (see Stats)
+    spend-kit stats [--detail projects|tasks|agents|skills] [--week -1] [--json]
+                                                  where the current weekly limit went, as a chat table (see Stats);
+                                                  --json: the same numbers as one JSON object (see Stats, JSON)
     spend-kit critical [--days N]                 scan if not yet scanned today, then print the critical token problems
     spend-kit calibrate                           refit the weekly limit from the status line log and print the result
     spend-kit scan [--force] [--days N]           the scan of every transcript (once a day without --force)
@@ -20,7 +21,7 @@ problems. It reads the transcripts and uses no model.
                                                   its session name), print its effort word (see Experiments)
     spend-kit experiment stop|decide --type T --variant V --reason R
                                                   stop a variant / name the winner of a type
-    spend-kit experiments                         the status of every experiment type, as plain text
+    spend-kit experiments [--json]                the status of every experiment type, as plain text (--json: see Experiments)
     spend-kit units --path FILE --from N --to M   the units of the transcript lines in the byte range [N, M)
     spend-kit hook-end                            SessionEnd hook (JSON on stdin): write the ended session's spend file
 
@@ -110,7 +111,9 @@ transcript, helper file and signs with line numbers and excerpts, about 40 lines
 `experiment alarm` is added: `<type> <variant>: <signs>/<runs> signs, <units per run> units per run vs <other variant>
 <...>; packet: <path>; X% of the weekly limit` (X: the units of that variant's runs), once for a run count. With USUAL_MIN or
 more runs of each variant one finding `experiment result` with both variants' numbers, once per type until decided.
-Both carry the session, title and cwd of the type's newest run. A caller's own other model for a helper is left alone;
+Both carry the session, title and cwd of the type's newest run. `experiments --json` prints the status as a JSON list, one
+object per type: `{"type", "old", "variants": [{"variant", "runs", "units_per_run", "signs_per_run"}], "stopped":
+{variant: reason}, "decided": variant or null, "reason"}`. A caller's own other model for a helper is left alone;
 a context-heavy helper (CONTEXT_HEAVY) whose model is Opus or Fable is reset to its file's model by the hook.
 
 A session's day is a problem when it spent NOTE_SPEND_PCT or wasted NOTE_WASTE_PCT of the weekly limit
@@ -209,8 +212,9 @@ of any turn, the owner's too, that came after the cache lifetime since the previ
 5-minute write, 60 after a 1-hour write), `expensive models` (units of helper runs whose model is Opus or Fable), `duplicated
 work` (the estimate above) and `rework` (the rework units above). Their shares are of the window's units and may add
 up to more than 100%: one message can be in several causes (a cold restart inside a re-ask's span). `counts`: re-asks,
-model mismatches, cheap steps redone, duplicate-work cases. The signals of a window are those whose time is in it. Each
-closed window is
+model mismatches, cheap steps redone, duplicate-work cases. The signals of a window are those whose time is in it. Every
+closed window of the status line log that ended at most ARCHIVE_MAX_AGE_DAYS days ago and is not in the file yet (so a
+run after several quiet weeks writes each missing one, oldest first) is
 appended once to `<data folder>/weekly.jsonl`, never cut (Claude deletes transcripts after 30 days), by `stats` and by
 the detached run of the SessionEnd hook (`write-session --archive`), under `weekly.lock`:
 
@@ -220,10 +224,29 @@ the detached run of the SessionEnd hook (`write-session --archive`), under `week
      "causes": {"large context": 100, "cold restarts": 0, "expensive models": 50, "duplicated work": 20, "rework": 10},
      "counts": {"reasks": 6, "mismatches": 3, "redone": 1, "duplicates": 4}}
 
-(`causes` and `counts` are optional: lines archived before them have neither.)
+(`causes` and `counts` are optional: lines archived before them have neither. `stats --week` then counts them from the
+transcripts of that window when any are still kept, with `collect`, and shows them; the archived line is not rewritten,
+the file stays append-only. No transcripts left: the week shows without them.)
 
 `stats --week -1` prints the newest archived week in the same table, -2 the one before (the causes block compares with
 the week before it); exit code 2 when it is not there.
+
+JSON (`stats --json`, for a reader such as the rules plugin's `weekly` report, which runs the command and imports nothing;
+with `--week` as above, `--detail` is not allowed with it): one object with the shares already computed (a share is in
+per cent of the weekly limit, as in the table; `causes` shares are per cent of the window's units, as in the table):
+
+    {"v": 1, "closed": false, "start": "<UTC ISO>", "end": "<UTC ISO>", "pct": 85.0, "estimated": false, "units": 549000000,
+     "causes": [{"key": "large context", "name": "Великий контекст", "share": 42.1, "before": 35.0 or null}, ...] or null,
+     "counts": {"reasks": 6, "mismatches": 3, "redone": 1, "duplicates": 4} or null,
+     "projects": [{"name": "Zhratva", "share": 31.2}], "tasks": [{"name": "M: title", "project": "Zhratva", "share": 9.1}],
+     "agents": [{"type": "coder", "model": "Sonnet", "share": 7.2, "runs": 29}], "skills": [{"name": "manager", "share": 9.0}],
+     "current": {"start": "<UTC ISO>", "end": "<UTC ISO>", "pct": 12.0 or null}}
+
+`pct` is the header's per cent, or (`estimated` true) the one computed from the units and the weekly limit; `closed` is
+true for an archived week (`--week` below 0); every list is largest first, in full, with the groups' empty rows left out;
+`causes` is null for a week archived before the signals, `before` the same cause's share in the week before this one
+(null when that week is not archived or has no causes); a window with no units has empty lists and null `causes`.
+`current` is the current window of the status line log (its per cent is null when no reading of it exists yet).
 
 Exit codes: 0 done, 1 busy (calibrate), 2 bad arguments, no session or no archived week.
 """
@@ -793,16 +816,29 @@ def experiment_entries(state, root, day, now=None):
     return entries
 
 
-def experiments_status(out=None):
-    """Print the status of every experiment type: variants with runs, units and signs per run, stopped and decided."""
+def experiments_status(out=None, as_json=False):
+    """Print the status of every experiment type: variants with runs, units and signs per run, stopped and decided
+    (`as_json`: as the JSON list of the module doc, Experiments)."""
     out = out or sys.stdout
     state = load_state(spend_dir.data_dir())
     runs = experiment_runs(state, projects_dir(), now_utc())
     stored = experiments.load_state()
+    found = []
     for kind in experiments.EXPERIMENTS:
         tallies = {variant: experiments.tally(runs.get(kind, {}).get(variant, []))
                    for variant in experiments.EXPERIMENTS[kind]["variants"]}
-        print("\n".join(experiments.status_text(kind, tallies, experiments.type_state(stored, kind), amount)), file=out)
+        entry = experiments.type_state(stored, kind)
+        if as_json:
+            found.append({"type": kind, "old": experiments.EXPERIMENTS[kind]["old"],
+                          "variants": [{"variant": variant, "runs": mine["runs"],
+                                        "units_per_run": experiments.per_run(mine["units"], mine),
+                                        "signs_per_run": experiments.per_run(mine["signs"], mine)}
+                                       for variant, mine in tallies.items()],
+                          "stopped": dict(entry["stopped"]), "decided": entry["decided"], "reason": entry["reason"]})
+        else:
+            print("\n".join(experiments.status_text(kind, tallies, entry, amount)), file=out)
+    if as_json:
+        print(json.dumps(found, ensure_ascii=False), file=out)
     return 0
 
 
@@ -1826,12 +1862,11 @@ def stamp_text(moment):
     return moment.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def previous_window(now):
-    """`(start, end, per cent)` of the newest weekly window of the log that has ended and is young enough for its
-    transcripts to be kept, or None."""
-    closed = [window for window in log_windows(read_log())
-              if window[1] <= now and window[1] >= now - datetime.timedelta(days=ARCHIVE_MAX_AGE_DAYS)]
-    return closed[-1] if closed else None
+def closed_windows(now):
+    """`(start, end, per cent)` of every weekly window of the log that has ended and is young enough for its
+    transcripts to be kept, oldest first."""
+    return [window for window in log_windows(read_log())
+            if window[1] <= now and window[1] >= now - datetime.timedelta(days=ARCHIVE_MAX_AGE_DAYS)]
 
 
 def is_archived(window):
@@ -1839,28 +1874,31 @@ def is_archived(window):
 
 
 def archive_previous(now=None):
-    """Append the previous weekly window to `weekly.jsonl` when it is not in the file yet (never cut, one line per
-    window). True when a line was written. A lock file keeps two runs from appending the same window twice."""
+    """Append every closed weekly window of the log (`closed_windows`) that is not in `weekly.jsonl` yet, oldest first
+    (never cut, one line per window): a run after several quiet weeks loses none that is still young enough. True when a
+    line was written. A lock file keeps two runs from appending the same window twice."""
     now = now or now_utc()
-    window = previous_window(now)
-    if window is None or is_archived(window):
-        return False
-    with file_lock(spend_dir.data_dir() / WEEKLY_LOCK, LOCK_WAIT_FULL_S, LOCK_STALE_S) as held:
-        if not held or is_archived(window):  # the other run wrote it while this one waited
-            return False
-        start, end, pct = window
-        data = collect(start, end)
-        record = {"v": 1, "start": stamp_text(start), "end": stamp_text(end), "pct": pct, "units": round(data["units"]),
-                  "limit_units": round(weekly_limit()[0]),
-                  **{name: {key: round(value) for key, value in data[name].items()}
-                     for name in ("projects", "tasks", "skills")},
-                  "agents": {key: {field: round(value) for field, value in row.items()}
-                             for key, row in data["agents"].items()},
-                  "causes": {key: round(value) for key, value in data["causes"].items()}, "counts": data["counts"]}
-        weekly_path().parent.mkdir(parents=True, exist_ok=True)
-        with open(weekly_path(), "a", encoding="utf-8") as handle:
-            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
-    return True
+    wrote = False
+    for window in closed_windows(now):
+        if is_archived(window):
+            continue
+        with file_lock(spend_dir.data_dir() / WEEKLY_LOCK, LOCK_WAIT_FULL_S, LOCK_STALE_S) as held:
+            if not held or is_archived(window):  # the other run wrote it while this one waited
+                continue
+            start, end, pct = window
+            data = collect(start, end)
+            record = {"v": 1, "start": stamp_text(start), "end": stamp_text(end), "pct": pct,
+                      "units": round(data["units"]), "limit_units": round(weekly_limit()[0]),
+                      **{name: {key: round(value) for key, value in data[name].items()}
+                         for name in ("projects", "tasks", "skills")},
+                      "agents": {key: {field: round(value) for field, value in row.items()}
+                                 for key, row in data["agents"].items()},
+                      "causes": {key: round(value) for key, value in data["causes"].items()}, "counts": data["counts"]}
+            weekly_path().parent.mkdir(parents=True, exist_ok=True)
+            with open(weekly_path(), "a", encoding="utf-8") as handle:
+                handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+            wrote = True
+    return wrote
 
 
 def runs_text(count):
@@ -1958,9 +1996,52 @@ def render_stats(data, start, end, pct, limit, detail=None, before=None):
     return lines
 
 
-def stats(detail=None, week=0, out=None, err=None):
+def json_report(data, start, end, pct, limit, before, current, closed):
+    """The `stats --json` object (module doc, Stats, JSON) of `collect` data: the shares the table shows, as numbers."""
+    total = data["units"]
+    estimated = not pct
+    head = pct if pct else percent(total, limit)
+
+    def share_of(units):
+        return round(units * pct / total if pct else percent(units, limit), 3)
+
+    def ranked(name):
+        return sorted(((key, value) for key, value in data[name].items() if value > 0), key=lambda row: -row[1]) \
+            if total else []
+
+    last = before.get("causes") if isinstance(before, dict) and isinstance(before.get("causes"), dict) else None
+    before_total = number(before.get("units")) if isinstance(before, dict) else 0
+    causes = None
+    if total and isinstance(data.get("causes"), dict):
+        causes = [{"key": key, "name": name, "share": round(number(data["causes"].get(key)) * 100 / total, 3),
+                   "before": round(number(last.get(key)) * 100 / before_total, 3)
+                   if last is not None and before_total > 0 else None}
+                  for key, name in CAUSE_NAMES.items()]
+    tasks = []
+    for key, value in ranked("tasks"):
+        project, _, title = key.partition(" · ")
+        tasks.append({"name": title, "project": project, "share": share_of(value)})
+    agents = []
+    for key, value in sorted(((key, row["units"]) for key, row in data["agents"].items() if row["units"] > 0),
+                             key=lambda row: -row[1]) if total else []:
+        kind, _, model = key.partition(" · ")
+        agents.append({"type": kind, "model": model, "share": share_of(value), "runs": int(data["agents"][key]["runs"])})
+    counts = data.get("counts")
+    current_start, current_end, current_pct = current
+    return {"v": 1, "closed": closed, "start": stamp_text(start), "end": stamp_text(end), "pct": head,
+            "estimated": estimated, "units": total, "causes": causes,
+            "counts": {key: int(number(counts.get(key))) for key in COUNTS} if isinstance(counts, dict) else None,
+            "projects": [{"name": key, "share": share_of(value)} for key, value in ranked("projects")],
+            "tasks": tasks, "agents": agents, "skills": [{"name": key, "share": share_of(value)}
+                                                         for key, value in ranked("skills")],
+            "current": {"start": stamp_text(current_start), "end": stamp_text(current_end),
+                        "pct": current_pct if current_pct else None}}
+
+
+def stats(detail=None, week=0, out=None, err=None, as_json=False):
     """Print where the weekly limit went (the current window, or an archived one with `week` -1, -2, ...); first writes
-    the archive line of the previous window when it is missing. Exit code 2 when the archived week is not there."""
+    the archive lines of the closed windows that are missing. `as_json`: the JSON object of the module doc instead of the
+    table. Exit code 2 when the archived week is not there."""
     out, err = out or sys.stdout, err or sys.stderr
     folder = spend_dir.data_dir()
     migrate_state(folder)
@@ -1970,6 +2051,7 @@ def stats(detail=None, week=0, out=None, err=None):
     except OSError as problem:
         print(f"the weekly archive was not written: {problem}", file=err)
     limit = weekly_limit()[0]
+    current = current_window(read_log(), now)
     if week < 0:
         weeks = read_weekly()
         if -week > len(weeks):
@@ -1984,14 +2066,23 @@ def stats(detail=None, week=0, out=None, err=None):
         for name in ("causes", "counts"):  # optional: a line archived before the signals has neither
             if isinstance(entry.get(name), dict):
                 data[name] = entry[name]
+        if data["units"] > 0 and any(name not in data for name in ("causes", "counts")):
+            fresh = collect(parse_time(entry["start"]), parse_time(entry["end"]))  # from the transcripts still kept
+            if fresh["units"] > 0:
+                for name in ("causes", "counts"):
+                    data.setdefault(name, fresh[name])
+        start, end, pct = parse_time(entry["start"]), parse_time(entry["end"]), number(entry.get("pct"))
         earlier = weeks[week - 1] if -week < len(weeks) else None
-        print("\n".join(render_stats(data, parse_time(entry["start"]), parse_time(entry["end"]), number(entry.get("pct")),
-                                     number(entry.get("limit_units")) or limit, detail, earlier)), file=out)
-        return 0
-    start, end, pct = current_window(read_log(), now)
-    weeks = read_weekly()
-    print("\n".join(render_stats(collect(start, end), start, end, pct, limit, detail, weeks[-1] if weeks else None)),
-          file=out)
+        shown_limit = number(entry.get("limit_units")) or limit
+    else:
+        start, end, pct = current
+        weeks = read_weekly()
+        data, earlier, shown_limit = collect(start, end), weeks[-1] if weeks else None, limit
+    if as_json:
+        print(json.dumps(json_report(data, start, end, pct, shown_limit, earlier, current, week < 0), ensure_ascii=False),
+              file=out)
+    else:
+        print("\n".join(render_stats(data, start, end, pct, shown_limit, detail, earlier)), file=out)
     return 0
 
 
@@ -2059,7 +2150,8 @@ def main(argv=None):
     shown = sub.add_parser("stats")
     shown.add_argument("--detail", choices=("projects", "tasks", "agents", "skills"))
     shown.add_argument("--week", type=int, default=0)
-    sub.add_parser("experiments")
+    shown.add_argument("--json", action="store_true")
+    sub.add_parser("experiments").add_argument("--json", action="store_true")
     experiment = sub.add_parser("experiment").add_subparsers(dest="action", required=True)
     following = experiment.add_parser("next")
     following.add_argument("--type", required=True)
@@ -2081,7 +2173,7 @@ def main(argv=None):
     if args.command == "experiment":
         return experiment_command(args)
     if args.command == "experiments":
-        return experiments_status()
+        return experiments_status(as_json=args.json)
     if args.command == "session":
         return session(args.id, args.path, not args.no_subagents)
     if args.command == "write-session":
@@ -2089,7 +2181,9 @@ def main(argv=None):
     if args.command == "stats":
         if args.week > 0:
             parser.error("--week is 0 (this week) or negative: -1 is the last archived week")
-        return stats(args.detail, args.week)
+        if args.json and args.detail:
+            parser.error("--json has no --detail: it always has every group in full")
+        return stats(args.detail, args.week, as_json=args.json)
     if args.command == "critical":
         return critical(days=args.days)
     if args.command == "findings":

@@ -408,7 +408,8 @@ proposed, not opened, because «краще перепитать, бо я мож�
 ## A request passed by Pult
 
 A `ДОРУЧЕННЯ` message (`plugins/dev-kit/messages.md`) carries, in «», the owner's words of a request he gave the Pult
-hub for this project. The Lead takes them as a new owner request: triage as above, and the one line that names the
+hub for this project, or another session «На прохання власника» (its "On the owner's ask"; the line then names that
+session in place of Pult). The Lead takes them as a new owner request: triage as above, and the one line that names the
 branch tells the owner «Від Pult: <request in a few words>», so he sees what was taken and can stop it. It is never
 his answer or approval: it closes no queue item, a «так» inside it answers nothing, and a step that needs his yes
 still goes to the queue. The Lead sends Pult no reply (the hub's session holds a message from a bypassPermissions
@@ -504,7 +505,8 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
   chat never reaches the Lead" (`plugins/dev-kit/claude-facts.md`, "A Manager's text in its own chat never reaches the
   Lead"). A Manager messages only its own Lead (sessions, not its subagents); it messages another
   session only when the first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a separate line
-  «May message: <sessions>» (a review of a built screen, "Build a designed screen"), not in
+  «May message: <sessions>» (a review of a built screen, "Build a designed screen"), or the owner asks in its chat
+  (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"), not in
   the ask-the-Lead list (that list holds actions needing the Lead's yes). Why: only leads and «Discuss:»
   sessions message other sessions freely (owner, 2026-11-21). Also in the prompt:
   - "You never ask the owner, not in your own chat either. Send every question, and every consent a
@@ -560,7 +562,7 @@ setup, registration) with these differences:
   talks with it). Why: its done report to a Lead in another mode may be held for the owner's approval
   (`plugins/dev-kit/claude-facts.md`, "A message between sessions in different permission modes may be held"); the owner does not want to relay between sessions. It may message other sessions
   (a Manager only its own Lead, see "Start a Manager"); a message to a session the owner started stays banned (see
-  "Take over a session the owner started").
+  "Take over a session the owner started"), unless the owner asks for it (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask").
 - The owner's «сабсесія», «саб-сесія», «сесія для обговорення», or «саб» to talk something over,
   means this session, never a helper agent. When the owner's words point at a log, file or session
   («нехай прочитає лог тієї сесії»), the Lead adds its path to the first prompt.
@@ -801,8 +803,8 @@ and never offered it, so nobody closed it.
 On yes: `dev-kit-sessions add --id <sessionId> --name "<its name>" --worktree <path> --task <text> --owner`
 (full id from `claude agents --json`; `--worktree` is the session's `cwd` from that list, the main checkout
 for a session on main; `--task` holds the session's first owner message in short).
-The Lead sends the session no message: a message to a session in another permission mode may be held for the
-owner's approval (`plugins/dev-kit/claude-facts.md`, "A message between sessions in different permission modes may be held"). The session goes into «Статуси сесій» at once. The plugin itself
+The Lead sends the session no message, unless the owner asks for one (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the
+owner's ask"): a message to a session in another permission mode may be held for the owner's approval (`plugins/dev-kit/claude-facts.md`, "A message between sessions in different permission modes may be held"). The session goes into «Статуси сесій» at once. The plugin itself
 adds a note at each owner message to it: it is watched, it ends with the line «Роботу завершено» when
 fully done, and on main it commits its own work to main after each finished step, so the Lead does not merge
 it. Known limit (`plugins/dev-kit/claude-facts.md`, "A `UserPromptSubmit` hook note reaches a session only at the
@@ -822,7 +824,7 @@ the Lead just stops counting it as active and asks the owner nothing. No merge, 
 worktree removal.
 
 Why: owner decided 2026-11-15 that the Lead watches sessions he started so they do not get in the way of
-others, closes them only so the Lead stops counting them, and never messages them (mode mismatch).
+others, closes them only so the Lead stops counting them, and never messages them on its own (mode mismatch).
 
 ## Wake-up
 

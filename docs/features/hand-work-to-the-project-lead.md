@@ -115,8 +115,8 @@ researches with a read-only subagent and never puts to you.
 ### Pult passes your task to the Lead
 You can ask Pult for work in a project (a plugin change belongs to ClaudeDevKit): Pult sends your words verbatim to
 that project's Lead and says in one line that it passed them on. The Lead sorts the task as above and its line starts
-«Від Pult:». Only a new task goes this way: an answer or a «так» you give Pult reaches no Lead, so you give it in the
-Lead's chat. With the Lead down, Pult says so and offers to start a session as before.
+«Від Pult:». Only a new task goes this way on its own: an answer or a «так» you give Pult reaches a Lead only when you ask Pult to
+pass it; else you give it in the Lead's chat. With the Lead down, Pult says so and offers to start a session as before.
 
 ### A discussion ends in the feature file
 In a «Discuss:» session you settle the meaning and the mockup with one agent, and the feature file
@@ -138,7 +138,9 @@ backlog. dev-kit, pult, rules-kit and spend-kit stay with the ClaudeDevKit Lead
 A Manager never asks you in its own chat; it asks the Lead. Every Manager shows in the Claude app with no push, and you may
 write in its chat: it follows your words, answers you in short and tells the Lead at once with your words. It messages no other session unless the Lead's brief for it
 or a later Lead instruction names one (sessions, not its own subagents). Only the Lead and a «Discuss:» session message other sessions
-freely; none of them messages a session you started yourself. Nothing blocks the tool: it is a rule of the skills.
+freely; none of them messages a session you started yourself on its own. When you ask any session (Pult, a Manager, a
+retro or docs session, one you started) to write to another, it does, and its message opens «На прохання власника».
+Nothing blocks the tool: it is a rule of the skills.
 Why: owner, 2026-11-21 (his «так»): only leads and discussion sessions message other sessions freely.
 
 ### No permission prompts in any session

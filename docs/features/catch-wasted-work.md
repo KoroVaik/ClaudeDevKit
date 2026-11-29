@@ -63,7 +63,7 @@ cannot carry would be lost); a refusal is logged and starts an out-of-turn retro
 - Two helpers of one session reading the same files show as a duplicated-work finding.
 - Every other `dev-kit:coder` launch runs on Opus with low reasoning while the experiment runs.
 - An alarming experiment sign starts an out-of-turn retro without waiting 20 hours.
-- The weekly retro session opens with the spend by cause and the retro items, costliest first.
+- The weekly retro session opens with the report in the owner-approved template (`plans/weekly-report-template.md`): the last closed week's spend by cause, projects, tasks, helpers and instructions, and the retro items as spend problems (costliest first) and work problems, each with its state, planned or fixed and not yet checked.
 - An idle session is moved to a fresh context before its cache expires, or its refusal is logged with the reason.
 
 ## Built in

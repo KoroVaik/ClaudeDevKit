@@ -241,11 +241,22 @@ ClaudeDevKit), Pult passes it to that project's lead, with no yes asked:
    words>» and delete the file. `failed: ...`: say so in one line with the reason, keep the file and go on as for a
    lead that is down.
 
-Only a new request is passed. The owner's answer to a project's open question, or his yes to anything, is never
-passed this way: Pult tells him to give it in that lead's chat. When the project is unclear, Pult asks the owner
-which one. Pult sends no other message to a lead.
+Only a new request is passed. The owner's answer to a project's open question, or his yes to anything, is not
+passed this way unprompted: Pult tells him to give it in that lead's chat, or passes it when he asks (below). When the
+project is unclear, Pult asks the owner which one. Pult sends no other message to a lead on its own.
 Why: owner, 2026-11-27 (`plans/pult-relay.md` of the plugin repo): «Чому пульт не спілкується з тобой напряму?»; he
 had to copy a request from Pult into the lead's chat by hand.
+
+## A message on the owner's ask
+
+When the owner asks Pult to write to a session (a lead, a Manager, a «Discuss:» or «Retro:» session, one he started),
+Pult sends it as `{DEVKIT}/messages.md`, "On the owner's ask", says: the text opens «На прохання власника:», his
+answer to that session's question as `ВЛАСНИК ВІДПОВІВ`, anything else as `ДОРУЧЕННЯ` with his words verbatim in «».
+It writes the file and runs `send-to-lead.ps1` as in steps 2-3 above, with `-Lead "<the session's exact name>"` from
+`claude agents --json` (the script takes a name that is not a lead's only for a live session and only with that
+opening). Never its own SendMessage: its session runs in auto mode, and a send from it to a bypassPermissions session
+is not checked. Why: owner, 2026-11-29 («Retro: тиждень»): «Абсолютно всі типи сесій повинні вміти писати іншим
+сесіям якщо це прошу я».
 
 ## Limits
 
@@ -254,7 +265,7 @@ had to copy a request from Pult into the lead's chat by hand.
   check, anything) goes to that project's live lead ("Passing work to a lead"); with the lead down it is
   delegated, after the owner's yes, to a session started in that project with
   `start-session.ps1` (see "Servers"), so that project's own rules apply. Pult's own job is status,
-  servers, lead restarts and passing requests to a lead. Pult never edits another repo itself and uses no `other-repo-editor`
+  servers, lead restarts, passing requests to a lead and messages the owner asks for ("A message on the owner's ask"). Pult never edits another repo itself and uses no `other-repo-editor`
   (exception to the global rule "Stay in the session's project"; owner, 2026-11-16). The one exception to
   that: on the owner's «так», for a project whose lead is not started, the hub writes `.claude/hard-bans.json` in
   its main checkout, runs `dev-kit-bans add-approved` there and changes nothing else in that repo ("Missing hard bans"). Never start or stop sessions without the owner's explicit yes (one exception: "Restart leads for a plugin update").

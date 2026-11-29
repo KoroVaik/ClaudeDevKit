@@ -15,9 +15,10 @@ themselves (`rules-kit:retro`), and this session does not replace them.
 3. Then answer what the owner asks, under his chat rules. A detail he asks for comes from the same sources: `spend-kit
    stats --detail <group>`, `spend-kit experiments`, `rules-kit items`, `rules-kit list --days 7`, the item files the
    items list names.
-4. A change he asks for (a rule, a helper's model, stopping an experiment) is not made here: say in one line that he
-   asks the Lead of the project that owns it (`L: ClaudeDevKit` for the plugins) or Pult; this session sends no
-   message to any session.
+4. A change he asks for (a rule, a helper's model, stopping an experiment) is not made here: the Lead of the project
+   that owns it does it (`L: ClaudeDevKit` for the plugins). When he asks this session to write to a session (that
+   Lead or any other), it sends the message (dev-kit's `messages.md`, "On the owner's ask"); otherwise it says in one
+   line that he can ask the Lead there or have this session pass it. It sends no message on its own.
 
 Why: owner, 2026-11-27 (`plans/limit-spend.md`, point 7): «запуск основной ретро сесії з якой я можу комунікцвать раз
 на тиждень або за вимогой»; «Має вказуватись основна статистика і важливі ретроайтеми як пофікшені так і

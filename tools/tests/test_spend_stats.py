@@ -196,3 +196,62 @@ class StatsFixture(SpendFixture):
         self.assertEqual((code, out), (2, ""))
         self.assertEqual(len(err.strip().splitlines()), 1)
         self.assertIn("no archived week -1", err)
+
+    # protects: Flow
+    def test_stats_json_has_the_shares_of_the_table_as_numbers_with_the_task_project_and_the_agent_model_split(self):
+        self.week()
+        self.this_week(40)
+        code, out, _ = self.run_code("stats", "--json")
+        self.assertEqual(code, 0)
+        report = json.loads(out)
+        self.assertEqual((report["v"], report["closed"], report["pct"], report["estimated"]), (1, False, 40, False))
+        self.assertEqual(report["projects"], [{"name": "Alpha", "share": 24.0}, {"name": "Beta", "share": 16.0}])
+        self.assertEqual(report["tasks"], [{"name": "T1", "project": "Alpha", "share": 24.0},
+                                           {"name": "T2", "project": "Beta", "share": 16.0}])
+        self.assertEqual(report["agents"], [{"type": "coder", "model": "Opus", "share": 6.0, "runs": 1},
+                                            {"type": "coder", "model": "Sonnet", "share": 4.0, "runs": 1},
+                                            {"type": "reviewer", "model": "Sonnet", "share": 2.0, "runs": 1}])
+        self.assertEqual([skill["name"] for skill in report["skills"]], ["fix-bug", "new-feature"])
+        self.assertEqual([cause["key"] for cause in report["causes"]], list(spend.CAUSES))
+        self.assertEqual({cause["before"] for cause in report["causes"]}, {None})  # no archived week to compare with
+        self.assertEqual(set(report["counts"]), set(spend.COUNTS))
+        self.assertEqual(report["current"]["pct"], 40)
+
+    # protects: Edge
+    def test_a_run_after_several_quiet_weeks_archives_every_young_closed_window_and_the_json_compares_with_the_one_before(self):
+        oldest_end = datetime.datetime(2026, 10, 26, tzinfo=UTC)  # ended 30 days ago: its transcripts are partly gone
+        first_end = datetime.datetime(2026, 11, 9, tzinfo=UTC)
+        second_end = datetime.datetime(2026, 11, 16, tzinfo=UTC)
+        self.write(f"{ALPHA}/b.jsonl", [message("b1", 2, "2026-11-12T10:00:00Z")])
+        self.write(f"{ALPHA}/c.jsonl", [message("c1", 3, "2026-11-18T10:00:00Z")])
+        self.log(("2026-10-20T00:00:00Z", 5, oldest_end), ("2026-10-25T00:00:00Z", 70, oldest_end),
+                 ("2026-11-03T00:00:00Z", 5, first_end), ("2026-11-08T00:00:00Z", 80, first_end),
+                 ("2026-11-10T00:00:00Z", 5, second_end), ("2026-11-15T00:00:00Z", 60, second_end),
+                 ("2026-11-17T00:00:00Z", 5, PREVIOUS_END), ("2026-11-22T00:00:00Z", 90, PREVIOUS_END),
+                 ("2026-11-24T00:00:00Z", 10, WEEK_END))
+        self.run_code("stats")  # no run since the first of these windows closed
+        self.assertEqual([entry["end"] for entry in spend.read_weekly()],
+                         ["2026-11-09T00:00:00Z", "2026-11-16T00:00:00Z", "2026-11-23T00:00:00Z"])  # not the old one
+        report = json.loads(self.run_code("stats", "--json", "--week", "-1")[1])
+        self.assertEqual((report["closed"], report["pct"], report["end"]), (True, 90, "2026-11-23T00:00:00Z"))
+        self.assertEqual({cause["before"] for cause in report["causes"]}, {0.0})  # the week before has units, no causes
+        self.assertEqual(len((self.data / "weekly.jsonl").read_text(encoding="utf-8").splitlines()), 3)
+
+    # protects: Bug
+    def test_a_week_archived_before_the_signals_gets_causes_and_counts_from_the_transcripts_still_kept(self):
+        line = {"v": 1, "start": "2026-11-16T00:00:00Z", "end": "2026-11-23T00:00:00Z", "pct": 90, "units": 305_000,
+                "limit_units": 690_000_000, "projects": {"Alpha": 305_000}, "tasks": {}, "skills": {}, "agents": {}}
+        self.data.mkdir(parents=True, exist_ok=True)
+        (self.data / "weekly.jsonl").write_text(json.dumps(line) + "\n", encoding="utf-8")
+        before = (self.data / "weekly.jsonl").read_text(encoding="utf-8")
+        report = json.loads(self.run_code("stats", "--json", "--week", "-1")[1])
+        self.assertIsNone(report["causes"])  # no transcript of that window: nothing to count
+        self.assertIsNone(report["counts"])
+        self.write(f"{ALPHA}/old.jsonl", [{"type": "assistant", "timestamp": "2026-11-18T10:00:00Z", "message": {
+            "id": "big", "model": "claude-sonnet-5-5", "usage": {"input_tokens": 300_000, "output_tokens": 1000},
+            "content": []}}])  # a prompt above LARGE_PROMPT: all of its units are `large context`
+        report = json.loads(self.run_code("stats", "--json", "--week", "-1")[1])
+        self.assertEqual({cause["key"]: cause["share"] for cause in report["causes"]}["large context"], 100.0)
+        self.assertEqual(set(report["counts"]), set(spend.COUNTS))
+        self.assertIn("Куди пішли токени", self.run_code("stats", "--week", "-1")[1])  # the text form shows them too
+        self.assertEqual((self.data / "weekly.jsonl").read_text(encoding="utf-8"), before)  # the archive is not rewritten

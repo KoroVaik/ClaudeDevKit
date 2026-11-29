@@ -83,7 +83,8 @@ Started with the argument `weekly`: a dev-kit hook starts the session «Docs: <p
 checkout of a project with a lead once a week, after that week's retro («Retro: <project>») ended and its branch was
 merged, or on its own in a week with no retro (`dev-kit-docs`, the docstring of `scripts/docs_weekly.py`). It never asks
 the owner and never uses `AskUserQuestion`; it sends its Lead, `L: <project>` (the repo folder name), only one `ГОТОВО`
-by SendMessage (`${CLAUDE_PLUGIN_ROOT}/messages.md`). It runs steps 1-2 and 4 as above; every "after the owner's
+by SendMessage (`${CLAUDE_PLUGIN_ROOT}/messages.md`), plus any message the owner asks for if he writes in its chat
+(that file, "On the owner's ask"). It runs steps 1-2 and 4 as above; every "after the owner's
 yes" and "proposed" in them becomes an item below, never a wait. Step 3 becomes:
 
 - **Trivial**, fixed now: a docs edit that changes no meaning (a broken link, path or anchor, a stale "Built in"

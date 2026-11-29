@@ -8,7 +8,8 @@ description: Use when a background session named «Retro: <project>» starts (th
 The session runs in the background with no owner, in the main checkout of one project with a lead. It asks the owner
 nothing and never uses `AskUserQuestion`: an approver agent and a replay on past sessions replace his yes, and Pult's
 «статус» shows what it did (`rules-kit list`). It sends its Lead, `L: <project>`, one SendMessage at the end:
-`ГОТОВО` (dev-kit's `messages.md`). Every `rules-kit` command runs in the Bash tool (in PowerShell it prints
+`ГОТОВО` (dev-kit's `messages.md`), plus any message the owner asks for if he writes in its chat (that file, "On the
+owner's ask"). Every `rules-kit` command runs in the Bash tool (in PowerShell it prints
 nothing); where Bash cannot run it, use `python -X utf8 <this plugin>/scripts/retro.py` with the same arguments. The
 folders, the commands and the item lines: the docstrings of `scripts/retro.py` and `scripts/fixes.py`.
 
