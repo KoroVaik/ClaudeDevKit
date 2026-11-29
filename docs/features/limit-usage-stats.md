@@ -2,7 +2,7 @@
 
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
-Status: built (`spend-kit stats`). Plan: [plans/limit-usage-stats.md](../../plans/limit-usage-stats.md).
+Status: built (`spend-kit stats`), 2026-11-25.
 
 ## Purpose
 The owner asks the project lead «покажи статистику витрат» and gets, in chat, how the current weekly limit

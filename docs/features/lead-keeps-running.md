@@ -24,7 +24,7 @@ A report a task session sends while the Lead restarts (about 10 seconds) is not 
 again by itself about a minute later, up to three times, then before its next message to the Lead or when the Lead
 next writes to it. Task sessions
 get no warning before a restart and the Lead sends them nothing after it.
-Why: owner, 2026-11-23 ([the talk](../../plans/restart-notice.md)): a warning misses the silent restart
+Why: owner, 2026-11-23 (talk on telling task sessions about a Lead restart): a warning misses the silent restart
 and costs the Lead and every task session a turn.
 
 ### The Lead moves itself to a fresh session
@@ -34,15 +34,15 @@ silently; when the Lead is in a talk with you, it writes «⚠ ЧЕРЕЗ 30 С�
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
 any time ([the wait](start-leads-at-logon-and-heal-them.md)); you type nothing else. It stays the same session
 in the phone app.
-Why: owner, 2026-11-23 ([the plan](../../plans/lead-self-move.md), [the pushes](../../plans/push-noise.md)): the
-restart question and the push of a new session were noise.
+Why: owner, 2026-11-23: the restart question and the push of a new session were noise; a move is a stop and a
+resume with `/clear` in the same session, so no new session and no push ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
 
 A plugin update that renames things (a session prefix, a role, a command, a message format) restarts the Lead the
 same way, with a clean context, so it forgets the old names: it writes «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ
 (ОНОВЛЕННЯ ІНСТРУМЕНТІВ)» and is moved 30 seconds later. Small fixes keep the Lead's conversation, as before. The
 plugin itself tells which update needs it: the agent that releases it marks it. If the clean move fails, the Lead
 is restarted the old way.
-Why: owner, 2026-11-26 ([the plan](../../plans/lead-early-clear.md)): after an update renamed the session
+Why: owner, 2026-11-26: after an update renamed the session
 prefixes, a resumed Lead still used the old ones; small fixes come all the time and must not start a Lead from scratch.
 
 ## Acceptance criteria

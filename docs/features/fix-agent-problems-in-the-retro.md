@@ -76,7 +76,7 @@ linked to that fix as a possible breakage.
 ### What you see
 Nothing is asked. Pult's «статус» shows what the retros did in the last 7 days (fixed, reverted, parked, expired) as
 a passive list. Your «поверни ...» to Pult or a lead reverts that change at the next retro run. Each run stops at
-2% of the weekly limit and leaves the rest for the next one. Why: owner, 2026-11-24 (`plans/retro-auto-rules-check.md`):
+2% of the weekly limit and leaves the rest for the next one. Why: owner, 2026-11-24 («Мінімізуй мою участь, я всеодно буду бездумно апрувать»):
 this replaces the weekly «розібрати N пунктів?» question of 2026-11-22.
 
 ### Token spend is counted in units and shown as ordinary items

@@ -2,7 +2,7 @@
 
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
-Status: built. Plan: [plans/limit-spend.md](../../plans/limit-spend.md).
+Status: built 2026-11-27; two points open (below).
 
 ## Purpose
 The owner cares about tokens spent against the quality of the work, not the type of limit. Owner: «Мені пофігу на тип
@@ -72,3 +72,9 @@ cannot carry would be lost); a refusal is logged as a critical record for the Le
 - `plugins/rules-kit/scripts/packets.py` (re-asks), `retro.py` (`items` by cost, `due` critical lines, `report`), `plugins/rules-kit/skills/retro/SKILL.md`
 - `plugins/pult/scripts/watch-servers.ps1`, `resume-lib.ps1` (move ask and move), `plugins/dev-kit/scripts/sessions.py` (`handoff --session`, `refuse`, `rekey`)
 - `plugins/dev-kit/agents/investigator.md`, `reviewer.md`, `plugins/rules-kit/agents/rule-reviewer.md`, the `dev-kit:manager` and `dev-kit:project-lead` skills
+
+## Open
+- [ ] Check whether Pult (a Remote Control server session, not a `--bg` job) can move to a fresh context without
+  losing the phone link; until then Pult is not moved (Lead, 2026-11-27).
+- [ ] The owner's global rule sends reading over 100 lines to a sonnet or haiku helper, while `dev-kit:investigator`
+  runs on Opus low: the Lead asks the owner whether to change the global rule.

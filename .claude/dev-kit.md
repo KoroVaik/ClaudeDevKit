@@ -21,13 +21,13 @@
   harm to data; everything else is routine (a missing mark counts as routine). The Pult watcher restarts the
   leads for a routine release on a later day at a quiet moment, for a critical one the same day
   (`plugins/dev-kit/skills/project-lead/SKILL.md`, "Restart for a plugin update"). One bump, so one mark, for
-  the whole merged result. Why: owner, 2026-11-23 (`plans/update-timing.md`): a restart per bump cut into
+  the whole merged result. Why: owner, 2026-11-23 (`docs/features/start-leads-at-logon-and-heal-them.md`): a restart per bump cut into
   talks with the owner several times an hour.
   The mark also gets `"clean": true` when the release renames or changes something a running Lead holds in its
   context: a session name prefix, a role or term name, a command or script name, a message or event-line format,
   a fixed line the Lead writes. Everything else (fixes, new rules that rename nothing) gets no `clean` field. A
   clean release restarts the Lead with a clean context (a handoff and `/clear`) instead of resuming its
-  conversation; the timing still follows the kind. Why: owner, 2026-11-26 (`plans/lead-early-clear.md`): after
+  conversation; the timing still follows the kind. Why: owner, 2026-11-26 (`docs/features/lead-keeps-running.md`): after
   dev-kit 0.1.135 renamed the session prefixes, a resumed Lead in Zhratva still started sessions with the old ones.
 
 ## documentation

@@ -23,6 +23,18 @@ stage 2.
 The project's facts (mockups folder, palette, languages, sandbox URL, checks, shot window) go in its
 profile ([sections](../tech/project-profile.md)).
 
+### A built screen is reviewed in its own discussion
+When a Manager has built a designed screen, the Lead starts a «Discuss: <feature>» session for the review; the
+Manager waits for fixes from it. The discussion shows each state of the built screen next to its mockup and asks
+«так» / «є питання»; your remarks go straight to the Manager. The look is judged against real references first,
+and a state that moves is shown with a clip. Each paired picture carries its state on top and «Мокап» / «Зроблено»
+over its halves (`web-kit-pair`). A Manager started in the background runs the screen checks in a headless browser
+or hands them on; none is skipped silently.
+Why: owner, 2026-11-25: «Не дуже мені подобається те що через керівника я буду обговорювать мокап», then «Так. Це
+найкращий варіант. Керівник дає дозвіл чайлд сесія спілкуваться». The references and clips: owner «так», 2026-11-26,
+after a wide glow that any photo of the real thing would have ruled out reached him. The labels: owner, 2026-11-25:
+«На картинці має бути підпис!!!!!». The background checks: owner «так», 2026-11-23: they were skipped silently.
+
 ## Acceptance criteria
 - The owner is shown a mockup of the screen before any build and approves it; the approval is in the feature file.
 - Then the owner is shown shots of the screen on real components from the design sandbox.

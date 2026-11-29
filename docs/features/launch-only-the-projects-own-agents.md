@@ -12,6 +12,7 @@ A project may launch only its own agents (`.claude/agents/*.md`), the agents of 
 (`<plugin>:<agent>`), the user-level `other-repo-editor` that the owner's global rules name, and the
 built-in `web-fetch` helper, which carries only the page-reading tool and is the only way a session without
 that tool reads a web page.
+Why: retro of 2026-11-26: the hook blocked `web-fetch` in every dev-kit project.
 
 ### Everything else is denied
 Other built-in and user agent types are denied.
