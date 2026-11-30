@@ -51,5 +51,6 @@
   "0.1.152": {"kind": "routine", "date": "2026-11-29", "reason": "claude-facts: two Chrome helper behaviours seen in the credit check run"},
   "0.1.153": {"kind": "routine", "date": "2026-11-29", "reason": "a review session asks «екран прийнято?» alone in its own message; other questions come later, one at a time"},
   "0.1.154": {"kind": "routine", "date": "2026-11-29", "reason": "the Lead starts and closes its project retro by the due check, retro questions in the queue, 3-day report offer", "clean": true},
-  "0.1.155": {"kind": "routine", "date": "2026-11-29", "reason": "a Discuss session launches its mechanism check in the background with the first reply"}
+  "0.1.155": {"kind": "routine", "date": "2026-11-29", "reason": "a Discuss session launches its mechanism check in the background with the first reply"},
+  "0.1.156": {"kind": "routine", "date": "2026-11-30", "reason": "handoff save/go/request/refuse refuse to run from the Claude folder (markers landed where the watcher never looks)"}
 }

@@ -53,7 +53,9 @@ the same report for all projects (`--all`, with the experiments).
 ### Moving to a fresh context
 Sessions move to a fresh context through the handoff route at a safe point (no helper, background job or build
 running; the work's state written into the handoff). A live session idle about 50 minutes, before its cache expires,
-is moved. A session may refuse only with a written reason whose effect is critical (work or a decision the handoff
+is moved, but only when its conversation grew at least 50 thousand tokens since it started or last moved: one move per
+growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. The hub (Pult)
+is not moved: its conversation cannot be cleared from outside while it keeps its phone link. A session may refuse only with a written reason whose effect is critical (work or a decision the handoff
 cannot carry would be lost); a refusal is logged as a critical record for the Lead.
 
 ## Acceptance criteria
@@ -64,7 +66,8 @@ cannot carry would be lost); a refusal is logged as a critical record for the Le
 - Every other `dev-kit:coder` launch runs on Opus with low reasoning while the experiment runs.
 - An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
 - The 3-day report of a project shows its spend against the period before, the biggest consumer, its helpers, and the retro items as spend problems (costliest first) and work problems, each with its state, planned or fixed and not yet checked.
-- An idle session is moved to a fresh context before its cache expires, or its refusal is logged with the reason.
+- An idle session that grew 50 thousand tokens since its start or last move is moved to a fresh context before its cache expires, or its refusal is logged with the reason.
+- A freshly moved session that stays idle is not asked to move again.
 
 ## Built in
 - `plugins/spend-kit/scripts/signals.py`, `spend.py` (scan, `findings`, `stats` block «Куди пішли токени», weekly `causes`)

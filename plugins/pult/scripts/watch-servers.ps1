@@ -147,7 +147,10 @@
 #     the registry id -> the epoch of the last ask, or of the end of the last move; Test-MoveAskDue): a session asked
 #     again only when its transcript got a write more than $MoveWorkAfterSec (10 minutes) after that, real work after
 #     the ask's own turn, and it has then been idle $MoveQuietMin minutes again. So a session that was moved, or
-#     answered the ask (moved or refused) and stays idle, is not asked every 50 minutes. The ask is a wake item (cause move, kinds move)
+#     answered the ask (moved or refused) and stays idle, is not asked every 50 minutes. Also its context must have
+#     grown $MoveGrowTokens (50k) over its baseline (Test-MoveGrown; wake-state.json MoveBase: session id -> the size the
+#     first size check saw while it was idle after its start or last move, logged MOVE-BASE <name> <id> <tokens>; a
+#     /clear move gives a new id and so a new baseline): one move per growth, not per idle hour. The ask is a wake item (cause move, kinds move)
 #     with `$MoveLine`: at a safe point (no helper, background job or build running) the session runs
 #     `continue-work-in-another-context save`, then `dev-kit-sessions handoff save [--session <its session id>] --file
 #     <name> --go`, or refuses with `dev-kit-sessions handoff refuse [--session <id>] --reason "<critical reason>"`
@@ -375,10 +378,15 @@ $PingLine = 'PING keep-warm: run dev-kit-sessions fill for your Manager sessions
 # A session idle this long is asked to move to a fresh context before its one-hour prompt cache expires (plugins/dev-kit/
 # claude-facts.md, "A main session's prompt cache lives about one hour"). The ask starts at 50-51 minutes (the round is
 # 60 s plus its work); the session's handoff turn must start before the 60. Lower this when real moves do not start
-# their handoff turn before 60 minutes (plans/limit-spend.md; not measured yet). {S}: empty for a lead, ` --session <id>`
-# for a registry session.
+# their handoff turn before 60 minutes (plans/limit-spend.md; not measured yet). {S}: ` --project "<project folder>"`
+# (the lead's folder, a registry session's worktree; a session that runs the command from its handoffs folder would
+# leave the marker where the watcher never looks, L: Zhratva 2026-11-30), plus ` --session <id>` for a registry session.
 $MoveQuietMin = 50
 $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a transcript write this long after that (real work), then 50 idle minutes again
+# A session is asked to move only when its context grew this many tokens over its baseline: the size the first SIZE
+# check saw while the session was idle after its start or last move (wake-state.json MoveBase, by session id; a /clear
+# move gives a new id, so a new baseline). One move per growth, not per idle hour (plans/logging-and-wakes.md, point 1).
+$MoveGrowTokens = 50000
 $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then dev-kit-sessions handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions handoff refuse{S} --reason "<that reason>".'
 $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive as messages from the server watcher, like this one, so do not arm it again.'
 
@@ -1385,6 +1393,8 @@ function Invoke-SizeCheck($Targets) {
     if ($r.Code -ne 0) { Write-WarnOnce 'size' ("size check failed (exit {0}): {1}" -f $r.Code, ($r.Out -replace '\s+', ' ')); return }
     $warnedOnce.Remove('size')
     if ($logNow) { $script:lastSizeLog = Get-Now }
+    $gone = @($wakeState.MoveBase.Keys | Where-Object { -not $ids.Contains($_) })  # no longer live (a move gives a new id)
+    if ($gone.Count) { foreach ($old in $gone) { $wakeState.MoveBase.Remove($old) }; Save-WakeState }
     $due = @()  # (name, thousands of tokens) of the sessions that pass the share this round: one push for all
     foreach ($line in ($r.Out -split "`r?`n")) {
         $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
@@ -1393,6 +1403,13 @@ function Invoke-SizeCheck($Targets) {
         if (-not [int64]::TryParse($p[1], [ref]$tokens) -or -not [int64]::TryParse($p[2], [ref]$window)) { continue }
         $sid = $p[0]; $name = $ids[$sid]
         if ($logNow) { Write-Log ("SIZE {0} {1} {2}{3}" -f $name, $sid, $tokens, $(if ($p.Count -ge 6) { " $($p[4]) $($p[5])" } else { '' })) }
+        $sessionTokens[$sid] = $tokens
+        if (-not $wakeState.MoveBase.ContainsKey($sid) -and
+                ($agents | Where-Object { $_ -and [string]$_.sessionId -ceq $sid -and $_.status -eq 'idle' })) {
+            $wakeState.MoveBase[$sid] = [double]$tokens  # the first size seen idle after a start or move (Test-MoveGrown)
+            Save-WakeState
+            Write-Log "MOVE-BASE $name $sid $tokens"
+        }
         if ($window -gt 0 -and $tokens -ge $SizePushShare * $window -and -not $wakeState.SizePushed.ContainsKey($sid)) {
             $wakeState.SizePushed[$sid] = $tokens
             Save-WakeState
@@ -1581,6 +1598,21 @@ function Test-MoveAskDue([string]$Key, $Idle) {
     return ($asked -le 0) -or ($Idle.Written -gt $asked + $MoveWorkAfterSec)
 }
 
+# Whether the context of $SessionId grew at least $MoveGrowTokens over its baseline (wake-state.json MoveBase, set by
+# Invoke-SizeCheck at the first size seen idle after a start or move). No baseline or no size yet: not grown.
+function Test-MoveGrown([string]$SessionId) {
+    if (-not $SessionId -or -not $wakeState.MoveBase.ContainsKey($SessionId) -or -not $sessionTokens.ContainsKey($SessionId)) { return $false }
+    return [double]$sessionTokens[$SessionId] -ge [double]$wakeState.MoveBase[$SessionId] + $MoveGrowTokens
+}
+
+# The {S} part of $MoveLine: ` --project "<folder>"` when the folder is known, plus ` --session <id>` for a registry session.
+function Get-MoveArgs([string]$Project, [string]$SessionId) {
+    $a = ''
+    if ($Project -and $Project -notmatch '"') { $a += " --project `"$Project`"" }
+    if ($SessionId) { $a += " --session $SessionId" }
+    return $a
+}
+
 # How long a session has been idle, for the keep-warm ping and the move ask: @{ Minutes; Written } or $null (woken or
 # written to less than $PingQuietMin and $MoveQuietMin minutes ago, or no transcript). Minutes is the smaller of the
 # minutes since the last wake sent to $Key (a lead's or task session's name; the wake-state.json key) and since its
@@ -1661,9 +1693,10 @@ function Invoke-TaskMoveAsks($Targets) {
         $idle = Get-IdleInfo $x.Name ([string]$x.Entry.sessionId)
         if (-not $idle -or $idle.Minutes -lt $MoveQuietMin) { continue }
         if (-not (Test-MoveAskDue $x.Id $idle)) { continue }
+        if (-not (Test-MoveGrown ([string]$x.Entry.sessionId))) { continue }  # one move per growth
         if (Get-TaskMarker $x) { continue }
         $item = New-WakeItem $x.Name 'task' 'move'
-        $item.Lines = @($MoveLine.Replace('{S}', " --session $([string]$x.Entry.sessionId)")); $item.Kinds = @('move')
+        $item.Lines = @($MoveLine.Replace('{S}', (Get-MoveArgs ([string]$x.Record.worktree) ([string]$x.Entry.sessionId)))); $item.Kinds = @('move')
         [void]$wakePending.Add($item)
         $script:wakeDirty = $true
         $wakeState.MoveAsked[$x.Id] = Get-Now
@@ -1704,6 +1737,8 @@ function Invoke-WakePass {
     $moveFailedEvents.Clear()
 
     if ($null -ne $agents) {
+        # Before the move asks: they need this round's sizes and baselines (Test-MoveGrown).
+        try { Invoke-SizeCheck $targets } catch { Write-Log "WARN size check failed: $_" }
         $agentsFile = $null
         foreach ($s in $servers) {
             if (-not $s.Lead -or -not $s.Path -or -not (Test-Path -LiteralPath $s.Path)) { continue }
@@ -1739,6 +1774,7 @@ function Invoke-WakePass {
             $ping = [bool](Get-BusyTask $s.Path -NonOwner)
             if ($idle.Minutes -lt $(if ($ping) { $PingQuietMin } else { $MoveQuietMin })) { continue }
             if (-not $ping -and -not (Test-MoveAskDue $name $idle)) { continue }  # asked or moved lately and not at work since
+            if (-not $ping -and -not (Test-MoveGrown $t.SessionId)) { continue }  # one move per growth
             # A lead that left a handoff is about to be replaced (or the move failed): its context is not kept warm.
             if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go) ') { continue }
             if ($ping) {
@@ -1746,7 +1782,7 @@ function Invoke-WakePass {
                 $item.Lines = @($PingLine); $item.Kinds = @('ping')
             } else {
                 $item = New-WakeItem $name 'lead' 'move'
-                $item.Lines = @($MoveLine.Replace('{S}', '')); $item.Kinds = @('move')
+                $item.Lines = @($MoveLine.Replace('{S}', (Get-MoveArgs $s.Path ''))); $item.Kinds = @('move')
                 $wakeState.MoveAsked[$name] = Get-Now
                 Save-WakeState
                 Write-Log ("MOVE-ASKED {0} {1} idle {2:N0} min" -f $name, ([string]$t.Agent.id), $idle.Minutes)
@@ -1763,7 +1799,6 @@ function Invoke-WakePass {
             Save-WakeState
             $script:wakeDirty = $true
         }
-        try { Invoke-SizeCheck $targets } catch { Write-Log "WARN size check failed: $_" }
         try { Invoke-LimitNotices $targets } catch { Write-Log "WARN limit notices failed: $_" }
         try { Invoke-RetroDue $targets } catch { Write-Log "WARN retro due failed: $_" }
     }
@@ -2256,8 +2291,9 @@ $lastNoticeCall = 0.0     # epoch of that call
 $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # SizePushed: session id -> tokens; LastWake: target -> epoch; LimitNotified: "<week|five>|<reset epoch>" -> lead names told;
 # MoveAsked: lead name or task session registry id -> epoch of the transcript's last write when its move ask was queued;
-# RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued
-$wakeState = @{ PultNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; MoveAsked = @{}; RetroDue = @{} }
+# RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
+$wakeState = @{ PultNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{} }
+$sessionTokens = @{}  # session id -> its context tokens at the last size check (Invoke-SizeCheck), for Test-MoveGrown
 try {
     if (Test-Path -LiteralPath $wakePendingFile) {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakePendingFile -ErrorAction Stop | ConvertFrom-Json
@@ -2268,7 +2304,7 @@ try {
     if (Test-Path -LiteralPath $wakeStateFile) {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakeStateFile -ErrorAction Stop | ConvertFrom-Json
         $wakeState.PultNote = [bool]$saved.PultNote
-        foreach ($k in 'SizePushed', 'LastWake', 'MoveAsked', 'RetroDue') {
+        foreach ($k in 'SizePushed', 'LastWake', 'MoveAsked', 'RetroDue', 'MoveBase') {
             if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$q.Name] = [double]$q.Value } }
         }
         if ($saved.LimitNotified) {

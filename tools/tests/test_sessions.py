@@ -1188,6 +1188,24 @@ class SessionsTestCase(unittest.TestCase):
             self.assertEqual(1, code, bad)
         self.assertEqual([], [p.name for p in dev_kit_state.project_state_dir(self.project).glob("handoff*")])
 
+    # protects: Regression
+    def test_handoff_from_inside_the_claude_folder_is_refused(self):
+        # L: Zhratva, 2026-11-30: the Lead ran `handoff save --go` from ~/.claude/handoffs/Zhratva, the marker went to the
+        # state folder of ~/.claude and the watcher never moved it. Run from there, the handshake refuses; status still works.
+        claude = self.tmp / "claude-config"
+        inside = claude / "handoffs" / "Zhratva"
+        inside.mkdir(parents=True)
+        with mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(claude)}):
+            for argv in (["save", "--file", "a.md", "--go"], ["go"], ["request"], ["refuse", "--reason", "x"],
+                         ["save", "--session", "abc-1", "--file", "a.md"]):
+                out, err = io.StringIO(), io.StringIO()
+                with redirect_stdout(out), redirect_stderr(err):
+                    code = sessions.main(["--project", str(inside), "handoff", *argv])
+                self.assertEqual(1, code, argv)
+                self.assertIn("not in a project", err.getvalue(), argv)
+            self.assertEqual([], list(self.state.rglob("handoff*")))
+            self.assertEqual((0, "handoff saved: a.md\n"), self.run_main("handoff", "save", "--file", "a.md"))
+
     def stub_rules_kit(self, exit_code=0):
         """A rules-kit that records its arguments (env RULES_KIT_BIN); the file of the calls."""
         calls = self.tmp / "rules-kit-calls.jsonl"

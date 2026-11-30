@@ -166,7 +166,9 @@ when nothing is saved); `status` prints `none`, `saved NAME <seconds>` (since th
 `handoff ... --session <id>` is the same handshake for a registry session (a Manager, a `Discuss:` session), which the
 Pult watcher moves to a fresh context when it has been idle about 50 minutes (the watcher asks it; plans/limit-spend.md):
 the marker is `handoff-<id>.json` in the same state folder, the same fields; without `--session` everything is as above
-(the lead's `handoff.json`). The id is the session's own id, a full id of letters, digits and hyphens (else exit 1). The
+(the lead's `handoff.json`). `save`, `go`, `request` and `refuse` run from the user's Claude folder (env
+CLAUDE_CONFIG_DIR, else ~/.claude, or a folder inside it, such as its `handoffs`) without `--project` exit 1: the
+marker would land in the state folder of that folder, where the watcher never looks. The id is the session's own id, a full id of letters, digits and hyphens (else exit 1). The
 watcher reads the marker under the registry id and under the id its session list shows. `request` and `go` work too.
 
 `handoff refuse --reason "<text>" [--session <id>]` is a session's refusal to move: only for a move that would lose work or
@@ -1339,9 +1341,22 @@ def cmd_refuse(args, path):
     return 0
 
 
+def in_claude_folder(project):
+    """Whether `project` is the user's Claude folder (env CLAUDE_CONFIG_DIR, else ~/.claude) or a folder inside it."""
+    root = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude").resolve()
+    where = Path(project).resolve()
+    return where == root or root in where.parents
+
+
 def cmd_handoff(args, path, records):
     if args.session and not SESSION_ID.fullmatch(args.session):
         print(f"dev-kit-sessions: {args.session!r} is not a session id (letters, digits and hyphens)", file=sys.stderr)
+        return 1
+    if args.handoff_action in ("save", "go", "request", "refuse") and in_claude_folder(args.project):
+        # A session that writes its handoff file in ~/.claude/handoffs and runs this from there would leave the marker in
+        # the state folder of ~/.claude, where the watcher never looks (L: Zhratva, 2026-11-30): refuse, so it retries.
+        print(f"dev-kit-sessions: {args.project!r} is in the Claude folder, not in a project: run this from the project "
+              "folder or pass --project <project folder>", file=sys.stderr)
         return 1
     if args.handoff_action == "refuse":
         return cmd_refuse(args, path)
