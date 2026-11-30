@@ -42,3 +42,10 @@ What: when less than 10% of the weekly limit is left, the Lead marks each propos
 Why: owner, 2026-11-29, L: ClaudeDevKit: «додай у беклог ідею щоб ти вказував важливість задачі (типу можна і потім) якщо ліміти тижневі нижче 10% лишилось»; he paused a cleanup task by hand at the limit edge.
 Note: today `dev-kit:project-lead` ("Wake-up", `ЛІМІТ`) says importance is no reason to stop a Manager; this entry would add a label, not change who decides.
 Cheapest test: at the next weekly 90% notice, check that the Lead's next proposal and status carry the label.
+
+## False `gone` for a moved Manager after the session list switches ids
+
+What: 2026-11-30 21:34 the watchdog sent L: ClaudeDevKit `gone: M: Чистка завершених планів | 54cde1f3-... | not in the session list`, yet the session was alive and idle (job 92c722d7). After its earlier move the registry held the rekeyed id 54cde1f3 (its live transcript), but `claude agents --json` now lists the job with sessionId 92c722d7 (the job's first id). The Lead re-registered it by hand under 92c722d7 with `--predecessor`.
+Why: a Lead that trusts `gone` ends a live Manager and its work stops (or the owner gets a false crash line).
+Suspected (unchecked): `dev-kit-sessions check` matches the registry id against the session list's sessionId only; after a move (or the 0.1.156 move fix) the two differ. Match by job id or by worktree as well.
+Cheapest test: move a throwaway Manager once, then compare `dev-kit-sessions list` with `claude agents --json` and run `dev-kit-sessions check`.
