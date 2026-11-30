@@ -42,3 +42,10 @@ What: when less than 10% of the weekly limit is left, the Lead marks each propos
 Why: owner, 2026-11-29, L: ClaudeDevKit: «додай у беклог ідею щоб ти вказував важливість задачі (типу можна і потім) якщо ліміти тижневі нижче 10% лишилось»; he paused a cleanup task by hand at the limit edge.
 Note: today `dev-kit:project-lead` ("Wake-up", `ЛІМІТ`) says importance is no reason to stop a Manager; this entry would add a label, not change who decides.
 Cheapest test: at the next weekly 90% notice, check that the Lead's next proposal and status carry the label.
+
+## MOVE idle never moves L: Zhratva (handoff save --go leaves no pending handoff)
+
+What: the Pult watcher sends L: Zhratva (job 9d8a1c43, session cede7ca0-542c-402b-b813-75ae869b25a5) a MOVE idle ask every ~2 h (2026-11-30 05:35, 07:34, 09:34). Each time the Lead ran continue-work-in-another-context save and `dev-kit-sessions handoff save --file <file> --go` (prints «handoff saved: <file>»), yet servers.log shows no MOVE and no HANDOFF-CLEAR line for L: Zhratva after 03:44, while L: Prishch and L: ClaudeDevKit do get HANDOFF-CLEAR. Right after `handoff save --go`, `dev-kit-sessions handoff status` already prints `none`.
+Why: each ask is a paid Lead turn and the cache still expires, so the move feature does nothing for this Lead.
+Suspected (unchecked): the handoff record is keyed by an id the watcher does not match for this Lead (the Lead was itself started by an earlier handoff resume / its session id differs from the one the watcher tracks), or `status` reads a different record than `save` writes.
+Cheapest test: in L: Zhratva run `dev-kit-sessions handoff save --file x.md --go` then `dev-kit-sessions handoff status`; compare with the file the watcher reads for 9d8a1c43.
