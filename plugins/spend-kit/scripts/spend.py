@@ -99,6 +99,13 @@ NOTE_WASTE_PCT of the weekly limit or more; duplicated work when the session's d
 counts, whatever its share: the `reasks` and `rework` of the day row, the `rework` finding of each session-day with a
 re-ask, the count in `stats`. The cause shares in `stats` sum every event.
 
+Problem records (docs/features/ask-one-store-of-records.md; `record_events.py`): the scan also appends to the store's live file
+one `problem` line per new signal event (below the noise floor too), long session, opus coder run, finished day with a
+token spend or waste problem, and experiment alarm. Keys: `<project folder>/<session>|<event key>` (a re-ask:
+`reask|<session>|<line of the owner's message>`, the key the rules-kit scan gives to the same message),
+`...|long_session`, `...|opus_coder|<helper file>`, `...|token_spend|<date>`, `...|token_waste|<date>`,
+`experiment_alarm|<type>|<variant>`.
+
 Experiments (docs/features/catch-wasted-work.md; the types, state, pick log and rules are `experiments.py`, the pick
 hook for helpers is `hooks/experiment.py`): two variants of one helper or Manager kind alternate by run (a Manager: by
 task), each pick logged with its variant in `<data folder>/experiments.jsonl` (the file the model-mismatch check reads).
@@ -277,6 +284,13 @@ but hold no per-skill or per-helper-run split, so they do not extend it. `--json
 
 (`before` and `previous` are null without `--compare`; `grew` is false then. Shares are per cent of the weekly limit.)
 
+Store (docs/features/ask-one-store-of-records.md; `records_client.py`): `stats` and the limit fit take the numbers of a message
+(its time, tokens, model), the titles, the skill launches and the turn starts from dev-kit's store of records, and read a
+transcript only where the store does not have the whole file (or is not there at all): the numbers are the same. The window,
+the order of the files, `a message id once` and the files that still exist stay decided here. Read from the transcripts as
+before: the waste signals (they need the conversation's words), the scan, `session`, `write-session` with its archive line,
+`units`.
+
 Exit codes: 0 done, 1 busy (calibrate), 2 bad arguments, no session or no archived week.
 """
 import argparse
@@ -293,7 +307,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the launcher runs this file with runpy, which adds nothing
 import experiments  # noqa: E402  the experiment state, pick log and rules
-import signals  # noqa: E402  the waste signals: re-asks, model against agent file, duplicated work
+import record_events  # noqa: E402  the problem lines for the store of records
+import records_client  # noqa: E402  the questions to the store of records
+import signals # noqa: E402  the waste signals: re-asks, model against agent file, duplicated work
 import spend_dir  # noqa: E402  the data folder and the one-time move from dev-kit
 import statusline  # noqa: E402  the status line script owns the usage log file
 
@@ -726,7 +742,45 @@ def scan_signals(state, sessions, root):
                 continue
             taken[f"{key}|{event['key']}"] = day
             add_event(state, key, event, limit)
+            record_signal(key, event)
     state["recheck"] = sorted(recheck)
+
+
+def record_problem(kind, session_key, tail, **fields):
+    """One problem line of a `project/session` key (module doc, Problem records)."""
+    project, _, session = session_key.rpartition("/")
+    record_events.problem(kind, f"{session_key}|{tail}", "spend-kit", project=repo_name(project), session=session, **fields)
+
+
+def record_signal(session_key, event):
+    """The problem line of a new signal event. A re-ask's key is the one the rules-kit scan gives to the same message."""
+    kind, detail = event["kind"], event["detail"]
+    fields = {"ts": event["stamp"], "cost_units": round(event["units"]), "detail": detail}
+    if kind == "reask":
+        project, _, session = session_key.rpartition("/")
+        record_events.problem(kind, f"reask|{session}|{event['line']}", "spend-kit", project=repo_name(project),
+                              session=session, **fields)
+        return
+    if kind in SIGNAL_FLAGS:
+        place = ("helper", detail.partition(" ran on ")[0])
+    else:
+        place = ("helper" if kind == "dup_launch" else "file", detail)
+    run = event["key"].rpartition("|")[2] if kind in SIGNAL_FLAGS or kind == "dup_shared" else ""
+    record_problem(kind, session_key, event["key"], place_kind=place[0], place=place[1],
+                   agent=run.removeprefix("agent-") or None, **fields)
+
+
+def day_end(date):
+    """The last second of a local day, as a datetime: the time of a problem of the whole day."""
+    return datetime.datetime.combine(datetime.date.fromisoformat(date), datetime.time(23, 59, 59))
+
+
+def record_token_problems(session_key, date, row, limit):
+    """The token spend and waste problem lines of one session's finished day."""
+    for kind, _, detail, _ in problems(row, limit):
+        units = row["units"] if kind == "spend" else row["idle"] + row["cold"] + row["bloat"]
+        record_problem(f"token_{kind}", session_key, f"token_{kind}|{date}", ts=day_end(date), cost_units=round(units),
+                       detail=f"{date}: {detail}")
 
 
 def signal_lines(state, date, limit):
@@ -843,6 +897,12 @@ def experiment_entries(state, root, day, now=None):
                               f"{experiments.numbers(other, tallies[other], amount)}; packet: {path}; {share} of the "
                               f"weekly limit")
                     what = "experiment alarm"
+                    record_events.problem(
+                        "experiment_alarm", f"experiment_alarm|{kind}|{variant}", "spend-kit",
+                        project=repo_name(newest["project"]), session=newest["session"], place_kind="helper", place=kind,
+                        cost_units=round(sum(run["units"] for run in rows)),
+                        detail=f"{variant}: {experiments.numbers(variant, tallies[variant], amount)} vs "
+                               f"{other}: {experiments.numbers(other, tallies[other], amount)}")
                 else:
                     stored["marks"][f"result|{kind}"] = 1
                     detail = f"{kind}: " + "; ".join(f"{variant} {experiments.numbers(variant, tally, amount)}"
@@ -1002,6 +1062,7 @@ def priority_lines(state, day):
             found += [(share, key, f"- {project} | {label.replace('|', '/')} | token {kind} | {date}: {detail}"
                        + ("; critical (shown in Pult's status)" if critical else ""))
                       for kind, share, detail, critical in problems(row, limit)]
+            record_token_problems(key, date, row, limit)
         found += signal_lines(state, date, limit)
         lines += [(key, line) for _, key, line in sorted(found, key=lambda item: -item[0])]
     state["noted_days"] = written[-DAILY_KEPT:]
@@ -1010,6 +1071,11 @@ def priority_lines(state, day):
     for old in [key for key in cwds if key not in alive]:
         del cwds[old]  # the folder of a session is kept as long as its days are
     return lines
+
+
+def is_opus_coder(family, sub):
+    """Whether a run of the model family under a `subagent <type>` label is a coder run on Opus."""
+    return family == "opus" and sub.endswith("coder")
 
 
 def spend_findings(windows, titles, state):
@@ -1060,7 +1126,7 @@ def spend_findings(windows, titles, state):
     sonnet_coder = median(sonnet_runs) if len(sonnet_runs) >= USUAL_MIN else 0
     for (project, session, sub), result in windows.items():
         for family, units in result["own_runs"]:
-            if family == "opus" and sub.endswith("coder"):
+            if is_opus_coder(family, sub):
                 ratio = f", x{units / sonnet_coder:.0f} of a usual Sonnet coder run" if sonnet_coder else ""
                 found.append((project, session, f"- {project} | {label(project, session)} / {sub} | opus coder | "
                               f"{amount(units)} units{ratio}"))
@@ -1164,6 +1230,12 @@ def scan_locked(folder, days, force, out, transcript, drain, result):
         if found["cwd"]:
             cwds[f"{project}/{session}"] = found["cwd"]
         found["own_runs"] = [] if sub and launch_id(path) in picks else found["run_units"]
+        for family, units in found["own_runs"]:
+            if is_opus_coder(family, sub):
+                record_problem("opus_coder", f"{project}/{session}", f"opus_coder|{path.stem}",
+                               ts=found["last"][0] if found["last"] else None, place_kind="helper",
+                               place=sub[len("subagent "):], cost_units=round(units), agent=path.stem.removeprefix("agent-"),
+                               detail=f"{amount(units)} units")
         merged = windows.get((project, session, sub))
         windows[(project, session, sub)] = merge(merged, found) if merged else found
     scan_signals(state, changed, root)
@@ -1179,6 +1251,8 @@ def scan_locked(folder, days, force, out, transcript, drain, result):
                         "cwd": cwds.get(key) or next((r["cwd"] for (p, s, _), r in windows.items()
                                                       if (p, s) == (project, session) and r["cwd"]), None) or "",
                         "line": line, "day": day})
+        if " | long session | " in line:
+            record_problem("long_session", key, "long_session", detail=line.rpartition(" | ")[2])
     if not transcript:
         refit_if_new(state)
         for key, line in priority_lines(state, day):
@@ -1349,17 +1423,85 @@ def transcripts(root):
     return found
 
 
-def units_in_spans(spans, files):
-    """The units of the transcripts `files` (a message id once) per span, for messages in (first, last]."""
+# ---------------------------------------------------------------- the store of records (module doc, Store)
+
+STORED_FILES = ("SELECT 'f' AS k, id AS f, pos AS p, kind='transcript' AS q, error AS t, session_id AS b, mtime AS i, size AS o, "
+                "path AS a, NULL AS u, NULL AS r, NULL AS w, NULL AS h FROM files WHERE kind IN ('transcript', 'subagent')")
+STORED_MESSAGES = ("SELECT 'm', file_id, pos, last_pos, ts, model, input, output, message_id, last_ts, cache_read, "
+                   "cache_write_5m, cache_write_1h FROM messages")  # in the order of STORED_FILES's columns
+
+
+def stored_bounds(first, last):
+    """The ISO texts around [first, last] for a comparison with the store's times as text (2 s wider: the store's texts
+    with and without milliseconds sort apart; the exact test is done on the parsed time)."""
+    slack = datetime.timedelta(seconds=2)
+    return stamp_text(first - slack), stamp_text(last + slack)
+
+
+def stored_rows(sql, root, files):
+    """`(file id by path, rows by file id, all rows)` of a STORED_FILES query over the transcripts `files` (`(path, mtime)`),
+    or None when the store cannot be asked. Only a file the store read to its end, as it was when it was listed, has an id:
+    any other is read from its transcript, so a late or failed import never changes a number."""
+    if not records_client.reads(root):
+        return None
+    found = records_client.rows(sql)
+    if found is None:
+        return None
+    stored = {row["a"]: row for row in found if row["k"] == "f"}
+    ids, by_file = {}, defaultdict(list)
+    for path, mtime in files:
+        row = stored.get(path.as_posix())
+        if row and not row["t"] and row["p"] == row["o"] and row["i"] is not None and row["i"] >= mtime:
+            ids[path] = row["f"]
+    for row in found:
+        if row["k"] not in ("f", "s"):
+            by_file[row["f"]].append(row)
+    return ids, by_file, found
+
+
+def message_lines(rows):
+    """`(position, time, usage or None, model, message id or None)` of the first and the last line of each stored message (the
+    readers of transcripts take a message's first line inside their window)."""
+    for row in rows:
+        if row["k"] != "m":
+            continue
+        usage = None if row["i"] is None else {
+            "input_tokens": row["i"], "output_tokens": row["o"], "cache_read_input_tokens": row["r"],
+            "cache_creation": {"ephemeral_5m_input_tokens": row["w"], "ephemeral_1h_input_tokens": row["h"]}}
+        mid = None if row["a"].startswith("#") else row["a"]
+        yield row["p"], parse_time(row["t"]), usage, row["b"], mid
+        if row["q"] != row["p"]:
+            yield row["q"], parse_time(row["u"]), usage, row["b"], mid
+
+
+def stored_usage(rows):
+    """`usage_messages` from the rows of one file."""
+    for _, stamp, usage, model, mid in sorted(message_lines(rows), key=lambda line: line[0]):
+        if usage is not None and model != "<synthetic>":
+            yield stamp, mid, units_of(usage, model)
+
+
+def stored_spans(spans, files, root):
+    """`{path: its rows}` of the messages in `spans` from the store; {} when it cannot be asked."""
+    low, high = stored_bounds(min(span[0] for span in spans), max(span[1] for span in spans))
+    found = stored_rows(f"{STORED_FILES} UNION ALL {STORED_MESSAGES} WHERE ts < '{high}' AND last_ts >= '{low}' "
+                        "AND input IS NOT NULL", root, files)
+    return {path: found[1].get(ident, []) for path, ident in found[0].items()} if found else {}
+
+
+def units_in_spans(spans, files, root=None):
+    """The units of the transcripts `files` (a message id once) per span, for messages in (first, last]. `root`: the folder
+    of the files; with it the store is asked first."""
     totals = [0.0] * len(spans)
     if not spans:
         return totals
     earliest = min(span[0] for span in spans).timestamp()
+    stored = stored_spans(spans, files, root) if root else {}
     seen = set()
     for path, mtime in files:
         if mtime < earliest:
             continue  # last written before the first window began
-        for stamp, mid, units in usage_messages(path):
+        for stamp, mid, units in stored_usage(stored[path]) if path in stored else usage_messages(path):
             if stamp is None or (mid and mid in seen):
                 continue
             for index, (first, last, *_) in enumerate(spans):
@@ -1395,7 +1537,7 @@ def fit_limit(readings, root, now=None, cache=None):
                       f"(the last {FIT_DAYS} days, inside the kept transcripts); "
                       f"need {FIT_MIN_POINTS} before the limit is refitted")
     fresh = [span for span, kept in usable if kept is None]
-    counted = iter(units_in_spans(fresh, files))
+    counted = iter(units_in_spans(fresh, files, root))
     total = 0.0
     for span, kept in usable:
         units = kept if kept is not None else next(counted)
@@ -1608,7 +1750,7 @@ def write_session(session_id=None, path=None, out=None, err=None, archive=False)
     print(f"wrote {target}", file=out)
     if archive:
         with contextlib.suppress(OSError):
-            archive_previous()
+            archive_previous(use_store=False)  # at a session's end nothing waits for the store's import
     return 0
 
 
@@ -1713,24 +1855,32 @@ def prompt_tokens(usage):
     return number(usage.get("input_tokens")) + number(usage.get("cache_read_input_tokens")) + five + hour
 
 
-def cause_units(path, start, end, seen):
-    """`(large context, cold restarts)` units of the messages of one transcript dated in [start, end), a message id once
-    over `seen` (module doc, Stats): the whole units of every message with a prompt above LARGE_PROMPT tokens, and the
-    cache-write units of the first message of any turn (the owner's too) that came after the cache lifetime since the
-    previous message of the file (5 min after a 5-minute write, 60 after a 1-hour write)."""
-    large = cold = 0.0
-    turn_open, previous, ttl = False, None, COLD_TTL_MIN["1h"]
+def cause_lines(path):
+    """What `cause_units` reads of a transcript, in file order: None for a user line that starts a turn, `(time, usage or
+    None, model, message id)` for an assistant line."""
     for entry in entries_of(path):
         kind = entry.get("type")
         message = entry.get("message") if isinstance(entry.get("message"), dict) else {}
         content = message.get("content")
         if kind == "user" and not entry.get("isMeta") and not (
                 isinstance(content, list) and any(isinstance(b, dict) and b.get("type") == "tool_result" for b in content)):
+            yield None
+        if kind == "assistant":
+            yield parse_time(entry.get("timestamp")), message.get("usage"), message.get("model"), message.get("id")
+
+
+def cause_units(lines, start, end, seen):
+    """`(large context, cold restarts)` units of the messages of one transcript (its `cause_lines`) dated in [start, end),
+    a message id once over `seen` (module doc, Stats): the whole units of every message with a prompt above LARGE_PROMPT
+    tokens, and the cache-write units of the first message of any turn (the owner's too) that came after the cache lifetime since the
+    previous message of the file (5 min after a 5-minute write, 60 after a 1-hour write)."""
+    large = cold = 0.0
+    turn_open, previous, ttl = False, None, COLD_TTL_MIN["1h"]
+    for line in lines:
+        if line is None:
             turn_open = True
-        if kind != "assistant":
             continue
-        stamp = parse_time(entry.get("timestamp"))
-        usage, model, mid = message.get("usage"), message.get("model"), message.get("id")
+        stamp, usage, model, mid = line
         first = turn_open
         turn_open = False
         late = bool(first and stamp and previous and (stamp - previous).total_seconds() / 60 >= ttl)
@@ -1772,10 +1922,75 @@ def window_events(path, start, end, causes, counts):
     counts["duplicates"] += sum(cases for units, cases in duplicates.values() if percent(units, limit) >= NOTE_WASTE_PCT)
 
 
-def collect(start, end, root=None, project=None):
+class StoredWindow:
+    """What `collect` needs of the window [start, end) from the store: `paths` (the files the store answers for), and per
+    file the events of `stats_events` and the lines of `cause_lines`."""
+
+    def __init__(self, start, end, files, root, project=None):
+        low, high = stored_bounds(start, end)
+        only = ""
+        if project and project.isascii():
+            name = project.lower().replace("'", "''")
+            only = f" AND file_id IN (SELECT id FROM files WHERE lower(repo) = '{name}')"
+        hot = f"file_id IN (SELECT file_id FROM messages WHERE ts < '{high}' AND last_ts >= '{low}'{only})"
+        found = stored_rows(
+            f"{STORED_FILES} UNION ALL {STORED_MESSAGES} WHERE {hot} "
+            "UNION ALL SELECT 't', file_id, pos, has_agent_summary OR is_task_notification, NULL, command, NULL, NULL, origin, "
+            f"NULL, NULL, NULL, NULL FROM turns WHERE is_meta = 0 AND is_result = 0 AND {hot} "
+            "UNION ALL SELECT 'k', file_id, pos, NULL, NULL, NULL, NULL, NULL, target, NULL, NULL, NULL, NULL FROM tool_calls "
+            f"WHERE tool = 'Skill' AND target <> '' AND {hot} "
+            "UNION ALL SELECT 's', NULL, NULL, NULL, NULL, name, NULL, NULL, session_id, NULL, NULL, NULL, NULL FROM sessions "
+            "WHERE name IS NOT NULL", root, files)
+        self.paths, self.rows, every = found or ({}, {}, [])
+        self.names = {row["a"]: row["b"] for row in every if row["k"] == "s"}
+        self.copies = Counter(row["b"] for row in every if row["k"] == "f" and row["q"])  # main files per session id
+
+    def title(self, path):
+        """The last title of a main transcript; read from the file when its session id has several (a copy in another
+        folder, a rewritten file), where the store keeps one name for all."""
+        if self.copies[path.stem] < 2:
+            return self.names.get(path.stem)
+        return last_title(path)
+
+    def events(self, path, main):
+        rows = self.rows.get(self.paths[path], ())
+        if main:
+            title = self.title(path)
+            if title:
+                yield "title", title
+        found = [(pos, 0, ("msg", stamp, mid, units_of(usage, model), model))
+                 for pos, stamp, usage, model, mid in message_lines(rows) if usage is not None and model != "<synthetic>"]
+        for row in rows if main else ():
+            if row["k"] == "k":
+                found.append((row["p"], 1, ("skill", row["a"])))
+            elif row["k"] == "t" and not row["q"] and row["a"] not in WAKE_ORIGINS:
+                found.append((row["p"], 0, ("owner", row["b"])))
+        for _, _, event in sorted(found, key=lambda item: item[:2]):
+            yield event
+
+    def lines(self, path):
+        rows = self.rows.get(self.paths[path], ())
+        found = [(pos, (stamp, usage, model, mid)) for pos, stamp, usage, model, mid in message_lines(rows)]
+        found += [(row["p"], None) for row in rows if row["k"] == "t"]
+        return [line for _, line in sorted(found, key=lambda item: item[0])]
+
+
+def last_title(path):
+    title = None
+    for raw in read_new_lines(path, 0)[0]:
+        if b"custom-title" in raw:
+            with contextlib.suppress(ValueError):
+                entry = json.loads(raw)
+                if isinstance(entry, dict) and entry.get("type") == "custom-title" and entry.get("customTitle"):
+                    title = str(entry["customTitle"])
+    return title
+
+
+def collect(start, end, root=None, project=None, use_store=True):
     """Where the units of the window [start, end) went, over ALL transcripts under `root` (subagents included, a message
     id once, the scan's weights): `{"units", "projects", "tasks", "agents", "skills", "skill_runs", "causes",
-    "counts"}`. `project`: only the transcripts of the project of that name (`repo_name`, case ignored).
+    "counts"}`. `project`: only the transcripts of the project of that name (`repo_name`, case ignored). `use_store`: ask the
+    store of records first (module doc, Store).
 
     projects/tasks/skills map a name to units; agents map `type · Model` to `{"units", "runs", "usual"}` (a run is one
     subagent file with units in the window, usual the median units per run); `skill_runs` maps a skill to the number of
@@ -1793,15 +2008,16 @@ def collect(start, end, root=None, project=None):
     skill_runs = Counter()
     titles = {}
     runs = defaultdict(list)  # (type, Model) -> units per run
-    for path, mtime in sorted(transcripts(root)):
-        if mtime < first:
-            continue
+    files = sorted((path, mtime) for path, mtime in transcripts(root) if mtime >= first)
+    stored = StoredWindow(start, end, files, root, project) if use_store else None
+    for path, _ in files:
+        in_store = stored is not None and path in stored.paths
         folder, session, sub = session_label(path, root)
         if wanted and repo_name(folder).casefold() != wanted:
             continue
         total, models = 0.0, Counter()
         skill, skill_counted = None, False
-        for event in stats_events(path, main=not sub):
+        for event in stored.events(path, not sub) if in_store else stats_events(path, main=not sub):
             if event[0] == "title":
                 titles[(folder, session)] = event[1]
             elif event[0] == "owner":
@@ -1824,7 +2040,8 @@ def collect(start, end, root=None, project=None):
                     if not skill_counted:
                         skill_counted = True
                         skill_runs[skill] += 1
-        large, cold = cause_units(path, start, end, seen_causes)
+        lines = stored.lines(path) if in_store else cause_lines(path)
+        large, cold = cause_units(lines, start, end, seen_causes)
         causes["large context"] += large
         causes["cold restarts"] += cold
         if not sub:
@@ -1925,7 +2142,7 @@ def is_archived(window):
     return any(abs((parse_time(entry["end"]) - window[1]).total_seconds()) < WINDOW_ROUND_S for entry in read_weekly())
 
 
-def archive_previous(now=None):
+def archive_previous(now=None, use_store=True):
     """Append every closed weekly window of the log (`closed_windows`) that is not in `weekly.jsonl` yet, oldest first
     (never cut, one line per window): a run after several quiet weeks loses none that is still young enough. True when a
     line was written. A lock file keeps two runs from appending the same window twice."""
@@ -1938,7 +2155,7 @@ def archive_previous(now=None):
             if not held or is_archived(window):  # the other run wrote it while this one waited
                 continue
             start, end, pct = window
-            data = collect(start, end)
+            data = collect(start, end, use_store=use_store)
             record = {"v": 1, "start": stamp_text(start), "end": stamp_text(end), "pct": pct,
                       "units": round(data["units"]), "limit_units": round(weekly_limit()[0]),
                       **{name: {key: round(value) for key, value in data[name].items()}

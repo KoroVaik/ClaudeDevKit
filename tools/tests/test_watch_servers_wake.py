@@ -207,6 +207,7 @@ class WatchServersWakeTest(unittest.TestCase):
         env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
                    DEV_KIT_PROJECTS_DIR=str(self.projects.parent), DEV_KIT_STATE_DIR=str(self.state),
                    DEV_KIT_JOBS_DIR=str(self.tmp / "jobs"), DEV_KIT_USAGE_LOG=str(self.tmp / "usage"),
+                   RECORDS_DIR=str(self.tmp / "records"), RECORDS_CLAUDE_DIR=str(self.tmp / "claude"),  # never the real store
                    TEST_DIR=str(self.bin), TEST_CALLS_FILE=str(self.tmp / "restart-calls.txt"),
                    TEST_REAL_SESSIONS=str(self.plugins / "dev-kit" / "scripts" / "sessions.py"))
         env.pop("TEST_RESTART_BUSY", None)
@@ -290,7 +291,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual([f"stale: C: task | {TASK} | waiting 25 min", "Act on these lines per your project-lead skill."],
                          lines[1:])
         event_id = lines[0][5:20]
-        self.assertIn(f"WAKE {LEAD} {event_id} cause=event kinds=stale", log)
+        self.assertIn(f"WAKE {LEAD} {event_id} cause=event kinds=stale [{LEAD_SID}]", log)
         self.assertTrue(any(line.startswith(f"WAKE-TAKEN {LEAD} {event_id} (") for line in log), log)
         self.assertEqual([f"stale|{TASK}|{STALE_KEY}"], self.marks())
         self.assertEqual(["--project", str(self.project), "mark"], self.sessions_calls("mark")[0][:3])
@@ -378,8 +379,8 @@ class WatchServersWakeTest(unittest.TestCase):
         giveup = self.message(wakes[1]).split("\n")
         self.assertTrue(giveup[1].startswith(f"GIVEUP {SERVER} ("), giveup)
         self.assertEqual('Act on these lines per your hub rules, section "Phone push".', giveup[2])
-        self.assertTrue(any(re.match(r"WAKE Pult \S+ cause=note kinds=note$", line) for line in log), log)
-        self.assertTrue(any(re.match(r"WAKE Pult \S+ cause=event kinds=GIVEUP$", line) for line in log), log)
+        self.assertTrue(any(re.match(r"WAKE Pult \S+ cause=note kinds=note( \[[0-9a-f-]{36}\])?$", line) for line in log), log)
+        self.assertTrue(any(re.match(r"WAKE Pult \S+ cause=event kinds=GIVEUP( \[[0-9a-f-]{36}\])?$", line) for line in log), log)
         self.assertEqual(2, len([line for line in log if line.startswith("WAKE-TAKEN Pult ")]), log)
         self.assertTrue(json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))["PultNote"])
 
@@ -398,7 +399,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual([system_name], [self.to(w) for w in wakes], log)
         giveup = self.message(wakes[0]).split("\n")
         self.assertTrue(giveup[1].startswith(f"GIVEUP {SERVER} ("), giveup)
-        self.assertTrue(any(re.match(r"WAKE Pult \S+ cause=event kinds=GIVEUP$", line) for line in log), log)
+        self.assertTrue(any(re.match(r"WAKE Pult \S+ cause=event kinds=GIVEUP( \[[0-9a-f-]{36}\])?$", line) for line in log), log)
         self.assertTrue(any(line.startswith("WAKE-TAKEN Pult ") for line in log), log)
         self.assertFalse([line for line in log if "FALLBACK" in line or "phone" in line], log)
         self.assertEqual([], json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8")))
@@ -438,7 +439,7 @@ class WatchServersWakeTest(unittest.TestCase):
         wakes = self.wakes()
         self.assertEqual(1, len(wakes), log)
         self.assertEqual(PING, self.message(wakes[0]).split("\n")[1])
-        self.assertTrue(any(re.match(rf"WAKE {LEAD} \S+ cause=ping kinds=ping$", line) for line in log), log)
+        self.assertTrue(any(re.match(rf"WAKE {LEAD} \S+ cause=ping kinds=ping \[{LEAD_SID}\]$", line) for line in log), log)
         self.age_transcript(60)  # the delivered ping wrote the transcript; a lead that stays silent is not pinged again
         self.run_watch(1)
         self.assertEqual(1, len(self.wakes()), "no second ping within 50 minutes of the last wake")
@@ -499,7 +500,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertIn(f"dev-kit-sessions handoff save {project} --file <its file name> --go", line)
         self.assertIn(f'dev-kit-sessions handoff refuse {project} --reason "<that reason>"', line)
         self.assertNotIn("--session", line, "a lead has the project's own marker")
-        self.assertTrue(any(re.match(rf"WAKE {LEAD} \S+ cause=move kinds=move$", entry) for entry in log), log)
+        self.assertTrue(any(re.match(rf"WAKE {LEAD} \S+ cause=move kinds=move \[{LEAD_SID}\]$", entry) for entry in log), log)
         self.assertFalse([entry for entry in log if "cause=ping" in entry], log)
         asked = self.move_asked(log)
         self.assertEqual(1, len(asked), log)
@@ -613,7 +614,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertIn(f'dev-kit-sessions handoff refuse {project} --session {TASK} --reason "<that reason>"', line)
         self.assertEqual(1, len(self.move_asked(log)), log)
         self.assertRegex(self.move_asked(log)[0], r"^MOVE-ASKED C: task 22222222 idle 5[12] min$")
-        self.assertTrue(any(re.match(r"WAKE C: task \S+ cause=move kinds=move$", entry) for entry in log), log)
+        self.assertTrue(any(re.match(rf"WAKE C: task \S+ cause=move kinds=move \[{TASK}\]$", entry) for entry in log), log)
         self.assertTrue(any(entry.startswith("WAKE-TAKEN C: task ") for entry in log), log)
         self.run_watch(1)
         self.assertEqual(1, len(self.wakes()), "not asked again in the same idle period")
@@ -925,6 +926,69 @@ class WatchServersWakeTest(unittest.TestCase):
         log = self.run_watch(3)
         self.assertEqual(["WARN limit notices failed (exit 2): boom"], [line.strip() for line in log if "limit notices failed" in line], log)
         self.assertEqual([], self.wakes())
+
+    # ---- live records (plans/logging-db.md, point 4) ----
+
+    def records(self, kind=None):
+        f = self.tmp / "records" / "live.jsonl"
+        rows = [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines()] if f.exists() else []
+        return [row for row in rows if kind is None or row["kind"] == kind]
+
+    def stub_import(self, code=0, said=""):
+        """A records.py in the copied dev-kit that counts its calls and exits with `code`."""
+        stub = self.plugins / "dev-kit" / "scripts" / "records" / "records.py"
+        stub.write_text("import sys, os\n"
+                        "open(os.path.join(os.environ['TEST_DIR'], 'import-calls.txt'), 'a').write(' '.join(sys.argv[1:]) + '\\n')\n"
+                        f"print({said!r})\n"
+                        f"sys.exit({code})\n", encoding="utf-8")
+        return self.bin / "import-calls.txt"
+
+    # protects: Flow
+    def test_a_wake_leaves_its_records_and_never_the_message_text(self):
+        (self.bin / "check.txt").write_text(STALE_LINE + "\n", encoding="utf-8")
+        log = self.run_watch(2)
+        event_id = next(re.match(rf"WAKE {LEAD} (\S+) ", line).group(1) for line in log if line.startswith(f"WAKE {LEAD} "))
+        pending = [(row["action"], row.get("reason")) for row in self.records("wake_pending") if row["evt"] == event_id]
+        self.assertEqual([("add", "stale"), ("drop", "taken")], pending, self.records())
+        sends = self.records("send_usage")
+        self.assertEqual([(LEAD, event_id, True)], [(row["name"], row["evt"], row["ok"]) for row in sends], sends)
+        self.assertEqual(LEAD_SID, sends[0]["target_session"])
+        self.assertNotIn("waiting 25 min", (self.tmp / "records" / "live.jsonl").read_text(encoding="utf-8"),
+                         "the text of a message is never recorded")
+        changed = [row for row in self.records("wake_state") if row.get("name") == LEAD]
+        self.assertTrue(changed and "LastWake" in changed[0]["changes"], self.records())
+
+    # protects: Rule
+    def test_a_decision_is_written_once_per_reason_not_every_round(self):
+        # The lead is idle but its transcript is fresh: the move ask waits (idle_short) in every one of the 3 rounds.
+        log = self.run_watch(3)
+        rows = [row for row in self.records("decision") if row["name"] == LEAD and row["decision"] == "move_ask"]
+        self.assertEqual(["idle_short"], [row["reason"] for row in rows], log)
+        self.assertEqual(LEAD_SID, rows[0]["session"])
+        self.age_transcript(60)  # now the ask is due: a new reason is a new row
+        self.run_watch(1)
+        rows = [row["reason"] for row in self.records("decision") if row["name"] == LEAD and row["decision"] == "move_ask"]
+        self.assertEqual(["idle_short", "asked"], rows)
+
+    # protects: Bug
+    def test_a_failing_records_import_warns_once_and_does_not_break_the_round(self):
+        calls = self.stub_import(code=3, said="boom")
+        (self.bin / "check.txt").write_text(STALE_LINE + "\n", encoding="utf-8")
+        log = self.run_watch(3)
+        self.assertEqual(["WARN records import failed (exit 3): boom"], [line for line in log if "records import" in line], log)
+        self.assertEqual(1, len(self.wakes()), "the wake of the round was sent")
+        self.assertEqual(["import --quiet --max-seconds 40"], calls.read_text(encoding="utf-8").splitlines(),
+                         "one import in 3 rounds: at most one per 5 minutes")
+
+    # protects: Edge
+    def test_the_import_runs_every_round_while_the_log_is_near_its_rotation_size_and_never_with_once(self):
+        calls = self.stub_import()
+        (self.pult / "logs" / "servers.log").write_text("2026-11-20T08:00:00 X " + "x" * int(0.95 * 1024 * 1024) + "\n", encoding="utf-8")
+        self.run_watch(3)
+        self.assertEqual(3, len(calls.read_text(encoding="utf-8").splitlines()))
+        calls.unlink()
+        self.run_watch(1, "-Once")
+        self.assertFalse(calls.exists())
 
 
 if __name__ == "__main__":

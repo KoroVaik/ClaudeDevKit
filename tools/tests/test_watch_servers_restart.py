@@ -157,7 +157,8 @@ class WatcherEnv:
                     DEV_KIT_JOBS_DIR=str(self.tmp / "jobs"), DEV_KIT_USAGE_LOG=str(self.tmp / "usage"),
                     TEST_COUNT_FILE=str(self.bin / "count"), TEST_CALLS_FILE=str(self.calls),
                     TEST_LOG_FILE=str(self.tmp / "pult" / "logs" / "servers.log"),
-                    TEST_STARTS_FILE=str(self.tmp / "starts.txt"))
+                    TEST_STARTS_FILE=str(self.tmp / "starts.txt"),
+                    RECORDS_DIR=str(self.tmp / "records"), RECORDS_CLAUDE_DIR=str(self.tmp / "claude"))  # never the real store
 
     def run_watch(self, rounds, *extra, restart_exe="stub.cmd"):
         env = self.env()

@@ -64,6 +64,12 @@ Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo)
 
 ## 1. Check every finding
 
+First the store of records (`records.md` of the dev-kit plugin): `dev-kit-records sql "SELECT * FROM problem_repeats WHERE
+project = '<project>'"` counts the problem points by kind, place and cause. Only these repeats go to the reviewer below as
+patterns to find the cause of, beside the new findings; a single point is never taken for a pattern. `dev-kit-records sql`
+is also how any other count, session or spend is looked up in this run. Without the store (the command is not found or
+refuses) go on with the findings alone and note it in the closing `ГОТОВО`.
+
 Run `rules-kit parts`. For each packet path it prints, one `rules-kit:part-reader` (model haiku) gets that path as
 its whole brief. An answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
 reader: <file>:<line> | <why> | <session and part from the printed line>" --packet <packet path>`; `not a rule` is
@@ -98,10 +104,13 @@ that names no file of a set goes to the project's own set); a known key adds a `
     - kind: <cause kind>
     - from: <project the finding came from>
     - seen: <YYYY-MM-DD> | <session title (id8)> | <the finding line, its part and lines kept>
+    - points: <kind and place in the store, when the cause came from repeats there>
     <the cause and the planned fix with `file:line`, two lines>
 
 The `fix:`, `revert:` and `mark:` lines are written only by `rules-kit fixed`, `revert` and `mark`. A recurrence
-counts separate sessions or days: a lead and its own subagents are one session.
+counts separate sessions or days: a lead and its own subagents are one session. When an item's cause is known and when its
+status changes, each of its points in the store gets `dev-kit-records problem-update --key <key> --cause <cause key> --fix
+<short> --status known|fixed|not_a_problem --item <item file>` (the `key` column of `problems`).
 
 ## 3. Decide each item
 

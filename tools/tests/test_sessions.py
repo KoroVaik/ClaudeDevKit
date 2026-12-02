@@ -32,7 +32,8 @@ class SessionsTestCase(unittest.TestCase):
         self.project.mkdir()
         self.jobs = tmp / "jobs"  # no job: transcripts are found by file name unless a test writes a job state
         env = mock.patch.dict(os.environ, {"DEV_KIT_STATE_DIR": str(self.state), "DEV_KIT_PROJECTS_DIR": str(self.projects),
-                                           "DEV_KIT_JOBS_DIR": str(self.jobs)})
+                                           "DEV_KIT_JOBS_DIR": str(self.jobs),
+                                           "RECORDS_DIR": str(tmp / "records")})  # the live records: never the real store
         env.start()
         self.addCleanup(env.stop)
 

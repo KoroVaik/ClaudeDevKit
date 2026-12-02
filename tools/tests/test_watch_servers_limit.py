@@ -56,6 +56,7 @@ class WatchServersLimitTest(unittest.TestCase):
 
     def run_watch(self, rounds):
         env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
+                   RECORDS_DIR=str(self.tmp / "records"), RECORDS_CLAUDE_DIR=str(self.tmp / "claude"),  # never the real store
                    DEV_KIT_USAGE_LOG=str(self.tmp / "usage"),
                    DEV_KIT_PROJECTS_DIR=str(self.projects.parent))
         subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(WATCH),

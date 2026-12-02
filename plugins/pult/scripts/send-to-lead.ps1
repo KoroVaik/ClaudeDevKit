@@ -11,6 +11,8 @@ param([Parameter(Mandatory = $true)][string]$Lead, [Parameter(Mandatory = $true)
     [string]$WakeExe, [string]$StateDir, [int]$WakeWaitSec = 60)
 
 $ErrorActionPreference = 'Stop'
+$RecordSource = 'send-to-lead'  # the live record of the send (send-lib.ps1: kind send_usage)
+$RecordsOff = $PSBoundParameters.ContainsKey('StateDir')  # a run with its own state folder is a test: no record in the real store
 . (Join-Path $PSScriptRoot 'resume-lib.ps1')  # Test-LeadName
 . (Join-Path $PSScriptRoot 'send-lib.ps1')  # Send-Wake
 

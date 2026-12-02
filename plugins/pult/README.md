@@ -97,8 +97,14 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
   live lead. Pult's own session is listed by `claude agents` under a system name, not "Pult", so the
   watcher finds it as the session in the home folder (of several, the one the Pult server started) and sends to that name. Its
   messages go in default mode: that session runs in auto mode and holds a message from a bypassPermissions sender. It logs each live session's size every 10 minutes (log WAKE, WAKE-SENT, WAKE-TAKEN,
-  WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK). Its files in `~/.claude/pult`: `wake-pending.json`,
+  WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK; every WAKE* line, HANDOFF-ASKED and HANDOFF-WAIT end with
+  ` [<session id>]` of the session the message goes to when it is known). Its files in `~/.claude/pult`: `wake-pending.json`,
   `wake-state.json`, `size-state.json`, `limit-notices.json`.
+- It also writes live records for the one store of records (`dev-kit-records`): one JSON line each to `~/.claude/records/live.jsonl`
+  (env `RECORDS_DIR` moves the folder; a test run with its own state folder writes nothing there): `wake_state`, `wake_pending`, `agent_state`,
+  `agent_id_flip`, `decision` (a wait, skip or hold with its reason) and `send_usage` (the cost of each one-shot send, never its text; `send-lib.ps1`,
+  `records-lib.ps1`). At the end of a round, at most every 5 minutes (every round while `servers.log` is within 10% of its 1 MB rotation), it runs
+  `records.py import` of dev-kit, stopped after 60 s; a failure is one WARN and never breaks the round.
 - A lead row in `servers.psd1` may set `Prompt`, `Model` and `Effort` (defaults: `/dev-kit:project-lead`,
   Opus, medium); a throwaway test lead uses a cheap model this way.
 

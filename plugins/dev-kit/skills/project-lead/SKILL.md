@@ -540,7 +540,8 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
     question (`dev-kit:manager`, "A task from the project lead").
 - Register every Manager at once (the Pult watcher watches the registry's active sessions, see "Wake-up"). Take its full `sessionId` from `claude agents --json` (match by `name` or
   `cwd`; the transcript needs the full id, not the 8-hex short id), then
-  `dev-kit-sessions add --id <sessionId> --name "M: <feature>" --worktree <path> --task <file> [--parent <the Lead's own session id, if known>]`.
+  `dev-kit-sessions add --id <sessionId> --name "M: <feature>" --worktree <path> --task <file> --task-id <plan file or BACKLOG title> --reason new [--parent <the Lead's own session id, if known>]`
+  (`--reason fresh` for a fresh Manager of the same task, `owner` for a taken-over session).
   The registry, not the session list, is the Lead's source for which Manager it owns; the session list only adds state.
   Only `dev-kit-sessions` changes the registry, never a script or hand edit of `sessions.json` (it skips the tool's
   checks). When the tool refuses, change nothing and tell the owner in one line what it refused; `--predecessor` names
@@ -829,7 +830,7 @@ with `dev-kit-sessions state`) reports finished work, or the Lead received its F
 Why: on 2026-11-16 «M: Pult як плагін», started by Pult, finished and hung idle; the Lead only listed it
 and never offered it, so nobody closed it.
 
-On yes: `dev-kit-sessions add --id <sessionId> --name "<its name>" --worktree <path> --task <text> --owner`
+On yes: `dev-kit-sessions add --id <sessionId> --name "<its name>" --worktree <path> --task <text> --owner --reason owner`
 (full id from `claude agents --json`; `--worktree` is the session's `cwd` from that list, the main checkout
 for a session on main; `--task` holds the session's first owner message in short).
 The Lead sends the session no message, unless the owner asks for one (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the
@@ -886,7 +887,7 @@ Event lines:
   and the Lead's restart question, see "Message templates"). Recommend a fresh Manager in the same worktree,
   same name and flags, whose
   first prompt adds: "a previous Manager left unfinished work here; read `git status`, `git log main..` and
-  the task file first". Register it with `--predecessor <old id>`. For a taken-over owner session
+  the task file first". Register it with `--predecessor <old id> --reason fresh`. For a taken-over owner session
   `gone` only means it ended: run `end --id <id>`, no crash line.
 - `finished: <name> | <id>`: a taken-over owner session wrote «Роботу завершено» (a Manager never
   reports `finished`; its end is `gone` plus its "done" report). Do the
@@ -912,7 +913,7 @@ Event lines:
   limit stop, so the Lead finds its paused Manager sessions there after a «Restart the Lead». A paused Manager shows as `чекає`; a notice
   that stops no Manager gives the owner no text.
   From the weekly 90% notice until its reset notice (`ЛІМІТ: тижневий ліміт оновився`; unsure after a restart:
-  `spend-kit stats` shows the week's percent), before the Lead starts long work (a Manager with several steps or
+  the store's `limits` view shows the week's percent, `${CLAUDE_PLUGIN_ROOT}/records.md`), before the Lead starts long work (a Manager with several steps or
   helpers, or a retro run), it asks the owner through the queue: «Запустити «<name>» зараз? (ліміт <N>%, може
   зупинитись посередині)» with its `Рекомендую:` line, and starts it on «так» or after the reset. Small work, work the
   owner just told the Lead to start («роби», «запускай»), and a refresh or restart of a Manager already running start
@@ -992,7 +993,7 @@ line marked OVER, refresh that Manager.
    permission mode, with the command of "Start a Manager"; first prompt: `/continue-work-in-another-context load <file>`, then "once loaded,
    send the Lead «ВІДПОВІДЬ - picked up» by SendMessage".
 3. Only after the new Manager's «picked up» reaches the Lead, register it with `dev-kit-sessions add ...
-   --predecessor <old id>` (this ends the old record as `replaced`), then run `claude stop <old id>`.
+   --predecessor <old id> --reason fresh` (this ends the old record as `replaced`), then run `claude stop <old id>`.
 
 The handoff of a fresh bg Manager in an existing worktree goes in its first prompt
 (`plugins/dev-kit/claude-facts.md`, "A fresh background Manager in an existing worktree loads a handoff from its first prompt").
@@ -1038,7 +1039,8 @@ and archived a session while he was typing).
 
 After a merge, without asking the owner, run in the Bash tool (in PowerShell these extensionless plugin files open the
 Windows «Pick an app» window; `plugins/dev-kit/claude-facts.md`, "Plugin `bin` commands run only in the Bash tool")
-`dev-kit-sessions end --id <id>` (the short id works),
+`dev-kit-sessions end --id <id> --outcome accepted` (the short id works; the outcome only for a Manager's task: it is the
+store's record of how the task ended),
 `dev-kit-app stop --project <that Manager's worktree>` (releases the app lock if the Manager left the app running),
 `claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then removes each `link` row's junction without following
 it (`cmd /c rmdir "<worktree>\<path>"`, PowerShell tool, no `/s`; never `Remove-Item`, `rm -r` or
@@ -1048,7 +1050,8 @@ checkout (`Set-Location <main>` first if the PowerShell tool's folder is anywher
 or the folder stays behind locked), `git worktree remove <worktree>` and
 `git branch -d c/<slug>` (`plugins/dev-kit/claude-facts.md`, "`claude rm <id>` does not remove a worktree made by hand"). If `git worktree
 remove` refuses over untracked files, the Lead looks at them: nothing from the task, `--force`; otherwise it
-asks the owner. A Manager that ended without a merge gets `dev-kit-sessions end --id <id> --status stopped` (Bash tool),
+asks the owner. A Manager that ended without a merge gets `dev-kit-sessions end --id <id> --status stopped --outcome cancelled`
+(`--outcome redone` when the same task is started again from the beginning; Bash tool),
 then `claude stop <id>` (in this order, so no `gone` event reports it), and its worktree and branch stay.
 Why: 2026-11-24, L: Zhratva: «No session matching '<full id>'» was ignored, and the closed discussion stayed in the owner's app list («вона висить»).
 
@@ -1217,7 +1220,8 @@ four times in a minute while the owner was told to wait 12 minutes, and the Lead
 
 ## Retro of session problems
 
-Every project with a lead has its own retro (`rules-kit:retro`); no Lead runs a scan. rules-kit hooks only log each
+Every project with a lead has its own retro (`rules-kit:retro`); no Lead runs a scan: a question about sessions, wakes,
+spend, limits or problems goes to the store first (`${CLAUDE_PLUGIN_ROOT}/records.md`). rules-kit hooks only log each
 ending session's problems; the Lead starts and closes the retro on the `retro due` lines (event lines of "Wake-up", or
 the check of "When the Lead starts"; the reasons: the docstring of rules-kit's `scripts/retro.py`, "Due"). The retro
 session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.

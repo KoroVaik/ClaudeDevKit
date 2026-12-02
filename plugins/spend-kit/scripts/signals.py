@@ -11,7 +11,7 @@ helper's file the same way. `analyse_session` turns the trace of a main file and
     {"kind": "reask" | "mismatch" | "redone" | "dup_shared" | "dup_reread" | "dup_launch", "key": "<kind>|<id>",
      "stamp": datetime or None, "units": float, "count": 0 or 1, "detail": "text"}
 
-`key` is stable between two reads of a growing file, so a caller that keeps the keys it has taken counts an event once.
+(a `reask` also has `line`, the file line of the owner's message.) `key` is stable between two reads of a growing file, so a caller that keeps the keys it has taken counts an event once.
 
 Copies: the owner-message test is `parts.prompt_kind` of rules-kit, `cleaned` is `talk.cleaned`, REASK_STRONG is
 `packets.CORRECTION`'s pattern and REASK_SHORT is the same string rules-kit uses; keep equal (a test compares them)."""
@@ -444,7 +444,7 @@ def reask_events(trace, runs_by_call, reasks):
         end = owners[position + 1]["i"] if position + 1 < len(owners) else None
         units = span_units(trace, runs_by_call, owners[position]["i"], end, counted)
         events.append({"kind": "reask", "key": f"reask|{owners[position]['i']}", "stamp": owners[position]["stamp"],
-                       "units": units, "count": 1, "detail": kind})
+                       "line": owners[position]["line"], "units": units, "count": 1, "detail": kind})
     return events
 
 

@@ -381,6 +381,11 @@ then bill that key with no log line (`plugins/dev-kit/claude-facts.md`, "A headl
 Deny rules back this where the owner added them. Why: owner, 2026-11-21 (`docs/features/log-and-reconcile-api-spend.md` in the plugin
 repo): the API credit was spent unseen by one project's keys; every call is to be logged and reconciled weekly.
 
+## A question about records
+
+A question about sessions, wakes, spend, limits or problems (the owner's, the Lead's or your own) is answered from the store
+of records first, and a gap is recorded at once: `${CLAUDE_PLUGIN_ROOT}/records.md`.
+
 ## Stating the cost of work
 
 Work on the owner's subscription (sessions, subagents, `claude -p` on the subscription login) is not billed

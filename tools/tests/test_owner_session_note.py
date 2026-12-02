@@ -35,7 +35,7 @@ class OwnerSessionNoteTests(unittest.TestCase):
         git(self.repo, "commit", "-q", "--allow-empty", "-m", "i")
         self.worktree = tmp / "wt"
         git(self.repo, "worktree", "add", "-q", str(self.worktree), "-b", "side")
-        self.env = {**os.environ, "DEV_KIT_STATE_DIR": str(self.state)}
+        self.env = {**os.environ, "DEV_KIT_STATE_DIR": str(self.state), "RECORDS_DIR": str(self.state.parent / "records")}  # never the real store
         self.register(OWNER_ID, "Own idea", owner=True)
         self.register(LEAD_ID, "M: task", owner=False)
 

@@ -1,0 +1,27 @@
+# The store of records
+
+One store on this PC holds the records of all projects: sessions and their names, wakes, moves, limits, spend by project,
+task, helper, skill and tool, problems, task outcomes. Facts only, no texts. Any session reads it with one command in the
+Bash tool; the Pult hub runs it as `python -X utf8 {DEVKIT}/bin/dev-kit-records`.
+
+## Ask the store first
+
+A question about sessions, wakes, moves, spend, limits or problems is answered from the store, not by reading logs and
+transcripts or by writing a script:
+
+    dev-kit-records schema                 tables, views and an example query of each view
+    dev-kit-records sql "SELECT ..."       imports what is new, then answers; read-only; times are UTC
+
+Use a view when one fits (each has its example), else SQL over the tables; any filters combine in one query. A line
+`import problem: ...` above the answer means some records may be missing: say so. A question that needs the words of a
+conversation finds the place in the store (`files.path` with `pos`) and reads only those lines. What runs right now is
+live state, not the store's: `claude agents --json`, `dev-kit-sessions`.
+
+## A gap
+
+The store cannot answer: the same turn add one entry to the plugin repo's `BACKLOG.md` (`dev-kit:manager`, "A change to the
+plugins themselves"; `What:` the missing record, `Why:` what was asked), unless an entry for it exists, and
+`dev-kit-records problem --kind gap --key "gap:<missing record>" --detail "<missing record>"`. Then answer from what there
+is and say what is missing.
+Why: owner, 2026-12-02 (`docs/features/ask-one-store-of-records.md` of the plugin repo): «Поминен бути зручний механізм
+для отримання інфи, а не постійне збираня інфи по частинам».

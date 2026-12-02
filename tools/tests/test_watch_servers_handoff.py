@@ -118,7 +118,7 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
     def handoff(self, *words):
         out = subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project",
                               str(self.project), "handoff", *words],
-                             env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state)), check=True, capture_output=True,
+                             env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state), RECORDS_DIR=str(self.tmp / "records")), check=True, capture_output=True,
                              text=True, timeout=60)
         return out.stdout.strip()
 
@@ -190,7 +190,7 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
         self.assertEqual([], self.starts())
         asked = [line for line in log if " HANDOFF-ASKED " in line]
         self.assertEqual(1, len(asked), log)
-        self.assertTrue(asked[0].endswith(f" HANDOFF-ASKED {LEAD} {FILE} (owner active)"), asked)
+        self.assertTrue(asked[0].endswith(f" HANDOFF-ASKED {LEAD} {FILE} (owner active) [{SID}]"), asked)
         self.assertEqual(1, len([line for line in log if " HANDOFF-WAIT " in line]), log)
         self.assertTrue(any(f"WAKE {LEAD} " in line and "kinds=handoff" in line for line in log), log)
         self.assertTrue(self.marker_left())
@@ -387,7 +387,7 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
         self.run_watch(1)
         subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project",
                         str(self.project), "restart", "ready", "--version", "1.1.0"],
-                       env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state)), check=True, capture_output=True, timeout=60)
+                       env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state), RECORDS_DIR=str(self.tmp / "records")), check=True, capture_output=True, timeout=60)
         log = self.run_watch(2, "-ReadyWarnSec", "1")
         self.assertEqual([f"restart Name= Ready={LEAD}"], self.plain_restarts())
         self.assertTrue(any(f"RESTART-LEAD {LEAD} (dev-kit 1.0.0 -> 1.1.0, ready)" in line for line in log), log)
@@ -403,7 +403,7 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
         self.assertTrue(self.restart_file().get("clean"))
         subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project",
                         str(self.project), "restart", "ready", "--version", "1.1.0"],
-                       env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state)), check=True, capture_output=True, timeout=60)
+                       env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state), RECORDS_DIR=str(self.tmp / "records")), check=True, capture_output=True, timeout=60)
         self.handoff("save", "--file", FILE)
         log = self.run_watch(2, "-ReadyWarnSec", "1", "-CleanWaitSec", "0")
         self.assertEqual([], self.plain_restarts(), log)

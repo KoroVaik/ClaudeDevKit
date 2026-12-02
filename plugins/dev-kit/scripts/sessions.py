@@ -2,7 +2,8 @@
 full their context is.
 
     dev-kit-sessions add --id <id> --name <name> --worktree <path> --task <file or text> [--parent <id>] [--predecessor <id>] [--owner]
-    dev-kit-sessions end --id <id or 8+ char short id> [--status done|replaced|stopped]
+                         [--task-id <plan file or BACKLOG id>] [--reason new|fresh|retro|docs|owner|other]
+    dev-kit-sessions end --id <id or 8+ char short id> [--status done|replaced|stopped] [--outcome accepted|redone|cancelled [--task-id <id>]]
     dev-kit-sessions list
     dev-kit-sessions fill [--limit 0.33] [--window N] [--over-only]
     dev-kit-sessions others [--self <id>] [--json]
@@ -25,7 +26,21 @@ The registry is `sessions.json` in the project state folder (see dev_kit_state.p
 of one repository). Ids (`--id`, `--parent`, `--predecessor`, `--self`) and the registry's ids are trimmed of spaces and
 line ends (plugins/dev-kit/claude-facts.md, "`claude --bg` prints only a short id"). `add --predecessor` marks the replaced session `replaced`. `add --owner` marks a session the
 owner started and the lead took over (the record gets `"owner": true`; the UserPromptSubmit hook
-hooks/owner-session-note.py reads it). A session's transcript, wherever one is read by id: the `linkScanPath`
+hooks/owner-session-note.py reads it). `add --task-id` (the plan file or BACKLOG id of the task) and `--reason` (a code:
+new, fresh, retro, docs, owner, other; anything else exits 2) are stored in the record as `task_id` and `reason`; `--task`
+stays free text. `end --outcome accepted|redone|cancelled` also appends the Lead's live `outcome` record (and, when not
+accepted, the `problem` record `task_<outcome>`, as `dev-kit-records outcome`; the task id is `--task-id`, else the one
+`add` stored).
+
+Live records: the facts no file keeps are appended as one JSON line each to `live.jsonl` of the records store
+(scripts/records/events.py; folder env RECORDS_DIR, else ~/.claude/records; nothing in a throwaway run: env
+DEV_KIT_STATE_DIR set and no RECORDS_DIR). Kinds written here, source `sessions`: `registry` (every status change of
+sessions.json: `add` with the `replaced` predecessor, the predecessor's own change to `replaced`, `end`, `rekey` with
+`old_session`), `handoff` and `restart` (`save`, `go`, `request`, `ready`, `clear` of a marker that existed), `size_state`
+(`size --wakes`: the offset before and after, tokens, the turn starts and units, per session). No message text, no full
+command. A write that fails is ignored.
+
+A session's transcript, wherever one is read by id: the `linkScanPath`
 file of its background job (`<jobs>/*/state.json` whose `sessionId` or `resumeSessionId` is the id; jobs folder = env
 DEV_KIT_JOBS_DIR, else ~/.claude/jobs; the newest such file when several jobs match) when that file exists, since a
 `/clear` keeps the job and its `sessionId` but writes a new transcript file (plugins/dev-kit/claude-facts.md, "A resume
@@ -215,6 +230,7 @@ Exit code: 0 done (fill too, whatever the transcripts), 1 unknown or duplicate i
 request), 2 registry unreadable, 3 the session list could not be read.
 """
 import argparse
+import importlib.util
 import json
 import os
 import re
@@ -232,6 +248,8 @@ import session_titles  # noqa: E402  the new and the old session title prefixes
 import spend_client  # noqa: E402
 
 REGISTRY = "sessions.json"
+START_REASONS = ("new", "fresh", "retro", "docs", "owner", "other")  # why `add` started a session (the reason code)
+OUTCOMES = ("accepted", "redone", "cancelled")  # a task's outcome (`end --outcome`)
 RESTART = "restart.json"
 HANDOFF = "handoff.json"
 HANDOFF_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.md")  # a bare file name: the watcher puts it on a command line
@@ -290,6 +308,49 @@ def now():
 
 def registry_path(project, create=True):
     return dev_kit_state.project_state_dir(project, create) / REGISTRY
+
+
+_EVENTS = []
+
+
+def records_events():
+    """records/events.py of this plugin, loaded by its file path (no import name that another package could take), or
+    None when it cannot be loaded: a live record is never worth a failed command."""
+    if not _EVENTS:
+        module = None
+        try:
+            spec = importlib.util.spec_from_file_location("dev_kit_live_events", Path(__file__).resolve().parent / "records" / "events.py")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        except Exception:  # a broken or missing events.py
+            module = None
+        _EVENTS.append(module)
+    return _EVENTS[0]
+
+
+def live(kind, project=None, **fields):
+    """Append one live record (source `sessions`) to the store's live.jsonl; `project` is a path of the repository (the
+    record gets the main repository's folder name). Never raises, and does nothing in a throwaway run (events.live_path)."""
+    try:
+        events = records_events()
+        if events is None or events.live_path() is None:
+            return
+        main = dev_kit_state.main_checkout(project) if project else None
+        events.append(kind, source="sessions", project=main.name if main else None, **fields)
+    except Exception:
+        pass
+
+
+def live_outcome(session, outcome, project=None, name=None, task_id=None):
+    """The Lead's task outcome (records/events.py `outcome`): the `outcome` line and, when not accepted, the `problem` line."""
+    try:
+        events = records_events()
+        if events is None or events.live_path() is None:
+            return
+        main = dev_kit_state.main_checkout(project) if project else None
+        events.outcome(session, outcome, project=main.name if main else None, name=name, task_id=task_id)
+    except Exception:
+        pass
 
 
 def load(path):
@@ -434,8 +495,16 @@ def cmd_add(args, path, records):
         old.update(status="replaced", ended=now())
     records.append({"id": args.id, "name": args.name, "worktree": args.worktree, "task": args.task,
                     "parent": args.parent, "predecessor": old["id"] if args.predecessor else None, "status": "active",
-                    "started": now(), "ended": None, **({"owner": True} if args.owner else {})})
+                    "started": now(), "ended": None, **({"owner": True} if args.owner else {}),
+                    **({"task_id": args.task_id} if args.task_id else {}), **({"reason": args.reason} if args.reason else {})})
     save(path, records)
+    if args.predecessor:
+        live("registry", args.project, action="status", session=old["id"], name=old.get("name"), status="replaced",
+             replaced_by=args.id)
+    live("registry", args.project, action="add", session=args.id, name=args.name, status="active", worktree=args.worktree,
+         task=args.task[:120], task_id=args.task_id, reason=args.reason, parent=args.parent,
+         predecessor=old["id"] if args.predecessor else None, replaced=old["id"] if args.predecessor else None,
+         owner=True if args.owner else None)
     print(f"added {args.name} ({args.id})")
     return 0
 
@@ -447,6 +516,10 @@ def cmd_end(args, path, records):
         return 1
     record.update(status=args.status, ended=now())
     save(path, records)
+    live("registry", args.project, action="end", session=record["id"], name=record.get("name"), status=args.status,
+         task_id=record.get("task_id"), outcome=args.outcome)
+    if args.outcome:
+        live_outcome(record["id"], args.outcome, args.project, record.get("name"), args.task_id or record.get("task_id"))
     print(f"{args.status}: {record['name']} ({record['id']})")
     return 0
 
@@ -466,6 +539,8 @@ def cmd_rekey(args, path, records):
     old = record["id"]
     record["id"] = args.new
     save(path, records)
+    live("registry", args.project, action="rekey", session=args.new, name=record.get("name"), old_session=old,
+         status=record.get("status"))
     print(f"rekeyed: {record['name']} ({old} -> {args.new})")
     return 0
 
@@ -1258,6 +1333,7 @@ def cmd_restart(args, path, records):
             if args.clean:
                 data["clean"] = True
             save(target, data)
+            live("restart", args.project, action="request", version=args.version, clean=True if args.clean else None)
         print(f"asked {args.version}")
     elif args.restart_action == "ready":
         if args.version and (request is None or str(request["version"]) != args.version):
@@ -1267,6 +1343,8 @@ def cmd_restart(args, path, records):
             return 1
         request["ready"] = time.time()
         save(target, request)
+        live("restart", args.project, action="ready", version=str(request["version"]),
+             clean=True if request.get("clean") is True else None, session=os.environ.get("CLAUDE_CODE_SESSION_ID"))
         print(f"restart ready: {request['version']}")
     elif args.restart_action == "status":
         if request is None:
@@ -1280,6 +1358,7 @@ def cmd_restart(args, path, records):
     else:
         try:
             target.unlink()
+            live("restart", args.project, action="clear", version=str(request["version"]) if request else None)
         except FileNotFoundError:
             pass
         print("restart cleared")
@@ -1389,6 +1468,8 @@ def cmd_handoff(args, path, records):
         if args.go and not (saved and saved.get("go")):
             data["go_at"] = data["saved"]
         save(target, data)
+        live("handoff", args.project, action="save", session=args.session or os.environ.get("CLAUDE_CODE_SESSION_ID"),
+             marker_session=args.session or None, file=args.file, go=data["go"])
         print(f"handoff saved: {args.file}")
     elif args.handoff_action in ("go", "request"):
         if saved is None:
@@ -1398,12 +1479,15 @@ def cmd_handoff(args, path, records):
             saved["go"] = True
             saved["go_at"] = time.time()
             save(target, saved)
+            live("handoff", args.project, action="go", session=args.session or os.environ.get("CLAUDE_CODE_SESSION_ID"),
+                 marker_session=args.session or None, file=saved["file"])
             print(f"handoff go: {saved['file']}")
         elif saved.get("asked"):
             print(f"handoff already asked: {saved['file']}")
         else:
             saved["asked"] = time.time()
             save(target, saved)
+            live("handoff", args.project, action="request", session=args.session or None, file=saved["file"])
             print(f"handoff asked: {saved['file']}")
     elif args.handoff_action == "status":
         if saved is None:
@@ -1416,6 +1500,7 @@ def cmd_handoff(args, path, records):
     else:
         try:
             target.unlink()
+            live("handoff", args.project, action="clear", session=args.session or None, file=saved["file"] if saved else None)
         except FileNotFoundError:
             pass
         print("handoff cleared")
@@ -1687,6 +1772,10 @@ def cmd_size(args, path, records):
             saved[wanted] = end
             line += (f" | owner={counts['owner']} peer={counts['peer']} notify={counts['notify']}"
                      f" | units={round(units)}")
+            if end != offsets.get(wanted):  # the size-state history: no other file keeps it
+                live("size_state", session=wanted, offset_from=offsets.get(wanted), offset_to=end, tokens=tokens,
+                     window=window_for(model), model=model or None, owner=counts["owner"], peer=counts["peer"],
+                     notify=counts["notify"], units=round(units), first=True if offsets.get(wanted) is None else None)
         print(line)
     if args.wakes and saved != offsets:
         write_map(Path(args.wakes), saved)
@@ -1904,9 +1993,13 @@ def main(argv=None):
     add.add_argument("--parent")
     add.add_argument("--predecessor")
     add.add_argument("--owner", action="store_true", help="a session the owner started and the lead took over")
+    add.add_argument("--task-id", help="the plan file or BACKLOG id of the task (--task stays free text)")
+    add.add_argument("--reason", choices=START_REASONS, help="why the session was started")
     end = sub.add_parser("end")
     end.add_argument("--id", required=True)
     end.add_argument("--status", choices=["done", "replaced", "stopped"], default="done")
+    end.add_argument("--outcome", choices=OUTCOMES, help="the task's outcome: also appends the live outcome record")
+    end.add_argument("--task-id", help="the plan file or BACKLOG id of the task (default: the one `add` stored)")
     sub.add_parser("list")
     fill = sub.add_parser("fill")
     fill.add_argument("--limit", type=float, default=FILL_LIMIT)

@@ -40,6 +40,7 @@ that enforce them. `rules-kit` (the retro) reads this file; format: `plugins/rul
 | agents/overlap-checker.md | process | agent dev-kit:overlap-checker | |
 | agents/reviewer.md | process | agent dev-kit:reviewer | |
 | messages.md | process | | |
+| records.md | process | | |
 | slots.md | process | | |
 | migrations.md | process | | |
 | claude-facts.md | process | | |
@@ -54,6 +55,7 @@ that enforce them. `rules-kit` (the retro) reads this file; format: `plugins/rul
 | scripts/check_docs.py | technical | skill dev-kit:documentation, skill dev-kit:maintain-project-docs | |
 | scripts/check_tests.py | technical | skill dev-kit:test-change, skill dev-kit:prune-tests | |
 | scripts/*.py | technical | | |
+| scripts/records/* | technical | | |
 | bin/* | technical | | |
 
 ## Signs
@@ -71,3 +73,4 @@ that enforce them. `rules-kit` (the retro) reads this file; format: `plugins/rul
 | agents/** | word, sentence, new sign |
 | slots.md | word, sentence |
 | messages.md | word, sentence |
+| records.md | word, sentence |

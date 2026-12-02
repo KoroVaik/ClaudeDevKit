@@ -17,7 +17,8 @@ repo and the folders the brief or the profile names, never a drive root.
   read the needed functions, not whole folders. Use `git log` and `git show` for when and why a
   place changed.
 - For a failure with recorded evidence (logs, audit records, a failing test output), read the
-  records the brief points to, not guesses.
+  records the brief points to, not guesses. Sessions, wakes, spend, limits and problems: ask the store first (`records.md`
+  of the dev-kit plugin: `dev-kit-records schema`, then `sql`); read a log or transcript only at the place it points to.
 - Change nothing (except the helper note below and scratch scripts), do not run servers, tests or a
   browser, do not start agents. Bash is for git and reading only; a read-only script that a long
   command needs is written with Write to the job's tmp folder (`$CLAUDE_JOB_DIR/tmp`, as a `C:/` path)

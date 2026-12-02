@@ -18,6 +18,10 @@ it rose within the 5-hour window of the last line or a newer 5-hour window began
 Pult watcher's limit notices read it (`limit_notices.py notices`, docs/features/wind-down-at-weekly-limit.md). A
 reader of the weekly pace (the limit fit) skips `five_only` lines: their weekly per cent did not rise.
 
+A reading the log skips goes to the store of records as a live line of kind `usage_reading` (`record_events.py`: the
+same four numbers and `session`), unless it equals this session's last such line of the last LIVE_REPEAT_S seconds
+(looked up in the last LIVE_TAIL_BYTES of the live file).
+
 Log folder: env DEV_KIT_USAGE_LOG, else the spend-kit data folder `~/.claude/spend-kit` (`spend_dir.py`; a log still in
 `~/.claude/dev-kit` is copied there once, when the new one is missing). Parallel sessions may
 write at once: the last line is read from the end of the file and a new line is appended in one write. Without
@@ -31,6 +35,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # run as a file: its folder is on the path, this makes it sure
+import record_events  # noqa: E402
 import spend_dir  # noqa: E402
 
 USAGE_ENV = "DEV_KIT_USAGE_LOG"  # an override of the log folder, kept under its old name for the tests and old setups
@@ -38,6 +43,10 @@ LOG_NAME = "usage-log.jsonl"
 SAME_WINDOW_S = 3600  # reset times under this far apart are one weekly window
 TAIL_BYTES = 4096  # a log line is about 130 bytes; this holds the last few
 FIVE_LOG_FROM = 80  # a 5-hour reading alone is logged only from this per cent (the notices start at 90)
+LIVE_KIND = "usage_reading"
+LIVE_REPEAT_S = 60  # an equal skipped reading of one session is recorded once in this time
+LIVE_TAIL_BYTES = 16384
+READING = ("week_pct", "week_resets", "five_hour_pct", "five_hour_resets")
 
 
 def log_file():
@@ -98,6 +107,40 @@ def five_worth_logging(before, pct, resets):
     return resets > last_resets
 
 
+def recorded_lately(path, session, reading):
+    """Whether this session's last `usage_reading` in the tail of the live file is equal and under LIVE_REPEAT_S old."""
+    try:
+        with open(path, "rb") as handle:
+            handle.seek(max(0, handle.seek(0, os.SEEK_END) - LIVE_TAIL_BYTES))
+            data = handle.read()
+    except OSError:
+        return False
+    for raw in reversed(data.splitlines()):
+        if LIVE_KIND.encode() not in raw:
+            continue
+        try:
+            entry = json.loads(raw)
+        except ValueError:
+            continue  # a cut first line of the tail, or a damaged line
+        if not isinstance(entry, dict) or entry.get("kind") != LIVE_KIND or entry.get("session") != session:
+            continue
+        written = datetime.datetime.fromisoformat(entry["ts"].replace("Z", "+00:00"))
+        age = (datetime.datetime.now(datetime.timezone.utc) - written).total_seconds()
+        return age < LIVE_REPEAT_S and all(entry.get(name) == reading[name] for name in READING)
+    return False
+
+
+def record_skipped(session, row):
+    """Append a reading the log skips to the store of records (module doc); never raises."""
+    try:
+        path = record_events.live_path()
+        reading = {name: row[name] for name in READING}
+        if path is not None and not recorded_lately(path, session, reading):
+            record_events.append(LIVE_KIND, source="statusline", session=session, **reading)
+    except Exception:  # the status line must not fail for a record
+        pass
+
+
 def record(data):
     """Log the weekly reading of one status line JSON when it changed; return the weekly per cent or None."""
     limits = data.get("rate_limits") if isinstance(data, dict) else None
@@ -114,6 +157,7 @@ def record(data):
     row = {"ts": None, "week_pct": pct, "week_resets": resets, "five_hour_pct": five_pct, "five_hour_resets": five_resets}
     if not worth_logging(before, pct, resets):
         if not five_worth_logging(before, five_pct, five_resets):
+            record_skipped(data.get("session_id"), row)
             return pct
         row["five_only"] = True
     path.parent.mkdir(parents=True, exist_ok=True)

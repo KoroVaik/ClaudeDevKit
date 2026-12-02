@@ -1,0 +1,306 @@
+-- Ready views for the common questions (docs/features/ask-one-store-of-records.md). Read-only; ask them with
+-- `dev-kit-records sql "<SELECT ...>"`. Every view has a line `-- VIEW <name>: <what it answers>` and one ready query
+-- `-- example: ...`; `dev-kit-records schema` prints them, and a test runs every example.
+--
+-- Filters: project, session_id, name (the session's title) and ts (or day) are columns of every view that holds rows of
+-- one session or event. A view that adds rows up (problem_repeats, context_cost, spend_by_project) says so. The per-day
+-- views (spend_daily, spend_by_*) have a row per day, project, session and key, so any filter combination is a WHERE and a
+-- total is a SUM ... GROUP BY.
+--
+-- Units are spend-kit's weighted tokens (input 1, output 5, cache read 0.1, 5-minute write 1.25, 1-hour write 2, times
+-- 1.5 for Opus, 1/3 for Haiku). usd is the LIST price by plugins/spend-kit/api-prices.json: NULL for a model the file does
+-- not list, so a SUM of usd leaves such a model out (`priced` tells). A subscription is not billed that way: usd shows the
+-- weight of use, not an invoice.
+--
+-- Two columns name a project. `project` is the main repository of the message's working folder (the same name the log and
+-- the registry use). `repo` is spend-kit's name of the transcript folder (files.repo): the one `spend-kit stats` and
+-- `spend.collect` group by; a worktree counts to its repository in both, a folder outside ~/MyRepositories keeps the
+-- folder-like name. Compare to spend-kit by `repo`.
+--
+-- A helper's messages carry the parent session's id (session_id) and agent_id <> ''; a Lead's wake or a turn cost includes them.
+
+-- VIEW message_cost: one row per message (a message id once, no '<synthetic>') with its tokens, units and list-price usd
+-- example: SELECT day, project, model, COUNT(*) AS messages, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd FROM message_cost WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') GROUP BY day, project, model ORDER BY day DESC, units DESC LIMIT 20
+-- The usage columns are the FIRST row's usage of the message (spend-kit's rule). A message streamed in several rows (a
+-- helper's output grows with each row) is undercounted that way; `output_last`, `units_last`, `usd_last` use the LAST
+-- row's input, output and cache numbers (the cache split between 5 minutes and 1 hour taken from the first row): use them
+-- beside `units` to see the gap, not instead (only `units` equals spend-kit).
+CREATE VIEW message_cost AS
+SELECT x.file_id, x.message_id, x.ts, substr(x.ts, 1, 10) AS day, x.project, x.repo, x.session_id, x.name, x.task, x.agent_id,
+       x.helper, x.skill, x.model, x.model_asked, x.effort, x.priced,
+       x.input, x.output, x.cache_read, x.cache_write, x.cache_write_5m, x.cache_write_1h,
+       x.input + x.output + x.cache_read + x.cache_write AS tokens, x.output_last,
+       x.input * x.u_in + x.output * x.u_out + x.cache_read * x.u_cr + x.cache_write_5m * x.u_c5 + x.cache_write_1h * x.u_c1 AS units,
+       x.input_last * x.u_in + x.output_last * x.u_out + x.cache_read_last * x.u_cr + x.cache_write_last * x.u_cw AS units_last,
+       x.input * x.p_in + x.output * x.p_out + x.cache_read * x.p_cr + x.cache_write_5m * x.p_c5 + x.cache_write_1h * x.p_c1 AS usd,
+       x.input_last * x.p_in + x.output_last * x.p_out + x.cache_read_last * x.p_cr + x.cache_write_last * x.p_cw AS usd_last
+FROM (SELECT m.file_id, m.message_id, m.ts, m.project, f.repo, m.session_id, COALESCE(s.name, g.name) AS name, g.task, m.agent_id,
+             m.helper, m.skill, m.model, m.model_asked, m.effort, COALESCE(r.priced, 0) AS priced,
+             COALESCE(m.input, 0) AS input, COALESCE(m.output, 0) AS output, COALESCE(m.cache_read, 0) AS cache_read,
+             COALESCE(m.cache_write, 0) AS cache_write, COALESCE(m.cache_write_5m, 0) AS cache_write_5m,
+             COALESCE(m.cache_write_1h, 0) AS cache_write_1h, COALESCE(m.input_last, 0) AS input_last,
+             COALESCE(m.output_last, 0) AS output_last, COALESCE(m.cache_read_last, 0) AS cache_read_last,
+             COALESCE(m.cache_write_last, 0) AS cache_write_last,
+             r.u_in, r.u_out, r.u_cr, r.u_c5, r.u_c1,
+             CASE WHEN m.cache_write > 0 THEN (m.cache_write_5m * r.u_c5 + m.cache_write_1h * r.u_c1) / m.cache_write ELSE r.u_c5 END AS u_cw,
+             CASE WHEN r.above IS NOT NULL AND COALESCE(m.input, 0) + COALESCE(m.cache_read, 0) + COALESCE(m.cache_write, 0) > r.above
+                  THEN r.l_in ELSE r.p_in END AS p_in,
+             CASE WHEN r.above IS NOT NULL AND COALESCE(m.input, 0) + COALESCE(m.cache_read, 0) + COALESCE(m.cache_write, 0) > r.above
+                  THEN r.l_out ELSE r.p_out END AS p_out,
+             CASE WHEN r.above IS NOT NULL AND COALESCE(m.input, 0) + COALESCE(m.cache_read, 0) + COALESCE(m.cache_write, 0) > r.above
+                  THEN r.l_cr ELSE r.p_cr END AS p_cr,
+             CASE WHEN r.above IS NOT NULL AND COALESCE(m.input, 0) + COALESCE(m.cache_read, 0) + COALESCE(m.cache_write, 0) > r.above
+                  THEN r.l_c5 ELSE r.p_c5 END AS p_c5,
+             CASE WHEN r.above IS NOT NULL AND COALESCE(m.input, 0) + COALESCE(m.cache_read, 0) + COALESCE(m.cache_write, 0) > r.above
+                  THEN r.l_c1 ELSE r.p_c1 END AS p_c1,
+             CASE WHEN r.above IS NOT NULL AND COALESCE(m.input, 0) + COALESCE(m.cache_read, 0) + COALESCE(m.cache_write, 0) > r.above
+                  THEN (CASE WHEN m.cache_write > 0 THEN (m.cache_write_5m * r.l_c5 + m.cache_write_1h * r.l_c1) / m.cache_write ELSE r.l_c5 END)
+                  ELSE (CASE WHEN m.cache_write > 0 THEN (m.cache_write_5m * r.p_c5 + m.cache_write_1h * r.p_c1) / m.cache_write ELSE r.p_c5 END)
+             END AS p_cw
+      FROM messages m
+      LEFT JOIN files f ON f.id = m.file_id
+      LEFT JOIN sessions s ON s.session_id = m.session_id
+      LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task_id, ''), task)) AS task
+                 FROM registry GROUP BY session_id) g ON g.session_id = m.session_id
+      LEFT JOIN model_rates r ON r.model = m.model
+      WHERE m.dup = 0 AND m.model <> '<synthetic>') x;
+
+-- VIEW spend_daily: spend per day (UTC), project, session, helper type, model: tokens, units, usd
+-- example: SELECT day, project, helper, model, SUM(tokens) AS tokens, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd FROM spend_daily WHERE project = 'ClaudeDevKit' AND day >= date('now', '-7 day') AND helper = 'dev-kit:coder' GROUP BY day, project, helper, model ORDER BY day
+-- helper is NULL for the main session's own messages. task is the registry's plan or BACKLOG id of the session.
+CREATE VIEW spend_daily AS
+SELECT day, project, repo, session_id, name, task, helper, model, COUNT(*) AS messages, SUM(tokens) AS tokens,
+       SUM(units) AS units, SUM(usd) AS usd, SUM(units_last) AS units_last, SUM(usd_last) AS usd_last, MIN(priced) AS priced
+FROM message_cost GROUP BY day, project, repo, session_id, name, task, helper, model;
+
+-- VIEW spend_by_project: spend per day, project and repo (spend-kit's project name)
+-- example: SELECT repo, SUM(tokens) AS tokens, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd FROM spend_by_project WHERE day >= date('now', '-7 day') GROUP BY repo ORDER BY units DESC
+-- Use `repo` to compare with `spend-kit stats` / `spend.collect`.
+CREATE VIEW spend_by_project AS
+SELECT day, project, repo, COUNT(*) AS messages, SUM(tokens) AS tokens, SUM(units) AS units, SUM(usd) AS usd
+FROM message_cost GROUP BY day, project, repo;
+
+-- VIEW spend_by_task: spend of each task (the plan or BACKLOG id in the registry) per day, project and session
+-- example: SELECT task, COUNT(DISTINCT session_id) AS sessions, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd, MIN(first_ts) AS first_ts, MAX(last_ts) AS last_ts FROM spend_by_task WHERE task IS NOT NULL GROUP BY task ORDER BY units DESC LIMIT 20
+-- A task's helpers count to it (they carry the parent's session id). A session with no registry row has task NULL.
+CREATE VIEW spend_by_task AS
+SELECT day, project, repo, session_id, name, task, COUNT(*) AS messages, SUM(tokens) AS tokens, SUM(units) AS units,
+       SUM(usd) AS usd, MIN(ts) AS first_ts, MAX(ts) AS last_ts
+FROM message_cost GROUP BY day, project, repo, session_id, name, task;
+
+-- VIEW spend_by_helper: spend of each helper type per day, project and session (helpers only)
+-- example: SELECT helper, COUNT(DISTINCT agent_id) AS runs, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd FROM spend_by_helper WHERE day >= date('now', '-7 day') GROUP BY helper ORDER BY units DESC
+-- `runs` counts helper runs of the row; a total over rows adds runs of different days (a run is one row's unless it crosses midnight).
+CREATE VIEW spend_by_helper AS
+SELECT day, project, repo, session_id, name, task, helper, model, COUNT(DISTINCT agent_id) AS runs, COUNT(*) AS messages,
+       SUM(tokens) AS tokens, SUM(units) AS units, SUM(usd) AS usd
+FROM message_cost WHERE agent_id <> '' GROUP BY day, project, repo, session_id, name, task, helper, model;
+
+-- VIEW spend_by_skill: spend of the messages a skill is blamed for (attributionSkill) per day, project and session
+-- example: SELECT skill, SUM(messages) AS messages, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd FROM spend_by_skill WHERE day >= date('now', '-7 day') GROUP BY skill ORDER BY units DESC LIMIT 20
+CREATE VIEW spend_by_skill AS
+SELECT day, project, repo, session_id, name, task, skill, COUNT(*) AS messages, SUM(tokens) AS tokens, SUM(units) AS units, SUM(usd) AS usd
+FROM message_cost WHERE skill IS NOT NULL GROUP BY day, project, repo, session_id, name, task, skill;
+
+-- VIEW spend_by_tool: tool calls per day, project, session and tool: calls, errors, denials, result size, waiting time
+-- example: SELECT tool, SUM(calls) AS calls, SUM(errors) AS errors, SUM(result_chars) AS result_chars, SUM(est_result_tokens) AS est_result_tokens FROM spend_by_tool WHERE day >= date('now', '-7 day') GROUP BY tool ORDER BY result_chars DESC LIMIT 20
+-- There is no cost share per tool: a tool's result stays in the context and is read again by every later message, so any
+-- split of the messages' cost between tools would be a guess. est_result_tokens = result_chars / 4 (ESTIMATE of the
+-- context the results added); wait_s is the time between the call and its result.
+CREATE VIEW spend_by_tool AS
+SELECT substr(t.ts, 1, 10) AS day, t.project, t.session_id, s.name, t.tool, COUNT(*) AS calls, SUM(COALESCE(t.is_error, 0)) AS errors,
+       SUM(t.denial IS NOT NULL) AS denials, SUM(COALESCE(t.result_chars, 0)) AS result_chars,
+       SUM(COALESCE(t.result_chars, 0)) / 4 AS est_result_tokens,
+       ROUND(SUM((julianday(t.result_ts) - julianday(t.ts)) * 86400), 1) AS wait_s
+FROM tool_calls t LEFT JOIN sessions s ON s.session_id = t.session_id
+WHERE t.dup = 0 GROUP BY substr(t.ts, 1, 10), t.project, t.session_id, s.name, t.tool;
+
+-- VIEW session_overview: one row per session: names, project, registry status and task, parent, first and last time, cost, turns, wakes, compactions
+-- example: SELECT name, project, status, task, first_ts, last_ts, messages, ROUND(units / 1e6, 1) AS m_units, ROUND(usd, 2) AS usd, turns, wakes, compactions FROM session_overview WHERE project = 'ClaudeDevKit' ORDER BY last_ts DESC LIMIT 10
+-- names: every title the session had; name: the last one. turns: user turns that are not tool results (main session only;
+-- a wake's message is one); owner_turns: those typed by a human. units and usd include the session's helpers.
+CREATE VIEW session_overview AS
+SELECT s.session_id, s.name, (SELECT group_concat(n.name, ' | ') FROM (SELECT DISTINCT name FROM session_names WHERE session_id = s.session_id) n) AS names,
+       s.project, s.kind, s.entrypoint, g.status, g.task, g.reason, COALESCE(g.parent, s.parent_session) AS parent,
+       s.first_ts, s.last_ts, g.started, g.ended, c.messages, c.tokens, c.units, c.usd, t.turns, t.owner_turns,
+       COALESCE(w.wakes, 0) AS wakes, COALESCE(k.compactions, 0) AS compactions
+FROM sessions s
+LEFT JOIN (SELECT session_id, MAX(status) AS status, MAX(COALESCE(NULLIF(task_id, ''), task)) AS task, MAX(reason) AS reason,
+                  MAX(parent) AS parent, MIN(started) AS started, MAX(ended) AS ended FROM registry GROUP BY session_id) g
+       ON g.session_id = s.session_id
+LEFT JOIN (SELECT session_id, COUNT(*) AS messages, SUM(tokens) AS tokens, SUM(units) AS units, SUM(usd) AS usd
+           FROM message_cost GROUP BY session_id) c ON c.session_id = s.session_id
+LEFT JOIN (SELECT session_id, COUNT(*) AS turns, SUM(origin = 'human') AS owner_turns FROM turns
+           WHERE is_result = 0 AND dup = 0 AND agent_id = '' GROUP BY session_id) t ON t.session_id = s.session_id
+LEFT JOIN (SELECT session_id, COUNT(*) AS wakes FROM log_events WHERE kind = 'WAKE' GROUP BY session_id) w ON w.session_id = s.session_id
+LEFT JOIN (SELECT session_id, COUNT(*) AS compactions FROM system_records WHERE kind = 'compact_boundary' GROUP BY session_id) k
+       ON k.session_id = s.session_id;
+
+-- VIEW wakes: every wake of a session (a WAKE log line, or a turn the session's own scheduled wake-up started): who woke it, whether it was taken, and what the turn it started cost
+-- example: SELECT ts, name, cause, kinds, via, taken, from_name, from_kind, turn_units, ROUND(turn_usd, 2) AS turn_usd FROM wakes WHERE name = 'L: ClaudeDevKit' AND ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-1 day') AND ts < strftime('%Y-%m-%dT00:00:00Z', 'now') ORDER BY ts
+-- source: 'log' (a WAKE line of the watchdog) or 'schedule' (a turn with a wakeup_source: ScheduleWakeup or a loop). cause and
+-- kinds are the watchdog's (event: stale, handoff, restart, limitnote, ...; move; ping; limit; note); via is the sender
+-- of the send ('Pult' when Pult sent it). from_name / from_kind: the cross-session sender and its kind word in the turn
+-- the wake started (the first message-like turn of the session within 2 hours of the line; NULL when none is found).
+-- turn_units / turn_usd / turn_messages: messages of the session (its helpers' too) from that turn's start to the start of the
+-- next turn. The session of a log line is a guess when session_guess = 1 (resolved by name).
+CREATE VIEW wakes AS
+SELECT e.ts, e.source, e.wake_id, e.name, e.session_id, e.session_guess, e.project, e.cause, e.kinds,
+       (SELECT substr(l.detail, instr(l.detail, 'via ') + 4, instr(substr(l.detail, instr(l.detail, 'via ') + 4) || ' (', ' (') - 1)
+        FROM log_events l WHERE e.source = 'log' AND l.kind = 'WAKE-SENT' AND l.name = e.name AND substr(l.detail, 1, length(e.wake_id)) = e.wake_id
+          AND instr(l.detail, 'via ') > 0 LIMIT 1) AS via,
+       (SELECT COUNT(*) FROM log_events l WHERE e.source = 'log' AND l.kind = 'WAKE-SENT' AND l.name = e.name
+          AND substr(l.detail, 1, length(e.wake_id)) = e.wake_id) AS sends,
+       CASE WHEN e.source = 'schedule' THEN 1 ELSE EXISTS (SELECT 1 FROM log_events l WHERE l.kind = 'WAKE-TAKEN' AND l.name = e.name
+          AND substr(l.detail, 1, length(e.wake_id)) = e.wake_id) END AS taken,
+       (SELECT COUNT(*) FROM log_events l WHERE e.source = 'log' AND l.kind = 'WAKE-FAILED' AND l.name = e.name
+          AND substr(l.detail, 1, length(e.wake_id)) = e.wake_id) AS failures,
+       e.turn_ts,
+       (SELECT t.from_name FROM turns t WHERE t.session_id = e.session_id AND t.ts = e.turn_ts AND t.agent_id = '' AND t.is_result = 0 AND t.dup = 0 LIMIT 1) AS from_name,
+       (SELECT t.from_kind FROM turns t WHERE t.session_id = e.session_id AND t.ts = e.turn_ts AND t.agent_id = '' AND t.is_result = 0 AND t.dup = 0 LIMIT 1) AS from_kind,
+       (SELECT SUM(c.units) FROM message_cost c WHERE c.session_id = e.session_id AND c.ts >= e.turn_ts
+          AND (e.next_ts IS NULL OR c.ts < e.next_ts)) AS turn_units,
+       (SELECT SUM(c.usd) FROM message_cost c WHERE c.session_id = e.session_id AND c.ts >= e.turn_ts
+          AND (e.next_ts IS NULL OR c.ts < e.next_ts)) AS turn_usd,
+       (SELECT COUNT(*) FROM message_cost c WHERE c.session_id = e.session_id AND c.ts >= e.turn_ts
+          AND (e.next_ts IS NULL OR c.ts < e.next_ts)) AS turn_messages
+FROM (SELECT d.*, (SELECT MIN(t.ts) FROM turns t WHERE t.session_id = d.session_id AND t.agent_id = '' AND t.is_result = 0
+                     AND t.dup = 0 AND t.ts > d.turn_ts) AS next_ts
+      FROM (SELECT w.ts, 'log' AS source, substr(w.detail, 1, instr(w.detail || ' ', ' ') - 1) AS wake_id, w.name, w.session_id,
+                   w.session_guess, w.project,
+                   CASE WHEN instr(w.detail, 'cause=') > 0 THEN substr(substr(w.detail, instr(w.detail, 'cause=') + 6) || ' ', 1,
+                        instr(substr(w.detail, instr(w.detail, 'cause=') + 6) || ' ', ' ') - 1) END AS cause,
+                   CASE WHEN instr(w.detail, 'kinds=') > 0 THEN substr(substr(w.detail, instr(w.detail, 'kinds=') + 6) || ' ', 1,
+                        instr(substr(w.detail, instr(w.detail, 'kinds=') + 6) || ' ', ' ') - 1) END AS kinds,
+                   (SELECT MIN(t.ts) FROM turns t WHERE t.session_id = w.session_id AND t.agent_id = '' AND t.is_result = 0 AND t.dup = 0
+                      AND t.ts >= w.ts AND t.ts <= strftime('%Y-%m-%dT%H:%M:%SZ', w.ts, '+2 hours')
+                      AND (t.from_name IS NOT NULL OR t.origin = 'peer' OR t.turn_origin = 'peer')) AS turn_ts
+            FROM log_events w WHERE w.kind = 'WAKE'
+            UNION ALL
+            SELECT t.ts, 'schedule', NULL, s.name, t.session_id, NULL, t.project, t.wakeup_source, NULL, t.ts
+            FROM turns t LEFT JOIN sessions s ON s.session_id = t.session_id
+            WHERE t.wakeup_source IS NOT NULL AND t.dup = 0) d) e;
+
+-- VIEW moves: handoffs, moves to a fresh context and restarts of sessions, from the watchdog's log and the live records
+-- example: SELECT ts, source, kind, name, project, detail FROM moves WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') ORDER BY ts DESC LIMIT 30
+-- source 'log': a HANDOFF*, MOVE* or RESTART* line (detail: its rest, no free text); source 'live': a `handoff` or `restart`
+-- record of sessions.py (kind = '<record kind>:<action>').
+CREATE VIEW moves AS
+SELECT ts, 'log' AS source, kind, name, session_id, project, try, detail FROM log_events
+WHERE kind LIKE 'HANDOFF%' OR kind LIKE 'MOVE%' OR kind LIKE 'RESTART%'
+UNION ALL
+SELECT ts, 'live', kind || ':' || COALESCE(json_extract(data, '$.action'), ''), name, session_id, project, NULL, json_extract(data, '$.file')
+FROM live_events WHERE kind IN ('handoff', 'restart');
+
+-- VIEW limits: the account's limit readings with the local use between two readings and what it explains
+-- example: SELECT ts, week_pct, rise, ROUND(local_usd, 2) AS local_usd, ROUND(explained_pct, 2) AS explained_pct, unexplained FROM limits WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-2 day') ORDER BY ts
+-- rise: points the week's per cent gained since the previous reading of the same week. local_usd: list-price weight of the
+-- messages on this PC between the two readings. explained_pct = local_usd / 11 (ESTIMATE: about 11 USD of list price per
+-- weekly 1%, measured). unexplained = 1: the rise is far above what the local use explains (see usage.py); then a part came
+-- from use outside this PC or a run with no transcript.
+CREATE VIEW limits AS
+SELECT ts, source, week_pct, week_pct - prev_pct AS rise, five_hour_pct, strftime('%Y-%m-%dT%H:%M:%SZ', week_resets, 'unixepoch') AS week_resets_at,
+       prev_ts, local_tokens, local_usd, local_usd / 11.0 AS explained_pct, unexplained, five_only
+FROM (SELECT r.*, LAG(week_pct) OVER (PARTITION BY week_resets ORDER BY ts) AS prev_pct,
+             LAG(ts) OVER (PARTITION BY week_resets ORDER BY ts) AS prev_ts FROM usage_readings r WHERE week_pct IS NOT NULL);
+
+-- VIEW limit_rises: the readings where the weekly per cent rose, with the project that used the most in between
+-- example: SELECT ts, prev_ts, rise, ROUND(local_usd, 2) AS local_usd, unexplained, top_project FROM limit_rises WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') ORDER BY ts DESC
+-- top_project: the project with the most units of messages between prev_ts and ts (empty when no message in between).
+CREATE VIEW limit_rises AS
+SELECT ts, prev_ts, week_pct, rise, local_tokens, local_usd, explained_pct, unexplained,
+       (SELECT project FROM message_cost c WHERE c.ts > l.prev_ts AND c.ts <= l.ts GROUP BY project ORDER BY SUM(units) DESC LIMIT 1) AS top_project
+FROM limits l WHERE rise > 0;
+
+-- VIEW corrections: the owner's corrections and re-asks, and redone work (problems of kind reask, mismatch, redone, task_redone)
+-- example: SELECT ts, project, kind, place_kind, place, cost_units, status FROM corrections WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') ORDER BY ts DESC LIMIT 30
+CREATE VIEW corrections AS
+SELECT p.ts, p.project, p.session_id, s.name, p.task, p.kind, p.place_kind, p.place, p.cost_units, p.cost_usd, p.detail, p.cause, p.fix, p.status
+FROM problems p LEFT JOIN sessions s ON s.session_id = p.session_id
+WHERE p.kind IN ('reask', 'mismatch', 'redone', 'task_redone');
+
+-- VIEW api_spend: key-paid Claude API calls per day, project, key and model
+-- example: SELECT project, api_key_name, model, SUM(calls) AS calls, ROUND(SUM(cost_usd), 2) AS usd FROM api_spend WHERE day >= date('now', '-30 day') GROUP BY project, api_key_name, model ORDER BY usd DESC
+-- cost_usd: the logged cost, else the price file's. unpriced counts calls of a model with no price (their cost is missing from usd).
+CREATE VIEW api_spend AS
+SELECT substr(ts, 1, 10) AS day, project, api_key_name, model, COUNT(*) AS calls, SUM(batch) AS batch_calls, SUM(input) AS input,
+       SUM(output) AS output, SUM(cache_read) AS cache_read, SUM(cache_write_5m + cache_write_1h) AS cache_write,
+       SUM(cost_usd) AS cost_usd, SUM(cost_usd IS NULL) AS unpriced
+FROM api_calls GROUP BY substr(ts, 1, 10), project, api_key_name, model;
+
+-- VIEW problems_open: problems that wait for a cause or a fix (status new or known)
+-- example: SELECT kind, place_kind, place, COUNT(*) AS n, SUM(cost_units) AS cost_units FROM problems_open GROUP BY kind, place_kind, place ORDER BY n DESC LIMIT 20
+CREATE VIEW problems_open AS
+SELECT p.id, p.key, p.ts, p.kind, p.project, p.session_id, s.name, p.agent_id, p.task, p.place_kind, p.place, p.cost_units, p.cost_usd,
+       p.source, p.detail, p.reason, p.cause, p.fix, p.status, p.item
+FROM problems p LEFT JOIN sessions s ON s.session_id = p.session_id WHERE p.status IN ('new', 'known');
+
+-- VIEW problem_repeats: the same problem seen more than once: count by kind, place and cause (adds rows up: no project or ts filter; use `problems` for those)
+-- example: SELECT kind, place_kind, place, cause, n, sessions, days, cost_units FROM problem_repeats ORDER BY n DESC LIMIT 20
+-- n: rows; sessions and days: how many separate sessions and days they came from (a Lead and its helpers are one session);
+-- open: rows still new or known. Only groups with n > 1.
+CREATE VIEW problem_repeats AS
+SELECT kind, place_kind, place, COALESCE(cause, '') AS cause, COUNT(*) AS n, COUNT(DISTINCT session_id) AS sessions,
+       COUNT(DISTINCT substr(ts, 1, 10)) AS days, COUNT(DISTINCT project) AS projects, SUM(cost_units) AS cost_units,
+       SUM(cost_usd) AS cost_usd, MIN(ts) AS first_ts, MAX(ts) AS last_ts, SUM(status IN ('new', 'known')) AS open
+FROM problems GROUP BY kind, place_kind, place, COALESCE(cause, '') HAVING COUNT(*) > 1;
+
+-- VIEW task_results: how each closed task ended (accepted, redone, cancelled) with the cost of its session
+-- example: SELECT ts, project, name, task_id, outcome, attempts, ROUND(units / 1e6, 1) AS m_units, ROUND(usd, 2) AS usd FROM task_results ORDER BY ts DESC LIMIT 20
+-- attempts: how many outcomes the same task id has (a redone task has more than one). units / usd: the session's own spend.
+CREATE VIEW task_results AS
+SELECT o.ts, o.project, o.session_id, o.name, o.task_id, o.outcome, o.reason,
+       (SELECT COUNT(*) FROM task_outcomes q WHERE q.task_id = o.task_id) AS attempts,
+       (SELECT SUM(c.units) FROM message_cost c WHERE c.session_id = o.session_id) AS units,
+       (SELECT SUM(c.usd) FROM message_cost c WHERE c.session_id = o.session_id) AS usd
+FROM task_outcomes o;
+
+-- VIEW helper_runs: every helper run with the call that launched it, its cost, the model asked and the model used
+-- example: SELECT type, COUNT(*) AS runs, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd, SUM(model_asked <> model_used) AS other_model FROM helper_runs WHERE first_ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') GROUP BY type ORDER BY units DESC LIMIT 20
+-- launch_*: the Agent call in the parent session that started it. model_asked / effort_asked: the call's own choice (the
+-- helper's agent file may set one when the call set none: then the asked model is the one the run recorded). model_used:
+-- the model the call's result says it ran on, else the one most of its messages ran on. wall_s: first to last message.
+CREATE VIEW helper_runs AS
+SELECT h.agent_id, h.session_id, s.name, s.project, h.type, h.depth, h.first_ts, h.last_ts, h.finished,
+       ROUND((julianday(h.last_ts) - julianday(h.first_ts)) * 86400, 1) AS wall_s,
+       t.call_id AS launch_call, t.ts AS launch_ts, t.tool AS launch_tool, t.target AS launch_type,
+       COALESCE(json_extract(t.sub, '$.model'), h.model) AS model_asked, json_extract(t.sub, '$.effort') AS effort_asked,
+       COALESCE(t.resolved_model, c.model_used) AS model_used, h.request_shape, t.total_tokens AS reported_tokens, t.total_ms AS reported_ms,
+       c.messages, c.tokens, c.units, c.usd
+FROM helpers h
+LEFT JOIN sessions s ON s.session_id = h.session_id
+LEFT JOIN tool_calls t ON t.call_id = h.call_id AND t.session_id = h.session_id AND t.dup = 0
+LEFT JOIN (SELECT session_id, agent_id, COUNT(*) AS messages, SUM(tokens) AS tokens, SUM(units) AS units, SUM(usd) AS usd, MAX(model) AS model_used
+           FROM message_cost WHERE agent_id <> '' GROUP BY session_id, agent_id) c
+       ON c.session_id = h.session_id AND c.agent_id = h.agent_id;
+
+-- VIEW cold_cache: the cache that had to be written again (a miss reason, or a pause longer than the cache lives) with what it cost over a read
+-- example: SELECT substr(ts, 1, 10) AS day, json_extract(detail, '$.reason') AS reason, COUNT(*) AS n, SUM(cost_units) AS cost_units, ROUND(SUM(cost_usd), 2) AS usd FROM cold_cache WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') GROUP BY day, reason ORDER BY day DESC
+-- The rows are the `cold_cache` problems derive.py found (rule in its docstring); place_kind helper or session. detail
+-- holds reason (the miss reason, or 'pause'), gap_s, cache_write, cache_read.
+CREATE VIEW cold_cache AS
+SELECT p.ts, p.project, p.session_id, s.name, p.agent_id, p.place_kind, p.place, json_extract(p.detail, '$.reason') AS reason,
+       json_extract(p.detail, '$.gap_s') AS gap_s, json_extract(p.detail, '$.cache_write') AS cache_write,
+       json_extract(p.detail, '$.cache_read') AS cache_read, p.cost_units, p.cost_usd, p.status
+FROM problems p LEFT JOIN sessions s ON s.session_id = p.session_id WHERE p.kind = 'cold_cache';
+
+-- VIEW context_cost: what rules, skills, memory files and hooks loaded into contexts: loads and characters by kind and name
+-- example: SELECT kind, name, loads, sessions, avg_chars, est_tokens FROM context_cost ORDER BY chars DESC LIMIT 20
+-- est_tokens = chars / 4 per load (ESTIMATE). It is the size loaded, not the cost: a loaded text is read again from the
+-- cache by every later message. Rows are per project too (a rule file has one name in many projects).
+CREATE VIEW context_cost AS
+SELECT kind, name, project, COUNT(*) AS loads, COUNT(DISTINCT session_id) AS sessions, SUM(chars) AS chars,
+       SUM(chars) / COUNT(*) AS avg_chars, SUM(chars) / 4 AS est_tokens, MIN(ts) AS first_ts, MAX(ts) AS last_ts
+FROM context_loads GROUP BY kind, name, project;
+
+-- VIEW import_state: when the store was last filled, with its failures, and the files that failed
+-- example: SELECT item, ts, n, detail FROM import_state
+CREATE VIEW import_state AS
+SELECT 'last_import' AS item, started AS ts, rows AS n, errors AS detail FROM import_runs WHERE id = (SELECT MAX(id) FROM import_runs)
+UNION ALL
+SELECT 'file_error', imported_at, NULL, path || ': ' || error FROM files WHERE error IS NOT NULL
+UNION ALL
+SELECT 'files', MAX(imported_at), SUM(n), group_concat(kind || '=' || n, ' ') FROM
+  (SELECT kind, COUNT(*) AS n, MAX(imported_at) AS imported_at FROM files GROUP BY kind)
+UNION ALL
+SELECT 'derived', NULL, NULL, group_concat(name || '=' || value, ' ') FROM derive_state;

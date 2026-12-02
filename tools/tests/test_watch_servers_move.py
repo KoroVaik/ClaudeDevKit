@@ -85,7 +85,7 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
 
     def sessions(self, *words):
         out = subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project",
-                              str(self.project), *words], env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state)),
+                              str(self.project), *words], env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state), RECORDS_DIR=str(self.tmp / "records")),
                              check=True, capture_output=True, text=True, timeout=60)
         return out.stdout.strip()
 
@@ -134,7 +134,7 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
         self.assertEqual([], self.fake_calls(), "a running turn, helper or background shell is not a safe point")
         wait = self.lines(log, "HANDOFF-WAIT")
         self.assertEqual(1, len(wait), log)
-        self.assertTrue(wait[0].endswith(f" HANDOFF-WAIT {NAME} {FILE} (busy)"), wait)
+        self.assertTrue(wait[0].endswith(f" HANDOFF-WAIT {NAME} {FILE} (busy) [{TASK_SID}]"), wait)
         self.set_task("idle")
         log = self.run_watch(1, "-HandoffClearWaitSec", "10")
         self.assertEqual(4, len(self.fake_calls()), log)

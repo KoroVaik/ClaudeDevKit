@@ -331,6 +331,13 @@ are all outside the window, `-` when no sighting carries a cost. Spend rows: the
 then the most sightings; work rows: fixed first, then the most sightings; `-` where the sightings are 0. `report` exits
 2 with no `--out`, `--days` not above 0, or (without `--all`) no retro project.
 
+Problem records (docs/features/ask-one-store-of-records.md; `record_events.py`): what the scan, `parts`, `signals` and `add` find
+is also appended, one `problem` line each, to the store's live file, with names and numbers only. Keys: scan findings
+`<session or subagent file>|<kind>|<line>` (many calls: no line; a talk check adds its name), an owner correction
+`reask|<session>|<line>` (spend-kit gives the same message the same key), `script_candidate|<hash>`, `no_result|<mark>`,
+`<project>|<mark>` of `signals` (a spend sign adds what it is about), `<session or subagent file>|packet|<part start>`,
+`agent_report|<day>|<hash of the text>`. The lines of spend-kit are not written here: its own scan writes them.
+
 Findings and item files are read as UTF-8 with a BOM allowed and bad bytes replaced. `notes.md` holds what only a
 session can see; sessions append one line per case (the owner's global `docs/process-mistakes.md`):
 
@@ -341,6 +348,7 @@ Exit codes: 0 done, 2 bad arguments.
 import argparse
 import contextlib
 import datetime
+import hashlib
 import json
 import os
 import re
@@ -359,6 +367,7 @@ import packets  # noqa: E402  the parts with a sign and their packets for the pa
 import parts  # noqa: E402  a transcript split into parts by the skill, agent or hook at work
 import rules_dir  # noqa: E402  the data folder and the one-time copy from dev-kit's retro folder
 import session_titles  # noqa: E402  the new and the old session title prefixes
+import record_events  # noqa: E402  the problem lines for the store of records
 import record_signs  # noqa: E402  the weak code spot and spend sign records of `rules-kit signals` (not spend-kit's `signals`)
 import spend_client  # noqa: E402  runs the `spend-kit` command (token spend), no import of its code
 import subscriptions  # noqa: E402  the rule sets, their subscription files and who owns a file
@@ -450,6 +459,10 @@ URGENT_LINE = re.compile(r" \| token (spend|waste) \| ")
 CRITICAL_TOKEN = re.compile(r" \| token (?:spend|waste) \| .*critical")  # spend-kit: `critical (shown in Pult's status)`
 WEEKLY_SHARE = re.compile(r"([\d.]+)% of the weekly limit")  # the cost spend-kit puts into a finding's detail
 Project = namedtuple("Project", "root name folder")  # main checkout, its folder name, the retro folder name
+# One finding of a window: `lines` lay it to a part; `at` (its line, or None), `place` (a tool or hook event, or None) and
+# `note` (names and numbers only) are for the store of records, `detail` is for the retro's own files.
+Finding = namedtuple("Finding", "kind detail lines at place note")
+RECORD_SOURCE = "rules-kit"  # the `source` of the problem lines
 REPEAT_MIN = 3
 ERRORS_MIN = 3
 MANY_CALLS = 150
@@ -690,6 +703,12 @@ class Mapper:
         if cwd is None:
             del self.heads[key]  # look again at the next call: the lines may come
         return self.project_of_cwd(cwd)
+
+    def name_of_transcript(self, path):
+        """The main checkout's folder name of a transcript, a retro project or not; None when it has no `cwd`."""
+        self.project_of_transcript(path)
+        cwd = self.heads.get(str(path))
+        return self.root_of(cwd).name if cwd and cwd.strip() else None
 
 
 def plugin_project(mapper):
@@ -1001,9 +1020,13 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
     error_lines = []
     refusals = []  # (line, event, reason, command)
     slow = []
+    slow_lines = []  # the result line of each slow call
     pauses = []
+    pause_lines = []  # the line of the reply after each pause
     bash = set()
     app = Counter()  # (tool, failure text) -> times
+    app_lines = {}  # the same key -> the line of the first such failure
+    times = {}  # line -> its timestamp text
     version = None
     title = ""
     last_result_time = None
@@ -1029,6 +1052,7 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
         if kind not in ("assistant", "user"):
             continue
         stamp = parse_time(entry.get("timestamp"))
+        times[number] = entry.get("timestamp")
         message = entry.get("message") or {}
         content = message.get("content")
         fresh = not (since and stamp and stamp < since)
@@ -1041,6 +1065,7 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
                 gap = (stamp - last_result_time).total_seconds() / 60
                 if gap >= SLOW_MODEL_MIN:
                     pauses.append(gap)
+                    pause_lines.append(number)
             last_result_time = None
             for block in content:
                 if not isinstance(block, dict) or block.get("type") != "tool_use":
@@ -1083,10 +1108,12 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
                 text = app_error(name, block) if fresh else None  # a resumed session copies old lines: not again
                 if text:
                     app[(name, text)] += 1
+                    app_lines.setdefault((name, text), number)
                 if called and stamp and name not in WAITING_TOOLS:
                     minutes = (stamp - called).total_seconds() / 60
                     if minutes >= SLOW_CALL_MIN:
                         slow.append((name, minutes))
+                        slow_lines.append(number)
             last_result_time = stamp if got_result else None
     return {
         "title": title, "calls": len(calls), "repeats": repeats, "first_input": first_input, "errors": errors,
@@ -1094,6 +1121,7 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
         "first_line_of": first_line_of, "error_lines": error_lines, "refusals": refusals,
         "parts": parts.split(entries, hooks=hooks), "talk": talk.check_entries(entries, at_start),
         "owner": owner, "at_start": at_start,
+        "slow_lines": slow_lines, "pause_lines": pause_lines, "app_lines": app_lines, "times": times,
     }
 
 
@@ -1108,6 +1136,8 @@ def merge(a, b):
         "first_line_of": {**b["first_line_of"], **a["first_line_of"]}, "error_lines": a["error_lines"] + b["error_lines"],
         "refusals": a["refusals"] + b["refusals"], "parts": a["parts"] + b["parts"], "talk": a["talk"] + b["talk"],
         "owner": a["owner"] + b["owner"], "at_start": a["at_start"],
+        "slow_lines": a["slow_lines"] + b["slow_lines"], "pause_lines": a["pause_lines"] + b["pause_lines"],
+        "app_lines": {**b["app_lines"], **a["app_lines"]}, "times": {**b["times"], **a["times"]},
     }
 
 
@@ -1292,41 +1322,116 @@ def signals_command(directory=None, days=SIGNALS_DAYS, out=None):
             data[SIGNALS_SEEN] = {**seen, **{mark: today() for mark, _ in fresh}}
         data[SIGNALS_RUN] = now_utc().isoformat()  # `due` offers the next run DUE_DAYS after this one
         save_project(folder, data)
+    for mark, group in fresh:
+        record_signals(project.name, mark, group)
     print(f"added {len(lines)} record(s) to {path}" if path else "no new records", file=out)
     for line in lines:
         print(line, file=out)
     return 0
 
 
-def findings_of(result, with_lines=False):
-    """`(kind, detail)` of each finding of a window; with `with_lines`, `(kind, detail, lines)`: the lines that lay a
-    `repeated call`, `failed calls` or `hook refusal` to a part (empty for the other kinds)."""
+def finding_records(result):
+    """The `Finding`s of a window, in the order of `findings_of`."""
     found = []
     for key, count in result["repeats"].most_common():
         if count < REPEAT_MIN:
             break
         name, tool_input = result["first_input"][key]
-        found.append(("repeated call", f"{name} x{count}: {short(json.dumps(tool_input, ensure_ascii=False))}",
-                      [result["first_line_of"][key]] if key in result.get("first_line_of", {}) else []))
+        lines = [result["first_line_of"][key]] if key in result.get("first_line_of", {}) else []
+        found.append(Finding("repeated call", f"{name} x{count}: {short(json.dumps(tool_input, ensure_ascii=False))}", lines,
+                             lines[0] if lines else None, name, f"x{count}"))
     if result["errors"] >= ERRORS_MIN:
         tools = ", ".join(f"{name} x{count}" for name, count in result["error_tools"].most_common())
-        found.append(("failed calls", f"{result['errors']} ({tools})", list(result.get("error_lines", []))))
+        lines = list(result.get("error_lines", []))
+        detail = f"{result['errors']} ({tools})"
+        found.append(Finding("failed calls", detail, lines, lines[0] if lines else None,
+                             result["error_tools"].most_common(1)[0][0], detail))
     by_reason = defaultdict(list)
     for number, event, reason, _ in result.get("refusals", []):
         by_reason[(event, " ".join(reason.split())[:DETAIL_CHARS])].append(number)
     for (event, reason), numbers in by_reason.items():
         if len(numbers) >= HOOK_REFUSALS_MIN:
-            found.append(("hook refusal", f"{event} x{len(numbers)}: {short(reason)}", numbers))
+            found.append(Finding("hook refusal", f"{event} x{len(numbers)}: {short(reason)}", numbers, numbers[0], event,
+                                 f"x{len(numbers)}"))
     if result["calls"] >= MANY_CALLS:
-        found.append(("many calls", f"{result['calls']} tool calls", []))
-    for name, minutes in result["slow"]:
-        found.append(("slow call", f"{name} took {minutes:.0f} min", []))
+        detail = f"{result['calls']} tool calls"
+        found.append(Finding("many calls", detail, [], None, None, detail))
+    for (name, minutes), number in zip(result["slow"], result["slow_lines"]):
+        detail = f"{name} took {minutes:.0f} min"
+        found.append(Finding("slow call", detail, [], number, name, detail))
     if result["pauses"]:
         longest = max(result["pauses"])
-        found.append(("long pause", f"{len(result['pauses'])} pause(s) before the next reply, longest {longest:.0f} min", []))
+        detail = f"{len(result['pauses'])} pause(s) before the next reply, longest {longest:.0f} min"
+        found.append(Finding("long pause", detail, [], result["pause_lines"][result["pauses"].index(longest)], None, detail))
     for (name, text), count in result["app"].most_common():  # no threshold: one failure of the app is a fact
-        found.append((CLAUDE_APP_KIND, f"{name}{f' x{count}' if count > 1 else ''}: {text}", []))
-    return found if with_lines else [entry[:2] for entry in found]
+        times = f" x{count}" if count > 1 else ""
+        found.append(Finding(CLAUDE_APP_KIND, f"{name}{times}: {text}", [], result["app_lines"][(name, text)], name,
+                             f"x{count}"))
+    return found
+
+
+def findings_of(result, with_lines=False):
+    """`(kind, detail)` of each finding of a window; with `with_lines`, `(kind, detail, lines)`: the lines that lay a
+    `repeated call`, `failed calls` or `hook refusal` to a part (empty for the other kinds)."""
+    return [(found.kind, found.detail, found.lines)[:3 if with_lines else 2] for found in finding_records(result)]
+
+
+def record_finding(found, project, session, agent, times):
+    """The problem line of one `Finding` for the store of records (module doc, "Problem records")."""
+    kind = found.kind.replace(" ", "_")
+    key = f"{agent or session}|{kind}" + (f"|{found.at}" if found.at else "")
+    record_events.problem(kind, key, RECORD_SOURCE, ts=times.get(found.at), project=project, session=session,
+                          agent=agent.removeprefix("agent-") or None, place_kind="tool" if found.place else None,
+                          place=found.place, detail=found.note)
+
+
+def record_corrections(found, project, session, times):
+    """One problem line per re-ask, with the key spend-kit's scan gives to the same message."""
+    for number, _ in found:
+        record_events.problem("reask", f"reask|{session}|{number}", RECORD_SOURCE, ts=times.get(number),
+                              project=project, session=session)
+
+
+def record_talk(hits, ref, project, session, times):
+    """One problem line per reply that breaks one talk check (`ref`: where the rule stands)."""
+    for hit in hits:
+        record_events.problem("talk_check", f"{session}|talk_check|{hit['line']}|{hit['check']}", RECORD_SOURCE,
+                              ts=times.get(hit["line"]), project=project, session=session, place_kind="rule",
+                              place=f"{ref.set}: {ref.rel or ref.path} ({ref.section})", detail=hit["check"])
+
+
+def record_script_candidate(command, sessions, projects):
+    """The problem line of one Bash command run in several sessions; the command itself is only hashed into the key."""
+    record_events.problem("script_candidate", f"script_candidate|{text_hash(command)}", RECORD_SOURCE,
+                          project=next(iter(projects)) if len(projects) == 1 else None, place_kind="tool", place="Bash",
+                          detail=f"{sessions} sessions, {len(projects)} project(s)")
+
+
+def record_signals(project, mark, lines):
+    """The problem lines of one new record of `rules-kit signals`: a weak code spot, or each spend sign of the run."""
+    if mark.startswith("weak:"):
+        counted = re.search(r": (x\d+ bug-fix commits in [\d.]+ days)", lines[0])
+        record_events.problem("weak_code", f"{project}|{mark}", RECORD_SOURCE, project=project, place_kind="file",
+                              place=mark[len("weak:"):].rpartition("@")[0], detail=counted.group(1) if counted else None)
+        return
+    for line in lines:
+        detail = line.split(" | ", 3)[-1]
+        named = re.match(r"(?:biggest consumer: )?(helper|skill) (.+?)(?: costs more per run:|, [\d.]+% of)", detail)
+        what = re.split(r" costs more|:", detail, maxsplit=1)[0]
+        record_events.problem("spend_sign", f"{project}|{mark}|{what}", RECORD_SOURCE, project=project,
+                              place_kind=named.group(1) if named else None,
+                              place=named.group(2).partition(" · ")[0] if named else None, detail=detail)
+
+
+def record_packet(data, project, session, agent, number, stamp, signs):
+    """The problem line of one packet: its signs, and as its place the candidate sets."""
+    record_events.problem("packet", f"{agent or session}|packet|{number}", RECORD_SOURCE, ts=stamp, project=project,
+                          session=session, agent=agent.removeprefix("agent-") or None, place_kind="rule",
+                          place=", ".join(data["candidates"]) or None, detail=", ".join(signs))
+
+
+def text_hash(text):
+    return hashlib.sha1(text.encode("utf-8", "replace")).hexdigest()[:12]
 
 
 def spend_kit_findings(transcript=None):
@@ -1426,6 +1531,7 @@ def scan_locked(folder, days, force, out, transcript):
     known = state.setdefault("titles", {})  # a title is written once, often in an earlier scan's lines
     windows = {}  # (project, session, subagent type, run) -> counters; a subagent run (its file) counts alone, never summed
     homes = {}  # (project, session) -> the retro project of the transcripts read
+    names = {}  # the same key -> the project name of the problem records (any project, not only a retro one)
     mapper = Mapper()
     if transcript:
         main_file = Path(transcript)
@@ -1461,6 +1567,7 @@ def scan_locked(folder, days, force, out, transcript):
         line_counts[key] = base + len(lines)
         project, session, sub = session_label(path, root)
         homes[(project, session)] = owner
+        names[(project, session)] = mapper.name_of_transcript(path)
         result = analyse(lines, since, first_line=base + 1, at_start=offset == 0, hooks=hooks)
         if sub and result["parts"]:  # a subagent's file is a part of that agent
             agent = sub[len("subagent"):].strip() or "subagent"
@@ -1514,15 +1621,18 @@ def scan_locked(folder, days, force, out, transcript):
         else:
             route(project, session, line)
 
-    for (project, session, sub, _), result in windows.items():
+    for (project, session, sub, run), result in windows.items():
         if retro_session(project, session):
             continue
+        name = names[(project, session)]
         label = f"{titles[(project, session)]} ({session[:8]})" if (project, session) in titles else session
         if sub:
             label += " / " + sub
         home = homes[(project, session)]
         own = own_set(home) if home else None
-        for kind, detail, anchors in findings_of(result, with_lines=True):
+        for finding in finding_records(result):
+            record_finding(finding, name, session, run, result["times"])
+            kind, detail, anchors = finding[:3]
             line = f"- {project} | {label} | {kind} | {detail}"
             part = busiest(result["parts"], anchors) if kind in PART_FINDINGS else None
             if kind == CLAUDE_APP_KIND:
@@ -1538,6 +1648,7 @@ def scan_locked(folder, days, force, out, transcript):
             result, titles.get((project, session), "").strip().startswith(talk.STARTED_BY_SESSION))
         if found:
             route(project, session, f"- {project} | {label} | {REASK_SIGN} | {correction_detail(found)}")
+            record_corrections(found, name, session, result["times"])
         hits =[hit for hit in result["talk"] if not (
             hit["first_prompt"] and titles.get((project, session), "").startswith(talk.STARTED_BY_SESSION))]
         if hits and not sub:
@@ -1549,6 +1660,7 @@ def scan_locked(folder, days, force, out, transcript):
                     line = (f"- {project} | {label} | talk {check} | {ref.set}: {talk.ref_text(ref)}: x{len(found)}; "
                             f"L{found[0]['line']}: {short(found[0]['excerpt'])}")
                     route_to(project, session, line, ref.set)
+                    record_talk(found, ref, name, session, result["times"])
         for command in result["bash"]:
             commands[command].add((project, session))
     if not transcript:  # the same command in several sessions needs the sessions of all transcripts
@@ -1558,6 +1670,7 @@ def scan_locked(folder, days, force, out, transcript):
                 line = (f"- {len({p for p, _ in sessions})} project(s) | {len(sessions)} sessions | "
                         f"script candidate | {short(command)}")
                 out_lines.append(line)
+                record_script_candidate(command, len(sessions), {names[pair] for pair in sessions})
                 owners = {own_set(homes[pair]) for pair in sessions if homes[pair]}
                 if len(owners) == 1 and all(homes[pair] for pair in sessions):
                     routed[next(iter(owners))].append(line)
@@ -1572,9 +1685,12 @@ def scan_locked(folder, days, force, out, transcript):
     for home in checked.values():
         found = no_result_records(home)
         if found and record_no_result(home, found):
-            for _, line in found:
+            for mark, line in found:
                 out_lines.append(line)
                 routed[own_set(home)].append(line)
+                what, _, ended = mark.partition(":")
+                record_events.problem("no_result", f"no_result|{mark}", RECORD_SOURCE, project=home.name, session=ended,
+                                      detail=what)
     spend_lines, table = spend_kit_findings(transcript)
     for entry in spend_lines:  # the token findings (long session, opus coder, token spend and waste), see spend-kit
         if str(entry.get("title") or "").strip().startswith(SKIP_TITLES):
@@ -2005,6 +2121,7 @@ def add(text, sender=None, directory=None, out=None, set_name=None, packet=None,
     project that reviews the set."""
     out = out or sys.stdout
     registry = None
+    project = None
     data = None
     if packet:
         data = packets.load(packet)
@@ -2042,6 +2159,10 @@ def add(text, sender=None, directory=None, out=None, set_name=None, packet=None,
             print(f"added to {write_new(name, file_name + '.md', lines)}", file=out)
         if gap:
             print(f"sign gap recorded for {name}", file=out)
+    record_events.problem("agent_report", f"agent_report|{stamp.date().isoformat()}|{text_hash(' '.join(str(text).split()))}",
+                          RECORD_SOURCE, project=project.name if project else None,
+                          session=os.environ.get("CLAUDE_CODE_SESSION_ID") or None, place_kind="rule",
+                          place=", ".join(names), detail="critical" if critical else None)
     return 0
 
 
@@ -2102,6 +2223,11 @@ def parts_command(session=None, since=None, limit=PACKETS_MAX, out=None):
                 capped += not reasked
                 signs = [item["sign"] for item in data["general"]] + [
                     f"{set_name}: {sign}" for set_name, names in data["own_signs"].items() for sign in names]
+                first = min(marks.lines, default=marks.part.start)
+                stamp = next((entry.get("timestamp") for number, entry in found_entries if number >= first
+                              and entry.get("timestamp")), None)
+                record_packet(data, mapper.name_of_transcript(main), main.stem, path.stem if kind == "agent" else "",
+                              marks.part.start, stamp, signs)
                 print(f"{packet} | {part_label} | {marks.part.label()} lines {marks.part.start}-{marks.part.end} | "
                       f"signs: {', '.join(signs)} | sets: {', '.join(data['candidates'])}", file=out)
     print("parts: " + (", ".join(f"{kind} {count}" for kind, count in sorted(kinds.items())) or "none")

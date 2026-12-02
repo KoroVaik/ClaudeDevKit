@@ -202,7 +202,9 @@
 #   is delivered when `[EVT-<id>]` shows in the tail of the target's transcript (Find-Transcript: the linkScanPath of
 #   the session's job in <jobs>\*\state.json whose sessionId or resumeSessionId is the id, env DEV_KIT_JOBS_DIR or
 #   ~\.claude\jobs: a /clear keeps the job but writes a new file, whose id the session list then shows; else <projects>\*\<session id>.jsonl, env DEV_KIT_PROJECTS_DIR or ~\.claude\projects;
-#   sessions.py finds transcripts the same way): WAKE-TAKEN <target> <id> (<s> s), then the marks run. Not
+#   sessions.py finds transcripts the same way): WAKE-TAKEN <target> <id> (<s> s), then the marks run. Every WAKE* line (WAKE,
+#   WAKE-SENT, WAKE-FAILED, WAKE-TAKEN, WAKE-FALLBACK) ends with ` [<session id>]` of the session the message goes to (of the relay for a
+#   phone message) when it is known, and with nothing when it is not (the HANDOFF-ASKED and HANDOFF-WAIT lines below the same). Not
 #   seen within $WakeConfirmSec s: sent again, at most $WakeMaxTries times; a target not live sends nothing.
 #   After that, or after $WakeDownSec s not live: WAKE-FALLBACK, and the event lines go to the phone (a lead's:
 #   «<lead> не взяв повідомлення» or «<lead> не на зв'язку»; Pult's: «Pult не піднявся - запусти його на
@@ -228,13 +230,13 @@
 #     `sessions.py quiet` says quiet; Get-LeadActivity) and no message was sent to it for $HandoffWakeQuietSec s
 #     (wake-state.json LastWake: a just-sent message is not handled yet). Busy or just woken: it waits. Not quiet for
 #     another reason (a task working, owner active, open question, no transcript): a lead woken by message is asked
-#     once (`sessions.py handoff request`; HANDOFF-ASKED <name> <file> (<reason>) when newly asked; the `handoff` event
+#     once (`sessions.py handoff request`; HANDOFF-ASKED <name> <file> (<reason>) [<session id>] when newly asked; the `handoff` event
 #     of the wakes then reaches it as `handoff requested: <file>`): it brings its step to a safe point, writes its
 #     30-second warning into its chat and runs `handoff go`. While the owner keeps writing, the move waits.
 #   - `go` (the lead after its warning, or on the owner's word): moved once the lead is idle and $ReadyWarnSec s have
 #     passed since the go (the rest is waited out inside the round); the message quiet does not apply and a go never
 #     expires.
-#   Not moved yet: HANDOFF-WAIT <name> <file> (<reason: the why above>) once per marker. To move: the hard-ban gate is checked first (resume-lib.ps1
+#   Not moved yet: HANDOFF-WAIT <name> <file> (<reason: the why above>) [<session id>] once per marker. To move: the hard-ban gate is checked first (resume-lib.ps1
 #   Get-LeadPermissionMode; a lead that could not be started again is not stopped: NO-BANS as for a restart), then the
 #   session list is read again right before the stop (a local copy; the lead must still be live with the same short id,
 #   the job's, which stays while the sessionId the list shows changes with each move, and pass the same check), then
@@ -263,7 +265,7 @@
 #   leads; not with -Once, not on hold or during a full start). Read under the registry id and under the id the list
 #   shows (Get-TaskMarker; sessions.py runs for the record's worktree). Moved when the list shows it idle: `go` at once
 #   (no 30-second warning, nobody talks to it), `saved` unless a message was sent to it less than $HandoffWakeQuietSec s
-#   ago; else HANDOFF-WAIT <name> <file> (<busy | just woken>) once per marker. Then, the lead's way (the session list is
+#   ago; else HANDOFF-WAIT <name> <file> (<busy | just woken>) [<session id>] once per marker. Then, the lead's way (the session list is
 #   read again right before the stop: the same short id, still idle): `claude stop <short id>` and the wait
 #   (Wait-HandoffStopped, bounded by $HandoffStopWaitSec), `claude --bg --resume <job id> -- /clear`, a wait up to
 #   $HandoffClearWaitSec s until that turn ended (Test-ClearEnded), stop and wait again, `claude --bg --resume <job id> --
@@ -279,8 +281,22 @@
 #   folder is the session's) gets the event line `move failed: <session name> | <handoff file>` like its other event
 #   lines (Write-MoveFailed), so it starts a fresh session from that handoff; the marker stays and is not tried again for that marker until the watcher restarts (in memory,
 #   key registry id and file). A lead's move needs no change: it answers the move ask with `handoff save --go`.
+# - Live records (plans/logging-db.md, points 4 and 9; records-lib.ps1 Write-Record: one JSON line each, appended to
+#   <records folder>\live.jsonl: env RECORDS_DIR, else ~\.claude\records; nothing in a test run, i.e. with its own
+#   -StateDir or -DevKitStateDir and no RECORDS_DIR): kinds wake_state (a change of wake-state.json: per target, only the
+#   changed keys), wake_pending (a wake message added, merged, dropped or turned into a phone push, with why), agent_state
+#   and agent_id_flip (the round's `claude agents --json --all` against the last one: a session appeared, went, changed
+#   its state or alive flag; the sessionId of one job changed), decision (a choice no log line explains: a wait, a skip, a
+#   hold; the same reason of one target and decision is written once, a flipping wait at most once per
+#   $DecisionGapSec s; a code in `reason`, the numbers in other keys), send_usage (send-lib.ps1: the cost and usage of
+#   each one-shot send, never its text). sessions.py writes registry, handoff, restart and size_state the same way.
+#   The import: at the end of a round (not with -Once, after the wake pass, so a wake is never held up) `python -I -X utf8
+#   <DevKitDir>\scripts\records\records.py import --quiet --max-seconds 40` (Invoke-Bounded, stopped after
+#   -RecordsImportWaitSec s, 60): at most every -RecordsImportSec s (300), but every round while servers.log is within 10%
+#   of its 1 MB rotation, so a rotation loses no line. No script there, or a test run with no RECORDS_DIR: nothing. A
+#   failure is a WARN once and never breaks the round.
 # - Its own code: it takes a fingerprint (SHA-256) of this script and the scripts it dot-sources
-#   (plugin-versions.ps1, resume-lib.ps1) at start. When the fingerprint differs and was the same in the previous round
+#   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1) at start. When the fingerprint differs and was the same in the previous round
 #   (the file is stable, not in the middle of a git merge), the new files are parse-checked: with a parse
 #   error WATCH-RESTART-SKIPPED <reason> is logged once (it tries again only when the fingerprint changes
 #   again); otherwise WATCH-RESTART <old pult version> -> <new> (pult plugin.json; version+short hash when
@@ -318,8 +334,10 @@
 # for tests). -TaskResumeWaitSec: the longest one `claude --bg --resume` of a task session move may take (default 120);
 # -TaskComeBackWaitSec: how long a task session resumed with its load prompt may take to show in the session list again
 # (default 30; both for tests).
+# -RecordsImportSec: the time between the imports of the records store (default 300); -RecordsImportWaitSec: the longest one
+# may take (default 60; both for tests).
 # -DevKitDir: the dev-kit plugin folder (default: ..\..\dev-kit next to this plugin); it holds
-# .claude-plugin\plugin.json (the installed version) and scripts\sessions.py.
+# .claude-plugin\plugin.json (the installed version), scripts\sessions.py and scripts\records\records.py.
 # -SpendKitDir: the spend-kit plugin folder (default: ..\..\spend-kit next to this plugin); it holds
 # scripts\limit_notices.py, which the limit notices run.
 # -RulesKitDir: the rules-kit plugin folder (default: ..\..\rules-kit); it holds scripts\retro.py (`rules-kit`), which the
@@ -334,14 +352,17 @@ param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 
     [int]$WakeConfirmSec = 120, [int]$WakeCooldownSec = 120, [int]$WakeDownSec = 600, [int]$HandoffStopWaitSec = 60,
     [int]$ReadyWarnSec = 30, [int]$HandoffClearWaitSec = 120, [int]$HealWaitSec = 300, [int]$LeadRestartWaitSec = 600,
     [int]$HandoffMoveWaitSec = 600, [int]$LimitGraceSec = 180, [int]$LimitRetrySec = 900, [int]$CleanWaitSec = 600,
-    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30)
+    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60)
 
+# A run with its own state folder is a test: its live records go nowhere unless env RECORDS_DIR says (records-lib.ps1).
+$RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.ContainsKey('DevKitStateDir')
 . (Join-Path $PSScriptRoot 'plugin-versions.ps1')
 . (Join-Path $PSScriptRoot 'resume-lib.ps1')  # Get-SessionProcessIds, Get-JobState, Get-LeadPermissionMode, $HandoffNamePattern
+. (Join-Path $PSScriptRoot 'records-lib.ps1')  # Write-Record, Test-RecordsOn
 . (Join-Path $PSScriptRoot 'send-lib.ps1')  # Get-CleanLine, New-WakeId, Send-Wake
 $scriptParams = @{} + $PSBoundParameters  # what the new copy gets on a WATCH-RESTART
 $CodeFiles = @($PSCommandPath, (Join-Path $PSScriptRoot 'plugin-versions.ps1'), (Join-Path $PSScriptRoot 'resume-lib.ps1'),
-    (Join-Path $PSScriptRoot 'send-lib.ps1'))  # this script and what it dot-sources
+    (Join-Path $PSScriptRoot 'records-lib.ps1'), (Join-Path $PSScriptRoot 'send-lib.ps1'))  # this script and what it dot-sources
 
 if (-not $DaemonLog) { $DaemonLog = Join-Path $env:USERPROFILE '.claude\daemon.log' }
 if (-not $DevKitDir) { $DevKitDir = Join-Path $PSScriptRoot '..\..\dev-kit' }
@@ -374,6 +395,8 @@ $SizePushShare = 0.7       # a conversation at this share of its window gets one
 $SizeLogMin = 10           # minutes between the SIZE lines
 $LimitNoticeSec = 300      # the limit notices script is called at least this often (its `back` lines are time based)
 $RetroMarkWaitSec = 60     # the longest one `rules-kit due --mark` call may take
+$DecisionGapSec = 600      # a wait that flips with every turn (Write-Decision -Gap) is written at most this often per target
+$RecordsLogShare = 0.9     # the import runs every round while servers.log is at this share of its rotation size or more
 $PingLine = 'PING keep-warm: run dev-kit-sessions fill for your Manager sessions and dev-kit-sessions fill --self for yourself, then answer with your standard status only.'
 # A session idle this long is asked to move to a fresh context before its one-hour prompt cache expires (plugins/dev-kit/
 # claude-facts.md, "A main session's prompt cache lives about one hour"). The ask starts at 50-51 minutes (the round is
@@ -426,6 +449,87 @@ function Get-Agents([switch]$All) {
 # Logs "WARN <text>" unless the same text was the last one logged for $Key (a failure repeated every round).
 function Write-WarnOnce([string]$Key, [string]$Text) {
     if ($warnedOnce[$Key] -cne $Text) { Write-Log "WARN $Text"; $warnedOnce[$Key] = $Text }
+}
+
+# ` [<id>]` for the end of a WAKE*, HANDOFF-ASKED or HANDOFF-WAIT line: the session id when it is known, else nothing.
+function Get-IdSuffix([string]$Id) { if ($Id) { return " [$Id]" } else { return '' } }
+
+# One live record of kind decision (records-lib.ps1) for a choice of the watcher that no log line explains: a wait, a skip,
+# a hold, or what was done instead. $Reason is a short code (never a number: counts and times go into $Extra); the same
+# reason for the same $MemoKey (default target and decision) is written once, a new one when it comes. $Gap: a new reason
+# within that many seconds of the key's last row is not written yet (looked at again next round), for waits that flip with
+# every turn of a session. Never throws.
+function Write-Decision([string]$Target, [string]$Decision, [string]$Reason, [string]$Session = '', [hashtable]$Extra = @{}, [string]$MemoKey = '', [int]$Gap = 0) {
+    try {
+        if (-not (Test-RecordsOn)) { return }
+        $k = if ($MemoKey) { $MemoKey } else { "$Target|$Decision" }
+        $m = $decisionMemo[$k]
+        if ($m -and $m.Reason -ceq $Reason) { return }
+        if ($m -and $Gap -gt 0 -and (Get-Age $m.At) -lt $Gap) { return }
+        if ($decisionMemo.Count -gt 3000) { $decisionMemo.Clear() }
+        $decisionMemo[$k] = @{ Reason = $Reason; At = (Get-Now) }
+        $f = @{} + $Extra
+        $f.source = 'pult-watcher'; $f.name = $Target; $f.session = $Session; $f.reason = $Reason; $f.decision = $Decision
+        Write-Record 'decision' $f
+    } catch { }
+}
+
+# The live records of the session list $List (the round's read, or the read after a handoff or task move) against the last
+# one: kind agent_state (action appeared | gone | changed: a session or job came, went, or changed its state, its alive flag
+# (a pid) or its sessionId; at the first list only the live ones, action seen) and kind agent_id_flip (the sessionId of the
+# same job changed: old_session, session). A job is its short id. The first list is the baseline. Never throws; an
+# unreadable list ($null) changes nothing.
+function Write-AgentRecords($List) {
+    try {
+        if ($null -eq $List -or -not (Test-RecordsOn)) { return }
+        $cur = @{}
+        foreach ($a in @($List)) {
+            if (-not $a) { continue }
+            $key = if ($a.id) { [string]$a.id } else { [string]$a.sessionId }
+            if (-not $key) { continue }
+            $cur[$key] = @{ Name = [string]$a.name; SessionId = [string]$a.sessionId; State = [string]$a.state; Alive = [bool]$a.pid
+                Kind = [string]$a.kind; Status = [string]$a.status; Cwd = [string]$a.cwd }
+        }
+        $old = $script:agentsPrev
+        $script:agentsPrev = $cur
+        $write = {
+            param($Action, $Key, $N, $O)
+            $f = @{ source = 'pult-watcher'; action = $Action; name = $N.Name; session = $N.SessionId; job = $Key; state = $N.State
+                alive = $N.Alive; agent_kind = $N.Kind; status = $N.Status; cwd = $N.Cwd }
+            if ($O) { $f.old_state = $O.State; $f.old_alive = $O.Alive }
+            Write-Record 'agent_state' $f
+        }
+        if ($null -eq $old) {
+            foreach ($key in $cur.Keys) { if ($cur[$key].Alive) { & $write 'seen' $key $cur[$key] $null } }
+            return
+        }
+        foreach ($key in $cur.Keys) {
+            $n = $cur[$key]; $o = $old[$key]
+            if (-not $o) { & $write 'appeared' $key $n $null; continue }
+            if ($o.SessionId -cne $n.SessionId -and $o.SessionId -and $n.SessionId) {
+                Write-Record 'agent_id_flip' @{ source = 'pult-watcher'; name = $n.Name; session = $n.SessionId; old_session = $o.SessionId; job = $key
+                    agent_kind = $n.Kind; cwd = $n.Cwd }
+            }
+            if ($o.State -cne $n.State -or $o.Alive -ne $n.Alive -or $o.SessionId -cne $n.SessionId) { & $write 'changed' $key $n $o }
+        }
+        foreach ($key in $old.Keys) { if (-not $cur.ContainsKey($key)) { & $write 'gone' $key $old[$key] $null } }
+    } catch { }
+}
+
+# The records import (see the header): `records.py import --quiet --max-seconds 40` bounded by -RecordsImportWaitSec, at most
+# every -RecordsImportSec s, but every round while servers.log is within 10% of its rotation size (so a rotation loses no
+# line). No script, or a test run with no RECORDS_DIR (Test-RecordsOn): nothing. A failure is a WARN once; the caller
+# catches everything else.
+function Invoke-RecordsImport {
+    $py = Join-Path $DevKitDir 'scripts\records\records.py'
+    if (-not (Test-Path -LiteralPath $py) -or -not (Test-RecordsOn)) { return }
+    $nearRotation = (Test-Path -LiteralPath $log) -and ((Get-Item -LiteralPath $log).Length -ge $RecordsLogShare * 1MB)
+    if (-not $nearRotation -and (Get-Age $script:lastRecordsImport) -lt $RecordsImportSec) { return }
+    $script:lastRecordsImport = Get-Now
+    $r = Invoke-Bounded 'python' @('-I', '-X', 'utf8', $py, 'import', '--quiet', '--max-seconds', '40') $RecordsImportWaitSec
+    if ($r.TimedOut) { Write-WarnOnce 'records import' "records import timed out after $RecordsImportWaitSec s, stopped"; return }
+    if ($r.Code -ne 0) { Write-WarnOnce 'records import' ("records import failed (exit {0}): {1}" -f $r.Code, (Get-CleanLine $r.Out 300)); return }
+    $warnedOnce.Remove('records import')
 }
 
 # Logs a critical line (GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED); the wake pass of the round sends it to Pult.
@@ -657,20 +761,25 @@ function Invoke-TaskHeal {
             $live = $entries | Where-Object { $_.pid -and $_.sessionId } | Select-Object -First 1
             if ($live) { $liveSessions[[string]$live.sessionId] = [string]$r.name }
             if ($entries | Where-Object { $_.pid }) {  # alive
-                $taskClosed.Remove($wid); $taskGaveUp.Remove($wid); continue
+                $taskClosed.Remove($wid); $taskGaveUp.Remove($wid); $decisionMemo.Remove("$($r.name)|heal_task|$wid"); continue
             }
+            $hk = "$($r.name)|heal_task|$wid"
             $shortId = ($entries | Where-Object { $_.id } | Select-Object -First 1).id
             if (-not $shortId -and $wid.Length -ge 8) { $shortId = $wid.Substring(0, 8) }
             $shortId = [string]$shortId
             # Stopped is also what a deliberate `claude stop` leaves: closed only if the daemon log shows a retire.
             $retiredByClaude = $retired.ContainsKey($shortId) -and $retired[$shortId] -gt [int]$spawned[$shortId]
             if ($entries.Count -eq 0 -or ($states -contains 'stopped' -and -not $retiredByClaude)) {
+                Write-Decision $r.name 'heal_task' $(if ($entries.Count -eq 0) { 'not_listed' } else { 'stopped_on_purpose' }) $wid -MemoKey $hk -Gap $DecisionGapSec
                 $taskClosed.Remove($wid); continue  # not in the list, or stopped on purpose: not ours to bring back
             }
-            if ($onHold -or $Once) { $taskClosed[$wid] = 0; continue }
+            if ($onHold -or $Once) { if (-not $Once) { Write-Decision $r.name 'heal_task' 'hold' $wid -MemoKey $hk }; $taskClosed[$wid] = 0; continue }
             $taskClosed[$wid] = [int]$taskClosed[$wid] + 1
-            if ($taskClosed[$wid] -lt 2 -or $taskGaveUp[$wid]) { continue }
-            if (Test-Path -LiteralPath $hold) { continue }  # a stop began during this round
+            if ($taskClosed[$wid] -lt 2 -or $taskGaveUp[$wid]) {
+                Write-Decision $r.name 'heal_task' $(if ($taskGaveUp[$wid]) { 'gave_up' } else { 'waiting_second_round' }) $wid -MemoKey $hk -Extra @{ rounds = $taskClosed[$wid] }
+                continue
+            }
+            if (Test-Path -LiteralPath $hold) { Write-Decision $r.name 'heal_task' 'hold_file' $wid -MemoKey $hk; continue }  # a stop began during this round
             $tries = @($taskHeals[$wid] | Where-Object { $_ -and ((Get-Date) - $_).TotalHours -lt 1 })
             if ($tries.Count -ge $MaxHeals) {
                 Write-Critical "GIVEUP-TASK $($r.name) $wid ($MaxHeals respawns in the last hour did not keep it up; respawn it by hand)"
@@ -679,6 +788,7 @@ function Invoke-TaskHeal {
             }
             $taskHeals[$wid] = $tries + @(Get-Date)
             $rid = if ($entries[0].id) { [string]$entries[0].id } else { $wid }
+            Write-Decision $r.name 'heal_task' 'healing' $wid -MemoKey $hk -Extra @{ state = [string]$states[0]; attempt = ($tries.Count + 1) }
             Write-Log ("HEAL-TASK {0} {1} (closed for {2} rounds, state {3}, try {4} of {5})" -f $r.name, $rid, $taskClosed[$wid], $states[0], ($tries.Count + 1), $MaxHeals)
             $res = Invoke-Bounded $ClaudeExe @('respawn', $rid) $HealWaitSec
             if ($res.TimedOut) {
@@ -754,7 +864,10 @@ function Invoke-LimitResume {
             continue
         }
         $t = Get-Now
-        if ($t -lt $st.Due -or $t -lt $st.NextTry) { continue }
+        if ($t -lt $st.Due -or $t -lt $st.NextTry) {
+            Write-Decision $st.Name 'limit_resume' $(if ($t -lt $st.Due) { 'not_due' } else { 'retry_wait' }) $id -Extra @{ due = [int64]$st.Due; tries = $st.Tries }
+            continue
+        }
         if ($st.Tries -ge $WakeMaxTries) {
             Write-Log ("LIMIT-RESUME-GIVEUP {0} {1} (not taken after {2} sends)" -f $st.Name, $id, $st.Tries)
             $st.Done = $true; $st.GaveUp = $true
@@ -767,8 +880,11 @@ function Invoke-LimitResume {
         }
         # A lead that marked itself ready is about to be restarted, which would cut the turn: wait (as Invoke-WakePass).
         $row = $servers | Where-Object { $_.Lead -and $_.Session -ceq $st.Name } | Select-Object -First 1
-        if ($row -and $row.Path -and (Invoke-LeadRestartFile $row.Path @('status')) -match '^ready ') { continue }
-        if ($t - $passStart -ge $WakeSendBudgetSec -or (Test-Path -LiteralPath $hold)) { break }
+        if ($row -and $row.Path -and (Invoke-LeadRestartFile $row.Path @('status')) -match '^ready ') { Write-Decision $st.Name 'limit_resume' 'lead_ready' $id; continue }
+        if ($t - $passStart -ge $WakeSendBudgetSec -or (Test-Path -LiteralPath $hold)) {
+            Write-Decision $st.Name 'limit_resume' $(if (Test-Path -LiteralPath $hold) { 'hold' } else { 'budget' }) $id
+            break
+        }
         $same = @($agents | Where-Object { $_.pid -and (Test-LeadEntryName ([string]$_.name) $st.Name) }).Count
         if ($same -gt 1) {
             Write-Log ("LIMIT-RESUME-SKIPPED {0} {1} ({2} live sessions have this name)" -f $st.Name, $id, $same)
@@ -782,7 +898,8 @@ function Invoke-LimitResume {
         Save-WakeState
         # A message names the session as it is called now: a lead may still have its old name (Test-LeadEntryName).
         $liveNow = $agents | Where-Object { $_.pid -and (Test-LeadEntryName ([string]$_.name) $st.Name) } | Select-Object -First 1
-        $res = Send-Wake $(if ($liveNow) { [string]$liveNow.name } else { $st.Name }) $text $WakeMode
+        Write-Decision $st.Name 'limit_resume' 'sending' $id -Extra @{ evt = $evt; tries = $st.Tries }
+        $res = Send-Wake $(if ($liveNow) { [string]$liveNow.name } else { $st.Name }) $text $WakeMode $id
         if (-not $res.Ok) {
             if ($res.Reason -cne $st.LastFail) { Write-Log ("LIMIT-RESUME-FAILED {0} {1} {2}" -f $st.Name, $id, $res.Reason) }
             $st.LastFail = $res.Reason
@@ -918,6 +1035,14 @@ function Get-ReleaseKind([string]$Name, $St, [string]$Key, $Items) {
 # not idle), 'idle, <task> working' ($BusyTask: only looked up for a lead woken by message), or what `sessions.py
 # quiet` finds in its transcript: 'owner active' (the owner wrote within 5 minutes), 'open question', 'no transcript'.
 function Get-LeadActivity($Entry, [string]$BusyTask) {
+    $why = Get-LeadActivityText $Entry $BusyTask
+    $code = switch -Regex ($why) { '^$' { 'quiet' } '^busy$' { 'busy' } '^idle, ' { 'task_working' } '^no transcript$' { 'no_transcript' }
+        '^owner active$' { 'owner_active' } '^open question$' { 'open_question' } '^unknown$' { 'unknown' } default { 'active' } }
+    Write-Decision ([string]$Entry.name) 'lead_activity' $code ([string]$Entry.sessionId) -Extra @{ busy_task = $BusyTask } -Gap $DecisionGapSec
+    return $why
+}
+
+function Get-LeadActivityText($Entry, [string]$BusyTask) {
     if ($Entry.status -ne 'idle') { return 'busy' }
     if ($BusyTask) { return "idle, $BusyTask working" }
     $sid = [string]$Entry.sessionId
@@ -970,6 +1095,7 @@ function Get-RestartPlan($s, $m, $St, [string]$V, [string]$BusyTask, [string]$Ke
         $today = (Get-Date).ToString('yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture)
         if ($St.StaleSince -ceq $today) { $plan.Defer = $true }
         elseif (-not (Get-LeadActivity $m $BusyTask)) { $plan.How = 'quiet' }
+        else { Write-Decision $s.Session 'restart' 'routine_not_quiet' ([string]$m.sessionId) -Extra @{ stale_since = [string]$St.StaleSince; busy_task = $BusyTask } }
         return $plan  # not quiet on a later day: waits in silence, never a request
     }
     $why = Get-LeadActivity $m $BusyTask
@@ -995,7 +1121,10 @@ function Invoke-CleanRestart($s, $Plan, [string]$Name, $ProcId, [string]$Key, [s
     $moveFailed = $marker -and $handoffTried[$Name] -ceq "$Name|$marker"
     # A handoff marker whose move was not tried yet: the move takes the pending versions with it, so the version check
     # never acts meanwhile (no plain restart either, a dropped clean or a ready mark included): one of them acts.
-    if ($marker -and -not $moveFailed) { return $true }
+    if ($marker -and -not $moveFailed) {
+        Write-Decision $Name 'clean_restart' 'marker_waits_move' -Extra @{ file = $marker; version = $V }
+        return $true
+    }
     if ($cleanDropped[$id] -or $Plan.How -ceq 'ready') { return $false }
     if (-not ($Plan.How -or $Plan.Ask)) { return $false }
     $drop = ''
@@ -1006,7 +1135,10 @@ function Invoke-CleanRestart($s, $Plan, [string]$Name, $ProcId, [string]$Key, [s
     } else {
         $said = $Plan.Said
         if ($said -match '^asked (\S+) (\d+)( clean)?$' -and $Matches[1] -ceq $V -and $Matches[3]) {
-            if ([int]$Matches[2] -lt $CleanWaitSec) { return $true }
+            if ([int]$Matches[2] -lt $CleanWaitSec) {
+                Write-Decision $Name 'clean_restart' 'waiting_for_answer' -Extra @{ age_s = [int]$Matches[2]; version = $V }
+                return $true
+            }
             $drop = "no handoff and no ready mark in $CleanWaitSec s"
         } else {
             if ($said -cne 'none') { $null = Invoke-LeadRestartFile $s.Path @('clear') }  # a plain request for V, or one for another version
@@ -1087,11 +1219,15 @@ function Invoke-LeadVersionCheck($s, $m, [string]$V) {
         }
         return
     }
-    if ($onHold -or $starting -or (Test-Path -LiteralPath $hold)) { return }
-    if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { return }  # no hard bans on main: asked a moment ago
+    $msid = [string]$m.sessionId
+    if ($onHold -or $starting -or (Test-Path -LiteralPath $hold)) {
+        Write-Decision $name 'restart' $(if ($starting) { 'starting' } else { 'hold' }) $msid -Extra @{ version = $V }
+        return
+    }
+    if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { Write-Decision $name 'restart' 'no_bans' $msid -Extra @{ version = $V }; return }  # no hard bans on main: asked a moment ago
     # The key of one try: the dev-kit version and the extension versions together.
     $tryKey = $V + (($ext.Keys | Sort-Object | ForEach-Object { "|$_=$($ext[$_].Version)" }) -join '')
-    if ($leadTried[$name] -ceq $tryKey) { return }
+    if ($leadTried[$name] -ceq $tryKey) { Write-Decision $name 'restart' 'already_tried' $msid -Extra @{ version = $V }; return }
     $changed = @()
     if ($devStale) { $changed += "dev-kit $($st.Version) -> $V" }
     $changed += $extChanges
@@ -1125,9 +1261,10 @@ function Invoke-LeadVersionCheck($s, $m, [string]$V) {
         }
         return
     }
+    Write-Decision $name 'restart' 'restarting' $msid -Extra @{ version = $V; how = $how; release_kind = $plan.Kind; changes = ($changed -join '; ') }
     Write-Log "RESTART-LEAD $name ($($changed -join '; '), $how)"
     $result = Invoke-LeadRestart $name -IsReady:($how -eq 'ready')
-    if ($result -eq 'busy') { return }  # turned busy meanwhile: the busy path handles it next round
+    if ($result -eq 'busy') { Write-Decision $name 'restart' 'busy_refused' $msid -Extra @{ version = $V }; return }  # turned busy meanwhile: the busy path handles it next round
     if ($result -eq 'nobans') { return }  # no hard bans on main: the lead was left running; tried again later (Register-NoBans)
     $leadTried[$name] = $tryKey
     if ($plan.Clean -and $result -eq 'ok') { Remove-RequestLines $name 'restart' }  # a clean request not delivered yet: the resumed lead must not start a handoff for it
@@ -1248,22 +1385,81 @@ function Save-WakePending {
 
 function Save-WakeState {
     try { Save-WakeJson $wakeStateFile $wakeState } catch { Write-Log "WARN cannot save $wakeStateFile : $_" }
+    try { Write-WakeStateRecords } catch { }
+}
+
+# wake-state.json as one flat table for the live records: "<map>|<key>" -> the value as compact json (PultNote: "PultNote|Pult").
+function Get-WakeFlat {
+    $flat = @{ 'PultNote|Pult' = (ConvertTo-Json -InputObject ([bool]$wakeState.PultNote) -Compress) }
+    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'MoveAsked', 'RetroDue', 'MoveBase') {
+        foreach ($k in @($wakeState[$map].Keys)) { $flat["$map|$k"] = (ConvertTo-Json -InputObject $wakeState[$map][$k] -Compress) }
+    }
+    return $flat
+}
+
+# One live record of kind wake_state per target (a lead's name or a session id) whose keys changed since the last save:
+# changes = { <map>: { old, new } }, only the changed keys. The state loaded at start is the first baseline.
+function Write-WakeStateRecords {
+    if (-not (Test-RecordsOn)) { return }
+    $now = Get-WakeFlat
+    $old = $script:wakeFlatPrev
+    $script:wakeFlatPrev = $now
+    if ($null -eq $old) { return }
+    $by = @{}
+    foreach ($fk in @($now.Keys) + @($old.Keys | Where-Object { -not $now.ContainsKey($_) })) {
+        if ($old[$fk] -ceq $now[$fk]) { continue }
+        $map, $target = $fk -split '\|', 2
+        if (-not $by.ContainsKey($target)) { $by[$target] = @{} }
+        $by[$target][$map] = @{ old = (ConvertFrom-RecordJson $old[$fk]); new = (ConvertFrom-RecordJson $now[$fk]) }
+    }
+    foreach ($target in $by.Keys) {
+        $f = @{ source = 'pult-watcher'; changes = $by[$target] }
+        if ($target -match '^[0-9a-f]{8}-[0-9a-f]{4}-') { $f.session = $target } else { $f.name = $target }
+        Write-Record 'wake_state' $f
+    }
+}
+
+function ConvertFrom-RecordJson([string]$Text) {
+    if (-not $Text) { return $null }
+    try { return (ConvertFrom-Json -InputObject $Text) } catch { return $Text }
+}
+
+# One live record of kind wake_pending: a message of the wake queue added (reason = its cause), merged with a line of
+# the event kind $Why, dropped or turned into a phone push ($Why: taken, ...).
+function Write-PendingRecord([string]$Action, $Item, [string]$Why) {
+    try {
+        if (-not (Test-RecordsOn)) { return }
+        Write-Record 'wake_pending' @{ source = 'pult-watcher'; action = $Action; name = [string]$Item.Target; session = [string]$Item.SessionId
+            reason = $Why; evt = [string]$Item.Id; cause = [string]$Item.Cause; item_kind = [string]$Item.Kind
+            kinds = @($Item.Kinds); tries = [int]$Item.Tries; lines = @($Item.Lines).Count; age_s = [int](Get-Age ([double]$Item.Created)) }
+    } catch { }
+}
+
+# Adds a message to the wake queue (and records it).
+function Add-PendingItem($Item) {
+    [void]$wakePending.Add($Item)
+    Write-PendingRecord 'add' $Item ([string]$Item.Cause)
 }
 
 # Queues one event line for a target (a lead or Pult): merged into its message that is not sent yet while that
 # stays within about 1500 characters. $Key: an event already queued with it is not queued again (sessions.py
 # check prints an event each round until it is marked). $Mark: the sessions.py mark to run after delivery.
 function Add-WakeLine([string]$Target, [string]$Kind, [string]$Line, [string]$EventKind, [string]$Key, $Mark) {
-    if ($Key -and ($wakePending | Where-Object { $_.EventKeys -ccontains $Key })) { return }
+    if ($Key -and ($wakePending | Where-Object { $_.EventKeys -ccontains $Key })) {
+        Write-Decision $Target 'event_queue' 'already_pending' -MemoKey "$Target|event_queue|$Key" -Extra @{ event_kind = $EventKind }
+        return
+    }
     $Line = Get-CleanLine $Line
     $item = $wakePending | Where-Object { $_.Target -ceq $Target -and $_.Cause -eq 'event' -and -not $_.Tries -and
         (($_.Lines -join "`n").Length + $Line.Length) -le 1500 } | Select-Object -First 1
-    if (-not $item) { $item = New-WakeItem $Target $Kind 'event'; [void]$wakePending.Add($item) }
+    $isNew = -not $item
+    if ($isNew) { $item = New-WakeItem $Target $Kind 'event'; [void]$wakePending.Add($item) }
     $item.Lines += $Line
     if ($item.Kinds -cnotcontains $EventKind) { $item.Kinds += $EventKind }
     if ($Key) { $item.EventKeys += $Key }
     if ($Mark) { $item.Marks += $Mark }
     $script:wakeDirty = $true
+    Write-PendingRecord $(if ($isNew) { 'add' } else { 'merge' }) $item $EventKind
 }
 
 # The message of an item: the event id, its lines and, for events, the instruction for the target. A phone item
@@ -1295,20 +1491,24 @@ function Invoke-WakeMarks($Item) {
     }
 }
 
-function Remove-WakeItem($Item) { $wakePending.Remove($Item); $script:wakeDirty = $true }
+function Remove-WakeItem($Item, [string]$Why = '') {
+    $wakePending.Remove($Item); $script:wakeDirty = $true
+    Write-PendingRecord 'drop' $Item $Why
+}
 
 # A message seen in the target's transcript: logged, its marks run, removed.
 function Test-WakeTaken($Item) {
     if (-not (Test-TranscriptHas $Item.SessionId "[EVT-$($Item.Id)]")) { return $false }
     $via = if ($Item.Kind -eq 'phone') { " via $($Item.Relay)" } else { '' }
-    Write-Log ("WAKE-TAKEN {0} {1}{2} ({3:N0} s)" -f $Item.Target, $Item.Id, $via, (Get-Age $Item.Sent))
+    Write-Log ("WAKE-TAKEN {0} {1}{2} ({3:N0} s){4}" -f $Item.Target, $Item.Id, $via, (Get-Age $Item.Sent), (Get-IdSuffix $Item.SessionId))
     Invoke-WakeMarks $Item
-    Remove-WakeItem $Item
+    Remove-WakeItem $Item 'taken'
     return $true
 }
 
 function Send-WakeItem($Item, $T) {
-    if (-not $Item.Tries) { Write-Log "WAKE $($Item.Target) $($Item.Id) cause=$($Item.Cause) kinds=$($Item.Kinds -join ',')" }
+    if (-not $Item.Tries) { Write-Log "WAKE $($Item.Target) $($Item.Id) cause=$($Item.Cause) kinds=$($Item.Kinds -join ',')$(Get-IdSuffix $T.SessionId)" }
+    else { Write-Decision $Item.Target 'resend' 'not_in_transcript' ([string]$Item.SessionId) -MemoKey "$($Item.Target)|resend|$($Item.Id)|$($Item.Tries)" -Extra @{ evt = $Item.Id; tries = $Item.Tries } }
     $Item.Mode = $(if ($Item.Target -ceq 'Pult') { $PultWakeMode } else { $WakeMode })
     $Item.SessionId = $T.SessionId
     $Item.Tries++
@@ -1317,9 +1517,9 @@ function Send-WakeItem($Item, $T) {
     $script:wakeDirty = $true
     $wakeState.LastWake[$Item.Target] = $Item.Sent
     Save-WakeState
-    $r = Send-Wake $T.Name (Get-WakeText $Item) $Item.Mode  # the session name: for the hub its system name, not 'Pult'
-    if (-not $r.Ok) { Write-Log "WAKE-FAILED $($Item.Target) $($Item.Id) $($r.Reason)"; return }
-    Write-Log "WAKE-SENT $($Item.Target) $($Item.Id) (try $($Item.Tries), mode $($Item.Mode))"
+    $r = Send-Wake $T.Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the session name: for the hub its system name, not 'Pult'
+    if (-not $r.Ok) { Write-Log "WAKE-FAILED $($Item.Target) $($Item.Id) $($r.Reason)$(Get-IdSuffix $Item.SessionId)"; return }
+    Write-Log "WAKE-SENT $($Item.Target) $($Item.Id) (try $($Item.Tries), mode $($Item.Mode))$(Get-IdSuffix $Item.SessionId)"
     $null = Test-WakeTaken $Item  # usually already in the transcript; else looked for in the next rounds
 }
 
@@ -1332,7 +1532,10 @@ function Get-PushRelay($Item, $Targets) {
         Where-Object { $Targets[$_] -and $Targets[$_].Live })
     foreach ($name in @($leads | Where-Object { $Targets[$_].Idle }) + @($leads | Where-Object { -not $Targets[$_].Idle })) {
         $path = $Targets[$name].Row.Path
-        if ($path -and (Invoke-LeadRestartFile $path @('status')) -match '^ready ') { continue }
+        if ($path -and (Invoke-LeadRestartFile $path @('status')) -match '^ready ') {
+            Write-Decision $name 'phone_relay' 'relay_ready_skipped' ([string]$Targets[$name].SessionId) -Gap $DecisionGapSec
+            continue
+        }
         return $name
     }
     return $null
@@ -1344,17 +1547,24 @@ function Get-PushRelay($Item, $Targets) {
 # Delivered like any wake (its id in the relay's transcript, Test-WakeTaken), then the marks run. Not taken: sent
 # again after $WakeConfirmSec s, after $WakeMaxTries sends every $PhoneRetrySec s; never dropped.
 function Send-PhoneItem($Item, $Targets, $Handled) {
-    if ($Item.NextTry -and (Get-Now) -lt $Item.NextTry) { return }
+    if ($Item.NextTry -and (Get-Now) -lt $Item.NextTry) {
+        Write-Decision 'phone' 'phone_send' 'retry_wait' -MemoKey "phone|phone_send|$($Item.Id)" -Extra @{ evt = $Item.Id; tries = $Item.Tries }
+        return
+    }
     $relay = Get-PushRelay $Item $Targets
     if (-not $relay) {
         Write-Log "WAKE-FALLBACK-NONE phone $($Item.Id) (no live Pult or lead to push it; next try in $PhoneRetrySec s)"
+        Write-Decision 'phone' 'phone_send' 'no_relay' -MemoKey "phone|phone_send|$($Item.Id)" -Extra @{ evt = $Item.Id; tries = $Item.Tries }
         $Item.NextTry = (Get-Now) + $PhoneRetrySec
         $script:wakeDirty = $true
         return
     }
-    if ($Handled[$relay]) { return }  # one message per target per round
+    if ($Handled[$relay]) {  # one message per target per round
+        Write-Decision $relay 'phone_send' 'relay_busy_this_round' ([string]$Targets[$relay].SessionId) -MemoKey "phone|phone_send|$($Item.Id)" -Extra @{ evt = $Item.Id }
+        return
+    }
     $Handled[$relay] = $true
-    if (-not $Item.Tries -and -not $Item.From) { Write-Log "WAKE phone $($Item.Id) cause=$($Item.Cause) kinds=$($Item.Kinds -join ',')" }
+    if (-not $Item.Tries -and -not $Item.From) { Write-Log "WAKE phone $($Item.Id) cause=$($Item.Cause) kinds=$($Item.Kinds -join ',')$(Get-IdSuffix $Targets[$relay].SessionId)" }
     $Item.Relay = $relay
     $Item.Mode = $(if ($relay -ceq 'Pult') { $PultWakeMode } else { $WakeMode })
     $Item.SessionId = $Targets[$relay].SessionId
@@ -1364,9 +1574,9 @@ function Send-PhoneItem($Item, $Targets, $Handled) {
     $script:wakeDirty = $true
     $wakeState.LastWake[$relay] = $Item.Sent
     Save-WakeState
-    $r = Send-Wake $Targets[$relay].Name (Get-WakeText $Item) $Item.Mode  # the relay's session name (the hub's system name for 'Pult')
-    if (-not $r.Ok) { Write-Log "WAKE-FAILED phone $($Item.Id) via $relay $($r.Reason)"; return }
-    Write-Log "WAKE-SENT phone $($Item.Id) via $relay (try $($Item.Tries), mode $($Item.Mode))"
+    $r = Send-Wake $Targets[$relay].Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the relay's session name (the hub's system name for 'Pult')
+    if (-not $r.Ok) { Write-Log "WAKE-FAILED phone $($Item.Id) via $relay $($r.Reason)$(Get-IdSuffix $Item.SessionId)"; return }
+    Write-Log "WAKE-SENT phone $($Item.Id) via $relay (try $($Item.Tries), mode $($Item.Mode))$(Get-IdSuffix $Item.SessionId)"
     $null = Test-WakeTaken $Item
 }
 
@@ -1380,13 +1590,14 @@ function Get-PhoneText([string]$Head, [string[]]$Lines) {
 # is dropped.
 function Invoke-WakeFallback($Item, [string]$Why, $Targets, $Handled) {
     if ($Item.Cause -ne 'event') {
-        Write-Log "WAKE-FAILED $($Item.Target) $($Item.Id) $Why; a $($Item.Cause) is not pushed, dropped"
-        Remove-WakeItem $Item
+        Write-Log "WAKE-FAILED $($Item.Target) $($Item.Id) $Why; a $($Item.Cause) is not pushed, dropped$(Get-IdSuffix $Item.SessionId)"
+        Remove-WakeItem $Item "not_taken: $Why"
         return
     }
     $head = if ($Item.Kind -eq 'pult') { "Pult не піднявся - запусти його на комп'ютері" }
         elseif ($Why -eq 'not live') { "$($Item.Target) не на зв'язку" } else { "$($Item.Target) не взяв повідомлення" }
-    Write-Log "WAKE-FALLBACK $($Item.Target) $($Item.Id) ($Why)"
+    Write-Log "WAKE-FALLBACK $($Item.Target) $($Item.Id) ($Why)$(Get-IdSuffix $Item.SessionId)"
+    Write-PendingRecord 'fallback' $Item $Why
     $Item.From = $Item.Target; $Item.Target = 'phone'; $Item.Kind = 'phone'
     $Item.Text = Get-PhoneText $head $Item.Lines
     $Item.Tries = 0; $Item.Sent = 0.0; $Item.NextTry = 0.0; $Item.SessionId = ''
@@ -1437,7 +1648,7 @@ function Invoke-SizeCheck($Targets) {
     $item.Kinds = @('size')
     $item.Text = if ($due.Count -eq 1) { Get-PhoneText '' @("$($due[0][0]): розмова $($due[0][1]) тис. токенів - перенеси її в нову сесію") }
         else { Get-PhoneText '' @((($due | ForEach-Object { "$($_[0]): $($_[1]) тис." }) -join ', ') + ' токенів - перенеси ці розмови в нові сесії') }
-    [void]$wakePending.Add($item)
+    Add-PendingItem $item
     $script:wakeDirty = $true
 }
 
@@ -1634,9 +1845,12 @@ function Get-MoveArgs([string]$Project, [string]$SessionId) {
 # transcript's last write (Find-Transcript); Written is that write time as epoch seconds.
 function Get-IdleInfo([string]$Key, [string]$SessionId) {
     $sinceWake = (Get-Age ([double]$wakeState.LastWake[$Key])) / 60
-    if ($sinceWake -lt [Math]::Min($PingQuietMin, $MoveQuietMin)) { return $null }
+    if ($sinceWake -lt [Math]::Min($PingQuietMin, $MoveQuietMin)) {
+        Write-Decision $Key 'idle_info' 'woken_lately' $SessionId -Gap $DecisionGapSec
+        return $null
+    }
     $tr = Find-Transcript $SessionId
-    if (-not $tr) { return $null }
+    if (-not $tr) { Write-Decision $Key 'idle_info' 'no_transcript' $SessionId -Gap $DecisionGapSec; return $null }
     $sinceWrite = ([datetime]::UtcNow - $tr.LastWriteTimeUtc).TotalMinutes
     return @{ Minutes = [Math]::Min($sinceWake, $sinceWrite); Written = ([DateTimeOffset]$tr.LastWriteTimeUtc).ToUnixTimeSeconds() }
 }
@@ -1703,19 +1917,26 @@ function Invoke-TaskMoveAsks($Targets) {
         $taskMoveSkipped.Remove($x.Id)
         $Targets[$x.Name] = @{ Kind = 'task'; Live = $true; SessionId = [string]$x.Entry.sessionId; Idle = ($x.Entry.status -eq 'idle')
             Row = $null; Agent = $x.Entry; Name = $x.Name }
-        if ($x.Entry.status -ne 'idle') { continue }
-        if ($wakePending | Where-Object { $_.Target -ceq $x.Name -or $_.From -ceq $x.Name }) { continue }
-        $idle = Get-IdleInfo $x.Name ([string]$x.Entry.sessionId)
-        if (-not $idle -or $idle.Minutes -lt $MoveQuietMin) { continue }
-        if (-not (Test-MoveAskDue $x.Id $idle)) { continue }
-        if (-not (Test-MoveGrown ([string]$x.Entry.sessionId))) { continue }  # one move per growth
-        if (Get-TaskMarker $x) { continue }
+        $tsid = [string]$x.Entry.sessionId
+        $tx = @{ registry_id = $x.Id }
+        if ($x.Entry.status -ne 'idle') { Write-Decision $x.Name 'move_ask' 'not_idle' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
+        if ($wakePending | Where-Object { $_.Target -ceq $x.Name -or $_.From -ceq $x.Name }) { Write-Decision $x.Name 'move_ask' 'message_pending' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
+        $idle = Get-IdleInfo $x.Name $tsid
+        if (-not $idle) { continue }  # Get-IdleInfo recorded why
+        if ($idle.Minutes -lt $MoveQuietMin) { Write-Decision $x.Name 'move_ask' 'idle_short' $tsid -Extra ($tx + @{ minutes = [int]$idle.Minutes }) -Gap $DecisionGapSec; continue }
+        if (-not (Test-MoveAskDue $x.Id $idle)) { Write-Decision $x.Name 'move_ask' 'ask_not_due' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
+        if (-not (Test-MoveGrown $tsid)) {  # one move per growth
+            Write-Decision $x.Name 'move_ask' 'not_grown' $tsid -Extra ($tx + @{ tokens = [int64]$sessionTokens[$tsid]; baseline = [int64]$wakeState.MoveBase[$tsid] }) -Gap $DecisionGapSec
+            continue
+        }
+        if (Get-TaskMarker $x) { Write-Decision $x.Name 'move_ask' 'marker_exists' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
         $item = New-WakeItem $x.Name 'task' 'move'
         $item.Lines = @($MoveLine.Replace('{S}', (Get-MoveArgs ([string]$x.Record.worktree) ([string]$x.Entry.sessionId)))); $item.Kinds = @('move')
-        [void]$wakePending.Add($item)
+        Add-PendingItem $item
         $script:wakeDirty = $true
         $wakeState.MoveAsked[$x.Id] = Get-Now
         Save-WakeState
+        Write-Decision $x.Name 'move_ask' 'asked' $tsid -Extra ($tx + @{ minutes = [int]$idle.Minutes })
         Write-Log ("MOVE-ASKED {0} {1} idle {2:N0} min" -f $x.Name, ([string]$x.Entry.id), $idle.Minutes)
     }
 }
@@ -1759,7 +1980,12 @@ function Invoke-WakePass {
             if (-not $s.Lead -or -not $s.Path -or -not (Test-Path -LiteralPath $s.Path)) { continue }
             $name = $s.Session
             $t = $targets[$name]
-            if (-not $t.Live -or -not (Test-WakeLead $name $t.Agent.pid)) { continue }
+            if (-not $t.Live) { Write-Decision $name 'lead_check' 'not_live' -Gap $DecisionGapSec; continue }
+            if (-not (Test-WakeLead $name $t.Agent.pid)) {
+                Write-Decision $name 'lead_check' 'devkit_below_minimum' $t.SessionId -Extra @{ minimum = $WakeMinDevKit; version = [string]$leadVer[$name].Version } -Gap $DecisionGapSec
+                continue
+            }
+            Write-Decision $name 'lead_check' 'checked' $t.SessionId
             if (-not $agentsFile) {
                 New-Item -ItemType Directory -Force (Join-Path $StateDir 'wake') | Out-Null
                 $agentsFile = Join-Path $StateDir 'wake\agents.json'
@@ -1776,40 +2002,51 @@ function Invoke-WakePass {
                 $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
                 if ($p.Count -lt 5 -or $p[0] -cnotin @('gone', 'finished', 'limited', 'stale', 'fill', 'restart', 'handoff')) { continue }
                 $kind = $p[0]; $key = $p[$p.Count - 1]; $detail = $p[3..($p.Count - 2)] -join ' | '
-                if ($kind -eq 'limited' -and (Test-LimitResuming $p[2])) { continue }  # the watcher wakes it (see the header)
+                if ($kind -eq 'limited' -and (Test-LimitResuming $p[2])) {  # the watcher wakes it (see the header)
+                    Write-Decision $name 'limited_event' 'watcher_resumes' $p[2] -MemoKey "$name|limited_event|$key"
+                    continue
+                }
                 $text = if ($kind -in 'restart', 'handoff') { "$kind requested: $detail" } else { "${kind}: $($p[1]) | $($p[2]) | $detail" }
                 $mark = @{ Project = $s.Path; Kind = $kind; Id = $(if ($p[2] -ceq '-') { '' } else { $p[2] }); Key = $key }
                 Add-WakeLine $name 'lead' $text $kind "$name|$kind|$($p[2])|$key" $mark
             }
             # Idle, nothing pending for it, silent and not woken for 50 minutes: with a task session of its registry
             # working it gets the keep-warm ping, else the ask to move to a fresh context (never both).
-            if (-not $t.Idle -or ($wakePending | Where-Object { $_.Target -ceq $name -or $_.From -ceq $name })) { continue }
+            if (-not $t.Idle) { Write-Decision $name 'move_ask' 'not_idle' $t.SessionId -Gap $DecisionGapSec; continue }
+            if ($wakePending | Where-Object { $_.Target -ceq $name -or $_.From -ceq $name }) { Write-Decision $name 'move_ask' 'message_pending' $t.SessionId -Gap $DecisionGapSec; continue }
             $idle = Get-IdleInfo $name $t.SessionId
-            if (-not $idle) { continue }
-            $ping = [bool](Get-BusyTask $s.Path -NonOwner)
-            if ($idle.Minutes -lt $(if ($ping) { $PingQuietMin } else { $MoveQuietMin })) { continue }
-            if (-not $ping -and -not (Test-MoveAskDue $name $idle)) { continue }  # asked or moved lately and not at work since
-            if (-not $ping -and -not (Test-MoveGrown $t.SessionId)) { continue }  # one move per growth
+            if (-not $idle) { continue }  # Get-IdleInfo recorded why
+            $busyTask = Get-BusyTask $s.Path -NonOwner
+            $ping = [bool]$busyTask
+            $need = if ($ping) { $PingQuietMin } else { $MoveQuietMin }
+            if ($idle.Minutes -lt $need) { Write-Decision $name $(if ($ping) { 'ping' } else { 'move_ask' }) 'idle_short' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes; busy_task = $busyTask } -Gap $DecisionGapSec; continue }
+            if (-not $ping -and -not (Test-MoveAskDue $name $idle)) { Write-Decision $name 'move_ask' 'ask_not_due' $t.SessionId -Gap $DecisionGapSec; continue }  # asked or moved lately and not at work since
+            if (-not $ping -and -not (Test-MoveGrown $t.SessionId)) {  # one move per growth
+                Write-Decision $name 'move_ask' 'not_grown' $t.SessionId -Extra @{ tokens = [int64]$sessionTokens[$t.SessionId]; baseline = [int64]$wakeState.MoveBase[$t.SessionId] } -Gap $DecisionGapSec
+                continue
+            }
             # A lead that left a handoff is about to be replaced (or the move failed): its context is not kept warm.
-            if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go) ') { continue }
+            if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go) ') { Write-Decision $name $(if ($ping) { 'ping' } else { 'move_ask' }) 'handoff_marker' $t.SessionId -Gap $DecisionGapSec; continue }
             if ($ping) {
                 $item = New-WakeItem $name 'lead' 'ping'
                 $item.Lines = @($PingLine); $item.Kinds = @('ping')
+                Write-Decision $name 'ping' 'busy_task' $t.SessionId -Extra @{ busy_task = $busyTask; minutes = [int]$idle.Minutes }
             } else {
                 $item = New-WakeItem $name 'lead' 'move'
                 $item.Lines = @($MoveLine.Replace('{S}', (Get-MoveArgs $s.Path ''))); $item.Kinds = @('move')
                 $wakeState.MoveAsked[$name] = Get-Now
                 Save-WakeState
+                Write-Decision $name 'move_ask' 'asked' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes }
                 Write-Log ("MOVE-ASKED {0} {1} idle {2:N0} min" -f $name, ([string]$t.Agent.id), $idle.Minutes)
             }
-            [void]$wakePending.Add($item)
+            Add-PendingItem $item
             $script:wakeDirty = $true
         }
         try { Invoke-TaskMoveAsks $targets } catch { Write-Log "WARN move asks failed: $_" }
         if ($targets['Pult'].Live -and -not $wakeState.PultNote) {
             $item = New-WakeItem 'Pult' 'pult' 'note'
             $item.Lines = @($NoteLine); $item.Kinds = @('note')
-            [void]$wakePending.Add($item)
+            Add-PendingItem $item
             $wakeState.PultNote = $true
             Save-WakeState
             $script:wakeDirty = $true
@@ -1824,26 +2061,33 @@ function Invoke-WakePass {
         $handled = @{}
         $passStart = Get-Now
         foreach ($item in @($wakePending)) {
-            if ((Get-Now) - $passStart -ge $WakeSendBudgetSec -or (Test-Path -LiteralPath $hold)) { break }
+            if ((Get-Now) - $passStart -ge $WakeSendBudgetSec -or (Test-Path -LiteralPath $hold)) {
+                Write-Decision 'watcher' 'send_pass' $(if (Test-Path -LiteralPath $hold) { 'hold' } else { 'budget' }) -Extra @{ pending = $wakePending.Count } -Gap $DecisionGapSec
+                break
+            }
             if (-not $wakePending.Contains($item)) { continue }
             if ($item.Kind -eq 'phone') { Send-PhoneItem $item $targets $handled; continue }
-            if ($handled[$item.Target]) { continue }
+            $isid = [string]$targets[$item.Target].SessionId
+            $sx = @{ evt = $item.Id; tries = $item.Tries }
+            if ($handled[$item.Target]) { Write-Decision $item.Target 'send' 'one_per_round' $isid -Extra $sx -Gap $DecisionGapSec; continue }
             $handled[$item.Target] = $true
             $t = $targets[$item.Target]
             if ($item.Tries) {
-                if ((Get-Age $item.Sent) -lt $WakeConfirmSec) { continue }
+                if ((Get-Age $item.Sent) -lt $WakeConfirmSec) { Write-Decision $item.Target 'send' 'confirm_wait' $isid -Extra $sx -Gap $DecisionGapSec; continue }
                 if ($item.Tries -ge $WakeMaxTries) { Invoke-WakeFallback $item "not taken after $($item.Tries) sends" $targets $handled; continue }
             }
             if (-not $t -or -not $t.Live) {
                 if (-not $item.DownSince) { $item.DownSince = Get-Now; $script:wakeDirty = $true }
+                Write-Decision $item.Target 'send' 'target_not_live' $isid -Extra $sx -Gap $DecisionGapSec
                 if ((Get-Age $item.DownSince) -ge $WakeDownSec) { Invoke-WakeFallback $item 'not live' $targets $handled }
                 continue
             }
             if ($item.DownSince) { $item.DownSince = 0.0; $script:wakeDirty = $true }
-            if ((Get-Age ([double]$wakeState.LastWake[$item.Target])) -lt $WakeCooldownSec) { continue }
+            if ((Get-Age ([double]$wakeState.LastWake[$item.Target])) -lt $WakeCooldownSec) { Write-Decision $item.Target 'send' 'cooldown' $isid -Extra $sx -Gap $DecisionGapSec; continue }
             # A lead that marked itself ready is about to be restarted with -Ready, which would cut the turn handling
             # this message: it waits until after the restart (the restart clears the mark).
-            if ($item.Kind -eq 'lead' -and $t.Row.Path -and (Invoke-LeadRestartFile $t.Row.Path @('status')) -match '^ready ') { continue }
+            if ($item.Kind -eq 'lead' -and $t.Row.Path -and (Invoke-LeadRestartFile $t.Row.Path @('status')) -match '^ready ') { Write-Decision $item.Target 'send' 'lead_ready' $isid -Extra $sx -Gap $DecisionGapSec; continue }
+            Write-Decision $item.Target 'send' 'sending' $isid -Extra $sx
             Send-WakeItem $item $t
         }
     }
@@ -1873,7 +2117,7 @@ function Remove-RequestLines([string]$Name, [string]$Kind) {
         $item.Marks = @($item.Marks | Where-Object { $_.Kind -cne $Kind })
         $item.EventKeys = @($item.EventKeys | Where-Object { -not ([string]$_).StartsWith("$Name|$Kind|", [StringComparison]::Ordinal) })
         $item.Kinds = @($item.Kinds | Where-Object { $_ -cne $Kind })
-        if (-not $item.Lines.Count) { $wakePending.Remove($item) }
+        if (-not $item.Lines.Count) { $wakePending.Remove($item); Write-PendingRecord 'drop' $item "$Kind request lines dropped" }
         $script:wakeDirty = $true
     }
     if ($wakeDirty) { Save-WakePending }
@@ -1906,11 +2150,15 @@ function Wait-HandoffStopped([string]$Name, [string]$SessionId, [string]$ShortId
 function Invoke-HandoffCheck($s, $m) {
     $name = $s.Session
     if ($Once -or -not $s.Path -or -not (Test-Path -LiteralPath $s.Path)) { return }
-    if ($onHold -or $starting -or (Test-Path -LiteralPath $hold)) { return }
-    if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { return }
+    $hsid = [string]$m.sessionId
+    # Not looked at (a marker may be waiting; the status is not read while the gate is shut).
+    if ($onHold -or $starting -or (Test-Path -LiteralPath $hold)) { Write-Decision $name 'handoff' $(if ($starting) { 'not_looked_starting' } else { 'not_looked_hold' }) $hsid; return }
+    if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { Write-Decision $name 'handoff' 'not_looked_no_bans' $hsid; return }
     $r = Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')
     if ($r.Code -eq 0 -and $r.Out -ceq 'none') {
-        $handoffTried.Remove($name); $handoffWaited.Remove($name); $handoffAsked.Remove($name); $warnedOnce.Remove("handoff $name"); return
+        $handoffTried.Remove($name); $handoffWaited.Remove($name); $handoffAsked.Remove($name); $warnedOnce.Remove("handoff $name")
+        $decisionMemo.Remove("$name|handoff")
+        return
     }
     $parsed = ($r.Code -eq 0) -and ($r.Out -cmatch '^(saved|go) (\S+) (\d+)$')
     if (-not $parsed) {
@@ -1919,9 +2167,9 @@ function Invoke-HandoffCheck($s, $m) {
     }
     $warnedOnce.Remove("handoff $name")
     $kind = $Matches[1]; $file = $Matches[2]; $age = [int]$Matches[3]
-    if ($file -cnotmatch $HandoffNamePattern) { return }  # goes on a command line: only a bare .md name
+    if ($file -cnotmatch $HandoffNamePattern) { Write-Decision $name 'handoff' 'bad_file_name' $hsid -Extra @{ file = $file }; return }  # goes on a command line: only a bare .md name
     $key = "$name|$file"
-    if ($handoffTried[$name] -ceq $key) { return }
+    if ($handoffTried[$name] -ceq $key) { Write-Decision $name 'handoff' 'already_tried' $hsid -Extra @{ file = $file }; return }
     $sid = [string]$m.sessionId
     $why = Get-HandoffWhy $s $m $kind
     if ($why) {
@@ -1932,10 +2180,11 @@ function Invoke-HandoffCheck($s, $m) {
             $asked = Invoke-Sessions @('--project', $s.Path, 'handoff', 'request')
             if ($asked.Code -eq 0) {
                 $handoffAsked[$name] = $key
-                if ($asked.Out -clike 'handoff asked:*') { Write-Log "HANDOFF-ASKED $name $file ($why)" }
+                if ($asked.Out -clike 'handoff asked:*') { Write-Log "HANDOFF-ASKED $name $file ($why)$(Get-IdSuffix $sid)" }
             } else { Write-WarnOnce "handoff request $name" "cannot ask $name for its handoff: $($asked.Out -replace '\s+', ' ')" }
         }
-        if ($handoffWaited[$name] -cne $key) { $handoffWaited[$name] = $key; Write-Log "HANDOFF-WAIT $name $file ($why)" }
+        if ($handoffWaited[$name] -cne $key) { $handoffWaited[$name] = $key; Write-Log "HANDOFF-WAIT $name $file ($why)$(Get-IdSuffix $sid)" }
+        Write-Decision $name 'handoff' ('wait_' + ($why -replace '[^A-Za-z]+', '_').Trim('_').ToLowerInvariant()) $sid -Extra @{ file = $file; marker = $kind }
         return
     }
     # As restart-leads.ps1: a lead that could not be started again is not stopped.
@@ -1949,8 +2198,12 @@ function Invoke-HandoffCheck($s, $m) {
     $script:agentsText = $keep
     $cur = $fresh | Where-Object { $_.kind -eq 'background' -and (Test-LeadEntryName ([string]$_.name) $name) -and $_.pid } | Select-Object -First 1
     # The same job by its short id (stable; the sessionId the list shows changes with each /clear move).
-    if (-not $cur -or [string]$cur.id -cne [string]$m.id -or (Get-HandoffWhy $s $cur $kind)) { return }
+    if (-not $cur -or [string]$cur.id -cne [string]$m.id -or (Get-HandoffWhy $s $cur $kind)) {
+        Write-Decision $name 'handoff' 'changed_since_list' $sid -Extra @{ file = $file; still_live = [bool]$cur }
+        return
+    }
     $handoffTried[$name] = $key
+    Write-Decision $name 'handoff' 'moving' $sid -Extra @{ file = $file; marker = $kind }
     $null = claude stop $cur.id 2>&1
     $stopped = Wait-HandoffStopped $name $sid
     if ($stopped) {
@@ -1988,6 +2241,7 @@ function Invoke-HandoffCheck($s, $m) {
     }
     # The list of the round is out of date now: the old lead is gone and a new one may run.
     $script:agents = Get-Agents -All
+    Write-AgentRecords $script:agents
 }
 
 # ---- Move of an idle task session (see the header) ----
@@ -2082,8 +2336,12 @@ function Invoke-TaskMove($X, $Mk) {
     # Right before the stop: look again (a message may have woken the session since the round's list was read).
     $fresh = Get-AgentsQuiet
     $cur = $fresh | Where-Object { $_.kind -eq 'background' -and [string]$_.id -ceq [string]$X.Entry.id -and $_.pid } | Select-Object -First 1
-    if (-not $cur -or (Get-TaskMoveWhy $cur $Mk.Kind $name)) { return }
+    if (-not $cur -or (Get-TaskMoveWhy $cur $Mk.Kind $name)) {
+        Write-Decision $name 'task_move' 'changed_since_list' $oldSid -Extra @{ file = $file; registry_id = $X.Id; still_live = [bool]$cur }
+        return
+    }
     $taskMoveTried[$X.Id] = "$($X.Id)|$file"
+    Write-Decision $name 'task_move' 'moving' $oldSid -Extra @{ file = $file; registry_id = $X.Id; marker = $Mk.Kind }
     $short = [string]$cur.id
     $jobId = Get-JobResumeId $oldSid
     $known = @(@($oldSid) + @(Get-JobSessionIds $oldSid))
@@ -2126,7 +2384,7 @@ function Invoke-TaskMove($X, $Mk) {
                 $wakeState.MoveAsked[$X.Id] = Get-Now  # counted from the end of the move (Test-MoveAskDue), under both ids
                 if ($newSid) { $wakeState.MoveAsked[$newSid] = $wakeState.MoveAsked[$X.Id] }
                 Save-WakeState
-                foreach ($item in @($wakePending | Where-Object { $_.Target -ceq $name -and $_.Cause -eq 'move' })) { Remove-WakeItem $item }  # the old context's ask
+                foreach ($item in @($wakePending | Where-Object { $_.Target -ceq $name -and $_.Cause -eq 'move' })) { Remove-WakeItem $item 'task moved' }  # the old context's ask
                 $taskMoveWaited.Remove($X.Id)
                 Write-Log "MOVE $name $oldSid $file"
             }
@@ -2134,6 +2392,7 @@ function Invoke-TaskMove($X, $Mk) {
     }
     # The list of the round is out of date now.
     $script:agents = Get-Agents -All
+    Write-AgentRecords $script:agents
 }
 
 # The per-round check of the task sessions that left a handoff marker (`sessions.py handoff save --session`): a live one
@@ -2141,16 +2400,22 @@ function Invoke-TaskMove($X, $Mk) {
 # yet gets one HANDOFF-WAIT <name> <file> (<why>) per marker. Not with -Once, not on hold or during a full start. One
 # try per marker (registry id and file) in this run.
 function Invoke-TaskMoveCheck {
-    if ($null -eq $agents -or $Once -or $onHold -or $starting -or (Test-Path -LiteralPath $hold)) { return }
+    if ($null -eq $agents -or $Once) { return }
+    if ($onHold -or $starting -or (Test-Path -LiteralPath $hold)) {
+        Write-Decision 'watcher' 'task_move' $(if ($starting) { 'not_looked_starting' } else { 'not_looked_hold' })
+        return
+    }
     foreach ($x in @(Get-RegistrySessions)) {
         $mk = Get-TaskMarker $x
-        if (-not $mk) { $taskMoveTried.Remove($x.Id); $taskMoveWaited.Remove($x.Id); continue }
-        if ($mk.File -cnotmatch $HandoffNamePattern) { continue }  # goes on a command line: only a bare .md name
+        if (-not $mk) { $taskMoveTried.Remove($x.Id); $taskMoveWaited.Remove($x.Id); $decisionMemo.Remove("$($x.Name)|task_move"); continue }
+        $xsid = [string]$x.Entry.sessionId
+        if ($mk.File -cnotmatch $HandoffNamePattern) { Write-Decision $x.Name 'task_move' 'bad_file_name' $xsid -Extra @{ file = $mk.File; registry_id = $x.Id }; continue }  # goes on a command line: only a bare .md name
         $key = "$($x.Id)|$($mk.File)"
-        if ($taskMoveTried[$x.Id] -ceq $key) { continue }
+        if ($taskMoveTried[$x.Id] -ceq $key) { Write-Decision $x.Name 'task_move' 'already_tried' $xsid -Extra @{ file = $mk.File; registry_id = $x.Id }; continue }
         $why = Get-TaskMoveWhy $x.Entry $mk.Kind $x.Name
         if ($why) {
-            if ($taskMoveWaited[$x.Id] -cne $key) { $taskMoveWaited[$x.Id] = $key; Write-Log "HANDOFF-WAIT $($x.Name) $($mk.File) ($why)" }
+            if ($taskMoveWaited[$x.Id] -cne $key) { $taskMoveWaited[$x.Id] = $key; Write-Log "HANDOFF-WAIT $($x.Name) $($mk.File) ($why)$(Get-IdSuffix $xsid)" }
+            Write-Decision $x.Name 'task_move' ('wait_' + ($why -replace '[^A-Za-z]+', '_').Trim('_').ToLowerInvariant()) $xsid -Extra @{ file = $mk.File; registry_id = $x.Id; marker = $mk.Kind }
             continue
         }
         Invoke-TaskMove $x $mk
@@ -2309,6 +2574,10 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
 $wakeState = @{ PultNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{} }
 $sessionTokens = @{}  # session id -> its context tokens at the last size check (Invoke-SizeCheck), for Test-MoveGrown
+$decisionMemo = @{}   # "<target>|<decision>" -> @{ Reason; At }: the last reason Write-Decision wrote for it
+$agentsPrev = $null   # job short id -> the last session list's entry, for the agent_state records (Write-AgentRecords)
+$wakeFlatPrev = $null # wake-state.json as last seen, flat (Get-WakeFlat), for the wake_state records
+$lastRecordsImport = 0.0  # epoch of the last records import (Invoke-RecordsImport)
 try {
     if (Test-Path -LiteralPath $wakePendingFile) {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakePendingFile -ErrorAction Stop | ConvertFrom-Json
@@ -2329,12 +2598,14 @@ try {
         }
     }
 } catch { Write-Log "WARN cannot read $wakeStateFile : $_" }
+$wakeFlatPrev = Get-WakeFlat  # the state at start is the first baseline of the wake_state records
 
 while ($true) {
     $round++
     $procs = @(Get-CimInstance Win32_Process -Filter "Name='claude.exe' OR Name='node.exe'" |
         Where-Object { $_.CommandLine -match '\sremote-control\s' })
     $agents = Get-Agents -All  # also ended and closed sessions; the lead check below needs a pid, so it is unchanged
+    Write-AgentRecords $agents
     # A full start-servers.ps1 run (logon, restart-leads.ps1) starts the leads itself: no restarts meanwhile.
     $starting = [bool](Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
         Where-Object { $_.CommandLine -like '*start-servers.ps1*' -and $_.CommandLine -notlike '*-Only*' })
@@ -2398,11 +2669,17 @@ while ($true) {
         # Bring back an entry that is down for two rounds in a row (one round may be a start or a
         # restart in progress).
         # A planned stop or a running start resets the count, so the two rounds start after it.
-        if ($alive -or $onHold -or $starting) { $downRounds[$name] = 0; if ($alive) { $gaveUp.Remove($name) }; continue }
+        if ($alive -or $onHold -or $starting) {
+            if ($alive) { $decisionMemo.Remove("$name|heal") } else { Write-Decision $name 'heal' $(if ($starting) { 'starting' } else { 'hold' }) }
+            $downRounds[$name] = 0; if ($alive) { $gaveUp.Remove($name) }; continue
+        }
         $downRounds[$name] = [int]$downRounds[$name] + 1
-        if ($Once -or $downRounds[$name] -lt 2 -or $gaveUp[$name]) { continue }
-        if (Test-Path -LiteralPath $hold) { continue }  # a stop began during this round
-        if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { $downRounds[$name] = 0; continue }  # blocked, not broken
+        if ($Once -or $downRounds[$name] -lt 2 -or $gaveUp[$name]) {
+            if (-not $Once) { Write-Decision $name 'heal' $(if ($gaveUp[$name]) { 'gave_up' } else { 'waiting_second_round' }) -Extra @{ rounds = $downRounds[$name] } }
+            continue
+        }
+        if (Test-Path -LiteralPath $hold) { Write-Decision $name 'heal' 'hold_file'; continue }  # a stop began during this round
+        if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { Write-Decision $name 'heal' 'no_bans'; $downRounds[$name] = 0; continue }  # blocked, not broken
         $tries = @($heals[$name] | Where-Object { $_ -and ((Get-Date) - $_).TotalHours -lt 1 })
         if ($tries.Count -ge $MaxHeals) {
             Write-Critical "GIVEUP $name ($MaxHeals restarts in the last hour did not keep it up; restart it by hand)"
@@ -2410,6 +2687,7 @@ while ($true) {
             continue
         }
         $heals[$name] = $tries + @(Get-Date)
+        Write-Decision $name 'heal' 'healing' -Extra @{ rounds = $downRounds[$name]; attempt = ($tries.Count + 1) }
         Write-Log ("HEAL {0} (down for {1} rounds, try {2} of {3})" -f $name, $downRounds[$name], ($tries.Count + 1), $MaxHeals)
         $res = Invoke-Bounded 'powershell.exe' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
             (Join-Path $PSScriptRoot 'start-servers.ps1'), '-Only', $name, '-ConfigFile', $ConfigFile, '-StateDir', $StateDir) $HealWaitSec
@@ -2443,6 +2721,8 @@ while ($true) {
     # The wakes (see the header): after the heal work, so a message never holds up a heal.
     if (-not $Once) {
         try { Invoke-WakePass } catch { Write-Log "WARN wake pass failed: $_" }
+        # The records import runs last: a message or a heal is never held up by it (bounded, and a failure only warns).
+        try { Invoke-RecordsImport } catch { Write-WarnOnce 'records import' "records import failed: $_" }
     }
 
     # Its own code changed (see the header): at the end of a round, so no work of this round is cut. Not
