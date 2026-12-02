@@ -1,7 +1,7 @@
 # Logging into one queryable store (discussion)
 
 Status: built (2026-12-02), see docs/tech/record-store.md.
-Spend: SPENDLINE
+Spend: ~3.8% of the weekly limit, estimate; API: 0 USD
 
 ## Owner's words
 
