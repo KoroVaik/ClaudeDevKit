@@ -13,5 +13,6 @@
   "0.1.43": {"kind": "routine", "date": "2026-11-27", "reason": "the watcher asks idle Leads, Managers and Discuss sessions to move to a fresh context before the cache expires and moves them"},
   "0.1.44": {"kind": "routine", "date": "2026-11-29", "reason": "Pult writes to any live session on the owner's ask through its send script"},
   "0.1.45": {"kind": "routine", "date": "2026-11-29", "reason": "the watcher wakes each Lead when its retro is due; all-projects retro report on request"},
-  "0.1.46": {"kind": "routine", "date": "2026-11-30", "reason": "the watchdog asks an idle session to move only after its context grew 50k tokens; the move ask names --project"}
+  "0.1.46": {"kind": "routine", "date": "2026-11-30", "reason": "the watchdog asks an idle session to move only after its context grew 50k tokens; the move ask names --project"},
+  "0.1.47": {"kind": "routine", "date": "2026-12-02", "reason": "the watchdog finds a moved session under either of its two ids"}
 }

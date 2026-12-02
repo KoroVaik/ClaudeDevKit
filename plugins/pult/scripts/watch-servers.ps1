@@ -610,6 +610,20 @@ function Test-IdMatch([string]$AgentId, [string]$Wanted) {  # as sessions.py `ma
     return ($AgentId -ceq $Wanted) -or ($Wanted.Length -ge 8 -and $AgentId.StartsWith($Wanted, [StringComparison]::Ordinal))
 }
 
+# The entries of the round's session list for a registry id (as sessions.py `agent_entries`): its `id` or `sessionId`
+# is the id or starts with it; when none of them is live, also the entries of the session's background job
+# (Get-JobState), which the list shows under either of its two session ids after a /clear.
+function Get-RegistryEntries([string]$Wanted) {
+    $entries = @($agents | Where-Object {
+            $_ -and ((Test-IdMatch ([string]$_.sessionId) $Wanted) -or (Test-IdMatch ([string]$_.id) $Wanted)) })
+    if (@($entries | Where-Object { $_.pid }).Count) { return $entries }
+    $job = Get-JobState $Wanted
+    if (-not $job) { return $entries }
+    $ids = @([string]$job.sessionId, [string]$job.resumeSessionId | Where-Object { $_ })
+    return @($agents | Where-Object { $_ -and ($entries -contains $_ -or [string]$_.id -ceq [string]$job.jobShort -or
+                ($ids -ccontains [string]$_.sessionId)) })
+}
+
 # Respawns the task sessions (see the header) that Claude Code closed. Uses $agents of the round
 # (claude agents --json --all); nothing is done when that list is unknown.
 function Invoke-TaskHeal {
@@ -638,8 +652,7 @@ function Invoke-TaskHeal {
             if ($r.status -cne 'active' -or -not $r.id -or $r.owner -eq $true -or (Test-LeadName ([string]$r.name))) { continue }
             $wid = ([string]$r.id).Trim()  # an id pasted with a CR would match no session
             $seen[$wid] = $true
-            $entries = @($agents | Where-Object {
-                $_ -and ((Test-IdMatch ([string]$_.sessionId) $wid) -or (Test-IdMatch ([string]$_.id) $wid)) })
+            $entries = @(Get-RegistryEntries $wid)
             $states = @($entries | ForEach-Object { if ($_.state) { $_.state } else { $_.status } })
             $live = $entries | Where-Object { $_.pid -and $_.sessionId } | Select-Object -First 1
             if ($live) { $liveSessions[[string]$live.sessionId] = [string]$r.name }
@@ -789,10 +802,12 @@ function Invoke-LimitResume {
 }
 
 # True when the usage-limit stop of the session $Wanted (a full id or an 8+ character prefix) is being resumed by
-# Invoke-LimitResume, not given up: its `limited` event line is then not sent to the lead.
+# Invoke-LimitResume under any id of its job (Get-JobSessionIds), not given up: its `limited` event line is then not sent to the lead.
 function Test-LimitResuming([string]$Wanted) {
+    if (-not $limitResume.Count) { return $false }
+    $ids = @(Get-JobSessionIds $Wanted.Trim())
     foreach ($id in $limitResume.Keys) {
-        if ((Test-IdMatch $id $Wanted.Trim()) -and -not $limitResume[$id].GaveUp) { return $true }
+        if (@($ids | Where-Object { Test-IdMatch $id $_ }).Count -and -not $limitResume[$id].GaveUp) { return $true }
     }
     return $false
 }
@@ -1164,8 +1179,8 @@ function Get-BusyTask([string]$ProjectPath, [switch]$NonOwner) {
         if ($r.status -cne 'active' -or -not $r.id -or (Test-LeadName ([string]$r.name))) { continue }
         if ($NonOwner -and $r.owner -eq $true) { continue }
         $wid = ([string]$r.id).Trim()
-        $hit = $agents | Where-Object { $_ -and $_.pid -and ($_.status -eq 'busy' -or $_.state -eq 'working') -and
-            ((Test-IdMatch ([string]$_.sessionId) $wid) -or (Test-IdMatch ([string]$_.id) $wid)) } | Select-Object -First 1
+        $hit = Get-RegistryEntries $wid |
+            Where-Object { $_.pid -and ($_.status -eq 'busy' -or $_.state -eq 'working') } | Select-Object -First 1
         if ($hit) { return [string]$r.name }
     }
     return $null
@@ -1641,8 +1656,8 @@ function Get-RegistrySessions {
         foreach ($r in $records) {
             if ($r.status -cne 'active' -or -not $r.id -or $r.owner -eq $true -or (Test-LeadName ([string]$r.name))) { continue }
             $wid = ([string]$r.id).Trim()
-            $entry = $agents | Where-Object { $_ -and $_.kind -eq 'background' -and $_.pid -and $_.sessionId -and
-                ((Test-IdMatch ([string]$_.sessionId) $wid) -or (Test-IdMatch ([string]$_.id) $wid)) } | Select-Object -First 1
+            $entry = Get-RegistryEntries $wid |
+                Where-Object { $_.kind -eq 'background' -and $_.pid -and $_.sessionId } | Select-Object -First 1
             if (-not $entry) { continue }
             $found += @{ Record = $r; Dir = $dir.FullName; Id = $wid; Entry = $entry; Name = [string]$entry.name }
         }

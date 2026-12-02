@@ -344,10 +344,8 @@ def jobs_dir():
     return Path(os.environ[JOBS_ENV]) if os.environ.get(JOBS_ENV) else Path.home() / ".claude" / "jobs"
 
 
-def job_transcript(session_id):
-    """The live transcript (`linkScanPath`) of the background job whose sessionId or resumeSessionId is session_id,
-    the newest when several match; None when no such job has an existing file."""
-    best = None
+def job_states(session_id):
+    """(short id, state) of each background job whose sessionId or resumeSessionId is session_id."""
     for state in jobs_dir().glob("*/state.json"):
         try:
             text = state.read_text(encoding="utf-8-sig")
@@ -359,8 +357,15 @@ def job_transcript(session_id):
             data = json.loads(text)
         except ValueError:
             continue
-        if not isinstance(data, dict) or session_id not in (data.get("sessionId"), data.get("resumeSessionId")):
-            continue
+        if isinstance(data, dict) and session_id in (data.get("sessionId"), data.get("resumeSessionId")):
+            yield str(data.get("daemonShort") or state.parent.name), data
+
+
+def job_transcript(session_id):
+    """The live transcript (`linkScanPath`) of the background job of session_id (see job_states), the newest when
+    several match; None when no such job has an existing file."""
+    best = None
+    for _, data in job_states(session_id):
         link = data.get("linkScanPath")
         if not isinstance(link, str) or not link:
             continue
@@ -724,9 +729,20 @@ def matches(agent_id, wanted):
 
 
 def agent_entries(agents, wanted):
-    """The entries of the session list for a registry id: its `id` or `sessionId` is the wanted id or starts with it."""
-    return [agent for agent in agents
-            if matches(str(agent.get("sessionId") or ""), wanted) or matches(str(agent.get("id") or ""), wanted)]
+    """The entries of the session list for a registry id: its `id` or `sessionId` is the wanted id or starts with it.
+    When none of them is live, also the entries of the session's background job (see job_states): after a `/clear`
+    the list shows the job under either of its two session ids (plugins/dev-kit/claude-facts.md, "A resume with
+    `/clear` as its prompt clears the context and keeps the job and the Remote Control link")."""
+    entries = [agent for agent in agents
+               if matches(str(agent.get("sessionId") or ""), wanted) or matches(str(agent.get("id") or ""), wanted)]
+    if any(agent.get("pid") for agent in entries):
+        return entries
+    shorts, ids = set(), set()
+    for short, data in job_states(wanted):
+        shorts.add(short)
+        ids |= {data.get("sessionId"), data.get("resumeSessionId")} - {None, ""}
+    return entries + [agent for agent in agents if agent not in entries
+                      and (agent.get("id") in shorts or agent.get("sessionId") in ids)]
 
 
 def assistant_text(entry):
