@@ -29,18 +29,3 @@ What: every retro decision (a "no, the rule is not to blame" too) becomes a loca
 Why: owner, 2026-11-21: reuse of experience between projects; today each project's retro starts from its own items only.
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
-
-## Long commands: suggest new rows from slow runs
-
-What: record commands that took over 60 seconds in a foreground call, to suggest new `## long commands` rows of a project's profile.
-Why: weekly docs review, ClaudeDevKit, 2026-11-29: the idea sat in the Open list of `docs/features/run-long-commands-in-the-background.md` with no owner's yes; ideas live here.
-Cheapest test: run one 70-second foreground command and see it listed as a candidate row.
-Verdict: do not build now - the hook has no timing, so it needs a new hook, a store and a reader for one known case (Lead, 2026-12-02; asked the owner).
-
-## Lead: task importance when the weekly limit is low
-
-What: when less than 10% of the weekly limit is left, the Lead marks each proposal to start a task (and each running Manager in its status) with its importance in plain words, for example «можна і потім», so the owner can decide what to pause or put off.
-Why: owner, 2026-11-29, L: ClaudeDevKit: «додай у беклог ідею щоб ти вказував важливість задачі (типу можна і потім) якщо ліміти тижневі нижче 10% лишилось»; he paused a cleanup task by hand at the limit edge.
-Note: today `dev-kit:project-lead` ("Wake-up", `ЛІМІТ`) says importance is no reason to stop a Manager; this entry would add a label, not change who decides.
-Cheapest test: at the next weekly 90% notice, check that the Lead's next proposal and status carry the label.
-Verdict: change - the owner, 2026-12-02: «не певен чи це допоможе» to the label; his idea instead: from the weekly 90% notice until the reset the Lead asks before it starts a new job, with no label (Lead, 2026-12-02; asked the owner).

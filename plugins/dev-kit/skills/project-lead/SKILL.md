@@ -430,6 +430,7 @@ it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/ha
 
 ## Start a Manager
 
+- Near the weekly limit long work is asked first: "Wake-up", the `ЛІМІТ` line.
 - Overlap check first, every time: the owner may have started a session on the same task without the Lead.
   Run `dev-kit-sessions others`. If it prints `no other sessions`, go on. Otherwise launch a
   `dev-kit:overlap-checker` subagent (model haiku) with the item's words, the files or area it will
@@ -532,6 +533,10 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
   `cwd`; the transcript needs the full id, not the 8-hex short id), then
   `dev-kit-sessions add --id <sessionId> --name "M: <feature>" --worktree <path> --task <file> [--parent <the Lead's own session id, if known>]`.
   The registry, not the session list, is the Lead's source for which Manager it owns; the session list only adds state.
+  Only `dev-kit-sessions` changes the registry, never a script or hand edit of `sessions.json` (it skips the tool's
+  checks). When the tool refuses, change nothing and tell the owner in one line what it refused; `--predecessor` names
+  another session, never a second id of the same job. Why: on 2026-11-30 a Lead rewrote `sessions.json` by script after
+  two false `gone` events (owner «Так», 2026-12-02).
 
 ## Apply dev-kit migrations
 
@@ -688,7 +693,7 @@ run one after another; nothing unfinished is merged.
 3. The Manager fixes each remark on its own branch (the show-idea slot's polish stage; in web-kit,
    `web-kit:design-screen` stage 2), checks the look as in step 1 and replies to the review session
    (a `ВІДПОВІДЬ`) with the new shots and clips next to the mockup. Until step 4 the Manager's `ГОТОВО` is no merge
-   signal: the Lead shows it as `працює`, and a `gone:` line for it is a crash. When its context gets too
+   signal: the Lead shows it as `працює`, and a `gone:` line for it is a crash (after the check in "Wake-up"). When its context gets too
    full, the Lead refreshes it as in "Refresh an overfull Manager": after the new Manager's «picked up» the Lead sends it the
    same «May message» line (a `ВКАЗІВКА`) and sends the review session the new Manager's `[ref]`, since the
    name stays the same.
@@ -864,7 +869,11 @@ every 2 hours only to arm it again, a paid turn each time.
 Event lines:
 
 - `gone: <name> | <id> | <state>`: that Manager ended. If it sent a "done" report, go on with the
-  merge (a designed screen's Manager under review: not before the review's `ЗАКРИТО`, "Build a designed screen"). Otherwise it crashed or quit: run `dev-kit-sessions end --id <id> --status stopped`, tell the owner at once (`стоїть, сесія впала`
+  merge (a designed screen's Manager under review: not before the review's `ЗАКРИТО`, "Build a designed screen").
+  Otherwise find its job (`~/.claude/jobs/*/state.json` whose `sessionId` or `resumeSessionId` is the id; the folder
+  name is the job's short id): when `claude agents --json` shows that short id with a `pid`, the event is false -
+  leave the record as it is (no `end`, `add` or `rekey`), write no crash line and add a plugin backlog entry unless one
+  exists. With no such job or no `pid` it crashed or quit: run `dev-kit-sessions end --id <id> --status stopped`, tell the owner at once (`стоїть, сесія впала`
   and the Lead's restart question, see "Message templates"). Recommend a fresh Manager in the same worktree,
   same name and flags, whose
   first prompt adds: "a previous Manager left unfinished work here; read `git status`, `git log main..` and
@@ -893,6 +902,13 @@ Event lines:
   (this `ЧЕКАЮ` is ordered, though it waits on no other session). The task file's status line then names the
   limit stop, so the Lead finds its paused Manager sessions there after a «Restart the Lead». A paused Manager shows as `чекає`; a notice
   that stops no Manager gives the owner no text.
+  From the weekly 90% notice until its reset notice (`ЛІМІТ: тижневий ліміт оновився`; unsure after a restart:
+  `spend-kit stats` shows the week's percent), before the Lead starts long work (a Manager with several steps or
+  helpers, or a retro run), it asks the owner through the queue: «Запустити «<name>» зараз? (ліміт <N>%, може
+  зупинитись посередині)» with its `Рекомендую:` line, and starts it on «так» or after the reset. Small work, work the
+  owner just told the Lead to start («роби», «запускай»), and a refresh or restart of a Manager already running start
+  without asking. This does not change which running sessions stop. Why: owner, 2026-12-02: «може лід має перед стартом перепитать чи дійсно стартувать виконання той чи
+  іншой роботи бо потенцій робота зупиниться через ліміти?», then «1 не кожной, а по енційно довгой роботи».
 - `ЛІМІТ: <тижневий | 5-годинний> ліміт оновився, ...`: the limit the Lead got a notice for has reset. The Lead sends each
   Manager it paused for that limit (its task file names the stop) a `ВКАЗІВКА` to go on from the resume steps in its task file; the Manager answers
   `ПРОДОВЖУЮ`. A Manager cut by the limit itself is woken by the watcher, as for `limited` above.
@@ -1191,12 +1207,14 @@ the check of "When the Lead starts"; the reasons: the docstring of rules-kit's `
 session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.
 
 - `retro due: retro`: the Lead runs `rules-kit start --project <root>` (it checks the docs gate and a running retro
-  itself; a `not started: <why>` line needs nothing more). It starts the background session `Retro: <repo folder>`.
+  itself; a `not started: <why>` line needs nothing more; near the weekly limit: "Wake-up", the `ЛІМІТ` line). It
+  starts the background session `Retro: <repo folder>`.
 - `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in "Acceptance and merge" with no «Approved design»
   check, then closes the session with `claude stop <id>` (its id from `claude agents --json` by its name);
   with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the retro
-  does not build itself) becomes a Manager started with no owner ask; so does each weak code spot it names. The Lead
-  shows the owner nothing about the retro unless he asks (Pult's «статус» lists what it did).
+  does not build itself) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the `ЛІМІТ`
+  line); so does each weak code spot it names. The Lead shows the owner nothing about the retro unless he asks
+  (Pult's «статус» lists what it did).
 - `retro due: critical`: a `dev-kit:coder` (sonnet) takes the critical item first, with the same approver, replay and
   spend cap as a retro fix (`rules-kit:retro`, step 4 and "Spend cap"); one that cannot leaves it a record. An item
   that is big (more than one file, or needs a check in a live session) gets a full Manager instead. A critical cause

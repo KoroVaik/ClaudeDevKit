@@ -7,7 +7,7 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
 
 | Kind | Sent by | When | Receiver does |
 |---|---|---|---|
-| `ГОТОВО` | a Manager; a «Retro:» session (`rules-kit:retro`, its only message but the owner's ask); a «Docs:» session (`dev-kit:maintain-project-docs`) | its task is done and its branch is ready; 3 lines: state, result, what is needed (a «Retro:» one may add `task: <what to build>` lines) | merges ("Acceptance and merge"); starts a Manager per `task:` line, with no owner ask |
+| `ГОТОВО` | a Manager; a «Retro:» session (`rules-kit:retro`, its only message but the owner's ask); a «Docs:» session (`dev-kit:maintain-project-docs`) | its task is done and its branch is ready; 3 lines: state, result, what is needed (a «Retro:» one may add `task: <what to build>` lines) | merges ("Acceptance and merge"); starts a Manager per `task:` line, with no owner ask (near the weekly limit: `dev-kit:project-lead`, "Wake-up", the `ЛІМІТ` line) |
 | `ЗАКРИТО` | a «Discuss:» session | the owner said «так» to its short plan (or to «Закриваємо обговорення?» when nothing is built) and wrote nothing after it; this is its done report | merges and closes it |
 | `ПИТАННЯ` | a Manager to its own Lead; a Lead or a «Discuss:» session to a Lead | it needs a decision or a consent; it waits for the answer | answers with `ВІДПОВІДЬ`, or puts it in the owner queue |
 | `ЗАСТРЯГ` | a Manager | it cannot go on, and no choice by the Lead would unblock it (a crash of a tool, a queue timeout) | shows it as `чекає на тебе` or `стоїть, сесія впала` with its own question |

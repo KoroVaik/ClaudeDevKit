@@ -55,5 +55,6 @@
   "0.1.156": {"kind": "routine", "date": "2026-11-30", "reason": "handoff save/go/request/refuse refuse to run from the Claude folder (markers landed where the watcher never looks)"},
   "0.1.157": {"kind": "routine", "date": "2026-12-02", "reason": "a coder runs only commands within 170 s; its caller runs the longer ones"},
   "0.1.158": {"kind": "routine", "date": "2026-12-02", "reason": "a live moved session is not reported gone when the session list shows its other id"},
-  "0.1.159": {"kind": "routine", "date": "2026-12-02", "reason": "a lead forced to reply with nothing changed repeats the closing question when a question is open", "clean": true}
+  "0.1.159": {"kind": "routine", "date": "2026-12-02", "reason": "a lead forced to reply with nothing changed repeats the closing question when a question is open", "clean": true},
+  "0.1.160": {"kind": "routine", "date": "2026-12-02", "reason": "a lead asks before long work near the weekly limit; checks a false gone before calling a session crashed"}
 }
