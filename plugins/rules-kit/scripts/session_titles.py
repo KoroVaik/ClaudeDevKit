@@ -1,4 +1,4 @@
-"""The title prefixes of the sessions rules-kit makes or tells apart (plans/role-names.md): one place for `retro.py`,
+"""The title prefixes of the sessions rules-kit makes or tells apart (docs/features/hand-work-to-the-project-lead.md, "Roles"): one place for `retro.py`,
 `fixes.py` and `talk.py`. A script that makes a title uses the new prefix; a script that matches a title uses the
 `*_PREFIXES` tuple, which holds the new prefix and the old one, so a session that runs under an old title keeps
 working until it ends. Drop the old prefixes once no such session is left. This is a copy of dev-kit's

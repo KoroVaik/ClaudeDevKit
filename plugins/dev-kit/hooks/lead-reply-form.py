@@ -1,6 +1,6 @@
 """Stop hook: a project lead's reply to an event keeps the message form.
 
-Scope is narrow on purpose (plans/lead-reply-hook.md): only a lead session (its title starts with «L: », or the old «P: », see `scripts/session_titles.py`), only a
+Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a lead session (its title starts with «L: », or the old «P: », see `scripts/session_titles.py`), only a
 turn not woken by the owner (a session's message, a Pult event, a subagent notice, a timer), and only the turn's
 final text. That text must be empty, one of the named one-line exceptions of `dev-kit:project-lead`, or the bold
 blocks of "Message templates" with no free text before, between or after them (the question window's closing

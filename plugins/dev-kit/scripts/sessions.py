@@ -164,7 +164,7 @@ when nothing is saved); `status` prints `none`, `saved NAME <seconds>` (since th
 `go_at`, else since the save); `clear` removes the file (fine when absent).
 
 `handoff ... --session <id>` is the same handshake for a registry session (a Manager, a `Discuss:` session), which the
-Pult watcher moves to a fresh context when it has been idle about 50 minutes (the watcher asks it; plans/limit-spend.md):
+Pult watcher moves to a fresh context when it has been idle about 50 minutes (the watcher asks it; docs/features/catch-wasted-work.md):
 the marker is `handoff-<id>.json` in the same state folder, the same fields; without `--session` everything is as above
 (the lead's `handoff.json`). `save`, `go`, `request` and `refuse` run from the user's Claude folder (env
 CLAUDE_CONFIG_DIR, else ~/.claude, or a folder inside it, such as its `handoffs`) without `--project` exit 1: the

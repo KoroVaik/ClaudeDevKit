@@ -629,7 +629,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A subagent that uses the claude-in-chrome tools, launched in a headless `claude -p --chrome` run in auto mode, had its first Chrome call refused by the permission check ("Unauthorized Access") until its brief stated that the owner approved the check.
 - Workaround: the brief states the owner's approval and the read-only scope (see `plugins/dev-kit/skills/project-lead/SKILL.md`, "API credit check").
 - App: headless `claude -p --chrome`, claude-in-chrome tools, subagents | Claude Code: unknown
-- Seen: 2026-11-29 | live run, refusal text | ClaudeDevKit, «M: Перевірка кредиту через помічника», `plans/credit-helper.md`, "Result"
+- Seen: 2026-11-29 | live run, refusal text | ClaudeDevKit, «M: Перевірка кредиту через помічника»
 - Re-check: `claude -p --chrome` in auto mode, a subagent with a read-only Chrome call, once with and once without the approval sentence (starts a session) | owner-only
 - Status: doubtful
 
@@ -637,7 +637,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: The claude-in-chrome extension blocks a `javascript_tool` script whose result is the page address (URL) with a query string.
 - Workaround: return only the data, not the URL (see `plugins/spend-kit/agents/console-reader.md`).
 - App: claude-in-chrome extension, `javascript_tool` | Claude Code: unknown
-- Seen: 2026-11-29 | live run, the block seen | ClaudeDevKit, «M: Перевірка кредиту через помічника», `plans/credit-helper.md`, "Result"
+- Seen: 2026-11-29 | live run, the block seen | ClaudeDevKit, «M: Перевірка кредиту через помічника»
 - Re-check: `javascript_tool` on a page with a query string, return `location.href` (needs Chrome and the owner's sign-ins) | owner-only
 - Status: doubtful
 
@@ -720,7 +720,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### Git Bash rewrites a prompt that starts with `/` and `C:/` paths
 - What happens: Git Bash rewrites a prompt that starts with `/` and any `C:/...` path in it.
-- Workaround: run `claude ...` from PowerShell, or set `MSYS_NO_PATHCONV=1` in Git Bash (it kept `/clear` a prompt on 2026-11-23, `docs/features/lead-keeps-running.md`).
+- Workaround: run `claude ...` from PowerShell, or set `MSYS_NO_PATHCONV=1` in Git Bash (it kept `/clear` a prompt on 2026-11-23).
 - App: Bash tool (Git Bash) | Claude Code: unknown
 - Seen: date not stated | check not stated | project-lead skill
 - Re-check: run `claude -p '/help'` in the Bash tool, with and without `MSYS_NO_PATHCONV=1` | owner-only

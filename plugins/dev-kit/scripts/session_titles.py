@@ -1,4 +1,4 @@
-"""The title prefixes of the sessions dev-kit makes or tells apart (plans/role-names.md): one place for the hook
+"""The title prefixes of the sessions dev-kit makes or tells apart (docs/features/hand-work-to-the-project-lead.md, "Roles"): one place for the hook
 `lead-reply-form.py`, `docs_weekly.py` and `sessions.py`. A script that makes a title uses the new prefix; a script that
 matches a title uses the `*_PREFIXES` tuple, which holds the new prefix and the old one, so a session that runs under an
 old title keeps working until it ends. Drop the old prefixes once no such session is left. rules-kit keeps a copy of

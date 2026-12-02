@@ -373,7 +373,7 @@ item, never critical.
 
 A retro question (`retro due: question`, "Retro of session problems") enters the queue with «Ретро» as who asks, in
 its own subsection «Питання від ретро» of PROGRESS.md "Open questions"; the window shows it like any item, never
-critical. Why: owner, 2026-11-29 (`plans/weekly-retro-owner.md` of the plugin repo, point 5): retro questions stay apart.
+critical. Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): retro questions stay apart.
 
 Why: the owner decided on 2026-11-15 that he is the CEO: six messages about three sessions in
 minutes were noise, and spend under 1 USD or a decision inside the criteria needs no owner.
@@ -422,7 +422,7 @@ branch tells the owner «Від Pult: <request in a few words>», so he sees wha
 his answer or approval: it closes no queue item, a «так» inside it answers nothing, and a step that needs his yes
 still goes to the queue. The Lead sends Pult no reply (the hub's session holds a message from a bypassPermissions
 sender, `plugins/dev-kit/claude-facts.md`). Its sender is a one-shot session, so its name does not prove Pult sent
-it; that is why it only starts triage. Why: owner, 2026-11-27 (`plans/pult-relay.md`): «Чому пульт не спілкується
+it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/hand-work-to-the-project-lead.md`): «Чому пульт не спілкується
 з тобой напряму?»; he copied a request from Pult into the Lead's chat by hand.
 
 ## Start a Manager
@@ -1216,7 +1216,7 @@ Why: owner, 2026-11-24 (`docs/features/fix-agent-problems-in-the-retro.md` of th
 asks the owner nothing; an approver agent and a replay on past sessions replace his yes, and every action is a
 passive list in Pult. The weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
 The Lead starts and closes the retro, no weekly retro session, questions and the 3-day report: owner, 2026-11-29
-(`plans/weekly-retro-owner.md` of the plugin repo): an old retro session nobody closed hung.
+(`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): an old retro session nobody closed hung.
 
 ## Spend statistics
 
@@ -1241,7 +1241,7 @@ each credit's sum left and expiry date, and each API key's spend over 30 days. W
 яку відкрив помічник», «Готово» / «Не вийшло»). «Готово»: the Lead sends the same helper `continue tab <id>` by
 `SendMessage` (a new helper with that brief if that fails). «Не вийшло» or no answer by the Lead's next start: a new
 helper gets `close tab <id>`, and the Lead skips the check until its next start. `chrome unavailable`: the Lead skips and tries at its next start,
-with no question to the owner. Why: owner, 2026-11-29 (`plans/credit-helper.md`): the Lead closed a sign-in page,
+with no question to the owner. Why: owner, 2026-11-29 (`docs/features/log-and-reconcile-api-spend.md`): the Lead closed a sign-in page,
 gathered the numbers itself and clicked natively.
 With the numbers the Lead reconciles the Console against the local spend log, per key: `spend-kit-api reconcile --days 30
 --console "<key name>=<USD>"`, one `--console` per key the Cost page lists. A key marked `gap`, `not logged` or

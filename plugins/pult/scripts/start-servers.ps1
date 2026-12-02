@@ -29,7 +29,7 @@
 # STARTED <name> handoff <file>, the output stays `Started lead: <name>`. The hard-ban gate and the pin are as for
 # any start. The watcher runs this when a lead left a handoff (watch-servers.ps1, Invoke-HandoffCheck).
 # -HandoffSessionId <id> (only with -Handoff): the session the watcher just stopped is moved without a new session, so
-# no phone push (plans/push-noise.md): after the hard-ban gate and the saved flags (Set-LeadRespawnModel) it is resumed
+# no phone push (docs/features/lead-keeps-running.md): after the hard-ban gate and the saved flags (Set-LeadRespawnModel) it is resumed
 # with `/clear` (resume-lib.ps1 Get-LeadClearArgs); the turn has ended once its job's linkScanPath names a new file and
 # the session list shows it idle (Test-ClearEnded, up to -HandoffClearWaitSec s, default 120); it is stopped again (a
 # resumed session stays alive while idle, and a resume of a running one starts a copy) and waited for up to

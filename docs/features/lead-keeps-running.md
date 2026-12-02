@@ -25,7 +25,8 @@ again by itself about a minute later, up to three times, then before its next me
 next writes to it. Task sessions
 get no warning before a restart and the Lead sends them nothing after it.
 Why: owner, 2026-11-23 (talk on telling task sessions about a Lead restart): a warning misses the silent restart
-and costs the Lead and every task session a turn.
+and costs the Lead and every task session a turn. Your own message typed during a restart is not lost (owner,
+2026-11-23: «не губиться, я перевіряв»).
 
 ### The Lead moves itself to a fresh session
 When the Lead's own context is a third full, the Lead saves its notes and the Pult watcher moves it to a fresh context, the
@@ -44,6 +45,8 @@ plugin itself tells which update needs it: the agent that releases it marks it. 
 is restarted the old way.
 Why: owner, 2026-11-26: after an update renamed the session
 prefixes, a resumed Lead still used the old ones; small fixes come all the time and must not start a Lead from scratch.
+Weak spot accepted: a forgotten mark gives the plain restart. The move limit stays a third (owner «Так», 2026-11-26):
+the Lead mixed up names at about a fifth of its context, so a lower limit would not have helped.
 
 ## Acceptance criteria
 - A task session reports while the Lead restarts: the report is not lost; the session sends it again by itself.

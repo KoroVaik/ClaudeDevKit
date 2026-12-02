@@ -1245,7 +1245,7 @@ CRITICAL_TOKEN = ("- Zhratva | L: Zhratva (abcd1234) | token spend | 2026-11-27:
 
 class LimitSpendTestCase(RetroFixture):
     """Critical lines start the retro out of turn, items are ordered by cost, the weekly summary and its session start
-    (plans/limit-spend.md, points 3, 7, 14, 15), with a fake spend-kit."""
+    (docs/features/catch-wasted-work.md), with a fake spend-kit."""
 
     def setUp(self):
         super().setUp()

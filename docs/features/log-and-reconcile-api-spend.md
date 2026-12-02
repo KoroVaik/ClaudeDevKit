@@ -16,6 +16,8 @@ appends one JSON object on one line, written by one append of the whole line; th
 line holds the time, the project, the API key's Console name, the model, the token counts and the cost. The
 format and every field: [API spend](../tech/api-spend.md). Readers skip a line that is not valid JSON or has no
 valid time, and say how many they skipped.
+Why in spend-kit: owner, 2026-11-24, on everything about Claude spend: «Нехай переїдуть туди всякі клієнти, короче все
+що цього стосується».
 
 Known limits: `spend-kit-api call` uses only the Messages API, so it writes no line for Message Batches; a
 program that runs Batches from its own call point appends one line per succeeded request itself.
@@ -51,6 +53,8 @@ script, read only; a sign-in page keeps its tab open and asks the owner once) an
 `spend-kit-api reconcile`; a key whose Console sum and log sum differ by more than 0.50 USD and 10%, a key with
 spend and no lines, or lines under a key the Console does not list, is named to the owner as spend the log
 missed (rule: `dev-kit:project-lead`, "API credit check").
+Why: owner, 2026-11-29, after the Lead ran the check itself: «Чому ти закривав сторінку після того як побачив
+незалогінену сторінку? Також чому лід сам збирає інфу а не помічник якись? І чому кліки нативні а не все скриптами?».
 
 ## Acceptance criteria
 - `spend-kit-api call` gets an answer: the log gains one line with the project, the key name, the model, the tokens and the cost.
