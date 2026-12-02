@@ -2,7 +2,7 @@
 
 Status: code built (2026-12-02), ready to merge; the rule edit (a)/(b) below waits for the owner.
 
-Spend: <0.1% of the weekly limit, estimate; API: 0 USD.
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD.
 
 ## Task
 

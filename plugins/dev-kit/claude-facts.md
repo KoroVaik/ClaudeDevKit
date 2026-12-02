@@ -659,6 +659,22 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: ask a throwaway subagent to launch one (starts a subagent) | owner-only
 - Status: doubtful
 
+### In a subagent a foreground Bash run is moved to the background at about 180 s
+- What happens: In a subagent a foreground Bash call that is still running at about 180 s is moved to the background: "Command was moved to the background (ID: ...) after running for 180s. Output is being written to: ...". It happened with a passed `timeout` far above 180 s (920000, 600000, 320000, 280000 ms), so the 180 s limit does not follow the call's `timeout`. A call with `timeout` 175000 or 200000 ms that ended sooner was not moved. This is a separate message from the one at the tool's own timeout ("Command did not complete within its 120s timeout and was moved to the background"), which was not seen in these transcripts. The subagent then has to poll the output file.
+- Workaround: a command that may run over about 170 s is run by the caller, not in a subagent (see `plugins/dev-kit` coder agent, 0.1.157).
+- App: subagents, Bash tool | Claude Code: 2.1.332
+- Seen: 2026-11-29 | error text and the `timeout` of each tool call read from three subagent transcripts (five moved calls) | ClaudeDevKit, retro per project, session 2f54fb1e, subagents af72e9b23a4d472a3, a7c79ed7afd72570e, a56852a32288f1320
+- Re-check: read `timeout` of the Bash tool_use before each "after running for 180s" result in a subagent transcript (`grep -o 'after running for 180s' agent-<id>.jsonl`) | safe
+- Status: checked
+
+### A dev-kit coder subagent has no Monitor tool
+- What happens: A subagent of type `dev-kit:coder` (tools Read, Grep, Glob, Bash, Edit, Write) that follows the hint after a long run to use Monitor gets "No such tool available: Monitor. Monitor is not among the tools available here. Continue with the tools you have".
+- Workaround: the caller runs the long command (`agents/coder.md`).
+- App: subagents | Claude Code: 2.1.332
+- Seen: 2026-11-29 | error text | ClaudeDevKit, retro per project, subagent a56852a32288f1320 (agentType dev-kit:coder)
+- Re-check: `grep -c 'No such tool available: Monitor' agent-a56852a32288f1320.jsonl` | safe
+- Status: checked
+
 ### A subagent's prompt cache lives 5 minutes; `cacheTtl: 1h` gives 1 hour
 - What happens: A subagent's prompt cache lives 5 minutes by default; `experimental: cacheTtl: 1h` in the agent file gives 1 hour. A subagent's transcript is `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`.
 - Workaround: none.
