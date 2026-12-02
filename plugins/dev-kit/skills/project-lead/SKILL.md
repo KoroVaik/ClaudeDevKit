@@ -211,12 +211,13 @@ The question form. Each question stands alone:
   window, even if they were sent before (the owner's global rule on pictures wins over no-resend). Why:
   owner, Zhratva, 2026-11-20: «Чому сюди не продублювались фінальні фото?»;
 - an item the Lead found answered (a session's report, the code, or an old item it would have decided by its own
-  `Рекомендую:`) stays open and opens with «✅ Вирішено, закрити? (<reason>)», its recommendation line
-  becomes `Рекомендую: закрити - <reason>`, and the owner's «так» closes it ("Owner queue and critical
-  items", "Stale items"). Why: owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «ті питання які закрились
+  `Рекомендую:`) stays open and shows as one line, «✅ Вирішено: <what exactly>», with no session name and «питає:»,
+  no reason and no recommendation line; its queue item keeps the full question text. The owner's «так» closes it, «ні»
+  brings the question back ("Owner queue and critical items", "Stale items"). Why: owner, 2026-12-02 (L: Job): «якось
+  так багато лишніх слів»; why the mark: owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «ті питання які закрились
   автоматично повинні мати лейбу щоб я не вчитувався в те що вже вирішено».
 
-The reader check. Before a question is first shown in the window (shown again: no check), the Lead sends all the
+The reader check. Before a question is first shown in the window (shown again, or a «✅ Вирішено: ...» line: no check), the Lead sends all the
 questions that enter the window for the first time, numbered, in one call to a `dev-kit:question-reader` subagent (model haiku), with no other
 context. It shows each `plain` rewrite in place of its question (or the original on `ok`; on `unclear`
 the Lead adds the missing fact in plain words) and overwrites the queue item in PROGRESS.md with the shown
@@ -230,8 +231,8 @@ or «так всім» answers the window shown last, whatever messages came aft
 «Приймаєш мої поради до обох?» is «так всім», «ні» is no to both), or the one item when one is shown («Приймаєш мою пораду?»). «1 так»,
 «2 ні» answers only that item and says nothing about the other; a number answer is the rare case, the usual
 one is a bare «так». Answered items leave the queue and the window, with no confirmation line; the next oldest
-(critical first) fill the window in the Lead's next message. A «ні» to a «✅ Вирішено, закрити?» item keeps it
-open: the mark goes and it is asked again as an ordinary question. A bare answer has this one reading by
+(critical first) fill the window in the Lead's next message. A «ні» to a «✅ Вирішено: ...» line keeps the
+item open: the mark goes and it is asked again as an ordinary question in its full text. A bare answer has this one reading by
 design, so the Lead never asks back «1 чи 2?» about it. The Lead sends a Manager the owner's answer
 to its question verbatim by SendMessage, as a `ВІДПОВІДЬ` (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Why: the Lead took
 the owner's «Так» as two readings and asked «1 чи 2?» (L: ClaudeDevKit, 2026-11-20).
@@ -304,7 +305,7 @@ flight" line when the owner reports the step done. Why: the Lead kept «Знім
 написав так» (L: ClaudeDevKit, 2026-11-20).
 
 In an English reply the same form uses English words («Unanswered questions», «Session states», «and N more
-questions», «Do you accept my advice on both?», «✅ Resolved, close?»); the Ukrainian forms above are the ones the owner approved.
+questions», «Do you accept my advice on both?», «✅ Resolved: ...»); the Ukrainian forms above are the ones the owner approved.
 
 ## Owner queue and critical items
 
@@ -331,8 +332,8 @@ session (owner: «Чому ти питаєш? Я ж закрив обговор�
 Stale items: the Lead never closes an item itself. At each start status and each wake-up, a question a Manager
 put to the owner, unanswered since before today, whose answer lies within the Lead's own rights (an Ask-the-Lead
 list step, or a choice inside the approved criteria), and any item whose answer the Lead finds elsewhere (a
-session's report, the code), stays open and is rewritten with the «✅ Вирішено, закрити? (<reason>)» mark ("The
-question form"). The owner's «так» closes it; the Lead then records the decision in the doc the item came from
+session's report, the code), stays open; its queue item keeps its full text and gets the mark «✅ Вирішено: <what exactly>» in front ("The
+question form" shows only that line). The owner's «так» closes it; the Lead then records the decision in the doc the item came from
 and removes the item. Every other item waits for the owner as before. Why: owner, 2026-11-26
 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «краще нехай питання відкрите, а в пораді стосовно нього вказано що можна
 закрити по такій то причині»; it replaces the owner's 2026-11-19 rule that the Lead decides such a question

@@ -20,7 +20,8 @@ that has text repeats the same window (the no-change lines below and one-line st
 with one question open, that question itself is the last thing. A bare «так» or «ні» answers the shown questions; «1 так»
 or «2 ні» answers only that one and says nothing about the other (the next oldest then takes its place). The Lead never
 asks back which one you meant. A question the Lead finds already answered (in a session or in the code) is not dropped:
-it stays and opens with «✅ Вирішено, закрити? (причина)», so you need not read it again; your «так» closes it.
+it shows as one line «✅ Вирішено: <що саме>», with no reason and no advice; your «так» closes it, «ні» brings the
+question back in full.
 The Lead writes to the chat only when something waits on you or there is a result you see: a new question, a merge, a
 finished session, a failure or a stuck session. A session's progress or a step done sends no message; it appears in
 «Статуси сесій» of the next message, and you can ask «що працює?» at any time. The other sessions still at work share
@@ -36,13 +37,14 @@ Why: owner, 2026-11-26: a later Lead message ended with a different
 question and his «так» went to the wrong one («Я написав так на попереднє повідомлення. Тут вже хаос якийсь»); a question
 the Lead showed only in chat was lost when the Lead restarted, so every question is written to the queue first. The
 window of 2 is his own proposal. A found answer: «краще нехай питання відкрите, а в пораді стосовно нього вказано що
-можна закрити по такій то причині»; «ті питання які закрились автоматично повинні мати лейбу щоб я не вчитувався в те що
+можна закрити по такій то причині» (the reason is no longer shown: owner, 2026-12-02, «якось так багато лишніх слів»); «ті питання які закрились автоматично повинні мати лейбу щоб я не вчитувався в те що
 вже вирішено». Fewer messages: «так краще, бо статуси всерівно втрачаються в потоці спаму ліда». Urgent first: «так,
 критичні наверх».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
 one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines) or only the blocks.
-On free text before, between or after the blocks, the Lead gets a note to write the next message in form; the
+A launch line («помічник: ...» / «сесія: ...»), which your global rules demand, is not counted as free text. On free
+text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
 Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks. When Claude Code forces a
 reply and nothing changed since the Lead's last message, the reply is only «Без змін...», or with a question open only two
@@ -134,7 +136,7 @@ format instead of removing them. Those rules live outside this repo and change o
 - Several Lead messages come one after another (a merge, a finished session): each repeats the same two questions, so your «так» is never taken for another line.
 - Claude Code forces a reply and nothing changed: with no open question you get only «Без змін...»; with one or two shown, «Без змін.» and the question whether you accept the Lead's advice.
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
-- The Lead finds a question already answered: it stays in the window with «✅ Вирішено, закрити? (причина)» and leaves only on your «так».
+- The Lead finds a question already answered: it stays in the window as one line «✅ Вирішено: <що саме>» and leaves only on your «так».
 - A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?».
 - A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово» once its work is merged (or had nothing to merge).
 - A session finishes but the Lead cannot merge it until you answer (for example the main checkout needs tidying): the session shows as «чекає на тебе» with the gist of the question in brackets, never «готово»; its question is marked ❗ and comes first in the window; no critical-item push; the question leaves the window on your answer, and after your «так» the session shows as «працює» until the merge, then as «готово».

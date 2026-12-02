@@ -32,7 +32,7 @@ spend line in its task file and asks the Lead before a paid call that would pass
 session you started
 ([Take over a session I started](take-over-a-session-i-started.md)) always enters the queue. A question a Manager put to you, unanswered
 since before today, whose answer lies in the Lead's own rights (a step the Manager may ask the Lead, a choice inside the
-criteria), the Lead no longer decides itself: it stays open with «✅ Вирішено, закрити? (причина)» and the Lead
+criteria), the Lead no longer decides itself: it stays open as one line «✅ Вирішено: <що саме>» and the Lead
 records the decision in the doc it came from after your «так».
 
 ### The Lead sorts each task

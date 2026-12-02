@@ -4,7 +4,9 @@ Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a
 turn not woken by the owner (a session's message, a Pult event, a subagent notice, a timer), and only the turn's
 final text. That text must be empty, one of the named short exceptions of `dev-kit:project-lead`, or the bold
 blocks of "Message templates" with no free text before, between or after them (the question window's closing
-question, or its one item with its `Рекомендую:` line, may end the message). A miss is a soft nudge: the hook asks for one short
+question, or its one item with its `Рекомендую:` line, may end the message). The launch lines the owner's global
+rules demand («помічник: ...», «сесія: ...») are left out before the check: the Lead writes one before the tool call,
+and the transcript may not hold the turn's last message yet when the hook reads it. A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
 (`stop_hook_active`) and any error ends it with exit code 0 and no output."""
 import json
@@ -32,6 +34,7 @@ EXACT_TEXTS = (  # forced output with nothing changed: only this text, nothing a
 )
 TITLE_RE = re.compile(r"^\*\*(.+?)\*\*\s*$")
 LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан)")  # the last one: the window's counter line
+LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
 CLOSING_RE = re.compile(r"(\?\s*(\([^()]*\))?\s*$)|(\+ або -\s*$)|(^(Рекомендую|немає рекомендації)\b)")
 
 NUDGE = ("Хук форми повідомлень Lead: остання відповідь на подію не тримає форму «Message templates» "
@@ -131,7 +134,7 @@ def final_text(entries, start):
 
 def form_problem(text):
     """None when the text keeps the form, else a short reason in Ukrainian."""
-    text = text.strip()
+    text = LAUNCH_RE.sub("", text).strip()
     if not text or text in EXACT_TEXTS or text.startswith(ONE_LINERS):
         return None
     paragraphs = [p.strip("\n") for p in re.split(r"\n\s*\n", text) if p.strip()]

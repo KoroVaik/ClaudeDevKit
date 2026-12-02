@@ -63,6 +63,16 @@ PROJECT_STATE = """**Статуси сесій**
 Запустити нову сесію «M: Кошик»? (з'явиться кошик у застосунку)
 Рекомендую: так - від тебе нічого не треба."""
 
+LAUNCH = "помічник: dev-kit:question-reader · модель: haiku · reasoning: стандартний · скіл: немає"
+
+# A window with only resolved items: one line each, no recommendation.
+RESOLVED = """**Питання без відповіді**
+
+1. ✅ Вирішено: «Нові іконки» закрито.
+2. ✅ Вирішено: гілки видалено.
+
+Закриваємо вирішене?"""
+
 EXCEPTIONS = [
     "",
     "Зараз нічого не працює і нічого не чекає на тебе.",
@@ -75,11 +85,16 @@ EXCEPTIONS = [
     "Пуш «Тест 3» надіслано. Прийшов? + або -",
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (СВІЖИЙ КОНТЕКСТ)",
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (ОНОВЛЕННЯ ІНСТРУМЕНТІВ)",
-    WINDOW, SINGLE, PROJECT_STATE,
+    WINDOW, SINGLE, PROJECT_STATE, RESOLVED,
+    LAUNCH,  # Edge: the transcript does not hold the turn's last message yet
+    LAUNCH + "\n\n" + WINDOW,
+    "сесія: M: Пошук · модель: opus · reasoning: medium · скіл: dev-kit:manager\n" + SINGLE,
     WINDOW_STATUS + "\n\nГлянь у сповіщення Claude на телефоні: є пуш о 17:27? + або -",
 ]
 
 BAD = [
+    LAUNCH + "\n\nПеревіряю питання.",  # Edge: only the launch line is let through
+    "помічник: читає питання",  # Edge: not a launch line
     "Без змін... Чекаю на «M: Пошук».",  # Edge: the no-change line takes nothing after it
     "Без змін.",  # Edge: one dot needs the closing question under it
     "Без змін...\nПриймаєш мою пораду?",  # Edge: three dots take no question
