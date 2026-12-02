@@ -19,6 +19,8 @@ The owner says «так» to a short plan: what data goes into the store, who wr
 ## Agreed so far (discussion, not yet the approval)
 
 - Owner, 2026-12-02, «Так. Поминен бути зручний механізм для отримання інфи, а не постійне збираня інфи по частинам», to the guess: one store on this PC with all records (sessions, limits, spend, watchdog events) of all projects; he asks in plain words, a Lead or Pult answers from it by any project, session, time or event; no new screen. His stress: one convenient way to get info, not collecting it in parts each time.
+- Owner, 2026-12-02, «Так обом»: every session takes info from the store (the retro too), not only Lead and Pult; when the store has no answer, the session at once records the gap in the work list (e.g. «не видно, хто розбудив Lead»).
+- Told on his question «Де житиме ця база?»: one local file under `~/.claude`, outside any repository, no server, not on the internet, no backup of its own.
 
 ## Checked facts (2026-12-02, helpers; scripts thrown away)
 
