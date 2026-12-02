@@ -20,6 +20,14 @@ The owner says «так» to a short plan: what data goes into the store, who wr
 
 - Owner, 2026-12-02, «Так. Поминен бути зручний механізм для отримання інфи, а не постійне збираня інфи по частинам», to the guess: one store on this PC with all records (sessions, limits, spend, watchdog events) of all projects; he asks in plain words, a Lead or Pult answers from it by any project, session, time or event; no new screen. His stress: one convenient way to get info, not collecting it in parts each time.
 
+## Checked facts (2026-12-02, helpers; scripts thrown away)
+
+- Append-only sources importable with no writer change: servers.log(.old), spend-kit usage-log / experiments / api-calls (new and old path, dedupe by request_id), rules-kit done.jsonl, `~/.claude/jobs/*/timeline.jsonl`, transcripts. Whole-file upsert: `~/.claude/dev-kit/<project>/sessions.json`, spend-kit `sessions/*.json` (deleted after 60 days), weekly.jsonl, state `daily` (14 days).
+- servers.log rotates at 1 MB with one old copy (next rotation erases 2026-11-16..27).
+- Not kept anywhere today, so must be logged live: wake-state / size-state history, registry overwrites, `claude agents --json` snapshots (id flips), usage readings the status line skips, the reason of a watcher decision where no line prints it.
+- WAKE, HANDOFF-ASKED, HANDOFF-WAIT lines carry a name and no session id (0% of 300 WAKE lines); MOVE-ASKED, HANDOFF, HANDOFF-CLEAR carry the id. 58 lines of 11-29/30 are UTF-8 read as cp437 (`s.encode('cp437').decode('utf-8')` restores 50 whole). Log time is local, transcripts UTC.
+- Throwaway SQLite import (WAL, Python 3.13 sqlite3): 0.94 GB of 7-day transcripts (one row per message deduped by message id, one per tool call, no bodies) + servers.log in 1.7 s, 17.8 MB; all 6.8 GB about 100 MB (estimate); second run by offset 0.24 s; filter queries 1-3 ms; two writers + reader 20 s, 0 lock errors, worst 72 ms.
+
 ## Owner's approval
 
 (written by the discussion session)
