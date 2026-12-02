@@ -43,4 +43,4 @@ What: when less than 10% of the weekly limit is left, the Lead marks each propos
 Why: owner, 2026-11-29, L: ClaudeDevKit: «додай у беклог ідею щоб ти вказував важливість задачі (типу можна і потім) якщо ліміти тижневі нижче 10% лишилось»; he paused a cleanup task by hand at the limit edge.
 Note: today `dev-kit:project-lead` ("Wake-up", `ЛІМІТ`) says importance is no reason to stop a Manager; this entry would add a label, not change who decides.
 Cheapest test: at the next weekly 90% notice, check that the Lead's next proposal and status carry the label.
-Verdict: drop - the 98% reserve rule already stops every session, so the label would only help between 90% and 98%; owner, 2026-12-02: «не певен чи це допоможе» (Lead, 2026-12-02; asked the owner).
+Verdict: change - the owner, 2026-12-02: «не певен чи це допоможе» to the label; his idea instead: from the weekly 90% notice until the reset the Lead asks before it starts a new job, with no label (Lead, 2026-12-02; asked the owner).
