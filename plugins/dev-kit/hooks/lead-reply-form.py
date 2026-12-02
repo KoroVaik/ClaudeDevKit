@@ -2,7 +2,7 @@
 
 Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a lead session (its title starts with «L: », or the old «P: », see `scripts/session_titles.py`), only a
 turn not woken by the owner (a session's message, a Pult event, a subagent notice, a timer), and only the turn's
-final text. That text must be empty, one of the named one-line exceptions of `dev-kit:project-lead`, or the bold
+final text. That text must be empty, one of the named short exceptions of `dev-kit:project-lead`, or the bold
 blocks of "Message templates" with no free text before, between or after them (the question window's closing
 question, or its one item with its `Рекомендую:` line, may end the message). A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
@@ -25,7 +25,11 @@ ONE_LINERS = (
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ",  # restart lines
     "Обговорення закрите",
 )
-EXACT_LINES = ("Без змін...",)  # forced output with nothing changed: only this line, nothing after it
+EXACT_TEXTS = (  # forced output with nothing changed: only this text, nothing after it
+    "Без змін...",  # no open question
+    "Без змін.\nПриймаєш мої поради до обох?",  # the window shown last has two items
+    "Без змін.\nПриймаєш мою пораду?",  # it has one
+)
 TITLE_RE = re.compile(r"^\*\*(.+?)\*\*\s*$")
 LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан)")  # the last one: the window's counter line
 CLOSING_RE = re.compile(r"(\?\s*(\([^()]*\))?\s*$)|(\+ або -\s*$)|(^(Рекомендую|немає рекомендації)\b)")
@@ -128,7 +132,7 @@ def final_text(entries, start):
 def form_problem(text):
     """None when the text keeps the form, else a short reason in Ukrainian."""
     text = text.strip()
-    if not text or text in EXACT_LINES or text.startswith(ONE_LINERS):
+    if not text or text in EXACT_TEXTS or text.startswith(ONE_LINERS):
         return None
     paragraphs = [p.strip("\n") for p in re.split(r"\n\s*\n", text) if p.strip()]
     first = TITLE_RE.match(paragraphs[0].splitlines()[0].strip())

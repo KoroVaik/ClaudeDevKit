@@ -15,7 +15,7 @@ written out in full and numbered 1 and 2 (urgent ones first, marked ❗), each a
 reads in your own words with no agent terms. Every other open question waits behind one line «і ще N питань». The
 window changes only after you answer: answered questions leave and the next oldest come in; a new question only raises
 the counter, and an urgent one that arrives meanwhile takes the first place in the next window. Every Lead message
-that has text repeats the same window, and it also opens the Lead's first message after any restart, so your bare
+that has text repeats the same window (the no-change lines below and one-line steps aside), and it also opens the Lead's first message after any restart, so your bare
 «так», sent at any moment, answers the same two questions. The window ends with «Приймаєш мої поради до обох?»;
 with one question open, that question itself is the last thing. A bare «так» or «ні» answers the shown questions; «1 так»
 or «2 ні» answers only that one and says nothing about the other (the next oldest then takes its place). The Lead never
@@ -25,7 +25,7 @@ The Lead writes to the chat only when something waits on you or there is a resul
 finished session, a failure or a stuck session. A session's progress or a step done sends no message; it appears in
 «Статуси сесій» of the next message, and you can ask «що працює?» at any time. The other sessions still at work share
 one last status line «ще працюють: «A», «B»». When Claude Code demands a reply where the Lead has nothing new, the Lead
-shows the current state in this form, never a filler phrase; with nothing running and nothing waiting, it is one line
+shows the current state in this form (or the no-change lines below), never a filler phrase; with nothing running and nothing waiting, it is one line
 saying so.
 When no session works any more (for example after the last one is merged), the message adds a block
 «Стан проєкту» between the statuses and the question: 2-4 plain sentences on what was just finished, what the project
@@ -41,12 +41,15 @@ window of 2 is his own proposal. A found answer: «краще нехай пит�
 критичні наверх».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
-one of the named one-line steps (a discussion start, a push test, a restart notice) or only the blocks.
+one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines) or only the blocks.
 On free text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
 Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks. When Claude Code forces a
-reply and nothing changed since the Lead's last message, the reply is only «Без змін...». Why: owner, 2026-11-26:
-«чому лід спамить повтори?» (the same «Статуси сесій» block after every event). The «Стан проєкту» block: owner,
+reply and nothing changed since the Lead's last message, the reply is only «Без змін...», or with a question open only two
+lines, «Без змін.» and «Приймаєш мої поради до обох?» («Приймаєш мою пораду?» when the last window has one
+question); your bare «так» answers the window shown last. Why: owner, 2026-11-26:
+«чому лід спамить повтори?» (the same «Статуси сесій» block after every event); owner, 2026-12-02: «Давай якщо треба відповідь від мене на питання,
+то ти повторюєш Без змін. Приймаєш мої поради до обох?». The «Стан проєкту» block: owner,
 2026-11-23: «Давай зробим так щоб керівник пропонував якусь задачу коли нічого вже не виконується». A session that waits on
 something other than the Lead or you shows as «чекає» with its reason and resume time, not «працює» (owner yes,
 2026-11-23).
@@ -121,6 +124,7 @@ format instead of removing them. Those rules live outside this repo and change o
 - A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and «і ще N питань» for the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).
 - You answer a Lead message with a bare «так»: the Lead takes it as the answer to the questions shown in the window, whatever it wrote since, and acts, never asking «1 чи 2?». «1 так» answers only the first.
 - Several Lead messages come one after another (a merge, a finished session): each repeats the same two questions, so your «так» is never taken for another line.
+- Claude Code forces a reply and nothing changed: with no open question you get only «Без змін...»; with one or two shown, «Без змін.» and the question whether you accept the Lead's advice.
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it stays in the window with «✅ Вирішено, закрити? (причина)» and leaves only on your «так».
 - A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?».

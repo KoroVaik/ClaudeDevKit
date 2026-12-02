@@ -1,6 +1,10 @@
 # The no-change line repeats the open question
 
-Status: started 2026-12-02 by L: ClaudeDevKit.
+Status: built 2026-12-02 (dev-kit 0.1.159, routine, clean), waits for the merge.
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
+
+The one-item window itself keeps no closing line; only the no-change reply uses «Приймаєш мою пораду?».
 
 ## Owner's words (2026-12-02)
 

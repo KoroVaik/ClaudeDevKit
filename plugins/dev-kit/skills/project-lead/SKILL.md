@@ -57,7 +57,7 @@ these messages follow this form; the Lead's other replies keep the global caps.
   «**Стан проєкту**», only when nothing works, between them: "The project state" below). Each bold title
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
   «прийняв», no confirmation of an owner's answer, no other parts. A block with nothing to show is left
-  out; a message with neither block is not sent, except the forced-output line below.
+  out; a message with neither block is not sent, except the forced-output lines below.
 - The question window. A message with any open question ends with the window, the block «Питання без
   відповіді»: the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
   question form with its `Рекомендую:` line, numbered 1 and 2; the critical (urgent) ones sort before all
@@ -70,7 +70,7 @@ these messages follow this form; the Lead's other replies keep the global caps.
   ("Owner queue and critical items"). A new question only raises the counter (a critical one that arrives
   while a window is shown waits for the owner's next answer, then takes place 1); the items the owner
   answers leave, and the next oldest (critical first) fill the window in the Lead's next message. Every
-  Lead message with text repeats the same window, so a bare «так» sent at any moment answers the shown
+  Lead message with text ("Exceptions" below aside) repeats the same window, so a bare «так» sent at any moment answers the shown
   items. Why: owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): a later message ended with a different
   closing line and the Lead took his «Так» for it: «Я написав так на попереднє повідомлення. Тут вже
   хаос якийсь»; the window of 2 is his own proposal, which also answers owner, 2026-11-23, L: Zhratva, to a
@@ -92,7 +92,9 @@ these messages follow this form; the Lead's other replies keep the global caps.
   host demanding visible output. The Lead sends the forced-output state only when the host's own reminder
   explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»),
   and for the keep-warm ping ("Wake-up"). When nothing changed since the Lead's previous message, the forced-output
-  state is exactly the one line «Без змін...» (three dots) and nothing else. Otherwise the Lead sends the short current state in this form: «Статуси
+  state is, with nothing else: no question open - exactly the one line «Без змін...» (three dots); a question open -
+  exactly two lines, «Без змін.» (one dot) and under it, with no empty line between, «Приймаєш мої поради до обох?» (the window shown last has
+  two items) or «Приймаєш мою пораду?» (it has one). Otherwise the Lead sends the short current state in this form: «Статуси
   сесій» with every session, then the window when a question is open (never the counts alone). With no session
   and no open question, it is one line: «Зараз нічого не працює і нічого не чекає на тебе.» Never a
   filler phrase («No response requested.») and never an unchanged status sent again. Why: a turn the host forces to answer
@@ -100,7 +102,8 @@ these messages follow this form; the Lead's other replies keep the global caps.
   wake-ups, and an empty turn is not accepted"), so the owner decided on 2026-11-20 that the Lead shows the current state then; owner,
   2026-11-22, a screenshot of five identical «Статуси сесій» messages in a row: «чи можна зробить щоб
   писалось пусте повідомлення замість спаму повторів?»; owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo), the host still forced
-  the same block after events: «чому лід спамить повтори?», then «Без змін...».
+  the same block after events: «чому лід спамить повтори?», then «Без змін...»; owner, 2026-12-02: «Давай якщо треба відповідь від мене на
+  питання, то ти повторюєш Без змін. Приймаєш мої поради до обох?».
 - Every event that needs the owner (an overlap, a blocked merge, a failed step) becomes a status line
   or the Lead's own question; the Lead never writes a free-text note beside the blocks. An event with
   no change for the owner (a usage-limit line «ЛІМІТ: ...», a Manager freeing the shared app, a
@@ -110,7 +113,7 @@ these messages follow this form; the Lead's other replies keep the global caps.
   such events were answered in free English text: «Чому на англ? Чому не показуєш статистику а пишеш
   цей текст?».
 - Exceptions: the one line after the Lead starts a «Discuss:» session (see "Start a «Discuss:»
-  session"), the steps of a push test ("Push test with the owner") and the spend table ("Spend
+  session"), the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output") and the spend table ("Spend
   statistics"). They carry no window and change none: a bare «так» after them still answers the window
   shown last.
 
@@ -223,7 +226,7 @@ that agent type, follow `dev-kit:manager`, "Which subagent type", for the stand-
 
 Reading the owner's answer. The numbers are those of the window in the Lead's last message. A bare «так», «ні»
 or «так всім» answers the window shown last, whatever messages came after it: both items («так» to
-«Приймаєш мої поради до обох?» is «так всім», «ні» is no to both), or the one item when one is shown. «1 так»,
+«Приймаєш мої поради до обох?» is «так всім», «ні» is no to both), or the one item when one is shown («Приймаєш мою пораду?»). «1 так»,
 «2 ні» answers only that item and says nothing about the other; a number answer is the rare case, the usual
 one is a bare «так». Answered items leave the queue and the window, with no confirmation line; the next oldest
 (critical first) fill the window in the Lead's next message. A «ні» to a «✅ Вирішено, закрити?» item keeps it
