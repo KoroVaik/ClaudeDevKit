@@ -133,3 +133,7 @@ Known limits: decision items that other projects' retros reuse are not built (`B
 - `tools/tests/test_hub_rules.py`
 - `tools/tests/test_subscriptions.py`
 - `tools/tests/test_parts.py`
+
+## Open
+- [ ] Defect: the post-change check assumes the `main` branch, else the current branch, so a `master` repo on a work
+  branch is read wrong; `plugins/rules-kit/scripts/fixes.py` (`main_branch`).

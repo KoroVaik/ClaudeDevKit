@@ -74,3 +74,4 @@ Why: owner, 2026-11-29, after the Lead ran the check itself: «Чому ти з�
 - `tools/tests/test_api_client.py`
 
 ## Open
+- [ ] Check the credit helper's sign-in cycle and resuming a finished helper by `SendMessage` (not tested live).

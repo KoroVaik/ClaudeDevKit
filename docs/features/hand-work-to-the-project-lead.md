@@ -136,3 +136,8 @@ pagefile was fixed instead (48 GB initial, 64 GB max).
 - `plugins/pult/scripts/send-to-lead.ps1`
 - `plugins/pult/scripts/send-lib.ps1`
 - `tools/tests/test_watch_servers_handoff.py`
+
+## Open
+- [ ] Check a real relay from Pult to a Lead (`ДОРУЧЕННЯ`), not tested live.
+- [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and the Pult hub (not tested
+  live).

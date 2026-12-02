@@ -94,3 +94,6 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 ## Open
 - [ ] Check whether Pult (a Remote Control server session, not a `--bg` job) can move to a fresh context without
   losing the phone link; until then Pult is not moved (Lead, 2026-11-27).
+- [ ] Check that the idle move's handoff turn ends before the cache expires at 60 minutes (not measured live).
+- [ ] The all-projects report covers 7 days by default (`plugins/pult/rules/hub.md`): the owner's choice of the
+  period.

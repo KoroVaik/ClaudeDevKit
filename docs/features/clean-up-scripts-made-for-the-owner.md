@@ -37,3 +37,7 @@ How the hook works: [hooks](../tech/hooks.md).
 - `plugins/pult/hooks/owner-scripts.py`
 - `plugins/pult/hooks/hooks.json`
 - `tools/tests/test_owner_scripts.py`
+
+## Open
+- [ ] Defect: a `.cmd` written by a shell command, not the Write tool, is neither guarded nor recorded;
+  `plugins/pult/hooks/owner-scripts.py`.

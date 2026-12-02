@@ -59,3 +59,11 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 - `plugins/pult/scripts/watch-servers.ps1`
 - `plugins/pult/scripts/restart-leads.ps1`
 - `tools/tests/test_watch_servers_restart.py`
+
+## Open
+- [ ] Defect: a Lead move cut after `/clear` (HANDOFF-TIMEOUT or HANDOFF-FAILED) may leave the Lead live in an empty
+  context with its handoff marker kept; `plugins/pult/scripts/start-servers.ps1`.
+- [ ] Defect: a send to the Lead that errors but was delivered may reach it twice, since the sender retries;
+  `plugins/dev-kit/skills/manager/SKILL.md`, "A task from the project lead".
+- [ ] Defect: `test_clear_turn_that_does_not_end_in_time_falls_back_and_stops_the_session_first` recorded only the
+  first fake `claude` call once under full-suite load, cause not checked; `tools/tests/` (`test_watch_servers_move`).
