@@ -89,7 +89,7 @@ this replaces the weekly «розібрати N пунктів?» question of 20
 ### Token spend is counted in units and shown as ordinary items
 The scan counts spend in units, not dollars (weights and the weekly limit: [token units and the weekly
 limit](../findings/token-weights-and-weekly-limit.md)). A too-long main session (100+ turns) and an Opus coder
-subagent become findings with their numbers as evidence; the retro proposes spend rules like any other, never as a
+subagent (not one whose model the running experiment chose) become findings with their numbers as evidence; the retro proposes spend rules like any other, never as a
 hunt for the biggest spender. A session that spent over 2% of the weekly limit in a day, or wasted over 0.5% in
 it (idle wakes, cold restarts, a bloated context), is a critical token problem: Pult's «статус» shows it once and
 again only after it grew 1.25 times. Smaller ones go first in the retro's list. Why: owner, 2026-11-19 and 2026-11-20:

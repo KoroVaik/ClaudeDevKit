@@ -7,7 +7,7 @@
 - `unity-kit` 0.2.7 - the Unity bridge, user check, scene sketch, GIFs.
 - `pult` 0.1.44 - the hub: leads started at logon, the watcher that wakes sessions only on an event, the lead's move to a fresh session, the status page.
 - `rules-kit` 0.1.5 - the retro: rules checked per subscribed rule set, fixes checked by independent helpers, the rule-edit skill.
-- `spend-kit` 0.1.9 - where the weekly limit goes (`spend-kit stats`, weekly totals kept), limit notices to the leads, the Claude API spend log and its weekly reconcile.
+- `spend-kit` 0.1.11 - where the weekly limit goes (`spend-kit stats`, weekly totals kept), limit notices to the leads, the Claude API spend log and its weekly reconcile.
 - Docs moved onto the documentation standard: [the docs index](docs/README.md).
 
 ## Top priorities
