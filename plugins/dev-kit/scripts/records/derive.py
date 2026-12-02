@@ -36,6 +36,7 @@ import datetime as dt
 import json
 
 import db
+import events
 
 COLD_WRITE = 50_000  # cache write tokens under which a cold cache is not a problem
 PAUSE_5M = 300  # seconds a 5-minute cache lives
@@ -170,10 +171,11 @@ class Context:
         return self.names[session]
 
     def task(self, session):
+        """The session's plan path, else its task id, else None (a plan path only when it is one path word: a store filled
+        before that rule may hold a task text; the views show the session's name when there is no task)."""
         if session not in self.tasks:
-            row = self.conn.execute("SELECT COALESCE(NULLIF(task_id, ''), task) FROM registry WHERE session_id=? LIMIT 1",
-                                    (session,)).fetchone()
-            self.tasks[session] = row[0] if row else None
+            row = self.conn.execute("SELECT task, task_id FROM registry WHERE session_id=? LIMIT 1", (session,)).fetchone()
+            self.tasks[session] = (events.plan_word(row[0]) or events.task_word(row[1])) if row else None
         return self.tasks[session]
 
 
@@ -241,7 +243,7 @@ def message_errors(conn, ctx, since):
                          "session_id": row["session_id"], "agent_id": agent, "place_kind": "api",
                          "place": row["error_status"] or "unknown", "detail": db.dump({"model": row["model"]})})
         if row["stop_reason"] == "refusal" and row["model"] != "<synthetic>":
-            record = conn.execute("SELECT data FROM system_records WHERE kind='model_refusal_fallback' AND"
+            record = conn.execute("SELECT data FROM system_records WHERE dup=0 AND kind='model_refusal_fallback' AND"
                                   " json_extract(data, '$.requestId')=?", (row["request_id"],)).fetchone()
             data = _load(record[0]) if record else {}  # the category and the model it fell back to, when the log has them
             rows.append({"key": _message_key("model_refusal", row), "ts": row["ts"], "kind": "model_refusal",
@@ -254,7 +256,7 @@ def message_errors(conn, ctx, since):
 def system_problems(conn, ctx, since):
     rows = []
     for row in conn.execute("SELECT uuid, ts, project, session_id, agent_id, kind, pre_tokens, post_tokens, duration_ms, trigger,"
-                            " data FROM system_records WHERE ts>? AND kind IN ('compact_boundary', 'api_error')",
+                            " data FROM system_records WHERE dup=0 AND ts>? AND kind IN ('compact_boundary', 'api_error')",
                             (since,)).fetchall():
         agent = row["agent_id"] or None
         base = {"ts": row["ts"], "project": row["project"], "session_id": row["session_id"], "agent_id": agent}

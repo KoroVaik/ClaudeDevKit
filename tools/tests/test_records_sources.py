@@ -328,13 +328,38 @@ class LiveTests(SourcesFixture):
                    problem, {**problem, "place": "b.py"}, {**at, "kind": "problem", "key": "no-kind"},
                    {**at, "kind": "problem_update", "key": "k1", "cause": "c", "status": "fixed"},
                    {**at, "kind": "other", "data": {"a": 1}}, "broken")
-        self.run_import()
+        self.run_import(errors=1)  # the line with no problem kind is an import problem line
         self.assertEqual(self.all("SELECT count(*), min(project) FROM live_events"), [(8, "Alpha")])
         self.assertEqual(self.all("SELECT source, week_pct FROM usage_readings"), [("live", 5)])
         self.assertEqual(self.all("SELECT project, session_id, name, outcome, task_id FROM task_outcomes"),
                          [("Alpha", A, "M: x", "redone", "plans/x.md")])
         self.assertEqual(self.all("SELECT key, kind, project, agent_id, place, reason, cause, fix, status FROM problems"),
                          [("k1", "task_redone", "Alpha", "ag", "a.py", "r", "c", None, "fixed")])
+
+
+    def test_a_problem_of_an_unlisted_kind_is_no_row_and_one_import_line(self):  # Rule: the kinds are a fixed list
+        at = {"ts": "2026-11-20T10:00:00.500Z", "kind": "problem", "source": "lead", "key": "k9"}
+        self.lines(self.records / db.LIVE_NAME, {**at, "problem_kind": "made_up"},
+                   {**at, "problem_kind": "task_redone", "key": "k10", "task": "Fix the long thing please"},
+                   {**at, "problem_kind": "task_redone", "key": "k11", "task": "BACKLOG-7"})
+        count, found = sources.import_all(self.conn)
+        self.assertEqual(len(found), 1, found)
+        self.assertIn("made_up", found[0])
+        self.assertEqual(self.all("SELECT key, task FROM problems ORDER BY key"), [("k10", None), ("k11", "BACKLOG-7")])
+        self.assertEqual(self.all("SELECT count(*) FROM live_events"), [(3,)])
+        self.assertEqual(sources.import_all(self.conn)[1], [])  # the line is read once
+
+
+class RegistryTaskTests(SourcesFixture):
+    def test_a_task_is_kept_only_as_a_plan_path_and_never_in_data(self):  # Rule: no task words in the store
+        self.registry({"id": A, "name": "M: a", "task": f"Fix the {SECRET} thing"},
+                      {"id": B, "name": "M: b", "task": "plans/b.md (section 3)", "task_id": "plans/b.md"},
+                      {"id": C, "name": "M: c", "task": "docs\\c.md"})
+        self.run_import()
+        self.assertEqual(self.all("SELECT session_id, task, task_id, data FROM registry ORDER BY session_id"),
+                         [(A, None, None, None), (B, "plans/b.md", "plans/b.md", None), (C, "docs\\c.md", None, None)])
+        for column in self.conn.execute("SELECT * FROM registry"):
+            self.assertNotIn(SECRET, " ".join(str(value) for value in tuple(column)))
 
 
 class UsageTests(SourcesFixture):
@@ -374,6 +399,20 @@ class UsageTests(SourcesFixture):
         self.message("2026-11-20T01:20:00.000Z", 20)
         self.run_import()
         self.assertEqual(self.all("SELECT local_usd FROM usage_readings WHERE week_pct=11"), [(0,)])
+
+    def test_a_second_pass_writes_no_reading_that_has_its_figures(self):  # Rule: not one UPDATE per stored reading
+        self.readings(*((f"{hour:02d}:00:00", 10 + hour, self.WEEK) for hour in range(1, 9)))
+        self.run_import()
+        self.assertEqual(self.all("SELECT count(*) FROM usage_readings WHERE local_tokens IS NOT NULL"), [(7,)])
+        updates = []
+        self.conn.set_trace_callback(lambda text: updates.append(text) if text.startswith("UPDATE usage_readings") else None)
+        self.assertEqual(usage.fill_usage(self.conn), 0)
+        self.assertEqual(updates, [])
+        self.message("2026-11-20T01:30:00.000Z", 20)
+        self.conn.execute("UPDATE usage_readings SET local_tokens=NULL WHERE substr(ts, 12, 2)='02'")  # one figure gone
+        updates.clear()
+        usage.fill_usage(self.conn)
+        self.assertEqual(len(updates), 1)  # only the reading that lost its figure
 
     def test_stale_lower_reading_adds_no_points(self):  # Edge: an idle parallel session reports an older per cent
         self.readings(("01:00:00", 10, self.WEEK), ("01:10:00", 5, self.WEEK), ("01:20:00", 10, self.WEEK),

@@ -341,6 +341,16 @@ def live(kind, project=None, **fields):
         pass
 
 
+def plan_word(text):
+    """`text` when it is one plan or BACKLOG path (records/events.py `plan_word`), else None: the live line keeps no task
+    words."""
+    try:
+        events = records_events()
+        return events.plan_word(text) if events is not None else None
+    except Exception:
+        return None
+
+
 def live_outcome(session, outcome, project=None, name=None, task_id=None):
     """The Lead's task outcome (records/events.py `outcome`): the `outcome` line and, when not accepted, the `problem` line."""
     try:
@@ -502,7 +512,7 @@ def cmd_add(args, path, records):
         live("registry", args.project, action="status", session=old["id"], name=old.get("name"), status="replaced",
              replaced_by=args.id)
     live("registry", args.project, action="add", session=args.id, name=args.name, status="active", worktree=args.worktree,
-         task=args.task[:120], task_id=args.task_id, reason=args.reason, parent=args.parent,
+         task=plan_word(args.task), task_id=args.task_id, reason=args.reason, parent=args.parent,
          predecessor=old["id"] if args.predecessor else None, replaced=old["id"] if args.predecessor else None,
          owner=True if args.owner else None)
     print(f"added {args.name} ({args.id})")

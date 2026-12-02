@@ -71,6 +71,17 @@ class SessionRecordsTest(unittest.TestCase):
         self.assertTrue(row["ts"].endswith("Z"))  # a UTC time stamp
 
     # protects: Rule
+    def test_the_registry_line_keeps_a_task_only_as_a_plan_path(self):
+        words = "Fix the very secret thing"
+        self.run_main("add", "--id", TASK, "--name", "M: x", "--worktree", "wt", "--task", words)
+        self.run_main("add", "--id", NEXT, "--name", "M: y", "--worktree", "wt", "--task", "plans/y.md (section 4)")
+        first, second = self.lines("registry")
+        self.assertNotIn("task", first)
+        self.assertNotIn(words, json.dumps(first))
+        self.assertEqual("plans/y.md", second["task"])
+        self.assertEqual(words, self.registry()[0]["task"])  # the registry file itself keeps what it was given
+
+    # protects: Rule
     def test_a_reason_code_outside_the_list_is_refused(self):
         code, said = self.add(TASK, "--reason", "because")
         self.assertEqual(2, code, said)
@@ -169,6 +180,36 @@ class SessionRecordsTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"RECORDS_DIR": str(blocker / "sub")}):
             code, _ = self.add(TASK)
         self.assertEqual(0, code)
+
+
+WRITER = ("import importlib.util, sys\n"
+          "spec = importlib.util.spec_from_file_location('w', sys.argv[1])\n"
+          "module = importlib.util.module_from_spec(spec)\n"
+          "spec.loader.exec_module(module)\n"
+          "for n in range(300):\n"
+          "    module.append('x', worker=sys.argv[2], n=n, pad='p' * 300)\n")
+
+
+class AtomicAppendTest(unittest.TestCase):
+    # protects: Bug (two processes appending on Windows mixed or lost lines: the C runtime's append seeks, then writes)
+    def test_six_processes_writing_300_lines_each_leave_1800_whole_lines(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        script = tmp / "writer.py"
+        script.write_text(WRITER, encoding="utf-8")
+        env = {**os.environ, "RECORDS_DIR": str(tmp / "records")}
+        plugins = ROOT / "plugins"
+        for path in (SCRIPTS / "records" / "events.py", plugins / "spend-kit" / "scripts" / "record_events.py",
+                     plugins / "rules-kit" / "scripts" / "record_events.py"):
+            live = tmp / "records" / "live.jsonl"
+            live.unlink(missing_ok=True)
+            procs = [subprocess.Popen([sys.executable, "-I", "-X", "utf8", str(script), str(path), str(worker)], env=env)
+                     for worker in range(6)]
+            self.assertEqual([0] * 6, [proc.wait(timeout=150) for proc in procs])
+            found = [json.loads(line) for line in live.read_text(encoding="utf-8").splitlines()]  # a mixed line fails here
+            self.assertEqual(1800, len(found), path.name)
+            for worker in range(6):
+                self.assertEqual(list(range(300)), sorted(row["n"] for row in found if row["worker"] == str(worker)), path.name)
 
 
 @unittest.skipUnless(os.name == "nt" and POWERSHELL, "the PowerShell writer runs on Windows PowerShell")

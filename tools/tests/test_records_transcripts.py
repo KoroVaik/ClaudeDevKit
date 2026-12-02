@@ -14,6 +14,7 @@ PLUGINS = Path(__file__).resolve().parent.parent.parent / "plugins"
 sys.path.insert(0, str(PLUGINS / "dev-kit" / "scripts" / "records"))
 sys.path.insert(0, str(PLUGINS / "spend-kit" / "scripts"))
 import db  # noqa: E402
+import records  # noqa: E402
 import spend  # noqa: E402
 import transcripts  # noqa: E402
 
@@ -188,6 +189,42 @@ class ImportTestCase(RecordsTestCase):
                          self.scalar("SELECT count(DISTINCT uuid) FROM turns"))
         self.assertEqual(self.scalar("SELECT n_text FROM messages WHERE message_id='m1' AND file_id=?", new["id"]), 1)
 
+    # protects: Bug
+    def test_a_file_cut_to_a_partial_line_is_rehomed_at_once_not_when_it_grows_again(self):
+        path = self.write("s1.jsonl", lines(*self.conversation()))
+        self.run_import()
+        path.write_text(lines(*self.conversation()[:3])[:40], encoding="utf-8", newline="\n")  # no complete line yet
+        self.assertEqual(self.run_import()[1], [])
+        self.assertEqual(self.scalar("SELECT count(*) FROM files WHERE path LIKE '%s1.jsonl#%'"), 1)  # old rows kept apart
+        path.write_text(lines(*self.conversation()[:3]), encoding="utf-8", newline="\n")
+        self.run_import()
+        old = self.conn.execute("SELECT id FROM files WHERE path LIKE '%s1.jsonl#%'").fetchone()[0]
+        copies = self.conn.execute("SELECT file_id, dup FROM messages WHERE message_id='m1' ORDER BY file_id").fetchall()
+        self.assertEqual([(r[0] == old, r[1]) for r in copies], [(True, 0), (False, 1)])
+        self.assertEqual(self.scalar("SELECT count(*) FROM files WHERE path LIKE '%s1.jsonl#%'"), 1)
+
+    # protects: Rule
+    def test_a_system_record_and_a_context_load_in_a_resumed_copy_are_duplicates(self):
+        def entries(session):
+            return [row("system", "2026-12-01T10:03:01Z", session, subtype="compact_boundary",
+                        compactMetadata={"trigger": "auto", "preTokens": 9, "postTokens": 3, "durationMs": 5}),
+                    row("attachment", "2026-12-01T10:03:02Z", session,
+                        attachment={"type": "instructions", "files": [{"path": "C:/x/a.md", "content": "aa"},
+                                                                      {"path": "C:/x/b.md", "content": "bbb"}]}),
+                    assistant(session, f"m-{session}", "2026-12-01T10:03:03Z")]
+        self.write("a.jsonl", lines(*entries("a")), folder=FOLDER)
+        self.write("b.jsonl", lines(*entries("b")), folder=BETA)
+        self.run_import()
+        for table in ("system_records", "context_loads"):  # every name of a load goes with its file
+            flags = self.conn.execute(f"SELECT session_id, dup, count(*) FROM {table} GROUP BY session_id, dup ORDER BY 1")
+            self.assertEqual([tuple(r) for r in flags], [("a", 0, 1 if table == "system_records" else 2),
+                                                          ("b", 1, 1 if table == "system_records" else 2)], table)
+        records.make_views(self.conn)
+        self.assertEqual(self.scalar("SELECT loads FROM context_cost WHERE name='C:/x/a.md'"), 1)
+        self.assertEqual(self.scalar("SELECT sum(compactions) FROM session_overview"), 1)
+        self.assertEqual(self.run_import(), (0, []))
+        self.assertEqual(self.scalar("SELECT count(*) FROM context_loads WHERE dup=0"), 2)
+
     # protects: Rule
     def test_a_resumed_copy_is_a_duplicate_in_the_later_file_in_any_import_order(self):
         first = [assistant("s1", "m1", "2026-12-01T10:00:00Z", output=5), assistant("s1", "m2", "2026-12-01T10:01:00Z")]
@@ -346,6 +383,20 @@ class ToolTargetTestCase(unittest.TestCase):
             "$token = 'abc'; Invoke-X": (None, None),
             "x" * 41: (None, None),
             "": (None, None),
+            "FOO=$(cat ~/.secret) git status": (None, None),  # an assigned value that runs a command
+            "TOKEN=`cat key` git log": (None, None),
+            "export KEY=$(cat key); git log": (None, None),
+            "FOO=\"a $(b)\" git log": (None, None),
+            "\"my private words\" go": (None, None),  # a quoted word with no path and no program file is a text
+            "'hello' x": (None, None),
+            "\"run.sh\" x": ("run", None),
+            "'C:\\Tools\\x y\\gh.exe' pr": ("gh", "pr"),
+            "./deploy.sh now": ("deploy", None),
+            "sk-ant-api03-abcdefghij-0123456789": (None, None),  # a bare word that is a key: a digit run of 6+
+            "tool1234567 x": (None, None),
+            "a" * 25: (None, None),
+            "a" * 24: ("a" * 24, None),
+            "tool12345 x": ("tool12345", None),
         }
         for command, expected in cases.items():
             self.assertEqual(transcripts.program_of(command), expected, command)

@@ -1,6 +1,7 @@
 # Logging into one queryable store (discussion)
 
-Status: agreed (2026-12-02), not built.
+Status: built (2026-12-02), see docs/tech/record-store.md.
+Spend: SPENDLINE
 
 ## Owner's words
 
@@ -63,7 +64,7 @@ Owner, 2026-12-02: «Так» to the short plan «Одна база записі
    - Not worth it: `api-request-blob` / `-shape` (texts), `iterations`, `fallback_credit`, `service_tier` / `speed` / `inference_geo` (constant), `~/.claude.json` last-cost fields (overwritten).
    - Known gap: the limit also moves with use outside this PC or headless runs with no transcript: 2026-11-27 02:40-03:45 UTC the week rose 8 points on local use that normally gives about 1.6; cause unknown.
 
-10. Unexplained limit rise: each usage reading is stored with the local tokens since the previous reading; a rise far above the usual local amount per 1% is marked as such (about 20 USD list-price weight per weekly 1%, measured).
+10. Unexplained limit rise: each usage reading is stored with the local tokens since the previous reading; a rise far above the usual local amount per 1% is marked as such (about 20 USD list-price weight per weekly 1%, measured (measured again when built, 2026-12-02: about 11 by api-prices.json)).
 11. Task outcome: the Lead writes one record when it closes a Manager's task: accepted, redone or cancelled, with the plan or BACKLOG id.
 
 12. Problem points. One table, one format for every problem: kind from a fixed list, time, project, session, task, place (file, rule, skill, helper, tool), cost, source script, then cause, fix and status filled later by the retro. Today they are written differently by several scripts: spend-kit `signals.py` (reask, mismatch, redone, dup_*), the `rules-kit` scan and packets, `rules-kit signals` (weak code spot, spend sign), experiment alarms; plus the new ones: cold cache, compaction, api error or retry, refused model, denied tool, long wait, failed wake or move, unexplained limit rise, task redone or cancelled, a gap. The scripts keep their checks and write the point into the store; the retro's own item files stay as they are and point to it. First a query counts repeats by kind, place and cause and only repeats go to the retro's model, so one accident is not taken for a pattern. No second analyzer; the retro's schedule, approver, replay and spend cap (docs/features/fix-agent-problems-in-the-retro.md) do not change.

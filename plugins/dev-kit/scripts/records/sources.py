@@ -14,14 +14,17 @@ import time
 from pathlib import Path
 
 import db
+import events
 import serverlog
 import usage
+from kinds import PROBLEM_KINDS
 
 TRACKER_ENV = "RECORDS_TOKENTRACKER_DIR"
 FLAG_CHARS = 200  # a longer job flag is a text (a prompt), not a setting
 DETAIL_CHARS = 200
 LINE_ERRORS = (ValueError, TypeError, KeyError, AttributeError, OverflowError)  # what a bad line raises
 BAD_VALUE = (sqlite3.IntegrityError, sqlite3.InterfaceError, sqlite3.ProgrammingError)
+notes = []  # import problem lines that are no failure of a file (a live line the store refuses); import_all reports them
 
 
 # ---------------------------------------------------------------- writing
@@ -100,8 +103,10 @@ def registry(conn, path):
         for record in records:
             if not isinstance(record, dict) or not record.get("id"):
                 continue
+            cols = {key: record.get(key) for key in known}
+            cols["task"] = events.plan_word(cols["task"])  # a task given as words is a text: not stored (nor in `data`)
             added += upsert(conn, "registry", ("session_id", "project_dir"), session_id=record["id"], project=project,
-                            project_dir=path.parent.name, **{key: record.get(key) for key in known},
+                            project_dir=path.parent.name, **cols,
                             started=db.utc(record.get("started")), ended=db.utc(record.get("ended")),
                             data=rest_of(record, "id", "started", "ended", *known), file_id=file_id)
         return added
@@ -348,10 +353,14 @@ def live_row(conn, record, ts, live_id, at):
             return add(conn, "task_outcomes", ts=ts, project=project, session_id=session, name=record.get("name"),
                        task_id=record.get("task_id"), outcome=record.get("outcome"), reason=record.get("reason"), live_id=live_id)
         if kind == "problem":
+            if record.get("problem_kind") not in PROBLEM_KINDS:  # a word nobody lists: one import problem line, no row
+                notes.append(f"live.jsonl: problem {str(record.get('key'))[:60]!r} has a kind that is not in the list: "
+                             f"{str(record.get('problem_kind'))[:40]!r}")
+                return 0
             new = add(conn, "problems", key=record.get("key"), ts=ts, kind=record.get("problem_kind"), project=project,
                        session_id=session, agent_id=record.get("agent"), source=record.get("source"),
-                       **{key: record.get(key) for key in ("task", "place_kind", "place", "cost_units", "cost_usd", "detail",
-                                                           "reason")})
+                       task=events.task_word(record.get("task")),
+                       **{key: record.get(key) for key in ("place_kind", "place", "cost_units", "cost_usd", "detail", "reason")})
             if not new and record.get("cost_units") is not None:  # a sign that grew since it was first seen
                 conn.execute("UPDATE problems SET cost_units=?, detail=COALESCE(?,detail) WHERE key=? AND COALESCE(cost_units,0)<?",
                              (scalar(record["cost_units"]), scalar(record.get("detail")), scalar(record.get("key")),
@@ -408,6 +417,7 @@ def steps(conn, prices):
 
 def import_file(conn, path, step, errors):
     """One source file in its own transaction; a failure is rolled back, marked and reported."""
+    seen = len(notes)
     try:
         if not path.exists():
             return 0
@@ -418,9 +428,11 @@ def import_file(conn, path, step, errors):
         return added
     except FileNotFoundError:  # deleted between the listing and the read
         conn.rollback()
+        del notes[seen:]  # its lines are read again, so their notes come again
         return 0
     except Exception as exc:
         conn.rollback()
+        del notes[seen:]
         text = f"{path.name}: {type(exc).__name__}: {exc}"
         errors.append(f"{path.as_posix()}: {type(exc).__name__}: {exc}")
         try:
@@ -439,6 +451,7 @@ def after(conn, prices):
 
 def import_all(conn, deadline=None):
     errors, count = [], 0
+    notes.clear()
 
     def late():
         return deadline is not None and time.monotonic() > deadline
@@ -446,13 +459,16 @@ def import_all(conn, deadline=None):
     prices = usage.load_prices()
     for path, step in steps(conn, prices):
         if late():
-            return count, errors
+            break
         count += import_file(conn, path, step, errors)
-    if not late():
-        try:
-            count += after(conn, prices)
-            conn.commit()
-        except Exception as exc:
-            conn.rollback()
-            errors.append(f"usage: {type(exc).__name__}: {exc}")
+    else:
+        if not late():
+            try:
+                count += after(conn, prices)
+                conn.commit()
+            except Exception as exc:
+                conn.rollback()
+                errors.append(f"usage: {type(exc).__name__}: {exc}")
+    errors.extend(notes)
+    notes.clear()
     return count, errors

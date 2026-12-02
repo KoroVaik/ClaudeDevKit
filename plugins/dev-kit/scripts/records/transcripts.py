@@ -20,7 +20,8 @@ The rules that keep the numbers equal to spend-kit's readers (`plugins/spend-kit
   equals a one-shot import.
 - Rows are never deleted. A file that was rewritten or truncated keeps its old rows under its old files row, renamed
   `<path>#<head hash>-<imported_at>`; the new content gets a fresh files row and is read from 0. A message, tool call or
-  turn id that is now in both is a copy: the older holder keeps `dup` = 0 (`dup` on messages, tool_calls and turns).
+  turn id that is now in both is a copy: the older holder keeps `dup` = 0 (`dup` on messages, tool_calls, turns, system_records
+  and context_loads; a system record or a context load is one `uuid` of one file).
 
 One transaction (a savepoint) per file: a failing file is rolled back, marked with its error and reported, never raised.
 A line that is no JSON object is skipped and counted in `files.bad_lines`. The first import reads every byte once, so lines
@@ -56,6 +57,9 @@ WORD = re.compile(r"(?:\"[^\"]*\"|'[^']*'|[^\s;|&<>()]+)")
 SUB_WORD = re.compile(r"[a-z][a-z-]{1,20}\Z")
 PROGRAM = re.compile(r"[A-Za-z0-9._-]{1,40}\Z")
 EXTENSIONS = (".exe", ".cmd", ".bat", ".ps1", ".py", ".sh", ".cjs", ".mjs", ".js")
+QUOTED_PROGRAMS = (".exe", ".ps1", ".cmd", ".bat", ".py", ".sh")  # a quoted first word with no path is a program only with one
+PROGRAM_CHARS = 24
+DIGITS = re.compile(r"\d{6,}")
 SUB_PROGRAMS = {"git", "gh", "npm", "npx", "dotnet", "claude"}
 SUB_PREFIXES = ("dev-kit-", "spend-kit", "rules-kit")
 PYTHONS = {"python", "python3", "py"}
@@ -135,6 +139,8 @@ def program_of(command):
         for pattern in (CD, ENV, TIMEOUT):
             found = pattern.match(rest)
             if found:
+                if pattern is not TIMEOUT and ("$(" in found.group(0) or "`" in found.group(0)):
+                    return None, None  # an assigned value that runs a command: what follows is not a plain program name
                 rest = rest[found.end():].lstrip()
                 break
         else:
@@ -145,13 +151,18 @@ def program_of(command):
     found = WORD.match(rest)
     if not found:
         return None, None
-    word = found.group(0).strip("\"'").replace("\\", "/").rsplit("/", 1)[-1]
+    first = found.group(0)
+    whole = first.strip("\"'").replace("\\", "/")
+    if first[0] in "\"'" and "/" not in whole and not whole.lower().endswith(QUOTED_PROGRAMS):
+        return None, None  # a quoted word that is no path and no program file is a text
+    word = whole.rsplit("/", 1)[-1]
     for extension in EXTENSIONS:
         if word.lower().endswith(extension):
             word = word[:-len(extension)]
-    program = word if PROGRAM.match(word) else None
-    if not program:
-        return None, None
+    if word == "export" or len(word) > PROGRAM_CHARS or DIGITS.search(word) or not PROGRAM.match(word):
+        # `export` here is an assignment the pattern above could not skip (a value with spaces or a subshell)
+        return None, None  # too long or with a long number in it: a key, an id or a text, not a program name
+    program = word
     tail = rest[found.end():].split()
     sub = None
     if program in PYTHONS:
@@ -542,13 +553,16 @@ class Lines:
 def settle_dups(conn, table, column, ids, keys):
     """Set `dup` of every copy of the given ids (`column` of `table`): 0 on the copy in the first file by sorted path,
     else 1."""
-    ids = [value for value in ids if not value.startswith("#")]
+    ids = [value for value in dict.fromkeys(ids) if not value.startswith("#")]
     changes = []
     for start in range(0, len(ids), 500):
         chunk = ids[start:start + 500]
         holders = {}
+        # One entry per (id, file): a table with several rows per id and file (context_loads: one per name) must not look
+        # like copies of itself; rows of one id and file that disagree count as -1, which no target value equals.
         for ident, file_id, dup in conn.execute(
-                f"SELECT {column}, file_id, dup FROM {table} WHERE {column} IN ({','.join('?' * len(chunk))})", chunk):
+                f"SELECT {column}, file_id, CASE WHEN MIN(dup) = MAX(dup) THEN MIN(dup) ELSE -1 END FROM {table}"
+                f" WHERE {column} IN ({','.join('?' * len(chunk))}) GROUP BY {column}, file_id", chunk):
             holders.setdefault(ident, []).append((file_id, dup))
         for ident, copies in holders.items():
             if len(copies) < 2 and copies[0][1] == 0:
@@ -573,7 +587,9 @@ def write(conn, lines, keys):
     conn.executemany(TURN_SQL, lines.turns)
     settle_dups(conn, "turns", "uuid", [turn[1] for turn in lines.turns], keys)
     conn.executemany(SYSTEM_SQL, lines.systems)
+    settle_dups(conn, "system_records", "uuid", [system[1] for system in lines.systems], keys)
     conn.executemany(LOAD_SQL, lines.loads)
+    settle_dups(conn, "context_loads", "uuid", [load[1] for load in lines.loads], keys)
     conn.executemany("INSERT OR IGNORE INTO session_names(session_id, ts, name, source, file_id, pos) VALUES(?,?,?,?,?,?)",
                      lines.names)
     conn.executemany("INSERT OR IGNORE INTO cost_states(session_id, ts, data, file_id, pos) VALUES(?,?,?,?,?)", lines.costs)
@@ -595,7 +611,7 @@ def import_file(conn, path, root, keys, projects):
     if got is None:
         return 0
     row, found, finish = got
-    if found and found[0][0] == 0 and row["pos"] > 0:  # rewritten or truncated: its old rows stay under a renamed files row
+    if db.rewritten_file(row, path):  # rewritten or truncated (even to no complete line yet): its old rows stay under a renamed files row
         conn.execute("UPDATE files SET path=path || '#' || COALESCE(head, '') || '-' || COALESCE(imported_at, '') WHERE id=?",
                      (row["id"],))
         keys[row["id"]] = sort_key(conn.execute("SELECT path FROM files WHERE id=?", (row["id"],)).fetchone()[0])

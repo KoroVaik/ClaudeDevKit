@@ -10,5 +10,6 @@
   "0.1.8": {"kind": "routine", "date": "2026-11-29", "reason": "stats --json and experiments --json for the weekly report; every missing closed week is archived"},
   "0.1.9": {"kind": "routine", "date": "2026-11-29", "reason": "new console-reader agent reads the Claude Console's credit and per-key spend by script"},
   "0.1.10": {"kind": "routine", "date": "2026-11-29", "reason": "spend-kit stats --days N with --project and --compare: a project's share, helper cost per run growth, biggest consumer"},
-  "0.1.11": {"kind": "routine", "date": "2026-12-02", "reason": "the scan raises no opus coder finding for a launch whose model the experiment chose"}
+  "0.1.11": {"kind": "routine", "date": "2026-12-02", "reason": "the scan raises no opus coder finding for a launch whose model the experiment chose"},
+  "0.1.12": {"kind": "routine", "date": "2026-12-02", "reason": "stats and the limit fit read the store of records; problem points and every usage reading go into it"}
 }

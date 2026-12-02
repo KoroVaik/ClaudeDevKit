@@ -11,7 +11,8 @@ is listed below.
 - `plugins/rules-kit/skills`, `plugins/rules-kit/agents` - the `retro` and `edit-rules` skills, the `rule-reviewer` agent, the `part-reader` agent (haiku; names the rule line behind one part packet), the `approver` agent (opus; approves or rejects one retro fix in place of the owner) and the `replayer` agent (sonnet; says whether a fix covers a past problem part or breaks a good one).
 - `plugins/*/rules-subscription.md` - the subscription of each plugin as a rule set (its files and their types, signs, what the retro may change itself, who reviews it and how a change lands); `plugins/rules-kit/templates/global-rules-subscription.md` is the template of the owner's global set, which the retro writes into the user's .claude folder on its first run.
 - `plugins/rules-kit/bin`, `plugins/rules-kit/hooks` - the command `rules-kit` on the Bash tool PATH, and the retro hooks `retro-start.py` and `retro-end.py` (see Processes).
-- `plugins/dev-kit/bin` - the commands on the Bash tool PATH while dev-kit is enabled: `dev-kit-check-docs`, `dev-kit-check-tests`, `dev-kit-app`, `dev-kit-sessions`, `dev-kit-migrations`, `dev-kit-docs`, `dev-kit-bans`.
+- `plugins/dev-kit/scripts/records` - Python and SQL of the store of records ([Store of records](record-store.md)); `record_events.py` of spend-kit and rules-kit and `records-lib.ps1` of pult append live records to it, `records_client.py` of spend-kit reads it.
+- `plugins/dev-kit/bin` - the commands on the Bash tool PATH while dev-kit is enabled: `dev-kit-check-docs`, `dev-kit-check-tests`, `dev-kit-app`, `dev-kit-sessions`, `dev-kit-migrations`, `dev-kit-docs`, `dev-kit-bans`, `dev-kit-records`.
 - `plugins/spend-kit/scripts` - Python of everything about Claude spend: `spend.py` counts token units from the transcripts (`session`, `write-session`, `stats` with its never-cut `weekly.jsonl`, `critical`, `calibrate`, `scan`, `findings`, `units`, the SessionEnd `hook-end`) and fits the weekly limit; `statusline.py` is the status line that shows the weekly use and logs it for that fit; `limit_notices.py` gives from that log the Pult watcher's limit notices to the leads; `api_client.py` is the shared Claude API client that logs and reconciles spend, with its price table `plugins/spend-kit/api-prices.json`; `spend_dir.py` is the data folder, the one-time move of files from dev-kit's folder, its lock and atomic JSON write; `signals.py` finds the waste signals in a session (re-asks and their rework, helpers above their agent file's model or reasoning, cheap steps redone, duplicated reads); `experiments.py` holds the model experiments (variants, picks, state, the daily tally and alarms).
 - `plugins/spend-kit/bin` - the commands on the Bash tool PATH while spend-kit is enabled: `spend-kit`, `spend-kit-statusline`, `spend-kit-api`.
 - `plugins/spend-kit/hooks` - the SessionEnd hook `session-end.py` that starts the writing of the ended session's spend file, and the PreToolUse hook `experiment.py` that sets a helper's model and reasoning for a running experiment.
@@ -33,7 +34,7 @@ is listed below.
 
 - The Pult watcher (`plugins/pult/scripts/watch-servers.ps1`, started at logon) checks the leads every minute,
   runs `dev-kit-sessions check` for each lead and wakes the leads and Pult by a cross-session message (a one-shot
-  `claude -p`) only on an event; it also moves a lead that saved a handoff to a fresh context (a resume with the clear command, or a fresh session as the fallback).
+  `claude -p`) only on an event, imports new records into the store of records after the messages; it also moves a lead that saved a handoff to a fresh context (a resume with the clear command, or a fresh session as the fallback).
 - The Remote Control server "Pult", with cwd = the home folder, serves the phone; it passes the owner's requests to
   a lead, and on his ask a message to any live session, by `plugins/pult/scripts/send-to-lead.ps1`, the same one-shot
   sender as the watcher's (`send-lib.ps1`).
@@ -44,6 +45,7 @@ is listed below.
 
 ## Data stores
 
+- The store of records (`records` under the user's .claude folder): `records.sqlite`, `live.jsonl`, weekly copies ([Store of records](record-store.md)).
 - `.claude/dev-kit.md` in every project - its profile ([project profile](project-profile.md)).
 - The Pult state folder (pult under the user's .claude folder): logs (`servers.log`), `lead-versions.json` (with the day a lead first fell behind), the hold file, `status.html`, the wake files (`wake-pending.json`: messages not delivered yet; `wake-state.json`: size pushes and last send per target; `size-state.json`: transcript offsets for the size log), `limit-notices.json` (the limit notices already sent).
 - The dev-kit state folder of a project: the session registry, locks, `restart.json`, the delivered marks of `check` (`delivered.json`, `check-closed.json`, beside `limits.json` and `stale.json`), and the weekly docs session's `docs.json` (`docs_started`, `docs_done`) with its `docs-items` folder.

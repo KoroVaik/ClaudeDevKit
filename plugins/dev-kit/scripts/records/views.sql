@@ -69,7 +69,7 @@ FROM (SELECT m.file_id, m.message_id, m.ts, m.project, m.session_id, m.agent_id,
 -- VIEW message_cost: one row per message (a message id once, no '<synthetic>') with its tokens, units, list-price usd, and the session's repo, name and task
 -- example: SELECT day, project, model, COUNT(*) AS messages, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd FROM message_cost WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') GROUP BY day, project, model ORDER BY day DESC, units DESC LIMIT 20
 -- message_units plus: repo (spend-kit's project name), name (the session's last title, else its registry name), task
--- (the registry's plan or BACKLOG id). Over the whole history prefer message_units or the spend_* views.
+-- (the registry's plan path, else its task id, else the session's registry name). Over the whole history prefer message_units or the spend_* views.
 CREATE VIEW message_cost AS
 SELECT u.file_id, u.message_id, u.ts, u.day, u.project, f.repo, u.session_id, COALESCE(s.name, g.name) AS name, g.task, u.agent_id,
        u.helper, u.skill, u.model, u.model_asked, u.effort, u.priced, u.input, u.output, u.cache_read, u.cache_write,
@@ -77,12 +77,12 @@ SELECT u.file_id, u.message_id, u.ts, u.day, u.project, f.repo, u.session_id, CO
 FROM message_units u
 LEFT JOIN files f ON f.id = u.file_id
 LEFT JOIN sessions s ON s.session_id = u.session_id
-LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task_id, ''), task)) AS task
+LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task, ''), NULLIF(task_id, ''), name)) AS task
            FROM registry GROUP BY session_id) g ON g.session_id = u.session_id;
 
 -- VIEW spend_daily: spend per day (UTC), project, session, helper type, model: tokens, units, usd
 -- example: SELECT day, project, helper, model, SUM(tokens) AS tokens, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd FROM spend_daily WHERE project = 'ClaudeDevKit' AND day >= date('now', '-7 day') AND helper = 'dev-kit:coder' GROUP BY day, project, helper, model ORDER BY day
--- helper is NULL for the main session's own messages. task is the registry's plan or BACKLOG id of the session.
+-- helper is NULL for the main session's own messages. task is the registry's plan path of the session, else its task id, else its registry name.
 CREATE VIEW spend_daily AS
 SELECT a.day, a.project, f.repo, a.session_id, COALESCE(s.name, g.name) AS name, g.task, a.helper, a.model, SUM(a.messages) AS messages,
        SUM(a.tokens) AS tokens, SUM(a.units) AS units, SUM(a.usd) AS usd, SUM(a.units_last) AS units_last, SUM(a.usd_last) AS usd_last,
@@ -90,7 +90,7 @@ SELECT a.day, a.project, f.repo, a.session_id, COALESCE(s.name, g.name) AS name,
 FROM spend_rollup a
 LEFT JOIN files f ON f.id = a.file_id
 LEFT JOIN sessions s ON s.session_id = a.session_id
-LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task_id, ''), task)) AS task
+LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task, ''), NULLIF(task_id, ''), name)) AS task
            FROM registry GROUP BY session_id) g ON g.session_id = a.session_id
 GROUP BY a.day, a.project, f.repo, a.session_id, COALESCE(s.name, g.name), g.task, a.helper, a.model;
 
@@ -102,7 +102,7 @@ SELECT a.day, a.project, f.repo, SUM(a.messages) AS messages, SUM(a.tokens) AS t
 FROM spend_rollup a
 LEFT JOIN files f ON f.id = a.file_id GROUP BY a.day, a.project, f.repo;
 
--- VIEW spend_by_task: spend of each task (the plan or BACKLOG id in the registry) per day, project and session
+-- VIEW spend_by_task: spend of each task (the plan path in the registry, else its task id, else the session's registry name) per day, project and session
 -- example: SELECT task, COUNT(DISTINCT session_id) AS sessions, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd, MIN(first_day) AS first_day, MAX(last_day) AS last_day FROM spend_by_task WHERE task IS NOT NULL GROUP BY task ORDER BY units DESC LIMIT 20
 -- A task's helpers count to it (they carry the parent's session id). A session with no registry row has task NULL.
 CREATE VIEW spend_by_task AS
@@ -111,7 +111,7 @@ SELECT a.day, a.project, f.repo, a.session_id, COALESCE(s.name, g.name) AS name,
 FROM spend_rollup a
 LEFT JOIN files f ON f.id = a.file_id
 LEFT JOIN sessions s ON s.session_id = a.session_id
-LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task_id, ''), task)) AS task
+LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task, ''), NULLIF(task_id, ''), name)) AS task
            FROM registry GROUP BY session_id) g ON g.session_id = a.session_id
 GROUP BY a.day, a.project, f.repo, a.session_id, COALESCE(s.name, g.name), g.task;
 
@@ -124,7 +124,7 @@ SELECT a.day, a.project, f.repo, a.session_id, COALESCE(s.name, g.name) AS name,
 FROM spend_rollup a
 LEFT JOIN files f ON f.id = a.file_id
 LEFT JOIN sessions s ON s.session_id = a.session_id
-LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task_id, ''), task)) AS task
+LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task, ''), NULLIF(task_id, ''), name)) AS task
            FROM registry GROUP BY session_id) g ON g.session_id = a.session_id
 WHERE a.helper_run = 1
 GROUP BY a.day, a.project, f.repo, a.session_id, COALESCE(s.name, g.name), g.task, a.helper, a.model;
@@ -137,7 +137,7 @@ SELECT a.day, a.project, f.repo, a.session_id, COALESCE(s.name, g.name) AS name,
 FROM spend_rollup a
 LEFT JOIN files f ON f.id = a.file_id
 LEFT JOIN sessions s ON s.session_id = a.session_id
-LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task_id, ''), task)) AS task
+LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task, ''), NULLIF(task_id, ''), name)) AS task
            FROM registry GROUP BY session_id) g ON g.session_id = a.session_id
 WHERE a.skill IS NOT NULL
 GROUP BY a.day, a.project, f.repo, a.session_id, COALESCE(s.name, g.name), g.task, a.skill;
@@ -165,7 +165,7 @@ SELECT s.session_id, s.name, (SELECT group_concat(n.name, ' | ') FROM (SELECT DI
        s.first_ts, s.last_ts, g.started, g.ended, c.messages, c.tokens, c.units, c.usd, t.turns, t.owner_turns,
        COALESCE(w.wakes, 0) AS wakes, COALESCE(k.compactions, 0) AS compactions
 FROM sessions s
-LEFT JOIN (SELECT session_id, MAX(status) AS status, MAX(COALESCE(NULLIF(task_id, ''), task)) AS task, MAX(reason) AS reason,
+LEFT JOIN (SELECT session_id, MAX(status) AS status, MAX(COALESCE(NULLIF(task, ''), NULLIF(task_id, ''), name)) AS task, MAX(reason) AS reason,
                   MAX(parent) AS parent, MIN(started) AS started, MAX(ended) AS ended FROM registry GROUP BY session_id) g
        ON g.session_id = s.session_id
 LEFT JOIN (SELECT session_id, COUNT(*) AS messages, SUM(tokens) AS tokens, SUM(units) AS units, SUM(usd) AS usd
@@ -173,7 +173,7 @@ LEFT JOIN (SELECT session_id, COUNT(*) AS messages, SUM(tokens) AS tokens, SUM(u
 LEFT JOIN (SELECT session_id, COUNT(*) AS turns, SUM(origin = 'human') AS owner_turns FROM turns
            WHERE is_result = 0 AND dup = 0 AND agent_id = '' GROUP BY session_id) t ON t.session_id = s.session_id
 LEFT JOIN (SELECT session_id, COUNT(*) AS wakes FROM log_events WHERE kind = 'WAKE' GROUP BY session_id) w ON w.session_id = s.session_id
-LEFT JOIN (SELECT session_id, COUNT(*) AS compactions FROM system_records WHERE kind = 'compact_boundary' GROUP BY session_id) k
+LEFT JOIN (SELECT session_id, COUNT(*) AS compactions FROM system_records WHERE kind = 'compact_boundary' AND dup = 0 GROUP BY session_id) k
        ON k.session_id = s.session_id;
 
 -- VIEW wakes: every wake of a session (a WAKE log line, or a turn the session's own scheduled wake-up started): who woke it, whether it was taken, and what the turn it started cost
@@ -333,7 +333,7 @@ FROM problems p LEFT JOIN sessions s ON s.session_id = p.session_id WHERE p.kind
 CREATE VIEW context_cost AS
 SELECT kind, name, project, COUNT(*) AS loads, COUNT(DISTINCT session_id) AS sessions, SUM(chars) AS chars,
        SUM(chars) / COUNT(*) AS avg_chars, SUM(chars) / 4 AS est_tokens, MIN(ts) AS first_ts, MAX(ts) AS last_ts
-FROM context_loads GROUP BY kind, name, project;
+FROM context_loads WHERE dup = 0 GROUP BY kind, name, project;
 
 -- VIEW import_state: when the store was last filled, with its failures, and the files that failed
 -- example: SELECT item, ts, n, detail FROM import_state

@@ -33,16 +33,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import db  # noqa: E402
 import events  # noqa: E402
+from kinds import PROBLEM_KINDS  # noqa: E402,F401  (also importable from here)
 
 VIEWS = Path(__file__).with_name("views.sql")
 BACKUP_DAYS = 7
 BACKUPS_KEPT = 4
-PROBLEM_KINDS = (
-    "reask", "mismatch", "redone", "dup_shared", "dup_reread", "dup_launch", "long_session", "opus_coder", "token_spend",
-    "token_waste", "repeated_call", "failed_calls", "hook_refusal", "many_calls", "slow_call", "long_pause", "claude_app",
-    "talk_check", "script_candidate", "no_result", "packet", "agent_report", "weak_code", "spend_sign",
-    "experiment_alarm", "cold_cache", "compaction", "api_error", "model_refusal", "tool_denied", "long_wait", "wake_failed",
-    "move_failed", "unexplained_limit_rise", "task_redone", "task_cancelled", "gap")
 
 
 def make_views(conn):

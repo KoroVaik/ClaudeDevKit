@@ -83,11 +83,14 @@ CREATE TABLE IF NOT EXISTS system_records (   -- transcript system rows: compact
   file_id INTEGER NOT NULL, uuid TEXT NOT NULL, session_id TEXT NOT NULL, agent_id TEXT NOT NULL DEFAULT '', ts TEXT,
   project TEXT, kind TEXT, pre_tokens INTEGER, post_tokens INTEGER, duration_ms INTEGER, trigger TEXT,
   data TEXT,                                  -- JSON of the number and name fields (no message text)
-  pos INTEGER, PRIMARY KEY (file_id, uuid)) WITHOUT ROWID;
+  pos INTEGER,
+  dup INTEGER NOT NULL DEFAULT 0,             -- 1: the uuid is also in an earlier file (same rule as messages.dup)
+  PRIMARY KEY (file_id, uuid)) WITHOUT ROWID;
 
 CREATE TABLE IF NOT EXISTS context_loads (    -- size of what was loaded into the context (an estimate of what rules and skills cost)
   file_id INTEGER NOT NULL, uuid TEXT NOT NULL, session_id TEXT NOT NULL, agent_id TEXT NOT NULL DEFAULT '', ts TEXT,
   project TEXT, kind TEXT, name TEXT, chars INTEGER, items INTEGER, pos INTEGER,
+  dup INTEGER NOT NULL DEFAULT 0,             -- 1: the uuid is also in an earlier file (same rule as messages.dup)
   PRIMARY KEY (file_id, uuid, name)) WITHOUT ROWID;
 
 CREATE TABLE IF NOT EXISTS helpers (          -- one row per subagent run (subagents/*.meta.json and its transcript)
@@ -206,3 +209,5 @@ CREATE INDEX IF NOT EXISTS api_calls_ts ON api_calls(ts);
 CREATE INDEX IF NOT EXISTS problems_ts ON problems(ts);
 CREATE INDEX IF NOT EXISTS problems_session ON problems(session_id);
 CREATE INDEX IF NOT EXISTS context_loads_kind ON context_loads(kind, name);
+CREATE INDEX IF NOT EXISTS context_loads_uuid ON context_loads(uuid);
+CREATE INDEX IF NOT EXISTS system_records_uuid ON system_records(uuid);

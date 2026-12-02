@@ -2,7 +2,7 @@
 
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
-Status: agreed, not built. Plan: [plans/logging-db.md](../../plans/logging-db.md).
+Tech: [Store of records](../tech/record-store.md). Plan: [plans/logging-db.md](../../plans/logging-db.md).
 
 ## Purpose
 One store on this PC holds the records of all projects (sessions, wakes and moves, limits, spend, tool calls), so a
@@ -44,4 +44,10 @@ Known limits: what no file kept before the store existed cannot be restored.
 - No conversation text and no full command is found in the store (What it keeps).
 
 ## Built in
-- Not built yet.
+- The command and the importers: `plugins/dev-kit/scripts/records` (`records.py`, `transcripts.py`, `sources.py`,
+  `derive.py`), `plugins/dev-kit/bin/dev-kit-records`.
+- How a session asks and records a gap: `plugins/dev-kit/records.md`.
+- Live records: `plugins/pult/scripts/records-lib.ps1`, `plugins/pult/scripts/watch-servers.ps1`, `plugins/dev-kit/scripts/sessions.py`,
+  `plugins/spend-kit/scripts/statusline.py`.
+- Problem points: `plugins/dev-kit/scripts/records/derive.py`, `plugins/spend-kit/scripts/spend.py`, `plugins/rules-kit/scripts/retro.py`.
+- The Lead's outcome record: `plugins/dev-kit/skills/project-lead/SKILL.md`, `dev-kit-sessions end --outcome`.

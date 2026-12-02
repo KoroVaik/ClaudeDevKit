@@ -27,6 +27,7 @@ LIVE_NAME = "live.jsonl"
 SCHEMA = Path(__file__).with_name("schema.sql")
 BUSY_MS = 5000
 LOCK_STALE = 900  # s; an importer that hangs keeps its lock at most this long
+LOCK_EMPTY_STALE = 5  # s; a lock with no pid yet is its maker's moment between creating and writing, never longer
 HEAD_BYTES = 256
 
 
@@ -96,14 +97,36 @@ def alive(pid):
 
 
 def lock_is_stale(path):
-    """A lock whose process is gone (the watchdog kills an import that runs too long) or that is too old."""
+    """A lock whose process is gone (the watchdog kills an import that runs too long), that is too old, or that stayed
+    empty (its maker died between making the file and writing its pid)."""
     try:
-        if time.time() - path.stat().st_mtime > LOCK_STALE:
-            return True
-        pid = int(path.read_text(encoding="ascii") or 0)
+        age = time.time() - path.stat().st_mtime
+        text = path.read_text(encoding="ascii").strip()
     except (OSError, ValueError):
         return False
-    return pid > 0 and not alive(pid)
+    if age > LOCK_STALE or (not text and age > LOCK_EMPTY_STALE):
+        return True
+    return text.isdigit() and int(text) > 0 and not alive(int(text))
+
+
+def take_over(path):
+    """Remove a stale lock by renaming it to a name only this process uses, so of several importers that all found it stale
+    only one wins the rename (a plain unlink could remove the fresh lock another one made just after). The renamed file is
+    checked again; a fresh lock that was caught by mistake is put back. True when a stale lock was removed."""
+    mine = path.with_name(f"{path.name}.stale-{os.getpid()}-{time.time_ns()}")
+    try:
+        os.rename(path, mine)
+    except OSError:  # gone already, or still open on Windows
+        return False
+    try:
+        if lock_is_stale(mine):
+            return True
+        with contextlib.suppress(OSError):
+            os.link(mine, path)
+        return False
+    finally:
+        with contextlib.suppress(OSError):
+            mine.unlink()
 
 
 @contextlib.contextmanager
@@ -117,21 +140,22 @@ def import_lock(wait=30.0):
             handle = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
             break
         except (FileExistsError, PermissionError):  # Windows: PermissionError while the other side deletes it
-            with contextlib.suppress(OSError):
-                if lock_is_stale(path):
-                    path.unlink()
-                    continue
+            if lock_is_stale(path) and take_over(path):
+                continue
             if time.monotonic() >= deadline:
                 yield False
                 return
             time.sleep(0.1)
-    os.write(handle, str(os.getpid()).encode("ascii"))
-    os.close(handle)
+    try:
+        os.write(handle, str(os.getpid()).encode("ascii"))
+    finally:
+        os.close(handle)
     try:
         yield True
     finally:
-        with contextlib.suppress(OSError):
-            path.unlink()
+        with contextlib.suppress(OSError):  # only a lock that still holds this pid: a taken-over one is not ours to remove
+            if path.read_text(encoding="ascii").strip() == str(os.getpid()):
+                path.unlink()
 
 
 def short_hash(data):
@@ -178,6 +202,21 @@ def note_rotation(conn, path, rotated, kind):
         conn.execute("UPDATE files SET pos=?, head=?, size=NULL, mtime=NULL WHERE id=?", (row["pos"], old_head, old["id"]))
 
 
+def rewritten(row, head, size):
+    """Whether a file that was read up to `row['pos']` is another file now: its first line changed, or it is shorter than
+    what was read. `head` is None while the first line is not complete (it then proves nothing)."""
+    return bool((row["head"] and head and head != row["head"]) or size < row["pos"])
+
+
+def rewritten_file(row, path):
+    """`rewritten` for the file itself: True when bytes were read from it before and it has been replaced since. This holds
+    also while the new content has no complete line yet (`read_new` then finds nothing and stores offset 0)."""
+    try:
+        return row["pos"] > 0 and rewritten(row, head_hash(path), Path(path).stat().st_size)
+    except OSError:
+        return False
+
+
 def read_new(conn, path, kind, project=None, session_id=None):
     """(files row, [(pos, line bytes)], finish) of an append-only file: its complete lines since the stored offset, or None
     when nothing is new. A file whose first line changed is read from 0. The caller calls `finish()` after its inserts, in
@@ -189,9 +228,7 @@ def read_new(conn, path, kind, project=None, session_id=None):
         if row["size"] == stat.st_size and row["mtime"] == stat.st_mtime and row["error"] is None:
             return None
         head = head_hash(path)
-        start = row["pos"]
-        if (row["head"] and head and head != row["head"]) or stat.st_size < start:
-            start = 0
+        start = 0 if rewritten(row, head, stat.st_size) else row["pos"]
         with open(path, "rb") as handle:
             handle.seek(start)
             data = handle.read()

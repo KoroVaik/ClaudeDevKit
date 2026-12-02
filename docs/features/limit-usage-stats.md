@@ -62,6 +62,9 @@ transcripts after 30 days and spend-kit keeps its own per-session totals for 14 
 reset spend-kit stores that week's totals (projects, tasks, agents, skills) in a file that is never cut. The
 table can then compare with past weeks («минулого тижня Zhratva 40%, цього 31%»).
 
+The numbers come from the [store of records](ask-one-store-of-records.md) when it is there, with the same result as from
+the transcripts; only transcripts that still exist are counted, as before.
+
 Known limits: a week is stored only when `spend-kit stats` runs or a session ends, not at the reset itself, and a
 week that ended more than 21 days ago is skipped (its transcripts are partly gone), so a week with no session end
 and no `stats` run within 21 days after it is lost.

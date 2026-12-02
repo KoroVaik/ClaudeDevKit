@@ -81,6 +81,19 @@ class CliCase(unittest.TestCase):
         self.write("spend-kit/experiments.jsonl", json.dumps({"time": "2026-11-20T10:00:00Z", "session": LEAD, "type": "manager"}) + "\n")
 
 
+class OlderStoreTestCase(CliCase):
+    # protects: Edge
+    def test_a_store_made_by_an_older_schema_gains_the_new_columns_and_keeps_its_rows(self):
+        with contextlib.closing(db.connect()) as conn:
+            conn.execute("DROP TABLE retro_done")
+            conn.execute("CREATE TABLE retro_done (date TEXT, key TEXT)")
+            conn.execute("INSERT INTO retro_done VALUES('2026-11-29', 'old')")
+            conn.commit()
+        with contextlib.closing(db.connect()) as conn:
+            row = conn.execute("SELECT * FROM retro_done").fetchone()
+        self.assertEqual((row["key"], row["action"], row["pos"]), ("old", None, None))
+
+
 class FixtureCase(CliCase):
     """A day of a Lead (woken once), its two helpers, and a second project."""
 
@@ -179,6 +192,35 @@ class SqlTests(CliCase):
         code, out, _ = self.ask("sql", "SELECT count(*) AS n FROM experiments", "--wait", "0.3")
         self.assertEqual((code, out), (0, "n\n1\n"))
         self.assertFalse((self.store / "import.lock").exists())
+
+
+    def test_an_empty_lock_older_than_five_seconds_is_taken_over(self):  # Edge: its maker died before writing its pid
+        self.experiment()
+        self.store.mkdir(parents=True)
+        lock = self.store / "import.lock"
+        lock.write_text("", encoding="ascii")
+        old = time.time() - 10
+        os.utime(lock, (old, old))
+        code, out, _ = self.ask("sql", "SELECT count(*) AS n FROM experiments", "--wait", "0.3")
+        self.assertEqual((code, out), (0, "n\n1\n"))
+        self.assertFalse(lock.exists())
+        self.assertEqual([p.name for p in self.store.glob("import.lock*")], [])  # no renamed leftover either
+        lock.write_text("", encoding="ascii")  # a lock made just now is its maker's moment, not stale
+        code, out, _ = self.ask("sql", "SELECT count(*) AS n FROM experiments", "--wait", "0.3")
+        self.assertIn("another import is running", out)
+        self.assertTrue(lock.exists())
+
+    def test_a_lock_taken_over_by_another_importer_is_not_removed_by_the_first_one(self):  # Edge: a slow importer ends late
+        lock = self.store / "import.lock"
+        with db.import_lock(1) as held:
+            self.assertTrue(held)
+            self.assertEqual(lock.read_text(encoding="ascii"), str(os.getpid()))
+            lock.write_text("999999999", encoding="ascii")  # another importer took over and wrote its own pid
+        self.assertEqual(lock.read_text(encoding="ascii"), "999999999")
+        lock.unlink()
+        with db.import_lock(1):
+            pass
+        self.assertFalse(lock.exists())  # its own lock is removed
 
 
 class LiveLineTests(CliCase):

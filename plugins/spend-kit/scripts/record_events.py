@@ -13,6 +13,7 @@ a throwaway run (THROWAWAY set with no RECORDS_DIR)."""
 import datetime
 import json
 import os
+import time
 from pathlib import Path
 
 DIR_ENV = "RECORDS_DIR"
@@ -40,6 +41,43 @@ def utc_text(value=None):
     return value.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
+def write_line(path, data):
+    """Append `data` (bytes) to `path` in one write. POSIX: O_APPEND. Windows: the C runtime's O_APPEND seeks to the end and
+    then writes (two steps, so two processes can mix their lines), so the file is opened with CreateFileW for FILE_APPEND_DATA
+    only: every WriteFile then lands at the end of the file in one step. Kept equal in dev-kit's records/events.py."""
+    if os.name != "nt":
+        handle = os.open(path, os.O_APPEND | os.O_CREAT | os.O_WRONLY)
+        try:
+            os.write(handle, data)
+        finally:
+            os.close(handle)
+        return
+    import ctypes
+    from ctypes import wintypes
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.CreateFileW.restype = ctypes.c_void_p
+    kernel.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD,
+                                   wintypes.DWORD, ctypes.c_void_p]
+    kernel.WriteFile.restype = wintypes.BOOL
+    kernel.WriteFile.argtypes = [ctypes.c_void_p, ctypes.c_char_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
+    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+    invalid = ctypes.c_void_p(-1).value
+    for attempt in range(5):  # a sharing violation (32) is another program holding the file for a moment
+        handle = kernel.CreateFileW(str(path), 0x0004, 0x7, None, 4, 0x80, None)  # FILE_APPEND_DATA, share all, OPEN_ALWAYS
+        if handle not in (None, invalid):
+            break
+        error = ctypes.get_last_error()
+        if error != 32 or attempt == 4:
+            raise OSError(None, "CreateFileW failed", None, error)
+        time.sleep(0.02)
+    try:
+        written = wintypes.DWORD(0)
+        if not kernel.WriteFile(handle, data, len(data), ctypes.byref(written), None) or written.value != len(data):
+            raise OSError(None, "WriteFile failed", None, ctypes.get_last_error())
+    finally:
+        kernel.CloseHandle(handle)
+
+
 def append(kind, ts=None, **fields):
     try:
         path = live_path()
@@ -48,11 +86,7 @@ def append(kind, ts=None, **fields):
         line = {"ts": utc_text(ts), "kind": kind}
         line.update((key, value) for key, value in fields.items() if value is not None)
         path.parent.mkdir(parents=True, exist_ok=True)
-        handle = os.open(path, os.O_APPEND | os.O_CREAT | os.O_WRONLY | getattr(os, "O_BINARY", 0))
-        try:
-            os.write(handle, (json.dumps(line, ensure_ascii=False) + "\n").encode("utf-8"))  # one write: lines never mix
-        finally:
-            os.close(handle)
+        write_line(path, (json.dumps(line, ensure_ascii=False) + "\n").encode("utf-8"))  # one write: lines never mix
     except Exception:  # a record must never break its writer
         pass
 

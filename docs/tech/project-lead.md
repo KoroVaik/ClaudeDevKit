@@ -28,7 +28,8 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
 - `state` prints each registered session as working, waiting, limited, finished, closed (no process yet, the Pult watcher may respawn it) or gone with the gist of its last reply.
 - `answers` prints what the owner wrote in a session after its last SendMessage (its last report or
   question), so the lead never asks him what he already answered there.
-- `add --owner` registers a session the owner started.
+- `add --owner` registers a session the owner started; `add --task-id --reason` keeps the plan or BACKLOG id and why the session
+  was started, `end --outcome accepted|redone|cancelled` records how a Manager's task ended ([store of records](record-store.md)).
 
 Why: the host kills a background watcher after a cap ([Claude facts](../../plugins/dev-kit/claude-facts.md), "The host kills a background Bash run after 2 hours"), and the leads and Pult were woken only to re-arm
 theirs ([measured](../findings/idle-wake-cost.md)); the owner approved on 2026-11-20 that no Claude session keeps a watcher. The

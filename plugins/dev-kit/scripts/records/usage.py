@@ -126,7 +126,8 @@ def fill_usage(conn):
     chain = _chain(conn)
     now = dt.datetime.now(dt.timezone.utc)
     cutoff = db.utc((now - dt.timedelta(hours=RUN_HOURS)).isoformat())
-    written, fresh = 0, set()
+    stored = {item["id"]: (item["local_tokens"], item["local_usd"], item["unexplained"]) for item in chain}
+    fresh = set()
     for place, item in enumerate(chain):
         if item["prev"] is None or (item["local_tokens"] is not None and item["ts"] < cutoff):
             continue
@@ -140,13 +141,11 @@ def fill_usage(conn):
         fresh.add(place)
     for place in sorted(fresh):
         _mark_run(chain, place)
-    for item in chain:
-        if item["prev"] is not None and item["local_tokens"] is not None:
-            written += conn.execute(
-                "UPDATE usage_readings SET local_tokens=?1, local_usd=?2, unexplained=?3 WHERE rowid=?4 AND"
-                " (local_tokens IS NOT ?1 OR local_usd IS NOT ?2 OR unexplained IS NOT ?3)",
-                (item["local_tokens"], item["local_usd"], item["unexplained"], item["id"])).rowcount
-    return written + _problems(conn, chain)
+    changes = [(item["local_tokens"], item["local_usd"], item["unexplained"], item["id"]) for item in chain
+               if item["prev"] is not None and item["local_tokens"] is not None
+               and (item["local_tokens"], item["local_usd"], item["unexplained"]) != stored[item["id"]]]
+    conn.executemany("UPDATE usage_readings SET local_tokens=?, local_usd=?, unexplained=? WHERE rowid=?", changes)
+    return len(changes) + _problems(conn, chain)
 
 
 def _hours(first, last):
