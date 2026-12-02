@@ -24,6 +24,7 @@ The owner says «так» to a short plan: what data goes into the store, who wr
 - Owner, 2026-12-02, «Окей» to three questions written in full: no conversation texts, only facts and a pointer to the conversation; kept forever; a copy once a week on this PC.
 - Owner, 2026-12-02, «Звичайно і запусти саба щоб дослідив що ми можливо пропускаємо», to the question whether all spend data except texts is recorded (reasoning tokens, work time, skill, helper, cache kind, size of tool results).
 - Owner, 2026-12-02, «Так» to two questions: the store marks a rise of the limit that this PC's records do not explain; the Lead records a task's outcome when it closes it (accepted, redone, cancelled). In the same message, still open: «В ідеалі повинні бути стандартизовані точки з проблемами які потім розбиратиме модель і шукатиме патерни і причини цих проблем».
+- Owner, 2026-12-02, «Так»: every problem goes into the store in one format (kind, session, place, cost, cause, fix) and the retro looks for patterns and causes there; no second analyzer.
 
 ## Checked facts (2026-12-02, helpers; scripts thrown away)
 
@@ -65,5 +66,7 @@ His «так» to the short plan: (not yet).
 10. Unexplained limit rise: each usage reading is stored with the local tokens since the previous reading; a rise far above the usual local amount per 1% is marked as such (about 20 USD list-price weight per weekly 1%, measured).
 11. Task outcome: the Lead writes one record when it closes a Manager's task: accepted, redone or cancelled, with the plan or BACKLOG id.
 
-Order: 1-3 and 9 with 5, then 4, 10 and 11, then 6-7, then 8. Size: large.
+12. Problem points. One table, one format for every problem: kind from a fixed list, time, project, session, task, place (file, rule, skill, helper, tool), cost, source script, then cause, fix and status filled later by the retro. Today they are written differently by several scripts: spend-kit `signals.py` (reask, mismatch, redone, dup_*), the `rules-kit` scan and packets, `rules-kit signals` (weak code spot, spend sign), experiment alarms; plus the new ones: cold cache, compaction, api error or retry, refused model, denied tool, long wait, failed wake or move, unexplained limit rise, task redone or cancelled, a gap. The scripts keep their checks and write the point into the store; the retro's own item files stay as they are and point to it. First a query counts repeats by kind, place and cause and only repeats go to the retro's model, so one accident is not taken for a pattern. No second analyzer; the retro's schedule, approver, replay and spend cap (plans/weekly-retro-owner.md) do not change.
+
+Order: 1-3 and 9 with 5, then 4, 10, 11 and 12, then 6-7, then 8. Size: large.
 Measured, not yet built: see «Checked facts».

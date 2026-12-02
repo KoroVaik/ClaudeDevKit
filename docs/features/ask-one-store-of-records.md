@@ -19,7 +19,16 @@ question gets its answer from one place by any filter, not by collecting parts f
 - When the store cannot answer, the session at once adds the missing record to this repository's work list
   (`BACKLOG.md`: what was asked, what is missing) instead of only collecting it by hand.
 
+### Every problem in one format
+- Every sign of a problem goes into the store in one format: kind, session, place, cost, cause, fix. The retro looks for
+  patterns and causes in it, from repeats the store counts, not from single cases.
+- A rise of the limit that this PC's records do not explain is marked.
+- The Lead records the outcome of a task when it closes it: accepted, redone or cancelled.
+Why: owner, 2026-12-02: «повинні бути стандартизовані точки з проблемами які потім розбиратиме модель і шукатиме
+патерни і причини цих проблем».
+
 ### What it keeps
+- All spend data the records of this PC hold: tokens by kind, model, effort, skill, helper, sizes, causes of a cold cache.
 - Facts only, no conversation texts: who, when, what, how much, and a pointer to the conversation.
 - Kept forever; a copy on this PC once a week.
 - A local file outside any repository; nothing is sent anywhere.
@@ -31,6 +40,7 @@ Known limits: what no file kept before the store existed cannot be restored.
 - A question with three filters at once (project, day, helper type) needs no new script (One place to ask).
 - A question it cannot answer leaves one new work-list entry (A gap is recorded).
 - After a rotation of the watchdog's log its old lines are still in the store (What it keeps).
+- Repeats of one problem are counted by kind and place in one query (Every problem in one format).
 - No conversation text and no full command is found in the store (What it keeps).
 
 ## Built in
