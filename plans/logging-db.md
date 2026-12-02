@@ -21,6 +21,7 @@ The owner says «так» to a short plan: what data goes into the store, who wr
 - Owner, 2026-12-02, «Так. Поминен бути зручний механізм для отримання інфи, а не постійне збираня інфи по частинам», to the guess: one store on this PC with all records (sessions, limits, spend, watchdog events) of all projects; he asks in plain words, a Lead or Pult answers from it by any project, session, time or event; no new screen. His stress: one convenient way to get info, not collecting it in parts each time.
 - Owner, 2026-12-02, «Так обом»: every session takes info from the store (the retro too), not only Lead and Pult; when the store has no answer, the session at once records the gap in the work list (e.g. «не видно, хто розбудив Lead»).
 - Told on his question «Де житиме ця база?»: one local file under `~/.claude`, outside any repository, no server, not on the internet, no backup of its own.
+- Owner, 2026-12-02, «Окей» to three questions written in full: no conversation texts, only facts and a pointer to the conversation; kept forever; a copy once a week on this PC.
 
 ## Checked facts (2026-12-02, helpers; scripts thrown away)
 
@@ -32,4 +33,17 @@ The owner says «так» to a short plan: what data goes into the store, who wr
 
 ## Owner's approval
 
-(written by the discussion session)
+Agreed in this talk (owner, 2026-12-02: «Так...», «Так обом», «Окей», quoted above). Feature: docs/features/ask-one-store-of-records.md.
+His «так» to the short plan: (not yet).
+
+1. The store. One SQLite file (WAL, busy_timeout 5 s) under `~/.claude`, one for all projects, outside any repository. Python `sqlite3` from the standard library; no server, no new screen. The builder picks the plugin and the command name (dev-kit is the natural home: every project enables it).
+2. Filling. An importer reads the existing files by stored offset, with no change to their writers: servers.log and .old, usage-log, weekly, experiments, api-calls (both paths, dedupe by request_id), spend-kit session files, sessions.json of every project, refusals, rules-kit done.jsonl, jobs timelines, transcripts including subagents (one row per assistant message deduped by message id, one per tool call). First run takes all history there is. It runs at the start of every query (about 0.24 s measured) and in the watchdog's rounds, so a rotation or a deletion loses nothing; on a rotated log it reads the rest of `.old` first. One importer at a time (the O_EXCL lock pattern of `spend_dir.py:56-85`). An import failure never breaks the watchdog round; it is shown in the query's answer.
+3. Content. No text bodies. A tool call keeps the tool name, the file path or program name, not the full command or input (secrets). Each row points to its transcript file or source line. Times in UTC (servers.log is local time, mind DST); the 58 cp437 lines repaired where they can be; a name without an id is resolved through the latest SIZE line / sessions.json.
+4. Live records no file keeps today: wake and size state changes, registry status changes, `claude agents` snapshots when an id or state changes (the id flips), every usage reading, the reason of each watcher decision, the session id in WAKE, HANDOFF-ASKED and HANDOFF-WAIT lines. Written as append-only lines or straight to the store, the builder's choice.
+5. Asking. One command any session runs: read-only SQL over documented tables plus ready views for the common questions (sessions, wakes with their cost, spend by project / task / helper / tool, limits over time, corrections), and a command that prints the schema with one example per view. Any filter combination works with no new script. Opened read-only.
+6. Readers move to it: the rules of the Lead, the Manager, Pult (`hub.md`) and the retro say «ask the store first», and the manual reading of logs is dropped from them. `spend-kit stats` and the retro's scans read the store where the numbers stay the same as today (compare before switching); a scan that needs conversation text keeps reading transcripts, found through the store's pointers.
+7. Gaps. A session that cannot answer from the store adds one BACKLOG.md entry of ClaudeDevKit at once (asked what, missing what); from another project through the rule for plugin entries (`dev-kit:manager`, "A change to the plugins themselves").
+8. Keeping. Rows are never deleted; a weekly copy on this PC (SQLite backup API), the last 4 copies kept. The files it reads keep their own limits.
+
+Order: 1-3 with 5, then 4, then 6-7, then 8. Size: large.
+Measured, not yet built: see «Checked facts».
