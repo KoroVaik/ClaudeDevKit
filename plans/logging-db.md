@@ -16,6 +16,10 @@ Status: discussion with the owner in «Discuss: Логування в базу»
 
 The owner says «так» to a short plan: what data goes into the store, who writes it, and how he or an agent asks it questions with any filters. Or «Закриваємо обговорення?» if he drops it.
 
+## Agreed so far (discussion, not yet the approval)
+
+- Owner, 2026-12-02, «Так. Поминен бути зручний механізм для отримання інфи, а не постійне збираня інфи по частинам», to the guess: one store on this PC with all records (sessions, limits, spend, watchdog events) of all projects; he asks in plain words, a Lead or Pult answers from it by any project, session, time or event; no new screen. His stress: one convenient way to get info, not collecting it in parts each time.
+
 ## Owner's approval
 
 (written by the discussion session)
