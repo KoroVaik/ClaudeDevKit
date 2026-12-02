@@ -295,9 +295,10 @@
 #   -RecordsImportWaitSec s, 60): at most every -RecordsImportSec s (300), but every round while servers.log is within 10%
 #   of its 1 MB rotation, so a rotation loses no line. No script there, or a test run with no RECORDS_DIR: nothing. A
 #   failure is a WARN once and never breaks the round.
-# - Its own code: it takes a fingerprint (SHA-256) of this script and the scripts it dot-sources
-#   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1) at start. When the fingerprint differs and was the same in the previous round
-#   (the file is stable, not in the middle of a git merge), the new files are parse-checked: with a parse
+# - Its own code and its list: it takes a fingerprint (SHA-256) of this script, the scripts it dot-sources
+#   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1) and -ConfigFile (servers.psd1) at start. When the fingerprint differs and was the same in the previous round
+#   (the file is stable, not in the middle of a git merge), the new files are parse-checked (the list
+#   must also load and name a Session in every row): with an
 #   error WATCH-RESTART-SKIPPED <reason> is logged once (it tries again only when the fingerprint changes
 #   again); otherwise WATCH-RESTART <old pult version> -> <new> (pult plugin.json; version+short hash when
 #   the versions are equal) is logged, a fresh copy is started the way start-servers.ps1 starts it (hidden,
@@ -414,6 +415,7 @@ $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. 
 $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive as messages from the server watcher, like this one, so do not arm it again.'
 
 if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
+$CodeFiles += $ConfigFile  # a new list restarts the watcher as new code does
 if (-not $StateDir) { $StateDir = Join-Path $env:USERPROFILE '.claude\pult' }  # outside the plugin folder
 if (-not $DevKitStateDir) {
     $DevKitStateDir = if ($env:DEV_KIT_STATE_DIR) { $env:DEV_KIT_STATE_DIR } else { Join-Path $env:USERPROFILE '.claude\dev-kit' }
@@ -2439,7 +2441,7 @@ function Get-PultVersion {
     return '?'
 }
 
-# $null when every file of $CodeFiles parses, else the first problem as one line.
+# $null when every file of $CodeFiles parses and the server list is usable, else the first problem as one line.
 function Test-CodeParses {
     foreach ($f in $CodeFiles) {
         $tokens = $null; $errors = $null
@@ -2448,6 +2450,12 @@ function Test-CodeParses {
         if ($errors -and $errors.Count) {
             return "$(Split-Path -Leaf $f) line $($errors[0].Extent.StartLineNumber): $($errors[0].Message)"
         }
+    }
+    $leaf = Split-Path -Leaf $ConfigFile
+    try { $rows = @((Import-PowerShellDataFile $ConfigFile -ErrorAction Stop).Servers) }
+    catch { return "cannot load ${leaf}: $($_.Exception.Message)" }
+    if (-not $rows.Count -or @($rows | Where-Object { -not ($_ -is [hashtable]) -or -not $_.Session }).Count) {
+        return "${leaf}: no Servers rows or a row without a Session"
     }
     return $null
 }

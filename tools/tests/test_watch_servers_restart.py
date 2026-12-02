@@ -276,6 +276,30 @@ class WatchServersRestartTest(WatcherEnv, unittest.TestCase):
         self.assertEqual(6, self.claude_calls(), "the watcher must keep running")
         self.assertFalse((self.bin / "started.txt").exists())
 
+    # protects: Bug
+    def test_changed_server_list_restarts_the_watcher(self):
+        row = "@{ Session = '%s'; Lead = $true; Path = '%s' }"
+        new = "@{ Servers = @( %s; %s ) }" % (row % (LEAD, self.project), row % ("L: New", self.project))
+        self.plan({2: [{"path": str(self.config), "write": new}]})
+        log = self.run_watch(6)
+        self.assertEqual(1, len([line for line in log if " WATCH-RESTART " in line]), log)
+        self.assertEqual(3, self.claude_calls(), "the old watcher must exit right after the restart (round 3)")
+
+    # protects: Bug
+    def test_unusable_server_list_is_skipped_once_and_the_watcher_keeps_running(self):
+        for bad in ("@{ Servers = @( @{ Session = ", "@{ Servers = @( Get-Date ) }", "@{ Servers = @() }",
+                    "@{ Servers = @( @{ Lead = $true } ) }"):
+            with self.subTest(bad):
+                self.doCleanups()
+                self.setUp()
+                self.plan({2: [{"path": str(self.config), "write": bad}]})
+                log = self.run_watch(5)
+                skipped = [line for line in log if " WATCH-RESTART-SKIPPED" in line]
+                self.assertEqual(1, len(skipped), log)
+                self.assertIn("servers.psd1", skipped[0])
+                self.assertFalse([line for line in log if " WATCH-RESTART " in line], log)
+                self.assertEqual(5, self.claude_calls(), "the watcher must keep running")
+
     # protects: Flow
     def test_idle_lead_is_restarted_when_an_extension_changed_version(self):
         self.releases({"1.1.0": "critical"}, "web-kit")

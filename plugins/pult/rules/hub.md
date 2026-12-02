@@ -125,16 +125,16 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   when that fails and the plain restart follows). One try per lead per version;
   RESTART-LEAD-FAILED when it did not come back; RESTART-LEAD-TIMEOUT when the restart still ran after 10 minutes
   and was stopped (its pause is lifted at once, a lead it stopped comes back by HEAL). Held by the hold file too.
-- Its own code (added 2026-11-19, the Lead's yes): when `watch-servers.ps1` (or the script it loads) changed and stayed
+- Its own code (added 2026-11-19, the Lead's yes): when `watch-servers.ps1` (or a script it loads, or the list `servers.psd1`) changed and stayed
   the same for two checks, it starts a fresh copy of itself and, once that copy wrote its own "WATCH started"
-  line, logs WATCH-RESTART and exits; a file that does not parse, or a new copy that dies at start-up, is
+  line, logs WATCH-RESTART and exits; a file that does not parse or load, or a new copy that dies at start-up, is
   logged once as WATCH-RESTART-SKIPPED and the old copy keeps running. Why: the watcher is one long process,
   so a merged change never ran before.
 - A dev-kit lock file whose owner is gone (`~/.claude/dev-kit/*/watch.lock`, `app.lock` of a removed
   worktree, leftover `app.lock.takeover` and `*.tmp`): removed, log UNLOCK.
 Everything else (GIVEUP, GIVEUP-TASK, HEAL-FAILED, HEAL-TIMEOUT, HEAL-TASK-FAILED, HEAL-TASK-TIMEOUT, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED, START-FAILED, WATCH-RESTART-SKIPPED, a lead that comes back and falls again) stays a problem Pult
 shows and proposes a fix for. A project with no hard-ban lines (NO-BANS) is shown too, as blocked, with the question of "Missing hard bans". A stop with only `claude stop` is undone by the watcher; to retire one entry,
-remove its row from `servers.psd1` (the watcher reads the list when it starts).
+remove its row from `servers.psd1` (the watcher takes the changed list by itself, as above).
 
 No Claude session keeps a watcher of its own: this watcher wakes Pult and the leads (dev-kit 0.1.78 or
 later) by a cross-session message that starts `[EVT-<id>] Pult server watcher:`, only when something needs
