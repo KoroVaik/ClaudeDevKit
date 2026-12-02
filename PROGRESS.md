@@ -17,5 +17,5 @@ Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
-- 2026-12-02 · Lead: Записати: на твої слова Lead прибирає питання лише коли ти прямо сказав, що з ним робити, інакше перепитує? (твоє: «нехай прибирає якщо на 100 відсотків впевнений») Рекомендую: так - сьогодні Lead був упевнений і помилився.
+- 2026-12-02 · Lead: Лишаємо правила Lead про твої відповіді без змін? (прибране питання ти й сам не хотів) Рекомендую: так - помилки там не було, правити нічого.
 - 2026-12-02 · Lead: Заборонити сесіям у Job пушити, видаляти папки з твоїми даними та міняти налаштування дозволів? (без цього Lead у Job не стартує) Рекомендую: так - пуш там ти й так заборонив, а папки особисті. Show with the exact lines: `Bash(git push*)`, `PowerShell(git push*)`, `Bash(rm -rf applications*)`, `PowerShell(Remove-Item*applications*)`, the same pair for `backups`, `cv`, `data`, `profile`, `Edit(.claude/settings.json)`, `Edit(.claude/settings.local.json)`. After «так»: `.claude/hard-bans.json` in Job and `dev-kit-bans add-approved`, then the folder trust (owner's step), then the `L: Job` row in `servers.psd1`.
