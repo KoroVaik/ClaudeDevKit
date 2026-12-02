@@ -119,7 +119,8 @@ these messages follow this form; the Lead's other replies keep the global caps.
 
 «Питання без відповіді»: the window over the queue of PROGRESS.md "Open questions" (what it shows and when it
 changes: "The question window" above). The queue is ordered urgent first, then oldest first. Urgent: the
-session stands and cannot move without the answer; the shown question is marked ❗. A session that asks
+session stands and cannot move without the answer (the Lead's own question for a merge it could not do
+is urgent too: "Acceptance and merge"); the shown question is marked ❗. A session that asks
 and goes on, or a closed session with a leftover question, is not urgent. The window shows every kind of
 question the same way: a Manager's or a closed Manager's question and the Lead's own (below).
 The start status, also after `restart: plugin update` or a `handoff:` restart, shows the window from PROGRESS.md,
@@ -255,8 +256,14 @@ Why: the Lead listed «Pult» in 18 status messages after restarting it; owner: 
   silent; «Я сказав сесії щоб повідомила тобі про проблему, вона зробила це, але ти промовчав»;
 - `стоїть, скінчився ліміт` - with the reset time in brackets: `(до 14:00)`;
 - `стоїть, сесія впала`;
-- `готово` - the task is finished (the merge is not mentioned). Several finished sessions may share one
-  line: `- готово - «M: Тести хуків», «M: Чистка гілок»`.
+- `готово` - the task is finished and merged (or had nothing to merge). Several finished sessions may share one
+  line: `- готово - «M: Тести хуків», «M: Чистка гілок»`. A finished session whose merge waits on the owner's
+  answer ("Acceptance and merge") is not `готово`: it stays `чекає на тебе` with the gist of that question in
+  brackets, `- чекає на тебе - «M: Чистка гілок» (злиття після того, як приберешся в main)`, until the answer.
+  The question leaves the queue and the window on the answer, as any item; after «так» the session shows as
+  `працює` until the merge, then `готово`. Why: L: Prishch, 2026-12-02: such a session showed as
+  `готово` and its question stood last in the queue, so the owner did not know it waited on him; owner «Так»,
+  2026-12-02.
 
 Taken-over owner sessions (see "Take over a session the owner started") use the same states.
 Which sessions a message lists:
@@ -335,7 +342,9 @@ Critical items: a session cannot go on without the owner (an urgent question or 
 session crashed (`стоїть, сесія впала`), a risk to data or money (an urgent question).
 
 Phone push: a critical item of the kinds above also goes to the owner's phone with the
-PushNotification tool. The queue pushes once, when it had no question for the owner and gets one;
+PushNotification tool; the one exception is the Lead's urgent question for a blocked merge, whose critical-item
+push (its session's `чекає на тебе` included) is not sent (the owner approved only its display, 2026-12-02; it does not count as a question in the queue for the next push); the
+reminder push below stays as it is (a «Discuss:» session with a blocked merge still gets it). The queue pushes once, when it had no question for the owner and gets one;
 later questions push nothing until the owner writes, and a status line alone (`готово`, a
 usage-limit stop) never pushes, nor does anything else (progress, merges, event lines that need
 nothing) (the owner's view: the feature «Hand work to the project lead», section
@@ -1003,7 +1012,7 @@ with the worktree that holds the app as the reason.
 
 The Manager owns all doc updates. On "done", the Lead checks only the list of changed doc files (a reviewer subagent if
 there are many). Then, in the main checkout, the Lead merges with `git merge --ff-only c/<slug>`. It does not merge
-and adds its own question (merge after the owner tidies the main checkout) when the checkout is not on `main`, when a
+and adds its own question (merge after the owner tidies the main checkout), marked ❗, its session, if any, `чекає на тебе`, when the checkout is not on `main`, when a
 file that `git status --porcelain -- . ':!.claude/worktrees'` lists (the worktrees folder never counts) is also changed
 by the branch (`git diff --name-only main...c/<slug>`), or when the merge itself refuses for a local change. An
 uncommitted change in any other file never blocks the merge and stays as it is. A dirty file is never the Lead's own

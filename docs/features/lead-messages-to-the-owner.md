@@ -69,8 +69,16 @@ question just leaves the window, with no confirmation line.
 Each line of «Статуси сесій» is the state first, then the session name exactly as the app shows it, in «»:
 `працює`, `чекає на тебе` (with the reason in brackets), `чекає` (a session waits more than a minute on
 something other than you, such as low memory or a retry timer; with the reason and the resume time), `стоїть, скінчився ліміт` (with the reset time),
-`стоїть, сесія впала`, `готово`. The start status and your «що працює?» list every session; any other
+`стоїть, сесія впала`, `готово` (the work is finished and merged, or had nothing to merge). The start status and your «що працює?» list every session; any other
 message lists the sessions whose state changed, plus each `готово` one until you next write to the Lead.
+A finished session whose merge the Lead could not do because it waits on you (for example you must tidy the main
+checkout first) is not `готово`: it shows as `чекає на тебе` with the gist of that question in brackets, and the
+Lead's question about the merge is urgent (❗), so it comes first in the window. The question leaves the
+queue and the window on your answer; the status stays `чекає на тебе` until then, and after your «так» the session
+shows as `працює` until the merge, then `готово`. Phone push: "Critical items reach your phone" below. Accepted
+product rule: owner «Так», 2026-12-02.
+Why: L: Prishch, 2026-12-02: such a session showed as `готово` and its question stood last in the queue, so you did
+not know it waited on you.
 
 ### The Lead never asks what you already answered in a session
 Before the Lead asks you about a session or shows its status, it reads what you wrote in that session since
@@ -80,9 +88,9 @@ starts with a fixed kind word: every message between sessions starts with one wo
 list (`plugins/dev-kit/messages.md`), such as «ГОТОВО», «ПИТАННЯ» or «ВЛАСНИК ВІДПОВІВ».
 
 ### Critical items reach your phone
-A critical item (a session cannot go on without you, a session crashed, a risk to data or money) also comes as a push to your phone (the phone side:
+A critical item (a session cannot go on without you, a session crashed, a risk to data or money; except a question for a blocked merge) also comes as a push to your phone (the phone side:
 [Run all projects from the phone](../epics/run-all-projects-from-the-phone.md), step 7). The queue pushes
-once, when it had no question for you and gets one; later questions push nothing until you write. A status
+once, when it had no question for you (a blocked-merge question does not count) and gets one; later questions push nothing until you write. A status
 line alone (`готово`, a usage-limit stop) never pushes, and nothing else does: no progress, merges or
 event lines that need nothing. A push is one line under 200 characters: the project, then what to act on
 first; it is skipped while you look at the screen.
@@ -128,7 +136,8 @@ format instead of removing them. Those rules live outside this repo and change o
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it stays in the window with «✅ Вирішено, закрити? (причина)» and leaves only on your «так».
 - A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?».
-- A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово».
+- A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово» once its work is merged (or had nothing to merge).
+- A session finishes but the Lead cannot merge it until you answer (for example the main checkout needs tidying): the session shows as «чекає на тебе» with the gist of the question in brackets, never «готово»; its question is marked ❗ and comes first in the window; no critical-item push; the question leaves the window on your answer, and after your «так» the session shows as «працює» until the merge, then as «готово».
 - The last working session finishes: the Lead's message adds 2-4 sentences on the project's state and queues one proposal of the next task, which shows in the window in its turn; while a session still works, it has neither.
 - A task session crashes: you get it at once, also as a push to your phone.
 - A session waits on your answer for 20 minutes: you get one reminder push for that wait; a session waiting on the Lead pushes nothing.

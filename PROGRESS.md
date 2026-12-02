@@ -18,4 +18,3 @@ Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
-- 2026-12-02 · «Lead»: Показувати готову, але не внесену сесію як «чекає на тебе», її питання першим? (зараз ти його не бачиш) Рекомендую: так - інакше незрозуміло, що вона стоїть. (from L: Prishch, same request; places: project-lead SKILL «Message templates» states, «Owner queue», urgent)

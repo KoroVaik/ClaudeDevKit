@@ -57,5 +57,6 @@
   "0.1.158": {"kind": "routine", "date": "2026-12-02", "reason": "a live moved session is not reported gone when the session list shows its other id"},
   "0.1.159": {"kind": "routine", "date": "2026-12-02", "reason": "a lead forced to reply with nothing changed repeats the closing question when a question is open", "clean": true},
   "0.1.160": {"kind": "routine", "date": "2026-12-02", "reason": "a lead asks before long work near the weekly limit; checks a false gone before calling a session crashed"},
-  "0.1.161": {"kind": "routine", "date": "2026-12-02", "reason": "a lead merges over an uncommitted change in a file the branch does not touch"}
+  "0.1.161": {"kind": "routine", "date": "2026-12-02", "reason": "a lead merges over an uncommitted change in a file the branch does not touch"},
+  "0.1.162": {"kind": "routine", "date": "2026-12-02", "reason": "a finished session that waits for the owner before its merge shows as waiting and its question comes first"}
 }
