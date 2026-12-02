@@ -18,6 +18,4 @@ Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
-- 2026-12-02 · «Lead»: Оновити в загальних правилах посилання на пояснення назв ролей? (старий документ видалено, пояснення переїхало) Рекомендую: так - інакше посилання веде в нікуди. (у `C:/Users/korov/.claude/CLAUDE.md`: plans/role-names.md -> docs/features/hand-work-to-the-project-lead.md, «Roles»)
-- 2026-12-02 · «Lead»: Вносити готову роботу в основну версію, якщо в іншому файлі є чужа незбережена зміна? (зараз вона чекає на тебе) Рекомендую: так - перевірив: чужа зміна лишається на місці. (from L: Prishch, 2026-12-02, owner: «Тікищо була проьлема. Передай її девкіт ліду нехай розбереться»; checked in a scratch repo: `git merge --ff-only` keeps an unrelated dirty file and refuses when the branch changes it; place: project-lead SKILL «Acceptance and merge»)
 - 2026-12-02 · «Lead»: Показувати готову, але не внесену сесію як «чекає на тебе», її питання першим? (зараз ти його не бачиш) Рекомендую: так - інакше незрозуміло, що вона стоїть. (from L: Prishch, same request; places: project-lead SKILL «Message templates» states, «Owner queue», urgent)

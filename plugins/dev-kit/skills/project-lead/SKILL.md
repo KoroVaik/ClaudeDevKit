@@ -1002,10 +1002,16 @@ with the worktree that holds the app as the reason.
 ## Acceptance and merge
 
 The Manager owns all doc updates. On "done", the Lead checks only the list of changed doc files (a reviewer subagent if
-there are many). Then, in the main checkout: if it is not on `main` or `git status --porcelain -- . ':!.claude/worktrees'` (the worktrees folder never counts) is not
-empty, the Lead does not merge and adds its own question (merge after the owner tidies the main checkout). A dirty checkout is never the Lead's own (that is the owner's work in progress, not the Manager's conflict).
-Otherwise `git merge --ff-only c/<slug>`. A designed screen's Manager is merged only on its review
-session's `ЗАКРИТО` ("Build a designed screen"). If it refuses (main moved since the Manager pulled it), the Lead sends it back
+there are many). Then, in the main checkout, the Lead merges with `git merge --ff-only c/<slug>`. It does not merge
+and adds its own question (merge after the owner tidies the main checkout) when the checkout is not on `main`, when a
+file that `git status --porcelain -- . ':!.claude/worktrees'` lists (the worktrees folder never counts) is also changed
+by the branch (`git diff --name-only main...c/<slug>`), or when the merge itself refuses for a local change. An
+uncommitted change in any other file never blocks the merge and stays as it is. A dirty file is never the Lead's own
+(that is the owner's work in progress, not the Manager's conflict). Why: L: Prishch, 2026-12-02: a finished session hung
+unmerged because of one changed file the app rewrites, and the owner found it himself; checked: `git merge --ff-only`
+keeps an unrelated changed file and refuses when the branch changes it.
+A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). If the merge
+refuses because main moved since the Manager pulled it, the Lead sends it back
 («ВКАЗІВКА - main moved, pull main») and does not resolve anything itself.
 
 The Lead's own edits (PROGRESS.md, BACKLOG.md `Verdict:` lines, a feature's design state) never go into the main
@@ -1041,7 +1047,8 @@ A taken-over owner session working on main (no worktree) commits its own work to
 finished step. The Lead does not merge it and removes no worktree for it. When it finishes the Lead follows
 "Take over a session the owner started", step "Finished" (`dev-kit-sessions end --id`, try
 `claude stop <id>`; if the stop fails, no question to the owner). Why: the owner decided on
-2026-11-15 that main stays clean, so the Lead's merges of other Manager sessions do not wait on it.
+2026-11-15 that main stays clean, so the Lead's merges of other Manager sessions do not wait on it (a merge that
+changes the same file would).
 
 After the clean-up the Lead re-reads the next-work sections of PROGRESS.md and writes the message
 of "Message templates": the Manager's `готово` line and the window; the start proposal for the next item
