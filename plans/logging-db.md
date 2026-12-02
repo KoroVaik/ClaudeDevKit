@@ -23,6 +23,7 @@ The owner says «так» to a short plan: what data goes into the store, who wr
 - Told on his question «Де житиме ця база?»: one local file under `~/.claude`, outside any repository, no server, not on the internet, no backup of its own.
 - Owner, 2026-12-02, «Окей» to three questions written in full: no conversation texts, only facts and a pointer to the conversation; kept forever; a copy once a week on this PC.
 - Owner, 2026-12-02, «Звичайно і запусти саба щоб дослідив що ми можливо пропускаємо», to the question whether all spend data except texts is recorded (reasoning tokens, work time, skill, helper, cache kind, size of tool results).
+- Owner, 2026-12-02, «Так» to two questions: the store marks a rise of the limit that this PC's records do not explain; the Lead records a task's outcome when it closes it (accepted, redone, cancelled). In the same message, still open: «В ідеалі повинні бути стандартизовані точки з проблемами які потім розбиратиме модель і шукатиме патерни і причини цих проблем».
 
 ## Checked facts (2026-12-02, helpers; scripts thrown away)
 
@@ -61,5 +62,8 @@ His «так» to the short plan: (not yet).
    - Not worth it: `api-request-blob` / `-shape` (texts), `iterations`, `fallback_credit`, `service_tier` / `speed` / `inference_geo` (constant), `~/.claude.json` last-cost fields (overwritten).
    - Known gap: the limit also moves with use outside this PC or headless runs with no transcript: 2026-11-27 02:40-03:45 UTC the week rose 8 points on local use that normally gives about 1.6; cause unknown.
 
-Order: 1-3 and 9 with 5, then 4, then 6-7, then 8. Size: large.
+10. Unexplained limit rise: each usage reading is stored with the local tokens since the previous reading; a rise far above the usual local amount per 1% is marked as such (about 20 USD list-price weight per weekly 1%, measured).
+11. Task outcome: the Lead writes one record when it closes a Manager's task: accepted, redone or cancelled, with the plan or BACKLOG id.
+
+Order: 1-3 and 9 with 5, then 4, 10 and 11, then 6-7, then 8. Size: large.
 Measured, not yet built: see «Checked facts».
