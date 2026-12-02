@@ -1,6 +1,6 @@
 # False `gone` for a moved Manager
 
-Status: started 2026-12-02 by L: ClaudeDevKit.
+Status: not started (2026-12-02); waits for c/finished-plans to merge, it edits sessions.py and watch-servers.ps1 too.
 
 ## Task
 
@@ -17,3 +17,7 @@ BACKLOG entry «False `gone` for a moved Manager after the session list switches
 ## Success criterion
 
 A test with a fake jobs folder and a list entry carrying the other id reports no `gone`, and a really ended session is still reported `gone`. The BACKLOG entry is removed.
+
+## Hand edit of the registry (Lead, 2026-11-30)
+
+`dev-kit-sessions add` refused 54cde1f3 (already registered), so the Lead rewrote the project's sessions.json by script, without the tool's lock: 54cde1f3 back to active, 92c722d7 to replaced. Later 54cde1f3 was ended as stopped and stands as predecessor of 674e91d2. Do not read these records as the tool's own behaviour.
