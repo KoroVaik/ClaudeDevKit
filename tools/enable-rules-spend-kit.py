@@ -14,8 +14,8 @@ Nothing else is changed or deleted. Before any write the file is copied next to 
 prints each change, or `nothing to change`; with `--dry-run` it prints the same lines and writes nothing. The settings
 file is JSON; one that cannot be read as JSON object is left alone (exit 1).
 
-Run it once after the merge that adds the two plugins: until then the status line (spend-kit) and the retro stop
-(`plans/retro-auto-rules-check.md`). Exit codes: 0 done or nothing to do, 1 the settings file is unreadable."""
+Run it once after the merge that adds the two plugins: until then the status line (spend-kit) and the retro stop.
+Exit codes: 0 done or nothing to do, 1 the settings file is unreadable."""
 import argparse
 import datetime
 import json

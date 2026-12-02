@@ -10,7 +10,7 @@ Status: agreed (2026-12-02), not built.
 ## Links
 
 - plans/logging-and-wakes.md «Owner's approval», point 5 (facts from a helper sweep: which logs exist today and where)
-- plans/limit-tracking.md, plans/limit-usage-stats.md, docs/features/limit-usage-stats.md, docs/features/log-and-reconcile-api-spend.md
+- docs/features/limit-usage-stats.md, docs/features/log-and-reconcile-api-spend.md
 
 ## Success criterion
 
@@ -66,7 +66,7 @@ Owner, 2026-12-02: «Так» to the short plan «Одна база записі
 10. Unexplained limit rise: each usage reading is stored with the local tokens since the previous reading; a rise far above the usual local amount per 1% is marked as such (about 20 USD list-price weight per weekly 1%, measured).
 11. Task outcome: the Lead writes one record when it closes a Manager's task: accepted, redone or cancelled, with the plan or BACKLOG id.
 
-12. Problem points. One table, one format for every problem: kind from a fixed list, time, project, session, task, place (file, rule, skill, helper, tool), cost, source script, then cause, fix and status filled later by the retro. Today they are written differently by several scripts: spend-kit `signals.py` (reask, mismatch, redone, dup_*), the `rules-kit` scan and packets, `rules-kit signals` (weak code spot, spend sign), experiment alarms; plus the new ones: cold cache, compaction, api error or retry, refused model, denied tool, long wait, failed wake or move, unexplained limit rise, task redone or cancelled, a gap. The scripts keep their checks and write the point into the store; the retro's own item files stay as they are and point to it. First a query counts repeats by kind, place and cause and only repeats go to the retro's model, so one accident is not taken for a pattern. No second analyzer; the retro's schedule, approver, replay and spend cap (plans/weekly-retro-owner.md) do not change.
+12. Problem points. One table, one format for every problem: kind from a fixed list, time, project, session, task, place (file, rule, skill, helper, tool), cost, source script, then cause, fix and status filled later by the retro. Today they are written differently by several scripts: spend-kit `signals.py` (reask, mismatch, redone, dup_*), the `rules-kit` scan and packets, `rules-kit signals` (weak code spot, spend sign), experiment alarms; plus the new ones: cold cache, compaction, api error or retry, refused model, denied tool, long wait, failed wake or move, unexplained limit rise, task redone or cancelled, a gap. The scripts keep their checks and write the point into the store; the retro's own item files stay as they are and point to it. First a query counts repeats by kind, place and cause and only repeats go to the retro's model, so one accident is not taken for a pattern. No second analyzer; the retro's schedule, approver, replay and spend cap (docs/features/fix-agent-problems-in-the-retro.md) do not change.
 
 Order: 1-3 and 9 with 5, then 4, 10, 11 and 12, then 6-7, then 8. Size: large.
 Measured, not yet built: see «Checked facts».

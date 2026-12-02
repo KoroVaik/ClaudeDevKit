@@ -209,6 +209,25 @@ class FindingsTestCase(SpendFixture):
                       "turn, x6.0 of a session under 50 turns", long_lines[0])
 
     # protects: Bug
+    # Broke: the retro scan flagged the opus-low arms of the coder experiment as opus coder
+    def test_an_opus_coder_launch_in_the_experiment_log_is_no_finding_and_one_not_listed_still_is(self):
+        self.write("proj/arms1234.jsonl", [assistant("M", "claude-opus-5-5", {"output_tokens": 10},
+                                                     "2026-11-19T10:00:00Z")])
+        for n, call in enumerate(("tu1", "tu2")):  # two coders of one session; only tu1 is in the log
+            self.write(f"proj/arms1234/subagents/agent-{n}.jsonl",
+                       [assistant(f"A{n}", "claude-opus-5-5", {"output_tokens": 1000 * (n + 1)}, "2026-11-19T10:00:00Z")])
+            (self.projects / f"proj/arms1234/subagents/agent-{n}.meta.json").write_text(
+                json.dumps({"agentType": "dev-kit:coder", "toolUseId": call}), encoding="utf-8")
+        self.data.mkdir(parents=True, exist_ok=True)
+        (self.data / signals.EXPERIMENTS_NAME).write_text(json.dumps(
+            {"tool_use_id": "tu1", "type": "dev-kit:coder", "variant": "opus-low", "model": "opus", "effort": "low",
+             "time": "2026-11-19T09:59:59Z", "session": "arms1234"}) + "\n", encoding="utf-8")
+        lines, table = self.findings()
+        self.assertEqual([line for line in lines if "opus coder" in line],
+                         ["- proj | arms1234 / subagent dev-kit:coder | opus coder | 15k units"])  # tu2 only
+        self.assertIn("| dev-kit:coder | opus | 2 | 22k |", "\n".join(table))  # the table still counts both
+
+    # protects: Bug
     # Broke: the retro scan summed the runs of one subagent type, so two coder runs read as one run
     def test_two_runs_of_one_subagent_type_and_model_are_two_runs_in_the_spend_table(self):
         self.write("proj/main1234.jsonl", [assistant("a", "claude-sonnet-5-5", {"output_tokens": 100},

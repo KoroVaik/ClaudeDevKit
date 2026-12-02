@@ -141,7 +141,7 @@ nothing): each scan adds lines to `pending` in the format `- <project folder> | 
   not a tool result; the total is kept in `state.json`), with this scan's units per turn against the median of the
   sessions under SHORT_TURNS turns (only with USUAL_MIN or more of them);
 - `opus coder`: a coder subagent run on Opus, with its units against the usual Sonnet coder run (only with USUAL_MIN
-  or more such runs kept);
+  or more such runs kept); a run listed in the experiment log is left out (the experiment chose its model);
 - `token spend` / `token waste`: when a scan runs on a later day, each finished day's problems, once per day:
   `<date>: <detail>[; critical (shown in Pult's status)]`;
 - the waste signals, when a scan runs on a later day, never critical, each detail with `X% of the weekly limit` in the
@@ -439,6 +439,15 @@ def read_new_lines(path, offset):
     return data[:end + 1].splitlines(), offset + end + 1
 
 
+def launch_id(path):
+    """The id of the `Agent` call a subagent's transcript answers (`toolUseId` of its `meta.json`), else None."""
+    try:
+        meta = json.loads(path.with_suffix(".meta.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return meta.get("toolUseId") if isinstance(meta, dict) else None
+
+
 def session_label(path, root):
     """(project folder, session key, label) of a transcript path; a subagent's key is its parent session."""
     rel = path.relative_to(root).parts
@@ -606,7 +615,7 @@ def merge(a, b):
     return {
         "days": days, "last": b["last"] or a["last"], "title": b["title"] or a["title"], "cwd": a["cwd"] or b["cwd"],
         "units": a["units"] + b["units"], "turns": a["turns"] + b["turns"], "runs": a["runs"] + b["runs"],
-        "run_units": a["run_units"] + b["run_units"],
+        "run_units": a["run_units"] + b["run_units"], "own_runs": a["own_runs"] + b["own_runs"],
     }
 
 
@@ -1050,7 +1059,7 @@ def spend_findings(windows, titles, state):
     sonnet_runs = [units for key, runs in history.items() if key.endswith("coder sonnet") for units in runs]
     sonnet_coder = median(sonnet_runs) if len(sonnet_runs) >= USUAL_MIN else 0
     for (project, session, sub), result in windows.items():
-        for family, units in result["run_units"]:
+        for family, units in result["own_runs"]:
             if family == "opus" and sub.endswith("coder"):
                 ratio = f", x{units / sonnet_coder:.0f} of a usual Sonnet coder run" if sonnet_coder else ""
                 found.append((project, session, f"- {project} | {label(project, session)} / {sub} | opus coder | "
@@ -1112,6 +1121,7 @@ def scan_locked(folder, days, force, out, transcript, drain, result):
     known = state.setdefault("titles", {})  # a title is written once, often in an earlier scan's lines
     cwds = state.setdefault("cwds", {})
     windows = {}  # (project, session, subagent type) -> counters; subagents of one type in one session are summed
+    picks = signals.read_experiments(folder)  # the launches whose model the experiment chose: no `opus coder`
     changed = set()  # (project folder, session) of every transcript with new lines: the signals read these sessions
     if transcript:
         main_file = Path(transcript)
@@ -1153,6 +1163,7 @@ def scan_locked(folder, days, force, out, transcript, drain, result):
             known[f"{project}/{session}"] = found["title"]
         if found["cwd"]:
             cwds[f"{project}/{session}"] = found["cwd"]
+        found["own_runs"] = [] if sub and launch_id(path) in picks else found["run_units"]
         merged = windows.get((project, session, sub))
         windows[(project, session, sub)] = merge(merged, found) if merged else found
     scan_signals(state, changed, root)

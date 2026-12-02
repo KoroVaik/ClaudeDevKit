@@ -18,7 +18,7 @@ Last re-check: 2026-11-28 | Claude Code: 2.1.332
 - Only the `dev-kit:facts-keeper` agent edits this file. The ClaudeDevKit retro hands it new findings and has it
   re-check the facts weekly and after a Claude Code update.
 
-Why: owner, 2026-11-23 (`plans/claude-quirks-docs.md`): official docs say almost nothing about these app
+Why: owner, 2026-11-23 (`docs/features/keep-claude-app-facts.md`): official docs say almost nothing about these app
 behaviours, they were scattered over skills, scripts and notes, and one fact had two contradicting wordings.
 
 ## Entry format
@@ -98,7 +98,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A `PushNotification` from a fresh session (a `-p` one-shot, a background session, one with Remote Control) was refused with "Not sent - this terminal is active" on 2026-11-20. A push from a session the owner is attached to (Pult, a live lead) goes through. One observation, 2026-11-24 (2.1.330): a push from the discussion session the owner was talking in (a background `cli` session with Remote Control) arrived; whether it counts as fresh is not known.
 - Workaround: a session the owner is attached to (Pult, a live lead) calls `PushNotification`; the Pult watcher asks it by message (see `plugins/pult/rules/hub.md`, "Phone push").
 - App: phone app, `PushNotification` tool | Claude Code: unknown
-- Seen: 2026-11-20 | live test, error text | ClaudeDevKit, `docs/findings/idle-wake-cost.md`; 2026-11-24 | live test, a push from the discussion session the owner was talking in arrived | ClaudeDevKit, `plans/push-test-flow.md`
+- Seen: 2026-11-20 | live test, error text | ClaudeDevKit, `docs/findings/idle-wake-cost.md`; 2026-11-24 | live test, a push from the discussion session the owner was talking in arrived | ClaudeDevKit, the plan push-test-flow (deleted, in commit 4856803)
 - Re-check: call `PushNotification` from a throwaway `claude -p` session | owner-only
 - Status: checked
 
@@ -122,7 +122,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: The answer "Mobile push requested." only means the request was handed to the server. It is the same answer whether the push reaches the phone or not (live: pushes that arrived and pushes that did not, see "Pushes sent at the same moment collapse into the last one on the phone" and "Some single pushes did not reach the phone, cause unknown").
 - Workaround: none; the answer does not prove the phone showed the push.
 - App: phone app, `PushNotification` tool | Claude Code: 2.1.330
-- Seen: 2026-11-24 | live test, the owner watched the phone with the Claude app closed | ClaudeDevKit, «Обговорення: Як тестувати пуші на телефоні», `plans/push-test-flow.md`
+- Seen: 2026-11-24 | live test, the owner watched the phone with the Claude app closed | ClaudeDevKit, «Обговорення: Як тестувати пуші на телефоні», the plan push-test-flow (deleted, in commit 4856803)
 - Re-check: call `PushNotification` from an attached session with the app closed and watch the phone | owner-only
 - Status: checked
 - History: 2026-11-23, one sighting (a push from a background lead did not show while the app was open), status `doubtful`.
@@ -131,7 +131,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: Pushes sent at the same moment (parallel tool calls) show on the phone as the last one only: of «4 с», «5 с», «6 с», «7 с» only «7 с» arrived (00:48); of «Тест 8» and «Тест 9» only «9» was seen.
 - Workaround: send pushes one after another, about 3-5 s apart: all of them arrive (see the next entry).
 - App: phone app, `PushNotification` tool | Claude Code: 2.1.330
-- Seen: 2026-11-24 | live test, the owner watched the phone with the Claude app closed | ClaudeDevKit, `plans/push-test-flow.md`
+- Seen: 2026-11-24 | live test, the owner watched the phone with the Claude app closed | ClaudeDevKit, the plan push-test-flow (deleted, in commit 4856803)
 - Re-check: send three pushes in parallel with the app closed, count the arrivals | owner-only
 - Status: checked
 
@@ -139,7 +139,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: Pushes sent one after another about 3-5 s apart all arrive: «3 с», «6 с», «9 с», «12 с» all arrived (00:51-00:52), the first about 3 s after the owner's «+» (the app was closed right then). So a short delay after the owner leaves the app is not by itself the cause of a lost push.
 - Workaround: none needed.
 - App: phone app, `PushNotification` tool | Claude Code: 2.1.330
-- Seen: 2026-11-24 | live test, the owner watched the phone with the Claude app closed | ClaudeDevKit, `plans/push-test-flow.md`
+- Seen: 2026-11-24 | live test, the owner watched the phone with the Claude app closed | ClaudeDevKit, the plan push-test-flow (deleted, in commit 4856803)
 - Re-check: send four pushes 3 s apart with the app closed, count the arrivals | owner-only
 - Status: checked
 
@@ -147,7 +147,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: Open, not explained, no rule: single pushes «Тест 4» (2026-11-23 23:47, 5 s after the owner's «+»), three pushes at 20:56 and the Pult hub's «Тест Pult» (21:08, 14 s after the owner's message in the Pult chat) did not arrive, while the tool answered "Mobile push requested." Not the delay (see "Pushes sent one after another about 3-5 s apart all arrive") and not a break in 2.1.330: tool pushes arrived on 2.1.330 on 2026-11-24, and the last confirmed tool push before was 2026-11-20 22:27Z from the Pult hub on 2.1.329.
 - Workaround: none known.
 - App: phone app, `PushNotification` tool | Claude Code: 2.1.330
-- Seen: 2026-11-24 | owner's report of pushes that did not arrive, cause not found | ClaudeDevKit, `plans/push-test-flow.md`
+- Seen: 2026-11-24 | owner's report of pushes that did not arrive, cause not found | ClaudeDevKit, the plan push-test-flow (deleted, in commit 4856803)
 - Re-check: send a single push 5 s after the owner leaves the app and watch the phone | owner-only
 - Status: doubtful
 
@@ -208,24 +208,24 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A new session started with `--remote-control "<name>"` gives the phone push «Remote control enabled». A new `claude --bg` session started with no `--remote-control` and no `--settings` gets Remote Control from the owner's `remoteControlAtStartup: true` (its job `state.json` has a `bridgeSessionId`), shows in the app, and gives NO push (seen twice, «Тест 3 пушу» and «Тест 5 пушу»; the flag sessions «Тест 4 пушу» and «Тест 6 пушу» pushed, the last started 3 s after «Тест 5»). So the push is tied to the flag, not to the link. `claude --bg --resume <id>` of the same session gives no push, with or without a stored `--remote-control`. `CLAUDE_CLIENT_PRESENCE_FILE` in the environment of `claude --bg` did not stop the push of a flag session.
 - Workaround: to have the link without the push, start the session without `--remote-control` (and without a no-remote-control `--settings`): the setting `remoteControlAtStartup: true` gives the link (see the next entry). A session with no link at all: `--settings` holding `{"remoteControlAtStartup":false}` (see the next entry). Wake an existing session with `claude --bg --resume <id>` (no push).
 - App: phone app, Remote Control | Claude Code: 2.1.331
-- Seen: 2026-11-24 | live test, the owner watched the phone with the Claude app closed and the phone unlocked | ClaudeDevKit, `plans/c-session-visibility.md`, "Facts checked live"
+- Seen: 2026-11-24 | live test, the owner watched the phone with the Claude app closed and the phone unlocked | ClaudeDevKit, the plan c-session-visibility, "Facts checked live" (deleted, in commit 4856803)
 - Re-check: start a throwaway background session with and without `--remote-control "<name>"`, watch the phone | owner-only
 - Status: checked
-- History: 2026-11-23 (2.1.330, live test, `plans/push-noise.md`): the push was read as coming once when a brand-new session first gets Remote Control, not tied to the flag; replaced on 2026-11-24, when a session with the link and no flag gave no push (why the 2026-11-23 sessions without the flag seemed to push: not identified). 2026-11-20, owner's report, not re-seen: every `--remote-control` launch pushes, and no setting turns it off; the `--settings` no-link file does give no push, because it also gives no link.
+- History: 2026-11-23 (2.1.330, live test, the plan push-noise (deleted, in commit 4856803)): the push was read as coming once when a brand-new session first gets Remote Control, not tied to the flag; replaced on 2026-11-24, when a session with the link and no flag gave no push (why the 2026-11-23 sessions without the flag seemed to push: not identified). 2026-11-20, owner's report, not re-seen: every `--remote-control` launch pushes, and no setting turns it off; the `--settings` no-link file does give no push, because it also gives no link.
 
 ### `remoteControlAtStartup: true` gives every new session Remote Control, with or without `--remote-control`
 - What happens: With `remoteControlAtStartup: true` in `~/.claude/settings.json`, every new session gets Remote Control, whether or not it is started with `--remote-control`. So a session started without the flag still has Remote Control and shows in the app; it gives no «Remote control enabled» push (the push comes with the flag, see "The «Remote control enabled» push comes with the `--remote-control` flag, not with Remote Control itself").
 - Workaround: `claude --bg --settings <path to a JSON file holding {"remoteControlAtStartup": false}> ...` starts a session with no Remote Control; the user's own settings file stays as it is. The file form works like the inline JSON (no `bridgeSessionId` in the job `state.json`; a session with no `--settings` had one) and is the safer form from Windows PowerShell 5.1. Inline from PowerShell 5.1 needs the inner quotes escaped: `--settings '{\"remoteControlAtStartup\":false}'` gave no `bridgeSessionId`, but the job's `respawnFlags` stored the value cut (`remoteControlAtStartup\":false}`). Not tested: whether the plain `'{"remoteControlAtStartup":false}'` fails in PowerShell 5.1 (the quote-cut entry under "Windows shell" suggests it does). `--settings` is kept in the job's `respawnFlags`, so `claude --bg --resume <id>` keeps it: confirmed 2026-11-23 by a resume with `/clear` of a job started with the file (no `bridgeSessionId` after it).
 - App: Remote Control, `claude` CLI | Claude Code: unknown
-- Seen: 2026-11-23 | live test, the owner watched the phone; later three throwaway `claude --bg` sessions (haiku), each job's `state.json` read | ClaudeDevKit, `plans/push-noise.md`
+- Seen: 2026-11-23 | live test, the owner watched the phone; later three throwaway `claude --bg` sessions (haiku), each job's `state.json` read | ClaudeDevKit, the plan push-noise (deleted, in commit 4856803)
 - Re-check: start a throwaway background session with and without the `--settings` file, look for `bridgeSessionId` in its job `state.json` | owner-only
 - Status: checked
 
 ### A resume with `/clear` as its prompt clears the context and keeps the job and the Remote Control link
-- What happens: `claude --bg --resume <id> -- "/clear"` clears the context: same job (same short id), same `sessionId` in the job's `state.json` (it keeps the OLD id and gains `resumeSessionId` = the new id), same `bridgeSessionId` (the Remote Control link), no phone push. A later question showed the old context gone. The live transcript moves to a NEW `.jsonl` file (`linkScanPath` in the job's `state.json` points at it); `--resume <old id>` still wakes the job. But `claude agents --json --all` lists the job (status idle) with `sessionId` = the NEW id, so the two sources differ; both processes (pty host and worker) keep the OLD id in their command line (`--resume ...<old id>.jsonl ... -- /clear`). `claude stop <short id>` stops it at once. `/compact` as the resume prompt works the same way but keeps the same transcript. `/remote-control` as a resume prompt was not retested.
-- Workaround: in Git Bash set `MSYS_NO_PATHCONV=1`, or `/clear` becomes a path (from PowerShell it needs nothing).
+- What happens: `claude --bg --resume <id> -- "/clear"` clears the context: same job (same short id), same `sessionId` in the job's `state.json` (it keeps the OLD id and gains `resumeSessionId` = the new id), same `bridgeSessionId` (the Remote Control link), no phone push. A later question showed the old context gone. The live transcript moves to a NEW `.jsonl` file (`linkScanPath` in the job's `state.json` points at it); `--resume <old id>` still wakes the job. But `claude agents --json --all` lists the job (status idle) with `sessionId` = the NEW id, so the two sources differ. Later sightings: the list may show EITHER id and may flip between them while the session lives (job 92c722d7: the Lead saw the OLD id 92c722d7-... at 2026-11-30 21:34, then the NEW id 54cde1f3-... (about 21:37), then the old id again (2026-12-01 04:38); cause unknown); `state.json` of that job on disk (read 2026-12-02) holds `sessionId` 92c722d7-... and `resumeSessionId` 54cde1f3-.... Both processes (pty host and worker) keep the OLD id in their command line (`--resume ...<old id>.jsonl ... -- /clear`). `claude stop <short id>` stops it at once. `/compact` as the resume prompt works the same way but keeps the same transcript. `/remote-control` as a resume prompt was not retested.
+- Workaround: in Git Bash set `MSYS_NO_PATHCONV=1`, or `/clear` becomes a path (from PowerShell it needs nothing). Match a job by its short id or by either id, never by the list's `sessionId` alone (`agent_entries` in `plugins/dev-kit/scripts/sessions.py` does).
 - App: Remote Control, background sessions | Claude Code: unknown
-- Seen: 2026-11-23 | live test, the owner watched the phone; later a throwaway job without Remote Control, `claude stop` then resume with `/clear`, `state.json` and `claude agents --json --all` compared | ClaudeDevKit, `plans/push-noise.md`
+- Seen: 2026-11-23 | live test, the owner watched the phone; later a throwaway job without Remote Control, `claude stop` then resume with `/clear`, `state.json` and `claude agents --json --all` compared | ClaudeDevKit, the plan push-noise (deleted, in commit 4856803); 2026-11-30 and 2026-12-01 | the Lead's list readings, `state.json` read 2026-12-02 | ClaudeDevKit, `BACKLOG.md` "False `gone` for a moved Manager after the session list switches ids" (deleted, in commit 533b4c4)
 - Re-check: throwaway background session with Remote Control, `claude stop`, then resume with `/clear`, read its `state.json` and watch the phone | owner-only
 - Status: checked
 
@@ -233,7 +233,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: The Claude desktop app lists a background session by the title of its Remote Control session on claude.ai (`GET https://api.anthropic.com/v1/code/sessions/<bridgeSessionId from the job's state.json>`, field `response_shape.title`); the desktop app's local files hold no such titles. The title is taken once, when the session first connects. Changing the job's `state.json` `name` and `respawnFlags` and resuming (`claude --bg --resume <id>`) keeps the old title: three leads renamed "P: X" to "L: X" this way still showed "P: X" (the server title of "L: ClaudeDevKit" was 'P: ClaudeDevKit'). `/rename <new>` as the prompt of `claude --bg --resume <id>` changes the local name (`state.json` `name`) but not the app title (that resume of a finished one-shot session made a new job and a new Remote Control session, which got the old title). `PUT https://api.anthropic.com/v1/code/sessions/<bridgeSessionId>` with JSON `{"title": "<new>"}` and the owner's Claude login token (`~/.claude/.credentials.json`, `claudeAiOauth.accessToken`; headers `anthropic-version: 2023-06-01`, `anthropic-beta: ccr-byoc-2025-07-29,oauth-2025-04-20`) returns 200; the title changed and stayed after 1 min with the session running. `PATCH` returns 405. This is the call Claude Code itself makes for a title update (seen in its code). `claude stop` then `claude rm <id>` of a background session archives its Remote Control session (status "archived"), so it leaves the app list.
 - Workaround: `plugins/pult/scripts/sync-app-titles.py` sets each lead's app title to its name; `start-servers.ps1` runs it.
 - App: desktop app, Remote Control, background sessions | Claude Code: 2.1.332
-- Seen: 2026-11-26 | live test on throwaway sessions | ClaudeDevKit, `plans/lead-app-names.md`
+- Seen: 2026-11-26 | live test on throwaway sessions | ClaudeDevKit, the plan lead-app-names (deleted, in commit 4856803)
 - Re-check: start a throwaway background session, rename its job, read the title with GET, set it with PUT, read again (starts a session and uses the owner's login token) | owner-only
 - Status: checked
 
@@ -361,7 +361,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A session stopped by the usage limit does not go on after the reset
 - What happens: A session stopped by the usage limit writes nothing after its reset time until an incoming message arrives. In transcript 90f30cba the notice came at 17:12 UTC, the reset was at 18:10 UTC, and the next entry was the owner's message at 20:49 UTC.
-- Workaround: the Pult watcher sends the session a «go on» message after the reset (`plugins/pult/scripts/watch-servers.ps1`, LIMIT-RESUME; ClaudeDevKit `plans/limit-resume.md`).
+- Workaround: the Pult watcher sends the session a «go on» message after the reset (`plugins/pult/scripts/watch-servers.ps1`, LIMIT-RESUME; ClaudeDevKit `docs/features/start-leads-at-logon-and-heal-them.md`).
 - App: background sessions, `claude` CLI | Claude Code: 2.1.325
 - Seen: 2026-11-15 | read of the transcript (entries after the notice checked 2026-11-23) | ClaudeDevKit, session 90f30cba
 - Re-check: in a transcript with a limit notice, list the entries after its `resetsAt` time: `grep -n '"timestamp"' <transcript>.jsonl` and read the lines after the notice | safe
@@ -419,7 +419,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A resume without `-n` renamed the session after its first prompt.
 - Workaround: a resume keeps the name with `-n` (Pult's resume does).
 - App: background sessions | Claude Code: unknown
-- Seen: 2026-11-23 | live test | ClaudeDevKit, `plans/restart-notice.md`
+- Seen: 2026-11-23 | live test | ClaudeDevKit, the plan restart-notice (deleted, in commit 4856803)
 - Re-check: resume a throwaway session with and without `-n` | owner-only
 - Status: checked
 
@@ -438,7 +438,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A `SendMessage` to a stopped (or restarting) session fails at the sender and is not queued. Error text: "No agent named ... is reachable", or over Remote Control "HTTP 409 ... Session ... is not active". After a resume a send to the same name is delivered and answered. A restarting lead is unreachable about 10 s in practice.
 - Workaround: send the same message again after the target is back (see `plugins/dev-kit/skills/manager/SKILL.md`, "A task from the project lead", for the retry steps).
 - App: `SendMessage` tool, background sessions, Remote Control | Claude Code: unknown
-- Seen: 2026-11-23 | live test with a throwaway background session | ClaudeDevKit, `plans/restart-notice.md`
+- Seen: 2026-11-23 | live test with a throwaway background session | ClaudeDevKit, the plan restart-notice (deleted, in commit 4856803)
 - Re-check: throwaway background session, `claude stop <id>`, send to it with a one-shot `claude -p --no-session-persistence --model haiku --safe-mode --tools SendMessage`, read the error; resume and send again | owner-only
 - Status: checked
 - History: 2026-11-16, live test with a throwaway session: only "No agent named ... is reachable" was seen. On 2026-11-23 the second text appeared over Remote Control.
@@ -481,7 +481,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A message the owner types into a lead's chat during a restart is not lost; it is answered after the restart.
 - Workaround: none needed.
 - App: desktop app, phone app | Claude Code: unknown
-- Seen: 2026-11-23 | owner checked himself, not re-seen | ClaudeDevKit, `plans/restart-notice.md`
+- Seen: 2026-11-23 | owner checked himself, not re-seen | ClaudeDevKit, the plan restart-notice (deleted, in commit 4856803)
 - Re-check: type a message in a lead's chat during its restart | owner-only
 - Status: doubtful
 
@@ -539,7 +539,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: `claude -p` (like `claude --bg`) has no in-app browser tools. The web-kit headless MCP server's tools appear as `mcp__plugin_web-kit_headless__browser_*` with `--plugin-dir`; navigate, click, snapshot and screenshot work, and a phone-window shot is full size (375x812). The server also starts in desktop sessions with web-kit enabled, and its tools load deferred (a small cost).
 - Workaround: none needed.
 - App: headless `claude -p`, MCP | Claude Code: unknown
-- Seen: 2026-11-23 | live test in `claude -p --plugin-dir` | ClaudeDevKit, `plans/bg-browser-checks.md`
+- Seen: 2026-11-23 | live test in `claude -p --plugin-dir` | ClaudeDevKit, the plan bg-browser-checks (deleted, in commit 4856803)
 - Re-check: `claude -p --plugin-dir <web-kit>` and list the tools (starts a session) | owner-only
 - Status: checked
 
@@ -629,7 +629,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A subagent that uses the claude-in-chrome tools, launched in a headless `claude -p --chrome` run in auto mode, had its first Chrome call refused by the permission check ("Unauthorized Access") until its brief stated that the owner approved the check.
 - Workaround: the brief states the owner's approval and the read-only scope (see `plugins/dev-kit/skills/project-lead/SKILL.md`, "API credit check").
 - App: headless `claude -p --chrome`, claude-in-chrome tools, subagents | Claude Code: unknown
-- Seen: 2026-11-29 | live run, refusal text | ClaudeDevKit, «M: Перевірка кредиту через помічника», `plans/credit-helper.md`, "Result"
+- Seen: 2026-11-29 | live run, refusal text | ClaudeDevKit, «M: Перевірка кредиту через помічника», the plan credit-helper, "Result" (deleted, in commit 4856803)
 - Re-check: `claude -p --chrome` in auto mode, a subagent with a read-only Chrome call, once with and once without the approval sentence (starts a session) | owner-only
 - Status: doubtful
 
@@ -637,7 +637,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: The claude-in-chrome extension blocks a `javascript_tool` script whose result is the page address (URL) with a query string.
 - Workaround: return only the data, not the URL (see `plugins/spend-kit/agents/console-reader.md`).
 - App: claude-in-chrome extension, `javascript_tool` | Claude Code: unknown
-- Seen: 2026-11-29 | live run, the block seen | ClaudeDevKit, «M: Перевірка кредиту через помічника», `plans/credit-helper.md`, "Result"
+- Seen: 2026-11-29 | live run, the block seen | ClaudeDevKit, «M: Перевірка кредиту через помічника», the plan credit-helper, "Result" (deleted, in commit 4856803)
 - Re-check: `javascript_tool` on a page with a query string, return `location.href` (needs Chrome and the owner's sign-ins) | owner-only
 - Status: doubtful
 
@@ -658,6 +658,22 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: date not stated | check not stated | manager skill
 - Re-check: ask a throwaway subagent to launch one (starts a subagent) | owner-only
 - Status: doubtful
+
+### In a subagent a foreground Bash run is moved to the background at about 180 s
+- What happens: In a subagent a foreground Bash call that is still running at about 180 s is moved to the background: "Command was moved to the background (ID: ...) after running for 180s. Output is being written to: ...". It happened with a passed `timeout` far above 180 s (920000, 600000, 320000, 280000 ms), so the 180 s limit does not follow the call's `timeout`. A call with `timeout` 175000 or 200000 ms that ended sooner was not moved. This is a separate message from the one at the tool's own timeout ("Command did not complete within its 120s timeout and was moved to the background"), which was not seen in these transcripts. The subagent then has to poll the output file.
+- Workaround: a command that may run over about 170 s is run by the caller, not in a subagent (see `plugins/dev-kit` coder agent, 0.1.157).
+- App: subagents, Bash tool | Claude Code: 2.1.332
+- Seen: 2026-11-29 | error text and the `timeout` of each tool call read from three subagent transcripts (five moved calls) | ClaudeDevKit, retro per project, session 2f54fb1e, subagents af72e9b23a4d472a3, a7c79ed7afd72570e, a56852a32288f1320
+- Re-check: read `timeout` of the Bash tool_use before each "after running for 180s" result in a subagent transcript (`grep -o 'after running for 180s' agent-<id>.jsonl`) | safe
+- Status: checked
+
+### A dev-kit coder subagent has no Monitor tool
+- What happens: A subagent of type `dev-kit:coder` (tools Read, Grep, Glob, Bash, Edit, Write) that follows the hint after a long run to use Monitor gets "No such tool available: Monitor. Monitor is not among the tools available here. Continue with the tools you have".
+- Workaround: the caller runs the long command (`agents/coder.md`).
+- App: subagents | Claude Code: 2.1.332
+- Seen: 2026-11-29 | error text | ClaudeDevKit, retro per project, subagent a56852a32288f1320 (agentType dev-kit:coder)
+- Re-check: `grep -c 'No such tool available: Monitor' agent-a56852a32288f1320.jsonl` | safe
+- Status: checked
 
 ### A subagent's prompt cache lives 5 minutes; `cacheTtl: 1h` gives 1 hour
 - What happens: A subagent's prompt cache lives 5 minutes by default; `experimental: cacheTtl: 1h` in the agent file gives 1 hour. A subagent's transcript is `~/.claude/projects/<project>/<session>/subagents/agent-<id>.jsonl`.
@@ -720,7 +736,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### Git Bash rewrites a prompt that starts with `/` and `C:/` paths
 - What happens: Git Bash rewrites a prompt that starts with `/` and any `C:/...` path in it.
-- Workaround: run `claude ...` from PowerShell, or set `MSYS_NO_PATHCONV=1` in Git Bash (it kept `/clear` a prompt on 2026-11-23, `plans/push-noise.md`).
+- Workaround: run `claude ...` from PowerShell, or set `MSYS_NO_PATHCONV=1` in Git Bash (it kept `/clear` a prompt on 2026-11-23).
 - App: Bash tool (Git Bash) | Claude Code: unknown
 - Seen: date not stated | check not stated | project-lead skill
 - Re-check: run `claude -p '/help'` in the Bash tool, with and without `MSYS_NO_PATHCONV=1` | owner-only
@@ -819,6 +835,6 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: Claude Code itself already refuses a lone long `sleep` or `Start-Sleep`; the same commands with `run_in_background: true` run.
 - Workaround: run long waits in the background.
 - App: Bash and PowerShell tools | Claude Code: unknown
-- Seen: 2026-11-23 | live test (both refused, the same commands in the background ran) | ClaudeDevKit, `plans/long-commands.md`
+- Seen: 2026-11-23 | live test (both refused, the same commands in the background ran) | ClaudeDevKit, the plan long-commands (deleted, in commit 4856803)
 - Re-check: `sleep 90` in the Bash tool, then with `run_in_background` | safe
 - Status: checked

@@ -7,15 +7,14 @@
 - `unity-kit` 0.2.7 - the Unity bridge, user check, scene sketch, GIFs.
 - `pult` 0.1.44 - the hub: leads started at logon, the watcher that wakes sessions only on an event, the lead's move to a fresh session, the status page.
 - `rules-kit` 0.1.5 - the retro: rules checked per subscribed rule set, fixes checked by independent helpers, the rule-edit skill.
-- `spend-kit` 0.1.9 - where the weekly limit goes (`spend-kit stats`, weekly totals kept), limit notices to the leads, the Claude API spend log and its weekly reconcile.
+- `spend-kit` 0.1.11 - where the weekly limit goes (`spend-kit stats`, weekly totals kept), limit notices to the leads, the Claude API spend log and its weekly reconcile.
 - Docs moved onto the documentation standard: [the docs index](docs/README.md).
 
 ## Top priorities
 
-- Retro per project, no weekly retro session (owner, 2026-11-29, «Discuss: weekly-retro-owner»: «якщо все ок - даю згоду на виконання», independent review «ok with small fixes»): each project collects its own signs, its Lead starts and closes its retro when records pile up, causes in other projects' rules go to their owner with urgency, the owner sees only questions in the Lead's status, every 3 days the Lead offers a project report (Pult: all projects), spend signs by cost growth and the biggest consumer. Next: build, large, in steps. Plan: [plans/weekly-retro-owner.md](plans/weekly-retro-owner.md) «Owner's approval».
-- Idle moves once per growth (owner, 2026-11-30, «Discuss: Логування і будження лідів», «Так» to the short plan): the watchdog moves a session only after it grew 50k tokens over its start, the same for Leads, Managers and «Discuss:» sessions, the failed moves of L: Zhratva and a Manager fixed, Pult included if a throwaway Remote Control session keeps the phone link. Next: build, medium. Plan: [plans/logging-and-wakes.md](plans/logging-and-wakes.md) «Owner's approval».
 - One store of records (owner, 2026-12-02, «Discuss: Логування в базу», «Так» to the short plan): one local base of sessions, wakes, limits and spend of all projects, asked with any filters by any session, gaps recorded, no texts, kept forever with a weekly copy. Next: build, large. Plan: [plans/logging-db.md](plans/logging-db.md) «Owner's approval».
 
 Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
+

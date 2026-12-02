@@ -2,8 +2,7 @@
 
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
-Status: built 2026-11-25. Plans: [plans/limit-wind-down.md](../../plans/limit-wind-down.md),
-[plans/limit-reserve-98.md](../../plans/limit-reserve-98.md) (the 98% reserve).
+Status: built 2026-11-25 (the 98% reserve the same day).
 
 ## Purpose
 When the weekly or the 5-hour usage limit is close, work stops at safe points chosen by each project lead,
@@ -32,6 +31,13 @@ half done. The importance of the task alone is not a sign. A paid run is not a s
 background script keeps running at the limit; a run driven by a helper is covered by the helpers sign.
 More signs may be added over time, to the base list or by a project.
 
+### Asking before long work
+Accepted product rule (owner «1 так», 2026-12-02): from the weekly 90% notice until the reset notice, before a lead
+starts long work (a Manager with several steps or helpers, or a retro run), it asks the owner, with its
+recommendation, and starts it on «так» or after the reset. Small work, work the owner just told the lead to start
+(«роби», «запускай»), and a refresh or restart of a Manager already running start without asking. This does not
+change which running sessions stop.
+
 ### A reserve at 98% of the weekly limit
 Accepted product rule (owner «Так», 2026-11-25, «Давай всетаки на 98% старатись зупиняти всі сесії, якщо до
 ресета ще більше ніж 6годин, щоб мати ліміти на рандомні термінові запити»): at 98% of the weekly limit, when
@@ -50,7 +56,8 @@ when reports of its cut helpers arrive after the limit notice. (On 2026-11-24 th
 slept about a day after a 5-hour stop the watcher did not see.)
 
 ### No weekly forecast push to the owner
-Accepted product rule (owner «Прибирай», 2026-11-25, `plans/drop-forecast-push.md`): the owner's phone gets no
+Accepted product rule (owner «Прибирай», 2026-11-25, after a forecast push «Тижневий ліміт: витрачено 6%, за темпом
+скінчиться чт 23:43»: «Який сенс? Я маю ліміт і витрачаю його на задачі, яка різниця чи будуть задачі в паралелі йти чи по одній?»): the owner's phone gets no
 push that forecasts when the weekly limit runs out. The same work costs the same limit in parallel or one by one;
 the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that push.)
 
@@ -59,6 +66,9 @@ the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that 
   time; at 95% one more; at 98% one more (next item); never again in that week. A jump straight past a threshold gives one notice, for the highest.
 - At 98% of the weekly limit every live lead gets one more notice with the reset time; when the reset is more
   than 6 hours away, the lead stops all its sessions at safe points and stays up itself.
+- From the weekly 90% notice until the reset notice, a lead asks the owner before it starts long work (a Manager with
+  several steps or helpers, or a retro run) he did not just order; small work, work he just ordered, and a refresh or
+  restart of a running Manager start without asking.
 - When the 5-hour limit reaches 90%, every live lead gets one notice, once per 5-hour window.
 - After a limit resets, the leads that got a notice for it are told once that it is back; a lead that got no
   notice is told nothing.

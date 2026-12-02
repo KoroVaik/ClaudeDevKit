@@ -35,7 +35,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   `ВЛАСНИК ВІДПОВІВ` message with the owner's words verbatim. It answers the owner in its chat in short,
   under the owner's chat rules, and still asks him nothing: a question goes to the Lead as above, and a step on
   the ask-the-Lead list below still waits for the Lead's yes. Why: owner, 2026-11-24 («Discuss: Видимість сесій
-  Manager», `plans/c-session-visibility.md` of the plugin repo).
+  Manager», `docs/features/hand-work-to-the-project-lead.md` of the plugin repo).
 - It asks the Lead first before: starting the owner's app in the main checkout, loosening a validation or
   safety guard, deleting tracked files, a paid API call (`spend-kit-api`) that would take the task's API
   total past 1 USD (the Lead also lists these in the first prompt). The Manager keeps the task's spend line in its
@@ -67,14 +67,14 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   handoff save --session <id> --file <file> --go`; the watcher resumes the session with `/clear` and that handoff. A
   refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
   --reason "<that reason>"`). A
-  «Discuss:» session does the same. Why: owner, 2026-11-27 (`plans/limit-spend.md`, points 10 and 11).
+  «Discuss:» session does the same. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo).
 - A SendMessage to the Lead that fails, with any error (the known ones: `plugins/dev-kit/claude-facts.md`, "A send to a
   stopped session fails at the sender and is not queued"), usually means the Lead is being restarted (about 10 seconds). The Manager keeps the message,
   goes on with its work and retries by itself: it starts `sleep 60` as a background command (never a
   foreground wait) and sends the message again when that ends, up to three retries. After the third
   failed retry it stops retrying, keeps the message and sends it, as a message of its own, right before
   its next message to the Lead or when the Lead next writes to it. This holds for every kind a Manager sends the Lead. The Lead sends no resend request after a restart.
-  Why: owner, 2026-11-23 (`plans/restart-notice.md` of the plugin repo): a warning before the restart
+  Why: owner, 2026-11-23 (`docs/features/lead-keeps-running.md` of the plugin repo): a warning before the restart
   misses the silent restart and costs every session a turn.
 - A session named «Discuss: ...» is the exception: it talks with the owner directly and builds
   no product code; how it works and ends is in `dev-kit:project-lead`, "Start a «Discuss:» session".
@@ -192,7 +192,7 @@ spend-kit's hook on every helper launch may change the model you pass; pass it a
 than the one in the table; the launch line names the model you passed, and the experiment's pick is not the
 `dev-kit:coder` row's escalation after a failed run. A choice of Opus or Fable for a helper whose work fills a large context but is not hard
 (overlap checks, question reads, mechanical edits, part reads, replays) goes back to the helper's own model. Why:
-owner, 2026-11-27 (`plans/limit-spend.md`, points 8 and 13): «Не хочу мікроменеджити опус і сонет».
+owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo): «Не хочу мікроменеджити опус і сонет».
 
 - Do it yourself when the problem is small or the answer is in a few named places. A subagent
   starts cold and rereads the rules; on a small task that costs more than doing it.
@@ -279,10 +279,15 @@ files, the exact commands the subagent may run, and what to return. Do not paste
 conversation. The success criterion is a visible result; a check that passes over zero items proves
 nothing.
 
+A `dev-kit:coder`'s brief lists only build and test commands that end within 170 s (a slower suite narrowed to
+the tests the change affects); a longer one the caller runs itself, in the background, after the coder returns.
+Why: the coder cannot wait for a longer run (`agents/coder.md`); retro, 2026-11-22 to 2026-12-02: coders polled a
+suite's output by hand or called a Monitor they do not have.
+
 ## After a subagent
 
 Check the diff or rerun the check before reporting; a subagent's "done" is not evidence. A
-`dev-kit:coder` runs the builds and tests its change needs while it works and fixes what fails, so
+`dev-kit:coder` runs the builds and tests its brief lists while it works and fixes what fails, so
 test output stays out of the Manager's context. The Manager runs the verification once, on the
 finished work before reporting, and sends failures back to the same subagent. Pass the result
 to the owner as a conclusion of at most 3 sentences, not the subagent's full report, inside the
@@ -359,7 +364,7 @@ relies on, a profile-section doc) lands as above only if the kit part works with
 `BACKLOG.md` entry as above. The session's own task rules still hold (a Manager stays within its task and asks its
 Lead what its rules send there).
 
-Why: owner, 2026-11-26 («Discuss:» on direct kit edits, `plans/kit-direct-edits.md` of the plugin repo): «в
+Why: owner, 2026-11-26 («Discuss:» on direct kit edits, `docs/features/hand-work-to-the-project-lead.md` of the plugin repo): «в
 обговорення тих проектів я часто потребую апдейта відразу, а сесії починають спілкуватись одна з іншой фактично
 втрачаючи контекст нашой розмови»; the review before the merge replaces L: ClaudeDevKit's check afterwards.
 

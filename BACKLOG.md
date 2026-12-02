@@ -29,23 +29,3 @@ What: every retro decision (a "no, the rule is not to blame" too) becomes a loca
 Why: owner, 2026-11-21: reuse of experience between projects; today each project's retro starts from its own items only.
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
-
-## Long commands: suggest new rows from slow runs
-
-What: record commands that took over 60 seconds in a foreground call, to suggest new `## long commands` rows of a project's profile.
-Why: weekly docs review, ClaudeDevKit, 2026-11-29: the idea sat in the Open list of `docs/features/run-long-commands-in-the-background.md` with no owner's yes; ideas live here.
-Cheapest test: run one 70-second foreground command and see it listed as a candidate row.
-
-## Lead: task importance when the weekly limit is low
-
-What: when less than 10% of the weekly limit is left, the Lead marks each proposal to start a task (and each running Manager in its status) with its importance in plain words, for example «можна і потім», so the owner can decide what to pause or put off.
-Why: owner, 2026-11-29, L: ClaudeDevKit: «додай у беклог ідею щоб ти вказував важливість задачі (типу можна і потім) якщо ліміти тижневі нижче 10% лишилось»; he paused a cleanup task by hand at the limit edge.
-Note: today `dev-kit:project-lead` ("Wake-up", `ЛІМІТ`) says importance is no reason to stop a Manager; this entry would add a label, not change who decides.
-Cheapest test: at the next weekly 90% notice, check that the Lead's next proposal and status carry the label.
-
-## False `gone` for a moved Manager after the session list switches ids
-
-What: 2026-11-30 21:34 the watchdog sent L: ClaudeDevKit `gone: M: Чистка завершених планів | 54cde1f3-... | not in the session list`, yet the session was alive and idle (job 92c722d7). After its earlier move the registry held the rekeyed id 54cde1f3 (its live transcript), but `claude agents --json` now lists the job with sessionId 92c722d7 (the job's first id). The Lead re-registered it by hand under 92c722d7 with `--predecessor`. Then `claude agents --json` flipped back to 54cde1f3 and later again to 92c722d7, each flip giving one more false `gone` (2026-11-30 21:37, 2026-12-01 04:38); the watchdog also ran HEAL-TASK on it. The Lead stopped that Manager to end the loop; a fresh one resumes it from its task file after the limit reset.
-Why: a Lead that trusts `gone` ends a live Manager and its work stops (or the owner gets a false crash line).
-Suspected (unchecked): `dev-kit-sessions check` matches the registry id against the session list's sessionId only; after a move (or the 0.1.156 move fix) the two differ. Match by job id or by worktree as well.
-Cheapest test: move a throwaway Manager once, then compare `dev-kit-sessions list` with `claude agents --json` and run `dev-kit-sessions check`.

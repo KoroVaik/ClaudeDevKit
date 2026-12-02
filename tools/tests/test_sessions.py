@@ -1320,6 +1320,20 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual((0, "self | old-session | 150000 tokens | window 200000 | 75% OVER\n"),
                          self.run_main("fill", "--self", "old-session"))
 
+    # protects: Bug
+    def test_moved_session_listed_under_its_other_id_is_not_gone(self):
+        # After a move the session list flips between the job's two ids; a live Manager was reported gone.
+        self.job("aaaa1111", "aaaa1111-first", self.projects / "p1" / "x.jsonl", resume_id="bbbb2222-second")
+        for own, shown in (("bbbb2222-second", "aaaa1111-first"), ("aaaa1111-first", "bbbb2222-second")):
+            with self.subTest(own=own):
+                live = [{"id": "aaaa1111", "sessionId": shown, "pid": 11, "state": "working"}]
+                self.assertEqual([], sessions.gone_sessions([("M: x", own)], live))
+                ended = [{"id": "aaaa1111", "sessionId": shown, "state": "stopped"}]
+                self.assertEqual([("M: x", own, "stopped")], sessions.gone_sessions([("M: x", own)], ended))
+                other = [{"id": "cccc3333", "sessionId": "cccc3333-other", "pid": 12, "state": "working"}]
+                self.assertEqual([("M: x", own, "not in the session list")],
+                                 sessions.gone_sessions([("M: x", own)], other))
+
     # protects: Flow
     def test_fill_self_reads_the_own_transcript_by_env_or_by_id(self):
         # The lead asks about its own context; the registry holds only the Manager sessions.

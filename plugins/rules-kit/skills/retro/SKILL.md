@@ -38,7 +38,7 @@ of «Retro:» and «Docs:» sessions):
 Spend findings (`long session`, `opus coder`, token spend and waste, `rework`, `model mismatch`, `cheap step redone`,
 `duplicate work`) are ordinary items, with the numbers as evidence. When they show that runs of `dev-kit:investigator`,
 `dev-kit:reviewer` or `rules-kit:rule-reviewer` led to rework, the fix is that agent file's `model:` / `effort:` lines
-back to Sonnet high. Why: owner, 2026-11-27 (`plans/limit-spend.md`, points 6 and 12).
+back to Sonnet high. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo).
 
 Other record kinds:
 - `owner correction` and `session without result` are ordinary items.
@@ -46,7 +46,7 @@ Other record kinds:
   experiments (spend-kit `experiment`), never by a plain rule edit.
 - `weak code spot`: no rule fix; a `task:` line for the closing `ГОТОВО` (the Lead starts a Manager for it), then
   `rules-kit mark --item <key> --status handed --note "<task>"`.
-Why: owner, 2026-11-29 (`plans/weekly-retro-owner.md`, points 1, 7 and 8).
+Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
 There are no out-of-turn runs: a critical line is the Lead's (`rules-kit due`: `critical`). A critical line this run
 finds still waiting (`experiment alarm`, `move refusal`, or a token line marked critical) is done first, then the rest
@@ -60,7 +60,7 @@ as usual:
   `model:` / `effort:` lines get the winner as a fix through step 4 (a Manager variant: the Lead's start command).
 - `move refusal`: the reviewer of step 1 says whether the reason was critical (work or a decision the handoff could not
   carry); a reason that was not is an item for the rule that let the session refuse.
-Why: owner, 2026-11-27 (`plans/limit-spend.md`, points 14 and 15).
+Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo).
 
 ## 1. Check every finding
 
@@ -109,8 +109,8 @@ counts separate sessions or days: a lead and its own subagents are one session.
 - `one-off`, or a first sighting that is not urgent: `status: waiting`; it expires by itself after 14 days.
 - Seen in a second session or on a second day, or urgent: fix it now (step 4), while `items` shows fewer than 5
   landed fixes for its set this week; an urgent one also over the cap. Take them in the order `items` lists them:
-  costliest first, by the share of the weekly limit behind their sightings (owner, 2026-11-27, `plans/limit-spend.md`
-  point 3).
+  costliest first, by the share of the weekly limit behind their sightings (owner, 2026-11-27, `docs/features/catch-wasted-work.md`
+  of the plugin repo).
 - `ignored rule`: its fix is a hook, script or check, never a new wording: a `task: <what to build and why>` line for
   the closing `ГОТОВО`, then `rules-kit mark --item <key> --status handed --note "<task>"`.
 - `sign-gap`: the fix is a new row in that set's Signs table, through step 4 like any fix (`fixed --sign`).
@@ -175,10 +175,10 @@ reason and never asked.
 Run `rules-kit done --branch <branch>` (plain `rules-kit done` when nothing was committed): the weekly docs session
 waits for that branch's merge. Then send the Lead one `ГОТОВО` in 3 lines: state, result (fixes landed, reverted, parked),
 what is needed (merge branch `<branch>`, the `task:` lines, or nothing). The session then waits; the Lead closes it
-(`claude stop`). Why: owner, 2026-11-29 (`plans/weekly-retro-owner.md`, point 2): a retro session nobody closed hung.
+(`claude stop`). Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): a retro session nobody closed hung.
 
 Why: owner, 2026-11-21 and 2026-11-22 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): the
 retro fixes each project's problems in its own context, only causes that recur. Owner, 2026-11-24
-(`plans/retro-auto-rules-check.md`, «Мінімізуй мою участь, я всеодно буду бездумно апрувать»): the retro asks the
+(«Мінімізуй мою участь, я всеодно буду бездумно апрувать»): the retro asks the
 owner nothing; an approver on another model, a replay on past sessions and a revert of what did not work replace
 his yes, and everything it did is a passive list in Pult's «статус».

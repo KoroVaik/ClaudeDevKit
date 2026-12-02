@@ -12,7 +12,7 @@ every session finds it before it relies on an app, and the facts stay true as Cl
 All facts sit in `plugins/dev-kit/claude-facts.md`, grouped by app or area. A fact, its date and its check live
 only there; a skill or rule keeps what to do and links to the fact. Not a separate plugin: dev-kit is enabled in
 every project of the owner. Not the owner's local docs: they are on one machine and keep no history.
-Why: owner, 2026-11-23 (`plans/claude-quirks-docs.md`): such facts were scattered over skills, scripts and notes,
+Why: owner, 2026-11-23: such facts were scattered over skills, scripts and notes,
 and one of them had two contradicting wordings.
 
 ### Every fact has a date, a version, a check and a status
@@ -37,7 +37,7 @@ and has the facts agent re-check the file. It runs only safe checks; a failed on
 see (a phone push, what the phone app shows) are not asked: they wait in one parked item that Pult's «статус» lists,
 and a fresh observation from another session settles one.
 Why: owner, 2026-11-23: «або ж інша сесія внесе факт по цьом питанню, а так ок»; not asked: owner, 2026-11-24
-(the retro asks him nothing, `plans/retro-auto-rules-check.md`).
+(the retro asks him nothing, [Fix agent problems in the retro](fix-agent-problems-in-the-retro.md)).
 
 ### Every session learns of the file
 One line in the owner's global rules, loaded in every session and subagent on the machine, says to read the

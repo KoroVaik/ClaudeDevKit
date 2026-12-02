@@ -8,7 +8,7 @@ Records only, never a fix.
                                     the `spend sign` lines from the `spend-kit stats --days N --project NAME --compare
                                     --json` object
 
-Weak code spot (owner, 2026-11-29, plans/weekly-retro-owner.md point 8): a bug-fix commit is a non-merge commit whose
+Weak code spot (owner, 2026-11-29, docs/features/fix-agent-problems-in-the-retro.md): a bug-fix commit is a non-merge commit whose
 subject names a fix (BUG_WORDS: fix, fixes, fixed, hotfix, bug, defect, `виправ...`, `баг...`) and does not start with
 `retro-fix:` (the retro's own rule fix, `skills/retro/SKILL.md` step 4; `Revert "retro-fix: ..."` too) and does not name
 a `review` (a fix of what a pre-merge review found is no defect that shipped). Only the files that still exist and are
@@ -20,7 +20,7 @@ commits gets one line, newest commit first:
     - <project> | - | weak code spot | <file>: x<N> bug-fix commits in <days> days, maybe weak code structure here;
       <hash7> <subject>; ... (the first COMMITS_SHOWN)
 
-Spend sign (point 7), kind `spend sign`, one line each, `- <project> | - | spend sign | <detail>`:
+Spend sign, kind `spend sign`, one line each, `- <project> | - | spend sign | <detail>`:
 - `share rose: <X>% of the weekly limit in the last <N> days, before <Y>% (or no spend before)`: only when the share is
   at least SHARE_MIN and more than SHARE_GROWTH times the previous period's;
 - `helper <type · Model> costs more per run: <a>% -> <b>% of the weekly limit per run (x<k>), runs <n> -> <m>`: a helper

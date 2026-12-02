@@ -15,7 +15,7 @@ written out in full and numbered 1 and 2 (urgent ones first, marked ❗), each a
 reads in your own words with no agent terms. Every other open question waits behind one line «і ще N питань». The
 window changes only after you answer: answered questions leave and the next oldest come in; a new question only raises
 the counter, and an urgent one that arrives meanwhile takes the first place in the next window. Every Lead message
-that has text repeats the same window, and it also opens the Lead's first message after any restart, so your bare
+that has text repeats the same window (the no-change lines below and one-line steps aside), and it also opens the Lead's first message after any restart, so your bare
 «так», sent at any moment, answers the same two questions. The window ends with «Приймаєш мої поради до обох?»;
 with one question open, that question itself is the last thing. A bare «так» or «ні» answers the shown questions; «1 так»
 or «2 ні» answers only that one and says nothing about the other (the next oldest then takes its place). The Lead never
@@ -25,21 +25,34 @@ The Lead writes to the chat only when something waits on you or there is a resul
 finished session, a failure or a stuck session. A session's progress or a step done sends no message; it appears in
 «Статуси сесій» of the next message, and you can ask «що працює?» at any time. The other sessions still at work share
 one last status line «ще працюють: «A», «B»». When Claude Code demands a reply where the Lead has nothing new, the Lead
-shows the current state in this form, never a filler phrase; with nothing running and nothing waiting, it is one line
+shows the current state in this form (or the no-change lines below), never a filler phrase; with nothing running and nothing waiting, it is one line
 saying so.
 When no session works any more (for example after the last one is merged), the message adds a block
 «Стан проєкту» between the statuses and the question: 2-4 plain sentences on what was just finished, what the project
 waits on and what is blocked. The Lead's proposal of the next task («Запустити нову сесію «M: ...»?» with its
 `Рекомендую:` line) is an ordinary open question that takes its turn in the window; you usually start a discussion
 yourself. The Lead writes the block again only when the state changed. While a session works, the message has neither.
-Why: owner, 2026-11-26 ([the plan](../../plans/lead-questions.md)): a later Lead message ended with a different
+Why: owner, 2026-11-26: a later Lead message ended with a different
 question and his «так» went to the wrong one («Я написав так на попереднє повідомлення. Тут вже хаос якийсь»); a question
-the Lead showed only in chat was lost when the Lead restarted, so every question is written to the queue first.
+the Lead showed only in chat was lost when the Lead restarted, so every question is written to the queue first. The
+window of 2 is his own proposal. A found answer: «краще нехай питання відкрите, а в пораді стосовно нього вказано що
+можна закрити по такій то причині»; «ті питання які закрились автоматично повинні мати лейбу щоб я не вчитувався в те що
+вже вирішено». Fewer messages: «так краще, бо статуси всерівно втрачаються в потоці спаму ліда». Urgent first: «так,
+критичні наверх».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
-one of the named one-line steps (a discussion start, a push test, a restart notice) or only the blocks.
+one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines) or only the blocks.
 On free text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
+Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks. When Claude Code forces a
+reply and nothing changed since the Lead's last message, the reply is only «Без змін...», or with a question open only two
+lines, «Без змін.» and «Приймаєш мої поради до обох?» («Приймаєш мою пораду?» when the last window has one
+question); your bare «так» answers the window shown last. Why: owner, 2026-11-26:
+«чому лід спамить повтори?» (the same «Статуси сесій» block after every event); owner, 2026-12-02: «Давай якщо треба відповідь від мене на питання,
+то ти повторюєш Без змін. Приймаєш мої поради до обох?». The «Стан проєкту» block: owner,
+2026-11-23: «Давай зробим так щоб керівник пропонував якусь задачу коли нічого вже не виконується». A session that waits on
+something other than the Lead or you shows as «чекає» with its reason and resume time, not «працює» (owner yes,
+2026-11-23).
 
 ### How a question and a state are written
 An urgent question is one where a session stands and cannot move without your answer; a session that asks and goes
@@ -56,8 +69,16 @@ question just leaves the window, with no confirmation line.
 Each line of «Статуси сесій» is the state first, then the session name exactly as the app shows it, in «»:
 `працює`, `чекає на тебе` (with the reason in brackets), `чекає` (a session waits more than a minute on
 something other than you, such as low memory or a retry timer; with the reason and the resume time), `стоїть, скінчився ліміт` (with the reset time),
-`стоїть, сесія впала`, `готово`. The start status and your «що працює?» list every session; any other
+`стоїть, сесія впала`, `готово` (the work is finished and merged, or had nothing to merge). The start status and your «що працює?» list every session; any other
 message lists the sessions whose state changed, plus each `готово` one until you next write to the Lead.
+A finished session whose merge the Lead could not do because it waits on you (for example you must tidy the main
+checkout first) is not `готово`: it shows as `чекає на тебе` with the gist of that question in brackets, and the
+Lead's question about the merge is urgent (❗), so it comes first in the window. The question leaves the
+queue and the window on your answer; the status stays `чекає на тебе` until then, and after your «так» the session
+shows as `працює` until the merge, then `готово`. Phone push: "Critical items reach your phone" below. Accepted
+product rule: owner «Так», 2026-12-02.
+Why: L: Prishch, 2026-12-02: such a session showed as `готово` and its question stood last in the queue, so you did
+not know it waited on you.
 
 ### The Lead never asks what you already answered in a session
 Before the Lead asks you about a session or shows its status, it reads what you wrote in that session since
@@ -67,9 +88,9 @@ starts with a fixed kind word: every message between sessions starts with one wo
 list (`plugins/dev-kit/messages.md`), such as «ГОТОВО», «ПИТАННЯ» or «ВЛАСНИК ВІДПОВІВ».
 
 ### Critical items reach your phone
-A critical item (a session cannot go on without you, a session crashed, a risk to data or money) also comes as a push to your phone (the phone side:
+A critical item (a session cannot go on without you, a session crashed, a risk to data or money; except a question for a blocked merge) also comes as a push to your phone (the phone side:
 [Run all projects from the phone](../epics/run-all-projects-from-the-phone.md), step 7). The queue pushes
-once, when it had no question for you and gets one; later questions push nothing until you write. A status
+once, when it had no question for you (a blocked-merge question does not count) and gets one; later questions push nothing until you write. A status
 line alone (`готово`, a usage-limit stop) never pushes, and nothing else does: no progress, merges or
 event lines that need nothing. A push is one line under 200 characters: the project, then what to act on
 first; it is skipped while you look at the screen.
@@ -87,6 +108,9 @@ When a check needs a push on your phone, the Lead writes one line: «Тест п
 its text starting with «Тест», and the Lead asks once: «Пуш «Тест N» надіслано. Прийшов? + або -». Nothing else stops
 during a test. With no answer in 10 minutes nobody asks about that push again; if the check is still needed, it
 starts over with a new push. Several pushes in one test come at least 3 seconds apart.
+Why: owner «так», 2026-11-24 («Discuss:» on push tests): on 2026-11-23 a readiness «+ або -» read as a result,
+steps came wrapped in status blocks and twice, he was asked at 19:47 about a push sent at 17:27, and a test push
+came while he was writing; «ти спамиш якусь фігню постійно».
 
 Known limits: the reader check covers only the Lead's questions, its own and those it relays from sessions, each once
 when first written in full; sessions that talk with you directly are not checked. It counts developer words (a
@@ -108,10 +132,12 @@ format instead of removing them. Those rules live outside this repo and change o
 - A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and «і ще N питань» for the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).
 - You answer a Lead message with a bare «так»: the Lead takes it as the answer to the questions shown in the window, whatever it wrote since, and acts, never asking «1 чи 2?». «1 так» answers only the first.
 - Several Lead messages come one after another (a merge, a finished session): each repeats the same two questions, so your «так» is never taken for another line.
+- Claude Code forces a reply and nothing changed: with no open question you get only «Без змін...»; with one or two shown, «Без змін.» and the question whether you accept the Lead's advice.
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it stays in the window with «✅ Вирішено, закрити? (причина)» and leaves only on your «так».
 - A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?».
-- A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово».
+- A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово» once its work is merged (or had nothing to merge).
+- A session finishes but the Lead cannot merge it until you answer (for example the main checkout needs tidying): the session shows as «чекає на тебе» with the gist of the question in brackets, never «готово»; its question is marked ❗ and comes first in the window; no critical-item push; the question leaves the window on your answer, and after your «так» the session shows as «працює» until the merge, then as «готово».
 - The last working session finishes: the Lead's message adds 2-4 sentences on the project's state and queues one proposal of the next task, which shows in the window in its turn; while a session still works, it has neither.
 - A task session crashes: you get it at once, also as a push to your phone.
 - A session waits on your answer for 20 minutes: you get one reminder push for that wait; a session waiting on the Lead pushes nothing.

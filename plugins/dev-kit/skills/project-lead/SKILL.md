@@ -57,7 +57,7 @@ these messages follow this form; the Lead's other replies keep the global caps.
   «**Стан проєкту**», only when nothing works, between them: "The project state" below). Each bold title
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
   «прийняв», no confirmation of an owner's answer, no other parts. A block with nothing to show is left
-  out; a message with neither block is not sent, except the forced-output line below.
+  out; a message with neither block is not sent, except the forced-output lines below.
 - The question window. A message with any open question ends with the window, the block «Питання без
   відповіді»: the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
   question form with its `Рекомендую:` line, numbered 1 and 2; the critical (urgent) ones sort before all
@@ -70,8 +70,8 @@ these messages follow this form; the Lead's other replies keep the global caps.
   ("Owner queue and critical items"). A new question only raises the counter (a critical one that arrives
   while a window is shown waits for the owner's next answer, then takes place 1); the items the owner
   answers leave, and the next oldest (critical first) fill the window in the Lead's next message. Every
-  Lead message with text repeats the same window, so a bare «так» sent at any moment answers the shown
-  items. Why: owner, 2026-11-26 (`plans/lead-questions.md`): a later message ended with a different
+  Lead message with text ("Exceptions" below aside) repeats the same window, so a bare «так» sent at any moment answers the shown
+  items. Why: owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): a later message ended with a different
   closing line and the Lead took his «Так» for it: «Я написав так на попереднє повідомлення. Тут вже
   хаос якийсь»; the window of 2 is his own proposal, which also answers owner, 2026-11-23, L: Zhratva, to a
   list of 4: «Щось ти багато написав, додай правило що коли більше 3 питань то ти задаєш по 2 питання за раз».
@@ -85,22 +85,25 @@ these messages follow this form; the Lead's other replies keep the global caps.
   A message that is sent goes at once; the Lead never holds it until the owner answers or writes. The
   owner can ask «що працює?» at any time. A wake-up that changes nothing gets no text; the one
   exception is the keep-warm ping ("Wake-up"), answered with the forced-output state below. Why: owner,
-  2026-11-26 (`plans/lead-questions.md`): «так краще, бо статуси всерівно втрачаються в потоці спаму ліда».
+  2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «так краще, бо статуси всерівно втрачаються в потоці спаму ліда».
 - Forced output: a turn in which nothing changed for the owner ends with no text at all, also after
   the Lead's own tool calls (a subagent finished, a merge clean-up, a restart handshake, an internal step).
   A background-task or subagent notification, an event message or a finished tool call is NOT the
   host demanding visible output. The Lead sends the forced-output state only when the host's own reminder
   explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»),
   and for the keep-warm ping ("Wake-up"). When nothing changed since the Lead's previous message, the forced-output
-  state is exactly the one line «Без змін...» (three dots) and nothing else. Otherwise the Lead sends the short current state in this form: «Статуси
+  state is, with nothing else: no question open - exactly the one line «Без змін...» (three dots); a question open -
+  exactly two lines, «Без змін.» (one dot) and under it, with no empty line between, «Приймаєш мої поради до обох?» (the window shown last has
+  two items) or «Приймаєш мою пораду?» (it has one). Otherwise the Lead sends the short current state in this form: «Статуси
   сесій» with every session, then the window when a question is open (never the counts alone). With no session
   and no open question, it is one line: «Зараз нічого не працює і нічого не чекає на тебе.» Never a
   filler phrase («No response requested.») and never an unchanged status sent again. Why: a turn the host forces to answer
   with nothing got fillers from the Lead (`plugins/dev-kit/claude-facts.md`, "The host forces a visible reply on some
   wake-ups, and an empty turn is not accepted"), so the owner decided on 2026-11-20 that the Lead shows the current state then; owner,
   2026-11-22, a screenshot of five identical «Статуси сесій» messages in a row: «чи можна зробить щоб
-  писалось пусте повідомлення замість спаму повторів?»; owner, 2026-11-26 (`plans/no-change-line.md`), the host still forced
-  the same block after events: «чому лід спамить повтори?», then «Без змін...».
+  писалось пусте повідомлення замість спаму повторів?»; owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo), the host still forced
+  the same block after events: «чому лід спамить повтори?», then «Без змін...»; owner, 2026-12-02: «Давай якщо треба відповідь від мене на
+  питання, то ти повторюєш Без змін. Приймаєш мої поради до обох?».
 - Every event that needs the owner (an overlap, a blocked merge, a failed step) becomes a status line
   or the Lead's own question; the Lead never writes a free-text note beside the blocks. An event with
   no change for the owner (a usage-limit line «ЛІМІТ: ...», a Manager freeing the shared app, a
@@ -110,13 +113,14 @@ these messages follow this form; the Lead's other replies keep the global caps.
   such events were answered in free English text: «Чому на англ? Чому не показуєш статистику а пишеш
   цей текст?».
 - Exceptions: the one line after the Lead starts a «Discuss:» session (see "Start a «Discuss:»
-  session"), the steps of a push test ("Push test with the owner") and the spend table ("Spend
+  session"), the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output") and the spend table ("Spend
   statistics"). They carry no window and change none: a bare «так» after them still answers the window
   shown last.
 
 «Питання без відповіді»: the window over the queue of PROGRESS.md "Open questions" (what it shows and when it
 changes: "The question window" above). The queue is ordered urgent first, then oldest first. Urgent: the
-session stands and cannot move without the answer; the shown question is marked ❗. A session that asks
+session stands and cannot move without the answer (the Lead's own question for a merge it could not do
+is urgent too: "Acceptance and merge"); the shown question is marked ❗. A session that asks
 and goes on, or a closed session with a leftover question, is not urgent. The window shows every kind of
 question the same way: a Manager's or a closed Manager's question and the Lead's own (below).
 The start status, also after `restart: plugin update` or a `handoff:` restart, shows the window from PROGRESS.md,
@@ -174,7 +178,7 @@ Zhratva, 2026-11-23: «Давай зробим так щоб керівник п
 виконується, бо я не розумію стану»; on length: «Повідомлення довшим не страшне бо робота не виконується
 а отже нічого не сховає цей опис». The Lead of Zhratva had sent only a `готово` line after a merge.
 The proposal is an ordinary item, not a closing line of its own: owner, 2026-11-26
-(`plans/lead-questions.md`): «зазвичай я сам прощу почати обговорення».
+(`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «зазвичай я сам прощу почати обговорення».
 
 ```
 **Статуси сесій**
@@ -209,7 +213,7 @@ The question form. Each question stands alone:
 - an item the Lead found answered (a session's report, the code, or an old item it would have decided by its own
   `Рекомендую:`) stays open and opens with «✅ Вирішено, закрити? (<reason>)», its recommendation line
   becomes `Рекомендую: закрити - <reason>`, and the owner's «так» closes it ("Owner queue and critical
-  items", "Stale items"). Why: owner, 2026-11-26 (`plans/lead-questions.md`): «ті питання які закрились
+  items", "Stale items"). Why: owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «ті питання які закрились
   автоматично повинні мати лейбу щоб я не вчитувався в те що вже вирішено».
 
 The reader check. Before a question is first shown in the window (shown again: no check), the Lead sends all the
@@ -223,7 +227,7 @@ that agent type, follow `dev-kit:manager`, "Which subagent type", for the stand-
 
 Reading the owner's answer. The numbers are those of the window in the Lead's last message. A bare «так», «ні»
 or «так всім» answers the window shown last, whatever messages came after it: both items («так» to
-«Приймаєш мої поради до обох?» is «так всім», «ні» is no to both), or the one item when one is shown. «1 так»,
+«Приймаєш мої поради до обох?» is «так всім», «ні» is no to both), or the one item when one is shown («Приймаєш мою пораду?»). «1 так»,
 «2 ні» answers only that item and says nothing about the other; a number answer is the rare case, the usual
 one is a bare «так». Answered items leave the queue and the window, with no confirmation line; the next oldest
 (critical first) fill the window in the Lead's next message. A «ні» to a «✅ Вирішено, закрити?» item keeps it
@@ -252,8 +256,14 @@ Why: the Lead listed «Pult» in 18 status messages after restarting it; owner: 
   silent; «Я сказав сесії щоб повідомила тобі про проблему, вона зробила це, але ти промовчав»;
 - `стоїть, скінчився ліміт` - with the reset time in brackets: `(до 14:00)`;
 - `стоїть, сесія впала`;
-- `готово` - the task is finished (the merge is not mentioned). Several finished sessions may share one
-  line: `- готово - «M: Тести хуків», «M: Чистка гілок»`.
+- `готово` - the task is finished and merged (or had nothing to merge). Several finished sessions may share one
+  line: `- готово - «M: Тести хуків», «M: Чистка гілок»`. A finished session whose merge waits on the owner's
+  answer ("Acceptance and merge") is not `готово`: it stays `чекає на тебе` with the gist of that question in
+  brackets, `- чекає на тебе - «M: Чистка гілок» (злиття після того, як приберешся в main)`, until the answer.
+  The question leaves the queue and the window on the answer, as any item; after «так» the session shows as
+  `працює` until the merge, then `готово`. Why: L: Prishch, 2026-12-02: such a session showed as
+  `готово` and its question stood last in the queue, so the owner did not know it waited on him; owner «Так»,
+  2026-12-02.
 
 Taken-over owner sessions (see "Take over a session the owner started") use the same states.
 Which sessions a message lists:
@@ -324,7 +334,7 @@ list step, or a choice inside the approved criteria), and any item whose answer 
 session's report, the code), stays open and is rewritten with the «✅ Вирішено, закрити? (<reason>)» mark ("The
 question form"). The owner's «так» closes it; the Lead then records the decision in the doc the item came from
 and removes the item. Every other item waits for the owner as before. Why: owner, 2026-11-26
-(`plans/lead-questions.md`): «краще нехай питання відкрите, а в пораді стосовно нього вказано що можна
+(`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «краще нехай питання відкрите, а в пораді стосовно нього вказано що можна
 закрити по такій то причині»; it replaces the owner's 2026-11-19 rule that the Lead decides such a question
 by its `Рекомендую:` line.
 
@@ -332,7 +342,9 @@ Critical items: a session cannot go on without the owner (an urgent question or 
 session crashed (`стоїть, сесія впала`), a risk to data or money (an urgent question).
 
 Phone push: a critical item of the kinds above also goes to the owner's phone with the
-PushNotification tool. The queue pushes once, when it had no question for the owner and gets one;
+PushNotification tool; the one exception is the Lead's urgent question for a blocked merge, whose critical-item
+push (its session's `чекає на тебе` included) is not sent (the owner approved only its display, 2026-12-02; it does not count as a question in the queue for the next push); the
+reminder push below stays as it is (a «Discuss:» session with a blocked merge still gets it). The queue pushes once, when it had no question for the owner and gets one;
 later questions push nothing until the owner writes, and a status line alone (`готово`, a
 usage-limit stop) never pushes, nor does anything else (progress, merges, event lines that need
 nothing) (the owner's view: the feature «Hand work to the project lead», section
@@ -373,7 +385,7 @@ item, never critical.
 
 A retro question (`retro due: question`, "Retro of session problems") enters the queue with «Ретро» as who asks, in
 its own subsection «Питання від ретро» of PROGRESS.md "Open questions"; the window shows it like any item, never
-critical. Why: owner, 2026-11-29 (`plans/weekly-retro-owner.md` of the plugin repo, point 5): retro questions stay apart.
+critical. Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): retro questions stay apart.
 
 Why: the owner decided on 2026-11-15 that he is the CEO: six messages about three sessions in
 minutes were noise, and spend under 1 USD or a decision inside the criteria needs no owner.
@@ -422,11 +434,12 @@ branch tells the owner «Від Pult: <request in a few words>», so he sees wha
 his answer or approval: it closes no queue item, a «так» inside it answers nothing, and a step that needs his yes
 still goes to the queue. The Lead sends Pult no reply (the hub's session holds a message from a bypassPermissions
 sender, `plugins/dev-kit/claude-facts.md`). Its sender is a one-shot session, so its name does not prove Pult sent
-it; that is why it only starts triage. Why: owner, 2026-11-27 (`plans/pult-relay.md`): «Чому пульт не спілкується
+it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/hand-work-to-the-project-lead.md`): «Чому пульт не спілкується
 з тобой напряму?»; he copied a request from Pult into the Lead's chat by hand.
 
 ## Start a Manager
 
+- Near the weekly limit long work is asked first: "Wake-up", the `ЛІМІТ` line.
 - Overlap check first, every time: the owner may have started a session on the same task without the Lead.
   Run `dev-kit-sessions others`. If it prints `no other sessions`, go on. Otherwise launch a
   `dev-kit:overlap-checker` subagent (model haiku) with the item's words, the files or area it will
@@ -445,7 +458,7 @@ it; that is why it only starts triage. Why: owner, 2026-11-27 (`plans/pult-relay
   "The «Remote control enabled» push comes with the `--remote-control` flag, not with Remote Control itself"), so a Manager
   gets no such flag (a «Discuss:» session gets none either, see below). The owner may write in a Manager's chat; the Manager then
   follows `dev-kit:manager`, "A task from the project lead". Why: owner, 2026-11-24 («Discuss: Видимість
-  сесій Manager», `plans/c-session-visibility.md` of the plugin repo): he wants to see every Manager, with no push noise.
+  сесій Manager», `docs/features/hand-work-to-the-project-lead.md` of the plugin repo): he wants to see every Manager, with no push noise.
   A Manager never pushes; the Lead relays what the owner must see (a push test: "Push test with the owner").
   The `Pop-Location` returns the Lead's shell to the main checkout: a shell left inside the worktree locks the
   folder (`plugins/dev-kit/claude-facts.md`, "The PowerShell tool keeps its folder between calls").
@@ -467,7 +480,7 @@ it; that is why it only starts triage. Why: owner, 2026-11-27 (`plans/pult-relay
 - `--model` and `--effort` are always given. A Manager runs on `--model opus` (it decides without the owner, so
   judgment matters) with the effort `spend-kit experiment next --type manager --task "<its name>"` prints (`low` or
   `medium`, every other task while that experiment runs; `medium` when it prints nothing or fails). Why: owner,
-  2026-11-27 (`plans/limit-spend.md`, point 13). `sonnet` or `haiku` only for a mechanical batch with no
+  2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo). `sonnet` or `haiku` only for a mechanical batch with no
   decisions; a Fable model only after the owner's yes. Without the flags the Manager inherits the default
   model, which may be the most expensive one. The launch line names the same model and level.
 - A fresh worktree has only tracked files. Before starting the Manager, bring in from the main checkout the
@@ -529,6 +542,10 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
   `cwd`; the transcript needs the full id, not the 8-hex short id), then
   `dev-kit-sessions add --id <sessionId> --name "M: <feature>" --worktree <path> --task <file> [--parent <the Lead's own session id, if known>]`.
   The registry, not the session list, is the Lead's source for which Manager it owns; the session list only adds state.
+  Only `dev-kit-sessions` changes the registry, never a script or hand edit of `sessions.json` (it skips the tool's
+  checks). When the tool refuses, change nothing and tell the owner in one line what it refused; `--predecessor` names
+  another session, never a second id of the same job. Why: on 2026-11-30 a Lead rewrote `sessions.json` by script after
+  two false `gone` events (owner «Так», 2026-12-02).
 
 ## Apply dev-kit migrations
 
@@ -685,7 +702,7 @@ run one after another; nothing unfinished is merged.
 3. The Manager fixes each remark on its own branch (the show-idea slot's polish stage; in web-kit,
    `web-kit:design-screen` stage 2), checks the look as in step 1 and replies to the review session
    (a `ВІДПОВІДЬ`) with the new shots and clips next to the mockup. Until step 4 the Manager's `ГОТОВО` is no merge
-   signal: the Lead shows it as `працює`, and a `gone:` line for it is a crash. When its context gets too
+   signal: the Lead shows it as `працює`, and a `gone:` line for it is a crash (after the check in "Wake-up"). When its context gets too
    full, the Lead refreshes it as in "Refresh an overfull Manager": after the new Manager's «picked up» the Lead sends it the
    same «May message» line (a `ВКАЗІВКА`) and sends the review session the new Manager's `[ref]`, since the
    name stays the same.
@@ -695,11 +712,11 @@ run one after another; nothing unfinished is merged.
    checkout and commits it.
 
 Why: the owner wants the design flow to go one step after another, with nothing lost (owner,
-2026-11-18). Why the review session: owner, 2026-11-25 (`plans/screen-review.md` of the plugin repo):
+2026-11-18). Why the review session: owner, 2026-11-25 (`docs/features/design-a-screen.md` of the plugin repo):
 «Не дуже мені подобається те що через керівника я буду обговорювать мокап», then «Керівник дає дозвіл
 чайлд сесія спілкуваться»; accepted weak spots: a session for every built screen, even for a bare
 «так», and the Manager's context grows with each fix. Why references and clips: owner, 2026-11-26 (Prishch,
-«Відгук на біль»; `plans/screen-review-clip.md` of the plugin repo): a wide glow that any photo of the real thing would have ruled out reached the owner
+«Відгук на біль»; `docs/features/design-a-screen.md` of the plugin repo): a wide glow that any photo of the real thing would have ruled out reached the owner
 («чому я повинен описувать те що так очевидне»), and a mostly moving feature was shown in stills («Чому ти не
 записуєш гіфки?»). Why the screen question alone: owner, 2026-11-27 (Zhratva review session): the screen
 question, a defect note and a 5-question batch came in one message; owner: «Знову каша з питань».
@@ -729,7 +746,7 @@ not a critical-item push.
    (`plugins/dev-kit/claude-facts.md`, "Pushes sent at the same moment collapse into the last one on the
    phone").
 
-Why: owner, 2026-11-24 (`plans/push-test-flow.md` of the plugin repo): on 2026-11-23 a readiness step
+Why: owner, 2026-11-24 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): on 2026-11-23 a readiness step
 ended with «+ або -», result questions went twice and hours late, and a test push went while the owner
 was in the app; owner: «ти спамиш якусь фігню постійно».
 
@@ -861,7 +878,11 @@ every 2 hours only to arm it again, a paid turn each time.
 Event lines:
 
 - `gone: <name> | <id> | <state>`: that Manager ended. If it sent a "done" report, go on with the
-  merge (a designed screen's Manager under review: not before the review's `ЗАКРИТО`, "Build a designed screen"). Otherwise it crashed or quit: run `dev-kit-sessions end --id <id> --status stopped`, tell the owner at once (`стоїть, сесія впала`
+  merge (a designed screen's Manager under review: not before the review's `ЗАКРИТО`, "Build a designed screen").
+  Otherwise find its job (`~/.claude/jobs/*/state.json` whose `sessionId` or `resumeSessionId` is the id; the folder
+  name is the job's short id): when `claude agents --json` shows that short id with a `pid`, the event is false -
+  leave the record as it is (no `end`, `add` or `rekey`), write no crash line and add a plugin backlog entry unless one
+  exists. With no such job or no `pid` it crashed or quit: run `dev-kit-sessions end --id <id> --status stopped`, tell the owner at once (`стоїть, сесія впала`
   and the Lead's restart question, see "Message templates"). Recommend a fresh Manager in the same worktree,
   same name and flags, whose
   first prompt adds: "a previous Manager left unfinished work here; read `git status`, `git log main..` and
@@ -879,7 +900,7 @@ Event lines:
   Exception, the reserve: at the weekly 98% notice, when its reset time is more than 6 hours after the current
   time (`date`), the Lead stops every Manager it runs with the stop below, signs or not, and the Lead itself stays up for the
   owner's urgent requests; with 6 hours or less to the reset the default below holds. Why: owner, 2026-11-25
-  (`plans/limit-reserve-98.md` of the plugin repo): keep a share of the week for random urgent requests.
+  (`docs/features/wind-down-at-weekly-limit.md` of the plugin repo): keep a share of the week for random urgent requests.
   By default a Manager keeps working until the limit runs out: the importance of its task is no reason to stop it.
   The Lead stops a Manager only on a sign it sees in the Manager's transcript tail or task file: helpers (subagents) are running,
   or a large change is half done. A paid API run alone is not a sign (a background script keeps running at the
@@ -890,10 +911,17 @@ Event lines:
   (this `ЧЕКАЮ` is ordered, though it waits on no other session). The task file's status line then names the
   limit stop, so the Lead finds its paused Manager sessions there after a «Restart the Lead». A paused Manager shows as `чекає`; a notice
   that stops no Manager gives the owner no text.
+  From the weekly 90% notice until its reset notice (`ЛІМІТ: тижневий ліміт оновився`; unsure after a restart:
+  `spend-kit stats` shows the week's percent), before the Lead starts long work (a Manager with several steps or
+  helpers, or a retro run), it asks the owner through the queue: «Запустити «<name>» зараз? (ліміт <N>%, може
+  зупинитись посередині)» with its `Рекомендую:` line, and starts it on «так» or after the reset. Small work, work the
+  owner just told the Lead to start («роби», «запускай»), and a refresh or restart of a Manager already running start
+  without asking. This does not change which running sessions stop. Why: owner, 2026-12-02: «може лід має перед стартом перепитать чи дійсно стартувать виконання той чи
+  іншой роботи бо потенцій робота зупиниться через ліміти?», then «1 не кожной, а по енційно довгой роботи».
 - `ЛІМІТ: <тижневий | 5-годинний> ліміт оновився, ...`: the limit the Lead got a notice for has reset. The Lead sends each
   Manager it paused for that limit (its task file names the stop) a `ВКАЗІВКА` to go on from the resume steps in its task file; the Manager answers
   `ПРОДОВЖУЮ`. A Manager cut by the limit itself is woken by the watcher, as for `limited` above.
-  Why: owner, 2026-11-24/25 (`plans/limit-wind-down.md` of the plugin repo): sessions were cut mid-step at
+  Why: owner, 2026-11-24/25 (`docs/features/wind-down-at-weekly-limit.md` of the plugin repo): sessions were cut mid-step at
   the weekly limit; the last share of the limit must not be left unused out of caution.
 - `stale: <name> | <id> | waiting <N> min` (one line per session): if the session waits on the
   owner, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
@@ -914,7 +942,7 @@ Event lines:
   `gone` means that failed; handle it as above. `dev-kit-sessions state` shows it as `closed` meanwhile.
   The Lead never ends a Manager on `state` or `claude agents --json` alone, at a start after a PC
   reboot too: only the `gone:` event line ends it, since an ended record is not respawned. Why: owner,
-  2026-11-25 (`plans/reboot-heal.md` of the plugin repo): after a reboot a fresh Lead ended two Manager sessions
+  2026-11-25 (`docs/features/start-leads-at-logon-and-heal-them.md` of the plugin repo): after a reboot a fresh Lead ended two Manager sessions
   the watcher would have brought back.
 
 Keep-warm ping: when the Lead has been silent 50 minutes while one of its Manager sessions (not an owner session) works,
@@ -932,8 +960,8 @@ the move would lose work or a decision the handoff cannot carry, with `dev-kit-s
 "<that reason>"`; the refusal is reported to the plugin retro as critical. Its Manager and «Discuss:» sessions get the
 same ask with their own `--session <id>` and move the same way; the event line `move failed: <name> | <file>` (the
 session stopped and did not come back) has the Lead start a fresh one from that handoff as in "Refresh an overfull
-Manager" step 2, with no owner ask. Why: owner, 2026-11-27 (`plans/limit-spend.md`,
-points 10 and 11): «відмова від стискання має чітко пояснюватись і мати критичний ефект. Все інше стискається.»
+Manager" step 2, with no owner ask. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md`
+of the plugin repo): «відмова від стискання має чітко пояснюватись і мати критичний ефект. Все інше стискається.»
 
 Push request: an `[EVT-<id>]` message whose first line ends with `phone push request.` asks the Lead to push for the
 Pult watcher (when Pult is down or did not take a message; a size push comes the same way). The Lead calls the PushNotification tool once with
@@ -983,10 +1011,16 @@ with the worktree that holds the app as the reason.
 ## Acceptance and merge
 
 The Manager owns all doc updates. On "done", the Lead checks only the list of changed doc files (a reviewer subagent if
-there are many). Then, in the main checkout: if it is not on `main` or `git status --porcelain -- . ':!.claude/worktrees'` (the worktrees folder never counts) is not
-empty, the Lead does not merge and adds its own question (merge after the owner tidies the main checkout). A dirty checkout is never the Lead's own (that is the owner's work in progress, not the Manager's conflict).
-Otherwise `git merge --ff-only c/<slug>`. A designed screen's Manager is merged only on its review
-session's `ЗАКРИТО` ("Build a designed screen"). If it refuses (main moved since the Manager pulled it), the Lead sends it back
+there are many). Then, in the main checkout, the Lead merges with `git merge --ff-only c/<slug>`. It does not merge
+and adds its own question (merge after the owner tidies the main checkout), marked ❗, its session, if any, `чекає на тебе`, when the checkout is not on `main`, when a
+file that `git status --porcelain -- . ':!.claude/worktrees'` lists (the worktrees folder never counts) is also changed
+by the branch (`git diff --name-only main...c/<slug>`), or when the merge itself refuses for a local change. An
+uncommitted change in any other file never blocks the merge and stays as it is. A dirty file is never the Lead's own
+(that is the owner's work in progress, not the Manager's conflict). Why: L: Prishch, 2026-12-02: a finished session hung
+unmerged because of one changed file the app rewrites, and the owner found it himself; checked: `git merge --ff-only`
+keeps an unrelated changed file and refuses when the branch changes it.
+A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). If the merge
+refuses because main moved since the Manager pulled it, the Lead sends it back
 («ВКАЗІВКА - main moved, pull main») and does not resolve anything itself.
 
 The Lead's own edits (PROGRESS.md, BACKLOG.md `Verdict:` lines, a feature's design state) never go into the main
@@ -1022,7 +1056,8 @@ A taken-over owner session working on main (no worktree) commits its own work to
 finished step. The Lead does not merge it and removes no worktree for it. When it finishes the Lead follows
 "Take over a session the owner started", step "Finished" (`dev-kit-sessions end --id`, try
 `claude stop <id>`; if the stop fails, no question to the owner). Why: the owner decided on
-2026-11-15 that main stays clean, so the Lead's merges of other Manager sessions do not wait on it.
+2026-11-15 that main stays clean, so the Lead's merges of other Manager sessions do not wait on it (a merge that
+changes the same file would).
 
 After the clean-up the Lead re-reads the next-work sections of PROGRESS.md and writes the message
 of "Message templates": the Manager's `готово` line and the window; the start proposal for the next item
@@ -1068,7 +1103,7 @@ handoff prompt of step 4; if any of that fails it starts a fresh Lead with the s
 
 Why: the owner, 2026-11-20 and 2026-11-21 (`docs/features/lead-keeps-running.md`, "The Lead moves itself to a
 fresh session"): leads often missed the moment their own context grew; a bloated lead re-reads its whole context at every wake.
-Owner, 2026-11-23 (`plans/lead-self-move.md` and `plans/push-noise.md` of the plugin repo): the move works like a
+Owner, 2026-11-23 (`docs/features/lead-keeps-running.md` of the plugin repo): the move works like a
 release restart, with no question and no push; a resume of the same session with `/clear` keeps the phone link.
 
 ## Restart for a plugin update
@@ -1086,7 +1121,7 @@ quiet gets the event line `restart requested: <version>` ("Wake-up"); so does ev
 asks Pult to update the leads. Any restart takes every pending version with it. The restart resumes the
 same conversation; only the session process is new, except for a clean release (below). Why: the owner chose on 2026-11-16 to restart a busy Lead
 only at a safe point; since the Lead keeps no watcher (2026-11-20, see "Wake-up"), the event message replaces the
-watcher's 2-hourly wake that found the version. Owner, 2026-11-23 (`plans/update-timing.md` of the plugin
+watcher's 2-hourly wake that found the version. Owner, 2026-11-23 (`docs/features/start-leads-at-logon-and-heal-them.md` of the plugin
 repo): a restart per bump cut into talks with the owner several times an hour.
 
 - Handshake (a `restart requested` line): from then the Lead
@@ -1106,7 +1141,7 @@ repo): a restart per bump cut into talks with the owner several times an hour.
   ПЕРЕЗАВАНТАЖЕННЯ (ОНОВЛЕННЯ ІНСТРУМЕНТІВ)», runs `dev-kit-sessions handoff go` right after it and ends the turn
   with no more text. The watcher moves it 30 seconds later as in step 3 of "Restart the Lead"; after the move
   step 4 there applies. A failed move falls back as step 5 there, and the watcher then restarts the Lead the plain
-  way above. Why: owner, 2026-11-26 (`plans/lead-early-clear.md` of the plugin repo): a resumed Lead kept the
+  way above. Why: owner, 2026-11-26 (`docs/features/lead-keeps-running.md` of the plugin repo): a resumed Lead kept the
   session prefixes a release had renamed; small fixes keep the conversation.
 - First prompt after the restart: `/dev-kit:project-lead restart: plugin update`. The Lead goes on where it
   stopped: it reads this SKILL.md whole, notes the new version (see
@@ -1188,12 +1223,14 @@ the check of "When the Lead starts"; the reasons: the docstring of rules-kit's `
 session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.
 
 - `retro due: retro`: the Lead runs `rules-kit start --project <root>` (it checks the docs gate and a running retro
-  itself; a `not started: <why>` line needs nothing more). It starts the background session `Retro: <repo folder>`.
+  itself; a `not started: <why>` line needs nothing more; near the weekly limit: "Wake-up", the `ЛІМІТ` line). It
+  starts the background session `Retro: <repo folder>`.
 - `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in "Acceptance and merge" with no «Approved design»
   check, then closes the session with `claude stop <id>` (its id from `claude agents --json` by its name);
   with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the retro
-  does not build itself) becomes a Manager started with no owner ask; so does each weak code spot it names. The Lead
-  shows the owner nothing about the retro unless he asks (Pult's «статус» lists what it did).
+  does not build itself) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the `ЛІМІТ`
+  line); so does each weak code spot it names. The Lead shows the owner nothing about the retro unless he asks
+  (Pult's «статус» lists what it did).
 - `retro due: critical`: a `dev-kit:coder` (sonnet) takes the critical item first, with the same approver, replay and
   spend cap as a retro fix (`rules-kit:retro`, step 4 and "Spend cap"); one that cannot leaves it a record. An item
   that is big (more than one file, or needs a check in a live session) gets a full Manager instead. A critical cause
@@ -1212,11 +1249,11 @@ session fixes, checks and reverts rules by itself and asks the owner nothing. No
   `status:` to `fixed`. Its items with `status: owner` (`dev-kit-docs items`) the Lead asks then as normal Lead questions of
   "Message templates"; on the answer it sets `fixed` or `rejected`.
 
-Why: owner, 2026-11-24 (`plans/retro-auto-rules-check.md` of the plugin repo, «Мінімізуй мою участь»): the retro
+Why: owner, 2026-11-24 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo, «Мінімізуй мою участь»): the retro
 asks the owner nothing; an approver agent and a replay on past sessions replace his yes, and every action is a
 passive list in Pult. The weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
 The Lead starts and closes the retro, no weekly retro session, questions and the 3-day report: owner, 2026-11-29
-(`plans/weekly-retro-owner.md` of the plugin repo): an old retro session nobody closed hung.
+(`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): an old retro session nobody closed hung.
 
 ## Spend statistics
 
@@ -1241,7 +1278,7 @@ each credit's sum left and expiry date, and each API key's spend over 30 days. W
 яку відкрив помічник», «Готово» / «Не вийшло»). «Готово»: the Lead sends the same helper `continue tab <id>` by
 `SendMessage` (a new helper with that brief if that fails). «Не вийшло» or no answer by the Lead's next start: a new
 helper gets `close tab <id>`, and the Lead skips the check until its next start. `chrome unavailable`: the Lead skips and tries at its next start,
-with no question to the owner. Why: owner, 2026-11-29 (`plans/credit-helper.md`): the Lead closed a sign-in page,
+with no question to the owner. Why: owner, 2026-11-29 (`docs/features/log-and-reconcile-api-spend.md`): the Lead closed a sign-in page,
 gathered the numbers itself and clicked natively.
 With the numbers the Lead reconciles the Console against the local spend log, per key: `spend-kit-api reconcile --days 30
 --console "<key name>=<USD>"`, one `--console` per key the Cost page lists. A key marked `gap`, `not logged` or

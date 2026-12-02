@@ -461,7 +461,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.run_watch(1)
         self.assertEqual(1, len(self.wakes()), "without the marker the same lead is pinged")
 
-    # ---- the move ask (plans/limit-spend.md, points 10 and 11) ----
+    # ---- the move ask (docs/features/catch-wasted-work.md) ----
 
     def sessions_py(self, *words):
         subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project",
@@ -690,7 +690,7 @@ class WatchServersWakeTest(unittest.TestCase):
 
     # protects: Rule
     def test_fast_weekly_pace_with_open_tasks_gets_no_phone_push(self):
-        """The weekly limit forecast push was removed (owner, 2026-11-25, plans/drop-forecast-push.md)."""
+        """The weekly limit forecast push was removed (owner, 2026-11-25, docs/features/wind-down-at-weekly-limit.md)."""
         self.usage_log([(3, 40), (1, 50)])  # 5 %/h: runs out in about 9 hours, days before the reset
         self.registry_task()
         self.agents(pult=True)

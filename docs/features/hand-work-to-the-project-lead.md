@@ -10,6 +10,16 @@ the task sessions, merges their work and tells you the result. You are the CEO a
 ### Roles
 The Lead is one session per project. It starts task sessions (Managers), each in its own worktree, merges their
 finished work into main and tells you the result. It does no task work itself.
+Sessions are titled «L: <project>» (the Lead), «M: <task>» (a Manager), «Discuss: <topic>», «Retro: <project>» and
+«Docs: <project>»; in chat the roles are written «Lead» and «Manager», and a subagent is a «помічник».
+Why: owner, 2026-11-25: «керівник» and «менеджер» read as the same thing («дійсно неймінг кривий»); he picked English
+role words with their first letter as the title prefix.
+Every Manager shows in the Claude app (phone and desktop) with no phone push, and you may write in its chat: it
+follows your words as an instruction for its task and passes them on to its Lead at once.
+Why: owner «+», 2026-11-24 («Discuss:» on seeing task sessions): he did not see a project's task sessions and wants
+every one, with no push noise.
+Data work (labelling, sorting, counting) in a task you handed to a session is done by agents, never handed back to
+you; a product choice still comes to you. Why: owner, 2026-11-24: «Які нафіг 60?! Мені зайнятись нічим?!».
 How the Lead writes to you (the question window, session states, pushes): [The Lead's messages to the owner](lead-messages-to-the-owner.md).
 How the Lead stays alive (wakes, restarts, fresh sessions): [The Lead keeps running](lead-keeps-running.md).
 
@@ -39,6 +49,8 @@ You can ask Pult for work in a project (a plugin change belongs to ClaudeDevKit)
 that project's Lead and says in one line that it passed them on. The Lead sorts the task as above and its line starts
 «Від Pult:». Only a new task goes this way on its own: an answer or a «так» you give Pult reaches a Lead only when you ask Pult to
 pass it; else you give it in the Lead's chat. With the Lead down, Pult says so and offers to start a session as before.
+Why: owner, 2026-11-27: «Чому пульт не спілкується з тобой напряму?»; he copied a request from Pult into the Lead's chat
+by hand. The message comes from a one-shot sender, so its name does not prove Pult sent it: it only starts triage.
 
 ### A discussion ends in the feature file
 In a «Discuss:» session you settle the meaning and the mockup with one agent, and the feature file
@@ -54,7 +66,10 @@ so a change you need during a talk there lands at once, with that talk's context
 plugin backlog and the ClaudeDevKit Lead. Before the change lands, the repo checks pass and an independent helper reviews
 it; the ClaudeDevKit Lead does not check it afterwards. A part that needs a dev-kit change still goes to the plugin
 backlog. dev-kit, pult, rules-kit and spend-kit stay with the ClaudeDevKit Lead
-(owner «так», 2026-11-26, «Discuss:» on direct kit edits; details: [plans/kit-direct-edits.md](../../plans/kit-direct-edits.md)).
+(owner «так», 2026-11-26, «Discuss:» on direct kit edits).
+Why: owner, 2026-11-26: «в обговорення тих проектів я часто потребую апдейта відразу, а сесії починають спілкуватись одна
+з іншой фактично втрачаючи контекст нашой розмови». The helper's review is enough: he chose it over a check by the
+ClaudeDevKit Lead.
 
 ### A Manager asks only the Lead
 A Manager never asks you in its own chat; it asks the Lead. Every Manager shows in the Claude app with no push, and you may
@@ -63,7 +78,8 @@ or a later Lead instruction names one (sessions, not its own subagents). Only th
 freely; none of them messages a session you started yourself on its own. When you ask any session (Pult, a Manager, a
 retro or docs session, one you started) to write to another, it does, and its message opens «На прохання власника».
 Nothing blocks the tool: it is a rule of the skills.
-Why: owner, 2026-11-21 (his «так»): only leads and discussion sessions message other sessions freely.
+Why: owner, 2026-11-21 (his «так»): only leads and discussion sessions message other sessions freely. On your ask:
+owner, 2026-11-29: «Абсолютно всі типи сесій повинні вміти писати іншим сесіям якщо це прошу я».
 
 ### No permission prompts in any session
 Every session a project starts, the Lead included, runs with no permission prompts, so a message between two
@@ -78,6 +94,8 @@ start by hand from the app keeps your own mode. ClaudeDevKit's own bans are the 
 Why: owner, 2026-11-20 and 2026-11-21: a question between two projects' sessions in different modes was held for
 approval and never delivered ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A message between sessions
 in different permission modes may be held"); one mode for all removes the hold, and the hard bans are what keeps it safe.
+Why master: owner, 2026-11-27: «зроби, щоб dev-kit-bans add-approved і start-session.ps1 працювали з гілкою master
+(MyPC, Job)». Not the branch the main checkout is on (it may be a work branch) and not `origin/HEAD` (wrong in MyPC).
 
 ### No two sessions on the same task
 Before a task starts, the Lead (and any session through the manager skill) checks that no other live session of
@@ -118,3 +136,8 @@ pagefile was fixed instead (48 GB initial, 64 GB max).
 - `plugins/pult/scripts/send-to-lead.ps1`
 - `plugins/pult/scripts/send-lib.ps1`
 - `tools/tests/test_watch_servers_handoff.py`
+
+## Open
+- [ ] Check a real relay from Pult to a Lead (`ДОРУЧЕННЯ`), not tested live.
+- [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and the Pult hub (not tested
+  live).
