@@ -9,20 +9,29 @@ About 50 finished plans stay in plans/, and about a hundred references (skills, 
 sessions.py, features) point at them.
 
 Work: for each finished plan, move its Why into the feature it belongs to and rewrite every reference to point
-there; move the two open points of plans/limit-spend.md (around lines 210-215) into the Open list of the feature
+there; move the two open points of limit-spend (around lines 210-215) into the Open list of the feature
 catch-wasted-work; then delete the finished plans. Keep plans still in progress (check each status) and this file.
 
 Success criterion: plans/ holds only work in progress; a grep over the repo finds no reference to a deleted plan;
 lint, docs check and unit tests pass; the docs item's status is fixed.
 
-## Paused 2026-11-29 (weekly limit, resumes Wed 16:00)
+## Result (2026-12-02)
 
-Where it stopped: a sonnet coder was in step 2 - adding each finished plan's Why into features (lead-messages-to-the-owner was next) and rewriting references; edits so far are in the WIP commit (features, claude-facts.md, manager and project-lead skills, .claude/dev-kit.md). No plan file deleted yet; the classification table was not saved.
+- Every finished plan's reason is in its feature; references rewritten (pointers only, no rule changed); 55 plan files deleted.
+  Kept: logging-and-wakes (point 5 not built) and this file. weekly-retro-owner is built (3e2465a), so it went too.
+- Open points of limit-spend: the Pult move is in Open of catch-wasted-work; the investigator point is already decided in
+  the owner's global rules (2026-11-29), so it is not listed.
+- Not done: the owner's global `CLAUDE.md` still names plans/role-names.md; its home is now
+  `docs/features/hand-work-to-the-project-lead.md`, "Roles". No version bump: pointers and comments only.
+- Stale, not touched: `tools/tests/test_retro.py` about line 1247 docstring (critical line starts a retro out of turn).
 
-To continue:
-1. Classify plans/*.md: keep "started"/"discussion"/not-yet-built plans and any whose origin/c/<name> branch has commits not in main; the rest are finished.
-2. Review the WIP diff, then finish moving Why into features and rewriting every reference to a finished plan.
-3. Move the two open points of plans/limit-spend.md (lines ~210-215) into the Open list of catch-wasted-work (check whether the WIP already did).
-4. git rm finished plans; grep for their names finds nothing; lint, unit tests, docs check pass; set the docs item status to fixed.
+Items found in the deleted plans and not in any feature's Open (git keeps the plans; not checked against BACKLOG):
+- Defects: a Lead move cut after `/clear` may leave an empty-context Lead with the marker kept; an errored but delivered send
+  may reach the Lead twice; `test_clear_turn_that_does_not_end_in_time...` may be flaky under load; a `.cmd` written by a
+  shell command is neither guarded nor recorded; `restart-leads.ps1 -Ask` does not ask a busy Lead for an extension-only
+  change; `fixes.py` assumes `main`.
+- Not tested live: credit helper sign-in cycle, the owner's look at the app list, a PC reboot heal, a limit stop, a real Pult
+  relay, message delivery to a default-mode owner session or the hub, the Prishch screen-review replay, the move's turn under 60 min.
+- For the owner later: the all-projects report's 7-day default.
 
-Spend: ~1% of the weekly limit, estimate; API: 0 USD
+Spend: ~1.3% of the weekly limit, estimate; API: 0 USD
