@@ -131,6 +131,8 @@ class WatchServersWakeTest(unittest.TestCase):
         (self.bin / "wake.cmd").write_text(f'@"{sys.executable}" "%~dp0fake_wake.py" %*\r\n', encoding="ascii")
         self.pult = self.tmp / "pult"
         (self.pult / "logs").mkdir(parents=True)
+        self.wake_state()
+        self.sizes(LEAD_SID, 1000)
         self.lead_transcript = self.projects / f"{LEAD_SID}.jsonl"
         self.pult_transcript = self.projects / f"{PULT_SID}.jsonl"
         for f in (self.lead_transcript, self.pult_transcript):
@@ -182,7 +184,14 @@ class WatchServersWakeTest(unittest.TestCase):
         (self.pult / "lead-versions.json").write_text(json.dumps(
             {LEAD: {"pid": os.getpid(), "started": self.started, "version": version, "ext": {}}}), encoding="utf-8")
 
+    def sizes(self, sid, tokens):
+        """What the fake `sessions.py size` prints: the lead and the task session at 1000 tokens, `sid` at `tokens`."""
+        rows = {LEAD_SID: 1000, TASK: 1000, sid: tokens}
+        (self.bin / "size.txt").write_text("".join(f"{k} | {v} | 1000000 | m\n" for k, v in rows.items()), encoding="utf-8")
+
     def wake_state(self, **state):
+        # The lead and the task session have grown past their move baseline unless a test says otherwise (Test-MoveGrown).
+        state.setdefault("MoveBase", {LEAD_SID: -1e6, TASK: -1e6})
         (self.pult / "wake-state.json").write_text(json.dumps(state), encoding="utf-8")
 
     def wake_plan(self, deliver):
@@ -486,8 +495,9 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(LEAD, self.to(wakes[0]))
         line = self.message(wakes[0]).split("\n")[1]
         self.assertTrue(line.startswith("MOVE idle: you have been idle 50 min and your cache expires at 60."), line)
-        self.assertIn("dev-kit-sessions handoff save --file <its file name> --go", line)
-        self.assertIn('dev-kit-sessions handoff refuse --reason "<that reason>"', line)
+        project = f'--project "{self.project}"'  # never the cwd: a lead in its handoffs folder missed the marker
+        self.assertIn(f"dev-kit-sessions handoff save {project} --file <its file name> --go", line)
+        self.assertIn(f'dev-kit-sessions handoff refuse {project} --reason "<that reason>"', line)
         self.assertNotIn("--session", line, "a lead has the project's own marker")
         self.assertTrue(any(re.match(rf"WAKE {LEAD} \S+ cause=move kinds=move$", entry) for entry in log), log)
         self.assertFalse([entry for entry in log if "cause=ping" in entry], log)
@@ -598,14 +608,36 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(1, len(wakes), log)
         self.assertEqual("C: task", self.to(wakes[0]))
         line = self.message(wakes[0]).split("\n")[1]
-        self.assertIn(f"dev-kit-sessions handoff save --session {TASK} --file <its file name> --go", line)
-        self.assertIn(f'dev-kit-sessions handoff refuse --session {TASK} --reason "<that reason>"', line)
+        project = f'--project "{self.project}"'
+        self.assertIn(f"dev-kit-sessions handoff save {project} --session {TASK} --file <its file name> --go", line)
+        self.assertIn(f'dev-kit-sessions handoff refuse {project} --session {TASK} --reason "<that reason>"', line)
         self.assertEqual(1, len(self.move_asked(log)), log)
         self.assertRegex(self.move_asked(log)[0], r"^MOVE-ASKED C: task 22222222 idle 5[12] min$")
         self.assertTrue(any(re.match(r"WAKE C: task \S+ cause=move kinds=move$", entry) for entry in log), log)
         self.assertTrue(any(entry.startswith("WAKE-TAKEN C: task ") for entry in log), log)
         self.run_watch(1)
         self.assertEqual(1, len(self.wakes()), "not asked again in the same idle period")
+
+    # protects: Bug
+    def test_session_is_asked_to_move_only_after_its_context_grew_50k_over_its_baseline(self):
+        # L: Prishch, 2026-11-30: a fresh lead (about 120k tokens) was asked to move every 2 hours with nothing new in its
+        # context. The baseline is the first size seen idle after a start or move; the ask needs 50k tokens over it.
+        for case, base, tokens, asked in (("no baseline yet: this size becomes it", None, 120000, False),
+                                          ("grew 49k", 120000, 169000, False),
+                                          ("grew 50k", 120000, 170000, True)):
+            with self.subTest(case):
+                self.reset_wakes()
+                self.wake_state(PultNote=True, MoveBase={} if base is None else {LEAD_SID: base})
+                self.agents(lead="idle", task="idle")
+                self.registry_task()
+                self.sizes(LEAD_SID, tokens)
+                self.age_transcript(55)
+                log = self.run_watch(1)
+                self.assertEqual(1 if asked else 0, len(self.move_asked(log)), log)
+                state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
+                self.assertEqual(base if base is not None else tokens, state["MoveBase"][LEAD_SID], case)
+                if base is None:
+                    self.assertIn(f"MOVE-BASE {LEAD} {LEAD_SID} {tokens}", log)
 
     # protects: Edge
     def test_registry_session_that_shares_its_name_is_not_asked_to_move(self):
