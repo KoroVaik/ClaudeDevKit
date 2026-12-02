@@ -1,6 +1,6 @@
 # Logging into one queryable store (discussion)
 
-Status: discussion with the owner in «Discuss: Логування в базу».
+Status: agreed (2026-12-02), not built.
 
 ## Owner's words
 
@@ -37,7 +37,7 @@ The owner says «так» to a short plan: what data goes into the store, who wr
 ## Owner's approval
 
 Agreed in this talk (owner, 2026-12-02: «Так...», «Так обом», «Окей», quoted above). Feature: docs/features/ask-one-store-of-records.md.
-His «так» to the short plan: (not yet).
+Owner, 2026-12-02: «Так» to the short plan «Одна база записів» and to closing the talk.
 
 1. The store. One SQLite file (WAL, busy_timeout 5 s) under `~/.claude`, one for all projects, outside any repository. Python `sqlite3` from the standard library; no server, no new screen. The builder picks the plugin and the command name (dev-kit is the natural home: every project enables it).
 2. Filling. An importer reads the existing files by stored offset, with no change to their writers: servers.log and .old, usage-log, weekly, experiments, api-calls (both paths, dedupe by request_id), spend-kit session files, sessions.json of every project, refusals, rules-kit done.jsonl, jobs timelines, transcripts including subagents (one row per assistant message deduped by message id, one per tool call). First run takes all history there is. It runs at the start of every query (about 0.24 s measured) and in the watchdog's rounds, so a rotation or a deletion loses nothing; on a rotated log it reads the rest of `.old` first. One importer at a time (the O_EXCL lock pattern of `spend_dir.py:56-85`). An import failure never breaks the watchdog round; it is shown in the query's answer.
