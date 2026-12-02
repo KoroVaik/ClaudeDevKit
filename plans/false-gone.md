@@ -1,6 +1,8 @@
 # False `gone` for a moved Manager
 
-Status: not started (2026-12-02); waits for c/finished-plans to merge, it edits sessions.py and watch-servers.ps1 too.
+Status: code built (2026-12-02), ready to merge; the rule edit (a)/(b) below waits for the owner.
+
+Spend: <0.1% of the weekly limit, estimate; API: 0 USD.
 
 ## Task
 

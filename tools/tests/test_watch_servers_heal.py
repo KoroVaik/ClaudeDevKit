@@ -126,6 +126,21 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.assertLess(took, 60)
         self.assertFalse(pid_alive(int((self.bin / "respawn_pid").read_text())))
 
+    # protects: Bug
+    def test_moved_task_listed_live_under_its_other_id_is_not_respawned(self):
+        # A closed entry under the registry id and a live one under the job's other id: the session runs.
+        self.task_closed()
+        other = "33333333-aaaa-bbbb-cccc-000000000003"
+        job = self.tmp / "jobs" / "33333333"
+        job.mkdir(parents=True)
+        (job / "state.json").write_text(json.dumps({"sessionId": other, "resumeSessionId": TASK_SID}), encoding="utf-8")
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        listed.append({"pid": os.getpid(), "kind": "background", "name": TASK, "sessionId": other, "id": "33333333",
+                       "state": "blocked", "status": "idle"})
+        (self.bin / "agents.json").write_text(json.dumps(listed), encoding="utf-8")
+        log, _ = self.run_rounds(2)
+        self.assertFalse([l for l in log if " HEAL-TASK " in l], log)
+
     def test_task_respawn_in_time_is_not_a_failure(self):
         self.task_closed()
         log, _ = self.run_rounds(2)
