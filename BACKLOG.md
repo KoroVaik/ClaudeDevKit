@@ -29,3 +29,10 @@ What: every retro decision (a "no, the rule is not to blame" too) becomes a loca
 Why: owner, 2026-11-21: reuse of experience between projects; today each project's retro starts from its own items only.
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
+
+## «Discuss:» talk: one question per message, most critical first
+
+What: in a «Discuss:» talk the agent asks ONE question per message, the most critical first (the answer often settles the next one, which then is not asked), and only what the owner's words and the sources do not settle. It replaces "at most 3 numbered questions per round" in `plugins/dev-kit/skills/discovery-round/SKILL.md` step 4 (lines 92-93) and "then ask the next numbered questions" (lines 8-10).
+Why: owner, 2026-12-03 (Job, «Discuss: learning talk»): 11 numbered questions in rounds of three; the owner's idea about projects removed one question by itself. His words: «Питай по одном питанню в порядку критичності. Часто відповідь на одне питання вирішить наступне і треба його задавати буде», «І досить потоку питань їх уже десяток», «ану менше тексту!», «Сам вирішуй, не плутай мене. Ти з контексту бачиш що погоджено а що викликає питання». The idea was agreed by him («Так»); the exact wording is not.
+Cheapest test: run one «Discuss:» talk under the new rule and count the questions asked against the ones the answers left unsettled.
+Not yet agreed (hypothesis from a reviewer, `dev-kit:project-lead` "Short plan", around line 620): a point the owner did not answer goes into no plan item, and the plan is not shown while one waits. Case: in the same talk the session showed the closing plan with two unanswered points inside, and the owner answered «Ні!!!!!!».
