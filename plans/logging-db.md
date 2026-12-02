@@ -46,5 +46,20 @@ His «так» to the short plan: (not yet).
 7. Gaps. A session that cannot answer from the store adds one BACKLOG.md entry of ClaudeDevKit at once (asked what, missing what); from another project through the rule for plugin entries (`dev-kit:manager`, "A change to the plugins themselves").
 8. Keeping. Rows are never deleted; a weekly copy on this PC (SQLite backup API), the last 4 copies kept. The files it reads keep their own limits.
 
-Order: 1-3 with 5, then 4, then 6-7, then 8. Size: large.
+9. Spend data beyond point 3 that a helper's sweep of 2,500 transcripts found (owner agreed to all spend data except texts; 2026-12-02):
+   - Message row: also `perTurnEffort`, `promptCacheRequested`, `entrypoint`, `sessionKind`, `isSidechain`, `agentId`, `message.diagnostics.cache_miss_reason {type, cache_missed_input_tokens}`, `input_transformations` type.
+   - What started a turn: user rows' `origin.kind` / `turnOrigin`, `wakeupSource`, `scheduledTaskId`, `clientPlatform` (no text).
+   - `system` records: `compact_boundary.compactMetadata` (trigger, pre / post tokens, duration), `api_error`, `model_refusal_fallback`, `turn_duration`; assistant rows with `isApiErrorMessage` and `quotaLimits`; `stop_reason=refusal`.
+   - Helper launches: `projects/**/subagents/*.meta.json` (agentType, toolUseId, model, effort, depth), so a helper's cost ties to the call that launched it. `derived-from` (parent session), `custom-title`, `agent-name`, `bridge-session`.
+   - Size in characters, no text: tool results; context attachments by file or name (instructions, nested_memory, skill_listing, hook_additional_context, mcp_instructions_delta, agent_listing_delta): what the rules and skills cost to load, an estimate.
+   - Tool result totals (`totalTokens`, `totalDurationMs`, `totalToolUseCount`, `resolvedModel`), `toolDenialKind`, `toolInputInvalid`.
+   - `cost-state` (per process; a cross-check, not the total: it covers 773 of 889 sessions and differs from the row sums both ways, reason not found), `api-request.querySource`.
+   - Jobs: `~/.claude/daemon.log` (spawned / settled / killed), `jobs/*/state.json` (createdAt, template, respawnFlags, cliVersion; overwritten in place).
+   - Live, new lines: each one-shot Pult send (`plugins/pult/scripts/send-lib.ps1:26-28` runs with `--no-session-persistence` and deletes `out.json` on the next send): its usage and cost; the plan or BACKLOG id and a reason code of every started session in `sessions.json` (today free text only).
+   - Key-paid API: compute the price (`cost_usd` is null in every row; `plugins/spend-kit/api-prices.json`), import `~/.claude/spend-kit/credits.md` (Console vs log: 144.22 vs 62.23 USD on 2026-11-29, so part of one key's spend is not in the log).
+   - History before the transcripts: `~/.tokentracker/tracker/queue.jsonl` and `project.queue.jsonl` (half-hour totals per project since 2026-09-05, cumulative, the last row per key wins; another tool's file, read only), in its own table.
+   - Not worth it: `api-request-blob` / `-shape` (texts), `iterations`, `fallback_credit`, `service_tier` / `speed` / `inference_geo` (constant), `~/.claude.json` last-cost fields (overwritten).
+   - Known gap: the limit also moves with use outside this PC or headless runs with no transcript: 2026-11-27 02:40-03:45 UTC the week rose 8 points on local use that normally gives about 1.6; cause unknown.
+
+Order: 1-3 and 9 with 5, then 4, then 6-7, then 8. Size: large.
 Measured, not yet built: see «Checked facts».
