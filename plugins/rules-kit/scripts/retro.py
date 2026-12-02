@@ -148,7 +148,7 @@ whether the branch is merged it asks git itself. The other way, `start` and `due
 folder name>/docs.json` (`docs_started`, `docs_done`; env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`) as a file to
 start no retro session while a docs session may still run (`docs_may_run`).
 
-Due (owner, 2026-11-29, plans/weekly-retro-owner.md points 2, 3, 5, 6): nothing on a clock runs in a Lead, so the Pult
+Due (owner, 2026-11-29, docs/features/fix-agent-problems-in-the-retro.md): nothing on a clock runs in a Lead, so the Pult
 watcher runs `rules-kit due` and wakes the Lead with its lines; a Lead reads its flag file at its start, since a
 message to a stopped Lead is lost. For each known retro project (its state folder records a `root` that is a retro
 project; `--project`: only that one) it prints one line per reason (`--json`: a list of `{"project", "root",
@@ -302,9 +302,9 @@ whatever their `cwd` (the experiments belong to the plugins); a critical token l
 set besides the own set of its project. Its other kinds (`rework`, `model mismatch`, `duplicate work`) are routed by
 the `cwd` like the first four.
 
-A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11-29, point 3): `due` tells the Lead.
+A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11-29): `due` tells the Lead.
 
-Report (owner, 2026-11-29, point 6; it replaces the weekly retro session and its `rules-kit weekly`): `rules-kit report
+Report (owner, 2026-11-29, docs/features/catch-wasted-work.md; it replaces the weekly retro session and its `rules-kit weekly`): `rules-kit report
 --out PATH [--project DIR | --all] [--days N]` writes a Markdown file (2-4 column tables, no dash but ` - `) and prints
 its absolute path; the Lead offers it every DUE_DAYS days (`due`: `report`), Pult makes the `--all` one. Spend comes from
 `spend-kit stats --days N --compare --json` (`--project <repo folder>` unless `--all`). Main block: `# Ретро <repo
@@ -377,7 +377,7 @@ FIXES_PER_WEEK = fixes.FIXES_PER_WEEK  # the cap of landed fixes per set per wee
 REVIEW_HOURS = 20  # no retro is due while the last review is younger
 START_GUARD_HOURS = 6  # a retro started this recently and not reviewed since (`done`) still runs: no second start
 # A retro run costs a Sonnet session and an Opus approver; fewer new lines than this rarely show a cause that repeats,
-# so they wait for more (build choice, plans/weekly-retro-owner.md, «Name the script and the "enough" threshold»).
+# so they wait for more (build choice).
 RETRO_ENOUGH = 5
 DUE_DAYS = 3  # the report offer and the `signals` run are due again after this many days (the owner's «every 3 days»)
 DUE_FOLDER = "due"  # in the retro folder: the due flag file of each project (see the module doc, "Due")

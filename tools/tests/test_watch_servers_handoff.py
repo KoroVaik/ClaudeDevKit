@@ -137,7 +137,7 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
 
     # protects: Flow
     def test_saved_handoff_of_a_quiet_lead_moves_it_within_the_same_session(self):
-        # No new session, so no phone push (plans/push-noise.md); start-servers.ps1 does the /clear move.
+        # No new session, so no phone push (docs/features/lead-keeps-running.md); start-servers.ps1 does the /clear move.
         self.start_output = "Resumed lead: {name}"
         (self.tmp / "pult").mkdir(exist_ok=True)
         (self.tmp / "pult" / "wake-state.json").write_text(

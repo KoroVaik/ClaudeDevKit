@@ -18,6 +18,9 @@ closed by Claude Code and not stopped on purpose, comes back too, after two chec
 limit of 3 tries an hour. A lead whose project has no hard-ban lines on main is not brought back: it is
 blocked, not broken. A try that hangs is cut after 5 minutes and counts as a failed try; then the watcher goes
 on with its other checks.
+Why: owner «так», 2026-11-23: a hung heal, handoff move or lead restart stalled the whole watcher loop. A task
+session found with no process stays `closed`, not `gone`, for 5 minutes so the watcher can bring it back. Why:
+owner «Так», 2026-11-25: after a PC reboot a fresh Lead ended two task sessions instead of letting them come back.
 
 ### A session stopped by the usage limit goes on after the reset
 A lead or task session that stopped on the 5-hour or weekly limit gets one short «go on» message from the
@@ -25,7 +28,7 @@ watcher about 3 minutes after the limit resets (at once when the reset time is u
 task with no message from you. A send the account still refuses counts no try and goes again 15 minutes later;
 a message not taken goes again, at most 3 sends per session, also when the session hits the limit again. The
 watcher gives up after those 3 sends or 12 hours after the reset with no luck. Its lead hears of the stop only
-on that give-up; then the lead's status shows `стоїть, скінчився ліміт`. Why: owner, 2026-11-23 (`plans/limit-resume.md`): sessions waited after the reset
+on that give-up; then the lead's status shows `стоїть, скінчився ліміт`. Why: owner, 2026-11-23: sessions waited after the reset
 until he wrote to them.
 
 ### A lead on an old version is restarted when the update allows
@@ -41,8 +44,9 @@ update with it. An update that renames things moves the lead to a clean context 
 when it is quiet ([the Lead keeps running](lead-keeps-running.md), «The Lead moves itself to a fresh session»); a
 failed move, or no answer from the lead in 10 minutes, falls back to the plain restart. An update of the
 extension plugins web-kit and unity-kit restarts the lead under the same routine and critical release rules
-as dev-kit, by the marks in the plugin's own `releases.json`. Why: owner, 2026-11-23 (`plans/update-timing.md`): updates restarted the leads several times an hour,
-in the middle of talks.
+as dev-kit, by the marks in the plugin's own `releases.json`. Why: owner, 2026-11-23: updates restarted the leads several times an hour,
+in the middle of talks; he asked to tell critical updates apart and hold the rest for the next day, not in the middle
+of a talk.
 
 ### A lead past a third of its context moves to a fresh session
 A lead that saved its notes at a third of its context is stopped and resumed with an empty context in the same
@@ -50,6 +54,7 @@ session (no phone push), when it is quiet as for a release restart, or 30 second
 after your «перезапускай». If that resume fails, a fresh session of the same name loads the notes (one push). A
 failed move, or one that hangs and is cut after 10 minutes, is shown in Pult and pushed to your phone; the old
 lead comes back.
+Why: owner «так», 2026-11-23, to moving a long session at a third instead of half: «менше витрат на довгі сесії».
 
 ### Your own sessions are never touched
 The watcher never touches your own sessions, taken-over ones included.
@@ -66,6 +71,15 @@ one project, remove its row from the project list.
 ### The app shows each lead under its current name
 Each start of the leads sets every lead's title in the Claude app (desktop and phone) to its name, so a renamed
 lead («P: X» became «L: X») shows the new name; a title that is already right is left.
+Why: owner, 2026-11-26: «доречі назви лідів лишились старі досі»; the app keeps the title set at the first Remote
+Control connect, so a local rename does not reach it ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
+
+### Pult stays linked to dev-kit
+Pult is its own plugin, but its watcher and hub keep using dev-kit parts (the sessions registry, lead rules, events to
+leads); the "no plugin imports another's code" rule of rules-kit and spend-kit does not apply between them.
+Why: owner, 2026-11-24 («Discuss:» on separating Pult): a map of every link found no problem you see caused by
+the coupling; the cost is only that both plugins are released together. His real problem (not seeing task
+sessions) came from how dev-kit started them and was fixed there ([Hand work to the project lead](hand-work-to-the-project-lead.md), «Roles»).
 
 ## Acceptance criteria
 - Windows starts: each project's lead and the Pult server are running without you starting them.
@@ -98,3 +112,9 @@ lead («P: X» became «L: X») shows the new name; a title that is already righ
 - `tools/tests/test_limit_notices.py`
 - `tools/tests/test_watch_servers_wake.py`
 
+## Open
+- [ ] Defect: `restart-leads.ps1 -Ask` does not ask a busy Lead for an extension-only change;
+  `plugins/pult/scripts/restart-leads.ps1`.
+- [ ] Check a real PC reboot: the watcher brings the task sessions back (not tested live).
+- [ ] Check a real limit stop: the stopped session goes on by itself after the reset (not tested live).
+- [ ] The owner's one look at the session list of the Claude desktop app: the Lead names (`L: <project>`).

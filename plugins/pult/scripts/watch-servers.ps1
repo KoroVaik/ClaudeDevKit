@@ -69,7 +69,7 @@
 #   V, the installed dev-kit version (the lead's handshake only echoes the version of the `restart requested` line),
 #   whichever plugin changed; a busy lead also restarts when `restart status` says `ready V <seconds>` with
 #   less than 10 minutes (how: ready; a ready mark older or for another version is cleared: READY-EXPIRED).
-#   Stale in any plugin (owner's rules, plans/update-timing.md): each release is marked critical or routine in the
+#   Stale in any plugin (owner's rules, docs/features/start-leads-at-logon-and-heal-them.md): each release is marked critical or routine in the
 #   plugin's own releases.json (<DevKitDir>\releases.json, plugins\<name>\releases.json; the agent that bumps the
 #   version adds it; missing counts as routine). Per lead, pid and installed versions the watcher asks, for each
 #   changed plugin, `sessions.py release --from <started version> --to <installed> --file <its releases.json>
@@ -95,7 +95,7 @@
 #     exits 7 on a request of -Ask) is restarted only when quiet.
 #   - A critical release of any plugin (rules-kit, spend-kit, web-kit, unity-kit too) is asked of a lead that is not
 #     quiet the same way; any restart takes the pending versions of every plugin with it.
-#   - Clean (owner's rule, plans/lead-early-clear.md): a pending release of any plugin marked `"clean": true` in its
+#   - Clean (owner's rule, docs/features/lead-keeps-running.md): a pending release of any plugin marked `"clean": true` in its
 #     releases.json (it renames or changes something a running lead holds in its context) makes the change clean.
 #     The timing stays by the kind above (routine: not on the staleSince day, then at the first quiet round; critical:
 #     the same day), but when the change is due the lead is never restarted directly: it is asked with `restart request
@@ -135,7 +135,7 @@
 #     that is live and busy (status busy or state working), whose transcript was last written $PingQuietMin or
 #     more minutes ago and that got no wake for as long, gets `$PingLine`. Not when a wake for it is pending: an
 #     event message wakes it anyway.
-#   - Move ask (plans/limit-spend.md, points 10 and 11): every other live session the watcher knows, except Pult (a
+#   - Move ask (docs/features/catch-wasted-work.md): every other live session the watcher knows, except Pult (a
 #     Remote Control server session, not a `--bg` job), is asked to move to a fresh context when it has been idle
 #     $MoveQuietMin (50) minutes, before its one-hour prompt cache expires. Targets: (a) a lead (version as above) that is
 #     live and idle with no non-owner task session of its registry busy (the opposite of the ping's condition: a lead
@@ -166,7 +166,7 @@
 #     $SizePushShare of its window or more gets one phone push (once per session id, wake-state.json):
 #     PUSH-SIZE; all the sessions that pass it in one round share one push. Every $SizeLogMin minutes the call takes `--wakes <StateDir>\size-state.json` and each session
 #     is logged: SIZE <name> <session id> <tokens> owner=N peer=N notify=N units=U.
-#   - Limit notices (docs/features/wind-down-at-weekly-limit.md, plans/limit-wind-down.md): when the usage log of the
+#   - Limit notices (docs/features/wind-down-at-weekly-limit.md): when the usage log of the
 #     status line (usage-log.jsonl in the folder of env DEV_KIT_USAGE_LOG, else ~\.claude\spend-kit) changed since the
 #     last look, or $LimitNoticeSec s passed since the last call (the `back` lines are time based), one
 #     `<SpendKitDir>\scripts\limit_notices.py notices --mark <StateDir>\limit-notices.json --log <usage log>` call
@@ -178,7 +178,7 @@
 #     <text>` line goes the same way, only to the leads kept under its key that are live now, and the key is removed:
 #     LIMIT-BACK <limit> leads=<names|none>. A key more than 8 days past its reset with no `back` line is dropped. A
 #     failing call is logged once as a WARN.
-#   - Retro due (plans/weekly-retro-owner.md): every $RetroDueSec s (900), while a lead of the list is live, one
+#   - Retro due (docs/features/fix-agent-problems-in-the-retro.md): every $RetroDueSec s (900), while a lead of the list is live, one
 #     `<RulesKitDir>\scripts\retro.py due --run-signals` call (stopped after $RetroDueWaitSec s, 120). Each `due | <project
 #     folder> | <project root> | <reason> | <detail>` line (reason retro, critical, report or question) whose root is the
 #     Path of a live lead (Get-NoticeLeads) becomes the event line `retro due: <reason> - <detail>` (kind retrodue) for it,
@@ -223,7 +223,7 @@
 #   each round (Invoke-HandoffCheck; not with -Once, not while the hold file or a full start runs, not while NO-BANS
 #   blocks that lead) reads `handoff status` for each live lead: none (the in-memory marks of that lead are dropped) or
 #   `saved <file> <s>` (seconds since the save) / `go <file> <s>` (seconds since `handoff go`). The move works like a
-#   release restart, with no question to the owner (plans/lead-self-move.md; Get-HandoffWhy):
+#   release restart, with no question to the owner (docs/features/lead-keeps-running.md; Get-HandoffWhy):
 #   - `saved`: moved silently when the lead is quiet as for a release restart (status idle, no busy task session,
 #     `sessions.py quiet` says quiet; Get-LeadActivity) and no message was sent to it for $HandoffWakeQuietSec s
 #     (wake-state.json LastWake: a just-sent message is not handled yet). Busy or just woken: it waits. Not quiet for
@@ -242,7 +242,7 @@
 #   entry of that name has a pid and no claude.exe process holds one of its ids (Get-SessionProcessIds,
 #   Get-JobSessionIds). Then `start-servers.ps1 -Only <name> -Handoff <file> -HandoffSessionId <session id>` (the id the
 #   list shows; start-servers.ps1 resumes by the job's own id) moves it
-#   without a new session, so no phone push (plans/push-noise.md): /clear, then a resume with the handoff prompt; on
+#   without a new session, so no phone push (docs/features/lead-keeps-running.md): /clear, then a resume with the handoff prompt; on
 #   any failure it logs HANDOFF-FALLBACK <name> <reason> and starts a fresh lead (one push; see start-servers.ps1). No
 #   session id: HANDOFF-FALLBACK <name> no session id, and the fresh start at once. `Resumed lead: <name>` (moved) or
 #   `Started lead: <name>` (fresh): `handoff clear`, LastWake of the lead set to now, the `handoff requested` lines of
@@ -361,7 +361,7 @@ $WakeMinDevKit = '0.1.78'  # a lead that started on this dev-kit or later keeps 
 $NoBansRetryMin = 10       # a lead blocked by missing hard bans is looked at again after this
 $WakeMode = 'bypassPermissions' # the one permission mode of every session of the plugin (the sender's too)
 # The Pult hub's own session runs in auto mode, whatever the server's --permission-mode, and holds (never takes) a
-# message from a bypassPermissions sender; one from a default-mode sender it takes (seen 2026-11-23, plans/wake-check.md).
+# message from a bypassPermissions sender; one from a default-mode sender it takes (seen 2026-11-23, plugins/dev-kit/claude-facts.md).
 $PultWakeMode = 'default'
 $WakeMaxTries = 3         # sends of one message before the phone fallback
 $WakeWaitSec = 60          # a one-shot sender still running after this is stopped
@@ -378,7 +378,7 @@ $PingLine = 'PING keep-warm: run dev-kit-sessions fill for your Manager sessions
 # A session idle this long is asked to move to a fresh context before its one-hour prompt cache expires (plugins/dev-kit/
 # claude-facts.md, "A main session's prompt cache lives about one hour"). The ask starts at 50-51 minutes (the round is
 # 60 s plus its work); the session's handoff turn must start before the 60. Lower this when real moves do not start
-# their handoff turn before 60 minutes (plans/limit-spend.md; not measured yet). {S}: ` --project "<project folder>"`
+# their handoff turn before 60 minutes (not measured yet). {S}: ` --project "<project folder>"`
 # (the lead's folder, a registry session's worktree; a session that runs the command from its handoffs folder would
 # leave the marker where the watcher never looks, L: Zhratva 2026-11-30), plus ` --session <id>` for a registry session.
 $MoveQuietMin = 50

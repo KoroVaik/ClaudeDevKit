@@ -33,7 +33,7 @@ A PowerShell tool call that runs a plugin `bin` command (`dev-kit-app`, `dev-kit
 and the other extensionless files in `plugins/*/bin`) is refused with "run it in the Bash tool" ([Claude facts](../../plugins/dev-kit/claude-facts.md),
 "Plugin `bin` commands run only in the Bash tool"). Windows cannot run such a file and opens its «Pick an app» window
 instead, and `2>$null` hides the error from the agent. A name in quoted text or as an argument (a commit message, a path
-to read) passes. Why: owner, 2026-11-26 (`plans/pick-an-app.md`): «у мене постійно це вилазить, чому?»; L: Prishch ran
+to read) passes. Why: owner, 2026-11-26: «у мене постійно це вилазить, чому?»; L: Prishch ran
 `dev-kit-app stop` in PowerShell during a merge clean-up. The other three checks stay on the Bash tool only.
 
 ### What passes

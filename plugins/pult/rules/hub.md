@@ -33,7 +33,7 @@ Read only. Sources, per project:
   line per action (fixed, reverted, parked, expired...). Show them in one short block «Ретро змінило», in plain
   words, with no question; nothing printed: show nothing. The owner's «поверни <що>» about one of them: Pult finds
   its key in that list and runs `python -X utf8 {RULESKIT}/bin/rules-kit revert-request <key>` (the next retro of
-  its project reverts it), and says so in one line. Why: owner, 2026-11-24 (`plans/retro-auto-rules-check.md` of
+  its project reverts it), and says so in one line. Why: owner, 2026-11-24 (`docs/features/fix-agent-problems-in-the-retro.md` of
   the dev-kit repo): the retro asks him nothing, everything it did is a passive list here. A line with the action
   `out-of-turn retro` (written by older versions only; no retro runs out of turn now) is shown in the same block. The
   owner's ask for a retro report over all projects («покажи ретро», «звіт за N днів»): Pult writes it with
@@ -246,7 +246,7 @@ ClaudeDevKit), Pult passes it to that project's lead, with no yes asked:
 Only a new request is passed. The owner's answer to a project's open question, or his yes to anything, is not
 passed this way unprompted: Pult tells him to give it in that lead's chat, or passes it when he asks (below). When the
 project is unclear, Pult asks the owner which one. Pult sends no other message to a lead on its own.
-Why: owner, 2026-11-27 (`plans/pult-relay.md` of the plugin repo): «Чому пульт не спілкується з тобой напряму?»; he
+Why: owner, 2026-11-27 (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo): «Чому пульт не спілкується з тобой напряму?»; he
 had to copy a request from Pult into the lead's chat by hand.
 
 ## A message on the owner's ask

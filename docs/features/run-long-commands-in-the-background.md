@@ -9,6 +9,9 @@ it (Zhratva, 2026-11-05: a store repair ran in the foreground). Now a known long
 refused before it runs, with the fix named, so the agent runs it again in the background.
 
 ## Rules
+Why: owner «+», 2026-11-23: an agent must not be able to take the chat with a long command. A hook in dev-kit, not
+the owner's own settings, so it reaches every project.
+
 ### Known long commands
 - A wait of 60 seconds or more: `sleep`, `Start-Sleep`, `timeout /t`. The waits of one command are added up, so
   `sleep 30; sleep 30` counts as 60.

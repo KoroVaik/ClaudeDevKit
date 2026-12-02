@@ -86,7 +86,7 @@ guess or open question of the same kind. Why: owner, 2026-11-24, ClaudeDevKit, �
 вичерпанні ліміту»: a question that made him restate his task got «якесь тупе питання ти задав»; owner,
 2026-11-25, Zhratva, «Discuss: Логіка з коментарів»: three numbered questions opened it, «ми обговрюєм!!!!!!!!!!
 нащо відразцу потік питань?!»; owner, 2026-11-24, «Discuss» on separating Pult: «Нашо відраду купу питань і
-рекомендацій, миж обговрбєм»; decision 2026-11-26 (`plans/lead-early-clear.md` of the plugin repo), replacing the
+рекомендацій, миж обговрбєм»; owner, 2026-11-26, replacing the
 open question of 2026-11-25: «ти маєш з контексту зрозуміть що я хочу, щоб я просто підтвердив».
 
 Every other reply: one line on what was recorded, then **at most 3 numbered questions** per round, numbering continuing

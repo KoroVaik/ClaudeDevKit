@@ -27,7 +27,7 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   "A task from the project lead"; a «Discuss:» session counts it as an owner message). The send is SendMessage; the Pult hub sends with its script (`hub.md`, "A message
   on the owner's ask"). A send to a session in another permission mode may be held for the owner's approval
   (`claude-facts.md`, "A message between sessions in different permission modes may be held"): say so in one line.
-  Why: owner, 2026-11-29 (the weekly retro session, `plans/weekly-report.md` of the plugin repo): «Абсолютно всі типи сесій
+  Why: owner, 2026-11-29 (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo): «Абсолютно всі типи сесій
   повинні вміти писати іншим сесіям якщо це прошу я».
 - One kind per message. A message that needs two kinds (a result and a question) is sent as two.
 - In an English project the same capital words are used: they are fixed markers, not chat text.

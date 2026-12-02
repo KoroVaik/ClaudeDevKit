@@ -32,14 +32,24 @@ When no session works any more (for example after the last one is merged), the m
 waits on and what is blocked. The Lead's proposal of the next task («Запустити нову сесію «M: ...»?» with its
 `Рекомендую:` line) is an ordinary open question that takes its turn in the window; you usually start a discussion
 yourself. The Lead writes the block again only when the state changed. While a session works, the message has neither.
-Why: owner, 2026-11-26 ([the plan](../../plans/lead-questions.md)): a later Lead message ended with a different
+Why: owner, 2026-11-26: a later Lead message ended with a different
 question and his «так» went to the wrong one («Я написав так на попереднє повідомлення. Тут вже хаос якийсь»); a question
-the Lead showed only in chat was lost when the Lead restarted, so every question is written to the queue first.
+the Lead showed only in chat was lost when the Lead restarted, so every question is written to the queue first. The
+window of 2 is his own proposal. A found answer: «краще нехай питання відкрите, а в пораді стосовно нього вказано що
+можна закрити по такій то причині»; «ті питання які закрились автоматично повинні мати лейбу щоб я не вчитувався в те що
+вже вирішено». Fewer messages: «так краще, бо статуси всерівно втрачаються в потоці спаму ліда». Urgent first: «так,
+критичні наверх».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
 one of the named one-line steps (a discussion start, a push test, a restart notice) or only the blocks.
 On free text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
+Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks. When Claude Code forces a
+reply and nothing changed since the Lead's last message, the reply is only «Без змін...». Why: owner, 2026-11-26:
+«чому лід спамить повтори?» (the same «Статуси сесій» block after every event). The «Стан проєкту» block: owner,
+2026-11-23: «Давай зробим так щоб керівник пропонував якусь задачу коли нічого вже не виконується». A session that waits on
+something other than the Lead or you shows as «чекає» with its reason and resume time, not «працює» (owner yes,
+2026-11-23).
 
 ### How a question and a state are written
 An urgent question is one where a session stands and cannot move without your answer; a session that asks and goes
@@ -87,6 +97,9 @@ When a check needs a push on your phone, the Lead writes one line: «Тест п
 its text starting with «Тест», and the Lead asks once: «Пуш «Тест N» надіслано. Прийшов? + або -». Nothing else stops
 during a test. With no answer in 10 minutes nobody asks about that push again; if the check is still needed, it
 starts over with a new push. Several pushes in one test come at least 3 seconds apart.
+Why: owner «так», 2026-11-24 («Discuss:» on push tests): on 2026-11-23 a readiness «+ або -» read as a result,
+steps came wrapped in status blocks and twice, he was asked at 19:47 about a push sent at 17:27, and a test push
+came while he was writing; «ти спамиш якусь фігню постійно».
 
 Known limits: the reader check covers only the Lead's questions, its own and those it relays from sessions, each once
 when first written in full; sessions that talk with you directly are not checked. It counts developer words (a

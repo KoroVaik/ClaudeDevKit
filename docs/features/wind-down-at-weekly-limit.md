@@ -2,8 +2,7 @@
 
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
-Status: built 2026-11-25. Plans: [plans/limit-wind-down.md](../../plans/limit-wind-down.md),
-[plans/limit-reserve-98.md](../../plans/limit-reserve-98.md) (the 98% reserve).
+Status: built 2026-11-25 (the 98% reserve the same day).
 
 ## Purpose
 When the weekly or the 5-hour usage limit is close, work stops at safe points chosen by each project lead,
@@ -50,7 +49,8 @@ when reports of its cut helpers arrive after the limit notice. (On 2026-11-24 th
 slept about a day after a 5-hour stop the watcher did not see.)
 
 ### No weekly forecast push to the owner
-Accepted product rule (owner «Прибирай», 2026-11-25, `plans/drop-forecast-push.md`): the owner's phone gets no
+Accepted product rule (owner «Прибирай», 2026-11-25, after a forecast push «Тижневий ліміт: витрачено 6%, за темпом
+скінчиться чт 23:43»: «Який сенс? Я маю ліміт і витрачаю його на задачі, яка різниця чи будуть задачі в паралелі йти чи по одній?»): the owner's phone gets no
 push that forecasts when the weekly limit runs out. The same work costs the same limit in parallel or one by one;
 the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that push.)
 

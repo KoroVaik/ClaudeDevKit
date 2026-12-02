@@ -1,7 +1,7 @@
 # Helpers for start-servers.ps1 (ASCII only; dot-source to test).
 
 # Project leads are named "L: <project>"; until the running ones are renamed they carry the old name "P: <project>"
-# (plans/role-names.md). The old name is found by these helpers only: a lead "L: X" counts as running when a session
+# (docs/features/hand-work-to-the-project-lead.md, "Roles"). The old name is found by these helpers only: a lead "L: X" counts as running when a session
 # named "P: X" runs, and its stopped "P: X" session is resumed and renamed (Get-LeadResumeEntry, Set-LeadStateName).
 # Drop the helpers' P: side once no session of the old name is left.
 

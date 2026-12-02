@@ -200,7 +200,7 @@ class StartServersHandoffTest(unittest.TestCase):
 
     # protects: Flow
     def test_handoff_with_a_session_id_clears_and_resumes_the_same_session(self):
-        # No new session, so no phone push (plans/push-noise.md).
+        # No new session, so no phone push (docs/features/lead-keeps-running.md).
         self.stopped_lead({})
         code, out = self.run_move()
         self.assertEqual(0, code, out)

@@ -24,7 +24,8 @@ stayed in dev-kit (no separate plugin); it did not run on sessions with no dev-k
 scans of 2026-11-19..21 named only dev-kit projects). Owner, 2026-11-24: it is now its own plugin, `rules-kit` (the
 plugin about rules; dev-kit, web-kit, unity-kit, pult, the owner's global rules and each project's own rules
 subscribe to it), reviewed from ClaudeDevKit, and the global rules are checked in the sessions of every project, those
-without a lead too.
+without a lead too: «Головне це максимальна автоматизація процесу, щоб юзер не звертав уваги на процес самоаналізу
+сесій»; «кожен плагін матиме свого перевіряльника доцільності його правил».
 
 ### Items are local files, one per cause, one folder per rule set
 Each finding becomes an item file in a local folder of the rule set it concerns (a plugin, your global rules or a
@@ -44,10 +45,16 @@ new lines), or a revert, a check or a second try of a fix waits, and the last re
 Lead starts a background session «Retro: <project>» that ends after it reports to the Lead. What is due is said by
 one script (`rules-kit due`, which the Pult watcher is to run and pass to the Lead) and kept in a flag file the Lead
 reads when it starts.
-Why: owner, 2026-11-29 (`plans/weekly-retro-owner.md`): each project runs its own retro when enough records piled
-up, not on a timer; its Lead starts and closes it. A cause in a rule of another project is a critical record told to
+Why: owner, 2026-11-29: each project runs its own retro when enough records piled
+up, not on a timer; its Lead starts and closes it, since an old retro session nobody closed hung. He chose to redesign
+the retro from the start, «щоб не розхльобувати існуючу кашу». A cause in a rule of another project is a critical record told to
 that project's Lead, never a retro started out of turn. A fix that failed twice becomes a question in the Lead's
-status.
+status, in its own section.
+
+Recorded too: a session without result, a code file fixed for bugs three times in a month (a weak code spot, no rule
+fix), and spend signs (the project's share or a helper's cost per run grew; the biggest consumer, for one saving tested
+with a two-variant experiment). Why: owner, 2026-11-29: records only collect; «всеодно всі ідеї будуть проходить
+повторне ревью потім».
 
 ### A fix needs a repeat
 A first sighting that is not urgent waits; a fix needs the same cause in a second session or on a second day (a
@@ -76,7 +83,7 @@ linked to that fix as a possible breakage.
 ### What you see
 Nothing is asked. Pult's «статус» shows what the retros did in the last 7 days (fixed, reverted, parked, expired) as
 a passive list. Your «поверни ...» to Pult or a lead reverts that change at the next retro run. Each run stops at
-2% of the weekly limit and leaves the rest for the next one. Why: owner, 2026-11-24 (`plans/retro-auto-rules-check.md`):
+2% of the weekly limit and leaves the rest for the next one. Why: owner, 2026-11-24 («Мінімізуй мою участь, я всеодно буду бездумно апрувать»):
 this replaces the weekly «розібрати N пунктів?» question of 2026-11-22.
 
 ### Token spend is counted in units and shown as ordinary items
@@ -126,3 +133,7 @@ Known limits: decision items that other projects' retros reuse are not built (`B
 - `tools/tests/test_hub_rules.py`
 - `tools/tests/test_subscriptions.py`
 - `tools/tests/test_parts.py`
+
+## Open
+- [ ] Defect: the post-change check assumes the `main` branch, else the current branch, so a `master` repo on a work
+  branch is read wrong; `plugins/rules-kit/scripts/fixes.py` (`main_branch`).
