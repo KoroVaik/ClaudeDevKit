@@ -48,8 +48,21 @@ def connect():
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA synchronous=NORMAL")
+    add_columns(conn)
     conn.executescript(SCHEMA.read_text(encoding="utf-8"))
     return conn
+
+
+def add_columns(conn):
+    """Add the columns schema.sql gained since this store was made: the store is kept forever, never rebuilt."""
+    with contextlib.closing(sqlite3.connect(":memory:")) as model:
+        model.executescript(SCHEMA.read_text(encoding="utf-8"))
+        for (table,) in model.execute("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").fetchall():
+            have = {row[1] for row in conn.execute(f'PRAGMA table_info("{table}")')}
+            for _, name, kind, notnull, default, _ in model.execute(f'PRAGMA table_info("{table}")').fetchall() if have else ():
+                if name not in have:
+                    rule = f" NOT NULL DEFAULT {default}" if notnull and default is not None else ""
+                    conn.execute(f'ALTER TABLE "{table}" ADD COLUMN "{name}" {kind}{rule}')
 
 
 def connect_read():

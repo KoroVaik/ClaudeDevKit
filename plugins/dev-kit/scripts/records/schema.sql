@@ -181,12 +181,21 @@ CREATE TABLE IF NOT EXISTS model_rates (      -- per model id seen in messages: 
   p_in REAL, p_out REAL, p_cr REAL, p_c5 REAL, p_c1 REAL,       -- list-price USD per token
   l_in REAL, l_out REAL, l_cr REAL, l_c5 REAL, l_c1 REAL,       -- the same above `above` prompt tokens (long-prompt prices)
   above INTEGER);                                               -- NULL: no long-prompt tier
-CREATE TABLE IF NOT EXISTS derive_state (     -- how far derive.py has looked (incremental problems)
+CREATE TABLE IF NOT EXISTS spend_rollup (     -- messages added up per day: what the spend_* views read, so they stay fast
+  day TEXT NOT NULL, project TEXT, session_id TEXT NOT NULL, file_id INTEGER NOT NULL,
+  helper_run INTEGER NOT NULL,                -- 1: messages of helpers (agent_id <> ''), 0: of the main session
+  helper TEXT, model TEXT, skill TEXT, runs INTEGER, messages INTEGER, tokens INTEGER, units REAL, usd REAL,
+  units_last REAL, usd_last REAL, priced INTEGER);
+CREATE INDEX IF NOT EXISTS spend_rollup_day ON spend_rollup(day);
+CREATE INDEX IF NOT EXISTS spend_rollup_session ON spend_rollup(session_id);
+CREATE TABLE IF NOT EXISTS derive_state (     -- how far derive.py has looked (incremental problems and rollup)
   name TEXT PRIMARY KEY, value TEXT);
 
 -- Indexes for the views (filters by project, tool, kind, day).
 CREATE INDEX IF NOT EXISTS messages_model ON messages(model);
 CREATE INDEX IF NOT EXISTS messages_project ON messages(project, ts);
+CREATE INDEX IF NOT EXISTS messages_day ON messages(substr(ts, 1, 10), dup, model);  -- the `day` of the views; covers derive's day counts
+CREATE INDEX IF NOT EXISTS tool_calls_day ON tool_calls(substr(ts, 1, 10));
 CREATE INDEX IF NOT EXISTS turns_ts ON turns(ts);
 CREATE INDEX IF NOT EXISTS tool_calls_tool ON tool_calls(tool, ts);
 CREATE INDEX IF NOT EXISTS system_records_kind ON system_records(kind, ts);

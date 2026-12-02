@@ -20,7 +20,8 @@ or the finding's label; check it against the text or the transcript.
   agent or section that does not exist, and wording that says more, less or other than the approved idea.
 - For a retro finding: read the session transcript lines it names (`~/.claude/projects/<project folder>/<id>.jsonl`,
   subagent files in `<id>/subagents/`), not only the scan line; counts and other sessions with the same problem come
-  from the store (`dev-kit-records sql`, `problems` and the views of `dev-kit-records schema`). Decide: noise (by design, an expected failure, an
+  from the store (`records.md` of the dev-kit plugin; `dev-kit-records sql` imports only into its own store, which is
+  allowed). Decide: noise (by design, an expected failure, an
   owner who was away), already fixed (with the `file:line` of the fix), or real; the cause kind (no rule, ignored
   rule with its `file:line`, one-off, code bug, rule of another set); and whether the proposed fix is the smallest
   one that removes the cause and also removes or merges something, so the rules do not grow.

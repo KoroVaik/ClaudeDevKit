@@ -1,8 +1,10 @@
-"""What the store derives from its own rows after an import: the per-model rates the views use and the new kinds of
-`problems` (plans/logging-db.md, point 12). Facts only: names and numbers, no texts.
+"""What the store derives from its own rows after an import: the per-model rates and the per-day spend rollup the views
+use, and the new kinds of `problems` (plans/logging-db.md, point 12). Facts only: names and numbers, no texts.
 
     fill_rates(conn)                 `model_rates`: what one token of each model id costs (units and list-price USD)
-    derive_problems(conn, advance)   INSERT OR IGNORE of the problem rows below; returns the number of rows added
+    fill_rollup(conn, since, ...)    `spend_rollup`: messages added up per day, project, session, helper, model, skill
+    derive_problems(conn, advance)   both of the above, then INSERT OR IGNORE of the problem rows below; returns the
+                                     number of problem rows added (the caller commits)
 
 Kinds and the rule of each (`place_kind` / `place`; every row has the project, session and helper id of its source row):
 - cold_cache (helper|session / helper type or session name): a message that wrote at least COLD_WRITE cache tokens, more
@@ -14,7 +16,9 @@ Kinds and the rule of each (`place_kind` / `place`; every row has the project, s
 - compaction (session / name): a compact_boundary record; detail: trigger, tokens before and after, duration.
 - api_error (api / '<error> <http status>'): an assistant row that is an API error message, or an api_error system record
   (these hold the retries: detail has attempt / maxRetries when the record has them).
-- model_refusal (model / model id): a model_refusal_fallback system record, or a message that stopped with `refusal`.
+- model_refusal (model / model id): a message of a real model that stopped with `refusal` (the local '<synthetic>' notice
+  of it is no second event); detail: the refusal category and the model it fell back to, from the matching
+  model_refusal_fallback record (same request id) when there is one.
 - tool_denied (tool / tool name): a tool call the user or a rule refused; detail: the denial kind.
 - long_wait (tool / tool name, `Bash:<program>` for shells): a tool call whose result came more than LONG_WAIT_S seconds
   after it was made. The owner's own waits (AskUserQuestion, ExitPlanMode) and helper runs (Agent, Task: work, not a
@@ -84,6 +88,40 @@ def fill_rates(conn):
             conn.execute(f"INSERT OR REPLACE INTO model_rates VALUES({','.join('?' * len(row))})", row)
             written += 1
     return written
+
+
+# ---------------------------------------------------------------- spend rollup
+
+ROLLUP_SQL = ("INSERT INTO spend_rollup(day, project, session_id, file_id, helper_run, helper, model, skill, runs, messages, tokens,"
+              " units, usd, units_last, usd_last, priced) SELECT day, project, session_id, file_id, agent_id <> '', helper, model,"
+              " skill, COUNT(DISTINCT agent_id), COUNT(*), SUM(tokens), SUM(units), SUM(usd), SUM(units_last), SUM(usd_last),"
+              " MIN(priced) FROM message_units WHERE day = ? GROUP BY day, project, session_id, file_id, agent_id <> '', helper,"
+              " model, skill")
+
+
+def fill_rollup(conn, since="", changed=True):
+    """Keep `spend_rollup` equal to `message_units` added up per day: a day is added up again when its message count differs
+    from the rollup's (a late file, a copy that turned into a dup) or when a message of it is newer than `since` (its
+    messages may still change); all days again when the model rates changed. With `changed` False (the import wrote no
+    row) and a filled rollup nothing is looked at. Returns the days written."""
+    rates = db.short_hash(db.dump([tuple(row) for row in conn.execute("SELECT * FROM model_rates ORDER BY model")]))
+    new_rates = _state(conn, "rates_hash") != rates
+    if new_rates:
+        conn.execute("DELETE FROM spend_rollup")
+        conn.execute("INSERT INTO derive_state(name, value) VALUES('rates_hash', ?) ON CONFLICT(name) DO UPDATE SET value=excluded.value",
+                     (rates,))
+    if not (changed or new_rates) and conn.execute("SELECT 1 FROM spend_rollup LIMIT 1").fetchone():
+        return 0
+    have = dict(conn.execute("SELECT substr(ts, 1, 10), COUNT(*) FROM messages WHERE dup = 0 AND model <> '<synthetic>'"
+                             " AND ts IS NOT NULL GROUP BY 1").fetchall())
+    kept = dict(conn.execute("SELECT day, SUM(messages) FROM spend_rollup GROUP BY day").fetchall())
+    recent = {row[0] for row in conn.execute("SELECT DISTINCT substr(ts, 1, 10) FROM messages WHERE ts > ?", (since,))}
+    stale = [day for day in set(have) | set(kept) if have.get(day) != kept.get(day) or day in recent]
+    for day in stale:
+        conn.execute("DELETE FROM spend_rollup WHERE day = ?", (day,))
+        if day in have:
+            conn.execute(ROLLUP_SQL, (day,))
+    return len(stale)
 
 
 # ---------------------------------------------------------------- problems
@@ -195,24 +233,29 @@ def cold_cache(conn, ctx, since):
 def message_errors(conn, ctx, since):
     rows = []
     for row in conn.execute("SELECT file_id, message_id, ts, project, session_id, agent_id, model, stop_reason, is_error,"
-                            " error_status FROM messages WHERE dup=0 AND ts>? AND (is_error=1 OR stop_reason='refusal')", (since,)):
+                            " error_status, request_id FROM messages WHERE dup=0 AND ts>? AND (is_error=1 OR"
+                            " (stop_reason='refusal' AND model<>'<synthetic>'))", (since,)).fetchall():
         agent = row["agent_id"] or None
         if row["is_error"]:
             rows.append({"key": _message_key("api_error", row), "ts": row["ts"], "kind": "api_error", "project": row["project"],
                          "session_id": row["session_id"], "agent_id": agent, "place_kind": "api",
                          "place": row["error_status"] or "unknown", "detail": db.dump({"model": row["model"]})})
-        if row["stop_reason"] == "refusal":
+        if row["stop_reason"] == "refusal" and row["model"] != "<synthetic>":
+            record = conn.execute("SELECT data FROM system_records WHERE kind='model_refusal_fallback' AND"
+                                  " json_extract(data, '$.requestId')=?", (row["request_id"],)).fetchone()
+            data = _load(record[0]) if record else {}  # the category and the model it fell back to, when the log has them
             rows.append({"key": _message_key("model_refusal", row), "ts": row["ts"], "kind": "model_refusal",
                          "project": row["project"], "session_id": row["session_id"], "agent_id": agent, "place_kind": "model",
-                         "place": row["model"] or "unknown", "detail": db.dump({"stop_reason": "refusal"})})
+                         "place": row["model"] or "unknown",
+                         "detail": db.dump({key: data[key] for key in ("apiRefusalCategory", "fallbackModel") if key in data})})
     return _insert(conn, ctx, rows)
 
 
 def system_problems(conn, ctx, since):
     rows = []
     for row in conn.execute("SELECT uuid, ts, project, session_id, agent_id, kind, pre_tokens, post_tokens, duration_ms, trigger,"
-                            " data FROM system_records WHERE ts>? AND kind IN ('compact_boundary', 'api_error',"
-                            " 'model_refusal_fallback')", (since,)).fetchall():
+                            " data FROM system_records WHERE ts>? AND kind IN ('compact_boundary', 'api_error')",
+                            (since,)).fetchall():
         agent = row["agent_id"] or None
         base = {"ts": row["ts"], "project": row["project"], "session_id": row["session_id"], "agent_id": agent}
         data = _load(row["data"])
@@ -221,17 +264,12 @@ def system_problems(conn, ctx, since):
                          "place": ctx.name(row["session_id"]),
                          "detail": db.dump({"trigger": row["trigger"], "pre_tokens": row["pre_tokens"],
                                             "post_tokens": row["post_tokens"], "duration_ms": row["duration_ms"]})})
-        elif row["kind"] == "api_error":
+        else:
             status = data.get("error.status")
             wanted = ("retryAttempt", "maxRetries", "retryInMs", "error.isNetworkDown", "error.status")
             rows.append({**base, "key": f"api_error:{row['uuid']}", "kind": "api_error", "place_kind": "api",
                          "place": f"http {status}" if status else ("network down" if data.get("error.isNetworkDown") else "unknown"),
                          "detail": db.dump({key: data[key] for key in wanted if key in data})})
-        else:
-            rows.append({**base, "key": f"model_refusal:{row['uuid']}", "kind": "model_refusal", "place_kind": "model",
-                         "place": data.get("fallbackModel") or data.get("model") or "unknown",
-                         "detail": db.dump({key: data[key] for key in ("apiRefusalCategory", "direction", "fallbackModel")
-                                            if key in data})})
     return _insert(conn, ctx, rows)
 
 
@@ -273,9 +311,11 @@ def log_problems(conn, ctx, last_id):
     return _insert(conn, ctx, rows), top
 
 
-def derive_problems(conn, advance=True):
-    """Fill `model_rates` and add the new problem rows; returns the number of problem rows added. The caller commits."""
+def derive_problems(conn, advance=True, changed=True):
+    """Fill `model_rates` and `spend_rollup`, then add the new problem rows; returns the number of problem rows added. The
+    caller commits. `changed`: the import wrote rows (False: the rollup is left alone when it is filled)."""
     fill_rates(conn)
+    fill_rollup(conn, _since(conn, "ts:messages", OVERLAP_H), changed)
     ctx = Context(conn)
     pointers = {"messages": "SELECT MAX(ts) FROM messages", "system": "SELECT MAX(ts) FROM system_records",
                 "calls": "SELECT MAX(ts) FROM tool_calls"}

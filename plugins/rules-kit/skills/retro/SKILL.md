@@ -64,8 +64,15 @@ Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo)
 
 ## 1. Check every finding
 
-First the store of records (`records.md` of the dev-kit plugin): `dev-kit-records sql "SELECT * FROM problem_repeats WHERE
-project = '<project>'"` counts the problem points by kind, place and cause. Only these repeats go to the reviewer below as
+First the store of records (`records.md` of the dev-kit plugin) counts the problem points by kind, place and cause, for this
+project (the main repository's folder name), in other sessions or on other days:
+
+    dev-kit-records sql "SELECT kind, place_kind, place, COALESCE(cause, '') AS cause, COUNT(*) AS n,
+      COUNT(DISTINCT session_id) AS sessions, COUNT(DISTINCT substr(ts, 1, 10)) AS days FROM problems
+      WHERE project = '<project>' AND status IN ('new', 'known') GROUP BY kind, place_kind, place, COALESCE(cause, '')
+      HAVING sessions > 1 OR days > 1 ORDER BY n DESC"
+
+Only these repeats go to the reviewer below as
 patterns to find the cause of, beside the new findings; a single point is never taken for a pattern. `dev-kit-records sql`
 is also how any other count, session or spend is looked up in this run. Without the store (the command is not found or
 refuses) go on with the findings alone and note it in the closing `ГОТОВО`.
@@ -110,7 +117,8 @@ that names no file of a set goes to the project's own set); a known key adds a `
 The `fix:`, `revert:` and `mark:` lines are written only by `rules-kit fixed`, `revert` and `mark`. A recurrence
 counts separate sessions or days: a lead and its own subagents are one session. When an item's cause is known and when its
 status changes, each of its points in the store gets `dev-kit-records problem-update --key <key> --cause <cause key> --fix
-<short> --status known|fixed|not_a_problem --item <item file>` (the `key` column of `problems`).
+<short> --status known|fixed|not_a_problem --item <item file>` (the `key` column of `problems`): `known` while the item is
+waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for noise, expired, rejected and no-fix.
 
 ## 3. Decide each item
 

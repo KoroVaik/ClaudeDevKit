@@ -1218,10 +1218,14 @@ edits. This widens the 2026-11-14 backlog decision (a Manager for every simple r
 source. The worktree: owner, 2026-11-21, retro: a coder sent to edit the main checkout was blocked
 four times in a minute while the owner was told to wait 12 minutes, and the Lead then edited around the guard.
 
+## A question about records
+
+A question about sessions, wakes, spend, limits or problems (the owner's or the Lead's own) is answered from the store of
+records first, and a gap is recorded at once: `${CLAUDE_PLUGIN_ROOT}/records.md`.
+
 ## Retro of session problems
 
-Every project with a lead has its own retro (`rules-kit:retro`); no Lead runs a scan: a question about sessions, wakes,
-spend, limits or problems goes to the store first (`${CLAUDE_PLUGIN_ROOT}/records.md`). rules-kit hooks only log each
+Every project with a lead has its own retro (`rules-kit:retro`); no Lead runs a scan. rules-kit hooks only log each
 ending session's problems; the Lead starts and closes the retro on the `retro due` lines (event lines of "Wake-up", or
 the check of "When the Lead starts"; the reasons: the docstring of rules-kit's `scripts/retro.py`, "Due"). The retro
 session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.

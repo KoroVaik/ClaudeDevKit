@@ -1,18 +1,20 @@
 """One store of the records of all projects on this PC: sessions, wakes and moves, limits, spend, tool calls, problems.
 
-    dev-kit-records sql "<SELECT ...>" [--json] [--limit 200] [--no-import]
+    dev-kit-records sql "<SELECT ...>" [--json] [--limit 200] [--no-import] [--wait 30]
     dev-kit-records schema [<table or view> ...]
-    dev-kit-records import [--max-seconds N] [--quiet]
+    dev-kit-records import [--max-seconds N] [--wait 30] [--quiet]
     dev-kit-records outcome --session <id> --outcome accepted|redone|cancelled [--task-id <plan or BACKLOG id>] [--reason <words>]
     dev-kit-records problem --kind <kind> --key <key> [--place-kind file|rule|skill|helper|tool] [--place <name>] ...
     dev-kit-records problem-update --key <key> [--cause ..] [--fix ..] [--status ..] [--item ..]
     dev-kit-records event --kind <kind> [--source ..] [--project ..] [--session ..] [--name ..] [--reason ..] [--data <JSON object>]
     dev-kit-records backup
 
-`sql` first imports what is new (an import failure is shown above the answer and never stops it), then runs the query on a
-read-only connection. `schema` prints every table and view with its columns and an example query per view; with names it
-prints only those. `import` is what the watchdog's round runs: it always exits 0. `--max-seconds` stops it between two
-files; the next run goes on. `outcome`, `problem`, `problem-update` and `event` append one live record (facts only: no
+`sql` first imports what is new (an import failure is shown above the answer and never stops it; another import that runs
+longer than `--wait` seconds is a note, and the answer comes from what is stored), then runs the query on a read-only
+connection that refuses anything but a read (INSERT, DROP, ATTACH, a changing PRAGMA). After the importers the store derives
+its own rows (derive.py: model rates, the spend rollup, new problem kinds). `schema` prints every table and view with its
+columns and an example query per view; with names it prints only those. `import` is what the watchdog's round runs: it
+always exits 0. `--max-seconds` stops it between two files; the next run goes on. `outcome`, `problem`, `problem-update` and `event` append one live record (facts only: no
 conversation text, no full command). Once a week an import also makes a copy of the store in `backups/` (the last 4 are
 kept). Rows are never deleted.
 
@@ -80,7 +82,8 @@ def run_import(max_seconds=None, wait=30.0):
                 try:
                     import derive
                     # Past the deadline some files were not read: the derive pointers stay, older rows may still come.
-                    rows += derive.derive_problems(conn, advance=not (deadline and time.monotonic() > deadline))
+                    rows += derive.derive_problems(conn, advance=not (deadline and time.monotonic() > deadline),
+                                                   changed=rows > 0)
                 except Exception as exc:  # a derive failure is an import problem line, the import still counts
                     conn.rollback()
                     problems.append(f"derive: {type(exc).__name__}: {exc}")
