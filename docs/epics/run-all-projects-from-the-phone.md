@@ -18,7 +18,7 @@ exactly the home folder; everywhere else it prints nothing. How to operate it:
 The lead's rules (queue, task sessions, merge) are in the epic
 [Work through a project lead](work-through-a-project-lead.md).
 
-1. Each Lead ("L: Zhratva", "L: Prishch", "L: ClaudeDevKit") is up and ready when you open it; you do not
+1. Each Lead ("L: Zhratva", "L: Prishch", "L: ClaudeDevKit", "L: Job") is up and ready when you open it; you do not
    start it yourself. How it starts and comes back:
    [Start leads at logon and heal them](../features/start-leads-at-logon-and-heal-them.md).
 2. On the phone, open the Claude app and pick the session "L: <project>" from the session list. Give the Lead work

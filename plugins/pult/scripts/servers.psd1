@@ -9,6 +9,7 @@
         @{ Session = 'L: Zhratva'; Lead = $true; Path = 'C:\Users\korov\MyRepositories\Zhratva' }
         @{ Session = 'L: Prishch'; Lead = $true; Path = 'C:\Users\korov\MyRepositories\Prishch' }
         @{ Session = 'L: ClaudeDevKit'; Lead = $true; Path = 'C:\Users\korov\MyRepositories\ClaudeDevKit' }
+        @{ Session = 'L: Job'; Lead = $true; Path = 'C:\Users\korov\MyRepositories\Job' }
         @{ Session = 'Pult'; Prefix = 'Pult'; Hub = $true }
     )
 }
