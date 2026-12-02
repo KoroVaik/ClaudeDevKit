@@ -2,7 +2,7 @@
 
 Status: built 2026-12-02 (spend-kit 0.1.11, routine), waits for the merge.
 
-Spend: <0.1% of the weekly limit, estimate; API: 0 USD
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
 
 Task line of the retro (Retro: ClaudeDevKit, 2026-12-02), verbatim: «сканер ретро позначає "opus coder" для рук експерименту opus-low хибно: пропускати виклики з experiments.jsonl.»
 
