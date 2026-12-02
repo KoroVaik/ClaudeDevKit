@@ -32,3 +32,6 @@ Known limits: what no file kept before the store existed cannot be restored.
 - A question it cannot answer leaves one new work-list entry (A gap is recorded).
 - After a rotation of the watchdog's log its old lines are still in the store (What it keeps).
 - No conversation text and no full command is found in the store (What it keeps).
+
+## Built in
+- Not built yet.
