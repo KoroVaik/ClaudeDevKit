@@ -21,3 +21,13 @@ A test with a fake jobs folder and a list entry carrying the other id reports no
 ## Hand edit of the registry (Lead, 2026-11-30)
 
 `dev-kit-sessions add` refused 54cde1f3 (already registered), so the Lead rewrote the project's sessions.json by script, without the tool's lock: 54cde1f3 back to active, 92c722d7 to replaced. Later 54cde1f3 was ended as stopped and stands as predecessor of 674e91d2. Do not read these records as the tool's own behaviour.
+
+## Reviewer's result on the Lead's mistake (2026-12-02)
+
+The job state is on disk after the move: `C:/Users/korov/.claude/jobs/92c722d7/state.json` holds `sessionId` 92c722d7 and `resumeSessionId` 54cde1f3.
+
+Rule edit proposed, waits for the owner's yes (PROGRESS.md "Open questions"), in `plugins/dev-kit/skills/project-lead/SKILL.md`:
+
+(a) "Wake-up", the `gone:` line, replace "Otherwise it crashed or quit: run" with: Otherwise find its job (`~/.claude/jobs/*/state.json` whose `sessionId` or `resumeSessionId` is the id; the folder name is the job's short id): when `claude agents --json` shows that short id with a `pid`, the event is false - leave the record as it is (no `end`, `add` or `rekey`), write no crash line and add a plugin backlog entry unless one exists. With no such job or no `pid` it crashed or quit: run
+
+(b) "Start a Manager", after "The registry, not the session list, is the Lead's source ...": Only `dev-kit-sessions` changes the registry, never a script or hand edit of `sessions.json` (it skips the tool's checks). When the tool refuses, change nothing and tell the owner in one line what it refused; `--predecessor` names another session, never a second id of the same job. Why: on 2026-11-30 a Lead rewrote `sessions.json` by script after two false `gone` events.
