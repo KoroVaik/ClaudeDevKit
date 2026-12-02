@@ -19,7 +19,10 @@ assumptions as assumptions.
 - Change files only with Edit and Write. Never edit them through the shell (inline `python -`,
   `node -e`, `sed`, heredoc scripts): on Windows `python3` can hang for minutes before it fails,
   and shell edits are slow and fragile (owner, 2026-11-13).
-- Run only the build or test commands the brief lists. Never run UI or frontend tests, never
+- Run only the build or test commands the brief lists, each in the foreground as `timeout 170 <command>` with
+  the Bash tool's `timeout` at 175000 (its default is shorter). You cannot wait longer: the host moves a run
+  over 180 s to the background, `sleep` is blocked and you have no Monitor. Exit 124 means the command is too
+  long for you: do not retry or poll it, list it under the checks the caller should run. Never run UI or frontend tests, never
   open a browser, never start or stop the application's processes (servers, workers, dev
   servers), never commit, push or branch.
 - A test you add must name what breaks without it: a main user flow, a business rule, a fixed

@@ -279,10 +279,15 @@ files, the exact commands the subagent may run, and what to return. Do not paste
 conversation. The success criterion is a visible result; a check that passes over zero items proves
 nothing.
 
+A `dev-kit:coder`'s brief lists only build and test commands that end within 170 s (a slower suite narrowed to
+the tests the change affects); a longer one the caller runs itself, in the background, after the coder returns.
+Why: the coder cannot wait for a longer run (`agents/coder.md`); retro, 2026-11-22 to 2026-12-02: coders polled a
+suite's output by hand or called a Monitor they do not have.
+
 ## After a subagent
 
 Check the diff or rerun the check before reporting; a subagent's "done" is not evidence. A
-`dev-kit:coder` runs the builds and tests its change needs while it works and fixes what fails, so
+`dev-kit:coder` runs the builds and tests its brief lists while it works and fixes what fails, so
 test output stays out of the Manager's context. The Manager runs the verification once, on the
 finished work before reporting, and sends failures back to the same subagent. Pass the result
 to the owner as a conclusion of at most 3 sentences, not the subagent's full report, inside the
