@@ -1,0 +1,176 @@
+"""Stop hook: the turn's final reply keeps the word caps of the owner's global rules («Chat replies»).
+
+It counts, in the final text only: each list item (at most 15 words; a question item of «Відкриті питання» may add
+a bracket of at most 6 words; a «Рекомендую:» / «Recommend:» line at most 12 words after the label), and each prose
+paragraph (at most 5 sentences, each at most 15 words). A word is any whitespace-separated piece with a letter or
+digit, so a name or path is one word. Left out before the count: code blocks, quoted lines, tables, headings, bold
+title lines and the launch lines. Not checked at all: a lead's turn not woken by the owner (its message form is the
+hook `lead-reply-form.py`'s), a lead's reply in its own template form (the skill's format wins), the background «Retro:» and «Docs:» sessions, and a text after the
+`stop_hook_active` retry. A miss is a soft nudge, like `lead-reply-form.py`: the owner already saw the reply, so the
+hook asks for one short extra step with no new text; a deliverable or a verbatim draft the rules allow is named as
+the way out. Any error ends it with exit code 0 and no output."""
+import importlib.util
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "scripts"))
+import session_titles  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("lead_reply_form", HERE / "lead-reply-form.py")
+form = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(form)
+
+ITEM_CAP = 15
+BRACKET_CAP = 6
+ADVICE_CAP = 12
+SENTENCES_CAP = 5
+
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+SKIP_LINE_RE = re.compile(r"^\s*(>|\||#{1,6}\s|\*\*[^*]+\*\*\s*$|\*[^*]+\*\s*$)")
+ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$")
+ADVICE_RE = re.compile(r"^\s*(Рекомендую:|Recommend:|немає рекомендації:|no recommendation:)\s*(.*)$")
+WORD_RE = re.compile(r"\w", re.UNICODE)
+SENTENCE_RE = re.compile(r"(?<=[.!?…])\s+")
+TRAILING_BRACKET_RE = re.compile(r"\(([^()]*)\)\s*$")
+
+NUDGE = ("Хук лімітів слів: остання відповідь перевищує ліміти «Chat replies» з глобальних правил власника: {why}. "
+         "Власник її вже бачив: не надсилай її знову і не виправляй окремим повідомленням. Закінчи цей крок без "
+         "тексту, а наступну відповідь тримай у лімітах. Якщо це виняток із правил (результат зі своїми правилами, "
+         "чернетка, яку скіл велить показати дослівно), просто закінчи крок без тексту.")
+
+
+def words(text):
+    return [piece for piece in text.split() if WORD_RE.search(piece)]
+
+
+def plain(text):
+    """Text with markdown emphasis and inline code marks dropped (inline code stays one word per piece)."""
+    return re.sub(r"[*_`]", "", text)
+
+
+def content_lines(text):
+    """The lines to count, with code blocks, quotes, tables, headings, title lines and launch lines left out."""
+    text = form.LAUNCH_RE.sub("", text)
+    lines, fenced = [], False
+    for line in text.splitlines():
+        if FENCE_RE.match(line):
+            fenced = not fenced
+            continue
+        if fenced or SKIP_LINE_RE.match(line):
+            lines.append("")
+            continue
+        lines.append(line)
+    return lines
+
+
+def item_problem(body, in_questions):
+    advice = ADVICE_RE.match(body)
+    if advice:
+        count = len(words(plain(advice.group(2))))
+        return f"рядок «{advice.group(1)}» має {count} слів (ліміт {ADVICE_CAP})" if count > ADVICE_CAP else None
+    body = plain(body)
+    bracket = TRAILING_BRACKET_RE.search(body) if in_questions else None
+    if bracket:
+        extra = len(words(bracket.group(1)))
+        if extra > BRACKET_CAP:
+            return f"дужки питання мають {extra} слів (ліміт {BRACKET_CAP})"
+        body = body[:bracket.start()]
+    for sentence in SENTENCE_RE.split(body):  # report item 1 may be two sentences: the cap counts per sentence
+        count = len(words(sentence))
+        if count > ITEM_CAP:
+            return f"пункт «{' '.join(words(sentence)[:4])} ...» має {count} слів (ліміт {ITEM_CAP})"
+    return None
+
+
+def caps_problem(text):
+    """None when the text keeps the caps, else the first miss as a short reason in Ukrainian."""
+    in_questions = False
+    paragraph = []
+    blocks = []  # ("item", text, in_questions) or ("prose", text)
+    item = None
+
+    def flush_paragraph():
+        if paragraph:
+            blocks.append(("prose", " ".join(paragraph), False))
+            paragraph.clear()
+
+    raw = form.LAUNCH_RE.sub("", text)
+    for original, line in zip(raw.splitlines(), content_lines(text)):
+        if re.match(r"^\s*\*\*(Відкриті питання|Open questions)\*\*\s*$", original):
+            in_questions = True
+        if not line.strip():
+            flush_paragraph()
+            item = None
+            continue
+        match = ITEM_RE.match(line)
+        advice = ADVICE_RE.match(line)
+        if match or advice:
+            flush_paragraph()
+            item = [match.group(1) if match else line.strip(), in_questions]
+            blocks.append(("item", item, in_questions))
+        elif item is not None and line.startswith((" ", "\t")):
+            item[0] += " " + line.strip()
+        else:
+            item = None
+            paragraph.append(line.strip())
+    flush_paragraph()
+
+    for kind, value, flag in blocks:
+        if kind == "item":
+            problem = item_problem(value[0], value[1])
+            if problem:
+                return problem
+            continue
+        sentences = [s for s in SENTENCE_RE.split(plain(value)) if words(s)]
+        if len(sentences) > SENTENCES_CAP:
+            return f"абзац має {len(sentences)} речень (ліміт {SENTENCES_CAP})"
+        for sentence in sentences:
+            count = len(words(sentence))
+            if count > ITEM_CAP:
+                return f"речення «{' '.join(words(sentence)[:4])} ...» має {count} слів (ліміт {ITEM_CAP})"
+    return None
+
+
+def check(call):
+    """The Stop hook's output dict, or None to let the turn end."""
+    if call.get("stop_hook_active"):
+        return None
+    path = call.get("transcript_path")
+    if not path:
+        return None
+    entries = form.read_entries(path)
+    title = form.session_title(entries)
+    if title.startswith(session_titles.RETRO_PREFIXES + session_titles.DOCS_PREFIXES):
+        return None
+    start = form.turn_start(entries)
+    if start is None:
+        return None
+    if title.startswith(session_titles.LEAD_PREFIXES) and not form.woken_by_owner(entries[start]):
+        return None
+    text = form.final_text(entries, start)
+    if title.startswith(session_titles.LEAD_PREFIXES) and form.LAUNCH_RE.sub("", text).strip() \
+            and form.form_problem(text) is None:
+        return None  # a lead's message in its own template form: the skill's format wins over the caps
+    problem = caps_problem(text)
+    if problem is None:
+        return None
+    return {"decision": "block", "reason": NUDGE.format(why=problem)}
+
+
+def main():
+    try:
+        call = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+        out = check(call)
+    except Exception:
+        return
+    if out:
+        sys.stdout.reconfigure(encoding="utf-8")
+        json.dump(out, sys.stdout, ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    main()
+    sys.exit(0)

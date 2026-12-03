@@ -29,6 +29,7 @@ tables, not skill descriptions. A project may override a slot in its profile
 - [Run long commands in the background](../features/run-long-commands-in-the-background.md)
 - [Solve a hard core problem](../features/solve-a-hard-core-problem.md)
 - [Clean up scripts made for the owner](../features/clean-up-scripts-made-for-the-owner.md)
+- [Keep replies within the word caps](../features/keep-replies-within-the-word-caps.md)
 
 ## Not written yet
 

@@ -1,0 +1,29 @@
+# Keep replies within the word caps
+
+Epic: [Run a task through the process](../epics/run-a-task.md)
+
+## Purpose
+You read short replies: every list item and every sentence fits the word caps of your global rules («Chat replies»
+in the owner's global `CLAUDE.md`). Agents kept breaking them, so a check at the end of each turn counts the words
+instead of the agent, and the rule line that told agents to count by hand is gone.
+
+## Rules
+### What is counted
+Only the turn's final reply. A list item has at most 15 words; a question in «Відкриті питання» may add a bracket of
+at most 6 words; a «Рекомендую:» line has at most 12 words after the label. A paragraph has at most 5 sentences, each
+at most 15 words. A name or path is one word. Code blocks, quotes, tables, headings, bold titles and launch lines are
+not counted.
+
+### What is not checked
+A Lead's message in its own template form (statuses and the question window), a Lead's turn woken by a session or an
+event (that form has its own check, [The Lead's messages to the owner](lead-messages-to-the-owner.md)), and the
+background «Retro:» and «Docs:» sessions.
+
+### A miss
+You already saw the reply, so it is not sent again: the agent gets a note and keeps the caps in its next reply. A
+reply the rules allow to be longer (a deliverable, a draft shown word for word) passes on the agent's own word. The
+note comes at most once in a row.
+Why: retro of ClaudeDevKit, 2026-12-03 (item talk-long-item); the same no-repeat form as the Lead's form check.
+
+## Code
+`plugins/dev-kit/hooks/word-caps.py` (a Stop hook), tests in `tools/tests/test_word_caps.py`.
