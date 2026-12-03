@@ -19,6 +19,11 @@ The owner's approved and rejected looks are kept in one gallery shared by all pr
 Why: owner, 2026-12-03: «Галерея рішень непогана ідея, можна її розвивать»; «так» to one shared gallery, since his
 taste is the same in every project.
 
+When the owner rejects a look a helper passed, the shot and his words why are added to the gallery by the session
+that showed it, with no step from him. An entry is an example with its context, not a fixed rule: for each new case
+the helper judges what that entry means there. Why: owner, 2026-12-03: «так. але для кожного випадку кожен айтем в
+галереї буде трактуватись по своєму».
+
 ### A catalogue of free components and design solutions
 A large set of free UI components and design solutions is found and kept, so the designer can recommend one when
 it truly fits. Why: owner, 2026-12-03: «хочу щоб було знайдено дофіга безкоштоввних юай компонентів і дизайнерських
