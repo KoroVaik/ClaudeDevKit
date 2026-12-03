@@ -3,13 +3,15 @@
 Epic: [Check and design screens in the browser](../epics/check-and-design-screens-in-the-browser.md)
 
 ## Purpose
-The helpers that judge a look (`web-kit:designer` and the other look checks) judge it against references and the
+The helpers that judge a look (`web-kit:designer` in every check it does: mockup boards, sandbox variants and the
+built screen, and the fresh designer that checks its fixes) judge it against references and the
 data a block shows, not by their own taste. Analysis of the miss that started this: [plan](../../plans/designer-weight.md).
 
 ## Rules
 ### Judge against references, not taste
 A look is compared with references: looks the owner approved or rejected, and outside design guidance. Before
-judging a block, the designer finds out what data it shows (its size and spread) and why a part is shown or hidden.
+judging a block, the designer finds out what data it shows (its size and spread) and why a part is shown or hidden,
+from the project's feature file and the board spec.
 Why: owner, 2026-12-03, «Discuss: Перевірка вигляду за еталонами», «так» to: the helpers judge by references and the
 data, not by their own eye; his words: «а не на свій погляд оцінювали (часто хибний погляд)», «дизайнер взагалі не
 задається питаннями що там будуть за данні».
