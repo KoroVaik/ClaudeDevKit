@@ -1256,7 +1256,10 @@ exception to "no task work"; any other rule edit the Lead makes follows `rules-k
   line and the exact edit.
 - A backlog entry gets a `Verdict:` line with the recommendation and is removed after the edit (in the
   worktree's commit) or on «ні». An owner-chat or process-mistake item has no entry.
-- The Lead asks the owner a yes/no batch on the ideas, not the wording. On «так» the Lead makes a throwaway worktree of main (`git worktree add`, as for a
+- The Lead asks the owner about the ideas, not the wording: each idea is its own yes/no item in the queue (linked ideas
+  make one item), and an idea that only follows the owner's own new decision is not asked. Why: owner, 2026-12-03
+  (Zhratva, «Discuss: Схвалення страв пілоту»): «не писать багато питань, якщо вони не взаємоповязані, або не риторичні
+  або формальні». On «так» the Lead makes a throwaway worktree of main (`git worktree add`, as for a
   Manager); one `dev-kit:coder`, its brief naming that worktree's path, applies the edits there, bumps the plugin
   version if a plugin changed (with its release mark, `.claude/dev-kit.md`) and runs the repo's lint; the Lead runs steps 5-6 of `rules-kit:edit-rules` on the diff,
   commits, merges into main as in "Acceptance and merge" (its checks of the main checkout, `--ff-only`) and
