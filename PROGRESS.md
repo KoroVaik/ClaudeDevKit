@@ -17,6 +17,5 @@ Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
-- 2026-12-03 · «Lead»: Запустити нову сесію «M: Сповіщення про ліміт без Lead»? (інакше попередження про ліміт губиться, коли Lead вимкнений) Рекомендую: так - від тебе нічого не треба. (task: docs/features/wind-down-at-weekly-limit.md:90)
 
 
