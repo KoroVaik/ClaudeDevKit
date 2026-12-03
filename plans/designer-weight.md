@@ -18,7 +18,7 @@ The designer's check catches both cases above (a replay on the two board states 
 and a mockup the owner accepted still passes.
 
 ## Status
-not started
+agreed with the owner (2026-12-03), build not started
 
 ## Analysis (Lead's ВКАЗІВКА 2026-12-03: analysis only, no plugin change)
 
@@ -60,3 +60,17 @@ Example: the designer judged the «⚠ Сумнівне фото» mark on one s
 reason gets or why it is hidden behind a click, so wraps and bulky blocks kept reaching the board. The owner wants the
 designer first to find out what data an element shows (its size and spread) and why a part is shown or hidden, and only
 then judge the look.
+
+## Owner's approval (2026-12-03, «Discuss: Перевірка вигляду за еталонами»)
+The owner said «+» to this plan; every agreed point, with his words and the builder decisions, is in
+[the feature file](../docs/features/check-the-look-by-references.md).
+1. The designer first finds out what data a block shows and why a part is shown or hidden (feature file and board spec).
+2. The designer fails a mockup without the shortest and the longest real sample of each data block.
+3. A gallery of the owner's approved and rejected looks lives in web-kit as neutral mockup JSON pieces with his words
+   why; each rejection of a passed look is added by the session that showed it, with no step from him; its first
+   entries are the two rejected Zhratva states and one accepted board.
+4. A catalogue of free components and design solutions lives in web-kit, filled first from known free design systems;
+   each entry: a picture, when it fits, when not, links to free implementations, a ready mockup JSON block. Its
+   structure is settled from what that collection shows.
+5. A fix the designer proposes is checked by a fresh designer.
+Success: the acceptance criteria of the feature file.

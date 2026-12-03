@@ -12,6 +12,8 @@
 
 ## Top priorities
 
+- Next: build [check the look by references](docs/features/check-the-look-by-references.md) from the plan [designer-weight](plans/designer-weight.md) (owner «+», 2026-12-03).
+
 
 Open work of the features: `dev-kit-check-docs --open`.
 
