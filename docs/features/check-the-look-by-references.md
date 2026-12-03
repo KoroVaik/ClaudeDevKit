@@ -24,7 +24,12 @@ The owner's approved and rejected looks are kept in one gallery shared by all pr
 Why: owner, 2026-12-03: «Галерея рішень непогана ідея, можна її розвивать»; «так» to one shared gallery, since his
 taste is the same in every project.
 
-When the owner rejects a look a helper passed, the shot and his words why are added to the gallery by the session
+The gallery lives in the web-kit plugin, next to the catalogue. The plugin repository is public, so an entry holds no
+screenshot or private data: it is a mockup JSON piece redrawn with neutral text, approved or rejected, with the
+owner's words why. Why: owner, 2026-12-03: «та бажано б в плагіні...», then «+» to entries as mockup pieces with
+neutral text, after the session checked that the plugin repository is public and Zhratva is private.
+
+When the owner rejects a look a helper passed, the redrawn piece and his words why are added to the gallery by the session
 that showed it, with no step from him. An entry is an example with its context, not a fixed rule: for each new case
 the helper judges what that entry means there. Why: owner, 2026-12-03: «так. але для кожного випадку кожен айтем в
 галереї буде трактуватись по своєму».
@@ -56,7 +61,8 @@ A fix the designer proposes is judged by another, fresh designer before it reach
   nearer to and why, instead of a verdict on its own eye.
 - Real samples come from the project's data (its database or source pages), and the board spec says where each
   sample came from; an invented sample does not count.
-- Gallery entry: the shot, approved or rejected, the owner's words why, the project and the date.
+- Gallery entry: the neutral mockup JSON piece, approved or rejected, the owner's words why, the kind of project
+  (not its name) and the date; the gallery's index lists entries by component type, like the catalogue.
 - First entries: the two rejected Zhratva states (the bulky block under the photo, the grey details line under the
   chip) and one accepted board (Zhratva `review-idea-dish-type-sides.json`).
 - Weight and grouping principles come from the catalogue's design-system guidance, not from a new project standard.
