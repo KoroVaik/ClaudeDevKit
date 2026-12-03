@@ -78,6 +78,30 @@ class OwnerScriptsTests(unittest.TestCase):
         for path in (self.folder / "x.cmd", self.home / "repos" / "p" / "build.cmd", self.home / "Desktop" / "notes.txt"):
             self.assertEqual("", self.run_hook("pre", {"tool_name": "Write", "tool_input": {"file_path": str(path)}}))
 
+    def shell(self, tool, command):
+        return self.run_hook("pre", {"tool_name": tool, "tool_input": {"command": command}})
+
+    def test_shell_write_of_desktop_script_is_refused(self):  # Flow
+        for tool, command in (
+                ("Bash", "cat > \"C:/Users/x/Desktop/Claude/allow push.cmd\" <<'EOF'\n@echo off\nEOF"),
+                ("Bash", "printf '@echo off' >> /c/Users/x/Desktop/x.bat"),
+                ("Bash", "cp build.cmd ~/Desktop/Claude/build.cmd"),
+                ("PowerShell", "Set-Content -Path \"$env:USERPROFILE\\Desktop\\Claude\\run.cmd\" -Value '@echo off'"),
+                ("PowerShell", "'@echo off' | Out-File C:\\Users\\x\\OneDrive\\Desktop\\run.CMD")):
+            decision = json.loads(self.shell(tool, command))["hookSpecificOutput"]
+            self.assertEqual("deny", decision["permissionDecision"], command)
+            self.assertIn("Write tool", decision["permissionDecisionReason"])
+
+    def test_shell_delete_read_or_other_file_passes(self):  # Edge
+        for tool, command in (
+                ("Bash", "rm \"C:/Users/x/Desktop/Claude/allow push.cmd\""),
+                ("PowerShell", "Remove-Item \"$env:USERPROFILE\\Desktop\\Claude\\run.cmd\" 2>&1"),
+                ("Bash", "cat ~/Desktop/Claude/run.cmd"),
+                ("Bash", "echo hi > ~/Desktop/Claude/notes.txt"),
+                ("Bash", "cp build.cmd dist/build.cmd"),
+                ("Bash", "git status")):
+            self.assertEqual("", self.shell(tool, command), command)
+
     def test_bad_input_is_silent(self):  # Edge
         for mode in ("pre", "post", "start"):
             self.assertEqual("", self.run_hook(mode, b"not json"))

@@ -4,6 +4,8 @@ The owner's global rule: such a file goes only into the folder `Claude` on the d
 the owner's «Готово». This hook backs that rule up in every session on the machine (pult is a user-scope plugin):
 
 - `pre` (PreToolUse, Write): refuses a `.cmd` or `.bat` file written on the desktop outside the folder `Claude`.
+  (PreToolUse, Bash|PowerShell): refuses a shell command that writes, copies or moves a `.cmd` or `.bat` file anywhere
+  on the desktop, folder `Claude` included, and points to the Write tool, which `post` records; deleting one passes.
 - `post` (PostToolUse, Write|Edit): records a `.cmd` or `.bat` file written into the folder `Claude`, with its time and
   the hash of its text, in `~/.claude/pult/owner-scripts.json`.
 - `start` (SessionStart): deletes a recorded file older than a day whose text still has the recorded hash, and drops
@@ -14,6 +16,7 @@ Never fails: any error lets the call through with exit code 0 and no output."""
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -90,7 +93,39 @@ def target(call):
     return str((call.get("tool_input") or {}).get("file_path") or "")
 
 
+# A desktop `.cmd`/`.bat` path in a shell command, in any spelling (`C:/Users/x/Desktop/...`, `~\Desktop\...`,
+# `$env:USERPROFILE\OneDrive\Desktop\...`, `/c/Users/x/Desktop/...`).
+DESKTOP_SCRIPT = re.compile(r"desktop[\\/][^\n\r\"'<>|;&]*?\.(?:cmd|bat)(?![\w.])", re.I)
+# A redirect straight into such a path (`> x.cmd`, `>> "x.cmd"`, `cat > x.cmd <<EOF`); `2>&1` is not one.
+REDIRECT = re.compile(r"(?<![0-9&])>>?\s*[\"']?[^\s\"'<>|;&]*desktop[\\/][^\n\r\"'<>|;&]*?\.(?:cmd|bat)(?![\w.])",
+                      re.I)
+# Commands that write, copy or move a file. Deleting (`rm`, `Remove-Item`, `del`) and reading are not here.
+WRITERS = re.compile(r"(?<![\w-])(?:set-content|add-content|out-file|new-item|copy-item|move-item|rename-item|"
+                     r"writealltext|writealllines|writeallbytes|appendalltext|tee|tee-object|cp|mv|copy|move|ren|"
+                     r"xcopy|robocopy|sc|ac|cpi|mi|rni)(?![\w-])", re.I)
+
+
+def writes_desktop_script(command):
+    """True when a shell command writes, copies or moves a `.cmd` or `.bat` file on the desktop."""
+    if not DESKTOP_SCRIPT.search(command):
+        return False
+    return bool(REDIRECT.search(command) or WRITERS.search(command))
+
+
+def pre_shell(call):
+    command = str((call.get("tool_input") or {}).get("command") or "")
+    if not writes_desktop_script(command):
+        return
+    reason = (f"write a .cmd or .bat file for the owner with the Write tool, into the folder Claude on the desktop "
+              f"({script_folder().as_posix()}), not with a shell command: only a Write is recorded, so a file left "
+              "behind is cleaned up a day later")
+    json.dump({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+                                      "permissionDecisionReason": reason}}, sys.stdout)
+
+
 def pre(call):
+    if call.get("tool_name") in ("Bash", "PowerShell"):
+        return pre_shell(call)
     path = target(call)
     if not path or not is_script(path) or inside(path, script_folder()):
         return

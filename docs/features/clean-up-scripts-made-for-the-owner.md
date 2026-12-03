@@ -15,6 +15,11 @@ folder `Claude` is refused, and the reason names that folder. Files elsewhere (a
 Why: L: Zhratva, 2026-11-26: `Zhratva - allow push main.cmd` lay on the desktop itself, outside the folder, for four
 days; the owner: «там тіки старий файл який ти н прибрав схоже».
 
+### Only the Write tool
+A Bash or PowerShell command that writes, copies or moves a `.cmd` or `.bat` file anywhere on the desktop, the folder
+`Claude` included, is refused, and the reason points to the Write tool. Deleting or reading such a file passes. Why:
+only a Write is recorded, so a file made by a shell command would never be cleaned up (L: ClaudeDevKit, 2026-12-03).
+
 ### A left file goes after a day
 Each `.cmd` or `.bat` file written into the folder `Claude` is recorded with its time and the hash of its text. At
 the start of any session on the machine, a recorded file older than a day is deleted if its text is unchanged. The
@@ -32,12 +37,9 @@ How the hook works: [hooks](../tech/hooks.md).
 - The owner's own `Claude/mine.cmd` next to it stays.
 - A recorded file the owner edited stays.
 - A Write of `Desktop/x.cmd`: refused, the reason names the folder `Claude`.
+- `cat > Desktop/Claude/x.cmd` or `Set-Content` into it: refused, the reason names the Write tool; `rm` of it passes.
 
 ## Built in
 - `plugins/pult/hooks/owner-scripts.py`
 - `plugins/pult/hooks/hooks.json`
 - `tools/tests/test_owner_scripts.py`
-
-## Open
-- [ ] Defect: a `.cmd` written by a shell command, not the Write tool, is neither guarded nor recorded;
-  `plugins/pult/hooks/owner-scripts.py`.
