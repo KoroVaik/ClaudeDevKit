@@ -49,6 +49,19 @@ owner, 2026-12-03: «так і відповідно стане ясно яка �
 A fix the designer proposes is judged by another, fresh designer before it reaches a board. Why: owner, 2026-12-03,
 «+»; the bulky yellow block was the designer's own fix and nobody checked it.
 
+### Builder decisions (settled by the session, not by the owner)
+- Readers: the designer and the fresh designer read the gallery; only the designer recommends from the catalogue.
+  `web-kit:user` stays blind (its own rule), so it reads neither.
+- Verdict form: the designer names the closest gallery entries (approved and rejected) and says which the look is
+  nearer to and why, instead of a verdict on its own eye.
+- Real samples come from the project's data (its database or source pages), and the board spec says where each
+  sample came from; an invented sample does not count.
+- Gallery entry: the shot, approved or rejected, the owner's words why, the project and the date.
+- First entries: the two rejected Zhratva states (the bulky block under the photo, the grey details line under the
+  chip) and one accepted board (Zhratva `review-idea-dish-type-sides.json`).
+- Weight and grouping principles come from the catalogue's design-system guidance, not from a new project standard.
+- Model: the designer keeps its model; if the acceptance replay still passes a rejected state, it moves to Opus.
+
 ## Acceptance criteria
 - A replay of the designer on the two rejected Zhratva board states gives FAIL with the right reason.
 - A board the owner accepted still passes.
