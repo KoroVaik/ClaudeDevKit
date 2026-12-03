@@ -41,6 +41,10 @@ Why: owner, 2026-12-03: «це має буть абстрактна галере
 їх застосовувать»; «може також і мокапи підготувать щоб дизайнер мокпів міг показувати ідеї відразу з данними»;
 «так мокапи є джсони які білдяться, там і приймають дані».
 
+### The designer's own fix is checked by a fresh designer
+A fix the designer proposes is judged by another, fresh designer before it reaches a board. Why: owner, 2026-12-03,
+«+»; the bulky yellow block was the designer's own fix and nobody checked it.
+
 ## Acceptance criteria
 - A replay of the designer on the two rejected Zhratva board states gives FAIL with the right reason.
 - A board the owner accepted still passes.
