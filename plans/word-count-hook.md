@@ -16,5 +16,5 @@ sending; cut the excess.» can go.
 
 ## Status
 Hook built (dev-kit 0.1.171, plugins/dev-kit/hooks/word-caps.py, tests tools/tests/test_word_caps.py, doc docs/features/keep-replies-within-the-word-caps.md); reviewer found no confident problems, item cap made per sentence after its doubt.
-Criterion 3 (remove the rule line from the global CLAUDE.md) waits on the Lead's yes (edit-rules step 3); no restatements of that line found in the repo.
+Criterion 3 dropped: the Lead decided (2026-12-03) to keep the line «Count the words ...»; the hook notes a miss only after the reply is sent, the line prevents it before, so they complement each other.
 Spend: ~1% of the weekly limit, estimate; API: 0 USD
