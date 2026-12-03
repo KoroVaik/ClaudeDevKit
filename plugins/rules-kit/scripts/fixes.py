@@ -374,11 +374,16 @@ def restore_files(repo, files):
 
 
 def main_branch(repo):
-    code, _ = git(repo, "rev-parse", "--verify", "--quiet", "refs/heads/main")
-    if code == 0:
-        return "main"
-    code, name = git(repo, "symbolic-ref", "--short", "HEAD")
-    return name if code == 0 and name else None
+    """The repo's default branch as a local branch name: the one `origin/HEAD` points at, else an existing `main`,
+    else `master`; never the current work branch (`None` when none of them is there)."""
+    names = []
+    code, head = git(repo, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD")
+    if code == 0 and head.strip().startswith("origin/"):
+        names.append(head.strip()[len("origin/"):])
+    for name in names + ["main", "master"]:
+        if git(repo, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}")[0] == 0:
+            return name
+    return None
 
 
 def reached(repo, commit):

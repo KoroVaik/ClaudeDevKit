@@ -141,6 +141,20 @@ class FixLoopTestCase(RetroFixture):
         self.assertNotIn("aaaa1111", out)
 
     # protects: Edge
+    def test_the_check_reads_a_master_repo_from_its_master_branch_not_the_current_work_branch(self):
+        git(self.repo, "branch", "-q", "-m", "main", "master")
+        self.item("late", "# Пізно\n- status: fixed\n")
+        git(self.repo, "checkout", "-q", "-b", "retro-x")
+        commit = self.commit("CLAUDE.md", "rule\n")
+        self.run_cmd("fixed", "--item", "late", "--commit", commit)
+        self.assertEqual(fixes.main_branch(self.repo), "master")
+        self.assertIn("not in master yet", self.project_cmd("check"))
+        git(self.repo, "checkout", "-q", "master")
+        git(self.repo, "merge", "-q", "--ff-only", "retro-x")
+        git(self.repo, "checkout", "-q", "retro-x")
+        self.assertIn("in master since", self.project_cmd("check"))
+
+    # protects: Edge
     def test_a_new_finding_in_a_file_of_a_recent_fix_is_linked_to_it(self):
         self.item("recent", f"# Свіже\n- status: fixed\n- fix: {days_ago(3)} | repo | abc1234 | .claude/rules.md | -\n")
         self.item("old", f"# Давнє\n- status: fixed\n- fix: {days_ago(30)} | repo | abc5678 | CLAUDE.md | -\n")
