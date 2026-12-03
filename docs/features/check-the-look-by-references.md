@@ -34,6 +34,13 @@ A large set of free UI components and design solutions is found and kept, so the
 it truly fits. Why: owner, 2026-12-03: «хочу щоб було знайдено дофіга безкоштоввних юай компонентів і дизайнерських
 рішень, які дизайнер може радить якщо вони дійсно доречні».
 
+The catalogue is abstract (looks, not code of one technology), with an index by component type. Each entry holds a
+picture, when it fits, when it does not, links to free ready implementations, and a ready JSON block of the mockup
+spec that the designer copies into a mockup and fills with real data (a copy, so no change to how parts work).
+Why: owner, 2026-12-03: «це має буть абстрактна галерея ... індекс файл по типам компонентів і дизайн рішеннями де
+їх застосовувать»; «може також і мокапи підготувать щоб дизайнер мокпів міг показувати ідеї відразу з данними»;
+«так мокапи є джсони які білдяться, там і приймають дані».
+
 ## Acceptance criteria
 - A replay of the designer on the two rejected Zhratva board states gives FAIL with the right reason.
 - A board the owner accepted still passes.
