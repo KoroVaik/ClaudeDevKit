@@ -31,17 +31,19 @@ Why: owner, 2026-11-27, on what else shows wasted work: «Або ж вибран
 
 ### Model choice without micromanagement
 - `dev-kit:investigator` runs on Opus with low reasoning; `dev-kit:reviewer` and `rules-kit:rule-reviewer` have medium
-  reasoning in their files; `dev-kit:coder` keeps high.
+  reasoning in their files; `dev-kit:coder` runs on Opus with low reasoning, the winner of its experiment below.
 - A caller's Opus or Fable choice for a helper whose work fills a large context but is not hard goes back to the
   helper's own model.
 
 Why: owner, 2026-11-27: «Не хочу мікроменеджити опус і сонет. Хіба що для задач які очікують сильного заповнення
 контексту, а самі задачі не дуже важкі». The investigator's Opus low: his «Так» after one research brief cost about 30%
-less on it than on Sonnet high, both answering correctly (one sample). The coder keeps high: its mistakes cost more.
+less on it than on Sonnet high, both answering correctly (one sample). The coder's Opus low: 18 runs per variant, about 0.7M units per run against
+1.0M on Sonnet high, with fewer signs per run (1.3 against 1.7); in «M: Єдина база записів» (2026-12-02) four Sonnet high
+coders took over half of the session's 3.7% of the weekly limit, each 2-3 times an Opus low coder there (retro, 2026-12-03).
 
 ### Experiments
-- `dev-kit:coder`, `dev-kit:reviewer` and `rules-kit:rule-reviewer` alternate Sonnet high and Opus low, every other
-  run; Managers alternate Opus low and Opus medium, every other task. Each run is marked with its variant.
+- `dev-kit:reviewer` and `rules-kit:rule-reviewer` alternate Sonnet high and Opus low, every other run (the
+  `dev-kit:coder` experiment is decided: Opus low); Managers alternate Opus low and Opus medium, every other task. Each run is marked with its variant.
 - Once a day a script counts each variant's runs, units per run and the signs after them (re-asks, a repeated helper
   launch, a failed check). After 3 runs of each, an alarming sign has a cheap model read those runs: an obvious
   problem stops that variant (the old one takes over); unclear goes on to 10 runs per variant, then the decision.

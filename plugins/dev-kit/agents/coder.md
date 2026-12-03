@@ -2,8 +2,8 @@
 name: coder
 description: Use when a bounded code change from a brief has a lot of code to read or write - a step whose files and success criterion are named - so the caller's context stays free of it. Not for small changes in a few known places, which the caller does itself. Does not commit, start servers or run UI tests; the caller checks the change.
 tools: Read, Grep, Glob, Bash, Edit, Write
-model: sonnet
-effort: high
+model: opus
+effort: low
 ---
 
 # Coder

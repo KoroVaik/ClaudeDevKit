@@ -1243,7 +1243,7 @@ session fixes, checks and reverts rules by itself and asks the owner nothing. No
   does not build itself) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the `ЛІМІТ`
   line); so does each weak code spot it names. The Lead shows the owner nothing about the retro unless he asks
   (Pult's «статус» lists what it did).
-- `retro due: critical`: a `dev-kit:coder` (sonnet) takes the critical item first, with the same approver, replay and
+- `retro due: critical`: a `dev-kit:coder` (opus) takes the critical item first, with the same approver, replay and
   spend cap as a retro fix (`rules-kit:retro`, step 4 and "Spend cap"); one that cannot leaves it a record. An item
   that is big (more than one file, or needs a check in a live session) gets a full Manager instead. A critical cause
   in another project's rule set is not fixed here: the scan already routes it to that set's owner project.

@@ -36,7 +36,7 @@ run one after another, with the full brief each time (they remember nothing).
   edits.
 - `web-kit:shot-taker` (haiku): stage 1, only when `web-kit-shot` fails or a shot comes out wrong; stage 2,
   takes the sandbox shots from a list.
-- Stage 1: `dev-kit:coder` (sonnet) for bigger spec changes, `dev-kit:investigator` and `dev-kit:reviewer`
+- Stage 1: `dev-kit:coder` (opus) for bigger spec changes, `dev-kit:investigator` and `dev-kit:reviewer`
   for the facts and nothing-lost checks (stage1-mockup.md).
 - Stage 2: `web-kit:sandbox-builder` (sonnet), modes `try`, `fix`, `apply`, `sync-mockups`.
 

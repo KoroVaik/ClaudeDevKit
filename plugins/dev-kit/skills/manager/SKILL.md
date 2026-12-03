@@ -178,7 +178,7 @@ Why: the Zhratva lead could not launch `dev-kit:overlap-checker` on 2026-11-15 a
 |---|---|---|---|
 | `dev-kit:investigator` | opus (reasoning low, from its file) | the cause is unknown, or a survey of code needs reading a lot | cause or ranked hypotheses, `file:line`, confirmed vs assumed |
 | `dev-kit:reviewer` | sonnet | an independent read-only look at a change, plan, claimed cause or changed feature rules | ranked problems with places, doubts that need a run |
-| `dev-kit:coder` | sonnet; opus only after a sonnet run of this step failed, with the one-line reason in the launch line | a step with a lot of code to read or write | the change, rationale, risks, checks to run |
+| `dev-kit:coder` | opus (reasoning low, from its file) | a step with a lot of code to read or write | the change, rationale, risks, checks to run |
 | `dev-kit:overlap-checker` | haiku | at task start, when `dev-kit-sessions others` lists sessions (see "Overlap check at task start") | "no overlap" or the overlapping sessions with the reason |
 | `dev-kit:question-reader` | haiku | the project lead, before it first writes new questions to the owner in full (`dev-kit:project-lead`, "The reader check") | per question `ok`, or the flagged words and a plain rewrite |
 | `dev-kit:mechanical-editor` | haiku | a fully specified edit across named files (rename, replace references, move a block) | files and edit counts, skipped places, a Grep proving nothing is left |
@@ -189,8 +189,7 @@ The project's own types come from its `## manager` section.
 spend-kit's hook on every helper launch may change the model you pass; pass it as usual
 (`docs/features/catch-wasted-work.md` in the plugin repo). For `dev-kit:coder`, `dev-kit:reviewer` and
 `rules-kit:rule-reviewer` it sets the model and reasoning of its running experiment, unless you chose a model other
-than the one in the table; the launch line names the model you passed, and the experiment's pick is not the
-`dev-kit:coder` row's escalation after a failed run. A choice of Opus or Fable for a helper whose work fills a large context but is not hard
+than the one in the table; the launch line names the model you passed. A choice of Opus or Fable for a helper whose work fills a large context but is not hard
 (overlap checks, question reads, mechanical edits, part reads, replays) goes back to the helper's own model. Why:
 owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo): «Не хочу мікроменеджити опус і сонет».
 
@@ -344,7 +343,7 @@ the kit the project enables. dev-kit, pult, rules-kit, spend-kit and the repo's 
 1. Make a fresh worktree of ClaudeDevKit's main (`git worktree add`, one branch per change), never the main checkout
    (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to the main checkout from another worktree").
 2. Read ClaudeDevKit's `CLAUDE.md` and `.claude/dev-kit.md` first. Edit rule text through `rules-kit:edit-rules`; a
-   script change goes to a `dev-kit:coder` (sonnet), its brief naming the worktree's path.
+   script change goes to a `dev-kit:coder` (opus), its brief naming the worktree's path.
 3. Run the repo checks there: `python -I -X utf8 tools/lint.py` and `python -I -X utf8 -m unittest discover tools/tests`
    (that repo's `README.md`, "Develop").
 4. A `rules-kit:rule-reviewer` (sonnet) reviews the diff (steps 5-6 of `rules-kit:edit-rules`); its confident problems

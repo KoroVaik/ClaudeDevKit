@@ -35,7 +35,7 @@ one area of code (clustering, validation, transport); the steps below apply to e
      another test with nothing new.
    - `doubt <Mark>`: anything not clearly one of the above. A doubtful test is kept with its best
      mark and a `Suspect:` line (`dev-kit:test-change`); it is never deleted in this pass.
-2. **Apply.** A `dev-kit:coder` (sonnet) adds the marks, merges and deletes exactly as judged, and
+2. **Apply.** A `dev-kit:coder` (opus) adds the marks, merges and deletes exactly as judged, and
    nothing else. A `Bug` mark gets its `Broke:` line, a `doubt` test its `Suspect:` line, both from
    the reviewer's reason.
 3. **Check.** Build, then run the domain's tests: all pass, and none that passed at the baseline
@@ -55,7 +55,7 @@ Suspect tests are not put to the owner one by one: agents verify them when they 
 
 ## 4. Verify suspects (only on the owner's request)
 
-Run `dev-kit-check-tests --suspects`. For each listed test, a `dev-kit:coder` (sonnet) does the
+Run `dev-kit-check-tests --suspects`. For each listed test, a `dev-kit:coder` (opus) does the
 break-check of `dev-kit:test-change` (break the code, run the test, restore the code exactly):
 still passing, delete it with the reason "passes without the code"; failing, remove its
 `Suspect:` line. Check and commit per domain as in section 2. A project-wide mutation run over all
