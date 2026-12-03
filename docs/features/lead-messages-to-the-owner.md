@@ -10,7 +10,7 @@ critical items also reach your phone. The Lead's other rules: [Hand work to the 
 ## Rules
 ### The Lead's messages: session states and the question window
 Every message from the Lead has up to two short blocks (a third when nothing works, below): «Статуси сесій» (each
-session's state and name) and, last, «Питання без відповіді». That block is a window: the 2 oldest open questions,
+session's state and name) and, last, «Відкриті питання». That block is a window: the 2 oldest open questions,
 written out in full and numbered 1 and 2 (urgent ones first, marked ❗), each after a separate cheap check that it
 reads in your own words with no agent terms. Every other open question waits behind one line «і ще N питань». The
 window changes only after you answer: answered questions leave and the next oldest come in; a new question only raises
@@ -63,7 +63,8 @@ on, or a closed session with a leftover question, is not urgent. The window show
 Lead's own the same way (the Lead's own: start a new task session, close a session, take one over, restart a crashed
 one, new plugin backlog entries (the retro asks nothing: it fixes by itself and shows a passive list in Pult's status);
 the Lead never asks «Яку задачу запустити?»). A
-question stands alone: a session's question starts with its name and «питає:»; it is in your words (what you
+question stands alone: the questions stand under sub-sections named by the asking session in italics (the Lead's own under
+«*Lead*»; empty ones are not shown; numbers continue through the block), with no «питає:» prefix; it is in your words (what you
 see or do on your side, never the Lead's own mechanisms), with the consequence in brackets, worded so the advice is
 «так», then an indented `Рекомендую: так - <reason>` (the Lead adds one a session did not give). A question about
 how a screen looks carries its shots next to the mockup every time it is shown in the window. An answered

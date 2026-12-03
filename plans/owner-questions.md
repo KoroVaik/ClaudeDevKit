@@ -25,3 +25,12 @@ The owner's words are quoted in the entries; read them whole in `BACKLOG.md` of 
 - Cheapest tests of the entries are run or named as not run in the done report.
 
 All rule text changes go through `rules-kit:edit-rules`.
+
+## Result (2026-12-03)
+
+Done: discovery-round one question per message; Short plan closing check by a `dev-kit:reviewer`; Lead block
+«Відкриті питання» with italic sub-sections (hook and tests updated); global `CLAUDE.md` template (committed in
+its local git); both entries removed; dev-kit 0.1.166, web-kit 0.4.10. Lint clean; hook tests pass; the full suite
+was cut at 10 min with no failure printed. Cheapest tests of the entries (a live «Discuss:» talk, a Lead message)
+not run: they need real talks. Left open: `new-feature` keeps its 3 numbered questions (outside the entries).
+Spend: ~2% of the weekly limit, estimate; API: 0 USD.

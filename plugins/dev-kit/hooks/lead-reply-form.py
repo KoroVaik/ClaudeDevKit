@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import session_titles  # noqa: E402  the new and the old lead and discussion prefixes
 
-TITLES = ("Питання без відповіді", "Статуси сесій", "Стан проєкту")
+TITLES = ("Відкриті питання", "Статуси сесій", "Стан проєкту")
 PROSE_TITLES = ("Стан проєкту",)  # blocks whose body is sentences, not a list
 ONE_LINERS = (
     "Зараз нічого не працює і нічого не чекає на тебе.",  # forced output with nothing running
@@ -33,7 +33,7 @@ EXACT_TEXTS = (  # forced output with nothing changed: only this text, nothing a
     "Без змін.\nПриймаєш мою пораду?",  # it has one
 )
 TITLE_RE = re.compile(r"^\*\*(.+?)\*\*\s*$")
-LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан|✅ Вирішено: )")  # the counter line; a resolved line
+LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан|✅ Вирішено: |\*[^*]+\*\s*$)")  # the counter line; a resolved line; a sub-section line
 LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
 CLOSING_RE = re.compile(r"(\?\s*(\([^()]*\))?\s*$)|(\+ або -\s*$)|(^(Рекомендую|немає рекомендації)\b)")
 

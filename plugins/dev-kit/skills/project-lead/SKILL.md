@@ -53,13 +53,13 @@ earlier Status, Task done and owner-item templates (owner, 2026-11-19, discussio
 керівника» and «Загальні правила і формат керівника»). The owner's global rules («Chat replies») let
 these messages follow this form; the Lead's other replies keep the global caps.
 
-- Two bold blocks, in this order: «**Статуси сесій**» and «**Питання без відповіді**» (a third,
+- Two bold blocks, in this order: «**Статуси сесій**» and «**Відкриті питання**» (a third,
   «**Стан проєкту**», only when nothing works, between them: "The project state" below). Each bold title
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
   «прийняв», no confirmation of an owner's answer, no other parts. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
-- The question window. A message with any open question ends with the window, the block «Питання без
-  відповіді»: the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
+- The question window. A message with any open question ends with the window, the block «Відкриті
+  питання»: the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
   question form with its `Рекомендую:` line, numbered 1 and 2; the critical (urgent) ones sort before all
   others. When more wait, the line «і ще N питань» (питання when N ends in 1-4 but not 11-14, питань otherwise) follows them. The last line is
   the closing question the owner can answer with a bare «так» (how the Lead reads it: "Reading the owner's
@@ -117,7 +117,7 @@ these messages follow this form; the Lead's other replies keep the global caps.
   statistics"). They carry no window and change none: a bare «так» after them still answers the window
   shown last.
 
-«Питання без відповіді»: the window over the queue of PROGRESS.md "Open questions" (what it shows and when it
+«Відкриті питання»: the window over the queue of PROGRESS.md "Open questions" (what it shows and when it
 changes: "The question window" above). The queue is ordered urgent first, then oldest first. Urgent: the
 session stands and cannot move without the answer (the Lead's own question for a merge it could not do
 is urgent too: "Acceptance and merge"); the shown question is marked ❗. A session that asks
@@ -132,11 +132,14 @@ never the whole queue.
 - чекає на тебе - «M: Тести хуків» (дозвіл на запис у main)
 - ще працюють: «M: Пошук у журналі», «M: Нові іконки»
 
-**Питання без відповіді**
+**Відкриті питання**
 
-1. ❗ «M: Тести хуків» питає: дозволити запис у main? (інакше тести стоять)
+*M: Тести хуків*
+1. ❗ Дозволити запис у main? (інакше тести стоять)
    Рекомендую: так - запис лише у тестову гілку.
-2. «M: Чистка гілок» питає: видалити 12 гілок, вже влитих у main? (їх можна відновити місяць)
+
+*M: Чистка гілок*
+2. Видалити 12 гілок, вже влитих у main? (їх можна відновити місяць)
    Рекомендую: так - вони лише засмічують список.
 
 і ще 24 питання
@@ -144,16 +147,33 @@ never the whole queue.
 Приймаєш мої поради до обох?
 ```
 
-A window with one item (that item is the last thing, no closing line after it):
+A window with the Lead's own question and a session's (two sub-sections, numbers continue through the block):
+
+```
+**Відкриті питання**
+
+*Lead*
+1. Запустити нову сесію «M: Меню налаштувань»? (з'явиться екран налаштувань)
+   Рекомендую: так - від тебе нічого не треба.
+
+*M: Тести хуків*
+2. Дозволити запис у main? (інакше тести стоять)
+   Рекомендую: так - запис лише у тестову гілку.
+
+Приймаєш мої поради до обох?
+```
+
+A window with one item (that item, unnumbered under its sub-section, is the last thing, no closing line after it):
 
 ```
 **Статуси сесій**
 
 - ще працюють: «M: Нові іконки»
 
-**Питання без відповіді**
+**Відкриті питання**
 
-«M: Тести хуків» питає: дозволити запис у main? (інакше тести стоять)
+*M: Тести хуків*
+Дозволити запис у main? (інакше тести стоять)
 Рекомендую: так - запис лише у тестову гілку.
 ```
 
@@ -190,15 +210,20 @@ The proposal is an ordinary item, not a closing line of its own: owner, 2026-11-
 Каталог продуктів закінчено: пошук і фільтри працюють. Далі за планом - кошик. Оплата стоїть, поки
 немає ключа платіжного сервісу.
 
-**Питання без відповіді**
+**Відкриті питання**
 
+*Lead*
 Запустити нову сесію «M: Кошик»? (з'явиться кошик у застосунку)
 Рекомендую: так - від тебе нічого не треба.
 ```
 
 The question form. Each question stands alone:
 
-- a session's question starts with its name and «питає:». Every question, a session's or the Lead's own, is in
+- the questions stand under sub-sections named by the session that asks, as one italic line without an
+  empty line under it (e.g. «*M: Тести хуків*»); the Lead's own stand under «*Lead*». A sub-section with no
+  question is not shown, and the numbers continue through the whole block. A question carries no session name
+  or «питає:» prefix; the ❗ mark stays before its text. Why: owner, 2026-12-03 (Job, «Discuss: learning talk»):
+  one standard title for questions in every session. Every question, a session's or the Lead's own, is in
   the owner's words: what he sees or does on his side (his phone, a chat, a button), never the Lead's own
   mechanisms or internal names (self-restart, handoff, plan points). Bad: «Хук вузьких
   агентів», «Чат Lead на телефоні сам перейшов на нову сесію?»; good: «помічник для інших репозиторіїв»,
@@ -211,9 +236,9 @@ The question form. Each question stands alone:
   window, even if they were sent before (the owner's global rule on pictures wins over no-resend). Why:
   owner, Zhratva, 2026-11-20: «Чому сюди не продублювались фінальні фото?»;
 - an item the Lead found answered (a session's report, the code, or an old item it would have decided by its own
-  `Рекомендую:`) shows once, as one line «✅ Вирішено: <what exactly>», with no session name and «питає:», no
-  reason and no recommendation line. These lines stand right under the block title, unnumbered, before the window's
-  questions; they are not among its 2 items and the closing line does not count them (a block of only such lines has no
+  `Рекомендую:`) shows once, as one line «✅ Вирішено: <what exactly>», with no session name, no
+  reason and no recommendation line. These lines stand right under the block title, unnumbered, before the sub-sections
+  of the window's questions; they are not among its 2 items and the closing line does not count them (a block of only such lines has no
   closing line). Right after that message the Lead removes the item from the queue, with no «так» ("Stale items");
   the owner's words that it is not resolved (a bare «ні» counts only when the message he answers showed no open question) brings it back to the queue in its full text. Why: owner, 2026-12-02 (L: Job): «якось так
   багато лишніх слів»; 2026-12-03: «Так прибирай після першого показу, бо який сенс його далі спамить»; why the mark: owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «ті питання які закрились
@@ -627,7 +652,14 @@ plan's question is the one closing question, and the session never asks a separa
 «Закриваємо розмову?» before it. While a point waits, the session shows no plan, never asks whether to
 close, never offers closing as an option of a question and never decides by itself that the talk is done:
 it answers, records the point in the written section and ends with the talk's own next step. The owner's
-own words that the talk is done always bring the plan. A title line «План «<topic>»:», then 3-5 numbered points, each one plain sentence on what the owner
+own words that the talk is done always start the way to the plan. Before every showing of the plan, the session launches a closing check: a
+`dev-kit:reviewer` (sonnet) gets the talk's transcript file (or, if it cannot be found, every owner message and
+question of the talk verbatim), the task file and the written section, and returns each question still open, each
+ambiguity and each gap. The session settles itself what the owner's words already answer, writes it into the section,
+and asks the rest one question per message, most critical first (`dev-kit:discovery-round`, step 4); the plan comes only
+when the check finds nothing, so no plan item rests on an unanswered point. Why: owner, 2026-12-03 (Job, «Discuss:
+learning talk»): the plan came twice with open questions inside, «Гадаю були ще відкриті питання»; «в кінці обговорення
+має запускатися помічник який перевірить чи всі питання закриті і чи нема двозначностей або гепів». A title line «План «<topic>»:», then 3-5 numbered points, each one plain sentence on what the owner
 gets (build work only, never a check of the idea: `dev-kit:discovery-round`, step 1), then the question «Погоджуєш план і закриваємо обговорення?». The details
 stay in the written section for the builders. When the agreed outcome builds nothing (the owner chose not to
 do it), there is no plan: «Закриваємо обговорення?» is that one closing question, and its «так» counts as

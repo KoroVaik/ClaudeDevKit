@@ -61,5 +61,6 @@
   "0.1.162": {"kind": "routine", "date": "2026-12-02", "reason": "a finished session that waits for the owner before its merge shows as waiting and its question comes first"},
   "0.1.163": {"kind": "routine", "date": "2026-12-02", "reason": "dev-kit-records: one store of records of all projects; the Lead records a task's outcome; sessions ask the store first"},
   "0.1.164": {"kind": "routine", "date": "2026-12-03", "reason": "a resolved question shows once as one line and leaves; the reply-form hook lets launch lines through", "clean": true},
-  "0.1.165": {"kind": "routine", "date": "2026-12-03", "reason": "the coder runs on Opus with low reasoning, the winner of its spend experiment"}
+  "0.1.165": {"kind": "routine", "date": "2026-12-03", "reason": "the coder runs on Opus with low reasoning, the winner of its spend experiment"},
+  "0.1.166": {"kind": "routine", "date": "2026-12-03", "reason": "questions to the owner: one at a time in talks, a closing check before the plan, one block «Відкриті питання»"}
 }

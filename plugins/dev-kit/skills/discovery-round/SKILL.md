@@ -7,7 +7,7 @@ description: Use when the owner answers numbered questions, says "continue" ("п
 
 One round of product discovery: reflect the owner's answers, record accepted product decisions in the
 feature, epic, standard or `docs/product.md` they belong to and open questions in `PROGRESS.md`, then ask
-the next numbered questions with recommendations (the first reply of a «Discuss:» session, or a talk on an idea he is still
+the next question with its recommendation, one per message (the first reply of a «Discuss:» session, or a talk on an idea he is still
 weighing, opens with a guess of what he wants for him to confirm, step 4). The owner shapes the idea deliberately before any
 plan. Your job is to keep the thread, record every answer, and move one step forward per round. The
 project's `CLAUDE.md` sets the language rules. Read the profile section `## discovery-round` of
@@ -80,7 +80,7 @@ it with one yes/no question («Правильно розумію, що ...?») a
 quick «так». It never asks him to restate what his words already say (goal, reason, example). Only when those
 sources do not say what he wants does it ask one open question on what is still unknown instead; that question
 asks his view, not a decision, so it has no «Рекомендую» either.
-The first reply never holds numbered questions. Numbered questions with recommendations start once the direction is
+The first reply never holds a numbered question. Questions with recommendations start once the direction is
 confirmed, or when he asks for them; until then each reply is one plain sentence on what he said plus one more
 guess or open question of the same kind. Why: owner, 2026-11-24, ClaudeDevKit, «Discuss: Плавна зупинка при
 вичерпанні ліміту»: a question that made him restate his task got «якесь тупе питання ти задав»; owner,
@@ -89,8 +89,12 @@ guess or open question of the same kind. Why: owner, 2026-11-24, ClaudeDevKit, �
 рекомендацій, миж обговрбєм»; owner, 2026-11-26, replacing the
 open question of 2026-11-25: «ти маєш з контексту зрозуміть що я хочу, щоб я просто підтвердив».
 
-Every other reply: one line on what was recorded, then **at most 3 numbered questions** per round, numbering continuing
-from the last round. Each question is at most 30 words: the question, its example (one real example
+Every other reply: one line on what was recorded, then **one question**, numbered 1 as the block below sets:
+the most critical point still open. Before asking, settle yourself what the owner's words, the task file and
+the backlog entry already answer; ask only what they leave open, since one answer often settles the next point. The
+question stands in the «Відкриті питання» block of the owner's global rules ("Chat replies"). Why: owner, 2026-12-03
+(Job, «Discuss: learning talk»), after 11 questions in rounds of three: «Питай по одном питанню в порядку
+критичності. Часто відповідь на одне питання вирішить наступне», «Сам вирішуй, не плутай мене». Each question is at most 30 words: the question, its example (one real example
 from the project of at most 15 words, as the owner's global rules ask) and
 the **recommendation** with its reason. This skill's questions are its own exception to the owner's global reply cap. No long
 explanations unless asked.
