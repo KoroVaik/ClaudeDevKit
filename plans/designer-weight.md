@@ -19,3 +19,37 @@ and a mockup the owner accepted still passes.
 
 ## Status
 not started
+
+## Analysis (Lead's ВКАЗІВКА 2026-12-03: analysis only, no plugin change)
+
+Owner: «вкажи дев кіту що потрібно докорінно змінити дизайнера і інших агентів для перевірки, щоб вони були краще
+навчені і мали можливо якісь референси чи що, а не на свій погляд оцінювали».
+
+### Why web-kit:designer gave PASS (rule lines of plugins/web-kit/agents/designer.md)
+- Check 2 (designer.md:67-69) lists only mechanical defects: clipped text, baselines, a control larger than its
+  neighbours, crowding, spacing, contrast. Nothing on a block's visual weight against its content, nor on details drawn
+  apart from their own element. Case 1 (framed yellow block, three lines) and case 2 (grey line under the chip) hit none.
+- Check 3 (designer.md:70-73) checks tones and control kinds by meaning against the standard. A yellow warn tone on a
+  warning is "right", so the check passed; the standard has no rule on weight or grouping either.
+- The fix rule (designer.md:84-85) says «prefer less over more ... before adding a hint or text», but nothing stops a
+  fix from adding a framed block; the designer itself proposed case 1's block, and its own fix is never re-checked.
+- «Be strict» works only for listed checks: with no taste rule, the model reads «no frame» as «not bulky» (case 2).
+- A replay with two candidate lines (weight; detached details) turned both cases into FAIL and kept an accepted board
+  (review-idea-dish-type-sides.json) PASS - the gap is in the rules, but a patch only covers these two cases.
+
+### What the look-checking helpers lack (designer, user, sandbox and mockup checks)
+1. No references: they judge by their own eye. Missing: a project gallery of owner-approved and owner-rejected looks
+   (PNG + one line why), read before every judgement and compared with («closer to approved X or rejected Y?»).
+   The two cases here would be its first rejected entries.
+2. No design principles: the standard (Zhratva docs/standards/ui-design.md) maps tones and controls to meanings, but
+   has no rules on hierarchy, weight, grouping (a detail belongs inside its element), density. An external base set
+   (e.g. a known design system's guidance on alerts, chips, disclosure) could be the starting reference.
+3. No feedback loop: an owner rejection of a passed board is not recorded anywhere the helpers read, so the same miss
+   repeats. Each rejection should land in the gallery (point 1) automatically.
+4. The designer both proposes fixes and judges them (designer.md:80-88): its own proposals get no independent check.
+5. web-kit:user (agents/user.md) is blind by design and reports only confusion, not heaviness; no helper judges
+   «does this look calm and light» as a goal.
+6. Model: designer runs on sonnet, medium (designer.md frontmatter); visual taste may need a stronger model or a
+   pairwise compare against references instead of an absolute verdict - to test in the redesign.
+
+Status: analysis done; redesign goes through a talk with the owner (Lead).
