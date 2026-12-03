@@ -34,7 +34,9 @@ way a plugin update restarts it: no question to you and no phone push. When you 
 silently; when the Lead is in a talk with you, it writes «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (СВІЖИЙ КОНТЕКСТ)» at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
 any time ([the wait](start-leads-at-logon-and-heal-them.md)); you type nothing else. It stays the same session
-in the phone app.
+in the phone app. If a move breaks off halfway (it hangs or fails), the watcher stops the Lead once more and starts
+a fresh Lead with its saved notes, so it never stays running with an empty context; a Lead found down with saved
+notes is brought back the same way.
 Why: owner, 2026-11-23: the restart question and the push of a new session were noise; a move is a stop and a
 resume with `/clear` in the same session, so no new session and no push ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
 
@@ -61,8 +63,6 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 - `tools/tests/test_watch_servers_restart.py`
 
 ## Open
-- [ ] Defect: a Lead move cut after `/clear` (HANDOFF-TIMEOUT or HANDOFF-FAILED) may leave the Lead live in an empty
-  context with its handoff marker kept; `plugins/pult/scripts/start-servers.ps1`.
 - [ ] Defect: a send to the Lead that errors but was delivered may reach it twice, since the sender retries;
   `plugins/dev-kit/skills/manager/SKILL.md`, "A task from the project lead".
 - [ ] Defect: `test_clear_turn_that_does_not_end_in_time_falls_back_and_stops_the_session_first` recorded only the

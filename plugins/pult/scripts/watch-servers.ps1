@@ -3,7 +3,10 @@
 # It fixes four mechanical problems itself:
 # - A lead or server of the list that is down for two rounds in a row is brought back by
 #   start-servers.ps1 -Only <name> (the same resume as at logon): HEAL. At most $MaxHeals tries per
-#   hour per entry, then GIVEUP until it is seen up again. A hold file (~\.claude\pult\hold, left by
+#   hour per entry, then GIVEUP until it is seen up again. A lead that is down with a handoff marker (`handoff status`
+#   saved or go, a bare .md name; a cut move) is started with -Handoff <file> instead: a fresh lead with the handoff
+#   prompt, not a resume of its emptied job; HEAL ends with ` handoff <file>`, and `Started lead: <name>` clears the
+#   marker. A hold file (~\.claude\pult\hold, left by
 #   stop-servers.ps1 and restart-leads.ps1, removed by a full start-servers.ps1 run) pauses this: HOLD.
 #   A HEAL run still going after $HealWaitSec s (a hung `claude --bg`) is stopped (Invoke-Bounded) and logged as
 #   HEAL-TIMEOUT <name>; it counts as a failed try and the round goes on. The same bound holds for the
@@ -254,10 +257,15 @@
 #   `NO-BANS <name> `: Register-NoBans. Any other output: Write-Critical HANDOFF-FAILED <name>: <output> (Pult gets it);
 #   a stop that did not finish in time: HANDOFF-FAILED <name>: still running after the stop. A start-servers.ps1 run
 #   still going after $HandoffMoveWaitSec s (a hung /clear, resume or fresh start) is stopped with its child processes
-#   (Invoke-Bounded) and logged by Write-Critical as HANDOFF-TIMEOUT <name> (Pult gets it); it is a failed move. A failed move keeps the marker and is
+#   (Invoke-Bounded) and logged by Write-Critical as HANDOFF-TIMEOUT <name> (Pult gets it); it is a failed move.
+#   A timed-out or failed run (not NO-BANS) may have been cut after its /clear, with the lead live in an empty
+#   context: it gets one recovery (Invoke-HandoffRecover): every live entry of the lead is stopped and waited for,
+#   then `start-servers.ps1 -Only <name> -Handoff <file>` (no session id: a fresh lead with the handoff prompt, same
+#   bound). `Started lead: <name>` counts as a move (as above) and logs HANDOFF-RECOVERED <name> <session id> <file>;
+#   else the HANDOFF-TIMEOUT or HANDOFF-FAILED line ends with `; recovery: <its output>`. A failed move keeps the marker and is
 #   not tried again for that marker until the watcher restarts (in memory, key name and file; a new file name, or a
-#   marker that was cleared and saved again, is a new try); the next round's HEAL brings an old lead that is down
-#   back as for any dead lead. After the stop the round's session list is read again, so the rest of the round sees
+#   marker that was cleared and saved again, is a new try); the next round's HEAL brings a lead that is down back
+#   with the handoff (HEAL above). After the stop the round's session list is read again, so the rest of the round sees
 #   the new lead.
 # - A registry session (Manager, `Discuss:` session) that left a marker (`sessions.py handoff save --session <id> --file
 #   <name.md> [--go]`, `handoff-<id>.json` in its registry's folder; the answer to the move ask above, or its own wish) is
@@ -2145,6 +2153,26 @@ function Wait-HandoffStopped([string]$Name, [string]$SessionId, [string]$ShortId
     }
 }
 
+# The one recovery of a cut handoff move (HANDOFF-TIMEOUT or HANDOFF-FAILED; the run may have ended after its /clear
+# resume, leaving the lead live with an empty context): every live background entry of the lead is stopped
+# (Wait-HandoffStopped), then start-servers.ps1 -Only <name> -Handoff <file> starts a fresh lead with the handoff prompt,
+# bounded by $HandoffMoveWaitSec. Returns the start's output (one line), or why it was not run.
+function Invoke-HandoffRecover([string]$Name, [string]$SessionId, [string]$File) {
+    $keep = $script:agentsText
+    $list = Get-Agents -All
+    $script:agentsText = $keep
+    foreach ($e in @($list | Where-Object { $_.kind -eq 'background' -and (Test-LeadEntryName ([string]$_.name) $Name) -and $_.pid })) {
+        $null = claude stop $e.id 2>&1
+    }
+    if (-not (Wait-HandoffStopped $Name $SessionId)) { return 'not run, still running after the stop' }
+    $res = Invoke-Bounded 'powershell.exe' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+        (Join-Path $PSScriptRoot 'start-servers.ps1'), '-Only', $Name, '-Handoff', $File, '-ConfigFile', $ConfigFile,
+        '-StateDir', $StateDir, '-HandoffClearWaitSec', $HandoffClearWaitSec, '-HandoffStopWaitSec', $HandoffStopWaitSec) $HandoffMoveWaitSec
+    $out = ($res.Out.Trim() -replace '\s+', ' ')
+    if ($res.TimedOut) { return "no end in $HandoffMoveWaitSec s, stopped: $out" }
+    return $out
+}
+
 # One live lead ($s: its servers.psd1 row, $m: its entry in the round's session list) that may have left a handoff
 # (`sessions.py handoff`): when it can be moved (Get-HandoffWhy) it is stopped and start-servers.ps1 -Handoff
 # -HandoffSessionId moves it to a fresh context of the same session, or starts a fresh lead when that fails; a lead
@@ -2216,7 +2244,15 @@ function Invoke-HandoffCheck($s, $m) {
             (Join-Path $PSScriptRoot 'start-servers.ps1')) + $words) $HandoffMoveWaitSec
         $said = ($res.Out.Trim() -replace '\s+', ' ')
         $moved = $said -cmatch ('Resumed lead: ' + [regex]::Escape($name))
-        if ($moved -or $said -cmatch ('Started lead: ' + [regex]::Escape($name))) {
+        $recovered = ''
+        $cut = -not ($moved -or $said -cmatch ('Started lead: ' + [regex]::Escape($name))) -and
+            ($res.TimedOut -or $said -cnotmatch ('NO-BANS ' + [regex]::Escape($name) + ' '))
+        if ($cut) {
+            # A cut move may leave the lead live after its /clear with an empty context: one fresh start with the handoff.
+            $recovered = Invoke-HandoffRecover $name $sid $file
+            if ($recovered -cmatch ('Started lead: ' + [regex]::Escape($name))) { $recovered = $null }
+        }
+        if ($moved -or $null -eq $recovered -or $said -cmatch ('Started lead: ' + [regex]::Escape($name))) {
             $cleared = Invoke-Sessions @('--project', $s.Path, 'handoff', 'clear')
             if ($cleared.Out -cne 'handoff cleared') { Write-Log "WARN handoff clear for $name failed: $($cleared.Out -replace '\s+', ' ')" }
             $wakeState.LastWake[$name] = Get-Now
@@ -2229,14 +2265,15 @@ function Invoke-HandoffCheck($s, $m) {
             $handoffWaited.Remove($name)  # the tried mark stays: a marker left by a failed clear is not moved again
             $handoffAsked.Remove($name)
             $noBansTold.Remove($name)
-            if ($moved) { Write-Log "HANDOFF-CLEAR $name $sid $file" } else { Write-Log "HANDOFF $name $sid $file" }
+            if ($null -eq $recovered) { Write-Log "HANDOFF-RECOVERED $name $sid $file" }
+            elseif ($moved) { Write-Log "HANDOFF-CLEAR $name $sid $file" } else { Write-Log "HANDOFF $name $sid $file" }
         } elseif ($res.TimedOut) {
-            # The marker and the tried mark stay, as for a failed move; a lead left down comes back by HEAL.
-            Write-Critical ("HANDOFF-TIMEOUT {0} (no end in {1} s, stopped): {2}" -f $name, $HandoffMoveWaitSec, $said)
-        } elseif ($said -cmatch ('NO-BANS ' + [regex]::Escape($name) + ' ')) {
+            # The marker and the tried mark stay, as for a failed move; a lead left down comes back by HEAL (with the handoff).
+            Write-Critical ("HANDOFF-TIMEOUT {0} (no end in {1} s, stopped): {2}; recovery: {3}" -f $name, $HandoffMoveWaitSec, $said, $recovered)
+        } elseif (-not $cut) {
             Register-NoBans $name $said
         } else {
-            Write-Critical "HANDOFF-FAILED ${name}: $said"
+            Write-Critical "HANDOFF-FAILED ${name}: $said; recovery: $recovered"
         }
     } else {
         Write-Critical "HANDOFF-FAILED ${name}: still running after the stop"
@@ -2696,10 +2733,26 @@ while ($true) {
         }
         $heals[$name] = $tries + @(Get-Date)
         Write-Decision $name 'heal' 'healing' -Extra @{ rounds = $downRounds[$name]; attempt = ($tries.Count + 1) }
-        Write-Log ("HEAL {0} (down for {1} rounds, try {2} of {3})" -f $name, $downRounds[$name], ($tries.Count + 1), $MaxHeals)
-        $res = Invoke-Bounded 'powershell.exe' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
-            (Join-Path $PSScriptRoot 'start-servers.ps1'), '-Only', $name, '-ConfigFile', $ConfigFile, '-StateDir', $StateDir) $HealWaitSec
+        # A lead left with a handoff marker (a cut move) starts fresh with the handoff, not by a resume of its emptied job.
+        $healFile = ''
+        if ($s.Lead -and $s.Path -and (Test-Path -LiteralPath $s.Path)) {
+            $hs = Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')
+            if ($hs.Code -eq 0 -and $hs.Out -cmatch '^(saved|go) (\S+) (\d+)$') {
+                $f = $Matches[2]
+                if ($f -cmatch $HandoffNamePattern) { $healFile = $f }
+            }
+        }
+        Write-Log ("HEAL {0} (down for {1} rounds, try {2} of {3}){4}" -f $name, $downRounds[$name], ($tries.Count + 1), $MaxHeals,
+            $(if ($healFile) { " handoff $healFile" } else { '' }))
+        $healWords = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+            (Join-Path $PSScriptRoot 'start-servers.ps1'), '-Only', $name, '-ConfigFile', $ConfigFile, '-StateDir', $StateDir)
+        if ($healFile) { $healWords += @('-Handoff', $healFile) }
+        $res = Invoke-Bounded 'powershell.exe' $healWords $HealWaitSec
         $said = ($res.Out.Trim() -replace '\s+', ' ')
+        if ($healFile -and -not $res.TimedOut -and $said -cmatch ('Started lead: ' + [regex]::Escape($name))) {
+            $cleared = Invoke-Sessions @('--project', $s.Path, 'handoff', 'clear')
+            if ($cleared.Out -cne 'handoff cleared') { Write-Log "WARN handoff clear for $name failed: $($cleared.Out -replace '\s+', ' ')" }
+        }
         if ($res.TimedOut) {
             Write-Log ("HEAL-TIMEOUT {0} (no end in {1} s, stopped): {2}" -f $name, $HealWaitSec, $said)
             $downRounds[$name] = 0

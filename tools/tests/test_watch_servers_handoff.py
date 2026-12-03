@@ -37,21 +37,27 @@ if sys.argv[1:2] == ["stop"]:
 print((d / "agents.json").read_text())
 '''
 
-# Records its call; the output is the test's (env TEST_START_OUTPUT). A failed start brings the old lead back to the
-# session list, as the next HEAL would, so a second handoff try would find it live and ready again.
+# Records its call; the output is the test's (env TEST_START_OUTPUT; a fresh start with a handoff and no session id,
+# the watcher's recovery or HEAL, says TEST_FRESH_OUTPUT). A failed start brings the old lead back to the session
+# list, as the next HEAL would, so a second handoff try would find it live and ready again. A hung move (with a
+# session id) is cut after its /clear resume: the lead is live (empty) while the run hangs.
 STUB_START = '''param([string[]]$Restarted, [string[]]$Only, [string]$ConfigFile, [string]$StateDir, [string]$Handoff,
     [string]$HandoffSessionId, [int]$HandoffClearWaitSec, [int]$HandoffStopWaitSec)
 Add-Content -LiteralPath $env:TEST_CALLS_FILE -Value "start Only=$($Only -join ',') Handoff=$Handoff Session=$HandoffSessionId"
+$bak = Join-Path $env:TEST_BIN 'agents.bak'; $list = Join-Path $env:TEST_BIN 'agents.json'
+$o = $env:TEST_START_OUTPUT
+if ($Handoff -and -not $HandoffSessionId -and $env:TEST_FRESH_OUTPUT) { $o = $env:TEST_FRESH_OUTPUT }
 $s = [int]$env:TEST_HANDOFF_SLEEP
-if ($Handoff -and $s -gt 0) {  # a hung move: its child (a /clear or resume that never ends) keeps it going
+if ($Handoff -and $HandoffSessionId -and $s -gt 0) {  # a hung move: its child (a resume that never ends) keeps it going
+    Copy-Item -LiteralPath $bak -Destination $list -Force  # the /clear resume ran: the lead is live
     $c = Start-Process -FilePath powershell.exe -ArgumentList '-NoProfile', '-Command', "Start-Sleep $s" -NoNewWindow -PassThru
     Add-Content -LiteralPath $env:TEST_CALLS_FILE -Value "pid=$PID child=$($c.Id)"
     $c.WaitForExit()
 }
-if ($env:TEST_START_OUTPUT -notlike 'Started lead*') {  # a failed start, or the same session resumed: live again
-    Copy-Item -LiteralPath (Join-Path $env:TEST_BIN 'agents.bak') -Destination (Join-Path $env:TEST_BIN 'agents.json') -Force
+if ($o -notlike 'Started lead*') {  # a failed start, or the same session resumed: live again
+    Copy-Item -LiteralPath $bak -Destination $list -Force
 }
-Write-Output ($env:TEST_START_OUTPUT -replace '\\{name\\}', ($Only -join ','))
+Write-Output ($o -replace '\\{name\\}', ($Only -join ','))
 '''
 
 
@@ -70,6 +76,7 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
         (self.scripts / "start-servers.ps1").write_text(STUB_START, encoding="ascii")
         (self.bin / "fake_claude.py").write_text(FAKE_CLAUDE, encoding="ascii")
         self.start_output = "Started lead: {name}"
+        self.fresh_output = ""
         self.handoff_sleep = 0
         # The lead's project holds hard-ban lines on main and the user accepted the bypass disclaimer (a fake user
         # folder, so the settings of this machine are not read): the gate before the stop passes.
@@ -99,7 +106,7 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
 
     def env(self):
         return dict(super().env(), USERPROFILE=str(self.user_home), TEST_BIN=str(self.bin),
-                    TEST_START_OUTPUT=self.start_output, TEST_HANDOFF_SLEEP=str(self.handoff_sleep))
+                    TEST_START_OUTPUT=self.start_output, TEST_FRESH_OUTPUT=self.fresh_output, TEST_HANDOFF_SLEEP=str(self.handoff_sleep))
 
     def run_watch(self, rounds, *extra):
         subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
@@ -244,34 +251,46 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
         log = self.run_watch(4)
         failed = [line for line in log if " HANDOFF-FAILED " in line]
         self.assertEqual(1, len(failed), log)
-        self.assertTrue(failed[0].endswith(f" HANDOFF-FAILED {LEAD}: Start failed, exit 1: {LEAD}: boom"), failed)
-        self.assertEqual(["11111111"], self.stops(), "one try per marker, though the old lead is live again")
-        self.assertEqual([f"start Only={LEAD} Handoff={FILE} Session={SID}"], self.starts())
+        self.assertTrue(failed[0].endswith(f" HANDOFF-FAILED {LEAD}: Start failed, exit 1: {LEAD}: boom; "
+                                           f"recovery: Start failed, exit 1: {LEAD}: boom"), failed)
+        self.assertEqual(["11111111", "11111111"], self.stops(), "the move and its one recovery, then no new try")
+        self.assertEqual([f"start Only={LEAD} Handoff={FILE} Session={SID}", f"start Only={LEAD} Handoff={FILE} Session="],
+                         self.starts())
         self.assertTrue(self.marker_left(), "the marker stays for the owner or the lead")
 
     # protects: Bug
-    def test_hung_move_is_stopped_reported_once_and_the_old_lead_comes_back_by_heal(self):
-        # Round 1: the move hangs and is cut; rounds 2-3: the stopped lead is down, HEAL resumes it (no -Handoff);
-        # round 4: it is live with its marker, which is not tried again.
+    def test_hung_move_cut_after_its_clear_is_recovered_by_a_fresh_start_with_the_handoff(self):
+        # The run hangs after its /clear resume, so the lead is live with an empty context; the watcher cuts the run,
+        # stops the live lead and starts a fresh one with the handoff prompt.
         self.start_output = "Resumed lead: {name}"
+        self.fresh_output = "Started lead: {name}"
         self.handoff_sleep = 120
         self.handoff("save", "--file", FILE)
         t = time.monotonic()
-        log = self.run_watch(4, "-HandoffMoveWaitSec", "3")
+        log = self.run_watch(2, "-HandoffMoveWaitSec", "3")
         self.assertLess(time.monotonic() - t, 100)
-        timeouts = [line for line in log if " HANDOFF-TIMEOUT " in line]
-        self.assertEqual(1, len(timeouts), log)
-        self.assertIn(f" HANDOFF-TIMEOUT {LEAD} (no end in 3 s, stopped)", timeouts[0])
-        self.assertFalse([line for line in log if " HANDOFF-FAILED " in line or " HANDOFF-CLEAR " in line], log)
-        self.assertEqual(["11111111"], self.stops(), "one try per marker")
-        self.assertEqual([f"start Only={LEAD} Handoff={FILE} Session={SID}", f"start Only={LEAD} Handoff= Session="],
+        self.assertFalse([line for line in log if " HANDOFF-TIMEOUT " in line or " HANDOFF-FAILED " in line], log)
+        self.assertTrue(any(line.endswith(f" HANDOFF-RECOVERED {LEAD} {SID} {FILE}") for line in log), log)
+        self.assertEqual(["11111111", "11111111"], self.stops(), "the emptied live lead is stopped before the fresh start")
+        self.assertEqual([f"start Only={LEAD} Handoff={FILE} Session={SID}", f"start Only={LEAD} Handoff={FILE} Session="],
                          self.starts())
-        self.assertEqual(1, len([line for line in log if f" HEAL {LEAD} " in line]), log)
-        self.assertFalse([line for line in log if "HEAL-FAILED" in line or "HEAL-TIMEOUT" in line], log)
-        self.assertTrue(self.marker_left(), "the marker stays for the owner or the lead")
+        self.assertFalse(self.marker_left())
         hung = [line for line in self.restart_calls() if line.startswith("pid=")][0]
         for pid in (int(w.split("=")[1]) for w in hung.split()):  # the run and its child are stopped
             self.assertFalse(pid_alive(pid), pid)
+
+    # protects: Bug
+    def test_move_with_an_unmatched_output_is_recovered_by_a_fresh_start_with_the_handoff(self):
+        self.start_output = "Not started, still running after the stop: {name}"
+        self.fresh_output = "Started lead: {name}"
+        self.handoff("save", "--file", FILE)
+        log = self.run_watch(2)
+        self.assertFalse([line for line in log if " HANDOFF-FAILED " in line], log)
+        self.assertTrue(any(line.endswith(f" HANDOFF-RECOVERED {LEAD} {SID} {FILE}") for line in log), log)
+        self.assertEqual(["11111111", "11111111"], self.stops())
+        self.assertEqual([f"start Only={LEAD} Handoff={FILE} Session={SID}", f"start Only={LEAD} Handoff={FILE} Session="],
+                         self.starts())
+        self.assertFalse(self.marker_left())
 
     # protects: Rule
     def test_lead_still_running_after_the_stop_is_reported_and_no_fresh_lead_is_started(self):

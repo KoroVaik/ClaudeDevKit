@@ -29,8 +29,9 @@ print((d / "agents.json").read_text())
 
 # Stands in for start-servers.ps1 -Only: records its arguments and pid, then sleeps $env:TEST_HEAL_SLEEP seconds in a
 # child process (a hung `claude --bg`) and says the lead was resumed.
-STUB_START = '''param([string[]]$Only, [string]$ConfigFile, [string]$StateDir)
+STUB_START = '''param([string[]]$Only, [string]$ConfigFile, [string]$StateDir, [string]$Handoff)
 Add-Content -LiteralPath $env:TEST_STARTS_FILE -Value "Only=$($Only -join ',') pid=$PID"
+if ($Handoff) { Add-Content -LiteralPath $env:TEST_STARTS_FILE -Value "handoff=$Handoff"; Write-Output "Started lead: $($Only -join ',')"; exit }
 $s = [int]$env:TEST_HEAL_SLEEP
 if ($s -gt 0) {
     $c = Start-Process -FilePath powershell.exe -ArgumentList '-NoProfile', '-Command', "Start-Sleep $s" -NoNewWindow -PassThru
@@ -102,6 +103,22 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.assertEqual(1, len([l for l in log if " HEAL " in l]), log)
         self.assertFalse([l for l in log if "HEAL-TIMEOUT" in l or "HEAL-FAILED" in l], log)
         self.assertTrue(self.stub_lines()[0].startswith(f"Only={LEAD} pid="), self.stub_lines())
+
+    # protects: Bug
+    def test_heal_of_a_lead_with_a_handoff_marker_starts_it_fresh_with_the_handoff(self):
+        # A cut move leaves the job emptied by its /clear: a resume would bring the lead back with no context.
+        def handoff(*words):
+            return subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project",
+                                   str(self.project), "handoff", *words],
+                                  env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state), RECORDS_DIR=str(self.tmp / "records")),
+                                  check=True, capture_output=True, text=True, timeout=60).stdout.strip()
+        handoff("save", "--file", "handoff-1.md")
+        log, _ = self.run_rounds(2, heal_wait=60)
+        heals = [l for l in log if f" HEAL {LEAD} " in l]
+        self.assertEqual(1, len(heals), log)
+        self.assertTrue(heals[0].endswith(" handoff handoff-1.md"), heals)
+        self.assertIn("handoff=handoff-1.md", self.stub_lines())
+        self.assertEqual("none", handoff("status"), "the marker is cleared once the fresh lead started")
 
     def task_closed(self):
         """An active task session of a project that the session list shows closed (no pid)."""

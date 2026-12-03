@@ -1,6 +1,8 @@
 # Lead move cut after /clear
 
 Status: started 2026-12-03 by L: ClaudeDevKit, owner's «Так» to «Запустити нову сесію «M: Збій переїзду Lead»? (інакше Lead може лишитись без пам'яті про роботу)».
+Status: done 2026-12-03; recovery after a cut move + HEAL with handoff (pult 0.1.50).
+Spend: ~2% of the weekly limit, estimate; API: 0 USD
 
 Defect (`docs/features/lead-keeps-running.md`, Open): a Lead move cut after `/clear` (HANDOFF-TIMEOUT or
 HANDOFF-FAILED) may leave the Lead live in an empty context with its handoff marker kept;
