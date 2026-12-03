@@ -30,7 +30,8 @@ shows the current state in this form (or the no-change lines below), never a fil
 saying so.
 When no session works any more (for example after the last one is merged), the message adds a block
 «Стан проєкту» between the statuses and the question: 2-4 plain sentences on what was just finished, what the project
-waits on and what is blocked. The Lead's proposal of the next task («Запустити нову сесію «M: ...»?» with its
+waits on and what is blocked. A defect that is not large or a small follow-up of an agreed feature the Lead starts itself, and you see it as `працює` in
+the next message. For any other next task the Lead's proposal («Запустити нову сесію «M: ...»?» with its
 `Рекомендую:` line) is an ordinary open question that takes its turn in the window; you usually start a discussion
 yourself. The Lead writes the block again only when the state changed. While a session works, the message has neither.
 Why: owner, 2026-11-26: a later Lead message ended with a different
@@ -39,8 +40,7 @@ the Lead showed only in chat was lost when the Lead restarted, so every question
 window of 2 is his own proposal. A found answer: «краще нехай питання відкрите, а в пораді стосовно нього вказано що
 можна закрити по такій то причині», now replaced: owner, 2026-12-02, «якось так багато лишніх слів»; 2026-12-03, «Так
 прибирай після першого показу, бо який сенс його далі спамить»; the mark itself stays: «ті питання які закрились автоматично повинні мати лейбу щоб я не вчитувався в те що
-вже вирішено». Fewer messages: «так краще, бо статуси всерівно втрачаються в потоці спаму ліда». Urgent first: «так,
-критичні наверх».
+вже вирішено». Fewer messages: «так краще, бо статуси всерівно втрачаються в потоці спаму ліда». Urgent first: «так, критичні наверх». No question for a defect: owner, 2026-12-03: «Не все ж підряд без питань», «По новом функціоналу питає частіше аніж по дефектам».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
 one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines) or only the blocks.
@@ -143,7 +143,8 @@ message of only such lines has no closing question.
 - A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?».
 - A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово» once its work is merged (or had nothing to merge).
 - A session finishes but the Lead cannot merge it until you answer (for example the main checkout needs tidying): the session shows as «чекає на тебе» with the gist of the question in brackets, never «готово»; its question is marked ❗ and comes first in the window; no critical-item push; the question leaves the window on your answer, and after your «так» the session shows as «працює» until the merge, then as «готово».
-- The last working session finishes: the Lead's message adds 2-4 sentences on the project's state and queues one proposal of the next task, which shows in the window in its turn; while a session still works, it has neither.
+- The last working session finishes and the next task is not a defect that is not large or a small follow-up of an agreed feature: the Lead's message adds 2-4 sentences on the project's state and queues one proposal of the next task, which shows in the window in its turn; while a session still works, it has neither.
+- The last working session finishes and the next task is a defect that is not large or a small follow-up of an agreed feature: the Lead starts it with no question; the message lists it as `працює` and has no state block.
 - A task session crashes: you get it at once, also as a push to your phone.
 - A session waits on your answer for 20 minutes: you get one reminder push for that wait; a session waiting on the Lead pushes nothing.
 - A second question arrives while one already waits on you: no second push until you write.

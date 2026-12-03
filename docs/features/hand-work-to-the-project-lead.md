@@ -28,7 +28,10 @@ The Lead decides alone within the approved acceptance criteria. An item reaches 
 those criteria (a product choice), what you get is not agreed yet (see "The Lead sorts each task"), the step is
 hard to undo, or API spend (real money through `spend-kit-api`) would pass 1 USD in total per task. Smaller
 API spend and subscription use (sessions, subagents, `claude -p`) never ask you. The Manager keeps the task's
-spend line in its task file and asks the Lead before a paid call that would pass the limit. An offer to take over a
+spend line in its task file and asks the Lead before a paid call that would pass the limit. When nothing works, the Lead
+starts the next task itself if it is a defect that is not large or a small follow-up of an agreed feature; a medium or
+large follow-up, a large defect and a new feature not agreed yet come to you as a question, and in doubt about the size it
+asks. Why: owner, 2026-12-03: «Не все ж підряд без питань», «Але ще до уваги боать приблизний розмір задачі». An offer to take over a
 session you started
 ([Take over a session I started](take-over-a-session-i-started.md)) always enters the queue. A question a Manager put to you, unanswered
 since before today, whose answer lies in the Lead's own rights (a step the Manager may ask the Lead, a choice inside the
