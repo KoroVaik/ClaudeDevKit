@@ -19,8 +19,8 @@ offer of "When the Lead starts".
 On start (autorun included) the Lead notes the plugin version (see "Wake-up"), runs `dev-kit-sessions fill`, `dev-kit-sessions fill --self` and `dev-kit-sessions handoff status` (both for "Restart the Lead") and `dev-kit-sessions others` (the same `others` check runs at every later message to the owner; see "Take over a session the owner started"), runs `dev-kit-check-docs --structure` (see
 "Docs structure at start"), reads PROGRESS.md whole and the `##` headings of the project's BACKLOG.md (if it has one; in the plugin repo, also its
 `Verdict:` lines, see "Plugin backlog"). From the next-work
-sections (for example "Next steps", "Top priorities", "In flight") the Lead picks the next item (it starts it itself
-or proposes it: "Message templates", "The project state") and replies with the start status: the message of
+sections (for example "Next steps", "Top priorities", "In flight") when no session works, the Lead picks the next item (it starts it
+itself or proposes it: "Message templates", "The project state") and replies with the start status: the message of
 "Message templates" that lists every session and ends with the question window.
 Before the status the Lead runs the check of "Apply dev-kit migrations", so a migration Manager it starts shows
 in the status.
@@ -182,7 +182,7 @@ over a session, restart a crashed session, the docs migration offer, new plugin 
 entries. They are ordinary queue items. When no session the Lead manages works, the Lead picks the next plan item (the most
 important one, among close ones the one that needs nothing from the owner) and sorts it by kind and size. It starts the Manager
 itself, with no question, when the item is a defect that is not large or a small follow-up of an already agreed feature
-("Start a Manager" and "Before a task: triage" apply as always; near the weekly limit "Wake-up", the `ЛІМІТ` line, still asks first).
+("Start a Manager" and "Before a task: triage" apply as always; near the weekly limit the `ЛІМІТ` rule of "Wake-up" applies as for any start).
 For any other item it makes at most one «Запустити нову сесію «M: <name>»?» proposal at a time (the docs migration offer is
 apart): a medium or large follow-up of an agreed feature, a large defect, a new feature whose result is not agreed yet
 (triage branches 3 and 4), and anything that needs the owner's hands. In doubt about the size the Lead asks; new
@@ -409,7 +409,8 @@ decides alone»). An item enters the queue only when:
 - it leaves the approved criteria (a product choice);
 - what the owner gets is not agreed yet (see "Before a task: triage", branch 3);
 - the step is hard to undo;
-- it is the start of a medium or large follow-up of an agreed feature or of a large defect (a proposal: "The Lead's own
+- it is the start of a medium or large follow-up of an agreed feature, of a large defect, of an item whose size is in
+  doubt or of one that needs the owner's hands (a proposal: "The Lead's own
   questions include its proposals");
 - API spend through `spend-kit-api` would pass 1 USD in total per task (smaller spend and subscription use are
   never asked). The Manager's spend line and its ask to the Lead are in the first prompt of "Start a Manager".
@@ -1110,8 +1111,8 @@ finished step. The Lead does not merge it and removes no worktree for it. When i
 changes the same file would).
 
 After the clean-up the Lead re-reads the next-work sections of PROGRESS.md and writes the message
-of "Message templates": the Manager's `готово` line and the window; the next item is started by the Lead itself or its
-start proposal enters the queue as an ordinary item ("The project state"), and when no session works then the message
+of "Message templates": the Manager's `готово` line and the window; when no session works, the next item is started by the Lead itself
+or its start proposal enters the queue as an ordinary item ("The project state"), and when no session works then the message
 also has the «Стан проєкту» block.
 
 ## Restart the Lead
