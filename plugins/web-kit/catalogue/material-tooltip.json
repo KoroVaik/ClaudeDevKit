@@ -1,0 +1,17 @@
+{
+  "title": "Material tooltip",
+  "component": "Disclosure / show more",
+  "source": {"system": "Material Design 3", "url": "https://m3.material.io/components/tooltips/overview"},
+  "picture": "https://m3.material.io/components/tooltips/overview",
+  "fits": ["A short label names an icon or control on hover or long press", "Rich tooltip: a few lines that explain a term, on desktop"],
+  "notFits": ["Information the user needs to finish the task: show it on the page", "Phone screens where hover does not exist and long press is hidden"],
+  "implementations": [
+    {"name": "MUI Tooltip", "url": "https://mui.com/material-ui/react-tooltip/", "license": "MIT"},
+    {"name": "Radix Tooltip", "url": "https://www.radix-ui.com/primitives/docs/components/tooltip", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "steps", "items": [{"lead": "1", "parts": ["Pay the ", {"mark": "fee", "kind": "dotted", "hint": "A one-time charge", "on": true}, " today."]}]},
+    {"type": "steps", "items": [{"lead": "2", "parts": ["Check the ", {"mark": "limit", "kind": "dotted", "hint": "The largest amount you can send in one day, counted from midnight", "on": true}, "."]}]}
+  ]
+}

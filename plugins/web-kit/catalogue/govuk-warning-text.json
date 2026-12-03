@@ -1,0 +1,14 @@
+{
+  "title": "GOV.UK warning text",
+  "component": "Inline messages and warnings",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/warning-text/"},
+  "picture": "https://design-system.service.gov.uk/components/warning-text/",
+  "fits": ["One important point the user must not miss, such as a legal or money consequence", "Text stays readable without color: a bold line with a warning sign"],
+  "notFits": ["A note that is only nice to know: use inset text", "An error after the user acted: use an error message", "Several warnings on one screen: they lose their weight"],
+  "implementations": [{"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"}],
+  "frame": "phone",
+  "blocks": [
+    {"type": "name", "text": "! You can be fined up to 5,000 if you do not register."},
+    {"type": "name", "text": "! If you change the date after the order is sent, the first delivery moves to the next week and the price may change."}
+  ]
+}

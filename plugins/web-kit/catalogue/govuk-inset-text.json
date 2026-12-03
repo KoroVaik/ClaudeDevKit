@@ -1,0 +1,14 @@
+{
+  "title": "GOV.UK inset text",
+  "component": "Inline messages and warnings",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/inset-text/"},
+  "picture": "https://design-system.service.gov.uk/components/inset-text/",
+  "fits": ["A quote, an example or extra context that should stand apart from the main text", "A side remark that must stay quiet"],
+  "notFits": ["Something the user must act on: use warning text or a section message", "Long help that most users skip: use details"],
+  "implementations": [{"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"}],
+  "frame": "phone",
+  "blocks": [
+    {"type": "card", "tone": "neutral", "blocks": [{"type": "text", "text": "It can take up to 8 weeks."}]},
+    {"type": "card", "tone": "neutral", "blocks": [{"type": "text", "text": "It can take up to 8 weeks to get a reply. If you have not heard back by then, contact the office with your reference number."}]}
+  ]
+}

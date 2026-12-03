@@ -1,0 +1,18 @@
+{
+  "title": "GOV.UK text input with hint",
+  "component": "Forms and inputs",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/text-input/"},
+  "picture": "https://design-system.service.gov.uk/components/text-input/",
+  "fits": ["One short value such as a name, a number or a code", "A hint under the label says the format before the user types", "The field width shows how long the answer should be"],
+  "notFits": ["Long text: use a textarea", "A pick from known values: use radios or a select"],
+  "implementations": [
+    {"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"},
+    {"name": "Material Web text field", "url": "https://github.com/material-components/material-web", "license": "Apache-2.0"},
+    {"name": "shadcn/ui Input", "url": "https://ui.shadcn.com/docs/components/input", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "field", "label": "Postcode", "placeholder": "AB1 2CD"},
+    {"type": "field", "label": "Reference number", "placeholder": "10 digits, on the first page of your letter"}
+  ]
+}

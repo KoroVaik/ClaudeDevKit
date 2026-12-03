@@ -1,0 +1,19 @@
+{
+  "title": "GOV.UK error message",
+  "component": "Inline messages and warnings",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/error-message/"},
+  "picture": "https://design-system.service.gov.uk/components/error-message/",
+  "fits": ["A field has a wrong or missing value after the user submits", "The message says how to fix it, right next to the field"],
+  "notFits": ["A problem with the whole page: use an error summary or a section message", "A hint shown before any error: use the field's hint"],
+  "implementations": [
+    {"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"},
+    {"name": "MUI Text Field", "url": "https://mui.com/material-ui/react-text-field/", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "card", "tone": "danger", "blocks": [
+      {"type": "field", "label": "Email", "placeholder": "name@example"},
+      {"type": "text", "text": "Enter an email address in the right format, like name@example.com"}
+    ]}
+  ]
+}

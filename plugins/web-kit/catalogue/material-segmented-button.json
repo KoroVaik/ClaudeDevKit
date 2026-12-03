@@ -1,0 +1,17 @@
+{
+  "title": "Material segmented button",
+  "component": "Buttons and actions",
+  "source": {"system": "Material Design 3", "url": "https://m3.material.io/components/segmented-buttons/overview"},
+  "picture": "https://m3.material.io/components/segmented-buttons/overview",
+  "fits": ["Two to five related options or views, one chosen at a time", "Short labels that fit in one row"],
+  "notFits": ["More than five options: use a menu or chips", "Options inside a form saved later: use radios", "Top-level navigation: use tabs or a navigation bar"],
+  "implementations": [
+    {"name": "MUI Toggle Button", "url": "https://mui.com/material-ui/react-toggle-button/", "license": "MIT"},
+    {"name": "shadcn/ui Toggle Group", "url": "https://ui.shadcn.com/docs/components/toggle-group", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "segmented", "items": ["Day", "Week", "Month"], "on": 1},
+    {"type": "segmented", "items": ["Pick up", "Delivery"], "on": 0}
+  ]
+}

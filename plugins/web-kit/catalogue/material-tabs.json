@@ -1,0 +1,19 @@
+{
+  "title": "Material tabs",
+  "component": "Navigation",
+  "source": {"system": "Material Design 3", "url": "https://m3.material.io/components/tabs/overview"},
+  "picture": "https://m3.material.io/components/tabs/overview",
+  "fits": ["Related content split into a few views at one level", "The user moves between views without losing context"],
+  "notFits": ["Steps in a sequence: use a step flow", "Content the user must compare side by side", "Main app sections on a phone: use a navigation bar"],
+  "implementations": [
+    {"name": "Material Web", "url": "https://github.com/material-components/material-web", "license": "Apache-2.0"},
+    {"name": "govuk-frontend tabs", "url": "https://design-system.service.gov.uk/components/tabs/", "license": "MIT"},
+    {"name": "Radix Tabs", "url": "https://www.radix-ui.com/primitives/docs/components/tabs", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "tabs", "items": ["Overview", "Details", "History"], "active": 0},
+    {"type": "bar", "width": 80},
+    {"type": "bar", "width": 50}
+  ]
+}

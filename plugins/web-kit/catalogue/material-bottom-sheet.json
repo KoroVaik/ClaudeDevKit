@@ -1,0 +1,20 @@
+{
+  "title": "Material bottom sheet",
+  "component": "Dialogs and sheets",
+  "source": {"system": "Material Design 3", "url": "https://m3.material.io/components/bottom-sheets/overview"},
+  "picture": "https://m3.material.io/components/bottom-sheets/overview",
+  "fits": ["A phone shows extra actions or details for the current item without leaving the screen", "The content behind stays visible above the sheet"],
+  "notFits": ["A decision that must block the user: use a dialog", "Wide desktop screens: use a side sheet or a menu"],
+  "implementations": [
+    {"name": "MUI Drawer", "url": "https://mui.com/material-ui/react-drawer/", "license": "MIT"},
+    {"name": "shadcn/ui Sheet", "url": "https://ui.shadcn.com/docs/components/sheet", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "topbar", "title": "Item one"},
+    {"type": "photo", "label": "photo"}
+  ],
+  "overlay": {"type": "sheet", "title": "Item one", "blocks": [
+    {"type": "list", "rows": [["Share"], ["Move to another list with a longer name"], ["Delete"]]}
+  ]}
+}

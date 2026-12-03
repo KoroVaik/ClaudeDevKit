@@ -1,0 +1,64 @@
+{
+  "title": "Material dialog",
+  "component": "Dialogs and sheets",
+  "source": {
+    "system": "Material Design 3",
+    "url": "https://m3.material.io/components/dialogs/overview"
+  },
+  "picture": "https://m3.material.io/components/dialogs/overview",
+  "fits": [
+    "The user must decide now before going on, such as confirming a delete that cannot be undone",
+    "A title, one or two lines and two actions"
+  ],
+  "notFits": [
+    "A confirmation of a done action: use a snackbar",
+    "Information that does not block: use a section message",
+    "Long forms on a phone: use a full screen"
+  ],
+  "implementations": [
+    {
+      "name": "Material Web",
+      "url": "https://github.com/material-components/material-web",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "Radix Dialog",
+      "url": "https://www.radix-ui.com/primitives/docs/components/dialog",
+      "license": "MIT"
+    }
+  ],
+  "frame": "phone",
+  "blocks": [
+    {
+      "type": "topbar",
+      "title": "Items"
+    },
+    {
+      "type": "bar",
+      "width": 70
+    }
+  ],
+  "overlay": {
+    "type": "popup",
+    "blocks": [
+      {
+        "type": "name",
+        "text": "Delete this item?",
+        "sub": "It and its history will be removed for everyone. This cannot be undone."
+      },
+      {
+        "type": "buttons",
+        "items": [
+          {
+            "text": "Cancel",
+            "kind": "plain"
+          },
+          {
+            "text": "Delete",
+            "kind": "approve"
+          }
+        ]
+      }
+    ]
+  }
+}

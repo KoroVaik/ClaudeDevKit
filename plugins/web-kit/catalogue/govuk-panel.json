@@ -1,0 +1,14 @@
+{
+  "title": "GOV.UK panel",
+  "component": "Cards",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/panel/"},
+  "picture": "https://design-system.service.gov.uk/components/panel/",
+  "fits": ["The confirmation page after a finished task, with a reference number", "One per page, at the top"],
+  "notFits": ["A message in the middle of a task: use a notification banner", "Drawing attention to ordinary content"],
+  "implementations": [{"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"}],
+  "frame": "phone",
+  "blocks": [
+    {"type": "card", "tone": "ok", "title": "Application complete", "blocks": [{"type": "text", "text": "Your reference number is HDJ2123F"}]},
+    {"type": "text", "text": "We have sent you a confirmation email."}
+  ]
+}

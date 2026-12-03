@@ -1,0 +1,49 @@
+{
+  "verdict": "approved",
+  "component": "Status chips and tags",
+  "projectKind": "recipe app, admin desktop",
+  "date": "2026-12-03",
+  "why": "The owner accepted this board: the warning is a small chip, and its open details grow inside the same yellow frame under the name.",
+  "context": "The photo warning under an item's photo (a narrow column, about 220 px). Closed: one small yellow chip with the status name and ▾, so it costs one line. Open after a click: the same chip grown, the name on top and the AI reason (one short phrase up to two or three lines) under it in darker text, inside one yellow frame, so the details are part of the warning. The reason is hidden until asked because the reviewer needs it only when deciding about the photo.",
+  "frame": "desktop",
+  "blocks": [
+    {
+      "type": "columns",
+      "cols": [
+        {
+          "width": 220,
+          "blocks": [
+            { "type": "photo", "label": "item photo" },
+            { "type": "chips", "items": [{ "text": "⚠ Photo may not match ▾", "tone": "warn", "size": "s" }] }
+          ]
+        },
+        {
+          "width": 220,
+          "blocks": [
+            { "type": "photo", "label": "item photo" },
+            {
+              "type": "card",
+              "tone": "warn",
+              "title": "⚠ Photo may not match ▴",
+              "blocks": [{ "type": "text", "text": "Shows a different item." }]
+            }
+          ]
+        },
+        {
+          "width": 220,
+          "blocks": [
+            { "type": "photo", "label": "item photo" },
+            {
+              "type": "card",
+              "tone": "warn",
+              "title": "⚠ Photo may not match ▴",
+              "blocks": [
+                { "type": "text", "text": "The photo shows a different main part and a garnish the item does not have, and the serving looks like another dish of the same group." }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "title": "GOV.UK summary list",
+  "component": "Lists and tables",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/summary-list/"},
+  "picture": "https://design-system.service.gov.uk/components/summary-list/",
+  "fits": ["Key and value pairs the user checks, often before submitting", "Each row may have its own Change action"],
+  "notFits": ["Data compared across many rows: use a table", "A list of items of one kind: use a list"],
+  "implementations": [{"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"}],
+  "frame": "phone",
+  "blocks": [
+    {"type": "list", "rows": [
+      {"cells": ["Name", "Sam Lee"], "action": "Change"},
+      {"cells": ["Address", {"text": "12 Long Road", "sub": "Flat 4, second floor, North Town"}], "action": "Change"},
+      {"cells": ["Date of birth", "5 1 1990"], "action": "Change"}
+    ]}
+  ]
+}

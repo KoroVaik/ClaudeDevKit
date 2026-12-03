@@ -45,6 +45,21 @@ mockup spec for wording and structure: the spec format reference explains each b
 label is the user action that leads to the next phone, and `authorNotes` (in older specs `notes`) say what
 is a placeholder or approximated.
 
+## Before you judge: the data and the references
+
+You judge a look against references and the data it shows, never by your own taste alone. Why: owner,
+2026-12-03 (`docs/features/check-the-look-by-references.md` of the plugin repo): «а не на свій погляд оцінювали
+(часто хибний погляд)»; a bulky block passed on one short sample.
+
+- **Data.** For each block that shows data, find in the feature file and the board spec what it shows, how
+  short and how long a real value gets, and why a part is shown, hidden or folded behind a click. Where neither
+  says, write "data unknown: <block>" as an "unsure" line.
+- **Gallery.** Read the gallery `gallery/README.md` of the web-kit plugin (the brief gives its path), and the entries of the component types on screen:
+  the owner's approved and rejected looks with his words why. An entry is an example in its context, not a fixed
+  rule: judge what it means for this case.
+- **Catalogue.** Read the "Principles" of the catalogue `catalogue/README.md` of the web-kit plugin (the brief gives its path): weight, grouping,
+  disclosure; and the entries of the component types on screen.
+
 ## Checks, in this order
 
 1. **The approved mockup** (variants and built). Compare what the board draws:
@@ -66,7 +81,12 @@ is a placeholder or approximated.
    the caller can send the board back for redrawing.
 2. **Obvious visual defects.** Clipped or overlapping text, misaligned baselines, a control visibly larger or
    smaller than its neighbours, crowding, uneven spacing, weak contrast, a state that reads as disabled when
-   it is not.
+   it is not. A block heavier than its content's importance (a frame, fill or extra lines for a short note), and
+   a detail drawn apart from the element it belongs to (an open detail as a separate line under its chip
+   instead of inside the mark), are defects, named with the catalogue principle or gallery entry they break.
+2a. **Real samples** (boards). Each data block is drawn at least with its shortest and its longest real value,
+   like a test with edge cases, and the spec's `authorNotes` say where each sample came from (the project's
+   data or source pages). A data block without both, or with an invented sample, fails the board.
 3. **The project's UI design standard.** Read the file the profile or brief names and check every control and
    marker against the rules it names, by section (which button style means what, value source markers,
    delete buttons, colours by meaning).
@@ -82,7 +102,9 @@ still apply; say that check 1 was skipped.
 
 For each finding and question in the user reports, give one concrete fix: what the screen should show, say
 or drop, on which phone and block, kept within the standard and the feature's rules. Prefer less over more:
-remove, merge, rename or prefill before adding a hint or text. Mark it "owner's call: <why>" when the fix
+remove, merge, rename or prefill before adding a hint or text. Recommend a catalogue entry only when its
+"fits" holds here and no "not fits" does; name it by file. Your fixes are proposals: a fresh designer judges each
+one before it reaches a board (the caller runs it). Mark it "owner's call: <why>" when the fix
 would change a feature rule, needs a choice of structure the board does not settle, or when the finding
 contradicts the approved mockup in a way only the owner can weigh. A finding you judge not to be a problem
 still gets a line, with the reason; never drop one silently.
@@ -102,7 +124,11 @@ Built screen, per phone in the board's order: **matches**, **differs** or **not 
 difference the element, what the mockup says and what the shot shows. The deliberate differences you saw go
 once in a separate list, not as defects.
 
-A PASS has no lines except "unsure" ones. A FAIL has one line per defect: where, what differs, against which
+Each board or variant block also gets one line `References: nearer to <entry> than <entry>, because <why>`,
+naming the closest approved and rejected gallery entries; "no close entry" when none fits. A look nearer a
+rejected entry in the way its why names is a FAIL line.
+
+A PASS has no lines except "unsure" ones and the references line. A FAIL has one line per defect: where, what differs, against which
 reference. Then the **fixes** for the user's findings, one line each: the finding, the fix or "owner's
 call". End with one line: which variants or boards may be shown to the owner.
 

@@ -1,0 +1,45 @@
+{
+  "title": "Atlassian inline message",
+  "component": "Inline messages and warnings",
+  "source": {
+    "system": "Atlassian Design System",
+    "url": "https://atlassian.design/components/inline-message"
+  },
+  "picture": "https://atlassian.design/components/inline-message/examples",
+  "fits": [
+    "A short note tied to one element: an icon and a few words, the rest on click",
+    "Space is tight and the note is secondary"
+  ],
+  "notFits": [
+    "A message the user must read now: use a section message",
+    "A field error: use an error message under the field"
+  ],
+  "implementations": [
+    {
+      "name": "shadcn/ui Alert",
+      "url": "https://ui.shadcn.com/docs/components/alert",
+      "license": "MIT"
+    }
+  ],
+  "frame": "phone",
+  "blocks": [
+    {
+      "type": "text",
+      "parts": [
+        "Price ",
+        {
+          "chip": "! 2 items changed"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "parts": [
+        "Delivery address ",
+        {
+          "chip": "! differs from the billing address on file"
+        }
+      ]
+    }
+  ]
+}

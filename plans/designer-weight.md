@@ -18,7 +18,7 @@ The designer's check catches both cases above (a replay on the two board states 
 and a mockup the owner accepted still passes.
 
 ## Status
-agreed with the owner (2026-12-03), build not started
+built 2026-12-04 (web-kit 0.4.11, dev-kit 0.1.172), see "Build result"
 
 ## Analysis (Lead's ВКАЗІВКА 2026-12-03: analysis only, no plugin change)
 
@@ -74,3 +74,17 @@ The owner said «+» to this plan; every agreed point, with his words and the bu
    structure is settled from what that collection shows.
 5. A fix the designer proposes is checked by a fresh designer.
 Success: the acceptance criteria of the feature file.
+
+## Build result (2026-12-04, M: look-by-references-build)
+- Built: designer.md (data and references first, real samples check 2a, weight and grouping in check 2, references line),
+  design-screen loop (fresh designer on its own fixes, rejected looks go to the gallery), stage 1 real samples,
+  visual-check brief; `plugins/web-kit/gallery/` (4 entries), `plugins/web-kit/catalogue/` (31 entries from Material 3,
+  GOV.UK, Atlassian; Atlassian as guidance only, its packages are not free for general use), `tools/tests/test_references.py`.
+- Neither rejected Zhratva state was ever committed; both gallery entries are redrawn from this plan's description.
+- Acceptance replay (designer rules on sonnet, blind to the entry being judged): bulky block FAIL (weight, folded reason,
+  detail apart); details line FAIL (detail outside its element); approved chip PASS; approved dispute cards PASS once the
+  sample source was given. Model stays sonnet.
+- Note: a board with no `authorNotes` source for its samples now fails check 2a; older approved boards need that line
+  when they are next reviewed.
+- Spend: ~0.5% of the weekly limit, estimate; API: 0 USD
+- Pre-existing test failures unrelated to this change (date-dependent): test_retro old statuses, test_spend retro-titled session.

@@ -1,0 +1,15 @@
+{
+  "title": "GOV.UK error summary",
+  "component": "Inline messages and warnings",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/error-summary/"},
+  "picture": "https://design-system.service.gov.uk/components/error-summary/",
+  "fits": ["A submitted form has errors: list them at the top, each a link to its field", "Used together with error messages on the fields"],
+  "notFits": ["Errors checked while the user types", "One short form with one field: the field's error message is enough"],
+  "implementations": [{"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"}],
+  "frame": "phone",
+  "blocks": [
+    {"type": "card", "tone": "danger", "title": "There is a problem", "blocks": [
+      {"type": "list", "lines": false, "rows": [["Enter your full name"], ["Enter a date of birth in the past, for example 27 3 1990"]]}
+    ]}
+  ]
+}

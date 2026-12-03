@@ -1,0 +1,32 @@
+{
+  "verdict": "rejected",
+  "component": "Disclosure / show more",
+  "projectKind": "recipe app, admin desktop",
+  "date": "2026-12-03",
+  "why": "«оформи нормально щоб це було частиной ворнінга а не якась окрема секція»",
+  "context": "The same photo warning as a small yellow chip under an item's photo (a narrow column, about 220 px); a click opens its details, the AI reason of one short phrase up to two or three lines. Here the open details were drawn as a separate grey line under the chip, so they read as another section and not as part of the warning. The designer passed it because it had no frame and did not look bulky.",
+  "frame": "desktop",
+  "blocks": [
+    {
+      "type": "columns",
+      "cols": [
+        {
+          "width": 220,
+          "blocks": [
+            { "type": "photo", "label": "item photo" },
+            { "type": "chips", "items": [{ "text": "⚠ Photo may not match ▴", "tone": "warn", "size": "s" }] },
+            { "type": "text", "text": "Shows a different item." }
+          ]
+        },
+        {
+          "width": 220,
+          "blocks": [
+            { "type": "photo", "label": "item photo" },
+            { "type": "chips", "items": [{ "text": "⚠ Photo may not match ▴", "tone": "warn", "size": "s" }] },
+            { "type": "text", "text": "The photo shows a different main part and a garnish the item does not have, and the serving looks like another dish of the same group." }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "verdict": "rejected",
+  "component": "Inline messages and warnings",
+  "projectKind": "recipe app, admin desktop",
+  "date": "2026-12-03",
+  "why": "«під фото надто громіздке, як взагалі дизайнер схвалив це!?»",
+  "context": "Under an item's photo (a narrow column, about 220 px) the app warns that an AI check found the photo may not match the item. The data: a fixed status name and an AI reason of one short phrase up to two or three lines. The reason matters only when the reviewer wants it, so it can stay behind a click. Here the designer's own fix drew a framed yellow block with a chip, the reason and a hint line, always open; it passed on one short sample only, and with a long reason it grows taller than the photo above it.",
+  "frame": "desktop",
+  "blocks": [
+    {
+      "type": "columns",
+      "cols": [
+        {
+          "width": 220,
+          "blocks": [
+            { "type": "photo", "label": "item photo" },
+            {
+              "type": "card",
+              "tone": "warn",
+              "blocks": [
+                { "type": "chips", "items": [{ "text": "⚠ Photo may not match", "tone": "warn", "size": "s" }] },
+                { "type": "text", "text": "Shows a different item." },
+                { "type": "text", "text": "Pick another photo or keep this one." }
+              ]
+            }
+          ]
+        },
+        {
+          "width": 220,
+          "blocks": [
+            { "type": "photo", "label": "item photo" },
+            {
+              "type": "card",
+              "tone": "warn",
+              "blocks": [
+                { "type": "chips", "items": [{ "text": "⚠ Photo may not match", "tone": "warn", "size": "s" }] },
+                { "type": "text", "text": "The photo shows a different main part and a garnish the item does not have, and the serving looks like another dish of the same group." },
+                { "type": "text", "text": "Pick another photo or keep this one." }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

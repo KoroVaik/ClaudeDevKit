@@ -1,0 +1,46 @@
+{
+  "title": "Atlassian banner",
+  "component": "Inline messages and warnings",
+  "source": {
+    "system": "Atlassian Design System",
+    "url": "https://atlassian.design/components/banner"
+  },
+  "picture": "https://atlassian.design/components/banner/examples",
+  "fits": [
+    "A message about the whole product or page, such as downtime or an expired licence",
+    "Full width at the very top, above the navigation"
+  ],
+  "notFits": [
+    "A message about one section or item: use a section message",
+    "A confirmation after an action: use a snackbar or a flag",
+    "More than one at a time"
+  ],
+  "implementations": [
+    {
+      "name": "shadcn/ui Alert",
+      "url": "https://ui.shadcn.com/docs/components/alert",
+      "license": "MIT"
+    }
+  ],
+  "frame": "desktop",
+  "blocks": [
+    {
+      "type": "card",
+      "tone": "warn",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Your trial ends in 3 days."
+        }
+      ]
+    },
+    {
+      "type": "topbar",
+      "title": "Projects"
+    },
+    {
+      "type": "bar",
+      "width": 60
+    }
+  ]
+}

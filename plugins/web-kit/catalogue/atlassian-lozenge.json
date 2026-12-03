@@ -1,0 +1,62 @@
+{
+  "title": "Atlassian lozenge",
+  "component": "Status chips and tags",
+  "source": {
+    "system": "Atlassian Design System",
+    "url": "https://atlassian.design/components/lozenge"
+  },
+  "picture": "https://atlassian.design/components/lozenge/examples",
+  "fits": [
+    "A status inline in a row, a heading or a card",
+    "Subtle by default, bold only for the one status that matters most"
+  ],
+  "notFits": [
+    "A count: use a badge",
+    "A label the user adds or removes: use a tag or chip"
+  ],
+  "implementations": [
+    {
+      "name": "shadcn/ui Badge",
+      "url": "https://ui.shadcn.com/docs/components/badge",
+      "license": "MIT"
+    }
+  ],
+  "frame": "phone",
+  "blocks": [
+    {
+      "type": "name",
+      "text": "Order 1042",
+      "sub": "Paid"
+    },
+    {
+      "type": "chips",
+      "items": [
+        {
+          "text": "Default",
+          "tone": "neutral",
+          "size": "s"
+        },
+        {
+          "text": "Success",
+          "tone": "ok",
+          "size": "s"
+        },
+        {
+          "text": "Removed",
+          "tone": "danger",
+          "size": "s"
+        },
+        {
+          "text": "In progress",
+          "tone": "info",
+          "size": "s"
+        },
+        {
+          "text": "Moved",
+          "tone": "warn",
+          "size": "s"
+        }
+      ]
+    }
+  ]
+}

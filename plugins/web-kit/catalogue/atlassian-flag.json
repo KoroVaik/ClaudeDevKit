@@ -1,0 +1,66 @@
+{
+  "title": "Atlassian flag",
+  "component": "Feedback / toasts",
+  "source": {
+    "system": "Atlassian Design System",
+    "url": "https://atlassian.design/components/flag"
+  },
+  "picture": "https://atlassian.design/components/flag/examples",
+  "fits": [
+    "A desktop app reports an event, often outside the current task",
+    "Title, a line and up to two actions, in a corner of the screen"
+  ],
+  "notFits": [
+    "A phone screen: use a snackbar",
+    "A message about the whole product that stays: use a banner"
+  ],
+  "implementations": [
+    {
+      "name": "shadcn/ui Sonner",
+      "url": "https://ui.shadcn.com/docs/components/sonner",
+      "license": "MIT"
+    }
+  ],
+  "frame": "desktop",
+  "blocks": [
+    {
+      "type": "columns",
+      "cols": [
+        {
+          "width": "2fr",
+          "blocks": [
+            {
+              "type": "bar",
+              "width": 70
+            }
+          ]
+        },
+        {
+          "width": "1fr",
+          "blocks": [
+            {
+              "type": "card",
+              "tone": "ok",
+              "title": "Export finished",
+              "blocks": [
+                {
+                  "type": "text",
+                  "text": "The report for the last quarter is ready to download."
+                },
+                {
+                  "type": "buttons",
+                  "items": [
+                    {
+                      "text": "Download",
+                      "kind": "plain"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "title": "Material snackbar",
+  "component": "Feedback / toasts",
+  "source": {"system": "Material Design 3", "url": "https://m3.material.io/components/snackbar/overview"},
+  "picture": "https://m3.material.io/components/snackbar/overview",
+  "fits": ["A short note confirms an action the user just did", "One optional action such as Undo", "Disappears on its own"],
+  "notFits": ["An error the user must fix: keep it on the page", "Anything the user must read later: it goes away"],
+  "implementations": [
+    {"name": "MUI Snackbar", "url": "https://mui.com/material-ui/react-snackbar/", "license": "MIT"},
+    {"name": "shadcn/ui Sonner", "url": "https://ui.shadcn.com/docs/components/sonner", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "spacer"},
+    {"type": "toast", "text": "Item deleted", "action": "Undo"},
+    {"type": "toast", "text": "Three items were moved to the archive and will be removed in 30 days", "action": "Undo"}
+  ]
+}

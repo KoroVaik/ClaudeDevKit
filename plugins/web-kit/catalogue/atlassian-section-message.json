@@ -1,0 +1,59 @@
+{
+  "title": "Atlassian section message",
+  "component": "Inline messages and warnings",
+  "source": {
+    "system": "Atlassian Design System",
+    "url": "https://atlassian.design/components/section-message"
+  },
+  "picture": "https://atlassian.design/components/section-message/examples",
+  "fits": [
+    "A status message about one section of a page: information, warning, error or success",
+    "The message has a title, a sentence and maybe one or two actions"
+  ],
+  "notFits": [
+    "A message about the whole product: use a banner",
+    "A short note next to one control: use an inline message",
+    "A side remark with no status: plain text is lighter"
+  ],
+  "implementations": [
+    {
+      "name": "shadcn/ui Alert",
+      "url": "https://ui.shadcn.com/docs/components/alert",
+      "license": "MIT"
+    }
+  ],
+  "frame": "phone",
+  "blocks": [
+    {
+      "type": "card",
+      "tone": "warn",
+      "title": "Draft not saved",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Save it before you leave."
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "tone": "warn",
+      "title": "Some items could not be checked",
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Three items have no price yet, so the total may be lower than the real one. Add the prices or remove the items."
+        },
+        {
+          "type": "buttons",
+          "items": [
+            {
+              "text": "Add prices",
+              "kind": "plain"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

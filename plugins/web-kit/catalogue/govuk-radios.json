@@ -1,0 +1,17 @@
+{
+  "title": "GOV.UK radios",
+  "component": "Forms and inputs",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/radios/"},
+  "picture": "https://design-system.service.gov.uk/components/radios/",
+  "fits": ["The user picks exactly one of a few options", "Each option may carry a hint line with its consequence"],
+  "notFits": ["The user may pick several: use checkboxes", "Very many options: use a select or a search", "A switch that acts at once: use a segmented button"],
+  "implementations": [
+    {"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"},
+    {"name": "Radix Radio Group", "url": "https://www.radix-ui.com/primitives/docs/components/radio-group", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "name", "text": "How should we contact you?"},
+    {"type": "radio", "items": [{"text": "Email", "on": true}, {"text": "Phone", "sub": "We call between 9 and 17 on working days and leave no message"}, "Post"]}
+  ]
+}

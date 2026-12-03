@@ -1,0 +1,16 @@
+{
+  "title": "Material badge",
+  "component": "Status chips and tags",
+  "source": {"system": "Material Design 3", "url": "https://m3.material.io/components/badges/overview"},
+  "picture": "https://m3.material.io/components/badges/overview",
+  "fits": ["A count or a new dot on a navigation item or an icon", "The user needs to notice that something waits, not read it"],
+  "notFits": ["A status word: use a tag or lozenge", "A number the user must read exactly in a table"],
+  "implementations": [
+    {"name": "Material Web", "url": "https://github.com/material-components/material-web", "license": "Apache-2.0"},
+    {"name": "MUI Badge", "url": "https://mui.com/material-ui/react-badge/", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "tabs", "items": ["Inbox", {"text": "Requests", "count": 3}, {"text": "Archive", "count": 128}], "active": 0}
+  ]
+}

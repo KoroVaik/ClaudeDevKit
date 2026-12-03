@@ -1,0 +1,54 @@
+{
+  "title": "Atlassian inline edit",
+  "component": "Forms and inputs",
+  "source": {
+    "system": "Atlassian Design System",
+    "url": "https://atlassian.design/components/inline-edit"
+  },
+  "picture": "https://atlassian.design/components/inline-edit/examples",
+  "fits": [
+    "A shown value is edited in place, with confirm and cancel next to it",
+    "Pages where most fields are read and few are changed"
+  ],
+  "notFits": [
+    "A new item with many required fields: use a form",
+    "Changes that must be saved together"
+  ],
+  "implementations": [
+    {
+      "name": "shadcn/ui Input",
+      "url": "https://ui.shadcn.com/docs/components/input",
+      "license": "MIT"
+    }
+  ],
+  "frame": "phone",
+  "blocks": [
+    {
+      "type": "list",
+      "rows": [
+        [
+          "Title",
+          "Weekly report"
+        ]
+      ]
+    },
+    {
+      "type": "field",
+      "label": "Description",
+      "placeholder": "Summary of the work done in the week, sent to the team on Friday"
+    },
+    {
+      "type": "buttons",
+      "items": [
+        {
+          "text": "Save",
+          "kind": "check"
+        },
+        {
+          "text": "Cancel",
+          "kind": "plain"
+        }
+      ]
+    }
+  ]
+}

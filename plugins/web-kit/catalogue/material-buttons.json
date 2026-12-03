@@ -1,0 +1,19 @@
+{
+  "title": "Material buttons",
+  "component": "Buttons and actions",
+  "source": {"system": "Material Design 3", "url": "https://m3.material.io/components/all-buttons"},
+  "picture": "https://m3.material.io/components/buttons/overview",
+  "fits": ["One filled button for the main action, outlined or text buttons for lesser ones", "Actions whose weight follows their importance"],
+  "notFits": ["Navigation to another page inside text: use a link", "Two filled buttons side by side: the user cannot tell the main one"],
+  "implementations": [
+    {"name": "Material Web", "url": "https://github.com/material-components/material-web", "license": "Apache-2.0"},
+    {"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"},
+    {"name": "shadcn/ui Button", "url": "https://ui.shadcn.com/docs/components/button", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "buttons", "items": [{"text": "Continue", "kind": "approve"}]},
+    {"type": "buttons", "items": [{"text": "Save as draft", "kind": "plain"}, {"text": "Send", "kind": "approve"}]},
+    {"type": "text", "parts": [{"chip": "Cancel and go back"}]}
+  ]
+}

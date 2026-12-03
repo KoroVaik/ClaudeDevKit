@@ -1,0 +1,17 @@
+{
+  "title": "GOV.UK checkboxes",
+  "component": "Forms and inputs",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/checkboxes/"},
+  "picture": "https://design-system.service.gov.uk/components/checkboxes/",
+  "fits": ["The user picks any number of options from a list", "One checkbox to confirm a statement"],
+  "notFits": ["Exactly one option: use radios", "A setting that acts at once: use a switch"],
+  "implementations": [
+    {"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"},
+    {"name": "shadcn/ui Checkbox", "url": "https://ui.shadcn.com/docs/components/checkbox", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "name", "text": "Which days can you come?", "sub": "Select all that apply"},
+    {"type": "list", "lines": false, "rows": [["[x] Monday"], ["[ ] Tuesday"], ["[x] Saturday morning, before the shop opens"]]}
+  ]
+}

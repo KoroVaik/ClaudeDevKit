@@ -1,0 +1,62 @@
+{
+  "verdict": "approved",
+  "component": "Cards",
+  "projectKind": "recipe app, admin desktop",
+  "date": "2026-12-03",
+  "why": "The owner accepted this board as the design of the two-sided dispute card.",
+  "context": "A review item where two AI models disagree about a new item type. The data: a group of recipes (a few up to dozens; three shown, the rest as a count), and per side a short claim, a reason of one or two lines, two to four quotes from recipes and the consequence of agreeing. Both sides stay open with no toggle because the reviewer judges by the evidence of both; each side has its own equal plain button, none the favourite.",
+  "frame": "desktop",
+  "blocks": [
+    { "type": "name", "text": "Item name (item type)", "sub": "New item type" },
+    {
+      "type": "card",
+      "title": "Recipes of the group",
+      "aside": "7 recipes",
+      "blocks": [
+        { "type": "list", "lines": false, "rows": [["Short recipe name"], ["A long recipe name with the author and a serving note at the end"], ["Recipe name"]] },
+        { "type": "text", "text": "4 more recipes" }
+      ]
+    },
+    { "type": "name", "text": "Positions (2)" },
+    {
+      "type": "columns",
+      "cols": [
+        {
+          "width": "1fr",
+          "blocks": [
+            {
+              "type": "card",
+              "title": "Analyst",
+              "blocks": [
+                { "type": "name", "text": "New type «Item name»" },
+                { "type": "text", "text": "All 7 recipe names hold the same word, and the group has no such type yet." },
+                { "type": "text", "text": "Quotes from recipes:" },
+                { "type": "text", "text": "«Short recipe name»" },
+                { "type": "text", "text": "«A long recipe name with the author and a serving note at the end»" },
+                { "type": "text", "text": "If you agree: 7 recipes get the new type «Item name»" },
+                { "type": "buttons", "items": ["✓ Agree"] }
+              ]
+            }
+          ]
+        },
+        {
+          "width": "1fr",
+          "blocks": [
+            {
+              "type": "card",
+              "title": "Checker",
+              "blocks": [
+                { "type": "name", "text": "Existing type «Other name»" },
+                { "type": "text", "text": "Same thing." },
+                { "type": "text", "text": "Quotes from recipes:" },
+                { "type": "text", "text": "«Recipe name»" },
+                { "type": "text", "text": "If you agree: 7 recipes get the type «Other name»" },
+                { "type": "buttons", "items": ["✓ Agree"] }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

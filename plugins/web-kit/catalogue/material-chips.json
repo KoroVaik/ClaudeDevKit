@@ -1,0 +1,17 @@
+{
+  "title": "Material chips",
+  "component": "Status chips and tags",
+  "source": {"system": "Material Design 3", "url": "https://m3.material.io/components/chips/overview"},
+  "picture": "https://m3.material.io/components/chips/overview",
+  "fits": ["The user filters a list or picks short options in a row", "Input chips that show entered values, such as names"],
+  "notFits": ["A read-only status: use a tag or a lozenge", "The main action of a screen: use a button", "Long option texts"],
+  "implementations": [
+    {"name": "Material Web", "url": "https://github.com/material-components/material-web", "license": "Apache-2.0"},
+    {"name": "MUI Chip", "url": "https://mui.com/material-ui/react-chip/", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "chips", "items": [{"text": "All", "on": true}, "Open", "Done"]},
+    {"type": "chips", "items": [{"text": "Within walking distance", "on": true}, "Open on weekends", "Free parking"]}
+  ]
+}

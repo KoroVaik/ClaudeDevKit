@@ -65,10 +65,17 @@ Before the owner sees a board or a set of variants:
    screen. Never pass captions, notes, decisions, file paths of specs or reasons.
 2. **Designer review.** `web-kit:designer` gets the same PNGs, the board spec (stage 2: the board region
    shot too), the design standard, the feature file, the deliberate differences and every user report.
-   It returns the defects (standard, visible flaws, mismatches with the feature's rules) and one
-   concrete fix for each user finding and question, or "owner's call" with the reason.
+   The brief also gives the paths of the plugin's `gallery/README.md` and `catalogue/README.md`
+   (`${CLAUDE_PLUGIN_ROOT}`). It returns the defects (standard, visible flaws, real samples, mismatches with the
+   feature's rules), the closest gallery entries, and one concrete fix for each user finding and question, or
+   "owner's call" with the reason.
 3. **Apply.** The session applies the fixes: a small change with Edit, a bigger one through a fresh
-   `dev-kit:coder` (stage 1) or `sandbox-builder` mode `fix` (stage 2). Rebuild, shoot again.
+   `dev-kit:coder` (stage 1) or `sandbox-builder` mode `fix` (stage 2); a catalogue entry the designer
+   recommended is drawn by copying its `blocks` and filling them with real data. Rebuild, shoot again. A fix the
+   designer proposed (a new or changed block, tone or look) is then judged by a fresh `web-kit:designer` run
+   with the same brief and the line "this look is another designer's fix; judge it as a new look"; one it fails
+   is not shown. Why: owner, 2026-12-03, «+» (`docs/features/check-the-look-by-references.md` of the plugin repo):
+   the bulky block under a photo was the designer's own fix and nobody checked it.
 4. At most **2 iterations** of steps 1-3. What remains (open defects, "owner's call" points, user
    questions without a fix) goes to the owner with the show, each by the show rules below.
 
@@ -121,6 +128,11 @@ remarks outrank the mockup walk.
   the owner answers. This is `dev-kit:discovery-round`'s one question per message, with pictures and a counter.
   Why: owner, 2026-11-20: three questions with eight pictures in one message, so he could not tell which
   picture went with which question («По черзі!!!!!!»); the counter shows how many are left.
+- **A rejected look goes to the gallery.** When the owner rejects a look the designer passed, the session that
+  showed it adds, in the same turn and with no step from him, an entry to the plugin's gallery: the look redrawn
+  as neutral mockup blocks (the plugin repository is public: no screenshot, real names or project text) with his
+  words why, as `gallery/README.md` of the web-kit plugin says. It is written in the plugin repo, never in the
+  installed copy, by the route of `dev-kit:manager`, "Exception: a project's own kit plugin". Why: owner, 2026-12-03 (same feature file): rejections are added by the sessions themselves.
 - Take no variant to the owner that the designer did not pass. The designer filters; it does not choose,
   and neither does the session: the recommendation is a reasoned line, the owner picks.
 - The reply follows the project's chat rules (language, length).

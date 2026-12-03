@@ -1,0 +1,20 @@
+{
+  "title": "GOV.UK tag",
+  "component": "Status chips and tags",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/tag/"},
+  "picture": "https://design-system.service.gov.uk/components/tag/",
+  "fits": ["An item shows its status in one or two words, such as Completed or In progress", "A task list where each row has a state"],
+  "notFits": ["Something the user can click: tags are not buttons", "Too many tags on one screen: users stop reading them"],
+  "implementations": [
+    {"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"},
+    {"name": "shadcn/ui Badge", "url": "https://ui.shadcn.com/docs/components/badge", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "list", "rows": [
+      ["Your details", {"parts": [{"chip": "Completed", "tone": "ok"}]}],
+      ["Address history for the last three years", {"parts": [{"chip": "In progress", "tone": "info"}]}],
+      ["Upload documents", {"parts": [{"chip": "Not started", "tone": "neutral"}]}]
+    ]}
+  ]
+}

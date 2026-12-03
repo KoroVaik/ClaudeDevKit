@@ -31,7 +31,9 @@ numbered block.
    `title` are the feature's name; with several screens, the feature's name plus the screen (rule:
    `dev-kit:documentation`, "Kinds of content"). Screen text is the UI copy from the
    feature file, in the UI language the profile names; everything else is in the docs language. Photos and
-   names are obvious placeholders. A piece that repeats in two or more mockups (a table, a page header, a
+   names are obvious placeholders. Each block that shows data is drawn with its shortest and its longest real
+   value, taken from the project's data or source pages; `authorNotes` say where each came from (the designer
+   fails a board without them). A piece that repeats in two or more mockups (a table, a page header, a
    menu) goes to `<mockups folder>/parts/<name>.json` in its normal state and the specs reference it with a
    `part` block ("Parts" in the spec format); a changed state is drawn inline in the flow, never as a part
    option.

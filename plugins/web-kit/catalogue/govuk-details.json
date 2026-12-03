@@ -1,0 +1,18 @@
+{
+  "title": "GOV.UK details",
+  "component": "Disclosure / show more",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/details/"},
+  "picture": "https://design-system.service.gov.uk/components/details/",
+  "fits": ["Help that only some users need, folded behind a short link line", "Keeps the page short while the extra text stays one click away"],
+  "notFits": ["Information most users need: show it", "Several sections that split a long page: use an accordion or tabs"],
+  "implementations": [
+    {"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"},
+    {"name": "shadcn/ui Collapsible", "url": "https://ui.shadcn.com/docs/components/collapsible", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "list", "lines": false, "rows": [["Reference number"]], "toggle": "Help with the number"},
+    {"type": "list", "lines": false, "rows": [["Reference number"]], "toggle": "Where to find it", "open": true},
+    {"type": "text", "text": "The number is on the first page of the letter we sent you, under your name and address. It has 10 digits."}
+  ]
+}

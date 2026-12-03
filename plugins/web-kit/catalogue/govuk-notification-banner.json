@@ -1,0 +1,14 @@
+{
+  "title": "GOV.UK notification banner",
+  "component": "Inline messages and warnings",
+  "source": {"system": "GOV.UK Design System", "url": "https://design-system.service.gov.uk/components/notification-banner/"},
+  "picture": "https://design-system.service.gov.uk/components/notification-banner/",
+  "fits": ["The user must know something before using the page, such as a deadline", "A success note after an action that does not end the task"],
+  "notFits": ["Errors in a form: use an error summary", "Information that is there all the time: put it in the page content", "Several banners on one page"],
+  "implementations": [{"name": "govuk-frontend", "url": "https://github.com/alphagov/govuk-frontend", "license": "MIT"}],
+  "frame": "phone",
+  "blocks": [
+    {"type": "card", "tone": "neutral", "title": "Important", "blocks": [{"type": "text", "text": "You have 7 days left to send your form."}]},
+    {"type": "card", "tone": "ok", "title": "Success", "blocks": [{"type": "text", "text": "The contact details of the second person were updated and a copy was sent to their email."}]}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Material cards",
+  "component": "Cards",
+  "source": {"system": "Material Design 3", "url": "https://m3.material.io/components/cards/overview"},
+  "picture": "https://m3.material.io/components/cards/overview",
+  "fits": ["Items of one kind shown as separate units, each with its own picture, text and actions", "Content of different size in a grid or feed"],
+  "notFits": ["A plain list of names: use a list", "A message or warning: a card border reads as an item, not a status"],
+  "implementations": [
+    {"name": "Material Web", "url": "https://github.com/material-components/material-web", "license": "Apache-2.0"},
+    {"name": "shadcn/ui Card", "url": "https://ui.shadcn.com/docs/components/card", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "card", "title": "Item one", "aside": "Today", "blocks": [
+      {"type": "photo", "label": "photo"},
+      {"type": "text", "text": "A short description of the item that may take two lines on a phone."},
+      {"type": "buttons", "items": [{"text": "Open", "kind": "plain"}]}
+    ]}
+  ]
+}

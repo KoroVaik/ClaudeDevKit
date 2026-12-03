@@ -1,0 +1,51 @@
+{
+  "title": "Atlassian empty state",
+  "component": "Empty states",
+  "source": {
+    "system": "Atlassian Design System",
+    "url": "https://atlassian.design/components/empty-state"
+  },
+  "picture": "https://atlassian.design/components/empty-state/examples",
+  "fits": [
+    "A list or page has nothing to show yet",
+    "Says why it is empty and offers the one action that fills it"
+  ],
+  "notFits": [
+    "A search with no results inside a full page: a short line is enough",
+    "An error: say what went wrong instead"
+  ],
+  "implementations": [
+    {
+      "name": "shadcn/ui Card",
+      "url": "https://ui.shadcn.com/docs/components/card",
+      "license": "MIT"
+    }
+  ],
+  "frame": "phone",
+  "blocks": [
+    {
+      "type": "spacer"
+    },
+    {
+      "type": "photo",
+      "label": "picture"
+    },
+    {
+      "type": "name",
+      "text": "No items yet",
+      "sub": "Items you add appear here, newest first, and you can sort them later."
+    },
+    {
+      "type": "buttons",
+      "items": [
+        {
+          "text": "Add item",
+          "kind": "approve"
+        }
+      ]
+    },
+    {
+      "type": "spacer"
+    }
+  ]
+}

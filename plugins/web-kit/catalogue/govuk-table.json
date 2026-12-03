@@ -1,0 +1,54 @@
+{
+  "title": "GOV.UK table",
+  "component": "Lists and tables",
+  "source": {
+    "system": "GOV.UK Design System",
+    "url": "https://design-system.service.gov.uk/components/table/"
+  },
+  "picture": "https://design-system.service.gov.uk/components/table/",
+  "fits": [
+    "The user compares values across rows and columns",
+    "Numbers aligned right so they compare at a glance"
+  ],
+  "notFits": [
+    "Layout of a page: tables are for data only",
+    "Narrow phone screens with many columns: use a list"
+  ],
+  "implementations": [
+    {
+      "name": "govuk-frontend",
+      "url": "https://github.com/alphagov/govuk-frontend",
+      "license": "MIT"
+    },
+    {
+      "name": "shadcn/ui Table",
+      "url": "https://ui.shadcn.com/docs/components/table",
+      "license": "MIT"
+    }
+  ],
+  "frame": "desktop",
+  "blocks": [
+    {
+      "type": "list",
+      "columns": true,
+      "rows": [
+        [
+          {
+            "text": "Month"
+          },
+          {
+            "text": "Amount"
+          }
+        ],
+        [
+          "January",
+          "85"
+        ],
+        [
+          "February, including the late payment from December",
+          "1,250"
+        ]
+      ]
+    }
+  ]
+}

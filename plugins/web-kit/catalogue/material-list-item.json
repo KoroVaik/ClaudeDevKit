@@ -1,0 +1,19 @@
+{
+  "title": "Material lists",
+  "component": "Lists and tables",
+  "source": {"system": "Material Design 3", "url": "https://m3.material.io/components/lists/overview"},
+  "picture": "https://m3.material.io/components/lists/overview",
+  "fits": ["Items of one kind the user scans and opens", "One, two or three lines per item, with an optional picture and a trailing value"],
+  "notFits": ["Values compared across columns: use a table", "Items with several actions and rich content: use cards"],
+  "implementations": [
+    {"name": "Material Web", "url": "https://github.com/material-components/material-web", "license": "Apache-2.0"},
+    {"name": "MUI List", "url": "https://mui.com/material-ui/react-list/", "license": "MIT"}
+  ],
+  "frame": "phone",
+  "blocks": [
+    {"type": "list", "thumbs": true, "rows": [
+      [{"text": "Item one", "sub": "Short line"}, "3"],
+      [{"text": "A much longer item name that wraps", "sub": "Second line with more detail about the item"}, "12"]
+    ]}
+  ]
+}
