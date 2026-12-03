@@ -53,3 +53,10 @@ Owner: «вкажи дев кіту що потрібно докорінно з�
    pairwise compare against references instead of an absolute verdict - to test in the redesign.
 
 Status: analysis done; redesign goes through a talk with the owner (Lead).
+
+## Owner's addition for the redesign talk (2026-12-03, via Zhratva «Discuss: Перевірка фото рецептів»)
+«схоже дизайнер взагалі не задається питаннями що там будуть за данні і для чого відображать (або ховать) ту чи іншу частину».
+Example: the designer judged the «⚠ Сумнівне фото» mark on one sample reason text only; it never asked how long a real AI
+reason gets or why it is hidden behind a click, so wraps and bulky blocks kept reaching the board. The owner wants the
+designer first to find out what data an element shows (its size and spread) and why a part is shown or hidden, and only
+then judge the look.
