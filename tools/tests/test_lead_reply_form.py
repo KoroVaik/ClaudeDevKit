@@ -68,10 +68,8 @@ LAUNCH = "помічник: dev-kit:question-reader · модель: haiku · re
 # A window with only resolved items: one line each, no recommendation.
 RESOLVED = """**Питання без відповіді**
 
-1. ✅ Вирішено: «Нові іконки» закрито.
-2. ✅ Вирішено: гілки видалено.
-
-Закриваємо вирішене?"""
+✅ Вирішено: «Нові іконки» закрито.
+✅ Вирішено: гілки видалено."""
 
 EXCEPTIONS = [
     "",
@@ -86,6 +84,7 @@ EXCEPTIONS = [
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (СВІЖИЙ КОНТЕКСТ)",
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (ОНОВЛЕННЯ ІНСТРУМЕНТІВ)",
     WINDOW, SINGLE, PROJECT_STATE, RESOLVED,
+    WINDOW.replace("1. ❗", "✅ Вирішено: «Нові іконки» закрито.\n1. ❗"),  # resolved lines above the questions
     LAUNCH,  # Edge: the transcript does not hold the turn's last message yet
     LAUNCH + "\n\n" + WINDOW,
     "сесія: M: Пошук · модель: opus · reasoning: medium · скіл: dev-kit:manager\n" + SINGLE,

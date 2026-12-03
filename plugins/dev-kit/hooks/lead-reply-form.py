@@ -33,7 +33,7 @@ EXACT_TEXTS = (  # forced output with nothing changed: only this text, nothing a
     "Без змін.\nПриймаєш мою пораду?",  # it has one
 )
 TITLE_RE = re.compile(r"^\*\*(.+?)\*\*\s*$")
-LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан)")  # the last one: the window's counter line
+LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан|✅ Вирішено: )")  # the counter line; a resolved line
 LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
 CLOSING_RE = re.compile(r"(\?\s*(\([^()]*\))?\s*$)|(\+ або -\s*$)|(^(Рекомендую|немає рекомендації)\b)")
 
