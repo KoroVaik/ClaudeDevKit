@@ -41,6 +41,10 @@ Why: owner, 2026-12-03: «це має буть абстрактна галере
 їх застосовувать»; «може також і мокапи підготувать щоб дизайнер мокпів міг показувати ідеї відразу з данними»;
 «так мокапи є джсони які білдяться, там і приймають дані».
 
+The catalogue is first filled from known free design systems (for example Material, GOV.UK, Atlassian), which give
+pictures and when to use each piece; the catalogue's structure is settled from what that collection shows. Why:
+owner, 2026-12-03: «так і відповідно стане ясно яка має буть архітектура».
+
 ### The designer's own fix is checked by a fresh designer
 A fix the designer proposes is judged by another, fresh designer before it reaches a board. Why: owner, 2026-12-03,
 «+»; the bulky yellow block was the designer's own fix and nobody checked it.
