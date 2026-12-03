@@ -179,8 +179,13 @@
 #     any lead event; the names are kept in wake-state.json LimitNotified under `<limit>|<reset epoch>`. Logged:
 #     LIMIT-NOTICE <limit> <threshold> <pct> leads=<names|none>. After the reset each `back | <limit> | <reset epoch> |
 #     <text>` line goes the same way, only to the leads kept under its key that are live now, and the key is removed:
-#     LIMIT-BACK <limit> leads=<names|none>. A key more than 8 days past its reset with no `back` line is dropped. A
-#     failing call is logged once as a WARN.
+#     LIMIT-BACK <limit> leads=<names|none>[ later=<names>]. A key more than 8 days past its reset with no `back` line is
+#     dropped. A failing call is logged once as a WARN.
+#     A lead that was not live misses nothing (Invoke-LimitCatchUp, every round, no script call): the last notice of a
+#     limit whose reset is still ahead (wake-state.json LimitLast, its threshold per lead in LimitTold) goes to each live
+#     lead that has not had that threshold yet, once: LIMIT-NOTICE-LATE <limit> <threshold> lead=<name>. A `back` line
+#     for a lead that got a notice but is not live at the reset waits in LimitBack until that lead is live:
+#     LIMIT-BACK-LATE <limit> lead=<name>. Both drop 8 days past the reset, like the LimitNotified keys.
 #   - Retro due (docs/features/fix-agent-problems-in-the-retro.md): every $RetroDueSec s (900), while a lead of the list is live, one
 #     `<RulesKitDir>\scripts\retro.py due --run-signals` call (stopped after $RetroDueWaitSec s, 120). Each `due | <project
 #     folder> | <project root> | <reason> | <detail>` line (reason retro, critical, report or question) whose root is the
@@ -1401,7 +1406,7 @@ function Save-WakeState {
 # wake-state.json as one flat table for the live records: "<map>|<key>" -> the value as compact json (PultNote: "PultNote|Pult").
 function Get-WakeFlat {
     $flat = @{ 'PultNote|Pult' = (ConvertTo-Json -InputObject ([bool]$wakeState.PultNote) -Compress) }
-    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'MoveAsked', 'RetroDue', 'MoveBase') {
+    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase') {
         foreach ($k in @($wakeState[$map].Keys)) { $flat["$map|$k"] = (ConvertTo-Json -InputObject $wakeState[$map][$k] -Compress) }
     }
     return $flat
@@ -1678,7 +1683,10 @@ function Get-NoticeLeads($Targets) {
 # passed since the last call (the `back` lines are time based). A `notice` line goes to every live lead (wake line of kind
 # limitnote, no `sessions.py mark`), the names are kept in wake-state.json LimitNotified under <limit>|<reset epoch>; a
 # `back` line goes to the leads kept under its key that are live now, then the key is removed. The thresholds and the
-# once-per-window marks are the script's own. Keys more than 8 days past their reset are dropped.
+# once-per-window marks are the script's own. Keys more than 8 days past their reset are dropped. For the leads that
+# were not live then: the last notice of each limit is kept in LimitLast, the threshold each lead got in LimitTold
+# (<limit>|<reset epoch>|<name>), and a `back` line for a told lead that is not live waits in LimitBack
+# (Invoke-LimitCatchUp sends both).
 function Invoke-LimitNotices($Targets) {
     $usageLog = if ($env:DEV_KIT_USAGE_LOG) { Join-Path $env:DEV_KIT_USAGE_LOG 'usage-log.jsonl' }
         else { Join-Path $env:USERPROFILE '.claude\spend-kit\usage-log.jsonl' }
@@ -1700,7 +1708,14 @@ function Invoke-LimitNotices($Targets) {
             $limit = $p[1]; $key = "$limit|$($p[4])"
             if ($null -eq $leads) { $leads = @(Get-NoticeLeads $Targets) }
             $text = $p[5..($p.Count - 1)] -join ' | '
-            foreach ($name in $leads) { Add-WakeLine $name 'lead' $text 'limitnote' "limitnote|$key|$($p[2])|$name" $null }
+            foreach ($name in $leads) {
+                Add-WakeLine $name 'lead' $text 'limitnote' "limitnote|$key|$($p[2])|$name" $null
+                $wakeState.LimitTold["$key|$name"] = [double]$p[2]
+            }
+            foreach ($k in @($wakeState.LimitLast.Keys | Where-Object { $_.StartsWith("$limit|") -and $_ -cne $key })) {
+                $wakeState.LimitLast.Remove($k)  # a moved reset opened a new window: the old one is never sent late
+            }
+            $wakeState.LimitLast[$key] = @{ T = [double]$p[2]; Text = $text }
             $known = @(@($wakeState.LimitNotified[$key]) | Where-Object { $_ })  # @(...) twice: never a lone $null element
             $wakeState.LimitNotified[$key] = @($known) + @($leads | Where-Object { $known -cnotcontains $_ })
             if (-not $wakeState.LimitNotified[$key].Count) { $wakeState.LimitNotified.Remove($key) }
@@ -1710,17 +1725,70 @@ function Invoke-LimitNotices($Targets) {
             $limit = $p[1]; $key = "$limit|$($p[2])"
             if ($null -eq $leads) { $leads = @(Get-NoticeLeads $Targets) }
             $text = $p[3..($p.Count - 1)] -join ' | '
-            $send = @($leads | Where-Object { @($wakeState.LimitNotified[$key]) -ccontains $_ })
+            $told = @(@($wakeState.LimitNotified[$key]) | Where-Object { $_ })
+            $send = @($leads | Where-Object { $told -ccontains $_ })
             foreach ($name in $send) { Add-WakeLine $name 'lead' $text 'limitnote' "limitnote|$key|back|$name" $null }
+            $later = @($told | Where-Object { $send -cnotcontains $_ })  # told, not live now: they get it when live
+            if ($later.Count) { $wakeState.LimitBack[$key] = @{ Text = $text; To = @($later) } }
             $wakeState.LimitNotified.Remove($key)
+            $wakeState.LimitLast.Remove($key)
+            foreach ($k in @($wakeState.LimitTold.Keys | Where-Object { $_.StartsWith("$key|") })) { $wakeState.LimitTold.Remove($k) }
             $changed = $true
-            Write-Log ("LIMIT-BACK {0} leads={1}" -f $limit, $(if ($send.Count) { $send -join ',' } else { 'none' }))
+            Write-Log ("LIMIT-BACK {0} leads={1}{2}" -f $limit, $(if ($send.Count) { $send -join ',' } else { 'none' }),
+                $(if ($later.Count) { ' later=' + ($later -join ',') } else { '' }))
         }
     }
     $cutoff = (Get-Now) - 8 * 86400
     foreach ($key in @($wakeState.LimitNotified.Keys)) {
         $reset = 0L
         if (-not [int64]::TryParse(($key -split '\|')[-1], [ref]$reset) -or $reset -lt $cutoff) { $wakeState.LimitNotified.Remove($key); $changed = $true }
+    }
+    foreach ($map in 'LimitLast', 'LimitBack', 'LimitTold') {
+        foreach ($key in @($wakeState[$map].Keys)) {
+            $reset = 0L
+            if (-not [int64]::TryParse(($key -split '\|')[1], [ref]$reset) -or $reset -lt $cutoff) { $wakeState[$map].Remove($key); $changed = $true }
+        }
+    }
+    if ($changed) { Save-WakeState }
+}
+
+# The limit notices for the leads that were not live (see the header), every round and with no script call: the last
+# notice of a limit whose reset is still ahead goes to each live lead (Get-NoticeLeads) that has not had that threshold
+# (LimitTold), and joins LimitNotified so it gets the `back` line; a waiting `back` line (LimitBack) goes to each of its
+# leads that is live now. A lead restarted under the same name got its notice already and is not told again.
+function Invoke-LimitCatchUp($Targets) {
+    if (-not $wakeState.LimitLast.Count -and -not $wakeState.LimitBack.Count) { return }
+    $leads = @(Get-NoticeLeads $Targets)
+    if (-not $leads.Count) { return }
+    $now = Get-Now
+    $changed = $false
+    foreach ($key in @($wakeState.LimitLast.Keys)) {
+        $reset = 0L
+        if (-not [int64]::TryParse(($key -split '\|')[1], [ref]$reset) -or $reset -le $now) { continue }  # past the reset: the `back` line is due
+        $last = $wakeState.LimitLast[$key]
+        $limit = ($key -split '\|')[0]
+        foreach ($name in $leads) {
+            $had = $wakeState.LimitTold["$key|$name"]
+            if ($null -ne $had -and [double]$had -ge [double]$last.T) { continue }
+            Add-WakeLine $name 'lead' ([string]$last.Text) 'limitnote' "limitnote|$key|$($last.T)|$name" $null
+            $wakeState.LimitTold["$key|$name"] = [double]$last.T
+            $known = @(@($wakeState.LimitNotified[$key]) | Where-Object { $_ })
+            if ($known -cnotcontains $name) { $wakeState.LimitNotified[$key] = @($known) + @($name) }
+            $changed = $true
+            Write-Log ("LIMIT-NOTICE-LATE {0} {1} lead={2}" -f $limit, $last.T, $name)
+        }
+    }
+    foreach ($key in @($wakeState.LimitBack.Keys)) {
+        $b = $wakeState.LimitBack[$key]
+        $send = @(@($b.To) | Where-Object { $leads -ccontains $_ })
+        if (-not $send.Count) { continue }
+        foreach ($name in $send) {
+            Add-WakeLine $name 'lead' ([string]$b.Text) 'limitnote' "limitnote|$key|back|$name" $null
+            Write-Log ("LIMIT-BACK-LATE {0} lead={1}" -f ($key -split '\|')[0], $name)
+        }
+        $rest = @(@($b.To) | Where-Object { $send -cnotcontains $_ })
+        if ($rest.Count) { $b.To = $rest } else { $wakeState.LimitBack.Remove($key) }
+        $changed = $true
     }
     if ($changed) { Save-WakeState }
 }
@@ -2062,6 +2130,7 @@ function Invoke-WakePass {
             $script:wakeDirty = $true
         }
         try { Invoke-LimitNotices $targets } catch { Write-Log "WARN limit notices failed: $_" }
+        try { Invoke-LimitCatchUp $targets } catch { Write-Log "WARN limit catch-up failed: $_" }
         try { Invoke-RetroDue $targets } catch { Write-Log "WARN retro due failed: $_" }
     }
 
@@ -2617,7 +2686,7 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # SizePushed: session id -> tokens; LastWake: target -> epoch; LimitNotified: "<week|five>|<reset epoch>" -> lead names told;
 # MoveAsked: lead name or task session registry id -> epoch of the transcript's last write when its move ask was queued;
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
-$wakeState = @{ PultNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{} }
+$wakeState = @{ PultNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{} }
 $sessionTokens = @{}  # session id -> its context tokens at the last size check (Invoke-SizeCheck), for Test-MoveGrown
 $decisionMemo = @{}   # "<target>|<decision>" -> @{ Reason; At }: the last reason Write-Decision wrote for it
 $agentsPrev = $null   # job short id -> the last session list's entry, for the agent_state records (Write-AgentRecords)
@@ -2633,12 +2702,21 @@ try {
     if (Test-Path -LiteralPath $wakeStateFile) {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakeStateFile -ErrorAction Stop | ConvertFrom-Json
         $wakeState.PultNote = [bool]$saved.PultNote
-        foreach ($k in 'SizePushed', 'LastWake', 'MoveAsked', 'RetroDue', 'MoveBase') {
+        foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase') {
             if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$q.Name] = [double]$q.Value } }
         }
         if ($saved.LimitNotified) {
             foreach ($q in $saved.LimitNotified.PSObject.Properties) {
                 $wakeState.LimitNotified[$q.Name] = @(@($q.Value) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ })
+            }
+        }
+        if ($saved.LimitLast) {
+            foreach ($q in $saved.LimitLast.PSObject.Properties) { $wakeState.LimitLast[$q.Name] = @{ T = [double]$q.Value.T; Text = [string]$q.Value.Text } }
+        }
+        if ($saved.LimitBack) {
+            foreach ($q in $saved.LimitBack.PSObject.Properties) {
+                $to = @(@($q.Value.To) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ })
+                if ($to.Count) { $wakeState.LimitBack[$q.Name] = @{ Text = [string]$q.Value.Text; To = $to } }
             }
         }
     }

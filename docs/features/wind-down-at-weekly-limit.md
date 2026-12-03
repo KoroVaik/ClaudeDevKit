@@ -70,6 +70,9 @@ the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that 
   several steps or helpers, or a retro run) he did not just order; small work, work he just ordered, and a refresh or
   restart of a running Manager start without asking.
 - When the 5-hour limit reaches 90%, every live lead gets one notice, once per 5-hour window.
+- A lead that is not live when a notice goes out gets the last notice of that limit once it is live, if the reset
+  is still ahead; a lead that already had it (restarted under its name) is not told again. A lead that got a notice
+  but is not live at the reset gets the reset line once it is live.
 - After a limit resets, the leads that got a notice for it are told once that it is back; a lead that got no
   notice is told nothing.
 - Below 98%, or with 6 hours or less to the reset, a lead lets its sessions run to the limit unless it sees helpers running or a large change half done; then
@@ -82,9 +85,9 @@ the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that 
 ## Built in
 - Thresholds and once-per-window marks: `plugins/spend-kit/scripts/limit_notices.py` (`notices`); the 5-hour
   readings it needs: `plugins/spend-kit/scripts/statusline.py`.
-- Sending to the leads: `plugins/pult/scripts/watch-servers.ps1` (`Invoke-LimitNotices`).
+- Sending to the leads: `plugins/pult/scripts/watch-servers.ps1` (`Invoke-LimitNotices`; to a lead not live then: `Invoke-LimitCatchUp`).
 - What a lead does: `plugins/dev-kit/skills/project-lead/SKILL.md`, "Wake-up", the `ЛІМІТ:` lines.
 - The missed stop: `plugins/dev-kit/scripts/sessions.py` (`usage_limit`).
 
 ## Open
-- [ ] A limit notice is lost when no lead is alive at the threshold: the watcher sends it only to running leads
+None.

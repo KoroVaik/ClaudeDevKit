@@ -884,13 +884,94 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual([], self.marks(), "a limit line needs no sessions.py mark")
         self.assertEqual(1, len(self.notices_calls()), "a second round with an unchanged usage log makes no call")
         (self.bin / "wakes.jsonl").unlink()
-        self.two_leads(second_live=True)  # the second lead is live at the reset, but was not told of the limit
+        self.two_leads(second_live=True)  # live only now: the back line (handled before the late notices) skips it
         self.notices(f"back | week | {resets} | LIMITTEXT limit is back")
         log = self.run_watch(2)
         self.assertEqual({LEAD: ["LIMITTEXT limit is back"]}, self.limit_texts(), log)
         self.assertNotIn(second, self.limit_texts())
         self.assertIn("LIMIT-BACK week leads=L: Lead", log)
         self.assertEqual({}, json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))["LimitNotified"])
+
+    def wake_saved(self):
+        return json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
+
+    def stop_second(self, second):
+        """The second lead is no longer in the live session list."""
+        items = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        (self.bin / "agents.json").write_text(json.dumps([a for a in items if a["name"] != second]), encoding="utf-8")
+
+    # protects: Bug (docs/features/wind-down-at-weekly-limit.md: a notice was lost for a lead not live at the threshold)
+    def test_lead_that_starts_after_a_notice_gets_the_last_one_once(self):
+        self.stub_notices()
+        second = self.two_leads(second_live=False)
+        resets = int(time.time()) + 3 * 24 * 3600
+        self.notices(f"notice | week | 90 | 91 | {resets} | LIMITTEXT week 90",
+                     f"notice | week | 95 | 96 | {resets} | LIMITTEXT week 95")
+        self.run_watch(2)
+        self.assertEqual({LEAD: ["LIMITTEXT week 90", "LIMITTEXT week 95"]}, self.limit_texts())
+        (self.bin / "wakes.jsonl").unlink()
+        self.two_leads(second_live=True)  # the second lead starts; the first one is restarted under its name
+        log = self.run_watch(2)
+        self.assertEqual({second: ["LIMITTEXT week 95"]}, self.limit_texts(), log)  # only the last, and not to the first again
+        self.assertIn(f"LIMIT-NOTICE-LATE week 95 lead={second}", log)
+        self.assertEqual([LEAD, second], self.wake_saved()["LimitNotified"][f"week|{resets}"])
+        (self.bin / "wakes.jsonl").unlink()
+        self.run_watch(2)
+        self.assertEqual({}, self.limit_texts(), "a late notice goes once")
+        self.notices(f"back | week | {resets} | LIMITTEXT limit is back")
+        log = self.run_watch(2)
+        self.assertEqual({LEAD: ["LIMITTEXT limit is back"], second: ["LIMITTEXT limit is back"]}, self.limit_texts(), log)
+        self.assertEqual({}, self.wake_saved()["LimitLast"])
+        self.assertEqual({}, self.wake_saved()["LimitTold"])
+
+    # protects: Bug
+    def test_lead_down_at_a_higher_threshold_gets_only_that_one_later(self):
+        self.stub_notices()
+        second = self.two_leads(second_live=True)
+        resets = int(time.time()) + 3 * 24 * 3600
+        self.notices(f"notice | week | 90 | 91 | {resets} | LIMITTEXT week 90")
+        self.run_watch(2)
+        self.stop_second(second)
+        (self.bin / "wakes.jsonl").unlink()
+        self.notices(f"notice | week | 95 | 96 | {resets} | LIMITTEXT week 95")
+        self.run_watch(2)
+        self.assertEqual({LEAD: ["LIMITTEXT week 95"]}, self.limit_texts())
+        (self.bin / "wakes.jsonl").unlink()
+        self.two_leads(second_live=True)
+        log = self.run_watch(2)
+        self.assertEqual({second: ["LIMITTEXT week 95"]}, self.limit_texts(), log)
+
+    # protects: Bug
+    def test_lead_down_at_the_reset_gets_the_back_line_when_it_starts(self):
+        self.stub_notices()
+        second = self.two_leads(second_live=True)
+        resets = int(time.time()) + 3 * 24 * 3600
+        self.notices(f"notice | five | 90 | 91 | {resets} | LIMITTEXT five-hour limit")
+        self.run_watch(2)
+        (self.bin / "wakes.jsonl").unlink()
+        self.stop_second(second)
+        self.notices(f"back | five | {resets} | LIMITTEXT limit is back")
+        log = self.run_watch(2)
+        self.assertEqual({LEAD: ["LIMITTEXT limit is back"]}, self.limit_texts(), log)
+        self.assertIn(f"LIMIT-BACK five leads={LEAD} later={second}", log)
+        (self.bin / "wakes.jsonl").unlink()
+        self.two_leads(second_live=True)
+        log = self.run_watch(2)
+        self.assertEqual({second: ["LIMITTEXT limit is back"]}, self.limit_texts(), log)
+        self.assertIn(f"LIMIT-BACK-LATE five lead={second}", log)
+        self.assertEqual({}, self.wake_saved()["LimitBack"])
+
+    # protects: Edge
+    def test_no_late_notice_past_the_reset_and_old_keys_drop(self):
+        self.stub_notices()
+        past, old = int(time.time()) - 60, int(time.time()) - 9 * 24 * 3600
+        self.wake_state(PultNote=True, LimitLast={f"week|{past}": {"T": 90, "Text": "LIMITTEXT stale"},
+                                                  f"five|{old}": {"T": 90, "Text": "LIMITTEXT old"}},
+                        LimitBack={f"week|{old}": {"Text": "LIMITTEXT old back", "To": ["L: Gone"]}})
+        log = self.run_watch(2)
+        self.assertEqual({}, self.limit_texts(), log)
+        self.assertEqual([f"week|{past}"], list(self.wake_saved()["LimitLast"]))
+        self.assertEqual({}, self.wake_saved()["LimitBack"])
 
     # protects: Flow
     def test_limit_notice_reaches_all_live_leads(self):

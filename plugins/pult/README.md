@@ -92,12 +92,12 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
   starts a fresh session from that handoff. A message counts as delivered once its id shows in the
   target's transcript; until then it is sent again, then pushed to your phone (for Pult: «Pult не піднявся -
   запусти його на комп'ютері»). A push also goes once per session when a conversation passes 0.7 of its
-  window. Every live lead gets a `ЛІМІТ:` line at each limit threshold, and the leads told get one more when that limit resets (log LIMIT-NOTICE, LIMIT-BACK; mark `limit-notices.json`; thresholds: [Wind down work near a usage limit](../../docs/features/wind-down-at-weekly-limit.md), «Thresholds»). The watcher cannot push by itself (a fresh session's push is refused: `plugins/dev-kit/claude-facts.md`,
+  window. Every live lead gets a `ЛІМІТ:` line at each limit threshold, and the leads told get one more when that limit resets; a lead that was not live then gets the last notice, or the reset line, once it is (log LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; mark `limit-notices.json`; thresholds: [Wind down work near a usage limit](../../docs/features/wind-down-at-weekly-limit.md), «Thresholds»). The watcher cannot push by itself (a fresh session's push is refused: `plugins/dev-kit/claude-facts.md`,
   "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: Pult when it is live, else a
   live lead. Pult's own session is listed by `claude agents` under a system name, not "Pult", so the
   watcher finds it as the session in the home folder (of several, the one the Pult server started) and sends to that name. Its
   messages go in default mode: that session runs in auto mode and holds a message from a bypassPermissions sender. It logs each live session's size every 10 minutes (log WAKE, WAKE-SENT, WAKE-TAKEN,
-  WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK; every WAKE* line, HANDOFF-ASKED and HANDOFF-WAIT end with
+  WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; every WAKE* line, HANDOFF-ASKED and HANDOFF-WAIT end with
   ` [<session id>]` of the session the message goes to when it is known). Its files in `~/.claude/pult`: `wake-pending.json`,
   `wake-state.json`, `size-state.json`, `limit-notices.json`.
 - It also writes live records for the one store of records (`dev-kit-records`): one JSON line each to `~/.claude/records/live.jsonl`
