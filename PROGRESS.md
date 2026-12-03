@@ -12,12 +12,13 @@
 
 ## Top priorities
 
-- Next: build [check the look by references](docs/features/check-the-look-by-references.md) from the plan [designer-weight](plans/designer-weight.md) (owner «+», 2026-12-03).
+- Next: a talk on closer wait estimates (BACKLOG.md, «Wait estimates far above the real time»), if the owner agrees.
 
 
 Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
+- 2026-12-04 · «Lead»: Запустити сесію «Discuss: Точніші оцінки часу», щоб сесії називали час очікування ближче до справжнього? (не буде «до 40 хвилин» на 2 хвилини роботи) Рекомендую: так - ти сам просив це розглянути.
 
 
