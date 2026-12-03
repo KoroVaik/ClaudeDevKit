@@ -56,7 +56,10 @@ unclear answer, gets the same step again in one line, asking exactly what was or
   never ask «1 чи 2?» about it. Why: the session wrote one question and named two others; the
   owner's «Так» got «1 чи 2?» and he answered «??» (ClaudeDevKit, 2026-11-21).
 - "треба думать" / "окремий флоу" → record as open, offer options next round, don't push.
-- A counter-proposal → it wins; adjust the recommendation and record it as the decision.
+- A counter-proposal → check its key fact in the code or docs first. If it holds, it wins: adjust the
+  recommendation, name the checked fact in the reply and record it as the decision; if not, keep the
+  recommendation and name the fact. Why: owner, 2026-12-03, «Discuss: Перевірка вигляду за еталонами»: a
+  session said «ти правий» with no fact named, «тобто ти погодився на ідею не дослідивши функціонал мокапів?».
 - A question back ("чим X краще за Y?") → answer it briefly with the trade-off and a
   recommendation; keep the item open until confirmed.
 
