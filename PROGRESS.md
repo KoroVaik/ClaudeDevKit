@@ -17,6 +17,5 @@ Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
-- 2026-12-03 · «Lead»: Запустити сесію «Discuss: Перевірка вигляду за еталонами» про оцінку дизайну за зразками, не на смак? (перевірки дизайну переробити замість заплаток) Рекомендую: так - так просив ти сам, а як саме, треба узгодити. (owner via Zhratva «Discuss: Перевірка фото рецептів»; findings: plans/designer-weight.md)
 
 
