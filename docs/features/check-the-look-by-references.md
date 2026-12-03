@@ -14,6 +14,11 @@ Why: owner, 2026-12-03, «Discuss: Перевірка вигляду за ета
 data, not by their own eye; his words: «а не на свій погляд оцінювали (часто хибний погляд)», «дизайнер взагалі не
 задається питаннями що там будуть за данні».
 
+### Real data first: the shortest and the longest sample
+The designer fails a mockup that does not show each data block with its shortest and longest real sample (for
+example the longest AI reason under a dish photo), like a test with edge cases. Why: owner, 2026-12-03, «+» to this;
+the bulky block passed on one short sample.
+
 ### A gallery of the owner's decisions
 The owner's approved and rejected looks are kept in one gallery shared by all projects, which the helpers read.
 Why: owner, 2026-12-03: «Галерея рішень непогана ідея, можна її розвивать»; «так» to one shared gallery, since his
