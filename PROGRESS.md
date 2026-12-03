@@ -17,3 +17,5 @@ Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
+- 2026-12-03 · «Lead»: Запустити нову сесію «M: Збій переїзду Lead»? (інакше Lead може лишитись без пам'яті про роботу) Рекомендую: так - від тебе нічого не треба. (defect: docs/features/lead-keeps-running.md:64)
+
