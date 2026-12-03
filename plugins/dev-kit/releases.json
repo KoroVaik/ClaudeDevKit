@@ -63,5 +63,6 @@
   "0.1.164": {"kind": "routine", "date": "2026-12-03", "reason": "a resolved question shows once as one line and leaves; the reply-form hook lets launch lines through", "clean": true},
   "0.1.165": {"kind": "routine", "date": "2026-12-03", "reason": "the coder runs on Opus with low reasoning, the winner of its spend experiment"},
   "0.1.166": {"kind": "routine", "date": "2026-12-03", "reason": "questions to the owner: one at a time in talks, a closing check before the plan, one block «Відкриті питання»"},
-  "0.1.167": {"kind": "routine", "date": "2026-12-03", "reason": "the Lead starts a defect that is not large or a small follow-up of an agreed feature itself, with no question"}
+  "0.1.167": {"kind": "routine", "date": "2026-12-03", "reason": "the Lead starts a defect that is not large or a small follow-up of an agreed feature itself, with no question"},
+  "0.1.168": {"kind": "routine", "date": "2026-12-03", "reason": "the Lead handles a word-for-word repeat of a session message once"}
 }

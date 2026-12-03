@@ -51,7 +51,7 @@ Weak spot accepted: a forgotten mark gives the plain restart. The move limit sta
 the Lead mixed up names at about a fifth of its context, so a lower limit would not have helped.
 
 ## Acceptance criteria
-- A task session reports while the Lead restarts: the report is not lost; the session sends it again by itself.
+- A task session reports while the Lead restarts: the report is not lost; the session sends it again by itself; a repeat that does reach the Lead twice is handled once.
 - The Lead's context is a third full: it moves to a fresh session with no question to you and no push; in a talk with you it warns 30 seconds ahead.
 - Nothing needs the Lead for a long time: the Lead is not woken, except by the watcher's ping after 50 minutes of silence while a task session works.
 - A plugin update renames a session prefix: the restarted Lead starts its next session with the new prefix; after a small fix the Lead keeps its conversation.
@@ -63,7 +63,5 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 - `tools/tests/test_watch_servers_restart.py`
 
 ## Open
-- [ ] Defect: a send to the Lead that errors but was delivered may reach it twice, since the sender retries;
-  `plugins/dev-kit/skills/manager/SKILL.md`, "A task from the project lead".
 - [ ] Defect: `test_clear_turn_that_does_not_end_in_time_falls_back_and_stops_the_session_first` recorded only the
   first fake `claude` call once under full-suite load, cause not checked; `tools/tests/` (`test_watch_servers_move`).

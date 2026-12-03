@@ -1206,7 +1206,11 @@ repo): a restart per bump cut into talks with the owner several times an hour.
   filler (`plugins/dev-kit/claude-facts.md`, "The host forces a visible reply on some wake-ups, and an empty turn is not accepted"); the owner decided on 2026-11-20 to see the full state instead.
 - A message to a stopped session fails at the sender and is not queued (`plugins/dev-kit/claude-facts.md`,
   "A send to a stopped session fails at the sender and is not queued"). So a Manager report sent during the stop is not lost in silence: the Manager sees the
-  error and retries the send by itself (`dev-kit:manager`, "A task from the project lead"). A Manager that
+  error and retries the send by itself (`dev-kit:manager`, "A task from the project lead"). A message that repeats word
+  for word the last one the Lead handled from the same session, within 5 minutes of it (the retry window: three
+  retries a minute apart), is such a retry: the Lead handles it once and sends no reply to the repeat. An older or
+  non-adjacent repeat (a second `ЧЕКАЮ` after a `ПРОДОВЖУЮ`) is a new message. Why: Lead's yes, 2026-12-03 (`docs/features/lead-keeps-running.md`): every failed send seen was
+  refused before delivery, yet a send that errors after delivery would otherwise be acted on twice. A Manager that
   ended during the stop arrives as a `gone` event line; before the crash line the Lead checks its task file and branch for a finished
   result, since its "done" report may have failed.
 

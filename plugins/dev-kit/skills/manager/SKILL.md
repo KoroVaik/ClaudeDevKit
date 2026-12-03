@@ -73,7 +73,9 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   goes on with its work and retries by itself: it starts `sleep 60` as a background command (never a
   foreground wait) and sends the message again when that ends, up to three retries. After the third
   failed retry it stops retrying, keeps the message and sends it, as a message of its own, right before
-  its next message to the Lead or when the Lead next writes to it. This holds for every kind a Manager sends the Lead. The Lead sends no resend request after a restart.
+  its next message to the Lead or when the Lead next writes to it. This holds for every kind a Manager sends the Lead. The Lead sends no resend request after a restart, and
+  handles a word-for-word repeat of the last message within 5 minutes once (`dev-kit:project-lead`, "A message to a stopped session fails at the sender"), so the
+  retry sends the kept text unchanged.
   Why: owner, 2026-11-23 (`docs/features/lead-keeps-running.md` of the plugin repo): a warning before the restart
   misses the silent restart and costs every session a turn.
 - A session named «Discuss: ...» is the exception: it talks with the owner directly and builds
