@@ -4,15 +4,19 @@ Epic: [Run a task through the process](../epics/run-a-task.md)
 
 ## Purpose
 On Windows a shell command with one of four known traps fails after it runs and costs the agent a turn or more.
-The command is stopped before it runs, with the working form named, so the next call works. The rule itself
+The command is stopped before it runs, with the working form named, so the next call works; a Python launch without UTF-8 mode is fixed and runs instead. The rule itself
 lives in the owner's global `tools.md` (Python section, in the `docs` folder of the owner's `.claude`); the hook enforces the narrower forms below, the ones the
 2026-11-20/21 sessions showed to fail.
 
 ## Rules
 ### Python without UTF-8 mode
-A command that launches `python`, `python3` or `py` without `-X utf8` is refused ([Claude facts](../../plugins/dev-kit/claude-facts.md), "Python on Windows crashes printing Cyrillic, and `-I`
-ignores the UTF-8 variables"). `PYTHONUTF8=1` counts only without `-I` or `-E`, which ignore it.
+A command that launches `python`, `python3` or `py` without `-X utf8` is not refused: the hook adds `-X utf8` right after
+each such launcher (after `py`'s version argument, such as `-3.13`, which must stay first) and the command runs ([Claude facts](../../plugins/dev-kit/claude-facts.md), "Python on Windows crashes printing Cyrillic, and `-I`
+ignores the UTF-8 variables"). The changed command still goes through the session's permission rules and prompts, the same
+as the agent's own. `PYTHONUTF8=1` counts only without `-I` or `-E`, which ignore it.
 `PYTHONIOENCODING` does not count: it fixes printing, not reading files.
+Why: retro of 2026-12-03 (item python-utf8-refusal): the refusal cost the agent a retry each time; a live check with
+Claude Code 2.1.335 showed the changed command is run and the permission prompt is kept.
 Why: owner, retro of 2026-11-21: every launch without `-X utf8` is refused, working ones too (about 1390 of 7201
 calls in the 2026-11-20/21 sessions, about one refusal per context since agents adapt); the owner approved this
 wording, and it stops 129 of the 130 encoding failures. The hook is on Bash
@@ -43,7 +47,8 @@ body, a commit message).
 How the hook works: [hooks](../tech/hooks.md).
 
 ## Acceptance criteria
-- `python x.py` in a Bash call on Windows: refused, the reason names `python -I -X utf8`.
+- `python x.py` in a Bash call on Windows: runs as `python -X utf8 x.py`, with no refusal and the usual permission prompt.
+- `py -3.13 x.py`: runs as `py -3.13 -X utf8 x.py`.
 - `python -I -X utf8 - <<'EOF'` with Cyrillic in a short body: runs.
 - A `cat > gen.py <<'EOF'` body over 7000 characters: refused, the reason names the Write tool.
 - `open('/tmp/x.json')` in a Python heredoc body: refused; `npm ci > /tmp/npm.log`: runs.

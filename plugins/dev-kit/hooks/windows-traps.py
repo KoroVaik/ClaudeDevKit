@@ -1,9 +1,11 @@
 """PreToolUse hook for the Bash and PowerShell tools on Windows: refuses a command with one of the known traps of the owner's
-docs/tools.md (Python section) and names the working form in one line. The rule's home stays docs/tools.md; the hook
-checks the narrower forms that the 2026-11-20/21 sessions showed to fail (docs/features/stop-the-known-windows-shell-traps.md).
+docs/tools.md (Python section) and names the working form in one line; trap (a) it fixes instead of refusing. The
+rule's home stays docs/tools.md; the hook checks the narrower forms that the 2026-11-20/21 sessions showed to fail (docs/features/stop-the-known-windows-shell-traps.md).
 
 (a) Python run without UTF-8 mode (plugins/dev-kit/claude-facts.md, "Python on Windows crashes printing Cyrillic,
-    and `-I` ignores the UTF-8 variables").
+    and `-I` ignores the UTF-8 variables"): not refused; the hook adds -X utf8 after each such launcher and returns the
+    command as `updatedInput` with no permission decision, so the session's permission rules and prompts still apply
+    (live check with claude 2.1.335, docs/features/stop-the-known-windows-shell-traps.md).
 (b) A large heredoc (plugins/dev-kit/claude-facts.md, "A large heredoc in the shell fails with "unexpected EOF while looking for matching quote"").
 (c) /tmp inside Python code (plugins/dev-kit/claude-facts.md, "Git Bash's `/tmp` and Python's `/tmp` are different
     folders").
@@ -29,14 +31,20 @@ SEPARATOR = re.compile(r'[;&|\n`]|\$\(')
 UTF8_FLAG = re.compile(r'(?:^|\s)-X[ \t]*utf8\b')
 UTF8_ENV = re.compile(r'\bPYTHONUTF8=1\b')
 ISOLATED = re.compile(r'(?:^|\s)-[A-Za-z]*[IE][A-Za-z]*(?=\s|$)')
-# A quoted string with no command substitution in it: plain text, never a launch.
-QUOTED = re.compile(r'"(?:[^"\\$`]|\\.)*"|\'[^\']*\'')
 # /tmp at the start of a path: not .../jobs/<id>/tmp, not C:/tmp, not tmp_unused.
 TMP = re.compile(r'(?:^|[\s\'"=(<>,;|&`])/tmp(?=/|[\s\'";|&)`]|$)')
 # The code string of python ... -c '...' or -c "..." (only after a python launcher).
 INLINE_CODE = re.compile(r'(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?\b[^;&|\n]*?\s-c[ \t]+([\'"])(.*?)(?<!\\)\1',
                          re.DOTALL | re.IGNORECASE)
 PY_FILE = re.compile(r'\.py\b')
+# The py launcher's version argument (-3, -3.13, -3.13-64, -V:3.13), which must stay its first argument.
+PY_VERSION = re.compile(r'[ \t]+-(?:\d[\w.-]*|V:\S+)(?=\s|$)')
+PY_LAUNCHER = re.compile(r'(?<![\w.-])py(?:\.exe)?$', re.IGNORECASE)
+# The py launcher's own options (--list, --list-paths, -0, -0p), which it answers without starting Python.
+PY_OWN_OPTION = re.compile(r'[ \t]+-(?:-list\S*|0\S*)(?=\s|$)')
+# Quoted text, left to right: '...' or "..." (with \ escapes); and the parts of "..." that run: $(...) and `...`.
+ANY_QUOTED = re.compile(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"", re.DOTALL)
+SUBSTITUTION = re.compile(r'\$\([^()]*\)|`[^`]*`')
 HEREDOC_LIMIT = 7000
 # A plugin bin command in PowerShell command position: start, after ; | & ( { = or a newline, or after the call
 # operator &; optionally quoted and with a folder before it. The names are the extensionless files in plugins/*/bin.
@@ -54,18 +62,13 @@ HEREDOC_FIX = ('write the file with the Write tool, then run it: a heredoc this 
                '"unexpected EOF while looking for matching quote"')
 BIN_FIX = ('run {name} in the Bash tool, not PowerShell: plugin bin files have no extension, so Windows opens '
            'the "Pick an app" window instead of running them')
-PYTHON_FIX = ('run Python as python -I -X utf8 ...: without UTF-8 mode, Cyrillic text fails with UnicodeEncodeError '
-              '(PYTHONUTF8=1 is ignored under -I)')
 
 
-def strip_heredocs(command):
-    """Return (command without heredoc bodies, list of (opener line, body))."""
-    lines = command.split('\n')
-    kept, bodies = [], []
+def heredocs(lines):
+    """Yield (opener line index, first body line index, closing line index) for each heredoc in the lines."""
     i = 0
     while i < len(lines):
-        line = lines[i]
-        kept.append(line)
+        line, opener = lines[i], i
         i += 1
         for match in HEREDOC.finditer(line):
             tag, strip_tabs = match.group(2), line[match.start() + 2:match.start() + 3] == '-'
@@ -74,10 +77,17 @@ def strip_heredocs(command):
                 end += 1
             if end == len(lines):
                 continue  # no closing line: not a heredoc (e.g. $((1 << n)))
-            bodies.append((line, '\n'.join(lines[i:end])))
-            kept.append(lines[end])
+            yield opener, i, end
             i = end + 1
-    return '\n'.join(kept), bodies
+
+
+def strip_heredocs(command):
+    """Return (command without heredoc bodies, list of (opener line, body))."""
+    lines = command.split('\n')
+    spans = list(heredocs(lines))
+    body_lines = {n for _, start, end in spans for n in range(start, end)}
+    kept = '\n'.join(line for n, line in enumerate(lines) if n not in body_lines)
+    return kept, [(lines[opener], '\n'.join(lines[start:end])) for opener, start, end in spans]
 
 
 def segment(shell, start, end):
@@ -87,10 +97,32 @@ def segment(shell, start, end):
     return shell[before[-1] if before else 0:after.start() if after else len(shell)]
 
 
-def python_without_utf8(shell):
-    """True if some python launcher in the shell text (heredoc bodies and quoted text removed) runs without UTF-8 mode."""
-    text = QUOTED.sub('""', shell)
+def mask(command):
+    """The command with heredoc bodies blanked to spaces and quoted text to underscores (so a quoted env value stays one
+    word: FOO="a b" python), same length, so offsets match the command. A $(...) or `...` inside double quotes is kept:
+    it runs."""
+    lines = command.split('\n')
+    blank = {n for _, start, end in heredocs(lines) for n in range(start, end)}
+    text = '\n'.join(' ' * len(line) if n in blank else line for n, line in enumerate(lines))
+
+    def fill(match):
+        quoted = match.group(0)
+        if quoted[0] == "'":
+            return "'" + '_' * (len(quoted) - 2) + "'"
+        kept = SUBSTITUTION.finditer(quoted)
+        out, at = [], 1
+        for sub in kept:
+            out += ['_' * (sub.start() - at), sub.group(0)]
+            at = sub.end()
+        return '"' + ''.join(out) + '_' * (len(quoted) - 1 - at) + '"'
+    return ANY_QUOTED.sub(fill, text)
+
+
+def utf8_offsets(text):
+    """Offsets in the masked text where -X utf8 goes: after each python launcher that runs without UTF-8 mode (for the
+    py launcher, after its version argument, which must stay first)."""
     exported = bool(re.search(r'\bexport[ \t]+PYTHONUTF8=1\b', text))
+    offsets = []
     for match in PYTHON.finditer(text):
         part = segment(text, match.end(), match.end())
         stop = SEPARATOR.search(text, match.end())
@@ -99,12 +131,27 @@ def python_without_utf8(shell):
             continue
         if (exported or UTF8_ENV.search(part)) and not ISOLATED.search(args):
             continue
-        return True
-    return False
+        at = match.end()
+        if PY_LAUNCHER.search(match.group(0)):
+            if PY_OWN_OPTION.match(text, at):
+                continue  # py --list: the launcher answers itself, Python never starts
+            version = PY_VERSION.match(text, at)
+            at = version.end() if version else at
+        offsets.append(at)
+    return offsets
+
+
+def with_utf8(command):
+    """The command with -X utf8 added after each python launcher that lacks UTF-8 mode, or None if none lacks it."""
+    offsets = utf8_offsets(mask(command))
+    for at in reversed(offsets):
+        command = command[:at] + ' -X utf8' + command[at:]
+    return command if offsets else None
 
 
 def trap(command):
-    """The fix line for the first trap in command, or None."""
+    """The fix line for the first trap that is refused, or None. Python without UTF-8 mode is not refused: main() adds
+    -X utf8 (with_utf8)."""
     shell, bodies = strip_heredocs(command)
     # The shell maps /tmp in a command argument to its own folder for every program, Python included; /tmp breaks
     # only inside Python code: a heredoc fed to python or written to a .py file, or a python -c string.
@@ -113,8 +160,6 @@ def trap(command):
         return TMP_FIX
     if any(len(body) > HEREDOC_LIMIT for _, body in bodies):
         return HEREDOC_FIX
-    if python_without_utf8(shell):
-        return PYTHON_FIX
     return None
 
 
@@ -140,11 +185,19 @@ def main():
     command = tool_input.get('command') if isinstance(tool_input, dict) else None
     if not isinstance(command, str) or sys.platform != 'win32':
         return
-    fix = powershell_trap(command) if call.get('tool_name') == 'PowerShell' else trap(command)
+    if call.get('tool_name') == 'PowerShell':
+        fix, changed = powershell_trap(command), None
+    else:
+        fix = trap(command)
+        changed = None if fix else with_utf8(command)
     if fix:
         json.dump({'hookSpecificOutput': {
             'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
             'permissionDecisionReason': 'Windows trap (docs/tools.md): ' + fix}}, sys.stdout)
+    elif changed:
+        # No permissionDecision: the changed command still goes through the session's permission rules and prompts.
+        json.dump({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'updatedInput': dict(tool_input, command=changed)}},
+                  sys.stdout, ensure_ascii=False)
 
 
 if __name__ == '__main__':

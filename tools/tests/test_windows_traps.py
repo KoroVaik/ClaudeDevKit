@@ -21,21 +21,45 @@ class TrapTests(unittest.TestCase):
 
     def assertPasses(self, command):
         self.assertIsNone(wt.trap(command))
+        self.assertIsNone(wt.with_utf8(command))
 
-    def test_python_without_utf8_mode_is_blocked(self):
-        self.assertBlocked("cd data && python script.py", wt.PYTHON_FIX)
-        self.assertBlocked("python3 -c \"print('x')\"", wt.PYTHON_FIX)
-        self.assertBlocked("timeout 900 python -B tools/run.py", wt.PYTHON_FIX)
-        self.assertBlocked("t=$(python -c 'import json')", wt.PYTHON_FIX)
-        self.assertBlocked("C:/Python313/python.exe x.py", wt.PYTHON_FIX)
-        self.assertBlocked("PYTHONIOENCODING=utf-8 python - <<'EOF'\nprint(1)\nEOF", wt.PYTHON_FIX)
+    def assertFixed(self, command, fixed):
+        self.assertIsNone(wt.trap(command))
+        self.assertEqual(fixed, wt.with_utf8(command))
+
+    def test_python_without_utf8_mode_gets_it_added(self):
+        self.assertFixed("cd data && python script.py", "cd data && python -X utf8 script.py")
+        self.assertFixed("python3 -c \"print('x')\"", "python3 -X utf8 -c \"print('x')\"")
+        self.assertFixed("timeout 900 python -B tools/run.py", "timeout 900 python -X utf8 -B tools/run.py")
+        self.assertFixed("t=$(python -c 'import json')", "t=$(python -X utf8 -c 'import json')")
+        self.assertFixed("C:/Python313/python.exe x.py", "C:/Python313/python.exe -X utf8 x.py")
+        self.assertFixed("PYTHONIOENCODING=utf-8 python - <<'EOF'\nprint('python x')\nEOF",
+                         "PYTHONIOENCODING=utf-8 python -X utf8 - <<'EOF'\nprint('python x')\nEOF")
+        self.assertFixed("python", "python -X utf8")
 
     def test_launchers_after_keywords_and_prefixes(self):
-        self.assertBlocked("for f in *.py; do python $f; done", wt.PYTHON_FIX)
-        self.assertBlocked("if true; then python x.py; fi", wt.PYTHON_FIX)
-        self.assertBlocked("uv run python x.py", wt.PYTHON_FIX)
-        self.assertBlocked("python3.13 x.py", wt.PYTHON_FIX)
-        self.assertBlocked("python -X utf8 a.py && python b.py", wt.PYTHON_FIX)
+        self.assertFixed("for f in *.py; do python $f; done", "for f in *.py; do python -X utf8 $f; done")
+        self.assertFixed("if true; then python x.py; fi", "if true; then python -X utf8 x.py; fi")
+        self.assertFixed("uv run python x.py", "uv run python -X utf8 x.py")
+        self.assertFixed("python3.13 x.py", "python3.13 -X utf8 x.py")
+        self.assertFixed("python -X utf8 a.py && python b.py", "python -X utf8 a.py && python -X utf8 b.py")
+        self.assertFixed("git log -1 'a; b' && python x.py 'сир'", "git log -1 'a; b' && python -X utf8 x.py 'сир'")
+
+    def test_py_launcher_keeps_its_version_first(self):
+        self.assertFixed("py -3.13 x.py", "py -3.13 -X utf8 x.py")
+        self.assertFixed("py -V:3.13 -c 'print(1)'", "py -V:3.13 -X utf8 -c 'print(1)'")
+        self.assertFixed("py x.py", "py -X utf8 x.py")
+        self.assertFixed("python -3 x.py", "python -X utf8 -3 x.py")
+        self.assertPasses("py --list")
+        self.assertPasses("py -0p")
+
+    def test_quoted_env_values_and_quoted_text(self):
+        self.assertFixed('FOO="a b" python x.py', 'FOO="a b" python -X utf8 x.py')
+        self.assertFixed("LANG='en US' python x.py", "LANG='en US' python -X utf8 x.py")
+        self.assertPasses('echo "cost $5; python is cool"')
+        self.assertPasses('git commit -m "Fix $X\npython runs"')
+        self.assertFixed('v="$(python x.py)"', 'v="$(python -X utf8 x.py)"')
+        self.assertFixed('echo "`python x.py`"', 'echo "`python -X utf8 x.py`"')
 
     def test_each_launcher_is_judged_alone(self):
         self.assertPasses("PYTHONUTF8=1 python x.py | grep -E foo")
@@ -43,8 +67,8 @@ class TrapTests(unittest.TestCase):
 
     def test_pythonutf8_does_not_count_under_isolated_mode(self):
         self.assertPasses("PYTHONUTF8=1 python x.py")
-        self.assertBlocked("PYTHONUTF8=1 python -I x.py", wt.PYTHON_FIX)
-        self.assertBlocked("PYTHONUTF8=1 python -B -I x.py", wt.PYTHON_FIX)
+        self.assertFixed("PYTHONUTF8=1 python -I x.py", "PYTHONUTF8=1 python -X utf8 -I x.py")
+        self.assertFixed("PYTHONUTF8=1 python -B -I x.py", "PYTHONUTF8=1 python -X utf8 -B -I x.py")
 
     def test_utf8_mode_passes_including_read_only_inline_python(self):
         self.assertPasses("python -I -X utf8 x.py")
@@ -134,10 +158,20 @@ class HookTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stderr.decode("utf-8", "replace"))
         return result.stdout.decode("utf-8")
 
-    def test_denies_with_the_working_form(self):
-        output = json.loads(self.run_hook("python x.py"))["hookSpecificOutput"]
+    def test_adds_utf8_mode_without_a_permission_decision(self):
+        call = {"tool_name": "Bash", "tool_input": {"command": "python x.py 'сир'", "timeout": 5000,
+                                                    "description": "Run"}}
+        result = subprocess.run([sys.executable, str(SCRIPT)], input=json.dumps(call).encode("utf-8"),
+                                capture_output=True)
+        output = json.loads(result.stdout.decode("utf-8"))["hookSpecificOutput"]
+        self.assertNotIn("permissionDecision", output)
+        self.assertEqual({"command": "python -X utf8 x.py 'сир'", "timeout": 5000, "description": "Run"},
+                         output["updatedInput"])
+
+    def test_a_refused_trap_wins_over_the_fix(self):
+        output = json.loads(self.run_hook("python - <<'EOF'\nopen('/tmp/x')\nEOF"))["hookSpecificOutput"]
         self.assertEqual("deny", output["permissionDecision"])
-        self.assertIn("python -I -X utf8", output["permissionDecisionReason"])
+        self.assertNotIn("updatedInput", output)
 
     def test_silent_on_a_working_command(self):
         self.assertEqual("", self.run_hook("python -I -X utf8 x.py"))

@@ -11,7 +11,10 @@ A project that had its own copy of this hook removes it.
 ## Windows traps (dev-kit, PreToolUse on the `Bash` and `PowerShell` tools)
 
 `plugins/dev-kit/hooks/windows-traps.py` runs before each shell command on Windows and denies one with a known
-trap, naming the working form in one line. It reads the shell text with heredoc bodies cut out, so a `python`
+trap, naming the working form in one line. A Python launch without UTF-8 mode is not denied: the hook returns the command
+with `-X utf8` added as `updatedInput` and no `permissionDecision`, so the session's permission check still applies
+([Claude facts](../../plugins/dev-kit/claude-facts.md)). The insert offsets come from a copy of the command with heredoc
+bodies and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. It reads the shell text with heredoc bodies cut out, so a `python`
 written inside a file body is not a launch. A heredoc body or a `python -c` string counts only for the `/tmp`
 and size checks. A PowerShell call gets only the plugin `bin` command check, on its text with here-strings and quoted strings
 blanked unless a quoted path stands in command position. Any error in the hook lets the command run (no `onFailure: block`), so a hook bug never stops

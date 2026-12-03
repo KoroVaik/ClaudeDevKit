@@ -641,6 +641,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: `javascript_tool` on a page with a query string, return `location.href` (needs Chrome and the owner's sign-ins) | owner-only
 - Status: doubtful
 
+### A PreToolUse hook's `updatedInput` rewrites a Bash or PowerShell command, and the permission check still runs on the result
+- What happens: A PreToolUse hook's `hookSpecificOutput.updatedInput` (the whole tool_input with the change) is applied to Bash and PowerShell calls: `echo MARKAAA` printed MARKBBB in all four runs (each tool, with `permissionDecision: "allow"` and with none). With no `permissionDecision` the rewritten call still goes through the session's permission check: `mkdir MARKAAA` in a scratch folder under %TEMP% without `--allowedTools` was refused (folder not made); with `permissionDecision: "allow"` the same call ran with no prompt and made MARKBBB. In a folder under ~/.claude both variants were refused as a "sensitive file" edit, so `allow` does not skip that check.
+- Workaround: to fix a command without loosening the owner's permission prompts, return `updatedInput` with no `permissionDecision`. Used by `plugins/dev-kit/hooks/windows-traps.py` (dev-kit 0.1.170).
+- App: hooks, Bash and PowerShell tools | Claude Code: 2.1.335
+- Seen: 2026-12-03 | live test: `claude -p --model haiku --permission-mode default --settings <file>`, a test PreToolUse hook on matcher `Bash|PowerShell` rewriting `MARKAAA` to `MARKBBB` | ClaudeDevKit, python-utf8-auto
+- Re-check: the same probe (`claude -p` on the subscription) | safe
+- Status: checked
+
 ## Subagents and models
 
 ### Built-in agent types load every session tool
@@ -780,7 +788,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Workaround: run `python -I -X utf8`.
 - App: Python under the Bash tool | Claude Code: unknown
 - Seen: 2026-11-19 | retro; hook data of 2026-11-20 and 2026-11-21 | ClaudeDevKit
-- Re-check: plain `python -c "print(chr(1111))"` (Cyrillic ї written in ASCII) should end in `UnicodeEncodeError`, and the same with `python -I -X utf8` prints it; the dev-kit windows-traps hook refuses the plain form in the Bash tool, so the owner runs it | owner-only
+- Re-check: plain `python -c "print(chr(1111))"` (Cyrillic ї written in ASCII) should end in `UnicodeEncodeError`, and the same with `python -I -X utf8` prints it; from dev-kit 0.1.170 the windows-traps hook no longer refuses a python launch in the Bash tool but adds `-X utf8` to it, so an agent cannot check the plain form there; the hook's Python check is Bash-only, so an agent runs the plain form in the PowerShell tool | safe
 - Status: checked
 
 ### Git Bash's `/tmp` and Python's `/tmp` are different folders

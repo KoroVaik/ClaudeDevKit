@@ -13,4 +13,16 @@ When a shell command runs Python without `-X utf8`, `plugins/dev-kit/hooks/windo
 3. If `updatedInput` is not honoured: no change to the hook; record the finding (facts file through dev-kit:facts-keeper) and report.
 
 ## Status
-not started
+done (dev-kit 0.1.170)
+
+## Result
+- Live check, Claude Code 2.1.335 (the plan named 2.1.334; the installed one is 2.1.335), `claude -p --model haiku` with a test
+  hook that rewrote `MARKAAA` to `MARKBBB`: `updatedInput` is applied in Bash and PowerShell, with `permissionDecision:
+  "allow"` and with none. With none, `mkdir MARKAAA` (no `--allowedTools`) was still refused, so the permission check runs
+  on the rewritten call; with `allow` it ran with no prompt.
+- So the hook returns `updatedInput` with no `permissionDecision`, not "allow + updatedInput" as the task line said:
+  `allow` would skip the owner's permission prompts for every python command, a loosened guard.
+- The real hook, live: `python -c "import sys; print(sys.flags.utf8_mode)"` printed 1.
+- Facts recorded in `plugins/dev-kit/claude-facts.md` (dev-kit:facts-keeper); feature and tech docs updated.
+
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD
