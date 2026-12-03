@@ -210,9 +210,8 @@ reach a safe point (output `Asked: <name>`), and the watcher restarts it. A lead
 a `releases.json` (a rename or format change) is not restarted at once, idle or busy: it is asked too (`Asked: <name>`),
 saves a handoff, and the watcher moves it to a clean context (HANDOFF-CLEAR; a failed move falls back to the plain restart,
 CLEAN-FALLBACK). Pult says in one line which
-leads restarted and which were asked. A change of only an extension (web-kit, unity-kit) restarts an idle lead
-the same way; `-Ask` does not wake a busy lead for it and prints `Not asked, busy and only an extension changed: <name>`:
-Pult reports that lead as «оновиться, коли звільниться» (the watcher restarts it once it is idle). Bounds (owner, 2026-11-16): lead sessions (`L: ...`, or an older `P: ...`) only,
+leads restarted and which were asked. A change of only an extension (web-kit, unity-kit, rules-kit, spend-kit)
+is handled the same way: an idle lead restarts, a busy one is asked (`Asked: <name>`). Bounds (owner, 2026-11-16): lead sessions (`L: ...`, or an older `P: ...`) only,
 never task sessions, owner sessions or Pult itself; always resume the same conversation. The exception
 is a lead's move to a fresh context (dev-kit project-lead skill, "Restart the Lead", and for a clean release "Restart for a
 plugin update", "Clean release"): a lead at a third of its context, or asked for a clean release, saves

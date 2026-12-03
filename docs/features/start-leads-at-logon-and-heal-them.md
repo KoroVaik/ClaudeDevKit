@@ -113,8 +113,6 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - `tools/tests/test_watch_servers_wake.py`
 
 ## Open
-- [ ] Defect: `restart-leads.ps1 -Ask` does not ask a busy Lead for an extension-only change;
-  `plugins/pult/scripts/restart-leads.ps1`.
 - [ ] Check a real PC reboot: the watcher brings the task sessions back (not tested live).
 - [ ] Check a real limit stop: the stopped session goes on by itself after the reset (not tested live).
 - [ ] The owner's one look at the session list of the Claude desktop app: the Lead names (`L: <project>`).

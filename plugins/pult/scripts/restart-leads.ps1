@@ -17,8 +17,8 @@
 # A lead that cannot get event messages (it started on dev-kit before 0.1.78) is handled plainly, as without the mark.
 # -Ask also counts the other plugins a lead loads (rules-kit, spend-kit and the ones its project enables: web-kit,
 # unity-kit; see plugin-versions.ps1): a lead
-# stale only in an extension is restarted now when idle, and a busy one is not asked (the watcher restarts it
-# when it is idle: `Not asked, busy and only an extension changed: <name>`).
+# stale only in an extension is restarted now when idle, and a busy one is asked like a dev-kit change (the request
+# carries the installed dev-kit version, which the lead echoes, as the watcher does for a critical extension release).
 # A lead whose project has no hard-ban lines on main is not stopped: `NO-BANS <name> (<reason>): not restarted`
 # (start-servers.ps1 would not start it again; the watcher parses this line).
 # Without -Ready and -Ask, only idle leads are restarted and a busy one is skipped (its turn would be cut);
@@ -81,7 +81,7 @@ function Request-LeadRestart($Row, [switch]$Clean) {
 
 # -Ask: what the watcher's lead-versions.json says about this lead process against the installed versions:
 # 'current' (dev-kit and every extension the project uses are as installed), 'ext' (dev-kit is as installed,
-# an extension changed: the lead's handshake knows only dev-kit versions, so it is not asked), or 'devkit'
+# an extension changed), or 'devkit'
 # (dev-kit changed, or nothing is known). An entry with no "ext" counts as current for the extensions, as in
 # the watcher.
 function Get-LeadStaleness([string]$Lead, $ProcId, $Row) {
@@ -156,7 +156,6 @@ foreach ($lead in $leads) {
     # idle, with `restart request --version V --clean`; it answers with a handoff and the watcher moves it.
     $clean = $Ask -and -not $Force -and -not $Ready -and (Test-LeadCleanChange $lead $s.pid $row)
     if ($s.status -eq 'busy' -and $Ask -and -not $Force -and -not $Ready) {
-        if ($stale -eq 'ext' -and -not $clean) { Write-Output "Not asked, busy and only an extension changed: $lead"; continue }
         Write-Output (Request-LeadRestart $row -Clean:$clean)
         continue
     }

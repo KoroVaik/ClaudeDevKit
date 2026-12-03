@@ -18,5 +18,6 @@
   "0.1.48": {"kind": "routine", "date": "2026-12-02", "reason": "the watcher imports new records each round and records its decisions, snapshots and send costs; the hub asks the store first"},
   "0.1.49": {"kind": "routine", "date": "2026-12-02", "reason": "the watcher takes a changed server list by itself, so a new lead row is watched without a restart"},
   "0.1.50": {"kind": "routine", "date": "2026-12-03", "reason": "a cut Lead move is recovered by a fresh start with its handoff; HEAL of a Lead with a handoff marker starts it with the handoff"},
-  "0.1.51": {"kind": "routine", "date": "2026-12-03", "reason": "the owner-scripts hook refuses a shell command that writes a .cmd or .bat file on the desktop and points to the Write tool"}
+  "0.1.51": {"kind": "routine", "date": "2026-12-03", "reason": "the owner-scripts hook refuses a shell command that writes a .cmd or .bat file on the desktop and points to the Write tool"},
+  "0.1.52": {"kind": "routine", "date": "2026-12-03", "reason": "restart-leads.ps1 -Ask asks a busy lead for an extension-only change too"}
 }

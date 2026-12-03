@@ -63,5 +63,3 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 - `tools/tests/test_watch_servers_restart.py`
 
 ## Open
-- [ ] Defect: `test_clear_turn_that_does_not_end_in_time_falls_back_and_stops_the_session_first` recorded only the
-  first fake `claude` call once under full-suite load, cause not checked; `tools/tests/` (`test_watch_servers_move`).

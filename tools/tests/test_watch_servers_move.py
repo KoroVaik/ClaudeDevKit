@@ -26,8 +26,14 @@ argv = sys.argv[1:]
 if argv[:1] == ["agents"]:
     print((d / "agents.json").read_text())
     raise SystemExit
-with open(d / "calls.txt", "a", encoding="utf-8") as f:
-    f.write(json.dumps(argv) + "\\n")
+import time
+for _ in range(50):  # the one-shot sender's `-p` call may append at the same moment: retry a refused open
+    try:
+        with open(d / "calls.txt", "a", encoding="utf-8") as f:
+            f.write(json.dumps(argv) + "\\n")
+        break
+    except PermissionError:
+        time.sleep(0.1)
 agents = json.loads((d / "agents.json").read_text())
 plan = json.loads((d / "plan.json").read_text()) if (d / "plan.json").exists() else {}
 task = next(a for a in agents if a["name"] == "M: task")
@@ -172,7 +178,7 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
         self.sessions("handoff", "save", "--session", TASK_SID, "--file", FILE, "--go")
         log = self.run_watch(1, "-HandoffClearWaitSec", "2")
         calls = self.fake_calls()
-        self.assertEqual([self.CLEAR, ["stop", SHORT], self.LOAD], calls[1:], "never two runs of one session")
+        self.assertEqual([self.CLEAR, ["stop", SHORT], self.LOAD], calls[1:], f"never two runs of one session; log: {log}")
         self.assertIn("did not end in 2 s", self.lines(log, "MOVE-FALLBACK")[0])
 
     # protects: Rule

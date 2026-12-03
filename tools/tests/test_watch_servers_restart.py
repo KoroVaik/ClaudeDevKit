@@ -605,19 +605,21 @@ class RestartLeadsAskTest(WatcherEnv, unittest.TestCase):
         self.set_version("rules-kit", "0.2.0")  # no project enables it; the lead started on 0.1.0
         self.lead_record("1.0.0", {"web-kit": "1.0.0", "rules-kit": "0.1.0"})
         self.agents("busy")
-        self.assertIn(f"Not asked, busy and only an extension changed: {LEAD}", self.run_ask())
+        self.assertIn(f"Asked: {LEAD}", self.run_ask())
         self.agents("idle")
         lines = self.run_ask()
         self.assertNotIn(f"Up to date: {LEAD}", lines)
         self.assertEqual(["Restarted=", f"Restarted={LEAD}"], self.starts())
 
     # protects: Rule
-    def test_busy_lead_stale_only_in_an_extension_is_not_asked(self):
+    def test_busy_lead_stale_only_in_an_extension_is_asked(self):
         self.agents("busy")
         self.lead_record("1.0.0", {"web-kit": "0.9.0"})
         lines = self.run_ask()
-        self.assertIn(f"Not asked, busy and only an extension changed: {LEAD}", lines)
-        self.assertEqual([], list(self.state.rglob("restart.json")), "a request would wake the lead (a paid turn)")
+        self.assertIn(f"Asked: {LEAD}", lines)
+        files = list(self.state.rglob("restart.json"))
+        self.assertEqual(1, len(files))
+        self.assertEqual("1.0.0", json.loads(files[0].read_text(encoding="utf-8"))["version"])
         self.assertEqual(["Restarted="], self.starts())
 
     # protects: Rule
@@ -661,7 +663,7 @@ class RestartLeadsAskTest(WatcherEnv, unittest.TestCase):
 
     # protects: Rule
     def test_busy_lead_behind_a_clean_extension_release_is_asked_with_clean(self):
-        # A busy lead behind a plain extension release is not asked (a paid turn); a clean one is, as the watcher does.
+        # A busy lead behind a clean extension release is asked with --clean, as the watcher does.
         self.agents("busy")
         self.releases({"1.1.0": "routine"}, "web-kit", clean=("1.1.0",))
         self.set_version("web-kit", "1.1.0")

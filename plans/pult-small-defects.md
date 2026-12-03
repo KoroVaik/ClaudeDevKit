@@ -14,3 +14,14 @@ Status: started 2026-12-03 by L: ClaudeDevKit on its own (defects that are not l
   robust to load with the cause named as unknown).
 - Both leave their Open lists; pult version bumped with its release mark; tests and lint pass.
 - Never stop or restart a running Lead or the Pult watcher on this PC; tests use fakes only.
+
+## Result
+
+- 1: fixed; a busy Lead behind an extension-only change is asked like a dev-kit change (the request carries the
+  installed dev-kit version, as the watcher already does). Test `test_busy_lead_stale_only_in_an_extension_is_asked`.
+- 2: not reproduced (24 runs, 8 in parallel, all passed); cause unknown. The fake `claude` retries a refused
+  `calls.txt` append (a concurrent `-p` sender call), and the assertion now carries the watcher log so a repeat
+  names the step that stopped.
+- pult 0.1.52 (routine). Full suite and lint pass.
+
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
