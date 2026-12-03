@@ -15,8 +15,9 @@ data, not by their own eye; his words: «а не на свій погляд оц
 задається питаннями що там будуть за данні».
 
 ### A gallery of the owner's decisions
-The owner's approved and rejected looks are kept in a gallery the helpers read. Why: owner, 2026-12-03: «Галерея
-рішень непогана ідея, можна її розвивать».
+The owner's approved and rejected looks are kept in one gallery shared by all projects, which the helpers read.
+Why: owner, 2026-12-03: «Галерея рішень непогана ідея, можна її розвивать»; «так» to one shared gallery, since his
+taste is the same in every project.
 
 ### A catalogue of free components and design solutions
 A large set of free UI components and design solutions is found and kept, so the designer can recommend one when
