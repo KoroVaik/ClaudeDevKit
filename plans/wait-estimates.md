@@ -10,6 +10,9 @@ Source: BACKLOG.md, entry «Wait estimates far above the real time» (what, why,
 ## Accepted so far
 
 - 2026-12-04, owner «Так»: the owner hears a realistic time (e.g. «близько 3 хвилин») taken from measurements of the same kind of work, not a padded upper bound.
+- 2026-12-04, owner: «Треба придумать архфтектуру щоб логування і збір інфи були легкими і не ставали окремой задачой агента на яку тратяться токени». Measuring and collecting must cost the session no work and no tokens.
+
+Checked for the design (2026-12-04): the dev-kit records store already imports each helper run's `subagent_type` and end time/`totalDurationMs` from transcripts with no hook or agent work (`transcripts.py:189-192`, `492-503`); it keeps no description text and does not pair a background shell command with its finish notice. A PreToolUse hook can add text to the session's context while allowing the call (`hookSpecificOutput.additionalContext`, code.claude.com/docs/en/hooks, "PreToolUse decision control").
 
 ## Checked facts (2026-12-04)
 
