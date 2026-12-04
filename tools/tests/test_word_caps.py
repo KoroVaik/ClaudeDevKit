@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -26,15 +27,33 @@ QUESTIONS = """**Відкриті питання**
    Рекомендую: так - так само працює хук форми Lead."""
 
 
+def hook(call, state):
+    """One hook run with its state root in `state`: its parsed output, or None when it printed nothing."""
+    env = {**os.environ, "DEV_KIT_STATE_DIR": str(state)}
+    out = subprocess.run([sys.executable, "-I", "-X", "utf8", str(SCRIPT)], input=json.dumps(call).encode(),
+                         capture_output=True, timeout=30, env=env)
+    text = out.stdout.decode("utf-8").strip()
+    return json.loads(text) if text else None
+
+
 def run(entries, extra=None):
+    """The Stop run on the transcript, then two prompts: (Stop output, hint of the first prompt, of the second)."""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "t.jsonl"
         path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
-        call = {"transcript_path": str(path), **(extra or {})}
-        out = subprocess.run([sys.executable, "-I", "-X", "utf8", str(SCRIPT)], input=json.dumps(call).encode(),
-                             capture_output=True, timeout=30)
-        text = out.stdout.decode("utf-8").strip()
-        return json.loads(text) if text else None
+        call = {"hook_event_name": "Stop", "session_id": "s-1", "transcript_path": str(path), **(extra or {})}
+        stopped = hook(call, tmp)
+        prompt = {"hook_event_name": "UserPromptSubmit", "session_id": "s-1", "transcript_path": str(path)}
+        first, second = hook(prompt, tmp), hook(prompt, tmp)
+        hints = [o["hookSpecificOutput"]["additionalContext"] if o else None for o in (first, second)]
+        return stopped, *hints
+
+
+def hint(entries, extra=None):
+    """The hint the next prompt gets; also asserts the turn is never blocked and the hint comes only once."""
+    stopped, first, second = run(entries, extra)
+    assert stopped is None and second is None, (stopped, second)
+    return first
 
 
 def reply(text):
@@ -70,24 +89,35 @@ class CapsTest(unittest.TestCase):
 
 
 class HookTest(unittest.TestCase):
-    def test_owner_turn_refused(self):
-        out = run([title("M: Хук"), OWNER, reply(LONG_ITEM)])
-        self.assertEqual(out["decision"], "block")
+    def test_owner_turn_gets_one_hint_without_block(self):
+        self.assertIn("16 слів", hint([title("M: Хук"), OWNER, reply(LONG_ITEM)]))
+
+    def test_later_good_turn_clears_hint(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = []
+            for n, text in enumerate((LONG_ITEM, GOOD_REPORT)):
+                path = Path(tmp) / f"t{n}.jsonl"
+                path.write_text("\n".join(json.dumps(e, ensure_ascii=False)
+                                          for e in (title("M: Хук"), OWNER, reply(text))), encoding="utf-8")
+                calls.append({"hook_event_name": "Stop", "session_id": "s-1", "transcript_path": str(path)})
+            for call in calls:
+                self.assertIsNone(hook(call, tmp))
+            self.assertIsNone(hook({"hook_event_name": "UserPromptSubmit", "session_id": "s-1"}, tmp))
 
     def test_good_reply_passes(self):
-        self.assertIsNone(run([title("M: Хук"), OWNER, reply(GOOD_REPORT)]))
+        self.assertIsNone(hint([title("M: Хук"), OWNER, reply(GOOD_REPORT)]))
 
     def test_retry_passes(self):
-        self.assertIsNone(run([OWNER, reply(LONG_ITEM)], {"stop_hook_active": True}))
+        self.assertIsNone(hint([OWNER, reply(LONG_ITEM)], {"stop_hook_active": True}))
 
     def test_lead_event_turn_and_retro_skipped(self):
-        self.assertIsNone(run([title("L: Kit"), PEER, reply(LONG_ITEM)]))
-        self.assertIsNone(run([title("Retro: Kit"), OWNER, reply(LONG_ITEM)]))
-        self.assertEqual(run([title("L: Kit"), OWNER, reply(LONG_ITEM)])["decision"], "block")
+        self.assertIsNone(hint([title("L: Kit"), PEER, reply(LONG_ITEM)]))
+        self.assertIsNone(hint([title("Retro: Kit"), OWNER, reply(LONG_ITEM)]))
+        self.assertIn("16 слів", hint([title("L: Kit"), OWNER, reply(LONG_ITEM)]))
 
     def test_lead_template_skipped(self):
         status = "**Статуси сесій**\n\n- ще працюють: " + ", ".join(f"«M: Сесія {n}»" for n in range(9))
-        self.assertIsNone(run([title("L: Kit"), OWNER, reply(status)]))
+        self.assertIsNone(hint([title("L: Kit"), OWNER, reply(status)]))
 
 
 if __name__ == "__main__":

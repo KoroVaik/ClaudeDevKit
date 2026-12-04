@@ -20,10 +20,12 @@ event (that form has its own check, [The Lead's messages to the owner](lead-mess
 background «Retro:» and «Docs:» sessions.
 
 ### A miss
-You already saw the reply, so it is not sent again: the agent gets a note and keeps the caps in its next reply. A
-reply the rules allow to be longer (a deliverable, a draft shown word for word) passes on the agent's own word. The
-note comes at most once in a row.
-Why: retro of ClaudeDevKit, 2026-12-03 (item talk-long-item); the same no-repeat form as the Lead's form check.
+You already saw the reply, so it is not sent again and the turn ends as usual. The agent gets one note with your next
+message and keeps the caps in its next reply. A reply the rules allow to be longer (a deliverable, a draft shown word
+for word) passes on the agent's own word. The note comes once per miss.
+Why: retro of ClaudeDevKit, 2026-12-03 (item talk-long-item). Since 2026-12-04 the note no longer holds the turn
+open: held turns made agents run empty commands and then write a filler line to close the turn (retro item
+word-caps-noop-loop).
 
 ## Code
-`plugins/dev-kit/hooks/word-caps.py` (a Stop hook), tests in `tools/tests/test_word_caps.py`.
+`plugins/dev-kit/hooks/word-caps.py` (a Stop hook that saves the note, and a UserPromptSubmit hook that gives it), tests in `tools/tests/test_word_caps.py`.
