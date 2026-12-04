@@ -4,7 +4,7 @@
   "projectKind": "recipe app, phone",
   "date": "2026-12-04",
   "why": "«Нащо там шефрон, який нічого не робить коли мало записів?»",
-  "context": "A list of disliked products, from one item to dozens. The look drew a collapsible row with a chevron even over a short list of two items, where there is nothing to fold, so the chevron did nothing. The accepted rule: up to 3 items stay open with no chevron; over 3 items show 3 rows and a quiet link «Показати всі (N) ▾».",
+  "context": "A list of disliked products, from one item to dozens. The look drew a collapsible row with a chevron even over a short list of two items, where there is nothing to fold, so the chevron did nothing. The owner's later decision (2026-12-04): a chevron is fine when it works; the header shows the count and a chevron that folds and opens the list for any count, e.g. «Не любиш (2) ▾».",
   "frame": "phone",
   "blocks": [
     { "type": "name", "text": "Disliked products ▾" },

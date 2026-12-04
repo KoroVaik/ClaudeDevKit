@@ -48,7 +48,7 @@ One file per entry: `<slug>.json`, the slug in lowercase words joined by hyphens
 
 ### Disclosure / show more
 - [photo-warning-details-apart-from-chip](photo-warning-details-apart-from-chip.json) - rejected: open details drawn as a separate grey line under the chip.
-- [chevron-over-short-list](chevron-over-short-list.json) - rejected: a collapsible row with a chevron over a list of two items.
+- [chevron-over-short-list](chevron-over-short-list.json) - rejected: a chevron over a short list that folds nothing (a working count+chevron toggle is fine).
 
 ### Cards
 - [dispute-two-sides-cards](dispute-two-sides-cards.json) - approved: two equal open cards, one per side of a dispute, each with evidence and its own button.
