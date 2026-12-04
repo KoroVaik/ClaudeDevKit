@@ -13,16 +13,13 @@
 ## Top priorities
 
 - Built 2026-12-04: closer wait estimates (dev-kit 0.1.173). Left: the check in Zhratva after a few new waits, [plans/wait-estimates.md](plans/wait-estimates.md) point 5.
-- In flight: one central API credit balance check before paid calls, [plans/api-balance.md](plans/api-balance.md).
-
-- Agreed 2026-12-04: the retro reads the owner's and the sessions' messages with a model, runs after 100 messages or 3 days, and bare messages between sessions are refused; next step: build it, [plans/retro-gaps.md](plans/retro-gaps.md) «Owner's approval».
+- Built 2026-12-04: one central API credit balance check before paid calls (dev-kit 0.1.177, spend-kit 0.1.13), [plans/api-balance.md](plans/api-balance.md).
+- Built 2026-12-04: the retro reads the owner's and the sessions' messages with a model, runs after 100 messages or 3 days; bare messages between sessions are refused (dev-kit 0.1.176, rules-kit 0.1.11), [plans/retro-gaps.md](plans/retro-gaps.md).
+- Built 2026-12-04: a Bash rm -rf with a variable path is refused at once (dev-kit 0.1.175); design review rules after the Zhratva pilot (dev-kit 0.1.178, web-kit 0.4.13); date-bound tests fixed.
+- Next: a talk on messages between sessions through a mailbox (BACKLOG.md), if the owner agrees.
 
 Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
-
-
-
-
-
+- 2026-12-04 · «Lead»: Запустити сесію «Discuss: Скринька для повідомлень між сесіями», щоб звичайні повідомлення сесій не переривали роботу? (головна сесія проєкту отримуватиме їх пачкою) Рекомендую: так - ти сам це запропонував, а що саме ти отримаєш, ще не погоджено.
