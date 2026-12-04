@@ -31,7 +31,7 @@ and costs the Lead and every task session a turn. Your own message typed during 
 ### The Lead moves itself to a fresh session
 When the Lead's own context is a third full, the Lead saves its notes and the Pult watcher moves it to a fresh context, the
 way a plugin update restarts it: no question to you and no phone push. When you and the Lead are quiet, it happens
-silently; when the Lead is in a talk with you, it writes «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (СВІЖИЙ КОНТЕКСТ)» at a
+silently; when the Lead is in a talk with you, it writes «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (КАСТОМНИЙ КОМПАКТ)» at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
 any time ([the wait](start-leads-at-logon-and-heal-them.md)); you type nothing else. It stays the same session
 in the phone app. If a move breaks off halfway (it hangs or fails), the watcher stops the Lead once more and starts

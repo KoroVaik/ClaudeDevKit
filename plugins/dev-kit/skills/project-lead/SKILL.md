@@ -1143,7 +1143,7 @@ handoff prompt of step 4; if any of that fails it starts a fresh Lead with the s
 3. The Lead not quiet for another reason than a running turn: the watcher sends the event line `handoff
    requested: <file>` once ("Wake-up"). The Lead does the handshake of "Restart for a plugin update" (no new step,
    the running one brought to a safe point, a new handoff saved if the state changed), then writes exactly
-   the line «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (СВІЖИЙ КОНТЕКСТ)» as its message, runs `dev-kit-sessions
+   the line «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (КАСТОМНИЙ КОМПАКТ)» as its message, runs `dev-kit-sessions
    handoff go` right after it and ends the turn with no more text; the watcher moves the Lead 30 seconds after
    `go`, once the Lead is idle. While the owner keeps writing, the Lead's turns keep running and the move waits. The
    owner's «перезапускай» at any time does the same (with no saved handoff, the Lead first does step 1 without

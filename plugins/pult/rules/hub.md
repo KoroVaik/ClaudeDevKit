@@ -217,11 +217,11 @@ is a lead's move to a fresh context (dev-kit project-lead skill, "Restart the Le
 plugin update", "Clean release"): a lead at a third of its context, or asked for a clean release, saves
 a handoff, and the watcher stops it, resumes the same session with `/clear` and then with a prompt that loads the
 handoff; if that fails it starts a fresh conversation of the same name that loads it (HANDOFF-FALLBACK, one phone
-push). Pult only shows the log: HANDOFF-CLEAR and HANDOFF are fixed («перенесено в свіжий контекст»);
+push). Pult only shows the log: HANDOFF-CLEAR and HANDOFF are fixed («зроблено кастомний компакт»);
 HANDOFF-FAILED, and HANDOFF-TIMEOUT (a move still running after 10 minutes, stopped), are a problem to show with a
 proposed fix (the watcher brings the old lead back). A Manager or «Discuss:» session idle 50 minutes is moved the
 same way after its own handoff (MOVE-ASKED, then MOVE, or MOVE-FALLBACK when only its handoff was loaded: both fixed,
-«перенесено в свіжий контекст»); MOVE-FAILED (the session stopped and did not come back) is a problem: the Lead
+«зроблено кастомний компакт»); MOVE-FAILED (the session stopped and did not come back) is a problem: the Lead
 restarts it from its handoff.
 
 Why: on 2026-11-16 the hub got a merge message but restarted nobody: it acts only when someone writes
