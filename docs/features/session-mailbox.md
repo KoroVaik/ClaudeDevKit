@@ -19,15 +19,17 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
   receiver's mailbox through one send command, never by writing the file itself.
 - Each letter says how long the sender can wait for it to be read, with a short reason.
 - Only a letter that cannot wait at all goes straight to the receiver as a message, as now.
+- Pult's own signals to a Lead go through its mailbox the same way, each with its own wait; only a signal that
+  needs action now (a server down, a session gone) goes straight.
 
 ### When a letter is read
 - A busy receiver sees, at the end of each turn, a short list of its letters: from whom, a few words of topic,
   how long each can wait. It reads at once the letters of its current talk, or all of them when the talk is over.
-- While the owner talks with the Lead, other letters wait. They are read for sure 2 minutes after the Lead's
-  reply if the owner says nothing, or earlier when the Lead sees the talk is over.
-- Pult's watcher reads the letters' waits; when a letter's time is nearly up, it tells the receiver at once that an
-  urgent letter waits.
-- An idle receiver with no talk going on gets its letters at once, in one batch.
+- While the owner talks with a session, letters of other topics wait. They are read for sure 2 minutes after the
+  session's reply if the owner says nothing, or earlier when the session sees the talk is over.
+- Pult's watcher reads the letters' waits; a letter that can wait only a few minutes, or whose wait runs out during
+  a talk, makes it tell the receiver at once that an urgent letter waits.
+- An idle receiver with no talk going on gets its new letters in one batch at the watcher's next round.
 
 ### What the owner sees
 - After a batch the Lead writes the owner one message with only what needs him; the rest it handles silently.
