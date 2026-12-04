@@ -16,7 +16,7 @@
 - Built 2026-12-04: one central API credit balance check before paid calls (dev-kit 0.1.177, spend-kit 0.1.13), [plans/api-balance.md](plans/api-balance.md).
 - Built 2026-12-04: the retro reads the owner's and the sessions' messages with a model, runs after 100 messages or 3 days; bare messages between sessions are refused (dev-kit 0.1.176, rules-kit 0.1.11), [plans/retro-gaps.md](plans/retro-gaps.md).
 - Built 2026-12-04: a Bash rm -rf with a variable path is refused at once (dev-kit 0.1.175); design review rules after the Zhratva pilot (dev-kit 0.1.178, web-kit 0.4.13); date-bound tests fixed.
-- Next: a talk on messages between sessions through a mailbox (BACKLOG.md), if the owner agrees.
+- Next: build the mailbox between sessions, the forced line with the time of the last change and the keep-warm ping replaced by a custom compact, [plans/mailbox.md](plans/mailbox.md) «Owner's approval».
 
 Open work of the features: `dev-kit-check-docs --open`.
 
