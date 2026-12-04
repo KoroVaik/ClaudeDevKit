@@ -1,6 +1,6 @@
 # Names that say what each part is: the watcher is not Pult
 
-Status: talk running in «Discuss: Назви частин Pult» (started 2026-12-05).
+Status: talk done 2026-12-05, owner approved the plan; waits for a builder Manager.
 
 Source: BACKLOG.md entry «Names that say what each part is: the watcher is not Pult».
 
@@ -15,6 +15,83 @@ Success criterion: the owner approves a list of new names (the watcher script, i
 
 Cheapest first look: `rg -n "Pult (server )?watcher"` over the repo lists every place that names the watcher «Pult».
 
+## Agreed in the talk (before the final yes)
+
+- 2026-12-05, scope grows from names to Pult's job: Pult becomes only the emergency entry from the phone for
+  when a project's Lead is down. Owner: «Я хочу взагалі щоб пультом була сесія сервера через яку можна робити
+  аварійні запити коли лід якогось проекта зламався», «мені не подобається, що там стільки відповідальностей у
+  пульта. Я ним майже не користуюсь», «Так, давай тоді чистити цей список від того, що може робити самі лід сесії.»
+- Pult's current jobs (`plugins/pult/rules/hub.md`): status of all projects; phone push relay for watcher give-ups
+  (Pult when live, else a live lead: `plugins/pult/README.md`); lead-restart log; propose and apply fixes for a
+  server or stuck session; pass owner requests to a live lead; write to a session on the owner's ask; start a
+  session in a project whose lead is down; write a project's hard bans; start or stop servers and leads.
+  Each is being sorted: stays in Pult, moves to the Leads, or is dropped.
+- Pult's job, in the owner's words: emergencies a Lead cannot handle, or something wrong on the PC as a whole
+  («аварійні ситуації якісь, які лід не може захендлити. Або це щось в загальному на компі сталося»).
+- Phone push relay: a live Lead relays the watcher's pushes first; Pult relays only when no Lead is live
+  (owner: «Так»).
+- Pult keeps its emergency jobs: propose and, after the owner's yes, apply a fix for a server or a stuck session;
+  start a session in a project whose Lead is down; write a project's hard bans so its Lead can start; start or
+  stop servers and Leads after the owner's yes (owner: «Так»).
+- «статус» of all projects is removed from Pult; the owner asks each project's Lead (owner: «Так»).
+- Pult keeps writing to a Lead or another session when the owner asks it to (passing a request, his answer to a
+  session's question): owner «Так, коли я попрошу, тоді напише». Nothing removed here.
+- The lead-restart log after a plugin update is removed from Pult; a failed restart still comes as a push
+  (owner: «Так»).
+- The watcher is named «Watcher» in logs, event lines, code and docs (no «Pult» before it), «наглядач» in
+  Ukrainian chat; e.g. the event line becomes `[EVT-<id>] Watcher: ...` (owner: «Okay»).
+- The plugin `pult` is renamed `pc-kit` (owner on «Плагін пульта, також назва якась дивна», then «Так» to
+  «pc-kit»): it mostly holds the machinery of this PC (logon start, the watcher, start and stop of sessions); the
+  watcher stays in it, under its new name.
+
 ## Owner's approval
 
-(not yet)
+Approved by the owner 2026-12-05 («Так» to the short plan in «Discuss: Назви частин Pult»).
+
+What the owner gets: «Pult» means only the phone emergency session; the rest of the machinery has names that say
+what it is.
+
+1. Pult's job (rewrite `plugins/pult/rules/hub.md`, the plugin README, `plugins/dev-kit/claude-facts.md` and the
+   Lead skill where they describe the hub):
+   - Pult is the emergency entry from the phone: a problem a Lead cannot handle (the Lead is down, will not start),
+     or something wrong on the PC as a whole.
+   - Kept: propose and, after the owner's yes, apply a fix for a server or a stuck session; start a session in a
+     project whose Lead is down (`start-session.ps1`, after the owner's yes); write a project's hard bans so its
+     Lead can start (as now); start or stop servers and Leads after the owner's yes; write to a Lead or any session
+     when the owner asks (passing a request, his answer to a session's question).
+   - Removed: the «статус» answer over all projects (the owner asks each project's Lead; the Lead skill keeps its
+     own status); showing the lead-restart log after a plugin update: delete hub.md "Restart leads for a plugin
+     update" (the watcher keeps logging RESTART-LEAD lines; RESTART-LEAD-FAILED and RESTART-LEAD-TIMEOUT stay in
+     the pushed kinds, hub.md "Phone push"). `status-page.py` stays in the plugin (the backlog idea «Pult: own
+     remote client for agents» builds on it) but Pult no longer offers it; the cross-project spend and limits view
+     leaves Pult with «статус».
+   - Phone push relay: the watcher asks a live Lead to push first, picked as today's fallback already picks one
+     (any live Lead, an idle one first, not only the project's own; `watch-servers.ps1:234-236`, the phone relay); Pult relays only when no Lead is live or the Lead's send fails. Today the order
+     is the reverse. Pushed kinds stay as now.
+   - `send-to-lead.ps1` and the `hub-rules.py` hook stay as they are; only hub.md's text changes.
+   - The session stays named «Pult» (servers.psd1 entry, prefix, the push «Pult не піднявся» stays: that is the hub).
+2. The watcher's name: «Watcher» in code, logs, event lines, docs; «наглядач» in Ukrainian chat. Never «Pult
+   watcher» / «Pult server watcher».
+   - Event line `[EVT-<id>] Pult server watcher: ...` becomes `[EVT-<id>] Watcher: ...` (`watch-servers.ps1:43`
+     and the other `Pult server watcher` strings there); update every parser and test: dev-kit
+     `hooks/message-form.py`, `scripts/sessions.py`, `scripts/session_mailbox.py`, spend-kit `limit_notices.py`,
+     `statusline.py`, rules-kit `retro.py`, `folder_naming.py`, `tools/tests/test_watch_servers_*.py`,
+     `test_sessions.py`, `test_limit_notices.py`. Parsers accept the old line too until 2026-12-19 (sessions
+     still hold old messages), then a cleanup removes the old form; note that cleanup in PROGRESS.md.
+   - Record source `pult-watcher` becomes `watcher` (`send-lib.ps1:4,26`, `watch-servers.ps1`); queries of the
+     records store read both values (old rows keep the old one).
+   - Text: `project-lead/SKILL.md` (13 places), `manager/SKILL.md`, `messages.md`, `claude-facts.md`,
+     `docs/tech/project-lead.md`, `docs/tech/map.md`, `record-store.md`, `hooks.md`, `docs/features`
+     (lead-keeps-running, session-mailbox, fix-agent-problems-in-the-retro), BACKLOG.md. Plans already done keep
+     their history.
+3. The plugin `pult` becomes `pc-kit`:
+   - Folder `plugins/pult` -> `plugins/pc-kit`, `plugin.json` name and description (describe the PC machinery and the
+     phone emergency session), marketplace entry, `releases.json`, root README and PROGRESS.md plugin lines, the
+     rules-kit subscription «set pult» and `sessions.py --set pult`, every `{PLUGIN}`-style path to `plugins/pult`.
+   - The owner's settings: `pult@korov-dev` -> `pc-kit@korov-dev` in the user settings; done by the builder, with
+     the old plugin disabled only after the new one loads.
+   - State folder `~/.claude/pult/` -> `~/.claude/pc-kit/` (logs, hold file, json state, status page, owner-scripts
+     state); scripts move it once on the first run so no state is lost.
+   - Startup shortcut «Pult - project servers» -> «pc-kit - project servers», pointing at the new script path.
+   - The release needs the Leads restarted on the new plugin (the usual restart after a plugin release); the
+     builder checks no session is busy first.
