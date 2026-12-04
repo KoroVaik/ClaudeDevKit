@@ -22,6 +22,8 @@ full their context is.
     dev-kit-sessions fill --self [<id>] [--limit 0.33] [--window N] [--over-only]
     dev-kit-sessions release --from <V|older> --to <V> [--started <ISO time>] [--file <releases.json>]  (prints a `clean` line too)
     dev-kit-sessions quiet --id <session id> [--minutes 5]
+    dev-kit-sessions mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason>] [--self <id>]
+    dev-kit-sessions mail read [--self <id>] | due | ids | done --ids <id,id> | talk --id <session id>
 
 The registry is `sessions.json` in the project state folder (see dev_kit_state.py; the same folder for all worktrees
 of one repository). Ids (`--id`, `--parent`, `--predecessor`, `--self`) and the registry's ids are trimmed of spaces and
@@ -82,7 +84,7 @@ listed as `blocked` or `done` in `claude agents --json`");
 
 `answers` shows, per active registry record (or per `--id`, as in `state`), what the owner wrote in that session
 since its last question or report to a peer: the owner's own messages (peer messages left out) after the session's
-last SendMessage call, oldest first, each cut to ANSWER_CHARS, then the gist of the session's last text after them.
+last SendMessage call (or Bash/PowerShell `mail send` call whose result starts with the `mail sent | ` echo), oldest first, each cut to ANSWER_CHARS, then the gist of the session's last text after them.
 Head line: `name | id | after report <YYYY-MM-DD HH:MM> | N owner messages` (local time); a session that never
 called SendMessage (an owner session taken over) shows its last ANSWER_FALLBACK owner messages instead. The lead
 reads it before it asks the owner about a session or writes its status, so it never asks what the owner already
@@ -233,6 +235,20 @@ example of the owner's question form); trailing recommendation lines (RECOMMENDA
 `Recommend:`, `немає рекомендації`, `no recommendation`, list marks allowed) are skipped first, since a question
 always ends with one; else `quiet`. At most ANSWER_ENTRIES entries are read back from the end. Exit 0.
 
+`mail` is the session mailbox (session_mailbox.py; plans/mailbox.md, "Command contract"): letters live in `mail/<receiver
+session id>/` of the project state folder, and every `mail` call first deletes done letters older than 14 days. `send`
+checks the form as the SendMessage hook does (message_kinds.py; exit 2 also for a `--wait`/`--why` missing on ПИТАННЯ or
+ЗАСТРЯГ or given on another kind, a wait under 1 minute, a receiver with no live entry in the session list, a list or
+registry that cannot be read), then exits 3 with «send this with SendMessage: <why>» for a direct kind, a
+`<KIND> терміново - ` letter or a receiver the watcher cannot wake (not a lead title, not an active non-owner registry
+record); else it stores the letter and prints `mail sent | to=<name> | id=<letter id> | kind=<KIND> | wait=<min or ->`
+and the text. The sender is `--self`, else env CLAUDE_CODE_SESSION_ID, named from the session list. `read` prints the
+caller's letters whole and moves them to done (`no letters` when none). `due` first moves the letters of a receiver id
+that is no longer live to the one live lead or registry session of the same name, then prints one JSON line
+`{"to", "to_id", "ids", "text"}` per live receiver with no saved handoff marker whose letters are due (no talk, or a
+short or expired wait). `ids` prints every waiting letter id; `done --ids` moves letters to done; `talk --id` prints
+`talk` or `free`. Exit 0 unless named above.
+
 Exit code: 0 done (fill too, whatever the transcripts), 1 unknown or duplicate id (restart: `ready` with no
 request), 2 registry unreadable, 3 the session list could not be read.
 """
@@ -250,6 +266,8 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dev_kit_state  # noqa: E402
+import session_mailbox as mailbox  # noqa: E402  the session mailbox (`mail`)
+import message_kinds  # noqa: E402  the message form shared with hooks/message-form.py
 import rules_kit_client  # noqa: E402
 import session_titles  # noqa: E402  the new and the old session title prefixes
 import spend_client  # noqa: E402
@@ -904,9 +922,12 @@ def last_reply(path):
             window *= 4
 
 
-def tail_entries(path):
+def tail_entries(path, attachments=False):
     """The parsed assistant and user entries of a transcript, last first, read from the end of the file in growing
-    windows (a window's first line may be cut; the next, larger read covers it whole)."""
+    windows (a window's first line may be cut; the next, larger read covers it whole). `attachments=True` also keeps
+    `attachment` entries (an owner message typed mid-turn is written only as one; the mailbox talk check needs it);
+    the other readers never see them."""
+    kept = ("assistant", "user", "attachment") if attachments else ("assistant", "user")
     size = path.stat().st_size
     window, seen = CHUNK, 0
     with open(path, "rb") as handle:
@@ -918,13 +939,13 @@ def tail_entries(path):
                 lines = lines[1:]
             entries = []
             for line in reversed(lines):
-                if b'"assistant"' not in line and b'"user"' not in line:
+                if b'"assistant"' not in line and b'"user"' not in line and not (attachments and b'"attachment"' in line):
                     continue
                 try:
                     entry = json.loads(line.decode("utf-8"))
                 except ValueError:  # includes UnicodeDecodeError
                     continue
-                if isinstance(entry, dict) and entry.get("type") in ("assistant", "user"):
+                if isinstance(entry, dict) and entry.get("type") in kept:
                     entries.append(entry)
             yield from entries[seen:]
             seen = len(entries)
@@ -1057,14 +1078,40 @@ def cmd_state(args, path, records):
     return 0
 
 
-def sent_report(entry):
-    """Whether an assistant transcript entry calls the SendMessage tool to a peer session (the session's question or
-    report). A message to its own subagent (`to` is an agent id such as `a` + 16 hex digits) does not count."""
+def mailed_ids(entry):
+    """The tool_use ids whose tool_result in this user entry starts with the `mail send` echo `mail sent | `."""
     content = (entry.get("message") or {}).get("content")
-    return (entry.get("type") == "assistant" and not entry.get("isSidechain") and isinstance(content, list)
-            and any(isinstance(part, dict) and part.get("type") == "tool_use" and part.get("name") == "SendMessage"
-                    and not SUBAGENT_ID.match(str((part.get("input") or {}).get("to") or "").strip())
-                    for part in content))
+    if entry.get("type") != "user" or not isinstance(content, list):
+        return set()
+    found = set()
+    for part in content:
+        if isinstance(part, dict) and part.get("type") == "tool_result" and not part.get("is_error"):
+            text = part.get("content")
+            if isinstance(text, list):
+                text = "".join(item.get("text", "") for item in text if isinstance(item, dict))
+            if isinstance(text, str) and text.lstrip().startswith("mail sent | "):
+                found.add(part.get("tool_use_id"))
+    return found
+
+
+def sent_report(entry, mailed=()):
+    """Whether an assistant transcript entry calls the SendMessage tool to a peer session (the session's question or
+    report). A message to its own subagent (`to` is an agent id such as `a` + 16 hex digits) does not count. A
+    Bash or PowerShell call whose command holds `mail send` counts too when its id is in `mailed` (its tool_result
+    starts with the `mail sent | ` echo, see mailed_ids)."""
+    content = (entry.get("message") or {}).get("content")
+    if entry.get("type") != "assistant" or entry.get("isSidechain") or not isinstance(content, list):
+        return False
+    for part in content:
+        if not isinstance(part, dict) or part.get("type") != "tool_use":
+            continue
+        given = part.get("input") or {}
+        if part.get("name") == "SendMessage" and not SUBAGENT_ID.match(str(given.get("to") or "").strip()):
+            return True
+        if (part.get("name") in message_kinds.SHELLS and "mail send" in str(given.get("command") or "")
+                and part.get("id") in mailed):
+            return True
+    return False
 
 
 def clock(value):
@@ -1079,13 +1126,14 @@ def owner_after_report(path):
     (peer messages, the lead's own included, are left out; with no SendMessage, the last ANSWER_FALLBACK; at most
     ANSWER_ENTRIES entries are read back); reply is
     the session's last assistant text after the owner's last message, '' when none."""
-    owner, reply, report_time = [], "", None
+    owner, reply, report_time, mailed = [], "", None, set()
     for scanned, entry in enumerate(tail_entries(path)):
         if scanned >= ANSWER_ENTRIES:
             break
         if entry.get("isSidechain"):
             continue
-        if sent_report(entry):
+        mailed |= mailed_ids(entry)  # the echo comes after its call, so the walk back meets it first
+        if sent_report(entry, mailed):
             report_time = entry.get("timestamp")
             break
         if entry.get("type") == "assistant":
@@ -1937,6 +1985,161 @@ def cmd_quiet(args, path, records):
     return 0
 
 
+def mail_text(args):
+    """The letter text of `mail send`: --text-file, `--text -` (stdin) or --text. Files and stdin are UTF-8 (a BOM
+    allowed); a file with a UTF-16 BOM is read as UTF-16. ValueError when the bytes are neither."""
+    if args.text_file:
+        raw = Path(args.text_file).read_bytes()
+    elif args.text == "-":
+        stream = getattr(sys.stdin, "buffer", None)
+        raw = stream.read() if stream is not None else sys.stdin.read().encode("utf-8")
+    else:
+        return args.text
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError("the text is not UTF-8 (save it as UTF-8)")
+
+
+def live_entries(agents):
+    """The entries of the session list that have a process."""
+    return [agent for agent in agents if agent.get("pid") and agent.get("sessionId")]
+
+
+def mail_send(args, state_dir, at):
+    def bad(why, code=2):
+        if code == 2:
+            print(f"dev-kit-sessions: {why}", file=sys.stderr)
+        else:  # not an error: the caller sends the same text with SendMessage
+            print(f"send this with SendMessage: {why}")
+        return code
+    try:
+        text = mail_text(args)
+    except (OSError, ValueError) as exc:  # UnicodeDecodeError is a ValueError
+        return bad(f"the letter text cannot be read: {exc}")
+    me = args.self or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
+    words = message_kinds.kinds()
+    own = find_transcript(me) if me else None
+    why = message_kinds.problem(text, words) or message_kinds.own_run_problem(text, str(own) if own else None)
+    if why:
+        return bad(why)
+    kind = message_kinds.kind_of(text, words)
+    if kind not in message_kinds.MAILBOX_KINDS + message_kinds.WAIT_KINDS:
+        return bad(f"{kind} carries the owner's words or an order and goes direct", 3)
+    if message_kinds.urgent(text, kind):
+        return bad("a letter marked «терміново» cannot wait and goes direct", 3)
+    waits = kind in message_kinds.WAIT_KINDS
+    if waits and (args.wait is None or not (args.why or "").strip()):
+        return bad(f"{kind} needs --wait <minutes> and --why <reason> (or «{kind} терміново - » and SendMessage)")
+    if not waits and (args.wait is not None or args.why):
+        return bad(f"{kind} takes no --wait or --why: it waits until the talk ends")
+    if waits and args.wait < 1:
+        return bad(f"--wait must be at least 1 minute; a letter that cannot wait starts «{kind} терміново - »")
+    try:
+        agents = agents_list()
+    except RuntimeError as exc:
+        return bad(f"the session list could not be read: {exc}")
+    try:
+        records = mailbox.registry(state_dir)
+    except (OSError, ValueError) as exc:
+        return bad(f"the registry is unreadable: {exc}")
+    targets = [agent for agent in live_entries(agents) if agent.get("name") == args.to]
+    if not targets:
+        return bad(f"no live session is named {args.to!r}")
+    if not (mailbox.is_lead(args.to) or mailbox.registry_session(args.to, records)):
+        return bad(f"the watcher cannot wake {args.to!r} (not a lead and not a session of this project's registry)", 3)
+    record = mailbox.registry_session(args.to, records)
+    target = next((agent for agent in targets if record and str(agent.get("sessionId")) == str(record.get("id"))),
+                  targets[0])
+    sender = next((str(agent.get("name") or "") for agent in agents if me and str(agent.get("sessionId")) == me), "")
+    sender = sender or next((str(r.get("name") or "") for r in records if me and r.get("id") == me), "") or "?"
+    letter = mailbox.new_letter(at, sender, me or None, args.to, str(target["sessionId"]), kind, text.strip(),
+                                args.wait if waits else None, args.why.strip() if waits else None)
+    mailbox.store(state_dir, letter)
+    print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={args.wait if waits else '-'}")
+    for line in letter["text"].splitlines():
+        print(line)
+    return 0
+
+
+def mail_due(args, state_dir, at):
+    try:
+        agents = agents_list()
+    except RuntimeError as exc:
+        print(f"dev-kit-sessions: the session list could not be read: {exc}", file=sys.stderr)
+        return 3
+    try:
+        records = mailbox.registry(state_dir)
+    except (OSError, ValueError) as exc:
+        print(f"dev-kit-sessions: the registry is unreadable: {exc}", file=sys.stderr)
+        return 2
+    live = live_entries(agents)
+    receivers = [(str(agent.get("name") or ""), str(agent["sessionId"])) for agent in live
+                 if mailbox.is_lead(agent.get("name")) or mailbox.registry_session(agent.get("name"), records)]
+    for old, new in mailbox.rekeys(mailbox.folders(state_dir), receivers).items():
+        mailbox.rekey(state_dir, old, new)
+    for receiver_id, letters in mailbox.folders(state_dir).items():
+        entry = next((agent for agent in live if str(agent["sessionId"]) == receiver_id), None)
+        if entry is None:
+            continue
+        name = str(entry.get("name") or "")
+        record = mailbox.registry_session(name, records)
+        if mailbox.handoff_saved(state_dir, name, [receiver_id, str(record.get("id")) if record else ""]):
+            continue
+        transcript = find_transcript(receiver_id)
+        try:
+            in_talk = mailbox.talk(tail_entries(transcript, attachments=True), at, ANSWER_ENTRIES) if transcript else False
+        except OSError:
+            in_talk = False
+        ids = mailbox.due_ids(letters, in_talk, at)
+        if ids:
+            chosen = [letter for letter in letters if letter["id"] in ids]
+            print(json.dumps({"to": name, "to_id": receiver_id, "ids": ids, "text": mailbox.delivery_text(chosen)},
+                             ensure_ascii=False))
+    return 0
+
+
+def mail_read(args, state_dir, at):
+    me = args.self or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
+    if not me:
+        print("dev-kit-sessions: no session id (--self or env CLAUDE_CODE_SESSION_ID)", file=sys.stderr)
+        return 1
+    letters = mailbox.folders(state_dir).get(me, [])
+    if not letters:
+        print("no letters")
+        return 0
+    print(mailbox.full_block(letters))
+    mailbox.done(state_dir, [letter["id"] for letter in letters], at)
+    return 0
+
+
+def cmd_mail(args, path, records):
+    state_dir = path.parent
+    at = time.time()
+    mailbox.cleanup(state_dir, at)
+    if args.mail_action == "send":
+        return mail_send(args, state_dir, at)
+    if args.mail_action == "due":
+        return mail_due(args, state_dir, at)
+    if args.mail_action == "read":
+        return mail_read(args, state_dir, at)
+    if args.mail_action == "ids":
+        for letter_id in mailbox.pending_ids(state_dir):
+            print(letter_id)
+        return 0
+    if args.mail_action == "done":
+        mailbox.done(state_dir, [item.strip() for item in args.ids.split(",") if item.strip()], at)
+        return 0
+    transcript = find_transcript(args.id)
+    try:
+        print("talk" if transcript and mailbox.talk(tail_entries(transcript, attachments=True), at, ANSWER_ENTRIES) else "free")
+    except OSError:
+        print("free")
+    return 0
+
+
 def cmd_watch(args, path, records):
     lock = None if args.id else path.with_name(WATCH_LOCK)
     deadline = time.monotonic() + args.max_minutes * 60
@@ -2107,8 +2310,23 @@ def main(argv=None):
     quiet.add_argument("--id", required=True, help="the full session id")
     quiet.add_argument("--minutes", type=float, default=QUIET_MINUTES,
                        help="an owner message younger than this makes the chat active")
+    mail = sub.add_parser("mail", help="the session mailbox: letters the Pult watcher delivers when no talk goes on")
+    mail_sub = mail.add_subparsers(dest="mail_action", required=True)
+    mail_send_parser = mail_sub.add_parser("send")
+    mail_send_parser.add_argument("--to", required=True, help="the receiver's session name")
+    source = mail_send_parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--text", help="the letter text, or - to read it from stdin")
+    source.add_argument("--text-file", help="a file with the letter text")
+    mail_send_parser.add_argument("--wait", type=int, help="minutes the letter can wait (ПИТАННЯ, ЗАСТРЯГ)")
+    mail_send_parser.add_argument("--why", help="why it can wait that long (ПИТАННЯ, ЗАСТРЯГ)")
+    mail_send_parser.add_argument("--self", default="", help="the sender's session id (default: env CLAUDE_CODE_SESSION_ID)")
+    mail_sub.add_parser("read").add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
+    mail_sub.add_parser("due")
+    mail_sub.add_parser("ids")
+    mail_sub.add_parser("done").add_argument("--ids", required=True, help="letter ids, comma separated")
+    mail_sub.add_parser("talk").add_argument("--id", required=True, help="the full session id")
     args = parser.parse_args(argv)
-    for key in ("id", "parent", "predecessor", "self", "name", "worktree", "task", "old", "new", "session"):  # ids pasted with a CR or spaces
+    for key in ("id", "parent", "predecessor", "self", "name", "worktree", "task", "old", "new", "session", "to"):  # ids pasted with a CR or spaces
         value = getattr(args, key, None)
         if isinstance(value, str):
             setattr(args, key, value.strip())
@@ -2117,12 +2335,12 @@ def main(argv=None):
     try:
         stateless = args.action in ("limited", "size", "release", "quiet", "unchanged")  # no project state: transcripts or a file
         path = registry_path(args.project, create=not stateless)
-        no_rows = args.action in ("restart", "handoff") or (args.action == "fill" and args.self is not None)
+        no_rows = args.action in ("restart", "handoff", "mail") or (args.action == "fill" and args.self is not None)
         records = [] if no_rows or stateless else load(path)  # the handshakes and `fill --self` work with a broken registry too
         return {"add": cmd_add, "end": cmd_end, "rekey": cmd_rekey, "list": cmd_list, "fill": cmd_fill, "restart": cmd_restart, "handoff": cmd_handoff,
                 "others": cmd_others, "state": cmd_state, "answers": cmd_answers, "watch": cmd_watch, "check": cmd_check, "mark": cmd_mark,
                 "size": cmd_size, "limited": cmd_limited, "release": cmd_release,
-                "quiet": cmd_quiet, "unchanged": cmd_unchanged}[args.action](args, path, records)
+                "quiet": cmd_quiet, "unchanged": cmd_unchanged, "mail": cmd_mail}[args.action](args, path, records)
     except Unreadable as exc:
         print(f"dev-kit-sessions: {exc}", file=sys.stderr)
         return 2

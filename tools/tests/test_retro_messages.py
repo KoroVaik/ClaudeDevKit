@@ -36,6 +36,28 @@ def sent(tool_id, success, stamp):
         {"type": "tool_result", "tool_use_id": tool_id, "content": [{"type": "text", "text": text}]}]}}
 
 
+def mail(tool_id, command, stamp, tool="Bash"):
+    return {"type": "assistant", "timestamp": stamp, "message": {"content": [
+        {"type": "tool_use", "id": tool_id, "name": tool, "input": {"command": command}}]}}
+
+
+def mailed(tool_id, text, stamp, error=False):
+    block = {"type": "tool_result", "tool_use_id": tool_id, "content": text}
+    if error:
+        block["is_error"] = True
+    return {"type": "user", "timestamp": stamp, "message": {"content": [block]}}
+
+
+def mail_session(stamp):
+    """L1 a SendMessage, L2 its result, L3 a Bash `mail send`, L4 its echo and two text lines, L5 a failed PowerShell
+    send, L6 its error (no echo)."""
+    return [send("s1", "M: task", "ГОТОВО - done", stamp), sent("s1", True, stamp),
+            mail("b1", "dev-kit-sessions mail send --to 'L: repo' --kind ПИТАННЯ --wait 30", stamp),
+            mailed("b1", "mail sent | to=L: repo | id=1204-ab | kind=ПИТАННЯ | wait=30\nПИТАННЯ - merge?\nline two", stamp),
+            mail("b2", "dev-kit-sessions mail send --to nobody", stamp, "PowerShell"),
+            mailed("b2", "Exit code 2\nno session named nobody", stamp, error=True)]
+
+
 class MessagesFixture(RetroFixture):
     LEAD = "aaaa1111-0000-0000-0000-000000000000"
 
@@ -102,6 +124,22 @@ class MessagesTestCase(MessagesFixture):
         self.assertIn("messages: 0 owner", self.messages()[1])
         self.write(f"proj/{self.LEAD}.jsonl", [owner_says("а тепер?", ago(minutes=1))], mode="a")
         self.assertIn("messages: 1 owner in 1 session(s), 0 sends", self.messages()[1])
+
+    # protects: Flow
+    def test_a_mail_send_letter_counts_as_a_send_and_a_failed_one_does_not(self):
+        self.write(f"proj/{self.LEAD}.jsonl", [{"type": "custom-title", "customTitle": "L: repo"}]
+                   + mail_session(ago(hours=1)))
+        paths, summary = self.messages()
+        self.assertIn("2 sends (0 failed)", summary)
+        sends = paths[-1].read_text(encoding="utf-8")
+        self.assertIn("## From L: repo (aaaa1111) to L: repo", sends)
+        self.assertIn("### L: repo (aaaa1111) L5\n", sends)  # the letter's line is its result's
+        self.assertIn(" | stated wait: 30 min\nmessage: ПИТАННЯ - merge? line two", sends)
+        self.assertNotIn("nobody", sends)
+        entries = dict(retro.parts.read_entries(
+            [json.dumps(entry).encode() for entry in [{"type": "custom-title"}] + mail_session(ago(hours=1))]))
+        self.assertEqual(retro.message_at(entries[5]), ("ПИТАННЯ - merge?\nline two", "L: repo"))
+        self.assertEqual(retro.message_at(entries[7]), ("", None))
 
     # protects: Edge
     def test_a_small_batch_size_splits_the_items_over_files(self):
@@ -173,6 +211,11 @@ class MessageDueTestCase(MessagesFixture):
         state["last_review"] = ago(days=retro.DUE_DAYS, minutes=1)
         retro.save_project(self.pfolder, state)
         self.assertEqual(self.retro_reasons(), [f"{retro.DUE_DAYS} days since review"])
+
+    # protects: Rule
+    def test_the_due_count_takes_a_mail_send_letter_but_not_a_failed_send(self):
+        raw = [json.dumps(entry, ensure_ascii=False).encode() for entry in mail_session(ago(minutes=5))]
+        self.assertEqual(retro.count_messages(raw, retro.now_utc() - datetime.timedelta(hours=1)), (2, False))
 
 
 if __name__ == "__main__":

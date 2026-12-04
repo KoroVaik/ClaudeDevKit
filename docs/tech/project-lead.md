@@ -28,7 +28,7 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
 - `fill --over-only` prints only the sessions past the fill limit; `size --id ...` prints a session's
   conversation size and window (the Pult watcher's 0.7 push and its size log).
 - `state` prints each registered session as working, waiting, limited, finished, closed (no process yet, the Pult watcher may respawn it) or gone with the gist of its last reply.
-- `answers` prints what the owner wrote in a session after its last SendMessage (its last report or
+- `answers` prints what the owner wrote in a session after its last SendMessage or `mail send` letter (its last report or
   question), so the lead never asks him what he already answered there.
 - `add --owner` registers a session the owner started; `add --task-id --reason` keeps the plan or BACKLOG id and why the session
   was started, `end --outcome accepted|redone|cancelled` records how a Manager's task ended ([store of records](record-store.md)).

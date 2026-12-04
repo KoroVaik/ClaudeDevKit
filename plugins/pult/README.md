@@ -88,7 +88,13 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
   (MOVE in the log); a failing `/clear` falls back to the load resume alone (MOVE-FALLBACK, nothing is lost). A move
   that fails (the stop does not finish, the load resume fails, the job does not come back) is MOVE-FAILED: a problem
   that goes to Pult and, as the event line `move failed: <session name> | <handoff file>`, to the session's lead, which
-  starts a fresh session from that handoff. A message counts as delivered once its id shows in the
+  starts a fresh session from that handoff. Letters between sessions (`dev-kit-sessions mail`, [Session mailbox](../../docs/features/session-mailbox.md)):
+  each round the watcher runs `mail due` for each lead's project and sends each batch it prints as one message to its
+  live lead or registry session; once taken, `mail done` closes those letters. A batch whose letters the receiver
+  already read itself is dropped (MAIL-READ), one whose receiver moved to a new session id too (MAIL-MOVED); a batch
+  not taken is never pushed to the phone, its letters come again. While you talk with a lead (`mail talk`), its
+  non-urgent events (finished, limited, fill, limit notices, retro due) wait until the talk ends; gone, stale,
+  restart, handoff and move lines go at once. A message counts as delivered once its id shows in the
   target's transcript; until then it is sent again, then pushed to your phone (for Pult: «Pult не піднявся -
   запусти його на комп'ютері»). A push also goes once per session when a conversation passes 0.7 of its
   window. Every live lead gets a `ЛІМІТ:` line at each limit threshold, and the leads told get one more when that limit resets; a lead that was not live then gets the last notice, or the reset line, once it is (log LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; mark `limit-notices.json`; thresholds: [Wind down work near a usage limit](../../docs/features/wind-down-at-weekly-limit.md), «Thresholds»). The watcher cannot push by itself (a fresh session's push is refused: `plugins/dev-kit/claude-facts.md`,

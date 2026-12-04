@@ -370,7 +370,9 @@ its count, another one from the lines dated since that time (a line with no time
 message (`parts.prompt_kind` "owner"; the first one of an `M:` or `Discuss:` session is its brief, left out) with the
 session's last text since his previous message (`reply before`, cut to REPLY_CHARS), and each SendMessage call to a
 named session (`to` no bare hex subagent id and no `uds:` pipe; a `message` that is no text is left out) with whether
-it failed (an error result or `"success": false`). Each item has the ref `<session title> (<id8>) L<line>` (`|` in a
+it failed (an error result or `"success": false`), and each letter sent by a Bash or PowerShell `mail send` call (its
+result starts with the echo line MAIL_ECHO; the item's line, receiver, text and stated wait come from that result; a
+send with no echo line failed and is no letter). Each item has the ref `<session title> (<id8>) L<line>` (`|` in a
 title made `/`; no title: `(<id8>) L<line>`). It writes `<retro folder>/messages/<project folder>-<YYYYMMDD-HHMMSS>/`
 (folders older than SEEN_DAYS deleted): `owner-<n>.md` (OWNER_BATCH items each, or `--batch`), the sessions in the time
 order of their first item, each `## Session <label>` with its items `### <ref>`, `time:`, `reply before:`, `owner:`,
@@ -540,7 +542,7 @@ NEEDLESS_KIND = "needless message"  # a message between sessions a model judged 
 # NEEDLESS_KIND.
 OWNER_FINDS = ("owner re-asks", "owner says wrong", "session re-asks", "session misread")
 SEND_FINDS = ("bare ack", "repeat", "same question again", "answer in files", "relay seen", "mechanical ping",
-              "question without answer")
+              "question without answer", "wrong wait")
 MESSAGES_FOLDER = "messages"  # in the retro folder: the batch folders of `rules-kit messages`
 MESSAGE_PACKETS = "messages"  # in the packets folder: the packets of `message-finds` (never over a `parts` packet)
 OWNER_BATCH = 12  # owner messages per batch file: a reader missed half the corrections at 40 (test 2026-12-04, plans/retro-gaps.md)
@@ -575,6 +577,9 @@ SCRIPT_MIN_CHARS = 30  # shorter Bash commands (git status, ls) are not worth a 
 DETAIL_CHARS = 160
 CLAUDE_APP_KIND = "claude app"  # a finding about the Claude app itself, not about the session: routed to DEVKIT_NAME
 DEVKIT_NAME = "claudedevkit"  # the retro project (lower-case repository folder name) that gets every `claude app` line
+MAIL_SHELLS = {"Bash", "PowerShell"}  # the tools a `dev-kit-sessions mail send` letter is sent with
+MAIL_COMMAND = "mail send"  # in the call's command
+MAIL_ECHO = "mail sent | "  # the first line of a sent letter's result: `mail sent | to=<name> | id= | kind= | wait=`
 APP_SEND_TOOLS = {"SendMessage"}  # a failure is a JSON result with "success": false, not marked as an error
 APP_START_TOOLS = {"Agent", "mcp__ccd_session__start_session", "mcp__ccd_session__hand_off_to_session",
                    "mcp__ccd_session__spawn_task", "mcp__ccd_session__move_to_cloud"}  # a refusal is an error result
@@ -2193,9 +2198,10 @@ def message_total(state):
 def count_messages(raw_lines, since):
     """`(count, skipped)` of raw transcript lines: the owner messages and the named sends dated at or after `since` (a
     line with no time counts), and whether a «Retro:» or «Docs:» title stands among them."""
-    count, skipped, ids = 0, False, set()
+    count, skipped, ids, mail = 0, False, set(), set()
     for raw in raw_lines:
-        if b'"custom-title"' not in raw and b'"human"' not in raw and b'SendMessage' not in raw:
+        if b'"custom-title"' not in raw and b'"human"' not in raw and b'SendMessage' not in raw \
+                and b'mail send' not in raw and b'mail sent' not in raw:
             continue  # most lines are neither: not parsed
         try:
             entry = json.loads(raw)
@@ -2216,6 +2222,12 @@ def count_messages(raw_lines, since):
                 if named_send(block) and block.get("id") not in ids:
                     ids.add(block.get("id"))
                     count += 1
+                elif mail_call(block):
+                    mail.add(block.get("id"))
+        elif entry.get("type") == "user":
+            for block in mail_results(entry, mail):
+                mail.discard(block.get("tool_use_id"))
+                count += 1
     return count, skipped
 
 
@@ -2423,6 +2435,37 @@ def named_send(block):
     return None if NAMED_HEX.match(to) or to.startswith("uds:") else (to, text)
 
 
+def mail_call(block):
+    """Whether a block is a Bash or PowerShell call of `dev-kit-sessions mail send` (a letter if its result echoes)."""
+    if not isinstance(block, dict) or block.get("type") != "tool_use" or block.get("name") not in MAIL_SHELLS:
+        return False
+    command = (block.get("input") or {}).get("command") if isinstance(block.get("input"), dict) else None
+    return isinstance(command, str) and MAIL_COMMAND in command
+
+
+def mail_letter(block):
+    """`{"to", "text", "wait"}` of a tool result whose text starts with the echo line of a sent letter (`wait` the
+    stated minutes or '-'); None for any other block, a failed send (no echo line) included."""
+    if not isinstance(block, dict) or block.get("type") != "tool_result" or block.get("is_error"):
+        return None
+    head, _, rest = result_text(block).lstrip().partition("\n")
+    if not head.startswith(MAIL_ECHO):
+        return None
+    fields = dict(part.strip().partition("=")[::2] for part in head.split("|")[1:])
+    to = fields.get("to", "").strip()
+    if not to:
+        return None
+    return {"to": to, "text": rest.strip(), "wait": fields.get("wait", "").strip() or "-"}
+
+
+def mail_results(entry, calls):
+    """The tool result blocks of a user entry that answer one of the `mail send` calls `calls` (tool_use ids) with a
+    sent letter's echo line."""
+    content = (entry.get("message") or {}).get("content")
+    return [block for block in content if isinstance(block, dict) and block.get("tool_use_id") in calls
+            and mail_letter(block)] if isinstance(content, list) else []
+
+
 def one_line(text, limit):
     """A text on one line, cut to `limit` characters."""
     text = " ".join(str(text or "").split())
@@ -2462,12 +2505,13 @@ def send_failed(block):
 def message_items(entries, title):
     """`(owner, sends)` of one main transcript: each owner message `{"line", "time", "text", "before"}` (`before`: the
     session's last text since his previous message, '' for none) and each named send `{"line", "time", "to", "text",
-    "failed"}`. The first owner message of an `M:` or `Discuss:` session is another session's brief: left out."""
+    "failed", "wait"}` (`wait`: a `mail send` letter's stated wait, None for a SendMessage). The first owner message of an `M:` or `Discuss:` session is another session's brief: left out."""
     owner, sends = [], []
     reply = ""
     brief = title.strip().startswith(talk.STARTED_BY_SESSION)
     first = True
     pending = {}  # tool_use id -> its send, for the result
+    mail = set()  # tool_use ids of the `mail send` calls whose result is not read yet
     for number, entry in entries:
         kind = entry.get("type")
         content = (entry.get("message") or {}).get("content")
@@ -2480,10 +2524,17 @@ def message_items(entries, title):
                 found = named_send(block)
                 if found and not (block.get("id") and block.get("id") in pending):  # a block written twice counts once
                     item = {"line": number, "time": entry.get("timestamp"), "to": found[0], "text": found[1],
-                            "failed": False}
+                            "failed": False, "wait": None}
                     sends.append(item)
                     pending[block.get("id") or f"line{number}"] = item
+                elif mail_call(block) and block.get("id"):
+                    mail.add(block["id"])
         elif kind == "user":
+            for block in mail_results(entry, mail):  # a letter's line is its result's: the echo names the receiver
+                mail.discard(block.get("tool_use_id"))
+                letter = mail_letter(block)
+                sends.append({"line": number, "time": entry.get("timestamp"), "to": letter["to"],
+                              "text": letter["text"], "failed": False, "wait": letter["wait"]})
             if parts.prompt_kind(entry) == "owner":
                 if not (brief and first):
                     owner.append({"line": number, "time": entry.get("timestamp"), "text": parts.text_of(content),
@@ -2581,7 +2632,8 @@ def sends_batch(project, number, total, chunk):
     days = sorted({day for _, item in chunk for day in [local_day(item["time"])] if day})
     span = f"{days[0]} - {days[-1]}" if days else "no dates"
     lines = [f"# Messages between sessions, batch {number} of {total}: {project.name}, {span}",
-             "Each item: its ref, its time, the message text (a failed send is marked); grouped by sender and receiver.",
+             "Each item: its ref, its time, the message text (a failed send and a letter's stated wait are marked); "
+             "grouped by sender and receiver.",
              "Groups and items in time order; counts per kind word and pair: counts.md beside this file.",
              ""]
     heading = None
@@ -2589,7 +2641,8 @@ def sends_batch(project, number, total, chunk):
         if (label, item["to"]) != heading:
             lines += [f"## From {label} to {item['to']}", ""]
             heading = (label, item["to"])
-        lines += [f"### {label} L{item['line']}", f"time: {item['time'] or '?'}" + (" | FAILED SEND" if item["failed"] else ""),
+        lines += [f"### {label} L{item['line']}", f"time: {item['time'] or '?'}" + (" | FAILED SEND" if item["failed"] else "")
+                  + (f" | stated wait: {item['wait']} min" if item.get("wait") not in (None, "-") else ""),
                   "message: " + (one_line(item["text"], MESSAGE_CHARS) or "(empty)"), ""]
     return "\n".join(lines) + "\n"
 
@@ -2759,6 +2812,9 @@ def message_at(entry):
         found = named_send(block)
         if found:
             return found[1], found[0]
+        letter = mail_letter(block)  # a `mail send` letter's line is its result's (`message_items`)
+        if letter:
+            return letter["text"], letter["to"]
     return "", None
 
 

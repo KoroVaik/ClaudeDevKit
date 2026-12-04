@@ -366,6 +366,22 @@ class ImportTestCase(RecordsTestCase):
         self.assertEqual([r["is_result"] for r in self.conn.execute("SELECT * FROM turns ORDER BY ts")], [0, 0, 0, 0, 1])
         self.assertEqual(self.scalar("SELECT target FROM tool_calls"), "x")
 
+    # protects: Rule
+    def test_a_mail_send_letter_keeps_its_receiver_and_a_failed_send_its_program(self):
+        s = "s1"
+        self.write("s1.jsonl", lines(
+            assistant(s, "m1", "2026-12-01T10:00:00Z", blocks=[tool_use("c1", "SendMessage", to="L: repo", message=SECRET)]),
+            result(s, "2026-12-01T10:00:01Z", "c1", '{"success": true}'),
+            assistant(s, "m2", "2026-12-01T10:00:02Z",
+                      blocks=[tool_use("c2", "Bash", command=f"dev-kit-sessions mail send --to 'M: task' {SECRET}")]),
+            result(s, "2026-12-01T10:00:03Z", "c2", f"mail sent | to=M: task | id=1204-ab | kind=ГОТОВО | wait=-\n{SECRET}"),
+            assistant(s, "m3", "2026-12-01T10:00:04Z",
+                      blocks=[tool_use("c3", "PowerShell", command="dev-kit-sessions mail send --to nobody")]),
+            result(s, "2026-12-01T10:00:05Z", "c3", "Exit code 2\nno session named nobody", error=True)))
+        self.run_import()
+        rows = {r["call_id"]: (r["target"], r["sub"]) for r in self.conn.execute("SELECT * FROM tool_calls")}
+        self.assertEqual(rows, {"c1": ("L: repo", None), "c2": ("M: task", "mail"), "c3": ("dev-kit-sessions", "mail")})
+
 
 class ToolTargetTestCase(unittest.TestCase):
     # protects: Rule

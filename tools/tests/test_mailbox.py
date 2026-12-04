@@ -1,0 +1,242 @@
+import io
+import json
+import os
+import re
+import shutil
+import sys
+import tempfile
+import time
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime, timezone
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "plugins" / "dev-kit" / "scripts"))
+import dev_kit_state  # noqa: E402
+import session_mailbox as mailbox  # noqa: E402  the dev-kit session mailbox
+import sessions  # noqa: E402
+
+LEAD = {"name": "L: Proj", "sessionId": "lead-1", "pid": 11}
+SENDER = {"name": "M: a", "sessionId": "m-1", "pid": 12}
+ECHO = re.compile(r"^mail sent \| to=(.+) \| id=(\d{14}-[0-9a-f]{4}) \| kind=(\S+) \| wait=(\S+)$")
+
+
+def stamp(seconds_ago):
+    return datetime.fromtimestamp(time.time() - seconds_ago, timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def owner(seconds_ago, text="питання"):
+    return {"type": "user", "timestamp": stamp(seconds_ago), "message": {"role": "user", "content": text}}
+
+
+def reply(seconds_ago, text="відповідь"):
+    return {"type": "assistant", "timestamp": stamp(seconds_ago),
+            "message": {"role": "assistant", "content": [{"type": "text", "text": text}]}}
+
+
+def tool_use(seconds_ago):
+    return {"type": "assistant", "timestamp": stamp(seconds_ago),
+            "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t", "name": "Bash", "input": {}}]}}
+
+
+class MailboxTestCase(unittest.TestCase):
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        self.project = tmp / "work"
+        self.project.mkdir()
+        self.projects = tmp / "projects"
+        (self.projects / "p1").mkdir(parents=True)
+        self.agents_file = tmp / "agents.json"
+        env = mock.patch.dict(os.environ, {"DEV_KIT_STATE_DIR": str(tmp / "state"), "DEV_KIT_PROJECTS_DIR": str(self.projects),
+                                           "DEV_KIT_JOBS_DIR": str(tmp / "jobs"), "RECORDS_DIR": str(tmp / "records"),
+                                           "DEV_KIT_AGENTS_JSON": str(self.agents_file), "CLAUDE_CODE_SESSION_ID": "m-1"})
+        env.start()
+        self.addCleanup(env.stop)
+        self.state = dev_kit_state.project_state_dir(self.project)
+        self.agents([LEAD, SENDER])
+
+    def agents(self, entries):
+        self.agents_file.write_text(json.dumps(entries), encoding="utf-8")
+
+    def run_main(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = sessions.main(["--project", str(self.project), *argv])
+        return code, out.getvalue(), err.getvalue()
+
+    def send(self, to, text, *extra):
+        return self.run_main("mail", "send", "--to", to, "--text", text, *extra)
+
+    def transcript(self, session_id, entries):
+        lines = [json.dumps(entry, ensure_ascii=False) for entry in entries]
+        (self.projects / "p1" / f"{session_id}.jsonl").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def due(self):
+        code, out, err = self.run_main("mail", "due")
+        self.assertEqual(0, code, err)
+        return [json.loads(line) for line in out.splitlines()]
+
+    def put(self, to, to_id, text, wait=None, ago=0, kind="ГОТОВО", token="0000"):
+        letter = mailbox.new_letter(time.time() - ago, "M: a", "m-1", to, to_id, kind, text, wait, "x" if wait else None,
+                                    token)
+        mailbox.store(self.state, letter)
+        return letter["id"]
+
+    def test_send_to_lead_stores_the_letter_and_echoes(self):  # Flow
+        code, out, err = self.send("L: Proj", "ГОТОВО - зроблено\nдеталі")
+        self.assertEqual(0, code, err)
+        lines = out.splitlines()
+        match = ECHO.match(lines[0])
+        self.assertEqual(("L: Proj", "ГОТОВО", "-"), (match.group(1), match.group(3), match.group(4)), lines[0])
+        self.assertEqual(["ГОТОВО - зроблено", "деталі"], lines[1:])
+        letter = json.loads((self.state / "mail" / "lead-1" / f"{match.group(2)}.json").read_text(encoding="utf-8"))
+        self.assertEqual(("M: a", "m-1", "lead-1", None), (letter["from"], letter["from_id"], letter["to_id"],
+                                                          letter["wait_min"]))
+
+    def test_send_to_a_registry_session_with_wait(self):  # Flow
+        self.run_main("add", "--id", "m-2", "--name", "M: b", "--worktree", "wt", "--task", "t")
+        self.agents([LEAD, SENDER, {"name": "M: b", "sessionId": "m-2", "pid": 13}])
+        code, out, err = self.send("M: b", "ПИТАННЯ - злити?", "--wait", "10", "--why", "не горить")
+        self.assertEqual(0, code, err)
+        self.assertEqual("10", ECHO.match(out.splitlines()[0]).group(4))
+        self.assertEqual(1, len(list((self.state / "mail" / "m-2").glob("*.json"))))
+
+    def test_refusals_and_their_exit_codes(self):  # Rule: the contract's exit 2 and 3
+        self.run_main("add", "--id", "o-1", "--name", "Own", "--worktree", "wt", "--task", "t", "--owner")
+        self.agents([LEAD, SENDER, {"name": "Own", "sessionId": "o-1", "pid": 14}])
+        for text, extra in (("ВІДПОВІДЬ - так, зливай", ()), ("ПИТАННЯ терміново - сервер впав, що робити?", ())):
+            code, out, _ = self.send("L: Proj", text, *extra)
+            self.assertEqual(3, code, text)
+            self.assertTrue(out.startswith("send this with SendMessage: "), out)
+        self.assertEqual(3, self.send("Own", "ГОТОВО - зроблено")[0])
+        for to, text, extra in (("L: Proj", "ПИТАННЯ - злити?", ()), ("L: Proj", "ПИТАННЯ - злити?", ("--wait", "5")),
+                                ("L: Proj", "ГОТОВО - зроблено", ("--wait", "5", "--why", "x")),
+                                ("L: Proj", "ПИТАННЯ - злити?", ("--wait", "0", "--why", "x")),
+                                ("L: Gone", "ГОТОВО - зроблено", ()), ("L: Proj", "зроблено", ()),
+                                ("L: Proj", "ГОТОВО - ок", ())):
+            code, _, err = self.send(to, text, *extra)
+            self.assertEqual(2, code, (to, text, extra))
+            self.assertTrue(err, text)
+        self.assertFalse((self.state / "mail").exists())
+
+    def test_read_prints_whole_letters_and_moves_them_to_done(self):  # Flow
+        self.put("L: Proj", "lead-1", "ГОТОВО - перший", token="0001")
+        self.put("L: Proj", "lead-1", "ЧЕКАЮ - другий", kind="ЧЕКАЮ", token="0002")
+        code, out, _ = self.run_main("mail", "read", "--self", "lead-1")
+        self.assertEqual(0, code)
+        lines = out.splitlines()
+        self.assertEqual("Mailbox: 2 letters (read them like messages from those sessions).", lines[0])
+        self.assertRegex(lines[1], r"^ГОТОВО from «M: a» \(\d\d:\d\d\): перший$")
+        self.assertRegex(lines[2], r"^ЧЕКАЮ from «M: a» \(\d\d:\d\d\): другий$")
+        self.assertEqual(2, len(list((self.state / "mail" / "lead-1" / "done").glob("*.json"))))
+        self.assertEqual("no letters\n", self.run_main("mail", "read", "--self", "lead-1")[1])
+
+    def test_due_waits_for_the_talk_but_not_for_short_or_expired_waits(self):  # Rule: talk gate (point 3, 4)
+        plain = self.put("L: Proj", "lead-1", "ГОТОВО - зроблено", token="0001")
+        self.transcript("lead-1", [owner(3600), reply(3500)])
+        rows = self.due()
+        self.assertEqual([("L: Proj", "lead-1", [plain])], [(r["to"], r["to_id"], r["ids"]) for r in rows])
+        self.assertIn("ГОТОВО from «M: a»", rows[0]["text"])
+        self.transcript("lead-1", [owner(30)])  # the owner just wrote, no reply yet
+        self.assertEqual([], self.due())
+        short = self.put("L: Proj", "lead-1", "ПИТАННЯ - так?", wait=2, kind="ПИТАННЯ", token="0002")
+        self.assertEqual([[short]], [r["ids"] for r in self.due()])
+        mailbox.done(self.state, [short], time.time())
+        expired = self.put("L: Proj", "lead-1", "ЗАСТРЯГ - тест", wait=10, ago=700, kind="ЗАСТРЯГ", token="0003")
+        self.put("L: Proj", "lead-1", "ПИТАННЯ - пізніше", wait=10, kind="ПИТАННЯ", token="0004")
+        self.assertEqual([[expired]], [r["ids"] for r in self.due()])
+
+    def test_due_skips_a_receiver_with_a_saved_handoff_or_not_live(self):  # Rule: no letter to a context mid-move
+        self.put("L: Proj", "lead-1", "ГОТОВО - зроблено")
+        (self.state / "handoff.json").write_text(json.dumps({"file": "h.md", "saved": 1}), encoding="utf-8")
+        self.assertEqual([], self.due())
+        (self.state / "handoff.json").unlink()
+        self.agents([SENDER])
+        self.assertEqual([], self.due())
+
+    def test_due_rekeys_letters_after_a_new_session_id(self):  # Edge: a /clear move gives a new id
+        self.run_main("add", "--id", "m-old", "--name", "M: b", "--worktree", "wt", "--task", "t")
+        letter = self.put("M: b", "m-old", "ГОТОВО - зроблено")
+        self.agents([LEAD, SENDER, {"name": "M: b", "sessionId": "m-new", "pid": 15}])
+        self.assertEqual([("m-new", [letter])], [(r["to_id"], r["ids"]) for r in self.due()])
+        self.assertTrue((self.state / "mail" / "m-new" / f"{letter}.json").is_file())
+        self.assertFalse(list((self.state / "mail" / "m-old").glob("*.json")))
+
+    def test_long_batch_switches_to_the_list_form(self):  # Edge: one-shot size cap
+        for i in range(12):
+            self.put("L: Proj", "lead-1", "ГОТОВО - " + "довгий текст " * 20, token=f"{i:04x}")
+        text = self.due()[0]["text"]
+        lines = text.splitlines()
+        self.assertEqual(14, len(lines))
+        self.assertTrue(lines[0].startswith("Mailbox: 12 letters"))
+        self.assertRegex(lines[1], r"^ГОТОВО from «M: a»: .{80}\.\.\. \(no wait\)$")
+        self.assertEqual(mailbox.READ_HINT, lines[-1])
+
+    def test_ids_done_and_cleanup(self):  # Flow
+        first = self.put("L: Proj", "lead-1", "ГОТОВО - 1", token="0001")
+        second = self.put("L: Proj", "lead-1", "ГОТОВО - 2", token="0002")
+        self.assertEqual([first, second], self.run_main("mail", "ids")[1].split())
+        self.assertEqual(0, self.run_main("mail", "done", "--ids", f"{first},missing")[0])
+        self.assertEqual([second], self.run_main("mail", "ids")[1].split())
+        old = time.time() - 15 * 86400
+        mailbox.done(self.state, [second], old)
+        self.run_main("mail", "ids")  # any mail call cleans up
+        kept = [path.stem for path in (self.state / "mail" / "lead-1" / "done").glob("*.json")]
+        self.assertEqual([first], kept)
+
+    def test_talk_command_and_rules(self):  # Rule: talk window (point 4)
+        self.transcript("lead-1", [owner(60), reply(30)])
+        self.assertEqual("talk\n", self.run_main("mail", "talk", "--id", "lead-1")[1])
+        self.transcript("lead-1", [owner(400), reply(200)])
+        self.assertEqual("free\n", self.run_main("mail", "talk", "--id", "lead-1")[1])
+        self.assertEqual("free\n", self.run_main("mail", "talk", "--id", "nobody")[1])
+        now = time.time()
+        newest_first = lambda entries: list(reversed(entries))  # noqa: E731
+        self.assertTrue(mailbox.talk(newest_first([owner(600), reply(500), tool_use(499)]), now))  # mid-turn text
+        self.assertFalse(mailbox.talk(newest_first([owner(31 * 60)]), now))
+        self.assertTrue(mailbox.talk(newest_first([owner(29 * 60)]), now))
+        peer = {"type": "user", "timestamp": stamp(10), "origin": {"kind": "peer", "body": "x"}, "message": {"content": "x"}}
+        self.assertFalse(mailbox.talk(newest_first([owner(600), reply(500), peer]), now))
+
+    def test_owner_message_queued_mid_turn_starts_a_talk(self):  # Bug: review 2026-12-04, queued owner prompt missed
+        def queued(seconds_ago, kind="human"):
+            return {"type": "attachment", "timestamp": stamp(seconds_ago),
+                    "attachment": {"type": "queued_command", "commandMode": "prompt", "prompt": "стоп, зачекай",
+                                   "origin": {"kind": kind}}}
+        self.transcript("lead-1", [owner(3600), reply(3500), tool_use(20), queued(10)])
+        self.assertEqual("talk\n", self.run_main("mail", "talk", "--id", "lead-1")[1])
+        self.transcript("lead-1", [owner(3600), reply(3500), tool_use(20), queued(10, "peer")])
+        self.assertEqual("free\n", self.run_main("mail", "talk", "--id", "lead-1")[1])
+
+    def test_text_file_and_stdin_encodings(self):  # Edge: Windows tools write UTF-16 or BOM files
+        folder = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, folder, True)
+        for name, data in (("bom.md", "ГОТОВО - зроблено".encode("utf-8-sig")),
+                           ("u16.md", "ГОТОВО - зроблено".encode("utf-16"))):
+            (folder / name).write_bytes(data)
+            code, out, err = self.run_main("mail", "send", "--to", "L: Proj", "--text-file", str(folder / name))
+            self.assertEqual(0, code, err)
+            self.assertEqual("ГОТОВО - зроблено", out.splitlines()[1])
+        (folder / "bad.md").write_bytes(b"\xc3\x28 bad")
+        code, _, err = self.run_main("mail", "send", "--to", "L: Proj", "--text-file", str(folder / "bad.md"))
+        self.assertEqual(2, code)
+        self.assertIn("not UTF-8", err)
+        stdin = io.TextIOWrapper(io.BytesIO("ГОТОВО - з stdin".encode("utf-8")), encoding="cp1252")
+        with mock.patch.object(sys, "stdin", stdin):
+            code, out, err = self.run_main("mail", "send", "--to", "L: Proj", "--text", "-")
+        self.assertEqual(0, code, err)
+        self.assertEqual("ГОТОВО - з stdin", out.splitlines()[1])
+
+    def test_wakeable(self):  # Rule: which receivers the hook and send route to the mailbox
+        self.run_main("add", "--id", "m-2", "--name", "M: b", "--worktree", "wt", "--task", "t")
+        self.run_main("add", "--id", "o-1", "--name", "Own", "--worktree", "wt", "--task", "t", "--owner")
+        self.assertTrue(mailbox.wakeable("L: Proj", self.state))
+        self.assertTrue(mailbox.wakeable("M: b", self.state))
+        self.assertFalse(mailbox.wakeable("Own", self.state))
+        self.assertFalse(mailbox.wakeable("M: unknown", self.state))
+
+
+if __name__ == "__main__":
+    unittest.main()

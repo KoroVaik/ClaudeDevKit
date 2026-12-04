@@ -23,7 +23,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
 (a Manager) works under these rules:
 
 - It never asks the owner in its own chat and does not use `AskUserQuestion`. Every question,
-  decision and consent request goes to the Lead by `SendMessage` (the Lead's name is in the first prompt); then it
+  decision and consent request goes to the Lead as `${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent», says (the Lead's name is in the first prompt); then it
   waits for the Lead's answer. This covers every step a rule says needs the owner's consent or yes:
   `check-ui`, `check-usability`, `check-look`, the do-it-now yes/no for new work, and the same steps in
   `fix-bug`, `test-change` and the extension plugins (`web-kit`, `unity-kit`). The Lead decides or asks the
@@ -69,8 +69,8 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
   --reason "<that reason>"`). A
   «Discuss:» session does the same. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo).
-- A SendMessage to the Lead that fails, with any error (the known ones: `plugins/dev-kit/claude-facts.md`, "A send to a
-  stopped session fails at the sender and is not queued"), usually means the Lead is being restarted (about 10 seconds). The Manager keeps the message,
+- A send to the Lead that fails, a SendMessage with any error (the known ones: `plugins/dev-kit/claude-facts.md`, "A send to a
+  stopped session fails at the sender and is not queued") or `dev-kit-sessions mail send` saying the Lead is not live, usually means the Lead is being restarted (about 10 seconds). The Manager keeps the message,
   goes on with its work and retries by itself: it starts `sleep 60` as a background command (never a
   foreground wait) and sends the message again when that ends, up to three retries. After the third
   failed retry it stops retrying, keeps the message and sends it, as a message of its own, right before

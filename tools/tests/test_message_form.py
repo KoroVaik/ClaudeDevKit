@@ -1,9 +1,13 @@
 import importlib.util
 import json
+import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit" / "hooks" / "message-form.py"
 SPEC = importlib.util.spec_from_file_location("message_form", SCRIPT)
@@ -11,10 +15,19 @@ mf = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(mf)
 
 
-def run(tool_input):
-    call = {"tool_name": "SendMessage", "tool_input": tool_input}
+STATE = tempfile.mkdtemp()  # an empty state root: no registry, so only lead titles are wakeable
+ENV = {**os.environ, "DEV_KIT_STATE_DIR": STATE}
+OWN = "Own idea"  # an owner-started session: not wakeable, so mailbox kinds still go by SendMessage
+
+
+def tearDownModule():
+    shutil.rmtree(STATE, ignore_errors=True)
+
+
+def run(tool_input, cwd=None):
+    call = {"tool_name": "SendMessage", "tool_input": tool_input, **({"cwd": cwd} if cwd else {})}
     done = subprocess.run([sys.executable, str(SCRIPT)], input=json.dumps(call, ensure_ascii=False).encode("utf-8"),
-                          capture_output=True, check=True)
+                          capture_output=True, check=True, env=ENV)
     out = done.stdout.decode("utf-8").strip()
     return json.loads(out) if out else None
 
@@ -57,9 +70,40 @@ class MessageFormTests(unittest.TestCase):
         out = run({"to": "L: ClaudeDevKit", "message": "ВІДПОВІДЬ - прийнято"})
         self.assertEqual("deny", out["hookSpecificOutput"]["permissionDecision"])
         self.assertIn("прийнято", out["hookSpecificOutput"]["permissionDecisionReason"])
-        self.assertIsNone(run({"to": "L: ClaudeDevKit", "message": "ПИТАННЯ - зливати гілку?"}))
+        self.assertIsNone(run({"to": OWN, "message": "ПИТАННЯ - зливати гілку?"}))
         self.assertIsNone(run({"to": "a7ec54001f4388df6", "message": "ок"}))
         self.assertIsNone(run({"to": "L: X", "message": {"type": "shutdown_request"}}))
+
+
+class MailboxRouteTests(unittest.TestCase):
+    def deny_reason(self, out):
+        self.assertIsNotNone(out)
+        self.assertEqual("deny", out["hookSpecificOutput"]["permissionDecision"])
+        return out["hookSpecificOutput"]["permissionDecisionReason"]
+
+    def test_mailbox_kind_to_a_lead_is_refused_with_the_command(self):  # Rule: plans/mailbox.md point 2
+        why = self.deny_reason(run({"to": "L: ClaudeDevKit", "message": "ГОТОВО - зроблено"}))
+        self.assertIn('Цей лист іде через скриньку: dev-kit-sessions mail send --to "L: ClaudeDevKit" --text-file', why)
+        self.assertNotIn("--wait", why)
+        why = self.deny_reason(run({"to": "L: ClaudeDevKit", "message": "ПИТАННЯ - зливати гілку?"}))
+        self.assertIn('--wait <хв> --why "<чому>"', why)
+
+    def test_registry_session_is_wakeable_from_the_call_cwd(self):  # Rule
+        sys.path.insert(0, str(SCRIPT.parents[1] / "scripts"))
+        import dev_kit_state
+        work = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, work, True)
+        with mock.patch.dict(os.environ, {"DEV_KIT_STATE_DIR": STATE}):
+            state = dev_kit_state.project_state_dir(work)
+        (state / "sessions.json").write_text(json.dumps([{"id": "m1", "name": "M: x", "status": "active"}]),
+                                             encoding="utf-8")
+        self.deny_reason(run({"to": "M: x", "message": "ЧЕКАЮ - мало пам'яті"}, cwd=work))
+        self.assertIsNone(run({"to": "M: x", "message": "ЧЕКАЮ - мало пам'яті"}))  # another project: not its registry
+
+    def test_direct_routes_pass(self):  # Rule: owner-started receivers, urgent letters and direct kinds stay direct
+        self.assertIsNone(run({"to": OWN, "message": "ГОТОВО - зроблено"}))
+        self.assertIsNone(run({"to": "L: ClaudeDevKit", "message": "ПИТАННЯ терміново - сервер впав, що робити?"}))
+        self.assertIsNone(run({"to": "L: ClaudeDevKit", "message": "ВЛАСНИК ВІДПОВІВ - «так»"}))
 
 
 
@@ -91,9 +135,9 @@ class OwnRunWaitTests(unittest.TestCase):
 
     def send(self, lines, message="ЧЕКАЮ - тести йдуть, близько 5 хвилин"):
         call = {"tool_name": "SendMessage", "transcript_path": self.write(lines),
-                "tool_input": {"to": "L: ClaudeDevKit", "message": message}}
+                "tool_input": {"to": OWN, "message": message}}
         done = subprocess.run([sys.executable, str(SCRIPT)], input=json.dumps(call, ensure_ascii=False).encode("utf-8"),
-                              capture_output=True, check=True)
+                              capture_output=True, check=True, env=ENV)
         out = done.stdout.decode("utf-8").strip()
         return json.loads(out) if out else None
 

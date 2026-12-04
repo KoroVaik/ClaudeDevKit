@@ -1,6 +1,6 @@
 # Messages between sessions
 
-Every message one session sends another by SendMessage (a Lead, a Manager, a «Discuss:» session, a Lead of
+Every message one session sends another (a Lead, a Manager, a «Discuss:» session, a Lead of
 another project) starts with one kind word from the table, in capitals, then ` - ` and the text. The
 receiver reads the kind first and so knows what the message asks of it. Who may message whom is the
 skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask (below); this file sets the kinds.
@@ -24,11 +24,23 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   власника:», since the message may arrive mid-work. The kind is `ВЛАСНИК ВІДПОВІВ` when it carries his answer to a
   question the receiver asked, else `ДОРУЧЕННЯ` with his words verbatim in «» (and, after them, what he asked to pass from this session). The receiver
   takes it as the owner's own words in its chat (a Lead: "A request passed by Pult"; a Manager: `dev-kit:manager`,
-  "A task from the project lead"; a «Discuss:» session counts it as an owner message). The send is SendMessage; the Pult hub sends with its script (`hub.md`, "A message
+  "A task from the project lead"; a «Discuss:» session counts it as an owner message). The send is SendMessage (its kinds go straight, see «How it is sent»); the Pult hub sends with its script (`hub.md`, "A message
   on the owner's ask"). A send to a session in another permission mode may be held for the owner's approval
   (`claude-facts.md`, "A message between sessions in different permission modes may be held"): say so in one line.
   Why: owner, 2026-11-29 (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo): «Абсолютно всі типи сесій
   повинні вміти писати іншим сесіям якщо це прошу я».
+- How it is sent: through the receiver's mailbox or straight, by kind. `ГОТОВО`, `ЧЕКАЮ` and `ПРОДОВЖУЮ` always go
+  through the mailbox: `dev-kit-sessions mail send --to "<name>" --text-file <file>` (or `--text "<text>"`). A
+  `ПИТАННЯ` or `ЗАСТРЯГ` goes there too, with how long the sender can wait and why: `--wait <minutes> --why "<reason>"`;
+  one that cannot wait at all starts «<KIND> терміново - » and goes by SendMessage (the retro checks the stated wait). The kinds that carry the owner's words or yes (`ВЛАСНИК ВІДПОВІВ`, `ДОРУЧЕННЯ`, `ЗАКРИТО`, `ВІДПОВІДЬ`,
+  `ВКАЗІВКА`) and any message to a session the Pult watcher cannot wake (a session the owner started) go by SendMessage
+  as before; the command refuses them with exit code 3 and says so. The watcher brings a session its letters as one
+  message when the owner is not talking with it, a letter whose wait is short or ran out at once
+  (`docs/features/session-mailbox.md` of the plugin repo); a session may read its own mailbox at any time with
+  `dev-kit-sessions mail read`. The hook `hooks/message-form.py` refuses a SendMessage of a mailbox kind to a session the
+  watcher can wake, unless it is marked «терміново», and names the command. Why: owner, 2026-12-04 («Discuss: Скринька для повідомлень між сесіями»): «Основна проблема виникає в моменти
+  найбільшого навантаження ... чат вічно міняється»; «усі з повідомленням абсолютно йдуть через файл, а самі критичні,
+  ті, що не можуть чекати взагалі, сесія може писати напряму».
 - One kind per message. A message that needs two kinds (a result and a question) is sent as two.
 - No bare ack: a message whose whole text after the kind word is «ок», «прийняв», «зрозумів», «дякую» or the like
   is not sent; the receiver needs nothing from it. The dev-kit hook `hooks/message-form.py` refuses a SendMessage to a

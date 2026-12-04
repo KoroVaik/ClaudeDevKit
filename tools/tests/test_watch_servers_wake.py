@@ -58,6 +58,24 @@ elif words[0] == "size":
     f = d / "size.txt"
     if f.exists():
         print(f.read_text(encoding="utf-8").strip())
+elif words[0] == "mail":  # the mailbox contract (plans/mailbox.md, "Command contract"): mail-due.txt holds its JSON lines
+    f, closed = d / "mail-due.txt", d / "mail-done.txt"
+    due = [json.loads(x) for x in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []) if x.strip()]
+    gone = set(closed.read_text(encoding="utf-8").split()) if closed.exists() else set()
+    if words[1] == "due":
+        for o in due:
+            if not gone & set(o["ids"]):
+                print(json.dumps(o, ensure_ascii=False))
+    elif words[1] == "ids":  # mail-ids.txt, when present, says which letters still wait
+        ids = d / "mail-ids.txt"
+        print("\n".join(ids.read_text(encoding="utf-8").split() if ids.exists()
+                        else [i for o in due for i in o["ids"] if i not in gone]))
+    elif words[1] == "done":
+        with open(closed, "a", encoding="utf-8") as out:
+            out.write("\n".join(words[words.index("--ids") + 1].split(",")) + "\n")
+    elif words[1] == "talk":
+        t = d / "talk.txt"
+        print(t.read_text(encoding="utf-8").strip() if t.exists() else "free")
 else:
     sys.exit(subprocess.run([sys.executable, os.environ["TEST_REAL_SESSIONS"], *argv]).returncode)
 '''
@@ -996,6 +1014,124 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual([], self.wakes())
 
     # ---- live records (plans/logging-db.md, point 4) ----
+
+    # ---- the mailbox (plans/mailbox.md, points 3 and 5) ----
+
+    def mail_due(self, *batches):
+        """What the fake `mail due` prints: one JSON line per (to, to_id, ids, text)."""
+        (self.bin / "mail-due.txt").write_text("".join(
+            json.dumps({"to": to, "to_id": sid, "ids": ids, "text": text}, ensure_ascii=False) + "\n"
+            for to, sid, ids, text in batches), encoding="utf-8")
+
+    def mail_closed(self):
+        f = self.bin / "mail-done.txt"
+        return f.read_text(encoding="utf-8").split() if f.exists() else []
+
+    MAIL_TEXT = ("Mailbox: 2 letter(s) (read them like messages from those sessions).\n"
+                 "ГОТОВО from «C: task» (10:00): " + "x" * 400 + "\n"
+                 "ЧЕКАЮ from «C: task» (10:05): the review")
+
+    # protects: Flow
+    def test_mail_batch_reaches_the_lead_whole_and_its_letters_are_closed_after_delivery(self):
+        self.mail_due((LEAD, LEAD_SID, ["L1", "L2"], self.MAIL_TEXT))
+        log = self.run_watch(2)
+        wakes = self.wakes()
+        self.assertEqual(1, len(wakes), log)
+        self.assertEqual(LEAD, self.to(wakes[0]))
+        lines = self.message(wakes[0]).split("\n")
+        self.assertRegex(lines[0], r"^\[EVT-[0-9]{10}-[0-9a-f]{4}\] Pult server watcher:$")
+        self.assertEqual(self.MAIL_TEXT.split("\n"), lines[1:], "the text as given: not cut, no instruction line")
+        event_id = lines[0][5:20]
+        self.assertIn(f"WAKE {LEAD} {event_id} cause=mail kinds=mail [{LEAD_SID}]", log)
+        self.assertTrue(any(line.startswith(f"WAKE-TAKEN {LEAD} {event_id} (") for line in log), log)
+        self.assertEqual(["L1", "L2"], self.mail_closed())
+        self.assertEqual(["--project", str(self.project), "mail", "done", "--ids", "L1,L2"], self.sessions_calls("done")[0])
+        self.assertEqual([], json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8")))
+
+    # protects: Flow
+    def test_mail_batch_to_a_registry_session_reaches_it_by_its_session_id(self):
+        self.registry_task()
+        self.agents(lead="busy", task="idle")
+        self.task_chat(1)
+        self.mail_due(("C: task", TASK, ["T1"], "Mailbox: 1 letter(s) (read them like messages from those sessions).\n"
+                                               "ВІДПОВІДЬ from «L: Lead» (10:00): go on"))
+        log = self.run_watch(2)
+        wakes = self.wakes()
+        self.assertEqual(1, len(wakes), log)
+        self.assertEqual("C: task", self.to(wakes[0]))
+        self.assertTrue(any(re.match(rf"WAKE C: task \S+ cause=mail kinds=mail \[{TASK}\]$", line) for line in log), log)
+        self.assertTrue(any(line.startswith("WAKE-TAKEN C: task ") for line in log), log)
+        self.assertEqual(["T1"], self.mail_closed())
+
+    # protects: Rule
+    def test_mail_batch_not_taken_is_queued_once_sent_three_times_then_dropped_not_pushed(self):
+        self.wake_plan(deliver=False)
+        self.agents(pult=True)
+        self.mail_due((LEAD, LEAD_SID, ["L1"], "Mailbox: 1 letter(s)\nГОТОВО from «C: task» (10:00): done"))
+        log = self.run_watch(4, "-WakeConfirmSec", "0")
+        wakes = self.wakes()
+        self.assertEqual([LEAD] * 3, [self.to(w) for w in wakes], log)
+        self.assertEqual(1, len({self.message(w).split("\n")[0] for w in wakes}), "one message, sent again; never a second copy")
+        self.assertTrue(any("a mail is not pushed, dropped" in line for line in log), log)
+        self.assertFalse([w for w in wakes if self.push(w)], "a letter is never pushed to the phone")
+        self.assertEqual([], self.mail_closed(), "the letters stay in the mailbox")
+
+    # protects: Rule
+    def test_mail_batch_whose_letters_the_receiver_read_itself_is_dropped_unsent(self):
+        self.mail_due((LEAD, LEAD_SID, ["L1", "L2"], "Mailbox: 2 letter(s)\na\nb"))
+        (self.bin / "mail-ids.txt").write_text("L2\n", encoding="utf-8")  # L1 was read by `mail read`
+        log = self.run_watch(1)
+        self.assertEqual([], self.wakes(), log)
+        self.assertTrue(any(re.match(rf"MAIL-READ {LEAD} \S+ \(L1\) \[{LEAD_SID}\]$", line) for line in log), log)
+        self.assertEqual([], json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8")))
+
+    # protects: Bug
+    def test_queued_mail_batch_waits_while_mail_due_no_longer_lists_it_and_goes_when_it_does(self):
+        # Round 1: the stale event takes the lead's one send, the batch stays queued. Then a talk begins: dev-kit's
+        # `mail due` lists nothing, so the queued batch is held; once listed again it goes.
+        self.wake_plan(deliver=False)
+        (self.bin / "check.txt").write_text(STALE_LINE + "\n", encoding="utf-8")
+        self.mail_due((LEAD, LEAD_SID, ["L1"], "Mailbox: 1 letter(s)\nГОТОВО from «C: task» (10:00): done"))
+        self.run_watch(1)
+        self.assertEqual(1, len(self.wakes()))
+        (self.bin / "check.txt").write_text("", encoding="utf-8")
+        pending = json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8"))
+        (self.pult / "wake-pending.json").write_text(json.dumps([p for p in pending if p["Cause"] == "mail"]), encoding="utf-8")
+        self.mail_due()
+        (self.bin / "talk.txt").write_text("talk\n", encoding="utf-8")
+        log = self.run_watch(1)
+        self.assertEqual(1, len(self.wakes()), log)
+        self.assertEqual(["mail"], [p["Cause"] for p in json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8"))])
+        self.mail_due((LEAD, LEAD_SID, ["L1"], "Mailbox: 1 letter(s)\nГОТОВО from «C: task» (10:00): done"))
+        log = self.run_watch(1)
+        wakes = self.wakes()
+        self.assertEqual(2, len(wakes), log)
+        self.assertIn("ГОТОВО from «C: task» (10:00): done", self.message(wakes[1]))
+
+    FINISHED_LINE =f"finished | C: task | {TASK} | done | k-fin"
+
+    # protects: Rule
+    def test_non_urgent_event_waits_while_the_owner_talks_with_the_lead_and_goes_after(self):
+        (self.bin / "check.txt").write_text(self.FINISHED_LINE + "\n", encoding="utf-8")
+        (self.bin / "talk.txt").write_text("talk\n", encoding="utf-8")
+        log = self.run_watch(2)
+        self.assertEqual([], self.wakes(), log)
+        pending = json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8"))
+        self.assertEqual([["finished"]], [p["Kinds"] for p in pending], "held, not dropped")
+        self.assertEqual(2, len(self.sessions_calls("talk")), "asked once per lead per round")
+        (self.bin / "talk.txt").write_text("free\n", encoding="utf-8")
+        log = self.run_watch(1)
+        wakes = self.wakes()
+        self.assertEqual(1, len(wakes), log)
+        self.assertEqual(f"finished: C: task | {TASK} | done", self.message(wakes[0]).split("\n")[1])
+
+    # protects: Rule
+    def test_urgent_event_goes_to_the_lead_during_a_talk(self):
+        (self.bin / "check.txt").write_text(STALE_LINE + "\n", encoding="utf-8")
+        (self.bin / "talk.txt").write_text("talk\n", encoding="utf-8")
+        log = self.run_watch(1)
+        self.assertEqual(1, len(self.wakes()), log)
+        self.assertEqual([], self.sessions_calls("talk"), "an urgent event needs no talk check")
 
     def records(self, kind=None):
         f = self.tmp / "records" / "live.jsonl"

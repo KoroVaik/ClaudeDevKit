@@ -5,7 +5,7 @@
 Fills sessions, session_names, messages, tool_calls, turns, system_records, context_loads, helpers, cost_states and
 api_requests. No text is stored: no message text, prompt, tool input value, command, tool result or error body; a tool call
 keeps its tool name, the file path, the program name (and one subcommand word for known tools), the skill, helper type or
-host (see `describe`), and the size of its input and result. One named exception (owner, 2026-12-04): an Agent call and a
+host (see `describe`; a shell call whose result echoes a sent letter, MAIL_ECHO, keeps the receiver), and the size of its input and result. One named exception (owner, 2026-12-04): an Agent call and a
 background shell call keep a 2-3 word label of their description (`waits.make_label`), and a background call gets the time
 and status of its finish notice (`<task-notification>` with its `<tool-use-id>`), so the store knows how long each kind of
 wait took.
@@ -209,6 +209,21 @@ def describe(name, given):
     return None, None
 
 
+def mail_to(block):
+    """The receiver (`to=`) of a tool result that starts with a sent letter's echo line, cut to 100; None for any other
+    result (an error, a failed send with no echo line). The write keeps it only for a Bash or PowerShell call."""
+    if block.get("is_error"):
+        return None
+    head = text_of(block.get("content")).lstrip().partition("\n")[0]
+    if not head.startswith(MAIL_ECHO):
+        return None
+    for part in head.split("|")[1:]:
+        key, _, value = part.strip().partition("=")
+        if key == "to" and value.strip():
+            return value.strip()[:100]
+    return None
+
+
 def facts(obj, prefix=""):
     """The numbers, flags and name-like strings of a record (one level of nesting), for `data` columns."""
     found = {}
@@ -260,6 +275,9 @@ END_SQL = ("UPDATE tool_calls SET end_ts=?, end_status=? WHERE call_id=? AND bac
            "AND (end_ts IS NULL OR julianday(end_ts) > julianday(?))")
 RESULT_SQL = ("UPDATE tool_calls SET result_ts=?, result_chars=?, is_error=?, denial=?, input_invalid=?, total_tokens=?, "
               "total_ms=?, total_calls=?, resolved_model=?, agent_child=?, result_pos=? WHERE file_id=? AND call_id=?")
+# A shell call whose result echoes a sent letter (MAIL_ECHO) keeps the receiver as its target, as SendMessage does.
+MAIL_SQL = "UPDATE tool_calls SET target=? WHERE file_id=? AND call_id=? AND tool IN ('Bash', 'PowerShell')"
+MAIL_ECHO = "mail sent | "  # the first line of `dev-kit-sessions mail send`'s result: `mail sent | to=<name> | id= | ...`
 TURN_SQL = ("INSERT OR IGNORE INTO turns(file_id, uuid, session_id, agent_id, ts, project, origin, turn_origin, wakeup_source, "
             "scheduled_task, client_platform, is_meta, is_result, has_agent_summary, is_task_notification, is_local_command, "
             "command, from_name, from_kind, text_chars, pos) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
@@ -290,7 +308,7 @@ class Lines:
     def __init__(self, file_id, session, agent, is_helper, projects):
         self.file_id, self.session, self.agent, self.is_helper, self.projects = file_id, session, agent, is_helper, projects
         self.msgs, self.calls, self.results, self.turns, self.systems, self.loads = {}, [], [], [], [], []
-        self.names, self.costs, self.apis, self.ends = [], [], [], []
+        self.names, self.costs, self.apis, self.ends, self.mails = [], [], [], [], []
         self.first_ts = self.last_ts = self.cwd = self.kind = self.entrypoint = self.parent = self.bridge = self.title = None
         self.bad = 0
 
@@ -545,6 +563,9 @@ class Lines:
                              used.get("totalDurationMs"), used.get("totalToolUseCount"),
                              model if isinstance(model, str) else None, child if isinstance(child, str) else None, pos,
                              self.file_id, call_id))
+        to = mail_to(block)
+        if to:
+            self.mails.append((to, self.file_id, call_id))
 
     def system(self, entry, pos, stamp):
         kind = entry.get("subtype")
@@ -627,6 +648,7 @@ def write(conn, lines, keys):
     settle_dups(conn, "messages", "message_id", list(lines.msgs), keys)
     conn.executemany(CALL_SQL, lines.calls)
     conn.executemany(RESULT_SQL, lines.results)
+    conn.executemany(MAIL_SQL, lines.mails)
     settle_dups(conn, "tool_calls", "call_id", [call[1] for call in lines.calls], keys)
     conn.executemany(END_SQL, lines.ends)
     conn.executemany(TURN_SQL, lines.turns)

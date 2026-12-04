@@ -7,7 +7,7 @@ Goal of the talk: agree with the owner what he gets - which messages go through 
 Success criterion: the «Owner's approval» section below, with every agreed point in the detail the builders need, and the owner's «так» to the short plan.
 Feature file: docs/features/session-mailbox.md (write it as the talk agrees).
 
-Status: talk; «Owner's approval» written, short plan shown.
+Status: built (points 1-10); points 7-8 handed in first; live check of a real batch still open (feature «Open»).
 
 ## Talk notes
 
@@ -64,7 +64,7 @@ Feature: [docs/features/session-mailbox.md](../docs/features/session-mailbox.md)
 
 ## Build
 
-Spend: see the last line of this section.
+Spend: ~1.5% of the weekly limit, estimate; API: 0 USD
 
 - 2026-12-04, points 7 and 8 built: `dev-kit-sessions unchanged` prints «Без змін з HH:MM...» (`plugins/dev-kit/scripts/unchanged_line.py`, shared with the Stop hook, which flags another time); the Lead skill names the command; the Pult watcher sends no keep-warm ping, a silent Lead gets the move ask also while a Manager works (when its conversation grew). Docs: lead-messages-to-the-owner, lead-keeps-running, idle-wake-cost, session-mailbox, tech/project-lead, claude-facts workaround line.
 
@@ -72,7 +72,7 @@ Spend: see the last line of this section.
 
 Code map (facts with file:line): the session scratch file `mailbox-map.md`, summary here.
 
-- Storage (point 1): `<project state dir of the receiver's cwd>/mail/<receiver session id>/<letter id>.json`, letter id `<UTC yyyymmddHHMMSS>-<4 hex>`; fields `id, sent, from, from_id, to, to_id, kind, text, wait_min (null = until the talk ends), why`. A read or delivered letter moves to `mail/<id>/done/` (kept 14 days) so readers can find it. Module `plugins/dev-kit/scripts/mailbox.py`; commands under `dev-kit-sessions mail`.
+- Storage (point 1): `<project state dir of the receiver's cwd>/mail/<receiver session id>/<letter id>.json`, letter id `<UTC yyyymmddHHMMSS>-<4 hex>`; fields `id, sent, from, from_id, to, to_id, kind, text, wait_min (null = until the talk ends), why`. A read or delivered letter moves to `mail/<id>/done/` (kept 14 days) so readers can find it. Module `plugins/dev-kit/scripts/session_mailbox.py`; commands under `dev-kit-sessions mail`.
 - Send (point 2): `dev-kit-sessions mail send --to <name> --text-file <file> | --text <text> [--wait <min> --why <reason>]`. The kind check is the shared one (`message-form.py`'s `kinds`/`problem`/`own_run_problem` move to `plugins/dev-kit/scripts/message_kinds.py`; the hook imports it). The receiver must be live in `claude agents --json` (unknown name: exit 2, as SendMessage fails). Mailbox kinds: ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ (no wait), ПИТАННЯ and ЗАСТРЯГ (`--wait` and `--why` required). Direct kinds, or a receiver the watcher cannot wake (not a lead title and not an active non-owner record of the receiver project's registry): exit 3 «send this with SendMessage». Output, the stable echo the readers parse: first line `mail sent | to=<name> | id=<letter id> | kind=<kind> | wait=<min or ->`, then the text.
 - The hook (`message-form.py`) refuses a SendMessage of a mailbox kind to a wakeable receiver and names the command. Exception: ПИТАННЯ or ЗАСТРЯГ whose text starts `<KIND> терміново - ` (cannot wait at all; the retro checks it).
 - Talk (point 4): `mailbox.talk(transcript)`: on while the owner's last message (not peer, not meta) is younger than 30 min and has no final reply after it, or the first final reply after it is younger than 120 s. `dev-kit-sessions mail talk --id <sid>` prints `talk` or `free`.
@@ -81,3 +81,19 @@ Code map (facts with file:line): the session scratch file `mailbox-map.md`, summ
 - Pult's events (point 5): the watcher asks `mail talk` for a lead with queued events; while `talk`, it holds items of the kinds finished, limited, fill, limit notices, retro due; it sends at once gone, stale, restart, handoff, move, size and Pult's own lines.
 - Point 6 and the rules: messages.md gets a «How it is sent» column or paragraph; manager, project-lead, maintain-project-docs, rules-kit retro skills, «Discuss:» done flow name the command for mailbox kinds; the Lead skill: after a batch one message with only what needs the owner; the Lead may run `mail read`.
 - Readers (point 9): retro `named_send` and `count_messages` also take a Bash/PowerShell tool_use whose command holds `mail send` paired with its tool_result echo line; the answers relay `sent_report` the same; `records/transcripts.py` records target `to=` from the echo. The retro flags a letter whose wait was clearly wrong (an answer came later than the wait and the sender did not mind, or a short wait for a ГОТОВО-like matter): a part-reader item, kind `wrong wait`.
+
+### Command contract (the three build parts rely on it)
+
+All under `dev-kit-sessions [--project P] mail ...` (sessions.py; logic in `plugins/dev-kit/scripts/session_mailbox.py`). The state dir is the project's (`dev_kit_state.project_state_dir`, same for every worktree of a repo), so a Manager's letter to its Lead lands in the folder the watcher reads for that Lead's project.
+
+- `mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason>] [--self <id>]`. Sender name and id: `--self` or env CLAUDE_CODE_SESSION_ID, name from the session list (`agents_list`). Exit 0 with the echo `mail sent | to=<name> | id=<letter id> | kind=<KIND> | wait=<min or ->` then a line per text line; exit 2 bad form (the shared kind check, also ЧЕКАЮ's own-run check, a missing or extra `--wait`/`--why`), receiver not live; exit 3 «send this with SendMessage: <why>» for a direct kind, a `терміново` letter, or a receiver the watcher cannot wake. Wakeable receiver (`mailbox.wakeable(name, state_dir)`): a lead title (`session_titles.LEAD_PREFIXES`) or the name of an active non-owner record of the registry.
+- `mail read [--self <id>]`: prints the caller's letters whole, oldest first (the same block format as the delivery text), moves them to done; `no letters` when none.
+- `mail due` (env DEV_KIT_AGENTS_JSON as for `check`): one JSON line per receiver due now, `{"to": <live name>, "to_id": <live session id>, "ids": [...], "text": <message text>}`. Skips a receiver that is not live, one with a saved or go handoff marker (lead: `handoff.json`; registry session: `handoff-<id>.json`). A letter folder whose id is no longer live but whose letters name a receiver that is live under a new id (one live agent of that name, a lead or a registry session) is moved to the new id first (a `/clear` move gives a new id).
+- `mail ids`: every letter id still waiting in the project, one per line (the watcher drops an unsent queued mail item whose ids are not all listed).
+- `mail done --ids <id,id>`: moves those letters to done (missing ones ignored).
+- `mail talk --id <session id>`: prints `talk` or `free` (`mailbox.talk`, design above).
+- Delivery text: first line `Mailbox: N letter(s) (read them like messages from those sessions).`, then per letter `<KIND> from «<name>» (<HH:MM local>): <text>`; over 1400 characters, per letter `<KIND> from «<name>»: <first 80 chars>... (wait <min> min | no wait)` and a last line `Read them whole: dev-kit-sessions mail read`.
+- Done letters older than 14 days are deleted by any `mail` call.
+
+- 2026-12-04, points 1-6 and 9 built as designed (module renamed `session_mailbox.py`: `mailbox` is a standard library name). After review: an owner message queued mid-turn counts as a talk; letter text read as UTF-8 from stdin or a file; a queued batch is sent only while this round's `mail due` still lists it. Releases: dev-kit 0.1.183 (clean), pult 0.1.56, rules-kit 0.1.13.
+- Left open, below the review threshold: the 2-minute window follows only the first reply after the owner's last message (a later event-driven reply opens none); if `mail send` fails on an unreadable session list, the hook still refuses a SendMessage of ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ (the sender retries as for a failed send); one watcher test run once failed on two mail tests, cause unknown.

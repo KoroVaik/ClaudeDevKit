@@ -189,6 +189,22 @@
 #     lead is skipped (the lead reads its flag file at start). The message of a critical, report or question line carries a
 #     mark: after the lead took it (the usual delivery check, or the phone fallback) `retro.py due --project <root> --mark
 #     <reason>` stamps it as announced. Logged: RETRO-DUE <lead> <reason> (<folder>). A failing call is logged once as a WARN.
+#   - Mailbox delivery (plans/mailbox.md, points 3 and 5; docs/features/session-mailbox.md): for each lead checked above
+#     (same version gate, same session list file) one `sessions.py --project <Path> mail due` call. Each JSON line
+#     {to, to_id, ids, text} becomes one message (cause mail, kind mail) for the live lead or live registry session
+#     whose session id is to_id (the move ask's targets), with the text as given (not cut per line, no instruction line)
+#     and one mark that runs `sessions.py --project <Path> mail done --ids <ids>` after delivery. A letter already queued
+#     (key mail|<letter id>) is not queued again; a grown batch replaces its unsent message, one in flight waits until
+#     taken. An unsent mail message is held (kept) while this round's `mail due` does not list all its ids for its
+#     receiver (a talk began, a handoff marker was saved), and none goes in a round whose `mail due` failed. Before the first send of a mail message, `mail ids` (once per project per round) must still list all its
+#     ids, else it is dropped (MAIL-READ <target> <id>: the receiver read them itself); a message whose receiver now has
+#     another session id is dropped too (MAIL-MOVED; the letters come again under the new id). A mail message not taken
+#     is dropped, never pushed to the phone: its letters stay in the mailbox and come with the next `mail due`. A failing
+#     call is logged once as a WARN. The talk rule of the letters is applied by dev-kit itself.
+#   - Talk gate (point 5): before the first send of an event message to a lead whose kinds are only finished, limited,
+#     fill, limitnote or retrodue, `sessions.py --project <Path> mail talk --id <lead session id>` (at most once per lead
+#     per round); `talk` holds it (kept, sent once the answer is free; other messages of that lead may go meanwhile).
+#     Any other kind (gone, stale, restart, handoff, movefailed) goes at once; a failing call counts as free.
 #   The lines of one target are merged into one message (`[EVT-<id>] Pult server watcher:`, the lines, one fixed
 #   instruction line; control characters removed, each line cut at 300 characters, at most about 1500 per
 #   message, more lines wait for the next one), kept in <StateDir>\wake-pending.json until delivered. At most
@@ -201,7 +217,7 @@
 #   one mode of every session of the plugin; plugins/dev-kit/claude-facts.md, "A one-shot `claude -p` delivers a
 #   message into a running session") in <StateDir>\wake, the
 #   prompt by stdin; it is stopped after $WakeWaitSec s; its json `result` says sent or failed. Logged: WAKE
-#   <target> <id> cause=event|move|note kinds=<kinds> (first send), WAKE-SENT, WAKE-FAILED <reason>. A message
+#   <target> <id> cause=event|move|note|mail kinds=<kinds> (first send), WAKE-SENT, WAKE-FAILED <reason>. A message
 #   is delivered when `[EVT-<id>]` shows in the tail of the target's transcript (Find-Transcript: the linkScanPath of
 #   the session's job in <jobs>\*\state.json whose sessionId or resumeSessionId is the id, env DEV_KIT_JOBS_DIR or
 #   ~\.claude\jobs: a /clear keeps the job but writes a new file, whose id the session list then shows; else <projects>\*\<session id>.jsonl, env DEV_KIT_PROJECTS_DIR or ~\.claude\projects;
@@ -220,8 +236,8 @@
 #   lead's fallback goes to Pult first). Logged: WAKE-SENT / WAKE-FAILED phone <id> via <relay>, WAKE-TAKEN phone
 #   <id> via <relay> (delivery as above; then the marks run). No relay live: WAKE-FALLBACK-NONE, tried again
 #   after $PhoneRetrySec s. Not taken: sent again after $WakeConfirmSec s, after $WakeMaxTries sends every
-#   $PhoneRetrySec s (a size push too); events are never dropped. A move ask or the Pult note that is not taken
-#   is dropped (WAKE-FAILED).
+#   $PhoneRetrySec s (a size push too); events are never dropped. A move ask, a mail message or the Pult note that is
+#   not taken is dropped (WAKE-FAILED).
 # - A lead whose context is a third full saves a handoff file and a marker (`sessions.py handoff save --file <name.md>
 #   [--go]`, handoff.json next to its registry; the project-lead skill's "Restart the Lead"). A pass after its version check
 #   each round (Invoke-HandoffCheck; not with -Once, not while the hold file or a full start runs, not while NO-BANS
@@ -393,6 +409,7 @@ $WakeMode = 'bypassPermissions' # the one permission mode of every session of th
 # message from a bypassPermissions sender; one from a default-mode sender it takes (seen 2026-11-23, plugins/dev-kit/claude-facts.md).
 $PultWakeMode = 'default'
 $WakeMaxTries = 3         # sends of one message before the phone fallback
+$TalkHoldKinds = @('finished', 'limited', 'fill', 'limitnote', 'retrodue')  # event kinds held while the owner talks with the lead
 $WakeWaitSec = 60          # a one-shot sender still running after this is stopped
 $PhoneRetrySec = 600       # a failed phone push is tried again after this
 $WakeSendBudgetSec = 180   # the sends of one round stop after this; the rest wait for the next round
@@ -1491,6 +1508,11 @@ function Invoke-WakeMarks($Item) {
             if ($r.Code -ne 0) { Write-Log ("WARN retro mark {0} {1} failed (exit {2}): {3}" -f $mk.Project, $mk.Kind, $r.Code, ($r.Out -replace '\s+', ' ')) }
             continue
         }
+        if ($mk.Tool -ceq 'mail') {  # a mailbox batch (Invoke-MailDue): its letters are delivered
+            $r = Invoke-Sessions @('--project', $mk.Project, 'mail', 'done', '--ids', $mk.Id)
+            if ($r.Code -ne 0) { Write-Log ("WARN mail done {0} failed (exit {1}): {2}" -f $mk.Id, $r.Code, ($r.Out -replace '\s+', ' ')) }
+            continue
+        }
         $words = @('--project', $mk.Project, 'mark', '--kind', $mk.Kind)
         if ($mk.Id) { $words += @('--id', $mk.Id) }
         $r = Invoke-Sessions ($words + @('--key', $mk.Key))
@@ -2011,6 +2033,80 @@ function Invoke-TaskMoveAsks($Targets) {
     }
 }
 
+# Mailbox delivery (see the header): one `mail due` call per project of $Projects; each JSON line is one mail message
+# for the target (a lead or a registry session of $Targets) whose session id is its to_id.
+# $mailDueNow ("<project>|<to_id>" -> ids) and $mailDueFailed (projects) let the send loop hold a queued message whose
+# letters this round's `mail due` no longer lists (a talk began, a handoff marker was saved).
+function Invoke-MailDue($Targets, $Projects, [string]$AgentsFile) {
+    foreach ($path in $Projects) {
+        $r = Invoke-Sessions @('--project', $path, 'mail', 'due') $AgentsFile
+        if ($r.Code -ne 0) { $mailDueFailed[$path] = $true; Write-WarnOnce "mail $path" ("mail due of {0} failed (exit {1}): {2}" -f $path, $r.Code, ($r.Out -replace '\s+', ' ')); continue }
+        $warnedOnce.Remove("mail $path")
+        foreach ($line in ($r.Out -split "`r?`n")) {
+            if (-not $line.Trim().StartsWith('{')) { continue }
+            try { $d = ConvertFrom-Json -InputObject $line } catch { continue }
+            $ids = @(@($d.ids) | Where-Object { $_ } | ForEach-Object { [string]$_ })
+            $toId = [string]$d.to_id
+            if (-not $ids.Count -or -not $toId) { continue }
+            $mailDueNow["$path|$toId"] = @($mailDueNow["$path|$toId"]) + $ids | Where-Object { $_ }
+            $key =@($Targets.Keys | Where-Object { $Targets[$_].Kind -in 'lead', 'task' -and $Targets[$_].Live -and
+                [string]$Targets[$_].SessionId -ceq $toId }) | Select-Object -First 1
+            if (-not $key) { Write-Decision ([string]$d.to) 'mail_queue' 'no_target' $toId -Gap $DecisionGapSec; continue }
+            $keys = @($ids | ForEach-Object { "mail|$_" })
+            $old = @($wakePending | Where-Object { $_.Cause -eq 'mail' -and @($_.EventKeys | Where-Object { $keys -ccontains $_ }).Count })
+            if (@($old | Where-Object { $_.Tries }).Count) {  # in flight: the letters added since come after it is taken
+                Write-Decision $key 'mail_queue' 'in_flight' $toId -MemoKey "$key|mail_queue|$($ids -join ',')"
+                continue
+            }
+            $queued = @($old | ForEach-Object { $_.EventKeys })
+            if (-not @($keys | Where-Object { $queued -cnotcontains $_ }).Count) {
+                Write-Decision $key 'mail_queue' 'already_pending' $toId -MemoKey "$key|mail_queue|$($ids -join ',')"
+                continue
+            }
+            foreach ($o in $old) { Remove-WakeItem $o 'mail batch grew' }
+            $t = $Targets[$key]
+            $item = New-WakeItem $key $t.Kind 'mail'
+            $item.Lines = @(([string]$d.text) -split "`r?`n"); $item.Kinds = @('mail'); $item.EventKeys = $keys
+            $item.SessionId = $toId
+            $item.Marks = @(@{ Project = $path; Kind = 'mail'; Id = ($ids -join ','); Key = ''; Tool = 'mail' })
+            Add-PendingItem $item
+            $script:wakeDirty = $true
+        }
+    }
+}
+
+# True when the owner talks with the lead $T now (`mail talk`); a failing call counts as free.
+function Test-OwnerTalk($T) {
+    $words = @('mail', 'talk', '--id', [string]$T.SessionId)
+    if ($T.Row.Path) { $words = @('--project', [string]$T.Row.Path) + $words }
+    $r = Invoke-Sessions $words
+    if ($r.Code -ne 0) { Write-WarnOnce "talk $($T.Name)" ("mail talk of {0} failed (exit {1}): {2}" -f $T.Name, $r.Code, ($r.Out -replace '\s+', ' ')); return $false }
+    $warnedOnce.Remove("talk $($T.Name)")
+    return $r.Out.Trim() -ceq 'talk'
+}
+
+# Whether the unsent mail message $Item may still go: all its letters still wait (`mail ids`, once per project per
+# round in $Cache) and its receiver still has the session id the letters were addressed to. Else it is dropped.
+function Test-MailStillDue($Item, $T, $Cache) {
+    if ([string]$T.SessionId -cne [string]$Item.SessionId) {
+        Write-Log "MAIL-MOVED $($Item.Target) $($Item.Id) (now $($T.SessionId))$(Get-IdSuffix $Item.SessionId)"
+        Remove-WakeItem $Item 'receiver moved'
+        return $false
+    }
+    $path = [string]@($Item.Marks)[0].Project
+    if (-not $Cache.ContainsKey($path)) {
+        $r = Invoke-Sessions @('--project', $path, 'mail', 'ids')
+        $Cache[$path] = @{ Ok = ($r.Code -eq 0); Ids = @($r.Out -split "`r?`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+    }
+    $known = $Cache[$path]
+    if (-not $known.Ok) { return $true }  # unknown: sent; `mail done` ignores a letter already read
+    $gone = @($Item.EventKeys | ForEach-Object { ([string]$_).Substring(5) } | Where-Object { $known.Ids -cnotcontains $_ })
+    if (-not $gone.Count) { return $true }
+    Write-Log "MAIL-READ $($Item.Target) $($Item.Id) ($($gone -join ','))$(Get-IdSuffix $Item.SessionId)"
+    Remove-WakeItem $Item 'letters read'
+    return $false
+}
+
 # The wake pass of a round (see the header).
 function Invoke-WakePass {
     $script:wakeDirty = $false
@@ -2046,6 +2142,8 @@ function Invoke-WakePass {
         # Before the move asks: they need this round's sizes and baselines (Test-MoveGrown).
         try { Invoke-SizeCheck $targets } catch { Write-Log "WARN size check failed: $_" }
         $agentsFile = $null
+        $mailProjects = @()
+        $mailDueNow.Clear(); $mailDueFailed.Clear()
         foreach ($s in $servers) {
             if (-not $s.Lead -or -not $s.Path -or -not (Test-Path -LiteralPath $s.Path)) { continue }
             $name = $s.Session
@@ -2061,6 +2159,7 @@ function Invoke-WakePass {
                 $agentsFile = Join-Path $StateDir 'wake\agents.json'
                 [IO.File]::WriteAllText($agentsFile, [string]$agentsText, (New-Object System.Text.UTF8Encoding $false))
             }
+            if ($mailProjects -cnotcontains $s.Path) { $mailProjects += $s.Path }
             $r = Invoke-Sessions @('--project', $s.Path, 'check') $agentsFile
             if ($r.Code -ne 0) {
                 $why = if ($r.Code -eq 3) { 'the session list is unreadable' } else { "exit $($r.Code): $($r.Out -replace '\s+', ' ')" }
@@ -2104,6 +2203,8 @@ function Invoke-WakePass {
             $script:wakeDirty = $true
         }
         try { Invoke-TaskMoveAsks $targets } catch { Write-Log "WARN move asks failed: $_" }
+        # After the move asks: they add the registry sessions to the targets.
+        try { Invoke-MailDue $targets $mailProjects $agentsFile } catch { Write-Log "WARN mail delivery failed: $_" }
         if ($targets['Pult'].Live -and -not $wakeState.PultNote) {
             $item = New-WakeItem 'Pult' 'pult' 'note'
             $item.Lines = @($NoteLine); $item.Kinds = @('note')
@@ -2121,6 +2222,8 @@ function Invoke-WakePass {
     # $WakeSendBudgetSec s (the rest waits for the next round) and when a hold file appears (a stop began).
     if ($null -ne $agents -and -not $onHold -and -not $starting) {
         $handled = @{}
+        $talkOn = @{}   # lead -> the owner talks with it (Test-OwnerTalk, once per lead per round)
+        $mailIds = @{}  # project -> the letters still waiting (Test-MailStillDue, once per project per round)
         $passStart = Get-Now
         foreach ($item in @($wakePending)) {
             if ((Get-Now) - $passStart -ge $WakeSendBudgetSec -or (Test-Path -LiteralPath $hold)) {
@@ -2132,8 +2235,25 @@ function Invoke-WakePass {
             $isid = [string]$targets[$item.Target].SessionId
             $sx = @{ evt = $item.Id; tries = $item.Tries }
             if ($handled[$item.Target]) { Write-Decision $item.Target 'send' 'one_per_round' $isid -Extra $sx -Gap $DecisionGapSec; continue }
-            $handled[$item.Target] = $true
             $t = $targets[$item.Target]
+            # The talk gate: an unsent lead message of only non-urgent event kinds waits while the owner talks with
+            # the lead; the lead's next message may go meanwhile.
+            if ($item.Cause -eq 'event' -and $item.Kind -eq 'lead' -and -not $item.Tries -and $t -and $t.Live -and $t.SessionId -and
+                    $item.Kinds.Count -and -not @($item.Kinds | Where-Object { $TalkHoldKinds -cnotcontains $_ }).Count) {
+                if (-not $talkOn.ContainsKey($item.Target)) { $talkOn[$item.Target] = Test-OwnerTalk $t }
+                if ($talkOn[$item.Target]) { Write-Decision $item.Target 'send' 'owner_talk' $isid -Extra $sx -Gap $DecisionGapSec; continue }
+            }
+            # A queued mail message goes only while this round's `mail due` still lists all its letters for that
+            # receiver (dev-kit's talk rule and handoff skip); held, not dropped. `mail due` failed: none goes.
+            if ($item.Cause -eq 'mail' -and -not $item.Tries) {
+                $mp = [string]@($item.Marks)[0].Project
+                $now = @($mailDueNow["$mp|$($item.SessionId)"])
+                if ($mailDueFailed[$mp] -or @($item.EventKeys | Where-Object { $now -cnotcontains ([string]$_).Substring(5) }).Count) {
+                    Write-Decision $item.Target 'send' 'mail_not_due' $isid -Extra $sx -Gap $DecisionGapSec
+                    continue
+                }
+            }
+            $handled[$item.Target] = $true
             if ($item.Tries) {
                 if ((Get-Age $item.Sent) -lt $WakeConfirmSec) { Write-Decision $item.Target 'send' 'confirm_wait' $isid -Extra $sx -Gap $DecisionGapSec; continue }
                 if ($item.Tries -ge $WakeMaxTries) { Invoke-WakeFallback $item "not taken after $($item.Tries) sends" $targets $handled; continue }
@@ -2149,6 +2269,7 @@ function Invoke-WakePass {
             # A lead that marked itself ready is about to be restarted with -Ready, which would cut the turn handling
             # this message: it waits until after the restart (the restart clears the mark).
             if ($item.Kind -eq 'lead' -and $t.Row.Path -and (Invoke-LeadRestartFile $t.Row.Path @('status')) -match '^ready ') { Write-Decision $item.Target 'send' 'lead_ready' $isid -Extra $sx -Gap $DecisionGapSec; continue }
+            if ($item.Cause -eq 'mail' -and -not $item.Tries -and -not (Test-MailStillDue $item $t $mailIds)) { continue }
             Write-Decision $item.Target 'send' 'sending' $isid -Extra $sx
             Send-WakeItem $item $t
         }
@@ -2634,6 +2755,8 @@ $handoffWaited = @{}  # lead name -> "<name>|<file>" of the handoff HANDOFF-WAIT
 $handoffAsked = @{}   # lead name -> "<name>|<file>" of the handoff `handoff request` was run for
 $taskMoveTried = @{}  # task session registry id -> "<id>|<file>" of the marker its move was tried for (one try per marker)
 $taskMoveWaited = @{} # task session registry id -> "<id>|<file>" of the marker HANDOFF-WAIT was logged for
+$mailDueNow = @{}      # this round's `mail due`: "<project>|<to_id>" -> letter ids (Invoke-MailDue)
+$mailDueFailed = @{}   # projects whose `mail due` failed this round
 $taskMoveSkipped = @{} # task session registry id -> the name MOVE-SKIPPED was logged for
 $moveFailedTold = @{}  # task session registry id -> "<id>|<file>" of the marker its `move failed:` line was queued for
 $moveFailedEvents = New-Object System.Collections.ArrayList  # @{ Lead; Text; Key } of this round, for the wake pass (Write-MoveFailed)

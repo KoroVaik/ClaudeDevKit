@@ -11,5 +11,6 @@
   "0.1.9": {"kind": "routine", "date": "2026-12-02", "reason": "problem points go into the store of records; the retro counts repeats there first"},
   "0.1.10": {"kind": "routine", "date": "2026-12-03", "reason": "retro post-change check finds the repo default branch (main or master), never the work branch"},
   "0.1.11": {"kind": "routine", "date": "2026-12-04", "reason": "the retro has a model read the owner's messages and the messages between sessions; due after 100 new messages or 3 days"},
-  "0.1.12": {"kind": "routine", "date": "2026-12-04", "reason": "a retro start cut off before its session no longer blocks the next start for 6 hours"}
+  "0.1.12": {"kind": "routine", "date": "2026-12-04", "reason": "a retro start cut off before its session no longer blocks the next start for 6 hours"},
+  "0.1.13": {"kind": "routine", "date": "2026-12-04", "reason": "the retro reads mailbox letters and flags a wrong stated wait"}
 }

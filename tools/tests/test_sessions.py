@@ -547,6 +547,24 @@ class SessionsTestCase(unittest.TestCase):
         self.assertTrue(lines[1].endswith(" owner: Так"), lines[1])
         self.assertEqual("  session after it: Закрито.", lines[2])
 
+    def test_answers_counts_a_mail_send_as_the_report(self):  # Rule: plans/mailbox.md point 9
+        self.add("c1")
+        self.listing([{"sessionId": "c1", "pid": 1, "status": "idle"}])
+        call = {"type": "assistant", "timestamp": "2026-12-04T10:00:00Z", "message": {"role": "assistant", "content": [
+            {"type": "tool_use", "id": "b1", "name": "Bash",
+             "input": {"command": 'dev-kit-sessions mail send --to "L: x" --text-file q.md --wait 10 --why x'}}]}}
+        echo = {"type": "user", "message": {"role": "user", "content": [
+            {"type": "tool_result", "tool_use_id": "b1",
+             "content": [{"type": "text", "text": "mail sent | to=L: x | id=20261204100000-abcd | kind=ПИТАННЯ | wait=10"}]}]}}
+        failed = {"type": "assistant", "timestamp": "2026-12-04T11:00:00Z", "message": {"role": "assistant", "content": [
+            {"type": "tool_use", "id": "b2", "name": "Bash", "input": {"command": "dev-kit-sessions mail send --to x"}}]}}
+        refused = {"type": "user", "message": {"role": "user", "content": [
+            {"type": "tool_result", "tool_use_id": "b2", "content": "send this with SendMessage: ..."}]}}
+        self.transcript("c1", [self.human("old"), call, echo, self.human("Так"), failed, refused, self.reply("ok")])
+        lines = self.answers_lines()
+        self.assertTrue(lines[0].startswith("C: x | c1 | after report 2026-12-04 "), lines[0])
+        self.assertTrue(lines[1].endswith(" owner: Так"), lines[1])
+
     def test_answers_without_owner_message_or_report(self):  # Edge
         self.add("c1")
         self.add("o1", name="Own", owner=True)

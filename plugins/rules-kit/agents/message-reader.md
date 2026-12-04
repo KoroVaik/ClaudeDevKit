@@ -35,6 +35,10 @@ was not needed:
 - `mechanical ping`: a ping a script or flag could replace («main moved, pull»);
 - `question without answer`: a `ПИТАННЯ` with no `ВІДПОВІДЬ` later in the batch.
 
+Also find a letter whose `stated wait` was clearly wrong, judged from the next messages of the pair:
+- `wrong wait`: it said it could wait long, yet the next messages show it was urgent (the sender pinged again or
+  stalled waiting), or it asked for a short wait on something that waited hours with no harm.
+
 ## Answer
 
 Go through the items one by one, in the batch's order, and write one line for every item, none skipped:

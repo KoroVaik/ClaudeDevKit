@@ -564,8 +564,9 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
   each message starts with its kind word `ГОТОВО`, `ПИТАННЯ`,
   `ЗАСТРЯГ`, `ЧЕКАЮ`, `ПРОДОВЖУЮ`, `ВІДПОВІДЬ` or `ВЛАСНИК ВІДПОВІВ`, see
   `${CLAUDE_PLUGIN_ROOT}/messages.md`); "before handing in, pull main and resolve conflicts yourself". The report rule names the
-  channel: "send each report with the SendMessage tool to `<the Lead's own session name>`; text in your own
-  chat never reaches the Lead" (`plugins/dev-kit/claude-facts.md`, "A Manager's text in its own chat never reaches the
+  channel: "send each report to `<the Lead's own session name>` as `${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is
+  sent», says (most through `dev-kit-sessions mail send`, a question with `--wait <minutes> --why "<reason>"`; the rest
+  with the SendMessage tool); text in your own chat never reaches the Lead" (`plugins/dev-kit/claude-facts.md`, "A Manager's text in its own chat never reaches the
   Lead"). A Manager messages only its own Lead (sessions, not its subagents); it messages another
   session only when the first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a separate line
   «May message: <sessions>» (a review of a built screen, "Build a designed screen"), or the owner asks in its chat
@@ -573,7 +574,7 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
   the ask-the-Lead list (that list holds actions needing the Lead's yes). Why: only leads and «Discuss:»
   sessions message other sessions freely (owner, 2026-11-21). Also in the prompt:
   - "You never ask the owner, not in your own chat either. Send every question, and every consent a
-    project rule names, to the Lead by SendMessage and wait for the Lead's answer."
+    project rule names, to the Lead (a question with how long you can wait) and wait for the Lead's answer."
   - The ask-the-Lead list: actions the Manager does only after the Lead's yes (see "Ask-the-Lead list").
   - "Keep the task's spend line in the task file (`dev-kit:manager`, «Stating the cost of work»); ask the Lead
     before a paid API call (`spend-kit-api`) that would take the task's API total past 1 USD, or when
@@ -914,9 +915,17 @@ others, closes them only so the Lead stops counting them, and never messages the
 ## Wake-up
 
 The Lead does not wake by itself (except the reminder of a timed hand step, see "Message templates"), and it never uses `notify_when_idle` for a Manager: its idle notices wake the Lead and the owner got many repeated small messages
-(`plugins/dev-kit/claude-facts.md`, "`notify_when_idle` wakes the lead on every idle notice"). The Lead wakes only on a Manager report (SendMessage), an owner message, a `ДОРУЧЕННЯ` from Pult, an event message
+(`plugins/dev-kit/claude-facts.md`, "`notify_when_idle` wakes the lead on every idle notice"). The Lead wakes only on a Manager report (a SendMessage or a batch of letters from its mailbox), an owner message, a `ДОРУЧЕННЯ` from Pult, an event message
 or a move ask, and writes to the owner at once when something waits on him or a result is to show ("Message templates"; the owner's
 view: the feature, section «The Lead wakes only when needed»).
+
+Mailbox: most reports reach the Lead as one Pult message «Mailbox: N letter(s)» holding several sessions' letters
+(`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»); a report waits until the owner's talk with the Lead ends, a
+question or a «stuck» letter at most as long as its sender said it can wait. The Lead handles each letter as the message it carries and then writes the owner one
+message with only what needs him (a question, a result for him), in the form of "Message templates"; the rest it handles
+silently. It may read its mailbox itself at any time with `dev-kit-sessions mail read`: when it sees the talk is over,
+or a letter belongs to the topic of the talk. Why: owner, 2026-12-04 (`docs/features/session-mailbox.md` of the plugin
+repo): «Треба якось це все хендлить. Гнучко»; «Ну окей» to one message per batch.
 
 The Lead keeps no watcher of its own (no `dev-kit-sessions watch`, no background task). The Pult watcher
 (`watch-servers.ps1`, outside Claude Code) runs `dev-kit-sessions check` on the Lead's registry every minute (Manager

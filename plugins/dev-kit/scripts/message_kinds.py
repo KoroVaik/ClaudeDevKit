@@ -1,0 +1,140 @@
+"""The message form shared by the SendMessage hook (`hooks/message-form.py`) and the mailbox send command
+(`dev-kit-sessions mail send`, `session_mailbox.py`): the kind words of `messages.md`, the refusal of a message with no kind
+word or a bare ack, the refusal of a `ЧЕКАЮ` while the sender's own run goes on, and which kinds go through the
+mailbox (plans/mailbox.md, "Owner's approval", point 2)."""
+import json
+import re
+from pathlib import Path
+
+MESSAGES = Path(__file__).resolve().parents[1] / 'messages.md'
+
+# Used only when messages.md cannot be read or holds no kind table.
+FALLBACK_KINDS = ('ГОТОВО', 'ЗАКРИТО', 'ПИТАННЯ', 'ЗАСТРЯГ', 'ЧЕКАЮ', 'ПРОДОВЖУЮ', 'ВЛАСНИК ВІДПОВІВ', 'ДОРУЧЕННЯ',
+                  'ВІДПОВІДЬ', 'ВКАЗІВКА')
+
+# The bare acks the hook refuses (plans/retro-gaps.md, "Builder details"); case and closing punctuation ignored.
+ACKS = ('ок', 'ok', 'прийняв', 'прийнято', 'зрозумів', 'дякую', '+')
+
+# Kinds that always go through the mailbox (no wait), and kinds that go there with the sender's wait and reason.
+MAILBOX_KINDS = ('ГОТОВО', 'ЧЕКАЮ', 'ПРОДОВЖУЮ')
+WAIT_KINDS = ('ПИТАННЯ', 'ЗАСТРЯГ')
+URGENT = ' терміново - '  # `<KIND> терміново - ...`: a wait kind that cannot wait at all goes direct
+
+SUBAGENT_ID = re.compile(r'^[0-9a-f]{8,}$')
+NOTICE_ID = re.compile(r'<tool-use-id>\s*([A-Za-z0-9_-]{1,100})\s*</tool-use-id>')
+TIMER = re.compile(r'^\s*(sleep\s+\S+|start-sleep\b[^;&|]*|timeout\s+/t\s+\d+[^;&|]*)\s*((;|&&)\s*echo\b[^;&|]*)?$',
+                   re.IGNORECASE)
+SHELLS = ('Bash', 'PowerShell')
+DASHES = chr(0x2013) + chr(0x2014)  # the dashes a writer may put after the kind word
+KIND_ROW = re.compile(r'^\|\s*`([^`]+)`\s*\|', re.MULTILINE)
+
+
+def kinds(text=None):
+    """Kind words from the table of messages.md, longest first so «ВЛАСНИК ВІДПОВІВ» wins over a shorter prefix."""
+    if text is None:
+        try:
+            text = MESSAGES.read_text(encoding='utf-8-sig')
+        except OSError:
+            text = ''
+    found = [k.strip() for k in KIND_ROW.findall(text) if k.strip() and k.strip() == k.strip().upper()]
+    return sorted(found or FALLBACK_KINDS, key=len, reverse=True)
+
+
+def checked(to):
+    """True when `to` names a session: not a bare hex subagent id and not a uds pipe."""
+    to = to.strip() if isinstance(to, str) else ''
+    return bool(to) and not SUBAGENT_ID.match(to) and not to.startswith('uds:')
+
+
+def kind_of(message, words):
+    """The kind word the message starts with, else None."""
+    text = message.lstrip()
+    return next((w for w in words if text.startswith(w) and not text[len(w):len(w) + 1].isalnum()), None)
+
+
+def problem(message, words):
+    """Why the message is refused, or None when it passes."""
+    kind = kind_of(message, words)
+    if kind is None:
+        return ('the message to another session must start with a kind word from plugins/dev-kit/messages.md (' +
+                ', '.join(sorted(words)) + '), then " - " and the text. Add the kind word that fits and send again.')
+    rest = message.lstrip()[len(kind):].strip().lstrip('-:' + DASHES).strip()
+    if rest.rstrip('.!,;) ').lower() in ACKS:
+        return ('a bare ack («' + rest + '») after the kind word carries nothing for the receiver '
+                '(plugins/dev-kit/messages.md). Do not send it; send only a message the receiver needs to act on.')
+    return None
+
+
+def urgent(message, kind):
+    """Whether a wait kind message is marked as one that cannot wait at all (`<KIND> терміново - `)."""
+    return kind in WAIT_KINDS and message.lstrip().startswith(kind + URGENT)
+
+
+def mailbox_kind(message, words):
+    """The kind when the message goes through the mailbox (to a receiver the watcher can wake), else None: a mailbox
+    kind, or a wait kind that is not marked urgent."""
+    kind = kind_of(message, words)
+    if kind in MAILBOX_KINDS or (kind in WAIT_KINDS and not urgent(message, kind)):
+        return kind
+    return None
+
+
+def _texts(content):
+    if isinstance(content, str):
+        yield content
+    elif isinstance(content, list):
+        for block in content:
+            if isinstance(block, str):
+                yield block
+            elif isinstance(block, dict):
+                if isinstance(block.get('text'), str):
+                    yield block['text']
+                yield from _texts(block.get('content'))
+
+
+def own_runs(lines):
+    """Ids of the session's own background runs (shell or async helper) with no finish notice yet."""
+    started, results, done = {}, {}, set()
+    for raw in lines:
+        if 'tool-use-id' in raw:
+            done.update(NOTICE_ID.findall(raw))
+        if '"tool_use' not in raw:
+            continue
+        try:
+            entry = json.loads(raw)
+        except ValueError:
+            continue
+        message = entry.get('message') if isinstance(entry, dict) else None
+        content = message.get('content') if isinstance(message, dict) else None
+        for block in content if isinstance(content, list) else ():
+            if not isinstance(block, dict):
+                continue
+            if block.get('type') == 'tool_use':
+                given = block.get('input') if isinstance(block.get('input'), dict) else {}
+                name = block.get('name')
+                if name in SHELLS and given.get('run_in_background') is True:
+                    if not TIMER.match(str(given.get('command', ''))):
+                        started[block.get('id')] = 'shell'
+                elif name == 'Agent':
+                    started[block.get('id')] = 'agent'
+            elif block.get('type') == 'tool_result' and block.get('tool_use_id') in started:
+                if not block.get('is_error'):
+                    results[block.get('tool_use_id')] = ' '.join(_texts(block.get('content')))[:300].lower()
+    marks = {'shell': 'running in background', 'agent': 'async agent launched'}
+    return [i for i, kind in started.items() if i not in done and marks[kind] in results.get(i, '')]
+
+
+def own_run_problem(message, transcript):
+    """Why a ЧЕКАЮ is refused while the sender's own run goes on, or None."""
+    if not message.lstrip().startswith('ЧЕКАЮ') or not isinstance(transcript, str) or not transcript:
+        return None
+    try:
+        with open(transcript, encoding='utf-8', errors='replace') as f:
+            runs = own_runs(f)
+    except OSError:
+        return None
+    if not runs:
+        return None
+    return ('your own background run is still going (' + str(len(runs)) + ' not finished). A wait on your own build, '
+            'test run or helper is not a ЧЕКАЮ (plugins/dev-kit/messages.md; dev-kit:manager). Send nothing; go on when it '
+            'ends. ЧЕКАЮ is only for an outside wait while you are idle.')

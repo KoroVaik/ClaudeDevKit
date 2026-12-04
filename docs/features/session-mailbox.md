@@ -44,14 +44,21 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
   letter's stated wait was true.
 
 ## Acceptance criteria
+- Three sessions report to a busy Lead while you write to it: their reports come after the Lead's reply to you, as one message, not one by one.
+- A session asks the Lead a question it can wait 10 minutes for: it reaches the Lead within those 10 minutes even if your talk goes on.
+- A session sends a report while nobody talks with the Lead: it arrives within about two minutes.
+- A message that carries your words or yes reaches the Lead at once, as before.
 - Claude Code forces a Lead reply and nothing changed: the reply names the time of the Lead's last real message, «Без змін з 14:05...».
 - A Lead stays silent overnight while a task session works: no hourly «Без змін...»; at most one кастомний компакт.
 
 ## Built in
-- `plugins/dev-kit/scripts/unchanged_line.py`, `plugins/dev-kit/scripts/sessions.py` (`unchanged`)
-- `plugins/dev-kit/hooks/lead-reply-form.py`, `tools/tests/test_lead_reply_form.py`
-- `plugins/dev-kit/skills/project-lead/SKILL.md`
-- `plugins/pult/scripts/watch-servers.ps1`, `tools/tests/test_watch_servers_wake.py`
+- `plugins/dev-kit/scripts/session_mailbox.py`, `plugins/dev-kit/scripts/message_kinds.py`, `plugins/dev-kit/scripts/sessions.py` (`mail`, `unchanged`, `answers`)
+- `plugins/dev-kit/hooks/message-form.py`, `plugins/dev-kit/hooks/lead-reply-form.py`
+- `plugins/dev-kit/messages.md`, `plugins/dev-kit/skills/project-lead/SKILL.md`, `plugins/dev-kit/skills/manager/SKILL.md`
+- `plugins/dev-kit/scripts/unchanged_line.py`
+- `plugins/pult/scripts/watch-servers.ps1`
+- `plugins/rules-kit/scripts/retro.py`, `plugins/rules-kit/agents/message-reader.md`, `plugins/dev-kit/scripts/records/transcripts.py`
+- Tests: `tools/tests/test_mailbox.py`, `test_message_form.py`, `test_lead_reply_form.py`, `test_watch_servers_wake.py`, `test_retro_messages.py`, `test_records_transcripts.py`, `test_sessions.py`
 
 ## Open
-- The mailbox itself (plans/mailbox.md, «Owner's approval» points 1-6 and 9) is not built yet.
+- Not checked live yet: a real batch delivered to a Lead by the Pult watcher, and how often the owner's typing is caught as a talk.
