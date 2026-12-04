@@ -15,21 +15,21 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 [plans/mailbox.md](../../plans/mailbox.md), «Owner's approval».
 
 ### Every session has a mailbox
-- Every session (a Lead, a Manager, a «Discuss:» session) has its own mailbox; a sender puts a letter into the
-  receiver's mailbox through one send command, never by writing the file itself.
-- Each letter says how long the sender can wait for it to be read, with a short reason.
-- Only a letter that cannot wait at all goes straight to the receiver as a message, as now.
-- Pult's own signals to a Lead go through its mailbox the same way, each with its own wait; only a signal that
-  needs action now (a server down, a session gone) goes straight.
+- Every session has its own mailbox, kept by dev-kit; a sender puts a letter into it through one send command,
+  never by writing the file itself. Pult stays the phone entry point; the watcher only runs the delivery step.
+- Reports and progress («ГОТОВО», «ЧЕКАЮ», «ПРОДОВЖУЮ») always go to the mailbox. A question or a «stuck» letter
+  says how many minutes the sender can wait, with a short reason.
+- Letters that carry the owner's own words or yes, a letter that cannot wait at all, and a letter to a session
+  the watcher cannot wake go straight, as now.
+- Pult's own signals to a session wait the same way while the owner talks; a signal that needs action now (a server
+  down, a session gone) goes straight.
 
 ### When a letter is read
-- A busy receiver sees, at the end of each turn, a short list of its letters: from whom, a few words of topic,
-  how long each can wait. It reads at once the letters of its current talk, or all of them when the talk is over.
-- While the owner talks with a session, letters of other topics wait. They are read for sure 2 minutes after the
-  session's reply if the owner says nothing, or earlier when the session sees the talk is over.
-- Pult's watcher reads the letters' waits; a letter that can wait only a few minutes, or whose wait runs out during
-  a talk, makes it tell the receiver at once that an urgent letter waits.
-- An idle receiver with no talk going on gets its new letters in one batch at the watcher's next round.
+- With no talk going on, the watcher's next round brings all of a session's letters as one message. A busy session
+  takes it into the work it is doing; an idle one answers it once.
+- While the owner talks with a session, its other letters wait. They come 2 minutes after the session's reply if
+  the owner says nothing; a letter that can wait only a few minutes, or whose wait runs out, comes at once.
+- The session may read its mailbox itself at any time: when it sees the talk is over or a letter belongs to the talk.
 
 ### What the owner sees
 - After a batch the Lead writes the owner one message with only what needs him; the rest it handles silently.
