@@ -14,5 +14,7 @@ Checked by the Lead (2026-12-04): rules-kit's retro (plugins/rules-kit/scripts/r
 - Checked 2026-12-04: `plugins/dev-kit/messages.md` already sets a kind word at the start of each message (ГОТОВО, ПИТАННЯ, ВКАЗІВКА...), but the body is free text and no hook checks the form.
 - Owner, 2026-12-04: on «Частоту вкінці проговорим» - his messages are read by a model in batches; how often is open till the end. On strict typed fields «хз»; then «Ок» to: keep free text, but a send with no kind word, or a bare ack, is refused.
 - Owner, 2026-12-04, new idea under talk: «щоб сесії спілкувались не напряму а типу шляхом лісенерів і івентів. Тобто сесія пише у файл іншой сесії повідомлення, а та інша сесія читає його коли їй зручно. А якщо повідомлення термінове то напряму. Це щоб зменшити кількість випадків коли посеред роботи сесія отримує сповіщення і вимушена відповісти замість того щоб доробити заплановане. Найбільший виграш для лідів, де чат засмічується постійно».
+- Owner, 2026-12-04: on «щоб нічого не пропустить. Бо фолс позітіви гірші», then «Ок» to: a model reads all messages between sessions in batches too, as with his; a script only counts them.
+- Checked 2026-12-04: the retro runs when the Pult watcher's `rules-kit due` says so (about every 3 days) and its scan reads only what was added to each transcript since the last scan (`retro.py` lines 31, 193).
 
 Success criterion: the owner approves a short plan of which problems the retro must start to catch (messages between sessions first), written in this file's «Owner's approval» section in builder detail.
