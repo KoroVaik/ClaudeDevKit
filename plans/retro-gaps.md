@@ -81,3 +81,7 @@ an Opus arbiter):
 - The reader first missed every finding a notes line held (it dropped them); now it marks them `| noted` and
   `message-finds` only counts them.
 - The Lead chose Opus for the reader on 2026-12-04 (the plan takes the cheapest model with no miss; the test showed Opus).
+- Known, not from this task: `test_retro` `test_old_statuses_are_read_as_the_new_ones...` fails on main too (a fixed date
+  that has now expired).
+
+Spend: ~2% of the weekly limit, estimate; API: 0 USD.
