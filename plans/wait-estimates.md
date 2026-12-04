@@ -1,6 +1,6 @@
 # Wait estimates close to the real time
 
-Status: talk started 2026-12-04 in «Discuss: Точніші оцінки часу».
+Status: talk closed 2026-12-04, plan approved; ready for a Manager to build («Owner's approval» below).
 
 Owner's words (2026-12-03, Zhratva «Discuss: Перевірка фото рецептів»): «передай ліду щоб додав в беклог розгояд оціночного часу виконання, бо похибка надто велика».
 Owner's yes to the talk: 2026-12-04, «Так».
@@ -25,7 +25,15 @@ Checked for the design (2026-12-04): the dev-kit records store already imports e
 
 Success criterion: the owner approves a short plan for how sessions state a wait (a mockup, a model run, a build) so the stated time is close to the real one; the plan is written in this file's «Owner's approval» section with every agreed point in builder detail.
 
-## Build detail (draft, becomes «Owner's approval» on the owner's «так» to the short plan)
+## Owner's approval
+
+Owner's «Так» (2026-12-04) to the short plan «Точніші оцінки часу»:
+1. Сховище записів само зберігає, скільки тривало кожне очікування, з короткою назвою на 2-3 слова.
+2. Перед запуском сесія автоматично отримує підказку, скільки такі роботи йшли раніше.
+3. Тобі називають цей звичайний час, а не межу із запасом; для нової роботи - звичайну здогадку.
+4. Правила очікування в усіх проєктах оновлюються під це.
+
+Build detail for the builders (all points below and the «Settled by the session» part are approved with the plan):
 
 1. Records store importer (`plugins/dev-kit`, `transcripts.py`): for each helper run keep `subagent_type`, a 2-3 word label made from the call's `description` (see «Kind key» below) and the real duration (`totalDurationMs`, or launch time to its finish notice for a background run); for each background shell command keep the same kind of label from its `description` and pair its finish notice with the call so it gets an end time. No hook, no session work: the importer already runs on every store query.
 2. A "kind of wait" key: helper type plus the label (e.g. `web-kit designer` + «перевірка мокапу»); for a shell command, "shell" plus its label. A small store command returns, for a key, the typical (median) time and the range of the last runs of that kind in the same project.

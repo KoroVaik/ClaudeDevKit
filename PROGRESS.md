@@ -12,7 +12,7 @@
 
 ## Top priorities
 
-- Next: a talk on closer wait estimates (BACKLOG.md, «Wait estimates far above the real time»), if the owner agrees.
+- Next: build closer wait estimates (records store keeps wait times with short labels, a launch hook gives the session the typical time, rules updated): plan approved 2026-12-04, [plans/wait-estimates.md](plans/wait-estimates.md).
 
 
 Open work of the features: `dev-kit-check-docs --open`.
