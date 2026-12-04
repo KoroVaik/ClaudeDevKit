@@ -39,6 +39,10 @@ run one after another, with the full brief each time (they remember nothing).
 - Stage 1: `dev-kit:coder` (opus) for bigger spec changes, `dev-kit:investigator` and `dev-kit:reviewer`
   for the facts and nothing-lost checks (stage1-mockup.md).
 - Stage 2: `web-kit:sandbox-builder` (sonnet), modes `try`, `fix`, `apply`, `sync-mockups`.
+- Every helper brief here lists the shell commands the helper may run: `web-kit-mockups`, `web-kit-shot`,
+  `web-kit-pair`, `dev-kit-check-docs` and the profile's checks its mode needs; no `sed`, delete or other file
+  edit through the shell: files change by Edit and Write. Why: owner, 2026-12-04 (Zhratva pilot review): a helper's `sed` edits raised permission
+  prompts on his phone, «Якого хуя воно знов вилізло».
 
 A tool without subagents or headless shots skips the loop and says so in the hand-over.
 
@@ -76,8 +80,10 @@ Before the owner sees a board or a set of variants:
    with the same brief and the line "this look is another designer's fix; judge it as a new look"; one it fails
    is not shown. Why: owner, 2026-12-03, «+» (`docs/features/check-the-look-by-references.md` of the plugin repo):
    the bulky block under a photo was the designer's own fix and nobody checked it.
-4. At most **2 iterations** of steps 1-3. What remains (open defects, "owner's call" points, user
-   questions without a fix) goes to the owner with the show, each by the show rules below.
+4. At most **2 iterations** of steps 1-3. What remains on a passed look ("owner's call" points, user
+   questions without a fix) goes to the owner with the show, each by the show rules below. A board or variant the
+   designer still fails after the second iteration is not shown: the owner gets its open defects in words and one
+   question (a stage 2 variant is dropped with the one line of `stage2-sandbox.md`, steps 4-5).
 
 A point that comes back from a second fresh run is never closed with "the docs require it": before the next
 round find in the code or data what the thing does and who uses it (for a field: where its value goes), and

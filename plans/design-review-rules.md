@@ -16,3 +16,12 @@ Also: branch gallery/pilot-rejections (commit 7a47e24, worktree C:/Users/korov/M
 The Lead's decision: the four ideas follow the owner's own words, so no separate owner yes is asked; run rules-kit:edit-rules steps 1-2 and 4-6 for each and drop or change a fix whose cause does not hold, with the reason here.
 
 Success criterion: each of the four fixes is applied in its home (or dropped with a checked reason), the gallery entries are merged into this branch with the conflicting one updated, the repo's lint and tests pass (or failures shown to be unrelated), versions bumped with release marks.
+
+## Result (M, 2026-12-04)
+
+- Fixes 1-3 applied as proposed (causes confirmed by a sweep): project-lead «Build a designed screen» steps 2-3; design-screen loop step 4.
+- Fix 4 changed: the rm part is already covered by the 0.1.175 hook; the note (rules-kit notes, 2026-12-04) says the brief did not forbid shell edits, so design-screen's helper list now says every brief lists the allowed shell commands and no shell file edits. The sed ban stays only in coder.md and sandbox-builder.md (no copy). Not checked: the permission mode of the session that prompted.
+- Gallery: 7a47e24 cherry-picked; chevron entry updated to the count+chevron toggle decision.
+- Review (rule-reviewer): allow-list narrowed scope, wrong command name, stage 2 conflict, Why placement - all fixed.
+- Versions: dev-kit 0.1.176, web-kit 0.4.13, routine marks.
+- Spend: ~1% of the weekly limit, estimate; API: 0 USD.

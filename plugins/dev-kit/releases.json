@@ -71,5 +71,6 @@
   "0.1.172": {"kind": "routine", "date": "2026-12-04", "reason": "discovery-round checks a counter-proposal's key fact and names it"},
   "0.1.173": {"kind": "routine", "date": "2026-12-04", "reason": "the store keeps wait times by kind and a hook hints the typical time before a background launch"},
   "0.1.174": {"kind": "routine", "date": "2026-12-04", "reason": "a discussion question about a screen carries its picture"},
-  "0.1.175": {"kind": "routine", "date": "2026-12-04", "reason": "a hook refuses at once an rm with a variable path, which the safety check would hold on a prompt"}
+  "0.1.175": {"kind": "routine", "date": "2026-12-04", "reason": "a hook refuses at once an rm with a variable path, which the safety check would hold on a prompt"},
+  "0.1.176": {"kind": "routine", "date": "2026-12-04", "reason": "a design review session draws new-structure mockups itself and loads web-kit:design-screen; the Manager builds approved mockups only"}
 }
