@@ -5,7 +5,10 @@
 Fills sessions, session_names, messages, tool_calls, turns, system_records, context_loads, helpers, cost_states and
 api_requests. No text is stored: no message text, prompt, tool input value, command, tool result or error body; a tool call
 keeps its tool name, the file path, the program name (and one subcommand word for known tools), the skill, helper type or
-host (see `describe`), and the size of its input and result.
+host (see `describe`), and the size of its input and result. One named exception (owner, 2026-12-04): an Agent call and a
+background shell call keep a 2-3 word label of their description (`waits.make_label`), and a background call gets the time
+and status of its finish notice (`<task-notification>` with its `<tool-use-id>`), so the store knows how long each kind of
+wait took.
 
 The rules that keep the numbers equal to spend-kit's readers (`plugins/spend-kit/scripts/spend.py`):
 - A message is the rows with one `message.id` in one file. Its usage columns are the first row WITH usage (`usage_message`,
@@ -34,6 +37,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import db
+import waits
 
 COMMIT_ROWS = 40000  # rows after which a batch of files is committed
 COMMIT_FILES = 50
@@ -66,6 +70,9 @@ PYTHONS = {"python", "python3", "py"}
 FILE_TOOLS = {"Read", "Edit", "Write", "NotebookEdit", "MultiEdit"}
 SHELLS = {"Bash", "PowerShell"}
 PATH_CHARS = 500
+NOTICE = re.compile(r"<task-notification>(.*?)</task-notification>", re.DOTALL)
+NOTICE_CALL = re.compile(r"<tool-use-id>\s*([A-Za-z0-9_-]{1,100})\s*</tool-use-id>")
+NOTICE_STATUS = re.compile(r"<status>\s*([a-z_]{1,20})\s*</status>")
 _kinds = []
 
 
@@ -244,10 +251,13 @@ MESSAGE_SQL = (
     f", last_pos=CASE WHEN {FRESH} THEN excluded.last_pos ELSE messages.last_pos END")
 CALL_SQL = (
     "INSERT INTO tool_calls(file_id, call_id, session_id, agent_id, message_id, ts, project, tool, target, sub, input_chars,"
-    " input_hash, background, pos) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(file_id, call_id) DO UPDATE SET "
+    " input_hash, background, pos, label) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(file_id, call_id) DO UPDATE SET "
     "message_id=excluded.message_id, ts=excluded.ts, project=excluded.project, tool=excluded.tool, target=excluded.target, "
     "sub=excluded.sub, input_chars=excluded.input_chars, input_hash=excluded.input_hash, background=excluded.background, "
-    "pos=excluded.pos")
+    "pos=excluded.pos, label=excluded.label")
+# The earliest finish notice wins (the queue entry comes before the row that delivers it); every copy of the call gets it.
+END_SQL = ("UPDATE tool_calls SET end_ts=?, end_status=? WHERE call_id=? AND background = 1 "
+           "AND (end_ts IS NULL OR julianday(end_ts) > julianday(?))")
 RESULT_SQL = ("UPDATE tool_calls SET result_ts=?, result_chars=?, is_error=?, denial=?, input_invalid=?, total_tokens=?, "
               "total_ms=?, total_calls=?, resolved_model=?, agent_child=?, result_pos=? WHERE file_id=? AND call_id=?")
 TURN_SQL = ("INSERT OR IGNORE INTO turns(file_id, uuid, session_id, agent_id, ts, project, origin, turn_origin, wakeup_source, "
@@ -280,7 +290,7 @@ class Lines:
     def __init__(self, file_id, session, agent, is_helper, projects):
         self.file_id, self.session, self.agent, self.is_helper, self.projects = file_id, session, agent, is_helper, projects
         self.msgs, self.calls, self.results, self.turns, self.systems, self.loads = {}, [], [], [], [], []
-        self.names, self.costs, self.apis = [], [], []
+        self.names, self.costs, self.apis, self.ends = [], [], [], []
         self.first_ts = self.last_ts = self.cwd = self.kind = self.entrypoint = self.parent = self.bridge = self.title = None
         self.bad = 0
 
@@ -293,6 +303,8 @@ class Lines:
 
     def feed(self, pos, raw):
         """One line: skipped on its bytes when it holds nothing the store keeps, else parsed and dispatched."""
+        if b"<tool-use-id>" in raw and b"task-notification>" in raw:
+            self.finish_notices(raw)
         if raw.startswith(b'{"type":"'):
             if raw[9:raw.find(b'"', 9)] in SKIP_TYPES:
                 return
@@ -354,6 +366,35 @@ class Lines:
                     "shape": entry.get("shapeHash"), "version": entry.get("version")}
             self.apis.append((self.session, ts_text(entry.get("timestamp")), entry.get("querySource"),
                               db.dump({key: value for key, value in data.items() if value is not None}), self.file_id, pos))
+
+    def finish_notices(self, raw):
+        """The finish notices of background calls in a queue entry, a delivered user row or a queued attachment: (end time,
+        status, call id). Only a text that starts with the notice counts, so a notice quoted in other text is no end."""
+        try:
+            entry = json.loads(raw)
+        except ValueError:
+            return
+        if type(entry) is not dict or entry.get("type") not in ("queue-operation", "user", "attachment"):
+            return
+        stamp = ts_text(entry.get("timestamp"))
+        if not stamp:
+            return
+        texts = [entry.get("content")]
+        attachment = entry.get("attachment")
+        if isinstance(attachment, dict):
+            texts.append(attachment.get("prompt"))
+        message = entry.get("message")
+        content = message.get("content") if isinstance(message, dict) else None
+        texts += content if isinstance(content, list) else [content]
+        for text in texts:
+            text = text.get("text") if isinstance(text, dict) else text
+            if not isinstance(text, str) or not text.lstrip().startswith("<task-notification>"):
+                continue
+            for notice in NOTICE.finditer(text):
+                call = NOTICE_CALL.search(notice.group(1))
+                status = NOTICE_STATUS.search(notice.group(1))
+                if call:
+                    self.ends.append((stamp, status.group(1) if status else None, call.group(1), stamp))
 
     def assistant(self, entry, pos, stamp):
         message = entry.get("message")
@@ -447,8 +488,11 @@ class Lines:
         given = block.get("input") if isinstance(block.get("input"), dict) else {}
         target, sub = (None, None) if name is None or name.startswith("mcp__") else describe(name, given)
         canonical = json.dumps(given, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        background = 1 if given.get("run_in_background") else None
+        label = (waits.make_label(given.get("description"))
+                 if name in ("Agent", "Task") or (name in SHELLS and background) else None)
         self.calls.append((self.file_id, call_id, self.session, agent, mid, stamp, project, name, target, sub, len(canonical),
-                           db.short_hash(canonical), 1 if given.get("run_in_background") else None, pos))
+                           db.short_hash(canonical), background, pos, label))
 
     def user(self, entry, pos, stamp):
         message = entry.get("message") if isinstance(entry.get("message"), dict) else {}
@@ -584,6 +628,7 @@ def write(conn, lines, keys):
     conn.executemany(CALL_SQL, lines.calls)
     conn.executemany(RESULT_SQL, lines.results)
     settle_dups(conn, "tool_calls", "call_id", [call[1] for call in lines.calls], keys)
+    conn.executemany(END_SQL, lines.ends)
     conn.executemany(TURN_SQL, lines.turns)
     settle_dups(conn, "turns", "uuid", [turn[1] for turn in lines.turns], keys)
     conn.executemany(SYSTEM_SQL, lines.systems)

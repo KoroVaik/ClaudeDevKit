@@ -8,7 +8,10 @@
     dev-kit-records problem-update --key <key> [--cause ..] [--fix ..] [--status ..] [--item ..]
     dev-kit-records event --kind <kind> [--source ..] [--project ..] [--session ..] [--name ..] [--reason ..] [--data <JSON object>]
     dev-kit-records backup
+    dev-kit-records wait-hint --project <dir> --kind <helper type|shell> [--label "<description>"] [--no-import]
 
+`wait-hint` prints one line with the typical time and the range of the last runs of that kind in the project (`waits`
+view, waits.py), or nothing when the store has no run of that kind.
 `sql` first imports what is new (an import failure is shown above the answer and never stops it; another import that runs
 longer than `--wait` seconds is a note, and the answer comes from what is stored), then runs the query on a read-only
 connection that refuses anything but a read (INSERT, DROP, ATTACH, a changing PRAGMA). After the importers the store derives
@@ -247,6 +250,28 @@ def cmd_backup(args):
     return 0
 
 
+def wait_hint(project_dir, kind, label):
+    """The hint line for a kind of wait in a project, from the stored runs (no import), or None."""
+    import waits
+    with contextlib.closing(db.connect_read()) as conn:
+        found = waits.hint(waits.past_runs(conn, db.project_name(project_dir), kind), label)
+    return waits.hint_line(found) if found else None
+
+
+def cmd_wait_hint(args):
+    if not args.no_import:
+        for line in run_import(wait=args.wait):
+            print(f"import problem: {line}", file=sys.stderr)
+    try:
+        line = wait_hint(args.project, args.kind, args.label)
+    except sqlite3.Error as exc:
+        print(f"dev-kit-records: {exc}", file=sys.stderr)
+        return 2
+    if line:
+        print(line)
+    return 0
+
+
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):
         with contextlib.suppress(AttributeError):
@@ -286,9 +311,16 @@ def main(argv=None):
     for name in ("--source", "--project", "--session", "--name", "--reason", "--data"):
         event.add_argument(name)
     sub.add_parser("backup")
+    hint = sub.add_parser("wait-hint")
+    hint.add_argument("--project", required=True, help="the project's folder (a worktree counts to its repository)")
+    hint.add_argument("--kind", required=True, help="helper type, or 'shell' for a background shell command")
+    hint.add_argument("--label", default="", help="the launch's description")
+    hint.add_argument("--no-import", action="store_true")
+    hint.add_argument("--wait", type=float, default=30.0)
     args = parser.parse_args(argv)
     return {"sql": cmd_sql, "schema": cmd_schema, "import": cmd_import, "outcome": cmd_outcome, "problem": cmd_problem,
-            "problem-update": cmd_problem_update, "event": cmd_event, "backup": cmd_backup}[args.action](args)
+            "problem-update": cmd_problem_update, "event": cmd_event, "backup": cmd_backup,
+            "wait-hint": cmd_wait_hint}[args.action](args)
 
 
 if __name__ == "__main__":

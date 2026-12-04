@@ -316,6 +316,19 @@ LEFT JOIN (SELECT session_id, agent_id, COUNT(*) AS messages, SUM(tokens) AS tok
            FROM message_units WHERE agent_id <> '' GROUP BY session_id, agent_id) c
        ON c.session_id = h.session_id AND c.agent_id = h.agent_id;
 
+-- VIEW waits: how long each helper run and background shell command took, with its kind (helper type or 'shell') and label
+-- example: SELECT kind, label, COUNT(*) AS runs, ROUND(AVG(seconds)) AS avg_s, ROUND(MIN(seconds)) AS min_s, ROUND(MAX(seconds)) AS max_s FROM waits WHERE project = 'Zhratva' AND ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-14 day') GROUP BY kind, label ORDER BY runs DESC LIMIT 20
+-- seconds: launch to the finish notice for a background run, else the result's own duration; NULL when neither is known.
+-- `dev-kit-records wait-hint` gives the typical time of a kind from these rows (waits.py).
+CREATE VIEW waits AS
+SELECT t.file_id, t.call_id, t.ts, substr(t.ts, 1, 10) AS day, t.project, t.session_id, s.name,
+       CASE WHEN t.tool IN ('Bash', 'PowerShell') THEN 'shell' ELSE COALESCE(t.target, 'general-purpose') END AS kind,
+       t.label, t.background, t.end_ts, t.end_status,
+       ROUND(CASE WHEN t.end_ts IS NOT NULL THEN (julianday(t.end_ts) - julianday(t.ts)) * 86400.0 ELSE t.total_ms / 1000.0 END, 1) AS seconds
+FROM tool_calls t
+LEFT JOIN sessions s ON s.session_id = t.session_id
+WHERE t.dup = 0 AND (t.tool IN ('Agent', 'Task') OR (t.tool IN ('Bash', 'PowerShell') AND t.background = 1));
+
 -- VIEW cold_cache: the cache that had to be written again (a miss reason, or a pause longer than the cache lives) with what it cost over a read
 -- example: SELECT substr(ts, 1, 10) AS day, reason, COUNT(*) AS n, SUM(cost_units) AS cost_units, ROUND(SUM(cost_usd), 2) AS usd FROM cold_cache WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') GROUP BY day, reason ORDER BY day DESC
 -- The rows are the `cold_cache` problems derive.py found (rule in its docstring); place_kind helper or session. detail

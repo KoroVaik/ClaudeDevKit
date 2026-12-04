@@ -410,4 +410,5 @@ work. Do not ask first whether to show it. A separate session the owner can open
 waits on the owner (the app shows that). When it finishes its task, give one line with the session link and
 the outcome (the owner's global rule on background work sets the timing). Never answer with a bare
 "nothing waits on you here". Not relaying means no status chatter: the one-line start message of a wait
-that blocks the owner's tool (the editor busy, a build) still says what runs and the estimate.
+that blocks the owner's tool (the editor busy, a build) still says what runs and the estimate: the typical time from the wait-hint hook (with no hint, its own usual guess), never the helper's
+"stop after N min" bound (the owner's global rule "Never block the conversation while waiting").

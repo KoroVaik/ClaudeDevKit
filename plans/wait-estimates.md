@@ -1,6 +1,7 @@
 # Wait estimates close to the real time
 
-Status: talk closed 2026-12-04, plan approved; ready for a Manager to build («Owner's approval» below).
+Status: points 1-4 built 2026-12-04 (dev-kit 0.1.173); point 5, the check in Zhratva, waits for new runs after the release (older runs have no label).
+Spend: ~3% of the weekly limit, estimate; API: 0 USD
 
 Owner's words (2026-12-03, Zhratva «Discuss: Перевірка фото рецептів»): «передай ліду щоб додав в беклог розгояд оціночного часу виконання, бо похибка надто велика».
 Owner's yes to the talk: 2026-12-04, «Так».

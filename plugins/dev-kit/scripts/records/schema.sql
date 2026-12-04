@@ -61,6 +61,10 @@ CREATE TABLE IF NOT EXISTS tool_calls (       -- one row per tool call
   is_error INTEGER, denial TEXT, input_invalid INTEGER,
   total_tokens INTEGER, total_ms INTEGER, total_calls INTEGER, resolved_model TEXT, agent_child TEXT,
   pos INTEGER, result_pos INTEGER,
+  label TEXT,                                 -- Agent and background shell calls: 2-3 lower-case words of the description,
+                                              -- the one text kept (owner, 2026-12-04; waits.py); NULL before 2026-12-04
+  end_ts TEXT, end_status TEXT,               -- background calls: time and status (completed, failed, killed) of the
+                                              -- finish notice; the run's time is end_ts - ts
   PRIMARY KEY (file_id, call_id)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS tool_calls_ts ON tool_calls(ts);
 CREATE INDEX IF NOT EXISTS tool_calls_session ON tool_calls(session_id, ts);
