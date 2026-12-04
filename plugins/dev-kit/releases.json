@@ -79,5 +79,6 @@
   "0.1.180": {"kind": "routine", "date": "2026-12-04", "reason": "a ЧЕКАЮ sent while the session's own background run goes on is refused"},
   "0.1.181": {"kind": "routine", "date": "2026-12-04", "reason": "the Lead's restart warning says «КАСТОМНИЙ КОМПАКТ», the owner's word"},
   "0.1.182": {"kind": "routine", "date": "2026-12-04", "reason": "the Lead's no-change line names the time of its last real message, from dev-kit-sessions unchanged; no keep-warm ping", "clean": true},
-  "0.1.183": {"kind": "routine", "date": "2026-12-04", "reason": "session mailbox: reports and questions that can wait go through dev-kit-sessions mail send and arrive as one batch", "clean": true}
+  "0.1.183": {"kind": "routine", "date": "2026-12-05", "reason": "the Lead updates a finished branch itself when main moved only by its own plan edits"},
+  "0.1.184": {"kind": "routine", "date": "2026-12-05", "reason": "session mailbox: reports and questions that can wait go through dev-kit-sessions mail send and arrive as one batch", "clean": true}
 }

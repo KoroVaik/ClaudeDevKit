@@ -1079,8 +1079,12 @@ uncommitted change in any other file never blocks the merge and stays as it is. 
 unmerged because of one changed file the app rewrites, and the owner found it himself; checked: `git merge --ff-only`
 keeps an unrelated changed file and refuses when the branch changes it.
 A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). If the merge
-refuses because main moved since the Manager pulled it, the Lead sends it back
-(«ВКАЗІВКА - main moved, pull main») and does not resolve anything itself.
+refuses because main moved since the Manager pulled it and every new main commit
+(`git log c/<slug>..main --name-only`) changes only PROGRESS.md, BACKLOG.md or files in `plans/` (the Lead's own
+edits), the Lead merges main into the branch itself (`git -C <worktree> merge --no-edit main`) and merges again; on a
+conflict it runs `git -C <worktree> merge --abort` and sends the branch back. Any other move of main: the Lead sends it
+back («ВКАЗІВКА - main moved, pull main») and does not resolve anything itself. Why: owner, 2026-12-05, «Так» to the
+retro's question (item lead-main-moved-ping): a send-back for the Lead's own plan edits only added messages.
 
 The Lead's own edits (PROGRESS.md, BACKLOG.md `Verdict:` lines, a feature's design state) never go into the main
 checkout directly: the host blocks them (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to
