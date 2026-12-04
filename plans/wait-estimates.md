@@ -32,3 +32,11 @@ Success criterion: the owner approves a short plan for how sessions state a wait
 3. A dev-kit PreToolUse hook on Agent and Bash/PowerShell launches that run in the background: it queries the store for the kind and adds one line to the session's context (`hookSpecificOutput.additionalContext`), e.g. «такі запуски йшли 30-60 с, зазвичай 40 с»; with no runs of that kind it adds nothing. The hook only reads; it never blocks the call; it must be fast (a time limit inside it).
 4. Rules: the owner's global rule «Never block the conversation while waiting» and its status-line lines (global `CLAUDE.md`, edited through `rules-kit:edit-rules`) and `dev-kit:manager` say: the stated time is the hint's typical time («близько 40 секунд»); with no hint, the session's own usual guess with no padding; the hard stop limit (about twice the estimate) and a helper's "stop after N min" stay internal and are never told to the owner as the wait time; a series is stated as the sum of its steps' typical times.
 5. Check after build: on a few real waits in Zhratva, the stated time is within about 2 times of the real one (the store query from point 2 shows it).
+
+Settled by the session after the closing check (2026-12-04):
+- Live check: a PreToolUse hook's `additionalContext` reaches the model while the call is allowed (`claude -p` on haiku with a throwaway settings file; the model repeated the injected word).
+- A background finish notice carries the call's `<tool-use-id>`, so pairing is possible.
+- Timing: the session launches the wait first, then writes its status line with the hint's time (the rule already lets the line follow the launch).
+- Cost: the hint is one short line per launch (a few tokens, no session work); the hook has its own time limit of about 2 s and adds nothing when the store is slow or has no match.
+- Scope: every Agent call (foreground too) and every background shell command; median of the last runs of the same kind in the same project, the slowest run left out when there are 5 or more.
+- Open: the records store keeps "facts only, no texts" (`plugins/dev-kit/records.md:4`), so the description text is not stored today; the kind key needs the owner's decision.
