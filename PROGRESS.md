@@ -16,7 +16,8 @@
 - Built 2026-12-04: one central API credit balance check before paid calls (dev-kit 0.1.177, spend-kit 0.1.13), [plans/api-balance.md](plans/api-balance.md).
 - Built 2026-12-04: the retro reads the owner's and the sessions' messages with a model, runs after 100 messages or 3 days; bare messages between sessions are refused (dev-kit 0.1.176, rules-kit 0.1.11), [plans/retro-gaps.md](plans/retro-gaps.md).
 - Built 2026-12-04: a Bash rm -rf with a variable path is refused at once (dev-kit 0.1.175); design review rules after the Zhratva pilot (dev-kit 0.1.178, web-kit 0.4.13); date-bound tests fixed.
-- Next: build the mailbox between sessions, the forced line with the time of the last change and the keep-warm ping replaced by a custom compact, [plans/mailbox.md](plans/mailbox.md) «Owner's approval».
+- Built 2026-12-05: mailbox between sessions, delivered by Pult in one batch outside a talk with the owner; «Без змін з HH:MM»; no keep-warm ping, a quiet Lead gets a custom compact (dev-kit 0.1.184, pult 0.1.56, rules-kit 0.1.13), [plans/mailbox.md](plans/mailbox.md). Left: watch the first real batches; open doubts in its «Build».
+- Built 2026-12-05: a retro start cut off no longer blocks the retro (rules-kit 0.1.12); word-cap hook hints once instead of blocking (dev-kit 0.1.179); no ЧЕКАЮ during a Manager's own run (dev-kit 0.1.180); the Lead updates a branch itself when main moved only by its plan edits (dev-kit 0.1.183).
 
 Open work of the features: `dev-kit-check-docs --open`.
 
