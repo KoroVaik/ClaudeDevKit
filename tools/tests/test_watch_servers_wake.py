@@ -32,8 +32,6 @@ SERVER = "Srv-wake-test-7f3a"  # a server row no real process matches
 OLD_TIME = 946684800  # 2000-01-01: every plugin.json is older than the "lead" process
 STALE_KEY = "2026-11-20T09:00:00.000Z"
 STALE_LINE = f"stale | C: task | {TASK} | waiting 25 min | {STALE_KEY}"
-PING = ("PING keep-warm: run dev-kit-sessions fill for your Manager sessions and dev-kit-sessions fill --self "
-        "for yourself, then answer with your standard status only.")
 
 FAKE_SESSIONS = r'''import json, os, subprocess, sys
 from pathlib import Path
@@ -416,37 +414,26 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual([], self.sessions_calls("check"))
 
     # protects: Rule
-    def test_keep_warm_ping_only_for_an_idle_silent_lead_with_a_working_task(self):
-        self.registry_task()
-        for case, setup in (("lead busy", lambda: self.agents(lead="busy", task="busy")),
-                            ("task idle", lambda: self.agents(lead="idle", task="idle")),
-                            ("owner session", lambda: self.registry_task(owner=True)),
-                            ("lead spoke 10 min ago", lambda: self.age_transcript(10))):
-            with self.subTest(case):
-                self.reset_wakes()
-                self.agents(lead="idle", task="busy")
-                self.registry_task()
-                self.age_transcript(60)
-                setup()
-                self.run_watch(1)
-                # (an idle lead with no working task gets the move ask instead, see the tests of it below)
-                self.assertEqual([], [w for w in self.wakes() if self.message(w).split("\n")[1] == PING])
-        self.reset_wakes()
+    def test_idle_lead_with_a_working_task_is_asked_to_move(self):
+        # Owner, 2026-12-04 (plans/mailbox.md, "Owner's approval" point 8): no keep-warm ping any more; a lead whose
+        # task session works goes the move-ask path like any idle session.
         self.agents(lead="idle", task="busy")
         self.registry_task()
         self.age_transcript(60)
         log = self.run_watch(1)
         wakes = self.wakes()
         self.assertEqual(1, len(wakes), log)
-        self.assertEqual(PING, self.message(wakes[0]).split("\n")[1])
-        self.assertTrue(any(re.match(rf"WAKE {LEAD} \S+ cause=ping kinds=ping \[{LEAD_SID}\]$", line) for line in log), log)
-        self.age_transcript(60)  # the delivered ping wrote the transcript; a lead that stays silent is not pinged again
-        self.run_watch(1)
-        self.assertEqual(1, len(self.wakes()), "no second ping within 50 minutes of the last wake")
+        self.assertEqual(LEAD, self.to(wakes[0]))
+        line = self.message(wakes[0]).split("\n")[1]
+        self.assertTrue(line.startswith("MOVE idle: you have been idle 50 min and your cache expires at 60."), line)
+        self.assertTrue(any(re.match(rf"WAKE {LEAD} \S+ cause=move kinds=move \[{LEAD_SID}\]$", entry) for entry in log), log)
+        self.assertFalse([entry for entry in log if "cause=ping" in entry], log)
+        self.assertEqual(1, len(self.move_asked(log)), log)
 
     # protects: Rule
-    def test_lead_with_a_handoff_marker_gets_no_keep_warm_ping(self):
-        # It is about to be replaced (or its move failed): keeping its cache warm would only cost a turn.
+    def test_lead_with_a_handoff_marker_gets_no_move_ask(self):
+        # It is about to be replaced (or its move failed): asking it again would only cost a turn.
+        self.agents(lead="idle", task="busy")
         self.registry_task()
         self.age_transcript(60)
         subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project",
@@ -455,12 +442,14 @@ class WatchServersWakeTest(unittest.TestCase):
                        timeout=60)
         log = self.run_watch(2)
         self.assertEqual([], self.wakes(), log)
+        self.assertEqual([], self.move_asked(log), log)
         subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project",
                         str(self.project), "handoff", "clear"],
                        env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state)), check=True, capture_output=True,
                        timeout=60)
-        self.run_watch(1)
-        self.assertEqual(1, len(self.wakes()), "without the marker the same lead is pinged")
+        log = self.run_watch(1)
+        self.assertEqual(1, len(self.wakes()), log)
+        self.assertEqual(1, len(self.move_asked(log)), "without the marker the same lead is asked to move")
 
     # ---- the move ask (docs/features/catch-wasted-work.md) ----
 
@@ -484,9 +473,8 @@ class WatchServersWakeTest(unittest.TestCase):
         return [line for line in log if line.startswith("MOVE-ASKED ")]
 
     # protects: Flow
-    def test_idle_lead_with_no_busy_task_is_asked_once_to_move_and_not_pinged(self):
-        # Owner, 2026-11-27: every idle session moves to a fresh context before its cache expires; a lead whose Manager
-        # works keeps the ping (a move would lose that Manager's reports), any other idle lead gets the move ask.
+    def test_idle_lead_with_no_busy_task_is_asked_once_to_move(self):
+        # Owner, 2026-11-27: every idle session moves to a fresh context before its cache expires.
         self.agents(lead="idle", task="idle")
         self.registry_task()
         self.age_transcript(51)
@@ -568,7 +556,6 @@ class WatchServersWakeTest(unittest.TestCase):
     def test_lead_is_asked_to_move_only_when_idle_silent_and_without_a_marker(self):
         for case, setup in (("lead busy", lambda: self.agents(lead="busy", task="idle")),
                             ("lead spoke 10 min ago", lambda: self.age_transcript(10)),
-                            ("a manager works", lambda: self.agents(lead="idle", task="busy")),
                             ("handoff marker", lambda: self.sessions_py("handoff", "save", "--file", "h.md"))):
             with self.subTest(case):
                 self.reset_wakes()

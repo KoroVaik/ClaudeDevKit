@@ -711,7 +711,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A main session's prompt cache lives about one hour
 - What happens: A main session's prompt cache lives about one hour (leads write a 1-hour cache; 5-minute writes also occur). A warm cache read costs about 1/20 of a cold rewrite. The next turn of a long-waiting session re-reads its whole context at full price: 21 of 22 Pult wakes found the cache cold, each rewrote about 110k and read about 230k tokens.
-- Workaround: none; Pult's keep-warm ping is a design on top of it.
+- Workaround: none; the design on top is the move ask: a session silent 50 minutes (a Lead too, also while its task sessions work) is asked to move to a fresh context before its cache expires, and only when its conversation grew since its last move (50k tokens). The hourly keep-warm ping was removed 2026-12-04.
 - App: Claude Code sessions | Claude Code: unknown
 - Seen: 2026-11-20 | measured from transcripts | ClaudeDevKit, `docs/findings/idle-wake-cost.md`
 - Re-check: read `usage` lines of a long-waiting session's transcript | safe

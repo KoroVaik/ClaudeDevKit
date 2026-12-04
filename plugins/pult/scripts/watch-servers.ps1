@@ -134,15 +134,10 @@
 #   - Pult events: each GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED line also goes to Pult (the session list entry
 #     named exactly Pult, kind interactive). Once ever (wake-state.json), when Pult is live, it is told that its
 #     log watcher (watch-log.py) is retired and must not be armed again.
-#   - Keep-warm ping: a lead (version as above) that is live and idle, has a non-owner task session of its registry
-#     that is live and busy (status busy or state working), whose transcript was last written $PingQuietMin or
-#     more minutes ago and that got no wake for as long, gets `$PingLine`. Not when a wake for it is pending: an
-#     event message wakes it anyway.
-#   - Move ask (docs/features/catch-wasted-work.md): every other live session the watcher knows, except Pult (a
+#   - Move ask (docs/features/catch-wasted-work.md): every live session the watcher knows, except Pult (a
 #     Remote Control server session, not a `--bg` job), is asked to move to a fresh context when it has been idle
 #     $MoveQuietMin (50) minutes, before its one-hour prompt cache expires. Targets: (a) a lead (version as above) that is
-#     live and idle with no non-owner task session of its registry busy (the opposite of the ping's condition: a lead
-#     gets the ping or the ask, never both) and (b) a live registry session (an active record that is not a lead and not
+#     live and idle, also while a task session of its registry works, and (b) a live registry session (an active record that is not a lead and not
 #     an owner session, as HEAL-TASK walks them; a Manager, a `Discuss:` session) that the list shows idle. Both: the
 #     transcript's last write and the last wake sent to it are older than $MoveQuietMin minutes, no wake for or from it
 #     is pending, no handoff marker (the lead's `handoff status`, a registry session's `handoff status --session`, not
@@ -161,7 +156,7 @@
 #     for a refusal). Logged: MOVE-ASKED <name> <short id> idle <N> min, then WAKE ... cause=move kinds=move and the
 #     usual WAKE-SENT / WAKE-TAKEN. A session whose name more than one live session has is not asked (a message names
 #     the session): MOVE-SKIPPED <name> <id> once. An ask not taken after $WakeMaxTries sends is dropped, never pushed to
-#     the phone (as a ping). A lead answers with `handoff save --go` and the lead move below runs unchanged. TIMING: the
+#     the phone (as the Pult note). A lead answers with `handoff save --go` and the lead move below runs unchanged. TIMING: the
 #     round is 60 s plus its work, so the ask goes out at 50-51 minutes idle and the session's handoff turn must start
 #     before the cache expires at about 60; lower $MoveQuietMin if real moves do not start their handoff turn before
 #     60 minutes (not measured yet).
@@ -206,7 +201,7 @@
 #   one mode of every session of the plugin; plugins/dev-kit/claude-facts.md, "A one-shot `claude -p` delivers a
 #   message into a running session") in <StateDir>\wake, the
 #   prompt by stdin; it is stopped after $WakeWaitSec s; its json `result` says sent or failed. Logged: WAKE
-#   <target> <id> cause=event|ping|note kinds=<kinds> (first send), WAKE-SENT, WAKE-FAILED <reason>. A message
+#   <target> <id> cause=event|move|note kinds=<kinds> (first send), WAKE-SENT, WAKE-FAILED <reason>. A message
 #   is delivered when `[EVT-<id>]` shows in the tail of the target's transcript (Find-Transcript: the linkScanPath of
 #   the session's job in <jobs>\*\state.json whose sessionId or resumeSessionId is the id, env DEV_KIT_JOBS_DIR or
 #   ~\.claude\jobs: a /clear keeps the job but writes a new file, whose id the session list then shows; else <projects>\*\<session id>.jsonl, env DEV_KIT_PROJECTS_DIR or ~\.claude\projects;
@@ -225,9 +220,8 @@
 #   lead's fallback goes to Pult first). Logged: WAKE-SENT / WAKE-FAILED phone <id> via <relay>, WAKE-TAKEN phone
 #   <id> via <relay> (delivery as above; then the marks run). No relay live: WAKE-FALLBACK-NONE, tried again
 #   after $PhoneRetrySec s. Not taken: sent again after $WakeConfirmSec s, after $WakeMaxTries sends every
-#   $PhoneRetrySec s (a size push too); events are never dropped. A ping or the Pult note that is not taken is
-#   dropped (WAKE-FAILED).
-#   The keep-warm ping is not sent to a lead that has a handoff marker (see the next item); events still are.
+#   $PhoneRetrySec s (a size push too); events are never dropped. A move ask or the Pult note that is not taken
+#   is dropped (WAKE-FAILED).
 # - A lead whose context is a third full saves a handoff file and a marker (`sessions.py handoff save --file <name.md>
 #   [--go]`, handoff.json next to its registry; the project-lead skill's "Restart the Lead"). A pass after its version check
 #   each round (Invoke-HandoffCheck; not with -Once, not while the hold file or a full start runs, not while NO-BANS
@@ -403,7 +397,6 @@ $WakeWaitSec = 60          # a one-shot sender still running after this is stopp
 $PhoneRetrySec = 600       # a failed phone push is tried again after this
 $WakeSendBudgetSec = 180   # the sends of one round stop after this; the rest wait for the next round
 $LimitFailHours = 12       # a usage-limit resume whose sender made no send this long after the reset gives up
-$PingQuietMin = 50         # a lead with a busy task session silent this long gets the keep-warm ping
 $HandoffWakeQuietSec = 120 # a lead that saved a handoff (not go) is moved only when it was last sent a message at least this long ago (a just-sent one is not handled yet)
 $SizePushShare = 0.7       # a conversation at this share of its window gets one phone push
 $SizeLogMin = 10           # minutes between the SIZE lines
@@ -411,7 +404,6 @@ $LimitNoticeSec = 300      # the limit notices script is called at least this of
 $RetroMarkWaitSec = 60     # the longest one `rules-kit due --mark` call may take
 $DecisionGapSec = 600      # a wait that flips with every turn (Write-Decision -Gap) is written at most this often per target
 $RecordsLogShare = 0.9     # the import runs every round while servers.log is at this share of its rotation size or more
-$PingLine = 'PING keep-warm: run dev-kit-sessions fill for your Manager sessions and dev-kit-sessions fill --self for yourself, then answer with your standard status only.'
 # A session idle this long is asked to move to a fresh context before its one-hour prompt cache expires (plugins/dev-kit/
 # claude-facts.md, "A main session's prompt cache lives about one hour"). The ask starts at 50-51 minutes (the round is
 # 60 s plus its work); the session's handoff turn must start before the 60. Lower this when real moves do not start
@@ -909,7 +901,7 @@ function Invoke-LimitResume {
         $evt = New-WakeId
         $text = "[EVT-$evt] Pult server watcher: the usage limit that stopped you has reset. Go on with your task " +
             "from where you stopped. If it was already done, answer with your usual status only."
-        $wakeState.LastWake[$st.Name] = Get-Now  # the keep-warm ping and the handoff "just woken" check see it
+        $wakeState.LastWake[$st.Name] = Get-Now  # the move ask and the handoff "just woken" check see it
         Save-WakeState
         # A message names the session as it is called now: a lead may still have its old name (Test-LeadEntryName).
         $liveNow = $agents | Where-Object { $_.pid -and (Test-LeadEntryName ([string]$_.name) $st.Name) } | Select-Object -First 1
@@ -1601,8 +1593,8 @@ function Get-PhoneText([string]$Head, [string[]]$Lines) {
     return $t
 }
 
-# A message the target did not take: event lines go to the phone (by a relay, see Send-PhoneItem); a ping or a note
-# is dropped.
+# A message the target did not take: event lines go to the phone (by a relay, see Send-PhoneItem); a move ask or a
+# note is dropped.
 function Invoke-WakeFallback($Item, [string]$Why, $Targets, $Handled) {
     if ($Item.Cause -ne 'event') {
         Write-Log "WAKE-FAILED $($Item.Target) $($Item.Id) $Why; a $($Item.Cause) is not pushed, dropped$(Get-IdSuffix $Item.SessionId)"
@@ -1917,13 +1909,13 @@ function Get-MoveArgs([string]$Project, [string]$SessionId) {
     return $a
 }
 
-# How long a session has been idle, for the keep-warm ping and the move ask: @{ Minutes; Written } or $null (woken or
-# written to less than $PingQuietMin and $MoveQuietMin minutes ago, or no transcript). Minutes is the smaller of the
+# How long a session has been idle, for the move ask: @{ Minutes; Written } or $null (woken or
+# written to less than $MoveQuietMin minutes ago, or no transcript). Minutes is the smaller of the
 # minutes since the last wake sent to $Key (a lead's or task session's name; the wake-state.json key) and since its
 # transcript's last write (Find-Transcript); Written is that write time as epoch seconds.
 function Get-IdleInfo([string]$Key, [string]$SessionId) {
     $sinceWake = (Get-Age ([double]$wakeState.LastWake[$Key])) / 60
-    if ($sinceWake -lt [Math]::Min($PingQuietMin, $MoveQuietMin)) {
+    if ($sinceWake -lt $MoveQuietMin) {
         Write-Decision $Key 'idle_info' 'woken_lately' $SessionId -Gap $DecisionGapSec
         return $null
     }
@@ -2088,35 +2080,26 @@ function Invoke-WakePass {
                 $mark = @{ Project = $s.Path; Kind = $kind; Id = $(if ($p[2] -ceq '-') { '' } else { $p[2] }); Key = $key }
                 Add-WakeLine $name 'lead' $text $kind "$name|$kind|$($p[2])|$key" $mark
             }
-            # Idle, nothing pending for it, silent and not woken for 50 minutes: with a task session of its registry
-            # working it gets the keep-warm ping, else the ask to move to a fresh context (never both).
+            # Idle, nothing pending for it, silent and not woken for 50 minutes: the ask to move to a fresh context,
+            # also while a task session of its registry works.
             if (-not $t.Idle) { Write-Decision $name 'move_ask' 'not_idle' $t.SessionId -Gap $DecisionGapSec; continue }
             if ($wakePending | Where-Object { $_.Target -ceq $name -or $_.From -ceq $name }) { Write-Decision $name 'move_ask' 'message_pending' $t.SessionId -Gap $DecisionGapSec; continue }
             $idle = Get-IdleInfo $name $t.SessionId
             if (-not $idle) { continue }  # Get-IdleInfo recorded why
-            $busyTask = Get-BusyTask $s.Path -NonOwner
-            $ping = [bool]$busyTask
-            $need = if ($ping) { $PingQuietMin } else { $MoveQuietMin }
-            if ($idle.Minutes -lt $need) { Write-Decision $name $(if ($ping) { 'ping' } else { 'move_ask' }) 'idle_short' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes; busy_task = $busyTask } -Gap $DecisionGapSec; continue }
-            if (-not $ping -and -not (Test-MoveAskDue $name $idle)) { Write-Decision $name 'move_ask' 'ask_not_due' $t.SessionId -Gap $DecisionGapSec; continue }  # asked or moved lately and not at work since
-            if (-not $ping -and -not (Test-MoveGrown $t.SessionId)) {  # one move per growth
+            if ($idle.Minutes -lt $MoveQuietMin) { Write-Decision $name 'move_ask' 'idle_short' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes } -Gap $DecisionGapSec; continue }
+            if (-not (Test-MoveAskDue $name $idle)) { Write-Decision $name 'move_ask' 'ask_not_due' $t.SessionId -Gap $DecisionGapSec; continue }  # asked or moved lately and not at work since
+            if (-not (Test-MoveGrown $t.SessionId)) {  # one move per growth
                 Write-Decision $name 'move_ask' 'not_grown' $t.SessionId -Extra @{ tokens = [int64]$sessionTokens[$t.SessionId]; baseline = [int64]$wakeState.MoveBase[$t.SessionId] } -Gap $DecisionGapSec
                 continue
             }
-            # A lead that left a handoff is about to be replaced (or the move failed): its context is not kept warm.
-            if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go) ') { Write-Decision $name $(if ($ping) { 'ping' } else { 'move_ask' }) 'handoff_marker' $t.SessionId -Gap $DecisionGapSec; continue }
-            if ($ping) {
-                $item = New-WakeItem $name 'lead' 'ping'
-                $item.Lines = @($PingLine); $item.Kinds = @('ping')
-                Write-Decision $name 'ping' 'busy_task' $t.SessionId -Extra @{ busy_task = $busyTask; minutes = [int]$idle.Minutes }
-            } else {
-                $item = New-WakeItem $name 'lead' 'move'
-                $item.Lines = @($MoveLine.Replace('{S}', (Get-MoveArgs $s.Path ''))); $item.Kinds = @('move')
-                $wakeState.MoveAsked[$name] = Get-Now
-                Save-WakeState
-                Write-Decision $name 'move_ask' 'asked' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes }
-                Write-Log ("MOVE-ASKED {0} {1} idle {2:N0} min" -f $name, ([string]$t.Agent.id), $idle.Minutes)
-            }
+            # A lead that left a handoff is about to be replaced (or the move failed): it is not asked again.
+            if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go) ') { Write-Decision $name 'move_ask' 'handoff_marker' $t.SessionId -Gap $DecisionGapSec; continue }
+            $item = New-WakeItem $name 'lead' 'move'
+            $item.Lines = @($MoveLine.Replace('{S}', (Get-MoveArgs $s.Path ''))); $item.Kinds = @('move')
+            $wakeState.MoveAsked[$name] = Get-Now
+            Save-WakeState
+            Write-Decision $name 'move_ask' 'asked' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes }
+            Write-Log ("MOVE-ASKED {0} {1} idle {2:N0} min" -f $name, ([string]$t.Agent.id), $idle.Minutes)
             Add-PendingItem $item
             $script:wakeDirty = $true
         }

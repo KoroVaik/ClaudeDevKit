@@ -21,5 +21,6 @@
   "0.1.51": {"kind": "routine", "date": "2026-12-03", "reason": "the owner-scripts hook refuses a shell command that writes a .cmd or .bat file on the desktop and points to the Write tool"},
   "0.1.52": {"kind": "routine", "date": "2026-12-03", "reason": "restart-leads.ps1 -Ask asks a busy lead for an extension-only change too"},
   "0.1.53": {"kind": "routine", "date": "2026-12-03", "reason": "the watcher gives a lead that was not live the last limit notice, or the reset line, once it starts"},
-  "0.1.54": {"kind": "routine", "date": "2026-12-04", "reason": "Pult calls a lead's or session's move «зроблено кастомний компакт», the owner's word"}
+  "0.1.54": {"kind": "routine", "date": "2026-12-04", "reason": "Pult calls a lead's or session's move «зроблено кастомний компакт», the owner's word"},
+  "0.1.55": {"kind": "routine", "date": "2026-12-04", "reason": "no keep-warm ping: a silent lead gets the move ask also while a task session works"}
 }

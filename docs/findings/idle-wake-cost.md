@@ -25,7 +25,9 @@ Measured 2026-11-15..20 from the session transcripts and `servers.log`. The desi
   watching", 12 "nothing to watch", 8 time-limit exits, 10 other).
 - Consequence: a wake by message per event is cheap, and a keep-warm ping matters more: a warm cache read costs
   about 1/20 of a cold rewrite, so the ping pays while a task session's report comes within about 16 hours (leads
-  write a 1-hour cache).
+  write a 1-hour cache). Superseded 2026-12-04 (docs/features/session-mailbox.md): leads now move themselves at a
+  third of their window, so contexts are far smaller than the 340k-540k of this measure, and the ping's hourly
+  «Без змін...» cost the owner more than a cold read; a silent lead now gets one move when it grew, never a ping.
 
 ## Sending a wake from a script
 

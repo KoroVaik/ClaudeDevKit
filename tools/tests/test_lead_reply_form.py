@@ -95,6 +95,9 @@ EXCEPTIONS = [
     "Без змін...",
     "Без змін.\nПриймаєш мої поради до обох?",
     "Без змін.\nПриймаєш мою пораду?",
+    "Без змін з 14:05...",  # Edge: the transcript dates nothing, so any time passes
+    "Без змін з 14:05.\nПриймаєш мої поради до обох?",
+    "Без змін з 09:30.\nПриймаєш мою пораду?",
     "Відкрий сесію «Discuss: Нова тема» і говори там.",
     "Відкрий сесію «Обговорення: Нова тема» і говори там.",  # Edge: the old title, a lead that has not restarted yet
     "Тест пушу: напиши + і одразу закрий застосунок. Через 5 секунд прийде пуш «Тест 3 · 21:40».",
@@ -122,6 +125,9 @@ BAD = [
     "Без змін.\nПриймаєш мою пораду?\n\n" + SINGLE,
     "Без змін.\nВидалити гілки?",  # Edge: only the fixed closing questions
     "Без змін",  # Edge: without the three dots it is free text
+    "Без змін з 14:05",  # Edge: the timed line needs its dots too
+    "Без змін з 14:05...\nПриймаєш мою пораду?",
+    "Без змін з 9:30...",  # Edge: two-digit hours only
     "Прийняв. Чекаю на відповідь сесії.",
     "Прийняв.\n\n" + WINDOW,
     WINDOW + "\n\nПеревірю ще раз за 10 хвилин.",
@@ -209,6 +215,40 @@ class LeadReplyFormTests(unittest.TestCase):
 
     def test_no_second_block_in_a_row(self):
         self.assertIsNone(self.run_hook("L: Zhratva", PEER, BAD[0], active=True))
+
+    def run_timed(self, text):
+        """A transcript whose Lead texts carry timestamps: a real reply, then a forced line; the turn ends with text."""
+        path = self.tmp / "timed.jsonl"
+        real = dict(assistant("**Статуси сесій**\n\n- ще працюють: «M: Пошук»", "m0"), timestamp="2026-12-04T12:05:30Z")
+        forced = dict(assistant("Без змін з 12:05...", "m0b"), timestamp="2026-12-04T13:00:00Z")
+        entries = [{"type": "custom-title", "customTitle": "L: Zhratva"}, OWNER, real, PEER, forced, PEER,
+                   assistant(text)]
+        path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
+        call = json.dumps({"session_id": "s", "transcript_path": str(path), "hook_event_name": "Stop"})
+        done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT)], input=call.encode("utf-8"),
+                              capture_output=True, timeout=30)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        out = done.stdout.decode("utf-8").strip()
+        return json.loads(out) if out else None
+
+    def test_forced_line_names_the_time_of_the_last_real_message(self):
+        """The time is the last real Lead text (a forced line does not move it), in local time; another time or none
+        is flagged."""
+        sys.path.insert(0, str(PLUGIN / "scripts"))
+        import unchanged_line
+        from datetime import datetime, timezone
+        hhmm = datetime(2026, 12, 4, 12, 5, 30, tzinfo=timezone.utc).astimezone().strftime("%H:%M")
+        self.assertIsNone(self.run_timed(f"Без змін з {hhmm}..."))
+        self.assertIsNone(self.run_timed(f"Без змін з {hhmm}.\nПриймаєш мою пораду?"))
+        other = "00:01" if hhmm != "00:01" else "00:02"
+        for text in (f"Без змін з {other}...", "Без змін...", "Без змін.\nПриймаєш мою пораду?"):
+            with self.subTest(text=text):
+                out = self.run_timed(text)
+                self.assertIsNotNone(out)
+                self.assertIn(hhmm, out["reason"])
+        lines = [json.loads(line) for line in (self.tmp / "timed.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(f"Без змін з {hhmm}...", unchanged_line.line(lines))
+        self.assertEqual("Без змін...", unchanged_line.line([OWNER, PEER]))  # Edge: nothing to date it
 
     def test_broken_input_never_blocks(self):
         self.assertIsNone(self.run_hook("L: Zhratva", PEER, BAD[0], raw="not json"))

@@ -11,13 +11,15 @@ rules: [Hand work to the project lead](hand-work-to-the-project-lead.md).
 ### The Lead wakes only when needed
 The Lead wakes only on a task session's report, your message, or a message from the Pult watcher when a session
 ends, writes the line "Роботу завершено", stops on the usage limit, waits 20 minutes or passes a third of its
-context, or when a plugin update or the Lead's own move waits for a safe point to restart the Lead; the Lead keeps no watcher of its own. While
-a task session (not one you started) works and the Lead has been silent 50 minutes, the Pult watcher pings the Lead; the Lead
-then shows its short status.
+context, or when a plugin update or the Lead's own move waits for a safe point to restart the Lead; the Lead keeps no watcher of its own. A
+Lead silent 50 minutes, also while a task session works, gets one кастомний компакт when its conversation grew since its
+last one; otherwise it is left alone, since a small context costs little to read again.
 Why: owner, 2026-11-20: the Lead and Pult were woken every 2 hours only to re-arm a watcher
 ([measured](../findings/idle-wake-cost.md); [Claude facts](../../plugins/dev-kit/claude-facts.md), "The host kills a
-background Bash run after 2 hours"); the ping keeps the Lead's cache warm, since the Lead's next task report would otherwise find
-it cold ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
+background Bash run after 2 hours"). An hourly keep-warm ping held the Lead's cache warm until 2026-12-04; owner, that day
+([Messages between sessions through a mailbox](session-mailbox.md)): it filled the chat with «Без змін...» overnight, and since
+the Lead moves itself at a third of its window, one move costs less than a ping every hour
+([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
 
 ### A report sent while the Lead restarts
 A report a task session sends while the Lead restarts (about 10 seconds) is not lost: the session sends it
@@ -53,7 +55,7 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 ## Acceptance criteria
 - A task session reports while the Lead restarts: the report is not lost; the session sends it again by itself; a repeat that does reach the Lead twice is handled once.
 - The Lead's context is a third full: it moves to a fresh session with no question to you and no push; in a talk with you it warns 30 seconds ahead.
-- Nothing needs the Lead for a long time: the Lead is not woken, except by the watcher's ping after 50 minutes of silence while a task session works.
+- Nothing needs the Lead for a long time: after 50 minutes of silence it gets at most one кастомний компакт per stretch of growth, never an hourly ping, also while a task session works.
 - A plugin update renames a session prefix: the restarted Lead starts its next session with the new prefix; after a small fix the Lead keeps its conversation.
 
 ## Built in

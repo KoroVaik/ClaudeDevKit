@@ -2,7 +2,8 @@
 
 Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a lead session (its title starts with «L: », or the old «P: », see `scripts/session_titles.py`), only a
 turn not woken by the owner (a session's message, a Pult event, a subagent notice, a timer), and only the turn's
-final text. That text must be empty, one of the named short exceptions of `dev-kit:project-lead`, or the bold
+final text. That text must be empty, one of the named short exceptions of `dev-kit:project-lead` (the forced line
+«Без змін з HH:MM...» must name the time `unchanged_line` gives, as `dev-kit-sessions unchanged` does, when it gives one), or the bold
 blocks of "Message templates" with no free text before, between or after them (the question window's closing
 question, or its one item with its `Рекомендую:` line, may end the message). The launch lines the owner's global
 rules demand («помічник: ...», «сесія: ...») are left out before the check: the Lead writes one before the tool call,
@@ -16,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import session_titles  # noqa: E402  the new and the old lead and discussion prefixes
+import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...» and its time
 
 TITLES = ("Відкриті питання", "Статуси сесій", "Стан проєкту")
 PROSE_TITLES = ("Стан проєкту",)  # blocks whose body is sentences, not a list
@@ -26,11 +28,6 @@ ONE_LINERS = (
     "Пуш «Тест",  # push test result question
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ",  # restart lines
     "Обговорення закрите",
-)
-EXACT_TEXTS = (  # forced output with nothing changed: only this text, nothing after it
-    "Без змін...",  # no open question
-    "Без змін.\nПриймаєш мої поради до обох?",  # the window shown last has two items
-    "Без змін.\nПриймаєш мою пораду?",  # it has one
 )
 TITLE_RE = re.compile(r"^\*\*(.+?)\*\*\s*$")
 LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан|✅ Вирішено: |\*[^*]+\*\s*$)")  # the counter line; a resolved line; a sub-section line
@@ -132,10 +129,16 @@ def final_text(entries, start):
     return "\n".join(parts).strip()
 
 
-def form_problem(text):
-    """None when the text keeps the form, else a short reason in Ukrainian."""
+def form_problem(text, expected=""):
+    """None when the text keeps the form, else a short reason in Ukrainian. `expected` is the HH:MM the forced line
+    must name (unchanged_line.expected_time), '' when the transcript gives none: then any time, or none, passes."""
     text = LAUNCH_RE.sub("", text).strip()
-    if not text or text in EXACT_TEXTS or text.startswith(ONE_LINERS):
+    given = unchanged_line.given_time(text)
+    if given is not None:  # forced output with nothing changed: only this text, nothing after it
+        if expected and given != expected:
+            return f"час у «Без змін» не той: має бути «з {expected}» з команди dev-kit-sessions unchanged"
+        return None
+    if not text or text.startswith(ONE_LINERS):
         return None
     paragraphs = [p.strip("\n") for p in re.split(r"\n\s*\n", text) if p.strip()]
     first = TITLE_RE.match(paragraphs[0].splitlines()[0].strip())
@@ -180,7 +183,7 @@ def check(call):
     start = turn_start(entries)
     if start is None or woken_by_owner(entries[start]) or owner_still_waits(entries, start):
         return None
-    problem = form_problem(final_text(entries, start))
+    problem = form_problem(final_text(entries, start), unchanged_line.expected_time(entries))
     if problem is None:
         return None
     return {"decision": "block", "reason": NUDGE.format(why=problem)}

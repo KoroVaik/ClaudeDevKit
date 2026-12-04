@@ -83,18 +83,18 @@ these messages follow this form; the Lead's other replies keep the global caps.
   change sends no message: it goes into «Статуси сесій» of the next message that is sent, with what
   changed since the Lead's previous message and the «ще працюють» line ("Which sessions a message lists").
   A message that is sent goes at once; the Lead never holds it until the owner answers or writes. The
-  owner can ask «що працює?» at any time. A wake-up that changes nothing gets no text; the one
-  exception is the keep-warm ping ("Wake-up"), answered with the forced-output state below. Why: owner,
+  owner can ask «що працює?» at any time. A wake-up that changes nothing gets no text. Why: owner,
   2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «так краще, бо статуси всерівно втрачаються в потоці спаму ліда».
 - Forced output: a turn in which nothing changed for the owner ends with no text at all, also after
   the Lead's own tool calls (a subagent finished, a merge clean-up, a restart handshake, an internal step).
   A background-task or subagent notification, an event message or a finished tool call is NOT the
   host demanding visible output. The Lead sends the forced-output state only when the host's own reminder
-  explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»),
-  and for the keep-warm ping ("Wake-up"). When nothing changed since the Lead's previous message, the forced-output
-  state is, with nothing else: no question open - exactly the one line «Без змін...» (three dots); a question open -
-  exactly two lines, «Без змін.» (one dot) and under it, with no empty line between, «Приймаєш мої поради до обох?» (the window shown last has
-  two items) or «Приймаєш мою пораду?» (it has one). Otherwise the Lead sends the short current state in this form: «Статуси
+  explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»).
+  When nothing changed since the Lead's previous message, the forced-output state is, with nothing else: no
+  question open - exactly the one line `dev-kit-sessions unchanged` prints, «Без змін з HH:MM...» (three dots; the
+  time of the Lead's last real message, never guessed); a question open - exactly two lines, the same line with one
+  dot, «Без змін з HH:MM.», and under it, with no empty line between, «Приймаєш мої поради до обох?» (the window
+  shown last has two items) or «Приймаєш мою пораду?» (it has one). The Stop hook checks the time. Otherwise the Lead sends the short current state in this form: «Статуси
   сесій» with every session, then the window when a question is open (never the counts alone). With no session
   and no open question, it is one line: «Зараз нічого не працює і нічого не чекає на тебе.» Never a
   filler phrase («No response requested.») and never an unchanged status sent again. Why: a turn the host forces to answer
@@ -103,7 +103,8 @@ these messages follow this form; the Lead's other replies keep the global caps.
   2026-11-22, a screenshot of five identical «Статуси сесій» messages in a row: «чи можна зробить щоб
   писалось пусте повідомлення замість спаму повторів?»; owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo), the host still forced
   the same block after events: «чому лід спамить повтори?», then «Без змін...»; owner, 2026-12-02: «Давай якщо треба відповідь від мене на
-  питання, то ти повторюєш Без змін. Приймаєш мої поради до обох?».
+  питання, то ти повторюєш Без змін. Приймаєш мої поради до обох?»; owner, 2026-12-04 (`docs/features/session-mailbox.md`
+  of the plugin repo): «20 разів підряд написано без змін» with no sign of the last real activity, so the line names its time.
 - Every event that needs the owner (an overlap, a blocked merge, a failed step) becomes a status line
   or the Lead's own question; the Lead never writes a free-text note beside the blocks. An event with
   no change for the owner (a usage-limit line «ЛІМІТ: ...», a Manager freeing the shared app, a
@@ -914,7 +915,7 @@ others, closes them only so the Lead stops counting them, and never messages the
 
 The Lead does not wake by itself (except the reminder of a timed hand step, see "Message templates"), and it never uses `notify_when_idle` for a Manager: its idle notices wake the Lead and the owner got many repeated small messages
 (`plugins/dev-kit/claude-facts.md`, "`notify_when_idle` wakes the lead on every idle notice"). The Lead wakes only on a Manager report (SendMessage), an owner message, a `ДОРУЧЕННЯ` from Pult, an event message
-or the keep-warm ping, and writes to the owner at once when something waits on him or a result is to show ("Message templates"; the owner's
+or a move ask, and writes to the owner at once when something waits on him or a result is to show ("Message templates"; the owner's
 view: the feature, section «The Lead wakes only when needed»).
 
 The Lead keeps no watcher of its own (no `dev-kit-sessions watch`, no background task). The Pult watcher
@@ -1000,16 +1001,10 @@ Event lines:
   2026-11-25 (`docs/features/start-leads-at-logon-and-heal-them.md` of the plugin repo): after a reboot a fresh Lead ended two Manager sessions
   the watcher would have brought back.
 
-Keep-warm ping: when the Lead has been silent 50 minutes while one of its Manager sessions (not an owner session) works,
-the Pult watcher sends it the line `PING keep-warm: ...` in an `[EVT-<id>]` message. The Lead runs `dev-kit-sessions
-fill` (OVER lines as below) and, for itself, `dev-kit-sessions fill --self`; on OVER the Lead starts "Restart the Lead".
-Then the Lead answers with the forced-output state of "Message templates" and nothing else, even when nothing
-changed: the named exception to "a wake-up that changes nothing gets no text". Why: the owner's yes of
-2026-11-20 (`docs/findings/idle-wake-cost.md` of the plugin repo): the prompt cache runs out, and a
-Manager report after that re-reads the Lead's whole context at full price (`plugins/dev-kit/claude-facts.md`, "A main session's prompt cache lives about one hour").
-
-Move ask: when the Lead has been idle 50 minutes with no working Manager, the watcher sends the line `MOVE idle:
-...` instead of a ping, before the Lead's cache expires. The Lead moves as in "Restart the Lead" step 1 at once (no
+Move ask: when the Lead has been idle 50 minutes, also while one of its Manager sessions works, and its conversation
+grew since its last move, the watcher sends the line `MOVE idle: ...` before the Lead's cache expires (a Lead that did not
+grow is left to go cold: its context is small). Why: owner, 2026-12-04 (`docs/features/session-mailbox.md` of the plugin
+repo): the old hourly keep-warm ping filled the chat with «Без змін...» overnight; one move costs one wake. The Lead moves as in "Restart the Lead" step 1 at once (no
 OVER needed), with `handoff save --file <file> --go`; the watcher then moves it silently. The Lead refuses only when
 the move would lose work or a decision the handoff cannot carry, with `dev-kit-sessions handoff refuse --reason
 "<that reason>"`; the refusal is reported to the plugin retro as critical. Its Manager and «Discuss:» sessions get the

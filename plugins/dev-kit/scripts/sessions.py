@@ -18,6 +18,7 @@ full their context is.
     dev-kit-sessions handoff save --file <name.md> [--go] | go | request | status | clear  [--session <id>]
     dev-kit-sessions handoff refuse --reason "<text>" [--session <id>]
     dev-kit-sessions rekey --old <session id> --new <session id>
+    dev-kit-sessions unchanged [--self <id>]
     dev-kit-sessions fill --self [<id>] [--limit 0.33] [--window N] [--over-only]
     dev-kit-sessions release --from <V|older> --to <V> [--started <ISO time>] [--file <releases.json>]  (prints a `clean` line too)
     dev-kit-sessions quiet --id <session id> [--minutes 5]
@@ -195,6 +196,12 @@ command. When `refusals.jsonl` already holds a refusal of the same session (and 
 (12) hours, the line is still appended but the retro is not told again. An empty reason is refused (exit 2). The reason
 is one line (white space folded).
 
+`unchanged [--self <id>]` prints the Lead's forced-output line with the time of its last real message (the owner's
+local time; unchanged_line.py): «Без змін з HH:MM...», or «Без змін...» when the transcript holds no real message yet.
+The id defaults to env CLAUDE_CODE_SESSION_ID (none: stderr, exit 1); no transcript: «Без змін...». The Lead writes
+that line, or with a question open the same time with one dot and the question line under it (dev-kit:project-lead,
+"Message templates"). The registry is not read.
+
 `rekey --old <session id> --new <session id>` gives the registry record of the old id (full, or 8+ char short id as in
 `end`) the new id, keeping every other field: a `/clear` resume gives the background job a new session id (plugins/dev-kit/claude-facts.md,
 "A resume with `/clear` as its prompt clears the context and keeps the job and the Remote Control link"), which the Pult
@@ -246,6 +253,7 @@ import dev_kit_state  # noqa: E402
 import rules_kit_client  # noqa: E402
 import session_titles  # noqa: E402  the new and the old session title prefixes
 import spend_client  # noqa: E402
+import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...»
 
 REGISTRY = "sessions.json"
 START_REASONS = ("new", "fresh", "retro", "docs", "owner", "other")  # why `add` started a session (the reason code)
@@ -606,6 +614,26 @@ def cmd_fill_self(args):
     flag = " OVER" if percent >= args.limit else ""
     if flag or not args.over_only:
         print(f"self | {own} | {tokens} tokens | window {window} | {percent:.0%}{flag}")
+    return 0
+
+
+def cmd_unchanged(args, path, records):
+    own = args.self or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
+    if not own:
+        print("dev-kit-sessions: no session id: pass --self <id> or set CLAUDE_CODE_SESSION_ID", file=sys.stderr)
+        return 1
+    transcript = find_transcript(own)
+    entries = []
+    if transcript:
+        with open(transcript, encoding="utf-8", errors="replace") as handle:
+            for raw in handle:
+                try:
+                    entry = json.loads(raw)
+                except ValueError:
+                    continue
+                if isinstance(entry, dict):
+                    entries.append(entry)
+    print(unchanged_line.line(entries))
     return 0
 
 
@@ -2073,6 +2101,8 @@ def main(argv=None):
     release.add_argument("--to", required=True, help="the installed version of the plugin")
     release.add_argument("--started", default="", help="the start time of the lead process (ISO), for --from older")
     release.add_argument("--file", default="", help="the release marks file (default: releases.json of dev-kit)")
+    unchanged = sub.add_parser("unchanged", help="the Lead's forced line «Без змін з HH:MM...» with the time of its last real message")
+    unchanged.add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
     quiet = sub.add_parser("quiet", help="whether a lead's chat is quiet: no recent owner message, no open question")
     quiet.add_argument("--id", required=True, help="the full session id")
     quiet.add_argument("--minutes", type=float, default=QUIET_MINUTES,
@@ -2085,14 +2115,14 @@ def main(argv=None):
         elif isinstance(value, list):
             setattr(args, key, [item.strip() for item in value])
     try:
-        stateless = args.action in ("limited", "size", "release", "quiet")  # no project state: transcripts or a file
+        stateless = args.action in ("limited", "size", "release", "quiet", "unchanged")  # no project state: transcripts or a file
         path = registry_path(args.project, create=not stateless)
         no_rows = args.action in ("restart", "handoff") or (args.action == "fill" and args.self is not None)
         records = [] if no_rows or stateless else load(path)  # the handshakes and `fill --self` work with a broken registry too
         return {"add": cmd_add, "end": cmd_end, "rekey": cmd_rekey, "list": cmd_list, "fill": cmd_fill, "restart": cmd_restart, "handoff": cmd_handoff,
                 "others": cmd_others, "state": cmd_state, "answers": cmd_answers, "watch": cmd_watch, "check": cmd_check, "mark": cmd_mark,
                 "size": cmd_size, "limited": cmd_limited, "release": cmd_release,
-                "quiet": cmd_quiet}[args.action](args, path, records)
+                "quiet": cmd_quiet, "unchanged": cmd_unchanged}[args.action](args, path, records)
     except Unreadable as exc:
         print(f"dev-kit-sessions: {exc}", file=sys.stderr)
         return 2

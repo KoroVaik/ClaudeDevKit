@@ -36,8 +36,22 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 - A reply the host forces with nothing new shows the time of the last real change: «Без змін з 14:05...», or
   «Без змін з 14:05.» with the open question line under it, as before.
 - A Lead silent 50 minutes gets one кастомний компакт (its memory cleared, it goes on from its notes; the chat stays
-  the same), also while one of its Manager sessions works; no hourly ping.
+  the same), also while one of its Manager sessions works, and only when its conversation grew since the last one; no
+  hourly ping.
 
 ### The retro
 - The retro reads letters sent through the send command the same way as direct messages, and checks that a
   letter's stated wait was true.
+
+## Acceptance criteria
+- Claude Code forces a Lead reply and nothing changed: the reply names the time of the Lead's last real message, «Без змін з 14:05...».
+- A Lead stays silent overnight while a task session works: no hourly «Без змін...»; at most one кастомний компакт.
+
+## Built in
+- `plugins/dev-kit/scripts/unchanged_line.py`, `plugins/dev-kit/scripts/sessions.py` (`unchanged`)
+- `plugins/dev-kit/hooks/lead-reply-form.py`, `tools/tests/test_lead_reply_form.py`
+- `plugins/dev-kit/skills/project-lead/SKILL.md`
+- `plugins/pult/scripts/watch-servers.ps1`, `tools/tests/test_watch_servers_wake.py`
+
+## Open
+- The mailbox itself (plans/mailbox.md, «Owner's approval» points 1-6 and 9) is not built yet.
