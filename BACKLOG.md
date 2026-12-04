@@ -42,3 +42,9 @@ What: review how sessions estimate a wait for the owner (a mockup, a model run, 
 Why: owner, 2026-12-03 (Zhratva, «Discuss: Перевірка фото рецептів»): «передай ліду щоб додав в беклог розгояд оціночного часу виконання, бо похибка надто велика». The session said a mockup would be ready «до 40 хвилин», it was ready in about 2 minutes; estimates of model runs («до 2,5 години», «до 1,5 години») were several times too high. The owner's rule «Never block the conversation while waiting» asks for an estimate and a rough upper bound when there is no measurement.
 Cheapest test: collect the stated estimate and the real time of the last 10 waits from session transcripts and see by how much they differ.
 Verdict (2026-12-04): talk with the owner first; owner: yes - «Discuss: Точніші оцінки часу», task file plans/wait-estimates.md.
+
+## A look question in a discussion carries its mockup
+
+What: `dev-kit:discovery-round` step 4 asks each question with "one real example from the project of at most 15 words" and never mentions a picture, so a «Discuss:» session asked the owner a screen-change question in words only. Change: a question about how a screen looks or changes carries its mockup picture, made through the project's show-idea slot (`web-kit:design-screen`) before asking, every time the question is shown. Where: `plugins/dev-kit/skills/discovery-round/SKILL.md`, step 4, the sentence "its example (one real example from the project of at most 15 words, as the owner's global rules ask) and".
+Why: owner, 2026-12-04 (Zhratva, «Discuss: Зручність пілоту»): «Що за дебілізм. Це ж питання про дизайн, де приклад?»; «Так» to adding the rule.
+Cheapest test: start a «Discuss:» session on a task that changes a screen; pass if the first look question comes with a picture.
