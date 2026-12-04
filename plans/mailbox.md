@@ -7,7 +7,7 @@ Goal of the talk: agree with the owner what he gets - which messages go through 
 Success criterion: the «Owner's approval» section below, with every agreed point in the detail the builders need, and the owner's «так» to the short plan.
 Feature file: docs/features/session-mailbox.md (write it as the talk agrees).
 
-Status: talk; «Owner's approval» written, short plan next.
+Status: talk; «Owner's approval» written, short plan shown.
 
 ## Talk notes
 
@@ -44,7 +44,7 @@ Feature: [docs/features/session-mailbox.md](../docs/features/session-mailbox.md)
 
 1. Mailbox in dev-kit, one per receiver, keyed by project plus session id (the name only finds it; names repeat across projects and during moves). One file per letter, so two senders never clash. `dev-kit-records` does not fit (read-only, keeps no message text).
 2. One send command in dev-kit (`dev-kit-sessions mail send` or a sibling script) for every message between sessions. It checks the standard kind (the check of `plugins/dev-kit/hooks/message-form.py` is shared), checks that the receiver is live (an unknown name fails loudly, as `SendMessage` does), and takes the wait:
-   - always direct (`SendMessage` as now): the kinds that carry the owner's words or yes (ВЛАСНИК ВІДПОВІВ, ДОРУЧЕННЯ, ЗАКРИТО, ВІДПОВІДЬ, ВКАЗІВКА), a letter that cannot wait at all, and any receiver the watcher cannot wake (an owner-started session);
+   - always direct (`SendMessage` as now; owner «Так», 2026-12-04, to «Твої відповіді й листи до сесій, які ти запустив сам, ідуть напряму, без скриньки?»): the kinds that carry the owner's words or yes (ВЛАСНИК ВІДПОВІВ, ДОРУЧЕННЯ, ЗАКРИТО, ВІДПОВІДЬ, ВКАЗІВКА), a letter that cannot wait at all, and any receiver the watcher cannot wake (an owner-started session);
    - always into the mailbox: ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ;
    - ПИТАННЯ and ЗАСТРЯГ: the sender gives the minutes it can wait and a short reason (owner's test: more than a few minutes means not critical).
    `message-form.py` refuses a `SendMessage` of a mailbox kind and names the send command. Every rule that sends between sessions names the command: `plugins/dev-kit/messages.md`, the Lead, Manager and maintain-project-docs skills, the rules-kit retro skill, the «Discuss:» done report and short-plan flow, `plugins/pult/scripts/send-lib.ps1` where it sends for sessions.
@@ -53,7 +53,7 @@ Feature: [docs/features/session-mailbox.md](../docs/features/session-mailbox.md)
    - a talk going on: letters wait; a letter whose wait is short (a few minutes or less) or runs out goes at once, alone;
    - a letter is removed only when the receiver's transcript shows the message id (the watcher's `Test-WakeTaken` pattern); not taken, it is sent again next round; a letter is never handed to a fresh context mid-move (as `Remove-RequestLines` does for requests).
    - Above the one-shot message size cap the message lists the letters (sender, topic, wait) and the receiver reads them whole with `mail read`.
-4. Talk with the owner, for any session the owner talks with (owner: one rule for all). A talk is on while the owner's last message to the session is newer than the session's reply, and for 2 minutes after that reply if the owner says nothing (2 minutes is the upper bound, not the trigger). Source: the owner's last message from `sessions.py chat_activity`/`quiet` (`sessions.py:1876-1898`), extended with the session's last reply time; never the file's write time. The session may read its mailbox itself at any time (`mail read`), when it sees the talk is over or a letter belongs to the current talk; the Lead skill says so.
+4. (The owner was told the Lead no longer gets a list after each reply; it reads the mailbox itself when it wants.) Talk with the owner, for any session the owner talks with (owner: one rule for all). A talk is on while the owner's last message to the session is newer than the session's reply, and for 2 minutes after that reply if the owner says nothing (2 minutes is the upper bound, not the trigger). Source: the owner's last message from `sessions.py chat_activity`/`quiet` (`sessions.py:1876-1898`), extended with the session's last reply time; never the file's write time. The session may read its mailbox itself at any time (`mail read`), when it sees the talk is over or a letter belongs to the current talk; the Lead skill says so.
 5. Pult's own events (owner «Так»): they keep the watcher's own queue and delivery confirmation, and the same talk gate holds them; events that need action now go at once (a server down, a session gone, restart, handoff and move requests, stale), the others (limit notices, retro due and similar) wait for the talk to end.
 6. What the owner sees. After a batch the Lead writes one message with only what needs the owner (a question to him, a result for him); the rest it handles silently.
 7. Forced-output line. «Без змін...» becomes «Без змін з HH:MM...» (owner's local time of the Lead's last message that was not a forced line); with a question open, «Без змін з HH:MM.» and under it the same question line as now. The time is given to the Lead by the hook or a script, never guessed. Change `plugins/dev-kit/skills/project-lead/SKILL.md` ("Message templates", about line 95) and `plugins/dev-kit/hooks/lead-reply-form.py` (`EXACT_TEXTS`, lines 30-34, becomes a pattern) with its tests.
