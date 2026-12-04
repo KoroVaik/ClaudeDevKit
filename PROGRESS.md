@@ -13,14 +13,16 @@
 ## Top priorities
 
 - Built 2026-12-04: closer wait estimates (dev-kit 0.1.173). Left: the check in Zhratva after a few new waits, [plans/wait-estimates.md](plans/wait-estimates.md) point 5.
-- Next: one central API credit balance check before paid calls (BACKLOG.md), if the owner agrees.
+- In flight: one central API credit balance check before paid calls, [plans/api-balance.md](plans/api-balance.md).
 
+- Agreed 2026-12-04: the retro reads the owner's and the sessions' messages with a model, runs after 100 messages or 3 days, and bare messages between sessions are refused; next step: build it, [plans/retro-gaps.md](plans/retro-gaps.md) «Owner's approval».
 
 Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
-- 2026-12-04 · «Lead»: Запустити нову сесію «M: Залишок коштів на API»? (бачитиме залишок, не питатиме перед оплатою) Рекомендую: так - ти сам про це просив у Zhratva.
+
+
 
 
 
