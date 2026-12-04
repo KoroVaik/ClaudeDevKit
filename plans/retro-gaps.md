@@ -80,3 +80,4 @@ an Opus arbiter):
   already a notes line. So the reader runs on Opus (low reasoning), the cheapest with no record lost.
 - The reader first missed every finding a notes line held (it dropped them); now it marks them `| noted` and
   `message-finds` only counts them.
+- The Lead chose Opus for the reader on 2026-12-04 (the plan takes the cheapest model with no miss; the test showed Opus).
