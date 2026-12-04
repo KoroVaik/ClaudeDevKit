@@ -30,6 +30,11 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   Why: owner, 2026-11-29 (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo): «Абсолютно всі типи сесій
   повинні вміти писати іншим сесіям якщо це прошу я».
 - One kind per message. A message that needs two kinds (a result and a question) is sent as two.
+- No bare ack: a message whose whole text after the kind word is «ок», «прийняв», «зрозумів», «дякую» or the like
+  is not sent; the receiver needs nothing from it. The dev-kit hook `hooks/message-form.py` refuses a SendMessage to a
+  session (not to a subagent) that does not start with a kind word of the table, or is such an ack; the body stays
+  free text. Why: owner, 2026-12-04 (`plans/retro-gaps.md` of the plugin repo): sessions write to each other more
+  than needed; «Ок» to refusing a send with no kind word or a bare ack.
 - In an English project the same capital words are used: they are fixed markers, not chat text.
 - A message with no kind word (a session started before this rule) is read as before, by its text.
 - Not covered: the Pult watcher's event messages (`gone:`, `finished:`, the usage limit notice `ЛІМІТ:` and the

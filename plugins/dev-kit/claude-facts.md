@@ -170,12 +170,12 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 ## claude.ai and the Console
 
 ### The Anthropic API gives no credit balance
-- What happens: The Anthropic API gives no credit balance, so the Console pages (Billing, Cost) are the only place to read it.
-- Workaround: the weekly Console check by the owner, now as a reconciliation against the dev-kit API log.
+- What happens: No Anthropic API endpoint returns the prepaid credit balance. The Admin API has `cost_report` (daily spend in USD; needs an Admin key `sk-ant-admin`, not available to individual Console accounts) and `usage_report/messages` (token usage in 1m, 1h or 1d buckets). So the Console pages (Billing) are the only place to read the balance.
+- Workaround: `spend-kit-api balance` estimates the credit left from the last weekly Console read (credits.md) minus the logged spend since.
 - App: Console | Claude Code: unknown
-- Seen: 2026-11-21 | owner's statement, not re-seen | ClaudeDevKit, API spend log
+- Seen: 2026-12-04 | docs re-read (the API reference for `get-cost-report` and the usage and cost API guide, platform.claude.com/docs/en/api/admin-api/usage-cost/get-cost-report and /docs/en/api/usage-cost-api) | ClaudeDevKit, API spend log
 - Re-check: look for a balance in the API reference and the Console | owner-only
-- Status: doubtful
+- Status: checked (2026-12-04)
 
 ## Remote Control
 

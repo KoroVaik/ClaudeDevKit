@@ -23,5 +23,6 @@ Success criterion: each of the four fixes is applied in its home (or dropped wit
 - Fix 4 changed: the rm part is already covered by the 0.1.175 hook; the note (rules-kit notes, 2026-12-04) says the brief did not forbid shell edits, so design-screen's helper list now says every brief lists the allowed shell commands and no shell file edits. The sed ban stays only in coder.md and sandbox-builder.md (no copy). Not checked: the permission mode of the session that prompted.
 - Gallery: 7a47e24 cherry-picked; chevron entry updated to the count+chevron toggle decision.
 - Review (rule-reviewer): allow-list narrowed scope, wrong command name, stage 2 conflict, Why placement - all fixed.
-- Versions: dev-kit 0.1.176, web-kit 0.4.13, routine marks.
+- Versions: dev-kit 0.1.178, web-kit 0.4.13, routine marks.
 - Spend: ~1% of the weekly limit, estimate; API: 0 USD.
+- Tests: 1223 run; 2 failures (test_retro old statuses, test_spend retro-titled session) fail on main too, unrelated.

@@ -30,13 +30,6 @@ Why: owner, 2026-11-21: reuse of experience between projects; today each project
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
 
-## One central API credit balance check before paid calls (spend-kit)
-
-What: one spend-kit command that gives the current API credit balance (from the latest Console read plus the API spend log since then, marked with its age), and a rule that a session checks it before a paid run: over 10 USD it runs without asking; under 10 USD it asks its Lead; spend over 1 USD per task is always reported to the Lead.
-Why: owner, 2026-12-03 (Zhratva, «Discuss: Перевірка фото рецептів»): «має буть один централізований апі який видає остачу коштів, скажи це ліду, бо фігня якась з цими перепитуваннями». Today the balance is only in the weekly credits.md line (2026-11-29: 6.23 USD, a credit expiring 2026-12-05), and the spend log shows less than the Console. claude-facts.md says the Anthropic API gives no balance (status doubtful, not re-seen).
-Cheapest test: re-check the Anthropic API reference for a balance or usage/cost endpoint (Admin API usage and cost reports); if one exists, read the balance with it once.
-Verdict (2026-12-04): build it as one Manager (a new spend-kit command plus a rule); the Lead asks the owner to start it.
-
 ## Messages between sessions through a mailbox, not straight into the chat
 
 What: a session writes a non-urgent message into the receiver's mailbox file; the receiver reads its mailbox when it suits it (between its own steps, at the end of its planned work), in one go. Only an urgent message goes straight by SendMessage. The biggest gain is for Leads, whose chat fills up with messages from their sessions.

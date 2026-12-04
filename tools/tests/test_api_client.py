@@ -301,5 +301,45 @@ class ProjectNameTest(unittest.TestCase):
         self.assertNotEqual(name, ".git")
 
 
+
+class BalanceTest(unittest.TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.credits = self.dir / "credits.md"
+        self.credits.write_text(
+            "# Credits\n"
+            "- 2026-11-20 | balance $89.95 | API credit (Max): about $89.95 left of $100, expires 2026-12-05\n"
+            "- 2026-11-29 | balance $3.00 purchased, $6.23 promotional | API credit (Max): $6.23 left of $100, "
+            "expires 2026-12-05 | spent 30d $161.85 by A\n", encoding="utf-8")
+
+    def tearDown(self):
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def line(self, day, inp):
+        ts = datetime.datetime(2026, 11, day, 9, tzinfo=UTC)
+        return api_client.make_line("P", "A", "claude-sonnet-5-5", {"input_tokens": inp}, prices=PRICES, ts=ts)
+
+    def test_last_read_minus_spend_from_its_day(self):
+        lines = [self.line(28, 10**6), self.line(29, 10**6)]  # the day before the read is not counted
+        got = api_client.balance(datetime.datetime(2026, 12, 1, tzinfo=UTC), self.credits, lines, PRICES)
+        self.assertEqual((got["read_date"], got["age_days"]), ("2026-11-29", 2))
+        self.assertAlmostEqual(got["read_usd"], 9.23)
+        self.assertAlmostEqual(got["left_usd"], 9.23 - got["spent_since_usd"])
+        self.assertGreater(got["spent_since_usd"], 0)
+
+    def test_expired_credit_is_not_left(self):
+        got = api_client.balance(datetime.datetime(2026, 12, 6, tzinfo=UTC), self.credits, [], PRICES)
+        self.assertAlmostEqual(got["left_usd"], 3.00)
+
+    def test_min_exit_code_and_no_read(self):
+        with mock.patch.object(api_client, "credits_path", return_value=self.credits), \
+                mock.patch.object(api_client, "read_all_lines", return_value=([], 0)):
+            self.assertEqual(api_client.main(["balance", "--min", "1"], out=io.StringIO()), 0)
+            self.assertEqual(api_client.main(["balance", "--min", "100"], out=io.StringIO()), 3)
+        with mock.patch.object(api_client, "credits_path", return_value=self.dir / "none.md"), \
+                redirect_stderr(io.StringIO()):
+            self.assertEqual(api_client.main(["balance"], out=io.StringIO()), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -26,6 +26,13 @@ default one when it has no file, is reviewed by that project).
     rules-kit parts [--session ID] [--since DATE] [--limit N]
                                                   split the transcripts into parts and write a packet per part with a
                                                   sign for the part reader (see "Parts")
+    rules-kit messages [--project DIR] [--batch N]
+                                                  the batch files of the owner messages and the messages between
+                                                  sessions added since the last run, for `rules-kit:message-reader`;
+                                                  N: items per file (see "Messages")
+    rules-kit message-finds [--project DIR] --file ANSWERS
+                                                  the readers' finds as findings, records and part packets (see
+                                                  "Messages"); one line per packet
     rules-kit sets                                the sets found, their reviewers, and subscription files that fail
     rules-kit signals [--project DIR] [--days N]  the project's `weak code spot` and `spend sign` records (see Kinds),
                                                   N (default 3) the spend window; for the Pult watcher, every 3 days
@@ -127,7 +134,8 @@ The retro folder also holds `done.jsonl` (the done list) and `requests/` (revert
 Each retro project has `<retro folder>/<repo-folder-name>-<10 hex>/` (`folder_naming.folder_name`, the name of its
 state folder) with `state.json`: `root` (the main checkout), `last_review`, `retro_started`, `retro_branch`,
 `shown` (the `<set>/<file>` entries of `new/` the last `items` showed), and the keys of "Due" (`critical_announced`,
-`questions`, `report_offered`, `signals_run`) and of the records (`no_result_seen`, `signals_seen`). Written
+`questions`, `report_offered`, `signals_run`, `message_count`), of "Messages" (`messages_cursor`, `messages_at`,
+`messages_pending`, `messages_pending_at`, `message_finds_seen`) and of the records (`no_result_seen`, `signals_seen`). Written
 atomically (temp file and replace). The state folders of older versions also hold `new/`, `seen/` and `items/` of the
 time before sets: on the first run the retro copies them into the set folders (`migrate_items`: an item goes to the set
 of the files its `fix:` lines or text name, else to the project's own set; the old files stay where they are;
@@ -142,7 +150,8 @@ Run file: `<retro folder>/runs/<project folder name>.json`, written (atomically,
 "last_review": <ISO time or null>, "retro_branch": <branch the retro left for its lead to merge or null>, "retro_due":
 <true when the last review is REVIEW_HOURS old or missing and, in the sets the project reviews, RETRO_ENOUGH or more
 finding lines wait in `new/`, or a revert request waits, or an item is `reverted` (its second try waits), or a `fixed`
-item has sessions started since its fix and the last review that its check has not read: `retro_due`>}`. dev-kit's
+item has sessions started since its fix and the last review that its check has not read; or, with no REVIEW_HOURS
+wait, a messages detail of "Due": `retro_due`>}`. dev-kit's
 weekly docs session start reads it as a file (never an import) to wait for the retro and for the merge of its branch;
 whether the branch is merged it asks git itself. The other way, `start` and `due` read dev-kit's `<state root>/<project
 folder name>/docs.json` (`docs_started`, `docs_done`; env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`) as a file to
@@ -155,7 +164,15 @@ project; `--project`: only that one) it prints one line per reason (`--json`: a 
 "reason", "detail"}`), in this order:
 - `retro`: `retro_reasons` gives any (as `retro_due` above; detail e.g. `7 new records; check waits <set>/<key>`), no
   retro still runs (`retro_running`: `retro_started` younger than START_GUARD_HOURS and newer than `last_review`) and
-  no docs session may still run. The Lead then runs `rules-kit start`. RETRO_ENOUGH: see its comment;
+  no docs session may still run. The Lead then runs `rules-kit start`. RETRO_ENOUGH: see its comment. Two more
+  details come from the messages (owner, 2026-12-04, plans/retro-gaps.md: «100 нових повідомлень або три дні, що
+  раніше»), with no REVIEW_HOURS wait: `<N> new messages` when the owner messages plus the sends to named sessions
+  (as in "Messages") written since `last_review` reach DUE_MESSAGES, else `3 days since review` when `last_review` is
+  DUE_DAYS days old (or missing) and one or more such messages wait. Each `due` counts them incrementally into the
+  project state's `message_count` (`{transcript path: [byte offset, count, skipped]}`, `skipped`: a «Retro:» or
+  «Docs:» title stands in it, its count is left out; a transcript with no entry is counted from `last_review`, else
+  DUE_DAYS days back; when the project state stays locked, the count waits for the next `due`), so a `due` reads only
+  the new bytes; `done` sets every count to 0 and keeps the offsets;
 - `critical`: a critical line (`is_critical`: `| experiment alarm |`, `| move refusal |`, or a `| token spend |` /
   `| token waste |` line whose detail has spend-kit's `critical`; and every line of a file `add --critical` wrote,
   `add-...-critical.md`) waits in `new/` of a set the project reviews and its mark `<set>/<file>#<line>` is not in the
@@ -262,7 +279,10 @@ of its type; thresholds below):
 - `owner correction` (not for a subagent's file): the owner's messages that are a re-ask (`packets.reask`, the same
   check as the sign of `parts`; the first owner message of an `M:` or `Discuss:` session is its brief and left out;
   messages older than the previous scan are compared with, not counted), one line per window, detail `x<N>; L<line>:
-  <his words>; ...` (the first QUOTES_MAX, each cut to QUOTE_CHARS, `|` made `/`). Recorded only, never fixed;
+  <his words>; ...` (the first QUOTES_MAX, each cut to QUOTE_CHARS, `|` made `/`). Recorded only, never fixed. A
+  model's find in his messages comes as the same kind from `message-finds` (see "Messages");
+- `needless message` (from `message-finds` only, see "Messages"): a message to a named session that a model judged
+  needless; routed to the project's own set;
 and per retro project (the projects of the transcripts read; the full scan also every known retro project), from
 dev-kit's registry `<state root>/<project folder name>/sessions.json` (read as a file; state root as for `docs.json`):
 - `session without result`: a Manager (title `M:`, the old `C:` too) with status `stopped` that no record names as
@@ -336,7 +356,44 @@ is also appended, one `problem` line each, to the store's live file, with names 
 `<session or subagent file>|<kind>|<line>` (many calls: no line; a talk check adds its name), an owner correction
 `reask|<session>|<line>` (spend-kit gives the same message the same key), `script_candidate|<hash>`, `no_result|<mark>`,
 `<project>|<mark>` of `signals` (a spend sign adds what it is about), `<session or subagent file>|packet|<part start>`,
-`agent_report|<day>|<hash of the text>`. The lines of spend-kit are not written here: its own scan writes them.
+`agent_report|<day>|<hash of the text>`, a find of `message-finds` `<session>|message|<line>|<find kind, `_` for
+spaces>` (problem kind `owner_correction` or `needless_message`, detail the find kind). The lines of spend-kit are not
+written here: its own scan writes them.
+
+Messages (owner, 2026-12-04, plans/retro-gaps.md, «Owner's approval» 1-2: «важливіше нічого не пропустить»): a model
+reads every owner message and every message between sessions; this script only lays them out and records the finds.
+`rules-kit messages` reads the main transcripts of the project (no subagent files; «Retro:» and «Docs:» sessions left
+out, the old titles too) changed since `message_since` (the last reviewed `messages`, `messages_at`, else
+`last_review`, else DUE_DAYS days back): a transcript in `messages_cursor` (`{path: line count}`) from the line after
+its count, another one from the lines dated since that time (a line with no time is read). It collects each owner
+message (`parts.prompt_kind` "owner"; the first one of an `M:` or `Discuss:` session is its brief, left out) with the
+session's last text since his previous message (`reply before`, cut to REPLY_CHARS), and each SendMessage call to a
+named session (`to` no bare hex subagent id and no `uds:` pipe; a `message` that is no text is left out) with whether
+it failed (an error result or `"success": false`). Each item has the ref `<session title> (<id8>) L<line>` (`|` in a
+title made `/`; no title: `(<id8>) L<line>`). It writes `<retro folder>/messages/<project folder>-<YYYYMMDD-HHMMSS>/`
+(folders older than SEEN_DAYS deleted): `owner-<n>.md` (OWNER_BATCH items each, or `--batch`), the sessions in the time
+order of their first item, each `## Session <label>` with its items `### <ref>`, `time:`, `reply before:`, `owner:`,
+and at the end `## Notes of these days`: the lines of the owner's notes files (both) of the project dated on a day
+of the batch's items; `sends-<n>.md` (SENDS_BATCH items each, or `--batch`), the groups `## From <label> to <to>` in
+the time order of their first send, items `### <ref>`, `time:` (`| FAILED SEND`), `message:`; texts are on one line,
+cut to MESSAGE_CHARS. Each batch file starts with a 3-line header (what it holds). `counts.md`: owner messages per
+session, sends per kind word (`kind_word`) and per pair. It prints each batch path, `counts: <path>` and `messages: <N>
+owner in <S> session(s), <M> sends (<F> failed); batches: <a> owner, <b> sends`, and keeps the line counts of the
+transcripts it read as `messages_pending` (its start time as `messages_pending_at`); `done` moves them into
+`messages_cursor` and `messages_at`, so an aborted run reads the same lines again.
+`rules-kit message-finds --file ANSWERS` reads the readers' lines `<ref> | <find kind> | <why>` (a `- ` before it and
+backticks around a field are allowed; `none`, `<ref> | ok` and blank lines skipped; a find ending in `| noted`, which a
+notes line of the batch already holds, is only counted; any other line is malformed: counted on stderr). Find kinds: OWNER_FINDS make an `owner correction` finding, SEND_FINDS a `needless message`. The ref is
+resolved by its `(<id8>) L<line>` to the main transcript (of the project when several match) and its owner message
+or named send. A find is skipped when the transcript cannot be resolved, when its record key is in the project
+state's `message_finds_seen` (key -> day, kept SEEN_DAYS days) or twice in the file, and an owner find when the scan
+counts that message as a re-ask (`scan_reask_at`: the scan's own `owner correction` line and record have it). Each
+other find becomes the line `- <project folder> | <title> (<id8>) | <kind> | L<line>: <find kind>: <why>; owner:
+«<words>»` (a send: `to <to>: «<words>»`) `| part: <part>` in a new `new/messages-<date>-<HHMMSS>.md` of the project's
+own set, a problem record (see "Problem records") and, per part holding finds (`parts.body` of the part at work on
+the line), one part packet (`packets.write`, general sign = the finding kind, its evidence the finds) under
+`<retro folder>/packets/messages/` (older than SEEN_DAYS deleted), printed like the lines of `parts`, then `finds: <N>
+written, ...; packets: <P>`. The packets go to `rules-kit:part-reader` as the ones of `parts` do.
 
 Findings and item files are read as UTF-8 with a BOM allowed and bad bytes replaced. `notes.md` holds what only a
 session can see; sessions append one line per case (the owner's global `docs/process-mistakes.md`):
@@ -353,6 +410,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import time
@@ -474,6 +532,29 @@ PART_FINDINGS = ("repeated call", "failed calls", "hook refusal")  # the technic
 PACKETS_FOLDER = "packets"  # in the retro folder: the packets of `rules-kit parts`
 PACKETS_MAX = 20  # the packets one `parts` run writes at most (each costs one part reader); a re-ask packet is not counted
 REASK_SIGN = "owner correction"  # the general sign of an owner's re-ask (packets.GENERAL): its packets are always written
+NEEDLESS_KIND = "needless message"  # a message between sessions a model judged needless (`message-finds`)
+# The find kinds of `rules-kit:message-reader` (module doc, "Messages"): an owner kind becomes REASK_SIGN, a send kind
+# NEEDLESS_KIND.
+OWNER_FINDS = ("owner re-asks", "owner says wrong", "session re-asks", "session misread")
+SEND_FINDS = ("bare ack", "repeat", "same question again", "answer in files", "relay seen", "mechanical ping",
+              "question without answer")
+MESSAGES_FOLDER = "messages"  # in the retro folder: the batch folders of `rules-kit messages`
+MESSAGE_PACKETS = "messages"  # in the packets folder: the packets of `message-finds` (never over a `parts` packet)
+OWNER_BATCH = 12  # owner messages per batch file: a reader missed half the corrections at 40 (test 2026-12-04, plans/retro-gaps.md)
+SENDS_BATCH = 20  # sends per batch file: shorter items, so more of them
+REPLY_CHARS = 600  # the session's reply before an owner message is cut to this
+MESSAGE_CHARS = 1500  # an owner message or a sent message is cut to this
+MTIME_MARGIN_S = 120  # a transcript changed this little before the window still is read (clock and write delays)
+DUE_MESSAGES = 100  # new messages (owner's plus named sends) since the last review that make a retro due
+MESSAGE_COUNT = "message_count"  # project state: `{path: [byte offset, count, skipped]}` of the new messages (`due`)
+MESSAGES_CURSOR = "messages_cursor"  # project state: `{path: line count}` read by the last reviewed `messages`
+MESSAGES_AT = "messages_at"  # project state: when that `messages` ran
+MESSAGES_PENDING = "messages_pending"  # project state: the cursor of the last `messages`, moved by `done`
+MESSAGES_PENDING_AT = "messages_pending_at"
+MESSAGE_FINDS_SEEN = "message_finds_seen"  # project state: record key -> day of each `message-finds` find written
+NAMED_HEX = re.compile(r"^[0-9a-f]{8,}$", re.IGNORECASE)  # a subagent's id as a SendMessage `to`: not a named session
+KIND_WORD = re.compile(r"^[\W_]*([A-ZА-ЯІЇЄҐ'’]{2,}(?: [A-ZА-ЯІЇЄҐ'’]{2,})*)(?![\w'’])")  # `ПИТАННЯ`, `ВЛАСНИК ВІДПОВІВ`
+MESSAGE_REF = re.compile(r"\(([0-9a-f]{8})\) L(\d+)$", re.IGNORECASE)  # the end of a batch ref `<title> (<id8>) L<line>`
 QUOTES_MAX = 3  # the owner's messages an `owner correction` line quotes
 QUOTE_CHARS = 80  # each cut to this many characters
 NO_RESULT_KIND = "session without result"
@@ -2030,6 +2111,15 @@ def done(directory=None, out=None, branch=None):
             os.utime(target)  # the age counts from the review, not from the finding
             moved += 1
         state["last_review"] = now_utc().isoformat()
+        pending = state.pop(MESSAGES_PENDING, None)
+        pending_at = state.pop(MESSAGES_PENDING_AT, None)
+        if isinstance(pending, dict):  # the lines `messages` gave this run's readers are read
+            cursor = state.get(MESSAGES_CURSOR) if isinstance(state.get(MESSAGES_CURSOR), dict) else {}
+            cursor = {key: value for key, value in {**cursor, **pending}.items() if Path(key).is_file()}
+            state[MESSAGES_CURSOR] = cursor
+            state[MESSAGES_AT] = pending_at or state["last_review"]
+        state[MESSAGE_COUNT] = {key: [entry[0], 0] + entry[2:3] for key, entry in (state.get(MESSAGE_COUNT) or {}).items()
+                                if isinstance(entry, list) and len(entry) >= 2}
         if branch:
             state["retro_branch"] = branch
         else:
@@ -2063,10 +2153,16 @@ def retro_reasons(names, state, registry=None):
     REVIEW_HOURS old (or none) and, in the sets (`names`) the project reviews, RETRO_ENOUGH or more finding lines wait
     in `new/`, or a revert request waits, or a `reverted` item waits for its second try, or a `fixed` item has sessions
     started since its fix and the last review that its check has not read yet (`registry`: to place the fix in its
-    repository; without it that last case is skipped)."""
-    if not older(state, "last_review", REVIEW_HOURS):
-        return []
+    repository; without it that last case is skipped). The messages details (`<N> new messages`, `3 days since
+    review`, module doc "Due") need no REVIEW_HOURS wait."""
     found = []
+    messages = message_total(state)
+    if messages >= DUE_MESSAGES:
+        found.append(f"{messages} new messages")
+    elif messages and older(state, "last_review", DUE_DAYS * 24):
+        found.append(f"{DUE_DAYS} days since review")
+    if not older(state, "last_review", REVIEW_HOURS):
+        return found
     count = new_record_count(names)
     if count >= RETRO_ENOUGH:
         found.append(f"{count} new records")
@@ -2080,6 +2176,71 @@ def retro_reasons(names, state, registry=None):
                                                           projects_dir(), since):
             found.append(f"check waits {item.set}/{item.key}")
     return found
+
+
+def message_total(state):
+    """The new messages of the project state's MESSAGE_COUNT (the transcripts of skipped sessions left out)."""
+    total = 0
+    for entry in (state.get(MESSAGE_COUNT) or {}).values():
+        if isinstance(entry, list) and len(entry) >= 2 and isinstance(entry[1], int) and not (len(entry) > 2 and entry[2]):
+            total += entry[1]
+    return total
+
+
+def count_messages(raw_lines, since):
+    """`(count, skipped)` of raw transcript lines: the owner messages and the named sends dated at or after `since` (a
+    line with no time counts), and whether a «Retro:» or «Docs:» title stands among them."""
+    count, skipped, ids = 0, False, set()
+    for raw in raw_lines:
+        if b'"custom-title"' not in raw and b'"human"' not in raw and b'SendMessage' not in raw:
+            continue  # most lines are neither: not parsed
+        try:
+            entry = json.loads(raw)
+        except ValueError:
+            continue
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("type") == "custom-title":
+            skipped = skipped or str(entry.get("customTitle") or "").strip().startswith(SKIP_TITLES)
+            continue
+        stamp = parse_time(entry.get("timestamp") or "")
+        if stamp and stamp < since:
+            continue
+        if parts.prompt_kind(entry) == "owner":
+            count += 1
+        elif entry.get("type") == "assistant":
+            for block in (entry.get("message") or {}).get("content") or []:
+                if named_send(block) and block.get("id") not in ids:
+                    ids.add(block.get("id"))
+                    count += 1
+    return count, skipped
+
+
+def update_message_count(project, state, mapper):
+    """Add the messages written since the last `due` to the state's MESSAGE_COUNT (only the new bytes of each main
+    transcript of the project are read; a transcript with no entry from the last review, else DUE_DAYS days back)."""
+    since = parse_time(state.get("last_review") or "") or now_utc() - datetime.timedelta(days=DUE_DAYS)
+    counted = state.get(MESSAGE_COUNT) if isinstance(state.get(MESSAGE_COUNT), dict) else {}
+    paths = {str(path): path for path in project_transcripts(project, mapper, since.timestamp() - MTIME_MARGIN_S)}
+    for key in list(counted):
+        if key not in paths:
+            if Path(key).is_file():
+                paths[key] = Path(key)
+            else:
+                del counted[key]
+    for key, path in paths.items():
+        entry = counted.get(key)
+        offset, count, skipped = (entry + [False])[:3] if isinstance(entry, list) and len(entry) >= 2 else (0, 0, False)
+        try:
+            if path.stat().st_size < offset:
+                offset = 0  # rewritten: read again
+        except OSError:
+            continue
+        lines, offset = read_new_lines(path, offset)
+        found, skip = count_messages(lines, since)
+        counted[key] = [offset, count + found, bool(skipped or skip)]
+    state[MESSAGE_COUNT] = counted
+    return state
 
 
 def retro_due(names, state, registry=None):
@@ -2242,6 +2403,465 @@ def prune(folder, days):
         with contextlib.suppress(OSError):
             if old.is_file() and old.stat().st_mtime < limit:
                 old.unlink()
+
+
+def named_send(block):
+    """`(to, text)` of a SendMessage call to a named session (its `to` no subagent's hex id and no `uds:` pipe) whose
+    message is a text (a protocol object is left out); None for any other block."""
+    if not isinstance(block, dict) or block.get("type") != "tool_use" or block.get("name") != "SendMessage":
+        return None
+    tool_input = block.get("input")
+    if not isinstance(tool_input, dict):
+        return None
+    to, text = tool_input.get("to"), tool_input.get("message")
+    if not isinstance(to, str) or not isinstance(text, str) or not to.strip():
+        return None
+    to = to.strip()
+    return None if NAMED_HEX.match(to) or to.startswith("uds:") else (to, text)
+
+
+def one_line(text, limit):
+    """A text on one line, cut to `limit` characters."""
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= limit else text[:limit - 3] + "..."
+
+
+def kind_word(text):
+    """The kind word a message starts with (`ПИТАННЯ`, `ВЛАСНИК ВІДПОВІВ`), or `(no kind word)`."""
+    found = KIND_WORD.match(str(text or ""))
+    return found.group(1) if found else "(no kind word)"
+
+
+def complete_entries(path):
+    """`(entries, line count)` of the complete lines of a transcript (a line still being written waits)."""
+    try:
+        data = Path(path).read_bytes()
+    except OSError:
+        return [], 0
+    end = data.rfind(b"\n")
+    if end < 0:
+        return [], 0
+    lines = data[:end + 1].splitlines()
+    return parts.read_entries(lines), len(lines)
+
+
+def send_failed(block):
+    """Whether a SendMessage result failed: marked as an error, or its JSON text has `"success": false`."""
+    if block.get("is_error"):
+        return True
+    try:
+        data = json.loads(result_text(block))
+    except ValueError:
+        return False
+    return isinstance(data, dict) and data.get("success") is False
+
+
+def message_items(entries, title):
+    """`(owner, sends)` of one main transcript: each owner message `{"line", "time", "text", "before"}` (`before`: the
+    session's last text since his previous message, '' for none) and each named send `{"line", "time", "to", "text",
+    "failed"}`. The first owner message of an `M:` or `Discuss:` session is another session's brief: left out."""
+    owner, sends = [], []
+    reply = ""
+    brief = title.strip().startswith(talk.STARTED_BY_SESSION)
+    first = True
+    pending = {}  # tool_use id -> its send, for the result
+    for number, entry in entries:
+        kind = entry.get("type")
+        content = (entry.get("message") or {}).get("content")
+        if kind == "assistant" and isinstance(content, list):
+            for block in content:
+                if not isinstance(block, dict):
+                    continue
+                if block.get("type") == "text" and str(block.get("text") or "").strip():
+                    reply = str(block["text"])
+                found = named_send(block)
+                if found and not (block.get("id") and block.get("id") in pending):  # a block written twice counts once
+                    item = {"line": number, "time": entry.get("timestamp"), "to": found[0], "text": found[1],
+                            "failed": False}
+                    sends.append(item)
+                    pending[block.get("id") or f"line{number}"] = item
+        elif kind == "user":
+            if parts.prompt_kind(entry) == "owner":
+                if not (brief and first):
+                    owner.append({"line": number, "time": entry.get("timestamp"), "text": parts.text_of(content),
+                                  "before": reply})
+                first = False
+                reply = ""
+            elif isinstance(content, list):
+                for block in content:
+                    if isinstance(block, dict) and block.get("type") == "tool_result" and \
+                            block.get("tool_use_id") in pending and send_failed(block):
+                        pending[block["tool_use_id"]]["failed"] = True
+    return owner, sends
+
+
+def project_transcripts(project, mapper, floor=None):
+    """The main transcripts (no subagent files) of a retro project changed at or after `floor` (a POSIX time)."""
+    root = projects_dir()
+    found = []
+    for path in sorted(root.glob("*/*.jsonl")) if root.is_dir() else []:
+        try:
+            if floor is not None and path.stat().st_mtime < floor:
+                continue
+        except OSError:
+            continue
+        owner = mapper.project_of_transcript(path)
+        if owner and owner.folder == project.folder:
+            found.append(path)
+    return found
+
+
+def message_since(state):
+    """Where `messages` starts in a transcript it has no cursor for: the time of the last reviewed `messages`, else the
+    last review, else DUE_DAYS days back."""
+    return (parse_time(state.get(MESSAGES_AT) or "") or parse_time(state.get("last_review") or "")
+            or now_utc() - datetime.timedelta(days=DUE_DAYS))
+
+
+def session_ref_label(title, path):
+    """`<title> (<id8>)` of a main transcript, `(<id8>)` with no title; `|` made `/` so a reader's line splits."""
+    clean = " ".join(str(title or "").split()).replace("|", "/")
+    return f"{clean} ({Path(path).stem[:8]})" if clean else f"({Path(path).stem[:8]})"
+
+
+def note_lines(project, days):
+    """The lines of the owner's notes files (`notes.md` of the retro folder, then the old one) of the project dated on
+    one of `days` (YYYY-MM-DD), each once."""
+    found = []
+    for folder in (retro_dir(create=False), rules_dir.old_dir()):
+        if folder is None:
+            continue
+        try:
+            text = (Path(folder) / "notes.md").read_text(encoding="utf-8-sig", errors="replace")
+        except OSError:
+            continue
+        for line in text.splitlines():
+            fields = [field.strip() for field in line.strip().removeprefix("- ").split("|")]
+            if line.startswith("- ") and len(fields) >= 5 and fields[0] in days and \
+                    fields[1].lower() == project.name.lower() and line.strip() not in found:
+                found.append(line.strip())
+    return found
+
+
+def local_day(stamp):
+    found = parse_time(stamp or "")
+    return found.astimezone().date().isoformat() if found else None
+
+
+def chunks(items, size):
+    return [items[start:start + size] for start in range(0, len(items), size)] if items else []
+
+
+def owner_batch(project, number, total, chunk):
+    """The text of one owner batch file: `chunk` is `[(session label, item)]` in order (module doc, "Messages")."""
+    days = sorted({day for _, item in chunk for day in [local_day(item["time"])] if day})
+    span = f"{days[0]} - {days[-1]}" if days else "no dates"
+    lines = [f"# Owner messages, batch {number} of {total}: {project.name}, {span}",
+             "Each item: its ref, the session's last reply before it (cut), the owner's message; per session in time order.",
+             "The last section holds the process-mistake notes of these days: a find already noted there is not returned.",
+             ""]
+    heading = None
+    for label, item in chunk:
+        if label != heading:
+            lines += [f"## Session {label}", ""]
+            heading = label
+        lines += [f"### {label} L{item['line']}", f"time: {item['time'] or '?'}",
+                  "reply before: " + (one_line(item["before"], REPLY_CHARS) or "(none)"),
+                  "owner: " + (one_line(item["text"], MESSAGE_CHARS) or "(empty)"), ""]
+    notes = note_lines(project, set(days))
+    lines += ["## Notes of these days", ""] + (notes or ["(none)"])
+    return "\n".join(lines) + "\n"
+
+
+def sends_batch(project, number, total, chunk):
+    """The text of one sends batch file: `chunk` is `[(session label, item)]`, grouped by sender and receiver."""
+    days = sorted({day for _, item in chunk for day in [local_day(item["time"])] if day})
+    span = f"{days[0]} - {days[-1]}" if days else "no dates"
+    lines = [f"# Messages between sessions, batch {number} of {total}: {project.name}, {span}",
+             "Each item: its ref, its time, the message text (a failed send is marked); grouped by sender and receiver.",
+             "Groups and items in time order; counts per kind word and pair: counts.md beside this file.",
+             ""]
+    heading = None
+    for label, item in chunk:
+        if (label, item["to"]) != heading:
+            lines += [f"## From {label} to {item['to']}", ""]
+            heading = (label, item["to"])
+        lines += [f"### {label} L{item['line']}", f"time: {item['time'] or '?'}" + (" | FAILED SEND" if item["failed"] else ""),
+                  "message: " + (one_line(item["text"], MESSAGE_CHARS) or "(empty)"), ""]
+    return "\n".join(lines) + "\n"
+
+
+def counts_text(project, owner_by_session, sends):
+    """`counts.md`: owner messages per session, sends per kind word and per sender-receiver pair."""
+    kinds = Counter(kind_word(item["text"]) for _, item in sends)
+    pairs = Counter((label, item["to"]) for label, item in sends)
+    lines = [f"# Message counts: {project.name}", "",
+             f"Owner messages: {sum(owner_by_session.values())}; sends to named sessions: {len(sends)} "
+             f"({sum(item['failed'] for _, item in sends)} failed).", "", "## Owner messages per session", "",
+             "| Session | Messages |", "|---|---|"]
+    lines += [f"| {label} | {count} |" for label, count in owner_by_session.most_common()] or ["| (none) | 0 |"]
+    lines += ["", "## Sends per kind word", "", "| Kind word | Sends |", "|---|---|"]
+    lines += [f"| {kind} | {count} |" for kind, count in kinds.most_common()] or ["| (none) | 0 |"]
+    lines += ["", "## Sends per pair", "", "| From | To | Sends |", "|---|---|---|"]
+    lines += [f"| {label} | {to} | {count} |" for (label, to), count in pairs.most_common()] or ["| (none) | - | 0 |"]
+    return "\n".join(lines) + "\n"
+
+
+def messages_command(directory=None, batch=None, out=None):
+    """`rules-kit messages`: write the batch files of the owner messages and the named sends added since the cursor
+    (module doc, "Messages"), print their paths and a count line, keep the new cursor as `messages_pending`."""
+    out = out or sys.stdout
+    if batch is not None and batch <= 0:
+        print("--batch needs a number above 0", file=sys.stderr)
+        return 2
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    folder = project_folder(project)
+    state = load_project(folder)
+    cursor = state.get(MESSAGES_CURSOR) if isinstance(state.get(MESSAGES_CURSOR), dict) else {}
+    since = message_since(state)
+    started = now_utc()
+    pending = {}
+    owner_items, send_items = [], []  # (first time of the session or pair, session label, item)
+    owner_by_session = Counter()
+    for path in project_transcripts(project, Mapper(), since.timestamp() - MTIME_MARGIN_S):
+        entries, count = complete_entries(path)
+        pending[str(path)] = count
+        title = parts.title_of(entries).strip()
+        if title.startswith(SKIP_TITLES):
+            continue
+        start = cursor.get(str(path))
+
+        def fresh(item):
+            if isinstance(start, int):
+                return item["line"] > start
+            stamp = parse_time(item["time"] or "")
+            return stamp is None or stamp >= since  # a line with no time is read: nothing is missed
+
+        owner, sends = message_items(entries, title)
+        label = session_ref_label(title, path)
+        owner = [item for item in owner if fresh(item)]
+        sends = [item for item in sends if fresh(item)]
+        owner_by_session[label] += len(owner)
+        if not owner_by_session[label]:
+            del owner_by_session[label]
+        owner_items += [(owner[0]["time"] or "", label, item) for item in owner]
+        groups = defaultdict(list)
+        for item in sends:
+            groups[item["to"]].append(item)
+        for items_of_pair in groups.values():
+            send_items += [(items_of_pair[0]["time"] or "", label, item) for item in items_of_pair]
+    owner_items.sort(key=lambda row: (row[0], row[1], row[2]["line"]))
+    send_items.sort(key=lambda row: (row[0], row[1], row[2]["to"], row[2]["line"]))
+    owner_rows = [(label, item) for _, label, item in owner_items]
+    send_rows = [(label, item) for _, label, item in send_items]
+    base = retro_dir() / MESSAGES_FOLDER
+    prune_folders(base, SEEN_DAYS)
+    batch_dir = base / f"{project.folder}-{datetime.datetime.now():%Y%m%d-%H%M%S}"
+    while batch_dir.exists():
+        batch_dir = batch_dir.with_name(batch_dir.name + "-" + secrets.token_hex(2))
+    batch_dir.mkdir(parents=True)
+    written = []
+    owner_chunks = chunks(owner_rows, batch or OWNER_BATCH)
+    for number, chunk in enumerate(owner_chunks, 1):
+        path = batch_dir / f"owner-{number}.md"
+        path.write_text(owner_batch(project, number, len(owner_chunks), chunk), encoding="utf-8")
+        written.append(path)
+    send_chunks = chunks(send_rows, batch or SENDS_BATCH)
+    for number, chunk in enumerate(send_chunks, 1):
+        path = batch_dir / f"sends-{number}.md"
+        path.write_text(sends_batch(project, number, len(send_chunks), chunk), encoding="utf-8")
+        written.append(path)
+    counts = batch_dir / "counts.md"
+    counts.write_text(counts_text(project, owner_by_session, send_rows), encoding="utf-8")
+    with project_lock(folder) as held:
+        if not held:
+            return state_busy()
+        state = load_project(folder)
+        state[MESSAGES_PENDING] = pending
+        state[MESSAGES_PENDING_AT] = started.isoformat()
+        save_project(folder, state)
+    for path in written:
+        print(path, file=out)
+    print(f"counts: {counts}", file=out)
+    print(f"messages: {len(owner_rows)} owner in {len(owner_by_session)} session(s), {len(send_rows)} sends "
+          f"({sum(item['failed'] for _, item in send_rows)} failed); batches: {len(owner_chunks)} owner, "
+          f"{len(send_chunks)} sends", file=out)
+    return 0
+
+
+def prune_folders(folder, days):
+    """Delete the subfolders of a folder last changed more than `days` days ago."""
+    limit = time.time() - days * 86400
+    for old in folder.iterdir() if folder.is_dir() else []:
+        with contextlib.suppress(OSError):
+            if old.is_dir() and old.stat().st_mtime < limit:
+                shutil.rmtree(old, ignore_errors=True)
+
+
+def parse_finds(text):
+    """`([(ref, find kind, why)], malformed count, noted count)` of a reader's answer lines `<ref> | <find kind> |
+    <why>[ | noted]`; `none`, `<ref> | ok` and blank lines are skipped, a find ending in `| noted` (a notes line of the
+    batch already holds it) is counted, not returned; a line with no ref, an unknown kind or no why counts as
+    malformed."""
+    found, malformed, noted = [], 0, 0
+    for raw in text.splitlines():
+        line = raw.strip().removeprefix("- ").strip()
+        if not line or line.strip("`*. ").lower() == "none":
+            continue
+        fields = [field.strip().strip("`").strip() for field in line.split(" | ", 2)]
+        if len(fields) == 2 and fields[1].lower() == "ok" and MESSAGE_REF.search(fields[0]):
+            continue
+        if len(fields) == 3 and fields[2].lower().endswith("| noted") and fields[1].lower() in OWNER_FINDS + SEND_FINDS:
+            noted += 1
+            continue
+        if len(fields) < 3 or not fields[2] or fields[1].lower() not in OWNER_FINDS + SEND_FINDS \
+                or not MESSAGE_REF.search(fields[0]):
+            malformed += 1
+            continue
+        found.append((fields[0], fields[1].lower(), fields[2]))
+    return found, malformed, noted
+
+
+def find_transcript(id8, project, mapper):
+    """The main transcript whose id starts with `id8`, of the project when several match; None for none."""
+    root = projects_dir()
+    found = sorted(root.glob(f"*/{id8.lower()}*.jsonl")) if root.is_dir() else []
+    own = [path for path in found if getattr(mapper.project_of_transcript(path), "folder", None) == project.folder]
+    return (own or found or [None])[0]
+
+
+def scan_reask_at(entries, title, line):
+    """Whether the scan counts the owner message at `line` as a re-ask (`corrections`: the same check and brief)."""
+    skip_first = title.strip().startswith(talk.STARTED_BY_SESSION)
+    owner = [(number, talk.cleaned(parts.text_of((entry.get("message") or {}).get("content"))))
+             for number, entry in entries if parts.prompt_kind(entry) == "owner"]
+    before = []
+    for number, clean in owner:
+        if skip_first and number == owner[0][0]:
+            continue
+        if number == line:
+            return packets.reask(clean, before[-packets.REPEAT_LOOKBACK:]) is not None
+        before.append(clean)
+    return False
+
+
+def message_at(entry):
+    """`(text, to)` of the owner message or the first named send on a transcript line; ('', None) for neither."""
+    if parts.prompt_kind(entry) == "owner":
+        return parts.text_of((entry.get("message") or {}).get("content")), None
+    content = (entry.get("message") or {}).get("content")
+    for block in content if isinstance(content, list) else []:
+        found = named_send(block)
+        if found:
+            return found[1], found[0]
+    return "", None
+
+
+def message_finds_command(directory=None, answers=None, out=None):
+    """`rules-kit message-finds`: each find of the readers' answers becomes a finding line in `new/` of the project's
+    own set, a problem record and a part packet (module doc, "Messages"); prints the packet lines."""
+    out = out or sys.stdout
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    try:
+        text = Path(answers).read_text(encoding="utf-8-sig", errors="replace")
+    except (OSError, TypeError):
+        print(f"no answers file at {answers}", file=sys.stderr)
+        return 2
+    finds, malformed, noted = parse_finds(text)
+    registry = prepare(roots=[project.root], out=sys.stderr)
+    own = project_set_name(registry, project)
+    folder = project_folder(project)
+    seen = load_project(folder).get(MESSAGE_FINDS_SEEN)
+    seen = dict(seen) if isinstance(seen, dict) else {}
+    mapper = Mapper()
+    hooks = parts.HookIndex()
+    files = {}  # path -> (entries by line, entries, parts, title)
+    groups = {}  # (path, part start) -> [Marks, path, label, entries, {sign: [evidence]}]
+    lines, keys = [], {}
+    counts = Counter()
+    day = today()
+    for ref, find, why in finds:
+        id8, number = MESSAGE_REF.search(ref).groups()
+        number = int(number)
+        path = find_transcript(id8, project, mapper)
+        if path is None:
+            counts["unresolved"] += 1
+            continue
+        if path not in files:
+            entries = parts.read_file(path)
+            files[path] = (dict(entries), entries, parts.split(entries, "session", "", hooks),
+                           parts.title_of(entries).strip())
+        by_line, entries, found, title = files[path]
+        message, to = message_at(by_line.get(number) or {})
+        if not message and to is None:
+            counts["unresolved"] += 1
+            continue
+        owner_find = find in OWNER_FINDS
+        key = f"{path.stem}|message|{number}|{find.replace(' ', '_')}"
+        if key in seen or key in keys:
+            counts["already written"] += 1
+            continue
+        if owner_find and scan_reask_at(entries, title, number):
+            counts["already a scan re-ask"] += 1
+            continue
+        kind = REASK_SIGN if owner_find else NEEDLESS_KIND
+        label = session_ref_label(title, path)
+        words = one_line(message, QUOTE_CHARS).replace("|", "/")
+        said = f"owner: «{words}»" if to is None else f"to {to.replace('|', '/')}: «{words}»"
+        at = parts.innermost(found, number)
+        part = parts.body(at) if at is not None else (found[0] if found else None)
+        detail = f"L{number}: {find}: {one_line(why, DETAIL_CHARS).replace('|', '/')}; {said}"
+        lines.append(f"- {path.parent.name} | {label} | {kind} | {detail}"
+                     + (f" | part: {part.label()}" if part is not None else ""))
+        keys[key] = (kind, mapper.name_of_transcript(path), path.stem, by_line.get(number, {}).get("timestamp"), find)
+        counts["written"] += 1
+        if part is None:
+            continue
+        group = groups.get((path, part.start))
+        if group is None:
+            group = groups[(path, part.start)] = [packets.Marks(part), path, label, entries, defaultdict(list)]
+        marks = group[0]
+        marks.lines.add(number)
+        marks.evidence.append(message)
+        group[4][kind].append((f"L{number} {find}: {why} («{words}»)", packets.pattern_of(message)))
+    if lines:
+        stamp = datetime.datetime.now()
+        path = write_new(own, f"messages-{stamp.date().isoformat()}-{stamp.strftime('%H%M%S')}.md", lines)
+        print(f"added {len(lines)} finding(s) to {path}", file=out)
+    for key, (kind, name, session, stamp, find) in keys.items():
+        record_events.problem(kind.replace(" ", "_"), key, RECORD_SOURCE, ts=stamp, project=name, session=session,
+                              detail=find)
+    packet_folder = retro_dir() / PACKETS_FOLDER / MESSAGE_PACKETS
+    prune(packet_folder, SEEN_DAYS)
+    for marks, path, label, entries, signs in groups.values():
+        for sign, evidence in signs.items():
+            marks.general[sign] = ("process", evidence[0][1], "; ".join(text for text, _ in evidence))
+        packet, data = packets.write(packet_folder, path, label, entries, marks, registry, own)
+        first = min(marks.lines)
+        stamp = next((entry.get("timestamp") for number, entry in entries if number >= first and entry.get("timestamp")),
+                     None)
+        record_packet(data, mapper.name_of_transcript(path), path.stem, "", marks.part.start, stamp, list(signs))
+        print(f"{packet} | {label} | {marks.part.label()} lines {marks.part.start}-{marks.part.end} | "
+              f"signs: {', '.join(signs)} | sets: {', '.join(data['candidates'])}", file=out)
+    if keys:
+        with project_lock(folder) as held:
+            if held:  # else a second run of the same answers may write them again: a repeat, never a loss
+                data = load_project(folder)
+                limit = (datetime.date.today() - datetime.timedelta(days=SEEN_DAYS)).isoformat()
+                kept = {key: when for key, when in (data.get(MESSAGE_FINDS_SEEN) or {}).items()
+                        if isinstance(when, str) and when >= limit}
+                data[MESSAGE_FINDS_SEEN] = {**kept, **{key: day for key in keys}}
+                save_project(folder, data)
+    print(f"finds: {counts['written']} written, {counts['already a scan re-ask']} already a scan re-ask, "
+          f"{counts['already written']} already written, {counts['unresolved']} unresolved, {noted} already a notes line; packets: {len(groups)}",
+          file=out)
+    if malformed:
+        print(f"{malformed} malformed line(s) skipped (want `<ref> | <find kind> | <why>`)", file=sys.stderr)
+    return 0
 
 
 def item_or_error(key, set_name):
@@ -2787,8 +3407,13 @@ def due_command(directory=None, as_json=False, mark=None, run_signals=False, out
     if mark:
         return mark_due(projects[0][0], projects[0][1], registry, mark, out)
     rows = []
+    mapper = Mapper()
     for project, folder in projects:
-        reasons = due_reasons(project, folder, load_project(folder), registry)
+        with project_lock(folder) as held:
+            state = update_message_count(project, load_project(folder), mapper)
+            if held:  # else the count waits for the next `due` (it reads the same bytes again)
+                save_project(folder, state)
+        reasons = due_reasons(project, folder, state, registry)
         if run_signals and any(reason == "signals" for reason, _ in reasons):
             with contextlib.redirect_stdout(sys.stderr):
                 code = signals_command(str(project.root), out=sys.stderr)
@@ -2850,6 +3475,12 @@ def main(argv=None):
     command.add_argument("--since", help="a date YYYY-MM-DD (default: yesterday)")
     command.add_argument("--limit", type=int, default=PACKETS_MAX)
     sub.add_parser("sets")
+    command = sub.add_parser("messages")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--batch", type=int, help=f"items per batch file (default {OWNER_BATCH} owner, {SENDS_BATCH} sends)")
+    command = sub.add_parser("message-finds")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--file", required=True, dest="answers", help="the message readers' answer lines")
     command = sub.add_parser("signals")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--days", type=float, default=SIGNALS_DAYS, help="the spend window in days")
@@ -2930,6 +3561,10 @@ def main(argv=None):
         return parts_command(args.session, args.since, args.limit)
     if args.command == "sets":
         return list_sets()
+    if args.command == "messages":
+        return messages_command(args.project, args.batch)
+    if args.command == "message-finds":
+        return message_finds_command(args.project, args.answers)
     if args.command == "signals":
         return signals_command(args.project, args.days)
     return done(args.project, branch=args.branch)
