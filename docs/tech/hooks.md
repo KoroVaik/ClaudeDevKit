@@ -29,6 +29,15 @@ reads the rows of the profile's `## long commands` section. It cuts heredoc bodi
 reader, so text in a file body or a commit message is not a command. Any error lets the command run. The rule the
 user sees: [Run long commands in the background](../features/run-long-commands-in-the-background.md).
 
+## Message form (dev-kit, PreToolUse on the `SendMessage` tool)
+
+`plugins/dev-kit/hooks/message-form.py` runs before each SendMessage and denies one to a session (a `to` that is
+not a bare hex subagent id and not a `uds:` pipe) whose text does not start with a kind word of the table in
+`plugins/dev-kit/messages.md`, or whose whole text after the kind word is a bare ack (`ACKS` in the hook). The kinds
+are read from that table, so a new kind needs no hook change. A message that is not text (a protocol object) passes.
+It reads stdin as UTF-8 (Cyrillic otherwise arrives garbled on Windows). Any error lets the send go. The rule the
+user sees: [Fix agent problems in the retro](../features/fix-agent-problems-in-the-retro.md).
+
 ## Owner session note (dev-kit, UserPromptSubmit)
 
 `plugins/dev-kit/hooks/owner-session-note.py` runs at each of the owner's messages and checks whether the

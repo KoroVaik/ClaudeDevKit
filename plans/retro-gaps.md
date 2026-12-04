@@ -35,3 +35,48 @@ Builder details settled by the session after the closing check:
 - Model choice in points 1-2: the cheapest model that finds every owner correction in a hand-marked batch of one past week of one project (no miss), the owner's rule being that a miss is worse.
 
 Out of this plan: messages through a mailbox file in place of a direct send is a separate backlog entry («Messages between sessions through a mailbox, not straight into the chat»).
+
+## Build (M: retro-gaps-build, 2026-12-04)
+
+Spend: see the last line of this section.
+
+Design:
+- Point 4: dev-kit hook `plugins/dev-kit/hooks/message-form.py` on matcher `SendMessage` (kinds read from the table of
+  `messages.md`), test `tools/tests/test_message_form.py`, rule line in `messages.md`. Done.
+- Points 1-2, script: new command `rules-kit messages --project DIR [--batch N]` (retro.py). It reads, for the
+  project's main transcripts (no subagent files, no «Retro:»/«Docs:» sessions), the lines added since the project's
+  message cursor (`messages_cursor` in the project state: `{path: line count}`; a path with no cursor starts at
+  `last_review`, else 3 days back by line timestamp). It collects owner messages (`parts.prompt_kind` "owner", each with
+  the session's last assistant text before it, cut to about 600 characters) and SendMessage calls to a named session (`to`
+  not a bare hex id or `uds:`; the `message` text and whether the send failed). It writes batch files under
+  `<retro folder>/messages/<project folder>-<YYYYMMDD-HHMMSS>/`: `owner-<n>.md` (owner messages grouped by session in
+  time order, each with a ref `<title (id8)> L<line>`, plus the session's notes.md lines of those days) and `sends-<n>.md`
+  (sends grouped by sender session and `to`, time order, ref per send), and a `counts.md` (sends per kind word and per
+  pair, owner messages per session). It prints the batch paths and a one-line count summary, and stores the new cursor
+  as `messages_pending` in the project state; `done` moves it into `messages_cursor` (an aborted run reads the same
+  lines again).
+- Points 1-2, model: new agent `rules-kit:message-reader` reads one batch file; returns lines
+  `<ref> | <find kind> | <why>` or `none`. Owner find kinds: `owner re-asks`, `owner says wrong`, `session re-asks`,
+  `session misread`; send find kinds: `bare ack`, `repeat`, `same question again`, `answer in files`, `relay seen`,
+  `mechanical ping`, `question without answer`. A find already in the batch's notes lines is not returned.
+- Points 1-2, records: new command `rules-kit message-finds --project DIR --file ANSWERS` reads the readers' lines,
+  writes each find as a finding line (`owner correction` for owner kinds, new kind `needless message` for send kinds)
+  into `new/` of the project's own set, a problem record for it, and a part packet (the part of that transcript that
+  holds the ref's line, general sign = the find) for `rules-kit:part-reader`; prints the packet paths. From there the
+  retro goes the existing way.
+- Point 3: `retro_reasons` gets two details: `<N> new messages` when the owner messages plus named sends since
+  `last_review` reach DUE_MESSAGES (100), and `3 days since review` when `last_review` is DUE_DAYS old and at least one
+  new message waits; the REVIEW_HOURS gate stays for the other details. The count is kept incrementally in the project
+  state (`message_count`: `{path: [byte offset, count]}`, reset by `done`), so `due` every 15 minutes reads only new bytes.
+- Retro skill step 1 runs `messages`, one reader per batch, `message-finds`, then `parts` as before; the closing
+  `ГОТОВО` result line carries the count summary.
+
+Model test (2026-12-04, one week of ClaudeDevKit, 179 owner messages; reference: an Opus labeller, disputes settled by
+an Opus arbiter):
+- Batches of 40: Haiku and Sonnet each missed about half of the reference, blatant ones included; at 12 per batch
+  Sonnet caught them on a hand-cut sample. So `OWNER_BATCH` = 12, `SENDS_BATCH` = 20, and the reader answers every item.
+- At 12: Haiku still said `ok` to «які ще збори що за херню ти пишеш!??!» (fails). Sonnet and Opus left 11 reference
+  items each; the arbiter found 2 of them real corrections. Sonnet missed both (one not in the notes); Opus missed one,
+  already a notes line. So the reader runs on Opus (low reasoning), the cheapest with no record lost.
+- The reader first missed every finding a notes line held (it dropped them); now it marks them `| noted` and
+  `message-finds` only counts them.
