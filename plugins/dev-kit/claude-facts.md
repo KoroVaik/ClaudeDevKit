@@ -292,7 +292,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A background session in a folder never opened with `claude` stops with "Workspace not trusted".
 - Workaround: the owner runs `claude` once in that folder and accepts the prompt.
 - App: background sessions | Claude Code: unknown
-- Seen: date not stated | error text | project-lead skill
+- Seen: date not stated | error text | project-lead skill; 2026-12-04 | refusal of a test folder under `~/.claude/jobs` as a session folder | ClaudeDevKit, plan mailbox
 - Re-check: `claude --bg` in a fresh folder | owner-only
 - Status: checked
 
@@ -452,6 +452,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 - History: 2026-11-16, live test with a throwaway session: only "No agent named ... is reachable" was seen. On 2026-11-23 the second text appeared over Remote Control.
 
+### A message to a busy session is absorbed into its running turn at the next tool-result boundary
+- What happens: Three messages sent by one-shot `claude -p` (`SendMessage`) to a busy background haiku session were taken into its running turn at its next tool-result boundary; no next turn followed. In the transcript each message is first a `queue-operation` enqueue, then removed with reason `absorbed_mid_turn`, then recorded as `type: "attachment"`, `attachment.type: "queued_command"`, `isMeta: true`, `commandMode: "prompt"`, `origin: {"kind":"peer","from":"uds:...","name":...,"fromMode":"bypass","body":...,"verifiedLocal":true}`, with no `turnOrigin`. The model sees a system reminder "Another Claude session sent a message while you were working". Not tested: an idle receiver (it presumably starts a turn).
+- Workaround: none needed; a message to a busy session is not lost and needs no second turn.
+- App: `SendMessage` tool, background sessions, headless `claude -p` | Claude Code: unknown
+- Seen: 2026-12-04 | live test, transcript lines | ClaudeDevKit, plan mailbox (write-up `merge-test.md` in the job's tmp folder)
+- Re-check: busy throwaway haiku session, send 2-3 messages with `claude -p`, read the transcript for `absorbed_mid_turn` | owner-only
+- Status: checked
+
 ### `SendMessage` needs the exact session name; a near name fails with "Did you mean"
 - What happens: `SendMessage` to a name that is not exactly a listed session name fails with "No agent named 'Discuss: <name>' is reachable. Use ListAgents to see everyone you can message." (several sessions). When a close name exists the error adds a hint: addressed as 'P: Prishch' it said "Did you mean: L: Prishch?"; addressed as 'M: <name> [c2d636]' (a name with a short-id suffix) it said "Did you mean: M: <name>?". So the old role letter and a `[ref]` suffix are not part of the name. Whether a «Discuss:» name was missing because the session was stopped or because the name differs was not told by the error.
 - Workaround: take the exact name from `ListAgents` (or `claude agents --json`) before sending; send to the hinted name.
@@ -529,7 +537,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 ## Headless claude -p
 
 ### A one-shot `claude -p` delivers a message into a running session
-- What happens: `claude -p --no-session-persistence --model haiku --safe-mode ... --tools SendMessage` delivers a message into a running session in 1-3 s, costs about 0.0008 USD (about 0.016 USD with plugins loaded), needs no approval, delivers to a busy target, and answers `failed: ...` with exit 0 when the target is missing.
+- What happens: `claude -p --no-session-persistence --model haiku --safe-mode ... --tools SendMessage` delivers a message into a running session in 1-3 s, costs about 0.0008 USD (about 0.016 USD with plugins loaded), needs no approval, delivers to a busy target (absorbed into its running turn, see "A message to a busy session is absorbed..."), and answers `failed: ...` with exit 0 when the target is missing.
 - Workaround: none needed; `Send-Wake` of the Pult watcher uses it (prompt on stdin, `--output-format json`, the `result` says sent or failed).
 - App: headless `claude -p` | Claude Code: unknown
 - Seen: 2026-11-20 | measured in the watcher design test | ClaudeDevKit, `docs/findings/idle-wake-cost.md`
