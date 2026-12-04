@@ -76,5 +76,6 @@
   "0.1.177": {"kind": "routine", "date": "2026-12-04", "reason": "before a paid API run a session checks spend-kit-api balance; under 10 USD it asks its Lead"},
   "0.1.178": {"kind": "routine", "date": "2026-12-04", "reason": "a design review session draws new-structure mockups itself and loads web-kit:design-screen; the Manager builds approved mockups only"},
   "0.1.179": {"kind": "routine", "date": "2026-12-04", "reason": "the word-cap check no longer holds the turn open; its note comes once with the next owner message"},
-  "0.1.180": {"kind": "routine", "date": "2026-12-04", "reason": "a ЧЕКАЮ sent while the session's own background run goes on is refused"}
+  "0.1.180": {"kind": "routine", "date": "2026-12-04", "reason": "a ЧЕКАЮ sent while the session's own background run goes on is refused"},
+  "0.1.181": {"kind": "routine", "date": "2026-12-04", "reason": "the Lead's restart warning says «КАСТОМНИЙ КОМПАКТ», the owner's word"}
 }
