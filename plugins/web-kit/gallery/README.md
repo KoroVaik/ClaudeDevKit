@@ -40,12 +40,19 @@ One file per entry: `<slug>.json`, the slug in lowercase words joined by hyphens
 
 ### Inline messages and warnings
 - [photo-warning-bulky-framed-block](photo-warning-bulky-framed-block.json) - rejected: an always-open framed yellow block with chip, reason and hint under a photo.
+- [hint-icon-says-nothing](hint-icon-says-nothing.json) - rejected: a pointing-finger icon over two photos as the hint "tap to choose".
+- [hint-text-once-replaces-icon](hint-text-once-replaces-icon.json) - approved: a one-time plain text line that says the action in words.
 
 ### Status chips and tags
 - [photo-warning-chip-grows-open](photo-warning-chip-grows-open.json) - approved: a small warning chip whose details open inside its own yellow frame.
 
 ### Disclosure / show more
 - [photo-warning-details-apart-from-chip](photo-warning-details-apart-from-chip.json) - rejected: open details drawn as a separate grey line under the chip.
+- [chevron-over-short-list](chevron-over-short-list.json) - rejected: a collapsible row with a chevron over a list of two items.
 
 ### Cards
 - [dispute-two-sides-cards](dispute-two-sides-cards.json) - approved: two equal open cards, one per side of a dispute, each with evidence and its own button.
+
+### Buttons and actions
+- [text-button-unclear-meaning](text-button-unclear-meaning.json) - rejected: a text button «Повернути» at the end of each list row, unclear what it returns.
+- [list-removed-by-cross-icon](list-removed-by-cross-icon.json) - approved: a × icon with an accessible name that removes the row.

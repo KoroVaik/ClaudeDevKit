@@ -1,0 +1,16 @@
+{
+  "verdict": "rejected",
+  "component": "Inline messages and warnings",
+  "projectKind": "recipe app, phone",
+  "date": "2026-12-04",
+  "why": "«Прибери взагалі цей палець, іконка взагалі нічого не пояснює.»",
+  "context": "A screen with a pair of item photos to choose from. A pointing-finger icon over the two photos was meant as the hint \"tap to choose\", but an icon alone does not say what to do or how. The approved look is a one-time text hint on the screen (not shown here, it is a plain line of text above the photos). The photos always come as a pair with a short name each; the names vary from one word to a long phrase.",
+  "frame": "phone",
+  "blocks": [
+    { "type": "name", "text": "Pick one" },
+    { "type": "photo", "label": "photo A", "badge": "👆" },
+    { "type": "name", "text": "Item A" },
+    { "type": "photo", "label": "photo B", "badge": "👆" },
+    { "type": "name", "text": "A longer item name with a side and a serving note" }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "verdict": "rejected",
+  "component": "Buttons and actions",
+  "projectKind": "recipe app, phone",
+  "date": "2026-12-04",
+  "why": "«Куда повернути і що?» and then «То може іконку хрестика додать типу прибрати?»",
+  "context": "A \"suggested less often\" list of products, one row per product, from one row to many. Each row ended with a text button «Повернути», meant as \"remove this product from the list\", but the word does not say what returns or where. A × icon (44 px tap area, accessible name «Прибрати <name>») replaced it. Names run from one word to a long phrase.",
+  "frame": "phone",
+  "blocks": [
+    { "type": "name", "text": "Suggested less often" },
+    {
+      "type": "list",
+      "rows": [
+        { "cells": [{ "text": "Product A", "sub": "less often" }], "action": { "text": "Повернути" } },
+        { "cells": [{ "text": "Product B with a long name and a note", "sub": "less often" }], "action": { "text": "Повернути" } }
+      ]
+    }
+  ]
+}
