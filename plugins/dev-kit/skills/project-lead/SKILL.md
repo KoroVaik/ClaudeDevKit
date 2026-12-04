@@ -412,8 +412,8 @@ decides alone»). An item enters the queue only when:
 - it is the start of a medium or large follow-up of an agreed feature, of a large defect, of an item whose size is in
   doubt or of one that needs the owner's hands (a proposal: "The Lead's own
   questions include its proposals");
-- API spend through `spend-kit-api` would pass 1 USD in total per task (smaller spend and subscription use are
-  never asked). The Manager's spend line and its ask to the Lead are in the first prompt of "Start a Manager".
+- API spend through `spend-kit-api` would pass 1 USD in total per task, or a paid run finds under 10 USD of API
+  credit left (`dev-kit:manager`, "Claude API calls"); smaller spend and subscription use are never asked. The Manager's spend line and its ask to the Lead are in the first prompt of "Start a Manager".
 
 A Manager's ask for hand data work by the owner (labelling, spot-checking rows, a data dispute) never enters
 the queue: the Lead sends it back to the Manager to do with agents (`dev-kit:manager`, "Less of the owner's involvement
@@ -429,7 +429,7 @@ its own subsection «Питання від ретро» of PROGRESS.md "Open que
 critical. Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): retro questions stay apart.
 
 Why: the owner decided on 2026-11-15 that he is the CEO: six messages about three sessions in
-minutes were noise, and spend under 1 USD or a decision inside the criteria needs no owner.
+minutes were noise, and spend under 1 USD (with 10 USD of credit left) or a decision inside the criteria needs no owner.
 
 ## Before a task: triage
 
@@ -575,8 +575,9 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
     project rule names, to the Lead by SendMessage and wait for the Lead's answer."
   - The ask-the-Lead list: actions the Manager does only after the Lead's yes (see "Ask-the-Lead list").
   - "Keep the task's spend line in the task file (`dev-kit:manager`, «Stating the cost of work»); ask the Lead
-    before a paid API call (`spend-kit-api`) that would take the task's API total past 1 USD. Subscription
-    use and API spend below 1 USD are never asked."
+    before a paid API call (`spend-kit-api`) that would take the task's API total past 1 USD, or when
+    `spend-kit-api balance --min 10` fails before a paid run. Subscription use and API spend below 1 USD are
+    otherwise never asked."
   - On done, the Manager ends its own chat with «Готово, Lead зіллє роботу й закриє цю сесію» and no
     question (`dev-kit:manager`, "A task from the project lead").
 - Register every Manager at once (the Pult watcher watches the registry's active sessions, see "Wake-up"). Take its full `sessionId` from `claude agents --json` (match by `name` or
@@ -807,6 +808,7 @@ Actions a Manager does only after the Lead's yes (the same list is in the first 
 - loosening a validation or safety guard;
 - deleting tracked files;
 - a paid API call (`spend-kit-api`) that would take the task's API total past 1 USD;
+- a paid run when `spend-kit-api balance --min 10` fails (under 10 USD left or no Console read; `dev-kit:manager`, "Claude API calls");
 - any step a project rule says needs consent (check-ui, check-usability, check-look and similar),
   except the checks a screen's approved mockup already allows (`dev-kit:test-change`).
 
@@ -1350,7 +1352,7 @@ this repo (the key, both sums, the likely cause: a project that calls the API ar
 log line, a price missing in `api-prices.json`), as "Where things go" in `dev-kit:documentation` says. It appends one line to the
 log: `- <YYYY-MM-DD> | balance <$> | <credit>: <$> left, expires <date> | spent 30d <$> by <keys> |
 <the reconcile command's "line:" text>`. Why: owner, 2026-11-21 (`docs/features/log-and-reconcile-api-spend.md`): the API gives no
-balance (`plugins/dev-kit/claude-facts.md`, "The Anthropic API gives no credit balance"), so the Console check stays, now as a reconciliation against the log. It pushes (PushNotification, one line) when the balance is under 20 USD, or when
+balance (`plugins/dev-kit/claude-facts.md`, "The Anthropic API gives no credit balance"), so the Console check stays, now as a reconciliation against the log; its line is the base of `spend-kit-api balance`. It pushes (PushNotification, one line) when the balance is under 20 USD, or when
 a credit with more than 5 USD left expires within 7 days, and queues the same as a question only if the owner must act. Why: owner, 2026-11-20: «зробить хоч якийсь
 лог коштів і перевірку клод платформи раз на тиждень ... і звісно напоминалку про експайринг», plus
 «Перевірка на сайті також куди тратяться кошти».

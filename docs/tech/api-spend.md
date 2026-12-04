@@ -14,6 +14,10 @@ Both files used to live in `~/.claude/dev-kit/`: `spend_dir.migrate_api_files` c
 still read: `spend-kit-api report` and `reconcile` read both files and count a line that exists in both once
 (`read_all_lines` in `api_client.py`). With env `DEV_KIT_API_LOG` only that file is read.
 
+`spend-kit-api balance` reads the last `- <date> | balance ...` line of `credits.md` (purchased plus promotional),
+subtracts a credit past its expiry and the log's spend from 00:00 UTC of that date, and prints the estimate with
+the read's age; `--min USD` exits 3 below it, and no read exits 1.
+
 ## The spend line
 
 The format and every field: the module docstring of `plugins/spend-kit/scripts/api_client.py` (its one home: the

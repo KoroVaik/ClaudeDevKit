@@ -27,7 +27,7 @@ How the Lead stays alive (wakes, restarts, fresh sessions): [The Lead keeps runn
 The Lead decides alone within the approved acceptance criteria. An item reaches your queue only when it leaves
 those criteria (a product choice), what you get is not agreed yet (see "The Lead sorts each task"), the step is
 hard to undo, or API spend (real money through `spend-kit-api`) would pass 1 USD in total per task. Smaller
-API spend and subscription use (sessions, subagents, `claude -p`) never ask you. The Manager keeps the task's
+API spend and subscription use (sessions, subagents, `claude -p`) never ask you, unless the API credit left is under 10 USD. The Manager keeps the task's
 spend line in its task file and asks the Lead before a paid call that would pass the limit. When nothing works, the Lead
 starts the next task itself if it is a defect that is not large or a small follow-up of an agreed feature; a medium or
 large follow-up, a large defect and a new feature not agreed yet come to you as a question, and in doubt about the size it
@@ -117,7 +117,7 @@ pagefile was fixed instead (48 GB initial, 64 GB max).
 
 ## Acceptance criteria
 - You give the Lead a task whose outcome is not agreed: the Lead asks up to 3 questions through the queue, or proposes a «Discuss:» session when there are more or a screen is involved.
-- A session needs a paid API call that would take the task past 1 USD: it asks the Lead, and the Lead asks you; below 1 USD and on your subscription nobody asks.
+- A session needs a paid API call that would take the task past 1 USD, or the API credit left is under 10 USD: it asks the Lead, and the Lead asks you; otherwise nobody asks.
 - A task is finished: the Lead merges it into main and tells you the result; you need not start or watch the Manager.
 - You write in a Manager's chat: it follows your words and the Lead is told at once; it asks you nothing there.
 - You ask Pult for work in a project: the Lead gets your words verbatim and sorts the task, with no copying by hand; a «так» you give Pult answers no Lead question.

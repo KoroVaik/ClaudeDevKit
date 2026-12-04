@@ -5,6 +5,7 @@
     spend-kit-api report [--days N | --since YYYY-MM-DD] [--by key|project|model|day]
     spend-kit-api reconcile [--days N] --console "<key name>=<USD>" [--console ...]
     spend-kit-api prices
+    spend-kit-api balance [--min USD]
 
 Agents call the Claude API only through this client (rule: `dev-kit:manager`, "Claude API calls"), so every paid
 call leaves a line in one local log. Other programs that call the API from their own single call point (Zhratva's
@@ -47,6 +48,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -401,6 +403,73 @@ def cmd_reconcile(args, out):
     return 1 if gap else 0
 
 
+def credits_path():
+    return spend_dir.data_dir() / spend_dir.CREDITS
+
+
+def last_credit_read(path=None):
+    """(date, total USD left, expired credit USD) of the last `- <date> | balance ...` line of credits.md, or None.
+    Total = purchased balance + promotional; a credit past its expiry date is counted as expired, not left."""
+    path = path or credits_path()
+    if not path.exists():
+        return None
+    money = r"\$([\d,]+(?:\.\d+)?)"
+    found = None
+    for text in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"- (\d{4}-\d\d-\d\d) \| (.*)", text)
+        if m and re.search(rf"balance {money}", m[2]):
+            found = m
+    if not found:
+        return None
+    body = found[2]
+    def usd(pattern):
+        hit = re.search(pattern, body)
+        return float(hit[1].replace(",", "")) if hit else 0.0
+    total = usd(rf"balance {money}") + usd(rf"{money} promotional")
+    expires = re.search(r"expires (\d{4}-\d\d-\d\d)", body)
+    return found[1], total, usd(rf"{money} left\b"), expires[1] if expires else None
+
+
+def balance(today=None, path=None, lines=None, prices=None):
+    """The API credit left, estimated: the last Console read in credits.md minus the spend logged from that day on
+    (the read has no time of day, so that day's spend counts in full: the estimate errs low). None with no read."""
+    read = last_credit_read(path)
+    if read is None:
+        return None
+    date, total, credit_left, expires = read
+    today = today or now_utc()
+    expired = 0.0
+    if expires and expires < today.strftime("%Y-%m-%d"):
+        expired = credit_left
+    start = datetime.datetime.strptime(date, "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc)
+    if lines is None:
+        lines, _ = read_all_lines()
+    groups, unpriced = summarize(lines, prices or load_prices(), start, today)
+    spent = sum(g[0] for g in groups.values())
+    if expired:  # the spend since the read drew on that credit first, as far as it went
+        expired = min(total, max(0.0, credit_left - spent))
+    return {"read_date": date, "read_usd": total, "age_days": (today - start).days, "spent_since_usd": spent,
+            "expired_usd": expired, "left_usd": max(0.0, total - expired - spent), "unpriced": unpriced}
+
+
+def cmd_balance(args, out):
+    got = balance()
+    if got is None:
+        print(f"spend-kit-api: no Console read in {credits_path()}; run the weekly credit check", file=sys.stderr)
+        return 1
+    print(f"API credit left: about {got['left_usd']:.2f} USD (Console read {got['read_date']}, {got['age_days']} days "
+          f"old: {got['read_usd']:.2f} USD; logged spend since: {got['spent_since_usd']:.2f} USD"
+          + (f"; expired credit: {got['expired_usd']:.2f} USD" if got["expired_usd"] else "") + ")", file=out)
+    if got["age_days"] > 7:
+        print("  the Console read is over 7 days old: the estimate may be off", file=out)
+    if got["unpriced"]:
+        print(f"  models with no price, counted as 0: {', '.join(sorted(map(str, got['unpriced'])))}", file=out)
+    if args.min is not None and got["left_usd"] < args.min:
+        print(f"  below {args.min:.2f} USD", file=out)
+        return 3
+    return 0
+
+
 def cmd_prices(args, out):
     prices = load_prices()
     print(f"USD per million tokens, as of {prices['as_of']}; cache writes x{prices['cache_write_5m']} (5m) / "
@@ -486,6 +555,8 @@ def parser():
     rc.add_argument("--days", type=int, default=30)
     rc.add_argument("--console", action="append", help="'<key name>=<USD>' as the Console shows it; repeat per key")
     sub.add_parser("prices", help="print the shared price table")
+    b = sub.add_parser("balance", help="the API credit left: the last Console read minus the logged spend since")
+    b.add_argument("--min", type=float, help="exit 3 when the estimate is below this many USD")
     return p
 
 
@@ -495,7 +566,7 @@ def main(argv=None, out=None):
         args = parser().parse_args(argv)
     except SystemExit as e:
         return 2 if e.code else 0
-    handlers = {"call": cmd_call, "report": cmd_report, "reconcile": cmd_reconcile, "prices": cmd_prices}
+    handlers = {"call": cmd_call, "report": cmd_report, "reconcile": cmd_reconcile, "prices": cmd_prices, "balance": cmd_balance}
     try:
         return handlers[args.cmd](args, out)
     except UsageError as e:

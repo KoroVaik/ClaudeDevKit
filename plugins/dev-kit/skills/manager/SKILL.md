@@ -39,7 +39,8 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
 - It asks the Lead first before: starting the owner's app in the main checkout, loosening a validation or
   safety guard, deleting tracked files, a paid API call (`spend-kit-api`) that would take the task's API
   total past 1 USD (the Lead also lists these in the first prompt). The Manager keeps the task's spend line in its
-  task file (see "Stating the cost of work"); API spend below 1 USD and subscription use are never asked.
+  task file (see "Stating the cost of work"); API spend below 1 USD and subscription use are never asked, save the
+  balance check before a paid run ("Claude API calls").
 - Within the approved acceptance criteria it decides alone. Before handing in, it checks the result
   against the feature's criteria (and its «Approved design», if any) and fixes the gaps.
 - An independent part found mid-work goes to the Lead as a new task, in one line. Dependent parts stay in
@@ -244,7 +245,7 @@ check that confirms or disproves it, and only after it the fix.
 ## Less of the owner's involvement over time
 
 The plugin's main goal is autonomous development: the owner's involvement shrinks step by step.
-Decisions on what the owner gets, API money (over 1 USD per task) and hard-to-undo steps stay with the owner. Checks, hand
+Decisions on what the owner gets, API money (over 1 USD per task, or under 10 USD of credit left) and hard-to-undo steps stay with the owner. Checks, hand
 actions and small questions move to the agents: before asking the owner to check or do something,
 look for a way an agent can do it (a test, a headless or emulator run, a script). When the owner
 handed the session the task, data work is not his: labelling, spot-checking rows or settling disputes
@@ -381,6 +382,14 @@ then bill that key with no log line (`plugins/dev-kit/claude-facts.md`, "A headl
 `ANTHROPIC_API_KEY` if it is set"); without it, `claude -p` is not such a call.
 Deny rules back this where the owner added them. Why: owner, 2026-11-21 (`docs/features/log-and-reconcile-api-spend.md` in the plugin
 repo): the API credit was spent unseen by one project's keys; every call is to be logged and reconciled weekly.
+
+Before a paid run (a `spend-kit-api call` or a project's own program that calls the API), any session runs
+`spend-kit-api balance --min 10`: the credit left, estimated from the last weekly Console read minus the spend logged
+since. Exit 0 (10 USD or more): it runs without asking about the balance. Exit 3 (under 10 USD) or 1 (no Console
+read): it asks before the run (a Manager asks its Lead, the Lead asks the owner); that yes covers the task's later
+paid runs, so it is asked once per task. The 1 USD per task rule above still
+holds. Why: owner, 2026-12-03 (Zhratva «Discuss: Перевірка фото рецептів»): «має буть один централізований апі який
+видає остачу коштів ... бо фігня якась з цими перепитуваннями».
 
 ## A question about records
 

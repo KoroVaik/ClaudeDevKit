@@ -56,7 +56,16 @@ missed (rule: `dev-kit:project-lead`, "API credit check").
 Why: owner, 2026-11-29, after the Lead ran the check itself: «Чому ти закривав сторінку після того як побачив
 незалогінену сторінку? Також чому лід сам збирає інфу а не помічник якись? І чому кліки нативні а не все скриптами?».
 
+### One command gives the credit left
+The API gives no balance, so `spend-kit-api balance` estimates it: the last weekly Console read in `credits.md`
+minus the spend logged from that day on (that day counted in full, so the estimate errs low), less a credit past
+its expiry. Before a paid run a session runs `spend-kit-api balance --min 10`: 10 USD or more runs without asking,
+under 10 USD or no Console read asks the Lead (rule: `dev-kit:manager`, "Claude API calls").
+Why: owner, 2026-12-03: «має буть один централізований апі який видає остачу коштів ... бо фігня якась з цими
+перепитуваннями».
+
 ## Acceptance criteria
+- `spend-kit-api balance --min 10` prints the credit left with the date of its Console read; it exits 3 under 10 USD.
 - `spend-kit-api call` gets an answer: the log gains one line with the project, the key name, the model, the tokens and the cost.
 - A call that fails with a 400 writes no line; a 529 is retried and writes one line.
 - A line with `cost_usd: null` from another program is counted in `spend-kit-api report` at its table price.
