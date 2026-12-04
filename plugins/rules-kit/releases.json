@@ -9,5 +9,6 @@
   "0.1.7": {"kind": "routine", "date": "2026-11-29", "reason": "rules-kit signals: weak code spots from the git history and spend signs into the project's own set"},
   "0.1.8": {"kind": "routine", "date": "2026-11-29", "reason": "retro started and closed by the project Lead (rules-kit due, start, report); weekly retro session removed", "clean": true},
   "0.1.9": {"kind": "routine", "date": "2026-12-02", "reason": "problem points go into the store of records; the retro counts repeats there first"},
-  "0.1.10": {"kind": "routine", "date": "2026-12-03", "reason": "retro post-change check finds the repo default branch (main or master), never the work branch"}
+  "0.1.10": {"kind": "routine", "date": "2026-12-03", "reason": "retro post-change check finds the repo default branch (main or master), never the work branch"},
+  "0.1.11": {"kind": "routine", "date": "2026-12-04", "reason": "the retro has a model read the owner's messages and the messages between sessions; due after 100 new messages or 3 days"}
 }
