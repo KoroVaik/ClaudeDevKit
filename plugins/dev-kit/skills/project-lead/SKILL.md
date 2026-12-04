@@ -737,7 +737,8 @@ run one after another; nothing unfinished is merged.
    in its own queue or chat. The Lead starts a review session «Discuss: <feature>» as in "Start a
    «Discuss:» session", and in its own chat writes only that section's one launch line. Its first
    prompt replaces that section's one: the Manager's session name, which it may message; the task file and
-   feature file paths; where the Manager's shots, clips and the mockup are; "judge each shot against real-world
+   feature file paths; where the Manager's shots, clips and the mockup are; "in a web-kit project, first load `web-kit:design-screen` before the first shot: its PNG, show and
+   gallery rules hold here; judge each shot against real-world
    references too (your own remark goes to the Manager as a `ВКАЗІВКА` with the reference, and to the owner with
    the shot); show the owner each state's shot of the built screen next to its mockup, and for a state that is a
    change over time its clip next to the mockup too (ask the Manager for a missing clip), and ask «екран
@@ -745,11 +746,14 @@ run one after another; nothing unfinished is merged.
    defect note or other question beside it; every other question (your own remark, a user-walk point) comes
    in a later message, one at a time (`web-kit:design-screen`, "Show to the owner"), never as a batch, and a
    «так» to a batch never accepts the screen; pass each remark to the Manager (a `ВКАЗІВКА` with the
-   owner's words and what to change), show the new shots the Manager sends back, and repeat until the
+   owner's words and what to change); a remark that needs a structure no mockup draws is drawn here first
+   (`web-kit:design-screen` stage 1, its designer pass and the owner's «так») and only then goes to the Manager,
+   which builds approved mockups only; show the new shots the Manager sends back, and repeat until the
    owner's «так» to the result; then update the feature file's «Approved design» if a remark changed
-   it, show the short plan and send the Lead `ЗАКРИТО` after its «так»". Then the Lead sends the Manager a `ВКАЗІВКА`:
+   it, show the short plan and send the Lead `ЗАКРИТО` after its «так»".
+   Why of the stage 1 and load lines: owner, 2026-12-04 (Zhratva pilot review): «А чому менеджер взагалі мокапи малює?». Then the Lead sends the Manager a `ВКАЗІВКА`:
    «May message: <the review session's name>»; wait for fixes from that session.
-3. The Manager fixes each remark on its own branch (the show-idea slot's polish stage; in web-kit,
+3. The Manager fixes each remark on its own branch, only to an approved mockup (the show-idea slot's polish stage; in web-kit,
    `web-kit:design-screen` stage 2), checks the look as in step 1 and replies to the review session
    (a `ВІДПОВІДЬ`) with the new shots and clips next to the mockup. Until step 4 the Manager's `ГОТОВО` is no merge
    signal: the Lead shows it as `працює`, and a `gone:` line for it is a crash (after the check in "Wake-up"). When its context gets too

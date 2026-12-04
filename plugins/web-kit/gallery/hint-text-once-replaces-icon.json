@@ -1,0 +1,16 @@
+{
+  "verdict": "approved",
+  "component": "Inline messages and warnings",
+  "projectKind": "recipe app, phone",
+  "date": "2026-12-04",
+  "why": "The owner accepted a one-time text hint in place of the pointing-finger icon.",
+  "context": "The counterpart of the rejected hint icon: the same pair of item photos, with one plain line of text above them that says the action in words and is shown only the first time. Names vary from one word to a long phrase.",
+  "frame": "phone",
+  "blocks": [
+    { "type": "text", "text": "Тапни фото двічі, щоб обрати" },
+    { "type": "photo", "label": "photo A" },
+    { "type": "name", "text": "Item A" },
+    { "type": "photo", "label": "photo B" },
+    { "type": "name", "text": "A longer item name with a side and a serving note" }
+  ]
+}

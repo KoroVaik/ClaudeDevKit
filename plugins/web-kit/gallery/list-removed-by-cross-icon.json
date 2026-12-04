@@ -1,0 +1,19 @@
+{
+  "verdict": "approved",
+  "component": "Buttons and actions",
+  "projectKind": "recipe app, phone",
+  "date": "2026-12-04",
+  "why": "The owner proposed the × icon himself and accepted it in place of the text button.",
+  "context": "The counterpart of the rejected text button: each row of the \"suggested less often\" list ends with a × icon (44 px tap area, accessible name «Прибрати <name>»), which reads as \"remove\" with no word. From one row to many.",
+  "frame": "phone",
+  "blocks": [
+    { "type": "name", "text": "Suggested less often" },
+    {
+      "type": "list",
+      "rows": [
+        { "cells": [{ "text": "Product A", "sub": "less often" }], "action": { "text": "×" } },
+        { "cells": [{ "text": "Product B with a long name and a note", "sub": "less often" }], "action": { "text": "×" } }
+      ]
+    }
+  ]
+}
