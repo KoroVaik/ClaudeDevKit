@@ -286,9 +286,9 @@ class FindingsTestCase(SpendFixture):
 
     # protects: Rule
     def test_every_session_counts_including_a_retro_titled_one(self):
+        stamp = spend.now_utc().strftime("%Y-%m-%dT%H:%M:%SZ")  # Bug: a fixed date fell out of the DAILY_KEPT days
         self.write("proj/abcdef1234.jsonl", [{"type": "custom-title", "customTitle": "Retro: repo"},
-                                             assistant("a", "claude-sonnet-5-5", {"output_tokens": 500},
-                                                       "2026-11-19T10:40:00Z")])
+                                             assistant("a", "claude-sonnet-5-5", {"output_tokens": 500}, stamp)])
         self.run_cmd("scan")
         units = sum(day["proj/abcdef1234"]["units"] for day in self.state()["daily"].values()
                     if "proj/abcdef1234" in day)

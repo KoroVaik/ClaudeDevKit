@@ -1179,7 +1179,8 @@ class RetroSetsTestCase(RetroFixture):
     # protects: Rule
     def test_old_statuses_are_read_as_the_new_ones_in_the_copy_and_the_old_file_stays_as_it_was(self):
         retro.write_json(self.pfolder / "state.json", {"root": str(self.repo)})
-        self.old_item(self.pfolder, "dis", "# t\n- status: disputed\n- seen: 2026-11-20 | s | x\n")
+        seen = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()  # Bug: a fixed date expired after EXPIRE_DAYS
+        self.old_item(self.pfolder, "dis", f"# t\n- status: disputed\n- seen: {seen} | s | x\n")
         self.old_item(self.pfolder, "triv", "# t\n- status: trivial-fixed\n- fix: 2026-11-21 | CLAUDE.md | nothing | trivial\n")
         retro.prepare(out=io.StringIO())
         items = self.folder / "items"
