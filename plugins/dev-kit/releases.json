@@ -69,5 +69,6 @@
   "0.1.170": {"kind": "routine", "date": "2026-12-03", "reason": "the windows-traps hook adds -X utf8 to a Python launch instead of refusing it"},
   "0.1.171": {"kind": "routine", "date": "2026-12-03", "reason": "a Stop hook notes a reply whose list items or sentences pass the word caps"},
   "0.1.172": {"kind": "routine", "date": "2026-12-04", "reason": "discovery-round checks a counter-proposal's key fact and names it"},
-  "0.1.173": {"kind": "routine", "date": "2026-12-04", "reason": "the store keeps wait times by kind and a hook hints the typical time before a background launch"}
+  "0.1.173": {"kind": "routine", "date": "2026-12-04", "reason": "the store keeps wait times by kind and a hook hints the typical time before a background launch"},
+  "0.1.174": {"kind": "routine", "date": "2026-12-04", "reason": "a discussion question about a screen carries its picture"}
 }

@@ -99,7 +99,12 @@ question stands in the «Відкриті питання» block of the owner's 
 (Job, «Discuss: learning talk»), after 11 questions in rounds of three: «Питай по одном питанню в порядку
 критичності. Часто відповідь на одне питання вирішить наступне», «Сам вирішуй, не плутай мене». Each question is at most 30 words: the question, its example (one real example
 from the project of at most 15 words, as the owner's global rules ask) and
-the **recommendation** with its reason. This skill's questions are its own exception to the owner's global reply cap. No long
+the **recommendation** with its reason. This skill's questions are its own exception to the owner's global reply cap. A
+question about how a screen looks or changes has its picture in place of the word example: draw it first with the
+`show-idea` slot (the manager's slot tables name the skill) and send it with the question every time the question is
+shown, even if it was sent before; that skill's show rules decide the form of such a question. With no skill filling
+`show-idea`, draw a short ASCII sketch in the message (as `dev-kit:new-feature`, step 2). Why: owner, 2026-12-04
+(Zhratva, «Discuss: Зручність пілоту»): «Що за дебілізм. Це ж питання про дизайн, де приклад?». No long
 explanations unless asked.
 
 Each question stands alone: it names the screen or thing it is about in its own words, so the owner need

@@ -12,12 +12,15 @@
 
 ## Top priorities
 
-- Next: build closer wait estimates (records store keeps wait times with short labels, a launch hook gives the session the typical time, rules updated): plan approved 2026-12-04, [plans/wait-estimates.md](plans/wait-estimates.md).
+- Built 2026-12-04: closer wait estimates (dev-kit 0.1.173). Left: the check in Zhratva after a few new waits, [plans/wait-estimates.md](plans/wait-estimates.md) point 5.
+- Next: one central API credit balance check before paid calls (BACKLOG.md), if the owner agrees.
 
 
 Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
+
+- 2026-12-04 · «Lead»: Запустити нову сесію «M: Залишок коштів на API»? (сесії самі бачитимуть залишок і не перепитуватимуть перед платними запусками) Рекомендую: так - ти сам про це просив у Zhratva.
 
 
 

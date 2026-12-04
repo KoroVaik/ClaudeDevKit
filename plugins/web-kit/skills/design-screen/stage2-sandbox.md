@@ -24,7 +24,11 @@ following the project's process rules. The session never writes the CSS: `web-ki
 1. **Read** the remark, the owner's screenshot if any, and the approved mockup board for the mark it is
    about. Decide the variants: variant 1 is always the approved look with only the named defect fixed, at its
    cause where one is visible (a wrap, a width), never by restyling the mark. Other variants differ from it
-   only in how that defect is fixed. A change to an approved mark (shape, fill, colour, divider, separator)
+   only in how that defect is fixed. When the remark asks for more or less of one value (more transparent,
+   smaller, lighter, thinner), the variants are 3-4 graded levels of that one value in the asked direction (for
+   example steps of opacity); today's look stays only the reference of step 5, so the owner picks a level from
+   pictures instead of one guess. Why: owner, 2026-12-04 (Zhratva pilot review, the finger icon on the lunch pair
+   photos): «Дай декілька рівнів прозорості я виберу який кращий». A change to an approved mark (shape, fill, colour, divider, separator)
    appears only when the owner asks for that mark to change in their own words, and then as a separate
    variant next to variant 1. A remark that contradicts the standard is checked against it; variant 1 keeps
    the standard.
