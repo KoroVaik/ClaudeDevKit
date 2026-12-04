@@ -29,6 +29,13 @@ reads the rows of the profile's `## long commands` section. It cuts heredoc bodi
 reader, so text in a file body or a commit message is not a command. Any error lets the command run. The rule the
 user sees: [Run long commands in the background](../features/run-long-commands-in-the-background.md).
 
+## Variable rm (dev-kit, PreToolUse on the `Bash` tool)
+
+`plugins/dev-kit/hooks/variable-rm.py` runs before each Bash command and denies a recursive `rm` (or any `rmdir`) whose
+target starts with `$` or a backtick, naming the working forms. It reads the whole text, quoted strings and heredoc
+bodies included, because Claude Code's own check, which it stands in front of, reads it so. Any error lets the command
+run. The rule the user sees: [Stop an rm the safety check holds](../features/stop-an-rm-the-safety-check-holds.md).
+
 ## Owner session note (dev-kit, UserPromptSubmit)
 
 `plugins/dev-kit/hooks/owner-session-note.py` runs at each of the owner's messages and checks whether the

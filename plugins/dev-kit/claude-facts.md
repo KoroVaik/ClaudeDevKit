@@ -249,10 +249,19 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### After the disclaimer, a background session in `bypassPermissions` runs commands with no prompt
 - What happens: After the owner accepted the disclaimer, a background session in `bypassPermissions` ran a shell command with no prompt.
+  Exception: a recognized dangerous `rm` still asks (see "An rm with a variable path asks for permission even in bypassPermissions").
 - Workaround: none needed.
 - App: background sessions | Claude Code: unknown
 - Seen: 2026-11-15 | live test | ClaudeDevKit, project-lead skill
 - Re-check: start a throwaway background session, ask it to run `echo hi` | owner-only
+- Status: checked
+
+### An rm with a variable path asks for permission even in bypassPermissions
+- What happens: Claude Code does not auto-approve a recognized rm/rmdir critical-path removal in any mode. Docs (https://code.claude.com/docs/en/permission-modes, "Actions no mode auto-approves"): "Claude Code doesn't auto-approve the following in any mode, including `bypassPermissions`": such removals, "which no allow rule or PreToolUse hook "allow" approves, and Bash commands flagged `Dangerous rm operation not ruled out`". Critical paths: root, a direct child of root, home, drive roots, the working directory and its parents; a target starting with a variable counts (an empty variable can make `$J/$b` a child of root). Deny rules and a PreToolUse hook deny still work in every mode. In a background session the prompt has no one to answer: the session shows waitingFor "permission prompt", and after about 2 minutes (16:08:43Z -> 16:10:44Z) the tool result is an error: "Permission for this command was denied by a built-in Claude Code safety check, not by the user... (the permission prompt timed out, or none was shown). The command was NOT run" ... "Dangerous rm operation detected". The same denial came for an rm text only inside a single-quoted `claude -p` prompt; the denial says such an rm "is parsed again before it runs (it is inside a quoted string or after eval), so a pasted guard's quotes would not protect it."
+- Workaround: write a literal absolute path, or delete in Python (`shutil.rmtree` on a checked path); the dev-kit 0.1.175 hook `plugins/dev-kit/hooks/variable-rm.py` refuses such commands at once.
+- App: background sessions | Claude Code: 2.1.336
+- Seen: 2026-12-04 | live (error text, waitingFor state) | Zhratva, transcript f741c8aa (bg, bypassPermissions, `for b in ...; do rm -rf $J/$b; ...; done` with J a literal job tmp path); ClaudeDevKit, transcript 53b79ca6 (bg, bypassPermissions, rm text inside a quoted `claude -p` prompt)
+- Re-check: owner-only (it holds a session on a prompt); not to be re-run by a background session
 - Status: checked
 
 ### `--add-dir <path> -- "<prompt>"` swallows the prompt as a path
