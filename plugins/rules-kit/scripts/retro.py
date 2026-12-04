@@ -163,7 +163,8 @@ message to a stopped Lead is lost. For each known retro project (its state folde
 project; `--project`: only that one) it prints one line per reason (`--json`: a list of `{"project", "root",
 "reason", "detail"}`), in this order:
 - `retro`: `retro_reasons` gives any (as `retro_due` above; detail e.g. `7 new records; check waits <set>/<key>`), no
-  retro still runs (`retro_running`: `retro_started` younger than START_GUARD_HOURS and newer than `last_review`) and
+  retro still runs (`retro_running`: `retro_started` younger than START_GUARD_HOURS and newer than `last_review`;
+  past START_GRACE_MINUTES only while a `Retro: <project>` session is live or the session list is unreadable) and
   no docs session may still run. The Lead then runs `rules-kit start`. RETRO_ENOUGH: see its comment. Two more
   details come from the messages (owner, 2026-12-04, plans/retro-gaps.md: «100 нових повідомлень або три дні, що
   раніше»), with no REVIEW_HOURS wait: `<N> new messages` when the owner messages plus the sends to named sessions
@@ -442,6 +443,8 @@ RUNS_FOLDER = "runs"  # in the retro folder: the run file of each project (see t
 PROFILE_LINE = "## project-lead"  # the line of `.claude/dev-kit.md` that makes a project a retro project
 FIXES_PER_WEEK = fixes.FIXES_PER_WEEK  # the cap of landed fixes per set per week, shown by `items`
 REVIEW_HOURS = 20  # no retro is due while the last review is younger
+START_GRACE_MINUTES = 10  # a retro stamped this recently blocks a start even before its session shows in the list
+AGENTS_ENV = "RULES_KIT_AGENTS_JSON"  # a file standing in for `claude agents --json` (tests)
 START_GUARD_HOURS = 6  # a retro started this recently and not reviewed since (`done`) still runs: no second start
 # A retro run costs a Sonnet session and an Opus approver; fewer new lines than this rarely show a cause that repeats,
 # so they wait for more (build choice).
@@ -3286,13 +3289,44 @@ def hook_start(payload):
         write_run_file(project, state, reviewed_sets(registry, project), registry)  # dev-kit's docs session reads it
 
 
-def retro_running(state):
+def retro_session_alive(project):
+    """Whether a session named `Retro: <project>` is in `claude agents --json` (live sessions only); None when the
+    list cannot be read."""
+    try:
+        source = os.environ.get(AGENTS_ENV)
+        if source:
+            text = Path(source).read_text(encoding="utf-8-sig")
+        else:
+            claude = claude_path.find_claude()
+            if not claude:
+                return None
+            result = subprocess.run([claude, "agents", "--json"], capture_output=True, text=True, encoding="utf-8",
+                                    timeout=60)
+            if result.returncode != 0:
+                return None
+            text = result.stdout
+        data = json.loads(text)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    if not isinstance(data, list):
+        return None
+    name = f"{RETRO_TITLE} {project.name}"
+    return any(isinstance(item, dict) and str(item.get("name") or "").strip() == name for item in data)
+
+
+def retro_running(state, project=None):
     """Whether a retro of the project started less than START_GUARD_HOURS ago and has not finished: its
-    `retro_started` is newer than its `last_review` (the retro's `done` stamps that)."""
+    `retro_started` is newer than its `last_review` (the retro's `done` stamps that). Past START_GRACE_MINUTES a stamp
+    counts only while a `Retro: <project>` session is live (or the session list cannot be read): a start cut off
+    before its spawn leaves a stamp with no session, which must not block the next start."""
     if older(state, "retro_started", START_GUARD_HOURS):
         return False
     reviewed = parse_time(state.get("last_review", ""))
-    return not reviewed or parse_time(state.get("retro_started", "")) > reviewed
+    if reviewed and parse_time(state.get("retro_started", "")) <= reviewed:
+        return False
+    if project is None or not older(state, "retro_started", START_GRACE_MINUTES / 60):
+        return True
+    return retro_session_alive(project) is not False
 
 
 def retro_command(claude, project):
@@ -3320,7 +3354,7 @@ def start_command(directory=None, out=None):
         if not held:
             return state_busy()
         state = load_project(folder)
-        if retro_running(state):
+        if retro_running(state, project):
             print(f"not started: the retro of {project.name} started at {state.get('retro_started')} still runs",
                   file=out)
             return 1
@@ -3342,7 +3376,7 @@ def due_reasons(project, folder, state, registry):
     """`[(reason, detail)]` due for the project now, in DUE_REASONS order (module doc, "Due")."""
     names = reviewed_sets(registry, project)
     found = []
-    if not retro_running(state) and not docs_may_run(project):
+    if not retro_running(state, project) and not docs_may_run(project):
         details = retro_reasons(names, state, registry)
         if details:
             found.append(("retro", "; ".join(details)))

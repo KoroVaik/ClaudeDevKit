@@ -35,13 +35,3 @@ Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the o
 What: a session writes a non-urgent message into the receiver's mailbox file; the receiver reads its mailbox when it suits it (between its own steps, at the end of its planned work), in one go. Only an urgent message goes straight by SendMessage. The biggest gain is for Leads, whose chat fills up with messages from their sessions.
 Why: owner, 2026-12-04, «Discuss: Що пропускає ретро»: «щоб сесії спілкувались не напряму а типу шляхом лісенерів і івентів ... це щоб зменшити кількість випадків коли посеред роботи сесія отримує сповіщення і вимушена відповісти замість того щоб доробити заплановане»; owner: «Дійсно перебиває». A week had about 330 sends between named sessions (`plans/retro-gaps.md`, "Talk notes"). Checked 2026-12-04 in a week of transcripts: a message lands mid-turn rarely (Leads: 13 of about 490) and the model mostly finishes its work first; nearly every message to a Lead starts a turn of its own (median about 4-5 a day, up to 57), so the gain is fewer turns and a cleaner chat, not fewer interruptions.
 Cheapest test: count in a week of Lead transcripts how many incoming messages land mid-turn and how often the Lead drops its work to answer; then send one Lead a few non-urgent messages through a mailbox file read at its turn end and compare.
-
-## Retro start: a stamp with no session blocks the retro for 6 hours
-
-What: `rules-kit start` writes `retro_started` before `write_run_file` and `spawn`; when the start is cut off in
-between (the Lead's 120 s tool limit killed it on 2026-12-04, the command takes minutes), no `Retro:` session exists,
-yet `retro_running` reports «still runs» for START_GUARD_HOURS. `retro_running` should also check that a session
-named `Retro: <project>` is alive (`claude agents --json`), or the stamp should be written after `spawn`.
-Why: the ClaudeDevKit retro, due with 136 new records, was blocked for 6 hours with nothing running.
-Cheapest test: stamp `retro_started` now with no session, run `rules-kit start`, expect a start.
-Verdict (2026-12-04): simple defect, one function in `plugins/rules-kit/scripts/retro.py`; the Lead starts a Manager for it.

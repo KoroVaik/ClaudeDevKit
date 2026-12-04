@@ -9,4 +9,6 @@ Success criterion: a stamped `retro_started` with no live `Retro: <project>` ses
 or the `retro` due reason; a live session still blocks. A test covers both. Remove the BACKLOG entry when done.
 Also: the ClaudeDevKit retro is blocked right now by such a stamp (2026-12-04 19:15 UTC); after the fix the Lead's next due check starts it.
 
-Status: new.
+Status: done. `retro_running` past a 10-minute grace counts the stamp only while a `Retro: <project>` session is live
+(or the list is unreadable); test `test_a_stamp_with_no_retro_session_does_not_block_a_start`.
+Spend: ~1% of the weekly limit, estimate; API: 0 USD

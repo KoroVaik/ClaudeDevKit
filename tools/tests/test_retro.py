@@ -90,6 +90,7 @@ class RetroFixture(unittest.TestCase):
         tmp = Path(os.path.realpath(tempfile.mkdtemp()))  # git and the script report real paths
         self.addCleanup(shutil.rmtree, tmp, True)
         self.tmp = tmp
+        (tmp / "agents.json").write_text("[]", encoding="utf-8")
         self.retro = tmp / "retro"
         self.projects = tmp / "projects"
         (self.projects / "proj").mkdir(parents=True)
@@ -101,6 +102,7 @@ class RetroFixture(unittest.TestCase):
                                                subscriptions.PLUGINS_ENV: str(tmp / "plugins"),  # no plugin sets
                                                subscriptions.GLOBAL_ENV: str(tmp / "global"),  # never the real `~/.claude`
                                                retro.NO_START_ENV: "1",
+                                               retro.AGENTS_ENV: str(tmp / "agents.json"),  # no live sessions
                                                retro.STATE_ENV: str(tmp / "devkit"),  # never the real dev-kit registry
                                                SPEND_DIR_ENV: str(tmp / "spend"),
                                                "DEV_KIT_USAGE_LOG": str(tmp / "usage")})
@@ -799,6 +801,18 @@ class RetroCommandsTestCase(RetroFixture):
         self.assertEqual(len(self.retro_start()[1]), 1)  # a start that long ago is dead
         self.retro_state(retro_started=hours(2), last_review=hours(1))
         self.assertEqual(len(self.retro_start()[1]), 1)  # reviewed after its start: finished
+
+    # protects: Rule
+    def test_a_stamp_with_no_retro_session_does_not_block_a_start(self):
+        stamp = (retro.now_utc() - datetime.timedelta(minutes=retro.START_GRACE_MINUTES + 5)).isoformat()
+        self.retro_state(retro_started=stamp)
+        self.assertEqual(len(self.retro_start()[1]), 1)  # cut off before its spawn: no session, so it starts
+        self.retro_state(retro_started=stamp)
+        name = f"{retro.RETRO_TITLE} {self.repo.name}"
+        (self.tmp / "agents.json").write_text(json.dumps([{"name": name, "state": "busy"}]), encoding="utf-8")
+        code, spawned, out = self.retro_start()
+        self.assertEqual((code, spawned), (1, []))  # its session is live: it still runs
+        self.assertIn("still runs", out)
 
     # protects: Flow
     def test_the_run_file_tells_the_docs_session_what_the_retro_did(self):
