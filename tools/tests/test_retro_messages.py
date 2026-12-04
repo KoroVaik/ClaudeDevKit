@@ -1,0 +1,179 @@
+"""`rules-kit messages`, `message-finds` and the messages reasons of `due` (retro.py, module doc "Messages" and
+"Due"). Synthetic transcripts in temp folders."""
+import datetime
+import io
+import json
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+TESTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TESTS))
+from test_retro import RetroFixture, owner_says  # noqa: E402
+
+import record_events  # noqa: E402  (the path is set by test_retro)
+import retro  # noqa: E402
+
+
+def ago(**delta):
+    return (retro.now_utc() - datetime.timedelta(**delta)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def says(text, stamp):
+    return {"type": "assistant", "timestamp": stamp, "message": {"content": [{"type": "text", "text": text}]}}
+
+
+def send(tool_id, to, message, stamp):
+    return {"type": "assistant", "timestamp": stamp, "message": {"content": [
+        {"type": "tool_use", "id": tool_id, "name": "SendMessage", "input": {"to": to, "message": message}}]}}
+
+
+def sent(tool_id, success, stamp):
+    text = json.dumps({"success": success, "message": "ok" if success else "not delivered"})
+    return {"type": "user", "timestamp": stamp, "message": {"content": [
+        {"type": "tool_result", "tool_use_id": tool_id, "content": [{"type": "text", "text": text}]}]}}
+
+
+class MessagesFixture(RetroFixture):
+    LEAD = "aaaa1111-0000-0000-0000-000000000000"
+
+    def setUp(self):
+        super().setUp()
+        self.live = self.tmp / "records" / "live.jsonl"
+        os.environ[record_events.DIR_ENV] = str(self.live.parent)  # restored by the fixture's patch
+        self.addCleanup(os.environ.pop, record_events.DIR_ENV, None)
+
+    def lead_session(self):
+        """L1 title, L2 reply, L3 calm correction, L4 named send, L5 its result, L6 send to a subagent id, L7 to a pipe,
+        L8 a protocol object, L9 a bare ack that failed, L10 its result, L11 a strong-word re-ask."""
+        return self.write(f"proj/{self.LEAD}.jsonl", [
+            {"type": "custom-title", "customTitle": "L: repo"},
+            says("Готово, кнопку додав", ago(hours=5)),
+            owner_says("кнопка не та, зроби синю", ago(hours=4, minutes=50)),
+            send("s1", "M: task", "ПИТАННЯ - редактор вільний?", ago(hours=4, minutes=40)),
+            sent("s1", True, ago(hours=4, minutes=40)),
+            send("s2", "a1b2c3d4e5f60718", "subagent brief", ago(hours=4, minutes=30)),
+            send("s3", "uds:/tmp/pipe", "pipe text", ago(hours=4, minutes=30)),
+            send("s4", "M: task", {"type": "shutdown_request"}, ago(hours=4, minutes=30)),
+            send("s5", "M: task", "ок", ago(hours=4, minutes=20)),
+            sent("s5", False, ago(hours=4, minutes=20)),
+            owner_says("не так, я ж казав: синю", ago(hours=4, minutes=10)),
+        ])
+
+    def messages(self, *args):
+        """`(printed batch paths, the summary line)` of `rules-kit messages`."""
+        lines = self.project_cmd("messages", *args).splitlines()
+        return [Path(line) for line in lines if line.endswith(".md") and not line.startswith("counts:")], lines[-1]
+
+
+class MessagesTestCase(MessagesFixture):
+    # protects: Flow
+    def test_messages_lays_out_the_owner_messages_and_the_named_sends_once_per_review(self):
+        self.lead_session()
+        self.write("proj/bbbb2222.jsonl", [{"type": "custom-title", "customTitle": "Retro: repo"},
+                                           owner_says("retro words", ago(hours=3))])  # a retro session: never read
+        notes = self.retro / "notes.md"
+        notes.parent.mkdir(parents=True, exist_ok=True)
+        day = retro.local_day(ago(hours=4, minutes=50))
+        notes.write_text(f"- {day} | repo | L: repo | correction | noted already\n"
+                         f"- {day} | other | L: x | correction | another project\n", encoding="utf-8")
+        paths, summary = self.messages()
+        self.assertEqual([path.name for path in paths], ["owner-1.md", "sends-1.md"])
+        self.assertIn("messages: 2 owner in 1 session(s), 2 sends (1 failed)", summary)
+        owner = paths[0].read_text(encoding="utf-8")
+        self.assertTrue(owner.startswith("# Owner messages, batch 1 of 1: repo"))
+        self.assertIn("### L: repo (aaaa1111) L3\n", owner)
+        self.assertIn("reply before: Готово, кнопку додав\nowner: кнопка не та, зроби синю", owner)
+        self.assertIn("### L: repo (aaaa1111) L11\n", owner)
+        self.assertIn("noted already", owner)
+        self.assertNotIn("another project", owner)
+        self.assertNotIn("retro words", owner)
+        sends = paths[1].read_text(encoding="utf-8")
+        self.assertIn("## From L: repo (aaaa1111) to M: task", sends)
+        self.assertEqual(sends.count("\n### "), 2, sends)  # no subagent id, no pipe, no protocol object
+        self.assertIn("| FAILED SEND\nmessage: ок", sends)
+        counts = (paths[0].parent / "counts.md").read_text(encoding="utf-8")
+        self.assertIn("| ПИТАННЯ | 1 |", counts)
+        self.assertIn("| L: repo (aaaa1111) | M: task | 2 |", counts)
+        self.assertEqual(self.messages()[1], summary, "no `done`: an aborted run reads the same lines again")
+        self.project_cmd("done")
+        self.assertIn("messages: 0 owner", self.messages()[1])
+        self.write(f"proj/{self.LEAD}.jsonl", [owner_says("а тепер?", ago(minutes=1))], mode="a")
+        self.assertIn("messages: 1 owner in 1 session(s), 0 sends", self.messages()[1])
+
+    # protects: Edge
+    def test_a_small_batch_size_splits_the_items_over_files(self):
+        self.lead_session()
+        paths, _ = self.messages("--batch", "1")
+        self.assertEqual([path.name for path in paths], ["owner-1.md", "owner-2.md", "sends-1.md", "sends-2.md"])
+        self.assertIn("batch 2 of 2", paths[1].read_text(encoding="utf-8"))
+
+
+class MessageFindsTestCase(MessagesFixture):
+    def finds(self, text):
+        answers = self.tmp / "answers.txt"
+        answers.write_text(text, encoding="utf-8")
+        err = io.StringIO()
+        with mock.patch("sys.stderr", err):
+            out = self.project_cmd("message-finds", "--file", str(answers))
+        return out, err.getvalue()
+
+    # protects: Flow
+    def test_finds_become_findings_records_and_part_packets_once(self):
+        self.lead_session()
+        answers = ("L: repo (aaaa1111) L3 | owner says wrong | he asked for a blue button\n"
+                   "- `L: repo (aaaa1111) L9` | bare ack | a bare «ок»\n"
+                   "L: repo (aaaa1111) L11 | owner re-asks | the scan has it already\n"
+                   "L: repo (aaaa1111) L5 | ok\n"
+                   "L: repo (aaaa1111) L7 | owner says wrong | «не так» | noted\n"
+                   "none\n\nsome chatter\nL: repo (aaaa1111) L4 | no such kind | x\n")
+        out, err = self.finds(answers)
+        self.assertIn("finds: 2 written, 1 already a scan re-ask", out)
+        self.assertIn("1 already a notes line", out)
+        self.assertIn("2 malformed line(s)", err)
+        text = self.new_text()
+        self.assertIn("- proj | L: repo (aaaa1111) | owner correction | L3: owner says wrong: he asked for a blue "
+                      "button; owner: «кнопка не та, зроби синю» | part: session\n", text)
+        self.assertIn("| needless message | L9: bare ack: a bare «ок»; to M: task: «ок» | part: session\n", text)
+        self.assertNotIn("L11", text)
+        packet_lines = [line for line in out.splitlines() if " | signs: " in line]
+        self.assertEqual(len(packet_lines), 1, out)  # both finds lie in one part
+        packet = Path(packet_lines[0].split(" | ")[0])
+        self.assertIn("- sign: owner correction: L3 owner says wrong", packet.read_text(encoding="utf-8"))
+        self.assertIn("- sign: needless message: L9 bare ack", packet.read_text(encoding="utf-8"))
+        records = [json.loads(line) for line in self.live.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(sorted(row["key"] for row in records if row["problem_kind"] != "packet"),
+                         [f"{self.LEAD}|message|3|owner_says_wrong", f"{self.LEAD}|message|9|bare_ack"])
+        out, _ = self.finds(answers)
+        self.assertIn("finds: 0 written, 1 already a scan re-ask, 2 already written", out)
+
+
+class MessageDueTestCase(MessagesFixture):
+    def retro_reasons(self):
+        lines = self.project_cmd("due").splitlines()
+        return [line.split(" | ")[4] for line in lines if line.split(" | ")[3] == "retro"]
+
+    # protects: Rule
+    def test_a_retro_is_due_after_enough_new_messages_or_three_days_with_one(self):
+        retro.save_project(self.pfolder, {"root": str(self.repo), "last_review": ago(hours=1)})
+        self.write("proj/cccc3333.jsonl", [owner_says(f"m{n}", ago(minutes=50)) for n in range(retro.DUE_MESSAGES - 1)])
+        self.write("proj/dddd4444.jsonl", [{"type": "custom-title", "customTitle": "Retro: repo"}]
+                   + [owner_says("x", ago(minutes=50)) for _ in range(5)])  # a retro session: not counted
+        self.assertEqual(self.retro_reasons(), [], "one message short, reviewed an hour ago")
+        self.write("proj/cccc3333.jsonl", [send("s", "L: repo", "ГОТОВО - done", ago(minutes=40))], mode="a")
+        self.assertEqual(self.retro_reasons(), [f"{retro.DUE_MESSAGES} new messages"])
+        self.assertEqual(self.retro_reasons(), [f"{retro.DUE_MESSAGES} new messages"], "a second due counts no line twice")
+        self.project_cmd("done")
+        self.assertEqual(self.retro_reasons(), [])
+        self.write("proj/cccc3333.jsonl", [owner_says("one more", ago(minutes=-1))], mode="a")  # after the review
+        self.assertEqual(self.retro_reasons(), [], "one message after a fresh review")
+        state = retro.load_project(self.pfolder)
+        state["last_review"] = ago(days=retro.DUE_DAYS, minutes=1)
+        retro.save_project(self.pfolder, state)
+        self.assertEqual(self.retro_reasons(), [f"{retro.DUE_DAYS} days since review"])
+
+
+if __name__ == "__main__":
+    unittest.main()

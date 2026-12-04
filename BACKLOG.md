@@ -30,3 +30,8 @@ Why: owner, 2026-11-21: reuse of experience between projects; today each project
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
 
+## Messages between sessions through a mailbox, not straight into the chat
+
+What: a session writes a non-urgent message into the receiver's mailbox file; the receiver reads its mailbox when it suits it (between its own steps, at the end of its planned work), in one go. Only an urgent message goes straight by SendMessage. The biggest gain is for Leads, whose chat fills up with messages from their sessions.
+Why: owner, 2026-12-04, «Discuss: Що пропускає ретро»: «щоб сесії спілкувались не напряму а типу шляхом лісенерів і івентів ... це щоб зменшити кількість випадків коли посеред роботи сесія отримує сповіщення і вимушена відповісти замість того щоб доробити заплановане»; owner: «Дійсно перебиває». A week had about 330 sends between named sessions (`plans/retro-gaps.md`, "Talk notes"). Checked 2026-12-04 in a week of transcripts: a message lands mid-turn rarely (Leads: 13 of about 490) and the model mostly finishes its work first; nearly every message to a Lead starts a turn of its own (median about 4-5 a day, up to 57), so the gain is fewer turns and a cleaner chat, not fewer interruptions.
+Cheapest test: count in a week of Lead transcripts how many incoming messages land mid-turn and how often the Lead drops its work to answer; then send one Lead a few non-urgent messages through a mailbox file read at its turn end and compare.

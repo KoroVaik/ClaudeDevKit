@@ -51,6 +51,17 @@ the retro from the start, «щоб не розхльобувати існуюч�
 that project's Lead, never a retro started out of turn. A fix that failed twice becomes a question in the Lead's
 status, in its own section.
 
+Every retro run also has a model read, in batches, every message you wrote to a session since the last run (each
+with the session's reply just before it) and every message sessions sent each other. It looks for you asking again or
+saying something is wrong in any words, a session asking you again or misreading you, and needless messages between
+sessions (a bare «ок», a repeat, the same question again, a ping a script could replace). Each find goes the same way
+as any other record. A script only counts the messages for the report. The retro is also due after 100 new messages
+(yours and between sessions) or 3 days since the last run, whichever comes first. A message to another session that
+does not start with its kind word, or holds only a bare «ок», is refused before it is sent.
+Why: owner, 2026-12-04 (`plans/retro-gaps.md`): «Від юзера звісно найважливіше, бо там часто я перепитую і пишу що щось
+не так»; sessions write to each other more than needed; «важливіше нічого не пропустить. Бо фолс позітіви гірші»; «Раз
+на тиждень це дуже рідко. Повідомлення швидко назбируються».
+
 Recorded too: a session without result, a code file fixed for bugs three times in a month (a weak code spot, no rule
 fix), and spend signs (the project's share or a helper's cost per run grew; the biggest consumer, for one saving tested
 with a two-variant experiment). Why: owner, 2026-11-29: records only collect; «всеодно всі ідеї будуть проходить
@@ -107,6 +118,10 @@ Known limits: decision items that other projects' retros reuse are not built (`B
 - A fix that did not stop the same problem is reverted, tried once more by other means, then parked.
 - Your «поверни» about a listed change reverts it at the next retro run.
 - A session spends over 2% of the weekly limit in a day: Pult's «статус» shows it once.
+- You answer a session with a calm «ні, не так»: the next retro run has it as a record.
+- Five rounds of the same question between two sessions: the next retro run has them as a record.
+- 100 new messages since the last retro: the Lead is told a retro is due.
+- A session sends another a bare «ок»: the send is refused.
 
 ## Built in
 - `plugins/rules-kit/scripts/retro.py`
@@ -116,6 +131,8 @@ Known limits: decision items that other projects' retros reuse are not built (`B
 - `plugins/rules-kit/scripts/packets.py`
 - `plugins/rules-kit/scripts/fixes.py`
 - `plugins/rules-kit/agents/part-reader.md`
+- `plugins/rules-kit/agents/message-reader.md`
+- `plugins/dev-kit/hooks/message-form.py`
 - `plugins/rules-kit/agents/approver.md`
 - `plugins/rules-kit/agents/replayer.md`
 - `plugins/rules-kit/templates/global-rules-subscription.md`
@@ -133,5 +150,7 @@ Known limits: decision items that other projects' retros reuse are not built (`B
 - `tools/tests/test_hub_rules.py`
 - `tools/tests/test_subscriptions.py`
 - `tools/tests/test_parts.py`
+- `tools/tests/test_retro_messages.py`
+- `tools/tests/test_message_form.py`
 
 ## Open

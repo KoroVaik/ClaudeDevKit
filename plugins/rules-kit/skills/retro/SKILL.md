@@ -41,7 +41,8 @@ Spend findings (`long session`, `opus coder`, token spend and waste, `rework`, `
 back to Sonnet high. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo).
 
 Other record kinds:
-- `owner correction` and `session without result` are ordinary items.
+- `owner correction`, `needless message` and `session without result` are ordinary items. A `needless message` the
+  receiver could have got from a script or a flag (a mechanical ping) is fixed by a `task:` line, like `ignored rule`.
 - `spend sign`: find one concrete saving on the biggest consumer it names and test it with the existing two-variant
   experiments (spend-kit `experiment`), never by a plain rule edit.
 - `weak code spot`: no rule fix; a `task:` line for the closing `ГОТОВО` (the Lead starts a Manager for it), then
@@ -77,7 +78,15 @@ patterns to find the cause of, beside the new findings; a single point is never 
 is also how any other count, session or spend is looked up in this run. Without the store (the command is not found or
 refuses) go on with the findings alone and note it in the closing `ГОТОВО`.
 
-Run `rules-kit parts`. For each packet path it prints, one `rules-kit:part-reader` (model haiku) gets that path as
+Run `rules-kit messages --project .`: it writes the owner's messages (each with the reply before it) and the
+messages between sessions added since the last run into batch files. For each batch path it prints, one
+`rules-kit:message-reader` (model opus) gets that path as its whole brief; every batch is read, none skipped. Put
+all their answer lines into one file and run `rules-kit message-finds --project . --file <that file>`; it records
+each find and prints a packet path per find, read below like the packets of `parts`. Why: owner, 2026-12-04
+(`plans/retro-gaps.md` of the plugin repo): «Від юзера звісно найважливіше, бо там часто я перепитую і пишу що щось
+не так»; sessions write to each other more than needed, and «важливіше нічого не пропустить».
+
+Run `rules-kit parts`. For each packet path it prints, and each one `message-finds` printed, one `rules-kit:part-reader` (model haiku) gets that path as
 its whole brief. An answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
 reader: <file>:<line> | <why> | <session and part from the printed line>" --packet <packet path>`; `not a rule` is
 dropped. Then run `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`)
@@ -191,7 +200,8 @@ reason and never asked.
 
 Run `rules-kit done --branch <branch>` (plain `rules-kit done` when nothing was committed): the weekly docs session
 waits for that branch's merge. Then send the Lead one `ГОТОВО` in 3 lines: state, result (fixes landed, reverted, parked),
-what is needed (merge branch `<branch>`, the `task:` lines, or nothing). The session then waits; the Lead closes it
+what is needed (merge branch `<branch>`, the `task:` lines, or nothing); the result line also carries the count line
+`messages` printed. The session then waits; the Lead closes it
 (`claude stop`). Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): a retro session nobody closed hung.
 
 Why: owner, 2026-11-21 and 2026-11-22 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): the
