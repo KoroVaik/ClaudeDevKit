@@ -1,4 +1,4 @@
-﻿# Watches the servers from servers.psd1 and writes every change to ~\.claude\pult\logs\servers.log
+﻿# Watches the servers from servers.psd1 and writes every change to ~\.claude\pc-kit\logs\servers.log
 # (the health log the Pult hub reads): STATE (first look), DOWN (with what is known about why), UP.
 # It fixes four mechanical problems itself:
 # - A lead or server of the list that is down for two rounds in a row is brought back by
@@ -6,7 +6,7 @@
 #   hour per entry, then GIVEUP until it is seen up again. A lead that is down with a handoff marker (`handoff status`
 #   saved or go, a bare .md name; a cut move) is started with -Handoff <file> instead: a fresh lead with the handoff
 #   prompt, not a resume of its emptied job; HEAL ends with ` handoff <file>`, and `Started lead: <name>` clears the
-#   marker. A hold file (~\.claude\pult\hold, left by
+#   marker. A hold file (~\.claude\pc-kit\hold, left by
 #   stop-servers.ps1 and restart-leads.ps1, removed by a full start-servers.ps1 run) pauses this: HOLD.
 #   A HEAL run still going after $HealWaitSec s (a hung `claude --bg`) is stopped (Invoke-Bounded) and logged as
 #   HEAL-TIMEOUT <name>; it counts as a failed try and the round goes on. The same bound holds for the
@@ -40,7 +40,7 @@
 #   stop, LIMIT-END when it goes on or is no longer live (a new watcher run logs a stop again). Its transcript tells (`sessions.py limited`, one call per round).
 #   A respawn or restart would hit the same limit, and the session would wait for a message until the owner writes.
 #   So once the reset time has passed by $LimitGraceSec s (at once when it is unknown), the watcher sends it one
-#   message by the one-shot sender of the wakes below: `[EVT-<id>] Pult server watcher: the usage limit that stopped
+#   message by the one-shot sender of the wakes below: `[EVT-<id>] Watcher: the usage limit that stopped
 #   you has reset. ...` (go on with the task). Logged: LIMIT-RESUME <name> <session id> <event id> (try N),
 #   LIMIT-RESUME-TAKEN when the id shows in its transcript at once (else the LIMIT-END of a later round tells it went
 #   on). Not seen within $WakeConfirmSec s: sent again, at most $WakeMaxTries sends per session, counted on over
@@ -56,7 +56,7 @@
 # - A dev-kit lock file whose owner is gone is removed: UNLOCK (see Clear-StaleLocks).
 # - A lead that runs on an older dev-kit version than the one installed (<DevKitDir>\.claude-plugin\plugin.json)
 #   is restarted so it loads the new skills. The same for the other plugins the lead loads (plugin-versions.ps1: the
-#   user-scope plugins rules-kit and spend-kit, and the <name>@korov-dev keys, except dev-kit and pult, that are true
+#   user-scope plugins rules-kit and spend-kit, and the <name>@korov-dev keys, except dev-kit, pc-kit and pult, that are true
 #   in <project Path>\.claude\settings.json enabledPlugins; version from plugins\<name>\.claude-plugin\plugin.json
 #   next to dev-kit): web-kit, unity-kit. Below "extension" means any of them. The versions each lead process
 #   started on are kept by pid and
@@ -205,7 +205,7 @@
 #     fill, limitnote or retrodue, `sessions.py --project <Path> mail talk --id <lead session id>` (at most once per lead
 #     per round); `talk` holds it (kept, sent once the answer is free; other messages of that lead may go meanwhile).
 #     Any other kind (gone, stale, restart, handoff, movefailed) goes at once; a failing call counts as free.
-#   The lines of one target are merged into one message (`[EVT-<id>] Pult server watcher:`, the lines, one fixed
+#   The lines of one target are merged into one message (`[EVT-<id>] Watcher:`, the lines, one fixed
 #   instruction line; control characters removed, each line cut at 300 characters, at most about 1500 per
 #   message, more lines wait for the next one), kept in <StateDir>\wake-pending.json until delivered. At most
 #   one message per target per round and one in flight per target, none within $WakeCooldownSec s of the last
@@ -229,11 +229,12 @@
 #   «<lead> не взяв повідомлення» or «<lead> не на зв'язку»; Pult's: «Pult не піднявся - запусти його на
 #   комп'ютері»; and the events; under 200 characters). A phone push is never a one-shot's own PushNotification:
 #   a fresh session's push is refused (plugins/dev-kit/claude-facts.md, "A push from a fresh session is
-#   refused"). So it is a message (`[EVT-<id>] Pult server watcher: phone push
+#   refused"). So it is a message (`[EVT-<id>] Watcher: phone push
 #   request.`, then the instruction to call PushNotification once with the next line and write nothing else,
-#   then the text) to a relay: Pult when it is live, else a live lead (an idle one first, any version, its MODE
-#   line for the mode, not one marked ready), never the session that did not take the original message (so a
-#   lead's fallback goes to Pult first). Logged: WAKE-SENT / WAKE-FAILED phone <id> via <relay>, WAKE-TAKEN phone
+#   then the text) to a relay: a live lead (an idle one first, any version, its MODE line for the mode, not one
+#   marked ready), Pult only when no such lead is live or a lead's send of this item failed (the item keeps that
+#   lead as RelayFailed: the next try goes to Pult, else to another lead); never the session that did not take the
+#   original message (plans/pult-names.md, "Owner's approval", point 1). Logged: WAKE-SENT / WAKE-FAILED phone <id> via <relay>, WAKE-TAKEN phone
 #   <id> via <relay> (delivery as above; then the marks run). No relay live: WAKE-FALLBACK-NONE, tried again
 #   after $PhoneRetrySec s. Not taken: sent again after $WakeConfirmSec s, after $WakeMaxTries sends every
 #   $PhoneRetrySec s (a size push too); events are never dropped. A move ask, a mail message or the Pult note that is
@@ -319,11 +320,11 @@
 #   of its 1 MB rotation, so a rotation loses no line. No script there, or a test run with no RECORDS_DIR: nothing. A
 #   failure is a WARN once and never breaks the round.
 # - Its own code and its list: it takes a fingerprint (SHA-256) of this script, the scripts it dot-sources
-#   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1) and -ConfigFile (servers.psd1) at start. When the fingerprint differs and was the same in the previous round
+#   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1, state-lib.ps1) and -ConfigFile (servers.psd1) at start. When the fingerprint differs and was the same in the previous round
 #   (the file is stable, not in the middle of a git merge), the new files are parse-checked (the list
 #   must also load and name a Session in every row): with an
 #   error WATCH-RESTART-SKIPPED <reason> is logged once (it tries again only when the fingerprint changes
-#   again); otherwise WATCH-RESTART <old pult version> -> <new> (pult plugin.json; version+short hash when
+#   again); otherwise WATCH-RESTART <old pc-kit version> -> <new> (pc-kit plugin.json; version+short hash when
 #   the versions are equal) is logged, a fresh copy is started the way start-servers.ps1 starts it (hidden,
 #   the same parameters) and this one exits, but only after the new copy wrote its own "WATCH started" line
 #   (waits up to 20 s; WATCH-RESTART is logged then, after that line). A copy that exits or stays silent is
@@ -350,7 +351,7 @@
 # may take (default 600: its wait for the stopped lead, up to 60 s, plus a full start; for tests). -HandoffMoveWaitSec:
 # the longest the start-servers.ps1 -Handoff run of a handoff move may take (default 600: the /clear wait, up to 120 s,
 # two stop waits, up to 60 s each, and the fallback's fresh start; for tests).
-# -ConfigFile / -StateDir / -DevKitStateDir / -DaemonLog: another server list, Pult state folder,
+# -ConfigFile / -StateDir / -DevKitStateDir / -DaemonLog: another server list, pc-kit state folder,
 # dev-kit state folder and Claude Code daemon log (for tests with a throwaway lead).
 # -LimitGraceSec: the wait after a usage-limit reset before the resume message (default 180; the reset time is cut to
 # the minute); -LimitRetrySec: the wait after a resume send the sender could not make (default 900; both for tests).
@@ -384,9 +385,11 @@ $RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.
 . (Join-Path $PSScriptRoot 'resume-lib.ps1')  # Get-SessionProcessIds, Get-JobState, Get-LeadPermissionMode, $HandoffNamePattern
 . (Join-Path $PSScriptRoot 'records-lib.ps1')  # Write-Record, Test-RecordsOn
 . (Join-Path $PSScriptRoot 'send-lib.ps1')  # Get-CleanLine, New-WakeId, Send-Wake
+. (Join-Path $PSScriptRoot 'state-lib.ps1')  # Get-PcKitStateDir
 $scriptParams = @{} + $PSBoundParameters  # what the new copy gets on a WATCH-RESTART
 $CodeFiles = @($PSCommandPath, (Join-Path $PSScriptRoot 'plugin-versions.ps1'), (Join-Path $PSScriptRoot 'resume-lib.ps1'),
-    (Join-Path $PSScriptRoot 'records-lib.ps1'), (Join-Path $PSScriptRoot 'send-lib.ps1'))  # this script and what it dot-sources
+    (Join-Path $PSScriptRoot 'records-lib.ps1'), (Join-Path $PSScriptRoot 'send-lib.ps1'),
+    (Join-Path $PSScriptRoot 'state-lib.ps1'))  # this script and what it dot-sources
 
 if (-not $DaemonLog) { $DaemonLog = Join-Path $env:USERPROFILE '.claude\daemon.log' }
 if (-not $DevKitDir) { $DevKitDir = Join-Path $PSScriptRoot '..\..\dev-kit' }
@@ -438,7 +441,7 @@ $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive
 
 if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
 $CodeFiles += $ConfigFile  # a new list restarts the watcher as new code does
-if (-not $StateDir) { $StateDir = Join-Path $env:USERPROFILE '.claude\pult' }  # outside the plugin folder
+if (-not $StateDir) { $StateDir = Get-PcKitStateDir }  # outside the plugin folder
 if (-not $DevKitStateDir) {
     $DevKitStateDir = if ($env:DEV_KIT_STATE_DIR) { $env:DEV_KIT_STATE_DIR } else { Join-Path $env:USERPROFILE '.claude\dev-kit' }
 }
@@ -493,7 +496,7 @@ function Write-Decision([string]$Target, [string]$Decision, [string]$Reason, [st
         if ($decisionMemo.Count -gt 3000) { $decisionMemo.Clear() }
         $decisionMemo[$k] = @{ Reason = $Reason; At = (Get-Now) }
         $f = @{} + $Extra
-        $f.source = 'pult-watcher'; $f.name = $Target; $f.session = $Session; $f.reason = $Reason; $f.decision = $Decision
+        $f.source = 'watcher'; $f.name = $Target; $f.session = $Session; $f.reason = $Reason; $f.decision = $Decision
         Write-Record 'decision' $f
     } catch { }
 }
@@ -518,7 +521,7 @@ function Write-AgentRecords($List) {
         $script:agentsPrev = $cur
         $write = {
             param($Action, $Key, $N, $O)
-            $f = @{ source = 'pult-watcher'; action = $Action; name = $N.Name; session = $N.SessionId; job = $Key; state = $N.State
+            $f = @{ source = 'watcher'; action = $Action; name = $N.Name; session = $N.SessionId; job = $Key; state = $N.State
                 alive = $N.Alive; agent_kind = $N.Kind; status = $N.Status; cwd = $N.Cwd }
             if ($O) { $f.old_state = $O.State; $f.old_alive = $O.Alive }
             Write-Record 'agent_state' $f
@@ -531,7 +534,7 @@ function Write-AgentRecords($List) {
             $n = $cur[$key]; $o = $old[$key]
             if (-not $o) { & $write 'appeared' $key $n $null; continue }
             if ($o.SessionId -cne $n.SessionId -and $o.SessionId -and $n.SessionId) {
-                Write-Record 'agent_id_flip' @{ source = 'pult-watcher'; name = $n.Name; session = $n.SessionId; old_session = $o.SessionId; job = $key
+                Write-Record 'agent_id_flip' @{ source = 'watcher'; name = $n.Name; session = $n.SessionId; old_session = $o.SessionId; job = $key
                     agent_kind = $n.Kind; cwd = $n.Cwd }
             }
             if ($o.State -cne $n.State -or $o.Alive -ne $n.Alive -or $o.SessionId -cne $n.SessionId) { & $write 'changed' $key $n $o }
@@ -916,7 +919,7 @@ function Invoke-LimitResume {
             continue
         }
         $evt = New-WakeId
-        $text = "[EVT-$evt] Pult server watcher: the usage limit that stopped you has reset. Go on with your task " +
+        $text = "[EVT-$evt] Watcher: the usage limit that stopped you has reset. Go on with your task " +
             "from where you stopped. If it was already done, answer with your usual status only."
         $wakeState.LastWake[$st.Name] = Get-Now  # the move ask and the handoff "just woken" check see it
         Save-WakeState
@@ -1381,12 +1384,12 @@ function Test-TranscriptHas([string]$SessionId, [string]$Text) {
 function New-WakeItem([string]$Target, [string]$Kind, [string]$Cause) {
     return @{ Id = (New-WakeId); Target = $Target; Kind = $Kind; Cause = $Cause; Mode = ''; Lines = @(); Kinds = @()
         EventKeys = @(); Marks = @(); Tries = 0; Created = (Get-Now); Sent = 0.0; FirstSent = 0.0; SessionId = ''
-        DownSince = 0.0; NextTry = 0.0; Text = ''; From = ''; Relay = '' }
+        DownSince = 0.0; NextTry = 0.0; Text = ''; From = ''; Relay = ''; RelayFailed = '' }
 }
 
 function ConvertTo-WakeItem($o) {
     $h = @{}
-    foreach ($k in 'Id', 'Target', 'Kind', 'Cause', 'Mode', 'SessionId', 'Text', 'From', 'Relay') { $h[$k] = [string]$o.$k }
+    foreach ($k in 'Id', 'Target', 'Kind', 'Cause', 'Mode', 'SessionId', 'Text', 'From', 'Relay', 'RelayFailed') { $h[$k] = [string]$o.$k }
     foreach ($k in 'Created', 'Sent', 'FirstSent', 'DownSince', 'NextTry') { $h[$k] = [double]$o.$k }
     # Not named "Keys": a hashtable's own Keys property would win over such an entry.
     foreach ($k in 'Lines', 'Kinds', 'EventKeys') { $h[$k] = @(@($o.$k) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ }) }
@@ -1437,7 +1440,7 @@ function Write-WakeStateRecords {
         $by[$target][$map] = @{ old = (ConvertFrom-RecordJson $old[$fk]); new = (ConvertFrom-RecordJson $now[$fk]) }
     }
     foreach ($target in $by.Keys) {
-        $f = @{ source = 'pult-watcher'; changes = $by[$target] }
+        $f = @{ source = 'watcher'; changes = $by[$target] }
         if ($target -match '^[0-9a-f]{8}-[0-9a-f]{4}-') { $f.session = $target } else { $f.name = $target }
         Write-Record 'wake_state' $f
     }
@@ -1453,7 +1456,7 @@ function ConvertFrom-RecordJson([string]$Text) {
 function Write-PendingRecord([string]$Action, $Item, [string]$Why) {
     try {
         if (-not (Test-RecordsOn)) { return }
-        Write-Record 'wake_pending' @{ source = 'pult-watcher'; action = $Action; name = [string]$Item.Target; session = [string]$Item.SessionId
+        Write-Record 'wake_pending' @{ source = 'watcher'; action = $Action; name = [string]$Item.Target; session = [string]$Item.SessionId
             reason = $Why; evt = [string]$Item.Id; cause = [string]$Item.Cause; item_kind = [string]$Item.Kind
             kinds = @($Item.Kinds); tries = [int]$Item.Tries; lines = @($Item.Lines).Count; age_s = [int](Get-Age ([double]$Item.Created)) }
     } catch { }
@@ -1490,10 +1493,10 @@ function Add-WakeLine([string]$Target, [string]$Kind, [string]$Line, [string]$Ev
 # asks its relay session to push its text (a fresh session's PushNotification is refused, see the header).
 function Get-WakeText($Item) {
     if ($Item.Kind -eq 'phone') {
-        return "[EVT-$($Item.Id)] Pult server watcher: phone push request.`n" +
+        return "[EVT-$($Item.Id)] Watcher: phone push request.`n" +
             "Call the PushNotification tool once with exactly the next line as its text, then write nothing else.`n" + $Item.Text
     }
-    $out = @("[EVT-$($Item.Id)] Pult server watcher:") + $Item.Lines
+    $out = @("[EVT-$($Item.Id)] Watcher:") + $Item.Lines
     if ($Item.Cause -eq 'event') {
         $out += $(if ($Item.Kind -eq 'lead') { 'Act on these lines per your project-lead skill.' }
             else { 'Act on these lines per your hub rules, section "Phone push".' })
@@ -1552,14 +1555,20 @@ function Send-WakeItem($Item, $T) {
     $null = Test-WakeTaken $Item  # usually already in the transcript; else looked for in the next rounds
 }
 
-# The session that pushes a phone item: Pult when it is live, else a live lead (an idle one first, any version, not
-# one whose `restart status` says ready); never the session that did not take the original message. $null: none.
+# The session that pushes a phone item: a live lead (an idle one first, any version, not one whose `restart status`
+# says ready), Pult only when no such lead is live or a lead's send of this item failed ($Item.RelayFailed, set by
+# Send-PhoneItem: then Pult first, the failed lead last); never the session that did not take the original message.
+# $null: none.
 function Get-PushRelay($Item, $Targets) {
     $pult = $Targets['Pult']
-    if ($pult -and $pult.Live -and $Item.From -cne 'Pult') { return 'Pult' }
+    $pultOk = $pult -and $pult.Live -and $Item.From -cne 'Pult'
+    $failed = [string]$Item.RelayFailed
+    if ($pultOk -and $failed -and $failed -cne 'Pult') { return 'Pult' }
     $leads = @($servers | Where-Object { $_.Lead -and $_.Session -cne $Item.From } | ForEach-Object { $_.Session } |
         Where-Object { $Targets[$_] -and $Targets[$_].Live })
-    foreach ($name in @($leads | Where-Object { $Targets[$_].Idle }) + @($leads | Where-Object { -not $Targets[$_].Idle })) {
+    $order = @($leads | Where-Object { $Targets[$_].Idle -and $_ -cne $failed }) + @($leads | Where-Object { -not $Targets[$_].Idle -and $_ -cne $failed }) +
+        @($leads | Where-Object { $_ -ceq $failed })
+    foreach ($name in $order) {
         $path = $Targets[$name].Row.Path
         if ($path -and (Invoke-LeadRestartFile $path @('status')) -match '^ready ') {
             Write-Decision $name 'phone_relay' 'relay_ready_skipped' ([string]$Targets[$name].SessionId) -Gap $DecisionGapSec
@@ -1567,6 +1576,7 @@ function Get-PushRelay($Item, $Targets) {
         }
         return $name
     }
+    if ($pultOk) { return 'Pult' }
     return $null
 }
 
@@ -1582,7 +1592,7 @@ function Send-PhoneItem($Item, $Targets, $Handled) {
     }
     $relay = Get-PushRelay $Item $Targets
     if (-not $relay) {
-        Write-Log "WAKE-FALLBACK-NONE phone $($Item.Id) (no live Pult or lead to push it; next try in $PhoneRetrySec s)"
+        Write-Log "WAKE-FALLBACK-NONE phone $($Item.Id) (no live lead or Pult to push it; next try in $PhoneRetrySec s)"
         Write-Decision 'phone' 'phone_send' 'no_relay' -MemoKey "phone|phone_send|$($Item.Id)" -Extra @{ evt = $Item.Id; tries = $Item.Tries }
         $Item.NextTry = (Get-Now) + $PhoneRetrySec
         $script:wakeDirty = $true
@@ -1604,7 +1614,10 @@ function Send-PhoneItem($Item, $Targets, $Handled) {
     $wakeState.LastWake[$relay] = $Item.Sent
     Save-WakeState
     $r = Send-Wake $Targets[$relay].Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the relay's session name (the hub's system name for 'Pult')
-    if (-not $r.Ok) { Write-Log "WAKE-FAILED phone $($Item.Id) via $relay $($r.Reason)$(Get-IdSuffix $Item.SessionId)"; return }
+    if (-not $r.Ok) {
+        $Item.RelayFailed = $relay  # the next try goes to another relay (Get-PushRelay)
+        Write-Log "WAKE-FAILED phone $($Item.Id) via $relay $($r.Reason)$(Get-IdSuffix $Item.SessionId)"; return
+    }
     Write-Log "WAKE-SENT phone $($Item.Id) via $relay (try $($Item.Tries), mode $($Item.Mode))$(Get-IdSuffix $Item.SessionId)"
     $null = Test-WakeTaken $Item
 }
@@ -1629,7 +1642,7 @@ function Invoke-WakeFallback($Item, [string]$Why, $Targets, $Handled) {
     Write-PendingRecord 'fallback' $Item $Why
     $Item.From = $Item.Target; $Item.Target = 'phone'; $Item.Kind = 'phone'
     $Item.Text = Get-PhoneText $head $Item.Lines
-    $Item.Tries = 0; $Item.Sent = 0.0; $Item.NextTry = 0.0; $Item.SessionId = ''
+    $Item.Tries = 0; $Item.Sent = 0.0; $Item.NextTry = 0.0; $Item.SessionId = ''; $Item.RelayFailed = ''
     $script:wakeDirty = $true
     Send-PhoneItem $Item $Targets $Handled
 }
@@ -2644,8 +2657,8 @@ function Get-CodeFingerprint {
     } catch { return $null }
 }
 
-# The pult version (plugin.json next to this script's plugin folder) or '?'.
-function Get-PultVersion {
+# The pc-kit version (plugin.json next to this script's plugin folder) or '?'.
+function Get-PcKitVersion {
     $info = Get-PluginInfo (Join-Path $PSScriptRoot '..')
     if ($info) { return $info.Version }
     return '?'
@@ -2713,7 +2726,7 @@ Write-Log "WATCH started (pid $PID, every $IntervalSec s)"
 $fpStart = Get-CodeFingerprint   # the code this run started with ($null: taken in the first round it can be read)
 $fpPrev = $null                  # the fingerprint of the previous round
 $fpSkipped = $null               # the fingerprint WATCH-RESTART-SKIPPED was logged for
-$pultStart = Get-PultVersion
+$kitStart = Get-PcKitVersion
 $versionFile = Join-Path $StateDir 'lead-versions.json'
 $leadVer = @{}      # lead name -> @{ Pid; Started; Version; Ext }: the dev-kit version and the extension versions (name -> version) its process started on
 $extWarned = @{}    # lead name -> the last error text logged for its extension list
@@ -2979,8 +2992,8 @@ while ($true) {
             if ($fp -cne $fpStart -and $fp -ceq $fpPrev -and $fp -cne $fpSkipped) {
                 $why = Test-CodeParses
                 if (-not $why) {
-                    $pultNow = Get-PultVersion
-                    $label = if ($pultNow -cne $pultStart) { "$pultStart -> $pultNow" } else { "$pultStart+$($fpStart.Substring(0, 8)) -> $pultNow+$($fp.Substring(0, 8))" }
+                    $kitNow = Get-PcKitVersion
+                    $label = if ($kitNow -cne $kitStart) { "$kitStart -> $kitNow" } else { "$kitStart+$($fpStart.Substring(0, 8)) -> $kitNow+$($fp.Substring(0, 8))" }
                     $why = Start-NewWatcher
                     if (-not $why) { Write-Log "WATCH-RESTART $label"; exit 0 }  # logged once the new copy is confirmed
                 }

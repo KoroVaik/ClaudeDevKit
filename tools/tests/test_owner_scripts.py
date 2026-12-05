@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import shutil
@@ -8,7 +9,7 @@ import time
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "pult" / "hooks" / "owner-scripts.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "pc-kit" / "hooks" / "owner-scripts.py"
 
 
 class OwnerScriptsTests(unittest.TestCase):
@@ -18,7 +19,7 @@ class OwnerScriptsTests(unittest.TestCase):
         self.home = tmp / "home"
         self.folder = self.home / "Desktop" / "Claude"
         self.folder.mkdir(parents=True)
-        self.ledger = self.home / ".claude" / "pult" / "owner-scripts.json"
+        self.ledger = self.home / ".claude" / "pc-kit" / "owner-scripts.json"
         # The hook finds the desktop and its ledger under the user's home folder; point that at the temp folder.
         self.env = {**os.environ, "USERPROFILE": str(self.home), "HOME": str(self.home)}
 
@@ -48,6 +49,22 @@ class OwnerScriptsTests(unittest.TestCase):
         self.run_hook("start", {})
         self.assertFalse(script.is_file())
         self.assertEqual({}, json.loads(self.ledger.read_text(encoding="utf-8")))
+
+    def test_before_the_move_the_old_folder_is_used_and_the_new_one_never_made(self):  # Bug
+        # The ledger was in ~/.claude/pult before 2026-12-05; a script recorded there must not stay on the desktop, and
+        # the hook must not make ~/.claude/pc-kit, or the PowerShell move of the old folder is skipped.
+        script = self.folder / "old.cmd"
+        script.write_text("@echo old", encoding="utf-8")
+        old = self.home / ".claude" / "pult" / "owner-scripts.json"
+        old.parent.mkdir(parents=True)
+        entry = {"path": str(script), "written": time.time() - 2 * 86400, "hash": hashlib.sha256(script.read_bytes()).hexdigest()}
+        old.write_text(json.dumps({"k": entry}), encoding="utf-8")
+        self.run_hook("start", {})
+        self.assertFalse(script.is_file())
+        self.assertEqual({}, json.loads(old.read_text(encoding="utf-8")))
+        self.write(self.folder / "new.cmd")
+        self.assertIn("new.cmd", old.read_text(encoding="utf-8"))
+        self.assertFalse(self.ledger.parent.exists())
 
     def test_owner_file_is_never_deleted(self):  # Flow
         own = self.folder / "mine.cmd"

@@ -17,7 +17,7 @@ function Get-PluginInfo([string]$PluginDir) {
     } catch { return $null }
 }
 
-# The plugins of a lead besides dev-kit and pult: the user-scope plugins (rules-kit, spend-kit) and the
+# The plugins of a lead besides dev-kit and pc-kit (or its old name pult): the user-scope plugins (rules-kit, spend-kit) and the
 # <name>@korov-dev keys that are true in <ProjectPath>\.claude\settings.json enabledPlugins, each with its
 # Get-PluginInfo from the plugin folder next to <DevKitDir> (plugins\<name>). Returns name -> info, only for
 # plugins whose version can be read; empty when none of them exists.
@@ -32,7 +32,7 @@ function Get-LeadExtensions([string]$ProjectPath, [string]$DevKitDir) {
             foreach ($p in ($plugins.PSObject.Properties | Sort-Object Name)) {
                 if ($p.Value -ne $true -or $p.Name -notmatch '^([A-Za-z0-9._-]+)@korov-dev$') { continue }
                 $n = $Matches[1]
-                if ($n -ceq 'dev-kit' -or $n -ceq 'pult') { continue }
+                if ($n -ceq 'dev-kit' -or $n -ceq 'pc-kit' -or $n -ceq 'pult') { continue }  # pult: pc-kit's old name
                 if ($names -cnotcontains $n) { $names += $n }
             }
         }

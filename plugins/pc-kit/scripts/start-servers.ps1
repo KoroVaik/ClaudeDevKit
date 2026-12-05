@@ -9,17 +9,18 @@
 # closes when the server stops.
 # Stop the servers gracefully with stop-servers.ps1 (plugins/dev-kit/claude-facts.md, "Stopping a Remote
 # Control server: Ctrl-C is graceful, a kill can lock the folder").
-# Run at Windows logon by the Startup folder shortcut "Pult - project servers"
+# Run at Windows logon by the Startup folder shortcut "pc-kit - project servers" (to plugins\pc-kit\scripts)
 # (not a scheduled task: plugins/dev-kit/claude-facts.md, "Windows scheduled tasks start hidden windows that die when the task ends").
 
 # The list of servers is servers.psd1 (shared with watch-servers.ps1).
-# Every start and every server exit (with its exit code) goes to ~\.claude\pult\logs\servers.log.
+# Every start and every server exit (with its exit code) goes to ~\.claude\pc-kit\logs\servers.log (state-lib.ps1
+# moves the old ~\.claude\pult there once).
 # Keep this file saved as UTF-8 with BOM (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 misreads Cyrillic in a script saved without a BOM").
 # -Restarted: names of leads that restart-leads.ps1 stopped for a plugin update; when resumed, their
 # first prompt carries the restart note (resume-lib.ps1, $RestartNote).
 # -Only: start only these entries and nothing else (no watcher start, hold kept); watch-servers.ps1
 # uses it to bring back a dead one. -ConfigFile and -StateDir point at another server list and state
-# folder (for tests with a throwaway lead; defaults: servers.psd1 and ~\.claude\pult).
+# folder (for tests with a throwaway lead; defaults: servers.psd1 and ~\.claude\pc-kit).
 # A full run (no -Only) removes the hold file that stop-servers.ps1 and restart-leads.ps1 leave, at its end;
 # the watcher restarts nothing while a full run is going on.
 # -Handoff <file>: only with exactly one -Only name (else an error and exit 1). Without -HandoffSessionId (below), or
@@ -49,7 +50,8 @@ param([string[]]$Restarted, [string[]]$Only, [string]$ConfigFile, [string]$State
 $Restarted = @($Restarted | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })  # -File passes one comma-joined string
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
-if (-not $StateDir) { $StateDir = Join-Path $env:USERPROFILE '.claude\pult' }  # outside the plugin folder
+. (Join-Path $PSScriptRoot 'state-lib.ps1')  # Get-PcKitStateDir
+if (-not $StateDir) { $StateDir = Get-PcKitStateDir }  # outside the plugin folder
 . (Join-Path $PSScriptRoot 'resume-lib.ps1')
 if ($Handoff) {
     if ($Only.Count -ne 1) { Write-Output 'Error: -Handoff needs exactly one -Only name.'; exit 1 }

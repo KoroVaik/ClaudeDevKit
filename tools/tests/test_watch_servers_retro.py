@@ -1,4 +1,4 @@
-"""The Pult watcher (plugins/pult/scripts/watch-servers.ps1) tells a live project lead when a retro is due: every
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1) tells a live project lead when a retro is due: every
 -RetroDueSec s one `rules-kit due --run-signals` call, each `due | ...` line becomes a lead event line, and after the
 lead took a critical, report or question line the watcher stamps it with `due --project <root> --mark <reason>`.
 Runs a copy of the pult and dev-kit scripts in a temp folder with a fake `claude` on PATH, a fake one-shot sender, a
@@ -54,15 +54,15 @@ class WatchServersRetroTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.plugins = self.tmp / "plugins"
-        for plugin in ("pult", "dev-kit"):
+        for plugin in ("pc-kit", "dev-kit"):
             shutil.copytree(PLUGINS / plugin / "scripts", self.plugins / plugin / "scripts",
                             ignore=shutil.ignore_patterns("__pycache__"))
-        self.scripts = self.plugins / "pult" / "scripts"
+        self.scripts = self.plugins / "pc-kit" / "scripts"
         (self.scripts / "restart-leads.ps1").write_text(STUB_RESTART, encoding="ascii")
         retro = self.plugins / "rules-kit" / "scripts"
         retro.mkdir(parents=True)
         (retro / "retro.py").write_text(STUB_RETRO, encoding="utf-8")
-        for name, version in (("pult", "1.0.0"), ("dev-kit", "0.1.78")):
+        for name, version in (("pc-kit", "1.0.0"),("dev-kit", "0.1.78")):
             f = self.plugins / name / ".claude-plugin" / "plugin.json"
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(json.dumps({"name": name, "version": version}), encoding="ascii")

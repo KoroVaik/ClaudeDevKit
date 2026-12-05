@@ -1,7 +1,7 @@
 # One-shot cross-session messages (ASCII only; dot-sourced by watch-servers.ps1 and send-to-lead.ps1).
 # Send-Wake reads from the caller: $WakeExe (the claude program), $StateDir (its work folder goes under it) and
 # $WakeWaitSec (a sender still running after this is stopped); optional: $RecordSource (the `source` of its live record,
-# default pult-watcher) and $RecordsOff (records-lib.ps1: a throwaway run).
+# default watcher) and $RecordsOff (records-lib.ps1: a throwaway run).
 # Each send also writes one live record, kind send_usage (records-lib.ps1): ok, reason, the sender's session_id, usage,
 # total_cost_usd, duration_ms, num_turns and modelUsage of its json (a failed send with a json too; reason a code:
 # timeout, no-start, no-json, exit <n>, not-sent), name = $Target,
@@ -23,7 +23,7 @@ function New-WakeId { return [datetime]::UtcNow.ToString('MMddHHmmss') + '-' + (
 function Write-SendRecord([string]$Target, [string]$TargetId, [string]$Text, [string]$Mode, $Json, [bool]$Ok, [string]$Reason) {
     try {
         if (-not (Test-RecordsOn)) { return }
-        $f = @{ source = $(if ($RecordSource) { $RecordSource } else { 'pult-watcher' }); name = $Target; target_session = $TargetId
+        $f = @{ source = $(if ($RecordSource) { $RecordSource } else { 'watcher' }); name = $Target; target_session = $TargetId
             ok = $Ok; reason = $Reason; mode = $Mode }
         if ($Text -match '^\[EVT-([^\]]+)\]') { $f.evt = $Matches[1] }
         if ($null -ne $Json) {

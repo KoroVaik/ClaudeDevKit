@@ -62,10 +62,10 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### Desktop app data layout
 - What happens: Sessions are `local_*.json` files under `%LOCALAPPDATA%/Claude-Data/claude_pzs8sxrjxfjjc/claude-code-sessions/<accountUuid>/<orgUuid>/`. The CLI writes `~/.claude/sessions/<pid>.json` with a `cliSessionId`. The app shows the statuses `blocked`, `completed` and `review_ready`.
-- Workaround: none; `plugins/pult/scripts/list-sessions.py` reads this layout.
+- Workaround: none; `plugins/pc-kit/scripts/list-sessions.py` reads this layout.
 - App: desktop app | Claude Code: 2.1.332
-- Seen: 2026-11-15 | read of the folders ("Layout of the desktop app data checked on 2026-11-15"); re-check 2026-11-28 (2.1.332): `list-sessions.py` still lists the sessions with statuses (closed, idle, review_ready) | ClaudeDevKit, Pult
-- Re-check: `python -I -X utf8 plugins/pult/scripts/list-sessions.py` | safe
+- Seen: 2026-11-15 | read of the folders ("Layout of the desktop app data checked on 2026-11-15"); re-check 2026-11-28 (2.1.332): `list-sessions.py` still lists the sessions with statuses (closed, idle, review_ready) | ClaudeDevKit, pc-kit
+- Re-check: `python -I -X utf8 plugins/pc-kit/scripts/list-sessions.py` | safe
 - Status: checked
 
 ### The in-app browser screenshot is at most about 800 px wide
@@ -96,7 +96,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A push from a fresh session is refused
 - What happens: A `PushNotification` from a fresh session (a `-p` one-shot, a background session, one with Remote Control) was refused with "Not sent - this terminal is active" on 2026-11-20. A push from a session the owner is attached to (Pult, a live lead) goes through. One observation, 2026-11-24 (2.1.330): a push from the discussion session the owner was talking in (a background `cli` session with Remote Control) arrived; whether it counts as fresh is not known.
-- Workaround: a session the owner is attached to (Pult, a live lead) calls `PushNotification`; the Pult watcher asks it by message (see `plugins/pult/rules/hub.md`, "Phone push").
+- Workaround: a session the owner is attached to (Pult, a live lead) calls `PushNotification`; the watcher asks a live lead by message first, Pult only when no lead is live (see `plugins/pc-kit/rules/hub.md`, "Phone push").
 - App: phone app, `PushNotification` tool | Claude Code: unknown
 - Seen: 2026-11-20 | live test, error text | ClaudeDevKit, `docs/findings/idle-wake-cost.md`; 2026-11-24 | live test, a push from the discussion session the owner was talking in arrived | ClaudeDevKit, the plan push-test-flow (deleted, in commit 4856803)
 - Re-check: call `PushNotification` from a throwaway `claude -p` session | owner-only
@@ -153,7 +153,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### The phone app's session list does not group by project or show what waits on the owner
 - What happens: The session list of the phone app is not grouped by project and does not show which sessions wait on the owner.
-- Workaround: the Pult status page.
+- Workaround: the emergency entry from the phone (Pult, when a lead is down or the PC has a problem), or the status page of pc-kit.
 - App: phone app | Claude Code: unknown
 - Seen: 2026-11-20 | backlog verdict, check not stated | ClaudeDevKit, `BACKLOG.md`
 - Re-check: look at the session list on the phone | owner-only
@@ -183,24 +183,24 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: `claude remote-control --continue` cannot take `--spawn` (same-dir is the default).
 - Workaround: try `--continue` first; if it fails within 20 s, log CONTINUE-FAILED and start fresh with `--spawn same-dir`.
 - App: Remote Control | Claude Code: unknown
-- Seen: date not stated | check not stated; "not yet checked on a real restart" | Pult hub rules
+- Seen: date not stated | check not stated; "not yet checked on a real restart" | pc-kit hub rules
 - Re-check: restart a Remote Control server of a throwaway folder with `--continue` | owner-only
 - Status: doubtful
 
 ### The Remote Control server's own session has a system name
 - What happens: The session of a Remote Control server (cwd = the home folder) has a system name like "<user>-e9" in `claude agents --json` (kind `interactive`). The app shows the name the server sets ("Pult"). `SendMessage` to the name the server sets does not resolve; to the system name it does.
-- Workaround: send to the system name from `claude agents --json`; the name the server sets ("Pult") is the one that shows in the app (see `plugins/pult/rules/hub.md`, "Answering "статус"").
+- Workaround: send to the system name from `claude agents --json`; the name the server sets ("Pult") is the one that shows in the app (see `plugins/pc-kit/rules/hub.md`, "Answering "статус"").
 - App: Remote Control | Claude Code: 2.1.332
-- Seen: 2026-11-23 | live send (the set name failed, the system name worked) and a read of `claude agents --json`; re-check 2026-11-28 (2.1.332): `claude agents --json` still lists an `interactive` session named "Pult" (the set name; the system-name part was not re-seen, earlier "korov-e9", the suffix changes between server starts) | ClaudeDevKit, Pult hub; server started 2026-11-21 with the name Pult
+- Seen: 2026-11-23 | live send (the set name failed, the system name worked) and a read of `claude agents --json`; re-check 2026-11-28 (2.1.332): `claude agents --json` still lists an `interactive` session named "Pult" (the set name; the system-name part was not re-seen, earlier "korov-e9", the suffix changes between server starts) | ClaudeDevKit, Pult hub session; server started 2026-11-21 with the name Pult
 - Re-check: `claude agents --json` | safe
 - Status: checked
 - History: until 2026-11-23 the entry named only the list; `SendMessage` to the system name was not recorded (status doubtful, date not stated).
 
 ### Stopping a Remote Control server: Ctrl-C is graceful, a kill can lock the folder
 - What happens: Ctrl-C typed in the console of a `claude remote-control` server is graceful: the server shuts its sessions down and keeps them for the next start. Killing the process can lock the project folder for minutes.
-- Workaround: send Ctrl-C into the server's console (`plugins/pult/scripts/stop-servers.ps1` injects it).
+- Workaround: send Ctrl-C into the server's console (`plugins/pc-kit/scripts/stop-servers.ps1` injects it).
 - App: Remote Control | Claude Code: unknown
-- Seen: date not stated | check not stated | Pult scripts
+- Seen: date not stated | check not stated | pc-kit scripts
 - Re-check: stop a throwaway server with Ctrl-C, then restart it | owner-only
 - Status: doubtful
 
@@ -231,7 +231,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### The app's session title is set once, at the first Remote Control connect
 - What happens: The Claude desktop app lists a background session by the title of its Remote Control session on claude.ai (`GET https://api.anthropic.com/v1/code/sessions/<bridgeSessionId from the job's state.json>`, field `response_shape.title`); the desktop app's local files hold no such titles. The title is taken once, when the session first connects. Changing the job's `state.json` `name` and `respawnFlags` and resuming (`claude --bg --resume <id>`) keeps the old title: three leads renamed "P: X" to "L: X" this way still showed "P: X" (the server title of "L: ClaudeDevKit" was 'P: ClaudeDevKit'). `/rename <new>` as the prompt of `claude --bg --resume <id>` changes the local name (`state.json` `name`) but not the app title (that resume of a finished one-shot session made a new job and a new Remote Control session, which got the old title). `PUT https://api.anthropic.com/v1/code/sessions/<bridgeSessionId>` with JSON `{"title": "<new>"}` and the owner's Claude login token (`~/.claude/.credentials.json`, `claudeAiOauth.accessToken`; headers `anthropic-version: 2023-06-01`, `anthropic-beta: ccr-byoc-2025-07-29,oauth-2025-04-20`) returns 200; the title changed and stayed after 1 min with the session running. `PATCH` returns 405. This is the call Claude Code itself makes for a title update (seen in its code). `claude stop` then `claude rm <id>` of a background session archives its Remote Control session (status "archived"), so it leaves the app list.
-- Workaround: `plugins/pult/scripts/sync-app-titles.py` sets each lead's app title to its name; `start-servers.ps1` runs it.
+- Workaround: `plugins/pc-kit/scripts/sync-app-titles.py` sets each lead's app title to its name; `start-servers.ps1` runs it.
 - App: desktop app, Remote Control, background sessions | Claude Code: 2.1.332
 - Seen: 2026-11-26 | live test on throwaway sessions | ClaudeDevKit, the plan lead-app-names (deleted, in commit 4856803)
 - Re-check: start a throwaway background session, rename its job, read the title with GET, set it with PUT, read again (starts a session and uses the owner's login token) | owner-only
@@ -300,7 +300,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: `claude --bg --resume <sessionId>` with no other flag wakes the session under the same id with its saved options (name, Remote Control, model, permission mode). Any other flag makes claude start a copy instead.
 - Workaround: set model, effort and mode in the job's saved options (`~/.claude/jobs/<short id>/state.json`, "respawnFlags") before the resume; add no flag.
 - App: background sessions | Claude Code: unknown
-- Seen: date not stated | check not stated | Pult hub rules, `plugins/pult/scripts/resume-lib.ps1`
+- Seen: date not stated | check not stated | pc-kit hub rules, `plugins/pc-kit/scripts/resume-lib.ps1`
 - Re-check: throwaway session, `claude stop`, then `claude --bg --resume <id> -- 'x'` | owner-only
 - Status: doubtful
 
@@ -308,7 +308,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A stopped session keeps its processes about 1 s after `claude agents` drops its pid. A `claude --bg --resume` in that gap says "already running" and starts a copy without the saved flags (default model and mode): 2 copies in 3 resumes right after the pid left the list.
 - Workaround: wait until the session's processes are gone (up to 60 s); if a copy appears ("started a copy as <id>"), `claude stop` and `claude rm` it (`rm` works only after it exited) and retry once.
 - App: background sessions | Claude Code: unknown
-- Seen: 2026-11-19 | live test | ClaudeDevKit, Pult resume
+- Seen: 2026-11-19 | live test | ClaudeDevKit, pc-kit resume
 - Re-check: throwaway session, `claude stop`, resume at once | owner-only
 - Status: checked
 
@@ -316,15 +316,15 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: Claude's background service closes (retires) an unpinned background session that waits for input for 8 h, and for 1 h without Remote Control. The close shows in `~/.claude/daemon.log` as `[bg] bg retire <id>` (with `idle-prompt`) and `bg spawned <id>`. A plain `claude stop` writes no retire line. Whether a Manager started without `--remote-control` is closed after 1 h is not settled: one place names only 8 h.
 - Workaround: pin a lead; a closed session is brought back with `claude respawn <id>`.
 - App: background sessions | Claude Code: unknown
-- Seen: date not stated | read of daemon.log, rule not tested | Pult scripts, Pult hub rules
+- Seen: date not stated | read of daemon.log, rule not tested | pc-kit scripts, pc-kit hub rules
 - Re-check: `tail -n 200 ~/.claude/daemon.log | grep 'bg retire'` | safe
 - Status: doubtful
 
 ### A low-memory spell closes idle background sessions
 - What happens: On low memory Claude Code closes idle background sessions early. On 2026-11-16 a Manager that waited on the owner vanished; a stopped background watcher of a lead was seen in the same spell. A long low-memory spell can close pinned sessions too. A background shell command is stopped by a separate rule (see "Claude Code stops an idle background shell command under OS memory pressure (Windows too)").
-- Workaround: bring the session back with `claude respawn <id>`; the Pult watcher heals leads.
+- Workaround: bring the session back with `claude respawn <id>`; the watcher heals leads.
 - App: background sessions | Claude Code: 2.1.332
-- Seen: 2026-11-16 | seen live; re-check 2026-11-28 (2.1.332): `daemon.log` holds lines like `bg retire 9d8a1c43: settled, idle 50m [low memory, pinned]` (2026-11-27 22:28Z; a pinned session was closed too) | ClaudeDevKit, Pult
+- Seen: 2026-11-16 | seen live; re-check 2026-11-28 (2.1.332): `daemon.log` holds lines like `bg retire 9d8a1c43: settled, idle 50m [low memory, pinned]` (2026-11-27 22:28Z; a pinned session was closed too) | ClaudeDevKit, pc-kit
 - Re-check: `tail -n 200 ~/.claude/daemon.log | grep 'bg retire'` | safe
 - Status: checked
 
@@ -338,9 +338,9 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### Pinned sessions are not closed when idle
 - What happens: Pins live in `~/.claude/jobs/pins.json`, a JSON array of short ids (the list `Ctrl+T` toggles in `claude agents`). A pinned session is not retired after 8 h or 1 h of waiting.
-- Workaround: Pult pins the leads it starts.
+- Workaround: the pc-kit start script pins the leads it starts.
 - App: background sessions | Claude Code: unknown
-- Seen: date not stated | check not stated | Pult scripts
+- Seen: date not stated | check not stated | pc-kit scripts
 - Re-check: read `~/.claude/jobs/pins.json` | safe
 - Status: doubtful
 
@@ -348,7 +348,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: In `claude agents --json` the state `blocked` with status `idle` only means the turn ended. It is not a block or a denial.
 - Workaround: show it as idle.
 - App: background sessions | Claude Code: unknown
-- Seen: 2026-11-14 | check of the output ("Traps (checked 2026-11-14)") | Pult hub rules
+- Seen: 2026-11-14 | check of the output ("Traps (checked 2026-11-14)") | pc-kit hub rules
 - Re-check: `claude agents --json` | safe
 - Status: checked
 
@@ -356,7 +356,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: An entry with no `pid` is not live. An idle session whose process died stays `done`. A session closed on low memory shows `blocked` with no pid. A session that hit the usage limit keeps its process and is listed `blocked`, so the list cannot tell it from an idle one. The word `blocked` has three meanings: turn ended (see the entry above), closed on low memory, usage limit.
 - Workaround: detect the usage limit in the transcript: its last entry is a synthetic assistant message with `apiError` usage_limit_reached (older: `error` rate_limit).
 - App: background sessions | Claude Code: unknown
-- Seen: date not stated | check not stated | Pult scripts, `sessions.py`
+- Seen: date not stated | check not stated | pc-kit scripts, `sessions.py`
 - Re-check: `claude agents --json` next to the transcript tail of a session that hit the limit | safe
 - Status: doubtful
 
@@ -370,7 +370,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A session stopped by the usage limit does not go on after the reset
 - What happens: A session stopped by the usage limit writes nothing after its reset time until an incoming message arrives. In transcript 90f30cba the notice came at 17:12 UTC, the reset was at 18:10 UTC, and the next entry was the owner's message at 20:49 UTC.
-- Workaround: the Pult watcher sends the session a «go on» message after the reset (`plugins/pult/scripts/watch-servers.ps1`, LIMIT-RESUME; ClaudeDevKit `docs/features/start-leads-at-logon-and-heal-them.md`).
+- Workaround: the watcher sends the session a «go on» message after the reset (`plugins/pc-kit/scripts/watch-servers.ps1`, LIMIT-RESUME; ClaudeDevKit `docs/features/start-leads-at-logon-and-heal-them.md`).
 - App: background sessions, `claude` CLI | Claude Code: 2.1.325
 - Seen: 2026-11-15 | read of the transcript (entries after the notice checked 2026-11-23) | ClaudeDevKit, session 90f30cba
 - Re-check: in a transcript with a limit notice, list the entries after its `resetsAt` time: `grep -n '"timestamp"' <transcript>.jsonl` and read the lines after the notice | safe
@@ -386,7 +386,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### The host kills a background Bash run after 2 hours
 - What happens: The host kills a background Bash run after 2 hours (a 125-minute run was killed at 120). The Monitor tool caps at 30 minutes. So a watcher inside a session cannot stay armed without re-arming, and each re-arm was a paid cold turn.
-- Workaround: the watcher runs outside the session (the Pult watcher).
+- Workaround: the watcher runs outside the session (the watcher).
 - App: background sessions, Bash tool | Claude Code: unknown
 - Seen: 2026-11-15 | measured from transcripts and `servers.log` | ClaudeDevKit, `docs/findings/idle-wake-cost.md`
 - Re-check: read `docs/findings/idle-wake-cost.md` data | safe
@@ -420,13 +420,13 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: `claude respawn <id>` brings back a task session that Claude Code closed.
 - Workaround: none needed.
 - App: background sessions | Claude Code: unknown
-- Seen: date not stated | check not stated (used in practice) | Pult scripts
+- Seen: date not stated | check not stated (used in practice) | pc-kit scripts
 - Re-check: respawn a throwaway session that was retired | owner-only
 - Status: doubtful
 
 ### Resuming without `-n` renames the session after its first prompt
 - What happens: A resume without `-n` renamed the session after its first prompt.
-- Workaround: a resume keeps the name with `-n` (Pult's resume does).
+- Workaround: a resume keeps the name with `-n` (the pc-kit resume does).
 - App: background sessions | Claude Code: unknown
 - Seen: 2026-11-23 | live test | ClaudeDevKit, the plan restart-notice (deleted, in commit 4856803)
 - Re-check: resume a throwaway session with and without `-n` | owner-only
@@ -487,9 +487,9 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A bypassPermissions sender's message to a Remote Control server's session is held; a default-mode sender's is taken
 - What happens: The session of a Remote Control server started with `claude remote-control --permission-mode bypassPermissions` runs in auto mode (its transcript records permissionMode "auto"; its process line has no `--permission-mode`). A cross-session message from a bypassPermissions sender gets "[Cross-session delivery notice] ... held by that session ... NOT delivered" and never becomes a turn. A message from a default-mode sender (a one-shot `claude -p --permission-mode default` calling `SendMessage`) is taken at once, within seconds.
-- Workaround: send to the server's session in default mode (`plugins/pult/scripts/watch-servers.ps1`, `$PultWakeMode`).
+- Workaround: send to the server's session in default mode (`plugins/pc-kit/scripts/watch-servers.ps1`, `$PultWakeMode`, the wake mode for Pult).
 - App: `SendMessage` tool, Remote Control | Claude Code: 2.1.330
-- Seen: 2026-11-23 | live test (the hold notice from a bypassPermissions send; a default-mode send taken) | ClaudeDevKit, Pult hub
+- Seen: 2026-11-23 | live test (the hold notice from a bypassPermissions send; a default-mode send taken) | ClaudeDevKit, Pult hub session
 - Re-check: send to the hub's session once from a bypassPermissions session and once from a one-shot default-mode `claude -p`, read the notice or the hub's transcript | owner-only
 - Status: checked
 - History: the entry above holds the mixed-mode sightings of 2026-11-19 to 2026-11-21; this bypass-to-auto case is not among them.
@@ -538,7 +538,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A one-shot `claude -p` delivers a message into a running session
 - What happens: `claude -p --no-session-persistence --model haiku --safe-mode ... --tools SendMessage` delivers a message into a running session in 1-3 s, costs about 0.0008 USD (about 0.016 USD with plugins loaded), needs no approval, delivers to a busy target (absorbed into its running turn, see "A message to a busy session is absorbed..."), and answers `failed: ...` with exit 0 when the target is missing.
-- Workaround: none needed; `Send-Wake` of the Pult watcher uses it (prompt on stdin, `--output-format json`, the `result` says sent or failed).
+- Workaround: none needed; `Send-Wake` of the watcher uses it (prompt on stdin, `--output-format json`, the `result` says sent or failed).
 - App: headless `claude -p` | Claude Code: unknown
 - Seen: 2026-11-20 | measured in the watcher design test | ClaudeDevKit, `docs/findings/idle-wake-cost.md`
 - Re-check: send a `-p` message to a throwaway session | owner-only
@@ -630,7 +630,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A plugin enabled at user scope runs its `SessionStart` hook in every session on the machine. A long-lived resumed session gets the hook's output only at its start (the hub server resumes the same conversation for days).
 - Workaround: the hub rules hook decides by the session's folder.
 - App: hooks | Claude Code: unknown
-- Seen: 2026-11-16 | owner's report, not re-seen | ClaudeDevKit, Pult
+- Seen: 2026-11-16 | owner's report, not re-seen | ClaudeDevKit, pc-kit
 - Re-check: start a throwaway session in another folder and read what the hook printed | owner-only
 - Status: doubtful
 
@@ -710,7 +710,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### A main session's prompt cache lives about one hour
-- What happens: A main session's prompt cache lives about one hour (leads write a 1-hour cache; 5-minute writes also occur). A warm cache read costs about 1/20 of a cold rewrite. The next turn of a long-waiting session re-reads its whole context at full price: 21 of 22 Pult wakes found the cache cold, each rewrote about 110k and read about 230k tokens.
+- What happens: A main session's prompt cache lives about one hour (leads write a 1-hour cache; 5-minute writes also occur). A warm cache read costs about 1/20 of a cold rewrite. The next turn of a long-waiting session re-reads its whole context at full price: 21 of 22 watcher wakes found the cache cold, each rewrote about 110k and read about 230k tokens.
 - Workaround: none; the design on top is the move ask: a session silent 50 minutes (a Lead too, also while its task sessions work) is asked to move to a fresh context before its cache expires, and only when its conversation grew since its last move (50k tokens). The hourly keep-warm ping was removed 2026-12-04.
 - App: Claude Code sessions | Claude Code: unknown
 - Seen: 2026-11-20 | measured from transcripts | ClaudeDevKit, `docs/findings/idle-wake-cost.md`
@@ -828,7 +828,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: `... | Select-Object -First 1` on a native command cuts the pipe and leaves exit code -1 or 255 although the command succeeded.
 - Workaround: capture all output first, then pick the line.
 - App: PowerShell | Claude Code: unknown
-- Seen: date not stated | check not stated | Pult scripts
+- Seen: date not stated | check not stated | pc-kit scripts
 - Re-check: in PowerShell, `python -c "print(1);print(2)" | Select-Object -First 1; $LASTEXITCODE` | owner-only
 - Status: doubtful
 
@@ -836,7 +836,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: Windows PowerShell decodes the output of a native program with the console code page, so Cyrillic session names became mojibake.
 - Workaround: set `[Console]::OutputEncoding` to UTF-8 around the python calls.
 - App: Windows PowerShell 5.1 | Claude Code: unknown
-- Seen: date not stated | seen | Pult scripts
+- Seen: date not stated | seen | pc-kit scripts
 - Re-check: print Cyrillic from python through Windows PowerShell with and without the setting | owner-only
 - Status: doubtful
 
@@ -844,7 +844,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: Windows PowerShell 5.1 misreads Cyrillic in a `.ps1` or `.psd1` file saved without a BOM.
 - Workaround: save these files as UTF-8 with BOM.
 - App: Windows PowerShell 5.1 | Claude Code: unknown
-- Seen: date not stated | check not stated | Pult scripts
+- Seen: date not stated | check not stated | pc-kit scripts
 - Re-check: run a `.ps1` with a Cyrillic string, saved without a BOM, in Windows PowerShell 5.1 | owner-only
 - Status: doubtful
 
@@ -852,7 +852,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A Windows scheduled task starts hidden windows that die after the task ends.
 - Workaround: a Startup-folder shortcut is used instead.
 - App: Windows | Claude Code: unknown
-- Seen: date not stated | check not stated | Pult scripts
+- Seen: date not stated | check not stated | pc-kit scripts
 - Re-check: none cheap | owner-only
 - Status: doubtful
 

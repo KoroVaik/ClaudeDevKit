@@ -1368,9 +1368,9 @@ class LimitSpendTestCase(RetroFixture):
 
     # protects: Flow
     def test_add_critical_is_told_to_the_lead_of_the_sets_reviewer_whatever_it_says_and_a_plain_add_is_not(self):
-        self.plugin_set("pult")
+        self.plugin_set("pc-kit")
         self.with_devkit(last_review=self.hours(1))
-        line = ("--set", "pult", "--from", "L: Zhratva", "--text", "the watcher lost a message")
+        line = ("--set", "pc-kit", "--from", "L: Zhratva", "--text", "the watcher lost a message")
         spawned, _ = self.spawned_by("add", *line)
         self.assertEqual(spawned, [])
         self.assertNotIn("critical", [reason for reason, _ in self.devkit_due()])
@@ -1379,6 +1379,13 @@ class LimitSpendTestCase(RetroFixture):
         self.assertEqual(self.devkit_due()[0],
                          ("critical", "1 new; first: the watcher lost a message: from L: Zhratva"))
         self.assertNotIn("retro_started", self.devkit_stamps())
+
+    # protects: Bug - a session on dev-kit before 2026-12-05 still files its move refusal with `--set pult`
+    def test_add_to_the_old_set_name_pult_lands_in_pc_kit(self):
+        self.plugin_set("pc-kit")
+        self.with_devkit(last_review=self.hours(1))
+        self.spawned_by("add", "--critical", "--set", "pult", "--from", "L: Zhratva", "--text", "a refusal")
+        self.assertEqual(self.devkit_due()[0], ("critical", "1 new; first: a refusal: from L: Zhratva"))
 
     # protects: Rule
     def test_items_are_listed_costliest_first_then_most_seen_then_by_key(self):

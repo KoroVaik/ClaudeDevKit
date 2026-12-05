@@ -36,7 +36,7 @@ enforced by Python code (see [the map](tech/map.md)).
   Epic: [Check and design screens in the browser](epics/check-and-design-screens-in-the-browser.md).
 - `unity-kit` - Unity: a bridge to the open editor, a scripted "user check" of play, scene sketches, GIFs.
   Epic: [Check and show Unity play](epics/check-and-show-unity-play.md).
-- `pult` - the hub across projects (enable at user scope): starts the project leads at logon, runs a Remote
+- `pc-kit` - the hub across projects (enable at user scope): starts the project leads at logon, runs a Remote
   Control server in the home folder for the phone and shows read-only status. It acts only in a session
   whose cwd is exactly the home folder.
   Epic: [Run all projects from the phone](epics/run-all-projects-from-the-phone.md).

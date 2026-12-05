@@ -1,5 +1,5 @@
-"""start-servers.ps1 -Handoff <file> (plugins/pult/scripts/start-servers.ps1): starts one lead fresh, never resumed, with
-the handoff file named in its first prompt. Runs the real script on a copy of the pult scripts with a fake `claude` on
+"""start-servers.ps1 -Handoff <file> (plugins/pc-kit/scripts/start-servers.ps1): starts one lead fresh, never resumed, with
+the handoff file named in its first prompt. Runs the real script on a copy of the pc-kit scripts with a fake `claude` on
 PATH and a fake user folder, so no real session starts."""
 import json
 import os
@@ -76,7 +76,7 @@ class StartServersHandoffTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.scripts = self.tmp / "scripts"
-        shutil.copytree(ROOT / "plugins" / "pult" / "scripts", self.scripts, ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(ROOT / "plugins" / "pc-kit" / "scripts", self.scripts, ignore=shutil.ignore_patterns("__pycache__"))
         self.user = self.tmp / "user"
         (self.user / ".claude" / "jobs").mkdir(parents=True)
         (self.user / ".claude" / "settings.json").write_text(json.dumps({"skipDangerousModePermissionPrompt": True}))

@@ -3,7 +3,7 @@
 # Ctrl-C is graceful, a kill can lock the folder").
 # Usage: run without parameters. It refuses while a session under a server's folder is busy;
 # -Force stops anyway, -CheckOnly only lists busy sessions. It leaves a hold file
-# (~\.claude\pult\hold) so the watcher does not restart them; start-servers.ps1 removes it. -TargetPid is internal (the helper
+# (~\.claude\pc-kit\hold) so the watcher does not restart them; start-servers.ps1 removes it. -TargetPid is internal (the helper
 # that types Ctrl-C).
 
 param([int]$TargetPid = 0, [switch]$Force, [switch]$CheckOnly)
@@ -76,7 +76,8 @@ if (-not $Force) {
 
 # Hold the watcher (watch-servers.ps1) so it does not bring back what is stopped on purpose; the next
 # full start-servers.ps1 run removes the hold.
-$stateDir = Join-Path $env:USERPROFILE '.claude\pult'
+. (Join-Path $PSScriptRoot 'state-lib.ps1')
+$stateDir = Get-PcKitStateDir
 New-Item -ItemType Directory -Force $stateDir | Out-Null
 Set-Content -LiteralPath (Join-Path $stateDir 'hold') -Encoding UTF8 -Value "stop-servers.ps1 $(Get-Date -Format s)"
 

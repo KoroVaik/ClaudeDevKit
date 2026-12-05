@@ -43,7 +43,7 @@ A SessionEnd hook scans the ending session's transcript; a SessionStart hook run
 also catches sessions killed by force, which end with no event). The retro starts when enough records piled up (5
 new lines), or a revert, a check or a second try of a fix waits, and the last review is old enough: the project's
 Lead starts a background session «Retro: <project>» that ends after it reports to the Lead. What is due is said by
-one script (`rules-kit due`, which the Pult watcher is to run and pass to the Lead) and kept in a flag file the Lead
+one script (`rules-kit due`, which the watcher is to run and pass to the Lead) and kept in a flag file the Lead
 reads when it starts.
 Why: owner, 2026-11-29: each project runs its own retro when enough records piled
 up, not on a timer; its Lead starts and closes it, since an old retro session nobody closed hung. He chose to redesign
@@ -143,8 +143,8 @@ Known limits: decision items that other projects' retros reuse are not built (`B
 - `plugins/rules-kit/skills/retro/SKILL.md`
 - `plugins/rules-kit/agents/rule-reviewer.md`
 - `plugins/dev-kit/skills/project-lead/SKILL.md`
-- `plugins/pult/rules/hub.md`
-- `plugins/pult/hooks/hub-rules.py`
+- `plugins/pc-kit/rules/hub.md`
+- `plugins/pc-kit/hooks/hub-rules.py`
 - `tools/tests/test_retro.py`
 - `tools/tests/test_fixes.py`
 - `tools/tests/test_hub_rules.py`

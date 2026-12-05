@@ -1,13 +1,13 @@
 """Hook for the `.cmd` files an agent writes for the owner to run (docs/features/clean-up-scripts-made-for-the-owner.md).
 
 The owner's global rule: such a file goes only into the folder `Claude` on the desktop and the agent deletes it after
-the owner's «Готово». This hook backs that rule up in every session on the machine (pult is a user-scope plugin):
+the owner's «Готово». This hook backs that rule up in every session on the machine (pc-kit is a user-scope plugin):
 
 - `pre` (PreToolUse, Write): refuses a `.cmd` or `.bat` file written on the desktop outside the folder `Claude`.
   (PreToolUse, Bash|PowerShell): refuses a shell command that writes, copies or moves a `.cmd` or `.bat` file anywhere
   on the desktop, folder `Claude` included, and points to the Write tool, which `post` records; deleting one passes.
 - `post` (PostToolUse, Write|Edit): records a `.cmd` or `.bat` file written into the folder `Claude`, with its time and
-  the hash of its text, in `~/.claude/pult/owner-scripts.json`.
+  the hash of its text, in `~/.claude/pc-kit/owner-scripts.json` (the old `~/.claude/pult/` while only that exists).
 - `start` (SessionStart): deletes a recorded file older than a day whose text still has the recorded hash, and drops
   records of files that are gone or changed. A file the agent did not record (the owner's own) is never touched; a
   changed file counts as the owner's.
@@ -38,12 +38,19 @@ def script_folder():
     return home() / "Desktop" / "Claude"
 
 
+def state_dir():
+    """`~/.claude/pc-kit`, or the old `~/.claude/pult` while only that one exists: only the pc-kit PowerShell scripts
+    move it, and they skip the move once the new folder exists, so this hook never makes the new one first."""
+    new, old = home() / ".claude" / "pc-kit", home() / ".claude" / "pult"
+    return old if not new.exists() and old.exists() else new
+
+
 def ledger_path():
-    return home() / ".claude" / "pult" / "owner-scripts.json"
+    return state_dir() / "owner-scripts.json"
 
 
 def log_path():
-    return home() / ".claude" / "pult" / "logs" / "owner-scripts.log"
+    return state_dir() / "logs" / "owner-scripts.log"
 
 
 def norm(path):

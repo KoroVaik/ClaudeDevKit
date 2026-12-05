@@ -159,6 +159,6 @@ message of only such lines has no closing question.
 - `plugins/dev-kit/messages.md`
 - `plugins/dev-kit/scripts/sessions.py`
 - `tools/tests/test_sessions.py`
-- `plugins/pult/scripts/watch-servers.ps1`
+- `plugins/pc-kit/scripts/watch-servers.ps1`
 - `plugins/dev-kit/hooks/lead-reply-form.py`
 - `tools/tests/test_lead_reply_form.py`

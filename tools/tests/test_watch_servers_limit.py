@@ -1,4 +1,4 @@
-"""The Pult watcher (plugins/pult/scripts/watch-servers.ps1) logs a live lead or task session that stopped on the
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1) logs a live lead or task session that stopped on the
 usage limit: LIMIT once per stop, LIMIT-END when it goes on. Runs the real script with a fake `claude` on PATH."""
 import json
 import os
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-WATCH = ROOT / "plugins" / "pult" / "scripts" / "watch-servers.ps1"
+WATCH = ROOT / "plugins" / "pc-kit" / "scripts" / "watch-servers.ps1"
 POWERSHELL = shutil.which("powershell.exe") or shutil.which("powershell")
 
 LEAD = "11111111-aaaa-bbbb-cccc-000000000001"

@@ -1,4 +1,4 @@
-"""The limit notices (plugins/spend-kit/scripts/limit_notices.py) the Pult watcher sends to the project leads."""
+"""The limit notices (plugins/spend-kit/scripts/limit_notices.py) the watcher sends to the project leads."""
 import datetime
 import json
 import shutil
@@ -20,7 +20,7 @@ def stamp(epoch):
 
 
 class LimitNoticesTest(unittest.TestCase):
-    """`limit_notices.py notices`: the limit notices the Pult watcher sends to the project leads."""
+    """`limit_notices.py notices`: the limit notices the watcher sends to the project leads."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())

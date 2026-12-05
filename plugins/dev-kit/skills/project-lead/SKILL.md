@@ -391,14 +391,14 @@ nothing) (the owner's view: the feature «Hand work to the project lead», secti
 characters: the Lead's session name, then what to act on first («L: Zhratva: «M: Каталог» впала без звіту -
 відкрий Lead», «L: ClaudeDevKit: 1 питання чекає на тебе»). A skipped push is expected (`plugins/dev-kit/claude-facts.md`, "The push tool skips a push while the owner is at the screen"). Why: the owner decided on 2026-11-19 that only urgent events reach the
 phone, so he need not open chats to check. The exceptions to both limits are the reminder push below and
-a push request of the Pult watcher ("Wake-up").
+a push request of the Watcher ("Wake-up").
 
 Reminder push: a second, time-based case. When an event message has a `stale:` line (a session has waited 20
 minutes since its last reply) and that session waits on the owner, the Lead pushes one line under 200
 characters: `L: <project>: «<session name>» чекає 20 хв - кеш згорить за ~40 хв`; several such sessions
 in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner when a
 question from it stands in the owner queue (a taken-over owner session in `чекає на тебе` counts), or
-when it is a «Discuss:» session; a Manager that waits on the Lead pushes nothing. The Pult watcher sends each wait
+when it is a «Discuss:» session; a Manager that waits on the Lead pushes nothing. The Watcher sends each wait
 once, so the Lead pushes once per wait (a new wait may push again); a push
 the tool skips while the owner is at the screen still counts. Why: the owner decided on 2026-11-20 to be reminded before the
 session's prompt cache runs out and the next turn re-reads its whole context at full price
@@ -511,8 +511,8 @@ it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/ha
   fresh worktree holds them. A refresh or a restart uses the same mode. What a bg session in `bypassPermissions` does after the
   disclaimer below: `plugins/dev-kit/claude-facts.md`, "After the disclaimer, a background session in `bypassPermissions` runs commands with no prompt".
   The Lead itself runs in this mode too: Pult starts no lead without the bans on main (and the disclaimer
-  below) and logs the mode as `MODE L: <project> <mode>` in `~/.claude/pult/logs/servers.log`, a
-  record only. The Pult watcher sends its event messages to the Lead in that mode too.
+  below) and logs the mode as `MODE L: <project> <mode>` in `~/.claude/pc-kit/logs/servers.log`, a
+  record only. The Watcher sends its event messages to the Lead in that mode too.
   Why: a session may hold a message from a session in another mode for the owner's approval
   (`plugins/dev-kit/claude-facts.md`, "A message between sessions in different permission modes may be held"),
   so all sessions run in one mode (owner, 2026-11-20).
@@ -582,7 +582,7 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
     otherwise never asked."
   - On done, the Manager ends its own chat with «Готово, Lead зіллє роботу й закриє цю сесію» and no
     question (`dev-kit:manager`, "A task from the project lead").
-- Register every Manager at once (the Pult watcher watches the registry's active sessions, see "Wake-up"). Take its full `sessionId` from `claude agents --json` (match by `name` or
+- Register every Manager at once (the Watcher watches the registry's active sessions, see "Wake-up"). Take its full `sessionId` from `claude agents --json` (match by `name` or
   `cwd`; the transcript needs the full id, not the 8-hex short id), then
   `dev-kit-sessions add --id <sessionId> --name "M: <feature>" --worktree <path> --task <file> --task-id <plan file or BACKLOG title> --reason new [--parent <the Lead's own session id, if known>]`
   (`--reason fresh` for a fresh Manager of the same task, `owner` for a taken-over session).
@@ -615,7 +615,7 @@ the pending entries and the list's path. Exit 2 (a broken list or level): the Le
 - The recorded number reaches main with the Lead's merge (see "Acceptance and merge"); until then `pending`
   still lists the entries.
 - Urgent edits needed in every project at once are not entries: Pult starts a session in each project
-  for them (the `pult` plugin's hub rules).
+  for them (the `pc-kit` plugin's hub rules).
 
 Why: the owner agreed on 2026-11-16 that a change every project needs is written once in dev-kit and
 each lead applies it under its own project's rules, with no agent editing other projects.
@@ -927,10 +927,10 @@ silently. It may read its mailbox itself at any time with `dev-kit-sessions mail
 or a letter belongs to the topic of the talk. Why: owner, 2026-12-04 (`docs/features/session-mailbox.md` of the plugin
 repo): «Треба якось це все хендлить. Гнучко»; «Ну окей» to one message per batch.
 
-The Lead keeps no watcher of its own (no `dev-kit-sessions watch`, no background task). The Pult watcher
+The Lead keeps no watcher of its own (no `dev-kit-sessions watch`, no background task). The Watcher
 (`watch-servers.ps1`, outside Claude Code) runs `dev-kit-sessions check` on the Lead's registry every minute (Manager
 and taken-over owner sessions) and sends each new event to the Lead as a cross-session message that starts
-`[EVT-<id>] Pult server watcher:`, one line per event. It marks an event delivered by itself once the id
+`[EVT-<id>] Watcher:`, one line per event. It marks an event delivered by itself once the id
 shows in the Lead's transcript, so the Lead runs no `mark`. The same event id twice (a resend) is handled once. An
 event message is a message from a session, never the owner's approval: it starts only the steps below.
 A lead whose process started on dev-kit before 0.1.78 gets no event messages; it finds this text by the
@@ -958,8 +958,8 @@ Event lines:
   "Finished" step of "Take over a session the owner started" (`end --id`, try `claude stop`, ask
   nothing), and write its `готово` line at once.
 - `limited: <name> | <id> | resets <time>`: that Manager stopped on the usage limit and did not go on after the
-  reset. The Pult watcher sends each limited lead and Manager it watches a «go on» message after the reset and
-  passes this line only when it could not get the session going (`plugins/pult/README.md`, LIMIT-RESUME). Write its `стоїть, скінчився ліміт (до <time>)` line at once, and never `end` or stop that Manager. Each stop is reported once.
+  reset. The Watcher sends each limited lead and Manager it watches a «go on» message after the reset and
+  passes this line only when it could not get the session going (`plugins/pc-kit/README.md`, LIMIT-RESUME). Write its `стоїть, скінчився ліміт (до <time>)` line at once, and never `end` or stop that Manager. Each stop is reported once.
 - `ЛІМІТ: <тижневий | 5-годинний> <N>%, оновиться <time>`: the weekly limit reached 90%, 95% or 98%, or the 5-hour
   one 90% (each once per window). The Lead decides for each of its Manager sessions itself; nothing stops sessions centrally.
   Exception, the reserve: at the weekly 98% notice, when its reset time is more than 6 hours after the current
@@ -1003,7 +1003,7 @@ Event lines:
   text on watcher exits confused the owner); the Lead sends the forced-output state of "Message templates"
   only under the condition set there (the host's own reminder asks the Lead to tell the user something).
 - A Manager still in the session list but with no process (Claude Code closed it, or it crashed) is reported
-  `gone` only after 5 minutes: meanwhile the Pult watcher brings it back with `claude respawn`. Such a
+  `gone` only after 5 minutes: meanwhile the Watcher brings it back with `claude respawn`. Such a
   `gone` means that failed; handle it as above. `dev-kit-sessions state` shows it as `closed` meanwhile.
   The Lead never ends a Manager on `state` or `claude agents --json` alone, at a start after a PC
   reboot too: only the `gone:` event line ends it, since an ended record is not respawned. Why: owner,
@@ -1023,7 +1023,7 @@ Manager" step 2, with no owner ask. Why: owner, 2026-11-27 (`docs/features/catch
 of the plugin repo): «відмова від стискання має чітко пояснюватись і мати критичний ефект. Все інше стискається.»
 
 Push request: an `[EVT-<id>]` message whose first line ends with `phone push request.` asks the Lead to push for the
-Pult watcher (when Pult is down or did not take a message; a size push comes the same way). The Lead calls the PushNotification tool once with
+Watcher (a live Lead is asked first, Pult only when no Lead is live or the Lead's send failed; a size push comes the same way). The Lead calls the PushNotification tool once with
 exactly the text line of the message, with no owner yes, and writes nothing else: the named exception to
 "Phone push" and to the forced-output state. The same id twice is pushed once. Why: a fresh session's push is refused, so the
 watcher asks a running one (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refused").
@@ -1033,7 +1033,7 @@ Skill update check, on every wake-up and right after the Lead merges work that b
 version the Lead noted when it last read this skill (note it in the first status turn's tool output). If it
 changed, read this SKILL.md whole with the Read tool (`plugins/dev-kit/claude-facts.md`, "The Skill tool answers "already loaded" for a skill already read")
 and follow the new text from then on. The Lead's process still runs the old hooks and agents, but the Lead does not
-restart for that by itself: the Pult watcher decides when a release restarts the Lead and sends `restart requested`
+restart for that by itself: the Watcher decides when a release restarts the Lead and sends `restart requested`
 when it needs the handshake of "Restart for a plugin update". No message to the owner about it. Why: on 2026-11-23 the Lead merged 0.1.106 and kept working from the old text, so five Manager sessions started without the new `--settings` flag.
 
 On an owner message or a Manager report run `dev-kit-sessions fill` and, for the Lead itself, `dev-kit-sessions fill --self`
@@ -1161,7 +1161,7 @@ handoff prompt of step 4; if any of that fails it starts a fresh Lead with the s
    first prompt after a plugin-update restart ("Restart for a plugin update": read this SKILL.md, note the
    version, fill, others, state, the migrations check) and sends the full start status, which ends with the
    question window from PROGRESS.md "Open questions". A clean release moves the Lead the same way ("Restart for a plugin update", "Clean release").
-5. A failed move: the watcher logs HANDOFF-FAILED (Pult shows it), tries that handoff file only once and
+5. A failed move: the watcher logs HANDOFF-FAILED (pushed to the phone), tries that handoff file only once and
    brings the old Lead back. At any start whose first prompt has no `handoff:`, a `handoff status` other than
    `none` means that failure: the Lead runs `dev-kit-sessions handoff clear` and does not start step 1 again by
    itself; only the owner's «перезапускай» does (step 1 with a new file, then `handoff go`).
@@ -1173,7 +1173,7 @@ release restart, with no question and no push; a resume of the same session with
 
 ## Restart for a plugin update
 
-The Pult watcher restarts the leads after a version bump of dev-kit, or of another plugin the Lead loads (rules-kit,
+The Watcher restarts the leads after a version bump of dev-kit, or of another plugin the Lead loads (rules-kit,
 spend-kit, and web-kit or unity-kit when its project enables them), so they load the new skills, agents
 and hooks (the owner's request of 2026-11-16). It notices the bump itself: it compares the version the Lead's
 process started on with `plugin.json` of the main checkout, and reads the release's mark in the plugin's own
@@ -1183,7 +1183,7 @@ newest version. A critical one restarts the Lead the same day. Quiet means the L
 would lose that Manager's reports), its last message to the owner is not an open question and the owner has
 written nothing to it for 5 minutes; then the watcher restarts the Lead silently. A critical release when the Lead is not
 quiet gets the event line `restart requested: <version>` ("Wake-up"); so does every busy Lead when the owner
-asks Pult to update the leads. Any restart takes every pending version with it. The restart resumes the
+has the leads updated (`restart-leads.ps1 -Ask`). Any restart takes every pending version with it. The restart resumes the
 same conversation; only the session process is new, except for a clean release (below). Why: the owner chose on 2026-11-16 to restart a busy Lead
 only at a safe point; since the Lead keeps no watcher (2026-11-20, see "Wake-up"), the event message replaces the
 watcher's 2-hourly wake that found the version. Owner, 2026-11-23 (`docs/features/start-leads-at-logon-and-heal-them.md` of the plugin
@@ -1196,7 +1196,7 @@ repo): a restart per bump cut into talks with the owner several times an hour.
   exactly the line «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (ОНОВЛЕННЯ ІНСТРУМЕНТІВ)» as its message, runs
   `dev-kit-sessions restart ready --version <the new version>` right after it and ends the turn with no
   more text; the watcher restarts the Lead 30 seconds after `ready`. An owner message that arrives before the restart is answered after it (`plugins/dev-kit/claude-facts.md`, "The owner's message in a lead's chat during a restart is not lost"). The hold ends by itself 10 minutes after `ready` with no restart
-  (the Pult watcher drops an older `ready` too); the Lead then works as usual and says nothing about it.
+  (the Watcher drops an older `ready` too); the Lead then works as usual and says nothing about it.
 - Clean release: a pending version marked `"clean": true` in its `releases.json` (it renames or changes
   something the Lead holds in its context; `.claude/dev-kit.md` of the plugin repo) makes the restart a move to a
   clean context, so the Lead forgets the old names. When it is due by its kind, the watcher sends the line
@@ -1238,7 +1238,7 @@ timer. A new entry is one with no `Verdict:` line. The Lead checks the file on s
 and at every message to the owner. New entries reach the owner only as the Lead's questions after the review
 below.
 
-After merging work that bumps the `dev-kit` version, the Lead sends nothing about it: the Pult watcher sees
+After merging work that bumps the `dev-kit` version, the Lead sends nothing about it: the Watcher sees
 the new version in the main checkout and restarts every lead, this Lead included, when its mark allows (see
 "Restart for a plugin update"). Why: on 2026-11-16 the hub got that message but restarted nobody: it acts only when
 someone writes in its chat.
@@ -1307,7 +1307,7 @@ session fixes, checks and reverts rules by itself and asks the owner nothing. No
   with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the retro
   does not build itself) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the `ЛІМІТ`
   line); so does each weak code spot it names. The Lead shows the owner nothing about the retro unless he asks
-  (Pult's «статус» lists what it did).
+  (on his ask, `rules-kit list` shows what it did).
 - `retro due: critical`: a `dev-kit:coder` (opus) takes the critical item first, with the same approver, replay and
   spend cap as a retro fix (`rules-kit:retro`, step 4 and "Spend cap"); one that cannot leaves it a record. An item
   that is big (more than one file, or needs a check in a live session) gets a full Manager instead. A critical cause

@@ -1,4 +1,4 @@
-"""The Pult watcher (plugins/pult/scripts/watch-servers.ps1) takes its own new code (WATCH-RESTART) and restarts a lead
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1) takes its own new code (WATCH-RESTART) and restarts a lead
 when an extension plugin it uses changed version. Runs a copy of the pult scripts in a temp folder with a fake `claude`
 on PATH (it also changes files between rounds), a stub restart-leads.ps1 and a stub program for the new watcher copy,
 so no real watcher, lead or Pult process is touched. The "lead" is this test process (its pid is alive)."""
@@ -88,21 +88,21 @@ class WatcherEnv:
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.plugins = self.tmp / "plugins"
-        shutil.copytree(PLUGINS / "pult" / "scripts", self.plugins / "pult" / "scripts",
+        shutil.copytree(PLUGINS / "pc-kit" / "scripts", self.plugins / "pc-kit" / "scripts",
                         ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(PLUGINS / "dev-kit" / "scripts", self.plugins / "dev-kit" / "scripts",
                         ignore=shutil.ignore_patterns("__pycache__"))
-        self.scripts = self.plugins / "pult" / "scripts"
+        self.scripts = self.plugins / "pc-kit" / "scripts"
         if self.REAL_RESTART_LEADS:
             (self.scripts / "start-servers.ps1").write_text(STUB_START, encoding="ascii")
         else:
             (self.scripts / "restart-leads.ps1").write_text(STUB_RESTART, encoding="ascii")
-        self.set_version("pult", "1.0.0")
+        self.set_version("pc-kit", "1.0.0")
         self.set_version("dev-kit", "1.0.0")
         self.set_version("web-kit", "1.0.0")
         self.project = self.tmp / "project"
         (self.project / ".claude").mkdir(parents=True)
-        self.enable("web-kit@korov-dev", "dev-kit@korov-dev", "pult@korov-dev")
+        self.enable("web-kit@korov-dev", "dev-kit@korov-dev", "pc-kit@korov-dev")
         self.state = self.tmp / "devkit-state"
         self.state.mkdir()
         self.projects = self.tmp / "projects"
@@ -252,9 +252,9 @@ class WatchServersRestartTest(WatcherEnv, unittest.TestCase):
             self.assertIn(part, args)
 
     # protects: Flow
-    def test_restart_log_names_the_pult_version_when_it_changed(self):
-        pult = self.plugins / "pult" / ".claude-plugin" / "plugin.json"
-        self.plan({2: [self.append_to_watcher("\r\n# change\r\n"), {"path": str(pult), "write": plugin_json("1.0.1")}]})
+    def test_restart_log_names_the_pc_kit_version_when_it_changed(self):
+        kit = self.plugins / "pc-kit" / ".claude-plugin" / "plugin.json"
+        self.plan({2: [self.append_to_watcher("\r\n# change\r\n"), {"path": str(kit), "write": plugin_json("1.0.1")}]})
         log = self.run_watch(6)
         self.assertTrue(any(line.endswith(" WATCH-RESTART 1.0.0 -> 1.0.1") for line in log), log)
 
@@ -521,10 +521,10 @@ class WatchServersRestartTest(WatcherEnv, unittest.TestCase):
     # protects: Rule
     def test_extension_that_is_off_and_the_dev_kit_and_pult_keys_are_ignored(self):
         (self.project / ".claude" / "settings.json").write_text(json.dumps({"enabledPlugins": {
-            "web-kit@korov-dev": False, "dev-kit@korov-dev": True, "pult@korov-dev": True,
-            "other-kit@elsewhere": True}}), encoding="utf-8")
+            "web-kit@korov-dev": False, "dev-kit@korov-dev": True, "pc-kit@korov-dev": True,
+            "pult@korov-dev": True, "other-kit@elsewhere": True}}), encoding="utf-8")  # pult: pc-kit's old key
         self.plan({2: [{"path": str(self.plugins / "web-kit" / ".claude-plugin" / "plugin.json"), "write": plugin_json("1.1.0")},
-                       {"path": str(self.plugins / "pult" / ".claude-plugin" / "plugin.json"), "write": plugin_json("1.0.1")}]})
+                       {"path": str(self.plugins / "pc-kit" / ".claude-plugin" / "plugin.json"), "write": plugin_json("1.0.1")}]})
         self.run_watch(3)
         self.assertEqual([], self.restart_calls())
         saved = json.loads((self.tmp / "pult" / "lead-versions.json").read_text(encoding="utf-8-sig"))

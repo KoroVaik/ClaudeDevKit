@@ -1,5 +1,5 @@
 """Leads are named "L: <project>"; the ones already running carry the old "P: <project>" until one resume renames them
-(plugins/pult/scripts/resume-lib.ps1: Get-LegacyLeadName, Test-LeadName, Test-LeadEntryName, Get-LeadResumeEntry,
+(plugins/pc-kit/scripts/resume-lib.ps1: Get-LegacyLeadName, Test-LeadName, Test-LeadEntryName, Get-LeadResumeEntry,
 Set-LeadStateName). Dot-sources resume-lib.ps1 in Windows PowerShell with throwaway jobs folders; starts no session."""
 import json
 import shutil
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-LIB = ROOT / "plugins" / "pult" / "scripts" / "resume-lib.ps1"
+LIB = ROOT / "plugins" / "pc-kit" / "scripts" / "resume-lib.ps1"
 POWERSHELL = shutil.which("powershell.exe") or shutil.which("powershell")
 
 

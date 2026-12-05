@@ -31,14 +31,14 @@ commit). The revert commit has the trailer `Hard-Bans: undo <sha>`. A second und
 the owner by hand. Nothing is pushed.
 
 `check` tells whether the `.claude/settings.json` committed on the trunk passes Pult's gate (same rule as
-`Get-LeadPermissionMode` in plugins/pult/scripts/resume-lib.ps1): a deny line starting with `Bash(git push`,
+`Get-LeadPermissionMode` in plugins/pc-kit/scripts/resume-lib.ps1): a deny line starting with `Bash(git push`,
 `Bash(rm -rf` or `Bash(docker` and one starting with `PowerShell(git push`, `PowerShell(Remove-Item` or
 `PowerShell(docker` (case-insensitive).
 
 The trunk is the first of `main` and `master` that exists as a local branch (git's two default names; the same order
 as the changed-files base in sessions.py). The checked-out branch is never taken as the trunk, so a checkout left on a
 work branch is still refused. Why: owner, 2026-11-27: MyPC and Job have only `master`. Same rule as `Get-TrunkBranch`
-in plugins/pult/scripts/resume-lib.ps1.
+in plugins/pc-kit/scripts/resume-lib.ps1.
 
 Exit codes: 0 ok, 1 refused or not passing, 2 usage or git error.
 """

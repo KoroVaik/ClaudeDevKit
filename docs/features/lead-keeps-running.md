@@ -9,7 +9,7 @@ rules: [Hand work to the project lead](hand-work-to-the-project-lead.md).
 
 ## Rules
 ### The Lead wakes only when needed
-The Lead wakes only on a task session's report, your message, or a message from the Pult watcher when a session
+The Lead wakes only on a task session's report, your message, or a message from the watcher when a session
 ends, writes the line "Роботу завершено", stops on the usage limit, waits 20 minutes or passes a third of its
 context, or when a plugin update or the Lead's own move waits for a safe point to restart the Lead; the Lead keeps no watcher of its own. A
 Lead silent 50 minutes, also while a task session works, gets one кастомний компакт when its conversation grew since its
@@ -31,7 +31,7 @@ and costs the Lead and every task session a turn. Your own message typed during 
 2026-11-23: «не губиться, я перевіряв»).
 
 ### The Lead moves itself to a fresh session
-When the Lead's own context is a third full, the Lead saves its notes and the Pult watcher moves it to a fresh context, the
+When the Lead's own context is a third full, the Lead saves its notes and the watcher moves it to a fresh context, the
 way a plugin update restarts it: no question to you and no phone push. When you and the Lead are quiet, it happens
 silently; when the Lead is in a talk with you, it writes «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (КАСТОМНИЙ КОМПАКТ)» at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
@@ -60,8 +60,8 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 
 ## Built in
 - `plugins/dev-kit/skills/project-lead/SKILL.md`
-- `plugins/pult/scripts/watch-servers.ps1`
-- `plugins/pult/scripts/restart-leads.ps1`
+- `plugins/pc-kit/scripts/watch-servers.ps1`
+- `plugins/pc-kit/scripts/restart-leads.ps1`
 - `tools/tests/test_watch_servers_restart.py`
 
 ## Open

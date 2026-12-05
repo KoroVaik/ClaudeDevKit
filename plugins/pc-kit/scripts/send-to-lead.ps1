@@ -33,7 +33,8 @@ if (-not (Test-LeadName $Lead)) {
 if (-not $WakeExe) {  # an Application: claude.exe or claude.cmd, never the npm claude.ps1 that Start-Process cannot run
     $WakeExe = [string](Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 }
-if (-not $StateDir) { $StateDir = Join-Path $env:USERPROFILE '.claude\pult\relay' }  # its own folder, not the watcher's
+. (Join-Path $PSScriptRoot 'state-lib.ps1')  # Get-PcKitStateDir
+if (-not $StateDir) { $StateDir = Join-Path (Get-PcKitStateDir) 'relay' }  # its own folder, not the watcher's
 
 $r = Send-Wake $Lead $text 'bypassPermissions'
 if ($r.Ok) { Write-Output 'sent'; exit 0 }

@@ -75,7 +75,7 @@ without trailing punctuation, is one of FINISHED_MARKERS and no owner message ca
 added with `--owner` (a Manager never reports finished); else `gone` when no
 matching entry has a `pid` (a session with none is closed, see `watch`), but `closed` (gist starting `no process,
 the watcher may respawn it;`) while such a session, not an owner one, is still in the list and `check` has not yet seen it closed for
-CLOSED_GRACE seconds (`check-closed.json`, read only): after a PC reboot the Pult watcher brings it back meanwhile,
+CLOSED_GRACE seconds (`check-closed.json`, read only): after a PC reboot the watcher brings it back meanwhile,
 and a lead must not end it on `state` alone; `limited` when its transcript ends with
 Claude Code's usage-limit notice (see `usage_limit`; the gist then starts with `resets <YYYY-MM-DD HH:MM>;`, local
 time, or `resets unknown;`): the session list cannot tell it (plugins/dev-kit/claude-facts.md, "Other sessions
@@ -99,7 +99,7 @@ Every `--interval` seconds it reads `claude agents --json --all`: a session is l
 `pid`; one with no `pid` is not live. A session not in the list is gone at once. An entry in the list with no
 `pid`, whatever its state (done, stopped and blocked all occur: plugins/dev-kit/claude-facts.md, "Claude closes an
 idle background session after 8 h of waiting, 1 h without Remote Control" and "A low-memory spell closes idle background sessions"), is reported gone only after it stayed without a `pid` for CLOSED_GRACE seconds (300, counted by the
-watcher across rounds; a `pid` again clears it), so the Pult watcher can bring it back with `claude respawn`
+watcher across rounds; a `pid` again clears it), so the watcher can bring it back with `claude respawn`
 first. Lines and exit codes:
 `gone: <name> | <id> | <state or 'not in the session list'>` (one per gone session) and
 `finished: <name> | <id>` (one per finished session, also one that is gone) and `limited: <name> | <id> | resets
@@ -120,7 +120,7 @@ the registry or the session list unreadable WATCH_FAILURES rounds in a row: exit
 `restart.json` holds an open request that is neither ready nor notified yet; the exit sets `"notified"`, so the
 re-armed watcher stays quiet, see the next paragraph).
 
-`check` is one round of `watch` for the Pult watcher (no lead keeps a watcher any more): it reads the session list
+`check` is one round of `watch` for the watcher (no lead keeps a watcher any more): it reads the session list
 once and prints one line per event not delivered yet, `<kind> | <name> | <id> | <detail> | <key>`, nothing when there is
 none; exit 0, exit 3 when the session list cannot be read, no lock. Watched: the `--id` sessions, else the registry's
 active records. Kinds (detection is the same code as `watch`): `gone` (detail = state; key = the timestamp of the
@@ -150,9 +150,9 @@ first call for an id stores the end and counts nothing.
 
 `limited` prints `<id> | <resets> | <key>` for each `--id` (a full session id) whose transcript ends with the
 usage-limit notice, nothing for the others; it reads transcripts only, no session list and no project state (the
-Pult watcher calls it once per round with the live leads and task sessions). Exit 0.
+watcher calls it once per round with the live leads and task sessions). Exit 0.
 
-`restart` is the file handshake for a lead's restart on a new dev-kit version (the Pult watcher does the restart).
+`restart` is the file handshake for a lead's restart on a new dev-kit version (the watcher does the restart).
 `restart.json` in the project state folder holds `{"version": V, "asked": <epoch>, "ready": <epoch>, "notified":
 <epoch>, "clean": true}`; the last four keys are optional. The lead itself runs `ready --version V` when it sees a newer version
 than its own and is at a safe point; `restart-leads.ps1 -Ask` writes a request for a busy lead with `request
@@ -170,7 +170,7 @@ file (fine when absent). A ready, notified or absent request does not stop `watc
 CLAUDE_CODE_SESSION_ID; none: stderr, exit 1; the registry is not read): `self | <id> | N tokens | window W | P%` (with
 OVER at the limit) or `self | <id> | no transcript`; `--over-only` prints only the OVER line.
 
-`handoff` is the file handshake for a full lead (the Pult watcher moves it to a fresh context that loads the
+`handoff` is the file handshake for a full lead (the watcher moves it to a fresh context that loads the
 handoff file; works with an unreadable registry). `handoff.json` next to the registry holds `{"file": NAME, "saved":
 <epoch>, "go": bool, "go_at": <epoch>, "asked": <epoch>, "notified": <epoch>}`; the last three keys are optional.
 `save --file NAME [--go]` writes it (NAME is a bare file name ending in .md of letters, digits, dot, underscore,
@@ -182,7 +182,7 @@ when nothing is saved); `status` prints `none`, `saved NAME <seconds>` (since th
 `go_at`, else since the save); `clear` removes the file (fine when absent).
 
 `handoff ... --session <id>` is the same handshake for a registry session (a Manager, a `Discuss:` session), which the
-Pult watcher moves to a fresh context when it has been idle about 50 minutes (the watcher asks it; docs/features/catch-wasted-work.md):
+watcher moves to a fresh context when it has been idle about 50 minutes (the watcher asks it; docs/features/catch-wasted-work.md):
 the marker is `handoff-<id>.json` in the same state folder, the same fields; without `--session` everything is as above
 (the lead's `handoff.json`). `save`, `go`, `request` and `refuse` run from the user's Claude folder (env
 CLAUDE_CONFIG_DIR, else ~/.claude, or a folder inside it, such as its `handoffs`) without `--project` exit 1: the
@@ -192,7 +192,7 @@ watcher reads the marker under the registry id and under the id its session list
 `handoff refuse --reason "<text>" [--session <id>]` is a session's refusal to move: only for a move that would lose work or
 a decision the handoff cannot carry. It appends `{"time", "session", "name", "reason"}` to `refusals.jsonl` in the state
 folder (name: the registry record of `--session`, else `L: <repository folder name>` for a lead) and reports it as
-critical to the retro by running rules-kit as a process (rules_kit_client.py: `rules-kit add --set pult --critical --from
+critical to the retro by running rules-kit as a process (rules_kit_client.py: `rules-kit add --set pc-kit --critical --from
 <name> --text "move refusal | <name>: <reason>"`); a failure of that report prints a warning on stderr and never fails the
 command. When `refusals.jsonl` already holds a refusal of the same session (and name) from the last REFUSAL_REPEAT_HOURS
 (12) hours, the line is still appended but the retro is not told again. An empty reason is refused (exit 2). The reason
@@ -206,11 +206,11 @@ that line, or with a question open the same time with one dot and the question l
 
 `rekey --old <session id> --new <session id>` gives the registry record of the old id (full, or 8+ char short id as in
 `end`) the new id, keeping every other field: a `/clear` resume gives the background job a new session id (plugins/dev-kit/claude-facts.md,
-"A resume with `/clear` as its prompt clears the context and keeps the job and the Remote Control link"), which the Pult
+"A resume with `/clear` as its prompt clears the context and keeps the job and the Remote Control link"), which the
 watcher writes into the registry after a move. Exit 1 when the old id is not registered or the new id belongs to another
 record; the same id twice changes nothing.
 
-`release` tells the Pult watcher whether a lead that runs an older plugin must restart the same day. The release
+`release` tells the watcher whether a lead that runs an older plugin must restart the same day. The release
 marks are `releases.json` in the dev-kit plugin folder; `--file` names another plugin's own file (the watcher asks
 once per changed plugin: dev-kit, rules-kit, spend-kit, web-kit, unity-kit): a JSON object, version -> `{"kind":
 "critical"|"routine", "date": "YYYY-MM-DD" (local date of the release), "reason": one line}`; the agent that bumps the
@@ -307,7 +307,7 @@ CLOSED = "check-closed.json"  # id -> epoch when `check` first saw the session c
 DELIVERED = "delivered.json"  # id -> {kind: key} of the gone, finished and fill events already delivered
 FILL_LIMIT = 0.33  # a third of the window: past it a long session costs more than a fresh one (owner, 2026-11-23)
 MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff")
-CLOSED_GRACE = 300  # seconds a session with no pid stays unreported: the Pult watcher may bring it back meanwhile
+CLOSED_GRACE = 300  # seconds a session with no pid stays unreported: the watcher may bring it back meanwhile
 # A reply line (trimmed, emphasis marks and trailing punctuation removed, case ignored) that says the session is done.
 FINISHED_MARKERS = ("Роботу завершено", "Work finished")
 GIST_CHARS = 120
@@ -1302,7 +1302,7 @@ def new_stale(stale, path):
 
 def cmd_limited(args, path, records):
     """One line per --id session whose transcript ends with the usage-limit notice: `<id> | <resets> | <key>`.
-    Reads transcripts only, not the session list (the Pult watcher already has it)."""
+    Reads transcripts only, not the session list (the watcher already has it)."""
     for wanted in args.id:
         transcript = find_transcript(wanted)
         limit = usage_limit(transcript) if transcript else None
@@ -1513,7 +1513,7 @@ def cmd_refuse(args, path):
     if repeated:  # the retro has this session's refusal already: a session asked again and refusing again is not a new finding
         print(f"refusal logged: {name} (reported to the retro within the last {REFUSAL_REPEAT_HOURS} hours)")
         return 0
-    done = rules_kit_client.run(["add", "--set", "pult", "--critical", "--from", name, "--text",
+    done = rules_kit_client.run(["add", "--set", "pc-kit", "--critical", "--from", name, "--text",
                                  f"move refusal | {name}: {reason}"], RULES_KIT_TIMEOUT)
     if done is None or done.returncode != 0:
         said = " ".join(((done.stdout + done.stderr) if done else "rules-kit was not found or did not answer").split())
@@ -2276,7 +2276,7 @@ def main(argv=None):
     size.add_argument("--wakes", help="a state file (json id -> transcript offset) that the call reads and updates")
     limited = sub.add_parser("limited", help="which sessions stopped on the usage limit (transcripts only)")
     limited.add_argument("--id", action="append", default=[], help="a full session id (repeatable)")
-    restart = sub.add_parser("restart", help="the restart request the Pult watcher leaves for a lead")
+    restart = sub.add_parser("restart", help="the restart request the watcher leaves for a lead")
     restart_sub = restart.add_subparsers(dest="restart_action", required=True)
     restart_request = restart_sub.add_parser("request")
     restart_request.add_argument("--version", required=True)
@@ -2284,7 +2284,7 @@ def main(argv=None):
     restart_sub.add_parser("ready").add_argument("--version", help="mark ready even with no open request")
     for action in ("status", "clear"):
         restart_sub.add_parser(action)
-    handoff = sub.add_parser("handoff", help="the handoff a full lead leaves for the Pult watcher, which moves it to a fresh context")
+    handoff = sub.add_parser("handoff", help="the handoff a full lead leaves for the watcher, which moves it to a fresh context")
     handoff_sub = handoff.add_subparsers(dest="handoff_action", required=True)
     handoff_save = handoff_sub.add_parser("save")
     handoff_save.add_argument("--file", required=True, help="the handoff file name (bare, ends in .md)")
@@ -2310,7 +2310,7 @@ def main(argv=None):
     quiet.add_argument("--id", required=True, help="the full session id")
     quiet.add_argument("--minutes", type=float, default=QUIET_MINUTES,
                        help="an owner message younger than this makes the chat active")
-    mail = sub.add_parser("mail", help="the session mailbox: letters the Pult watcher delivers when no talk goes on")
+    mail = sub.add_parser("mail", help="the session mailbox: letters the watcher delivers when no talk goes on")
     mail_sub = mail.add_subparsers(dest="mail_action", required=True)
     mail_send_parser = mail_sub.add_parser("send")
     mail_send_parser.add_argument("--to", required=True, help="the receiver's session name")

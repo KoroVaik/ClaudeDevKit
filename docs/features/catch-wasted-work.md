@@ -90,12 +90,12 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - `plugins/spend-kit/scripts/signals.py`, `spend.py` (scan, `findings`, `stats` block «Куди пішли токени», weekly `causes`)
 - `plugins/spend-kit/scripts/experiments.py`, `plugins/spend-kit/hooks/experiment.py`, `plugins/spend-kit/agents/run-reader.md`
 - `plugins/rules-kit/scripts/packets.py` (re-asks), `retro.py` (`items` by cost, `due` critical lines, `report`), `plugins/rules-kit/skills/retro/SKILL.md`
-- `plugins/pult/scripts/watch-servers.ps1`, `resume-lib.ps1` (move ask and move), `plugins/dev-kit/scripts/sessions.py` (`handoff --session`, `refuse`, `rekey`)
+- `plugins/pc-kit/scripts/watch-servers.ps1`, `resume-lib.ps1` (move ask and move), `plugins/dev-kit/scripts/sessions.py` (`handoff --session`, `refuse`, `rekey`)
 - `plugins/dev-kit/agents/investigator.md`, `reviewer.md`, `plugins/rules-kit/agents/rule-reviewer.md`, the `dev-kit:manager` and `dev-kit:project-lead` skills
 
 ## Open
 - [ ] Check whether Pult (a Remote Control server session, not a `--bg` job) can move to a fresh context without
   losing the phone link; until then Pult is not moved (Lead, 2026-11-27).
 - [ ] Check that the idle move's handoff turn ends before the cache expires at 60 minutes (not measured live).
-- [ ] The all-projects report covers 7 days by default (`plugins/pult/rules/hub.md`): the owner's choice of the
+- [ ] The all-projects report covers 7 days by default (`plugins/pc-kit/rules/hub.md`): the owner's choice of the
   period.

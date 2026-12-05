@@ -1,5 +1,5 @@
 """The session mailbox (plans/mailbox.md, "Design of points 1-6 and 9" and "Command contract"): the letters a session
-leaves for another one instead of a SendMessage, which the Pult watcher delivers when the receiver is not in a talk
+leaves for another one instead of a SendMessage, which the watcher delivers when the receiver is not in a talk
 with the owner. The commands are `dev-kit-sessions mail ...` (sessions.py); this module holds the storage and the pure
 logic, with the time passed in.
 
@@ -92,7 +92,7 @@ def is_lead(name):
 
 
 def wakeable(name, state_dir):
-    """Whether the Pult watcher can wake the receiver, so its letters go through the mailbox: a lead title, or the name
+    """Whether the watcher can wake the receiver, so its letters go through the mailbox: a lead title, or the name
     of an active non-owner record of the registry of the state folder. Raises when the registry cannot be read."""
     if is_lead(name):
         return True

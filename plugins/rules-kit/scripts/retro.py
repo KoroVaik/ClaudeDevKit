@@ -15,7 +15,7 @@ default one when it has no file, is reviewed by that project).
     rules-kit add --text LINE [--from NAME] [--project DIR | --set NAME] [--packet PATH] [--critical]
                                                   add a finding to a set's `new/` (any session, any project);
                                                   --critical: it counts as a critical line (see "Due"),
-                                                  e.g. `add --critical --set pult --from "L: Zhratva" --text "move
+                                                  e.g. `add --critical --set pc-kit --from "L: Zhratva" --text "move
                                                   refusal | <reason>"` for a session's refusal to move to a fresh
                                                   context; with
                                                   --project, to the sets that project reviews which the text names (a
@@ -35,7 +35,7 @@ default one when it has no file, is reviewed by that project).
                                                   "Messages"); one line per packet
     rules-kit sets                                the sets found, their reviewers, and subscription files that fail
     rules-kit signals [--project DIR] [--days N]  the project's `weak code spot` and `spend sign` records (see Kinds),
-                                                  N (default 3) the spend window; for the Pult watcher, every 3 days
+                                                  N (default 3) the spend window; for the watcher, every 3 days
     rules-kit replay --item KEY [--set S] [--file PATH ...]
                                                   write the replay packets of an item: its problem parts and up to 5
                                                   good parts (`scripts/fixes.py`, "Replay"); one line per packet
@@ -568,7 +568,7 @@ MAIN_BRANCH = "main"  # the branch a Manager's work is merged into
 TASK_PLACEHOLDERS = {"", "none", "-", "0"}  # registry tasks that name no task: never a repeat
 NO_RESULT_SEEN ="no_result_seen"  # the project state key: the `stopped:<id>` and `repeat:<id>` marks already recorded
 SIGNALS_SEEN = "signals_seen"  # the project state key: mark -> day of each `rules-kit signals` record already made
-SIGNALS_DAYS = 3  # the default spend window of `signals`, and how often the Pult watcher runs it
+SIGNALS_DAYS = 3  # the default spend window of `signals`, and how often the watcher runs it
 SIGNALS_KEEP_DAYS = 60  # a mark older than this is dropped (a weak code spot looks back only 30 days)
 SPEND_STATS_TIMEOUT_S = 120  # the `spend-kit stats` call of `signals`
 WAITING_TOOLS = {"AskUserQuestion"}
@@ -2305,6 +2305,7 @@ def add(text, sender=None, directory=None, out=None, set_name=None, packet=None,
             print(f"no packet at {packet} (its .json beside it is missing or broken)", file=sys.stderr)
             return 2
     if set_name:
+        set_name = subscriptions.set_alias(set_name)
         registry = prepare(out=sys.stderr)
         if set_name not in registry.sets:
             print(f"no rule set named {set_name} (known: {', '.join(registry.sets) or 'none'})", file=sys.stderr)
@@ -2926,7 +2927,7 @@ def message_finds_command(directory=None, answers=None, out=None):
 def item_or_error(key, set_name):
     """`(Item, registry)`, or `(None, None)` after printing why on stderr (no such item, or in several sets)."""
     registry = prepare(out=sys.stderr)
-    item, error = fixes.find_item(retro_dir() / SETS_FOLDER, key, set_name)
+    item, error = fixes.find_item(retro_dir() / SETS_FOLDER, key, subscriptions.set_alias(set_name))
     if error:
         print(error, file=sys.stderr)
         return None, None

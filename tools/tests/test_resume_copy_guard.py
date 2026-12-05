@@ -1,4 +1,4 @@
-"""A lead resume never leaves a flag-less copy (plugins/pult/scripts/resume-lib.ps1): the processes of a
+"""A lead resume never leaves a flag-less copy (plugins/pc-kit/scripts/resume-lib.ps1): the processes of a
 just-stopped session are found by its id or its pty host, and the copy note of `claude --bg --resume`
 gives the copy's id. Dot-sources resume-lib.ps1 in Windows PowerShell; starts no session."""
 import json
@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-LIB = ROOT / "plugins" / "pult" / "scripts" / "resume-lib.ps1"
+LIB = ROOT / "plugins" / "pc-kit" / "scripts" / "resume-lib.ps1"
 POWERSHELL = shutil.which("powershell.exe") or shutil.which("powershell")
 SID = "0bf62d3e-513a-4a2e-8e5b-7af818d6a123"
 EXE = r"C:\x\claude.exe"

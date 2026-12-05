@@ -2,12 +2,12 @@
 
     python limit_notices.py notices --mark FILE [--log FILE] [--now EPOCH]
 
-The Pult watcher (plugins/pult/scripts/watch-servers.ps1) runs it. The log is the one `statusline.py` writes
+The watcher (plugins/pc-kit/scripts/watch-servers.ps1) runs it. The log is the one `statusline.py` writes
 (`{ts, week_pct, week_resets, five_hour_pct}`, env DEV_KIT_USAGE_LOG or `~/.claude/spend-kit`): the real account per
 cent, so no retro estimate is used here. The weekly limit forecast push it once also made was removed by the owner on
 2026-11-25.
 
-`notices` (docs/features/wind-down-at-weekly-limit.md): the Pult watcher runs it when the
+`notices` (docs/features/wind-down-at-weekly-limit.md): the watcher runs it when the
 usage log changed or every few minutes and sends each printed text to the project leads. Thresholds: WEEK_AT for the
 weekly limit (90, 95, 98), FIVE_AT for the 5-hour one (90). The last log line with a reset time in the future gives the
 per cent of each limit (a weekly reading from any line, a 5-hour one from a line with `five_hour_resets`). A notice is

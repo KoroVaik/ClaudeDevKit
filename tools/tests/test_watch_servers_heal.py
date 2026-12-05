@@ -1,4 +1,4 @@
-"""The Pult watcher (plugins/pult/scripts/watch-servers.ps1) does not hang on a heal or a lead restart: a HEAL
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1) does not hang on a heal or a lead restart: a HEAL
 (start-servers.ps1 -Only), a HEAL-TASK (`claude respawn`) or a restart-leads.ps1 run still going after its bound
 (-HealWaitSec, -LeadRestartWaitSec) is stopped with its child processes and logged, and the loop goes on. It also
 removes a hold file that a crashed restart-leads.ps1 left (HOLD-STALE), and only that one.
@@ -203,7 +203,7 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.assertTrue(self.hold().exists())
 
     def test_restart_leads_names_its_pid_in_the_hold(self):
-        shutil.copy(PLUGINS / "pult" / "scripts" / "restart-leads.ps1", self.scripts / "restart-leads.ps1")
+        shutil.copy(PLUGINS / "pc-kit" / "scripts" / "restart-leads.ps1", self.scripts / "restart-leads.ps1")
         (self.scripts / "start-servers.ps1").write_text("param()\n", encoding="ascii")  # leaves the hold in place
         subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                         str(self.scripts / "restart-leads.ps1"), "-Name", LEAD, "-ConfigFile", str(self.config),

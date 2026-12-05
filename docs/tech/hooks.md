@@ -1,6 +1,6 @@
 # Hooks
 
-Code: `plugins/dev-kit/hooks`, `plugins/pult/hooks`.
+Code: `plugins/dev-kit/hooks`, `plugins/pc-kit/hooks`.
 
 ## Narrow agents (dev-kit, PreToolUse on the `Agent` tool)
 
@@ -36,7 +36,7 @@ not a bare hex subagent id and not a `uds:` pipe) whose text does not start with
 `plugins/dev-kit/messages.md`, or whose whole text after the kind word is a bare ack (`ACKS` in the hook). The kinds
 are read from that table (`plugins/dev-kit/scripts/message_kinds.py`, shared with `dev-kit-sessions mail send`), so a
 new kind needs no hook change. It also denies a mailbox kind (ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ, and ПИТАННЯ or ЗАСТРЯГ not
-marked «терміново») to a session the Pult watcher can wake (a lead title or an active non-owner record of the
+marked «терміново») to a session the watcher can wake (a lead title or an active non-owner record of the
 registry of the call's cwd) and names the `mail send` command ([Messages between sessions through a mailbox](../features/session-mailbox.md)). A message that is not text (a protocol object) passes.
 It reads stdin as UTF-8 (Cyrillic otherwise arrives garbled on Windows). Any error lets the send go. The rule the
 user sees: [Fix agent problems in the retro](../features/fix-agent-problems-in-the-retro.md).
@@ -88,16 +88,16 @@ seconds), so the ended session's file `sessions/<session id>.json` in the spend-
 later. The same detached run (`--archive`) appends the last closed weekly limit window's totals to `weekly.jsonl`
 when it is not there yet (`spend-kit stats`). It runs in every project, prints nothing and always exits 0.
 
-## Hub rules (pult, SessionStart)
+## Hub rules (pc-kit, SessionStart)
 
-`plugins/pult/hooks/hub-rules.py` adds the hub rules to a session whose cwd is exactly the home folder and
-prints nothing elsewhere; see [the plugin README](../../plugins/pult/README.md).
+`plugins/pc-kit/hooks/hub-rules.py` adds the hub rules to a session whose cwd is exactly the home folder and
+prints nothing elsewhere; see [the plugin README](../../plugins/pc-kit/README.md).
 
-## Scripts made for the owner (pult, PreToolUse, PostToolUse, SessionStart)
+## Scripts made for the owner (pc-kit, PreToolUse, PostToolUse, SessionStart)
 
-`plugins/pult/hooks/owner-scripts.py` runs in every session on the machine, one mode per event: `pre` refuses a Write of
+`plugins/pc-kit/hooks/owner-scripts.py` runs in every session on the machine, one mode per event: `pre` refuses a Write of
 a `.cmd` or `.bat` file on the desktop outside the folder `Claude`, and a Bash or PowerShell command that writes,
 copies or moves one anywhere on the desktop (a regex over the command; deleting passes); `post` records such a file written there (time,
-text hash) in `~/.claude/pult/owner-scripts.json`; `start` deletes a recorded file older than a day whose hash still
-matches, logging to `~/.claude/pult/logs/owner-scripts.log`. Rules:
+text hash) in `~/.claude/pc-kit/owner-scripts.json`; `start` deletes a recorded file older than a day whose hash still
+matches, logging to `~/.claude/pc-kit/logs/owner-scripts.log`. Rules:
 [Clean up scripts made for the owner](../features/clean-up-scripts-made-for-the-owner.md). It always exits 0.

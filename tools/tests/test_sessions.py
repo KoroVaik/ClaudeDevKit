@@ -674,7 +674,7 @@ class SessionsTestCase(unittest.TestCase):
 
     # protects: Rule
     def test_restart_status_prints_the_age_of_the_last_mark(self):
-        # The Pult watcher restarts only on a ready mark younger than 10 minutes: it parses this number.
+        # The watcher restarts only on a ready mark younger than 10 minutes: it parses this number.
         self.restart_file().parent.mkdir(parents=True, exist_ok=True)
         self.restart_file().write_text(json.dumps({"version": "0.1.47", "asked": time.time() - 900,
                                                    "ready": time.time() - 120}), encoding="utf-8")
@@ -696,7 +696,7 @@ class SessionsTestCase(unittest.TestCase):
 
     # protects: Rule
     def test_clean_restart_request_reaches_the_lead_as_an_event_line_with_clean(self):
-        # The Pult watcher builds `restart requested: <V> clean` from this line and tells it from a plain request.
+        # The watcher builds `restart requested: <V> clean` from this line and tells it from a plain request.
         self.run_main("restart", "request", "--version", "0.1.47", "--clean")
         self.assertRegex(self.restart_status(), r"^asked 0\.1\.47 \d+ clean\n$")
         self.assertEqual((0, "restart | - | - | 0.1.47 clean | 0.1.47\n"), self.run_main("check"))
@@ -1084,7 +1084,7 @@ class SessionsTestCase(unittest.TestCase):
 
     # protects: Flow
     def test_handoff_save_status_go_clear(self):
-        # The lead saves, the Pult watcher reads the status and clears the marker once the new lead runs.
+        # The lead saves, the watcher reads the status and clears the marker once the new lead runs.
         self.assertEqual((0, "none\n"), self.run_main("handoff", "status"))
         self.assertEqual((0, "handoff saved: handoff-1.md\n"), self.run_main("handoff", "save", "--file", "handoff-1.md"))
         self.assertRegex(self.run_main("handoff", "status")[1], r"^saved handoff-1\.md \d+\n$")
@@ -1125,7 +1125,7 @@ class SessionsTestCase(unittest.TestCase):
 
     # protects: Rule
     def test_handoff_status_prints_the_age_since_the_save(self):
-        # The Pult watcher parses this number.
+        # The watcher parses this number.
         self.handoff_file().parent.mkdir(parents=True, exist_ok=True)
         self.handoff_file().write_text(json.dumps({"file": "a.md", "saved": time.time() - 700, "go": False}), encoding="utf-8")
         self.assertTrue(700 <= int(self.run_main("handoff", "status")[1].split()[2]) < 710)
@@ -1247,7 +1247,7 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual(("aaaa1111-2222", "M: ship it", "a build runs"), (entry["session"], entry["name"], entry["reason"]))
         self.assertTrue(entry["time"])
         argv = json.loads(calls.read_text(encoding="utf-8"))
-        self.assertEqual(["add", "--set", "pult", "--critical", "--from", "M: ship it", "--text",
+        self.assertEqual(["add", "--set", "pc-kit", "--critical", "--from", "M: ship it", "--text",
                           "move refusal | M: ship it: a build runs"], argv)
 
     # protects: Rule
@@ -1497,10 +1497,10 @@ def datetime_local(*parts):
 class ReleaseMarksRepoTest(unittest.TestCase):
     # protects: Rule
     def test_installed_version_of_every_plugin_has_a_release_mark(self):
-        # The Pult watcher reads each plugin's own file to decide when the leads restart; a bump without a mark counts
+        # The watcher reads each plugin's own file to decide when the leads restart; a bump without a mark counts
         # as routine.
         plugins = Path(__file__).resolve().parent.parent.parent / "plugins"
-        for plugin in ("dev-kit", "pult", "rules-kit", "spend-kit", "unity-kit", "web-kit"):
+        for plugin in ("dev-kit", "pc-kit", "rules-kit", "spend-kit", "unity-kit", "web-kit"):
             with self.subTest(plugin=plugin):
                 folder = plugins / plugin
                 version = json.loads((folder / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]

@@ -1,4 +1,4 @@
-"""Every session the plugin starts runs in bypassPermissions, with no fallback (plugins/pult/scripts/resume-lib.ps1):
+"""Every session the plugin starts runs in bypassPermissions, with no fallback (plugins/pc-kit/scripts/resume-lib.ps1):
 a lead starts only when the settings committed on main hold Bash and PowerShell hard-ban deny lines and the bypass
 disclaimer is accepted; otherwise the gate says "do not start" with a reason, never `auto`. The mode goes into a
 fresh start and into the saved options of a resumed lead. Dot-sources resume-lib.ps1 in Windows PowerShell; uses
@@ -11,7 +11,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-LIB = ROOT / "plugins" / "pult" / "scripts" / "resume-lib.ps1"
+LIB = ROOT / "plugins" / "pc-kit" / "scripts" / "resume-lib.ps1"
 POWERSHELL = shutil.which("powershell.exe") or shutil.which("powershell")
 
 HARD_BANS = {"permissions": {"deny": [

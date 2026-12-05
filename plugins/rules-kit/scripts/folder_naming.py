@@ -1,5 +1,5 @@
 """The name of a project's folder and its main checkout, the same rule as dev-kit's `dev_kit_state.py` (no plugin imports
-another's code, so this is a copy; the Pult watcher reproduces the name by the same convention).
+another's code, so this is a copy; the watcher reproduces the name by the same convention).
 
     folder_name(start) -> str          `<repo-folder-name>-<10 hex>`, the name of the project's folder under any root
     main_checkout(start) -> Path|None  the main checkout of the repository of `start` (parent of the git common dir)

@@ -63,7 +63,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   застосунку, повтор о 14:30`), and `ПРОДОВЖУЮ` when it goes on. A wait for the Lead's answer is not one.
   Why: owner, 2026-11-23 (Zhratva): a Manager reported a 30-minute retry wait and the Lead still showed it as
   `працює`; «сесія не застрягла, а просто очікує на щось, то так і писати з причиною очікування».
-- A `MOVE idle: ...` line from the Pult watcher (the session idle 50 minutes, its cache about to expire) is done as
+- A `MOVE idle: ...` line from the watcher (the session idle 50 minutes, its cache about to expire) is done as
   it says, at a safe point, with no message to the Lead: `continue-work-in-another-context save`, then `dev-kit-sessions
   handoff save --session <id> --file <file> --go`; the watcher resumes the session with `/clear` and that handoff. A
   refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
@@ -311,7 +311,7 @@ it becomes an Open item, and the questions go on.
 
 ## A change to the plugins themselves
 
-An agent working outside the plugin repo never edits the plugins (`dev-kit`, `web-kit`, `unity-kit`, `pult`:
+An agent working outside the plugin repo never edits the plugins (`dev-kit`, `web-kit`, `unity-kit`, `pc-kit`:
 skills, agents, hooks, scripts) directly, not even to fix a process mistake or a plugin defect (one exception: the
 project's own kit, below). It adds
 an entry to the plugin repo's own `BACKLOG.md` (not the project's), at
@@ -355,7 +355,7 @@ the kit the project enables. dev-kit, pult, rules-kit, spend-kit and the repo's 
    repo's `.claude/dev-kit.md` says.
 6. Commit, rebase on a newer main if there is one, merge `--ff-only` into ClaudeDevKit's main, push (that repo pushes
    on its own) and remove the worktree. If the main checkout is not on `main`, has uncommitted changes, or the
-   merge still refuses after one rebase, do not merge: tell the owner in one line (a Manager tells its Lead). L: ClaudeDevKit does not check the change afterwards; the Pult watcher
+   merge still refuses after one rebase, do not merge: tell the owner in one line (a Manager tells its Lead). L: ClaudeDevKit does not check the change afterwards; the watcher
    restarts the leads that enable the kit as for any release.
 7. Run `/reload-plugins` so the change works in the same talk (`plugins/dev-kit/claude-facts.md`, "A running session
    sees a new agent or skill only after `/reload-plugins`"); if it does not take, tell the owner in one line (a

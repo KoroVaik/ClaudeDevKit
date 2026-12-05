@@ -15,7 +15,7 @@ session), are not logged:
 
 The 5-hour reading is also logged on its own, with `"five_only": true`, when it is FIVE_LOG_FROM per cent or more and
 it rose within the 5-hour window of the last line or a newer 5-hour window began (same rules as the weekly one); the
-Pult watcher's limit notices read it (`limit_notices.py notices`, docs/features/wind-down-at-weekly-limit.md). A
+watcher's limit notices read it (`limit_notices.py notices`, docs/features/wind-down-at-weekly-limit.md). A
 reader of the weekly pace (the limit fit) skips `five_only` lines: their weekly per cent did not rise.
 
 A reading the log skips goes to the store of records as a live line of kind `usage_reading` (`record_events.py`: the

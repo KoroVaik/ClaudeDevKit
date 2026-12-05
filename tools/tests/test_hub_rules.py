@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "pult"
+PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "pc-kit"
 SCRIPT = PLUGIN / "hooks" / "hub-rules.py"
 
 
@@ -39,15 +39,14 @@ class HubRulesTests(unittest.TestCase):
         self.assertNotIn("{SPENDKIT}", text)
         self.assertNotIn("{RULESKIT}", text)
         self.assertIn(PLUGIN.resolve().as_posix() + "/scripts/servers.psd1", text)
-        self.assertIn(PLUGIN.resolve().parent.as_posix() + "/dev-kit/bin/dev-kit-sessions", text)
-        self.assertIn(PLUGIN.resolve().parent.as_posix() + "/spend-kit/bin/spend-kit critical", text)
-        self.assertIn(PLUGIN.resolve().parent.as_posix() + "/rules-kit/bin/rules-kit list --days 7", text)
+        self.assertIn(PLUGIN.resolve().parent.as_posix() + "/dev-kit/bin/dev-kit-records sql", text)
+        self.assertIn(PLUGIN.resolve().parent.as_posix() + "/dev-kit/bin/dev-kit-bans add-approved", text)
 
     def test_rules_carry_the_plugin_version_for_the_update_check(self):  # Rule
         text = json.loads(self.run_hook({"cwd": str(self.home)}))["hookSpecificOutput"]["additionalContext"]
         version = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
         self.assertNotIn("{VERSION}", text)
-        self.assertIn(f"pult {version}", text)
+        self.assertIn(f"pc-kit {version}", text)
 
     def test_home_cwd_matches_ignoring_case_and_slashes(self):  # Edge
         # Windows reports the folder in any case and slash form.

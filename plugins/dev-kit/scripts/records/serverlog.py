@@ -1,6 +1,7 @@
-"""The watchdog's log (pult/logs/servers.log) into `log_events`: what one line says and which session it names.
+"""The watchdog's log (pc-kit/logs/servers.log, before 2026-12-05 pult/logs/servers.log) into `log_events`: what one
+line says and which session it names.
 
-A line is `<local time> <KIND> <body>`, written by the Pult scripts (`Write-Log` in plugins/pult/scripts). Names contain
+A line is `<local time> <KIND> <body>`, written by the pc-kit scripts (`Write-Log` in plugins/pc-kit/scripts). Names contain
 spaces, so RULES says per kind where the name ends; a kind with no rule keeps its whole body as `detail`. `detail` is cut at
 DETAIL_CHARS; the kinds of TEXT_KINDS keep no free text in it (`detail_of`).
 

@@ -1,4 +1,4 @@
-"""The Pult watcher (plugins/pult/scripts/watch-servers.ps1, Invoke-HandoffCheck) moves a lead that left a handoff marker
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1, Invoke-HandoffCheck) moves a lead that left a handoff marker
 (`sessions.py handoff save`) to a fresh context: it stops the old one and runs start-servers.ps1 -Handoff <file>
 -HandoffSessionId <id> (which moves it within the same session, or starts a fresh lead when that fails). Runs the
 real watcher and the real sessions.py on a temp copy of the pult scripts with a fake `claude` on PATH (it records

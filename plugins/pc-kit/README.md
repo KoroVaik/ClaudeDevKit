@@ -1,10 +1,12 @@
-# pult
+# pc-kit
 
-"Пульт" (the hub), a plugin of the `korov-dev` marketplace. It starts the project leads at Windows logon,
-runs one Remote Control server whose session you open from the phone, and shows all projects' sessions,
-their state and what waits on you. It only reads other projects' status files and session state; on a
-problem it proposes a fix and acts after an explicit yes. A request you give it for work in a project it passes to
-that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes to any live session the same way.
+The machinery of this PC, a plugin of the `korov-dev` marketplace: it starts the project leads at Windows logon,
+runs the Watcher (`scripts/watch-servers.ps1`, which brings sessions back and wakes the leads), starts and stops
+sessions, and runs the Pult session ("Пульт", the hub): one Remote Control server you open from the phone in an
+emergency, when a project's Lead is down or will not start, or something is wrong on the PC as a whole. For the
+state of a project ask its Lead. Pult reads other projects' status files and session state; on a problem it
+proposes a fix and acts after an explicit yes. A request you give it for work in a project it passes to that
+project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes to any live session the same way.
 
 ## How it works
 
@@ -14,7 +16,7 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
   home) the hook prints nothing.
 - One hook acts in every session: `hooks/owner-scripts.py` keeps the `.cmd` files agents write for you in the
   folder `Claude` on your desktop and deletes one left there over a day unchanged (log
-  `~/.claude/pult/logs/owner-scripts.log`; rules:
+  `~/.claude/pc-kit/logs/owner-scripts.log`; rules:
   [Clean up scripts made for the owner](../../docs/features/clean-up-scripts-made-for-the-owner.md)).
 - The Remote Control server "Pult" runs with cwd = the home folder, so its sessions get these rules.
 - The project list is the lead entries of `scripts/servers.psd1`. To add a project, add one row there.
@@ -24,10 +26,10 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
   lines; on it the hub writes `.claude/hard-bans.json` in the project and adds them itself with
   `dev-kit-bans add-approved` (one commit on the trunk, adding only). No agent runs `dev-kit-bans add` or `undo`, and
   no agent removes or edits a ban; `undo` (the latest add only) you run yourself, from a `.cmd` file the hub puts in the folder `Claude` on your desktop.
-- Logs: `~/.claude/pult/logs/servers.log` (written by `start-servers.ps1` and `watch-servers.ps1`; nothing is
+- Logs: `~/.claude/pc-kit/logs/servers.log` (written by `start-servers.ps1` and `watch-servers.ps1`; nothing is
   written inside the plugin folder). `start-servers.ps1` also sets each lead's title in the Claude app to its
   name (`scripts/sync-app-titles.py`, log TITLE <old> -> <new> <job> or TITLE-FAILED).
-- The watcher (`scripts/watch-servers.ps1`, started at logon) checks every minute. The rules of what it
+- The Watcher (`scripts/watch-servers.ps1`, started at logon) checks every minute. The rules of what it
   brings back, how often, and what a stop on purpose does are in the feature
   [Start leads at logon and heal them](../../docs/features/start-leads-at-logon-and-heal-them.md); this
   file holds its logs, files and parameters. A lead or server of `servers.psd1` that is down is brought back
@@ -58,7 +60,7 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
   failure is logged as RESTART-LEAD-FAILED; a hung restart as RESTART-LEAD-TIMEOUT, with its pause lifted
   (HOLD-STALE). A leftover `restart.json` of a lead already on the new version
   is cleared (RESTART-CLEARED). The versions the lead processes started on (by pid and start time) are kept
-  in `~/.claude/pult/lead-versions.json` (log LEAD-VERSION). Updates of the extension plugins a
+  in `~/.claude/pc-kit/lead-versions.json` (log LEAD-VERSION). Updates of the extension plugins a
   project enables in its `.claude/settings.json` (web-kit, unity-kit) restart the lead under the same routine
   and critical release rules as dev-kit, by the marks in the plugin's own `releases.json` (the log line names
   the changed plugins). The watcher also takes its own new code: when `watch-servers.ps1`, a script it loads
@@ -66,15 +68,15 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
   copy of itself; once the new copy has written its own "WATCH started" line it logs WATCH-RESTART and exits
   (a broken file, or a new copy that dies at start-up, is logged once as WATCH-RESTART-SKIPPED and the old
   copy keeps running). `stop-servers.ps1` and
-  `restart-leads.ps1` pause it with a hold file (`~/.claude/pult/hold`; log HOLD on, HOLD off) that a full
+  `restart-leads.ps1` pause it with a hold file (`~/.claude/pc-kit/hold`; log HOLD on, HOLD off) that a full
   `start-servers.ps1` run removes; a stale hold it removes itself (log HOLD-STALE; when: the feature, «A stop on
   purpose stays stopped»). To retire one project, remove its row from `servers.psd1`.
 - No Claude session keeps a watcher of its own. Each minute the watcher also runs `dev-kit-sessions check`
   for every lead on dev-kit 0.1.78 or later and sends each new event (a task session gone, finished, on the
   usage limit, waiting 20 minutes, past a third of its context, or a restart request) to the lead as a
-  cross-session message `[EVT-<id>] Pult server watcher: ...`, by a one-shot `claude -p` (haiku, safe mode,
+  cross-session message `[EVT-<id>] Watcher: ...`, by a one-shot `claude -p` (haiku, safe mode,
   only the SendMessage tool, `bypassPermissions`; `plugins/dev-kit/claude-facts.md`, "A one-shot `claude -p` delivers a message into a running session"). GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED go to
-  the Pult session the same way; Pult pushes them to your phone. Every live session (a Manager, a
+  your phone by a relay push (below). Every live session (a Manager, a
   `Discuss:` session, a lead, also while its task sessions work; not Pult) idle 50 minutes, before its one-hour cache
   expires, is asked to move to a fresh context (log MOVE-ASKED; it is a message and is dropped, not pushed, when not taken): at a safe point it saves a
   handoff and runs `dev-kit-sessions handoff save --go` (a task session with `--session <its id>`), or refuses with
@@ -98,12 +100,12 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
   target's transcript; until then it is sent again, then pushed to your phone (for Pult: «Pult не піднявся -
   запусти його на комп'ютері»). A push also goes once per session when a conversation passes 0.7 of its
   window. Every live lead gets a `ЛІМІТ:` line at each limit threshold, and the leads told get one more when that limit resets; a lead that was not live then gets the last notice, or the reset line, once it is (log LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; mark `limit-notices.json`; thresholds: [Wind down work near a usage limit](../../docs/features/wind-down-at-weekly-limit.md), «Thresholds»). The watcher cannot push by itself (a fresh session's push is refused: `plugins/dev-kit/claude-facts.md`,
-  "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: Pult when it is live, else a
-  live lead. Pult's own session is listed by `claude agents` under a system name, not "Pult", so the
+  "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: a live lead first (an idle one first),
+  Pult only when no lead is live or the lead's send failed. Pult's own session is listed by `claude agents` under a system name, not "Pult", so the
   watcher finds it as the session in the home folder (of several, the one the Pult server started) and sends to that name. Its
   messages go in default mode: that session runs in auto mode and holds a message from a bypassPermissions sender. It logs each live session's size every 10 minutes (log WAKE, WAKE-SENT, WAKE-TAKEN,
   WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; every WAKE* line, HANDOFF-ASKED and HANDOFF-WAIT end with
-  ` [<session id>]` of the session the message goes to when it is known). Its files in `~/.claude/pult`: `wake-pending.json`,
+  ` [<session id>]` of the session the message goes to when it is known). Its files in `~/.claude/pc-kit`: `wake-pending.json`,
   `wake-state.json`, `size-state.json`, `limit-notices.json`.
 - It also writes live records for the one store of records (`dev-kit-records`): one JSON line each to `~/.claude/records/live.jsonl`
   (env `RECORDS_DIR` moves the folder; a test run with its own state folder writes nothing there): `wake_state`, `wake_pending`, `agent_state`,
@@ -115,11 +117,13 @@ that project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it wr
 
 ## Start at logon
 
-Put a shortcut "Pult - project servers" in the Windows Startup folder (`shell:startup`) with the target:
+Put a shortcut "pc-kit - project servers" in the Windows Startup folder (`shell:startup`) with the target:
 
-    powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "<repo>/plugins/pult/scripts/start-servers.ps1"
+    powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "<repo>/plugins/pc-kit/scripts/start-servers.ps1"
 
-`<repo>` is this repository's folder. `scripts/stop-servers.ps1` stops everything gracefully (it refuses while
+`<repo>` is this repository's folder. Moving from the old `pult` plugin is one run of `scripts/move-from-pult.ps1`
+from the main checkout: it installs pc-kit, disables pult, stops the old watcher, moves `~/.claude/pc-kit` to
+`~/.claude/pc-kit`, replaces the Startup shortcut and starts the new Watcher. `scripts/stop-servers.ps1` stops everything gracefully (it refuses while
 a session is busy, `-Force` overrides, `-CheckOnly` only lists).
 
 ## Commands for the phone flow
@@ -128,6 +132,6 @@ The steps of a day with a project lead (Lead) from the phone and the rules behin
 [Run all projects from the phone](../../docs/epics/run-all-projects-from-the-phone.md) and the feature
 [Hand work to the project lead](../../docs/features/hand-work-to-the-project-lead.md). The commands:
 
-- Status page: `python -X utf8 scripts/status-page.py` writes `~/.claude/pult/status.html` (`--out` for another file).
+- Status page (not offered by Pult any more; kept for a later remote client): `python -X utf8 scripts/status-page.py` writes `~/.claude/pc-kit/status.html` (`--out` for another file).
 - All desktop-app sessions of all projects: `python -X utf8 scripts/list-sessions.py`.
 - After a dev-kit plugin update the watcher restarts each Lead by itself (when: [Start leads at logon and heal them](../../docs/features/start-leads-at-logon-and-heal-them.md)); to hurry it, run `scripts/restart-leads.ps1 -Ask`. By hand: `scripts/restart-leads.ps1`, or `scripts/stop-servers.ps1` (graceful stop) and then `scripts/start-servers.ps1`, or restart Windows.

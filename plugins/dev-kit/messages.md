@@ -14,7 +14,7 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
 | `ЧЕКАЮ` | a Manager | it will wait more than 1 minute on something other than the Lead or the owner (low memory, a retry timer, a store cool-off, another session, the app queue), idle itself (not its own build, test run or subagent); the reason in plain words and the time it resumes, if known | shows it at once as `чекає` with that reason (`dev-kit:project-lead`, «Статуси сесій») |
 | `ПРОДОВЖУЮ` | a Manager | it goes on after a `ЧЕКАЮ` | shows it as `працює` again |
 | `ВЛАСНИК ВІДПОВІВ` | a session the owner talks with; a Manager the owner wrote to in its chat (`dev-kit:manager`, "A task from the project lead") | the owner answered or decided there something its lead may ask or show (a question the lead put to the owner, a change of scope; the closing «так» is `ЗАКРИТО` instead); the owner's words verbatim | drops the matching queue item, never asks the owner again |
-| `ДОРУЧЕННЯ` | the Pult hub to a Lead (`plugins/pult/rules/hub.md`, "Passing work to a lead"); any session on the owner's ask (below) | the owner asked Pult in its chat for work in the Lead's project, or asked a session to write to another; his words verbatim in «» | a Lead takes it as a new owner request (`dev-kit:project-lead`, "A request passed by Pult"); another session as the owner's words in its chat |
+| `ДОРУЧЕННЯ` | the Pult hub to a Lead (`plugins/pc-kit/rules/hub.md`, "Passing work to a lead"); any session on the owner's ask (below) | the owner asked Pult in its chat for work in the Lead's project, or asked a session to write to another; his words verbatim in «» | a Lead takes it as a new owner request (`dev-kit:project-lead`, "A request passed by Pult"); another session as the owner's words in its chat |
 | `ВІДПОВІДЬ` | the session that was asked | the answer to a `ПИТАННЯ` (the owner's words verbatim, or the lead's own decision) or a `ВКАЗІВКА`'s reply | goes on |
 | `ВКАЗІВКА` | a Lead to its sessions; a review «Discuss:» session to the Manager whose screen it reviews | an order that answers nothing: refresh an overfull context, a branch sent back, stop at a safe point near a usage limit or go on after its reset, «May message» for a review, the owner's remarks on a built screen (`dev-kit:project-lead`, "Build a designed screen") | does it |
 
@@ -33,7 +33,7 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   through the mailbox: `dev-kit-sessions mail send --to "<name>" --text-file <file>` (or `--text "<text>"`). A
   `ПИТАННЯ` or `ЗАСТРЯГ` goes there too, with how long the sender can wait and why: `--wait <minutes> --why "<reason>"`;
   one that cannot wait at all starts «<KIND> терміново - » and goes by SendMessage (the retro checks the stated wait). The kinds that carry the owner's words or yes (`ВЛАСНИК ВІДПОВІВ`, `ДОРУЧЕННЯ`, `ЗАКРИТО`, `ВІДПОВІДЬ`,
-  `ВКАЗІВКА`) and any message to a session the Pult watcher cannot wake (a session the owner started) go by SendMessage
+  `ВКАЗІВКА`) and any message to a session the watcher cannot wake (a session the owner started) go by SendMessage
   as before; the command refuses them with exit code 3 and says so. The watcher brings a session its letters as one
   message when the owner is not talking with it, a letter whose wait is short or ran out at once
   (`docs/features/session-mailbox.md` of the plugin repo); a session may read its own mailbox at any time with
@@ -49,7 +49,7 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   than needed; «Ок» to refusing a send with no kind word or a bare ack.
 - In an English project the same capital words are used: they are fixed markers, not chat text.
 - A message with no kind word (a session started before this rule) is read as before, by its text.
-- Not covered: the Pult watcher's event messages (`gone:`, `finished:`, the usage limit notice `ЛІМІТ:` and the
+- Not covered: the watcher's event messages (`gone:`, `finished:`, the usage limit notice `ЛІМІТ:` and the
   rest, `dev-kit:project-lead` "Wake-up"), which are machine lines, the Pult hub's other messages, and a session's first prompt.
 
 Why: on 2026-11-21 the owner said «Так» inside «Discuss: Повідомлення між сесіями» after its last report;

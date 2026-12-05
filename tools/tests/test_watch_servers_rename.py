@@ -1,4 +1,4 @@
-"""The Pult watcher (plugins/pult/scripts/watch-servers.ps1) knows a lead that still runs under its old name "P: <project>"
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1) knows a lead that still runs under its old name "P: <project>"
 as the lead "L: <project>" of servers.psd1 (docs/features/hand-work-to-the-project-lead.md, "Roles"): it is up, so no second lead is started, and the
 versions saved under the old name carry over. Runs a copy of the pult scripts in a temp folder with a fake `claude` and
 a stub start-servers.ps1; the "lead" is this test process (its pid is alive), so no real session is touched."""

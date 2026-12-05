@@ -71,6 +71,7 @@ HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 EXPRESSION = re.compile(r"«(.*?)»", re.DOTALL)
 DEFAULT_FILES = (("CLAUDE.md", "process"), (".claude/**/*.md", "process"))
 GIT_TIMEOUT_S = 30
+SET_ALIASES = {"pult": "pc-kit"}  # an old set or plugin name, still in stored lines and transcripts -> its name now
 
 Rule = namedtuple("Rule", "pattern type kinds section")  # one row of Files; kinds: tuple of (kind, name)
 Sign = namedtuple("Sign", "name kind pattern regex")  # regex: the compiled text between « and », or None
@@ -83,6 +84,15 @@ class Problem(ValueError):
 
 def fold(text):
     return text.lower() if os.name == "nt" else text
+
+
+def set_alias(name):
+    """The set or plugin name now of an old one (`pult` -> `pc-kit`, `pult:hub-rules` -> `pc-kit:hub-rules`); any
+    other name as it is."""
+    if not isinstance(name, str):
+        return name
+    head, colon, tail = name.partition(":")
+    return SET_ALIASES.get(head, head) + colon + tail
 
 
 def canon(path):
@@ -287,7 +297,9 @@ class Subscription:
                 if rule.section is not None} if rel else {}
 
     def rules_of_part(self, kind, name):
-        """The Files rows that name the part kind (a hook `plugin:name` also matches a row `hook plugin`)."""
+        """The Files rows that name the part kind (a hook `plugin:name` also matches a row `hook plugin`); an old plugin
+        name is taken as its name now (`set_alias`)."""
+        name = set_alias(name)
         found = []
         for rule in self.files:
             for rule_kind, rule_name in rule.kinds:

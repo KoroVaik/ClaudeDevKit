@@ -15,7 +15,7 @@ folder (env `RECORDS_CLAUDE_DIR` for tests) and are never changed.
 
 - `records.py` `run_import`: one importer at a time (a lock file; a dead process's lock is taken over), then
   `transcripts.py`, `sources.py` (with `serverlog.py` and `usage.py`) and `derive.py`. It runs before every `sql` and in
-  the Pult watcher's round (every 5 minutes, every round when `servers.log` is near its rotation; at most 60 s). A
+  the watcher's round (every 5 minutes, every round when `servers.log` is near its rotation; at most 60 s). A
   failure is a line `import problem: ...` above the answer and never breaks a round.
 - Every source has a row in `files` with the byte offset read so far; rows and offset are stored in one transaction. A
   rotated log's rest is read from the old file first. A rewritten transcript's old rows stay under a renamed `files` row.
@@ -34,9 +34,11 @@ folder (env `RECORDS_CLAUDE_DIR` for tests) and are never changed.
 ## Live records
 
 Written to `live.jsonl` by `plugins/dev-kit/scripts/records/events.py` (sessions.py: registry, handoff, restart, size and
-outcome records), `plugins/pult/scripts/records-lib.ps1` (the watcher's wake and size state, agent snapshots, decisions with
+outcome records), `plugins/pc-kit/scripts/records-lib.ps1` (the watcher's wake and size state, agent snapshots, decisions with
 their reason; the cost of each one-shot send), and `record_events.py` of spend-kit and of rules-kit (usage readings, problem
 points; a plugin never imports another's code). A throwaway run (a state folder set by env, no `RECORDS_DIR`) writes nothing.
+
+Record source `watcher`; older rows: `pult-watcher`.
 
 ## Readers
 

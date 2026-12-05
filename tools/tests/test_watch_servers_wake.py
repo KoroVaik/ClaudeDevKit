@@ -1,4 +1,4 @@
-"""The Pult watcher (plugins/pult/scripts/watch-servers.ps1) wakes Pult and the project leads by a cross-session message
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1) wakes Pult and the project leads by a cross-session message
 only when something needs them (the wakes in its header). Runs a copy of the pult and dev-kit scripts in a temp folder
 with a fake `claude` on PATH (the session list), a fake one-shot sender (-WakeExe: records its stdin and arguments,
 prints a json result and, when told to, writes the event id into the target's transcript as a delivered message; a
@@ -90,14 +90,15 @@ with open(d / "wakes.jsonl", "a", encoding="utf-8") as f:
 to = re.search(r"no quotes or brackets added: (.+)", text)
 eid = re.search(r"\[EVT-[^\]]+\]", text)
 deliver = plan.get("deliver")  # true: every target takes it; a list: only those
-if to and eid and deliver and (deliver is True or to.group(1) in deliver) and to.group(1) in plan["transcripts"]:
+failed = bool(to and to.group(1) in plan.get("fail", []))  # the send to these targets fails, nothing delivered
+if to and eid and deliver and not failed and (deliver is True or to.group(1) in deliver) and to.group(1) in plan["transcripts"]:
     entry = {"type": "user", "isMeta": True, "origin": {"kind": "peer"},
-             "message": {"role": "user", "content": eid.group(0) + " Pult server watcher: ..."}}
+             "message": {"role": "user", "content": eid.group(0) + " Watcher: ..."}}
     with open(plan["transcripts"][to.group(1)], "a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
         if plan.get("relimit"):  # the turn the message starts hits the usage limit again: a new notice
             f.write(json.dumps(dict(plan["relimit"], uuid=eid.group(0))) + "\n")
-print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": plan.get("result", "sent")}))
+print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "failed: test" if failed else plan.get("result", "sent")}))
 '''
 
 STUB_RESTART = '''param($Name, $Ready, $ConfigFile, $StateDir)
@@ -121,15 +122,15 @@ class WatchServersWakeTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.plugins = self.tmp / "plugins"
-        shutil.copytree(PLUGINS / "pult" / "scripts", self.plugins / "pult" / "scripts",
+        shutil.copytree(PLUGINS / "pc-kit" / "scripts", self.plugins / "pc-kit" / "scripts",
                         ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(PLUGINS / "dev-kit" / "scripts", self.plugins / "dev-kit" / "scripts",
                         ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(PLUGINS / "spend-kit" / "scripts", self.plugins / "spend-kit" / "scripts",
                         ignore=shutil.ignore_patterns("__pycache__"))  # the limit notices run its limit_notices.py
-        self.scripts = self.plugins / "pult" / "scripts"
+        self.scripts = self.plugins / "pc-kit" / "scripts"
         (self.scripts / "restart-leads.ps1").write_text(STUB_RESTART, encoding="ascii")
-        self.set_version("pult", "1.0.0")
+        self.set_version("pc-kit", "1.0.0")
         self.set_version("dev-kit", "0.1.78")
         self.project = self.tmp / "project"
         self.project.mkdir()
@@ -275,7 +276,7 @@ class WatchServersWakeTest(unittest.TestCase):
     def push(self, wake):
         """The text a phone push request asks its relay to push, or None for another message."""
         lines = self.message(wake).split("\n")
-        if not lines[0].endswith("] Pult server watcher: phone push request."):
+        if not lines[0].endswith("] Watcher: phone push request."):
             return None
         self.assertEqual("Call the PushNotification tool once with exactly the next line as its text, then write "
                          "nothing else.", lines[1])
@@ -303,7 +304,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(str(self.pult / "wake"), w["cwd"])
         self.assertIn(f"brackets added: {LEAD}\n", w["stdin"])
         lines = self.message(w).split("\n")
-        self.assertRegex(lines[0], r"^\[EVT-[0-9]{10}-[0-9a-f]{4}\] Pult server watcher:$")
+        self.assertRegex(lines[0], r"^\[EVT-[0-9]{10}-[0-9a-f]{4}\] Watcher:$")
         self.assertEqual([f"stale: C: task | {TASK} | waiting 25 min", "Act on these lines per your project-lead skill."],
                          lines[1:])
         event_id = lines[0][5:20]
@@ -673,7 +674,7 @@ class WatchServersWakeTest(unittest.TestCase):
         log = self.run_watch(2)  # a new watcher run (as after WATCH-RESTART) pushes no second time; the log holds both
         pushes = [w for w in self.wakes() if self.push(w) is not None]
         self.assertEqual(1, len(pushes), "the sessions that pass in one round share one push")
-        self.assertEqual("Pult", self.to(pushes[0]), "Pult relays the push while it is live")
+        self.assertEqual(LEAD, self.to(pushes[0]), "a live lead relays the push before Pult")
         self.assertEqual(f"{LEAD}: 750 тис., Pult: 900 тис. токенів - перенеси ці розмови в нові сесії",
                          self.push(pushes[0]))
         self.assertEqual([f"PUSH-SIZE {LEAD} {LEAD_SID} 750000", f"PUSH-SIZE Pult {PULT_SID} 900000"],
@@ -684,6 +685,18 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(5, len(wakes_args))
         self.assertEqual([True, False, False, True, False], ["--wakes" in c for c in wakes_args],
                          "the SIZE lines every 10 minutes, and at the start of a run")
+
+    # protects: Rule (plans/pult-names.md, "Owner's approval", point 1: Pult relays only when a lead cannot)
+    def test_push_goes_to_pult_after_the_lead_send_failed(self):
+        (self.bin / "size.txt").write_text(f"{LEAD_SID} | 750000 | 1000000 | claude-opus-4-7\n", encoding="utf-8")
+        self.agents(pult=True)
+        (self.bin / "wake-plan.json").write_text(json.dumps(
+            {"deliver": True, "fail": [LEAD], "transcripts": {LEAD: str(self.lead_transcript), "Pult": str(self.pult_transcript)}}),
+            encoding="utf-8")
+        log = self.run_watch(3, "-WakeConfirmSec", "0")
+        pushes = [w for w in self.wakes() if self.push(w) is not None]
+        self.assertEqual([LEAD, "Pult"], [self.to(w) for w in pushes][:2], log)
+        self.assertTrue(any(re.match(r"WAKE-TAKEN phone \S+ via Pult \(", line) for line in log), log)
 
     def usage_log(self, rows):
         """rows: (hours ago, weekly per cent); the window resets in 3 days."""
@@ -1039,7 +1052,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(1, len(wakes), log)
         self.assertEqual(LEAD, self.to(wakes[0]))
         lines = self.message(wakes[0]).split("\n")
-        self.assertRegex(lines[0], r"^\[EVT-[0-9]{10}-[0-9a-f]{4}\] Pult server watcher:$")
+        self.assertRegex(lines[0], r"^\[EVT-[0-9]{10}-[0-9a-f]{4}\] Watcher:$")
         self.assertEqual(self.MAIL_TEXT.split("\n"), lines[1:], "the text as given: not cut, no instruction line")
         event_id = lines[0][5:20]
         self.assertIn(f"WAKE {LEAD} {event_id} cause=mail kinds=mail [{LEAD_SID}]", log)

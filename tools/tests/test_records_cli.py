@@ -127,7 +127,7 @@ class FixtureCase(CliCase):
         self.write(f"projects/{BETA_FOLDER}/{BETA_SESSION}.jsonl", lines(
             assistant(BETA_SESSION, "b1", at(100), cwd=BETA_CWD),
             assistant(BETA_SESSION, "bh", at(110), cwd=BETA_CWD, agentId="b9", isSidechain=True, attributionAgent="dev-kit:coder")))
-        log = self.root / "pult" / "logs" / "servers.log"
+        log = self.root / "pc-kit" / "logs" / "servers.log"
         self.write(log.relative_to(self.root), "\n".join([
             f"{local(3600)} WAKE L: ClaudeDevKit 1201130000-abcd cause=event kinds=stale",
             f"{local(3604)} WAKE-SENT L: ClaudeDevKit 1201130000-abcd (try 1, mode bypassPermissions)",
@@ -374,7 +374,7 @@ class AcceptanceTests(FixtureCase):
 
     def test_old_log_lines_are_kept_after_a_rotation(self):  # Edge: the watchdog's log rotates at 1 MB
         self.build()
-        log = self.root / "pult" / "logs" / "servers.log"
+        log = self.root / "pc-kit" / "logs" / "servers.log"
         before = self.rows("SELECT count(*) FROM log_events")[0][0]
         os.replace(log, log.with_name("servers.log.old"))
         log.write_text(f"{local(9000)} WAKE L: ClaudeDevKit 1201150000-cafe cause=ping kinds=ping\n", encoding="utf-8")

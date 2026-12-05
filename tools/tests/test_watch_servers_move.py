@@ -1,4 +1,4 @@
-"""The Pult watcher (plugins/pult/scripts/watch-servers.ps1, Invoke-TaskMoveCheck) moves a registry session (a Manager)
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1, Invoke-TaskMoveCheck) moves a registry session (a Manager)
 that left a handoff marker (`sessions.py handoff save --session <id>`) to a fresh context as a plain `--bg` job: stop,
 `/clear` resume, stop, resume with the load prompt, then the registry record takes the new session id. Runs the real
 watcher and the real sessions.py on a temp copy of the pult scripts with a fake `claude` on PATH (it keeps the session

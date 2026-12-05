@@ -7,7 +7,7 @@ the live sessions from `claude agents --json` whose folder is the project folder
 included), each with its state, and the bullets of the "Open questions" section of the project's PROGRESS.md.
 Sessions of other folders go to "Інші папки". Read only: it never messages, starts or stops a session.
 
-Default output: ~/.claude/pult/status.html. `--agents-json` reads a saved `claude agents --json` output
+Default output: ~/.claude/pc-kit/status.html. `--agents-json` reads a saved `claude agents --json` output
 instead of running the command (for tests). Exit code 2 when the session list cannot be read.
 """
 import argparse
@@ -23,7 +23,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SERVERS = HERE / "servers.psd1"
-DEFAULT_OUT = Path.home() / ".claude" / "pult" / "status.html"
+_NEW, _OLD = Path.home() / ".claude" / "pc-kit", Path.home() / ".claude" / "pult"
+# The old folder while only it exists: only the pc-kit PowerShell scripts make the new one, by moving the old.
+DEFAULT_OUT = (_OLD if not _NEW.exists() and _OLD.exists() else _NEW) / "status.html"
 
 # What the owner sees for each state. Background sessions carry `state` (working, blocked, done, ...);
 # interactive ones only `status` (busy, idle). State "blocked" with status "idle" only means the turn

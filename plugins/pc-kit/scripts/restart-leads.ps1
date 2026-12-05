@@ -23,8 +23,8 @@
 # (start-servers.ps1 would not start it again; the watcher parses this line).
 # Without -Ready and -Ask, only idle leads are restarted and a busy one is skipped (its turn would be cut);
 # -Force restarts busy ones too, only after checking they are not in the middle of a step.
-# -ConfigFile and -StateDir: another server list and Pult state folder (hold file); both are passed on to
-# start-servers.ps1 (for tests with a throwaway lead; defaults: servers.psd1 and ~\.claude\pult).
+# -ConfigFile and -StateDir: another server list and pc-kit state folder (hold file); both are passed on to
+# start-servers.ps1 (for tests with a throwaway lead; defaults: servers.psd1 and ~\.claude\pc-kit).
 # -DevKitDir and -DevKitStateDir (only for -Ask): the dev-kit plugin folder (default: ..\..\dev-kit next to
 # this plugin) and the dev-kit state folder (default: env DEV_KIT_STATE_DIR, else ~\.claude\dev-kit).
 # A lead that still runs under its old name "P: <name>" is found as the lead "L: <name>" and restarted: start-servers.ps1
@@ -38,7 +38,8 @@ param([string[]]$Name, [string[]]$Ready, [switch]$Force, [switch]$Ask, [string]$
 
 $scripts = $PSScriptRoot
 if (-not $ConfigFile) { $ConfigFile = Join-Path $scripts 'servers.psd1' }
-if (-not $StateDir) { $StateDir = Join-Path $env:USERPROFILE '.claude\pult' }  # outside the plugin folder
+. (Join-Path $scripts 'state-lib.ps1')  # Get-PcKitStateDir
+if (-not $StateDir) { $StateDir = Get-PcKitStateDir }  # outside the plugin folder
 if (-not $DevKitDir) { $DevKitDir = Join-Path $scripts '..\..\dev-kit' }
 $DevKitDir = [IO.Path]::GetFullPath($DevKitDir)
 . (Join-Path $scripts 'plugin-versions.ps1')

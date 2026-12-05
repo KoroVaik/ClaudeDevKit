@@ -43,7 +43,7 @@ class SourcesFixture(unittest.TestCase):
         self.addCleanup(patch.stop)
         self.conn = db.connect()
         self.addCleanup(self.conn.close)
-        self.log = self.root / "pult" / "logs" / "servers.log"
+        self.log = self.root / "pc-kit" / "logs" / "servers.log"
 
     def write(self, path, text, mode="w"):
         path = Path(path)
@@ -83,6 +83,19 @@ class ServerLogTests(SourcesFixture):
         self.assertEqual(self.run_import(), 3)
         self.assertEqual(self.run_import(), 0)
         self.assertEqual(self.all("SELECT count(*), count(DISTINCT line_hash) FROM log_events"), [(6, 6)])
+
+    def test_the_old_state_folder_is_read_until_it_moves_and_no_line_counts_twice(self):  # Edge: pult -> pc-kit
+        old = self.root / "pult" / "logs" / "servers.log"
+        self.lines(old, "2026-11-20T10:00:00 HOLD off")
+        self.assertEqual(self.run_import(), 1)
+        self.log.parent.parent.mkdir(parents=True)  # a hook made the new folder before the move: the log is still old
+        self.assertEqual(self.run_import(), 0)
+        self.lines(old, "2026-11-20T10:01:00 HOLD off", mode="a")
+        self.assertEqual(self.run_import(), 1)
+        old.parent.replace(self.log.parent)  # the pc-kit scripts move the folder
+        self.lines(self.log, "2026-11-20T10:02:00 HOLD off", mode="a")
+        self.assertEqual(self.run_import(), 1)
+        self.assertEqual(self.all("SELECT count(*) FROM log_events"), [(3,)])
 
     def test_local_time_summer_and_winter(self):  # Edge: the offset is the one of the line's own date
         self.lines(self.log, "2026-07-01T12:00:00 HOLD off", "2026-12-01T12:00:00 HOLD off")

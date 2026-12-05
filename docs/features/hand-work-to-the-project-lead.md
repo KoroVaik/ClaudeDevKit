@@ -68,7 +68,7 @@ A session of a project that uses web-kit or unity-kit changes that plugin itself
 so a change you need during a talk there lands at once, with that talk's context; it no longer goes through the
 plugin backlog and the ClaudeDevKit Lead. Before the change lands, the repo checks pass and an independent helper reviews
 it; the ClaudeDevKit Lead does not check it afterwards. A part that needs a dev-kit change still goes to the plugin
-backlog. dev-kit, pult, rules-kit and spend-kit stay with the ClaudeDevKit Lead
+backlog. dev-kit, pc-kit, rules-kit and spend-kit stay with the ClaudeDevKit Lead
 (owner «так», 2026-11-26, «Discuss:» on direct kit edits).
 Why: owner, 2026-11-26: «в обговорення тих проектів я часто потребую апдейта відразу, а сесії починають спілкуватись одна
 з іншой фактично втрачаючи контекст нашой розмови». The helper's review is enough: he chose it over a check by the
@@ -106,7 +106,7 @@ the repository, one you started yourself included, already does it.
 
 How the Lead does it: [project lead tools](../tech/project-lead.md).
 
-Known limits: what the plugin covers and what lives in the `pult` plugin: see the epics
+Known limits: what the plugin covers and what lives in the `pc-kit` plugin: see the epics
 [Work through a project lead](../epics/work-through-a-project-lead.md) and
 [Run all projects from the phone](../epics/run-all-projects-from-the-phone.md).
 
@@ -134,10 +134,10 @@ pagefile was fixed instead (48 GB initial, 64 GB max).
 - `plugins/dev-kit/scripts/hard_bans.py`
 - `plugins/dev-kit/bin/dev-kit-bans`
 - `tools/tests/test_hard_bans.py`
-- `plugins/pult/scripts/watch-servers.ps1`
-- `plugins/pult/rules/hub.md`
-- `plugins/pult/scripts/send-to-lead.ps1`
-- `plugins/pult/scripts/send-lib.ps1`
+- `plugins/pc-kit/scripts/watch-servers.ps1`
+- `plugins/pc-kit/rules/hub.md`
+- `plugins/pc-kit/scripts/send-to-lead.ps1`
+- `plugins/pc-kit/scripts/send-lib.ps1`
 - `tools/tests/test_watch_servers_handoff.py`
 
 ## Open

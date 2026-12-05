@@ -85,7 +85,7 @@ the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that 
 ## Built in
 - Thresholds and once-per-window marks: `plugins/spend-kit/scripts/limit_notices.py` (`notices`); the 5-hour
   readings it needs: `plugins/spend-kit/scripts/statusline.py`.
-- Sending to the leads: `plugins/pult/scripts/watch-servers.ps1` (`Invoke-LimitNotices`; to a lead not live then: `Invoke-LimitCatchUp`).
+- Sending to the leads: `plugins/pc-kit/scripts/watch-servers.ps1` (`Invoke-LimitNotices`; to a lead not live then: `Invoke-LimitCatchUp`).
 - What a lead does: `plugins/dev-kit/skills/project-lead/SKILL.md`, "Wake-up", the `ЛІМІТ:` lines.
 - The missed stop: `plugins/dev-kit/scripts/sessions.py` (`usage_limit`).
 

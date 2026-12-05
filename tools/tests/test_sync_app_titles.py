@@ -1,4 +1,4 @@
-"""A renamed lead gets its Claude app title set to its name (plugins/pult/scripts/sync-app-titles.py). Runs the script
+"""A renamed lead gets its Claude app title set to its name (plugins/pc-kit/scripts/sync-app-titles.py). Runs the script
 against a throwaway jobs folder, credentials file and a local HTTP server standing in for the sessions API."""
 import json
 import os
@@ -12,7 +12,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-SCRIPT = ROOT / "plugins" / "pult" / "scripts" / "sync-app-titles.py"
+SCRIPT = ROOT / "plugins" / "pc-kit" / "scripts" / "sync-app-titles.py"
 
 
 class Api(BaseHTTPRequestHandler):

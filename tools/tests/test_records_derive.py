@@ -150,7 +150,7 @@ class OtherKindTests(DeriveCase):
 
     # protects: Rule
     def test_failed_wakes_and_moves_come_from_the_log_once_each(self):
-        self.write("pult/logs/servers.log", "2026-12-01T10:00:00 WAKE-FAILED L: Alpha 1201100000-abcd no agent named x\n"
+        self.write("pc-kit/logs/servers.log", "2026-12-01T10:00:00 WAKE-FAILED L: Alpha 1201100000-abcd no agent named x\n"
                    "2026-12-01T10:01:00 MOVE-FAILED M: task: the load resume failed\n"
                    "2026-12-01T10:02:00 HANDOFF-TIMEOUT L: Alpha (no answer in 300 s)\n"
                    "2026-12-01T10:03:00 WAKE L: Alpha 1201100300-abcd cause=ping kinds=ping\n")
@@ -158,7 +158,7 @@ class OtherKindTests(DeriveCase):
         self.assertEqual([item[1:4] for item in self.problems("wake_failed", "move_failed")],
                          [("wake_failed", "wake", "L: Alpha"), ("move_failed", "move", "M: task"),
                           ("move_failed", "move", "L: Alpha")])
-        self.write("pult/logs/servers.log", "2026-12-01T10:04:00 WAKE-FAILED L: Alpha 1201100400-beef not taken after 3 sends\n",
+        self.write("pc-kit/logs/servers.log", "2026-12-01T10:04:00 WAKE-FAILED L: Alpha 1201100400-beef not taken after 3 sends\n",
                    mode="a")
         self.imported()
         self.assertEqual(len(self.problems("wake_failed")), 2)

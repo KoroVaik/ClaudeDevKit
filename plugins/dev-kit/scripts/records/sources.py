@@ -378,10 +378,18 @@ def live_row(conn, record, ts, live_id, at):
 
 # ---------------------------------------------------------------- the import
 
+def pc_kit_path(root, rel):
+    """`rel` in the pc-kit state folder under `root`: `pc-kit/<rel>`, or the old `pult/<rel>` while only that one exists
+    (the pc-kit scripts move the folder; a reader never does; checked per path, since a hook may make `pc-kit` before the
+    move). A log moved with it imports no row twice: a line's hash is its file's first line and its offset."""
+    new, old = root / "pc-kit" / rel, root / "pult" / rel
+    return old if not new.exists() and old.exists() else new
+
+
 def steps(conn, prices):
     """(path, import function) of every source, in order: the registry first, the logs and live lines read it."""
     root = db.claude_dir()
-    spend, logs = root / "spend-kit", root / "pult" / "logs"
+    spend, logs = root / "spend-kit", pc_kit_path(root, "logs")
     server_log, rotated = logs / "servers.log", logs / "servers.log.old"
 
     def rotated_log(conn, path):

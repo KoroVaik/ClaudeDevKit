@@ -5,7 +5,7 @@ Epic: [Run all projects from the phone](../epics/run-all-projects-from-the-phone
 ## Purpose
 The project leads and the Remote Control server are up whenever you sit down or pick up the phone, and a
 dead one comes back without you. The mechanics (the start shortcut, the project list, the watcher's
-checks, log lines and files): [the plugin README](../../plugins/pult/README.md).
+checks, log lines and files): [the plugin README](../../plugins/pc-kit/README.md).
 
 ## Rules
 ### Leads are up at Windows logon
@@ -95,13 +95,13 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - A lead's move to a fresh context hangs: after 10 minutes it is cut, logged, the old lead comes back, and the watcher goes on.
 
 ## Built in
-- `plugins/pult/scripts/start-servers.ps1`
-- `plugins/pult/scripts/stop-servers.ps1`
-- `plugins/pult/scripts/restart-leads.ps1`
-- `plugins/pult/scripts/watch-servers.ps1`
-- `plugins/pult/scripts/servers.psd1`
-- `plugins/pult/scripts/resume-lib.ps1`
-- `plugins/pult/scripts/sync-app-titles.py`
+- `plugins/pc-kit/scripts/start-servers.ps1`
+- `plugins/pc-kit/scripts/stop-servers.ps1`
+- `plugins/pc-kit/scripts/restart-leads.ps1`
+- `plugins/pc-kit/scripts/watch-servers.ps1`
+- `plugins/pc-kit/scripts/servers.psd1`
+- `plugins/pc-kit/scripts/resume-lib.ps1`
+- `plugins/pc-kit/scripts/sync-app-titles.py`
 - `tools/tests/test_sync_app_titles.py`
 - `tools/tests/test_watch_servers_restart.py`
 - `tools/tests/test_watch_servers_limit.py`
