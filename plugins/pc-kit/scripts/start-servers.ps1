@@ -152,6 +152,31 @@ if (-not $Only -and -not $watching) {
     Write-Output 'Started: watcher'
 }
 
+# The app lists a server's own session by the title it got at its first connect; `--continue` keeps that session, so
+# after a rename (Pult -> PC Service) the phone still showed the old name, and `--name` does not change it
+# (plugins/dev-kit/claude-facts.md, "The app's session title is set once, at the first Remote Control connect"). Set it
+# to the server's name: find the session (resume-lib.ps1, Get-ServerBridgeId; a just-started server needs a few seconds
+# to start it, so wait up to $WaitSec s, shared by the servers started in this run) and run sync-app-titles.py --bridge. Already right: no change. Lines TITLE and
+# TITLE-FAILED go to the log; no session found: TITLE-SKIP in the output only.
+function Sync-ServerTitle([string]$Name, [int]$WaitSec) {
+    try {
+        $until = (Get-Date).AddSeconds($WaitSec)
+        while ($true) {
+            $procs = @(Get-CimInstance Win32_Process -Filter "Name='node.exe' OR Name='claude.exe'")
+            $bridge = Get-ServerBridgeId $procs $Name
+            if ($bridge -or (Get-Date) -ge $until) { break }
+            Start-Sleep -Seconds 3
+        }
+        if (-not $bridge) { Write-Output "TITLE-SKIP ${Name}: no session of the server found"; return }
+        $sync = Join-Path $PSScriptRoot 'sync-app-titles.py'
+        foreach ($line in @(& python -I -X utf8 $sync --bridge $bridge $Name 2>&1 | ForEach-Object { [string]$_ })) {
+            if ($line -cmatch '^TITLE(-FAILED)? ') { Write-Log $line }
+            Write-Output $line
+        }
+    } catch { Write-Output "Could not set the app title of ${Name}: $_" }
+}
+
+$startedServers = @()
 $running = Get-CimInstance Win32_Process -Filter "Name='node.exe' OR Name='claude.exe'" |
     Where-Object { $_.CommandLine -match '\sremote-control\s' } |  # the server subcommand, not the --remote-control flag of a lead
     ForEach-Object { $_.CommandLine }
@@ -275,6 +300,7 @@ foreach ($p in $projects) {
     }
     if (Test-ServerNameRunning @($running) $sessionName) {
         Write-Output "Already running: $sessionName"
+        Sync-ServerTitle $sessionName 0
         continue
     }
     if (-not (Test-Path $p.Path)) {
@@ -295,7 +321,12 @@ foreach ($p in $projects) {
         -ArgumentList '-ExecutionPolicy', 'Bypass', '-Command', $cmd
     Write-Log "STARTED $sessionName"
     Write-Output "Started: $sessionName"
+    $startedServers += $sessionName
 }
+# The servers just started get their title once all entries are started: one shared wait of up to 60 s, so a
+# server slow to start its session does not hold up the entries after it.
+$titleUntil = (Get-Date).AddSeconds(60)
+foreach ($n in $startedServers) { Sync-ServerTitle $n ([int][math]::Max(0, ($titleUntil - (Get-Date)).TotalSeconds)) }
 
 # Pin every live lead, so Claude's background service does not close it while it waits (plugins/dev-kit/claude-facts.md,
 # "Claude closes an idle background session after 8 h of waiting, 1 h without Remote Control", "Pinned sessions are not
