@@ -21,9 +21,9 @@
       "description": "Unity extension: working with the open editor through a bridge, a Unity operator agent, user checks (recipes of play run in one command) and scene sketches"
     },
     {
-      "name": "pult",
-      "source": "./plugins/pult",
-      "description": "Hub across projects: starts the project leads, brings back a dead lead or server, runs a Remote Control server in the home folder and reports read-only status"
+      "name": "pc-kit",
+      "source": "./plugins/pc-kit",
+      "description": "The PC's machinery: starts the project leads at logon, the Watcher that brings back a dead lead or server and delivers messages, and the Pult session - the emergency entry from the phone when a Lead is down"
     },
     {
       "name": "spend-kit",

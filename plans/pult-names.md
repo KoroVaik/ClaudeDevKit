@@ -95,3 +95,29 @@ what it is.
    - Startup shortcut «Pult - project servers» -> «pc-kit - project servers», pointing at the new script path.
    - The release needs the Leads restarted on the new plugin (the usual restart after a plugin release); the
      builder checks no session is busy first.
+
+## Build (M: Pult cut, 2026-12-05)
+
+Spend: ~?% of the weekly limit, estimate; API: 0 USD.
+
+How the parts fit:
+- `git mv plugins/pult plugins/pc-kit` first (Lead's yes asked), then every part edits the new paths.
+- Event line: the watcher writes `[EVT-<id>] Watcher: ...`; every parser accepts it and the old
+  `Pult server watcher:` / `Pult watcher:` forms until 2026-12-19 (cleanup noted in PROGRESS.md).
+- State folder: one helper per language returns `~/.claude/pc-kit`; when `~/.claude/pult` exists and the new one
+  does not, it renames the old one first (a rename that fails, e.g. a file held open, is retried at the next call; the
+  old folder is then still read). Python readers of the state fall back to the old folder while the new one is missing.
+- Record source `watcher` (old rows keep `pult-watcher`; record queries match both).
+- rules-kit set `pult` becomes `pc-kit`; a problem filed with `--set pult` is taken as `pc-kit`.
+- Push relay: a live Lead first (idle first, not ready, not the session that missed it), Pult only when no Lead is
+  live or the Lead's send for that item failed.
+- Change-over after the merge: `plugins/pc-kit/scripts/move-from-pult.ps1` (run once from the main checkout): installs
+  `pc-kit@korov-dev`, checks it loaded, then disables `pult@korov-dev`; stops the old watcher (command line under
+  `plugins\pult\scripts`), moves the state folder, replaces the Startup shortcut, runs `start-servers.ps1` of pc-kit
+  (starts the new watcher; leads already live are left as they are). Running Leads move by the dev-kit release marked
+  clean: the new watcher restarts each with a handoff and `/clear` at its usual time.
+
+Parts: code of the watcher and PowerShell scripts + change-over script (dev-kit:coder, opus); Python readers, parsers,
+rules-kit set and their tests (dev-kit:coder, opus); hub.md and Pult text (dev-kit:coder, opus); text renames across docs
+and skills (dev-kit:mechanical-editor, haiku); claude-facts.md (dev-kit:facts-keeper); review (rules-kit:rule-reviewer
+and dev-kit:reviewer, sonnet).
