@@ -98,7 +98,7 @@ what it is.
 
 ## Build (M: Pult cut, 2026-12-05)
 
-Spend: ~?% of the weekly limit, estimate; API: 0 USD.
+Spend: ~1.5% of the weekly limit, estimate; API: 0 USD (both builds together).
 
 How the parts fit:
 - `git mv plugins/pult plugins/pc-kit` first (Lead's yes asked), then every part edits the new paths.
