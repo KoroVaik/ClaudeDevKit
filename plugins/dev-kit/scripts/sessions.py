@@ -4,6 +4,7 @@ full their context is.
     dev-kit-sessions add --id <id> --name <name> --worktree <path> --task <file or text> [--parent <id>] [--predecessor <id>] [--owner]
                          [--task-id <plan file or BACKLOG id>] [--reason new|fresh|retro|docs|owner|other]
     dev-kit-sessions end --id <id or 8+ char short id> [--status done|replaced|stopped] [--outcome accepted|redone|cancelled [--task-id <id>]]
+    dev-kit-sessions archive --id <id or 8+ char short id>
     dev-kit-sessions list
     dev-kit-sessions fill [--limit 0.33] [--window N] [--over-only]
     dev-kit-sessions others [--self <id>] [--json]
@@ -19,6 +20,7 @@ full their context is.
     dev-kit-sessions handoff refuse --reason "<text>" [--session <id>]
     dev-kit-sessions rekey --old <session id> --new <session id>
     dev-kit-sessions unchanged [--self <id>]
+    dev-kit-sessions now
     dev-kit-sessions fill --self [<id>] [--limit 0.33] [--window N] [--over-only]
     dev-kit-sessions release --from <V|older> --to <V> [--started <ISO time>] [--file <releases.json>]  (prints a `clean` line too)
     dev-kit-sessions quiet --id <session id> [--minutes 5]
@@ -198,11 +200,21 @@ command. When `refusals.jsonl` already holds a refusal of the same session (and 
 (12) hours, the line is still appended but the retro is not told again. An empty reason is refused (exit 2). The reason
 is one line (white space folded).
 
+`now` prints the owner's local time HH:MM, the time a Lead writes in brackets after its message's first title
+(«**Статуси сесій** (14:05)»); `unchanged` later names that same time (unchanged_line.py).
 `unchanged [--self <id>]` prints the Lead's forced-output line with the time of its last real message (the owner's
 local time; unchanged_line.py): «Без змін з HH:MM...», or «Без змін...» when the transcript holds no real message yet.
 The id defaults to env CLAUDE_CODE_SESSION_ID (none: stderr, exit 1); no transcript: «Без змін...». The Lead writes
 that line, or with a question open the same time with one dot and the question line under it (dev-kit:project-lead,
 "Message templates"). The registry is not read.
+
+`end` also stores the job's Remote Control session id (`bridge`, the `bridgeSessionId` of its newest job state) in the
+record, since `claude rm` deletes the job folder. `archive --id` (run after `claude rm`) archives that Remote Control
+session so the closed session leaves the app's list: GET /v1/code/sessions/<bridge>, and when its status is not
+"archived", POST .../archive with {} and read the status back (plugins/dev-kit/claude-facts.md, "A background job
+retired by Claude and then removed with `claude rm` keeps its Remote Control session active"). Auth: the owner's Claude
+login (~/.claude/.credentials.json, or env DEV_KIT_CREDENTIALS_FILE); base URL env DEV_KIT_SESSIONS_API (tests). One
+line: `ARCHIVED`, `ARCHIVE-OK` (already archived), `ARCHIVE-SKIP` (no id stored, exit 0: nothing to do) or `ARCHIVE-FAILED` (exit 1).
 
 `rekey --old <session id> --new <session id>` gives the registry record of the old id (full, or 8+ char short id as in
 `end`) the new id, keeping every other field: a `/clear` resume gives the background job a new session id (plugins/dev-kit/claude-facts.md,
@@ -551,12 +563,77 @@ def cmd_end(args, path, records):
         print(f"dev-kit-sessions: id {args.id} is not registered (or the short id fits several)", file=sys.stderr)
         return 1
     record.update(status=args.status, ended=now())
+    bridge = job_bridge(record["id"])
+    if bridge:
+        record["bridge"] = bridge
     save(path, records)
     live("registry", args.project, action="end", session=record["id"], name=record.get("name"), status=args.status,
          task_id=record.get("task_id"), outcome=args.outcome)
     if args.outcome:
         live_outcome(record["id"], args.outcome, args.project, record.get("name"), args.task_id or record.get("task_id"))
     print(f"{args.status}: {record['name']} ({record['id']})")
+    return 0
+
+
+def job_bridge(session_id):
+    """The Remote Control session id (`bridgeSessionId`) of the newest background job of session_id, or None."""
+    best = None
+    for _, data in job_states(session_id):
+        bridge = data.get("bridgeSessionId")
+        if isinstance(bridge, str) and bridge and (best is None or str(data.get("updatedAt") or "") > best[0]):
+            best = (str(data.get("updatedAt") or ""), bridge)
+    return best and best[1]
+
+
+SESSIONS_API_ENV = "DEV_KIT_SESSIONS_API"
+CREDENTIALS_ENV = "DEV_KIT_CREDENTIALS_FILE"
+
+
+def remote_call(method, bridge, token, suffix="", body=None):
+    import urllib.request
+    api = (os.environ.get(SESSIONS_API_ENV) or "https://api.anthropic.com").rstrip("/")
+    req = urllib.request.Request(f"{api}/v1/code/sessions/{bridge}{suffix}", method=method,
+                                 data=None if body is None else json.dumps(body).encode("utf-8"), headers={
+        "Authorization": "Bearer " + token, "anthropic-version": "2023-06-01", "Content-Type": "application/json",
+        "anthropic-beta": "ccr-byoc-2025-07-29,oauth-2025-04-20", "User-Agent": "claude-cli (dev-kit)"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.loads(r.read() or b"{}")
+
+
+def remote_status(bridge, token):
+    """The Remote Control session's status ("active", "archived"): GET answers {"response_shape": {"status": ...}}."""
+    data = remote_call("GET", bridge, token)
+    return (data.get("response_shape") or data).get("status")
+
+
+def cmd_archive(args, path, records):
+    """Archive the Remote Control session of an ended record, so it leaves the app's session list: `claude rm` does
+    that only for a job that had not settled yet (plugins/dev-kit/claude-facts.md, "A background job retired by Claude
+    and then removed with `claude rm` keeps its Remote Control session active"). The bridge id comes from the record
+    (`end` stores it), else from the job if it is still there. Exit 0 archived, already archived or no id stored, 1 failed."""
+    record = resolve(records, args.id)
+    if record is None:
+        print(f"dev-kit-sessions: id {args.id} is not registered (or the short id fits several)", file=sys.stderr)
+        return 1
+    bridge = record.get("bridge") or job_bridge(record["id"])
+    if not bridge:
+        print(f"ARCHIVE-SKIP {record['name']}: no Remote Control session id stored")
+        return 0
+    creds = Path(os.environ.get(CREDENTIALS_ENV) or Path.home() / ".claude" / ".credentials.json")
+    try:
+        token = json.loads(creds.read_text(encoding="utf-8"))["claudeAiOauth"]["accessToken"]
+        if remote_status(bridge, token) == "archived":
+            print(f"ARCHIVE-OK {record['name']} ({bridge})")
+            return 0
+        remote_call("POST", bridge, token, "/archive", {})
+        status = remote_status(bridge, token)
+    except Exception as exc:  # network, 401 of an expired token, a broken credentials file
+        print(f"ARCHIVE-FAILED {record['name']} ({bridge}): {type(exc).__name__}: {exc}")
+        return 1
+    if status != "archived":
+        print(f"ARCHIVE-FAILED {record['name']} ({bridge}): status {status} after the archive call")
+        return 1
+    print(f"ARCHIVED {record['name']} ({bridge})")
     return 0
 
 
@@ -632,6 +709,11 @@ def cmd_fill_self(args):
     flag = " OVER" if percent >= args.limit else ""
     if flag or not args.over_only:
         print(f"self | {own} | {tokens} tokens | window {window} | {percent:.0%}{flag}")
+    return 0
+
+
+def cmd_now(args, path, records):
+    print(unchanged_line.now())
     return 0
 
 
@@ -2241,6 +2323,8 @@ def main(argv=None):
     end.add_argument("--status", choices=["done", "replaced", "stopped"], default="done")
     end.add_argument("--outcome", choices=OUTCOMES, help="the task's outcome: also appends the live outcome record")
     end.add_argument("--task-id", help="the plan file or BACKLOG id of the task (default: the one `add` stored)")
+    archive = sub.add_parser("archive")
+    archive.add_argument("--id", required=True)
     sub.add_parser("list")
     fill = sub.add_parser("fill")
     fill.add_argument("--limit", type=float, default=FILL_LIMIT)
@@ -2305,6 +2389,7 @@ def main(argv=None):
     release.add_argument("--started", default="", help="the start time of the lead process (ISO), for --from older")
     release.add_argument("--file", default="", help="the release marks file (default: releases.json of dev-kit)")
     unchanged = sub.add_parser("unchanged", help="the Lead's forced line «Без змін з HH:MM...» with the time of its last real message")
+    sub.add_parser("now", help="the local time HH:MM for the first title of a Lead message")
     unchanged.add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
     quiet = sub.add_parser("quiet", help="whether a lead's chat is quiet: no recent owner message, no open question")
     quiet.add_argument("--id", required=True, help="the full session id")
@@ -2333,14 +2418,14 @@ def main(argv=None):
         elif isinstance(value, list):
             setattr(args, key, [item.strip() for item in value])
     try:
-        stateless = args.action in ("limited", "size", "release", "quiet", "unchanged")  # no project state: transcripts or a file
+        stateless = args.action in ("limited", "size", "release", "quiet", "unchanged", "now")  # no project state: transcripts or a file
         path = registry_path(args.project, create=not stateless)
         no_rows = args.action in ("restart", "handoff", "mail") or (args.action == "fill" and args.self is not None)
         records = [] if no_rows or stateless else load(path)  # the handshakes and `fill --self` work with a broken registry too
-        return {"add": cmd_add, "end": cmd_end, "rekey": cmd_rekey, "list": cmd_list, "fill": cmd_fill, "restart": cmd_restart, "handoff": cmd_handoff,
+        return {"add": cmd_add, "end": cmd_end, "archive": cmd_archive, "rekey": cmd_rekey, "list": cmd_list, "fill": cmd_fill, "restart": cmd_restart, "handoff": cmd_handoff,
                 "others": cmd_others, "state": cmd_state, "answers": cmd_answers, "watch": cmd_watch, "check": cmd_check, "mark": cmd_mark,
                 "size": cmd_size, "limited": cmd_limited, "release": cmd_release,
-                "quiet": cmd_quiet, "unchanged": cmd_unchanged, "mail": cmd_mail}[args.action](args, path, records)
+                "quiet": cmd_quiet, "unchanged": cmd_unchanged, "now": cmd_now, "mail": cmd_mail}[args.action](args, path, records)
     except Unreadable as exc:
         print(f"dev-kit-sessions: {exc}", file=sys.stderr)
         return 2

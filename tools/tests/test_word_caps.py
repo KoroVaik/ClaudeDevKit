@@ -116,7 +116,7 @@ class HookTest(unittest.TestCase):
         self.assertIn("16 слів", hint([title("L: Kit"), OWNER, reply(LONG_ITEM)]))
 
     def test_lead_template_skipped(self):
-        status = "**Статуси сесій**\n\n- ще працюють: " + ", ".join(f"«M: Сесія {n}»" for n in range(9))
+        status = "**Статуси сесій** (14:05)\n\n- ще працюють: " + ", ".join(f"«M: Сесія {n}»" for n in range(9))
         self.assertIsNone(hint([title("L: Kit"), OWNER, reply(status)]))
 
 

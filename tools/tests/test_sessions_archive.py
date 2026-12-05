@@ -1,0 +1,127 @@
+"""dev-kit-sessions `end` stores the job's Remote Control id; `archive` archives that session (fake API server)."""
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "plugins" / "dev-kit" / "scripts"))
+import dev_kit_state  # noqa: E402
+import sessions  # noqa: E402
+
+
+class FakeApi(BaseHTTPRequestHandler):
+    status = {}  # bridge -> status
+    calls = []
+
+    def log_message(self, *a):
+        pass
+
+    def reply(self, code, body):
+        data = json.dumps(body).encode()
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        bridge = self.path.rsplit("/", 1)[1]
+        FakeApi.calls.append(("GET", self.path, self.headers.get("Authorization")))
+        if bridge not in FakeApi.status:
+            return self.reply(404, {})
+        self.reply(200, {"response_shape": {"id": bridge, "status": FakeApi.status[bridge]}})
+
+    def do_POST(self):
+        self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        bridge = self.path.split("/")[-2]
+        FakeApi.calls.append(("POST", self.path, self.headers.get("Authorization")))
+        FakeApi.status[bridge] = "archived"
+        self.reply(200, {})
+
+
+class ArchiveTest(unittest.TestCase):
+    def setUp(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        self.project, self.jobs = tmp / "work", tmp / "jobs"
+        self.project.mkdir()
+        creds = tmp / "creds.json"
+        creds.write_text(json.dumps({"claudeAiOauth": {"accessToken": "tok"}}))
+        server = HTTPServer(("127.0.0.1", 0), FakeApi)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        FakeApi.status, FakeApi.calls = {}, []
+        env = mock.patch.dict(os.environ, {"DEV_KIT_STATE_DIR": str(tmp / "state"), "DEV_KIT_JOBS_DIR": str(self.jobs),
+                                           "DEV_KIT_PROJECTS_DIR": str(tmp / "projects"), "RECORDS_DIR": str(tmp / "records"),
+                                           "DEV_KIT_CREDENTIALS_FILE": str(creds),
+                                           "DEV_KIT_SESSIONS_API": f"http://127.0.0.1:{server.server_port}"})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def run_main(self, *argv):
+        out = io.StringIO()
+        with redirect_stdout(out), redirect_stderr(out):
+            code = sessions.main(["--project", str(self.project), *argv])
+        return code, out.getvalue()
+
+    def job(self, short, session_id, bridge, updated="2026-12-05T10:00:00Z"):
+        (self.jobs / short).mkdir(parents=True)
+        (self.jobs / short / "state.json").write_text(json.dumps(
+            {"sessionId": session_id, "bridgeSessionId": bridge, "updatedAt": updated}))
+
+    def record(self, session_id):
+        rows = json.loads((dev_kit_state.project_state_dir(self.project) / "sessions.json").read_text())
+        return next(r for r in rows if r["id"] == session_id)
+
+    def add_and_end(self, session_id):
+        self.run_main("add", "--id", session_id, "--name", "M: x", "--worktree", "wt", "--task", "t.md")
+        return self.run_main("end", "--id", session_id)
+
+    def test_end_stores_the_newest_bridge_and_archive_after_rm_archives_it(self):
+        sid = "aaaa1111-0000-0000-0000-000000000000"
+        self.job("aaaa1111", sid, "cse_old", "2026-12-04T10:00:00Z")
+        self.job("bbbb2222", sid, "cse_new")
+        FakeApi.status["cse_new"] = "active"
+        self.assertEqual(0, self.add_and_end(sid)[0])
+        self.assertEqual("cse_new", self.record(sid)["bridge"])
+        shutil.rmtree(self.jobs)  # `claude rm` deletes the job folder
+        code, out = self.run_main("archive", "--id", "aaaa1111")
+        self.assertEqual((0, "archived"), (code, FakeApi.status["cse_new"]), out)
+        self.assertIn("ARCHIVED", out)
+        self.assertIn(("POST", "/v1/code/sessions/cse_new/archive", "Bearer tok"), FakeApi.calls)
+
+    def test_already_archived_makes_no_post(self):
+        sid = "cccc3333-0000-0000-0000-000000000000"
+        self.job("cccc3333", sid, "cse_done")
+        FakeApi.status["cse_done"] = "archived"
+        self.add_and_end(sid)
+        code, out = self.run_main("archive", "--id", sid)
+        self.assertEqual(0, code, out)
+        self.assertIn("ARCHIVE-OK", out)
+        self.assertFalse([c for c in FakeApi.calls if c[0] == "POST"])
+
+    def test_no_bridge_or_api_error_fails(self):
+        sid = "dddd4444-0000-0000-0000-000000000000"
+        self.add_and_end(sid)
+        self.assertNotIn("bridge", self.record(sid))
+        code, out = self.run_main("archive", "--id", sid)
+        self.assertEqual(0, code)
+        self.assertIn("ARCHIVE-SKIP", out)
+        sid2 = "eeee5555-0000-0000-0000-000000000000"
+        self.job("eeee5555", sid2, "cse_unknown")  # the fake server answers 404
+        self.add_and_end(sid2)
+        code, out = self.run_main("archive", "--id", sid2)
+        self.assertEqual(1, code)
+        self.assertIn("ARCHIVE-FAILED", out)
+
+
+if __name__ == "__main__":
+    unittest.main()

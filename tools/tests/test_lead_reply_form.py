@@ -19,7 +19,7 @@ TASK = {"type": "user", "turnOrigin": "task_notification", "origin": {"kind": "t
 TIMER = {"type": "user", "isMeta": True, "turnOrigin": "scheduled",
          "message": {"role": "user", "content": "Reminder for the owner: ..."}}
 
-WINDOW_STATUS = """**Статуси сесій**
+WINDOW_STATUS = """**Статуси сесій** (14:05)
 
 - чекає на тебе - «M: Тести хуків» (дозвіл на запис у main)
 - ще працюють: «M: Пошук у журналі», «M: Нові іконки»"""
@@ -44,7 +44,7 @@ WINDOW = f"""{WINDOW_STATUS}
 Приймаєш мої поради до обох?"""
 
 # Two sub-sections: the Lead's own question and a session's, numbered through the block.
-TWO_SUBSECTIONS = """**Відкриті питання**
+TWO_SUBSECTIONS = """**Відкриті питання** (14:05)
 
 *Lead*
 1. Запустити нову сесію «M: Меню налаштувань»? (з'явиться екран налаштувань)
@@ -57,7 +57,7 @@ TWO_SUBSECTIONS = """**Відкриті питання**
 Приймаєш мої поради до обох?"""
 
 # A window with one item: that item is the last thing, no closing line.
-SINGLE = """**Статуси сесій**
+SINGLE = """**Статуси сесій** (14:05)
 
 - чекає на тебе - «M: Тести хуків» (дозвіл на запис у main)
 
@@ -67,7 +67,7 @@ SINGLE = """**Статуси сесій**
 Дозволити запис у main? (інакше тести стоять)
 Рекомендую: так - запис лише у тестову гілку."""
 
-PROJECT_STATE = """**Статуси сесій**
+PROJECT_STATE = """**Статуси сесій** (14:05)
 
 - готово - «M: Відкриті пункти каталогу продуктів»
 
@@ -84,7 +84,7 @@ PROJECT_STATE = """**Статуси сесій**
 LAUNCH = "помічник: dev-kit:question-reader · модель: haiku · reasoning: стандартний · скіл: немає"
 
 # A window with only resolved items: one line each, no recommendation.
-RESOLVED = """**Відкриті питання**
+RESOLVED = """**Відкриті питання** (14:05)
 
 ✅ Вирішено: «Нові іконки» закрито.
 ✅ Вирішено: гілки видалено."""
@@ -249,6 +249,52 @@ class LeadReplyFormTests(unittest.TestCase):
         lines = [json.loads(line) for line in (self.tmp / "timed.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual(f"Без змін з {hhmm}...", unchanged_line.line(lines))
         self.assertEqual("Без змін...", unchanged_line.line([OWNER, PEER]))  # Edge: nothing to date it
+
+    def run_stamped(self, text, stamp):
+        """The turn's final message carries `stamp` (UTC ISO) as its timestamp."""
+        path = self.tmp / "stamped.jsonl"
+        entries = [{"type": "custom-title", "customTitle": "L: Zhratva"}, OWNER, assistant("old", "m0"), PEER,
+                   dict(assistant(text), timestamp=stamp)]
+        path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
+        call = json.dumps({"session_id": "s", "transcript_path": str(path), "hook_event_name": "Stop"})
+        done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT)], input=call.encode("utf-8"),
+                              capture_output=True, timeout=30)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        out = done.stdout.decode("utf-8").strip()
+        return json.loads(out) if out else None
+
+    def test_first_title_names_the_message_time(self):
+        """The title time is the message's local time, up to a few minutes before it; a later or older one is
+        flagged with the right time, across midnight too."""
+        from datetime import datetime, timezone
+        def local(*args):
+            return datetime(*args, tzinfo=timezone.utc).astimezone().strftime("%H:%M")
+        stamp = "2026-12-04T12:05:30Z"
+        same, before = local(2026, 12, 4, 12, 5), local(2026, 12, 4, 12, 3)
+        for hhmm in (same, before):
+            with self.subTest(hhmm=hhmm):
+                self.assertIsNone(self.run_stamped(SINGLE.replace("14:05", hhmm, 1), stamp))
+        for hhmm in (local(2026, 12, 4, 12, 6), local(2026, 12, 4, 11, 55)):  # Edge: a minute ahead; ten minutes old
+            with self.subTest(hhmm=hhmm):
+                out = self.run_stamped(SINGLE.replace("14:05", hhmm, 1), stamp)
+                self.assertIsNotNone(out)
+                self.assertIn(same, out["reason"])
+        out = self.run_stamped(SINGLE.replace(" (14:05)", "", 1), stamp)
+        self.assertIn("dev-kit-sessions now", out["reason"])
+        midnight = "2026-12-04T00:01:00Z"  # Edge: written at 23:59 local-equivalent, stamped two minutes later
+        self.assertIsNone(self.run_stamped(SINGLE.replace("14:05", local(2026, 12, 3, 23, 59), 1), midnight))
+
+    def test_forced_line_names_the_title_time_of_the_last_real_message(self):
+        """«Без змін з HH:MM» names the time shown in the last real message's title, not its timestamp."""
+        sys.path.insert(0, str(PLUGIN / "scripts"))
+        import unchanged_line
+        real = dict(assistant(SINGLE.replace("14:05", "12:04", 1), "m0"), timestamp="2026-12-04T12:05:30Z")
+        forced = dict(assistant("Без змін з 12:04...", "m0b"), timestamp="2026-12-04T13:00:00Z")
+        self.assertEqual("Без змін з 12:04...", unchanged_line.line([OWNER, real, PEER, forced, PEER]))
+        self.assertEqual("12:04", unchanged_line.title_time("сесія: M: Х · модель: opus · reasoning: medium\n"
+                                                            + SINGLE.replace("14:05", "12:04", 1)))
+        self.assertIsNone(unchanged_line.title_time("**Статуси сесій**\n\n- x"))
+        self.assertRegex(unchanged_line.now(), r"^\d{2}:\d{2}$")
 
     def test_broken_input_never_blocks(self):
         self.assertIsNone(self.run_hook("L: Zhratva", PEER, BAD[0], raw="not json"))

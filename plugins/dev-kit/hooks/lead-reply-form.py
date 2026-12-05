@@ -4,7 +4,8 @@ Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a
 turn not woken by the owner (a session's message, a PC Service event, a subagent notice, a timer), and only the turn's
 final text. That text must be empty, one of the named short exceptions of `dev-kit:project-lead` (the forced line
 «Без змін з HH:MM...» must name the time `unchanged_line` gives, as `dev-kit-sessions unchanged` does, when it gives one), or the bold
-blocks of "Message templates" with no free text before, between or after them (the question window's closing
+blocks of "Message templates" (the first title carries the message's time, «**Статуси сесій** (14:05)», within
+a few minutes before the message's timestamp) with no free text before, between or after them (the question window's closing
 question, or its one item with its `Рекомендую:` line, may end the message). The launch lines the owner's global
 rules demand («помічник: ...», «сесія: ...») are left out before the check: the Lead writes one before the tool call,
 and the transcript may not hold the turn's last message yet when the hook reads it. A miss is a soft nudge: the hook asks for one short
@@ -13,6 +14,7 @@ extra step that sends no new text, so the owner never sees the message twice. Th
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -29,7 +31,8 @@ ONE_LINERS = (
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ",  # restart lines
     "Обговорення закрите",
 )
-TITLE_RE = re.compile(r"^\*\*(.+?)\*\*\s*$")
+TITLE_RE = re.compile(r"^\*\*(.+?)\*\*(?:\s*\((\d{2}:\d{2})\))?\s*$")  # a block title; the first one has the time
+LATE_MINUTES = 3  # the title's time may be this many minutes before the message's own timestamp (writing takes time)
 LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан|✅ Вирішено: |\*[^*]+\*\s*$)")  # the counter line; a resolved line; a sub-section line
 LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
 CLOSING_RE = re.compile(r"(\?\s*(\([^()]*\))?\s*$)|(\+ або -\s*$)|(^(Рекомендую|немає рекомендації)\b)")
@@ -129,9 +132,34 @@ def final_text(entries, start):
     return "\n".join(parts).strip()
 
 
-def form_problem(text, expected=""):
+def final_moment(entries, start):
+    """The local time of the turn's last assistant message, or None."""
+    for entry in reversed(entries[start + 1:]):
+        if entry.get("type") == "assistant":
+            try:
+                return datetime.fromisoformat(str(entry.get("timestamp") or "").replace("Z", "+00:00")).astimezone()
+            except ValueError:
+                return None
+    return None
+
+
+def time_problem(given, moment):
+    """None when the title's HH:MM is the message's time (up to LATE_MINUTES before it), else a reason."""
+    if not given:
+        return "у першому заголовку немає часу: допиши «(HH:MM)» з команди dev-kit-sessions now"
+    if moment is None:
+        return None
+    hours, minutes = map(int, given.split(":"))
+    late = (moment.hour * 60 + moment.minute - hours * 60 - minutes) % (24 * 60)
+    if late > LATE_MINUTES:
+        return f"час у першому заголовку не той: має бути «({moment.strftime('%H:%M')})» з команди dev-kit-sessions now"
+    return None
+
+
+def form_problem(text, expected="", moment=None):
     """None when the text keeps the form, else a short reason in Ukrainian. `expected` is the HH:MM the forced line
-    must name (unchanged_line.expected_time), '' when the transcript gives none: then any time, or none, passes."""
+    must name (unchanged_line.expected_time), '' when the transcript gives none: then any time, or none, passes.
+    `moment` is the message's own local time; the first block title must carry a time near it (any time when None)."""
     text = LAUNCH_RE.sub("", text).strip()
     given = unchanged_line.given_time(text)
     if given is not None:  # forced output with nothing changed: only this text, nothing after it
@@ -144,6 +172,9 @@ def form_problem(text, expected=""):
     first = TITLE_RE.match(paragraphs[0].splitlines()[0].strip())
     if not first or first.group(1) not in TITLES:
         return "текст перед блоками або замість них"
+    problem = time_problem(first.group(2), moment)
+    if problem:
+        return problem
     blocks = []  # [title, [paragraphs]]
     for paragraph in paragraphs:
         lines = paragraph.splitlines()
@@ -183,7 +214,8 @@ def check(call):
     start = turn_start(entries)
     if start is None or woken_by_owner(entries[start]) or owner_still_waits(entries, start):
         return None
-    problem = form_problem(final_text(entries, start), unchanged_line.expected_time(entries))
+    problem = form_problem(final_text(entries, start), unchanged_line.expected_time(entries),
+                           final_moment(entries, start))
     if problem is None:
         return None
     return {"decision": "block", "reason": NUDGE.format(why=problem)}

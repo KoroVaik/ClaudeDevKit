@@ -58,6 +58,13 @@ these messages follow this form; the Lead's other replies keep the global caps.
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
   «прийняв», no confirmation of an owner's answer, no other parts. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
+- The time. The message's first bold title, whichever block comes first, carries the message's time in brackets,
+  «**Статуси сесій** (14:05)»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
+  other titles carry none. The no-change line «Без змін з HH:MM» later names this same time
+  (`dev-kit-sessions unchanged` reads it from the title), so the owner finds the message by it. The Stop hook
+  checks that the time is there and current. The "Exceptions" below carry none. Why: owner, 2026-12-05, L:
+  ClaudeDevKit: «Давай дописувати до Статуси сесій ще й час в дужках, щоб я міг знайти референс до цього
+  вказаного часу», «Час має дописуваться до найвищого тайтла по ідеї».
 - The question window. A message with any open question ends with the window, the block «Відкриті
   питання»: the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
   question form with its `Рекомендую:` line, numbered 1 and 2; the critical (urgent) ones sort before all
@@ -128,7 +135,7 @@ The start status, also after `restart: plugin update` or a `handoff:` restart, s
 never the whole queue.
 
 ```
-**Статуси сесій**
+**Статуси сесій** (14:05)
 
 - чекає на тебе - «M: Тести хуків» (дозвіл на запис у main)
 - ще працюють: «M: Пошук у журналі», «M: Нові іконки»
@@ -151,7 +158,7 @@ never the whole queue.
 A window with the Lead's own question and a session's (two sub-sections, numbers continue through the block):
 
 ```
-**Відкриті питання**
+**Відкриті питання** (14:05)
 
 *Lead*
 1. Запустити нову сесію «M: Меню налаштувань»? (з'явиться екран налаштувань)
@@ -167,7 +174,7 @@ A window with the Lead's own question and a session's (two sub-sections, numbers
 A window with one item (that item, unnumbered under its sub-section, is the last thing, no closing line after it):
 
 ```
-**Статуси сесій**
+**Статуси сесій** (14:05)
 
 - ще працюють: «M: Нові іконки»
 
@@ -211,7 +218,7 @@ The proposal is an ordinary item, not a closing line of its own: owner, 2026-11-
 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «зазвичай я сам прощу почати обговорення».
 
 ```
-**Статуси сесій**
+**Статуси сесій** (14:05)
 
 - готово - «M: Відкриті пункти каталогу продуктів»
 
@@ -1111,7 +1118,7 @@ Windows «Pick an app» window; `plugins/dev-kit/claude-facts.md`, "Plugin `bin`
 `dev-kit-sessions end --id <id> --outcome accepted` (the short id works; the outcome only for a Manager's task: it is the
 store's record of how the task ended),
 `dev-kit-app stop --project <that Manager's worktree>` (releases the app lock if the Manager left the app running),
-`claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then removes each `link` row's junction without following
+`claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then `dev-kit-sessions archive --id <short id>` (archives the session's Remote Control session, which `end` stored, so its line leaves the owner's phone list: `claude rm` does that only for a job Claude had not already retired; an `ARCHIVE-FAILED` is said to the owner in one line, `ARCHIVE-SKIP` is not), then removes each `link` row's junction without following
 it (`cmd /c rmdir "<worktree>\<path>"`, PowerShell tool, no `/s`; never `Remove-Item`, `rm -r` or
 `--force` while a junction is there: `plugins/dev-kit/claude-facts.md`, "Removing a folder with a junction may
 delete the target's data"), then, from the main
@@ -1122,6 +1129,7 @@ remove` refuses over untracked files, the Lead looks at them: nothing from the t
 asks the owner. A Manager that ended without a merge gets `dev-kit-sessions end --id <id> --status stopped --outcome cancelled`
 (`--outcome redone` when the same task is started again from the beginning; Bash tool),
 then `claude stop <id>` (in this order, so no `gone` event reports it), and its worktree and branch stay.
+Why of the archive step: owner, 2026-12-05, a closed Manager still in the phone list: «То я й питаю чому воно висить!!!!!».
 Why: 2026-11-24, L: Zhratva: «No session matching '<full id>'» was ignored, and the closed discussion stayed in the owner's app list («вона висить»).
 
 A taken-over owner session working on main (no worktree) commits its own work to main after each

@@ -32,7 +32,7 @@ ADVICE_CAP = 12
 SENTENCES_CAP = 5
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
-SKIP_LINE_RE = re.compile(r"^\s*(>|\||#{1,6}\s|\*\*[^*]+\*\*\s*$|\*[^*]+\*\s*$)")
+SKIP_LINE_RE = re.compile(r"^\s*(>|\||#{1,6}\s|\*\*[^*]+\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$|\*[^*]+\*\s*$)")
 ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$")
 ADVICE_RE = re.compile(r"^\s*(Рекомендую:|Recommend:|немає рекомендації:|no recommendation:)\s*(.*)$")
 WORD_RE = re.compile(r"\w", re.UNICODE)
@@ -108,7 +108,7 @@ def caps_problem(text):
 
     raw = form.LAUNCH_RE.sub("", text)
     for original, line in zip(raw.splitlines(), content_lines(text)):
-        if re.match(r"^\s*\*\*(Відкриті питання|Open questions)\*\*\s*$", original):
+        if re.match(r"^\s*\*\*(Відкриті питання|Open questions)\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$", original):
             in_questions = True
         if not line.strip():
             flush_paragraph()
