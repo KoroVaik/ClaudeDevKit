@@ -123,9 +123,11 @@ Put a shortcut "pc-kit - project servers" in the Windows Startup folder (`shell:
 
     powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "<repo>/plugins/pc-kit/scripts/start-servers.ps1"
 
-`<repo>` is this repository's folder. Moving from the old `pult` plugin is one run of `scripts/move-from-pult.ps1`
-from the main checkout: it installs pc-kit, disables pult, stops the old watcher, moves `~/.claude/pc-kit` to
-`~/.claude/pc-kit`, replaces the Startup shortcut and starts the new Watcher. `scripts/stop-servers.ps1` stops everything gracefully (it refuses while
+`<repo>` is this repository's folder. Moving from the old `pult` plugin takes two runs of `scripts/move-from-pult.ps1`.
+Before the merge, `-Prepare` from the branch's worktree writes a hold file into `~/.claude/pult`, so the old watcher pauses.
+Right after the merge, a full run from the main checkout installs pc-kit, disables the old `pult` plugin, stops the old
+watcher, moves `~/.claude/pult` to `~/.claude/pc-kit`, replaces the Startup shortcut, stops the old `Pult` server
+gracefully (it refuses while that session is busy, unless `-Force`) and starts the new Watcher and PC Service. `scripts/stop-servers.ps1` stops everything gracefully (it refuses while
 a session is busy, `-Force` overrides, `-CheckOnly` only lists).
 
 ## Commands for the phone flow

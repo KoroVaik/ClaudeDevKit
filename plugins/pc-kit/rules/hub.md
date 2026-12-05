@@ -66,7 +66,7 @@ ones and asks busy ones to reach a safe point first. `-Ready <names>` restarts t
 Start any other session (a task for the owner) only with `{PLUGIN}/scripts/start-session.ps1 -Name -Path
 -PromptFile`: a prompt passed straight to `claude` is cut at its first double
 quote (`{DEVKIT}/claude-facts.md`, "Windows PowerShell 5.1 cuts a prompt at the first double quote"); the script escapes it and uses Opus, medium, `bypassPermissions` (not in a project with no hard-ban lines on
-main: `NO-BANS`, exit 2). The prompt names whom the session reports to: PC Service (PC Service) or the project's Lead.
+main: `NO-BANS`, exit 2). The prompt names whom the session reports to: PC Service or the project's Lead.
 
 The Watcher, `{PLUGIN}/scripts/watch-servers.ps1` (started by `start-servers.ps1`, hidden), checks every minute and
 writes to `~/.claude/pc-kit/logs/servers.log` (outside any repository): STATE, DOWN with the session's last state and any

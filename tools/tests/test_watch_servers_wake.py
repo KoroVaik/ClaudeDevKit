@@ -715,6 +715,16 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual([LEAD, HUB], [self.to(w) for w in pushes][:2], log)
         self.assertTrue(any(re.match(r"WAKE-TAKEN phone \S+ via PC Service \(", line) for line in log), log)
 
+    # protects: Rule (a lead that gets the push request but does not take it counts as a failed relay)
+    def test_push_goes_to_pc_service_after_the_lead_did_not_take_it(self):
+        (self.bin / "size.txt").write_text(f"{LEAD_SID} | 750000 | 1000000 | claude-opus-4-7\n", encoding="utf-8")
+        self.agents(pult=True)
+        self.wake_plan(deliver=[HUB])  # the send to the lead works, but it never shows in its transcript
+        log = self.run_watch(3, "-WakeConfirmSec", "0")
+        pushes = [w for w in self.wakes() if self.push(w) is not None]
+        self.assertEqual([LEAD, HUB], [self.to(w) for w in pushes][:2], log)
+        self.assertTrue(any(re.match(r"WAKE-TAKEN phone \S+ via PC Service \(", line) for line in log), log)
+
     def usage_log(self, rows):
         """rows: (hours ago, weekly per cent); the window resets in 3 days."""
         folder = self.tmp / "usage"

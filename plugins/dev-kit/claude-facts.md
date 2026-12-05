@@ -45,7 +45,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A lead is not a local session in the desktop app, so the owner cannot type a `!` command in its chat
-- What happens: The owner cannot type a `!` command in the chat of a lead (or of the hub). From the phone app a `!` message arrives as a plain message. In the desktop app a lead is not a local session.
+- What happens: The owner cannot type a `!` command in the chat of a lead (or of PC Service). From the phone app a `!` message arrives as a plain message. In the desktop app a lead is not a local session.
 - Workaround: none for the owner; an agent can run the command for him (see `plugins/dev-kit/skills/project-lead/SKILL.md`, "Hard bans").
 - App: desktop app, phone app | Claude Code: unknown
 - Seen: 2026-11-21 | owner's report, not re-seen | ClaudeDevKit, hard-ban approval
@@ -189,7 +189,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### The Remote Control server's own session has a system name
 - What happens: The session of a Remote Control server (cwd = the home folder) has a system name like "<user>-e9" in `claude agents --json` (kind `interactive`). The app shows the name the server sets ("PC Service"). `SendMessage` to the name the server sets does not resolve; to the system name it does.
-- Workaround: send to the system name from `claude agents --json`; the name the server sets ("PC Service") is the one that shows in the app (see `plugins/pc-kit/rules/hub.md`, "Answering "статус"").
+- Workaround: send to the system name from `claude agents --json`; the name the server sets ("PC Service") is the one that shows in the app (see `plugins/pc-kit/rules/hub.md`, "Finding the problem").
 - App: Remote Control | Claude Code: 2.1.332
 - Seen: 2026-11-23 | live send (the set name failed, the system name worked) and a read of `claude agents --json`; re-check 2026-11-28 (2.1.332): `claude agents --json` still lists an `interactive` session named "Pult" (then the set name; now PC Service; the system-name part was not re-seen, earlier "korov-e9", the suffix changes between server starts) | ClaudeDevKit, PC Service session (then Pult); server started 2026-11-21 with the name Pult
 - Re-check: `claude agents --json` | safe
@@ -490,7 +490,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Workaround: send to the server's session in default mode (`plugins/pc-kit/scripts/watch-servers.ps1`, the wake mode for PC Service).
 - App: `SendMessage` tool, Remote Control | Claude Code: 2.1.330
 - Seen: 2026-11-23 | live test (the hold notice from a bypassPermissions send; a default-mode send taken) | ClaudeDevKit, PC Service session (then Pult)
-- Re-check: send to the hub's session once from a bypassPermissions session and once from a one-shot default-mode `claude -p`, read the notice or the hub's transcript | owner-only
+- Re-check: send to PC Service's session once from a bypassPermissions session and once from a one-shot default-mode `claude -p`, read the notice or PC Service's transcript | owner-only
 - Status: checked
 - History: the entry above holds the mixed-mode sightings of 2026-11-19 to 2026-11-21; this bypass-to-auto case is not among them.
 
@@ -627,8 +627,8 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A `SessionStart` hook of a user-scope plugin runs in every session on the machine
-- What happens: A plugin enabled at user scope runs its `SessionStart` hook in every session on the machine. A long-lived resumed session gets the hook's output only at its start (the hub server resumes the same conversation for days).
-- Workaround: the hub rules hook decides by the session's folder.
+- What happens: A plugin enabled at user scope runs its `SessionStart` hook in every session on the machine. A long-lived resumed session gets the hook's output only at its start (PC Service resumes the same conversation for days).
+- Workaround: the PC Service rules hook decides by the session's folder.
 - App: hooks | Claude Code: unknown
 - Seen: 2026-11-16 | owner's report, not re-seen | ClaudeDevKit, pc-kit
 - Re-check: start a throwaway session in another folder and read what the hook printed | owner-only

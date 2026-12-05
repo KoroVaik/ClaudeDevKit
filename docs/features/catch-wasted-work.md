@@ -60,8 +60,8 @@ helper takes it first. No retro starts out of turn (owner, 2026-11-29).
 ### Retro report every 3 days
 The weekly retro session is gone (owner, 2026-11-29: the old session nobody closed hung). Every 3 days the Lead offers the project's report
 (`rules-kit report --project <root> --days 3`): its share of the weekly limit against the 3 days before, the biggest
-consumer, the helpers whose cost per run grew, and its retro items, fixed and planned, costliest first. PC Service can make
-the same report for all projects (`--all`, with the experiments).
+consumer, the helpers whose cost per run grew, and its retro items, fixed and planned, costliest first. On the owner's ask a Lead may run
+`rules-kit report --all` for all projects (with the experiments).
 Why its form: owner, 2026-11-29: «придумай таблицю або декілька таблиць щоб було не так розмито і спочатку основна і
 цікава інф а далі деталі менш мажливі окремим блоком»; «Не требп пояснення, текст і так розтягнутий».
 
@@ -97,5 +97,5 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - [ ] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move to a fresh context without
   losing the phone link; until then PC Service is not moved (Lead, 2026-11-27).
 - [ ] Check that the idle move's handoff turn ends before the cache expires at 60 minutes (not measured live).
-- [ ] The all-projects report covers 7 days by default (`plugins/pc-kit/rules/hub.md`): the owner's choice of the
+- [ ] The all-projects report covers 7 days by default: the owner's choice of the
   period.

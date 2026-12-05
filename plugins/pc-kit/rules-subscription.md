@@ -1,6 +1,6 @@
 # Rules subscription: pc-kit
 
-PC Service for the owner's phone: its rules (added to the home folder by the SessionStart hook), the status page and the
+PC Service for the owner's phone: its rules (added to the home folder by the SessionStart hook) and the
 scripts that start, watch and restart the servers and the leads. `rules-kit` (the retro) reads this file; format:
 `plugins/rules-kit/scripts/subscriptions.py`.
 
@@ -14,7 +14,7 @@ scripts that start, watch and restart the servers and the leads. `rules-kit` (th
 
 | Path (glob, relative to the set root) | Type | Part kinds | Section |
 |---|---|---|---|
-| rules/hub.md | talk | hook pc-kit | Answering "статус" |
+| rules/hub.md | talk | hook pc-kit | Finding the problem |
 | rules/hub.md | talk | hook pc-kit | Phone push |
 | rules/hub.md | process | hook pc-kit | |
 | README.md | process | | |

@@ -74,8 +74,8 @@ lead («P: X» became «L: X») shows the new name; a title that is already righ
 Why: owner, 2026-11-26: «доречі назви лідів лишились старі досі»; the app keeps the title set at the first Remote
 Control connect, so a local rename does not reach it ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
 
-### Pult stays linked to dev-kit
-Pult is its own plugin, but its watcher and hub keep using dev-kit parts (the sessions registry, lead rules, events to
+### pc-kit stays linked to dev-kit
+`pc-kit` is its own plugin, but the Watcher and PC Service's rules keep using dev-kit parts (the sessions registry, lead rules, events to
 leads); the "no plugin imports another's code" rule of rules-kit and spend-kit does not apply between them.
 Why: owner, 2026-11-24 («Discuss:» on separating Pult): a map of every link found no problem you see caused by
 the coupling; the cost is only that both plugins are released together. His real problem (not seeing task

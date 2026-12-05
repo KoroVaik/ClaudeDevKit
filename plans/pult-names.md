@@ -110,11 +110,15 @@ How the parts fit:
 - Record source `watcher` (old rows keep `pult-watcher`; record queries match both).
 - rules-kit set `pult` becomes `pc-kit`; a problem filed with `--set pult` is taken as `pc-kit`.
 - Push relay: a live Lead first (idle first, not ready, not the session that missed it), Pult only when no Lead is
-  live or the Lead's send for that item failed.
-- Change-over after the merge: `plugins/pc-kit/scripts/move-from-pult.ps1` (run once from the main checkout): installs
-  `pc-kit@korov-dev`, checks it loaded, then disables `pult@korov-dev`; stops the old watcher (command line under
-  `plugins\pult\scripts`), moves the state folder, replaces the Startup shortcut, runs `start-servers.ps1` of pc-kit
-  (starts the new watcher; leads already live are left as they are). Running Leads move by the dev-kit release marked
+  live or the Lead's send for that item failed or was not taken within the confirm window.
+- Change-over, in this order: (1) before the merge the Lead runs `plugins/pc-kit/scripts/move-from-pult.ps1 -Prepare`
+  from this branch's worktree: it writes `~/.claude/pult/hold` (a text the old watcher never takes as stale), so the old
+  watcher does no heal, move or restart while the merge replaces its files; (2) the merge; (3) right after it, the full
+  run of `move-from-pult.ps1` from the main checkout: a busy check of the old hub session (stops with nothing changed,
+  unless `-Force`), installs `pc-kit@korov-dev`, checks it loaded, then disables `pult@korov-dev`; stops the old watcher
+  (command line under `plugins\pult\scripts`), moves the state folder (the hold moves with it), replaces the Startup
+  shortcut, stops the old `Pult` server gracefully (Ctrl-C helper of `stop-servers.ps1`), runs `start-servers.ps1` of
+  pc-kit (starts the new watcher and PC Service, removes the hold; leads already live are left as they are). Running Leads move by the dev-kit release marked
   clean: the new watcher restarts each with a handoff and `/clear` at its usual time.
 
 Parts: code of the watcher and PowerShell scripts + change-over script (dev-kit:coder, opus); Python readers, parsers,

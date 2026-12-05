@@ -1,7 +1,14 @@
-# One-time change-over from the old plugin pult to pc-kit (plans/pult-names.md, "Build"). Run it once by hand from the
-# main checkout after the merge:
-#   powershell.exe -NoProfile -ExecutionPolicy Bypass -File <repo>\plugins\pc-kit\scripts\move-from-pult.ps1 [-DryRun]
-# Steps, each logged to the console and to servers.log (MOVE-FROM-PULT lines); it stops at the first failure:
+# One-time change-over from the old plugin pult to pc-kit (plans/pult-names.md, "Build"), in two runs:
+#   1. Before the merge, from the branch's worktree: move-from-pult.ps1 -Prepare. It only writes the old hold file
+#      ~\.claude\pult\hold, text "move-from-pult.ps1 -Prepare <time>", so the old watcher pauses (no HEAL, no handoff
+#      move, no lead restart) while its files are replaced by the merge. The old watcher removes as stale only a hold
+#      of the form "restart-leads.ps1 <time> pid <pid>" whose process is gone (Clear-StaleHold on main); any other text
+#      stays until a full start-servers.ps1 run, so this hold never goes stale by itself.
+#   2. Right after the merge, from the main checkout:
+#   powershell.exe -NoProfile -ExecutionPolicy Bypass -File <repo>\plugins\pc-kit\scripts\move-from-pult.ps1 [-DryRun] [-Force]
+# Steps of the full run, each logged to the console and to servers.log (MOVE-FROM-PULT lines); it stops at the first
+# failure. First a busy check: a busy session with the home folder as its cwd (the old hub "Pult") stops the run before
+# any change, unless -Force.
 #   a. `claude plugin marketplace update korov-dev`, `claude plugin install pc-kit@korov-dev --scope user`, then checks
 #      that `claude plugin list --json` shows pc-kit@korov-dev enabled; only then `claude plugin disable pult@korov-dev
 #      --scope user` (skipped when pult is not enabled).
@@ -10,10 +17,14 @@
 #   c. Moves ~\.claude\pult to ~\.claude\pc-kit (state-lib.ps1 Get-PcKitStateDir). When both exist, both are left.
 #   d. Startup folder: removes the shortcut "Pult - project servers.lnk" and creates "pc-kit - project servers.lnk"
 #      to this folder's start-servers.ps1.
-#   e. Runs this folder's start-servers.ps1 (a full run): it starts the new watcher (none runs after step b) and any
-#      entry that is down; a live lead is left as it is ("Already running").
+#   e. Stops the old Remote Control server named exactly Pult gracefully, as stop-servers.ps1 does (its -TargetPid
+#      helper types Ctrl-C; never a kill), and only that server: the hub is now "PC Service", which start-servers.ps1
+#      matches by its exact name, so the old one would run next to it on the home folder.
+#   f. Runs this folder's start-servers.ps1 (a full run): it starts the new watcher (none runs after step b), PC Service
+#      and any entry that is down; a live lead is left as it is ("Already running"); it removes the hold file, which
+#      moved with the folder in step c.
 # -DryRun: prints what each step would do and changes nothing.
-param([switch]$DryRun)
+param([switch]$DryRun, [switch]$Prepare, [switch]$Force)
 . (Join-Path $PSScriptRoot 'state-lib.ps1')  # Get-PcKitStateDir
 
 $newDir = Join-Path $env:USERPROFILE '.claude\pc-kit'
@@ -51,6 +62,36 @@ function Get-PluginEntry([string]$Id) {
     if ($r.Code -ne 0) { Stop-Move "claude plugin list failed (exit $($r.Code)): $($r.Out)" }
     try { $list = $r.Out | ConvertFrom-Json } catch { Stop-Move "claude plugin list gave no json: $($r.Out)" }
     return @($list | Where-Object { $_.id -ceq $Id -and $_.scope -eq 'user' }) | Select-Object -First 1
+}
+
+# The old hub's Remote Control server: a claude.exe or node.exe `remote-control` process named exactly Pult.
+function Get-OldHubServers {
+    @(Get-CimInstance Win32_Process -Filter "Name='claude.exe' OR Name='node.exe'" |
+        Where-Object { $_.CommandLine -match '\sremote-control\s' -and $_.CommandLine -match "--name ['""]?Pult['""]?(\s|$)" })
+}
+
+if ($Prepare) {
+    $holdText = "move-from-pult.ps1 -Prepare $(Get-Date -Format s)"
+    $holdFile = Join-Path $oldDir 'hold'
+    if ($DryRun) { Write-Output "MOVE-FROM-PULT (dry run) would write $holdFile : $holdText"; exit 0 }
+    if (-not (Test-Path -LiteralPath $oldDir)) { Write-Output "MOVE-FROM-PULT no old folder $oldDir; nothing to hold"; exit 0 }
+    Set-Content -LiteralPath $holdFile -Encoding UTF8 -Value $holdText
+    Add-Content -LiteralPath (Join-Path $oldDir 'logs\servers.log') -Encoding UTF8 -ErrorAction SilentlyContinue -Value ('{0} MOVE-FROM-PULT prepare: hold written' -f (Get-Date -Format s))
+    Write-Output "MOVE-FROM-PULT prepare: hold written to $holdFile; merge now, then run this script without -Prepare"
+    exit 0
+}
+
+# Busy check before any change: a busy session in the home folder is the old hub at work; stopping its server would cut it.
+if (-not $Force) {
+    $hubRoot = [IO.Path]::GetFullPath($env:USERPROFILE).TrimEnd('\') + '\'
+    $ancestors = @()
+    $p = Get-CimInstance Win32_Process -Filter "ProcessId=$PID"
+    for ($i = 0; $p -and $i -lt 30; $i++) { $ancestors += $p.ProcessId; $p = Get-CimInstance Win32_Process -Filter "ProcessId=$($p.ParentProcessId)" }
+    try { $sessions = @(claude agents --json | Out-String | ConvertFrom-Json) | ForEach-Object { $_ } }
+    catch { Stop-Move "cannot list sessions for the busy check (use -Force): $_" }
+    $busy = @($sessions | Where-Object { $_.status -eq 'busy' -and $_.cwd -and $ancestors -notcontains $_.pid -and
+        ([IO.Path]::GetFullPath($_.cwd).TrimEnd('\') + '\') -eq $hubRoot })
+    if ($busy) { Stop-Move "the old hub session is busy ($(@($busy | ForEach-Object { $_.name }) -join ', ')); nothing changed, run again when it is idle or with -Force" }
 }
 
 # a. Plugins.
@@ -123,8 +164,22 @@ if ($DryRun) {
     }
 }
 
-# e. Start the new watcher and anything down.
-Write-Step 'step e: run start-servers.ps1'
+# e. The old hub server.
+Write-Step 'step e: stop the old Pult server'
+$oldHub = Get-OldHubServers
+if (-not $oldHub.Count) { Write-Step 'no old Pult server runs' }
+foreach ($s in $oldHub) {
+    if ($DryRun) { Write-Step "would stop the old Pult server, pid $($s.ProcessId), by Ctrl-C"; continue }
+    $helper = Start-Process powershell.exe -WindowStyle Hidden -Wait -PassThru -ArgumentList `
+        '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $PSScriptRoot 'stop-servers.ps1')`"", '-TargetPid', $s.ProcessId
+    if ($helper.ExitCode -ne 0) { Stop-Move "could not reach the old Pult server, pid $($s.ProcessId); PC Service not started" }
+    $proc = Get-Process -Id $s.ProcessId -ErrorAction SilentlyContinue
+    if ($proc -and -not $proc.WaitForExit(30000)) { Stop-Move "the old Pult server, pid $($s.ProcessId), still runs after 30 s; PC Service not started" }
+    Write-Step "stopped the old Pult server, pid $($s.ProcessId)"
+}
+
+# f. Start the new watcher and anything down.
+Write-Step 'step f: run start-servers.ps1'
 if ($DryRun) { Write-Step "would run $startScript (full run: starts the watcher and what is down, live leads left)" }
 else {
     $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $startScript 2>&1 | Out-String

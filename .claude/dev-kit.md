@@ -12,7 +12,7 @@
 
 - Orientation: `docs/README.md` (index of the docs), `docs/tech/map.md` (code folders), `README.md` (install and develop commands).
 - The plugins under `plugins/` are the product: their skills, agents, `slots.md` and `rules/` are edited through `rules-kit:edit-rules`.
-- Never kill the running Pult servers or project leads by hand; stop or restart them only with the pc-kit scripts (`plugins/pc-kit/rules/hub.md`, section "Servers").
+- Never kill the running PC Service server or project leads by hand; stop or restart them only with the pc-kit scripts (`plugins/pc-kit/rules/hub.md`, section "Servers").
 - Checks: the commands in `README.md`, section "Develop".
 - A commit that bumps a plugin's version (`dev-kit`, `pc-kit`, `web-kit`, `unity-kit`, `rules-kit`, `spend-kit`) adds its
   release mark to that plugin's own `plugins/<plugin>/releases.json` (create it when missing):

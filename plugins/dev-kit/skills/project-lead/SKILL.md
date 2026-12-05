@@ -1328,7 +1328,7 @@ session fixes, checks and reverts rules by itself and asks the owner nothing. No
 
 Why: owner, 2026-11-24 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo, «Мінімізуй мою участь»): the retro
 asks the owner nothing; an approver agent and a replay on past sessions replace his yes, and every action is a
-passive list in PC Service. The weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
+passive list the Lead shows on the owner's ask. The weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
 The Lead starts and closes the retro, no weekly retro session, questions and the 3-day report: owner, 2026-11-29
 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): an old retro session nobody closed hung.
 

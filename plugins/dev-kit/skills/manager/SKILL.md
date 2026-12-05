@@ -340,7 +340,7 @@ finds the entries itself, and a session messages only its own Lead (owner, 2026-
 Any session (Lead, Manager, «Discuss:») of a project whose `.claude/settings.json` enables `web-kit` or `unity-kit`
 changes and releases that kit itself (`plugins/web-kit` or `plugins/unity-kit` in
 `C:/Users/korov/MyRepositories/ClaudeDevKit`), with no `BACKLOG.md` entry and no message to L: ClaudeDevKit. Only
-the kit the project enables. dev-kit, pult, rules-kit, spend-kit and the repo's shared files
+the kit the project enables. dev-kit, pc-kit, rules-kit, spend-kit and the repo's shared files
 (`.claude-plugin/marketplace.json`, `tools/`, `docs/` outside the kit's own feature text) stay with the backlog above.
 
 1. Make a fresh worktree of ClaudeDevKit's main (`git worktree add`, one branch per change), never the main checkout

@@ -13,7 +13,7 @@ tools](../tech/project-lead.md).
 A project with a lead (its profile has a `## project-lead` section) gets its own retro for its own rules, docs
 and profile (an old doc that sends agents to the wrong file is agent work and is fixed there). A bug in the
 project's code (a flaky test) is not: it goes to the project as a defect and the retro stops there. A cause in a
-plugin's rules (dev-kit, web-kit, unity-kit, pult, rules-kit, spend-kit) or in your global rules
+plugin's rules (dev-kit, web-kit, unity-kit, pc-kit, rules-kit, spend-kit) or in your global rules
 (`C:/Users/korov/.claude/`, chat style included) is handled only by the ClaudeDevKit retro, so two projects never
 fix the same thing. Projects with no lead (PC Service, KnowledgeBase, a design sandbox) have no retro of their own, but
 their sessions are still read for the plugin and global sets: the talk, part and spend findings of every
@@ -22,7 +22,7 @@ facts](keep-claude-app-facts.md)).
 Why: owner, 2026-11-21 and 2026-11-22: the retro fixes the problems of the projects, not only of the plugin, and
 stayed in dev-kit (no separate plugin); it did not run on sessions with no dev-kit, since they would give little (the
 scans of 2026-11-19..21 named only dev-kit projects). Owner, 2026-11-24: it is now its own plugin, `rules-kit` (the
-plugin about rules; dev-kit, web-kit, unity-kit, pult, the owner's global rules and each project's own rules
+plugin about rules; dev-kit, web-kit, unity-kit, pc-kit, the owner's global rules and each project's own rules
 subscribe to it), reviewed from ClaudeDevKit, and the global rules are checked in the sessions of every project, those
 without a lead too: «Головне це максимальна автоматизація процесу, щоб юзер не звертав уваги на процес самоаналізу
 сесій»; «кожен плагін матиме свого перевіряльника доцільності його правил».

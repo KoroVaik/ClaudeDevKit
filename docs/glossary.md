@@ -10,7 +10,7 @@ approved by the owner on 2026-11-19.
 | Keep docs and tests in order | Epic: the documentation standard, its check, and tests that say what they protect. | - |
 | Check and design screens in the browser | Epic: the `web-kit` browser checks and the design of screens. | - |
 | Check and show Unity play | Epic: the `unity-kit` checks, sketches and GIFs of play in the open editor. | - |
-| Run all projects from the phone | Epic: the `pult` hub that starts the leads at logon and shows all projects on the phone. | - |
+| Run all projects from the phone | Epic: the `pc-kit` plugin that starts the leads at logon, runs the Watcher, and holds the PC Service session the owner opens from the phone for emergencies. | - |
 | Check that a test says what it protects | Feature: every added test carries a mark of what it protects. | - |
 | Start and stop the app | Feature: the project's run-app and stop-app commands run in order and in reverse. | - |
 | Launch only the project's own agents | Feature: a project can start only its own agents and those of its enabled plugins. | - |

@@ -232,8 +232,8 @@
 #   refused"). So it is a message (`[EVT-<id>] Watcher: phone push
 #   request.`, then the instruction to call PushNotification once with the next line and write nothing else,
 #   then the text) to a relay: a live lead (an idle one first, any version, its MODE line for the mode, not one
-#   marked ready), PC Service only when no such lead is live or a lead's send of this item failed (the item keeps that
-#   lead as RelayFailed: the next try goes to PC Service, else to another lead); never the session that did not take the
+#   marked ready), PC Service only when no such lead is live or a lead's send of this item failed or was not taken
+#   within the confirm window (the item keeps that lead as RelayFailed: the next try goes to PC Service, else to another lead); never the session that did not take the
 #   original message (plans/pult-names.md, "Owner's approval", point 1). Logged: WAKE-SENT / WAKE-FAILED phone <id> via <relay>, WAKE-TAKEN phone
 #   <id> via <relay> (delivery as above; then the marks run). No relay live: WAKE-FALLBACK-NONE, tried again
 #   after $PhoneRetrySec s. Not taken: sent again after $WakeConfirmSec s, after $WakeMaxTries sends every
@@ -1593,6 +1593,9 @@ function Send-PhoneItem($Item, $Targets, $Handled) {
         Write-Decision 'phone' 'phone_send' 'retry_wait' -MemoKey "phone|phone_send|$($Item.Id)" -Extra @{ evt = $Item.Id; tries = $Item.Tries }
         return
     }
+    # Still pending after a send: the relay did not take it within the confirm window (the round's delivery check ran
+    # first), which counts as a failed send of that relay, so the next try goes to another one.
+    if ($Item.Tries -and $Item.Relay) { $Item.RelayFailed = $Item.Relay }
     $relay = Get-PushRelay $Item $Targets
     if (-not $relay) {
         Write-Log "WAKE-FALLBACK-NONE phone $($Item.Id) (no live lead or PC Service to push it; next try in $PhoneRetrySec s)"
