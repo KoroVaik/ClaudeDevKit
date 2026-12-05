@@ -47,7 +47,7 @@ uses the board only to say where each fix belongs.
   empty profile per session); the check is never skipped for want of the pane. With neither, the session
   reports the check as not run (a Manager asks its Lead with `ПИТАННЯ`), never passes over it. The caller knows which one
   it has (its own tool list; subagents get the same), and with the headless one it adds these lines to every
-  brief:
+  brief and names no screenshot folder or file names in it:
   - "Use the `mcp__plugin_web-kit_headless__browser_*` tools for the in-app ones your instructions name:
     `browser_navigate`, `browser_snapshot` (page text and element refs, in place of `read_page`, `find`,
     `get_page_text`), `browser_click`, `browser_type`, `browser_fill_form`, `browser_press_key`,
@@ -57,15 +57,18 @@ uses the board only to say where each fix belongs.
     instructions say about auto-dismissed dialogs: dismiss one with `browser_handle_dialog`, unless the
     goal is to confirm it."
   - "Screenshots are full size at any width, so you can read a whole wide page in one shot. Never pass
-    `filename` (it writes into the project folder); the result's link gives the PNG's path under
-    `%TEMP%/web-kit-headless`. Report phone shots under **Screenshots** with that absolute path and wide
+    `filename`, even when your brief names a folder or file names: a named shot comes back without its
+    picture, so you would have to Read the PNG, and every image you Read stays in your context for the rest
+    of the run. Without it the picture shows in the result, and the
+    result's link gives the PNG's path under `%TEMP%/web-kit-headless`; never Read that PNG back (to look
+    again, take a new shot). Report phone shots under **Screenshots** with that absolute path and wide
     evidence in the Shots list, as your instructions say."
   - "These in-app lines do not apply: `scale` and `zoom`, the 800 px cap and the overview-then-zoom reading,
     the Glob for `.jpg` files, presets and the reset to `desktop`. A narrow window here has no touch or
     phone user-agent emulation: say so once in the report when the check is at a phone width."
     (These lines go to agents that do not read the facts file; the behaviours behind them are in
-    `plugins/dev-kit/claude-facts.md`, "Headless MCP browser: dialogs stay open and a screenshot file lands in the
-    session's folder" and "A narrow headless browser window has no phone emulation".)
+    `plugins/dev-kit/claude-facts.md`, "Headless MCP browser: dialogs stay open; a screenshot with a filename returns
+    no image and lands in the output folder" and "A narrow headless browser window has no phone emulation".)
   - For `web-kit:ui-tester` and `web-kit:layout-checker` only: `browser_evaluate` in place of
     `javascript_tool`.
   Why: background task sessions have no in-app browser, so owner-approved checks were skipped (Zhratva,

@@ -569,13 +569,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: `claude -p --plugin-dir <web-kit>` and list the tools (starts a session) | owner-only
 - Status: checked
 
-### Headless MCP browser: dialogs stay open and a screenshot file lands in the session's folder
-- What happens: Native dialogs are not dismissed by themselves. A screenshot `filename` is written into the session's working folder, and screenshots are full size at any width (`@playwright/mcp@0.0.84`).
-- Workaround: `browser_handle_dialog` closes a dialog; a screenshot called with no `filename` writes no file into the folder (its result's link gives the PNG path under `%TEMP%/web-kit-headless`); the agent briefs: see `plugins/web-kit/browser-checks.md`, "Two browsers".
+### Headless MCP browser: dialogs stay open; a screenshot with a filename returns no image and lands in the output folder
+- What happens: Native dialogs are not dismissed by themselves. Screenshots are full size at any width (`@playwright/mcp@0.0.84`, started with `--output-dir ${TEMP}/web-kit-headless`, see `plugins/web-kit/.mcp.json`). `browser_take_screenshot` with no `filename` returns text, an inline image block and text; the result's link gives the PNG under `%TEMP%/web-kit-headless`. With a bare `filename` (e.g. `n2-B-onboarding-first.png`) it returns only text with the link and no image block, and the file lands under `%TEMP%/web-kit-headless`, not in the session's working folder. With a `filename` path outside the server's roots (e.g. `C:/Users/korov/.claude/jobs/.../shots/`) it fails: "File access denied ... outside allowed roots".
+- Workaround: `browser_handle_dialog` closes a dialog; call the screenshot with no `filename` to get the picture in the result, and take the PNG path from the result's link; the agent briefs: see `plugins/web-kit/browser-checks.md`, "Two browsers".
 - App: headless `claude -p`, MCP | Claude Code: unknown
-- Seen: 2026-11-23 | live test in `claude -p --plugin-dir` | ClaudeDevKit, `plugins/web-kit/browser-checks.md`
-- Re-check: `claude -p --plugin-dir <web-kit>`, open a page with `alert()` (starts a session) | owner-only
+- Seen: 2026-12-05 | transcript read (tool_use toolu_016EtyotrLuFaWduNCysGyGp without filename vs toolu_01UcPRVoVqwCtYd7wvws4Xnc with filename) | Zhratva, session 96f48c2c, subagent agent-a70aa3209b66d4e06
+- Re-check: `claude -p --plugin-dir <web-kit>`, open a page with `alert()`, take a screenshot with and without `filename` (starts a session) | owner-only
 - Status: checked
+- History: 2026-11-23, live test in `claude -p --plugin-dir` (ClaudeDevKit): a screenshot `filename` was written into the session's working folder; with the current `.mcp.json` (`--output-dir`) this did not happen on 2026-12-05. Dialogs staying open was not re-seen.
 
 ### A narrow headless browser window has no phone emulation
 - What happens: A narrow window of the headless MCP browser has no touch and no phone user-agent emulation. This is asserted in the web-kit notes, not shown as tested.
