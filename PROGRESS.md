@@ -19,10 +19,11 @@
 - Built 2026-12-05: mailbox between sessions, delivered by Pult in one batch outside a talk with the owner; «Без змін з HH:MM»; no keep-warm ping, a quiet Lead gets a custom compact (dev-kit 0.1.184, pult 0.1.56, rules-kit 0.1.13), [plans/mailbox.md](plans/mailbox.md). Left: watch the first real batches; open doubts in its «Build».
 - Built 2026-12-05: a retro start cut off no longer blocks the retro (rules-kit 0.1.12); word-cap hook hints once instead of blocking (dev-kit 0.1.179); no ЧЕКАЮ during a Manager's own run (dev-kit 0.1.180); the Lead updates a branch itself when main moved only by its plan edits (dev-kit 0.1.183).
 
-- Built 2026-12-05: the phone session «Pult» is now «PC Service», only for emergencies and service on the PC; the watcher is «Watcher»; the plugin `pult` is `pc-kit` with its state folder `~/.claude/pc-kit` ([plans/pult-names.md](plans/pult-names.md), [plans/pult-session-name.md](plans/pult-session-name.md)). Left: the Lead's change-over after the merge (`plugins/pc-kit/scripts/move-from-pult.ps1`, the PC Service restart, the owner's global rules), see «Build» in both plans.
+- Built 2026-12-05: the phone session «Pult» is now «PC Service», only for emergencies and service on the PC; the watcher is «Watcher»; the plugin `pult` is `pc-kit` with its state folder `~/.claude/pc-kit` ([plans/pult-names.md](plans/pult-names.md), [plans/pult-session-name.md](plans/pult-session-name.md)). Change-over done 2026-12-05 by the Lead (watcher, PC Service, shortcut, owner's global rules). Left: the untracked stub `plugins/pult/hooks/owner-scripts.py` (the owner copied it back; running sessions still call the old hook path) is deleted with the leftover `plugins/pult` folder once every Lead has restarted on dev-kit 0.1.185; check the owner's phone list shows «PC Service».
 - Cleanup due 2026-12-19: drop the old forms kept for old messages and logs: the `Pult server watcher:` event line, the `Pult`/`Пульт` session name in `records/serverlog.py`, the old wake-state keys in `watch-servers.ps1`, the `pult` set alias in rules-kit and the `~/.claude/pult` fallbacks (every place marked «remove after 2026-12-19»).
 
 Open work of the features: `dev-kit-check-docs --open`.
 
 ## Open questions
 
+- 2026-12-05 · «Lead»: Не додавати в основну гілку зміну, що прибирає файли сесій, доки старі адреси не працюють? (інакше команди зупиняться у всіх Lead-сесіях) Рекомендую: так - сьогодні саме це зупинило всі Lead-сесії.
