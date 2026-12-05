@@ -21,6 +21,7 @@
 
 - Built 2026-12-05: the phone session «Pult» is now «PC Service», only for emergencies and service on the PC; the watcher is «Watcher»; the plugin `pult` is `pc-kit` with its state folder `~/.claude/pc-kit` ([plans/pult-names.md](plans/pult-names.md), [plans/pult-session-name.md](plans/pult-session-name.md)). Change-over done 2026-12-05 by the Lead (watcher, PC Service, shortcut, owner's global rules). Left: the untracked stub `plugins/pult/hooks/owner-scripts.py` (the owner copied it back; running sessions still call the old hook path) is deleted with the leftover `plugins/pult` folder once every Lead has restarted on dev-kit 0.1.185; check the owner's phone list shows «PC Service».
 - Cleanup due 2026-12-19: drop the old forms kept for old messages and logs: the `Pult server watcher:` event line, the `Pult`/`Пульт` session name in `records/serverlog.py`, the old wake-state keys in `watch-servers.ps1`, the `pult` set alias in rules-kit and the `~/.claude/pult` fallbacks (every place marked «remove after 2026-12-19»).
+- Open 2026-12-05: a phone push came when the Lead started «M: Слова питань у перевірці розмов» (opus/medium, fresh worktree, no `--remote-control`); test sessions 7-10 (haiku, main or fresh worktree) gave none; cause unknown, no screenshot. Owner «Ок» 2026-12-05: at the next Manager start, ask him whether a push came and for a screenshot of it.
 
 Open work of the features: `dev-kit-check-docs --open`.
 
