@@ -29,3 +29,9 @@ What: every retro decision (a "no, the rule is not to blame" too) becomes a loca
 Why: owner, 2026-11-21: reuse of experience between projects; today each project's retro starts from its own items only.
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
+
+## Question name «1 чи 2?» in dev-kit skills after the owner rule changed
+
+What: the owner's global rule replaced «1 чи 2?» (a two-reading question) with one yes/no question «Ти мав на увазі X?» (the agent picks the likelier reading). Rename the old name in `plugins/dev-kit/skills/discovery-round/SKILL.md` (around lines 56-57) and `plugins/dev-kit/skills/project-lead/SKILL.md` (around lines 280-282) to the new question; the ban on asking back about a bare «так» stays.
+Why: a stale name can make an agent fall back to the old two-reading form. Owner rule, 2026-12-05 (source: L: Zhratva).
+Cheapest test: grep «1 чи 2» in `plugins/` finds nothing after the reword.
