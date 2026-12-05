@@ -23,5 +23,6 @@
   "0.1.53": {"kind": "routine", "date": "2026-12-03", "reason": "the watcher gives a lead that was not live the last limit notice, or the reset line, once it starts"},
   "0.1.54": {"kind": "routine", "date": "2026-12-04", "reason": "Pult calls a lead's or session's move «зроблено кастомний компакт», the owner's word"},
   "0.1.55": {"kind": "routine", "date": "2026-12-04", "reason": "no keep-warm ping: a silent lead gets the move ask also while a task session works"},
-  "0.1.56": {"kind": "routine", "date": "2026-12-04", "reason": "the watcher delivers mailbox batches and holds non-urgent events while the owner talks with a lead"}
+  "0.1.56": {"kind": "routine", "date": "2026-12-04", "reason": "the watcher delivers mailbox batches and holds non-urgent events while the owner talks with a lead"},
+  "0.1.57": {"kind": "routine", "date": "2026-12-05", "reason": "plugin pult renamed pc-kit (state folder ~/.claude/pc-kit); session Pult renamed PC Service, cut to the phone emergency entry; the Watcher; pushes relayed by a live Lead first", "clean": true}
 }
