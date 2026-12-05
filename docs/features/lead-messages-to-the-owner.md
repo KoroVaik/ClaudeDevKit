@@ -49,7 +49,8 @@ text before, between or after the blocks, the Lead gets a note to write the next
 message you saw is not sent again.
 Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks. When Claude Code forces a
 reply and nothing changed since the Lead's last message, the reply is only «Без змін з 14:05...» (the time of the Lead's
-last real message, from a command, never guessed), or with a question open only two lines, «Без змін з 14:05.» and «Приймаєш мої поради до обох?» («Приймаєш мою пораду?» when the last window has one
+last real message, from a command, never guessed; it is the time that message shows in brackets after its first
+title, «**Статуси сесій** (14:05)», so you can find it: owner, 2026-12-05), or with a question open only two lines, «Без змін з 14:05.» and «Приймаєш мої поради до обох?» («Приймаєш мою пораду?» when the last window has one
 question); your bare «так» answers the window shown last. Why: owner, 2026-11-26:
 «чому лід спамить повтори?» (the same «Статуси сесій» block after every event); owner, 2026-12-02: «Давай якщо треба відповідь від мене на питання,
 то ти повторюєш Без змін. Приймаєш мої поради до обох?»; the time: owner, 2026-12-04, «20 разів підряд написано без змін»

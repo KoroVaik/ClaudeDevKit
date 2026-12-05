@@ -5,12 +5,17 @@ the last assistant text in the transcript that is not itself a forced line (laun
 line from `dev-kit-sessions unchanged`, never by guessing; the Stop hook `hooks/lead-reply-form.py` checks the time
 with the same function (docs/features/session-mailbox.md, «What the owner sees»). No real message in the transcript
 (a fresh context after a move): the old line with no time, «Без змін...».
+
+The first bold title of a Lead message carries the message's time, «**Статуси сесій** (14:05)», taken from
+`dev-kit-sessions now`. When the last real message has such a time, that time is the one the forced line names, so
+the owner finds the message by it (plans/lead-title-time.md); else the message's own timestamp.
 """
 import re
 from datetime import datetime
 
 QUESTIONS = ("Приймаєш мої поради до обох?", "Приймаєш мою пораду?")  # the window shown last has two items, or one
 FORCED_RE = re.compile(r"^Без змін(?: з (\d{2}:\d{2}))?(?:\.\.\.|\.\n(?:" + "|".join(map(re.escape, QUESTIONS)) + r"))$")
+TITLE_TIME_RE = re.compile(r"^\*\*(?:Статуси сесій|Стан проєкту|Відкриті питання)\*\* \((\d{2}:\d{2})\)\s*$")
 LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
 
 
@@ -25,6 +30,18 @@ def given_time(text):
     return None if match is None else (match.group(1) or "")
 
 
+def title_time(text):
+    """The HH:MM in the first title of a Lead message (launch lines left out), or None."""
+    lines = LAUNCH_RE.sub("", text).strip().splitlines()
+    match = TITLE_TIME_RE.match(lines[0].strip()) if lines else None
+    return match.group(1) if match else None
+
+
+def now():
+    """The owner's local time now, HH:MM: the time a Lead writes in its message's first title."""
+    return datetime.now().astimezone().strftime("%H:%M")
+
+
 def _text(entry):
     message = entry.get("message") or {}
     content = message.get("content")
@@ -34,8 +51,8 @@ def _text(entry):
                      if isinstance(part, dict) and part.get("type") == "text")
 
 
-def last_change(entries, end=None):
-    """The local time of the last real Lead text among entries[:end], or None."""
+def _last_real(entries, end=None):
+    """(text, local time or None) of the last real Lead text among entries[:end], or (None, None)."""
     for entry in reversed(entries[:end] if end is not None else entries):
         if entry.get("type") != "assistant" or entry.get("isSidechain"):
             continue
@@ -44,16 +61,23 @@ def last_change(entries, end=None):
             continue
         stamp = str(entry.get("timestamp") or "")
         try:
-            return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone()
+            return text, datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone()
         except ValueError:
-            return None
-    return None
+            return text, None
+    return None, None
+
+
+def last_change(entries, end=None):
+    """The local time of the last real Lead text among entries[:end], or None."""
+    return _last_real(entries, end)[1]
 
 
 def expected_time(entries, end=None):
-    """HH:MM of last_change, or '' when there is none."""
-    moment = last_change(entries, end)
-    return moment.strftime("%H:%M") if moment else ""
+    """HH:MM of the last real Lead text: the time in its first title, else its timestamp; '' when there is none."""
+    text, moment = _last_real(entries, end)
+    if text is None:
+        return ""
+    return title_time(text) or (moment.strftime("%H:%M") if moment else "")
 
 
 def line(entries, end=None):

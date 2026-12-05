@@ -58,6 +58,13 @@ these messages follow this form; the Lead's other replies keep the global caps.
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
   «прийняв», no confirmation of an owner's answer, no other parts. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
+- The time. The message's first bold title, whichever block comes first, carries the message's time in brackets,
+  «**Статуси сесій** (14:05)»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
+  other titles carry none. The no-change line «Без змін з HH:MM» later names this same time
+  (`dev-kit-sessions unchanged` reads it from the title), so the owner finds the message by it. The Stop hook
+  checks that the time is there and current. The "Exceptions" below carry none. Why: owner, 2026-12-05, L:
+  ClaudeDevKit: «Давай дописувати до Статуси сесій ще й час в дужках, щоб я міг знайти референс до цього
+  вказаного часу», «Час має дописуваться до найвищого тайтла по ідеї».
 - The question window. A message with any open question ends with the window, the block «Відкриті
   питання»: the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
   question form with its `Рекомендую:` line, numbered 1 and 2; the critical (urgent) ones sort before all
@@ -128,7 +135,7 @@ The start status, also after `restart: plugin update` or a `handoff:` restart, s
 never the whole queue.
 
 ```
-**Статуси сесій**
+**Статуси сесій** (14:05)
 
 - чекає на тебе - «M: Тести хуків» (дозвіл на запис у main)
 - ще працюють: «M: Пошук у журналі», «M: Нові іконки»
@@ -151,7 +158,7 @@ never the whole queue.
 A window with the Lead's own question and a session's (two sub-sections, numbers continue through the block):
 
 ```
-**Відкриті питання**
+**Відкриті питання** (14:05)
 
 *Lead*
 1. Запустити нову сесію «M: Меню налаштувань»? (з'явиться екран налаштувань)
@@ -167,7 +174,7 @@ A window with the Lead's own question and a session's (two sub-sections, numbers
 A window with one item (that item, unnumbered under its sub-section, is the last thing, no closing line after it):
 
 ```
-**Статуси сесій**
+**Статуси сесій** (14:05)
 
 - ще працюють: «M: Нові іконки»
 
@@ -211,7 +218,7 @@ The proposal is an ordinary item, not a closing line of its own: owner, 2026-11-
 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «зазвичай я сам прощу почати обговорення».
 
 ```
-**Статуси сесій**
+**Статуси сесій** (14:05)
 
 - готово - «M: Відкриті пункти каталогу продуктів»
 

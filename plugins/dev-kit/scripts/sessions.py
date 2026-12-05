@@ -20,6 +20,7 @@ full their context is.
     dev-kit-sessions handoff refuse --reason "<text>" [--session <id>]
     dev-kit-sessions rekey --old <session id> --new <session id>
     dev-kit-sessions unchanged [--self <id>]
+    dev-kit-sessions now
     dev-kit-sessions fill --self [<id>] [--limit 0.33] [--window N] [--over-only]
     dev-kit-sessions release --from <V|older> --to <V> [--started <ISO time>] [--file <releases.json>]  (prints a `clean` line too)
     dev-kit-sessions quiet --id <session id> [--minutes 5]
@@ -199,6 +200,8 @@ command. When `refusals.jsonl` already holds a refusal of the same session (and 
 (12) hours, the line is still appended but the retro is not told again. An empty reason is refused (exit 2). The reason
 is one line (white space folded).
 
+`now` prints the owner's local time HH:MM, the time a Lead writes in brackets after its message's first title
+(«**Статуси сесій** (14:05)»); `unchanged` later names that same time (unchanged_line.py).
 `unchanged [--self <id>]` prints the Lead's forced-output line with the time of its last real message (the owner's
 local time; unchanged_line.py): «Без змін з HH:MM...», or «Без змін...» when the transcript holds no real message yet.
 The id defaults to env CLAUDE_CODE_SESSION_ID (none: stderr, exit 1); no transcript: «Без змін...». The Lead writes
@@ -706,6 +709,11 @@ def cmd_fill_self(args):
     flag = " OVER" if percent >= args.limit else ""
     if flag or not args.over_only:
         print(f"self | {own} | {tokens} tokens | window {window} | {percent:.0%}{flag}")
+    return 0
+
+
+def cmd_now(args, path, records):
+    print(unchanged_line.now())
     return 0
 
 
@@ -2381,6 +2389,7 @@ def main(argv=None):
     release.add_argument("--started", default="", help="the start time of the lead process (ISO), for --from older")
     release.add_argument("--file", default="", help="the release marks file (default: releases.json of dev-kit)")
     unchanged = sub.add_parser("unchanged", help="the Lead's forced line «Без змін з HH:MM...» with the time of its last real message")
+    sub.add_parser("now", help="the local time HH:MM for the first title of a Lead message")
     unchanged.add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
     quiet = sub.add_parser("quiet", help="whether a lead's chat is quiet: no recent owner message, no open question")
     quiet.add_argument("--id", required=True, help="the full session id")
@@ -2409,14 +2418,14 @@ def main(argv=None):
         elif isinstance(value, list):
             setattr(args, key, [item.strip() for item in value])
     try:
-        stateless = args.action in ("limited", "size", "release", "quiet", "unchanged")  # no project state: transcripts or a file
+        stateless = args.action in ("limited", "size", "release", "quiet", "unchanged", "now")  # no project state: transcripts or a file
         path = registry_path(args.project, create=not stateless)
         no_rows = args.action in ("restart", "handoff", "mail") or (args.action == "fill" and args.self is not None)
         records = [] if no_rows or stateless else load(path)  # the handshakes and `fill --self` work with a broken registry too
         return {"add": cmd_add, "end": cmd_end, "archive": cmd_archive, "rekey": cmd_rekey, "list": cmd_list, "fill": cmd_fill, "restart": cmd_restart, "handoff": cmd_handoff,
                 "others": cmd_others, "state": cmd_state, "answers": cmd_answers, "watch": cmd_watch, "check": cmd_check, "mark": cmd_mark,
                 "size": cmd_size, "limited": cmd_limited, "release": cmd_release,
-                "quiet": cmd_quiet, "unchanged": cmd_unchanged, "mail": cmd_mail}[args.action](args, path, records)
+                "quiet": cmd_quiet, "unchanged": cmd_unchanged, "now": cmd_now, "mail": cmd_mail}[args.action](args, path, records)
     except Unreadable as exc:
         print(f"dev-kit-sessions: {exc}", file=sys.stderr)
         return 2

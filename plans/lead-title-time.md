@@ -1,6 +1,6 @@
 # The time in the first title of every Lead message
 
-Status: building in «M: Час у заголовку повідомлень Lead» (started 2026-12-05).
+Status: built in «M: Час у заголовку повідомлень Lead» (2026-12-05); awaiting merge by the Lead.
 
 Owner, 2026-12-05, L: ClaudeDevKit, after a no-change line «Без змін з 13:55...»: «Ти пишеш без змін з цього часу. Давай
 дописувати до Статуси сесій ще й час в дужках, щоб я міг знайти референс до цього вказаного часу. Зрозумів ідею? Час має
