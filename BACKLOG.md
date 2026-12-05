@@ -29,3 +29,9 @@ What: every retro decision (a "no, the rule is not to blame" too) becomes a loca
 Why: owner, 2026-11-21: reuse of experience between projects; today each project's retro starts from its own items only.
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
+
+## talk.py question words miss some owner forms (false talk_check hits)
+
+What: in `plugins/rules-kit/scripts/talk.py`, add the Ukrainian/surzhyk question words «чо», «нахера», «яком» to `QUESTION_WORDS`, and skip a leading number at the start of a message (e.g. «1 так ...» or a numbered answer) before matching the first word.
+Why: Retro: Job, 2026-12-05: the talk check gave false `talk_check` findings because these owner forms were not recognised as question words and a leading digit hid the first word.
+Cheapest test: feed `talk.py` a message starting «чо ...», «нахера ...», «яком ...» and one starting «1 так ...» and see that no false finding is reported.
