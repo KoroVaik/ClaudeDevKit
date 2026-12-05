@@ -71,3 +71,16 @@ What the owner gets: the phone session for emergencies and service on the PC is 
 5. Live switch: after the release the builder checks no session is busy (`claude agents --json`), stops the
    running «Pult» session and starts it under the new name (`start-servers.ps1`), then checks the phone session
    list shows «PC Service» (one live start also confirms the prefix with a space shows right).
+
+## Build (M: Pult cut, same branch c/pult-cut, 2026-12-05)
+
+Built with plans/pult-names.md in one release (one Lead restart). The Lead does the live steps after the merge.
+
+Owner's global rules (local `C:/Users/korov/.claude/CLAUDE.md`, not in a repo; the Lead applies them and commits
+in that folder's local git, reason: owner, 2026-12-05, «Discuss: Нова назва сесії Pult»):
+- Line 200: «(a Lead's restart, Pult's
+  move of an idle session)» -> «(a Lead's restart, the Watcher's
+  move of an idle session)» (the move is done by the watcher, not by the session).
+- Line 423: «(a PC reboot, restarting Pult or its watcher, stopping servers)» -> «(a PC reboot, restarting PC
+  Service or the Watcher, stopping servers)».
+`C:/Users/korov/.claude/docs` holds no «Pult» (checked 2026-12-05).

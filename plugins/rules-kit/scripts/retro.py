@@ -55,7 +55,7 @@ default one when it has no file, is reviewed by that project).
                                                   files with uncommitted changes (exit 1), `commit` commits only those
                                                   files (`git commit -- <files>`) and prints the hash, `restore` undoes
                                                   the edit of only those files (a rejected fix)
-    rules-kit list [--days N]                     the done list, one plain line per action (Pult's «статус»)
+    rules-kit list [--days N]                     the done list, one plain line per action (the Lead shows it on the owner's ask)
     rules-kit due [--project DIR] [--json] [--run-signals]
                                                   what is due for each retro project, one line each `due | <project
                                                   folder> | <root> | <reason> | <detail>`, and its flag file (see "Due")
@@ -106,10 +106,10 @@ Retro projects: a project counts when its main checkout (the parent of the git c
 with a line `## project-lead`, or its own `.claude/rules-subscription.md`. A transcript belongs to the project of the
 `cwd` of its lines (git, cached per cwd; when git fails, a deleted worktree, the path is cut at `/.claude/worktrees/`
 and the part before it is the checkout). Only the findings of retro projects are routed to the project's own set: the
-findings of other projects (the home folder, Pult, a project with no lead) that no part lays to a plugin or the global
+findings of other projects (the home folder, PC Service, a project with no lead) that no part lays to a plugin or the global
 set stay in `scan-<date>.md` only. A token finding from spend-kit names the `cwd` of
 its session and is routed by it the same way. One exception: the `claude app` findings (see Kinds) of every transcript,
-a project with no lead, Pult and the home folder included, go to the set FACTS_SET (`dev-kit`, the owner of the Claude
+a project with no lead, PC Service and the home folder included, go to the set FACTS_SET (`dev-kit`, the owner of the Claude
 app facts) when it is known, else to the own set of the retro project named `ClaudeDevKit` (found by its repository
 folder name among the known retro projects and this scan's projects, never by the place of this script), and not to
 the set of their transcript's project; with no such project they stay in the log. The findings of a session whose title starts with `Retro:` (a retro session)
@@ -157,8 +157,8 @@ whether the branch is merged it asks git itself. The other way, `start` and `due
 folder name>/docs.json` (`docs_started`, `docs_done`; env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`) as a file to
 start no retro session while a docs session may still run (`docs_may_run`).
 
-Due (owner, 2026-11-29, docs/features/fix-agent-problems-in-the-retro.md): nothing on a clock runs in a Lead, so the Pult
-watcher runs `rules-kit due` and wakes the Lead with its lines; a Lead reads its flag file at its start, since a
+Due (owner, 2026-11-29, docs/features/fix-agent-problems-in-the-retro.md): nothing on a clock runs in a Lead, so the
+Watcher runs `rules-kit due` and wakes the Lead with its lines; a Lead reads its flag file at its start, since a
 message to a stopped Lead is lost. For each known retro project (its state folder records a `root` that is a retro
 project; `--project`: only that one) it prints one line per reason (`--json`: a list of `{"project", "root",
 "reason", "detail"}`), in this order:
@@ -327,7 +327,7 @@ A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11
 
 Report (owner, 2026-11-29, docs/features/catch-wasted-work.md; it replaces the weekly retro session and its `rules-kit weekly`): `rules-kit report
 --out PATH [--project DIR | --all] [--days N]` writes a Markdown file (2-4 column tables, no dash but ` - `) and prints
-its absolute path; the Lead offers it every DUE_DAYS days (`due`: `report`), Pult makes the `--all` one. Spend comes from
+its absolute path; the Lead offers it every DUE_DAYS days (`due`: `report`), PC Service makes the `--all` one. Spend comes from
 `spend-kit stats --days N --compare --json` (`--project <repo folder>` unless `--all`). Main block: `# Ретро <repo
 folder>: N дн. (DD.MM - DD.MM), витрачено X.Y% ліміту` (`# Усі проєкти: ...` for `--all`; the window of the stats, local
 dates), `Попередні N дн.: X.Y%.` when spend-kit gave the period before, `## Найбільше` (spend-kit's `biggest`: `Помічник
@@ -519,7 +519,7 @@ CREATE_BREAKAWAY_FROM_JOB = 0x01000000
 HEAD_LINES = 200  # the lines of a transcript's start searched for its `cwd`
 WORKTREES = re.compile(r"[\\/]\.claude[\\/]worktrees[\\/]", re.IGNORECASE)
 URGENT_LINE = re.compile(r" \| token (spend|waste) \| ")
-CRITICAL_TOKEN = re.compile(r" \| token (?:spend|waste) \| .*critical")  # spend-kit: `critical (shown in Pult's status)`
+CRITICAL_TOKEN = re.compile(r" \| token (?:spend|waste) \| .*critical")  # spend-kit: `critical`
 WEEKLY_SHARE = re.compile(r"([\d.]+)% of the weekly limit")  # the cost spend-kit puts into a finding's detail
 Project = namedtuple("Project", "root name folder")  # main checkout, its folder name, the retro folder name
 # One finding of a window: `lines` lay it to a part; `at` (its line, or None), `place` (a tool or hook event, or None) and

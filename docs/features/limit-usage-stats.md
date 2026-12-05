@@ -87,13 +87,13 @@ Mockup (the chat reply; numbers are made up):
 Проєкти
   ClaudeDevKit   52%
   Zhratva        31%
-  Pult           12%
+  PC Service           12%
 
 Задачі (топ-5)
   ClaudeDevKit · Плавна зупинка при ліміті   14%
   Zhratva · Схвалення страви                  11%
   ClaudeDevKit · Lead                          9%
-  Pult · Перезапуск сесій                      7%
+  PC Service · Перезапуск сесій                      7%
   Zhratva · Фото страв                         6%
 
 Агенти

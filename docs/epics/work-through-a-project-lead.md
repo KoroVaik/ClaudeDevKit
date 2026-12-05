@@ -9,7 +9,7 @@ each in its own worktree, merges their finished work into main and tells you the
 work itself. The Lead collects what needs you in a queue, so you get decisions in order instead of a flood of
 messages. The same epic holds the sessions you start yourself, the changes every project must make after
 a dev-kit update (migrations) and each project's retro, which fixes gaps in the rules by itself; you see a
-passive list of what it did in Pult's status and may say «поверни».
+passive list of what it did from the Lead on ask and may say «поверни».
 
 The plugin covers work inside one repository. Starting the Lead, the project list, the phone flow and the list of
 all your sessions belong to [Run all projects from the phone](run-all-projects-from-the-phone.md).

@@ -62,7 +62,7 @@ something other than the Lead or you shows as «чекає» with its reason and
 An urgent question is one where a session stands and cannot move without your answer; a session that asks and goes
 on, or a closed session with a leftover question, is not urgent. The window shows questions from sessions and the
 Lead's own the same way (the Lead's own: start a new task session, close a session, take one over, restart a crashed
-one, new plugin backlog entries (the retro asks nothing: it fixes by itself and shows a passive list in Pult's status);
+one, new plugin backlog entries (the retro asks nothing: it fixes by itself and keeps a passive list the owner gets from the Lead on ask);
 the Lead never asks «Яку задачу запустити?»). A
 question stands alone: the questions stand under sub-sections named by the asking session in italics (the Lead's own under
 «*Lead*»; empty ones are not shown; numbers continue through the block), with no «питає:» prefix; it is in your words (what you

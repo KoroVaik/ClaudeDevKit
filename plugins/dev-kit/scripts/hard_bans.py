@@ -5,7 +5,7 @@
     dev-kit-bans undo <repo-path>
     dev-kit-bans check <repo-path>
 
-The project lead (or the Pult hub) runs `add-approved` itself after the owner's yes to the exact lines in
+The project lead (or PC Service) runs `add-approved` itself after the owner's yes to the exact lines in
 `.claude/hard-bans.json`. No agent runs `add` or `undo`: removing a ban stays the owner's. Why: owner, 2026-11-21: he
 cannot type a `!` command in a lead's chat.
 
@@ -30,7 +30,7 @@ files are set back to the parent's content and committed alone (staged work on o
 commit). The revert commit has the trailer `Hard-Bans: undo <sha>`. A second undo is refused: older bans are removed by
 the owner by hand. Nothing is pushed.
 
-`check` tells whether the `.claude/settings.json` committed on the trunk passes Pult's gate (same rule as
+`check` tells whether the `.claude/settings.json` committed on the trunk passes PC Service's gate (same rule as
 `Get-LeadPermissionMode` in plugins/pc-kit/scripts/resume-lib.ps1): a deny line starting with `Bash(git push`,
 `Bash(rm -rf` or `Bash(docker` and one starting with `PowerShell(git push`, `PowerShell(Remove-Item` or
 `PowerShell(docker` (case-insensitive).
@@ -386,7 +386,7 @@ def main(argv=None):
     approved.add_argument("repo", nargs="?", default=None, help="default: the git top folder of the current directory")
     undo = sub.add_parser("undo", help="revert the latest ban-adding commit (one step back)")
     undo.add_argument("repo")
-    check = sub.add_parser("check", help="tell whether the committed trunk passes Pult's gate")
+    check = sub.add_parser("check", help="tell whether the committed trunk passes PC Service's gate")
     check.add_argument("repo")
     args = parser.parse_args(argv)
     try:

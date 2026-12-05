@@ -30,10 +30,10 @@ owner's yes; a choice that differs per project goes in `Owner choice`.
 - Owner choice: none (entry 4 asks).
 - Done when: the profile has the `hard bans` row and `dev-kit-migrations pending` prints `none` (or lists only entries above 3).
 
-## 4. Hard bans on main pass Pult's check
+## 4. Hard bans on main pass PC Service's check
 
 - Added: dev-kit 0.1.82
-- What: Every session a project starts runs in `bypassPermissions`, and Pult starts no lead while main's committed `.claude/settings.json` lacks the hard-ban deny lines of `dev-kit:project-lead` "Hard bans". The lines must be there, whatever entry 3 recorded.
+- What: Every session a project starts runs in `bypassPermissions`, and PC Service starts no lead while main's committed `.claude/settings.json` lacks the hard-ban deny lines of `dev-kit:project-lead` "Hard bans". The lines must be there, whatever entry 3 recorded.
 - How: Run `dev-kit-bans check <main checkout>`. Pass: write the profile row `| hard bans | present <date> |` in the `## project-lead` table, then record the level. Fail: fill the set as in "Hard bans" (push lines only where main deploys, the real data folders and the owner's database file in place of the placeholders, docker lines only where the owner runs containers; every Bash line with its PowerShell twin; at least one line the check counts) and send it to the Lead. The Lead shows the owner the exact lines; on his «так» the Lead writes them to `.claude/hard-bans.json` (`{"deny": [...]}`) in the main checkout and runs `dev-kit-bans add-approved <main checkout>` itself (Why: owner, 2026-11-21: he cannot type a `!` command in a lead's chat). No agent runs `dev-kit-bans add` or `undo`. The Manager never writes `.claude/hard-bans.json` or any ban. The Manager does not wait for it: it writes the row `| hard bans | added <date> |`, then records the level. The project's CLAUDE.md rules for editing rule text apply, and rule text is edited through `rules-kit:edit-rules`.
 - Owner choice: «так» to the exact deny lines filled for this project (no «ні»: a project without the lines starts no sessions).
 - Done when: `dev-kit-bans check <main checkout>` passes and the profile has the `hard bans` row.

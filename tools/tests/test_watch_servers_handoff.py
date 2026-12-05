@@ -148,7 +148,7 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
         self.start_output = "Resumed lead: {name}"
         (self.tmp / "pult").mkdir(exist_ok=True)
         (self.tmp / "pult" / "wake-state.json").write_text(
-            json.dumps({"PultNote": True, "SizePushed": {SID: 700000}}), encoding="utf-8")
+            json.dumps({"ServiceNote": True, "SizePushed": {SID: 700000}}), encoding="utf-8")
         self.handoff("save", "--file", FILE)
         log = self.run_watch(2)
         self.assertEqual(["11111111"], self.stops())
@@ -230,7 +230,7 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
         # A message sent a moment ago is not handled yet: stopping would lose it.
         (self.tmp / "pult").mkdir(exist_ok=True)
         (self.tmp / "pult" / "wake-state.json").write_text(
-            json.dumps({"PultNote": True, "LastWake": {LEAD: time.time() - 30}}), encoding="utf-8")
+            json.dumps({"ServiceNote": True, "LastWake": {LEAD: time.time() - 30}}), encoding="utf-8")
         self.handoff("save", "--file", FILE)
         log = self.run_watch(2)
         self.assertEqual([], self.stops())

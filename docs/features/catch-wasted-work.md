@@ -60,7 +60,7 @@ helper takes it first. No retro starts out of turn (owner, 2026-11-29).
 ### Retro report every 3 days
 The weekly retro session is gone (owner, 2026-11-29: the old session nobody closed hung). Every 3 days the Lead offers the project's report
 (`rules-kit report --project <root> --days 3`): its share of the weekly limit against the 3 days before, the biggest
-consumer, the helpers whose cost per run grew, and its retro items, fixed and planned, costliest first. Pult can make
+consumer, the helpers whose cost per run grew, and its retro items, fixed and planned, costliest first. PC Service can make
 the same report for all projects (`--all`, with the experiments).
 Why its form: owner, 2026-11-29: «придумай таблицю або декілька таблиць щоб було не так розмито і спочатку основна і
 цікава інф а далі деталі менш мажливі окремим блоком»; «Не требп пояснення, текст і так розтягнутий».
@@ -69,7 +69,7 @@ Why its form: owner, 2026-11-29: «придумай таблицю або дек
 Sessions move to a fresh context through the handoff route at a safe point (no helper, background job or build
 running; the work's state written into the handoff). A live session idle about 50 minutes, before its cache expires,
 is moved, but only when its conversation grew at least 50 thousand tokens since it started or last moved: one move per
-growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. The hub (Pult)
+growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. PC Service
 is not moved: its conversation cannot be cleared from outside while it keeps its phone link. A session may refuse only with a written reason whose effect is critical (work or a decision the handoff
 cannot carry would be lost); a refusal is logged as a critical record for the Lead.
 Why: owner, 2026-11-27: «Але чистку треба зробить розумнішой, щоб відбувалась без втрати проміжних данних, якщо іде якась
@@ -94,8 +94,8 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - `plugins/dev-kit/agents/investigator.md`, `reviewer.md`, `plugins/rules-kit/agents/rule-reviewer.md`, the `dev-kit:manager` and `dev-kit:project-lead` skills
 
 ## Open
-- [ ] Check whether Pult (a Remote Control server session, not a `--bg` job) can move to a fresh context without
-  losing the phone link; until then Pult is not moved (Lead, 2026-11-27).
+- [ ] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move to a fresh context without
+  losing the phone link; until then PC Service is not moved (Lead, 2026-11-27).
 - [ ] Check that the idle move's handoff turn ends before the cache expires at 60 minutes (not measured live).
 - [ ] The all-projects report covers 7 days by default (`plugins/pc-kit/rules/hub.md`): the owner's choice of the
   period.

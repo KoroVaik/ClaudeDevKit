@@ -106,7 +106,10 @@ class ServerLogTests(SourcesFixture):
     def test_forms(self):  # Rule: per kind, where the name ends
         cases = {
             "STATE L: Alpha: up, pid 5": ("STATE", "L: Alpha", None),
-            "UP Pult, pid 5": ("UP", "Pult", None),
+            "UP Pult, pid 5": ("UP", "Pult", None),  # old form, remove after 2026-12-19
+            "UP PC Service, pid 5": ("UP", "PC Service", None),
+            "HANDOFF-FALLBACK PC Service why": ("HANDOFF-FALLBACK", "PC Service", None),
+            "WAKE PC Service 1120223325-e489 cause=note kinds=note": ("WAKE", "PC Service", None),
             "DOWN L: Alpha (was pid 5, seen up at x)": ("DOWN", "L: Alpha", None),
             f"SIZE Discuss: Два слова {A} 120 owner=1 peer=2 notify=3 units=4": ("SIZE", "Discuss: Два слова", A),
             f"MOVE M: Docs 2 {A} f.md": ("MOVE", "M: Docs 2", A),
@@ -116,7 +119,8 @@ class ServerLogTests(SourcesFixture):
             f"HANDOFF-WAIT L: Alpha {B} f.md (owner active)": ("HANDOFF-WAIT", "L: Alpha", B),
             f"HANDOFF-ASKED L: Alpha f.md (owner active) [{B}]": ("HANDOFF-ASKED", "L: Alpha", B),
             "STARTED L: Alpha handoff f.md": ("STARTED", "L: Alpha", None),
-            "STARTED Pult": ("STARTED", "Pult", None),
+            "STARTED Pult": ("STARTED", "Pult", None),  # old form, remove after 2026-12-19
+            "STARTED PC Service": ("STARTED", "PC Service", None),
             f"RENAMED P: Alpha -> L: Alpha {A}": ("RENAMED", "L: Alpha", A),
             f"LIMIT-END (no longer live) {A}": ("LIMIT-END", None, A),
             "MODEL L: Alpha opus/medium/auto": ("MODEL", "L: Alpha", None),
@@ -131,6 +135,13 @@ class ServerLogTests(SourcesFixture):
         size = serverlog.parse(f"2026-11-20T10:00:00 SIZE Pult {A} 120 owner=1 peer=2 notify=3 units=4")
         self.assertEqual([size[key] for key in ("tokens", "owner", "peer", "notify", "units")], [120, 1, 2, 3, 4])
         self.assertEqual(serverlog.parse("2026-11-20T10:00:00 WAKE-SENT Pult 1120223325-e489 (try 2, mode auto)")["try"], 2)
+
+    def test_hub_name_with_a_space(self):  # Edge: the hub session is "PC Service"; its logs name it with the space
+        found = serverlog.parse("2026-12-06T10:00:00 WAKE-SENT PC Service 1120223325-e489 (try 2, mode default)")
+        self.assertEqual((found["name"], found["try"]), ("PC Service", 2))
+        self.assertEqual(serverlog.detail_of("WAKE-FAILED", "1126232317-cf1c via PC Service no answer in 60 s"),
+                         "1126232317-cf1c via PC Service | no answer in 60 s | text 17 chars")
+        self.assertEqual(serverlog.project_of(None, "WAKE", "PC Service", None), "~")
 
     def test_cp437_repair(self):  # Bug: lines of 2026-11-29 are UTF-8 read as cp437
         broken = "Чистка планів".encode("utf-8").decode("cp437")

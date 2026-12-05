@@ -14,7 +14,7 @@ ends, writes the line "Роботу завершено", stops on the usage limi
 context, or when a plugin update or the Lead's own move waits for a safe point to restart the Lead; the Lead keeps no watcher of its own. A
 Lead silent 50 minutes, also while a task session works, gets one кастомний компакт when its conversation grew since its
 last one; otherwise it is left alone, since a small context costs little to read again.
-Why: owner, 2026-11-20: the Lead and Pult were woken every 2 hours only to re-arm a watcher
+Why: owner, 2026-11-20: the Lead and PC Service were woken every 2 hours only to re-arm a watcher
 ([measured](../findings/idle-wake-cost.md); [Claude facts](../../plugins/dev-kit/claude-facts.md), "The host kills a
 background Bash run after 2 hours"). An hourly keep-warm ping held the Lead's cache warm until 2026-12-04; owner, that day
 ([Messages between sessions through a mailbox](session-mailbox.md)): it filled the chat with «Без змін...» overnight, and since

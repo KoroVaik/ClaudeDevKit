@@ -43,7 +43,7 @@ A new line goes after the last `- ` line of the head (the lines before the first
 - Done list: `<data>/done.jsonl`, one JSON object per action: `{"date", "set", "key", "action", "text"}`; `action`
   one of ACTIONS; `text` one Ukrainian line. The action `out-of-turn retro` was written by older versions of
   `retro.py` (a critical finding started a retro out of turn; its text `Позачергове ретро <project>: ...`); it is no
-  longer written, its old lines still show in `rules-kit list` (Pult's «статус»).
+  longer written, its old lines still show in `rules-kit list` (the Lead shows it on the owner's ask).
 - Spend cap (`budget`): `spend-kit session --id ID` (a process) prints `~X% of the weekly limit`; over BUDGET_PCT is
   `over`; no share (spend-kit missing or failing) is `unknown`. The command exits 0 for `under` and 1 for `over` and
   `unknown`: it fails closed, an unknown spend stops the run like an over one.
@@ -250,7 +250,7 @@ def read_done(data_dir, days=None, today=None):
 
 
 def list_lines(data_dir, days=None):
-    """Plain lines of the done list for Pult: `<date> | <set> | <text> (<key>, <action>)`."""
+    """Plain lines of the done list for PC Service: `<date> | <set> | <text> (<key>, <action>)`."""
     return [f"{entry.get('date')} | {entry.get('set')} | {entry.get('text')} ({entry.get('key')}, {entry.get('action')})"
             for entry in read_done(data_dir, days)]
 

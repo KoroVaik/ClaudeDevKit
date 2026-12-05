@@ -52,7 +52,7 @@ of a talk.
 A lead that saved its notes at a third of its context is stopped and resumed with an empty context in the same
 session (no phone push), when it is quiet as for a release restart, or 30 seconds after its warning in a talk, or
 after your «перезапускай». If that resume fails, a fresh session of the same name loads the notes (one push). A
-failed move, or one that hangs and is cut after 10 minutes, is shown in Pult and pushed to your phone; the old
+failed move, or one that hangs and is cut after 10 minutes, is shown in PC Service and pushed to your phone; the old
 lead comes back.
 Why: owner «так», 2026-11-23, to moving a long session at a third instead of half: «менше витрат на довгі сесії».
 
@@ -82,7 +82,7 @@ the coupling; the cost is only that both plugins are released together. His real
 sessions) came from how dev-kit started them and was fixed there ([Hand work to the project lead](hand-work-to-the-project-lead.md), «Roles»).
 
 ## Acceptance criteria
-- Windows starts: each project's lead and the Pult server are running without you starting them.
+- Windows starts: each project's lead and the PC Service server are running without you starting them.
 - A lead is killed: after about two checks it is back.
 - dev-kit gets a routine update: the leads keep running on the old version that day and restart once on a later day.
 - dev-kit gets a critical update: a quiet lead restarts the same day; a lead in a talk writes the 30-second warning first.

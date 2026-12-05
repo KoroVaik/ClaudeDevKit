@@ -1,4 +1,4 @@
-"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1) wakes Pult and the project leads by a cross-session message
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1) wakes PC Service and the project leads by a cross-session message
 only when something needs them (the wakes in its header). Runs a copy of the pult and dev-kit scripts in a temp folder
 with a fake `claude` on PATH (the session list), a fake one-shot sender (-WakeExe: records its stdin and arguments,
 prints a json result and, when told to, writes the event id into the target's transcript as a delivered message; a
@@ -28,6 +28,7 @@ LEAD = "L: Lead"
 LEAD_SID = "11111111-aaaa-bbbb-cccc-000000000001"
 TASK = "22222222-aaaa-bbbb-cccc-000000000002"
 PULT_SID = "33333333-aaaa-bbbb-cccc-000000000003"
+HUB = "PC Service"  # the hub session's name (servers.psd1) and the watcher's target key for it
 SERVER = "Srv-wake-test-7f3a"  # a server row no real process matches
 OLD_TIME = 946684800  # 2000-01-01: every plugin.json is older than the "lead" process
 STALE_KEY = "2026-11-20T09:00:00.000Z"
@@ -108,7 +109,7 @@ Write-Output "Resumed lead: $($Name -join ',')"
 '''
 
 
-@unittest.skipUnless(os.name == "nt" and POWERSHELL, "the Pult watcher runs on Windows PowerShell")
+@unittest.skipUnless(os.name == "nt" and POWERSHELL, "the Watcher runs on Windows PowerShell")
 class WatchServersWakeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -159,7 +160,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.config(lead=True)
         self.agents(lead="idle", task="busy")
         self.lead_record("0.1.78")
-        self.wake_state(PultNote=True)
+        self.wake_state(ServiceNote=True)
 
     # ---- the environment ----
 
@@ -184,7 +185,7 @@ class WatchServersWakeTest(unittest.TestCase):
                  {"pid": 999998, "kind": "background", "name": "C: task", "sessionId": TASK, "id": TASK[:8],
                   "state": "working" if task == "busy" else "idle", "status": task}]
         if pult:
-            items.append({"pid": 999997, "kind": "interactive", "name": "Pult", "sessionId": PULT_SID,
+            items.append({"pid": 999997, "kind": "interactive", "name": HUB, "sessionId": PULT_SID,
                           "id": PULT_SID[:8], "status": "idle"})
         if hub_name:  # the hub's Remote Control session: a system name, cwd = the home folder
             items.append({"pid": 999997, "kind": "interactive", "name": hub_name, "sessionId": PULT_SID,
@@ -213,7 +214,7 @@ class WatchServersWakeTest(unittest.TestCase):
 
     def wake_plan(self, deliver):
         (self.bin / "wake-plan.json").write_text(json.dumps(
-            {"deliver": deliver, "transcripts": {LEAD: str(self.lead_transcript), "Pult": str(self.pult_transcript)}}),
+            {"deliver": deliver, "transcripts": {LEAD: str(self.lead_transcript), HUB: str(self.pult_transcript)}}),
             encoding="utf-8")
 
     def age_transcript(self, minutes):
@@ -245,7 +246,7 @@ class WatchServersWakeTest(unittest.TestCase):
         """Forget what the sender recorded and the watcher's wake files (a new case of one test)."""
         for f in (self.bin / "wakes.jsonl", self.pult / "wake-pending.json"):
             f.unlink(missing_ok=True)
-        self.wake_state(PultNote=True)
+        self.wake_state(ServiceNote=True)
 
     def wakes(self):
         f = self.bin / "wakes.jsonl"
@@ -336,7 +337,7 @@ class WatchServersWakeTest(unittest.TestCase):
         (job / "state.json").write_text(json.dumps({"sessionId": LEAD_SID, "resumeSessionId": new.stem,
                                                     "linkScanPath": str(new), "name": LEAD}), encoding="utf-8")
         (self.bin / "wake-plan.json").write_text(json.dumps(
-            {"deliver": True, "transcripts": {LEAD: str(new), "Pult": str(self.pult_transcript)}}), encoding="utf-8")
+            {"deliver": True, "transcripts": {LEAD: str(new), HUB: str(self.pult_transcript)}}), encoding="utf-8")
         (self.bin / "check.txt").write_text(STALE_LINE + "\n", encoding="utf-8")
         log = self.run_watch(2)
         self.assertTrue(any(line.startswith(f"WAKE-TAKEN {LEAD} ") for line in log), log)
@@ -344,12 +345,12 @@ class WatchServersWakeTest(unittest.TestCase):
 
     # protects: Flow
     def test_message_not_taken_is_sent_again_then_pushed_through_pult(self):
-        self.wake_plan(deliver=["Pult"])  # the lead takes nothing
+        self.wake_plan(deliver=[HUB])  # the lead takes nothing
         self.agents(pult=True)
         (self.bin / "check.txt").write_text(STALE_LINE + "\n", encoding="utf-8")
         log = self.run_watch(5, "-WakeConfirmSec", "0")
         wakes = self.wakes()
-        self.assertEqual([LEAD] * 3 + ["Pult"], [self.to(w) for w in wakes], log)
+        self.assertEqual([LEAD] * 3 + [HUB], [self.to(w) for w in wakes], log)
         self.assertEqual(["SendMessage"] * 4, [self.arg(w, "--tools") for w in wakes], "no one-shot push of its own")
         self.assertEqual(1, len({self.message(w).split("\n")[0] for w in wakes[:3]}), "a retry keeps the event id")
         self.assertEqual("default", self.arg(wakes[3], "--permission-mode"))
@@ -358,8 +359,8 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertTrue(push.startswith(f"{LEAD} не взяв повідомлення; stale: C: task | {TASK}"), push)
         self.assertTrue(any(line.startswith(f"WAKE-FALLBACK {LEAD} ") and "not taken after 3 sends" in line
                             for line in log), log)
-        self.assertTrue(any(re.match(r"WAKE-TAKEN phone \S+ via Pult \(", line) for line in log), log)
-        self.assertEqual([f"stale|{TASK}|{STALE_KEY}"], self.marks(), "marked once, after Pult took the push")
+        self.assertTrue(any(re.match(r"WAKE-TAKEN phone \S+ via PC Service \(", line) for line in log), log)
+        self.assertEqual([f"stale|{TASK}|{STALE_KEY}"], self.marks(), "marked once, after PC Service took the push")
 
     # protects: Flow
     def test_pult_down_its_giveup_is_pushed_through_a_live_lead_in_bypass(self):
@@ -368,7 +369,7 @@ class WatchServersWakeTest(unittest.TestCase):
         wakes = self.wakes()
         self.assertEqual([LEAD], [self.to(w) for w in wakes], log)
         self.assertEqual("bypassPermissions", self.arg(wakes[0], "--permission-mode"))
-        self.assertTrue(self.push(wakes[0]).startswith(f"Pult не піднявся - запусти його на комп'ютері; GIVEUP {SERVER} ("))
+        self.assertTrue(self.push(wakes[0]).startswith(f"PC Service не піднявся - запусти його на комп'ютері; GIVEUP {SERVER} ("))
         self.assertTrue(any(re.match(rf"WAKE-TAKEN phone \S+ via {LEAD} \(", line) for line in log), log)
 
     # protects: Rule
@@ -391,20 +392,36 @@ class WatchServersWakeTest(unittest.TestCase):
         wakes = self.wakes()
         self.assertEqual(2, len(wakes), log)
         self.assertEqual(["default"] * 2, [self.arg(w, "--permission-mode") for w in wakes])  # the hub holds a bypass sender's message
-        self.assertIn("brackets added: Pult\n", wakes[0]["stdin"])
+        self.assertIn("brackets added: PC Service\n", wakes[0]["stdin"])
         self.assertIn("watch-log.py) is retired", self.message(wakes[0]))
         giveup = self.message(wakes[1]).split("\n")
         self.assertTrue(giveup[1].startswith(f"GIVEUP {SERVER} ("), giveup)
         self.assertEqual('Act on these lines per your hub rules, section "Phone push".', giveup[2])
-        self.assertTrue(any(re.match(r"WAKE Pult \S+ cause=note kinds=note( \[[0-9a-f-]{36}\])?$", line) for line in log), log)
-        self.assertTrue(any(re.match(r"WAKE Pult \S+ cause=event kinds=GIVEUP( \[[0-9a-f-]{36}\])?$", line) for line in log), log)
-        self.assertEqual(2, len([line for line in log if line.startswith("WAKE-TAKEN Pult ")]), log)
-        self.assertTrue(json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))["PultNote"])
+        self.assertTrue(any(re.match(r"WAKE PC Service \S+ cause=note kinds=note( \[[0-9a-f-]{36}\])?$", line) for line in log), log)
+        self.assertTrue(any(re.match(r"WAKE PC Service \S+ cause=event kinds=GIVEUP( \[[0-9a-f-]{36}\])?$", line) for line in log), log)
+        self.assertEqual(2, len([line for line in log if line.startswith("WAKE-TAKEN PC Service ")]), log)
+        self.assertTrue(json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))["ServiceNote"])
+
+    # protects: Edge - a watcher from before the session was renamed PC Service left PultNote and the LastWake key
+    # 'Pult' in wake-state.json: read once and saved under the new names, so the one-time note is not sent again.
+    def test_old_pult_wake_state_keys_are_read_once_and_moved(self):
+        self.config(lead=False, server=True)
+        self.agents(pult=True)
+        self.wake_state(PultNote=True, LastWake={"Pult": 1.0})
+        log = self.run_watch(3, "-MaxHeals", "0")
+        wakes = self.wakes()
+        self.assertEqual(1, len(wakes), log)
+        self.assertTrue(self.message(wakes[0]).split("\n")[1].startswith(f"GIVEUP {SERVER} ("), "the note is not sent again")
+        state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
+        self.assertTrue(state["ServiceNote"])
+        self.assertNotIn("PultNote", state)
+        self.assertIn(HUB, state["LastWake"])
+        self.assertNotIn("Pult", state["LastWake"])
 
     # protects: Bug
     def test_pult_hub_listed_with_a_system_name_gets_the_giveup_under_that_name(self):
-        # The hub's session shows as "<user>-e9" in the session list, never "Pult": it is still live, the message is
-        # addressed by the system name and no "Pult did not come up" phone push goes out.
+        # The hub's session shows as "<user>-e9" in the session list, never "PC Service": it is still live, the message is
+        # addressed by the system name and no "PC Service did not come up" phone push goes out.
         system_name = "user-e9"
         self.config(lead=False, server=True)
         self.agents(hub_name=system_name)
@@ -416,8 +433,8 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual([system_name], [self.to(w) for w in wakes], log)
         giveup = self.message(wakes[0]).split("\n")
         self.assertTrue(giveup[1].startswith(f"GIVEUP {SERVER} ("), giveup)
-        self.assertTrue(any(re.match(r"WAKE Pult \S+ cause=event kinds=GIVEUP( \[[0-9a-f-]{36}\])?$", line) for line in log), log)
-        self.assertTrue(any(line.startswith("WAKE-TAKEN Pult ") for line in log), log)
+        self.assertTrue(any(re.match(r"WAKE PC Service \S+ cause=event kinds=GIVEUP( \[[0-9a-f-]{36}\])?$", line) for line in log), log)
+        self.assertTrue(any(line.startswith("WAKE-TAKEN PC Service ") for line in log), log)
         self.assertFalse([line for line in log if "FALLBACK" in line or "phone" in line], log)
         self.assertEqual([], json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8")))
 
@@ -485,7 +502,7 @@ class WatchServersWakeTest(unittest.TestCase):
         when = time.time() - minutes * 60
         os.utime(self.task_transcript, (when, when))
         (self.bin / "wake-plan.json").write_text(json.dumps({"deliver": True, "transcripts": {
-            LEAD: str(self.lead_transcript), "Pult": str(self.pult_transcript), "C: task": str(self.task_transcript)}}),
+            LEAD: str(self.lead_transcript), HUB: str(self.pult_transcript), "C: task": str(self.task_transcript)}}),
             encoding="utf-8")
 
     def move_asked(self, log):
@@ -538,7 +555,7 @@ class WatchServersWakeTest(unittest.TestCase):
     def asked_before(self, key, asked_ago_min, written_after_min):
         """wake-state.json: `key` was asked `asked_ago_min` minutes ago and no wake has been sent since; returns the minutes
         since the transcript was written, `written_after_min` minutes after that ask."""
-        self.wake_state(PultNote=True, MoveAsked={key: time.time() - asked_ago_min * 60})
+        self.wake_state(ServiceNote=True, MoveAsked={key: time.time() - asked_ago_min * 60})
         return asked_ago_min - written_after_min
 
     # protects: Bug
@@ -634,7 +651,7 @@ class WatchServersWakeTest(unittest.TestCase):
                                           ("grew 50k", 120000, 170000, True)):
             with self.subTest(case):
                 self.reset_wakes()
-                self.wake_state(PultNote=True, MoveBase={} if base is None else {LEAD_SID: base})
+                self.wake_state(ServiceNote=True, MoveBase={} if base is None else {LEAD_SID: base})
                 self.agents(lead="idle", task="idle")
                 self.registry_task()
                 self.sizes(LEAD_SID, tokens)
@@ -674,10 +691,10 @@ class WatchServersWakeTest(unittest.TestCase):
         log = self.run_watch(2)  # a new watcher run (as after WATCH-RESTART) pushes no second time; the log holds both
         pushes = [w for w in self.wakes() if self.push(w) is not None]
         self.assertEqual(1, len(pushes), "the sessions that pass in one round share one push")
-        self.assertEqual(LEAD, self.to(pushes[0]), "a live lead relays the push before Pult")
-        self.assertEqual(f"{LEAD}: 750 тис., Pult: 900 тис. токенів - перенеси ці розмови в нові сесії",
+        self.assertEqual(LEAD, self.to(pushes[0]), "a live lead relays the push before PC Service")
+        self.assertEqual(f"{LEAD}: 750 тис., PC Service: 900 тис. токенів - перенеси ці розмови в нові сесії",
                          self.push(pushes[0]))
-        self.assertEqual([f"PUSH-SIZE {LEAD} {LEAD_SID} 750000", f"PUSH-SIZE Pult {PULT_SID} 900000"],
+        self.assertEqual([f"PUSH-SIZE {LEAD} {LEAD_SID} 750000", f"PUSH-SIZE PC Service {PULT_SID} 900000"],
                          [line for line in log if line.startswith("PUSH-SIZE")])
         self.assertIn(f"SIZE {LEAD} {LEAD_SID} 750000 owner=1 peer=2 notify=0 units=12.5", log)
         self.assertIn(f"SIZE C: task {TASK} 600000 owner=0 peer=0 notify=1 units=3", log)
@@ -686,17 +703,17 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual([True, False, False, True, False], ["--wakes" in c for c in wakes_args],
                          "the SIZE lines every 10 minutes, and at the start of a run")
 
-    # protects: Rule (plans/pult-names.md, "Owner's approval", point 1: Pult relays only when a lead cannot)
+    # protects: Rule (plans/pult-names.md, "Owner's approval", point 1: PC Service relays only when a lead cannot)
     def test_push_goes_to_pult_after_the_lead_send_failed(self):
         (self.bin / "size.txt").write_text(f"{LEAD_SID} | 750000 | 1000000 | claude-opus-4-7\n", encoding="utf-8")
         self.agents(pult=True)
         (self.bin / "wake-plan.json").write_text(json.dumps(
-            {"deliver": True, "fail": [LEAD], "transcripts": {LEAD: str(self.lead_transcript), "Pult": str(self.pult_transcript)}}),
+            {"deliver": True, "fail": [LEAD], "transcripts": {LEAD: str(self.lead_transcript), HUB: str(self.pult_transcript)}}),
             encoding="utf-8")
         log = self.run_watch(3, "-WakeConfirmSec", "0")
         pushes = [w for w in self.wakes() if self.push(w) is not None]
-        self.assertEqual([LEAD, "Pult"], [self.to(w) for w in pushes][:2], log)
-        self.assertTrue(any(re.match(r"WAKE-TAKEN phone \S+ via Pult \(", line) for line in log), log)
+        self.assertEqual([LEAD, HUB], [self.to(w) for w in pushes][:2], log)
+        self.assertTrue(any(re.match(r"WAKE-TAKEN phone \S+ via PC Service \(", line) for line in log), log)
 
     def usage_log(self, rows):
         """rows: (hours ago, weekly per cent); the window resets in 3 days."""
@@ -983,7 +1000,7 @@ class WatchServersWakeTest(unittest.TestCase):
     def test_no_late_notice_past_the_reset_and_old_keys_drop(self):
         self.stub_notices()
         past, old = int(time.time()) - 60, int(time.time()) - 9 * 24 * 3600
-        self.wake_state(PultNote=True, LimitLast={f"week|{past}": {"T": 90, "Text": "LIMITTEXT stale"},
+        self.wake_state(ServiceNote=True, LimitLast={f"week|{past}": {"T": 90, "Text": "LIMITTEXT stale"},
                                                   f"five|{old}": {"T": 90, "Text": "LIMITTEXT old"}},
                         LimitBack={f"week|{old}": {"Text": "LIMITTEXT old back", "To": ["L: Gone"]}})
         log = self.run_watch(2)
@@ -1013,7 +1030,7 @@ class WatchServersWakeTest(unittest.TestCase):
     def test_limit_notice_key_more_than_8_days_old_is_dropped(self):
         self.stub_notices()
         old, fresh = int(time.time()) - 9 * 24 * 3600, int(time.time()) + 3600
-        self.wake_state(PultNote=True, LimitNotified={f"week|{old}": [LEAD], f"five|{fresh}": [LEAD]})
+        self.wake_state(ServiceNote=True, LimitNotified={f"week|{old}": [LEAD], f"five|{fresh}": [LEAD]})
         self.run_watch(1)
         kept = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))["LimitNotified"]
         self.assertEqual({f"five|{fresh}": [LEAD]}, kept)

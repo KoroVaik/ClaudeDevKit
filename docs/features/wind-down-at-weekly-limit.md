@@ -46,12 +46,12 @@ leads themselves stay up for the owner's urgent requests. Below 98%, or with 6 h
 the default above holds. Not checked: whether 2% of the weekly limit is enough for an urgent request.
 
 ### After the reset
-Accepted product rule (owner «так», 2026-11-24): after the limit resets, Pult tells each lead the limit is
-back, and the lead itself wakes the sessions it paused. (Today Pult's watcher wakes only sessions cut by
+Accepted product rule (owner «так», 2026-11-24): after the limit resets, PC Service tells each lead the limit is
+back, and the lead itself wakes the sessions it paused. (Today PC Service's watcher wakes only sessions cut by
 the limit itself; a session paused on purpose stays asleep.)
 
-### Pult does not miss a limit stop
-Accepted product rule (owner «так», 2026-11-25): Pult's watcher must see a session cut by the limit even
+### PC Service does not miss a limit stop
+Accepted product rule (owner «так», 2026-11-25): PC Service's watcher must see a session cut by the limit even
 when reports of its cut helpers arrive after the limit notice. (On 2026-11-24 the Zhratva core session
 slept about a day after a 5-hour stop the watcher did not see.)
 
@@ -78,7 +78,7 @@ the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that 
 - Below 98%, or with 6 hours or less to the reset, a lead lets its sessions run to the limit unless it sees helpers running or a large change half done; then
   it stops that session at a safe point with its resume steps written and its work saved, and wakes it after
   the reset.
-- A session cut by the limit whose helpers report after the limit notice is still seen as stopped by Pult and
+- A session cut by the limit whose helpers report after the limit notice is still seen as stopped by PC Service and
   woken after the reset.
 - The owner's phone gets no weekly limit forecast push.
 

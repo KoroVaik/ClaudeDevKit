@@ -47,7 +47,7 @@ def call(method, bridge, token, body=None):
     req = urllib.request.Request(f"{API}/v1/code/sessions/{bridge}", method=method,
                                  data=None if body is None else json.dumps(body).encode("utf-8"), headers={
         "Authorization": "Bearer " + token, "anthropic-version": "2023-06-01", "Content-Type": "application/json",
-        "anthropic-beta": "ccr-byoc-2025-07-29,oauth-2025-04-20", "User-Agent": "claude-cli (pult)"})
+        "anthropic-beta": "ccr-byoc-2025-07-29,oauth-2025-04-20", "User-Agent": "claude-cli (pc-kit)"})
     with urllib.request.urlopen(req, timeout=15) as r:
         return json.loads(r.read() or b"{}")
 

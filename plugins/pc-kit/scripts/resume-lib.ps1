@@ -29,6 +29,16 @@ function Test-AnyLeadEntryName([string]$EntryName, [string[]]$LeadNames) {
     return $false
 }
 
+# True when one of the server command lines $CommandLines carries exactly `--name <Name>`: the name bare, or in single
+# or double quotes (start-servers.ps1 writes --name '<name>'; Windows PowerShell passes a name with a space to
+# claude.exe in double quotes). Case-sensitive and whole: a command line that merely contains the text does not count.
+function Test-ServerNameRunning([string[]]$CommandLines, [string]$Name) {
+    $n = [regex]::Escape($Name)
+    $re = "(?:^|\s)--name\s+(?:'$n'|`"$n`"|$n)(?=\s|$)"
+    foreach ($c in @($CommandLines)) { if ([string]$c -cmatch $re) { return $true } }
+    return $false
+}
+
 # Full sessionId of the newest background session with this exact name and folder, or $null.
 # Works for stopped and finished sessions: `claude --bg --resume <sessionId>` wakes it under the same id
 # (plugins/dev-kit/claude-facts.md, "`claude --bg --resume <id>` with any other flag starts a copy"). After a /clear
@@ -293,7 +303,7 @@ function Set-LeadRespawnModel([string]$SessionName, [string]$SessionId, [string]
 }
 
 # The command the hub runs itself on the owner's yes, once it has written .claude/hard-bans.json in the
-# project's main checkout; the dev-kit folder is the one next to this plugin (as in the other Pult scripts).
+# project's main checkout; the dev-kit folder is the one next to this plugin (as in the other pc-kit scripts).
 function Get-AddBansCommand([string]$ProjectPath) {
     $bin = ([IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\dev-kit\bin\dev-kit-bans')) -replace '\\', '/')
     return "python `"$bin`" add-approved `"$($ProjectPath -replace '\\', '/')`""

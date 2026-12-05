@@ -1,5 +1,5 @@
 ﻿# Watches the servers from servers.psd1 and writes every change to ~\.claude\pc-kit\logs\servers.log
-# (the health log the Pult hub reads): STATE (first look), DOWN (with what is known about why), UP.
+# (the health log PC Service reads): STATE (first look), DOWN (with what is known about why), UP.
 # It fixes four mechanical problems itself:
 # - A lead or server of the list that is down for two rounds in a row is brought back by
 #   start-servers.ps1 -Only <name> (the same resume as at logon): HEAL. At most $MaxHeals tries per
@@ -21,7 +21,7 @@
 #   Other sessions it touches only as the next item says; never an owner session.
 #   A lead whose project has no hard-ban lines on main is never started (start-servers.ps1 prints NO-BANS): no
 #   HEAL try is counted, no HEAL-FAILED or GIVEUP; the watcher logs NO-BANS <name> (<reason>) once and sends it to
-#   Pult (the hub prepares .claude/hard-bans.json on the owner's yes; then runs `dev-kit-bans add-approved`), looks again every $NoBansRetryMin minutes, and starts the
+#   PC Service (the hub prepares .claude/hard-bans.json on the owner's yes; then runs `dev-kit-bans add-approved`), looks again every $NoBansRetryMin minutes, and starts the
 #   lead once the bans are on main. A version restart of a running lead (restart-leads.ps1) is skipped the same
 #   way and the lead keeps running.
 # - A task session that a project lead registered as active (<DevKitStateDir>\<repo>-<hash>\sessions.json,
@@ -122,7 +122,7 @@
 #   HEAL above). The hold file and a running full start pause it,
 #   as for HEAL (staleSince is still recorded).
 # - Wakes: no Claude session keeps a watcher of its own (plugins/dev-kit/claude-facts.md, "The host kills a
-#   background Bash run after 2 hours"); this watcher wakes Pult and the leads by a cross-session message only when
+#   background Bash run after 2 hours"); this watcher wakes PC Service and the leads by a cross-session message only when
 #   something needs them. A pass after the heal work each round (not with -Once):
 #   - Lead events: for each lead of the list with a Path that is live and whose process started on dev-kit
 #     $WakeMinDevKit or later (lead-versions.json; "older" counts as below), `sessions.py --project <Path> check`
@@ -131,10 +131,10 @@
 #     it, `<kind>: <name> | <id> | <detail>`, or `restart requested: <V>` (`<V> clean` for a clean request), or
 #     `handoff requested: <file>`) with a
 #     `sessions.py mark` call run after delivery. A lead below that version keeps its own watcher and is skipped.
-#   - Pult events: each GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED line also goes to Pult (the session list entry
-#     named exactly Pult, kind interactive). Once ever (wake-state.json), when Pult is live, it is told that its
+#   - PC Service events: each GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED line also goes to PC Service (the session list entry
+#     named exactly PC Service, kind interactive). Once ever (wake-state.json), when PC Service is live, it is told that its
 #     log watcher (watch-log.py) is retired and must not be armed again.
-#   - Move ask (docs/features/catch-wasted-work.md): every live session the watcher knows, except Pult (a
+#   - Move ask (docs/features/catch-wasted-work.md): every live session the watcher knows, except PC Service (a
 #     Remote Control server session, not a `--bg` job), is asked to move to a fresh context when it has been idle
 #     $MoveQuietMin (50) minutes, before its one-hour prompt cache expires. Targets: (a) a lead (version as above) that is
 #     live and idle, also while a task session of its registry works, and (b) a live registry session (an active record that is not a lead and not
@@ -156,11 +156,11 @@
 #     for a refusal). Logged: MOVE-ASKED <name> <short id> idle <N> min, then WAKE ... cause=move kinds=move and the
 #     usual WAKE-SENT / WAKE-TAKEN. A session whose name more than one live session has is not asked (a message names
 #     the session): MOVE-SKIPPED <name> <id> once. An ask not taken after $WakeMaxTries sends is dropped, never pushed to
-#     the phone (as the Pult note). A lead answers with `handoff save --go` and the lead move below runs unchanged. TIMING: the
+#     the phone (as the PC Service note). A lead answers with `handoff save --go` and the lead move below runs unchanged. TIMING: the
 #     round is 60 s plus its work, so the ask goes out at 50-51 minutes idle and the session's handoff turn must start
 #     before the cache expires at about 60; lower $MoveQuietMin if real moves do not start their handoff turn before
 #     60 minutes (not measured yet).
-#   - Size: each round one `sessions.py size` call for the live leads, live task sessions and Pult. A session at
+#   - Size: each round one `sessions.py size` call for the live leads, live task sessions and PC Service. A session at
 #     $SizePushShare of its window or more gets one phone push (once per session id, wake-state.json):
 #     PUSH-SIZE; all the sessions that pass it in one round share one push. Every $SizeLogMin minutes the call takes `--wakes <StateDir>\size-state.json` and each session
 #     is logged: SIZE <name> <session id> <tokens> owner=N peer=N notify=N units=U.
@@ -226,18 +226,18 @@
 #   phone message) when it is known, and with nothing when it is not (the HANDOFF-ASKED and HANDOFF-WAIT lines below the same). Not
 #   seen within $WakeConfirmSec s: sent again, at most $WakeMaxTries times; a target not live sends nothing.
 #   After that, or after $WakeDownSec s not live: WAKE-FALLBACK, and the event lines go to the phone (a lead's:
-#   «<lead> не взяв повідомлення» or «<lead> не на зв'язку»; Pult's: «Pult не піднявся - запусти його на
+#   «<lead> не взяв повідомлення» or «<lead> не на зв'язку»; PC Service's: «PC Service не піднявся - запусти його на
 #   комп'ютері»; and the events; under 200 characters). A phone push is never a one-shot's own PushNotification:
 #   a fresh session's push is refused (plugins/dev-kit/claude-facts.md, "A push from a fresh session is
 #   refused"). So it is a message (`[EVT-<id>] Watcher: phone push
 #   request.`, then the instruction to call PushNotification once with the next line and write nothing else,
 #   then the text) to a relay: a live lead (an idle one first, any version, its MODE line for the mode, not one
-#   marked ready), Pult only when no such lead is live or a lead's send of this item failed (the item keeps that
-#   lead as RelayFailed: the next try goes to Pult, else to another lead); never the session that did not take the
+#   marked ready), PC Service only when no such lead is live or a lead's send of this item failed (the item keeps that
+#   lead as RelayFailed: the next try goes to PC Service, else to another lead); never the session that did not take the
 #   original message (plans/pult-names.md, "Owner's approval", point 1). Logged: WAKE-SENT / WAKE-FAILED phone <id> via <relay>, WAKE-TAKEN phone
 #   <id> via <relay> (delivery as above; then the marks run). No relay live: WAKE-FALLBACK-NONE, tried again
 #   after $PhoneRetrySec s. Not taken: sent again after $WakeConfirmSec s, after $WakeMaxTries sends every
-#   $PhoneRetrySec s (a size push too); events are never dropped. A move ask, a mail message or the Pult note that is
+#   $PhoneRetrySec s (a size push too); events are never dropped. A move ask, a mail message or the PC Service note that is
 #   not taken is dropped (WAKE-FAILED).
 # - A lead whose context is a third full saves a handoff file and a marker (`sessions.py handoff save --file <name.md>
 #   [--go]`, handoff.json next to its registry; the project-lead skill's "Restart the Lead"). A pass after its version check
@@ -270,10 +270,10 @@
 #   its pending messages dropped, sent but not seen ones too (Remove-RequestLines; the `restart requested` lines too), then HANDOFF-CLEAR <name> <session id before the move> <file> (moved; the
 #   size push mark of that id is dropped, the list shows a new id from now on) or HANDOFF <name> <old session id> <file>
 #   (fresh). Lookups by the list's sessionId (transcripts, size, quiet, limits) follow the new id through the job state.
-#   `NO-BANS <name> `: Register-NoBans. Any other output: Write-Critical HANDOFF-FAILED <name>: <output> (Pult gets it);
+#   `NO-BANS <name> `: Register-NoBans. Any other output: Write-Critical HANDOFF-FAILED <name>: <output> (PC Service gets it);
 #   a stop that did not finish in time: HANDOFF-FAILED <name>: still running after the stop. A start-servers.ps1 run
 #   still going after $HandoffMoveWaitSec s (a hung /clear, resume or fresh start) is stopped with its child processes
-#   (Invoke-Bounded) and logged by Write-Critical as HANDOFF-TIMEOUT <name> (Pult gets it); it is a failed move.
+#   (Invoke-Bounded) and logged by Write-Critical as HANDOFF-TIMEOUT <name> (PC Service gets it); it is a failed move.
 #   A timed-out or failed run (not NO-BANS) may have been cut after its /clear, with the lead live in an empty
 #   context: it gets one recovery (Invoke-HandoffRecover): every live entry of the lead is stopped and waited for,
 #   then `start-servers.ps1 -Only <name> -Handoff <file>` (no session id: a fresh lead with the handoff prompt, same
@@ -301,7 +301,7 @@
 #   step failing (no job state, the resume failed, its turn did not end, the stop after it did not finish): MOVE-FALLBACK
 #   <name> <reason>, the job is stopped and resumed with the load prompt only, so its old context stays and nothing is lost.
 #   The first stop not finishing, the load resume failing or the job not coming back: Write-Critical MOVE-FAILED <name>:
-#   <why> (Pult gets it) and, once per marker, the Lead of the session's project (the servers.psd1 lead whose registry
+#   <why> (PC Service gets it) and, once per marker, the Lead of the session's project (the servers.psd1 lead whose registry
 #   folder is the session's) gets the event line `move failed: <session name> | <handoff file>` like its other event
 #   lines (Write-MoveFailed), so it starts a fresh session from that handoff; the marker stays and is not tried again for that marker until the watcher restarts (in memory,
 #   key registry id and file). A lead's move needs no change: it answers the move ask with `handoff save --go`.
@@ -336,7 +336,7 @@
 #   one-try-per-version marks of leads (a failed lead restart is tried once more), the usage-limit marks (LIMIT
 #   is logged again) and the "seen" lists (STATE lines again, as at any start). The wake files stay on disk and
 #   the new copy goes on with them: wake-pending.json (undelivered messages and their marks), wake-state.json
-#   (the Pult note, the size pushes, the last send per target), size-state.json (the `size --wakes` offsets) and
+#   (the PC Service note, the size pushes, the last send per target), size-state.json (the `size --wakes` offsets) and
 #   limit-notices.json (the limit notices already sent);
 #   only the time of the last SIZE lines is lost (they are logged again at once).
 # start-servers.ps1 starts it at logon in a hidden window. -Once: one check, then exit; -Rounds N:
@@ -408,9 +408,9 @@ if (-not $ClaudeExe) { $ClaudeExe = 'claude' }
 $WakeMinDevKit = '0.1.78'  # a lead that started on this dev-kit or later keeps no session watcher: it is woken by message
 $NoBansRetryMin = 10       # a lead blocked by missing hard bans is looked at again after this
 $WakeMode = 'bypassPermissions' # the one permission mode of every session of the plugin (the sender's too)
-# The Pult hub's own session runs in auto mode, whatever the server's --permission-mode, and holds (never takes) a
+# PC Service's own session runs in auto mode, whatever the server's --permission-mode, and holds (never takes) a
 # message from a bypassPermissions sender; one from a default-mode sender it takes (seen 2026-11-23, plugins/dev-kit/claude-facts.md).
-$PultWakeMode = 'default'
+$ServiceWakeMode = 'default'
 $WakeMaxTries = 3         # sends of one message before the phone fallback
 $TalkHoldKinds = @('finished', 'limited', 'fill', 'limitnote', 'retrodue')  # event kinds held while the owner talks with the lead
 $WakeWaitSec = 60          # a one-shot sender still running after this is stopped
@@ -559,16 +559,16 @@ function Invoke-RecordsImport {
     $warnedOnce.Remove('records import')
 }
 
-# Logs a critical line (GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED); the wake pass of the round sends it to Pult.
+# Logs a critical line (GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED); the wake pass of the round sends it to PC Service.
 function Write-Critical([string]$Msg) {
     Write-Log $Msg
-    [void]$pultEvents.Add($Msg)
+    [void]$serviceEvents.Add($Msg)
 }
 
 # A lead blocked because its project has no hard-ban lines on main (start-servers.ps1 and restart-leads.ps1 print
 # `NO-BANS <name> (<reason>)`): not an error and not a HEAL failure. No start or restart of it is tried for
 # $NoBansRetryMin minutes (then the gate runs again, so bans added meanwhile let it start). The owner is told once
-# (Write-Critical: log line and a message to Pult), until the lead is started or restarted again.
+# (Write-Critical: log line and a message to PC Service), until the lead is started or restarted again.
 function Register-NoBans([string]$Name, [string]$Said) {
     $reason = if ($Said -cmatch ('NO-BANS ' + [regex]::Escape($Name) + ' \(([^)]*)\)')) { $Matches[1] } else { 'no hard-ban lines on the trunk branch' }
     $noBansUntil[$Name] = (Get-Date).AddMinutes($NoBansRetryMin)
@@ -1396,6 +1396,9 @@ function ConvertTo-WakeItem($o) {
     $h.Marks = @(@($o.Marks) | Where-Object { $null -ne $_ } |
         ForEach-Object { @{ Project = [string]$_.Project; Kind = [string]$_.Kind; Id = [string]$_.Id; Key = [string]$_.Key; Tool = [string]$_.Tool } })
     $h.Tries = [int]$o.Tries
+    # An item saved before the session was renamed PC Service (old form, remove after 2026-12-19).
+    foreach ($k in 'Target', 'From', 'Relay', 'RelayFailed') { if ($h[$k] -ceq 'Pult') { $h[$k] = 'PC Service' } }
+    if ($h.Kind -ceq 'pult') { $h.Kind = 'service' }
     return $h
 }
 
@@ -1415,9 +1418,9 @@ function Save-WakeState {
     try { Write-WakeStateRecords } catch { }
 }
 
-# wake-state.json as one flat table for the live records: "<map>|<key>" -> the value as compact json (PultNote: "PultNote|Pult").
+# wake-state.json as one flat table for the live records: "<map>|<key>" -> the value as compact json (ServiceNote: "ServiceNote|PC Service").
 function Get-WakeFlat {
-    $flat = @{ 'PultNote|Pult' = (ConvertTo-Json -InputObject ([bool]$wakeState.PultNote) -Compress) }
+    $flat = @{ 'ServiceNote|PC Service' = (ConvertTo-Json -InputObject ([bool]$wakeState.ServiceNote) -Compress) }
     foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase') {
         foreach ($k in @($wakeState[$map].Keys)) { $flat["$map|$k"] = (ConvertTo-Json -InputObject $wakeState[$map][$k] -Compress) }
     }
@@ -1468,7 +1471,7 @@ function Add-PendingItem($Item) {
     Write-PendingRecord 'add' $Item ([string]$Item.Cause)
 }
 
-# Queues one event line for a target (a lead or Pult): merged into its message that is not sent yet while that
+# Queues one event line for a target (a lead or PC Service): merged into its message that is not sent yet while that
 # stays within about 1500 characters. $Key: an event already queued with it is not queued again (sessions.py
 # check prints an event each round until it is marked). $Mark: the sessions.py mark to run after delivery.
 function Add-WakeLine([string]$Target, [string]$Kind, [string]$Line, [string]$EventKind, [string]$Key, $Mark) {
@@ -1541,7 +1544,7 @@ function Test-WakeTaken($Item) {
 function Send-WakeItem($Item, $T) {
     if (-not $Item.Tries) { Write-Log "WAKE $($Item.Target) $($Item.Id) cause=$($Item.Cause) kinds=$($Item.Kinds -join ',')$(Get-IdSuffix $T.SessionId)" }
     else { Write-Decision $Item.Target 'resend' 'not_in_transcript' ([string]$Item.SessionId) -MemoKey "$($Item.Target)|resend|$($Item.Id)|$($Item.Tries)" -Extra @{ evt = $Item.Id; tries = $Item.Tries } }
-    $Item.Mode = $(if ($Item.Target -ceq 'Pult') { $PultWakeMode } else { $WakeMode })
+    $Item.Mode = $(if ($Item.Target -ceq 'PC Service') { $ServiceWakeMode } else { $WakeMode })
     $Item.SessionId = $T.SessionId
     $Item.Tries++
     $Item.Sent = Get-Now
@@ -1549,21 +1552,21 @@ function Send-WakeItem($Item, $T) {
     $script:wakeDirty = $true
     $wakeState.LastWake[$Item.Target] = $Item.Sent
     Save-WakeState
-    $r = Send-Wake $T.Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the session name: for the hub its system name, not 'Pult'
+    $r = Send-Wake $T.Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the session name: for the hub its system name, not 'PC Service'
     if (-not $r.Ok) { Write-Log "WAKE-FAILED $($Item.Target) $($Item.Id) $($r.Reason)$(Get-IdSuffix $Item.SessionId)"; return }
     Write-Log "WAKE-SENT $($Item.Target) $($Item.Id) (try $($Item.Tries), mode $($Item.Mode))$(Get-IdSuffix $Item.SessionId)"
     $null = Test-WakeTaken $Item  # usually already in the transcript; else looked for in the next rounds
 }
 
 # The session that pushes a phone item: a live lead (an idle one first, any version, not one whose `restart status`
-# says ready), Pult only when no such lead is live or a lead's send of this item failed ($Item.RelayFailed, set by
-# Send-PhoneItem: then Pult first, the failed lead last); never the session that did not take the original message.
+# says ready), PC Service only when no such lead is live or a lead's send of this item failed ($Item.RelayFailed, set by
+# Send-PhoneItem: then PC Service first, the failed lead last); never the session that did not take the original message.
 # $null: none.
 function Get-PushRelay($Item, $Targets) {
-    $pult = $Targets['Pult']
-    $pultOk = $pult -and $pult.Live -and $Item.From -cne 'Pult'
+    $service = $Targets['PC Service']
+    $serviceOk = $service -and $service.Live -and $Item.From -cne 'PC Service'
     $failed = [string]$Item.RelayFailed
-    if ($pultOk -and $failed -and $failed -cne 'Pult') { return 'Pult' }
+    if ($serviceOk -and $failed -and $failed -cne 'PC Service') { return 'PC Service' }
     $leads = @($servers | Where-Object { $_.Lead -and $_.Session -cne $Item.From } | ForEach-Object { $_.Session } |
         Where-Object { $Targets[$_] -and $Targets[$_].Live })
     $order = @($leads | Where-Object { $Targets[$_].Idle -and $_ -cne $failed }) + @($leads | Where-Object { -not $Targets[$_].Idle -and $_ -cne $failed }) +
@@ -1576,7 +1579,7 @@ function Get-PushRelay($Item, $Targets) {
         }
         return $name
     }
-    if ($pultOk) { return 'Pult' }
+    if ($serviceOk) { return 'PC Service' }
     return $null
 }
 
@@ -1592,7 +1595,7 @@ function Send-PhoneItem($Item, $Targets, $Handled) {
     }
     $relay = Get-PushRelay $Item $Targets
     if (-not $relay) {
-        Write-Log "WAKE-FALLBACK-NONE phone $($Item.Id) (no live lead or Pult to push it; next try in $PhoneRetrySec s)"
+        Write-Log "WAKE-FALLBACK-NONE phone $($Item.Id) (no live lead or PC Service to push it; next try in $PhoneRetrySec s)"
         Write-Decision 'phone' 'phone_send' 'no_relay' -MemoKey "phone|phone_send|$($Item.Id)" -Extra @{ evt = $Item.Id; tries = $Item.Tries }
         $Item.NextTry = (Get-Now) + $PhoneRetrySec
         $script:wakeDirty = $true
@@ -1605,7 +1608,7 @@ function Send-PhoneItem($Item, $Targets, $Handled) {
     $Handled[$relay] = $true
     if (-not $Item.Tries -and -not $Item.From) { Write-Log "WAKE phone $($Item.Id) cause=$($Item.Cause) kinds=$($Item.Kinds -join ',')$(Get-IdSuffix $Targets[$relay].SessionId)" }
     $Item.Relay = $relay
-    $Item.Mode = $(if ($relay -ceq 'Pult') { $PultWakeMode } else { $WakeMode })
+    $Item.Mode = $(if ($relay -ceq 'PC Service') { $ServiceWakeMode } else { $WakeMode })
     $Item.SessionId = $Targets[$relay].SessionId
     $Item.Tries++
     $Item.Sent = Get-Now
@@ -1613,7 +1616,7 @@ function Send-PhoneItem($Item, $Targets, $Handled) {
     $script:wakeDirty = $true
     $wakeState.LastWake[$relay] = $Item.Sent
     Save-WakeState
-    $r = Send-Wake $Targets[$relay].Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the relay's session name (the hub's system name for 'Pult')
+    $r = Send-Wake $Targets[$relay].Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the relay's session name (the hub's system name for 'PC Service')
     if (-not $r.Ok) {
         $Item.RelayFailed = $relay  # the next try goes to another relay (Get-PushRelay)
         Write-Log "WAKE-FAILED phone $($Item.Id) via $relay $($r.Reason)$(Get-IdSuffix $Item.SessionId)"; return
@@ -1636,7 +1639,7 @@ function Invoke-WakeFallback($Item, [string]$Why, $Targets, $Handled) {
         Remove-WakeItem $Item "not_taken: $Why"
         return
     }
-    $head = if ($Item.Kind -eq 'pult') { "Pult не піднявся - запусти його на комп'ютері" }
+    $head = if ($Item.Kind -eq 'service') { "PC Service не піднявся - запусти його на комп'ютері" }
         elseif ($Why -eq 'not live') { "$($Item.Target) не на зв'язку" } else { "$($Item.Target) не взяв повідомлення" }
     Write-Log "WAKE-FALLBACK $($Item.Target) $($Item.Id) ($Why)$(Get-IdSuffix $Item.SessionId)"
     Write-PendingRecord 'fallback' $Item $Why
@@ -1647,12 +1650,12 @@ function Invoke-WakeFallback($Item, [string]$Why, $Targets, $Handled) {
     Send-PhoneItem $Item $Targets $Handled
 }
 
-# One `sessions.py size` call for the live leads, task sessions and Pult: the size push and the SIZE lines.
+# One `sessions.py size` call for the live leads, task sessions and PC Service: the size push and the SIZE lines.
 function Invoke-SizeCheck($Targets) {
     $ids = [ordered]@{}
     foreach ($id in $liveSessions.Keys) { $ids[$id] = $liveSessions[$id] }
-    $pult = $Targets['Pult']
-    if ($pult -and $pult.Live -and $pult.SessionId) { $ids[$pult.SessionId] = 'Pult' }
+    $service = $Targets['PC Service']
+    if ($service -and $service.Live -and $service.SessionId) { $ids[$service.SessionId] = 'PC Service' }
     if (-not $ids.Count) { return }
     $logNow = (Get-Age $lastSizeLog) -ge $SizeLogMin * 60
     $words = @('size') + @($ids.Keys | ForEach-Object { '--id', $_ })
@@ -1840,7 +1843,7 @@ function Invoke-RulesKit([string[]]$Words, [int]$WaitSec) {
 # for that lead, once per project, reason and day (wake-state.json RetroDue; keys older than 3 days are dropped). For
 # critical, report and question the message carries a mark: once the lead took it, `rules-kit due --project <root>
 # --mark <reason>` stamps it as announced. A project with no live lead is skipped (the lead reads its flag file at start).
-# Without rules-kit's retro.py in -RulesKitDir the check is skipped silently (Pult can run without rules-kit).
+# Without rules-kit's retro.py in -RulesKitDir the check is skipped silently (PC Service can run without rules-kit).
 function Invoke-RetroDue($Targets) {
     if ((Get-Age $script:lastRetroCall) -lt $RetroDueSec) { return }
     if (-not (Test-Path -LiteralPath (Join-Path $RulesKitDir 'scripts\retro.py'))) { return }  # no rules-kit next to this plugin: nothing to check
@@ -1891,15 +1894,15 @@ function Get-FolderKey($Path) {
     } catch { return '' }
 }
 
-# The session of the Pult hub in the session list $List: @{ Agent; Name } or $null. The hub's Remote Control session has
-# a system name like "<user>-e9" there, not "Pult" (plugins/dev-kit/claude-facts.md, "The Remote Control server's own
-# session has a system name"; status-page.py treats a home-folder session as Pult the same way): a session named
-# "Pult" first, else an interactive session with cwd = the home folder; of several, the one whose parent process is
-# the server (a claude process with ` remote-control ` and "Pult" in its command line, the test of hub.md), else the
+# The session of PC Service in the session list $List: @{ Agent; Name } or $null. The hub's Remote Control session has
+# a system name like "<user>-e9" there, not "PC Service" (plugins/dev-kit/claude-facts.md, "The Remote Control server's own
+# session has a system name"; status-page.py treats a home-folder session as PC Service the same way): a session named
+# "PC Service" first, else an interactive session with cwd = the home folder; of several, the one whose parent process is
+# the server (a claude process with ` remote-control ` and "PC Service" in its command line, the test of hub.md), else the
 # first. Name is what a message must name as its target.
-function Find-PultAgent($List) {
+function Find-ServiceAgent($List) {
     $live = @($List | Where-Object { $_.kind -eq 'interactive' -and $_.pid })
-    $named = $live | Where-Object { $_.name -ceq 'Pult' } | Select-Object -First 1
+    $named = $live | Where-Object { $_.name -ceq 'PC Service' } | Select-Object -First 1
     if ($named) { return @{ Agent = $named; Name = [string]$named.name } }
     $home1 = Get-FolderKey $(if ($env:USERPROFILE) { $env:USERPROFILE } else { [Environment]::GetFolderPath('UserProfile') })
     if (-not $home1) { return $null }
@@ -1912,7 +1915,7 @@ function Find-PultAgent($List) {
                 $own = Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$c.pid)" -ErrorAction Stop
                 $par = Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$own.ParentProcessId)" -ErrorAction Stop
             } catch { continue }
-            if ($par.Name -in @('claude.exe', 'node.exe') -and [string]$par.CommandLine -match '\sremote-control\s' -and [string]$par.CommandLine -match 'Pult') {
+            if ($par.Name -in @('claude.exe', 'node.exe') -and [string]$par.CommandLine -match '\sremote-control\s' -and [string]$par.CommandLine -match 'PC Service') {
                 $pick = $c; break
             }
         }
@@ -2124,7 +2127,7 @@ function Test-MailStillDue($Item, $T, $Cache) {
 function Invoke-WakePass {
     $script:wakeDirty = $false
     # Targets of this round: key -> @{ Kind; Live; SessionId; Idle; Row; Agent; Name }. The key of a lead is its session
-    # name, the key of the hub is always 'Pult' (wake state, logs, items); Name is the session name a message is sent to.
+    # name, the key of the hub is always 'PC Service' (wake state, logs, items); Name is the session name a message is sent to.
     $targets = @{}
     if ($null -ne $agents) {
         foreach ($s in $servers) {
@@ -2134,9 +2137,9 @@ function Invoke-WakePass {
             $targets[$s.Session] = @{ Kind = 'lead'; Live = [bool]$m; SessionId = [string]$m.sessionId
                 Idle = [bool]($m -and $m.status -eq 'idle'); Row = $s; Agent = $m; Name = $(if ($m) { [string]$m.name } else { $s.Session }) }
         }
-        $pm = Find-PultAgent $agents
-        $targets['Pult'] = @{ Kind = 'pult'; Live = [bool]$pm; SessionId = [string]$pm.Agent.sessionId; Idle = $false; Row = $null
-            Agent = $pm.Agent; Name = $(if ($pm) { $pm.Name } else { 'Pult' }) }
+        $pm = Find-ServiceAgent $agents
+        $targets['PC Service'] = @{ Kind = 'service'; Live = [bool]$pm; SessionId = [string]$pm.Agent.sessionId; Idle = $false; Row = $null
+            Agent = $pm.Agent; Name = $(if ($pm) { $pm.Name } else { 'PC Service' }) }
     }
 
     # Messages in flight that reached their target.
@@ -2144,9 +2147,9 @@ function Invoke-WakePass {
         if ($item.Tries -and $item.SessionId) { $null = Test-WakeTaken $item }
     }
 
-    # Pult events of this round: queued even when the session list is unknown.
-    foreach ($e in $pultEvents) { Add-WakeLine 'Pult' 'pult' $e (([string]$e -split ' ')[0]) '' $null }
-    $pultEvents.Clear()
+    # PC Service events of this round: queued even when the session list is unknown.
+    foreach ($e in $serviceEvents) { Add-WakeLine 'PC Service' 'service' $e (([string]$e -split ' ')[0]) '' $null }
+    $serviceEvents.Clear()
     # `move failed:` lines for the Lead of a task session whose move failed (Write-MoveFailed): queued even when the list is unknown.
     foreach ($e in $moveFailedEvents) { Add-WakeLine $e.Lead 'lead' $e.Text 'movefailed' $e.Key $null }
     $moveFailedEvents.Clear()
@@ -2218,11 +2221,11 @@ function Invoke-WakePass {
         try { Invoke-TaskMoveAsks $targets } catch { Write-Log "WARN move asks failed: $_" }
         # After the move asks: they add the registry sessions to the targets.
         try { Invoke-MailDue $targets $mailProjects $agentsFile } catch { Write-Log "WARN mail delivery failed: $_" }
-        if ($targets['Pult'].Live -and -not $wakeState.PultNote) {
-            $item = New-WakeItem 'Pult' 'pult' 'note'
+        if ($targets['PC Service'].Live -and -not $wakeState.ServiceNote) {
+            $item = New-WakeItem 'PC Service' 'service' 'note'
             $item.Lines = @($NoteLine); $item.Kinds = @('note')
             Add-PendingItem $item
-            $wakeState.PultNote = $true
+            $wakeState.ServiceNote = $true
             Save-WakeState
             $script:wakeDirty = $true
         }
@@ -2535,7 +2538,7 @@ function Invoke-TaskClear([string]$Name, [string]$JobId, [string[]]$KnownIds, [s
     return ''
 }
 
-# A failed move of a task session ($X: an item of Get-RegistrySessions): Write-Critical MOVE-FAILED <name>: <why> (Pult
+# A failed move of a task session ($X: an item of Get-RegistrySessions): Write-Critical MOVE-FAILED <name>: <why> (PC Service
 # gets it) and, once per marker, the event line `move failed: <session name> | <handoff file>` for the Lead of the
 # session's project (the servers.psd1 lead whose registry folder is the session's), which then starts a fresh session
 # from that handoff. The line waits in $moveFailedEvents until the wake pass queues it like the other lead event lines.
@@ -2554,7 +2557,7 @@ function Write-MoveFailed($X, [string]$File, [string]$Why) {
 # of the same job, as a plain `--bg` job: stop, `/clear` resume, stop, resume with `/continue-work-in-another-context
 # load <file>` (no other flag on a resume). The /clear step failing: MOVE-FALLBACK, the job is resumed with the load
 # prompt only (its old context stays, nothing is lost). The stop or the load resume failing, or the job not coming back:
-# Write-Critical MOVE-FAILED (Pult gets it), the marker stays, no new try for it in this run. Moved: the registry record
+# Write-Critical MOVE-FAILED (PC Service gets it), the marker stays, no new try for it in this run. Moved: the registry record
 # takes the session id the list shows now (sessions.py rekey), the markers are cleared, MOVE.
 function Invoke-TaskMove($X, $Mk) {
     $name = $X.Name; $file = $Mk.File; $oldSid = [string]$X.Entry.sessionId
@@ -2791,7 +2794,7 @@ $holdLogged = $false
 $lastCheck = Get-Date
 $round = 0
 $warnedOnce = @{}   # key -> the last WARN text logged for it (Write-WarnOnce)
-$pultEvents = New-Object System.Collections.ArrayList  # critical lines of this round, for Pult (Write-Critical)
+$serviceEvents = New-Object System.Collections.ArrayList  # critical lines of this round, for PC Service (Write-Critical)
 $registryDirs = @{} # project path -> its dev-kit state folder
 $agentsText = $null # the session list of the round as read
 $wakeDirty = $false
@@ -2805,7 +2808,7 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # SizePushed: session id -> tokens; LastWake: target -> epoch; LimitNotified: "<week|five>|<reset epoch>" -> lead names told;
 # MoveAsked: lead name or task session registry id -> epoch of the transcript's last write when its move ask was queued;
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
-$wakeState = @{ PultNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{} }
+$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{} }
 $sessionTokens = @{}  # session id -> its context tokens at the last size check (Invoke-SizeCheck), for Test-MoveGrown
 $decisionMemo = @{}   # "<target>|<decision>" -> @{ Reason; At }: the last reason Write-Decision wrote for it
 $agentsPrev = $null   # job short id -> the last session list's entry, for the agent_state records (Write-AgentRecords)
@@ -2820,9 +2823,11 @@ try {
 try {
     if (Test-Path -LiteralPath $wakeStateFile) {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakeStateFile -ErrorAction Stop | ConvertFrom-Json
-        $wakeState.PultNote = [bool]$saved.PultNote
+        # PultNote and the LastWake key 'Pult': the state of a watcher from before the session was renamed PC Service,
+        # read once and saved under the new names (old form, remove after 2026-12-19).
+        $wakeState.ServiceNote = [bool]$saved.ServiceNote -or [bool]$saved.PultNote
         foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase') {
-            if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$q.Name] = [double]$q.Value } }
+            if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$(if ($q.Name -ceq 'Pult') { 'PC Service' } else { $q.Name })] = [double]$q.Value } }
         }
         if ($saved.LimitNotified) {
             foreach ($q in $saved.LimitNotified.PSObject.Properties) {
@@ -2874,7 +2879,8 @@ while ($true) {
                 Select-Object -First 1
             if ($m) { $procId = $m.pid; if ($m.sessionId) { $liveSessions[[string]$m.sessionId] = $name } }
         } else {
-            $m = $procs | Where-Object { $_.CommandLine -like "*$name*" } | Select-Object -First 1
+            # The exact --name, as start-servers.ps1 checks it (resume-lib.ps1, Test-ServerNameRunning).
+            $m = $procs | Where-Object { Test-ServerNameRunning @([string]$_.CommandLine) $name } | Select-Object -First 1
             if ($m) { $procId = $m.ProcessId }
         }
         $alive = [bool]$procId

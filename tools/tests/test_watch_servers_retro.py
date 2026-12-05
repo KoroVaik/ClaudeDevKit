@@ -99,7 +99,7 @@ class WatchServersRetroTest(unittest.TestCase):
                                     % (LEAD, self.project), encoding="utf-8-sig")
 
     def wake_state(self, extra):
-        (self.pult / "wake-state.json").write_text(json.dumps(dict(PultNote=True, **extra)), encoding="utf-8")
+        (self.pult / "wake-state.json").write_text(json.dumps(dict(ServiceNote=True, **extra)), encoding="utf-8")
 
     def due(self, *lines):
         (self.bin / "due.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

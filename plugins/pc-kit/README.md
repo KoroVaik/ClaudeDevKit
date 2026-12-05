@@ -1,31 +1,33 @@
 # pc-kit
 
+The plugin `pc-kit` and the session "PC Service" are different things: the plugin holds the PC's machinery, the session is the one you open from the phone.
+
 The machinery of this PC, a plugin of the `korov-dev` marketplace: it starts the project leads at Windows logon,
 runs the Watcher (`scripts/watch-servers.ps1`, which brings sessions back and wakes the leads), starts and stops
-sessions, and runs the Pult session ("Пульт", the hub): one Remote Control server you open from the phone in an
+sessions, and runs the PC Service session: one Remote Control server you open from the phone in an
 emergency, when a project's Lead is down or will not start, or something is wrong on the PC as a whole. For the
-state of a project ask its Lead. Pult reads other projects' status files and session state; on a problem it
+state of a project ask its Lead. PC Service reads other projects' status files and session state; on a problem it
 proposes a fix and acts after an explicit yes. A request you give it for work in a project it passes to that
 project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes to any live session the same way.
 
 ## How it works
 
-- The plugin is enabled at user scope, so it loads in every session on the machine. Its hub rules act only in a
+- The plugin is enabled at user scope, so it loads in every session on the machine. Its PC Service rules act only in a
   session whose cwd is exactly the home folder: the SessionStart hook `hooks/hub-rules.py` then adds the
-  hub rules (`rules/hub.md`) to the context. Everywhere else (any project folder, including those under
+  PC Service rules (`rules/hub.md`) to the context. Everywhere else (any project folder, including those under
   home) the hook prints nothing.
 - One hook acts in every session: `hooks/owner-scripts.py` keeps the `.cmd` files agents write for you in the
   folder `Claude` on your desktop and deletes one left there over a day unchanged (log
   `~/.claude/pc-kit/logs/owner-scripts.log`; rules:
   [Clean up scripts made for the owner](../../docs/features/clean-up-scripts-made-for-the-owner.md)).
-- The Remote Control server "Pult" runs with cwd = the home folder, so its sessions get these rules.
+- The Remote Control server "PC Service" runs with cwd = the home folder, so its sessions get these rules.
 - The project list is the lead entries of `scripts/servers.psd1`. To add a project, add one row there.
-- One permission mode: every session the plugin starts (leads, the hub, `start-session.ps1`) runs in
+- One permission mode: every session the plugin starts (leads, PC Service, `start-session.ps1`) runs in
   `bypassPermissions`, never `auto`. A project with no hard-ban deny lines on its trunk (`main`, or `master` when it has no `main`) starts no sessions: its
-  lead is not started (log NO-BANS), Pult tells you which project lacks them and asks your «так» to the exact
-  lines; on it the hub writes `.claude/hard-bans.json` in the project and adds them itself with
+  lead is not started (log NO-BANS), PC Service tells you which project lacks them and asks your «так» to the exact
+  lines; on it PC Service writes `.claude/hard-bans.json` in the project and adds them itself with
   `dev-kit-bans add-approved` (one commit on the trunk, adding only). No agent runs `dev-kit-bans add` or `undo`, and
-  no agent removes or edits a ban; `undo` (the latest add only) you run yourself, from a `.cmd` file the hub puts in the folder `Claude` on your desktop.
+  no agent removes or edits a ban; `undo` (the latest add only) you run yourself, from a `.cmd` file PC Service puts in the folder `Claude` on your desktop.
 - Logs: `~/.claude/pc-kit/logs/servers.log` (written by `start-servers.ps1` and `watch-servers.ps1`; nothing is
   written inside the plugin folder). `start-servers.ps1` also sets each lead's title in the Claude app to its
   name (`scripts/sync-app-titles.py`, log TITLE <old> -> <new> <job> or TITLE-FAILED).
@@ -42,7 +44,7 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   lead's `limited:` event line); when and how often: the feature, «A session stopped by the usage limit goes on
   after the reset». It also removes
   dev-kit lock files whose owner is gone (log UNLOCK). It restarts a lead that runs on an older dev-kit version
-  than the installed `plugins/dev-kit/.claude-plugin/plugin.json`, with no message from the hub; when: the
+  than the installed `plugins/dev-kit/.claude-plugin/plugin.json`, with no message from PC Service; when: the
   feature, «A lead on an old version is restarted when the update allows», by the release's mark in
   `plugins/dev-kit/releases.json`. A routine release not yet due is logged RESTART-DEFERRED; the quiet check is
   `sessions.py quiet`; a restart is RESTART-LEAD. For a critical release and a lead that is not quiet the
@@ -77,7 +79,7 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   cross-session message `[EVT-<id>] Watcher: ...`, by a one-shot `claude -p` (haiku, safe mode,
   only the SendMessage tool, `bypassPermissions`; `plugins/dev-kit/claude-facts.md`, "A one-shot `claude -p` delivers a message into a running session"). GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED go to
   your phone by a relay push (below). Every live session (a Manager, a
-  `Discuss:` session, a lead, also while its task sessions work; not Pult) idle 50 minutes, before its one-hour cache
+  `Discuss:` session, a lead, also while its task sessions work; not PC Service) idle 50 minutes, before its one-hour cache
   expires, is asked to move to a fresh context (log MOVE-ASKED; it is a message and is dropped, not pushed, when not taken): at a safe point it saves a
   handoff and runs `dev-kit-sessions handoff save --go` (a task session with `--session <its id>`), or refuses with
   `dev-kit-sessions handoff refuse --reason "<critical reason>"`, which is logged and reported to the retro as critical. A lead past a third of its own context that saved a handoff
@@ -89,7 +91,7 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   stop, resume with `/continue-work-in-another-context load <file>`, then its registry record takes the new session id
   (MOVE in the log); a failing `/clear` falls back to the load resume alone (MOVE-FALLBACK, nothing is lost). A move
   that fails (the stop does not finish, the load resume fails, the job does not come back) is MOVE-FAILED: a problem
-  that goes to Pult and, as the event line `move failed: <session name> | <handoff file>`, to the session's lead, which
+  that goes to PC Service and, as the event line `move failed: <session name> | <handoff file>`, to the session's lead, which
   starts a fresh session from that handoff. Letters between sessions (`dev-kit-sessions mail`, [Session mailbox](../../docs/features/session-mailbox.md)):
   each round the watcher runs `mail due` for each lead's project and sends each batch it prints as one message to its
   live lead or registry session; once taken, `mail done` closes those letters. A batch whose letters the receiver
@@ -97,12 +99,12 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   not taken is never pushed to the phone, its letters come again. While you talk with a lead (`mail talk`), its
   non-urgent events (finished, limited, fill, limit notices, retro due) wait until the talk ends; gone, stale,
   restart, handoff and move lines go at once. A message counts as delivered once its id shows in the
-  target's transcript; until then it is sent again, then pushed to your phone (for Pult: «Pult не піднявся -
+  target's transcript; until then it is sent again, then pushed to your phone (for PC Service: «PC Service не піднявся -
   запусти його на комп'ютері»). A push also goes once per session when a conversation passes 0.7 of its
   window. Every live lead gets a `ЛІМІТ:` line at each limit threshold, and the leads told get one more when that limit resets; a lead that was not live then gets the last notice, or the reset line, once it is (log LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; mark `limit-notices.json`; thresholds: [Wind down work near a usage limit](../../docs/features/wind-down-at-weekly-limit.md), «Thresholds»). The watcher cannot push by itself (a fresh session's push is refused: `plugins/dev-kit/claude-facts.md`,
   "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: a live lead first (an idle one first),
-  Pult only when no lead is live or the lead's send failed. Pult's own session is listed by `claude agents` under a system name, not "Pult", so the
-  watcher finds it as the session in the home folder (of several, the one the Pult server started) and sends to that name. Its
+  PC Service only when no lead is live or the lead's send failed. PC Service's own session is listed by `claude agents` under a system name, not "PC Service", so the
+  watcher finds it as the session in the home folder (of several, the one the PC Service server started) and sends to that name. Its
   messages go in default mode: that session runs in auto mode and holds a message from a bypassPermissions sender. It logs each live session's size every 10 minutes (log WAKE, WAKE-SENT, WAKE-TAKEN,
   WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; every WAKE* line, HANDOFF-ASKED and HANDOFF-WAIT end with
   ` [<session id>]` of the session the message goes to when it is known). Its files in `~/.claude/pc-kit`: `wake-pending.json`,
@@ -132,6 +134,6 @@ The steps of a day with a project lead (Lead) from the phone and the rules behin
 [Run all projects from the phone](../../docs/epics/run-all-projects-from-the-phone.md) and the feature
 [Hand work to the project lead](../../docs/features/hand-work-to-the-project-lead.md). The commands:
 
-- Status page (not offered by Pult any more; kept for a later remote client): `python -X utf8 scripts/status-page.py` writes `~/.claude/pc-kit/status.html` (`--out` for another file).
+- Status page (not offered by PC Service any more; kept for a later remote client): `python -X utf8 scripts/status-page.py` writes `~/.claude/pc-kit/status.html` (`--out` for another file).
 - All desktop-app sessions of all projects: `python -X utf8 scripts/list-sessions.py`.
 - After a dev-kit plugin update the watcher restarts each Lead by itself (when: [Start leads at logon and heal them](../../docs/features/start-leads-at-logon-and-heal-them.md)); to hurry it, run `scripts/restart-leads.ps1 -Ask`. By hand: `scripts/restart-leads.ps1`, or `scripts/stop-servers.ps1` (graceful stop) and then `scripts/start-servers.ps1`, or restart Windows.

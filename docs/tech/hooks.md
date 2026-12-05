@@ -90,7 +90,7 @@ when it is not there yet (`spend-kit stats`). It runs in every project, prints n
 
 ## Hub rules (pc-kit, SessionStart)
 
-`plugins/pc-kit/hooks/hub-rules.py` adds the hub rules to a session whose cwd is exactly the home folder and
+`plugins/pc-kit/hooks/hub-rules.py` adds the PC Service rules to a session whose cwd is exactly the home folder and
 prints nothing elsewhere; see [the plugin README](../../plugins/pc-kit/README.md).
 
 ## Scripts made for the owner (pc-kit, PreToolUse, PostToolUse, SessionStart)

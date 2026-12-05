@@ -5,7 +5,7 @@ Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 ## Purpose
 Each project with a lead learns from its own sessions: problems of agent work are collected with no model, a
 background session reviews them with the project's rules in view, fixes the rules itself and reverts what did not
-work, and asks you nothing; Pult's «статус» lists what it did. How it runs and its commands: [project lead
+work, and asks you nothing; the Lead lists what it did when you ask. How it runs and its commands: [project lead
 tools](../tech/project-lead.md).
 
 ## Rules
@@ -15,7 +15,7 @@ and profile (an old doc that sends agents to the wrong file is agent work and is
 project's code (a flaky test) is not: it goes to the project as a defect and the retro stops there. A cause in a
 plugin's rules (dev-kit, web-kit, unity-kit, pult, rules-kit, spend-kit) or in your global rules
 (`C:/Users/korov/.claude/`, chat style included) is handled only by the ClaudeDevKit retro, so two projects never
-fix the same thing. Projects with no lead (Pult, KnowledgeBase, a design sandbox) have no retro of their own, but
+fix the same thing. Projects with no lead (PC Service, KnowledgeBase, a design sandbox) have no retro of their own, but
 their sessions are still read for the plugin and global sets: the talk, part and spend findings of every
 transcript go to those sets, and their Claude app errors go to ClaudeDevKit ([Keep Claude app
 facts](keep-claude-app-facts.md)).
@@ -92,8 +92,8 @@ one second try by other means; after a second failure it is parked. A new proble
 linked to that fix as a possible breakage.
 
 ### What you see
-Nothing is asked. Pult's «статус» shows what the retros did in the last 7 days (fixed, reverted, parked, expired) as
-a passive list. Your «поверни ...» to Pult or a lead reverts that change at the next retro run. Each run stops at
+Nothing is asked. On your ask the Lead shows what the retros did in the last 7 days (fixed, reverted, parked, expired) as
+a passive list. Your «поверни ...» to PC Service or a lead reverts that change at the next retro run. Each run stops at
 2% of the weekly limit and leaves the rest for the next one. Why: owner, 2026-11-24 («Мінімізуй мою участь, я всеодно буду бездумно апрувать»):
 this replaces the weekly «розібрати N пунктів?» question of 2026-11-22.
 
@@ -102,7 +102,7 @@ The scan counts spend in units, not dollars (weights and the weekly limit: [toke
 limit](../findings/token-weights-and-weekly-limit.md)). A too-long main session (100+ turns) and an Opus coder
 subagent (not one whose model the running experiment chose) become findings with their numbers as evidence; the retro proposes spend rules like any other, never as a
 hunt for the biggest spender. A session that spent over 2% of the weekly limit in a day, or wasted over 0.5% in
-it (idle wakes, cold restarts, a bloated context), is a critical token problem: Pult's «статус» shows it once and
+it (idle wakes, cold restarts, a bloated context), is a critical token problem: `spend-kit critical` lists it and
 again only after it grew 1.25 times. Smaller ones go first in the retro's list. Why: owner, 2026-11-19 and 2026-11-20:
 a subscription, so money is the wrong measure; the goal is better ways of working, spend is evidence of a pattern.
 
@@ -110,14 +110,14 @@ Known limits: decision items that other projects' retros reuse are not built (`B
 
 ## Acceptance criteria
 - A session of a project with a lead ends: its problems reach that project's own rule set folder; one of another folder does not.
-- A cause seen in one session waits; seen in a second session, a fix that the approver and the replay pass lands and shows in Pult's «статус».
-- A cause seen once and not again in 2 weeks closes by itself and shows in Pult's «статус».
+- A cause seen in one session waits; seen in a second session, a fix that the approver and the replay pass lands and shows in the Lead's retro list.
+- A cause seen once and not again in 2 weeks closes by itself and shows in the Lead's retro list.
 - No retro step asks you anything.
 - A code bug found in a session is handed to the project as a defect and gets no rule fix.
 - A cause in your global rules is handled only in ClaudeDevKit, not fixed twice.
 - A fix that did not stop the same problem is reverted, tried once more by other means, then parked.
 - Your «поверни» about a listed change reverts it at the next retro run.
-- A session spends over 2% of the weekly limit in a day: Pult's «статус» shows it once.
+- A session spends over 2% of the weekly limit in a day: `spend-kit critical` lists it.
 - You answer a session with a calm «ні, не так»: the next retro run has it as a record.
 - Five rounds of the same question between two sessions: the next retro run has them as a record.
 - 100 new messages since the last retro: the Lead is told a retro is due.

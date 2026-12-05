@@ -5,7 +5,7 @@
 Six plugins for [Claude Code](https://claude.com/claude-code) that give AI coding agents a fixed
 development process: plan, code, review, test, update the docs. It is a personal tool for solo
 developers who let agents write most of the code and want to stay in charge of the decisions.
-The plugins: `dev-kit` (the core process), `web-kit` and `unity-kit` (stack extensions), `pc-kit` (the PC's machinery (logon start, the Watcher, session start and stop) and the Pult phone emergency session), `rules-kit` (writing and improving rules, the retro) and `spend-kit` (Claude spend: the
+The plugins: `dev-kit` (the core process), `web-kit` and `unity-kit` (stack extensions), `pc-kit` (the PC's machinery (logon start, the Watcher, session start and stop) and the PC Service phone emergency session), `rules-kit` (writing and improving rules, the retro) and `spend-kit` (Claude spend: the
 weekly limit, per-session spend, API money).
 The problem, the purpose, the plugins and their epics: [the product overview](docs/product.md). All
 the docs: [the docs index](docs/README.md).

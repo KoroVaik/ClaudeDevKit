@@ -1,4 +1,4 @@
-"""SessionStart hook: give the Pult hub rules to a session that runs in the home folder.
+"""SessionStart hook: give the PC Service rules to a session that runs in the home folder.
 
 This hook runs in every session on the machine (plugins/dev-kit/claude-facts.md, "A `SessionStart` hook of a
 user-scope plugin runs in every session on the machine"). It stays silent unless the

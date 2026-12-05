@@ -6,7 +6,7 @@ description: Use when a background session named «Retro: <project>» starts (th
 # Retro of session problems
 
 The session runs in the background with no owner, in the main checkout of one project with a lead. It asks the owner
-nothing and never uses `AskUserQuestion`: an approver agent and a replay on past sessions replace his yes, and Pult's
+nothing and never uses `AskUserQuestion`: an approver agent and a replay on past sessions replace his yes, and PC Service's
 «статус» shows what it did (`rules-kit list`). It sends its Lead, `L: <project>`, one message at the end:
 `ГОТОВО` through the mailbox (dev-kit's `messages.md`, «How it is sent»), plus any message the owner asks for if he writes in its chat (that file, "On the
 owner's ask"). Every `rules-kit` command runs in the Bash tool (in PowerShell it prints
@@ -193,7 +193,7 @@ one second try by other means, through step 4 again when it is rule text; a hook
 line for the closing `ГОТОВО` and `rules-kit mark --item <key> --status second-try --note "<task>"`. When the second
 try fails too, `revert` parks a rule-text item itself; a handed one gets `rules-kit mark --item <key> --status
 parked --note "<the actual reason>"`. A park after two failed tries leaves the Lead a question (`rules-kit due`:
-`question`), which it asks the owner; this session still asks nothing. Other parked items are shown in Pult with their
+`question`), which it asks the owner; this session still asks nothing. Other parked items are shown in PC Service with their
 reason and never asked.
 
 ## 6. Close
@@ -208,4 +208,4 @@ Why: owner, 2026-11-21 and 2026-11-22 (`docs/features/fix-agent-problems-in-the-
 retro fixes each project's problems in its own context, only causes that recur. Owner, 2026-11-24
 («Мінімізуй мою участь, я всеодно буду бездумно апрувать»): the retro asks the
 owner nothing; an approver on another model, a replay on past sessions and a revert of what did not work replace
-his yes, and everything it did is a passive list in Pult's «статус».
+his yes, and everything it did is a passive list (`rules-kit list`) the Lead shows on the owner's ask.

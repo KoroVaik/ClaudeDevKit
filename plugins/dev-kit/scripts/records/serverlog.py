@@ -41,7 +41,8 @@ for _kinds, *_forms in (
         ("DOWN HEAL HEAL-TIMEOUT HEAL-FAILED GIVEUP READY-EXPIRED RESTART-ASKED RESTART-DEFERRED RESTART-LEAD RESTART-CLEARED"
          " RESTART-LEAD-TIMEOUT CLEAN-FALLBACK RELEASE-KIND NO-BANS HANDOFF-TIMEOUT", PAREN),
         ("RESTART-LEAD-FAILED HANDOFF-FAILED MOVE-FAILED", r"(?P<name>(?:\w+: )?.+?): (?P<rest>.*)"),
-        ("HANDOFF-FALLBACK MOVE-FALLBACK", r"(?P<name>[LP]: \S+|Pult) (?P<rest>.*)"),
+        # |Pult: old form, remove after 2026-12-19
+        ("HANDOFF-FALLBACK MOVE-FALLBACK", r"(?P<name>[LP]: \S+|PC Service|Pult) (?P<rest>.*)"),
         ("UNLOCK", r"(?P<name>[^\\]+)\\(?P<rest>.*)"),
         ("START-SCRIPT", r"run for (?P<name>[^,]+)$")):
     for _kind in _kinds.split():
@@ -52,13 +53,14 @@ TOKEN_KINDS = ("SIZE", "MOVE-BASE", "PUSH-SIZE")
 TEXT_KINDS = set("WAKE-FAILED LIMIT-RESUME-FAILED LIMIT-RESUME-GIVEUP MOVE-FAILED MOVE-FALLBACK HANDOFF-FAILED HANDOFF-FALLBACK"
                  " HANDOFF-TIMEOUT RESTART-LEAD-FAILED RESTART-LEAD-TIMEOUT HEAL-FAILED HEAL-TIMEOUT HEAL-TASK-FAILED"
                  " HEAL-TASK-TIMEOUT START-FAILED".split())
-TEXT_HEAD = re.compile(r"(?:[0-9a-f]{8}\b(?!-))?(?:\d{10}-[0-9a-f]{4}\b(?: via (?:[LP]: \S+|Pult))?)?")
+# |Pult: old form, remove after 2026-12-19
+TEXT_HEAD = re.compile(r"(?:[0-9a-f]{8}\b(?!-))?(?:\d{10}-[0-9a-f]{4}\b(?: via (?:[LP]: \S+|PC Service|Pult))?)?")
 ERROR_WORDS = re.compile(
     r"hit your [\w-]+ limit|no agent named|not taken after \d+ sends|still stopped \d+ h after the reset|no answer in \d+ s"
     r"|not live|no end in \d+ s|\btry \d+(?: of \d+)?|\bexit(?: code)? -?\d+|no session id|no claude program found|timed out"
     r"|still running after the stop|the load resume failed|did not come back after the load resume", re.IGNORECASE)
 LEAD = re.compile(r"[LP]: (\S+)$")
-HUB = ("Pult", "Пульт")
+HUB = ("PC Service", "Pult", "Пульт")  # Pult, Пульт: old form, remove after 2026-12-19
 
 # A UTF-8 text read as cp437 (the console's code page): every byte became one cp437 character.
 _CONT = "".join(bytes([b]).decode("cp437") for b in range(0x80, 0xC0))

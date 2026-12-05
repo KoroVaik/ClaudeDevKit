@@ -44,7 +44,7 @@ class LeadRenameTest(unittest.TestCase):
             ("Test-LeadName 'L: X'", "True"),
             ("Test-LeadName 'P: X'", "True"),
             ("Test-LeadName 'C: X'", "False"),
-            ("Test-LeadName 'Pult'", "False"),
+            ("Test-LeadName 'PC Service'", "False"),
             ("Test-LeadEntryName 'P: X' 'L: X'", "True"),
             ("Test-LeadEntryName 'L: X' 'L: X'", "True"),
             ("Test-LeadEntryName 'P: Y' 'L: X'", "False"),
@@ -52,6 +52,26 @@ class LeadRenameTest(unittest.TestCase):
             ("Test-AnyLeadEntryName 'P: X' @('L: Y', 'L: X')", "True"),
         ]
         got = ps("; ".join(f"Write-Output ({call})" for call, _ in rows))
+        self.assertEqual([want for _, want in rows], got.split("\n") if got else [])
+
+    # protects: Bug - start-servers.ps1 took any server whose command line merely held the name as already running
+    def test_server_counts_as_running_only_by_its_exact_name(self):
+        rc = "claude.exe remote-control --continue"
+        rows = [
+            (f"{rc} --name \"PC Service\" --permission-mode auto", "True"),  # how PowerShell passes it to claude.exe
+            (f"{rc} --name 'PC Service' --permission-mode auto", "True"),
+            (f"{rc} --name PC Service --permission-mode auto", "True"),
+            (f"{rc} --name \"PC Service\"", "True"),
+            (f"{rc} --name Other --remote-control-session-name-prefix 'PC Service'", "False"),
+            (f"{rc} --name \"PC Service 2\" --permission-mode auto", "False"),
+            (f"{rc} --name \"pc service\" --permission-mode auto", "False"),
+            (f"{rc} --name Pult --permission-mode auto", "False"),
+        ]
+        calls = []
+        for line, _ in rows:
+            quoted = line.replace("'", "''").replace('"', "' + [char]34 + '")  # no " on the powershell command line
+            calls.append(f"Write-Output (Test-ServerNameRunning @('x', ('{quoted}')) 'PC Service')")
+        got = ps("; ".join(calls))
         self.assertEqual([want for _, want in rows], got.split("\n") if got else [])
 
     # protects: Flow

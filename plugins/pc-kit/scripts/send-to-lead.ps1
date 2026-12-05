@@ -1,4 +1,4 @@
-# Passes the owner's request from the Pult hub to a project's lead (hub.md, "Passing work to a lead"), or, on the
+# Passes the owner's request from PC Service to a project's lead (hub.md, "Passing work to a lead"), or, on the
 # owner's ask, a message to any live session (hub.md, "A message on the owner's ask"). ASCII only.
 # Usage: powershell -NoProfile -File send-to-lead.ps1 -Lead "<session name>" -TextFile <path to a UTF-8 file>
 # A name that is not a lead's ("L: <project>") must be a live session of `claude agents --json`, and the text after the

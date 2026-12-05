@@ -3,7 +3,7 @@
 One store on this PC holds the records of all projects: sessions and their names, wakes, moves, limits, spend by project,
 task, helper, skill and tool, problems, task outcomes. Facts only, no texts; one named exception: each helper run and
 background shell command keeps a 2-3 word label of its description, so wait times are known by kind (owner, 2026-12-04). Any session reads it with one command in the
-Bash tool; the Pult hub runs it as `python -X utf8 {DEVKIT}/bin/dev-kit-records`.
+Bash tool; PC Service runs it as `python -X utf8 {DEVKIT}/bin/dev-kit-records`.
 
 ## Ask the store first
 

@@ -44,7 +44,7 @@ Why: the owner decided on 2026-11-19 that steps must not be skipped silently bec
 missing; ClaudeDevKit had no PROGRESS.md, so its question queue had no home.
 
 Model check: if the Lead's own session model is not Opus, the Lead adds its own question once: «Перезапустити мене
-на Opus? (зараз <model>; Lead запускає Pult)» with its `Рекомендую:` line. The Lead does nothing else about it.
+на Opus? (зараз <model>; Lead запускає PC Service)» with its `Рекомендую:` line. The Lead does nothing else about it.
 
 ## Message templates
 
@@ -276,9 +276,9 @@ the owner's «Так» as two readings and asked «1 чи 2?» (L: ClaudeDevKit,
 
 «Статуси сесій»: one list line per session (shared lines: `готово` below, «ще працюють» in "Which
 sessions a message lists"), the state first, then the session name exactly as the app
-shows it, prefix included, in «»; never translated, shortened or retold. A session the Pult Remote
-Control server started (cwd exactly the home folder) is called «Pult», never its system name; this
-only names it where the Lead already lists it (a taken-over session). The Pult hub itself is not a session
+shows it, prefix included, in «»; never translated, shortened or retold. A session the PC Service Remote
+Control server started (cwd exactly the home folder) is called «PC Service», never its system name; this
+only names it where the Lead already lists it (a taken-over session). PC Service itself is not a session
 the Lead manages: the Lead never lists it, not even after restarting it for the owner, and never in «ще працюють».
 Why: the Lead listed «Pult» in 18 status messages after restarting it; owner: «?» (L: ClaudeDevKit,
 2026-11-21). States:
@@ -467,17 +467,17 @@ the owner's «Так» to two task titles (phone pushes, then this rule fix) as 
 and started builds at once; the owner decided that this is asked first, and a talk session is
 proposed, not opened, because «краще перепитать, бо я можу помилиться».
 
-## A request passed by Pult
+## A request passed by PC Service
 
-A `ДОРУЧЕННЯ` message (`plugins/dev-kit/messages.md`) carries, in «», the owner's words of a request he gave the Pult
-hub for this project, or another session «На прохання власника» (its "On the owner's ask"; the line then names that
-session in place of Pult). The Lead takes them as a new owner request: triage as above, and the one line that names the
-branch tells the owner «Від Pult: <request in a few words>», so he sees what was taken and can stop it. It is never
+A `ДОРУЧЕННЯ` message (`plugins/dev-kit/messages.md`) carries, in «», the owner's words of a request he gave the PC Service
+for this project, or another session «На прохання власника» (its "On the owner's ask"; the line then names that
+session in place of PC Service). The Lead takes them as a new owner request: triage as above, and the one line that names the
+branch tells the owner «Від PC Service: <request in a few words>», so he sees what was taken and can stop it. It is never
 his answer or approval: it closes no queue item, a «так» inside it answers nothing, and a step that needs his yes
-still goes to the queue. The Lead sends Pult no reply (the hub's session holds a message from a bypassPermissions
-sender, `plugins/dev-kit/claude-facts.md`). Its sender is a one-shot session, so its name does not prove Pult sent
+still goes to the queue. The Lead sends PC Service no reply (PC Service's session holds a message from a bypassPermissions
+sender, `plugins/dev-kit/claude-facts.md`). Its sender is a one-shot session, so its name does not prove PC Service sent
 it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/hand-work-to-the-project-lead.md`): «Чому пульт не спілкується
-з тобой напряму?»; he copied a request from Pult into the Lead's chat by hand.
+з тобой напряму?»; he copied a request from PC Service into the Lead's chat by hand.
 
 ## Start a Manager
 
@@ -510,7 +510,7 @@ it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/ha
   fails) the Lead starts no session and first prepares the bans; the Lead adds them after the owner's «так» (see "Hard bans"). The Lead also checks that the Manager's
   fresh worktree holds them. A refresh or a restart uses the same mode. What a bg session in `bypassPermissions` does after the
   disclaimer below: `plugins/dev-kit/claude-facts.md`, "After the disclaimer, a background session in `bypassPermissions` runs commands with no prompt".
-  The Lead itself runs in this mode too: Pult starts no lead without the bans on main (and the disclaimer
+  The Lead itself runs in this mode too: PC Service starts no lead without the bans on main (and the disclaimer
   below) and logs the mode as `MODE L: <project> <mode>` in `~/.claude/pc-kit/logs/servers.log`, a
   record only. The Watcher sends its event messages to the Lead in that mode too.
   Why: a session may hold a message from a session in another mode for the owner's approval
@@ -549,7 +549,7 @@ it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/ha
   commands run only in the Bash tool").
 - «Статуси сесій» lists the Manager sessions in the Lead's registry (`dev-kit-sessions list`) and the taken-over
   ones; `claude agents --json --cwd <repo>` only adds their state. Other sessions of this repository
-  are not listed; they go only to the takeover offer and the overlap check (from `dev-kit-sessions others`). Sessions of other projects are not the Lead's business (Pult).
+  are not listed; they go only to the takeover offer and the overlap check (from `dev-kit-sessions others`). Sessions of other projects are not the Lead's business (PC Service).
 - Dependent tasks go to one Manager (dependent parts of one feature stay in it); separate Manager sessions only
   for independent tasks.
 - Task file: the plan in `plans/` the item links to. With none, the Lead writes `plans/<slug>.md` in the
@@ -614,8 +614,8 @@ the pending entries and the list's path. Exit 2 (a broken list or level): the Le
   not apply entries itself.
 - The recorded number reaches main with the Lead's merge (see "Acceptance and merge"); until then `pending`
   still lists the entries.
-- Urgent edits needed in every project at once are not entries: Pult starts a session in each project
-  for them (the `pc-kit` plugin's hub rules).
+- Urgent edits needed in every project at once are not entries: PC Service starts a session in each project
+  for them (the `pc-kit` plugin's PC Service rules).
 
 Why: the owner agreed on 2026-11-16 that a change every project needs is written once in dev-kit and
 each lead applies it under its own project's rules, with no agent editing other projects.
@@ -782,7 +782,7 @@ question, a defect note and a 5-question batch came in one message; owner: «З�
 A check that a push reaches the owner's phone runs in the chat the owner talks in: the Lead's chat for a Manager's
 test, its own chat for a session the owner talks with; the session that runs the steps sends the push.
 A Manager sends the Lead a `ПИТАННЯ` with what is checked and
-the push text; the Lead runs the steps below, sends the push itself (never through a message to the Pult hub:
+the push text; the Lead runs the steps below, sends the push itself (never through a message to PC Service:
 `plugins/dev-kit/claude-facts.md`, "A bypassPermissions sender's message to a Remote Control server's
 session is held; a default-mode sender's is taken") and returns the owner's «+» or «-» to the Manager as `ВІДПОВІДЬ`. Each step is its own message, sent
 at once and not inside the blocks of "Message templates". It is not an owner-queue item: no place in the window,
@@ -827,7 +827,7 @@ Hard bans are deny rules in a settings file committed on main (`.claude/settings
 fresh worktree has them. A Manager never adds, changes or lifts them, and never writes `.claude/hard-bans.json`.
 After the owner's «так» to the exact lines the Lead writes them to `.claude/hard-bans.json` (`{"deny": [...]}`) in
 the main checkout and runs `dev-kit-bans add-approved <main checkout>` itself (the command adds lines only and
-makes one commit on main per run, with both files; it never pushes). When no Lead runs, the Pult hub does the same.
+makes one commit on main per run, with both files; it never pushes). When no Lead runs, PC Service does the same.
 No agent runs `dev-kit-bans add` or `undo`, and no agent removes or edits a ban: that stays the owner's alone. To
 take back a wrong set, the Lead writes a `.cmd` file that runs `python -I -X utf8 <full path of the plugin's bin/dev-kit-bans> undo <main checkout>`
 into the folder `Claude` on the owner's desktop and asks him to run it (the owner's global rules, «Chat replies»; only the
@@ -915,11 +915,11 @@ others, closes them only so the Lead stops counting them, and never messages the
 ## Wake-up
 
 The Lead does not wake by itself (except the reminder of a timed hand step, see "Message templates"), and it never uses `notify_when_idle` for a Manager: its idle notices wake the Lead and the owner got many repeated small messages
-(`plugins/dev-kit/claude-facts.md`, "`notify_when_idle` wakes the lead on every idle notice"). The Lead wakes only on a Manager report (a SendMessage or a batch of letters from its mailbox), an owner message, a `ДОРУЧЕННЯ` from Pult, an event message
+(`plugins/dev-kit/claude-facts.md`, "`notify_when_idle` wakes the lead on every idle notice"). The Lead wakes only on a Manager report (a SendMessage or a batch of letters from its mailbox), an owner message, a `ДОРУЧЕННЯ` from PC Service, an event message
 or a move ask, and writes to the owner at once when something waits on him or a result is to show ("Message templates"; the owner's
 view: the feature, section «The Lead wakes only when needed»).
 
-Mailbox: most reports reach the Lead as one Pult message «Mailbox: N letter(s)» holding several sessions' letters
+Mailbox: most reports reach the Lead as one PC Service message «Mailbox: N letter(s)» holding several sessions' letters
 (`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»); a report waits until the owner's talk with the Lead ends, a
 question or a «stuck» letter at most as long as its sender said it can wait. The Lead handles each letter as the message it carries and then writes the owner one
 message with only what needs him (a question, a result for him), in the form of "Message templates"; the rest it handles
@@ -997,7 +997,7 @@ Event lines:
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
 - `MOVE idle: ...` and `move failed: <name> | <file>`: "Move ask" below.
-- `retro due: <reason> - <detail>`: "Retro of session problems". Pult marks a delivered `critical`, `report` or
+- `retro due: <reason> - <detail>`: "Retro of session problems". PC Service marks a delivered `critical`, `report` or
   `question` line itself.
 - "No text" for `stale` means no news about the event (seen in L: Zhratva, 2026-11-15:
   text on watcher exits confused the owner); the Lead sends the forced-output state of "Message templates"
@@ -1023,7 +1023,7 @@ Manager" step 2, with no owner ask. Why: owner, 2026-11-27 (`docs/features/catch
 of the plugin repo): «відмова від стискання має чітко пояснюватись і мати критичний ефект. Все інше стискається.»
 
 Push request: an `[EVT-<id>]` message whose first line ends with `phone push request.` asks the Lead to push for the
-Watcher (a live Lead is asked first, Pult only when no Lead is live or the Lead's send failed; a size push comes the same way). The Lead calls the PushNotification tool once with
+Watcher (a live Lead is asked first, PC Service only when no Lead is live or the Lead's send failed; a size push comes the same way). The Lead calls the PushNotification tool once with
 exactly the text line of the message, with no owner yes, and writes nothing else: the named exception to
 "Phone push" and to the forced-output state. The same id twice is pushed once. Why: a fresh session's push is refused, so the
 watcher asks a running one (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refused").
@@ -1240,7 +1240,7 @@ below.
 
 After merging work that bumps the `dev-kit` version, the Lead sends nothing about it: the Watcher sees
 the new version in the main checkout and restarts every lead, this Lead included, when its mark allows (see
-"Restart for a plugin update"). Why: on 2026-11-16 the hub got that message but restarted nobody: it acts only when
+"Restart for a plugin update"). Why: on 2026-11-16 PC Service got that message but restarted nobody: it acts only when
 someone writes in its chat.
 
 - Up to 3 new entries, all simple (one place in one skill, agent or doc, no clash with other rules): the Lead
@@ -1328,7 +1328,7 @@ session fixes, checks and reverts rules by itself and asks the owner nothing. No
 
 Why: owner, 2026-11-24 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo, «Мінімізуй мою участь»): the retro
 asks the owner nothing; an approver agent and a replay on past sessions replace his yes, and every action is a
-passive list in Pult. The weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
+passive list in PC Service. The weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
 The Lead starts and closes the retro, no weekly retro session, questions and the 3-day report: owner, 2026-11-29
 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): an old retro session nobody closed hung.
 

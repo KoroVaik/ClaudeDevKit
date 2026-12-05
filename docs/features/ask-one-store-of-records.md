@@ -11,7 +11,7 @@ question gets its answer from one place by any filter, not by collecting parts f
 
 ## Rules
 ### One place to ask
-- The owner asks in plain words; any session (a Lead, Pult, a Manager, the retro) answers from the store by any project,
+- The owner asks in plain words; any session (a Lead, PC Service, a Manager, the retro) answers from the store by any project,
   session, time, kind of event, model, helper or tool. No new screen.
 - The answer holds everything recorded up to the moment of the question.
 

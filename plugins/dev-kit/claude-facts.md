@@ -95,8 +95,8 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A push from a fresh session is refused
-- What happens: A `PushNotification` from a fresh session (a `-p` one-shot, a background session, one with Remote Control) was refused with "Not sent - this terminal is active" on 2026-11-20. A push from a session the owner is attached to (Pult, a live lead) goes through. One observation, 2026-11-24 (2.1.330): a push from the discussion session the owner was talking in (a background `cli` session with Remote Control) arrived; whether it counts as fresh is not known.
-- Workaround: a session the owner is attached to (Pult, a live lead) calls `PushNotification`; the watcher asks a live lead by message first, Pult only when no lead is live (see `plugins/pc-kit/rules/hub.md`, "Phone push").
+- What happens: A `PushNotification` from a fresh session (a `-p` one-shot, a background session, one with Remote Control) was refused with "Not sent - this terminal is active" on 2026-11-20. A push from a session the owner is attached to (PC Service, a live lead) goes through. One observation, 2026-11-24 (2.1.330): a push from the discussion session the owner was talking in (a background `cli` session with Remote Control) arrived; whether it counts as fresh is not known.
+- Workaround: a session the owner is attached to (PC Service, a live lead) calls `PushNotification`; the watcher asks a live lead by message first, PC Service only when no lead is live (see `plugins/pc-kit/rules/hub.md`, "Phone push").
 - App: phone app, `PushNotification` tool | Claude Code: unknown
 - Seen: 2026-11-20 | live test, error text | ClaudeDevKit, `docs/findings/idle-wake-cost.md`; 2026-11-24 | live test, a push from the discussion session the owner was talking in arrived | ClaudeDevKit, the plan push-test-flow (deleted, in commit 4856803)
 - Re-check: call `PushNotification` from a throwaway `claude -p` session | owner-only
@@ -144,7 +144,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### Some single pushes did not reach the phone, cause unknown
-- What happens: Open, not explained, no rule: single pushes «Тест 4» (2026-11-23 23:47, 5 s after the owner's «+»), three pushes at 20:56 and the Pult hub's «Тест Pult» (21:08, 14 s after the owner's message in the Pult chat) did not arrive, while the tool answered "Mobile push requested." Not the delay (see "Pushes sent one after another about 3-5 s apart all arrive") and not a break in 2.1.330: tool pushes arrived on 2.1.330 on 2026-11-24, and the last confirmed tool push before was 2026-11-20 22:27Z from the Pult hub on 2.1.329.
+- What happens: Open, not explained, no rule: single pushes «Тест 4» (2026-11-23 23:47, 5 s after the owner's «+»), three pushes at 20:56 and PC Service's «Тест Pult» (21:08, 14 s after the owner's message in the PC Service chat) did not arrive, while the tool answered "Mobile push requested." Not the delay (see "Pushes sent one after another about 3-5 s apart all arrive") and not a break in 2.1.330: tool pushes arrived on 2.1.330 on 2026-11-24, and the last confirmed tool push before was 2026-11-20 22:27Z from the Pult hub on 2.1.329.
 - Workaround: none known.
 - App: phone app, `PushNotification` tool | Claude Code: 2.1.330
 - Seen: 2026-11-24 | owner's report of pushes that did not arrive, cause not found | ClaudeDevKit, the plan push-test-flow (deleted, in commit 4856803)
@@ -153,7 +153,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### The phone app's session list does not group by project or show what waits on the owner
 - What happens: The session list of the phone app is not grouped by project and does not show which sessions wait on the owner.
-- Workaround: the emergency entry from the phone (Pult, when a lead is down or the PC has a problem), or the status page of pc-kit.
+- Workaround: the emergency entry from the phone (PC Service, when a lead is down or the PC has a problem), or the status page of pc-kit.
 - App: phone app | Claude Code: unknown
 - Seen: 2026-11-20 | backlog verdict, check not stated | ClaudeDevKit, `BACKLOG.md`
 - Re-check: look at the session list on the phone | owner-only
@@ -188,10 +188,10 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### The Remote Control server's own session has a system name
-- What happens: The session of a Remote Control server (cwd = the home folder) has a system name like "<user>-e9" in `claude agents --json` (kind `interactive`). The app shows the name the server sets ("Pult"). `SendMessage` to the name the server sets does not resolve; to the system name it does.
-- Workaround: send to the system name from `claude agents --json`; the name the server sets ("Pult") is the one that shows in the app (see `plugins/pc-kit/rules/hub.md`, "Answering "статус"").
+- What happens: The session of a Remote Control server (cwd = the home folder) has a system name like "<user>-e9" in `claude agents --json` (kind `interactive`). The app shows the name the server sets ("PC Service"). `SendMessage` to the name the server sets does not resolve; to the system name it does.
+- Workaround: send to the system name from `claude agents --json`; the name the server sets ("PC Service") is the one that shows in the app (see `plugins/pc-kit/rules/hub.md`, "Answering "статус"").
 - App: Remote Control | Claude Code: 2.1.332
-- Seen: 2026-11-23 | live send (the set name failed, the system name worked) and a read of `claude agents --json`; re-check 2026-11-28 (2.1.332): `claude agents --json` still lists an `interactive` session named "Pult" (the set name; the system-name part was not re-seen, earlier "korov-e9", the suffix changes between server starts) | ClaudeDevKit, Pult hub session; server started 2026-11-21 with the name Pult
+- Seen: 2026-11-23 | live send (the set name failed, the system name worked) and a read of `claude agents --json`; re-check 2026-11-28 (2.1.332): `claude agents --json` still lists an `interactive` session named "Pult" (then the set name; now PC Service; the system-name part was not re-seen, earlier "korov-e9", the suffix changes between server starts) | ClaudeDevKit, PC Service session (then Pult); server started 2026-11-21 with the name Pult
 - Re-check: `claude agents --json` | safe
 - Status: checked
 - History: until 2026-11-23 the entry named only the list; `SendMessage` to the system name was not recorded (status doubtful, date not stated).
@@ -487,9 +487,9 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A bypassPermissions sender's message to a Remote Control server's session is held; a default-mode sender's is taken
 - What happens: The session of a Remote Control server started with `claude remote-control --permission-mode bypassPermissions` runs in auto mode (its transcript records permissionMode "auto"; its process line has no `--permission-mode`). A cross-session message from a bypassPermissions sender gets "[Cross-session delivery notice] ... held by that session ... NOT delivered" and never becomes a turn. A message from a default-mode sender (a one-shot `claude -p --permission-mode default` calling `SendMessage`) is taken at once, within seconds.
-- Workaround: send to the server's session in default mode (`plugins/pc-kit/scripts/watch-servers.ps1`, `$PultWakeMode`, the wake mode for Pult).
+- Workaround: send to the server's session in default mode (`plugins/pc-kit/scripts/watch-servers.ps1`, the wake mode for PC Service).
 - App: `SendMessage` tool, Remote Control | Claude Code: 2.1.330
-- Seen: 2026-11-23 | live test (the hold notice from a bypassPermissions send; a default-mode send taken) | ClaudeDevKit, Pult hub session
+- Seen: 2026-11-23 | live test (the hold notice from a bypassPermissions send; a default-mode send taken) | ClaudeDevKit, PC Service session (then Pult)
 - Re-check: send to the hub's session once from a bypassPermissions session and once from a one-shot default-mode `claude -p`, read the notice or the hub's transcript | owner-only
 - Status: checked
 - History: the entry above holds the mixed-mode sightings of 2026-11-19 to 2026-11-21; this bypass-to-auto case is not among them.

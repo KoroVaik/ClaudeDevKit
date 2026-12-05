@@ -29,8 +29,8 @@ problems. It reads the transcripts and uses no model.
     spend-kit units --path FILE --from N --to M   the units of the transcript lines in the byte range [N, M)
     spend-kit hook-end                            SessionEnd hook (JSON on stdin): write the ended session's spend file
 
-The limit notices to the project leads are `limit_notices.py` of this plugin (its own CLI, run by the Pult
-watcher); the status line is `spend-kit-statusline`; the API money client is `spend-kit-api`.
+The limit notices to the project leads are `limit_notices.py` of this plugin (its own CLI, run by the
+Watcher); the status line is `spend-kit-statusline`; the API money client is `spend-kit-api`.
 
 Token spend, in units (owner, 2026-11-19: a subscription, so no dollars; raw tokens mislead, cache reads are most of
 them): 1 unit = one fresh Sonnet input token; per kind WEIGHTS (output 5, cache read 0.1, cache write 1.25 for 5 min
@@ -150,7 +150,7 @@ nothing): each scan adds lines to `pending` in the format `- <project folder> | 
 - `opus coder`: a coder subagent run on Opus, with its units against the usual Sonnet coder run (only with USUAL_MIN
   or more such runs kept); a run listed in the experiment log is left out (the experiment chose its model);
 - `token spend` / `token waste`: when a scan runs on a later day, each finished day's problems, once per day:
-  `<date>: <detail>[; critical (shown in Pult's status)]`;
+  `<date>: <detail>[; critical]`;
 - the waste signals, when a scan runs on a later day, never critical, each detail with `X% of the weekly limit` in the
   number format of the lines above (the retro sums the numbers before `% of the weekly limit`): `rework` per session per
   finished day with a re-ask: `<date>: N re-asks, rework X% of the weekly limit (U units)`; `model mismatch` per run:
@@ -1060,7 +1060,7 @@ def priority_lines(state, day):
         for key, row in daily.get(date, {}).items():
             project, label = session_label_of(state, key)
             found += [(share, key, f"- {project} | {label.replace('|', '/')} | token {kind} | {date}: {detail}"
-                       + ("; critical (shown in Pult's status)" if critical else ""))
+                       + ("; critical" if critical else ""))
                       for kind, share, detail, critical in problems(row, limit)]
             record_token_problems(key, date, row, limit)
         found += signal_lines(state, date, limit)

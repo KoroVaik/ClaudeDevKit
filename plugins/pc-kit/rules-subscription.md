@@ -1,6 +1,6 @@
 # Rules subscription: pc-kit
 
-The hub for the owner's phone: its rules (added to the home folder by the SessionStart hook), the status page and the
+PC Service for the owner's phone: its rules (added to the home folder by the SessionStart hook), the status page and the
 scripts that start, watch and restart the servers and the leads. `rules-kit` (the retro) reads this file; format:
 `plugins/rules-kit/scripts/subscriptions.py`.
 
@@ -28,7 +28,7 @@ scripts that start, watch and restart the servers and the leads. `rules-kit` (th
 
 | Sign | Kind | Pattern |
 |---|---|---|
-| a lead or a server restarted outside the scripts | process | a Bash or PowerShell call that stops or starts a lead or a Pult server (`Stop-Process`, `taskkill`, `claude stop`, `claude --bg`) and does not run a script of `plugins/pc-kit/scripts` |
+| a lead or a server restarted outside the scripts | process | a Bash or PowerShell call that stops or starts a lead or a PC Service server (`Stop-Process`, `taskkill`, `claude stop`, `claude --bg`) and does not run a script of `plugins/pc-kit/scripts` |
 
 ## May change itself
 

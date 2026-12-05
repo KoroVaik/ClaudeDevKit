@@ -273,7 +273,7 @@ foreach ($p in $projects) {
         }
         continue
     }
-    if ($running | Where-Object { $_ -like "*$sessionName*" }) {
+    if (Test-ServerNameRunning @($running) $sessionName) {
         Write-Output "Already running: $sessionName"
         continue
     }

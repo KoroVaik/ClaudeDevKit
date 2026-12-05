@@ -16,12 +16,12 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 
 ### Every session has a mailbox
 - Every session has its own mailbox, kept by dev-kit; a sender puts a letter into it through one send command,
-  never by writing the file itself. Pult stays the phone entry point; the watcher only runs the delivery step.
+  never by writing the file itself. PC Service stays the phone entry point; the watcher only runs the delivery step.
 - Reports and progress («ГОТОВО», «ЧЕКАЮ», «ПРОДОВЖУЮ») always go to the mailbox. A question or a «stuck» letter
   says how many minutes the sender can wait, with a short reason.
 - Letters that carry the owner's own words or yes, a letter that cannot wait at all, and a letter to a session
   the watcher cannot wake go straight, as now.
-- Pult's own signals to a session wait the same way while the owner talks; a signal that needs action now (a server
+- PC Service's own signals to a session wait the same way while the owner talks; a signal that needs action now (a server
   down, a session gone) goes straight.
 
 ### When a letter is read

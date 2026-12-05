@@ -14,17 +14,17 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
 | `ЧЕКАЮ` | a Manager | it will wait more than 1 minute on something other than the Lead or the owner (low memory, a retry timer, a store cool-off, another session, the app queue), idle itself (not its own build, test run or subagent); the reason in plain words and the time it resumes, if known | shows it at once as `чекає` with that reason (`dev-kit:project-lead`, «Статуси сесій») |
 | `ПРОДОВЖУЮ` | a Manager | it goes on after a `ЧЕКАЮ` | shows it as `працює` again |
 | `ВЛАСНИК ВІДПОВІВ` | a session the owner talks with; a Manager the owner wrote to in its chat (`dev-kit:manager`, "A task from the project lead") | the owner answered or decided there something its lead may ask or show (a question the lead put to the owner, a change of scope; the closing «так» is `ЗАКРИТО` instead); the owner's words verbatim | drops the matching queue item, never asks the owner again |
-| `ДОРУЧЕННЯ` | the Pult hub to a Lead (`plugins/pc-kit/rules/hub.md`, "Passing work to a lead"); any session on the owner's ask (below) | the owner asked Pult in its chat for work in the Lead's project, or asked a session to write to another; his words verbatim in «» | a Lead takes it as a new owner request (`dev-kit:project-lead`, "A request passed by Pult"); another session as the owner's words in its chat |
+| `ДОРУЧЕННЯ` | PC Service to a Lead (`plugins/pc-kit/rules/hub.md`, "Passing work to a lead"); any session on the owner's ask (below) | the owner asked PC Service in its chat for work in the Lead's project, or asked a session to write to another; his words verbatim in «» | a Lead takes it as a new owner request (`dev-kit:project-lead`, "A request passed by PC Service"); another session as the owner's words in its chat |
 | `ВІДПОВІДЬ` | the session that was asked | the answer to a `ПИТАННЯ` (the owner's words verbatim, or the lead's own decision) or a `ВКАЗІВКА`'s reply | goes on |
 | `ВКАЗІВКА` | a Lead to its sessions; a review «Discuss:» session to the Manager whose screen it reviews | an order that answers nothing: refresh an overfull context, a branch sent back, stop at a safe point near a usage limit or go on after its reset, «May message» for a review, the owner's remarks on a built screen (`dev-kit:project-lead`, "Build a designed screen") | does it |
 
 - On the owner's ask: every session type (a Lead, a Manager, a «Discuss:», «Retro:» or «Docs:»
-  session, the Pult hub, a session the owner started) messages the session the owner names when he asks for it in
+  session, PC Service, a session the owner started) messages the session the owner names when he asks for it in
   its chat, whatever its skill says about whom it messages. The text after the kind word opens with «На прохання
   власника:», since the message may arrive mid-work. The kind is `ВЛАСНИК ВІДПОВІВ` when it carries his answer to a
   question the receiver asked, else `ДОРУЧЕННЯ` with his words verbatim in «» (and, after them, what he asked to pass from this session). The receiver
-  takes it as the owner's own words in its chat (a Lead: "A request passed by Pult"; a Manager: `dev-kit:manager`,
-  "A task from the project lead"; a «Discuss:» session counts it as an owner message). The send is SendMessage (its kinds go straight, see «How it is sent»); the Pult hub sends with its script (`hub.md`, "A message
+  takes it as the owner's own words in its chat (a Lead: "A request passed by PC Service"; a Manager: `dev-kit:manager`,
+  "A task from the project lead"; a «Discuss:» session counts it as an owner message). The send is SendMessage (its kinds go straight, see «How it is sent»); PC Service sends with its script (`hub.md`, "A message
   on the owner's ask"). A send to a session in another permission mode may be held for the owner's approval
   (`claude-facts.md`, "A message between sessions in different permission modes may be held"): say so in one line.
   Why: owner, 2026-11-29 (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo): «Абсолютно всі типи сесій
@@ -50,7 +50,7 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
 - In an English project the same capital words are used: they are fixed markers, not chat text.
 - A message with no kind word (a session started before this rule) is read as before, by its text.
 - Not covered: the watcher's event messages (`gone:`, `finished:`, the usage limit notice `ЛІМІТ:` and the
-  rest, `dev-kit:project-lead` "Wake-up"), which are machine lines, the Pult hub's other messages, and a session's first prompt.
+  rest, `dev-kit:project-lead` "Wake-up"), which are machine lines, PC Service's other messages, and a session's first prompt.
 
 Why: on 2026-11-21 the owner said «Так» inside «Discuss: Повідомлення між сесіями» after its last report;
 nothing told the Lead, and the Lead asked him again. The owner agreed the same day on a short fixed list of kinds, so

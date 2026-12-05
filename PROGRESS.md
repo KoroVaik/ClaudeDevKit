@@ -5,7 +5,7 @@
 - `dev-kit` 0.1.163 - the store of records (`dev-kit-records`), the process skills, generic agents, the documentation standard and its checker, the project lead and its session tools (standard message kinds between sessions, one permission mode with hard bans), the per-project retro and the weekly docs upkeep, cost stated as a share of the weekly limit, plugin updates timed by a critical or routine mark, the Windows shell-traps hook, the hook that refuses long foreground commands, the shared Claude API client with its spend log (`dev-kit-api`).
 - `web-kit` 0.4.8 - browser checks and the two-stage screen design.
 - `unity-kit` 0.2.7 - the Unity bridge, user check, scene sketch, GIFs.
-- `pc-kit` 0.1.48 - the PC's machinery (logon start, the Watcher, session start and stop) and the Pult phone emergency session: leads started at logon, the watcher that wakes sessions only on an event, the lead's move to a fresh session, the status page.
+- `pc-kit` 0.1.48 - the PC's machinery (logon start, the Watcher, session start and stop) and the PC Service phone emergency session: leads started at logon, the watcher that wakes sessions only on an event, the lead's move to a fresh session, the status page.
 - `rules-kit` 0.1.9 - the retro: rules checked per subscribed rule set, fixes checked by independent helpers, the rule-edit skill.
 - `spend-kit` 0.1.12 - where the weekly limit goes (`spend-kit stats`, weekly totals kept), limit notices to the leads, the Claude API spend log and its weekly reconcile.
 - Docs moved onto the documentation standard: [the docs index](docs/README.md).
@@ -19,8 +19,8 @@
 - Built 2026-12-05: mailbox between sessions, delivered by Pult in one batch outside a talk with the owner; «Без змін з HH:MM»; no keep-warm ping, a quiet Lead gets a custom compact (dev-kit 0.1.184, pult 0.1.56, rules-kit 0.1.13), [plans/mailbox.md](plans/mailbox.md). Left: watch the first real batches; open doubts in its «Build».
 - Built 2026-12-05: a retro start cut off no longer blocks the retro (rules-kit 0.1.12); word-cap hook hints once instead of blocking (dev-kit 0.1.179); no ЧЕКАЮ during a Manager's own run (dev-kit 0.1.180); the Lead updates a branch itself when main moved only by its plan edits (dev-kit 0.1.183).
 
-- Agreed 2026-12-05: Pult becomes only the phone emergency entry, the watcher is named «Watcher», the plugin `pult` becomes `pc-kit`. Next: a builder Manager from [plans/pult-names.md](plans/pult-names.md), «Owner's approval».
-- Agreed 2026-12-05: the Pult session is renamed «PC Service» everywhere. Next: a builder Manager after the pult-cut merge, from [plans/pult-session-name.md](plans/pult-session-name.md), «Owner's approval».
+- Built 2026-12-05: the phone session «Pult» is now «PC Service», only for emergencies and service on the PC; the watcher is «Watcher»; the plugin `pult` is `pc-kit` with its state folder `~/.claude/pc-kit` ([plans/pult-names.md](plans/pult-names.md), [plans/pult-session-name.md](plans/pult-session-name.md)). Left: the Lead's change-over after the merge (`plugins/pc-kit/scripts/move-from-pult.ps1`, the PC Service restart, the owner's global rules), see «Build» in both plans.
+- Cleanup due 2026-12-19: drop the old forms kept for old messages and logs: the `Pult server watcher:` event line, the `Pult`/`Пульт` session name in `records/serverlog.py`, the old wake-state keys in `watch-servers.ps1`, the `pult` set alias in rules-kit and the `~/.claude/pult` fallbacks (every place marked «remove after 2026-12-19»).
 
 Open work of the features: `dev-kit-check-docs --open`.
 

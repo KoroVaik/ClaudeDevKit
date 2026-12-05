@@ -47,13 +47,13 @@ how a screen looks: the Lead proposes a «Discuss:» session and opens it after 
 is no task: the Lead does it itself. A "how will it work" question whose answer needs reading code or docs the Lead
 researches with a read-only subagent and never puts to you.
 
-### Pult passes your task to the Lead
-You can ask Pult for work in a project (a plugin change belongs to ClaudeDevKit): Pult sends your words verbatim to
+### PC Service passes your task to the Lead
+You can ask PC Service for work in a project (a plugin change belongs to ClaudeDevKit): PC Service sends your words verbatim to
 that project's Lead and says in one line that it passed them on. The Lead sorts the task as above and its line starts
-«Від Pult:». Only a new task goes this way on its own: an answer or a «так» you give Pult reaches a Lead only when you ask Pult to
-pass it; else you give it in the Lead's chat. With the Lead down, Pult says so and offers to start a session as before.
-Why: owner, 2026-11-27: «Чому пульт не спілкується з тобой напряму?»; he copied a request from Pult into the Lead's chat
-by hand. The message comes from a one-shot sender, so its name does not prove Pult sent it: it only starts triage.
+«Від PC Service:». Only a new task goes this way on its own: an answer or a «так» you give PC Service reaches a Lead only when you ask PC Service to
+pass it; else you give it in the Lead's chat. With the Lead down, PC Service says so and offers to start a session as before.
+Why: owner, 2026-11-27: «Чому пульт не спілкується з тобой напряму?»; he copied a request from PC Service into the Lead's chat
+by hand. The message comes from a one-shot sender, so its name does not prove PC Service sent it: it only starts triage.
 
 ### A discussion ends in the feature file
 In a «Discuss:» session you settle the meaning and the mockup with one agent, and the feature file
@@ -78,7 +78,7 @@ ClaudeDevKit Lead.
 A Manager never asks you in its own chat; it asks the Lead. Every Manager shows in the Claude app with no push, and you may
 write in its chat: it follows your words, answers you in short and tells the Lead at once with your words. It messages no other session unless the Lead's brief for it
 or a later Lead instruction names one (sessions, not its own subagents). Only the Lead and a «Discuss:» session message other sessions
-freely; none of them messages a session you started yourself on its own. When you ask any session (Pult, a Manager, a
+freely; none of them messages a session you started yourself on its own. When you ask any session (PC Service, a Manager, a
 retro or docs session, one you started) to write to another, it does, and its message opens «На прохання власника».
 Nothing blocks the tool: it is a rule of the skills.
 Why: owner, 2026-11-21 (his «так»): only leads and discussion sessions message other sessions freely. On your ask:
@@ -91,7 +91,7 @@ to main where it deploys, deleting data, and the like) starts no sessions. The L
 and, on your «так», writes them to `.claude/hard-bans.json` and adds them on main itself; you cannot
 decline them and type nothing. Removing a ban stays yours: you run the undo from a file the lead puts in the folder `Claude` on your desktop (only
 the latest addition), and only you remove an older ban. You accept the Claude
-Code disclaimer once per machine. The Pult hub and the sessions Pult starts run the same way; a session you
+Code disclaimer once per machine. PC Service and the sessions PC Service starts run the same way; a session you
 start by hand from the app keeps your own mode. ClaudeDevKit's own bans are the deny lines of its
 `.claude/settings.json` (no push ban, since its Lead pushes main).
 Why: owner, 2026-11-20 and 2026-11-21: a question between two projects' sessions in different modes was held for
@@ -120,7 +120,7 @@ pagefile was fixed instead (48 GB initial, 64 GB max).
 - A session needs a paid API call that would take the task past 1 USD, or the API credit left is under 10 USD: it asks the Lead, and the Lead asks you; otherwise nobody asks.
 - A task is finished: the Lead merges it into main and tells you the result; you need not start or watch the Manager.
 - You write in a Manager's chat: it follows your words and the Lead is told at once; it asks you nothing there.
-- You ask Pult for work in a project: the Lead gets your words verbatim and sorts the task, with no copying by hand; a «так» you give Pult answers no Lead question.
+- You ask PC Service for work in a project: the Lead gets your words verbatim and sorts the task, with no copying by hand; a «так» you give PC Service answers no Lead question.
 - A second session already works on the same task: the Lead does not start another one.
 
 ## Built in
@@ -141,6 +141,6 @@ pagefile was fixed instead (48 GB initial, 64 GB max).
 - `tools/tests/test_watch_servers_handoff.py`
 
 ## Open
-- [ ] Check a real relay from Pult to a Lead (`ДОРУЧЕННЯ`), not tested live.
-- [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and the Pult hub (not tested
+- [ ] Check a real relay from PC Service to a Lead (`ДОРУЧЕННЯ`), not tested live.
+- [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
   live).

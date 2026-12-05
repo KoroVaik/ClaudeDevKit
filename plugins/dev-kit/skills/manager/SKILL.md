@@ -47,7 +47,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   this Manager: it fixes in the task file how the parts fit, then runs parallel subagents. A Manager never starts
   sessions of its own.
 - A hard ban (a deny rule in the project's settings) is never edited or worked around. A Manager never writes
-  a ban or `.claude/hard-bans.json`; the Lead (or the Pult hub when no Lead runs) writes that file and adds it with
+  a ban or `.claude/hard-bans.json`; the Lead (or PC Service when no Lead runs) writes that file and adds it with
   `dev-kit-bans add-approved` on the owner's «так»; removing a ban stays the owner's.
 - It sends a message only to its own Lead (this limits messages to sessions, not to its own subagents). Another session
   only when its first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a line «May message: <sessions>», or

@@ -9,14 +9,7 @@ it and it is built, or when the owner drops it.
 Entry format: see the Backlog kind in [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 A reviewed entry gets a `Verdict:` line (the project lead's recommendation) and waits for the owner's yes or no.
 
-## Names that say what each part is: the watcher is not Pult
-
-What: give the watcher script (`plugins/pult/scripts/watch-servers.ps1`, called «Pult watcher» / «Pult server watcher» in code, logs, docs and event lines) and the other parts of the `pult` plugin names that say what they are, so «Pult» means only the phone entry point (the hub session); consider moving the watcher out of the `pult` plugin. Covers the script and log names, the `[EVT-<id>] Pult server watcher: ...` line, README, `hub.md`, the Lead skill, `claude-facts.md` and the feature docs.
-Why: owner, 2026-12-04, «Discuss: Скринька для повідомлень між сесіями», after a session called the watcher «Pult»: «Мені не подобається, що пульт в черговий раз фігурує як якийсь суперменеджер, а не точка доступу для телефону», «чому ти його називаєш пультом, якщо це наглядач або watchdog», «заведи backlog item на те, щоб зробити адекватний неймінг».
-Cheapest test: list every owner-visible place that names the watcher «Pult» (`rg -n "Pult (server )?watcher"`) and draft the new names for the owner's yes before any rename.
-Verdict (2026-12-05): build it as one Manager that first drafts the new names for the owner's yes, then renames; asked through the queue.
-
-## Pult: own remote client for agents
+## PC Service: own remote client for agents
 
 What: a status page that refreshes itself (the built `plugins/pc-kit/scripts/status-page.py` page is a snapshot), built by a script from a status file per project that also keeps a history of finished tasks; then maybe an own Claude client app with grouping by project, what waits on me and health.
 Why: the phone app's session list lacks grouping by project and what waits on the owner (`plugins/dev-kit/claude-facts.md`, "The phone app's session list does not group by project or show what waits on the owner"); the attached snapshot goes stale.
