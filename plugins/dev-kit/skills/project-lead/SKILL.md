@@ -1078,6 +1078,13 @@ uncommitted change in any other file never blocks the merge and stays as it is. 
 (that is the owner's work in progress, not the Manager's conflict). Why: L: Prishch, 2026-12-02: a finished session hung
 unmerged because of one changed file the app rewrites, and the owner found it himself; checked: `git merge --ff-only`
 keeps an unrelated changed file and refuses when the branch changes it.
+Before the merge the Lead lists the files the branch deletes or renames (`D` and `R` lines of
+`git diff --name-status -M main...c/<slug>`). If one is a hook script, a `bin` command or a plugin folder of a plugin
+that loads from this checkout and the branch keeps no stub at its old path (removing an old stub is fine once `claude agents --json` lists no session
+started before the release that added it), the Lead does not merge and sends the
+branch back («ВКАЗІВКА - keep a stub at the old path»): running sessions still call the old path, and a missing hook
+file blocks their tool calls (`plugins/dev-kit/claude-facts.md`, "A running session keeps its plugins' hook paths").
+Why: owner, 2026-12-05 («Так»): the merge of `plugins/pult` into `plugins/pc-kit` blocked every session on the PC.
 A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). If the merge
 refuses because main moved since the Manager pulled it and every new main commit
 (`git log c/<slug>..main --name-only`) changes only PROGRESS.md, BACKLOG.md or files in `plans/` (the Lead's own

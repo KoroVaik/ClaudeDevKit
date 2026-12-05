@@ -1,6 +1,7 @@
 # Keep paths that running sessions use working across a merge
 
-Status: building in «M: Правило про файли запущених сесій» (started 2026-12-05).
+Status: done 2026-12-05 (dev-kit 0.1.186). The `clean` mark from edit 2 was left out: `/clear` is not shown to reload hook paths (reviewer); stub removal waits until no session older than the stub release runs.
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
 
 What happened (2026-12-05): the Lead merged c/pult-cut (`git mv plugins/pult plugins/pc-kit`). Plugins load in place
 from the main checkout, so every running session still called `plugins/pult/hooks/owner-scripts.py` (PreToolUse on

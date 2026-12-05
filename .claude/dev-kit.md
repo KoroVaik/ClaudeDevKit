@@ -29,6 +29,15 @@
   clean release restarts the Lead with a clean context (a handoff and `/clear`) instead of resuming its
   conversation; the timing still follows the kind. Why: owner, 2026-11-26 (`docs/features/lead-keeps-running.md`): after
   dev-kit 0.1.135 renamed the session prefixes, a resumed Lead in Zhratva still started sessions with the old ones.
+- A change that moves, renames or deletes a file a running session may still use (a hook script named in a plugin's
+  `hooks/hooks.json`, a `bin` command, a plugin folder) keeps the old path working with a stub (exits 0 or forwards to
+  the new file) until every session restarted (`plugins/dev-kit/claude-facts.md`, "A running session keeps its plugins'
+  hook paths"); the stub goes in a later release, only once `claude agents --json` lists no session started before
+  the release that added the stub (a `clean` mark does not help: `/clear` is not shown to reload hook paths). The reviewer checks every path
+  in the old `hooks/hooks.json` and `bin` against the branch tree and reports a missing one as critical; the Lead checks
+  it again before the merge (`plugins/dev-kit/skills/project-lead/SKILL.md`, "Acceptance and merge"). Why: owner,
+  2026-12-05 («Так»): the merge that moved `plugins/pult` to `plugins/pc-kit` blocked every Bash, PowerShell and Write
+  call in every session.
 
 ## documentation
 

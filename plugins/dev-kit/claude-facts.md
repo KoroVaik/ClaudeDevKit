@@ -666,6 +666,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: the same probe (`claude -p` on the subscription) | safe
 - Status: checked
 
+### A running session keeps its plugins' hook paths; a missing hook file blocks tool calls
+- What happens: A running session keeps the hook command paths of its loaded plugins (pointing into the main checkout) until restart or `/reload-plugins`. If a merge moves or deletes such a hook file, the hook command exits 2 and blocks every matching tool call (Bash, PowerShell, Write for a PreToolUse hook) in every running session.
+- Workaround: keep the old path working (a stub at the old path that exits 0 or forwards to the new file) until every session restarted.
+- App: hooks, plugins | Claude Code: unknown
+- Seen: 2026-12-05 | seen (merge of `plugins/pult` -> `plugins/pc-kit`; `plugins/pult/hooks/owner-scripts.py` gone, every Bash/PowerShell/Write call blocked until the file was copied back by hand) | ClaudeDevKit
+- Re-check: none cheap | owner-only
+- Status: checked
+
 ## Subagents and models
 
 ### Built-in agent types load every session tool
