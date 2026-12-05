@@ -81,6 +81,16 @@ class SyncAppTitlesTest(unittest.TestCase):
         self.assertTrue(all(c[2] == "Bearer tok" for c in Api.calls if c[0] == "GET"))
 
     # protects: Rule
+    def test_hub_session_given_by_bridge_id_gets_its_title(self):
+        # The PC Service server's --continue keeps the session first titled "Pult"; it has no job.
+        self.job("lead1", "L: X", "cse_x", "2026-11-26T00:00:00Z")
+        Api.titles = {"session_hub": "Pult", "cse_x": "L: X"}
+        code, lines = self.run_sync("--bridge", "session_hub", "PC Service", "L: X")
+        self.assertEqual(code, 0)
+        self.assertEqual(lines, ["TITLE Pult -> PC Service session_hub", "TITLE-OK L: X lead1"])
+        self.assertEqual(Api.titles["session_hub"], "PC Service")
+
+    # protects: Rule
     def test_failed_call_is_reported_with_exit_1(self):
         self.job("gone", "L: X", "cse_gone", "2026-11-26T00:00:00Z")
         code, lines = self.run_sync("L: X")

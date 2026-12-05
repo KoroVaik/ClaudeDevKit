@@ -70,9 +70,11 @@ one project, remove its row from the project list.
 
 ### The app shows each lead under its current name
 Each start of the leads sets every lead's title in the Claude app (desktop and phone) to its name, so a renamed
-lead («P: X» became «L: X») shows the new name; a title that is already right is left.
+lead («P: X» became «L: X») shows the new name; a title that is already right is left. The same holds for the PC
+Service server's own session, which the server picks up again at each start and which kept its first name «Pult».
 Why: owner, 2026-11-26: «доречі назви лідів лишились старі досі»; the app keeps the title set at the first Remote
 Control connect, so a local rename does not reach it ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
+Owner, 2026-12-05: the phone still listed «Pult» after the rename to PC Service ([plan](../../plans/pc-service-title.md)).
 
 ### pc-kit stays linked to dev-kit
 `pc-kit` is its own plugin, but the Watcher and PC Service's rules keep using dev-kit parts (the sessions registry, lead rules, events to
@@ -92,6 +94,7 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - A lead restart crashes halfway: at the watcher's next check the pause is lifted and the stopped leads come back.
 - A lead restart hangs: after 10 minutes it is cut, logged, the pause is lifted, and the watcher goes on.
 - A lead was renamed: after the next start of the leads the Claude app lists it under the new name.
+- PC Service was renamed: after its next start, or the next start of the leads, the Claude app lists it under the new name.
 - A lead's move to a fresh context hangs: after 10 minutes it is cut, logged, the old lead comes back, and the watcher goes on.
 
 ## Built in
@@ -103,6 +106,7 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - `plugins/pc-kit/scripts/resume-lib.ps1`
 - `plugins/pc-kit/scripts/sync-app-titles.py`
 - `tools/tests/test_sync_app_titles.py`
+- `tools/tests/test_server_bridge_id.py`
 - `tools/tests/test_watch_servers_restart.py`
 - `tools/tests/test_watch_servers_limit.py`
 - `tools/tests/test_watch_servers_handoff.py`

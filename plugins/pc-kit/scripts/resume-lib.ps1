@@ -39,6 +39,24 @@ function Test-ServerNameRunning([string[]]$CommandLines, [string]$Name) {
     return $false
 }
 
+# The Remote Control session id ("session_...") of the own session of the server named $Name, or $null. $Processes:
+# objects with ProcessId, ParentProcessId, CreationDate and CommandLine (Get-CimInstance Win32_Process). The server is a
+# `remote-control` process with exactly `--name <Name>`; its sessions are child processes run with
+# `--session-id cse_<id>`. Its own session is the oldest child: `--continue` reattaches it at the server's start, and
+# sessions spawned from the phone come later. Used to keep the app title of the PC Service server's session in step
+# with its name (start-servers.ps1, sync-app-titles.py --bridge).
+function Get-ServerBridgeId($Processes, [string]$Name) {
+    $servers = @($Processes | Where-Object {
+        [string]$_.CommandLine -match '\sremote-control\s' -and (Test-ServerNameRunning @([string]$_.CommandLine) $Name) })
+    foreach ($s in $servers) {
+        $child = $Processes |
+            Where-Object { $_.ParentProcessId -eq $s.ProcessId -and [string]$_.CommandLine -match '--session-id\s+cse_\w+' } |
+            Sort-Object CreationDate | Select-Object -First 1
+        if ($child -and [string]$child.CommandLine -match '--session-id\s+cse_(\w+)') { return "session_$($Matches[1])" }
+    }
+    return $null
+}
+
 # Full sessionId of the newest background session with this exact name and folder, or $null.
 # Works for stopped and finished sessions: `claude --bg --resume <sessionId>` wakes it under the same id
 # (plugins/dev-kit/claude-facts.md, "`claude --bg --resume <id>` with any other flag starts a copy"). After a /clear

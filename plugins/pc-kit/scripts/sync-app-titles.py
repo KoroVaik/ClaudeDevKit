@@ -1,13 +1,18 @@
 """Make the Claude app show each lead under its current name.
 
     python -I -X utf8 sync-app-titles.py "L: Zhratva" "L: Prishch" ...
+    python -I -X utf8 sync-app-titles.py --bridge <bridge session id> "PC Service"
 
 The app lists a background session by the title of its Remote Control session on claude.ai, set once when the
 session first connects. Renaming the job (resume-lib.ps1, Set-LeadStateName), a resume with new flags or `/rename`
 does not change it (plugins/dev-kit/claude-facts.md, "The app's session title is set once, at the first Remote
 Control connect"). So for each name given: the newest job in ~/.claude/jobs whose state.json "name" is that name and
 that has a "bridgeSessionId" gets its title read (GET /v1/code/sessions/<id>) and, when it differs, set to the name
-(PUT with {"title": ...}), the same call Claude Code makes when it retitles a session. Auth: the owner's Claude login
+(PUT with {"title": ...}), the same call Claude Code makes when it retitles a session.
+`--bridge <id> <name>` (any number of pairs, mixed with names) gives the Remote Control session itself, for a session
+that has no job: the PC Service server's own session (start-servers.ps1, Sync-ServerTitle; resume-lib.ps1, Get-ServerBridgeId). Its `--continue` keeps the
+session made at the server's first start, with that start's title (the server was once named Pult), and `--name`
+does not change it. In the output its <job> is the bridge id. Auth: the owner's Claude login
 (~/.claude/.credentials.json, claudeAiOauth.accessToken). Nothing is written locally.
 
 One line per name: `TITLE <old> -> <new> <job>` (changed), `TITLE-OK <name> <job>` (already right),
@@ -52,18 +57,32 @@ def call(method, bridge, token, body=None):
         return json.loads(r.read() or b"{}")
 
 
-def main(names):
+def parse(argv):
+    """[(name, job, bridge or None)]: a plain name is looked up in the jobs, `--bridge <id> <name>` is given."""
+    out, i = [], 0
+    while i < len(argv):
+        if argv[i] == "--bridge" and i + 2 < len(argv):
+            out.append((argv[i + 2], argv[i + 1], argv[i + 1]))
+            i += 3
+        else:
+            out.append((argv[i], None, None))
+            i += 1
+    return out
+
+
+def main(argv):
     try:
         token = json.loads(CREDS.read_text(encoding="utf-8"))["claudeAiOauth"]["accessToken"]
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"TITLE-FAILED *: no login token ({type(e).__name__})")
         return 1
     jobs, failed = newest_jobs(), False
-    for name in names:
-        if name not in jobs:
-            print(f"TITLE-SKIP {name}: no job with a Remote Control link")
-            continue
-        job, bridge = jobs[name]
+    for name, job, bridge in parse(argv):
+        if bridge is None:
+            if name not in jobs:
+                print(f"TITLE-SKIP {name}: no job with a Remote Control link")
+                continue
+            job, bridge = jobs[name]
         try:
             d = call("GET", bridge, token)
             old = (d.get("response_shape") or d).get("title")
