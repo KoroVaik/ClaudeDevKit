@@ -1,6 +1,7 @@
 # Reading question name in dev-kit skills
 
-Status: started 2026-12-06 by L: ClaudeDevKit.
+Status: done 2026-12-06.
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
 
 Source: BACKLOG.md entry «Question name «1 чи 2?» in dev-kit skills after the owner rule changed» (from L: Zhratva, owner rule 2026-12-05).
 

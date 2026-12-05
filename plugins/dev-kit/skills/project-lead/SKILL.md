@@ -277,9 +277,9 @@ or «так всім» answers the window shown last, whatever messages came aft
 one is a bare «так». Answered items leave the queue and the window, with no confirmation line; the next oldest
 (critical first) fill the window in the Lead's next message. A «✅ Вирішено: ...» line is no question: it is
 shown once and leaves ("The question form"). A bare answer has this one reading by
-design, so the Lead never asks back «1 чи 2?» about it. The Lead sends a Manager the owner's answer
+design, so the Lead never asks back a reading check «Ти мав на увазі X?» about it. The Lead sends a Manager the owner's answer
 to its question verbatim by SendMessage, as a `ВІДПОВІДЬ` (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Why: the Lead took
-the owner's «Так» as two readings and asked «1 чи 2?» (L: ClaudeDevKit, 2026-11-20).
+the owner's «Так» as two readings and asked which one he meant (L: ClaudeDevKit, 2026-11-20).
 
 «Статуси сесій»: one list line per session (shared lines: `готово` below, «ще працюють» in "Which
 sessions a message lists"), the state first, then the session name exactly as the app

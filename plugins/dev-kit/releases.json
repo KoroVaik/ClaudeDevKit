@@ -84,5 +84,6 @@
   "0.1.185": {"kind": "routine", "date": "2026-12-05", "reason": "the phone session Pult is now PC Service (emergencies only), the watcher is Watcher, the pult plugin is pc-kit; event lines start «Watcher:»", "clean": true},
   "0.1.186": {"kind": "routine", "date": "2026-12-05", "reason": "a merge keeps a stub at every moved hook, bin or plugin path until sessions restart; the Lead checks it before merging"},
   "0.1.187": {"kind": "routine", "date": "2026-12-05", "reason": "a closed session is archived so it leaves the phone list (dev-kit-sessions archive after claude rm)"},
-  "0.1.188": {"kind": "routine", "date": "2026-12-05", "reason": "the first title of a Lead message carries its time; the no-change line names that time; the hook checks it"}
+  "0.1.188": {"kind": "routine", "date": "2026-12-05", "reason": "the first title of a Lead message carries its time; the no-change line names that time; the hook checks it"},
+  "0.1.189": {"kind": "routine", "date": "2026-12-06", "reason": "a bare yes gets no reading check «Ти мав на увазі X?», the new name of the old two-reading question"}
 }
