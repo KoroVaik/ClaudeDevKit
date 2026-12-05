@@ -20,6 +20,7 @@
 - Built 2026-12-05: a retro start cut off no longer blocks the retro (rules-kit 0.1.12); word-cap hook hints once instead of blocking (dev-kit 0.1.179); no ЧЕКАЮ during a Manager's own run (dev-kit 0.1.180); the Lead updates a branch itself when main moved only by its plan edits (dev-kit 0.1.183).
 
 - Agreed 2026-12-05: Pult becomes only the phone emergency entry, the watcher is named «Watcher», the plugin `pult` becomes `pc-kit`. Next: a builder Manager from [plans/pult-names.md](plans/pult-names.md), «Owner's approval».
+- Agreed 2026-12-05: the Pult session is renamed «PC Service» everywhere. Next: a builder Manager after the pult-cut merge, from [plans/pult-session-name.md](plans/pult-session-name.md), «Owner's approval».
 
 Open work of the features: `dev-kit-check-docs --open`.
 
