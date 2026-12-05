@@ -196,6 +196,10 @@ class TalkTestCase(unittest.TestCase):
             ("Тести зелені?", "Ні, один падає."),
             ("<!-- reply 1 -->\n> Лишаємо як є?\n\nЧОМУ?!", "Бо так простіше."),  # the app's quote of a reply
             ("Чому тести червоні?", "Бо лінт падає."),  # a question word first: no yes/no question
+            ("Чо тести червоні?", "Бо лінт падає."),  # the owner's own question words
+            ("Нахера ти це зробив?", "Бо тест падав."),
+            ("Яком чином це працює?", "Через хук."),
+            ("1 так, а як тести?", "Зелені."),  # a numbered answer: the number is skipped before the first word
             ("Робимо A чи B?", "B, бо дешевше."),  # either-or
             ("What now?", "Run the tests. Then the lint. Then report. Then wait."),  # an English owner: no language check
             # launch lines (new «помічник:», «сесія:», English and the old «агент:») are not prose

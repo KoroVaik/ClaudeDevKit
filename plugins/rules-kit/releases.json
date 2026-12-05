@@ -13,5 +13,6 @@
   "0.1.11": {"kind": "routine", "date": "2026-12-04", "reason": "the retro has a model read the owner's messages and the messages between sessions; due after 100 new messages or 3 days"},
   "0.1.12": {"kind": "routine", "date": "2026-12-04", "reason": "a retro start cut off before its session no longer blocks the next start for 6 hours"},
   "0.1.13": {"kind": "routine", "date": "2026-12-04", "reason": "the retro reads mailbox letters and flags a wrong stated wait"},
-  "0.1.14": {"kind": "routine", "date": "2026-12-05", "reason": "rule set pult renamed pc-kit (old name taken as an alias); the retro list is shown by the Lead", "clean": true}
+  "0.1.14": {"kind": "routine", "date": "2026-12-05", "reason": "rule set pult renamed pc-kit (old name taken as an alias); the retro list is shown by the Lead", "clean": true},
+  "0.1.15": {"kind": "routine", "date": "2026-12-05", "reason": "the talk check reads «чо», «нахера», «яком» as question words and skips a leading number"}
 }

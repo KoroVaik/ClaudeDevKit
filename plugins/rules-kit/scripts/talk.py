@@ -16,7 +16,8 @@ Checks, each the finding kind `talk <check>`:
 - `long list`: a list of more than MAX_ITEMS items; `long item`: an item over MAX_ITEM_WORDS words (a name or path is
   one word; a batch item's «Рекомендую» part is not counted; nested items are left out);
 - `not ukrainian`: the owner's message is mostly Cyrillic and a prose paragraph of more than two sentences is not;
-- `yes-no first`: the owner asked one yes/no question (the last sentence, 2-25 words, no question word first, no «чи»
+- `yes-no first`: the owner asked one yes/no question (the last sentence, 2-25 words, no question word first after a
+  leading number or filler word, no «чи»
   or "or" between two options) and the reply does not start with «так», «ні», yes or no.
 
 `rule_refs` finds the rule line of each check in the rule sets: the talk-typed Files rows of the subscriptions (their
@@ -67,7 +68,7 @@ LEADING = {"а", "і", "й", "ну", "так", "and", "so", "but", "ok", "ок"}
 QUESTION_WORDS = {
     "що", "шо", "як", "яка", "яке", "які", "який", "якого", "якій", "яким", "якою", "яку", "чому", "навіщо", "нащо",
     "де", "куди", "звідки", "коли", "хто", "кого", "кому", "ким", "скільки", "котрий", "котра", "котре", "чий", "чия",
-    "чиє", "чиї", "what", "why", "how", "where", "when", "who", "whom", "which", "whose",
+    "чиє", "чиї", "чо", "нахера", "яком", "what", "why", "how", "where", "when", "who", "whom", "which", "whose",
 }
 Ref = namedtuple("Ref", "set path rel line section")
 
@@ -157,7 +158,7 @@ def is_yes_no(text):
         return False
     words = [word.strip(".,!?:;()*\"'").lower() for word in found[-1].split()]
     words = [word for word in words if word]
-    while words and words[0] in LEADING and len(words) > 1:
+    while words and (words[0] in LEADING or words[0].isdigit()) and len(words) > 1:
         words = words[1:]
     if not 2 <= len(words) <= QUESTION_WORDS_MAX or words[0] in QUESTION_WORDS:
         return False
