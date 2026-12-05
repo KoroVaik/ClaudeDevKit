@@ -82,5 +82,6 @@
   "0.1.183": {"kind": "routine", "date": "2026-12-05", "reason": "the Lead updates a finished branch itself when main moved only by its own plan edits"},
   "0.1.184": {"kind": "routine", "date": "2026-12-05", "reason": "session mailbox: reports and questions that can wait go through dev-kit-sessions mail send and arrive as one batch", "clean": true},
   "0.1.185": {"kind": "routine", "date": "2026-12-05", "reason": "the phone session Pult is now PC Service (emergencies only), the watcher is Watcher, the pult plugin is pc-kit; event lines start «Watcher:»", "clean": true},
-  "0.1.186": {"kind": "routine", "date": "2026-12-05", "reason": "a merge keeps a stub at every moved hook, bin or plugin path until sessions restart; the Lead checks it before merging"}
+  "0.1.186": {"kind": "routine", "date": "2026-12-05", "reason": "a merge keeps a stub at every moved hook, bin or plugin path until sessions restart; the Lead checks it before merging"},
+  "0.1.187": {"kind": "routine", "date": "2026-12-05", "reason": "a closed session is archived so it leaves the phone list (dev-kit-sessions archive after claude rm)"}
 }
