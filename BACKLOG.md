@@ -29,15 +29,3 @@ What: every retro decision (a "no, the rule is not to blame" too) becomes a loca
 Why: owner, 2026-11-21: reuse of experience between projects; today each project's retro starts from its own items only.
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
-
-## Tests with fixed dates that expire
-
-What: sweep `tools/tests` for fixed November dates and make them relative to today, as done for test_retro and test_spend on 2026-12-04.
-Why: two tests failed when a fixed date passed `fixes.EXPIRE_DAYS` and `DAILY_KEPT`; a path with a 30- or 60-day window could expire the same way later.
-Cheapest test: grep `tools/tests` for `2026-11-` dates next to an age window and run that test module.
-
-## new-feature still asks up to 3 numbered questions at once
-
-What: align `plugins/dev-kit/skills/new-feature/SKILL.md` (around line 25, «Ask at most 3 numbered questions») with the one-question-per-message rule of `dev-kit:discovery-round` and the owner's global «One question per message» (batches only for linked questions).
-Why: left open by the finished plan owner-questions (2026-12-03, its «Result»: «`new-feature` keeps its 3 numbered questions (outside the entries)»); found again by the docs fixes of 2026-12-06 when the plan was retired.
-Cheapest test: read the new-feature step against the global rule; one real feature start asks one question, or a linked batch.
