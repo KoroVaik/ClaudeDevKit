@@ -30,3 +30,14 @@ Why: owner, 2026-11-21: reuse of experience between projects; today each project
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
 
+## Push to main after the owner's yes: approval hook, the Lead pushes itself
+
+What: (1) a PreToolUse hook on Bash and PowerShell that stops any `git push` that would update main (explicit `main` target, refspec ending in `main` incl. `HEAD:main`, bare `git push` while on main, any remote, `--all`, `--mirror`, `--force`, `git -C <path> push`) unless: the session works in the main checkout (`git rev-parse --git-dir` equals `--git-common-dir`), a one-time approval file exists (gitignored, outside data folders; the Lead writes it right after the owner's «так»; holds time, the owner's words and the commit to push), the file is at most 10 minutes old and its commit equals local main. The hook deletes the file when it lets the push through (one «так», one push); on a stop it says why in one line. Known limit accepted by the owner: it stops mistakes, not a session that deliberately writes the file. (2) `dev-kit:project-lead`: before a deploy the Lead asks one plain question naming what goes to prod (e.g. «Викладаємо на прод обід на одного? (пуш у main)») and after the owner's «так» pushes itself; it never hands the owner a file to run for a push. (3) project-lead «Hard bans» (`SKILL.md` around lines 849 and 878) still expects push deny lines where main deploys; it should name this check instead. Scope: projects whose dev-kit profile says main deploys.
+Why: owner, Zhratva «Discuss: push-approval», 2026-12-06 (Zhratva `plans/push-approval.md`, «Owner's approval»): the Lead gave him a `.cmd` file to push, assuming a push ban he had lifted on 2026-11-22; «Херня правило. Ти просто маєш вимагати від мене чіткого апрува».
+Cheapest test: in a scratch repo, a push to main without the file is stopped, with a fresh file it passes once, from a worktree it is stopped.
+
+## Lead reply-form hook message should ban the waiting line after a Stop-hook block
+
+What: add to the NUDGE message of the Lead reply-form Stop hook (`plugins/dev-kit/hooks/lead-reply-form.py`; word-caps.py no longer blocks, checked by «M: Docs 2026-12-06») an explicit ban on a waiting or status line («чекаю...», any line about waiting), so after a block the session ends the step with no text.
+Why: retro of project Job, 2026-12-06: after the hook blocked a reply, the agent's next output was sometimes a waiting line instead of ending the step silently. Source: Retro: Job, 2026-12-06.
+Cheapest test: trigger a block on an over-long reply in a scratch session and check that the next output is empty, not a waiting line.
