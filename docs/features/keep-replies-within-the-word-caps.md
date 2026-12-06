@@ -27,5 +27,5 @@ Why: retro of ClaudeDevKit, 2026-12-03 (item talk-long-item). Since 2026-12-04 t
 open: held turns made agents run empty commands and then write a filler line to close the turn (retro item
 word-caps-noop-loop).
 
-## Code
+## Built in
 `plugins/dev-kit/hooks/word-caps.py` (a Stop hook that saves the note, and a UserPromptSubmit hook that gives it), tests in `tools/tests/test_word_caps.py`.

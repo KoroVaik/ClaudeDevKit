@@ -73,3 +73,9 @@ A fix the designer proposes is judged by another, fresh designer before it reach
 ## Acceptance criteria
 - A replay of the designer on the two rejected Zhratva board states gives FAIL with the right reason.
 - A board the owner accepted still passes.
+
+## Built in
+- `plugins/web-kit/agents/designer.md`
+- `plugins/web-kit/skills/design-screen/SKILL.md`, `plugins/web-kit/skills/design-screen/stage1-mockup.md`, `plugins/web-kit/skills/visual-check/SKILL.md`
+- `plugins/web-kit/gallery/`, `plugins/web-kit/catalogue/`
+- Tests: `tools/tests/test_references.py`
