@@ -822,9 +822,9 @@ Why: owner, 2026-11-21: he cannot type a `!` command in a lead's chat (`plugins/
 one question with the exact lines, by entry 4 of the plugin's `migrations.md` (see "Apply dev-kit
 migrations"; entry 3 is replaced by it); a new project gets it the same way, and it cannot be
 declined: a project without the lines starts no sessions. The profile's `hard bans` row records
-the answer, so the Lead does not ask again. The set: push to
-main where main deploys; deleting data folders or the owner's database; stopping the owner's
-containers; editing permission settings. The check (`dev-kit-bans check`) passes with one Bash and
+the answer, so the Lead does not ask again. The set: deleting data folders or the owner's database;
+stopping the owner's containers; editing permission settings. A push to main where main deploys is guarded by
+the push-approval check below, not by a ban. The check (`dev-kit-bans check`) passes with one Bash and
 one PowerShell line of the push, delete or docker kind.
 Why: adding bans only tightens what agents may do; removing or editing them stays the owner's (owner,
 2026-11-21).
@@ -835,8 +835,6 @@ same shape as Bash rules), because a Manager may run either shell.
 {
   "permissions": {
     "deny": [
-      "Bash(git push*main*)",
-      "PowerShell(git push*main*)",
       "Bash(rm -rf <data-folder>*)",
       "PowerShell(Remove-Item*<data-folder>*)",
       "Edit(<owner-database-file>)",
@@ -852,8 +850,18 @@ same shape as Bash rules), because a Manager may run either shell.
 ```
 
 The settings lines hold for most projects, but only best-effort: a shell command can still write the
-file. The push lines are for projects where main deploys. `<data-folder>`, `<owner-database-file>`
+file. `<data-folder>`, `<owner-database-file>`
 and the docker lines are project-specific placeholders: the Lead fills them from the project or drops them.
+
+Push to main where main deploys (the profile's `## project-lead` row `| main deploys | yes |`): before a deploy the
+Lead asks the owner one plain question naming what goes to prod («Викладаємо на прод обід на одного? (пуш у main)»).
+Right after his «так» to it the Lead runs `dev-kit-push-approve --words "<his words>"` in the main checkout and pushes
+itself; it never hands the owner a file to run for a push. dev-kit's push-approval hook stops any push that updates
+main unless it comes from the main checkout, within 10 minutes of that approval and with main still at the approved
+commit; one approval opens one push, so each further push needs a new «так». The hook stops mistakes, not a session
+that writes the approval itself. Why: owner, Zhratva «Discuss: push-approval», 2026-12-06
+(`docs/features/push-to-main-after-the-owners-yes.md`): the Lead gave him a `.cmd` file to push, assuming a push
+ban he had lifted on 2026-11-22; «Херня правило. Ти просто маєш вимагати від мене чіткого апрува».
 
 ## Take over a session the owner started
 

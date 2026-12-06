@@ -160,6 +160,10 @@ class LeadReplyFormTests(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
+    def test_nudge_bans_a_waiting_line(self):
+        text = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn("ні рядка про очікування чи стан («чекаю...»", text)
+
     def test_reply_to_a_waiting_owner_question_is_not_checked(self):
         """The owner asked, the Lead waited on a subagent with no reply yet: the subagent's turn answers the owner."""
         self.assertIsNone(self.run_hook("L: Zhratva", TASK, "### Чому картка зверху\n\nТак задумано.", answered=False))

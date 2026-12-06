@@ -48,6 +48,14 @@ target starts with `$` or a backtick, naming the working forms. It reads the who
 bodies included, because Claude Code's own check, which it stands in front of, reads it so. Any error lets the command
 run. The rule the user sees: [Stop an rm the safety check holds](../features/stop-an-rm-the-safety-check-holds.md).
 
+## Push approval (dev-kit, PreToolUse on `Bash` and `PowerShell`)
+
+`plugins/dev-kit/hooks/push-approval.py` denies a `git push` that would update main in a project whose profile says
+`| main deploys | yes |`, unless the session is in the main checkout and `dev-kit-push-approval.json` in the git folder
+(written by `dev-kit-push-approve`) is at most 10 minutes old and names the local main; it deletes that file when it
+lets the push through. It runs git only when the command text holds `push`. Any error lets the command run. The rule
+the user sees: [Push to main after the owner's yes](../features/push-to-main-after-the-owners-yes.md).
+
 ## Owner session note (dev-kit, UserPromptSubmit)
 
 `plugins/dev-kit/hooks/owner-session-note.py` runs at each of the owner's messages and checks whether the

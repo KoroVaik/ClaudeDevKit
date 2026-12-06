@@ -1,0 +1,15 @@
+#!/bin/sh
+"""": # Shell part (PATH launch). Git Bash may run it with path conversion off (plugins/dev-kit/claude-facts.md, "Git Bash may run with path conversion
+# off in background sessions"), so cygpath hands Windows python a path it can open.
+here=$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")
+command -v cygpath >/dev/null 2>&1 && here=$(cygpath -m "$here")
+exec python "$here/../hooks/push-approval.py" approve "$@"
+"""
+# Python part: `python dev-kit-push-approve` runs the script directly.
+import os
+import runpy
+import sys
+
+script = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "hooks", "push-approval.py")
+sys.argv[1:1] = ["approve"]
+runpy.run_path(os.path.normpath(script), run_name="__main__")

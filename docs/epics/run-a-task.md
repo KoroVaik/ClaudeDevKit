@@ -28,6 +28,7 @@ tables, not skill descriptions. A project may override a slot in its profile
 - [Stop the known Windows shell traps](../features/stop-the-known-windows-shell-traps.md)
 - [Run long commands in the background](../features/run-long-commands-in-the-background.md)
 - [Stop an rm the safety check holds](../features/stop-an-rm-the-safety-check-holds.md)
+- [Push to main after the owner's yes](../features/push-to-main-after-the-owners-yes.md)
 - [Solve a hard core problem](../features/solve-a-hard-core-problem.md)
 - [Clean up scripts made for the owner](../features/clean-up-scripts-made-for-the-owner.md)
 - [Keep replies within the word caps](../features/keep-replies-within-the-word-caps.md)
