@@ -41,14 +41,14 @@ message you send in those 30 seconds is answered after the restart. A lead's «r
 dropped with no restart. A lead on dev-kit before 0.1.78 is restarted only when quiet. Each lead gets one restart
 try per version. Any restart takes every waiting
 update with it. An update that renames things moves the lead to a clean context instead, with the warning even
-when it is quiet ([the Lead keeps running](lead-keeps-running.md), «The Lead moves itself to a fresh session»); a
+when it is quiet ([the Lead keeps running](lead-keeps-running.md), «The Lead moves itself by a custom compact»); a
 failed move, or no answer from the lead in 10 minutes, falls back to the plain restart. An update of the
 extension plugins web-kit and unity-kit restarts the lead under the same routine and critical release rules
 as dev-kit, by the marks in the plugin's own `releases.json`. Why: owner, 2026-11-23: updates restarted the leads several times an hour,
 in the middle of talks; he asked to tell critical updates apart and hold the rest for the next day, not in the middle
 of a talk.
 
-### A lead past a third of its context moves to a fresh session
+### A lead past a third of its context moves by a custom compact
 A lead that saved its notes at a third of its context is stopped and resumed with an empty context in the same
 session (no phone push), when it is quiet as for a release restart, or 30 seconds after its warning in a talk, or
 after your «перезапускай». If that resume fails, a fresh session of the same name loads the notes (one push). A
@@ -95,7 +95,7 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - A lead restart hangs: after 10 minutes it is cut, logged, the pause is lifted, and the watcher goes on.
 - A lead was renamed: after the next start of the leads the Claude app lists it under the new name.
 - PC Service was renamed: after its next start, or the next start of the leads, the Claude app lists it under the new name.
-- A lead's move to a fresh context hangs: after 10 minutes it is cut, logged, the old lead comes back, and the watcher goes on.
+- A lead's custom compact hangs: after 10 minutes it is cut, logged, the old lead comes back, and the watcher goes on.
 
 ## Built in
 - `plugins/pc-kit/scripts/start-servers.ps1`

@@ -4,7 +4,7 @@ Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
 ## Purpose
 The Lead (the project lead) stays alive and warm without costing you attention: it wakes only when something needs it,
-no report is lost while it restarts, and it moves itself to a fresh session when its context fills up. The Lead's other
+no report is lost while it restarts, and it moves itself by a custom compact when its context fills up. The Lead's other
 rules: [Hand work to the project lead](hand-work-to-the-project-lead.md).
 
 ## Rules
@@ -30,8 +30,8 @@ Why: owner, 2026-11-23 (talk on telling task sessions about a Lead restart): a w
 and costs the Lead and every task session a turn. Your own message typed during a restart is not lost (owner,
 2026-11-23: «не губиться, я перевіряв»).
 
-### The Lead moves itself to a fresh session
-When the Lead's own context is a third full, the Lead saves its notes and the watcher moves it to a fresh context, the
+### The Lead moves itself by a custom compact
+When the Lead's own context is a third full, the Lead saves its notes and the watcher moves it by a custom compact, the
 way a plugin update restarts it: no question to you and no phone push. When you and the Lead are quiet, it happens
 silently; when the Lead is in a talk with you, it writes «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (КАСТОМНИЙ КОМПАКТ)» at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
@@ -54,7 +54,7 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 
 ## Acceptance criteria
 - A task session reports while the Lead restarts: the report is not lost; the session sends it again by itself; a repeat that does reach the Lead twice is handled once.
-- The Lead's context is a third full: it moves to a fresh session with no question to you and no push; in a talk with you it warns 30 seconds ahead.
+- The Lead's context is a third full: it moves by a custom compact with no question to you and no push; in a talk with you it warns 30 seconds ahead.
 - Nothing needs the Lead for a long time: after 50 minutes of silence it gets at most one кастомний компакт per stretch of growth, never an hourly ping, also while a task session works.
 - A plugin update renames a session prefix: the restarted Lead starts its next session with the new prefix; after a small fix the Lead keeps its conversation.
 

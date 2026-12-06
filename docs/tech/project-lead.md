@@ -19,7 +19,7 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
   live, it exits when one ends, writes the line "Роботу завершено", stops on the usage limit, or has waited
   `--stale-minutes` (20) since its last reply.
-- `fill --self` prints the caller's own fill (the lead's move to a fresh context); `handoff save|go|request|status|clear`
+- `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear`
   keeps the lead's handoff marker that the watcher acts on (`request` is the watcher's ask that reaches the lead
   as `handoff requested: <file>`). `restart request --version V --clean` asks for a move to a clean context (a release marked
   `"clean": true`; the event line ends with ` clean`), and `release` prints a second line `clean` for such a range.

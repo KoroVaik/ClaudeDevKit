@@ -21,7 +21,7 @@ every one, with no push noise.
 Data work (labelling, sorting, counting) in a task you handed to a session is done by agents, never handed back to
 you; a product choice still comes to you. Why: owner, 2026-11-24: «Які нафіг 60?! Мені зайнятись нічим?!».
 How the Lead writes to you (the question window, session states, pushes): [The Lead's messages to the owner](lead-messages-to-the-owner.md).
-How the Lead stays alive (wakes, restarts, fresh sessions): [The Lead keeps running](lead-keeps-running.md).
+How the Lead stays alive (wakes, restarts, custom compacts): [The Lead keeps running](lead-keeps-running.md).
 
 ### What the Lead decides alone
 The Lead decides alone within the approved acceptance criteria. An item reaches your queue only when it leaves
@@ -92,8 +92,9 @@ and, on your «так», writes them to `.claude/hard-bans.json` and adds them o
 decline them and type nothing. Removing a ban stays yours: you run the undo from a file the lead puts in the folder `Claude` on your desktop (only
 the latest addition), and only you remove an older ban. You accept the Claude
 Code disclaimer once per machine. PC Service and the sessions PC Service starts run the same way; a session you
-start by hand from the app keeps your own mode. ClaudeDevKit's own bans are the deny lines of its
-`.claude/settings.json` (no push ban, since its Lead pushes main).
+start by hand from the app keeps your own mode. A project's approved bans are listed in its
+`.claude/hard-bans.json` and act as the deny lines `dev-kit-bans add-approved` copies from it into `.claude/settings.json`;
+ClaudeDevKit's are kept the same way (no push ban, since its Lead pushes main).
 Why: owner, 2026-11-20 and 2026-11-21: a question between two projects' sessions in different modes was held for
 approval and never delivered ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A message between sessions
 in different permission modes may be held"); one mode for all removes the hold, and the hard bans are what keeps it safe.
@@ -105,10 +106,6 @@ Before a task starts, the Lead (and any session through the manager skill) check
 the repository, one you started yourself included, already does it.
 
 How the Lead does it: [project lead tools](../tech/project-lead.md).
-
-Known limits: what the plugin covers and what lives in the `pc-kit` plugin: see the epics
-[Work through a project lead](../epics/work-through-a-project-lead.md) and
-[Run all projects from the phone](../epics/run-all-projects-from-the-phone.md).
 
 Known limits: the Lead does not limit the number of parallel task sessions or heavy steps by memory.
 Why: on 2026-11-16 Claude Code closed idle sessions while Windows ran low on memory ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A low-memory spell closes idle background sessions"); the owner

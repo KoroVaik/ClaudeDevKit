@@ -5,7 +5,7 @@ Epic: [Run a task through the process](../epics/run-a-task.md)
 ## Purpose
 You read short replies: every list item and every sentence fits the word caps of your global rules («Chat replies»
 in the owner's global `CLAUDE.md`). Agents kept breaking them, so a check at the end of each turn counts the words
-instead of the agent, and the rule line that told agents to count by hand is gone.
+after the agent too; the global rules still tell agents to count by hand before sending.
 
 ## Rules
 ### What is counted
@@ -26,6 +26,12 @@ for word) passes on the agent's own word. The note comes once per miss.
 Why: retro of ClaudeDevKit, 2026-12-03 (item talk-long-item). Since 2026-12-04 the note no longer holds the turn
 open: held turns made agents run empty commands and then write a filler line to close the turn (retro item
 word-caps-noop-loop).
+
+## Acceptance criteria
+- A reply with a list item over 15 words ends its turn as usual; your next message brings the agent one note.
+- The next reply keeps the caps: no note comes, and a pending note is dropped.
+- A Lead's reply in its template form, or a «Retro:» or «Docs:» session's reply, gets no note.
+- Code blocks, quotes, tables and headings in a reply are not counted.
 
 ## Built in
 `plugins/dev-kit/hooks/word-caps.py` (a Stop hook that saves the note, and a UserPromptSubmit hook that gives it), tests in `tools/tests/test_word_caps.py`.
