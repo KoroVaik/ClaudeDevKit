@@ -112,6 +112,12 @@ Why: on 2026-11-16 Claude Code closed idle sessions while Windows ran low on mem
 decided memory is enough and Windows was the problem, so no queue or memory gate was added and the
 pagefile was fixed instead (48 GB initial, 64 GB max).
 
+### A closed task session leaves the phone list
+When the Lead removes a finished background task session, it also archives that session in the Claude app, so the
+session no longer hangs in the phone's session list. Why: owner, 2026-12-05, on a closed session still in the list:
+«Що то за мертва сесія», «То я й питаю чому воно висить!!!!!»; removing a retired session alone leaves it there
+([Claude facts](../../plugins/dev-kit/claude-facts.md), "A background job retired by Claude and then removed with `claude rm` keeps its Remote Control session active").
+
 ## Acceptance criteria
 - You give the Lead a task whose outcome is not agreed: the Lead asks up to 3 questions through the queue, or proposes a «Discuss:» session when there are more or a screen is involved.
 - A session needs a paid API call that would take the task past 1 USD, or the API credit left is under 10 USD: it asks the Lead, and the Lead asks you; otherwise nobody asks.
@@ -138,6 +144,7 @@ pagefile was fixed instead (48 GB initial, 64 GB max).
 - `tools/tests/test_watch_servers_handoff.py`
 
 ## Open
+- [ ] Check live that archiving a real retired task session removes it from the phone list (only the read was tried).
 - [ ] Check a real relay from PC Service to a Lead (`ДОРУЧЕННЯ`), not tested live.
 - [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
   live).

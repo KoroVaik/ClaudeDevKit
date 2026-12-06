@@ -8,7 +8,7 @@ with the same function (docs/features/session-mailbox.md, «What the owner sees�
 
 The first bold title of a Lead message carries the message's time, «**Статуси сесій** (14:05)», taken from
 `dev-kit-sessions now`. When the last real message has such a time, that time is the one the forced line names, so
-the owner finds the message by it (plans/lead-title-time.md); else the message's own timestamp.
+the owner finds the message by it (docs/features/lead-messages-to-the-owner.md); else the message's own timestamp.
 """
 import re
 from datetime import datetime

@@ -4,7 +4,7 @@ Status: built in «M: Назва PC Service на телефоні» (2026-12-05)
 Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
 
 Owner, 2026-12-05: a phone screenshot of the Claude app session list after the change-over shows «Pult» (RosPC) and
-no «PC Service». plans/pult-session-name.md, «Owner's approval», step 5: the phone session list must show «PC Service».
+no «PC Service». The owner's approval of the name (docs/epics/run-all-projects-from-the-phone.md): the phone session list must show «PC Service».
 
 Success criterion: the phone session list shows «PC Service» for the hub and no live «Pult»; the fix lives in
 pc-kit (start-servers.ps1 or the servers.psd1 entry), so a logon start gives the same name. The final phone check is

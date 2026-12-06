@@ -41,3 +41,15 @@ Cheapest test: in a scratch repo, a push to main without the file is stopped, wi
 What: add to the NUDGE message of the Lead reply-form Stop hook (`plugins/dev-kit/hooks/lead-reply-form.py`; word-caps.py no longer blocks, checked by «M: Docs 2026-12-06») an explicit ban on a waiting or status line («чекаю...», any line about waiting), so after a block the session ends the step with no text.
 Why: retro of project Job, 2026-12-06: after the hook blocked a reply, the agent's next output was sometimes a waiting line instead of ending the step silently. Source: Retro: Job, 2026-12-06.
 Cheapest test: trigger a block on an over-long reply in a scratch session and check that the next output is empty, not a waiting line.
+
+## Tests with fixed dates that expire
+
+What: sweep `tools/tests` for fixed November dates and make them relative to today, as done for test_retro and test_spend on 2026-12-04.
+Why: two tests failed when a fixed date passed `fixes.EXPIRE_DAYS` and `DAILY_KEPT`; a path with a 30- or 60-day window could expire the same way later.
+Cheapest test: grep `tools/tests` for `2026-11-` dates next to an age window and run that test module.
+
+## new-feature still asks up to 3 numbered questions at once
+
+What: align `plugins/dev-kit/skills/new-feature/SKILL.md` (around line 25, «Ask at most 3 numbered questions») with the one-question-per-message rule of `dev-kit:discovery-round` and the owner's global «One question per message» (batches only for linked questions).
+Why: left open by the finished plan owner-questions (2026-12-03, its «Result»: «`new-feature` keeps its 3 numbered questions (outside the entries)»); found again by the docs fixes of 2026-12-06 when the plan was retired.
+Cheapest test: read the new-feature step against the global rule; one real feature start asks one question, or a linked batch.

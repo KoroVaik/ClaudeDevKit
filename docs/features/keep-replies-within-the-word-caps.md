@@ -26,6 +26,8 @@ for word) passes on the agent's own word. The note comes once per miss.
 Why: retro of ClaudeDevKit, 2026-12-03 (item talk-long-item). Since 2026-12-04 the note no longer holds the turn
 open: held turns made agents run empty commands and then write a filler line to close the turn (retro item
 word-caps-noop-loop).
+The line «Count the words of every item and question before sending» stays in your rules beside the hook. Why: Lead,
+2026-12-03: the note comes only after a reply is sent, the line prevents a miss before it.
 
 ## Acceptance criteria
 - A reply with a list item over 15 words ends its turn as usual; your next message brings the agent one note.

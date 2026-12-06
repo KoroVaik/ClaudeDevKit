@@ -4,17 +4,17 @@ non-text messages (protocol objects) are not checked.
 
 A `ЧЕКАЮ` is also refused while the sender's own run still goes on: a background shell command or an async helper
 started in its transcript with no finish notice yet. A plain timer (a lone `sleep` / `Start-Sleep` / `timeout`) is an
-outside wait and does not count. Why: retro, 2026-12-04 (`plans/manager-own-run-wait.md`): Managers sent `ЧЕКАЮ` while
+outside wait and does not count. Why: retro, 2026-12-04 (`docs/tech/hooks.md`, "Message form"): Managers sent `ЧЕКАЮ` while
 waiting on their own runs, though dev-kit:manager and messages.md say not to.
 
 A message of a mailbox kind (ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ; ПИТАННЯ and ЗАСТРЯГ unless the text starts
 `<KIND> терміново - `) to a receiver the watcher can wake (`mailbox.wakeable`, in the state folder of the call's
 `cwd`) is refused with the mailbox send command. Any error in that lookup lets the message through. Why: owner,
-2026-12-04 (`plans/mailbox.md`, "Owner's approval", point 2).
+2026-12-04 (`docs/features/session-mailbox.md`, "Every session has a mailbox").
 
 The form checks live in `scripts/message_kinds.py`, shared with `dev-kit-sessions mail send`.
 
-Why: owner, 2026-12-04 (`plans/retro-gaps.md`, "Owner's approval", point 4): sessions write to each other too much;
+Why: owner, 2026-12-04 (`docs/features/fix-agent-problems-in-the-retro.md`): sessions write to each other too much;
 «Ок» to: keep free text, but a send with no kind word, or a bare ack, is refused."""
 import json
 import os

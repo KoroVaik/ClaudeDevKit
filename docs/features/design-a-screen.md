@@ -34,6 +34,10 @@ Why: owner, 2026-11-25: «Не дуже мені подобається те щ�
 найкращий варіант. Керівник дає дозвіл чайлд сесія спілкуваться». The references and clips: owner «так», 2026-11-26,
 after a wide glow that any photo of the real thing would have ruled out reached him. The labels: owner, 2026-11-25:
 «На картинці має бути підпис!!!!!». The background checks: owner «так», 2026-11-23: they were skipped silently.
+A remark that needs a structure no mockup draws is drawn and approved in the review discussion; the Manager only
+builds approved mockups, and a mockup helper's brief lists the only shell commands it may run. Why: owner,
+2026-12-04: «А чому менеджер взагалі мокапи малює? Це ж відповідальність обговорення»; helper shell commands raised
+permission prompts on his phone: «Якого хера воно вилазить мені тут!?!?!?!?!».
 
 ## Acceptance criteria
 - The owner is shown a mockup of the screen before any build and approves it; the approval is in the feature file.

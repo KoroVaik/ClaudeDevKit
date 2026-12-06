@@ -5,7 +5,8 @@ Epic: [Check and design screens in the browser](../epics/check-and-design-screen
 ## Purpose
 The helpers that judge a look (`web-kit:designer` in every check it does: mockup boards, sandbox variants and the
 built screen, and the fresh designer that checks its fixes) judge it against references and the
-data a block shows, not by their own taste. Analysis of the miss that started this: [plan](../../plans/designer-weight.md).
+data a block shows, not by their own taste. Why: owner, 2026-12-03, on a block the designer passed: «під фото надто
+громіздке, як взагалі дизайнер схвалив це!?»; its rules then let it judge by taste on one short sample.
 
 ## Rules
 ### Judge against references, not taste

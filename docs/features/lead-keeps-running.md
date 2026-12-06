@@ -20,6 +20,9 @@ background Bash run after 2 hours"). An hourly keep-warm ping held the Lead's ca
 ([Messages between sessions through a mailbox](session-mailbox.md)): it filled the chat with «Без змін...» overnight, and since
 the Lead moves itself at a third of its window, one move costs less than a ping every hour
 ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
+"Grew" means at least 50k tokens over its size right after its last start, the same for every session the watcher
+moves. Why: owner, 2026-11-30, «Ну окей» to that rule (a flat 100k floor would never skip, since a fresh Lead is
+about 120k); the purpose kept: a move while the cache is warm makes a later cold wake cheap.
 
 ### A report sent while the Lead restarts
 A report a task session sends while the Lead restarts (about 10 seconds) is not lost: the session sends it

@@ -2,7 +2,7 @@
 
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
-Tech: [Store of records](../tech/record-store.md). Plan: [plans/logging-db.md](../../plans/logging-db.md).
+Tech: [Store of records](../tech/record-store.md).
 
 ## Purpose
 One store on this PC holds the records of all projects (sessions, wakes and moves, limits, spend, tool calls), so a
@@ -32,6 +32,7 @@ Why: owner, 2026-12-02: «повинні бути стандартизовані
 - Facts only, no conversation texts: who, when, what, how much, and a pointer to the conversation.
 - Kept forever; a copy on this PC once a week.
 - A local file outside any repository; nothing is sent anywhere.
+Why: owner, 2026-12-02, «Окей» to: no conversation texts, only facts and a pointer; kept forever; a weekly copy on this PC.
 
 Known limits: what no file kept before the store existed cannot be restored.
 
