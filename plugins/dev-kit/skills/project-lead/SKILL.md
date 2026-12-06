@@ -1330,9 +1330,12 @@ session fixes, checks and reverts rules by itself and asks the owner nothing. No
 - `retro due: question`: a fix failed twice and was parked (`rules-kit:retro`, step 5). The Lead reads the item and
   puts one yes/no question with its `Рекомендую:` line into the queue under «Питання від ретро» ("Owner queue and
   critical items"); the owner sees retro fixes nowhere else.
-- `retro due: report`: the Lead asks the owner the queue question «Показати звіт ретро за 3 дні?»; on «так» a helper
-  (sonnet) runs `rules-kit report --project <root> --days 3 --out <file in a scratch folder>` and the Lead sends that
-  file with SendUserFile, with one plain line on what it holds. The owner's «покажи ретро» gets the same report.
+- `retro due: report`: the Lead runs `rules-kit report --project <root> --days 3 --out <file in a scratch folder>` in
+  the background; its second line `offer: ...` is the queue question to ask word for word («Показати звіт ретро? 20%
+  ліміту, 2 цікаві випадки»: the spend and the summary's cases). On `offer: none` (no case) it asks nothing. Either way
+  it runs `due --mark report`. On «так» it sends that file with SendUserFile, with one plain line on what it holds. The
+  owner's «покажи ретро» gets the report even with no case. Why: owner, 2026-12-05: «вказуй скіки там цікавих айтемів
+  ..., щоб я не читав майже пустий репорт» (`plans/retro-report-talk.md` of the plugin repo).
 - The owner's «поверни <що>» about a retro change: the Lead finds its key in `rules-kit list` and runs `rules-kit
   revert-request <key>`; the next retro run reverts it.
 - `ГОТОВО` from `Docs: <project>` (the weekly docs session, `dev-kit:maintain-project-docs`, "Weekly

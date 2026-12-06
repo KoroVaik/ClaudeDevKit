@@ -59,9 +59,15 @@ helper takes it first. No retro starts out of turn (owner, 2026-11-29).
 
 ### Retro report every 3 days
 The weekly retro session is gone (owner, 2026-11-29: the old session nobody closed hung). Every 3 days the Lead offers the project's report
-(`rules-kit report --project <root> --days 3`): its share of the weekly limit against the 3 days before, the biggest
-consumer, the helpers whose cost per run grew, and its retro items, fixed and planned, costliest first. On the owner's ask a Lead may run
-`rules-kit report --all` for all projects (with the experiments).
+(`rules-kit report --project <root> --days 3`) with a question that names its share of the weekly limit and how many
+interesting cases its summary holds («Показати звіт ретро? 20% ліміту, 2 цікаві випадки»); with no case it is not
+offered. The report: a two-line title (the share of the limit, the 3 days before in brackets), a short summary (the two
+costliest rows, then the cases: helpers whose run got pricier, the problem seen most, fixes not yet checked), then two
+tables: «Проблеми» (plain titles, times seen in the window, share, «виправлено, не перевірено» or «ще не виправлено»)
+and «Куди пішов ліміт» (helpers and session instructions, then «Решта роботи», so the rows add up to the title). On the
+owner's ask a Lead may run `rules-kit report --all` for all projects (the same shape, with the experiments).
+Why the new shape: owner, 2026-12-05/06 («Discuss: Звіт ретро», `plans/retro-report-talk.md`): «там якась каша,
+непонятно з чого»; «коротке самері по самом цікавом і важливом. І далі деталі без купи лишнього тексту».
 Why its form: owner, 2026-11-29: «придумай таблицю або декілька таблиць щоб було не так розмито і спочатку основна і
 цікава інф а далі деталі менш мажливі окремим блоком»; «Не требп пояснення, текст і так розтягнутий».
 

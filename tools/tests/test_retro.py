@@ -1445,34 +1445,29 @@ class LimitSpendTestCase(RetroFixture):
         return datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().strftime("%d.%m")
 
     def report(self, *args):
-        """`rules-kit report --out <file> ARGS`: `(printed path, the file's text)`."""
+        """`rules-kit report --out <file> ARGS`: `(printed lines, the file's text)`."""
         path = self.tmp / "out" / "report.md"
-        printed = self.run_cmd("report", "--out", str(path), *args).strip()
+        printed = self.run_cmd("report", "--out", str(path), *args).strip().splitlines()
         return printed, path.read_text(encoding="utf-8")
 
     # protects: Flow
-    def test_the_report_of_a_project_shows_its_spend_against_the_days_before_and_only_its_own_items(self):
+    def test_the_report_of_a_project_shows_a_summary_its_problems_and_where_the_limit_went(self):
         today = datetime.date.today()
         old = today - datetime.timedelta(days=10)
-        spend, work = "rework {}% of the weekly limit", "no spend words here"
+        spend = "rework {}% of the weekly limit"
         self.weekly_item("repo", "fixed-ok", "worked", "Ціна A", spend.format(2.0))
         self.weekly_item("repo", "fixed-open", "fixed", "Ціна B", spend.format(5.0))
         self.weekly_item("repo", "long-ago", "fixed", "Давня", spend.format(9.0))
         self.weekly_item("alpha", "wait-a", "waiting", "Чекає A", spend.format(1.0))
         self.weekly_item("alpha", "wait-b", "second-try", "Чекає B", spend.format(1.5), spend.format(1.5))
-        self.weekly_item("alpha", "handed-opus", "handed", "Кодер на Opus без причини")
-        self.weekly_item("alpha", "tokens-seen", "waiting", "Помічник повторює крок", "re-paid 362k cache tokens")
-        self.weekly_item("alpha", "work-two", "waiting", "Хук хибно блокує", work, work)
-        self.weekly_item("alpha", "work-fixed", "fixed", "Виправлена робота")
+        self.weekly_item("alpha", "work-two", "waiting", "Хук хибно блокує", "x", "y")
         self.weekly_item("repo", "parked-one", "parked", "Відкладена", spend.format(8.0))
         record = retro.fixes.record
         record(self.retro, "repo", "fixed-ok", "fixed", "Виправлено: Ціна A", today)
         record(self.retro, "repo", "fixed-ok", "worked", "Перевірено: Ціна A", today)
         record(self.retro, "repo", "fixed-open", "fixed", "Виправлено: Ціна B", today)
         record(self.retro, "repo", "long-ago", "fixed", "Виправлено: Давня", old)
-        record(self.retro, "alpha", "work-fixed", "fixed", "Виправлено: Виправлена робота", today)
         record(self.retro, "repo", "parked-one", "parked", "Відкладено: Відкладена", today)
-        record(self.retro, "spend-kit", "out-of-turn-x", "out-of-turn retro", "Позачергове ретро x", today)
         self.fake(stats=self.project_stats(), experiments=[
             {"type": "dev-kit:coder", "old": "sonnet-high", "stopped": {}, "decided": None, "reason": "", "variants": [
                 {"variant": "sonnet-high", "runs": 2, "units_per_run": 5, "signs_per_run": 0.0},
@@ -1481,42 +1476,60 @@ class LimitSpendTestCase(RetroFixture):
                 {"variant": "opus-medium", "runs": 0, "units_per_run": 0, "signs_per_run": 0.0}]}])
         first, last = map(self.local_date, self.window_stamps())
         printed, text = self.report("--project", str(self.repo))
-        self.assertEqual(printed, str((self.tmp / "out" / "report.md").resolve()))
+        self.assertEqual(printed, [str((self.tmp / "out" / "report.md").resolve()),
+                                   "offer: Показати звіт ретро? 12% ліміту, 2 цікаві випадки"])
+        coder = "помічник «пише код», Opus, 3 запуски"
         self.assertEqual(text, "\n".join([
-            f"# Ретро repo: 3 дн. ({first} - {last}), витрачено 12.0% ліміту", "Попередні 3 дн.: 9.0%.", "",
-            "## Найбільше", "Помічник «пише код» (Opus): 6.0% ліміту", "",
-            "## Проблеми з витратами", "| Проблема | Частка ліміту | Стан |", "|---|---|---|",
-            "| Ціна B (repo) | 5.0% | виправлено, не перевірено |", "",  # the set `alpha` is not the project's
-            "## Проблеми в роботі", "Немає.", "",
-            "---", "# Деталі", "",
-            "## Помічники", "| Помічник | Частка | Запусків | Ціна запуску |", "|---|---|---|---|",
-            "| пише код (Opus) | 6.0% | 3 | зросла |", "| перевіряє зміну (Sonnet) | 1.0% | 2 | раніше не було |",
-            "| mystery (Sonnet) | 0.1% | 1 | - |", "",
-            "## Інструкції сесій (приблизно)", "| Інструкція | Частка |", "|---|---|", "| ведення задачі | 4.0% |"]) + "\n")
-        _, text = self.report("--all", "--days", "7")
-        self.assertTrue(text.startswith(f"# Усі проєкти: 7 дн. ({first} - {last}), витрачено 12.0% ліміту\n"))
-        self.assertIn("| Чекає B (alpha) | 3.0% | заплановано |", text)  # every set
-        self.assertIn("| Хук хибно блокує (alpha) | 2 | заплановано |", text)
+            f"# Ретро repo, {first} - {last}", "Витрачено 12% тижневого ліміту (попередні 3 дні: 9%)", "",
+            f"- Найдорожче: {coder} (6%) і інструкція «ведення задачі» (4%)",
+            f"- Запуск дорожчий: {coder}",
+            "- Виправлено, не перевірено: Ціна B", "",
+            "## Проблеми", "| Проблема | Разів | Ліміту | Стан |", "|---|---|---|---|",
+            "| Ціна B | 1 | 5% | виправлено, не перевірено |", "",  # the set `alpha` is not the project's
+            "## Куди пішов ліміт", "| Що | Ліміту | Порівняно з минулими 3 днями |", "|---|---|---|",
+            f"| {coder} | 6% | запуск дорожчий |", "| інструкція «ведення задачі» | 4% | новий |",
+            "| помічник «перевіряє зміну», Sonnet, 2 запуски | 1% | новий |",
+            "| помічник «mystery», Sonnet, 1 запуск | 0.1% |  |",
+            "| Решта роботи | 0.9% |  |"]) + "\n")  # 120 units less 111 shown, of 1000
+        printed, text = self.report("--all", "--days", "7")
+        self.assertEqual(printed[1], "offer: Показати звіт ретро? 12% ліміту, 3 цікаві випадки")
+        self.assertTrue(text.startswith(f"# Усі проєкти, {first} - {last}\n"))
+        self.assertIn("- Найчастіше: Чекає B (2 рази)\n", text)  # 2 sightings and the larger share beat «Хук»
+        self.assertIn("| Чекає B | 2 | 3% | ще не виправлено |", text)  # every set
+        self.assertIn("| Хук хибно блокує | 2 | - | ще не виправлено |", text)
         self.assertTrue(text.endswith("## Перевірка дешевших моделей\n| Помічник і варіант | Запусків | Ознак на запуск |\n"
                                       "|---|---|---|\n| пише код, sonnet-high | 2 | 0.0 |\n| пише код, opus-low | 1 | 2.0 |\n"))
 
     # protects: Edge
-    def test_a_report_with_no_units_or_no_period_before_leaves_those_parts_out(self):
+    def test_a_report_with_no_units_no_period_before_and_no_case_is_two_lines_and_not_offered(self):
         self.fake(stats=self.project_stats(units=0, share=0, helpers=[], skills=[], biggest=None, previous=None))
-        _, text = self.report("--project", str(self.repo))
+        printed, text = self.report("--project", str(self.repo), "--days", "1")
         first, last = map(self.local_date, self.window_stamps())
-        self.assertEqual(text, "\n".join([
-            f"# Ретро repo: 3 дн. ({first} - {last}), витрачено 0.0% ліміту", "", "## Найбільше", "Немає.", "",
-            "## Проблеми з витратами", "Немає.", "", "## Проблеми в роботі", "Немає."]) + "\n")
+        self.assertEqual(text, f"# Ретро repo, {first} - {last}\nВитрачено 0% тижневого ліміту\n")
+        self.assertEqual(printed[1], "offer: none")
         self.assertEqual(self.exit_code("report", "--project", str(self.repo), "--out", "x.md", "--days", "0"), 2)
         self.assertEqual(self.exit_code("report", "--project", str(self.tmp), "--out", "x.md"), 2)  # no retro project
+
+    # protects: Rule
+    def test_the_rest_row_makes_the_rows_add_up_and_the_comparison_column_needs_the_days_before(self):
+        stats = self.project_stats(previous=None)
+        rows = retro.limit_rows(stats)
+        self.assertEqual(rows[-1][0], "Решта роботи")
+        self.assertAlmostEqual(sum(share for _, share, _ in rows), 12.0)
+        self.assertEqual({trend for _, _, trend in rows}, {""})
+        lines, _ = retro.report_lines("Ретро repo", 1, self.project_stats(), [], (None, None))
+        self.assertIn("Витрачено 12% тижневого ліміту (попередній 1 день: 9%)", lines)
+        self.assertIn("| Що | Ліміту | Порівняно з минулим днем |", lines)
+        self.assertEqual([retro.days_word(days) for days in (1, 3, 5, 11, 21, 1.5)],
+                         ["1 день", "3 дні", "5 днів", "11 днів", "21 день", "1.5 дня"])
+        self.assertEqual([retro.share_text(share) for share in (12.04, 0.01, 0, 3.25)], ["12%", "<0.1%", "0%", "3.2%"])
 
     def exit_code(self, *args):
         with mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", io.StringIO()):
             return retro.main(list(args))
 
     # protects: Rule
-    def test_a_spend_share_counts_only_the_weeks_sightings_and_unmeasured_items_come_last(self):
+    def test_a_problems_count_and_share_take_only_the_windows_sightings(self):
         cost = "rework {}% of the weekly limit"
         self.weekly_item("alpha", "both", "waiting", "Нинішня ціна", cost.format(1.0))
         path = self.set_folder("alpha") / "items" / "both.md"
@@ -1526,9 +1539,9 @@ class LimitSpendTestCase(RetroFixture):
         self.weekly_item("alpha", "none", "waiting", "Дорогий помічник", "x")
         today = datetime.date.today()
         window = (today - datetime.timedelta(days=7), today)
-        spend, _ = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER, window)
-        self.assertEqual([(row[1], row[2]) for row in spend], [
-            ("Нинішня ціна (alpha)", "1.0%"), ("Давня ціна (alpha)", "0%"), ("Дорогий помічник (alpha)", "-")])
+        rows = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER, window)
+        self.assertEqual([row[:3] for row in rows], [
+            ("Нинішня ціна", 1, 1.0), ("Дорогий помічник", 1, None), ("Давня ціна", 0, 0.0)])
 
     # protects: Rule
     def test_a_fix_counts_from_the_first_day_of_the_window_to_today_so_a_late_report_loses_none(self):
@@ -1537,33 +1550,34 @@ class LimitSpendTestCase(RetroFixture):
             self.weekly_item("alpha", key, "fixed", f"Пункт {key}")
             retro.fixes.record(self.retro, "alpha", key, "fixed", f"Виправлено {key}", today - datetime.timedelta(days=days))
         window = (today - datetime.timedelta(days=9), today - datetime.timedelta(days=2))  # a week that closed 2 days ago
-        _, work = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER, window)
-        self.assertEqual(sorted(row[1] for row in work), ["Пункт after (alpha)", "Пункт in (alpha)"])
+        rows = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER, window)
+        self.assertEqual(sorted(row[0] for row in rows), ["Пункт after", "Пункт in"])
 
     # protects: Edge
-    def test_the_report_without_spend_kit_prints_the_retro_tables_and_one_line_for_the_spend_part(self):
+    def test_the_report_without_spend_kit_says_the_spend_is_unknown_and_still_lists_the_problems(self):
         self.weekly_item("alpha", "work-two", "waiting", "Хук хибно блокує", "x", "y")
         self.fake()  # stats and experiments exit 2, as an older spend-kit without `--days` does
+        first, end = retro.report_window(3)
         expected = "\n".join([
-            "# Усі проєкти: 3 дн.", "spend-kit недоступний", "", "## Проблеми з витратами", "Немає.", "",
-            "## Проблеми в роботі", "| Проблема | Разів | Стан |", "|---|---|---|",
-            "| Хук хибно блокує (alpha) | 2 | заплановано |"]) + "\n"
-        self.assertEqual(self.report("--all")[1], expected)
+            f"# Усі проєкти, {first:%d.%m} - {end - datetime.timedelta(days=1):%d.%m}", "Витрати невідомі", "",
+            "- Найчастіше: Хук хибно блокує (2 рази)", "",
+            "## Проблеми", "| Проблема | Разів | Стан |", "|---|---|---|",
+            "| Хук хибно блокує | 2 | ще не виправлено |"]) + "\n"
+        printed, text = self.report("--all")
+        self.assertEqual((printed[1], text), ("offer: Показати звіт ретро? 1 цікавий випадок", expected))
         with mock.patch.dict(os.environ, {"SPEND_KIT_BIN": str(self.tmp / "none")}):  # a path that is no file
             self.assertEqual(self.report("--all")[1], expected)
 
     # protects: Rule
-    def test_an_item_is_a_spend_problem_by_its_cost_its_title_or_spend_kits_own_numbers_else_a_work_problem(self):
-        self.weekly_item("alpha", "cost", "waiting", "Нічого особливого", "rework 0.4% of the weekly limit")
-        self.weekly_item("alpha", "title", "waiting", "Дорогий помічник")
-        self.weekly_item("alpha", "units", "waiting", "Нічого", "about 1-2M units")
-        self.weekly_item("alpha", "memory", "waiting", "Брак пам'яті вбиває команди", "RAM ran out")
-        self.weekly_item("alpha", "plugin-cache", "waiting", "Стара версія плагіна в кеші", "checked the cache folder")
-        spend, work = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER)
-        self.assertEqual(sorted(row[1] for row in spend),
-                         ["Дорогий помічник (alpha)", "Нічого (alpha)", "Нічого особливого (alpha)"])
-        self.assertEqual(sorted(row[1] for row in work),
-                         ["Брак пам'яті вбиває команди (alpha)", "Стара версія плагіна в кеші (alpha)"])
+    def test_problems_come_fixed_first_then_by_sightings_then_by_share(self):
+        cost = "rework {}% of the weekly limit"
+        self.weekly_item("alpha", "few", "waiting", "Рідко", "x")
+        self.weekly_item("alpha", "cheap", "waiting", "Часто дешево", cost.format(0.1), cost.format(0.1))
+        self.weekly_item("alpha", "dear", "waiting", "Часто дорого", cost.format(1.0), cost.format(1.0))
+        self.weekly_item("alpha", "done", "fixed", "Виправлене")
+        retro.fixes.record(self.retro, "alpha", "done", "fixed", "Виправлено", datetime.date.today())
+        rows = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER)
+        self.assertEqual([row[0] for row in rows], ["Виправлене", "Часто дорого", "Часто дешево", "Рідко"])
 
     # protects: Rule
     def test_an_item_fixed_in_the_week_stays_unconfirmed_until_a_later_worked_line_and_a_reverted_one_is_dropped(self):
@@ -1572,10 +1586,8 @@ class LimitSpendTestCase(RetroFixture):
             self.weekly_item("alpha", key, status, f"Пункт {key}", "x")
             retro.fixes.record(self.retro, "alpha", key, "fixed", f"Виправлено {key}", today - datetime.timedelta(days=2))
         retro.fixes.record(self.retro, "alpha", "b", "worked", "Перевірено b", today - datetime.timedelta(days=1))
-        spend, work = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER)
-        self.assertEqual([(row[1], row[4]) for row in work], [("Пункт a (alpha)", "виправлено, не перевірено")])
-        self.assertEqual(spend, [])
-
+        rows = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER)
+        self.assertEqual([(row[0], row[3]) for row in rows], [("Пункт a", "виправлено, не перевірено")])
 
 
 def owner_says(text, stamp="2026-11-19T10:00:00Z"):

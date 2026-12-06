@@ -64,7 +64,8 @@ default one when it has no file, is reviewed by that project).
     rules-kit start --project DIR                 the Lead starts its project's retro session now (see "Start")
     rules-kit report --out PATH [--project DIR | --all] [--days N]
                                                   the retro report of the project (or of all) for the last N days
-                                                  (default 3) as a Markdown file; prints its path (see "Report")
+                                                  (default 3) as a Markdown file; prints its path and
+                                                  `offer: <the Lead's question or none>` (see "Report")
     rules-kit budget --session-id ID              the run's spend against the cap: `under`, `over` or `unknown`
                                                   (exit 0 for `under`, 1 otherwise: an unknown spend stops the run)
     rules-kit hook-start | hook-end               SessionStart and SessionEnd hooks of the plugin (JSON on stdin)
@@ -325,32 +326,39 @@ the `cwd` like the first four.
 
 A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11-29): `due` tells the Lead.
 
-Report (owner, 2026-11-29, docs/features/catch-wasted-work.md; it replaces the weekly retro session and its `rules-kit weekly`): `rules-kit report
---out PATH [--project DIR | --all] [--days N]` writes a Markdown file (2-4 column tables, no dash but ` - `) and prints
-its absolute path; the Lead offers it every DUE_DAYS days (`due`: `report`), PC Service makes the `--all` one. Spend comes from
-`spend-kit stats --days N --compare --json` (`--project <repo folder>` unless `--all`). Main block: `# Ретро <repo
-folder>: N дн. (DD.MM - DD.MM), витрачено X.Y% ліміту` (`# Усі проєкти: ...` for `--all`; the window of the stats, local
-dates), `Попередні N дн.: X.Y%.` when spend-kit gave the period before, `## Найбільше` (spend-kit's `biggest`: `Помічник
-«<plain words>» (<model>): X.Y% ліміту` or `Інструкція «...»`, `Немає.` for none), then `## Проблеми з витратами` and
-`## Проблеми в роботі` (below). When the window has units: `---`, `# Деталі`, `## Помічники` (`Помічник | Частка |
-Запусків | Ціна запуску`, top WEEKLY_TOP, plain words from HELPER_WORDS with the model; `зросла` when spend-kit says the
-cost per run grew, `раніше не було` for a helper missing from the period before, else `-`) and `## Інструкції сесій
-(приблизно)` (SKILL_WORDS). Only `--all` ends with `## Перевірка дешевших моделей` (`spend-kit experiments --json`, the
-experiments belong to the plugins: `Ще не було жодного запуску.` while no variant has a run, else `Помічник і варіант |
-Запусків | Ознак на запуск`). spend-kit missing or failing: the main block is `# <title>: N дн.` and the line
-`spend-kit недоступний`, the retro tables still print.
-The retro items of the sets the project reviews (`--all`: of every set) go into two tables, `Проблема | Частка ліміту | Стан` (spend) and `Проблема | Разів | Стан`
-(work), each at most WEEKLY_LIST_MAX rows, the title with its set in brackets. State `заплановано`: status `waiting`,
-`second-try` or `handed` (handed over as a task: the fix is queued); `виправлено, не перевірено`: status `fixed` with a
-`fixed` or `sign added` done-list line dated from the first day of the report's window (the last N days, today
-included) to today, so a late or skipped report loses no fix, and no `worked` line of the item dated on or after it (a
-confirmed fix, parked, rejected, expired or reverted item is not listed; the retro's post-change check writes `worked`). An item is a spend problem when its sightings
-carry `% of the weekly limit` (cost above 0), or its title names a model, tokens, context or the length of a session
-(SPEND_TITLE), or a sighting counts `units` or `tokens` (SPEND_SEEN: spend-kit's own numbers); every other item is a work
-problem. A spend row's share is the cost of its sightings dated in the report's window: `0%` when its costed sightings
-are all outside the window, `-` when no sighting carries a cost. Spend rows: the largest share first, unmeasured last,
-then the most sightings; work rows: fixed first, then the most sightings; `-` where the sightings are 0. `report` exits
-2 with no `--out`, `--days` not above 0, or (without `--all`) no retro project.
+Report (owner, 2026-11-29, docs/features/catch-wasted-work.md; shape agreed 2026-12-06, plans/retro-report-talk.md):
+`rules-kit report --out PATH [--project DIR | --all] [--days N]` writes a Markdown file (no dash but ` - `) and prints
+its absolute path, then the line `offer: <question>` or `offer: none`. The Lead offers it every DUE_DAYS days (`due`:
+`report`) with that question, `Показати звіт ретро? <N>% ліміту, <K> цікаві випадки` (no share when spend-kit gave no
+numbers), and does not offer it on `none`; PC Service makes the `--all` one. Spend comes from `spend-kit stats --days N
+--compare --json` (`--project <repo folder>` unless `--all`). The file, parts with no rows left out:
+- Title, two lines: `# Ретро <repo folder>, DD.MM - DD.MM` (`# Усі проєкти, ...` for `--all`; the window of the stats,
+  local dates; without stats the report's own window) and `Витрачено N% тижневого ліміту (попередні 3 дні: M%)` (one
+  decimal at most; the bracket only when spend-kit gave the period before; days declined), or `Витрати невідомі`.
+- Summary, a list of at most 4 lines in this order: `Найдорожче: <row> (N%) і <row> (N%)` (the top two rows of «Куди
+  пішов ліміт» but «Решта роботи»; not a case), then the cases: `Запуск дорожчий: <rows>` (helpers whose units per run
+  grew), `Найчастіше: <title> (N разів)` (the problem with most sightings in the window, at least 2; ties by the larger
+  share, then the title), `Виправлено, не перевірено: <titles>`. Each names the table's own row text. The offer counts
+  the cases (0-3).
+- `## Проблеми`: `Проблема | Разів | Ліміту | Стан` (no `Ліміту` when no row has a share). The retro items of the sets the
+  project reviews (`--all`: of every set), the title as stored (no set label), at most WEEKLY_LIST_MAX rows. State `ще
+  не виправлено`: status `waiting`, `second-try` or `handed` (handed over as a task: the fix is queued); `виправлено, не
+  перевірено`: status `fixed` with a `fixed` or `sign added` done-list line dated from the first day of the report's
+  window (the last N days, today included) to today, so a late or skipped report loses no fix, and no `worked` line of
+  the item dated on or after it (a confirmed fix, parked, rejected, expired or reverted item is not listed; the retro's
+  post-change check writes `worked`). `Разів`: its `seen:` lines dated in the window. `Ліміту`: the `% of the weekly
+  limit` of those lines (`0%` when its costed sightings are all outside the window), `-` when no sighting carries a
+  cost. Order: fixed first, then the most sightings, then the largest share.
+- `## Куди пішов ліміт`: `Що | Ліміту | Порівняно з минулими N днями` (no last column without the period before): every
+  helper (`помічник «<plain words from HELPER_WORDS>», <model>, <runs> запуски`) and session instruction (`інструкція
+  «<SKILL_WORDS>»`) with units, largest first, then `Решта роботи`: the title's units less theirs (a unit is in one row:
+  spend-kit counts a helper's units from its subagent file and a skill's only from the main session), so the rows add up
+  to the title's share. Comparison: `запуск дорожчий` when spend-kit says the units per run grew, `новий` for a helper and
+  model or an instruction missing from the period before, else empty.
+- Only `--all` ends with `## Перевірка дешевших моделей` (`spend-kit experiments --json`, the experiments belong to the
+  plugins: `Ще не було жодного запуску.` while no variant has a run, else `Помічник і варіант | Запусків | Ознак на
+  запуск`; `spend-kit недоступний` when it failed).
+`report` exits 2 with no `--out`, `--days` not above 0, or (without `--all`) no retro project.
 
 Problem records (docs/features/ask-one-store-of-records.md; `record_events.py`): what the scan, `parts`, `signals` and `add` find
 is also appended, one `problem` line each, to the store's live file, with names and numbers only. Keys: scan findings
@@ -468,17 +476,14 @@ CRITICAL_KINDS = ("experiment alarm", "move refusal")  # a finding of these kind
 WEEKLY_DAYS = 7  # the window of the report's items tables when none is given
 WEEKLY_FIXED_ACTIONS = ("fixed", "sign added")  # the done-list lines that make an item `виправлено` in the report
 WEEKLY_PLANNED = ("waiting", "second-try", "handed")  # the item statuses the report lists as `заплановано`
-WEEKLY_PLANNED_WORD = "заплановано"
+WEEKLY_PLANNED_WORD = "ще не виправлено"
 WEEKLY_FIXED_WORD = "виправлено, не перевірено"
 WEEKLY_LIST_MAX = 10  # rows in each problems table of the report
-WEEKLY_TOP = 5  # rows of the helpers and instructions tables
 WEEKLY_NO_SPEND = "spend-kit недоступний"
+REPORT_NO_SPEND = "Витрати невідомі"  # the report's second title line when spend-kit gave no numbers
+REPORT_REST = "Решта роботи"  # the last row of «Куди пішов ліміт»
 WEEKLY_NO_RUNS = "Ще не було жодного запуску."
 SPEND_STATS_TIMEOUT_S = 120  # the `spend-kit stats` and `experiments` calls of the report
-# What makes a retro item a spend problem (its title or a `- seen:` line), besides a cost: a model, tokens, session length.
-SPEND_TITLE = re.compile(r"opus|sonnet|haiku|fable|токен|модел|дорог|контекст|роздут|довг\w* сесі|сесі\w* довг|"
-                         r"сесі\w* палять", re.IGNORECASE)
-SPEND_SEEN = re.compile(r"\b(?:units|tokens)\b", re.IGNORECASE)  # spend-kit's own measure in a sighting
 HELPER_WORDS = {  # a subagent type (no plugin prefix) in plain words
     "coder": "пише код", "core-engineer": "розв'язує складну задачу в ядрі", "facts-keeper": "веде факти про Claude",
     "investigator": "шукає причину проблеми", "mechanical-editor": "робить механічні правки",
@@ -3129,31 +3134,60 @@ def weekly_dates(report):
     return f"{first:%d.%m} - {last:%d.%m}"
 
 
-def pct_cell(share):
-    """A share of the weekly limit with one decimal (a few days of one project are often under 1%)."""
-    return f"{float(share or 0):.1f}%"
+def share_text(share):
+    """A share of the weekly limit with at most one decimal (a few days of one project are often under 1%): `8.7%`,
+    `20%`, `<0.1%` for a share above 0 that rounds to 0."""
+    value = float(share or 0)
+    if 0 < value < 0.05:
+        return "<0.1%"
+    text = f"{value:.1f}"
+    return f"{text[:-2] if text.endswith('.0') else text}%"
 
 
-def report_helpers(stats):
-    """The rows of «Помічники» (`spend-kit stats --days --json` helpers): plain words and the model, the share, the
-    runs, and the cost per run against the period before (`зросла`, `раніше не було`, else `-`)."""
+def count_word(number, one, few, many):
+    """`number` with the Ukrainian form of its noun: `one` (1, 21), `few` (2-4, 22-24) or `many` (the rest)."""
+    if number % 10 == 1 and number % 100 != 11:
+        return f"{number} {one}"
+    if 2 <= number % 10 <= 4 and not 12 <= number % 100 <= 14:
+        return f"{number} {few}"
+    return f"{number} {many}"
+
+
+def days_word(days):
+    """`N день`, `N дні` or `N днів` (a fraction: `N дня`)."""
+    if days != int(days):
+        return f"{days:g} дня"
+    return count_word(int(days), "день", "дні", "днів")
+
+
+def limit_rows(stats):
+    """The rows of «Куди пішов ліміт» (module doc, "Report"), each `(what, share, comparison)`: the helpers and the
+    session instructions of `spend-kit stats` largest first, then `Решта роботи` (the total's units less theirs: a helper's
+    units come from its own subagent file and a skill's only from the main session's, so no unit is in two rows).
+    Comparison: `запуск дорожчий` for a helper whose units per run grew, `новий` for a helper and model or an instruction
+    missing from the days before, else empty; always empty without the days before."""
+    compare = isinstance(stats.get("previous"), dict)
     rows = []
-    for row in (stats.get("helpers") or [])[:WEEKLY_TOP]:
-        trend = "зросла" if row.get("grew") else "раніше не було" if stats.get("compare") and not row.get("before") \
-            else "-"
-        rows.append([f"{plain_name(row.get('type'))} ({row.get('model')})", pct_cell(row.get("share")), row.get("runs"),
-                     trend])
-    return rows
-
-
-def report_biggest(stats):
-    """The line of «Найбільше»: the helper or skill with the most units, in plain words, or `Немає.`"""
-    biggest = stats.get("biggest")
-    if not isinstance(biggest, dict):
-        return "Немає."
-    kind, _, model = str(biggest.get("name")).partition(" · ")
-    word = "Помічник" if biggest.get("kind") == "helper" else "Інструкція"
-    return f"{word} «{plain_name(kind)}»{f' ({model})' if model else ''}: {pct_cell(biggest.get('share'))} ліміту"
+    for row in stats.get("helpers") or []:
+        trend = "" if not compare else "запуск дорожчий" if row.get("grew") else "новий" if not row.get("before") else ""
+        runs = count_word(int(row.get("runs") or 0), "запуск", "запуски", "запусків")
+        rows.append((float(row.get("units") or 0), f"помічник «{plain_name(row.get('type'))}», {row.get('model')}, {runs}",
+                     float(row.get("share") or 0), trend))
+    for row in stats.get("skills") or []:
+        trend = "новий" if compare and not row.get("before") else ""
+        rows.append((float(row.get("units") or 0), f"інструкція «{plain_name(row.get('name'))}»",
+                     float(row.get("share") or 0), trend))
+    rows = [row for row in rows if row[2] > 0]
+    rows.sort(key=lambda row: (-row[2], row[1]))
+    total, limit = float(stats.get("units") or 0), float(stats.get("limit_units") or 0)
+    if limit > 0:
+        rest = (total - sum(row[0] for row in rows)) * 100 / limit
+    else:
+        rest = float(stats.get("share") or 0) - sum(row[2] for row in rows)
+    found = [(what, share, trend) for _, what, share, trend in rows]
+    if rest >= 0.05:
+        found.append((REPORT_REST, rest, ""))
+    return found
 
 
 def weekly_experiments(experiments):
@@ -3178,18 +3212,16 @@ def report_window(days, today=None):
 
 
 def weekly_items(data_dir, sets_root, window=None, names=None):
-    """`(spend rows, work rows)` of the retro items of the report, each a list of `(sort key, title, share, count, state)`;
-    `window`: `(first day, end day)` of the report (`report_window`), by default the last WEEKLY_DAYS days; `names`: only
-    the items of these sets (None: of every set).
+    """The rows of «Проблеми» (module doc, "Report"), each `(title, sightings, share, state)`; `window`: `(first day, end
+    day)` of the report (`report_window`), by default the last WEEKLY_DAYS days; `names`: only the items of these sets
+    (None: of every set).
 
-    Items: `заплановано` for status in WEEKLY_PLANNED; `виправлено, не перевірено` for an item with a `fixed` or `sign
-    added` line in the done list dated on or after the window's first day (to today, so a late or skipped report loses
-    none), status still `fixed` and no `worked` line of it dated on or after that day. Others are not listed (confirmed
-    fixes, parked, rejected, expired). An item is a spend problem (module doc, "Report") when its sightings carry a share
-    of the weekly limit, or its title names a model, tokens or the length of a session (SPEND_TITLE), or a sighting counts
-    units or tokens (SPEND_SEEN); else a work problem. A spend row's share: the cost of its sightings dated in the
-    window, `-` for an item none of whose sightings carries a cost. Spend rows: the largest share first, unmeasured last
-    (then the most seen, then by key); work rows: fixed first, then the most seen."""
+    Items: `ще не виправлено` for status in WEEKLY_PLANNED; `виправлено, не перевірено` for an item with a `fixed` or
+    `sign added` line in the done list dated on or after the window's first day (to today, so a late or skipped report
+    loses none), status still `fixed` and no `worked` line of it dated on or after that day. Others are not listed
+    (confirmed fixes, parked, rejected, expired). Sightings: the `seen:` lines dated in the window. Share: the cost of
+    those sightings (None for an item none of whose sightings carries a cost). Order: fixed first, then the most
+    sightings, then the largest share, then the key; at most WEEKLY_LIST_MAX rows."""
     first, end = window or report_window(WEEKLY_DAYS)
     fixed_on, worked_on = {}, {}
     for entry in fixes.read_done(data_dir):
@@ -3199,13 +3231,13 @@ def weekly_items(data_dir, sets_root, window=None, names=None):
             worked_on[item] = max(worked_on.get(item, ""), when)
         if entry.get("action") in WEEKLY_FIXED_ACTIONS and (fixes.day(when) or datetime.date.min) >= first:
             fixed_on[item] = max(fixed_on.get(item, ""), when)
-    spend, work = [], []
+    rows = []
     root = Path(sets_root)
     for folder in sorted(root.iterdir()) if root.is_dir() else []:
         if names is not None and folder.name not in names:
             continue
         for item in fixes.items_of(root, [folder.name]):
-            status, _, sightings, cost = read_item(item.path)
+            status, _, _, cost = read_item(item.path)
             fixed_day = fixed_on.get((item.set, item.key))
             if fixed_day and status.lower() == "fixed":
                 if worked_on.get((item.set, item.key), "") >= fixed_day:
@@ -3215,50 +3247,88 @@ def weekly_items(data_dir, sets_root, window=None, names=None):
                 state = WEEKLY_PLANNED_WORD
             else:
                 continue
-            title = f"{item.title} ({item.set})"
-            seen = item.seen()
-            about_spend = cost > 0 or SPEND_TITLE.search(item.title) or any(SPEND_SEEN.search(rest) for _, rest in seen)
-            if about_spend:
-                week = sum(seen_cost(rest) for when, rest in seen if when and first <= when < end)
-                share = ("-" if cost <= 0 else "0%" if week <= 0 else "<0.1%" if week < 0.05 else f"{week:.1f}%")
-                spend.append(((cost <= 0, -week, -sightings, item.key), title, share, sightings, state))
-            else:
-                work.append(((state != WEEKLY_FIXED_WORD, -sightings, item.key), title, "-", sightings, state))
-    spend.sort(key=lambda row: row[0])
-    work.sort(key=lambda row: row[0])
-    return spend[:WEEKLY_LIST_MAX], work[:WEEKLY_LIST_MAX]
+            inside = [rest for when, rest in item.seen() if when and first <= when < end]
+            share = sum(seen_cost(rest) for rest in inside) if cost > 0 else None
+            rows.append(((state != WEEKLY_FIXED_WORD, -len(inside), -(share or 0), item.key),
+                         item.title, len(inside), share, state))
+    rows.sort(key=lambda row: row[0])
+    return [row[1:] for row in rows[:WEEKLY_LIST_MAX]]
 
 
-def report_lines(title, days, stats, spend_rows, work_rows, experiments=False):
-    """The report of `rules-kit report` as Markdown lines (module doc, "Report"); `experiments`: False leaves that
-    section out, else what `spend-kit experiments --json` gave (None: it failed)."""
-    days_text = f"{days:g} дн."
-    if stats is None:
-        lines = [f"# {title}: {days_text}", WEEKLY_NO_SPEND]
+def report_summary(stats, limits, problems):
+    """`(lines, cases)` of the report's summary (module doc, "Report"): «Найдорожче» from the top two rows of `limits`
+    (not a case), then up to three cases: the helpers whose run got pricier, the problem seen most in the window (2 or
+    more; ties by the larger share, then the title), the fixes not yet checked."""
+    lines = []
+    shown = [row for row in limits if row[0] != REPORT_REST][:2]
+    if stats is not None and shown:
+        lines.append("Найдорожче: " + " і ".join(f"{what} ({share_text(share)})" for what, share, _ in shown))
+    cases = []
+    pricier = [what for what, _, trend in limits if trend == "запуск дорожчий"]
+    if pricier:
+        cases.append("Запуск дорожчий: " + "; ".join(pricier))
+    often = sorted((-count, -(share or 0), title, count) for title, count, share, _ in problems if count >= 2)
+    if often:
+        cases.append(f"Найчастіше: {often[0][2]} ({count_word(often[0][3], 'раз', 'рази', 'разів')})")
+    unchecked = [title for title, _, _, state in problems if state == WEEKLY_FIXED_WORD]
+    if unchecked:
+        cases.append("Виправлено, не перевірено: " + "; ".join(unchecked))
+    return lines + cases, len(cases)
+
+
+def report_lines(title, days, stats, problems, window, experiments=False):
+    """`(lines, cases)`: the report of `rules-kit report` as Markdown lines (module doc, "Report") and the number of its
+    summary cases; `window` the `(first day, end day)` of the items; `experiments`: False leaves that section out, else
+    what `spend-kit experiments --json` gave (None: it failed)."""
+    if stats is not None:
+        dates = weekly_dates(stats)
     else:
-        lines = [f"# {title}: {days_text} ({weekly_dates(stats)}), витрачено {pct_cell(stats.get('share'))} ліміту"]
+        first, end = window
+        dates = f"{first:%d.%m} - {end - datetime.timedelta(days=1):%d.%m}"
+    lines = [f"# {title}, {dates}"]
+    limits = []
+    if stats is None:
+        lines.append(REPORT_NO_SPEND)
+    else:
+        spent = f"Витрачено {share_text(stats.get('share'))} тижневого ліміту"
         previous = stats.get("previous")
         if isinstance(previous, dict):
-            lines.append(f"Попередні {days_text}: {pct_cell(previous.get('share'))}.")
-        lines += ["", "## Найбільше", report_biggest(stats)]
-    lines += ["", "## Проблеми з витратами"] + md_table(
-        ["Проблема", "Частка ліміту", "Стан"], [[title, share, state] for _, title, share, _, state in spend_rows])
-    lines += ["", "## Проблеми в роботі"] + md_table(
-        ["Проблема", "Разів", "Стан"], [[title, count or "-", state] for _, title, _, count, state in work_rows])
-    if stats is not None and stats.get("units"):
-        lines += ["", "---", "# Деталі", "", "## Помічники"] + md_table(
-            ["Помічник", "Частка", "Запусків", "Ціна запуску"], report_helpers(stats))
-        skills = [[plain_name(row.get("name")), pct_cell(row.get("share"))]
-                  for row in (stats.get("skills") or [])[:WEEKLY_TOP]]
-        lines += ["", "## Інструкції сесій (приблизно)"] + md_table(["Інструкція", "Частка"], skills)
+            before = "попередній" if days == 1 else "попередні"
+            spent += f" ({before} {days_word(days)}: {share_text(previous.get('share'))})"
+        lines.append(spent)
+        limits = limit_rows(stats)
+    summary, cases = report_summary(stats, limits, problems)
+    if summary:
+        lines += [""] + [f"- {line}" for line in summary]
+    if problems:
+        measured = any(share is not None for _, _, share, _ in problems)
+        head = ["Проблема", "Разів"] + (["Ліміту"] if measured else []) + ["Стан"]
+        rows = [[title, count] + ([share_text(share) if share is not None else "-"] if measured else []) + [state]
+                for title, count, share, state in problems]
+        lines += ["", "## Проблеми"] + md_table(head, rows)
+    if limits:
+        compare = isinstance(stats.get("previous"), dict)
+        column = "Порівняно з минулим днем" if days == 1 else f"Порівняно з минулими {days:g} днями"
+        head = ["Що", "Ліміту"] + ([column] if compare else [])
+        rows = [[what, share_text(share)] + ([trend] if compare else []) for what, share, trend in limits]
+        lines += ["", "## Куди пішов ліміт"] + md_table(head, rows)
     if experiments is not False:
         lines += ["", "## Перевірка дешевших моделей"] + weekly_experiments(experiments)
-    return lines
+    return lines, cases
+
+
+def report_offer(stats, cases):
+    """The Lead's question for the report (module doc, "Report"), or `none` when it has no case."""
+    if not cases:
+        return "none"
+    spend = f"{share_text(stats.get('share'))} ліміту, " if stats is not None else ""
+    return f"Показати звіт ретро? {spend}{count_word(cases, 'цікавий випадок', 'цікаві випадки', 'цікавих випадків')}"
 
 
 def report_command(directory=None, days=REPORT_DAYS, every=False, out_path=None, out=None):
     """`rules-kit report`: write the report of the project (with `every` of all projects) for the last `days` days to
-    `out_path` and print that path (module doc, "Report"). Exit 2 for bad arguments or no retro project."""
+    `out_path`, print that path and the line `offer: <the Lead's question or none>` (module doc, "Report"). Exit 2 for
+    bad arguments or no retro project."""
     out = out or sys.stdout
     if days <= 0:
         print("--days needs a number above 0", file=sys.stderr)
@@ -3279,15 +3349,17 @@ def report_command(directory=None, days=REPORT_DAYS, every=False, out_path=None,
     stats, _ = spend_json(args)
     stats = stats if isinstance(stats, dict) else None
     data_dir = retro_dir(create=False)
-    spend_rows, work_rows = weekly_items(data_dir, data_dir / SETS_FOLDER, report_window(days), names)
+    window = report_window(days)
+    problems = weekly_items(data_dir, data_dir / SETS_FOLDER, window, names)
     experiments = False
     if every and stats is not None:  # the experiments belong to the plugins: only the all-projects report shows them
         experiments, _ = spend_json(["experiments", "--json"])
+    lines, cases = report_lines(title, days, stats, problems, window, experiments)
     path = Path(out_path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(report_lines(title, days, stats, spend_rows, work_rows, experiments)) + "\n",
-                    encoding="utf-8")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(path, file=out)
+    print(f"offer: {report_offer(stats, cases)}", file=out)
     return 0
 
 

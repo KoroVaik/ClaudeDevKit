@@ -273,13 +273,21 @@ class StatsFixture(SpendFixture):
         self.agent("sess0", "agent-d", "dev-kit:coder", message("d1", 1, "2026-11-14T09:05:00Z"))
         self.agent("sess0", "agent-e", "dev-kit:reviewer", message("e1", 2, "2026-11-14T09:10:00Z"))  # 10M: got cheaper
         self.write(f"{BETA_TREE}/sess2.jsonl", [message("z1", 9, "2026-11-14T09:00:00Z")])  # another project
+        fix_bug = ("<command-message>dev-kit:fix-bug</command-message>\n"
+                   "<command-name>/dev-kit:fix-bug</command-name>")
+        self.write(f"{ALPHA}/sess0.jsonl", [owner("2026-11-14T08:00:00Z", fix_bug), message("s0", 1, "2026-11-14T08:01:00Z")])
+        self.write(f"{ALPHA}/sess1.jsonl", [owner("2026-11-24T08:00:00Z", fix_bug), message("s1", 1, "2026-11-24T08:01:00Z"),
+                                            owner("2026-11-24T08:30:00Z", fix_bug.replace("fix-bug", "new-feature")),
+                                            message("s2", 1, "2026-11-24T08:31:00Z")])
         report = json.loads(self.run_code("stats", "--days", "7", "--project", "Alpha", "--compare", "--json")[1])
         self.assertTrue(report["compare"])
+        self.assertEqual({row["name"]: row["before"] for row in report["skills"]},  # the retro report's «новий»
+                         {"fix-bug": {"units": 5_000_000, "runs": 1}, "new-feature": None})
         self.assertEqual({row["type"]: (row["grew"], row["before"] and row["before"]["per_run"])
                           for row in report["helpers"]},
                          {"coder": (True, 5_000_000), "reviewer": (False, 10_000_000), "investigator": (False, None)})
         self.assertEqual((report["previous"]["start"], report["previous"]["end"], report["previous"]["units"]),
-                         ("2026-11-11T12:00:00Z", "2026-11-18T12:00:00Z", 20_000_000))
+                         ("2026-11-11T12:00:00Z", "2026-11-18T12:00:00Z", 25_000_000))  # 20M helpers, 5M fix-bug
         self.assertEqual((report["biggest"]["name"], report["biggest"]["units"]), ("coder · Sonnet", 20_000_000))
         _, text, _ = self.run_code("stats", "--days", "7", "--project", "Alpha", "--compare")
         rows = {line.split()[0]: line for line in text.splitlines() if line.startswith("  ")}

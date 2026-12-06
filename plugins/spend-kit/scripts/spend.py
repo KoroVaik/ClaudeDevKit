@@ -278,11 +278,14 @@ but hold no per-skill or per-helper-run split, so they do not extend it. `--json
      "limit_units": 690000000, "units": 120000000, "share": 17.4,
      "helpers": [{"type": "coder", "model": "Opus", "units": 60000000, "share": 8.7, "runs": 3, "per_run": 20000000,
                   "before": {"units": 15000000, "runs": 1, "per_run": 15000000} or null, "grew": true}],
-     "skills": [{"name": "fix-bug", "units": 40000000, "share": 5.8, "runs": 2}],
+     "skills": [{"name": "fix-bug", "units": 40000000, "share": 5.8, "runs": 2,
+                 "before": {"units": 30000000, "runs": 1} or null}],
      "biggest": {"kind": "helper" or "skill", "name": "coder · Opus", "units": 60000000, "share": 8.7} or null,
      "previous": {"start": "<UTC ISO>", "end": "<UTC ISO>", "units": 90000000, "share": 13.0} or null}
 
-(`before` and `previous` are null without `--compare`; `grew` is false then. Shares are per cent of the weekly limit.)
+(`before` and `previous` are null without `--compare`; `grew` is false then. Shares are per cent of the weekly limit. A
+unit is counted once: a helper's units come from its own subagent file, a skill's only from the main session's, so the
+retro report's «Решта роботи» row is the total minus the helpers and skills shown.)
 
 Store (docs/features/ask-one-store-of-records.md; `records_client.py`): `stats` and the limit fit take the numbers of a message
 (its time, tokens, model), the titles, the skill launches and the turn starts from dev-kit's store of records, and read a
@@ -2330,7 +2333,7 @@ def project_report(project, days, compare, now=None):
     the `days` days before them, as far as the transcripts reach), as a dict `{"project", "days", "start", "end",
     "limit_units", "units", "share", "helpers", "skills", "biggest", "previous"}`. `share` is of the weekly limit (units
     over the limit in units). `helpers` is largest first, each with `before` (the same helper in the previous period, or
-    None) and `grew` (its units per run are above `before`'s); `skills` the same without those; `biggest` the helper or
+    None) and `grew` (its units per run are above `before`'s); `skills` the same with `before` but no `grew`; `biggest` the helper or
     skill with the most units; `previous` the previous period's `start`, `end`, `units` and `share` (None without
     `compare`)."""
     now = now or now_utc()
@@ -2343,7 +2346,8 @@ def project_report(project, days, compare, now=None):
         was = before["helpers"].get(f"{row['type']} · {row['model']}") if before else None
         helpers.append({**row, "share": percent(row["units"], limit), "before": was,
                         "grew": bool(was and was["per_run"] > 0 and row["per_run"] > was["per_run"])})
-    skills = [{"name": name, **row, "share": percent(row["units"], limit)}
+    skills = [{"name": name, **row, "share": percent(row["units"], limit),
+               "before": before["skills"].get(name) if before else None}
               for name, row in sorted(current["skills"].items(), key=lambda item: -item[1]["units"])]
     candidates = [{"kind": "helper", "name": f"{row['type']} · {row['model']}", "units": row["units"],
                    "share": row["share"]} for row in helpers]
@@ -2418,7 +2422,8 @@ def project_json(report, compare):
             "units": round(report["units"]), "share": round(report["share"], 3),
             "helpers": [helper(row) for row in report["helpers"]],
             "skills": [{"name": row["name"], "units": round(row["units"]), "share": round(row["share"], 3),
-                        "runs": row["runs"]} for row in report["skills"]],
+                        "runs": row["runs"], "before": {"units": round(row["before"]["units"]), "runs": row["before"]["runs"]}
+                        if row.get("before") else None} for row in report["skills"]],
             "biggest": {**report["biggest"], "units": round(report["biggest"]["units"]),
                         "share": round(report["biggest"]["share"], 3)} if report["biggest"] else None,
             "previous": {"start": stamp_text(previous["start"]), "end": stamp_text(previous["end"]),
