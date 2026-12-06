@@ -53,8 +53,8 @@ unclear answer, gets the same step again in one line, asking exactly what was or
 - "так" / "ок" / "чудово" → accept the recommendation as asked. A bare «так» answers only the
   question(s) written out in full in your last message: one written question, that question; a
   question only named there (for example «4 і 5 ще чекають») stays open. This is one reading, so
-  never ask «1 чи 2?» about it. Why: the session wrote one question and named two others; the
-  owner's «Так» got «1 чи 2?» and he answered «??» (ClaudeDevKit, 2026-11-21).
+  never ask a reading check «Ти мав на увазі X?» about it. Why: the session wrote one question and named two others; the
+  owner's «Так» got a question which of two readings he meant, and he answered «??» (ClaudeDevKit, 2026-11-21).
 - "треба думать" / "окремий флоу" → record as open, offer options next round, don't push.
 - A counter-proposal → check its key fact in the code or docs first. If it holds, it wins: adjust the
   recommendation, name the checked fact in the reply and record it as the decision; if not, keep the
