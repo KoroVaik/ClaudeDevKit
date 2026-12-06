@@ -184,7 +184,7 @@ project; `--project`: only that one) it prints one line per reason (`--json`: a 
   `revert` when it parks an item after the second failed try, `fixes.question_why`), detail `<set>/<key>: <why>`,
   until `--mark question` empties the list;
 - `report`: the state's `report_offered` is DUE_DAYS days old or missing (detail `last <date>` or `never`); the Lead
-  offers the owner the report (`rules-kit report`) and runs `--mark report`;
+  builds the report (`rules-kit report`), asks its `offer:` line unless it is `none`, and runs `--mark report`;
 - `signals`: the state's `signals_run` (stamped by every `rules-kit signals` of the project) is DUE_DAYS days old or
   missing; with `--run-signals` `signals` runs now for the project (its output on stderr) and, when it succeeds, there
   is no line.
@@ -334,7 +334,7 @@ numbers), and does not offer it on `none`; PC Service makes the `--all` one. Spe
 --compare --json` (`--project <repo folder>` unless `--all`). The file, parts with no rows left out:
 - Title, two lines: `# Ретро <repo folder>, DD.MM - DD.MM` (`# Усі проєкти, ...` for `--all`; the window of the stats,
   local dates; without stats the report's own window) and `Витрачено N% тижневого ліміту (попередні 3 дні: M%)` (one
-  decimal at most; the bracket only when spend-kit gave the period before; days declined), or `Витрати невідомі`.
+  decimal at most; the bracket only when spend-kit gave the period before with units; days declined), or `Витрати невідомі`.
 - Summary, a list of at most 4 lines in this order: `Найдорожче: <row> (N%) і <row> (N%)` (the top two rows of «Куди
   пішов ліміт» but «Решта роботи»; not a case), then the cases: `Запуск дорожчий: <rows>` (helpers whose units per run
   grew), `Найчастіше: <title> (N разів)` (the problem with most sightings in the window, at least 2; ties by the larger
@@ -473,12 +473,12 @@ REPORT_DAYS = 3  # the default window of `rules-kit report`
 SPEND_SET = "spend-kit"  # the set that gets the experiment lines and a copy of every critical token line
 SPEND_SET_KINDS = ("experiment alarm", "experiment result")  # spend-kit's kinds that go to SPEND_SET whatever their cwd
 CRITICAL_KINDS = ("experiment alarm", "move refusal")  # a finding of these kinds is critical (`due`: `critical`)
-WEEKLY_DAYS = 7  # the window of the report's items tables when none is given
+WEEKLY_DAYS = 7  # the window of the report's «Проблеми» when none is given
 WEEKLY_FIXED_ACTIONS = ("fixed", "sign added")  # the done-list lines that make an item `виправлено` in the report
-WEEKLY_PLANNED = ("waiting", "second-try", "handed")  # the item statuses the report lists as `заплановано`
+WEEKLY_PLANNED = ("waiting", "second-try", "handed")  # the item statuses the report lists as `ще не виправлено`
 WEEKLY_PLANNED_WORD = "ще не виправлено"
 WEEKLY_FIXED_WORD = "виправлено, не перевірено"
-WEEKLY_LIST_MAX = 10  # rows in each problems table of the report
+WEEKLY_LIST_MAX = 10  # rows of the report's «Проблеми»
 WEEKLY_NO_SPEND = "spend-kit недоступний"
 REPORT_NO_SPEND = "Витрати невідомі"  # the report's second title line when spend-kit gave no numbers
 REPORT_REST = "Решта роботи"  # the last row of «Куди пішов ліміт»
@@ -3160,13 +3160,20 @@ def days_word(days):
     return count_word(int(days), "день", "дні", "днів")
 
 
+def has_previous(stats):
+    """Whether spend-kit gave a period before with units: an empty one (its transcripts deleted) counts as none, so the
+    report shows no bracket and no comparison rather than 0% and every row «новий»."""
+    previous = stats.get("previous")
+    return isinstance(previous, dict) and float(previous.get("units") or 0) > 0
+
+
 def limit_rows(stats):
     """The rows of «Куди пішов ліміт» (module doc, "Report"), each `(what, share, comparison)`: the helpers and the
     session instructions of `spend-kit stats` largest first, then `Решта роботи` (the total's units less theirs: a helper's
     units come from its own subagent file and a skill's only from the main session's, so no unit is in two rows).
     Comparison: `запуск дорожчий` for a helper whose units per run grew, `новий` for a helper and model or an instruction
     missing from the days before, else empty; always empty without the days before."""
-    compare = isinstance(stats.get("previous"), dict)
+    compare = has_previous(stats)
     rows = []
     for row in stats.get("helpers") or []:
         trend = "" if not compare else "запуск дорожчий" if row.get("grew") else "новий" if not row.get("before") else ""
@@ -3291,10 +3298,10 @@ def report_lines(title, days, stats, problems, window, experiments=False):
         lines.append(REPORT_NO_SPEND)
     else:
         spent = f"Витрачено {share_text(stats.get('share'))} тижневого ліміту"
-        previous = stats.get("previous")
-        if isinstance(previous, dict):
-            before = "попередній" if days == 1 else "попередні"
-            spent += f" ({before} {days_word(days)}: {share_text(previous.get('share'))})"
+        if has_previous(stats):
+            word = days_word(days)
+            before = "попередній" if word.endswith(" день") else "попередні"
+            spent += f" ({before} {word}: {share_text(stats['previous'].get('share'))})"
         lines.append(spent)
         limits = limit_rows(stats)
     summary, cases = report_summary(stats, limits, problems)
@@ -3307,7 +3314,7 @@ def report_lines(title, days, stats, problems, window, experiments=False):
                 for title, count, share, state in problems]
         lines += ["", "## Проблеми"] + md_table(head, rows)
     if limits:
-        compare = isinstance(stats.get("previous"), dict)
+        compare = has_previous(stats)
         column = "Порівняно з минулим днем" if days == 1 else f"Порівняно з минулими {days:g} днями"
         head = ["Що", "Ліміту"] + ([column] if compare else [])
         rows = [[what, share_text(share)] + ([trend] if compare else []) for what, share, trend in limits]

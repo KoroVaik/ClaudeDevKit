@@ -123,9 +123,9 @@ that names no file of a set goes to the project's own set); a known key adds a `
     - points: <kind and place in the store, when the cause came from repeats there>
     <the cause and the planned fix with `file:line`, two lines>
 
-The title is what the owner reads in the retro report (`rules-kit report`): plain Ukrainian, roles named Lead, Manager,
-помічник or кодер, no English words or tool names («Кодер не запускає тести», not «coder skips run-tests»). An open
-item (waiting, second-try, handed or fixed) whose title breaks this gets a plain one when the run next touches it. Why:
+The owner reads the title in the retro report (`rules-kit report`): roles are named Lead, Manager, помічник or кодер,
+with no English words or tool names («Кодер не запускає тести», not «coder skips run-tests»). Each run re-titles every
+open item (waiting, second-try, handed or fixed) of its sets whose title breaks this. Why:
 owner, 2026-12-06 («Discuss: Звіт ретро», `plans/retro-report-talk.md`): «якась каша, непонятно з чого».
 
 The `fix:`, `revert:` and `mark:` lines are written only by `rules-kit fixed`, `revert` and `mark`. A recurrence

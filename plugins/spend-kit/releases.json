@@ -13,5 +13,6 @@
   "0.1.11": {"kind": "routine", "date": "2026-12-02", "reason": "the scan raises no opus coder finding for a launch whose model the experiment chose"},
   "0.1.12": {"kind": "routine", "date": "2026-12-02", "reason": "stats and the limit fit read the store of records; problem points and every usage reading go into it"},
   "0.1.13": {"kind": "routine", "date": "2026-12-04", "reason": "spend-kit-api balance: the API credit left from the last Console read minus the logged spend since"},
-  "0.1.14": {"kind": "routine", "date": "2026-12-05", "reason": "texts name the Watcher; spend critical no longer points at Pult's status"}
+  "0.1.14": {"kind": "routine", "date": "2026-12-05", "reason": "texts name the Watcher; spend critical no longer points at Pult's status"},
+  "0.1.15": {"kind": "routine", "date": "2026-12-06", "reason": "stats --days --json gives each skill its use in the days before"}
 }

@@ -1,6 +1,13 @@
 # Talk: the retro report
 
-Status: talk done 2026-12-06; the owner said «Так» to the short plan. Next: a Manager builds it from «Owner's approval».
+Status: built 2026-12-06 by M: retro report (dev-kit 0.1.190, rules-kit 0.1.16, spend-kit 0.1.15); waits for the Lead's merge.
+Spend: ~0.5% of the weekly limit, estimate; API: 0 USD
+
+Build notes:
+- `rules-kit report` prints the file path, then `offer: <question>` or `offer: none`: the Lead runs it once and asks that line, so the report is built once.
+- `--all` keeps one report for all projects in the same shape (plus the experiments), not one block per project.
+- Each retro run re-titles the open items whose titles break the plain-words rule (a standing rule: after the first run there are none left).
+- An empty period before (units 0, its transcripts deleted) counts as no period before: no bracket, no comparison column.
 
 Owner's words (2026-12-05, L: ClaudeDevKit): «Коли питаєш також вказуй скіки там цікавих айтемів або ще якось, щоб я не читав майже пустий репорт.» Then: «Тоді запусти обговорення. Треба цей звіт проговорити, бо там якась каша, непонятно з чого.»
 

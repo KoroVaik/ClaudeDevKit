@@ -88,7 +88,8 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - Two helpers of one session reading the same files show as a duplicated-work finding.
 - Every other `dev-kit:coder` launch runs on Opus with low reasoning while the experiment runs.
 - An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
-- The 3-day report of a project shows its spend against the period before, the biggest consumer, its helpers, and the retro items as spend problems (costliest first) and work problems, each with its state, planned or fixed and not yet checked.
+- The 3-day report of a project opens with a two-line title (its share of the limit, the period before in brackets) and a short summary of cases, then the tables «Проблеми» (each with its state, not yet fixed or fixed and not yet checked) and «Куди пішов ліміт», whose rows add up to the title's share.
+- The Lead's offer of the report names its share and number of cases, and a report with no case is not offered.
 - An idle session that grew 50 thousand tokens since its start or last move is moved to a fresh context before its cache expires, or its refusal is logged with the reason.
 - A freshly moved session that stays idle is not asked to move again.
 

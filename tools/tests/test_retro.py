@@ -1520,6 +1520,12 @@ class LimitSpendTestCase(RetroFixture):
         lines, _ = retro.report_lines("Ретро repo", 1, self.project_stats(), [], (None, None))
         self.assertIn("Витрачено 12% тижневого ліміту (попередній 1 день: 9%)", lines)
         self.assertIn("| Що | Ліміту | Порівняно з минулим днем |", lines)
+        lines, _ = retro.report_lines("Ретро repo", 21, self.project_stats(), [], (None, None))
+        self.assertIn("Витрачено 12% тижневого ліміту (попередній 21 день: 9%)", lines)
+        empty = self.project_stats(previous={"start": "x", "end": "y", "units": 0, "share": 0})  # transcripts deleted
+        lines, _ = retro.report_lines("Ретро repo", 3, empty, [], (None, None))
+        self.assertIn("Витрачено 12% тижневого ліміту", lines)
+        self.assertIn("| Що | Ліміту |", lines)
         self.assertEqual([retro.days_word(days) for days in (1, 3, 5, 11, 21, 1.5)],
                          ["1 день", "3 дні", "5 днів", "11 днів", "21 день", "1.5 дня"])
         self.assertEqual([retro.share_text(share) for share in (12.04, 0.01, 0, 3.25)], ["12%", "<0.1%", "0%", "3.2%"])
