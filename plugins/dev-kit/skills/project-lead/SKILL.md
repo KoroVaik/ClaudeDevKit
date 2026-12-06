@@ -91,9 +91,9 @@ these messages follow this form; the Lead's other replies keep the global caps.
   explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»).
   When nothing changed since the Lead's previous message, the forced-output state is, with nothing else: no
   question open - exactly the one line `dev-kit-sessions unchanged` prints, «Без змін з HH:MM...» (three dots; the
-  time of the Lead's last real message, never guessed); a question open - exactly two lines, the same line with one
-  dot, «Без змін з HH:MM.», and under it, with no empty line between, «Приймаєш мої поради до обох?» (the window
-  shown last has two items) or «Приймаєш мою пораду?» (it has one). The Stop hook checks the time. Otherwise the Lead sends the short current state in this form: «Статуси
+  time of the Lead's last real message, never guessed); a question open - the same line with one dot, «Без змін з
+  HH:MM.», and, when the window shown last has two items, under it with no empty line between «Приймаєш мої поради до
+  обох?»; with one item the one-dot line stands alone, as the window has no closing line then. The Stop hook checks the time. Otherwise the Lead sends the short current state in this form: «Статуси
   сесій» with every session, then the window when a question is open (never the counts alone). With no session
   and no open question, it is one line: «Зараз нічого не працює і нічого не чекає на тебе.» Never a
   filler phrase («No response requested.») and never an unchanged status sent again. The host behaviour behind
@@ -249,7 +249,7 @@ that agent type, follow `dev-kit:manager`, "Which subagent type", for the stand-
 
 Reading the owner's answer. The numbers are those of the window in the Lead's last message. A bare «так», «ні»
 or «так всім» answers the window shown last, whatever messages came after it: both items («так» to
-«Приймаєш мої поради до обох?» is «так всім», «ні» is no to both), or the one item when one is shown («Приймаєш мою пораду?»). «1 так»,
+«Приймаєш мої поради до обох?» is «так всім», «ні» is no to both), or the one item when one is shown. «1 так»,
 «2 ні» answers only that item and says nothing about the other; a number answer is the rare case, the usual
 one is a bare «так». Answered items leave the queue and the window, with no confirmation line; the next oldest
 (critical first) fill the window in the Lead's next message. A «✅ Вирішено: ...» line is no question: it is

@@ -18,3 +18,13 @@ No rule, hook or doc names «Приймаєш мою пораду?» as a Lead l
 ## Status
 
 Started 2026-12-06.
+- Decision: with one item in the window shown last, the no-change state is the one-dot line «Без змін з HH:MM.»
+  alone (matches "The question window": a one-item window has no closing line). The retro record held no more
+  evidence than its title. Two items: unchanged.
+- Changed: project-lead SKILL.md ("Forced output", "Reading the owner's answer"), unchanged_line.py (the hook's
+  regex), the hook's tests, docs/features/lead-messages-to-the-owner.md, docs/features/session-mailbox.md, the
+  sessions.py docstring. `dev-kit-sessions unchanged` prints only the three-dot line, so no change there.
+  dev-kit 0.1.194, routine, clean (a fixed Lead line changed).
+- Accepted cost (reviewer doubt, below threshold): the hook now passes a bare «Без змін.» also when no question is
+  open; it sees only the text, not the open-question state.
+- Spend: ~0.1% of the weekly limit, estimate; API: 0 USD

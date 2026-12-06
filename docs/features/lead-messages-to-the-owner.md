@@ -61,8 +61,8 @@ reply and nothing changed since the Lead's last message, the reply is only «Б�
 last real message, from a command, never guessed; it is the time that message shows in brackets after its first
 title, «**Статуси сесій** (14:05)», so you can find it: owner, 2026-12-05, L: ClaudeDevKit: «Давай дописувати до
 Статуси сесій ще й час в дужках, щоб я міг знайти референс до цього вказаного часу», «Час має дописуваться до
-найвищого тайтла по ідеї»), or with a question open only two lines, «Без змін з 14:05.» and «Приймаєш мої поради до обох?» («Приймаєш мою пораду?» when the last window has one
-question); your bare «так» answers the window shown last. Why: a turn Claude Code forces to answer with nothing got
+найвищого тайтла по ідеї»), or with a question open «Без змін з 14:05.» with one dot, under it «Приймаєш мої поради до обох?» when the last window has two
+questions (with one question the one-dot line stands alone, as that window has no closing line); your bare «так» answers the window shown last. Why: a turn Claude Code forces to answer with nothing got
 fillers from the Lead, so the owner decided on 2026-11-20 that the Lead shows the current state then; owner,
 2026-11-22, a screenshot of five identical «Статуси сесій» messages in a row: «чи можна зробить щоб писалось пусте
 повідомлення замість спаму повторів?»; owner, 2026-11-26:
@@ -147,7 +147,7 @@ question text and your list of terms in learning).
 - A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and «і ще N питань» for the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).
 - You answer a Lead message with a bare «так»: the Lead takes it as the answer to the questions shown in the window, whatever it wrote since, and acts, never asking «1 чи 2?». «1 так» answers only the first.
 - Several Lead messages come one after another (a merge, a finished session): each repeats the same two questions, so your «так» is never taken for another line.
-- Claude Code forces a reply and nothing changed: with no open question you get only «Без змін з 14:05...», 14:05 being the time of the Lead's last real message; with one or two shown, «Без змін з 14:05.» and the question whether you accept the Lead's advice.
+- Claude Code forces a reply and nothing changed: with no open question you get only «Без змін з 14:05...», 14:05 being the time of the Lead's last real message; with a question open, «Без змін з 14:05.» with one dot, and under it the question whether you accept the Lead's advice when two are shown (with one shown, the one-dot line alone).
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it shows once as one line «✅ Вирішено: <що саме>» and is gone from the next message with no «так»; a
 message of only such lines has no closing question.

@@ -35,7 +35,7 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 ### What the owner sees
 - After a batch the Lead writes the owner one message with only what needs him; the rest it handles silently.
 - A reply the host forces with nothing new shows the time of the last real change: «Без змін з 14:05...», or
-  «Без змін з 14:05.» with the open question line under it, as before.
+  «Без змін з 14:05.» with one dot when a question is open (with two shown, the closing question line under it, as before).
 - A Lead silent 50 minutes gets one кастомний компакт (its memory cleared, it goes on from its notes; the chat stays
   the same), also while one of its Manager sessions works, and only when its conversation grew since the last one; no
   hourly ping.
