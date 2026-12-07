@@ -28,3 +28,36 @@ signals its process group, which on Windows may reach the Claude service tree. D
 - Bump dev-kit with a routine-or-critical mark per `.claude/dev-kit.md` (it protects every session: likely critical).
 
 Success: a Bash call `timeout 5 python -c 1` from a session is refused with that message; `--timeout 5` passes.
+
+## Done (Manager, 2026-12-07)
+
+- Hook: `plugins/dev-kit/hooks/windows-traps.py` trap (e): `TIMEOUT` (Bash, on the masked command, command position
+  incl. `env`/`sudo`/`VAR=x` prefixes, a path, `.exe`) and `PS_TIMEOUT` (PowerShell, as `PS_BIN`, not a hashtable key).
+  Reason prefix `Windows trap: ` (not docs/tools.md: the rule is not there). Checked: hook stdin `timeout 5 python -c 1`
+  -> deny naming "Bash tool its own timeout parameter"; `python -c 1 --timeout 5` -> only the utf8 fix.
+- Tests: `tools/tests/test_windows_traps.py` (Bash, PowerShell, hook-level); the old `timeout 900 python` fix case
+  removed (now refused). Lint 0 errors; test_windows_traps and test_long_commands OK.
+- Rule that caused it: `plugins/dev-kit/agents/coder.md` told coders to run every command as `timeout 170 <command>`;
+  now the Bash tool's `timeout` parameter only, a run moved to the background goes to the caller's checks.
+- Grep: no other repo rule or script tells agents to use `timeout` (test inputs in test_long_commands,
+  test_message_form, test_records_transcripts are other hooks' data, kept).
+- Facts: `plugins/dev-kit/claude-facts.md`, "The `timeout` utility's expiry may kill every Claude session on Windows"
+  (status doubtful, re-check owner-only).
+- Docs: feature doc rule + criteria, `docs/tech/hooks.md`. dev-kit 0.1.200, critical mark.
+
+## Open for the Lead
+
+- Owner's global `CLAUDE.md`, "Never block the conversation while waiting": "Give every background command a hard
+  time limit ... inside the command itself" is what agents do with `timeout N`. The hook now refuses that, so the rule
+  and the hook clash. Proposed rewording (global rule: Lead and owner decide): "Give every background command a hard
+  time limit of about twice that estimate, kept by you, never by the `timeout` utility (it likely killed every session,
+  2026-12-07): when it passes with no result, check the process and its output, then kill it or tell the owner."
+
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD
+
+Review (rules-kit:rule-reviewer, sonnet): fixed the PowerShell false refusal of `--grep=timeout` (an `=` counts only
+as an assignment), the stale "GNU timeout passes" line in `docs/features/run-long-commands-in-the-background.md`, a
+stale comment and the hooks.md wording. Left by choice, below the report bar: `bash -c 'timeout ...'`, `cmd /c timeout`,
+`nice`/`setsid timeout` are not caught (narrow hook, as the other traps); `timeout /t` (Windows' own wait) is refused
+too, as the task named `timeout.exe`; rare false refusal of a plain word after `do`/`if` (`grep do timeout f`), inherited
+from the python pattern.

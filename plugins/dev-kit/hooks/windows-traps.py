@@ -12,6 +12,10 @@ rule's home stays docs/tools.md; the hook checks the narrower forms that the 202
 (d) PowerShell tool only: a plugin bin command (dev-kit-app, rules-kit, ...). The bin files have no extension, so
     Windows opens the "Pick an app" window instead of running them (plugins/dev-kit/claude-facts.md, "Plugin `bin`
     commands run only in the Bash tool"). Checks (a)-(c) are for the Bash tool only.
+(e) Bash and PowerShell: the timeout utility run as a command (timeout 170 cmd, timeout.exe /t 5). On 2026-12-07 a
+    GNU timeout expiry in Git Bash was followed within 10 s by the death of the Claude background service and every
+    session on the PC (plugins/dev-kit/claude-facts.md, "The `timeout` utility's expiry may kill every Claude session
+    on Windows"). The word in a flag (--timeout 30, -TimeoutSec), quoted text or a hashtable key passes.
 """
 import json
 import re
@@ -20,7 +24,7 @@ import sys
 # A heredoc opener (<<EOF, <<'EOF', <<-"EOF"), not a here-string (<<<); it counts only if its closing line exists.
 HEREDOC = re.compile(r'(?<!<)<<(?!<)-?[ \t]*([\'"]?)([A-Za-z_][\w.-]*)\1')
 # A python launcher in command position: start, after ; & | ( { ! ` $( newline or a shell keyword, then optional
-# prefixes such as env VAR=x, timeout 60, xargs, uv run. A path before the name (/usr/bin/python3) is allowed.
+# prefixes such as env VAR=x, xargs, uv run (timeout 60 too, though trap (e) refuses that command first). A path before the name (/usr/bin/python3) is allowed.
 PYTHON = re.compile(
     r'(?:^|[;&|(`{!\n]|\$\(|\b(?:then|do|else|elif|if|while|until)\b)[ \t]*'
     r'(?:(?:env|exec|time|nohup|xargs|sudo|winpty|uv[ \t]+run|poetry[ \t]+run|timeout(?:[ \t]+-\S+)*[ \t]+\S+'
@@ -46,6 +50,20 @@ PY_OWN_OPTION = re.compile(r'[ \t]+-(?:-list\S*|0\S*)(?=\s|$)')
 ANY_QUOTED = re.compile(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"", re.DOTALL)
 SUBSTITUTION = re.compile(r'\$\([^()]*\)|`[^`]*`')
 HEREDOC_LIMIT = 7000
+# The timeout utility in Bash command position (the same places as PYTHON), after optional prefixes such as env, sudo
+# or VAR=x, and with an optional folder before it. Checked on the masked command, so quoted text and heredoc bodies
+# never count.
+TIMEOUT = re.compile(
+    r'(?:^|[;&|(`{!\n]|\$\(|\b(?:then|do|else|elif|if|while|until)\b)[ \t]*'
+    r'(?:(?:env|exec|time|nohup|xargs|sudo|winpty|command|[A-Za-z_]\w*=\S*)[ \t]+)*'
+    r'(?:\S*[/\\])?timeout(?:\.exe)?(?=[ \t\n;&|)`]|$)',
+    re.IGNORECASE)
+# The same in PowerShell command position (as PS_BIN, but after = only with a space before it, an assignment, so
+# --grep=timeout passes), and not a hashtable key (@{ timeout = 5 }).
+PS_TIMEOUT = re.compile(
+    r'(?:^|[;|&({\n]|\s=)[ \t]*(?:&[ \t]*)?(?:[\'"][^\'"\n]*[/\\]|[\'"]?(?:[^\s\'";|&]*[/\\])?)timeout(?:\.exe)?'
+    r'(?=[\'"]?(?:[ \t;|&)}\n]|$))(?![\'"]?[ \t]*=)',
+    re.IGNORECASE)
 # A plugin bin command in PowerShell command position: start, after ; | & ( { = or a newline, or after the call
 # operator &; optionally quoted and with a folder before it. The names are the extensionless files in plugins/*/bin.
 PS_BIN = re.compile(
@@ -62,6 +80,12 @@ HEREDOC_FIX = ('write the file with the Write tool, then run it: a heredoc this 
                '"unexpected EOF while looking for matching quote"')
 BIN_FIX = ('run {name} in the Bash tool, not PowerShell: plugin bin files have no extension, so Windows opens '
            'the "Pick an app" window instead of running them')
+TIMEOUT_FIX = ('do not run the timeout utility: give the {tool} tool its own timeout parameter (milliseconds) instead, '
+               'or run a long command in the background{wait}. On Windows its expiry likely killed the Claude background service and every '
+               'session (plugins/dev-kit/claude-facts.md, "The `timeout` utility\'s expiry may kill every Claude '
+               'session on Windows")')
+BASH_TIMEOUT_FIX = TIMEOUT_FIX.format(tool='Bash', wait='')
+PS_TIMEOUT_FIX = TIMEOUT_FIX.format(tool='PowerShell', wait='; for a short wait use Start-Sleep')
 
 
 def heredocs(lines):
@@ -152,6 +176,8 @@ def with_utf8(command):
 def trap(command):
     """The fix line for the first trap that is refused, or None. Python without UTF-8 mode is not refused: main() adds
     -X utf8 (with_utf8)."""
+    if TIMEOUT.search(mask(command)):
+        return BASH_TIMEOUT_FIX
     shell, bodies = strip_heredocs(command)
     # The shell maps /tmp in a command argument to its own folder for every program, Python included; /tmp breaks
     # only inside Python code: a heredoc fed to python or written to a .py file, or a python -c string.
@@ -164,14 +190,18 @@ def trap(command):
 
 
 def powershell_trap(command):
-    """The fix line if the PowerShell command runs a plugin bin command, or None. Quoted text is blanked unless it
-    stands in command position (a quoted path after & or at the start), so a name in a message is not a launch."""
+    """The fix line if the PowerShell command runs the timeout utility or a plugin bin command, or None. Quoted text is
+    blanked unless it stands in command position (a quoted path after & or at the start), so a name in a message is
+    not a launch."""
     text = PS_HERE.sub("''", command)
 
     def blank(match):
         before = text[:match.start()].rstrip(' \t')
         return match.group(0) if not before or before[-1] in ';|&({\n' else "''"  # after = it is a value
-    found = PS_BIN.search(PS_QUOTED.sub(blank, text))
+    text = PS_QUOTED.sub(blank, text)
+    if PS_TIMEOUT.search(text):
+        return PS_TIMEOUT_FIX
+    found = PS_BIN.search(text)
     return BIN_FIX.format(name=found.group(1)) if found else None
 
 
@@ -193,7 +223,8 @@ def main():
     if fix:
         json.dump({'hookSpecificOutput': {
             'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
-            'permissionDecisionReason': 'Windows trap (docs/tools.md): ' + fix}}, sys.stdout)
+            'permissionDecisionReason': ('Windows trap: ' if fix in (BASH_TIMEOUT_FIX, PS_TIMEOUT_FIX)
+                                         else 'Windows trap (docs/tools.md): ') + fix}}, sys.stdout)
     elif changed:
         # No permissionDecision: the changed command still goes through the session's permission rules and prompts.
         json.dump({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'updatedInput': dict(tool_input, command=changed)}},

@@ -22,7 +22,8 @@ the owner's own settings, so it reaches every project.
 ### What passes
 - The same command with `run_in_background: true`.
 - A wait under 60 seconds, a wait written inside text (a quoted string, a heredoc body such as a commit message)
-  and GNU `timeout N <command>`, which is a time limit, not a wait.
+  and GNU `timeout N <command>`, which is a time limit, not a wait. On Windows the `timeout` utility, `timeout /t`
+  included, is refused by another hook ([Stop the known Windows shell traps](stop-the-known-windows-shell-traps.md)).
 
 ### Both shells
 The hook is on the Bash and the PowerShell tools, on every system.
