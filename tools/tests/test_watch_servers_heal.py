@@ -158,6 +158,18 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         log, _ = self.run_rounds(2)
         self.assertFalse([l for l in log if " HEAL-TASK " in l], log)
 
+    # protects: Bug
+    def test_closed_task_whose_session_id_moved_on_is_respawned_by_its_job(self):
+        # Zhratva, 2026-12-07: the registry id was one the job no longer named; the closed Manager was never healed.
+        self.task_closed()
+        folder = self.state / "proj-1"
+        (folder / "sessions.json").write_text(json.dumps([{"id": "44444444-aaaa-bbbb-cccc-000000000004", "name": TASK,
+                                                           "status": "active", "job": "22222222"}]), encoding="utf-8")
+        log, _ = self.run_rounds(2)
+        heals = [l for l in log if " HEAL-TASK " in l]
+        self.assertEqual(1, len(heals), log)
+        self.assertIn("22222222", heals[0])
+
     def test_task_respawn_in_time_is_not_a_failure(self):
         self.task_closed()
         log, _ = self.run_rounds(2)

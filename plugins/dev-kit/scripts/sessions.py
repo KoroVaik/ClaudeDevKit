@@ -223,6 +223,13 @@ line: `ARCHIVED`, `ARCHIVE-OK` (already archived), `ARCHIVE-SKIP` (no id stored,
 watcher writes into the registry after a move. Exit 1 when the old id is not registered or the new id belongs to another
 record; the same id twice changes nothing.
 
+A record also keeps `job`, the 8-char short id of its background job (`add` takes it from the job state; `check`, `state`
+and `watch` fill it in for an older record while its id still finds the job). The job's short id is stable; its session
+id is not, and after two changes neither id the job state keeps is the record's. So `check`, `state` and `watch` first
+carry every active record whose id finds no entry of its job, while the session list shows the job under another
+session id, to that id (as `rekey`, with the live `registry` record `reason: job`): a moved or refreshed Manager is not
+reported gone, and the watcher can still respawn a closed one (see `follow_jobs`).
+
 `release` tells the watcher whether a lead that runs an older plugin must restart the same day. The release
 marks are `releases.json` in the dev-kit plugin folder; `--file` names another plugin's own file (the watcher asks
 once per changed plugin: dev-kit, rules-kit, spend-kit, web-kit, unity-kit): a JSON object, version -> `{"kind":
@@ -544,10 +551,12 @@ def cmd_add(args, path, records):
             print(f"dev-kit-sessions: predecessor {args.predecessor} is not registered", file=sys.stderr)
             return 1
         old.update(status="replaced", ended=now())
+    job = next((short for short, _ in job_states(args.id)), None)
     records.append({"id": args.id, "name": args.name, "worktree": args.worktree, "task": args.task,
                     "parent": args.parent, "predecessor": old["id"] if args.predecessor else None, "status": "active",
                     "started": now(), "ended": None, **({"owner": True} if args.owner else {}),
-                    **({"task_id": args.task_id} if args.task_id else {}), **({"reason": args.reason} if args.reason else {})})
+                    **({"task_id": args.task_id} if args.task_id else {}), **({"reason": args.reason} if args.reason else {}),
+                    **({"job": job} if job else {})})
     save(path, records)
     if args.predecessor:
         live("registry", args.project, action="status", session=old["id"], name=old.get("name"), status="replaced",
@@ -643,6 +652,9 @@ def cmd_archive(args, path, records):
 def cmd_rekey(args, path, records):
     """A `/clear` resume gave the job a new session id: the record of the old id takes the new one, all else kept."""
     record = resolve(records, args.old)
+    if record is None and find(records, args.new) is not None:  # check or watch already followed the job
+        print(f"unchanged: {find(records, args.new)['name']} ({args.new})")
+        return 0
     if record is None:
         print(f"dev-kit-sessions: id {args.old} is not registered (or the short id fits several)", file=sys.stderr)
         return 1
@@ -655,6 +667,7 @@ def cmd_rekey(args, path, records):
     old = record["id"]
     record["id"] = args.new
     save(path, records)
+    carry_keys(path, old, args.new)
     live("registry", args.project, action="rekey", session=args.new, name=record.get("name"), old_session=old,
          status=record.get("status"))
     print(f"rekeyed: {record['name']} ({old} -> {args.new})")
@@ -663,6 +676,76 @@ def cmd_rekey(args, path, records):
 
 def active(records):
     return [record for record in records if record.get("status") == "active"]
+
+
+def job_of(agents, session_id):
+    """The short id of the background job a session id belongs to: from its job state, else from its list entry."""
+    for short, _ in job_states(session_id):
+        return short
+    for agent in agent_entries(agents, session_id):
+        if agent.get("id") and agent.get("kind") != "interactive":
+            return str(agent["id"])
+    return None
+
+
+def follow_jobs(project, path, records, agents):
+    """Keep each active record on its background job. The job's short id is stable, its session id is not: a `/clear`,
+    a move or a refresh gives a new one, and after two of them neither id the job state keeps is the record's
+    (Zhratva, 2026-12-07: a live Manager reported gone, a closed one never respawned). So the record keeps `job` (filled
+    in while its id still finds the job), and when its id finds no entry of that job but the list shows the job under
+    another session id, the record takes that id, as `rekey` does (with its event marks, see carry_keys). The changes are
+    applied to a fresh read of the registry right before the save, so a command that started earlier writes back no
+    stale list. Returns {old id: new id} of the records it moved."""
+    moved, jobs = {}, {}
+    for record in active(records):
+        wanted = str(record.get("id") or "")
+        job = record.get("job") or (job_of(agents, wanted) if wanted else None)
+        if not job:
+            continue
+        if record.get("job") != job:
+            record["job"] = jobs[wanted] = job
+        if any(str(agent.get("id") or "") == job for agent in agent_entries(agents, wanted)):
+            continue  # its id still finds the job: no churn while the list flips between the job's ids
+        listed = [agent for agent in agents if str(agent.get("id") or "") == job and agent.get("sessionId")]
+        if not listed:
+            continue
+        new = str(next((agent for agent in listed if agent.get("pid")), listed[0])["sessionId"])
+        if new == wanted or find(records, new) is not None:
+            continue
+        record["id"] = moved[wanted] = new
+        live("registry", project, action="rekey", session=new, name=record.get("name"), old_session=wanted,
+             status=record.get("status"), reason="job")
+    if not (moved or jobs):
+        return moved
+    try:
+        fresh = load(path)
+    except Unreadable:
+        return moved  # the next round tries again; this round still uses the moved ids
+    for record in fresh:
+        old = str(record.get("id") or "")
+        if old in jobs:
+            record["job"] = jobs[old]
+        if old in moved and find(fresh, moved[old]) is None:
+            record["id"] = moved[old]
+    save(path, fresh)
+    for old, new in moved.items():
+        carry_keys(path, old, new)
+    return moved
+
+
+def carry_keys(path, old, new):
+    """Move a session's event marks (delivered, limit, stale wait) and its closed clock from its old id to the new one,
+    so a moved session neither repeats an event already delivered nor restarts its grace."""
+    for name in (DELIVERED, LIMITS, STALE, CLOSED):
+        data = read_map(path.with_name(name))
+        if old in data and new not in data:
+            data[new] = data.pop(old)
+            write_map(path.with_name(name), data)
+
+
+def moved_id(moved, given):
+    """The id a watched id (full, or 8+ char short) now goes by, after follow_jobs moved records."""
+    return next((new for old, new in moved.items() if matches(old, given)), given)
 
 
 def cmd_list(args, path, records):
@@ -1148,7 +1231,9 @@ def cmd_state(args, path, records):
                   for given in args.id for record in [resolve(records, given)]]
     else:
         wanted = [(record.get("name"), str(record.get("id"))) for record in active(records)]
-    closed_since = read_map(path.with_name(CLOSED))  # read only: `check` alone keeps this clock
+    moved = follow_jobs(args.project, path, records, agents)
+    wanted = [(name, moved_id(moved, session_id)) for name, session_id in wanted]
+    closed_since = read_map(path.with_name(CLOSED))  # read only: `check` alone keeps this clock (follow_jobs moves it)
     for name, session_id in wanted:
         name = name or next((str(agent.get("name") or "") for agent in agent_entries(agents, session_id)), "")
         owner = is_owner(records, session_id)
@@ -1733,7 +1818,7 @@ def event_line(kind, name, wanted, detail, key):
 
 
 def cmd_check(args, path, records):
-    """One round of `watch` with no side effects but the closed-session clock: one line per event not delivered yet
+    """One round of `watch` with no side effects but the closed-session clock and follow_jobs: one line per event not delivered yet
     (see `mark`): `<kind> | <name> | <id> | <detail> | <key>`."""
     at = time.time()
     if args.id:
@@ -1741,7 +1826,6 @@ def cmd_check(args, path, records):
         watched = [(record.get("name"), str(record["id"])) if record else (None, given) for record, given in found]
     else:
         watched = [(record.get("name"), str(record.get("id"))) for record in active(records)]
-    watched_ids = {wanted for _, wanted in watched}
     agents = []
     if watched:
         try:
@@ -1749,6 +1833,9 @@ def cmd_check(args, path, records):
         except RuntimeError as exc:
             print(f"dev-kit-sessions: the session list could not be read: {exc}", file=sys.stderr)
             return 3
+        moved = follow_jobs(args.project, path, records, agents)
+        watched = [(name, moved_id(moved, wanted)) for name, wanted in watched]
+    watched_ids = {wanted for _, wanted in watched}
     delivered = read_map(path.with_name(DELIVERED))
     limits, waits = read_map(path.with_name(LIMITS)), read_map(path.with_name(STALE))
 
@@ -2265,6 +2352,12 @@ def cmd_watch(args, path, records):
                     agents = agents_list(include_ended=True)
                 except RuntimeError as exc:
                     problem = exc
+            if agents is not None:
+                moved = follow_jobs(args.project, path, records, agents)
+                watched = [(name, moved_id(moved, wanted)) for name, wanted in watched]
+                for old, new in moved.items():  # the in-memory closed clock follows too
+                    if old in closed_since:
+                        closed_since.setdefault(new, closed_since.pop(old))
             if problem is not None:
                 failures += 1
                 if failures >= WATCH_FAILURES:

@@ -96,5 +96,6 @@
   "0.1.197": {"kind": "routine", "date": "2026-12-07", "clean": true, "reason": "new session kind «Interaction:» for long tests and hand steps with the owner; talk sessions push themselves after 5 min, the Lead after 40; mailbox kind ДО ВІДОМА"},
   "0.1.198": {"kind": "routine", "date": "2026-12-07", "reason": "the questions block in chat replies is titled «Питання:»; hooks accept it and the old title"},
   "0.1.199": {"kind": "routine", "date": "2026-12-07", "reason": "shared-rule changes are decided by L: ClaudeDevKit; minor stylistic edit by a project session then a ДО ВІДОМА letter; scheduled sessions write to leads by the mailbox"},
-  "0.1.200": {"kind": "critical", "date": "2026-12-07", "reason": "the Windows traps hook refuses the timeout utility, whose expiry likely killed every Claude session; the coder no longer wraps runs in it"}
+  "0.1.200": {"kind": "critical", "date": "2026-12-07", "reason": "the Windows traps hook refuses the timeout utility, whose expiry likely killed every Claude session; the coder no longer wraps runs in it"},
+  "0.1.201": {"kind": "critical", "date": "2026-12-08", "reason": "a Manager whose session id changed is followed by its job's short id: no false gone, still watched and respawned"}
 }

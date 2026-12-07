@@ -28,6 +28,9 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
 - `fill --over-only` prints only the sessions past the fill limit; `size --id ...` prints a session's
   conversation size and window (the watcher's 0.7 push and its size log).
 - `state` prints each registered session as working, waiting, limited, finished, closed (no process yet, the watcher may respawn it) or gone with the gist of its last reply.
+- A record keeps its background job's short id (`job`); `check`, `state` and `watch` move a record whose session id no
+  longer finds its job to the id the session list shows for that job, so a moved or refreshed Manager is neither reported
+  gone nor left closed (Zhratva, 2026-12-07).
 - `answers` prints what the owner wrote in a session after its last SendMessage or `mail send` letter (its last report or
   question), so the lead never asks him what he already answered there.
 - `add --owner` registers a session the owner started; `add --task-id --reason` keeps the plan or BACKLOG id and why the session

@@ -743,10 +743,12 @@ function Test-IdMatch([string]$AgentId, [string]$Wanted) {  # as sessions.py `ma
 
 # The entries of the round's session list for a registry id (as sessions.py `agent_entries`): its `id` or `sessionId`
 # is the id or starts with it; when none of them is live, also the entries of the session's background job
-# (Get-JobState), which the list shows under either of its two session ids after a /clear.
-function Get-RegistryEntries([string]$Wanted) {
+# (Get-JobState), which the list shows under either of its two session ids after a /clear; and the entries of the
+# record's `job` short id (-JobShort), which stays when the session id moved past both ids the job state keeps.
+function Get-RegistryEntries([string]$Wanted, [string]$JobShort = '') {
     $entries = @($agents | Where-Object {
-            $_ -and ((Test-IdMatch ([string]$_.sessionId) $Wanted) -or (Test-IdMatch ([string]$_.id) $Wanted)) })
+            $_ -and ((Test-IdMatch ([string]$_.sessionId) $Wanted) -or (Test-IdMatch ([string]$_.id) $Wanted) -or
+                ($JobShort -and [string]$_.id -ceq $JobShort)) })
     if (@($entries | Where-Object { $_.pid }).Count) { return $entries }
     $job = Get-JobState $Wanted
     if (-not $job) { return $entries }
@@ -783,7 +785,7 @@ function Invoke-TaskHeal {
             if ($r.status -cne 'active' -or -not $r.id -or $r.owner -eq $true -or (Test-LeadName ([string]$r.name))) { continue }
             $wid = ([string]$r.id).Trim()  # an id pasted with a CR would match no session
             $seen[$wid] = $true
-            $entries = @(Get-RegistryEntries $wid)
+            $entries = @(Get-RegistryEntries $wid ([string]$r.job))
             $states = @($entries | ForEach-Object { if ($_.state) { $_.state } else { $_.status } })
             $live = $entries | Where-Object { $_.pid -and $_.sessionId } | Select-Object -First 1
             if ($live) { $liveSessions[[string]$live.sessionId] = [string]$r.name }
@@ -1343,7 +1345,7 @@ function Get-BusyTask([string]$ProjectPath, [switch]$NonOwner) {
         if ($r.status -cne 'active' -or -not $r.id -or (Test-LeadName ([string]$r.name))) { continue }
         if ($NonOwner -and $r.owner -eq $true) { continue }
         $wid = ([string]$r.id).Trim()
-        $hit = Get-RegistryEntries $wid |
+        $hit = Get-RegistryEntries $wid ([string]$r.job) |
             Where-Object { $_.pid -and ($_.status -eq 'busy' -or $_.state -eq 'working') } | Select-Object -First 1
         if ($hit) { return [string]$r.name }
     }
@@ -1981,7 +1983,7 @@ function Get-RegistrySessions {
         foreach ($r in $records) {
             if ($r.status -cne 'active' -or -not $r.id -or $r.owner -eq $true -or (Test-LeadName ([string]$r.name))) { continue }
             $wid = ([string]$r.id).Trim()
-            $entry = Get-RegistryEntries $wid |
+            $entry = Get-RegistryEntries $wid ([string]$r.job) |
                 Where-Object { $_.kind -eq 'background' -and $_.pid -and $_.sessionId } | Select-Object -First 1
             if (-not $entry) { continue }
             $found += @{ Record = $r; Dir = $dir.FullName; Id = $wid; Entry = $entry; Name = [string]$entry.name }

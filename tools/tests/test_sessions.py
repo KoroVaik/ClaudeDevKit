@@ -1370,6 +1370,39 @@ class SessionsTestCase(unittest.TestCase):
                 self.assertEqual([("M: x", own, "not in the session list")],
                                  sessions.gone_sessions([("M: x", own)], other))
 
+    # protects: Bug
+    def test_check_follows_the_job_when_its_session_id_changes_past_both_job_ids(self):
+        # Zhratva, 2026-12-07: the record kept a session id the job state no longer named (the list showed a third
+        # id), so a live Manager was reported gone and a closed one was never respawned.
+        self.job("aaaa1111", "aaaa1111-first", self.projects / "p1" / "x.jsonl", resume_id="bbbb2222-second")
+        self.add("bbbb2222-second", name="M: x")
+        self.assertEqual("aaaa1111", self.records()[0].get("job"))  # add keeps the job's short id
+        self.job("aaaa1111", "aaaa1111-first", self.projects / "p1" / "x.jsonl", resume_id="cccc3333-third")
+        self.listing([{"id": "aaaa1111", "kind": "background", "sessionId": "cccc3333-third", "pid": 11,
+                       "state": "working"}])
+        self.assertEqual((0, ""), self.run_main("check"))
+        record = self.records()[0]
+        self.assertEqual(("cccc3333-third", "aaaa1111"), (record["id"], record["job"]))  # the record follows the job
+        self.assertEqual((0, "unchanged: M: x (cccc3333-third)\n"),  # the watcher's own rekey after its move
+                         self.run_main("rekey", "--old", "bbbb2222-second", "--new", "cccc3333-third"))
+        self.assertEqual(0, self.run_main("mark", "--kind", "fill", "--id", "cccc3333-third", "--key", "fill")[0])
+        self.job("aaaa1111", "aaaa1111-first", self.projects / "p1" / "x.jsonl", resume_id="dddd4444-fourth")
+        self.listing([{"id": "aaaa1111", "kind": "background", "sessionId": "dddd4444-fourth", "state": "stopped"}])
+        self.run_main("check")  # a closed one: the record still follows, so the watcher can respawn it
+        self.assertEqual("dddd4444-fourth", self.records()[0]["id"])
+        delivered = json.loads((dev_kit_state.project_state_dir(self.project) / sessions.DELIVERED).read_text())
+        self.assertEqual({"dddd4444-fourth": {"fill": "fill"}}, delivered)  # the marks follow: no event twice
+        closed = json.loads((dev_kit_state.project_state_dir(self.project) / sessions.CLOSED).read_text())
+        self.assertEqual(["dddd4444-fourth"], list(closed))
+
+    # protects: Edge
+    def test_check_fills_the_job_of_an_old_record_while_its_id_still_matches(self):
+        self.add("eeee5555-0000", name="M: old")
+        self.listing([{"id": "eeee5555", "kind": "background", "sessionId": "eeee5555-0000", "pid": 3, "state": "working"},
+                      {"pid": 4, "kind": "interactive", "sessionId": "ffff6666-0000"}])
+        self.assertEqual((0, ""), self.run_main("check"))
+        self.assertEqual(("eeee5555-0000", "eeee5555"), (self.records()[0]["id"], self.records()[0].get("job")))
+
     # protects: Flow
     def test_fill_self_reads_the_own_transcript_by_env_or_by_id(self):
         # The lead asks about its own context; the registry holds only the Manager sessions.
