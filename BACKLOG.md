@@ -36,3 +36,15 @@ What: a Stop hook (in dev-kit, for «Discuss:» sessions or for all sessions) th
 Why: the Zhratva retro of 2026-12-06 («Retro: Zhratva») found a repeatedly ignored rule: replies of «Discuss:» sessions are longer than the caps; a rule alone is ignored.
 Cheapest test: replay a few long «Discuss:» replies from Zhratva transcripts against the hook's check and see whether it flags them.
 Verdict (2026-12-06): complex (a new hook); build in one Manager after the owner's yes, asked in PROGRESS.md "Open questions".
+
+## Sessions handle misheard words in the owner's voice messages
+
+What: a session that gets a voice-dictated owner message reads a word that makes no sense as a likely misheard one (e.g. «Хайко» for Haiku) and goes by the sense, asking only when two readings change the outcome.
+Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «часто голосові неправильно розпізнаються, це також потрібно хендлить, але це не так важливо».
+Cheapest test: one past owner voice message with a misheard word, given to a session; it acts on the meant word.
+
+## Retro reviews every kind of talk, not only talks with the owner
+
+What: after the whole-conversation review of the owner's talks (plans/retro-talk.md), the same scoring and improvement search for the talk between sessions, between a session and its helpers, and for how a Lead starts other sessions (where a new session was not needed, and so on); the owner's own talks stay first.
+Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «треба буде оформити розгляд проблем при спілкуванні між сесіями, при спілкуванні сесій з помічниками, тобто для всіх видів спілкування. Звісно, що найпріоритетніше це те, як сесії спілкуються зі мною. І також треба, як сесія лід ... створює інші сесії, де це надлишкове ... Поки що це додаємо в беклог». Today the sends batch of `rules-kit messages` already marks needless messages between sessions one by one.
+Cheapest test: one past Lead day scored by the agreed criteria; a redundant session start is found.
