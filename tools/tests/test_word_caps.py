@@ -79,6 +79,23 @@ class CapsTest(unittest.TestCase):
         self.assertIn("речення", caps.caps_problem(" ".join(["слово"] * 16) + "."))
         self.assertIn("6 речень", caps.caps_problem("Раз. Два. Три. Чотири. Пять. Шість."))
 
+    def test_whole_reply_caps(self):
+        many = "\n".join(f"- Пункт номер {n}." for n in range(6))
+        self.assertIn("6 пунктів", caps.caps_problem(many))
+        self.assertIn("6 речень поза списком", caps.caps_problem("Раз. Два. Три.\n\nЧотири. Пять.\n\nШість?"))
+        self.assertIsNone(caps.caps_problem("Раз. Два.\n\n" + "\n".join(f"- Пункт {n}." for n in range(5))))
+
+    def test_whole_reply_caps_per_block_and_not_in_questions(self):
+        block = "Раз. Два. Три.\n" + "\n".join(f"- Пункт {n}." for n in range(4))
+        self.assertIsNone(caps.caps_problem("### Перше\n\n" + block + "\n\n### Друге\n\n" + block))
+        batch = "\n".join(f"{n}. Лишаємо {n}?\n   Рекомендую: так - добре." for n in range(1, 8))
+        self.assertIsNone(caps.caps_problem("Раз.\n\n**Відкриті питання**\n\n" + batch))
+
+    def test_paragraph_above_questions_and_heading_in_code_counted(self):
+        text = "Раз. Два. Три.\n\nЧотири. Пять. Шість.\n**Відкриті питання**\n\n1. Так?\n   Рекомендую: так - добре."
+        self.assertIn("6 речень", caps.caps_problem(text))
+        self.assertIn("6 речень", caps.caps_problem("Раз. Два. Три.\n\n```\n### x\n```\n\nЧотири. Пять. Шість."))
+
     def test_path_is_one_word(self):
         self.assertIsNone(caps.caps_problem("- Зміни в plugins/dev-kit/hooks/word-caps.py і tools/tests."))
 

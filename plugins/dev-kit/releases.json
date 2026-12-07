@@ -90,5 +90,6 @@
   "0.1.191": {"kind": "routine", "date": "2026-12-06", "reason": "docs fixes: the Lead message templates keep their instructions and link the feature for reasons; finished plans retired"},
   "0.1.192": {"kind": "routine", "date": "2026-12-06", "reason": "a push to main where main deploys needs the owner's fresh yes and comes from the Lead; the reply-form nudge bans a waiting line"},
   "0.1.193": {"kind": "routine", "date": "2026-12-06", "reason": "new-feature asks one question per reply, a batch only for linked questions"},
-  "0.1.194": {"kind": "routine", "date": "2026-12-06", "clean": true, "reason": "a Lead's no-change line with one open question is the one-dot line alone, with no closing question"}
+  "0.1.194": {"kind": "routine", "date": "2026-12-06", "clean": true, "reason": "a Lead's no-change line with one open question is the one-dot line alone, with no closing question"},
+  "0.1.195": {"kind": "routine", "date": "2026-12-07", "reason": "the word-cap hook also caps a whole reply: at most 5 list items and 5 sentences outside lists"}
 }

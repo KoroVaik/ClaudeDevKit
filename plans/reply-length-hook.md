@@ -10,3 +10,12 @@ Cheapest test: replay a few long «Discuss:» replies from Zhratva transcripts a
 Scope: do not edit BACKLOG.md (another Manager is renaming it; the Lead removes the entry after the merge).
 
 Success: the hook flags the replayed long replies, passes short ones, and the plugin's tests and lint pass.
+
+## Result (2026-12-07)
+
+- The hook already existed (`plugins/dev-kit/hooks/word-caps.py`, since dev-kit 0.1.170; a note at the next prompt since 0.1.179). Replay of 563 Zhratva «Discuss:» replies: it flagged per-line misses, but the longest replies (100-160 words) passed, since each line kept its cap.
+- Added whole-reply caps: at most 5 list items and 5 sentences outside lists, per `### ` block, «Відкриті питання» not counted. Replay: 7 more replies flagged, all real breaches (6-10 sentences of prose, a 10-item list); the remaining long unflagged ones keep every cap.
+- Not changed: blocking the turn before the reply shows. Claude Code shows the text before the Stop hook runs, and the block was removed in 0.1.179 because it made agents write filler (`docs/features/keep-replies-within-the-word-caps.md`).
+- dev-kit 0.1.195 (routine).
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
