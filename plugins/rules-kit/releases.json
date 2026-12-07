@@ -15,5 +15,7 @@
   "0.1.13": {"kind": "routine", "date": "2026-12-04", "reason": "the retro reads mailbox letters and flags a wrong stated wait"},
   "0.1.14": {"kind": "routine", "date": "2026-12-05", "reason": "rule set pult renamed pc-kit (old name taken as an alias); the retro list is shown by the Lead", "clean": true},
   "0.1.15": {"kind": "routine", "date": "2026-12-05", "reason": "the talk check reads «чо», «нахера», «яком» as question words and skips a leading number"},
-  "0.1.16": {"kind": "routine", "date": "2026-12-06", "reason": "retro report: two-line title, short summary of cases, tables of problems and where the limit went, the offer line; plain item titles"}
+  "0.1.16": {"kind": "routine", "date": "2026-12-06", "reason": "retro report: two-line title, short summary of cases, tables of problems and where the limit went, the offer line; plain item titles"},
+  "0.1.17": {"kind": "routine", "date": "2026-12-07", "reason": "«Interaction:» sessions count as started by a session"},
+  "0.1.18": {"kind": "routine", "date": "2026-12-07", "reason": "edit-rules: a session outside the plugin repo passes plugin and global rule changes on"}
 }

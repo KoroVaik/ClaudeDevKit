@@ -1,6 +1,6 @@
 ---
 name: fix-bug
-description: Use when the owner reports something broken (wrong behaviour, a crash, a layout or visual defect, a failed job) or takes a defect from the docs' Open lists, as opposed to new functionality (that is `dev-kit:new-feature`).
+description: Use when the owner reports something broken (wrong behaviour, a crash, a layout or visual defect, a failed job) or takes a defect from `BACKLOG.md`, as opposed to new functionality (that is `dev-kit:new-feature`).
 ---
 
 # Fix a bug

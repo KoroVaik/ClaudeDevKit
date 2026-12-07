@@ -49,6 +49,3 @@ How the hook works: [hooks](../tech/hooks.md).
 - `plugins/dev-kit/hooks/long-commands.py`
 - `plugins/dev-kit/hooks/hooks.json`
 - `tools/tests/test_long_commands.py`
-
-## Open
-- [ ] Zhratva lists its whole-store court commands in its profile's `## long commands`; needs the owner's yes to a migration entry or a Zhratva task

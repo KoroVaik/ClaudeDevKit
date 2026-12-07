@@ -640,17 +640,15 @@ class ReverseIndexTests(DocsTestCase):
 class OpenItemsTests(DocsTestCase):
     def setUp(self):
         super().setUp()
-        self.write("docs/features/f.md", feature(built="- `src/app.py`, `src/sub/x.py`", extra="""
-## Open
+        self.write("BACKLOG.md", """# Backlog
 
-- [ ] A plain task
+- [ ] Second in queue but first task
   that wraps.
 - [ ] Defect: a defect with a wrapped
   second line.
 - [x] Done item.
 - [ ] defect: lower case marker.
 - [ ] Defect : space before the colon.
-- [ ]
 - [ ] Parent:
   - [ ] nested
   1. [ ] numbered is not an item
@@ -661,23 +659,11 @@ class OpenItemsTests(DocsTestCase):
 - [ ] fenced
 ```
 
-### Open
+## Later
 
-- [ ] under h3
-
-## Other
-
-- [ ] under another heading
-
-## open
-
-- [ ] lower case heading
-"""))
-        self.write("docs/tech/t.md", "# T\n\nLead `pkg.core/Thing.cs` and `Dockerfile`.\n\nSecond `src/ignored.py`.\n\n"
-                   "## Open\n\n- [ ] Defect: tech defect.\n- [ ] Tech task.\n")
-        self.write("docs/standards/s.md", "# S\n\n## Open\n\n- [ ] Standard task.\n")
-        self.write("docs/epics/e.md", BASE["docs/epics/e.md"] + "\n## Open\n\n- [ ] Epic task.\n")
-        self.write("plans/p.md", "# P\n\n- [ ] Plan task\n  wrapped\n\n## Later\n\n* [ ] Plan star\n")
+- [ ] under a heading
+""")
+        self.write("plans/p.md", "# P\n\n- [ ] Plan step\n")
 
     def lines(self, *args):
         code, lines = self.check(*args)
@@ -685,41 +671,27 @@ class OpenItemsTests(DocsTestCase):
         return lines
 
     def test_counts_and_groups(self):
+        # Flow: --open lists the backlog queue, tasks then defects.
         lines = self.lines("--open")
-        self.assertEqual("Tasks (14)", lines[0])
-        self.assertIn("Defects (3)", lines)
-        self.assertEqual("open items: 17 (14 tasks, 3 defects)", lines[-1])
+        self.assertEqual("Tasks (7)", lines[0])
+        self.assertIn("Defects (2)", lines)
+        self.assertEqual("open items: 9 (7 tasks, 2 defects)", lines[-1])
 
-    def test_grouped_by_area_with_also_and_aliases(self):
+    def test_queue_order_and_wrapped_lines(self):
+        # Rule: the top item is the next one, so the output keeps file order.
         lines = self.lines("--open")
-        joined = "\n".join(lines)
-        self.assertIn("\nsrc  (", joined)
-        self.assertIn("src/pkg.core  (1 item)", joined)
-        self.assertIn("docs/features/f.md:23  [also: src/sub]  A plain task that wraps.", joined)
+        self.assertEqual("  BACKLOG.md:3  Second in queue but first task that wraps.", lines[1])
+        self.assertLess(lines.index("  BACKLOG.md:13  star"), lines.index("  BACKLOG.md:22  under a heading"))
 
-    def test_area_comes_from_lead_paragraph_of_a_tech_file(self):
-        lines = self.lines("--open")
-        index = lines.index("  docs/tech/t.md:10  Tech task.")
-        header = [line for line in lines[:index] if not line.startswith(" ")][-1]
-        self.assertEqual("src/pkg.core  (1 item)", header)
-
-    def test_no_code_path_means_area_docs_and_plans_count_wholly(self):
+    def test_fence_done_items_and_plans_are_skipped(self):
         joined = "\n".join(self.lines("--open"))
-        self.assertIn("docs  (", joined)
-        self.assertIn("plans/p.md:3  Plan task wrapped", joined)
-        self.assertIn("plans/p.md:8  Plan star", joined)
-
-    def test_fence_other_headings_and_done_items_are_skipped(self):
-        joined = "\n".join(self.lines("--open"))
-        for skipped in ("fenced", "under another heading", "Done item"):
+        for skipped in ("fenced", "Done item", "Plan step"):
             self.assertNotIn(skipped, joined)
-        for counted in ("under h3", "lower case heading"):
-            self.assertIn(counted, joined)
 
     def test_defects_only(self):
         lines = self.lines("--defects")
-        self.assertEqual("Defects (3)", lines[0])
-        self.assertEqual("open defects: 3", lines[-1])
+        self.assertEqual("Defects (2)", lines[0])
+        self.assertEqual("open defects: 2", lines[-1])
         self.assertNotIn("Tasks", "\n".join(lines))
         self.assertEqual(lines, self.lines("--open", "--defects"))
 
@@ -728,20 +700,32 @@ class OpenItemsTests(DocsTestCase):
         self.assertIn("lower case marker", lines)
         self.assertNotIn("space before the colon", lines)
 
-    def test_by_file(self):
-        lines = self.lines("--open", "--by-file")
-        self.assertEqual("Tasks (14)", lines[0])
-        self.assertIn("docs/features/f.md  (Feature F)", lines)
-        self.assertIn("  23: A plain task that wraps.", lines)
-        self.assertLess(lines.index("docs/epics/e.md  (E)"), lines.index("docs/features/f.md  (Feature F)"))
-        self.assertLess(lines.index("docs/standards/s.md  (S)"), lines.index("docs/tech/t.md  (T)"))
-        self.assertLess(lines.index("docs/tech/t.md  (T)"), lines.index("plans/p.md  (P)"))
+    def test_by_file_is_accepted_and_changes_nothing(self):
+        self.assertEqual(self.lines("--open"), self.lines("--open", "--by-file"))
 
-    def test_without_code_roots_every_item_is_in_docs(self):
-        self.write(".claude/dev-kit.md", "## documentation\n\n| Setting | Value |\n|---|---|\n| size-limit | `200` |\n")
-        lines = self.lines("--open")
-        areas = [line for line in lines if line and not line.startswith(" ") and "(" in line and "item" in line]
-        self.assertEqual(["docs  (14 items)", "docs  (3 items)"], [a for a in areas if not a.startswith(("Tasks", "Defects", "open"))])
+    def test_no_backlog_file_means_no_items(self):
+        (self.root / "BACKLOG.md").unlink()
+        self.assertEqual("open items: 0 (0 tasks, 0 defects)", self.lines("--open")[-1])
+
+
+class OpenSectionTests(DocsTestCase):
+    def flagged(self):
+        _, lines = self.check()
+        return [line for line in lines if "warning [open-section]" in line]
+
+    def test_open_section_in_a_doc_is_a_warning(self):
+        # Rule: agreed work lives only in BACKLOG.md; an "Open" section left in a doc is a warning,
+        # so a project that has not applied migration 6 still commits.
+        self.write("docs/tech/t.md", BASE["docs/tech/t.md"] + "\n## Open\n\n- [ ] Tech task.\n")
+        self.write("docs/features/f.md", FEATURE + "\n## open\n\n- [ ] x\n")
+        found = self.flagged()
+        self.assertTrue(any(l.startswith("docs/tech/t.md:") and "BACKLOG.md" in l for l in found), found)
+        self.assertTrue(any(l.startswith("docs/features/f.md:") for l in found), found)
+        self.assertEqual([], self.errors("open-section"))
+
+    def test_open_questions_and_h3_are_not_flagged(self):
+        self.write("docs/standards/s.md", "# S\n\n## Open questions\n\n### Open\n\nx\n")
+        self.assertEqual([], self.flagged())
 
 
 @unittest.skipUnless(HAS_GIT, "git is not installed")

@@ -20,7 +20,7 @@ live state, not the store's: `claude agents --json`, `dev-kit-sessions`.
 
 ## A gap
 
-The store cannot answer: the same turn add one entry to the plugin repo's `BACKLOG.md` (`dev-kit:manager`, "A change to the
+The store cannot answer: the same turn add one entry to the plugin repo's `IDEAS.md` (`dev-kit:manager`, "A change to the
 plugins themselves"; `What:` the missing record, `Why:` what was asked), unless an entry for it exists, and
 `dev-kit-records problem --kind gap --key "gap:<missing record>" --detail "<missing record>"`. Then answer from what there
 is and say what is missing. A helper that changes nothing names the gap in its answer; its caller records it.

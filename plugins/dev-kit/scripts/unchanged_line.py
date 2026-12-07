@@ -15,7 +15,7 @@ from datetime import datetime
 
 QUESTION = "Приймаєш мої поради до обох?"  # under the one-dot line when the window shown last has two items; one item: the line alone
 FORCED_RE = re.compile(r"^Без змін(?: з (\d{2}:\d{2}))?(?:\.\.\.|\.(?:\n" + re.escape(QUESTION) + r")?)$")
-TITLE_TIME_RE = re.compile(r"^\*\*(?:Статуси сесій|Стан проєкту|Відкриті питання)\*\* \((\d{2}:\d{2})\)\s*$")
+TITLE_TIME_RE = re.compile(r"^\*\*(?:Статуси сесій|Стан проєкту|Питання:|Відкриті питання)\*\* \((\d{2}:\d{2})\)\s*$")
 LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
 
 

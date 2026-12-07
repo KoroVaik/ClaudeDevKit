@@ -15,18 +15,16 @@
 - Closer wait estimates: the check in Zhratva after a few new waits, [plans/wait-estimates.md](plans/wait-estimates.md) point 5.
 - Mailbox between sessions: watch the first real batches; open doubts in [plans/mailbox.md](plans/mailbox.md), «Build».
 - The leftover `plugins/pult` folder in the main checkout (the untracked stub `hooks/owner-scripts.py`, which running sessions still call) is deleted once every Lead has restarted on dev-kit 0.1.185; then check the owner's phone list shows «PC Service».
-- Agreed 2026-12-07: brainstorm becomes a conversation mode used in any session for a new idea or a non-trivial solution, ending in a decision; `BACKLOG.md` becomes «Ідеї» (raw ideas) and a new «Беклог» holds one queue of agreed tasks and defects, ordered by the Lead toward the owner's «Поточна ціль» in the product overview. Next: a Manager builds it from [plans/brainstorm-talk.md](plans/brainstorm-talk.md), «Owner's approval».
 - Agreed 2026-12-07: the retro scores every conversation with the owner 1-10 (a Haiku helper marks each owner message high/medium/low/hint), keeps the score history, reads the worst new conversation of each session kind whole, catches what the process-mistake flow missed, checks earlier fixes and improves the flow only where a loss shows twice. Next: a Manager builds it from [plans/retro-talk.md](plans/retro-talk.md), «Owner's approval».
 - Cleanup due 2026-12-19: drop the old forms kept for old messages and logs: the `Pult server watcher:` event line, the `Pult`/`Пульт` session name in `records/serverlog.py`, the old wake-state keys in `watch-servers.ps1`, the `pult` set alias in rules-kit and the `~/.claude/pult` fallbacks (every place marked «remove after 2026-12-19»).
+- Open 2026-12-07, from «Discuss: Тести з тобою поза чатом Lead»: a process-mistake idea for a small rule edit (reviewer, then the owner's yes): «Обговорення не вирішуватиме саме питання, що міняють правила чи твою роботу, а питатиме тебе» (cause: project-lead SKILL.md, Short plan, «settles itself what the owner's words already answer» has no limit).
 - Open 2026-12-05: a phone push came when the Lead started «M: Слова питань у перевірці розмов» (opus/medium, fresh worktree, no `--remote-control`); test sessions 7-10 (haiku, main or fresh worktree) gave none; cause unknown, no screenshot. Owner 2026-12-05: «Не проси. Якщо проблема повториться я дам знать» - do not ask; wait for his report.
-- Open 2026-12-06, from L: Zhratva with the owner's words: the Lead talks tasks over with the owner in its own chat instead of first opening a «Discuss:» or another session to talk and test there («скажи дев кіт ліду, щоб пофіксив те що ти зараз засмічуєш чат ліда зі мною спілкуючись про задачим замість того щоб попередньо відкрити обговорення або ще якусь сесію де ми б спілкувались і тестили»). Next: triage, then a Manager for project-lead «Push test with the owner» and the hand steps.
 
-Open work of the features: `dev-kit-check-docs --open`.
+Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-06 · «Lead»: Запустити нову сесію «Discuss: Ретро розбирає розмови з тобою»? (ретро знайде, до чого ти придирався) Рекомендую: так - зараз ретро бачить лише окремі репліки, не всю розмову.
-- 2026-12-06 · «Lead»: Запустити нову сесію «M: Перевірка довжини відповідей»? (сесії обговорень писатимуть коротше) Рекомендую: так - розбір Zhratva знайшов, що одне правило довжину не тримає.
 - 2026-12-07 · «Lead»: Запустити нову сесію «Discuss: Організація правил»? (правила посилатимуться одне на одне, без розкиду) Рекомендую: так - зараз одне правило розкидане по п'яти файлах.
 - 2026-12-07 · «Lead»: Запустити нову сесію «Discuss: Питання під час твоєї відповіді»? (сесія не перепитуватиме твоє «так» на вже поставлене питання) Рекомендую: так - нове повідомлення сесії збиває, на що саме ти відповів.
+- 2026-12-07 · «Lead»: Ставимо ціль «Чат Lead лише для рішень»? (спершу будуємо окремі сесії для тестів з тобою) Рекомендую: так - це вже погоджена робота, вона найбільше розвантажує твій чат.
 

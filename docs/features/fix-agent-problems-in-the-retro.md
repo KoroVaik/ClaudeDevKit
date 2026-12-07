@@ -106,7 +106,7 @@ it (idle wakes, cold restarts, a bloated context), is a critical token problem: 
 again only after it grew 1.25 times. Smaller ones go first in the retro's list. Why: owner, 2026-11-19 and 2026-11-20:
 a subscription, so money is the wrong measure; the goal is better ways of working, spend is evidence of a pattern.
 
-Known limits: decision items that other projects' retros reuse are not built (`BACKLOG.md`).
+Known limits: decision items that other projects' retros reuse are not built (`IDEAS.md`).
 
 ## Acceptance criteria
 - A session of a project with a lead ends: its problems reach that project's own rule set folder; one of another folder does not.
@@ -152,5 +152,3 @@ Known limits: decision items that other projects' retros reuse are not built (`B
 - `tools/tests/test_parts.py`
 - `tools/tests/test_retro_messages.py`
 - `tools/tests/test_message_form.py`
-
-## Open

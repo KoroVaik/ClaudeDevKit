@@ -10,14 +10,21 @@ the task sessions, merges their work and tells you the result. You are the CEO a
 ### Roles
 The Lead is one session per project. It starts task sessions (Managers), each in its own worktree, merges their
 finished work into main and tells you the result. It does no task work itself.
-Sessions are titled «L: <project>» (the Lead), «M: <task>» (a Manager), «Discuss: <topic>», «Retro: <project>» and
-«Docs: <project>»; in chat the roles are written «Lead» and «Manager», and a subagent is a «помічник».
+Sessions are titled «L: <project>» (the Lead), «M: <task>» (a Manager), «Discuss: <topic>», «Interaction: <що робимо>»,
+«Retro: <project>» and «Docs: <project>»; in chat the roles are written «Lead» and «Manager», and a subagent is a «помічник».
 Why: owner, 2026-11-25: «керівник» and «менеджер» read as the same thing («дійсно неймінг кривий»); he picked English
 role words with their first letter as the title prefix.
 Every Manager shows in the Claude app (phone and desktop) with no phone push, and you may write in its chat: it
 follows your words as an instruction for its task and passes them on to its Lead at once.
 Why: owner «+», 2026-11-24 («Discuss:» on seeing task sessions): he did not see a project's task sessions and wants
 every one, with no push noise.
+A test or hand step with you that takes more than two of your messages, or is hard, runs in an «Interaction:» session
+the Lead opens, not in the Lead's chat; a shorter one stays in the Lead's chat. The Lead picks its model by how hard the
+steps are (Sonnet, Opus with low or medium reasoning). It talks with the task's Manager directly, never calls the Lead
+for help, leaves the Lead only `ДО ВІДОМА` letters and its result, and ends with «Закриваємо?». Like a «Discuss:»
+session it pushes you after 5 minutes of silence; the Lead's reminder for both comes after 40.
+Why: owner, 2026-12-07 («Discuss: Тести з тобою поза чатом Lead»): «Окрема сесія має сенс тільки, якщо це питання займе
+більше, ніж 2 моїх повідомлення, або це доволі важке питання. Не потрібно відкривати сесії по пустякам.»
 Data work (labelling, sorting, counting) in a task you handed to a session is done by agents, never handed back to
 you; a product choice still comes to you. Why: owner, 2026-11-24: «Які нафіг 60?! Мені зайнятись нічим?!».
 How the Lead writes to you (the question window, session states, pushes): [The Lead's messages to the owner](lead-messages-to-the-owner.md).
@@ -142,9 +149,3 @@ session no longer hangs in the phone's session list. Why: owner, 2026-12-05, on 
 - `plugins/pc-kit/scripts/send-to-lead.ps1`
 - `plugins/pc-kit/scripts/send-lib.ps1`
 - `tools/tests/test_watch_servers_handoff.py`
-
-## Open
-- [ ] Check live that archiving a real retired task session removes it from the phone list (only the read was tried).
-- [ ] Check a real relay from PC Service to a Lead (`ДОРУЧЕННЯ`), not tested live.
-- [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
-  live).

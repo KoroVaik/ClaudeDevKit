@@ -108,7 +108,8 @@ first. Lines and exit codes:
 <time or unknown>` (one per live session that stopped on the usage limit, see `state`; each stop is reported once:
 LIMITS in the state folder keeps the stop already reported, so the re-armed watcher stays quiet until the session
 goes on and stops again) and `stale: <name> | <id> | waiting <N> min` (one per live session in `waiting` whose last
-assistant entry, see `wait_started`, is at least `--stale-minutes` old, default 20; each wait is reported once:
+assistant entry, see `wait_started`, is at least `--stale-minutes` old, default 20, or TALK_STALE_MINUTES (40) for a
+`Discuss:` or `Interaction:` session; each wait is reported once:
 STALE in the state folder keeps the wait start already reported, so the re-armed watcher stays quiet until the
 session answers again and a new wait passes the threshold; the lead decides whether the wait is on the owner and
 pushes a reminder, since the cache of a waiting session runs out: plugins/dev-kit/claude-facts.md, "A main session's prompt cache lives about one hour") exit 0; `time limit: <N> min,
@@ -302,6 +303,8 @@ NATIVE_1M_WINDOW = 1000000
 USAGE_FIELDS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 CHUNK = 256 * 1024
 AGENTS_ENV = "DEV_KIT_AGENTS_JSON"
+# The stale threshold of an owner-talk session (plans/owner-tests-talk.md, "Owner's approval").
+TALK_STALE_MINUTES = 40
 # Sessions no owner started, so `others` leaves them out: the lead, the background retro session the rules-kit
 # SessionStart hook starts (rules-kit:retro) and the weekly docs session the dev-kit SessionStart hook starts
 # (dev-kit:maintain-project-docs); each with its old prefix too.
@@ -1341,7 +1344,8 @@ def wait_started(path):
 
 def stale_sessions(watched, agents, minutes, at):
     """(name, id, key, waited minutes) of each watched (name, id) that is live, not busy, not stopped on the usage
-    limit and whose wait (see wait_started) began at least `minutes` before `at` (epoch seconds)."""
+    limit and whose wait (see wait_started) began at least `minutes` before `at` (epoch seconds); TALK_STALE_MINUTES
+    for an owner-talk session (`Discuss:`, `Interaction:`), where the owner may take long to answer."""
     found = []
     for name, wanted in watched:
         entries = agent_entries(agents, wanted)
@@ -1354,9 +1358,11 @@ def stale_sessions(watched, agents, minutes, at):
         transcript = find_transcript(session_id)
         if not transcript or usage_limit(transcript):
             continue
+        title = name or str(entries[0].get("name") or "")
+        limit = TALK_STALE_MINUTES if title.startswith(session_titles.TALK_PREFIXES) else minutes
         start = wait_started(transcript)
-        if start and at - start[1] >= minutes * 60:
-            found.append((name or str(entries[0].get("name") or ""), wanted, start[0], int((at - start[1]) // 60)))
+        if start and at - start[1] >= limit * 60:
+            found.append((title, wanted, start[0], int((at - start[1]) // 60)))
     return found
 
 

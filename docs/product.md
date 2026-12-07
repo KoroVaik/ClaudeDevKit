@@ -1,5 +1,7 @@
 # ClaudeDevKit
 
+Поточна ціль:
+
 Six plugins for [Claude Code](https://claude.com/claude-code) that give AI coding agents a fixed
 development process: plan, code, review, test, update the docs. It is a personal tool for solo
 developers who let agents write most of the code and want to stay in charge of the decisions.

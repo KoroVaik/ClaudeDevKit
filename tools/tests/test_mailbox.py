@@ -95,6 +95,12 @@ class MailboxTestCase(unittest.TestCase):
         self.assertEqual(("M: a", "m-1", "lead-1", None), (letter["from"], letter["from_id"], letter["to_id"],
                                                           letter["wait_min"]))
 
+    def test_send_an_info_letter_with_no_wait(self):  # Rule: ДО ВІДОМА goes through the mailbox, takes no wait
+        code, out, err = self.send("L: Proj", "ДО ВІДОМА - тест пройдено")
+        self.assertEqual(0, code, err)
+        self.assertIn("| kind=ДО ВІДОМА | wait=-", out.splitlines()[0])
+        self.assertNotEqual(0, self.send("L: Proj", "ДО ВІДОМА - x", "--wait", "5", "--why", "y")[0])
+
     def test_send_to_a_registry_session_with_wait(self):  # Flow
         self.run_main("add", "--id", "m-2", "--name", "M: b", "--worktree", "wt", "--task", "t")
         self.agents([LEAD, SENDER, {"name": "M: b", "sessionId": "m-2", "pid": 13}])

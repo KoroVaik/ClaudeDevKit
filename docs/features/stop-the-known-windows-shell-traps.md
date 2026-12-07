@@ -59,6 +59,3 @@ How the hook works: [hooks](../tech/hooks.md).
 - `plugins/dev-kit/hooks/windows-traps.py`
 - `plugins/dev-kit/hooks/hooks.json`
 - `tools/tests/test_windows_traps.py`
-
-## Open
-- [ ] Run a 20-call batch of the catalogue judge in Zhratva with the hook on and count the failed shell calls, the live half of the check that the refusals cut the failures; needs a Zhratva run

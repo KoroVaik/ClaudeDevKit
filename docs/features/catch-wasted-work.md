@@ -94,8 +94,3 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - `plugins/rules-kit/scripts/packets.py` (re-asks), `retro.py` (`items` by cost, `due` critical lines, `report`), `plugins/rules-kit/skills/retro/SKILL.md`
 - `plugins/pc-kit/scripts/watch-servers.ps1`, `resume-lib.ps1` (move ask and move), `plugins/dev-kit/scripts/sessions.py` (`handoff --session`, `refuse`, `rekey`)
 - `plugins/dev-kit/agents/investigator.md`, `reviewer.md`, `plugins/rules-kit/agents/rule-reviewer.md`, the `dev-kit:manager` and `dev-kit:project-lead` skills
-
-## Open
-- [ ] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move by a custom compact without
-  losing the phone link; until then PC Service is not moved (Lead, 2026-11-27).
-- [ ] Check that the idle move's handoff turn ends before the cache expires at 60 minutes (not measured live).

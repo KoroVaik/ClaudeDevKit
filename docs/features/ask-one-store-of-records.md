@@ -17,7 +17,7 @@ question gets its answer from one place by any filter, not by collecting parts f
 
 ### A gap is recorded
 - When the store cannot answer, the session at once adds the missing record to this repository's work list
-  (`BACKLOG.md`: what was asked, what is missing) instead of only collecting it by hand.
+  (`IDEAS.md`: what was asked, what is missing) instead of only collecting it by hand.
 
 ### Every problem in one format
 - Every sign of a problem goes into the store in one format: kind, session, place, cost, cause, fix. The retro looks for

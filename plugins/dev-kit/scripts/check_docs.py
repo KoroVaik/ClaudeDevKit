@@ -14,10 +14,9 @@ Modes (precedence: structure, then open/defects, then who, then the check):
   --pre-commit     the check, then two advisory lists (never an error): features that list a staged code
                    file, and code folders (two levels) that no feature "Built in" and no map line mentions.
   --who PATH       the features whose "Built in" path, folder or glob matches PATH, longest prefix first.
-  --open           every unchecked item under "## Open" in epics, features, standards and tech files, and
-                   every unchecked item in the plans; two groups (tasks, defects), grouped by code area.
+  --open           every unchecked item of BACKLOG.md at the root, in queue order; two groups (tasks, defects).
   --defects        with or without --open: only the items starting with "Defect:".
-  --by-file        with --open: group by file instead of by code area.
+  --by-file        no effect; kept so older callers still run.
   --root DIR       project root (default: git toplevel of the current folder).
 
 Settings (rows of the profile table; every row is `name | value`):
@@ -27,21 +26,21 @@ Settings (rows of the profile table; every row is `name | value`):
                `backend 3` gives backend/Api/Controllers (repeatable); none by default
   skip-dirs    `name, name`             folder names never entered; added to .git, node_modules, bin, obj, dist,
                __pycache__, .venv, venv, .idea, .vs
-  area-alias   `<prefix> -> <text>`     a relative path in a doc that starts with the prefix is read as <text>
-               plus the rest, e.g. `src/ -> frontend/src/` (repeatable)
-  file-ext     `.ext .ext`              extensions that mark the last segment of an area path as a file
-               (default: common code and config extensions)
+  area-alias   `<prefix> -> <text>`     no effect since --open reads BACKLOG.md; still parsed so older profiles
+               keep passing (repeatable)
+  file-ext     `.ext .ext`              no effect since --open reads BACKLOG.md; still parsed so older profiles
+               keep passing
   skills-lock  `<file>` or `none`       JSON file whose "skills" keys are third-party skills under
                .claude/skills, skipped by the scan (default skills-lock.json)
   size-limit, map-limit  `N`            line limits for the size warnings (default 200 and 60)
-Code roots drive the pre-commit advisories and the code areas of --open; without them the advisories are
-empty and every open item is in the area docs.
+Code roots drive the pre-commit advisories; without them the advisories are empty.
 
 Errors: an epic missing from the product overview; a feature not linked from exactly one epic; a feature
 without the "Epic:" line (linking to an existing epic) or without the four sections (Purpose, Rules,
 Acceptance criteria, Built in); a Markdown link, a docs path mentioned in text or a #anchor that does not
 resolve; a backticked path in a feature's "Built in" section or in the tech map that matches nothing.
-Warnings never change the exit code: a feature or tech file over the size limit (silenced by a size-ok
+Warnings never change the exit code: an "## Open" section in an epic, feature, standard or tech
+file (its items belong in BACKLOG.md); a feature or tech file over the size limit (silenced by a size-ok
 marker comment with a reason) and a tech map over the map limit.
 Skipped: the skip-dirs, files that git ignores (.gitignore; all files are read outside a git repository),
 external links, fenced code in Markdown, third-party skills named in the skills lock. The docs-path mention rule is skipped for CHANGELOG.md and for a Markdown file containing
@@ -69,7 +68,10 @@ FEATURES_REL = DOCS + "/features"
 TECH_REL = DOCS + "/tech"
 STANDARDS_REL = DOCS + "/standards"
 MAP_REL = DOCS + "/tech/map.md"
-PLANS_REL = "plans"
+BACKLOG_REL = "BACKLOG.md"
+OPEN_SECTION_DIRS = (EPICS_REL, FEATURES_REL, STANDARDS_REL, TECH_REL)
+OPEN_HEADING_RX = re.compile(r"^##[ \t]+Open[ \t]*\r?$", re.M | re.I)
+DEFECT_RX = re.compile(r"^Defect:", re.I)
 REQUIRED_SECTIONS = ("Purpose", "Rules", "Acceptance criteria", "Built in")
 BUILTIN_SKIP_DIRS = (".git", "node_modules", "bin", "obj", "dist", "__pycache__", ".venv", "venv", ".idea", ".vs")
 DEFAULT_FILE_EXT = (
@@ -595,14 +597,6 @@ class OpenItem:
         self.text = text
 
 
-class OpenFile:
-    def __init__(self, doc, name, items, kind):
-        self.doc = doc
-        self.name = name
-        self.items = items
-        self.kind = kind
-
-
 # ---------------------------------------------------------------- the checker
 
 class Checker:
@@ -1003,6 +997,15 @@ class Checker:
                     key = f"path|{doc.rel}|{entry.line}|{entry.token.rstrip(TRIM_PUNCT)}"
                     self.add_error("built-in", doc.rel, entry.line, f"Built in: {problem}", key)
 
+        for rel_dir in OPEN_SECTION_DIRS:
+            for file in self.md_files(rel_dir):
+                doc = self.doc(file)
+                for match in OPEN_HEADING_RX.finditer(doc.masked):
+                    self.add_warning(
+                        "open-section", doc.rel, doc.line_of(match.start()),
+                        f'an "Open" section: move its items to {BACKLOG_REL} and delete the section',
+                    )
+
         map_full = self.full(MAP_REL)
         if os.path.isfile(map_full):
             map_doc = self.doc(map_full)
@@ -1136,22 +1139,18 @@ class Checker:
                 out.append(f"  ... and {len(uncovered) - ADVISORY_CAP} more")
         return out
 
-    # -- open items
+    # -- open items (the backlog)
 
     @staticmethod
-    def open_items(doc, whole_file):
+    def open_items(doc):
+        """Unchecked items of the whole file, in file order; a wrapped line joins its item."""
         lines = doc.masked.split("\n")
         items = []
-        in_open = whole_file
         current = None
         for index, raw in enumerate(lines):
             line = raw.rstrip("\r")
             if re.match(r"^ {0,3}#{1,6}[ \t]", line):
                 current = None
-                if not whole_file and re.match(r"^ {0,3}#{1,2}[ \t]", line):
-                    in_open = bool(re.match(r"^##[ \t]+Open[ \t]*$", line, re.I))
-                continue
-            if not in_open:
                 continue
             match = re.match(r"^\s*[-*+][ \t]+\[ \][ \t]*(?P<t>.*)$", line)
             if match:
@@ -1163,150 +1162,24 @@ class Checker:
                 current.text = (current.text + " " + line.strip()).strip()
         return items
 
-    def area_of(self, token):
-        """Area of a code path, or None when the path is not under a code root."""
-        path = token.strip()
-        index = path.find("#")
-        if index >= 0:
-            path = path[:index]
-        if path.startswith("./"):
-            path = path[2:]
-        path = path.lstrip("/").rstrip("/")
-        for prefix, replacement in self.settings.area_aliases:
-            if path.startswith(prefix):
-                path = replacement + path[len(prefix):]
-                break
-        known = self.settings.known_file_ext()
-        for folder, depth in self.settings.code_roots:
-            if not path.lower().startswith(folder.lower() + "/"):
-                continue
-            segments = path.split("/")
-            keep = []
-            for k, segment in enumerate(segments):
-                if len(keep) >= depth:
-                    break
-                if any(c in segment for c in "*?{}"):
-                    break
-                if k == len(segments) - 1 and (file_extension(segment) in known or segment == "Dockerfile"):
-                    break
-                keep.append(segment)
-            return "/".join(keep)
-        return None
-
-    def areas_of(self, paths):
-        areas = []
-        for path in paths:
-            area = self.area_of(path)
-            if area and area not in areas:
-                areas.append(area)
-        return areas
-
-    @staticmethod
-    def lead_paths(doc):
-        lines = doc.masked.split("\n")
-        i = 0
-        while i < len(lines) and not re.match(r"^#[ \t]", lines[i]):
-            i += 1
-        i = 0 if i >= len(lines) else i + 1
-        while i < len(lines) and lines[i].strip() == "":
-            i += 1
-        joined = []
-        while i < len(lines) and lines[i].strip() != "" and not re.match(r"^ {0,3}#{1,6}[ \t]", lines[i]):
-            joined.append(lines[i].strip())
-            i += 1
-        paths = []
-        for match in re.finditer(r"`([^`]+)`", "".join(joined)):
-            token = match.group(1).strip()
-            if "/" in token and not re.search(r"\s", token) and "://" not in token:
-                paths.append(token)
-        return paths
-
-    def map_paths(self, doc):
-        map_full = self.full(MAP_REL)
-        if not os.path.isfile(map_full):
+    def backlog_items(self):
+        full = self.full(BACKLOG_REL)
+        if not os.path.isfile(full):
             return []
-        link = re.compile(r"\]\(" + re.escape(os.path.basename(doc.full)) + r"(?:#[^)]*)?\)", re.I)
-        paths = []
-        for line in self.doc(map_full).masked.split("\n"):
-            for segment in line.split(";"):
-                if not link.search(segment):
-                    continue
-                paths.extend(m.group(1) for m in re.finditer(r"`([^`\s]+/[^`\s]*)`", segment))
-        return paths
+        return self.open_items(self.doc(full))
 
-    def file_areas(self, open_file):
-        areas = []
-        if open_file.kind == "feature":
-            for feature in self.features():
-                if self.same(feature.doc.full, open_file.doc.full):
-                    areas = self.areas_of([e.path for e in feature.entries])
-                    break
-        else:
-            areas = self.areas_of(self.lead_paths(open_file.doc))
-            if not areas and open_file.kind == "tech":
-                areas = self.areas_of(self.map_paths(open_file.doc))
-        return areas or ["docs"]
-
-    def open_files(self):
-        groups = (
-            (EPICS_REL, False, "doc"),
-            (FEATURES_REL, False, "feature"),
-            (STANDARDS_REL, False, "doc"),
-            (TECH_REL, False, "tech"),
-            (PLANS_REL, True, "doc"),
-        )
-        result = []
-        for rel_dir, whole, kind in groups:
-            files = sorted(self.md_files(rel_dir), key=lambda f: culture_key(self.rel(f)))
-            for file in files:
-                doc = self.doc(file)
-                items = self.open_items(doc, whole)
-                if items:
-                    result.append(OpenFile(doc, self.title_of(doc, file), items, kind))
-        return result
-
-    def write_open_group(self, files, by_file):
-        out = []
-        if by_file:
-            for open_file in files:
-                out.append(f"{open_file.doc.rel}  ({open_file.name})")
-                out.extend(f"  {item.line}: {item.text}" for item in open_file.items)
-            return out
-        by_area = {}
-        for open_file in files:
-            areas = self.file_areas(open_file)
-            also = "  [also: " + ", ".join(areas[1:]) + "]" if len(areas) > 1 else ""
-            slot = by_area.setdefault(areas[0].lower(), (areas[0], []))
-            for item in open_file.items:
-                text = (also + ("  " if also else "") + item.text).lstrip()
-                slot[1].append((open_file.doc.rel, item.line, text))
-        for area, rows in sorted(by_area.values(), key=lambda v: culture_key(v[0])):
-            rows = sorted(rows, key=lambda r: (culture_key(r[0]), r[1]))
-            out.append(f"{area}  ({len(rows)} {'item' if len(rows) == 1 else 'items'})")
-            out.extend(f"  {rel}:{line}  {text}" for rel, line, text in rows)
-        return out
-
-    @staticmethod
-    def select_items(files, defects):
-        result = []
-        for open_file in files:
-            items = [i for i in open_file.items if bool(re.match(r"^Defect:", i.text, re.I)) == defects]
-            if items:
-                result.append(OpenFile(open_file.doc, open_file.name, items, open_file.kind))
-        return result
-
-    def show_open(self, by_file, defects_only):
-        everything = self.open_files()
-        tasks = self.select_items(everything, False)
-        defects = self.select_items(everything, True)
-        task_count = sum(len(f.items) for f in tasks)
-        defect_count = sum(len(f.items) for f in defects)
+    def show_open(self, defects_only):
+        items = self.backlog_items()
+        tasks = [i for i in items if not DEFECT_RX.match(i.text)]
+        defects = [i for i in items if DEFECT_RX.match(i.text)]
+        task_count = len(tasks)
+        defect_count = len(defects)
         out = []
         if not defects_only:
             out.append(f"Tasks ({task_count})")
-            out.extend(self.write_open_group(tasks, by_file))
+            out.extend(f"  {BACKLOG_REL}:{item.line}  {item.text}" for item in tasks)
         out.append(f"Defects ({defect_count})")
-        out.extend(self.write_open_group(defects, by_file))
+        out.extend(f"  {BACKLOG_REL}:{item.line}  {item.text}" for item in defects)
         if defects_only:
             out.append(f"open defects: {defect_count}")
         else:
@@ -1379,7 +1252,7 @@ def build_parser():
     parser.add_argument("--who", metavar="PATH", help="print the features that list PATH and exit 0")
     parser.add_argument("--open", action="store_true", help="print all open items (tasks, then defects) and exit 0")
     parser.add_argument("--defects", action="store_true", help="print only the open defects")
-    parser.add_argument("--by-file", action="store_true", help="with --open: group by file instead of code area")
+    parser.add_argument("--by-file", action="store_true", help="no effect; kept so older callers still run")
     parser.add_argument("--root", metavar="DIR", help="project root (default: git toplevel of the current folder)")
     return parser
 
@@ -1403,7 +1276,7 @@ def main(argv=None, out=None):
         return 2
     checker = Checker(root, settings)
     if args.open or args.defects:
-        lines = checker.show_open(args.by_file, args.defects)
+        lines = checker.show_open(args.defects)
         code = 0
     elif args.who:
         lines = checker.show_who(checker.to_repo_path(args.who))

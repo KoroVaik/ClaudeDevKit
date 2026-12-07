@@ -20,7 +20,7 @@ describes a state that is gone.
 
 | Kind | What it answers | Who changes it | Home |
 | --- | --- | --- | --- |
-| Product overview | The problem, the purpose, the principles; the list of epics | Owner approves | `docs/product.md` |
+| Product overview | The problem, the purpose, the principles; the list of epics; the current goal | Owner approves | `docs/product.md` |
 | Epic | What a big part of the product gives the users and why; its features | Owner approves | `docs/epics/<name>.md` |
 | Feature | What the user gets, the rules, acceptance criteria; links to tech and mockups | Owner approves | `docs/features/<name>.md` |
 | Standard | How everything is built: engineering, UI design, test rules, these docs | Owner approves | `docs/standards/<name>.md` |
@@ -30,10 +30,10 @@ describes a state that is gone.
 | Operator reference | How to run and operate one tool or script: commands, parameters, threat model; rules a user sees link to their feature | Agents, with the code | `<folder>/README.md` next to the code |
 | Finding | A measured fact (models, cost, performance, executors), with evidence | Agents, with evidence | `docs/findings/<topic>.md` |
 | Glossary | One name per concept | Owner approves | `docs/glossary.md` |
-| Status | What is built, in flight, blocked; the few top priorities, linking to their Open items | Agents | `PROGRESS.md` |
+| Status | What is built, in flight, blocked; the few top priorities, linking to their backlog items | Agents | `PROGRESS.md` |
 | Open question | A question waiting for the owner's answer | Agents record, owner answers | `PROGRESS.md`, section "Open questions" |
-| Open item | Agreed work not started yet, or a defect found on the way | Owner approves a task; agents record a defect | Section "Open" of the feature or tech file the work belongs to |
-| Backlog | Ideas not agreed: 2-4 lines each, what, why and the cheapest test | Owner approves | `BACKLOG.md` |
+| Backlog item | Agreed work not started yet, or a defect found on the way; one ordered queue, top = next | Owner approves a task; agents record a defect; the project lead keeps the order | `BACKLOG.md` |
+| Idea | Ideas not agreed: 2-4 lines each, what, why and the cheapest test | Owner approves | `IDEAS.md` |
 | Plan | Agreed work in flight, removed when done | Owner approves | `plans/<name>.md` |
 | Agent rules | How agents work in this repo | Owner approves (a «Retro:» session's fix: the approver agent and a replay instead, `rules-kit:edit-rules` step 3) | `CLAUDE.md`, `.claude/` |
 
@@ -65,7 +65,7 @@ in the UI design standard, platform rules in the engineering standard, product p
   how the code does it is tech.
 - **Current state only.** Every file is rewritten in place and shows only the current state; git keeps
   the history. There is no closed or archived state and no dated log of passes or fixes: a removed
-  feature, plan, idea or finished Open item is deleted. An accepted rule that changes an earlier one
+  feature, plan, idea or finished backlog item is deleted. An accepted rule that changes an earlier one
   edits that entry; a cancelled rule is removed.
 - **Why.** The reason for a deliberate choice is a `Why:` line next to it, so a later agent does not
   undo it. A technical choice has the line in the tech file; a business rule has it in its feature.
@@ -105,22 +105,30 @@ is recorded where its code lives.
   already answer is not recorded. It is closed when the owner's answer settles it; the project
   lead never closes an open one itself; a stale one it shows once as «✅ Вирішено: ...» and then removes
   (`dev-kit:project-lead`, "Owner queue and critical items").
-- **Open item:** agreed work not started goes to the "Open" section of its feature or tech file as a
-  `[ ]` item. Out-of-scope work that surfaced is proposed in chat and added only after the owner agrees.
-  An item is ticked `[x]` only for what was actually run and checked, and removed once finished; never
-  create an item just to tick it.
+- **Backlog item:** agreed work not started goes to `BACKLOG.md`, the one queue of agreed tasks and
+  defects, as `- [ ] <task>`, linking its feature or tech file when it has one. Feature, tech, epic and
+  standard files have no "Open" section. Out-of-scope work that surfaced is proposed in chat and added only
+  after the owner agrees. The top item is the next one; the project lead keeps the order by the current
+  goal (`dev-kit:project-lead`, "Backlog order and the current goal"), and an agent adding an item puts it
+  at the end. An item is ticked `[x]` only for what was actually run and checked, and removed once
+  finished; never create an item just to tick it. Why: owner, 2026-12-07 («Discuss: Переосмислити
+  брейншторм»): «беклог - це фактично вже набір готових задач, готових ідей обдуманих, і з них по черзі вони
+  беруться і перетворюються в фічі».
 - **Defect:** an agent that finds something broken outside its task records
-  `- [ ] Defect: <what goes wrong>; <where in code or screen>` in the "Open" section of the feature (or
-  tech file) of that code and goes on with its task. A defect is a fact, so it needs no owner yes (a task
+  `- [ ] Defect: <what goes wrong>; <where in code or screen>` in `BACKLOG.md`, linking the feature (or
+  tech file) of that code, and goes on with its task. A defect is a fact, so it needs no owner yes (a task
   does). It is taken from `dev-kit-check-docs --open --defects` by the bug-fix flow and its line is
   deleted when fixed.
+- **Current goal:** `docs/product.md` has a line `Поточна ціль: <goal>` right under its title: one concrete
+  goal the project heads for now, set by the owner; the line may be empty. The project lead orders
+  `BACKLOG.md` by it.
 - **Plan:** `plans/<name>.md` records the agreed design and steps of work in flight. A finished step is
   marked done, progress notes go to chat, and the plan is deleted when the work is done.
-- **Idea:** an idea the owner has not agreed goes to `BACKLOG.md`. It leaves when the owner agrees it
-  (it becomes a feature, an Open item or a plan) or drops it. A brainstorming session ends with new
-  entries there; its working file, if any, is deleted once the surviving ideas are in the backlog.
+- **Idea:** an idea the owner has not agreed goes to `IDEAS.md`. It leaves when the owner agrees it
+  (it becomes a feature rule, a backlog item or a plan) or drops it. Ideas kept but not picked in a
+  `dev-kit:brainstorm` talk go there.
 - **Plugin change or plugin defect:** not recorded in the project's docs; it goes to the plugin repo's
-  `BACKLOG.md` as the `dev-kit:manager` skill, section "A change to the plugins themselves", says.
+  `IDEAS.md` as the `dev-kit:manager` skill, section "A change to the plugins themselves", says.
 - **Finding:** durable conclusions of research (model behaviour, executor comparisons, cost and
   performance measurements) go to `docs/findings/`, one file per topic, never to `PROGRESS.md`. A
   finding states the claim, its evidence (date, numbers, run folder) and its consequence; a new result
@@ -197,10 +205,9 @@ committed: `--who <path>` resolves by the longest matching prefix and may name s
 pre-commit it is advisory: for staged code files it prints "feature X lists this path: did its rules
 change?", and it lists code folders that no feature or map line mentions. It does not check whether a
 feature was edited together with code: that check would raise false alarms and invite cosmetic edits.
-`--open` lists all Open items across the docs and plans as two groups, tasks then defects, each grouped
-by code area (the "Built in" paths of a feature, the code paths named at the top of a tech file, else
-`docs`), so one agent can take all items of one area; `--open --defects` lists only defects and
-`--by-file` groups by file. Generated on demand and never committed.
+`--open` lists the unchecked items of `BACKLOG.md` as two groups, tasks then defects, in queue order;
+`--open --defects` lists only defects. An "Open" section left in a feature, tech, epic or standard file is
+reported as a structure problem: move its items to `BACKLOG.md`.
 
 Size warning, never a block: a feature file over about 200 lines gets two questions. Is this one
 feature (a part that can change without reading the rest and has its own acceptance criteria is a

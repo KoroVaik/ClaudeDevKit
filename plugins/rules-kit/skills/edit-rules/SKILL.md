@@ -10,6 +10,9 @@ that disagree make the agent pick one at random. This skill keeps every rule edi
 It does not change who approves an edit: agent rules still need the owner's yes ("Agent rules" in
 `dev-kit:documentation`), except a «Retro:» session's fix (step 3). Feature rules in product docs follow that skill's "Review" instead.
 
+A session outside the plugin repo does not edit the plugins or the owner's global rules itself; it passes the
+change on (`dev-kit:manager`, "A change to the plugins themselves").
+
 The session that owns the edit runs the steps (a Lead, a Manager or a «Retro:» session); a subagent cannot run a skill. A
 `dev-kit:coder` or `dev-kit:mechanical-editor` may apply the edit from a brief that carries the step-3 list.
 

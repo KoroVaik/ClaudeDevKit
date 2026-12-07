@@ -1,8 +1,10 @@
 """Stop and UserPromptSubmit hook: the turn's final reply keeps the word caps of the owner's global rules («Chat replies»).
 
-It counts, in the final text only: each list item (at most 15 words; a question item of «Відкриті питання» may add
+It counts, in the final text only: each list item (at most 15 words; a question item of «Питання:» may add
 a bracket of at most 6 words; a «Рекомендую:» / «Recommend:» line at most 12 words after the label), and each prose
-paragraph (at most 5 sentences, each at most 15 words). A word is any whitespace-separated piece with a letter or
+paragraph (at most 5 sentences, each at most 15 words). The whole reply, or each `### ` block of it, has at most 5
+list items and at most 5 prose sentences outside «Питання:»: a reply of many short lines keeps no cap
+otherwise (Zhratva «Discuss:» replies of 100-160 words passed; Zhratva retro, 2026-12-06). A word is any whitespace-separated piece with a letter or
 digit, so a name or path is one word. Left out before the count: code blocks, quoted lines, tables, headings, bold
 title lines and the launch lines. Not checked at all: a lead's turn not woken by the owner (its message form is the
 hook `lead-reply-form.py`'s), a lead's reply in its own template form (the skill's format wins), the background «Retro:» and «Docs:» sessions, and a text after the
@@ -30,6 +32,8 @@ ITEM_CAP = 15
 BRACKET_CAP = 6
 ADVICE_CAP = 12
 SENTENCES_CAP = 5
+ITEMS_CAP = 5
+REPLY_SENTENCES_CAP = 5
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 SKIP_LINE_RE = re.compile(r"^\s*(>|\||#{1,6}\s|\*\*[^*]+\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$|\*[^*]+\*\s*$)")
@@ -98,18 +102,29 @@ def caps_problem(text):
     """None when the text keeps the caps, else the first miss as a short reason in Ukrainian."""
     in_questions = False
     paragraph = []
-    blocks = []  # ("item", text, in_questions) or ("prose", text)
+    blocks = []  # ("item", [text, in_questions], section) or ("prose", text, (section, in_questions))
     item = None
+    section = 0
 
     def flush_paragraph():
         if paragraph:
-            blocks.append(("prose", " ".join(paragraph), False))
+            blocks.append(("prose", " ".join(paragraph), (section, in_questions)))
             paragraph.clear()
 
     raw = form.LAUNCH_RE.sub("", text)
+    fenced = False
     for original, line in zip(raw.splitlines(), content_lines(text)):
-        if re.match(r"^\s*\*\*(Відкриті питання|Open questions)\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$", original):
+        if FENCE_RE.match(original):
+            fenced = not fenced
+        if fenced:
+            pass
+        elif re.match(r"^\s*\*\*(Питання:|Відкриті питання|Open questions)\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$", original):
+            flush_paragraph()  # a paragraph right above the title is not part of the questions block
             in_questions = True
+        elif re.match(r"^\s*###\s", original):  # a block of «Several questions in one message»: its own caps
+            flush_paragraph()
+            section += 1
+            in_questions = False
         if not line.strip():
             flush_paragraph()
             item = None
@@ -119,7 +134,7 @@ def caps_problem(text):
         if match or advice:
             flush_paragraph()
             item = [match.group(1) if match else line.strip(), in_questions]
-            blocks.append(("item", item, in_questions))
+            blocks.append(("item", item, section))
         elif item is not None and line.startswith((" ", "\t")):
             item[0] += " " + line.strip()
         else:
@@ -127,19 +142,30 @@ def caps_problem(text):
             paragraph.append(line.strip())
     flush_paragraph()
 
+    items, prose = {}, {}  # per section, outside «Питання:»
     for kind, value, flag in blocks:
         if kind == "item":
             problem = item_problem(value[0], value[1])
             if problem:
                 return problem
+            if not value[1] and not ADVICE_RE.match(value[0]):
+                items[flag] = items.get(flag, 0) + 1
             continue
         sentences = [s for s in SENTENCE_RE.split(plain(value)) if words(s)]
+        if not flag[1]:
+            prose[flag[0]] = prose.get(flag[0], 0) + len(sentences)
         if len(sentences) > SENTENCES_CAP:
             return f"абзац має {len(sentences)} речень (ліміт {SENTENCES_CAP})"
         for sentence in sentences:
             count = len(words(sentence))
             if count > ITEM_CAP:
                 return f"речення «{' '.join(words(sentence)[:4])} ...» має {count} слів (ліміт {ITEM_CAP})"
+    for count in items.values():
+        if count > ITEMS_CAP:
+            return f"список має {count} пунктів (ліміт {ITEMS_CAP})"
+    for count in prose.values():
+        if count > REPLY_SENTENCES_CAP:
+            return f"відповідь має {count} речень поза списком (ліміт {REPLY_SENTENCES_CAP})"
     return None
 
 

@@ -69,7 +69,7 @@ the scan counts an event once (`signal_keys`) and puts it on the day of its time
   `signals.cleaned` (no code, quote lines, table rows, «quoted» words), matches REASK_STRONG (the pattern of the retro's
   correction words), or REASK_SHORT (a bare «?», «що?», or a start with «ще раз» / «again»), or repeats a question: a
   `?`, 3 or more words of 3+ letters, Jaccard >= 0.6 of the word sets with one of the previous 3 owner messages. The
-  first owner message of a session titled `M:`, `C:`, `Discuss:` or `Обговорення:` is the task and is skipped.
+  first owner message of a session titled `M:`, `C:`, `Discuss:`, `Обговорення:` or `Interaction:` is the task and is skipped.
 - rework of a re-ask: the units of the main messages from it to the next owner message (exclusive) plus the whole units
   of each helper file whose `toolUseId` is an `Agent` call of that span, a message id once. A re-ask is counted when
   first seen, with the span read so far.

@@ -7,7 +7,7 @@ description: Use when the owner asks for documentation maintenance or a docs aud
 
 A strict periodic audit of the project docs against the documentation standard: rules kept in two homes,
 features that describe a state the code no longer has, stale Known limits, tech files restating business
-rules, finished Open items, backlog entries already built, finished plans, history in `PROGRESS.md`,
+rules, finished backlog items, ideas already built, finished plans, history in `PROGRESS.md`,
 superseded findings, agents' leftovers in the repo.
 
 The audit measures the docs against the `dev-kit:documentation` skill and the project's additions in
@@ -42,10 +42,11 @@ root. For each point below list the exact file and passage.
   describes the code is rewritten or removed.
 - **Tech files.** A tech file that restates a business rule instead of linking to its feature, a
   `Why:` that belongs to a feature, a stale contract (sample against code).
-- **Open items.** An item whose work is already done is removed; an item no one agreed is moved to
-  `BACKLOG.md` or dropped after the owner's yes.
-- **Backlog.** An entry is checked only for its format and for whether it is already built, a feature,
-  an Open item or a plan. Never ask the owner about the future of an idea: the audit is about the docs,
+- **Backlog items.** An item of `BACKLOG.md` whose work is already done is removed; an item no one agreed is
+  moved to `IDEAS.md` or dropped after the owner's yes. An "Open" section left in a feature, tech, epic or
+  standard file has its items moved to `BACKLOG.md`.
+- **Ideas.** An entry of `IDEAS.md` is checked only for its format and for whether it is already built, a
+  feature, a backlog item or a plan. Never ask the owner about the future of an idea: the audit is about the docs,
   not about what to build next.
 - **Plans.** A plan in `plans/` whose steps are all done is proposed for removal; a plan whose
   facts moved into features is trimmed.
@@ -88,7 +89,7 @@ through the mailbox (`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»), p
 yes" and "proposed" in them becomes an item below, never a wait. Step 3 becomes:
 
 - **Trivial**, fixed now: a docs edit that changes no meaning (a broken link, path or anchor, a stale "Built in"
-  path, a typo, an Open item whose work the code plainly has, a backlog entry's format). Before the first edit call
+  path, a typo, a backlog item whose work the code plainly has, an idea entry's format). Before the first edit call
   `EnterWorktree` (name `docs-<YYYY-MM-DD>`): writes into the main checkout are blocked. Rule text (`CLAUDE.md`,
   `.claude/`, skills, agents, plugin files), a deleted file and text moved between files are never trivial.
 - **Owner** item (`status: owner`): the change alters what a rule says (agent rules, a standard) or what the product

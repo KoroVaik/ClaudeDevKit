@@ -36,6 +36,8 @@ started, with the Lead, see the manager skill):
 - For a UI change, add to that file the user flow (numbered steps, including empty, error and
   loading states). The main screen is drawn with the `show-idea` slot; an ASCII wireframe only
   when the project has no such slot.
+- A point that needs new ideas or a non-trivial solution switches the talk to `dev-kit:brainstorm`
+  until the owner picks one.
 - Mark your own guesses as guesses, and say every default you pick aloud so the owner can
   reject it.
 - When talking would cost more than trying, offer a quick throwaway spike. It stays labeled

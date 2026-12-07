@@ -931,6 +931,23 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual((0, "stale: C: wait | c1-session | waiting 20 min\n"), (code, out))
 
     # protects: Rule
+    def test_an_owner_talk_session_goes_stale_after_40_minutes(self):
+        names = {"c1-session": "Interaction: тест", "c2-session": "Discuss: тема", "c3-session": "M: task"}
+        listing = []
+        for pid, (sid, name) in enumerate(names.items(), start=5):
+            self.add(sid, name=name)
+            listing.append({"sessionId": sid, "pid": pid, "status": "idle", "state": "idle"})
+            self.transcript(sid, [self.human("go"), self.reply("Question?", timestamp=self.ago(30))])
+        self.listing(listing)
+        agents = sessions.agents_list(True)
+        watched = list((name, sid) for sid, name in names.items())
+        self.assertEqual(["c3-session"], [s[1] for s in sessions.stale_sessions(watched, agents, 20, time.time())])
+        for sid in ("c1-session", "c2-session"):
+            self.transcript(sid, [self.human("go"), self.reply("Question?", timestamp=self.ago(41))])
+        self.assertEqual(["c1-session", "c2-session", "c3-session"],
+                         sorted(s[1] for s in sessions.stale_sessions(watched, agents, 20, time.time())))
+
+    # protects: Rule
     def test_a_busy_asked_or_limited_session_is_not_stale(self):
         self.add("c1-session", name="C: busy")
         self.add("c2-session", name="C: asked")
