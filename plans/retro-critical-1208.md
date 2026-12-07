@@ -19,3 +19,13 @@ session «M: Загублений Manager після переїзду»: only re
 
 Each of the 4 items is fixed (approver approve, replay covers) or recorded as not fixable with the reason;
 the task file lists each item with its outcome.
+
+## Outcome
+
+- The "4 new" critical lines are one finding (token spend of M: Відгуки в застосунку, a171f30a, 2.3% of the
+  weekly limit), copied into several sets. A rule-reviewer (sonnet) read the 3 transcripts and 15 helpers:
+  one-off big task, no ignored rule; the lost-Manager defect did not cause it (sessions ran one after another).
+  Item `spend-kit/manager-big-context-loop` marked no-fix; critical marks stamped. No rule edit.
+- Open doubt, below threshold: lowering the 0.33 context fill limit (project-lead/SKILL.md:1110) may save
+  15-20%; unchecked, owner's earlier choice.
+- Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
