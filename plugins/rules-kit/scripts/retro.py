@@ -99,7 +99,7 @@ DATE, default yesterday; the newest first; «Retro:» and «Docs:» sessions lef
 and writes their packets (`scripts/packets.py`) to `<retro folder>/packets/` (older than SEEN_DAYS days deleted), at
 most `--limit` (PACKETS_MAX) packets that are no re-ask: a packet whose part has the sign `owner correction` (the
 owner re-asked: strong words, a bare «?», «що?» or «ще раз», or a repeated question, `packets.reask`) is always written
-and never counted by the limit; the first owner message of an `M:` / `Discuss:` session is the task and stays skipped;
+and never counted by the limit; the first owner message of an `M:` / `Discuss:` / `Interaction:` session is the task and stays skipped;
 it prints one line per packet `<path> | <session> | <part> lines <a>-<b> | signs: ... | sets: ...` and then the parts
 counted by kind.
 
@@ -279,7 +279,7 @@ of its type; thresholds below):
 - `talk <check>` (not for a subagent's file; `scripts/talk.py`): the replies to the owner that break a talk rule, one
   line per check and window, detail `<set>: <file>:<line> (<section>): x<N>; L<reply line>: <excerpt>`;
 - `owner correction` (not for a subagent's file): the owner's messages that are a re-ask (`packets.reask`, the same
-  check as the sign of `parts`; the first owner message of an `M:` or `Discuss:` session is its brief and left out;
+  check as the sign of `parts`; the first owner message of an `M:`, `Discuss:` or `Interaction:` session is its brief and left out;
   messages older than the previous scan are compared with, not counted), one line per window, detail `x<N>; L<line>:
   <his words>; ...` (the first QUOTES_MAX, each cut to QUOTE_CHARS, `|` made `/`). Recorded only, never fixed. A
   model's find in his messages comes as the same kind from `message-finds` (see "Messages");
@@ -375,7 +375,7 @@ reads every owner message and every message between sessions; this script only l
 out, the old titles too) changed since `message_since` (the last reviewed `messages`, `messages_at`, else
 `last_review`, else DUE_DAYS days back): a transcript in `messages_cursor` (`{path: line count}`) from the line after
 its count, another one from the lines dated since that time (a line with no time is read). It collects each owner
-message (`parts.prompt_kind` "owner"; the first one of an `M:` or `Discuss:` session is its brief, left out) with the
+message (`parts.prompt_kind` "owner"; the first one of an `M:`, `Discuss:` or `Interaction:` session is its brief, left out) with the
 session's last text since his previous message (`reply before`, cut to REPLY_CHARS), and each SendMessage call to a
 named session (`to` no bare hex subagent id and no `uds:` pipe; a `message` that is no text is left out) with whether
 it failed (an error result or `"success": false`), and each letter sent by a Bash or PowerShell `mail send` call (its
@@ -1238,7 +1238,7 @@ def merge(a, b):
 def corrections(result, skip_first):
     """The owner messages of a window that are a re-ask (`packets.reask`, the same check as the sign `owner
     correction` of `parts`), `(line, text)` each. `skip_first`: the first owner message of the file is another
-    session's brief (an `M:` or `Discuss:` session). Messages a resumed session copied (older than the last scan) are
+    session's brief (an `M:`, `Discuss:` or `Interaction:` session). Messages a resumed session copied (older than the last scan) are
     compared with, never counted."""
     owner = result.get("owner", [])
     first = owner[0][0] if owner and result.get("at_start") else None
@@ -2511,7 +2511,7 @@ def send_failed(block):
 def message_items(entries, title):
     """`(owner, sends)` of one main transcript: each owner message `{"line", "time", "text", "before"}` (`before`: the
     session's last text since his previous message, '' for none) and each named send `{"line", "time", "to", "text",
-    "failed", "wait"}` (`wait`: a `mail send` letter's stated wait, None for a SendMessage). The first owner message of an `M:` or `Discuss:` session is another session's brief: left out."""
+    "failed", "wait"}` (`wait`: a `mail send` letter's stated wait, None for a SendMessage). The first owner message of an `M:`, `Discuss:` or `Interaction:` session is another session's brief: left out."""
     owner, sends = [], []
     reply = ""
     brief = title.strip().startswith(talk.STARTED_BY_SESSION)

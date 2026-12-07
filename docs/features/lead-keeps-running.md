@@ -10,7 +10,7 @@ rules: [Hand work to the project lead](hand-work-to-the-project-lead.md).
 ## Rules
 ### The Lead wakes only when needed
 The Lead wakes only on a task session's report, your message, or a message from the watcher when a session
-ends, writes the line "Роботу завершено", stops on the usage limit, waits 20 minutes or passes a third of its
+ends, writes the line "Роботу завершено", stops on the usage limit, waits 20 minutes (a «Discuss:» or «Interaction:» session 40) or passes a third of its
 context, or when a plugin update or the Lead's own move waits for a safe point to restart the Lead; the Lead keeps no watcher of its own. A
 Lead silent 50 minutes, also while a task session works, gets one кастомний компакт when its conversation grew since its
 last one; otherwise it is left alone, since a small context costs little to read again.

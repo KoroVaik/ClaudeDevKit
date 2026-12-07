@@ -1,6 +1,6 @@
 {
   "name": "pc-kit",
-  "version": "0.1.57",
+  "version": "0.1.58",
   "description": "The PC's machinery: starts the project leads at logon, the Watcher that brings back a dead lead or server and delivers messages, and the Pult session - the emergency entry from the phone when a Lead is down",
   "author": {
     "name": "KoroVaik"

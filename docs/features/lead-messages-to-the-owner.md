@@ -118,14 +118,17 @@ event lines that need nothing. A push is one line under 200 characters: the proj
 first; it is skipped while you look at the screen.
 
 A reminder push is the one time-based push. A session that has waited on you 20 minutes (a question from
-it in the Lead's queue, a taken-over session of yours that shows `чекає на тебе`, or a «Discuss:» session)
-gets one, before its cache runs out and the next answer costs its whole context again ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
+it in the Lead's queue, or a taken-over session of yours that shows `чекає на тебе`), or a «Discuss:» or
+«Interaction:» session that has waited 40 minutes, gets one, before its cache runs out and the next answer costs its whole context again ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
 Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». One push per
 wait, also across restarts; a new wait may push again. A Manager that waits on the Lead pushes nothing, and sessions
-outside the Lead's registry are not covered.
+outside the Lead's registry are not covered. A «Discuss:» or «Interaction:» session first pushes you itself
+after 5 minutes of your silence; the Lead's push at 40 minutes is the backup for a session push that did not come.
+Why: owner, 2026-12-07 («Discuss: Тести з тобою поза чатом Lead»): «в ідеалі отримать пуш від самой сесії, а якщо не
+прийшов, то по ім лід точно пришле».
 
 ### A push test asks you twice at most
-When a check needs a push on your phone, the Lead writes one line: «Тест пушу: напиши + і одразу закрий застосунок.
+When a check needs a push on your phone, the Lead (or, for a longer test, an «Interaction:» session) writes one line: «Тест пушу: напиши + і одразу закрий застосунок.
 Через 5 секунд прийде пуш «Тест N · HH:MM».». Your «+» there means "ready". Five seconds later one push comes,
 its text starting with «Тест», and the Lead asks once: «Пуш «Тест N» надіслано. Прийшов? + або -». Nothing else stops
 during a test. With no answer in 10 minutes nobody asks about that push again; if the check is still needed, it
@@ -136,7 +139,7 @@ came while he was writing; «ти спамиш якусь фігню пості�
 
 Known limits:
 - The reader check covers only the Lead's questions, its own and those it relays from sessions, each once when first written in full; sessions that talk with you directly are not checked, and developer words (a branch name like «main») count as unclear, which fits a non-developer reader.
-- The reminder push always says "20 хв ... ~40 хв", even for a longer wait found after a Lead restart, and a wait whose question is not yet in your queue when the watcher's message arrives gets no reminder.
+- The reminder push names the session's threshold (20 or 40 minutes), even for a longer wait found after a Lead restart, and a wait whose question is not yet in your queue when the watcher's message arrives gets no reminder.
 - Your global rules keep five lines that Lead messages override (no headings or bold labels, deferring a result mid-discussion, no relay of a started session, every question written out, the closing next-step question); they still guard ordinary sessions, so a one-line exception names the Lead's format, and those rules change only through `rules-kit:edit-rules` outside this repo.
 
 Why the reader check: owner, 2026-11-22: the rule «every question in your words» alone did not stop «USD-еквівалент за цінами
@@ -157,7 +160,7 @@ message of only such lines has no closing question.
 - The last working session finishes and the next task is not a defect that is not large or a small follow-up of an agreed feature: the Lead's message adds 2-4 sentences on the project's state and queues one proposal of the next task, which shows in the window in its turn; while a session still works, it has neither.
 - The last working session finishes and the next task is a defect that is not large or a small follow-up of an agreed feature: the Lead starts it with no question; the message lists it as `працює` and has no state block.
 - A task session crashes: you get it at once, also as a push to your phone.
-- A session waits on your answer for 20 minutes: you get one reminder push for that wait; a session waiting on the Lead pushes nothing.
+- A session waits on your answer for 20 minutes (a «Discuss:» or «Interaction:» session: itself after 5, the Lead after 40): you get one reminder push for that wait; a session waiting on the Lead pushes nothing.
 - A second question arrives while one already waits on you: no second push until you write.
 - A check needs a push on your phone: you get one ready line, one push starting «Тест» and one «Прийшов? + або -»; with no answer in 10 minutes nobody asks about it again.
 - You answer a session's question inside that session: the Lead never asks you the same thing in its own chat.

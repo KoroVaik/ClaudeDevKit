@@ -7,7 +7,7 @@ started in its transcript with no finish notice yet. A plain timer (a lone `slee
 outside wait and does not count. Why: retro, 2026-12-04 (`docs/tech/hooks.md`, "Message form"): Managers sent `ЧЕКАЮ` while
 waiting on their own runs, though dev-kit:manager and messages.md say not to.
 
-A message of a mailbox kind (ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ; ПИТАННЯ and ЗАСТРЯГ unless the text starts
+A message of a mailbox kind (ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ, ДО ВІДОМА; ПИТАННЯ and ЗАСТРЯГ unless the text starts
 `<KIND> терміново - `) to a receiver the watcher can wake (`mailbox.wakeable`, in the state folder of the call's
 `cwd`) is refused with the mailbox send command. Any error in that lookup lets the message through. Why: owner,
 2026-12-04 (`docs/features/session-mailbox.md`, "Every session has a mailbox").
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from message_kinds import (ACKS, FALLBACK_KINDS, KIND_ROW, MESSAGES, SHELLS, SUBAGENT_ID, TIMER,  # noqa: E402,F401
+from message_kinds import (ACKS, FALLBACK_KINDS, KIND_ROW, MAILBOX_KINDS, MESSAGES, SHELLS, SUBAGENT_ID, TIMER,  # noqa: E402,F401
                            checked, kinds, mailbox_kind, own_run_problem, own_runs, problem)
 
 MAILBOX_HINT = ('Цей лист іде через скриньку: dev-kit-sessions mail send --to "{to}" --text-file <file>'
@@ -42,7 +42,7 @@ def mailbox_problem(message, to, cwd):
             return None
     except Exception:  # never block a message on an error of the lookup
         return None
-    wait = '' if kind in ('ГОТОВО', 'ЧЕКАЮ', 'ПРОДОВЖУЮ') else ' --wait <хв> --why "<чому>"'
+    wait = '' if kind in MAILBOX_KINDS else ' --wait <хв> --why "<чому>"'
     return MAILBOX_HINT.format(to=to.strip(), wait=wait)
 
 

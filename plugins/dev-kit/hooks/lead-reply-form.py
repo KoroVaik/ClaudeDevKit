@@ -25,7 +25,7 @@ TITLES = ("Відкриті питання", "Статуси сесій", "Ст�
 PROSE_TITLES = ("Стан проєкту",)  # blocks whose body is sentences, not a list
 ONE_LINERS = (
     "Зараз нічого не працює і нічого не чекає на тебе.",  # forced output with nothing running
-    *(f"Відкрий сесію «{prefix}" for prefix in session_titles.DISCUSS_PREFIXES),  # the one line after starting a discussion
+    *(f"Відкрий сесію «{prefix}" for prefix in session_titles.TALK_PREFIXES),  # the one line after starting a discussion or an interaction
     "Тест пушу:",  # push test readiness step
     "Пуш «Тест",  # push test result question
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ",  # restart lines

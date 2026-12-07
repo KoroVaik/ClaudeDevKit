@@ -52,8 +52,10 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
 - It sends a message only to its own Lead (this limits messages to sessions, not to its own subagents). Another session
   only when its first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a line «May message: <sessions>», or
   when the owner asks for it in its chat (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"). A
-  Manager so allowed to message a review session of its screen follows that session's `ВКАЗІВКА` as the Lead's and
-  replies to it with a `ВІДПОВІДЬ` (`dev-kit:project-lead`, "Build a designed screen").
+  Manager so allowed to message a review session of its screen, or an «Interaction:» session that runs a test or hand
+  steps with the owner, follows that session's steps (`ВКАЗІВКА`) as the Lead's and replies to it with a `ВІДПОВІДЬ`
+  (`dev-kit:project-lead`, "Build a designed screen", "Start an «Interaction:» session"); while an «Interaction:» test
+  runs, it sends the Lead no `ГОТОВО`.
 - Every message to the Lead starts with its kind word (`ГОТОВО`, `ПИТАННЯ`, `ЗАСТРЯГ`, `ЧЕКАЮ`, `ПРОДОВЖУЮ`,
   `ВІДПОВІДЬ`, `ВЛАСНИК ВІДПОВІВ`), as `${CLAUDE_PLUGIN_ROOT}/messages.md` sets.
 - A wait of more than 1 minute on something other than the Lead or the owner (low memory, a retry timer, a
@@ -80,7 +82,9 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   Why: owner, 2026-11-23 (`docs/features/lead-keeps-running.md` of the plugin repo): a warning before the restart
   misses the silent restart and costs every session a turn.
 - A session named «Discuss: ...» is the exception: it talks with the owner directly and builds
-  no product code; how it works and ends is in `dev-kit:project-lead`, "Start a «Discuss:» session".
+  no product code; how it works and ends is in `dev-kit:project-lead`, "Start a «Discuss:» session". A session named
+  «Interaction: ...» is one too: it runs tests and hand steps with the owner (`dev-kit:project-lead`, "Start an
+  «Interaction:» session").
 - A background session named «Retro: <project>» is started and closed by its Lead (`rules-kit start`), and follows
   `rules-kit:retro`; it never talks with the owner and sends its Lead only one `ГОТОВО` (never a `ПИТАННЯ`), plus a
   message the owner asks for (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask").

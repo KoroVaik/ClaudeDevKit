@@ -7,6 +7,7 @@ these constants in its own `scripts/session_titles.py` (no plugin imports anothe
 LEAD = "L:"  # the project lead, `L: <project>`
 MANAGER = "M:"  # a task session, `M: <task>`
 DISCUSS = "Discuss:"  # a discussion session, `Discuss: <topic>`
+INTERACTION = "Interaction:"  # a session the owner works through with the agent (a test, a walk-through), `Interaction: <what>`
 RETRO = "Retro:"  # the background retro session, `Retro: <project folder>`
 DOCS = "Docs:"  # the weekly docs session, `Docs: <project folder>`
 
@@ -19,5 +20,7 @@ LEGACY_DOCS = "Документація:"
 LEAD_PREFIXES = (LEAD, LEGACY_LEAD)
 MANAGER_PREFIXES = (MANAGER, LEGACY_MANAGER)
 DISCUSS_PREFIXES = (DISCUSS, LEGACY_DISCUSS)
+INTERACTION_PREFIXES = (INTERACTION,)
+TALK_PREFIXES = DISCUSS_PREFIXES + INTERACTION_PREFIXES  # sessions where the owner talks; their waits are longer
 RETRO_PREFIXES = (RETRO, LEGACY_RETRO)
 DOCS_PREFIXES = (DOCS, LEGACY_DOCS)

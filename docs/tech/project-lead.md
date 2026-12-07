@@ -18,7 +18,7 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
   feature, section "The Lead wakes only when needed".
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
   live, it exits when one ends, writes the line "Роботу завершено", stops on the usage limit, or has waited
-  `--stale-minutes` (20) since its last reply.
+  `--stale-minutes` (20; 40 for a «Discuss:» or «Interaction:» session) since its last reply.
 - `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear`
   keeps the lead's handoff marker that the watcher acts on (`request` is the watcher's ask that reaches the lead
   as `handoff requested: <file>`). `restart request --version V --clean` asks for a move to a clean context (a release marked
@@ -51,7 +51,7 @@ its Lead lands in the folder the watcher reads for that Lead's project.
   moves to `mail/<id>/done/`; done letters older than 14 days are deleted by any `mail` call.
 - `mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason>] [--self <id>]`.
   Sender: `--self` or env CLAUDE_CODE_SESSION_ID, name from `agents_list`. The kind check is shared with the hook
-  `message-form.py` (`message_kinds.py`). Mailbox kinds: ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ (no wait), ПИТАННЯ and ЗАСТРЯГ
+  `message-form.py` (`message_kinds.py`). Mailbox kinds: ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ (no wait), ПИТАННЯ and ЗАСТРЯГ
   (`--wait` and `--why` required). Exit 0 with the echo `mail sent | to=<name> | id=<letter id> | kind=<KIND> |
   wait=<min or ->` then a line per text line (the readers parse it); exit 2 bad form or receiver not live; exit 3
   «send this with SendMessage: <why>» for a direct kind (ВЛАСНИК ВІДПОВІВ, ДОРУЧЕННЯ, ЗАКРИТО, ВІДПОВІДЬ, ВКАЗІВКА), a

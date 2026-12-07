@@ -1,6 +1,7 @@
 # Talk: tests and hand steps with the owner outside the Lead's chat
 
-Status: talk started 2026-12-06 («Discuss: Тести з тобою поза чатом Lead»); owner approved the short plan 2026-12-07 («Так»). Build from «Owner's approval».
+Status: talk started 2026-12-06 («Discuss: Тести з тобою поза чатом Lead»); owner approved the short plan 2026-12-07 («Так»). Built 2026-12-07 (dev-kit 0.1.197, rules-kit 0.1.17, spend-kit 0.1.16, pc-kit 0.1.58): «Interaction:» kind, 40-minute watcher reminder for talk sessions, 5-minute self-push, mailbox kind `ДО ВІДОМА`. Open: the owner's global CLAUDE.md model exception (asked the Lead).
+Spend: ~0.4% of the weekly limit, estimate; API: 0 USD.
 
 Owner's words (2026-12-06, passed by L: Zhratva): «скажи дев кіт ліду, щоб пофіксив те що ти зараз засмічуєш чат ліда зі мною спілкуючись про задачим замість того щоб попередньо відкрити обговорення або ще якусь сесію де ми б спілкувались і тестили».
 Context from L: Zhratva: it ran with the owner, in its own chat, a step-by-step phone check for «M: Старт пілоту» (a sign-in link, «+/-» steps), a hand step in Render and a talk about a push, as `dev-kit:project-lead` «Push test with the owner» and hand steps through the Lead say. The owner wants such work with him (phone tests, hand steps of a task) in a separate session the Lead opens in advance, not in the Lead's chat.

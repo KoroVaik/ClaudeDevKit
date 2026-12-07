@@ -36,7 +36,7 @@ MAX_SENTENCES = 5
 MAX_ITEMS = 5
 MAX_ITEM_WORDS = 15
 QUESTION_WORDS_MAX = 25
-STARTED_BY_SESSION = session_titles.MANAGER_PREFIXES + session_titles.DISCUSS_PREFIXES
+STARTED_BY_SESSION = session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES
 EXCERPT_CHARS = 80
 PROBES = {  # check -> (words of the rule line, the section of the fallback)
     "dash": ("em dash", "No em dash"),

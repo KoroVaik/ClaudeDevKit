@@ -92,5 +92,6 @@
   "0.1.193": {"kind": "routine", "date": "2026-12-06", "reason": "new-feature asks one question per reply, a batch only for linked questions"},
   "0.1.194": {"kind": "routine", "date": "2026-12-06", "clean": true, "reason": "a Lead's no-change line with one open question is the one-dot line alone, with no closing question"},
   "0.1.195": {"kind": "routine", "date": "2026-12-07", "reason": "the word-cap hook also caps a whole reply: at most 5 list items and 5 sentences outside lists"},
-  "0.1.196": {"kind": "routine", "date": "2026-12-07", "clean": true, "reason": "brainstorm is a talk mode in any session; BACKLOG.md becomes IDEAS.md, a new BACKLOG.md queues agreed tasks and defects ordered by «Поточна ціль»"}
+  "0.1.196": {"kind": "routine", "date": "2026-12-07", "clean": true, "reason": "brainstorm is a talk mode in any session; BACKLOG.md becomes IDEAS.md, a new BACKLOG.md queues agreed tasks and defects ordered by «Поточна ціль»"},
+  "0.1.197": {"kind": "routine", "date": "2026-12-07", "clean": true, "reason": "new session kind «Interaction:» for long tests and hand steps with the owner; talk sessions push themselves after 5 min, the Lead after 40; mailbox kind ДО ВІДОМА"}
 }

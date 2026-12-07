@@ -10,13 +10,13 @@ MESSAGES = Path(__file__).resolve().parents[1] / 'messages.md'
 
 # Used only when messages.md cannot be read or holds no kind table.
 FALLBACK_KINDS = ('ГОТОВО', 'ЗАКРИТО', 'ПИТАННЯ', 'ЗАСТРЯГ', 'ЧЕКАЮ', 'ПРОДОВЖУЮ', 'ВЛАСНИК ВІДПОВІВ', 'ДОРУЧЕННЯ',
-                  'ВІДПОВІДЬ', 'ВКАЗІВКА')
+                  'ВІДПОВІДЬ', 'ВКАЗІВКА', 'ДО ВІДОМА')
 
 # The bare acks the hook refuses (docs/tech/hooks.md, "Message form"); case and closing punctuation ignored.
 ACKS = ('ок', 'ok', 'прийняв', 'прийнято', 'зрозумів', 'дякую', '+')
 
 # Kinds that always go through the mailbox (no wait), and kinds that go there with the sender's wait and reason.
-MAILBOX_KINDS = ('ГОТОВО', 'ЧЕКАЮ', 'ПРОДОВЖУЮ')
+MAILBOX_KINDS = ('ГОТОВО', 'ЧЕКАЮ', 'ПРОДОВЖУЮ', 'ДО ВІДОМА')  # ДО ВІДОМА: a letter that needs no answer
 WAIT_KINDS = ('ПИТАННЯ', 'ЗАСТРЯГ')
 URGENT = ' терміново - '  # `<KIND> терміново - ...`: a wait kind that cannot wait at all goes direct
 
@@ -37,7 +37,8 @@ def kinds(text=None):
         except OSError:
             text = ''
     found = [k.strip() for k in KIND_ROW.findall(text) if k.strip() and k.strip() == k.strip().upper()]
-    return sorted(found or FALLBACK_KINDS, key=len, reverse=True)
+    words = set(found or FALLBACK_KINDS) | set(MAILBOX_KINDS)  # a mailbox kind is a kind even before the table lists it
+    return sorted(words, key=len, reverse=True)
 
 
 def checked(to):

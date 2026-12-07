@@ -17,7 +17,7 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 ### Every session has a mailbox
 - Every session has its own mailbox, kept by dev-kit; a sender puts a letter into it through one send command,
   never by writing the file itself. PC Service stays the phone entry point; the watcher only runs the delivery step.
-- Reports and progress («ГОТОВО», «ЧЕКАЮ», «ПРОДОВЖУЮ») always go to the mailbox. A question or a «stuck» letter
+- Reports and progress («ГОТОВО», «ДО ВІДОМА», «ЧЕКАЮ», «ПРОДОВЖУЮ») always go to the mailbox. A question or a «stuck» letter
   says how many minutes the sender can wait, with a short reason.
 - Letters that carry the owner's own words or yes, a letter that cannot wait at all, and a letter to a session
   the watcher cannot wake go straight, as now. Why: owner, 2026-12-04, «Так» to «Твої відповіді й листи до сесій,
