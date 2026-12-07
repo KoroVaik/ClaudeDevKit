@@ -142,9 +142,3 @@ session no longer hangs in the phone's session list. Why: owner, 2026-12-05, on 
 - `plugins/pc-kit/scripts/send-to-lead.ps1`
 - `plugins/pc-kit/scripts/send-lib.ps1`
 - `tools/tests/test_watch_servers_handoff.py`
-
-## Open
-- [ ] Check live that archiving a real retired task session removes it from the phone list (only the read was tried).
-- [ ] Check a real relay from PC Service to a Lead (`ДОРУЧЕННЯ`), not tested live.
-- [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
-  live).

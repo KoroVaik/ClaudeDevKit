@@ -115,8 +115,3 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - `plugins/spend-kit/scripts/limit_notices.py`
 - `tools/tests/test_limit_notices.py`
 - `tools/tests/test_watch_servers_wake.py`
-
-## Open
-- [ ] Check a real PC reboot: the watcher brings the task sessions back (not tested live).
-- [ ] Check a real limit stop: the stopped session goes on by itself after the reset (not tested live).
-- [ ] The owner's one look at the session list of the Claude desktop app: the Lead names (`L: <project>`).

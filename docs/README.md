@@ -14,4 +14,4 @@
   [Repo checks](tech/repo-checks.md), [API spend](tech/api-spend.md), [Store of records](tech/record-store.md)
 - Findings: [Plugins similar to dev-kit](findings/similar-plugins.md), [Token units and the weekly limit](findings/token-weights-and-weekly-limit.md),
   [Idle wakes of PC Service and the leads](findings/idle-wake-cost.md)
-- Status: [PROGRESS.md](../PROGRESS.md); ideas: [BACKLOG.md](../BACKLOG.md); work in flight: [plans](../plans/)
+- Status: [PROGRESS.md](../PROGRESS.md); agreed tasks and defects: [BACKLOG.md](../BACKLOG.md); ideas: [IDEAS.md](../IDEAS.md); work in flight: [plans](../plans/)

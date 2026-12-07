@@ -88,6 +88,3 @@ the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that 
 - Sending to the leads: `plugins/pc-kit/scripts/watch-servers.ps1` (`Invoke-LimitNotices`; to a lead not live then: `Invoke-LimitCatchUp`).
 - What a lead does: `plugins/dev-kit/skills/project-lead/SKILL.md`, "Wake-up", the `ЛІМІТ:` lines.
 - The missed stop: `plugins/dev-kit/scripts/sessions.py` (`usage_limit`).
-
-## Open
-None.

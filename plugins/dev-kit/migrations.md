@@ -45,3 +45,11 @@ owner's yes; a choice that differs per project goes in `Owner choice`.
 - How: Check whether a push to main puts the work on prod in this project (a deploy workflow on push to main, a host that builds from main, or the project's own docs saying so). Write the row `| main deploys | yes |` or `| main deploys | no |` in the profile's `## project-lead` table, then record the level. The project's CLAUDE.md rules for editing rule text apply, and rule text is edited through `rules-kit:edit-rules`.
 - Owner choice: none
 - Done when: the profile's `## project-lead` table has the `main deploys` row.
+
+## 6. Ideas, one backlog queue and the current goal
+
+- Added: dev-kit 0.1.195
+- What: the docs standard (`dev-kit:documentation`, "Kinds of content") splits raw ideas from agreed work: `BACKLOG.md` (ideas not agreed) becomes `IDEAS.md`; a new `BACKLOG.md` is the one ordered queue of agreed tasks and defects, and feature, tech, epic and standard files lose their "Open" sections; `docs/product.md` gets a line `Поточна ціль:` the Lead orders the queue by. `dev-kit-check-docs` reports an "Open" section left in a doc as a warning.
+- How: `git mv BACKLOG.md IDEAS.md` when the project has one (update its title and header text to say it holds ideas the owner has not agreed). Create `BACKLOG.md` with a `# Backlog` title, one line saying it is the ordered queue of agreed tasks and defects, and every unchecked item of every "## Open" section in `docs/epics`, `docs/features`, `docs/standards` and `docs/tech`, keeping each item's text and adding a link to the file it came from; then delete those sections. Keep the items in the order found: the Lead orders the queue afterwards. Add the line `Поточна ціль:` (empty value) right under the title of `docs/product.md`. Replace links and mentions of the old `BACKLOG.md` as the idea list (the docs index, `PROGRESS.md`, `CLAUDE.md`) with `IDEAS.md`. Then `dev-kit-check-docs` must report no error, and record the level. The project's CLAUDE.md rules for editing rule text apply, and rule text is edited through `rules-kit:edit-rules`.
+- Owner choice: none (the Lead asks the owner for the goal afterwards, `dev-kit:project-lead`, "Backlog order and the current goal").
+- Done when: no doc under `docs/` has an "## Open" section, `IDEAS.md` holds the former ideas, and `docs/product.md` has the `Поточна ціль:` line.

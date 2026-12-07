@@ -53,6 +53,3 @@ permission prompts on his phone: «Якого хера воно вилазить
 - `plugins/web-kit/agents/sandbox-builder.md`
 - `plugins/web-kit/agents/shot-taker.md`
 - `tools/tests/test_build_mockups.py`
-
-## Open
-- [ ] Check the built-screen review by replaying the Prishch review prompt (needs a Unity run there; not tested live).

@@ -17,9 +17,10 @@ offer of "When the Lead starts".
 ## When the Lead starts
 
 On start (autorun included) the Lead notes the plugin version (see "Wake-up"), runs `dev-kit-sessions fill`, `dev-kit-sessions fill --self` and `dev-kit-sessions handoff status` (both for "Restart the Lead") and `dev-kit-sessions others` (the same `others` check runs at every later message to the owner; see "Take over a session the owner started"), runs `dev-kit-check-docs --structure` (see
-"Docs structure at start"), reads PROGRESS.md whole and the `##` headings of the project's BACKLOG.md (if it has one; in the plugin repo, also its
-`Verdict:` lines, see "Plugin backlog"). From the next-work
-sections (for example "Next steps", "Top priorities", "In flight") when no session works, the Lead picks the next item (it starts it
+"Docs structure at start"), reads PROGRESS.md whole, the project's BACKLOG.md and the `Поточна ціль:` line of `docs/product.md` (see "Backlog
+order and the current goal"), and the `##` headings of its IDEAS.md (if it has one; in the plugin repo, also its
+`Verdict:` lines, see "Plugin backlog"). From BACKLOG.md and the next-work
+sections (for example "Next steps", "In flight") when no session works, the Lead picks the next item (it starts it
 itself or proposes it: "Message templates", "The project state") and replies with the start status: the message of
 "Message templates" that lists every session and ends with the question window.
 Before the status the Lead runs the check of "Apply dev-kit migrations", so a migration Manager it starts shows
@@ -171,9 +172,10 @@ A window with one item (that item, unnumbered under its sub-section, is the last
 ```
 
 The Lead's own questions include its proposals: start a new Manager, close a task or session, take
-over a session, restart a crashed session, the docs migration offer, new plugin backlog
-entries. They are ordinary queue items. When no session the Lead manages works, the Lead picks the next plan item (the most
-important one, among close ones the one that needs nothing from the owner) and sorts it by kind and size. It starts the Manager
+over a session, restart a crashed session, the docs migration offer, new plugin idea
+entries, a new current goal ("Backlog order and the current goal"). They are ordinary queue items. When no session the Lead
+manages works, the Lead picks the next item: the next step of a plan in flight, else the top item of BACKLOG.md (among close
+ones the one that needs nothing from the owner) and sorts it by kind and size. It starts the Manager
 itself, with no question, when the item is a defect that is not large or a small follow-up of an already agreed feature
 ("Start a Manager" and "Before a task: triage" apply as always; near the weekly limit the `ЛІМІТ` rule of "Wake-up" applies as for any start).
 For any other item it makes at most one «Запустити нову сесію «M: <name>»?» proposal at a time (the docs migration offer is
@@ -188,7 +190,7 @@ sentences in the owner's words, from PROGRESS.md and `plans/`, on what was just 
 project waits on, and what is blocked and by what. The Lead's start proposal (chosen as above) is an
 ordinary queue item: it enters the queue when none is open and shows when its place in the window comes, never
 as a closing line of its own. An item the Lead starts itself is no proposal: its session works, so the message lists it as
-`працює` and has no block. With no plan item left, the block's last sentence says so and no proposal
+`працює` and has no block. With no plan or backlog item left, the block's last sentence says so and no proposal
 is queued. The Lead writes the block in the first message after the last working session stops (the `готово`
 message after a merge included), in the start status of a fresh Lead session and the answer to «що
 працює?», and again only when the state or the proposal changed: never unchanged, so the forced-output
@@ -415,6 +417,22 @@ critical. Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro
 
 Why: the owner decided on 2026-11-15 that he is the CEO: six messages about three sessions in
 minutes were noise, and spend under 1 USD (with 10 USD of credit left) or a decision inside the criteria needs no owner.
+
+## Backlog order and the current goal
+
+BACKLOG.md is the project's one queue of agreed tasks and defects, top = next (`dev-kit:documentation`, "Where things
+go"). The Lead keeps its order itself; the owner never sorts it. Items that lead to the `Поточна ціль:` of
+`docs/product.md` go first, then defects that hurt users, then the rest. The Lead re-sorts when it reads the file (at
+start, after a merge, when a session added items) and when the goal changes, as one of its own edits ("Acceptance and
+merge"). An entry in BACKLOG.md that the owner never agreed (a raw idea, not a defect) moves to IDEAS.md.
+
+When the `Поточна ціль:` line is empty, or the goal is reached (its items are done and the owner can see the result), the
+Lead puts one item of its own in the owner queue: a proposed next goal, worded for a yes («Ставимо ціль «<goal>»?
+(<what changes first>)», with its «Рекомендую» line), read from BACKLOG.md, IDEAS.md and PROGRESS.md. On «так» it writes the
+goal in the line and re-sorts; on «ні» it asks his goal in one open question, once. Only one goal item is open at a time.
+Why: owner, 2026-12-07 («Discuss: Переосмислити брейншторм»): «в проєкті або хоча б на рівні епіка має бути конкретна
+ціль, до якої ми йдемо. І дивлячись на це, лід зможе легко організовувати пріоритетні задачі», «Нехай лід сам перепитує
+про ціль, коли попередня була завершена», «Я ніколи й не лізв в беклог. До цього якось лід сам там все організовував.»
 
 ## Before a task: triage
 
@@ -1078,13 +1096,13 @@ file blocks their tool calls (`plugins/dev-kit/claude-facts.md`, "A running sess
 Why: owner, 2026-12-05 («Так»): the merge of `plugins/pult` into `plugins/pc-kit` blocked every session on the PC.
 A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). If the merge
 refuses because main moved since the Manager pulled it and every new main commit
-(`git log c/<slug>..main --name-only`) changes only PROGRESS.md, BACKLOG.md or files in `plans/` (the Lead's own
+(`git log c/<slug>..main --name-only`) changes only PROGRESS.md, BACKLOG.md, IDEAS.md or files in `plans/` (the Lead's own
 edits), the Lead merges main into the branch itself (`git -C <worktree> merge --no-edit main`) and merges again; on a
 conflict it runs `git -C <worktree> merge --abort` and sends the branch back. Any other move of main: the Lead sends it
 back («ВКАЗІВКА - main moved, pull main») and does not resolve anything itself. Why: owner, 2026-12-05, «Так» to the
 retro's question (item lead-main-moved-ping): a send-back for the Lead's own plan edits only added messages.
 
-The Lead's own edits (PROGRESS.md, BACKLOG.md `Verdict:` lines, a feature's design state) never go into the main
+The Lead's own edits (PROGRESS.md, the order of BACKLOG.md, IDEAS.md `Verdict:` lines, a feature's design state) never go into the main
 checkout directly: the host blocks them (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to
 the main checkout from another worktree"). They are made in a throwaway worktree and merged `--ff-only` as a rule edit
 is; never a Python or shell script around the guard.
@@ -1229,7 +1247,7 @@ repo): a restart per bump cut into talks with the owner several times an hour.
 
 ## Plugin backlog (plugin repo only)
 
-In the plugin repo (ClaudeDevKit) the Lead also handles `BACKLOG.md`: agents in other projects commit plugin
+In the plugin repo (ClaudeDevKit) the Lead also handles `IDEAS.md`: agents in other projects commit plugin
 changes there and send no message (`dev-kit:manager`, "A change to the plugins themselves"); a project's own web-kit
 or unity-kit change lands without an entry and without this Lead (same section, "Exception: a project's own kit
 plugin"). The Lead has no
@@ -1256,10 +1274,10 @@ costs tokens while nothing is new.
 ## Small rule edit
 
 A small rule edit is one place in one skill, agent or doc, with no clash with other rules and no code or
-tests to run. The Lead does it itself, with no new session, whatever its source: a backlog entry, the owner's
+tests to run. The Lead does it itself, with no new session, whatever its source: an IDEAS.md entry, the owner's
 request in the Lead's chat or a process mistake. It edits the project's own rules (`CLAUDE.md`,
 `.claude/`, docs, in the plugin repo the plugins too); in another project a plugin rule still goes to the
-plugin repo's `BACKLOG.md` (`dev-kit:manager`, "A change to the plugins themselves"), except the project's own
+plugin repo's `IDEAS.md` (`dev-kit:manager`, "A change to the plugins themselves"), except the project's own
 web-kit or unity-kit, which the Lead changes and releases itself (same section, "Exception: a project's own kit
 plugin"). This is the Lead's one
 exception to "no task work"; any other rule edit the Lead makes follows `rules-kit:edit-rules` too.
@@ -1267,7 +1285,7 @@ exception to "no task work"; any other rule edit the Lead makes follows `rules-k
 - Up to 3 items at once: one `dev-kit:reviewer`, whose brief carries steps 1-2 of `rules-kit:edit-rules`,
   reviews them together and returns, per item, a recommendation with its reason, the idea in one plain
   line and the exact edit.
-- A backlog entry gets a `Verdict:` line with the recommendation and is removed after the edit (in the
+- An IDEAS.md entry gets a `Verdict:` line with the recommendation and is removed after the edit (in the
   worktree's commit) or on «ні». An owner-chat or process-mistake item has no entry.
 - The Lead asks the owner about the ideas, not the wording: each idea is its own yes/no item in the queue (linked ideas
   make one item), and an idea that only follows the owner's own new decision is not asked. Why: owner, 2026-12-03

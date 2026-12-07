@@ -34,3 +34,29 @@ In chat, files and conversation modes are never mixed in one list (owner, 2026-1
 - Size: medium; the move of "Open" items touches every dev-kit project and the docs check tool that reads them.
 
 Success: the owner approves what brainstorm covers (ideas, mockups, how a feature works) and the path of files from idea to feature.
+
+## Build design (Manager, 2026-12-07)
+
+Spend: ~3% of the weekly limit, estimate; API: 0 USD
+
+Files: «Ідеї» = `IDEAS.md` (today's `BACKLOG.md`, renamed); «Беклог» = `BACKLOG.md` (new: one ordered queue,
+`- [ ] <task>` and `- [ ] Defect: <what>; <where>`, top = next; each item links its feature/tech file when it has one).
+`docs/product.md` gets a line `Поточна ціль: <goal>` (empty allowed).
+
+1. `brainstorm/SKILL.md`: rewritten as a talk mode any session enters (new idea or non-trivial solution; not for a
+   trivial point). Ideas one at a time, mockups via show-idea; owner keeps/kills/twists. A pick is recorded at once:
+   a rule (and approved mockup) in the feature file by `discovery-round`'s recording rules, or a task in BACKLOG.md;
+   kept-not-picked ideas go to IDEAS.md. The "decide nothing" ban removed. discovery-round and new-feature/fix-bug
+   point to it instead of restating.
+2. `documentation/SKILL.md`: kinds table and "Where things go": Idea -> IDEAS.md, Open item -> BACKLOG.md (no "Open"
+   sections in feature/tech/epic/standard files), product overview has «Поточна ціль».
+3. `check_docs.py --open` reads BACKLOG.md items (tasks then defects); an "## Open" section left in a doc is reported
+   as a structure problem (move it to BACKLOG.md). Tests updated.
+4. Lead: orders BACKLOG.md by «Поточна ціль» (goal tasks first), keeps the order itself; when the goal is reached or
+   the line is empty, asks the owner for a new goal (its own queue question). Plugin repo: "Plugin backlog" reads
+   IDEAS.md. A raw idea found in BACKLOG.md is moved to IDEAS.md.
+5. manager, maintain-project-docs, migrate-docs, discovery-round, other skills, CLAUDE.md, README, docs: references
+   renamed (BACKLOG.md as idea list -> IDEAS.md; Open item -> BACKLOG.md item).
+6. Migration entry 6 in `plugins/dev-kit/migrations.md`: rename BACKLOG.md -> IDEAS.md, gather every "Open" section
+   into a new BACKLOG.md (defects first? no: Lead orders), add the «Поточна ціль» line empty. Applied here too.
+7. Bump dev-kit, release mark routine + `"clean": true` (term and file renamed).

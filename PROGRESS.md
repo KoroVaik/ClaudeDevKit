@@ -20,7 +20,7 @@
 - Open 2026-12-05: a phone push came when the Lead started «M: Слова питань у перевірці розмов» (opus/medium, fresh worktree, no `--remote-control`); test sessions 7-10 (haiku, main or fresh worktree) gave none; cause unknown, no screenshot. Owner 2026-12-05: «Не проси. Якщо проблема повториться я дам знать» - do not ask; wait for his report.
 - Open 2026-12-06, from L: Zhratva with the owner's words: the Lead talks tasks over with the owner in its own chat instead of first opening a «Discuss:» or another session to talk and test there («скажи дев кіт ліду, щоб пофіксив те що ти зараз засмічуєш чат ліда зі мною спілкуючись про задачим замість того щоб попередньо відкрити обговорення або ще якусь сесію де ми б спілкувались і тестили»). Next: triage, then a Manager for project-lead «Push test with the owner» and the hand steps.
 
-Open work of the features: `dev-kit-check-docs --open`.
+Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 

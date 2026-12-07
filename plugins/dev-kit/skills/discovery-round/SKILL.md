@@ -18,7 +18,7 @@ project's `CLAUDE.md` sets the language rules. Read the profile section `## disc
 Read `PROGRESS.md` for current state, open questions, and next steps; read the epic and feature files
 in `docs/epics/` and `docs/features/` and the `docs/standards/` files that the answers touch, for the
 accepted rules. Open `docs/product.md` or a plan in `plans/` only for the area the answers touch. Read the
-`BACKLOG.md` entries of that area; a part with an "Owner said:" line is already answered, so do not ask it
+`IDEAS.md` entries of that area; a part with an "Owner said:" line is already answered, so do not ask it
 again. Record it as accepted when the words are an explicit yes, and ask only what is left open.
 
 When the talk is about how an existing mechanism behaves (a script, a hook, a watcher, who starts or
@@ -70,7 +70,9 @@ Record each explicitly accepted product decision as "Accepted product rule" in t
 gives the rule format and how a changed rule is edited). Before recording an open question in
 `PROGRESS.md`, read its feature and the plan it links, as "Open question" there says; close one only
 when the owner's answer resolves it, and do not mark implementation checks complete. Ideas the owner has
-not agreed go to `BACKLOG.md`. Use the existing headings, in the project's documentation language.
+not agreed go to `IDEAS.md`; agreed work not started goes to `BACKLOG.md`. Use the existing headings, in the
+project's documentation language. When a point needs new ideas or a non-trivial solution, the talk switches to
+`dev-kit:brainstorm` until the owner picks one.
 
 ## 4. Reply
 

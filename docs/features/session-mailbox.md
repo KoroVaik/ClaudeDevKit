@@ -60,6 +60,3 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 - `plugins/pc-kit/scripts/watch-servers.ps1`
 - `plugins/rules-kit/scripts/retro.py`, `plugins/rules-kit/agents/message-reader.md`, `plugins/dev-kit/scripts/records/transcripts.py`
 - Tests: `tools/tests/test_mailbox.py`, `test_message_form.py`, `test_lead_reply_form.py`, `test_watch_servers_wake.py`, `test_retro_messages.py`, `test_records_transcripts.py`, `test_sessions.py`
-
-## Open
-- [ ] Check live: a real batch delivered to a Lead by the watcher, and how often the owner's typing is caught as a talk.

@@ -39,7 +39,3 @@ How the hook works: [hooks](../tech/hooks.md).
 - `plugins/dev-kit/hooks/variable-rm.py`
 - `plugins/dev-kit/hooks/hooks.json`
 - `tools/tests/test_variable_rm.py`
-
-## Open
-- [ ] Whether Claude Code's check also holds a non-recursive `rm "$f"` or a PowerShell `Remove-Item -Recurse $x` is not checked; the hook lets both pass
-- [ ] Whether Claude Code's check also holds a non-recursive `rmdir "$d"`, and such rm text only in a heredoc body or a `grep` pattern, is not checked; the hook refuses them, which costs only a rewrite

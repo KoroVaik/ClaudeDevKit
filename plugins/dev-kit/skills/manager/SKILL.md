@@ -146,7 +146,7 @@ A slot nobody fills is told to the owner; do not guess a command for it.
 | Which tests to run for a change, and in which order with the other checks | `dev-kit:test-change` |
 | Writing, changing or checking project docs | `dev-kit:documentation` |
 | Shaping the product idea, answering numbered questions (accepted rules go to the feature, epic or standard) | `dev-kit:discovery-round` |
-| Generating ideas without deciding (ends in `BACKLOG.md` entries) | `dev-kit:brainstorm` |
+| A new idea or a non-trivial solution to find, in any session (ideas one at a time, ends in a recorded pick) | `dev-kit:brainstorm` |
 | Periodic audit of the docs against the `dev-kit:documentation` skill, on the owner's request (the weekly background run starts by itself) | `dev-kit:maintain-project-docs` |
 | Moving an existing project's docs onto the `dev-kit:documentation` standard (a dry run first) | `dev-kit:migrate-docs` |
 | A public showcase repo for a private project: create it or bring it up to date | `dev-kit:showcase` |
@@ -299,23 +299,24 @@ owner's "Chat replies" caps.
 
 The session does only the task the owner is working on. Work that surfaces on the way (a defect, an
 agreed change in another area, an idea) is not started here. It is recorded or proposed as "Where
-things go" in the `dev-kit:documentation` skill says: a defect is recorded without asking; a task
-becomes an Open item only once the owner has agreed it (until then it is proposed in one line); an
-idea the owner has not agreed goes to the project's `BACKLOG.md` (an idea for the plugins goes to the
-plugin repo's, see "A change to the plugins themselves"). When the owner raises new work in the middle of
+things go" in the `dev-kit:documentation` skill says: a defect is recorded in the project's `BACKLOG.md` without asking; a task
+becomes a `BACKLOG.md` item only once the owner has agreed it (until then it is proposed in one line); an
+idea the owner has not agreed goes to the project's `IDEAS.md` (an idea or a request for the plugins goes to the
+plugin repo's `IDEAS.md`, see "A change to the plugins themselves"). When the owner raises new work in the middle of
 a task, first ask one yes/no: do it now, or record it for later (in a session the project lead
 started, the question goes to the Lead, which also takes an independent part as a new task). Offer a session
 only after "now". Its subagent reports would otherwise fill this session and bury the owner's task. Example: while
 going through open questions the owner decides to remove a tool feature; that is an agreed task, so
-it becomes an Open item, and the questions go on.
+it becomes a `BACKLOG.md` item, and the questions go on.
 
 ## A change to the plugins themselves
 
 An agent working outside the plugin repo never edits the plugins (`dev-kit`, `web-kit`, `unity-kit`, `pc-kit`:
 skills, agents, hooks, scripts) directly, not even to fix a process mistake or a plugin defect (one exception: the
 project's own kit, below). It adds
-an entry to the plugin repo's own `BACKLOG.md` (not the project's), at
-`C:/Users/korov/MyRepositories/ClaudeDevKit/BACKLOG.md`. A session working in that repo decides and
+an entry to the plugin repo's own `IDEAS.md` (not the project's), at
+`C:/Users/korov/MyRepositories/ClaudeDevKit/IDEAS.md`; the plugin repo's `BACKLOG.md` holds only work its owner
+already agreed. A session working in that repo decides and
 builds the entry, only after the owner's yes. A project's own files (`CLAUDE.md`, `.claude/`) are edited
 in the project as before, through `rules-kit:edit-rules`. The agent still fixes its own work in the current task as before; the entry
 is only for the plugin rule, and the agent tells the owner (in a Lead-started session, tells the Lead) in one line that it added one.
@@ -326,7 +327,7 @@ Entry format, appended at the end of the file, 2-4 lines under a `##` title:
 - `Why:` the concrete case that showed the need (project, date, what went wrong).
 - `Cheapest test:` the smallest check that shows the change works.
 
-Commit only that file (`git add BACKLOG.md`; the repo may hold other uncommitted work) and do not push.
+Commit only that file (`git add IDEAS.md`; the repo may hold other uncommitted work) and do not push.
 Send no message to `L: ClaudeDevKit`: it finds entries with no `Verdict:` line itself
 and names them to the owner (`dev-kit:project-lead`, "Plugin backlog").
 A git conflict in it is resolved by keeping both entries.
@@ -339,7 +340,7 @@ finds the entries itself, and a session messages only its own Lead (owner, 2026-
 
 Any session (Lead, Manager, «Discuss:») of a project whose `.claude/settings.json` enables `web-kit` or `unity-kit`
 changes and releases that kit itself (`plugins/web-kit` or `plugins/unity-kit` in
-`C:/Users/korov/MyRepositories/ClaudeDevKit`), with no `BACKLOG.md` entry and no message to L: ClaudeDevKit. Only
+`C:/Users/korov/MyRepositories/ClaudeDevKit`), with no `IDEAS.md` entry and no message to L: ClaudeDevKit. Only
 the kit the project enables. dev-kit, pc-kit, rules-kit, spend-kit and the repo's shared files
 (`.claude-plugin/marketplace.json`, `tools/`, `docs/` outside the kit's own feature text) stay with the backlog above.
 
@@ -363,7 +364,7 @@ the kit the project enables. dev-kit, pc-kit, rules-kit, spend-kit and the repo'
 
 A kit change that needs a dev-kit change (a slot in `plugins/dev-kit/slots.md`, a dev-kit skill, agent or command it
 relies on, a profile-section doc) lands as above only if the kit part works without it; the dev-kit part is a
-`BACKLOG.md` entry as above. The session's own task rules still hold (a Manager stays within its task and asks its
+`IDEAS.md` entry as above. The session's own task rules still hold (a Manager stays within its task and asks its
 Lead what its rules send there).
 
 Why: owner, 2026-11-26 («Discuss:» on direct kit edits, `docs/features/hand-work-to-the-project-lead.md` of the plugin repo): «в

@@ -66,5 +66,3 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 - `plugins/pc-kit/scripts/watch-servers.ps1`
 - `plugins/pc-kit/scripts/restart-leads.ps1`
 - `tools/tests/test_watch_servers_restart.py`
-
-## Open
