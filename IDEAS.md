@@ -30,10 +30,3 @@ What: every retro decision (a "no, the rule is not to blame" too) becomes a loca
 Why: owner, 2026-11-21: reuse of experience between projects; today each project's retro starts from its own items only.
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
-
-## A Stop hook that checks a reply's length
-
-What: a Stop hook (in dev-kit, for «Discuss:» sessions or for all sessions) that checks a reply's length against the caps of the owner's global CLAUDE.md, section «Chat replies», before the reply is sent, and asks the session to cut it.
-Why: the Zhratva retro of 2026-12-06 («Retro: Zhratva») found a repeatedly ignored rule: replies of «Discuss:» sessions are longer than the caps; a rule alone is ignored.
-Cheapest test: replay a few long «Discuss:» replies from Zhratva transcripts against the hook's check and see whether it flags them.
-Verdict (2026-12-06): complex (a new hook); build in one Manager after the owner's yes, asked in PROGRESS.md "Open questions".

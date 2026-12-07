@@ -11,8 +11,13 @@ after the agent too; the global rules still tell agents to count by hand before 
 ### What is counted
 Only the turn's final reply. A list item has at most 15 words; a question in «Відкриті питання» may add a bracket of
 at most 6 words; a «Рекомендую:» line has at most 12 words after the label. A paragraph has at most 5 sentences, each
-at most 15 words. A name or path is one word. Code blocks, quotes, tables, headings, bold titles and launch lines are
+at most 15 words. The whole reply has at most 5 list items and at most 5 sentences outside a list; with
+`### ` blocks (one per question you asked) these caps count per block, and «Відкриті питання» is not counted in
+them. A name or path is one word. Code blocks, quotes, tables, headings, bold titles and launch lines are
 not counted.
+
+Why of the whole-reply caps: Zhratva retro, 2026-12-06: «Discuss:» replies of 100-160 words passed the check,
+since each line kept its cap.
 
 ### What is not checked
 A Lead's message in its own template form (statuses and the question window), a Lead's turn woken by a session or an
@@ -34,6 +39,7 @@ The line «Count the words of every item and question before sending» stays in 
 - The next reply keeps the caps: no note comes, and a pending note is dropped.
 - A Lead's reply in its template form, or a «Retro:» or «Docs:» session's reply, gets no note.
 - Code blocks, quotes, tables and headings in a reply are not counted.
+- A reply with 6 list items, or 6 sentences outside lists, gets a note; a question batch of any size does not.
 
 ## Built in
 `plugins/dev-kit/hooks/word-caps.py` (a Stop hook that saves the note, and a UserPromptSubmit hook that gives it), tests in `tools/tests/test_word_caps.py`.
