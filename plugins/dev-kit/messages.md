@@ -8,7 +8,7 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
 | Kind | Sent by | When | Receiver does |
 |---|---|---|---|
 | `ГОТОВО` | a Manager; a «Retro:» session (`rules-kit:retro`, its only message but the owner's ask); a «Docs:» session (`dev-kit:maintain-project-docs`); an «Interaction:» session (`dev-kit:project-lead`, "Start an «Interaction:» session") | its task is done and its branch is ready; 3 lines: state, result, what is needed (a «Retro:» one may add `task: <what to build>` lines; an «Interaction:» one gives the test's result after the owner's «так» to «Закриваємо?») | merges ("Acceptance and merge"); starts a Manager per `task:` line, with no owner ask (near the weekly limit: `dev-kit:project-lead`, "Wake-up", the `ЛІМІТ` line) |
-| `ДО ВІДОМА` | an «Interaction:» session to its Lead | an important action it took (a setting changed, a step done by the owner); informational only | reads it; answers nothing and acts on nothing |
+| `ДО ВІДОМА` | an «Interaction:» session to its Lead; a session outside the plugin repo to L: ClaudeDevKit | an important action it took (a setting changed, a step done by the owner); informational only; or a minor stylistic edit it made in the plugin repo (what changed, the branch; `dev-kit:manager`, "Exception: a minor stylistic edit") | an «Interaction:» letter: reads it, answers nothing and acts on nothing; a minor-edit letter: merges the branch and decides itself whether to test or note it |
 | `ЗАКРИТО` | a «Discuss:» session | the owner said «так» to its short plan (or to «Закриваємо обговорення?» when nothing is built) and wrote nothing after it; this is its done report | merges and closes it |
 | `ПИТАННЯ` | a Manager to its own Lead; a Lead or a «Discuss:» session to a Lead | it needs a decision or a consent; it waits for the answer | answers with `ВІДПОВІДЬ`, or puts it in the owner queue |
 | `ЗАСТРЯГ` | a Manager | it cannot go on, and no choice by the Lead would unblock it (a crash of a tool, a queue timeout) | shows it as `чекає на тебе` or `стоїть, сесія впала` with its own question |
@@ -35,7 +35,9 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   `ПИТАННЯ` or `ЗАСТРЯГ` goes there too, with how long the sender can wait and why: `--wait <minutes> --why "<reason>"`;
   one that cannot wait at all starts «<KIND> терміново - » and goes by SendMessage (the retro checks the stated wait). The kinds that carry the owner's words or yes (`ВЛАСНИК ВІДПОВІВ`, `ДОРУЧЕННЯ`, `ЗАКРИТО`, `ВІДПОВІДЬ`,
   `ВКАЗІВКА`) and any message to a session the watcher cannot wake (a session the owner started) go by SendMessage
-  as before; the command refuses them with exit code 3 and says so. The watcher brings a session its letters as one
+  as before; the command refuses them with exit code 3 and says so. A scheduled task session of the desktop app
+  Claude writes to a lead only with `dev-kit-sessions mail send`: SendMessage does not reach background leads from it
+  (owner, 2026-12-07, relayed by the session `Job`: both SendMessage and send_message failed to reach L: ClaudeDevKit). The watcher brings a session its letters as one
   message when the owner is not talking with it, a letter whose wait is short or ran out at once
   (`docs/features/session-mailbox.md` of the plugin repo); a session may read its own mailbox at any time with
   `dev-kit-sessions mail read`. The hook `hooks/message-form.py` refuses a SendMessage of a mailbox kind to a session the

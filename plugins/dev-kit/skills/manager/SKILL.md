@@ -316,8 +316,9 @@ it becomes a `BACKLOG.md` item, and the questions go on.
 ## A change to the plugins themselves
 
 An agent working outside the plugin repo never edits the plugins (`dev-kit`, `web-kit`, `unity-kit`, `pc-kit`:
-skills, agents, hooks, scripts) directly, not even to fix a process mistake or a plugin defect (one exception: the
-project's own kit, below). It adds
+skills, agents, hooks, scripts) or the owner's global rules (`CLAUDE.md` and `docs/` in his local `.claude` folder)
+directly, not even to fix a process mistake or a plugin defect; L: ClaudeDevKit decides such a change. Exceptions: the
+project's own kit (below), a «Retro:» session's fix (`rules-kit:retro`) and a minor stylistic edit (below). It adds
 an entry to the plugin repo's own `IDEAS.md` (not the project's), at
 `C:/Users/korov/MyRepositories/ClaudeDevKit/IDEAS.md`; the plugin repo's `BACKLOG.md` holds only work its owner
 already agreed. A session working in that repo decides and
@@ -338,7 +339,18 @@ A git conflict in it is resolved by keeping both entries.
 
 Why: the owner decided on 2026-11-14 that plugin changes are decided in one place, so a fix made in
 one project's session does not bend the process for all the others. No message, since 2026-11-19: the Lead
-finds the entries itself, and a session messages only its own Lead (owner, 2026-11-21).
+finds the entries itself, and a session messages only its own Lead (owner, 2026-11-21). The global rules too,
+since 2026-12-07 (owner, to a project session): «він має вирішувать питання архітектурного рівня правил, а не ти»
+(he is L: ClaudeDevKit).
+
+### Exception: a minor stylistic edit
+
+A minor stylistic edit the owner asked for in that session (a wording, a title, a rename; no change of what any
+agent does) may be made by the session itself, on its own branch in the plugin repo. It then sends
+`L: ClaudeDevKit` a `ДО ВІДОМА` letter (what changed, the branch); the Lead merges it and decides itself whether to
+test it or only note it. Anything that changes behaviour goes the entry way above. Why: owner, 2026-12-07: «цей момент
+норм. Але також передай що після подібних мінорних правок, стилстичних, потрібно давати про це знати ліду, щоб він
+протестував чи просто був вкурсі (твоє завдання просто дати знати йому а він сам вирішить що робити з цьой інфой)».
 
 ### Exception: a project's own kit plugin
 

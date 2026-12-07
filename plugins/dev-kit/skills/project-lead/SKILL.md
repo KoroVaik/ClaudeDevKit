@@ -1319,6 +1319,8 @@ the new version in the main checkout and restarts every lead, this Lead included
 "Restart for a plugin update"). Why: on 2026-11-16 PC Service got that message but restarted nobody: it acts only when
 someone writes in its chat.
 
+- A `ДО ВІДОМА` letter on a minor stylistic edit from another project's session: the Lead merges its branch as in
+  "Acceptance and merge", decides whether to test it, and asks the owner nothing.
 - Up to 3 new entries, all simple (one place in one skill, agent or doc, no clash with other rules): the Lead
   handles them as a small rule edit ("Small rule edit").
 - An entry whose `Verdict:` line says the owner already said yes in a retro is not reviewed or asked

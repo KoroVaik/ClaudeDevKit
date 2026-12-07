@@ -30,3 +30,9 @@ What: every retro decision (a "no, the rule is not to blame" too) becomes a loca
 Why: owner, 2026-11-21: reuse of experience between projects; today each project's retro starts from its own items only.
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
+
+## Sessions check an owner's off-flow remark for a repeating rule gap
+
+What: when the owner asks, inside a standard flow (a skill run), for something that differs from the flow's default, the session also checks whether the flow's rules would let the same gap happen on the next run and, if so, proposes the rule edit in the same reply. The Lead decides where it lives: the owner's global rules, `docs/process-mistakes.md` or the retro.
+Why: Job, 2026-12-07, session «Щоденний збір вакансій і топ», follow-up flow: the owner said «лінку мені кидай» (give the LinkedIn profile link, not a name to search). The session fixed it on the spot and went on, with no check on whether the flow would repeat the gap, and proposed no rule change until he asked "why did you ignore it"; earlier in the same session a similar correction (show all application documents together) did get a rule proposal, so the behaviour is inconsistent. Owner: «зробив це не задумавшись чи повториться проблема в майбутньому». Evidence: `~/.claude/rules-kit/notes.md`, lines dated 2026-12-07 for Job.
+Cheapest test: replay the Job follow-up case (the «лінку мені кидай» remark) with the change and see that the reply carries a rule-edit proposal.
