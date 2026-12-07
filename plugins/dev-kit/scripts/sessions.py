@@ -205,7 +205,7 @@ is one line (white space folded).
 `unchanged [--self <id>]` prints the Lead's forced-output line with the time of its last real message (the owner's
 local time; unchanged_line.py): «Без змін з HH:MM...», or «Без змін...» when the transcript holds no real message yet.
 The id defaults to env CLAUDE_CODE_SESSION_ID (none: stderr, exit 1); no transcript: «Без змін...». The Lead writes
-that line, or with a question open the same time with one dot and the question line under it (dev-kit:project-lead,
+that line, or with a question open the same time with one dot, with the closing question under it when the window has two items (dev-kit:project-lead,
 "Message templates"). The registry is not read.
 
 `end` also stores the job's Remote Control session id (`bridge`, the `bridgeSessionId` of its newest job state) in the
@@ -247,7 +247,7 @@ example of the owner's question form); trailing recommendation lines (RECOMMENDA
 `Recommend:`, `немає рекомендації`, `no recommendation`, list marks allowed) are skipped first, since a question
 always ends with one; else `quiet`. At most ANSWER_ENTRIES entries are read back from the end. Exit 0.
 
-`mail` is the session mailbox (session_mailbox.py; plans/mailbox.md, "Command contract"): letters live in `mail/<receiver
+`mail` is the session mailbox (session_mailbox.py; docs/tech/project-lead.md, "Mailbox"): letters live in `mail/<receiver
 session id>/` of the project state folder, and every `mail` call first deletes done letters older than 14 days. `send`
 checks the form as the SendMessage hook does (message_kinds.py; exit 2 also for a `--wait`/`--why` missing on ПИТАННЯ or
 ЗАСТРЯГ or given on another kind, a wait under 1 minute, a receiver with no live entry in the session list, a list or

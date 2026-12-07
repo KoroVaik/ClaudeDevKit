@@ -1,5 +1,5 @@
 # The default state folder of the pc-kit scripts (logs, hold file, json state, relay), dot-sourced by them.
-# The plugin was named pult before; its state lived in ~\.claude\pult (plans/pult-names.md, "Build").
+# The plugin was named pult before; its state lived in ~\.claude\pult (docs/epics/run-all-projects-from-the-phone.md).
 
 # ~\.claude\pc-kit, or <UserHome>\.claude\pc-kit for tests. When the old ~\.claude\pult exists and the new folder does
 # not, the old one is renamed to the new name first. A rename that fails (a file still held open by the old watcher)

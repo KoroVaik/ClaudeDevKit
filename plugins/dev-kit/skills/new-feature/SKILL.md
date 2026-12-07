@@ -22,12 +22,15 @@ details), and when the feature file already holds an «Approved design» section
 settle the design with the owner before proposing an implementation (in a session the project lead
 started, with the Lead, see the manager skill):
 
-- Ask at most 3 numbered questions at the end of the reply about what the plan and docs leave open
-  (who does what, edge cases, scope limits). Do not re-ask settled decisions.
+- Ask one question per reply about what the plan and docs leave open (who does what, edge cases,
+  scope limits): the most critical one first, since its answer often settles the next. A batch only
+  when the questions are linked (one answer depends on another), as the owner's global rule «One
+  question per message» says. Do not re-ask settled decisions. Why: owner, 2026-12-03, as in
+  `dev-kit:discovery-round`: «Питай по одном питанню в порядку критичності».
 - An open question about how something looks or is laid out (a block, its order, where an action
   sits, what a value shows) is never asked in text: run the `show-idea` slot, draw 2-3 variants on
-  one temporary board and ask only "which one?". Do it at once, with no yes first; it does not
-  count toward the 3 questions.
+  one temporary board and ask only "which one?". Do it at once, with no yes first; that "which
+  one?" is then the reply's one question.
 - Offer 2-3 approaches in the scratchpad file of step 3, one line each, with a recommendation; show
   each on the same real example (as the owner's global rules say).
 - For a UI change, add to that file the user flow (numbered steps, including empty, error and

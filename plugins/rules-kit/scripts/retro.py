@@ -167,7 +167,7 @@ project; `--project`: only that one) it prints one line per reason (`--json`: a 
   retro still runs (`retro_running`: `retro_started` younger than START_GUARD_HOURS and newer than `last_review`;
   past START_GRACE_MINUTES only while a `Retro: <project>` session is live or the session list is unreadable) and
   no docs session may still run. The Lead then runs `rules-kit start`. RETRO_ENOUGH: see its comment. Two more
-  details come from the messages (owner, 2026-12-04, plans/retro-gaps.md: «100 нових повідомлень або три дні, що
+  details come from the messages (owner, 2026-12-04, docs/features/fix-agent-problems-in-the-retro.md: «100 нових повідомлень або три дні, що
   раніше»), with no REVIEW_HOURS wait: `<N> new messages` when the owner messages plus the sends to named sessions
   (as in "Messages") written since `last_review` reach DUE_MESSAGES, else `3 days since review` when `last_review` is
   DUE_DAYS days old (or missing) and one or more such messages wait. Each `due` counts them incrementally into the
@@ -369,7 +369,7 @@ is also appended, one `problem` line each, to the store's live file, with names 
 spaces>` (problem kind `owner_correction` or `needless_message`, detail the find kind). The lines of spend-kit are not
 written here: its own scan writes them.
 
-Messages (owner, 2026-12-04, plans/retro-gaps.md, «Owner's approval» 1-2: «важливіше нічого не пропустить»): a model
+Messages (owner, 2026-12-04, docs/features/fix-agent-problems-in-the-retro.md: «важливіше нічого не пропустить»): a model
 reads every owner message and every message between sessions; this script only lays them out and records the finds.
 `rules-kit messages` reads the main transcripts of the project (no subagent files; «Retro:» and «Docs:» sessions left
 out, the old titles too) changed since `message_since` (the last reviewed `messages`, `messages_at`, else
@@ -550,7 +550,7 @@ SEND_FINDS = ("bare ack", "repeat", "same question again", "answer in files", "r
               "question without answer", "wrong wait")
 MESSAGES_FOLDER = "messages"  # in the retro folder: the batch folders of `rules-kit messages`
 MESSAGE_PACKETS = "messages"  # in the packets folder: the packets of `message-finds` (never over a `parts` packet)
-OWNER_BATCH = 12  # owner messages per batch file: a reader missed half the corrections at 40 (test 2026-12-04, plans/retro-gaps.md)
+OWNER_BATCH = 12  # owner messages per batch file: a reader missed half the corrections at 40 (test 2026-12-04, docs/tech/project-lead.md)
 SENDS_BATCH = 20  # sends per batch file: shorter items, so more of them
 REPLY_CHARS = 600  # the session's reply before an owner message is cut to this
 MESSAGE_CHARS = 1500  # an owner message or a sent message is cut to this

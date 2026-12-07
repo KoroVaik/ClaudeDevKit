@@ -1,4 +1,4 @@
-"""Live records (plans/logging-db.md, points 4, 9 and 11): the facts no file keeps are appended as one JSON line each to
+"""Live records (docs/tech/record-store.md, "Live records"): the facts no file keeps are appended as one JSON line each to
 `live.jsonl` of the records store. This file tests the Python writers (events.py, sessions.py) and the PowerShell
 writer (plugins/pc-kit/scripts/records-lib.ps1). The watcher's own records are tested in test_watch_servers_wake.py.
 Every case writes to a temp folder: no test touches the real `~/.claude/records`."""

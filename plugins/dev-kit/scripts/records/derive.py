@@ -1,5 +1,5 @@
 """What the store derives from its own rows after an import: the per-model rates and the per-day spend rollup the views
-use, and the new kinds of `problems` (plans/logging-db.md, point 12). Facts only: names and numbers, no texts.
+use, and the new kinds of `problems` (docs/features/ask-one-store-of-records.md, "Every problem in one format"). Facts only: names and numbers, no texts.
 
     fill_rates(conn)                 `model_rates`: what one token of each model id costs (units and list-price USD)
     fill_rollup(conn, since, ...)    `spend_rollup`: messages added up per day, project, session, helper, model, skill

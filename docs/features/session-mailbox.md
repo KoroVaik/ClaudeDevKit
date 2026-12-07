@@ -11,8 +11,8 @@ woken every hour.
 
 ## Rules
 Why: owner, 2026-12-04, «Discuss: Скринька для повідомлень між сесіями»: «Основна проблема виникає в моменти
-найбільшого навантаження ... чат вічно міняється»; the agreed points and their details:
-[plans/mailbox.md](../../plans/mailbox.md), «Owner's approval».
+найбільшого навантаження ... чат вічно міняється»; the commands and their details:
+[Project lead tools](../tech/project-lead.md), «Mailbox».
 
 ### Every session has a mailbox
 - Every session has its own mailbox, kept by dev-kit; a sender puts a letter into it through one send command,
@@ -20,7 +20,8 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 - Reports and progress («ГОТОВО», «ЧЕКАЮ», «ПРОДОВЖУЮ») always go to the mailbox. A question or a «stuck» letter
   says how many minutes the sender can wait, with a short reason.
 - Letters that carry the owner's own words or yes, a letter that cannot wait at all, and a letter to a session
-  the watcher cannot wake go straight, as now.
+  the watcher cannot wake go straight, as now. Why: owner, 2026-12-04, «Так» to «Твої відповіді й листи до сесій,
+  які ти запустив сам, ідуть напряму, без скриньки?».
 - PC Service's own signals to a session wait the same way while the owner talks; a signal that needs action now (a server
   down, a session gone) goes straight.
 
@@ -34,7 +35,7 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 ### What the owner sees
 - After a batch the Lead writes the owner one message with only what needs him; the rest it handles silently.
 - A reply the host forces with nothing new shows the time of the last real change: «Без змін з 14:05...», or
-  «Без змін з 14:05.» with the open question line under it, as before.
+  «Без змін з 14:05.» with one dot when a question is open (with two shown, the closing question line under it, as before).
 - A Lead silent 50 minutes gets one кастомний компакт (its memory cleared, it goes on from its notes; the chat stays
   the same), also while one of its Manager sessions works, and only when its conversation grew since the last one; no
   hourly ping.
@@ -61,4 +62,4 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 - Tests: `tools/tests/test_mailbox.py`, `test_message_form.py`, `test_lead_reply_form.py`, `test_watch_servers_wake.py`, `test_retro_messages.py`, `test_records_transcripts.py`, `test_sessions.py`
 
 ## Open
-- Not checked live yet: a real batch delivered to a Lead by the watcher, and how often the owner's typing is caught as a talk.
+- [ ] Check live: a real batch delivered to a Lead by the watcher, and how often the owner's typing is caught as a talk.

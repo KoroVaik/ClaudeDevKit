@@ -43,3 +43,6 @@ How the hook works: [hooks](../tech/hooks.md).
 - `plugins/pc-kit/hooks/owner-scripts.py`
 - `plugins/pc-kit/hooks/hooks.json`
 - `tools/tests/test_owner_scripts.py`
+
+## Open
+- [ ] A script language writing the file (`python -c "open(...)"`) is not refused, and such a file is not recorded.

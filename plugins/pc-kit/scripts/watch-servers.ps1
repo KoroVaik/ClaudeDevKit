@@ -189,7 +189,7 @@
 #     lead is skipped (the lead reads its flag file at start). The message of a critical, report or question line carries a
 #     mark: after the lead took it (the usual delivery check, or the phone fallback) `retro.py due --project <root> --mark
 #     <reason>` stamps it as announced. Logged: RETRO-DUE <lead> <reason> (<folder>). A failing call is logged once as a WARN.
-#   - Mailbox delivery (plans/mailbox.md, points 3 and 5; docs/features/session-mailbox.md): for each lead checked above
+#   - Mailbox delivery (docs/features/session-mailbox.md; docs/tech/project-lead.md, "Mailbox"): for each lead checked above
 #     (same version gate, same session list file) one `sessions.py --project <Path> mail due` call. Each JSON line
 #     {to, to_id, ids, text} becomes one message (cause mail, kind mail) for the live lead or live registry session
 #     whose session id is to_id (the move ask's targets), with the text as given (not cut per line, no instruction line)
@@ -234,7 +234,7 @@
 #   then the text) to a relay: a live lead (an idle one first, any version, its MODE line for the mode, not one
 #   marked ready), PC Service only when no such lead is live or a lead's send of this item failed or was not taken
 #   within the confirm window (the item keeps that lead as RelayFailed: the next try goes to PC Service, else to another lead); never the session that did not take the
-#   original message (plans/pult-names.md, "Owner's approval", point 1). Logged: WAKE-SENT / WAKE-FAILED phone <id> via <relay>, WAKE-TAKEN phone
+#   original message (plugins/pc-kit/rules/hub.md, "Phone push"). Logged: WAKE-SENT / WAKE-FAILED phone <id> via <relay>, WAKE-TAKEN phone
 #   <id> via <relay> (delivery as above; then the marks run). No relay live: WAKE-FALLBACK-NONE, tried again
 #   after $PhoneRetrySec s. Not taken: sent again after $WakeConfirmSec s, after $WakeMaxTries sends every
 #   $PhoneRetrySec s (a size push too); events are never dropped. A move ask, a mail message or the PC Service note that is
@@ -305,7 +305,7 @@
 #   folder is the session's) gets the event line `move failed: <session name> | <handoff file>` like its other event
 #   lines (Write-MoveFailed), so it starts a fresh session from that handoff; the marker stays and is not tried again for that marker until the watcher restarts (in memory,
 #   key registry id and file). A lead's move needs no change: it answers the move ask with `handoff save --go`.
-# - Live records (plans/logging-db.md, points 4 and 9; records-lib.ps1 Write-Record: one JSON line each, appended to
+# - Live records (docs/tech/record-store.md, "Live records"; records-lib.ps1 Write-Record: one JSON line each, appended to
 #   <records folder>\live.jsonl: env RECORDS_DIR, else ~\.claude\records; nothing in a test run, i.e. with its own
 #   -StateDir or -DevKitStateDir and no RECORDS_DIR): kinds wake_state (a change of wake-state.json: per target, only the
 #   changed keys), wake_pending (a wake message added, merged, dropped or turned into a phone push, with why), agent_state
@@ -434,7 +434,7 @@ $MoveQuietMin = 50
 $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a transcript write this long after that (real work), then 50 idle minutes again
 # A session is asked to move only when its context grew this many tokens over its baseline: the size the first SIZE
 # check saw while the session was idle after its start or last move (wake-state.json MoveBase, by session id; a /clear
-# move gives a new id, so a new baseline). One move per growth, not per idle hour (plans/logging-and-wakes.md, point 1).
+# move gives a new id, so a new baseline). One move per growth, not per idle hour (docs/features/lead-keeps-running.md).
 $MoveGrowTokens = 50000
 $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then dev-kit-sessions handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions handoff refuse{S} --reason "<that reason>".'
 $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive as messages from the server watcher, like this one, so do not arm it again.'

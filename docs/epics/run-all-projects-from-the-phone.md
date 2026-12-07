@@ -13,6 +13,10 @@ work in a project it passes to that project's lead (the Lead's rules: Hand work 
 act only in a session whose cwd is exactly the home folder; everywhere else they print nothing. How to operate it:
 [the plugin README](../../plugins/pc-kit/README.md); the PC Service rules:
 [PC Service rules](../../plugins/pc-kit/rules/hub.md).
+Why: owner, 2026-12-04: «Мені не подобається, що пульт в черговий раз фігурує як якийсь суперменеджер, а не точка
+доступу для телефону», «чому ти його називаєш пультом, якщо це наглядач або watchdog»; the parts were renamed
+(Watcher, plugin `pc-kit`) and the old names cut on 2026-12-05 (owner: «Так»). The session's name: owner,
+2026-12-05: «Не аварійний а типу сервісний», then «Так» to «PC Service».
 
 ## A day with a project lead from the phone
 

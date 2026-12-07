@@ -59,7 +59,7 @@ elif words[0] == "size":
     f = d / "size.txt"
     if f.exists():
         print(f.read_text(encoding="utf-8").strip())
-elif words[0] == "mail":  # the mailbox contract (plans/mailbox.md, "Command contract"): mail-due.txt holds its JSON lines
+elif words[0] == "mail":  # the mailbox contract (docs/tech/project-lead.md, "Mailbox"): mail-due.txt holds its JSON lines
     f, closed = d / "mail-due.txt", d / "mail-done.txt"
     due = [json.loads(x) for x in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []) if x.strip()]
     gone = set(closed.read_text(encoding="utf-8").split()) if closed.exists() else set()
@@ -451,7 +451,7 @@ class WatchServersWakeTest(unittest.TestCase):
 
     # protects: Rule
     def test_idle_lead_with_a_working_task_is_asked_to_move(self):
-        # Owner, 2026-12-04 (plans/mailbox.md, "Owner's approval" point 8): no keep-warm ping any more; a lead whose
+        # Owner, 2026-12-04 (docs/features/session-mailbox.md, "What the owner sees"): no keep-warm ping any more; a lead whose
         # task session works goes the move-ask path like any idle session.
         self.agents(lead="idle", task="busy")
         self.registry_task()
@@ -703,7 +703,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual([True, False, False, True, False], ["--wakes" in c for c in wakes_args],
                          "the SIZE lines every 10 minutes, and at the start of a run")
 
-    # protects: Rule (plans/pult-names.md, "Owner's approval", point 1: PC Service relays only when a lead cannot)
+    # protects: Rule (plugins/pc-kit/rules/hub.md, "Phone push": PC Service relays only when a lead cannot)
     def test_push_goes_to_pult_after_the_lead_send_failed(self):
         (self.bin / "size.txt").write_text(f"{LEAD_SID} | 750000 | 1000000 | claude-opus-4-7\n", encoding="utf-8")
         self.agents(pult=True)
@@ -1053,9 +1053,9 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(["WARN limit notices failed (exit 2): boom"], [line.strip() for line in log if "limit notices failed" in line], log)
         self.assertEqual([], self.wakes())
 
-    # ---- live records (plans/logging-db.md, point 4) ----
+    # ---- live records (docs/tech/record-store.md, "Live records") ----
 
-    # ---- the mailbox (plans/mailbox.md, points 3 and 5) ----
+    # ---- the mailbox (docs/tech/project-lead.md, "Mailbox") ----
 
     def mail_due(self, *batches):
         """What the fake `mail due` prints: one JSON line per (to, to_id, ids, text)."""

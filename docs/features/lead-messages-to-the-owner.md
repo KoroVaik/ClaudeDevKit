@@ -37,25 +37,41 @@ yourself. The Lead writes the block again only when the state changed. While a s
 Why: owner, 2026-11-26: a later Lead message ended with a different
 question and his «так» went to the wrong one («Я написав так на попереднє повідомлення. Тут вже хаос якийсь»); a question
 the Lead showed only in chat was lost when the Lead restarted, so every question is written to the queue first. The
-window of 2 is his own proposal. A found answer: «краще нехай питання відкрите, а в пораді стосовно нього вказано що
+window of 2 is his own proposal; it also answers owner, 2026-11-23, L: Zhratva, to a list of 4: «Щось ти багато написав,
+додай правило що коли більше 3 питань то ти задаєш по 2 питання за раз». It replaced the counts-only form (owner,
+2026-11-22: «Всі питання показуються тіки на початку, а в потоці сесії показується тіки кількість»), and the whole form
+replaced the earlier Status, Task done and owner-item templates (owner, 2026-11-19, discussions «Повідомлення
+керівника» and «Загальні правила і формат керівника»). A found answer: «краще нехай питання відкрите, а в пораді стосовно нього вказано що
 можна закрити по такій то причині», now replaced: owner, 2026-12-02, «якось так багато лишніх слів»; 2026-12-03, «Так
 прибирай після першого показу, бо який сенс його далі спамить»; the mark itself stays: «ті питання які закрились автоматично повинні мати лейбу щоб я не вчитувався в те що
-вже вирішено». Fewer messages: «так краще, бо статуси всерівно втрачаються в потоці спаму ліда». Urgent first: «так, критичні наверх». No question for a defect: owner, 2026-12-03: «Не все ж підряд без питань», «По новом функціоналу питає частіше аніж по дефектам».
+вже вирішено». Fewer messages: «так краще, бо статуси всерівно втрачаються в потоці спаму ліда». Urgent first: «так, критичні наверх». No question for a defect: owner, 2026-12-03 (the Lead asked «Запустити нову сесію «M: Збій переїзду Lead»?» for a
+defect): «Потрібно подумати над тим щоб лід сам хендлив такі питання. Бо тут блокером могоо буть тіки обмеження
+потоімітам», «Не все ж підряд без питань», «1. Але ще до уваги боать приблизний розмір задачі», «По новом функціоналу питає частіше аніж по дефектам».
+The next-task proposal is an ordinary queue item, not a closing line of its own: owner, 2026-11-26, «зазвичай я сам
+прощу почати обговорення».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
 one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines) or only the blocks.
 A launch line («помічник: ...» / «сесія: ...»), which your global rules demand, is not counted as free text. On free
 text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
-Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks. When Claude Code forces a
+Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks; owner, 2026-11-25, after
+events were answered in free English text: «Чому на англ? Чому не показуєш статистику а пишеш цей текст?». When Claude Code forces a
 reply and nothing changed since the Lead's last message, the reply is only «Без змін з 14:05...» (the time of the Lead's
 last real message, from a command, never guessed; it is the time that message shows in brackets after its first
-title, «**Статуси сесій** (14:05)», so you can find it: owner, 2026-12-05), or with a question open only two lines, «Без змін з 14:05.» and «Приймаєш мої поради до обох?» («Приймаєш мою пораду?» when the last window has one
-question); your bare «так» answers the window shown last. Why: owner, 2026-11-26:
+title, «**Статуси сесій** (14:05)», so you can find it: owner, 2026-12-05, L: ClaudeDevKit: «Давай дописувати до
+Статуси сесій ще й час в дужках, щоб я міг знайти референс до цього вказаного часу», «Час має дописуваться до
+найвищого тайтла по ідеї»), or with a question open «Без змін з 14:05.» with one dot, under it «Приймаєш мої поради до обох?» when the last window has two
+questions (with one question the one-dot line stands alone, as that window has no closing line); your bare «так» answers the window shown last. Why: a turn Claude Code forces to answer with nothing got
+fillers from the Lead, so the owner decided on 2026-11-20 that the Lead shows the current state then; owner,
+2026-11-22, a screenshot of five identical «Статуси сесій» messages in a row: «чи можна зробить щоб писалось пусте
+повідомлення замість спаму повторів?»; owner, 2026-11-26:
 «чому лід спамить повтори?» (the same «Статуси сесій» block after every event); owner, 2026-12-02: «Давай якщо треба відповідь від мене на питання,
 то ти повторюєш Без змін. Приймаєш мої поради до обох?»; the time: owner, 2026-12-04, «20 разів підряд написано без змін»
 with no sign of the last real activity ([Messages between sessions through a mailbox](session-mailbox.md)). The «Стан проєкту» block: owner,
-2026-11-23: «Давай зробим так щоб керівник пропонував якусь задачу коли нічого вже не виконується». A session that waits on
+2026-11-23, L: Zhratva, after its Lead sent only a `готово` line after a merge: «Давай зробим так щоб керівник
+пропонував якусь задачу коли нічого вже не виконується, бо я не розумію стану»; on length: «Повідомлення довшим не
+страшне бо робота не виконується а отже нічого не сховає цей опис». A session that waits on
 something other than the Lead or you shows as «чекає» with its reason and resume time, not «працює» (owner yes,
 2026-11-23).
 
@@ -118,27 +134,20 @@ Why: owner «так», 2026-11-24 («Discuss:» on push tests): on 2026-11-23 a 
 steps came wrapped in status blocks and twice, he was asked at 19:47 about a push sent at 17:27, and a test push
 came while he was writing; «ти спамиш якусь фігню постійно».
 
-Known limits: the reader check covers only the Lead's questions, its own and those it relays from sessions, each once
-when first written in full; sessions that talk with you directly are not checked. It counts developer words (a
-branch name like «main») as unclear, which fits a non-developer reader.
-Why: owner, 2026-11-22: the rule «every question in your words» alone did not stop «USD-еквівалент за цінами
+Known limits:
+- The reader check covers only the Lead's questions, its own and those it relays from sessions, each once when first written in full; sessions that talk with you directly are not checked, and developer words (a branch name like «main») count as unclear, which fits a non-developer reader.
+- The reminder push always says "20 хв ... ~40 хв", even for a longer wait found after a Lead restart, and a wait whose question is not yet in your queue when the watcher's message arrives gets no reminder.
+- Your global rules keep five lines that Lead messages override (no headings or bold labels, deferring a result mid-discussion, no relay of a started session, every question written out, the closing next-step question); they still guard ordinary sessions, so a one-line exception names the Lead's format, and those rules change only through `rules-kit:edit-rules` outside this repo.
+
+Why the reader check: owner, 2026-11-22: the rule «every question in your words» alone did not stop «USD-еквівалент за цінами
 API» in a question; a separate cheap reader checks them (agent `question-reader`, model haiku, sees only the
 question text and your list of terms in learning).
-
-Known limits: the reminder push always says "20 хв ... ~40 хв", even for a longer wait found after a Lead
-restart. A wait whose question is not yet in your queue when the watcher's message arrives gets no reminder.
-
-Known limits: your global rules keep five lines that Lead messages override (no headings or bold labels,
-deferring a result mid-discussion, no relay of a started session, every question written out, the
-closing next-step question); they still guard ordinary sessions, so a one-line exception names the Lead's
-format instead of removing them. Those rules live outside this repo and change only through
-`rules-kit:edit-rules`.
 
 ## Acceptance criteria
 - A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and «і ще N питань» for the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).
 - You answer a Lead message with a bare «так»: the Lead takes it as the answer to the questions shown in the window, whatever it wrote since, and acts, never asking «1 чи 2?». «1 так» answers only the first.
 - Several Lead messages come one after another (a merge, a finished session): each repeats the same two questions, so your «так» is never taken for another line.
-- Claude Code forces a reply and nothing changed: with no open question you get only «Без змін з 14:05...», 14:05 being the time of the Lead's last real message; with one or two shown, «Без змін з 14:05.» and the question whether you accept the Lead's advice.
+- Claude Code forces a reply and nothing changed: with no open question you get only «Без змін з 14:05...», 14:05 being the time of the Lead's last real message; with a question open, «Без змін з 14:05.» with one dot, and under it the question whether you accept the Lead's advice when two are shown (with one shown, the one-dot line alone).
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it shows once as one line «✅ Вирішено: <що саме>» and is gone from the next message with no «так»; a
 message of only such lines has no closing question.

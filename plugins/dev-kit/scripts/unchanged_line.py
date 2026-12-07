@@ -8,13 +8,13 @@ with the same function (docs/features/session-mailbox.md, «What the owner sees�
 
 The first bold title of a Lead message carries the message's time, «**Статуси сесій** (14:05)», taken from
 `dev-kit-sessions now`. When the last real message has such a time, that time is the one the forced line names, so
-the owner finds the message by it (plans/lead-title-time.md); else the message's own timestamp.
+the owner finds the message by it (docs/features/lead-messages-to-the-owner.md); else the message's own timestamp.
 """
 import re
 from datetime import datetime
 
-QUESTIONS = ("Приймаєш мої поради до обох?", "Приймаєш мою пораду?")  # the window shown last has two items, or one
-FORCED_RE = re.compile(r"^Без змін(?: з (\d{2}:\d{2}))?(?:\.\.\.|\.\n(?:" + "|".join(map(re.escape, QUESTIONS)) + r"))$")
+QUESTION = "Приймаєш мої поради до обох?"  # under the one-dot line when the window shown last has two items; one item: the line alone
+FORCED_RE = re.compile(r"^Без змін(?: з (\d{2}:\d{2}))?(?:\.\.\.|\.(?:\n" + re.escape(QUESTION) + r")?)$")
 TITLE_TIME_RE = re.compile(r"^\*\*(?:Статуси сесій|Стан проєкту|Відкриті питання)\*\* \((\d{2}:\d{2})\)\s*$")
 LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
 
