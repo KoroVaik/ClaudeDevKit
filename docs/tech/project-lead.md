@@ -19,7 +19,7 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
   live, it exits when one ends, writes the line "Роботу завершено", stops on the usage limit, or has waited
   `--stale-minutes` (20) since its last reply.
-- `fill --self` prints the caller's own fill (the lead's move to a fresh context); `handoff save|go|request|status|clear`
+- `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear`
   keeps the lead's handoff marker that the watcher acts on (`request` is the watcher's ask that reaches the lead
   as `handoff requested: <file>`). `restart request --version V --clean` asks for a move to a clean context (a release marked
   `"clean": true`; the event line ends with ` clean`), and `release` prints a second line `clean` for such a range.
@@ -37,6 +37,46 @@ Why: the host kills a background watcher after a cap ([Claude facts](../../plugi
 theirs ([measured](../findings/idle-wake-cost.md)); the owner approved on 2026-11-20 that no Claude session keeps a watcher. The
 watcher, which runs outside Claude Code, also brings back task sessions that Claude Code closed
 ([Start leads at logon and heal them](../features/start-leads-at-logon-and-heal-them.md)).
+
+## Mailbox: `dev-kit-sessions mail`
+
+The rules the owner sees: [Messages between sessions through a mailbox](../features/session-mailbox.md). Logic in
+`plugins/dev-kit/scripts/session_mailbox.py`; all commands are `dev-kit-sessions [--project P] mail ...`. The state dir
+is the project's (`dev_kit_state.project_state_dir`, the same for every worktree of a repo), so a Manager's letter to
+its Lead lands in the folder the watcher reads for that Lead's project.
+
+- Storage: `<state dir>/mail/<receiver session id>/<letter id>.json`, letter id `<UTC yyyymmddHHMMSS>-<4 hex>`;
+  fields `id, sent, from, from_id, to, to_id, kind, text, wait_min (null = until the talk ends), why`. One file per
+  letter, keyed by session id, not name (names repeat across projects and during moves). A read or delivered letter
+  moves to `mail/<id>/done/`; done letters older than 14 days are deleted by any `mail` call.
+- `mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason>] [--self <id>]`.
+  Sender: `--self` or env CLAUDE_CODE_SESSION_ID, name from `agents_list`. The kind check is shared with the hook
+  `message-form.py` (`message_kinds.py`). Mailbox kinds: ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ (no wait), ПИТАННЯ and ЗАСТРЯГ
+  (`--wait` and `--why` required). Exit 0 with the echo `mail sent | to=<name> | id=<letter id> | kind=<KIND> |
+  wait=<min or ->` then a line per text line (the readers parse it); exit 2 bad form or receiver not live; exit 3
+  «send this with SendMessage: <why>» for a direct kind (ВЛАСНИК ВІДПОВІВ, ДОРУЧЕННЯ, ЗАКРИТО, ВІДПОВІДЬ, ВКАЗІВКА), a
+  letter whose text starts `<KIND> терміново - `, or a receiver the watcher cannot wake. Wakeable
+  (`wakeable(name, state_dir)`): a lead title (`session_titles.LEAD_PREFIXES`) or an active non-owner record of the
+  registry.
+- `mail read [--self <id>]`: the caller's letters whole, oldest first, in the delivery format; moves them to done;
+  `no letters` when none.
+- `mail talk --id <session id>`: `talk` or `free`. Talk: the owner's last message (not peer, not meta; one queued
+  mid-turn counts) is younger than 30 min and has no final reply after it, or the first final reply after it is
+  younger than 120 s.
+- `mail due` (env DEV_KIT_AGENTS_JSON as for `check`): one JSON line per receiver due now, `{"to", "to_id", "ids",
+  "text"}`. Due: talk free, or a letter's wait is 3 min or less, or its wait ran out (that letter alone then). Skips a
+  receiver that is not live or has a saved or go handoff marker. A folder whose id is no longer live, while its
+  letters name a receiver live under a new id, moves to the new id first (a `/clear` move gives a new id).
+- Delivery text: `Mailbox: N letter(s) (read them like messages from those sessions).`, then per letter `<KIND> from
+  «<name>» (<HH:MM local>): <text>`; over 1400 characters, per letter `<KIND> from «<name>»: <first 80 chars>... (wait
+  <min> min | no wait)` and a last line `Read them whole: dev-kit-sessions mail read`.
+- `mail ids`: every letter id still waiting in the project; `mail done --ids <id,id>`: moves those letters to done.
+- The watcher queues one wake item per `mail due` line (Cause `mail`, EventKeys `mail|<letter id>`), runs `mail done`
+  on WAKE-TAKEN, sends a queued batch only while this round's `mail due` still lists it, and drops an unsent item
+  whose ids `mail ids` no longer lists. While `mail talk` says `talk` it also holds its own non-urgent events (finished,
+  limited, fill, limit notices, retro due); gone, stale, restart, handoff, move and size go at once.
+- Readers: the retro (`named_send`, `count_messages`), the `answers` relay and `records/transcripts.py` take a
+  Bash/PowerShell call holding `mail send` with its echo line as a sent message.
 
 ## Migrations: `dev-kit-migrations`
 
@@ -58,5 +98,8 @@ week, after the retro's branch is merged (or on its own in a week with no retro)
 «Docs: <project>» session (`dev-kit:maintain-project-docs`, "Weekly background run"): it fixes trivial docs
 problems, writes the rest as local docs items and ends; the Lead asks the owner its important items after it reports. The
 critical token problems are listed by `spend-kit critical`. `spend-kit session` gives one session's
-units as a share of the weekly limit; the limit is refitted by `spend-kit scan` and `calibrate` from the log that the status
+units as a share of the weekly limit; the message readers (`rules-kit messages`, agent `rules-kit:message-reader`)
+take 12 owner messages or 20 sends per batch and run on Opus with low reasoning. Why: test of 2026-12-04 on one week
+of ClaudeDevKit: at 40 per batch Haiku and Sonnet missed about half the corrections; at 12 Sonnet still missed real
+ones, Opus none that a notes line did not hold. The limit is refitted by `spend-kit scan` and `calibrate` from the log that the status
 line script `spend-kit-statusline` keeps (`usage-log.jsonl` in the spend-kit folder of the user's .claude folder); the retro takes the token findings by running `spend-kit findings`.

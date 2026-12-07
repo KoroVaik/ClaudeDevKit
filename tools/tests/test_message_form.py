@@ -81,7 +81,7 @@ class MailboxRouteTests(unittest.TestCase):
         self.assertEqual("deny", out["hookSpecificOutput"]["permissionDecision"])
         return out["hookSpecificOutput"]["permissionDecisionReason"]
 
-    def test_mailbox_kind_to_a_lead_is_refused_with_the_command(self):  # Rule: plans/mailbox.md point 2
+    def test_mailbox_kind_to_a_lead_is_refused_with_the_command(self):  # Rule: docs/features/session-mailbox.md, "Every session has a mailbox"
         why = self.deny_reason(run({"to": "L: ClaudeDevKit", "message": "ГОТОВО - зроблено"}))
         self.assertIn('Цей лист іде через скриньку: dev-kit-sessions mail send --to "L: ClaudeDevKit" --text-file', why)
         self.assertNotIn("--wait", why)

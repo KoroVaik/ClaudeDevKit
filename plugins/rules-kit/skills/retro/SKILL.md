@@ -83,7 +83,7 @@ messages between sessions added since the last run into batch files. For each ba
 `rules-kit:message-reader` (model opus) gets that path as its whole brief; every batch is read, none skipped. Put
 all their answer lines into one file and run `rules-kit message-finds --project . --file <that file>`; it records
 each find and prints a packet path per find, read below like the packets of `parts`. Why: owner, 2026-12-04
-(`plans/retro-gaps.md` of the plugin repo): «Від юзера звісно найважливіше, бо там часто я перепитую і пишу що щось
+(`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): «Від юзера звісно найважливіше, бо там часто я перепитую і пишу що щось
 не так»; sessions write to each other more than needed, and «важливіше нічого не пропустить».
 
 Run `rules-kit parts`. For each packet path it prints, and each one `message-finds` printed, one `rules-kit:part-reader` (model haiku) gets that path as

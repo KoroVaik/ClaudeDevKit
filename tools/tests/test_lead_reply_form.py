@@ -94,10 +94,10 @@ EXCEPTIONS = [
     "Зараз нічого не працює і нічого не чекає на тебе.",
     "Без змін...",
     "Без змін.\nПриймаєш мої поради до обох?",
-    "Без змін.\nПриймаєш мою пораду?",
+    "Без змін.",  # one question open: the one-dot line alone
     "Без змін з 14:05...",  # Edge: the transcript dates nothing, so any time passes
     "Без змін з 14:05.\nПриймаєш мої поради до обох?",
-    "Без змін з 09:30.\nПриймаєш мою пораду?",
+    "Без змін з 09:30.",
     "Відкрий сесію «Discuss: Нова тема» і говори там.",
     "Відкрий сесію «Обговорення: Нова тема» і говори там.",  # Edge: the old title, a lead that has not restarted yet
     "Тест пушу: напиши + і одразу закрий застосунок. Через 5 секунд прийде пуш «Тест 3 · 21:40».",
@@ -116,17 +116,17 @@ BAD = [
     LAUNCH + "\n\nПеревіряю питання.",  # Edge: only the launch line is let through
     "помічник: читає питання",  # Edge: not a launch line
     "Без змін... Чекаю на «M: Пошук».",  # Edge: the no-change line takes nothing after it
-    "Без змін.",  # Edge: one dot needs the closing question under it
-    "Без змін...\nПриймаєш мою пораду?",  # Edge: three dots take no question
-    "Без змін. Приймаєш мою пораду?",  # Edge: two lines, not one
+    "Без змін.\nПриймаєш мою пораду?",  # Edge: the one-item closing form is gone
+    "Без змін...\nПриймаєш мої поради до обох?",  # Edge: three dots take no question
+    "Без змін. Приймаєш мої поради до обох?",  # Edge: two lines, not one
     "Без змін.\nЧекаю на «M: Пошук».\nПриймаєш мої поради до обох?",
     "Без змін.\nПриймаєш мої поради до обох?\n\nЧекаю на «M: Пошук».",
-    "Сесія працює.\n\nБез змін.\nПриймаєш мою пораду?",
-    "Без змін.\nПриймаєш мою пораду?\n\n" + SINGLE,
+    "Сесія працює.\n\nБез змін.\nПриймаєш мої поради до обох?",
+    "Без змін.\nПриймаєш мої поради до обох?\n\n" + SINGLE,
     "Без змін.\nВидалити гілки?",  # Edge: only the fixed closing questions
     "Без змін",  # Edge: without the three dots it is free text
     "Без змін з 14:05",  # Edge: the timed line needs its dots too
-    "Без змін з 14:05...\nПриймаєш мою пораду?",
+    "Без змін з 14:05...\nПриймаєш мої поради до обох?",
     "Без змін з 9:30...",  # Edge: two-digit hours only
     "Прийняв. Чекаю на відповідь сесії.",
     "Прийняв.\n\n" + WINDOW,
@@ -159,6 +159,10 @@ class LeadReplyFormTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
+
+    def test_nudge_bans_a_waiting_line(self):
+        text = SCRIPT.read_text(encoding="utf-8")
+        self.assertIn("ні рядка про очікування чи стан («чекаю...»", text)
 
     def test_reply_to_a_waiting_owner_question_is_not_checked(self):
         """The owner asked, the Lead waited on a subagent with no reply yet: the subagent's turn answers the owner."""
@@ -239,9 +243,9 @@ class LeadReplyFormTests(unittest.TestCase):
         from datetime import datetime, timezone
         hhmm = datetime(2026, 12, 4, 12, 5, 30, tzinfo=timezone.utc).astimezone().strftime("%H:%M")
         self.assertIsNone(self.run_timed(f"Без змін з {hhmm}..."))
-        self.assertIsNone(self.run_timed(f"Без змін з {hhmm}.\nПриймаєш мою пораду?"))
+        self.assertIsNone(self.run_timed(f"Без змін з {hhmm}."))
         other = "00:01" if hhmm != "00:01" else "00:02"
-        for text in (f"Без змін з {other}...", "Без змін...", "Без змін.\nПриймаєш мою пораду?"):
+        for text in (f"Без змін з {other}...", "Без змін...", "Без змін.", "Без змін.\nПриймаєш мої поради до обох?"):
             with self.subTest(text=text):
                 out = self.run_timed(text)
                 self.assertIsNotNone(out)

@@ -86,5 +86,9 @@
   "0.1.187": {"kind": "routine", "date": "2026-12-05", "reason": "a closed session is archived so it leaves the phone list (dev-kit-sessions archive after claude rm)"},
   "0.1.188": {"kind": "routine", "date": "2026-12-05", "reason": "the first title of a Lead message carries its time; the no-change line names that time; the hook checks it"},
   "0.1.189": {"kind": "routine", "date": "2026-12-06", "reason": "a bare yes gets no reading check «Ти мав на увазі X?», the new name of the old two-reading question"},
-  "0.1.190": {"kind": "routine", "date": "2026-12-06", "reason": "the Lead offers the retro report with its spend and number of interesting cases, and not at all with none", "clean": true}
+  "0.1.190": {"kind": "routine", "date": "2026-12-06", "reason": "the Lead offers the retro report with its spend and number of interesting cases, and not at all with none", "clean": true},
+  "0.1.191": {"kind": "routine", "date": "2026-12-06", "reason": "docs fixes: the Lead message templates keep their instructions and link the feature for reasons; finished plans retired"},
+  "0.1.192": {"kind": "routine", "date": "2026-12-06", "reason": "a push to main where main deploys needs the owner's fresh yes and comes from the Lead; the reply-form nudge bans a waiting line"},
+  "0.1.193": {"kind": "routine", "date": "2026-12-06", "reason": "new-feature asks one question per reply, a batch only for linked questions"},
+  "0.1.194": {"kind": "routine", "date": "2026-12-06", "clean": true, "reason": "a Lead's no-change line with one open question is the one-dot line alone, with no closing question"}
 }

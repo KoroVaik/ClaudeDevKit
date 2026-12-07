@@ -28,6 +28,7 @@ all your sessions belong to [Run all projects from the phone](run-all-projects-f
 - [Catch wasted work](../features/catch-wasted-work.md)
 - [Ask one store of records](../features/ask-one-store-of-records.md)
 - [Wind down work near a usage limit](../features/wind-down-at-weekly-limit.md)
+- [Messages between sessions through a mailbox](../features/session-mailbox.md)
 
 ## Not written yet
 

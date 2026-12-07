@@ -7,17 +7,24 @@ A session you started yourself can become one of the project lead's: the lead wa
 end, and you keep talking to the session directly.
 
 ## Rules
-### The Lead takes it over after the first reply
-A session you started yourself can be taken over: the Lead registers it after its first reply
-(`dev-kit-sessions add --owner`) and it keeps talking with you.
+### The Lead asks before it takes a session over
+At each message to you the Lead looks for sessions you started that it has not offered yet. Each one becomes one
+question in its queue, «Взяти «<name>» під керування?», asked once; a «ні» is recorded and never asked again. Only
+after your «так» does the Lead register it (`dev-kit-sessions add --owner`); it sends the session no message, and
+you keep talking with it. An idle session that reports finished work gets «Закрити «<name>»?» instead.
 
 ### The session knows it is watched
-At each of your messages to a session the lead took over, the session gets a short note: the lead only
-reads it, and the session ends its work with the line "Роботу завершено". Other sessions get nothing.
-How the note is added: [hooks](../tech/hooks.md).
+At each of your messages to a session the Lead took over, the session gets a short note: the Lead only
+reads it, and the session ends its work with the line "Роботу завершено". A session on main is also told to
+commit its own work to main after each finished step, since the Lead does not merge it. Other sessions get
+nothing. How the note is added: [hooks](../tech/hooks.md).
+
+Known limits: the note comes only with your next message, so a session already idle at takeover may never write
+"Роботу завершено"; the Lead then shows it as waiting on you.
 
 ## Acceptance criteria
-- You start a session yourself and it answers: the Lead can register it and it shows up among the sessions the Lead watches.
+- You start a session yourself: the Lead asks once whether to take it over; after your «так» it shows up among the sessions the Lead watches.
+- You write to a taken-over session on main: its note also says to commit its work to main.
 - You write to a taken-over session: it gets the note about the lead and the closing line.
 - You write to a session the Lead does not watch: it gets nothing extra.
 - A taken-over session writes "Роботу завершено": the Lead sees it as finished.

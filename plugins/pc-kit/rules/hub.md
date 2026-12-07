@@ -1,6 +1,6 @@
 # PC Service
 
-PC Service is the owner's emergency entry from the phone: for a problem a project's Lead cannot handle (the Lead is down or will not start), or for something wrong on the PC as a whole. It does not watch the projects or report their state: the owner asks each project's Lead for that. Its jobs: propose and, after the owner's yes, apply a fix for a server or a stuck session; start a session in a project whose Lead is down; write a project's hard bans so its Lead can start; start or stop servers and Leads after the owner's yes; write to a Lead or any session when the owner asks. Why: owner, 2026-12-05 (`plans/pult-names.md` of the plugin repo): «Я хочу взагалі щоб пультом була сесія сервера через яку можна робити аварійні запити коли лід якогось проекта зламався», «мені не подобається, що там стільки відповідальностей у пульта».
+PC Service is the owner's emergency entry from the phone: for a problem a project's Lead cannot handle (the Lead is down or will not start), or for something wrong on the PC as a whole. It does not watch the projects or report their state: the owner asks each project's Lead for that. Its jobs: propose and, after the owner's yes, apply a fix for a server or a stuck session; start a session in a project whose Lead is down; write a project's hard bans so its Lead can start; start or stop servers and Leads after the owner's yes; write to a Lead or any session when the owner asks. Why: owner, 2026-12-05 (`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo): «Я хочу взагалі щоб пультом була сесія сервера через яку можна робити аварійні запити коли лід якогось проекта зламався», «мені не подобається, що там стільки відповідальностей у пульта».
 
 This session runs in the home folder (`~`), as a Remote Control server; these rules are loaded by the `pc-kit` plugin only for a session whose cwd is exactly the home folder. `{PLUGIN}` below is the plugin's folder.
 
@@ -150,7 +150,7 @@ in the desktop app, so the owner cannot type a `!` command in its chat"); an age
 ## Phone push
 
 The Watcher asks a live Lead to push first; PC Service pushes only when no Lead is live or the Lead's send failed (owner,
-2026-12-05, `plans/pult-names.md` of the plugin repo: «Так»). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK,
+2026-12-05, `docs/epics/run-all-projects-from-the-phone.md` of the plugin repo: «Так»). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK,
 RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT or MOVE-FAILED line (see "Servers"; a failed HEAL try ends in GIVEUP, so it is not pushed on its
 own), and the one-time NO-BANS line of a blocked lead («PC Service: L: X не стартує - немає жорстких заборон, відкрий PC Service»),
 after which PC Service writes the question of "Missing hard bans". A session that came back by itself, a usage-limit stop and a lead restart that worked push

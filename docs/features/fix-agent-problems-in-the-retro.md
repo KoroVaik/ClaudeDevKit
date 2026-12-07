@@ -58,7 +58,7 @@ sessions (a bare «ок», a repeat, the same question again, a ping a script co
 as any other record. A script only counts the messages for the report. The retro is also due after 100 new messages
 (yours and between sessions) or 3 days since the last run, whichever comes first. A message to another session that
 does not start with its kind word, or holds only a bare «ок», is refused before it is sent.
-Why: owner, 2026-12-04 (`plans/retro-gaps.md`): «Від юзера звісно найважливіше, бо там часто я перепитую і пишу що щось
+Why: owner, 2026-12-04, «Discuss: Що пропускає ретро»: «Від юзера звісно найважливіше, бо там часто я перепитую і пишу що щось
 не так»; sessions write to each other more than needed; «важливіше нічого не пропустить. Бо фолс позітіви гірші»; «Раз
 на тиждень це дуже рідко. Повідомлення швидко назбируються».
 

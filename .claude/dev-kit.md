@@ -4,8 +4,9 @@
 
 | Setting | Value |
 |---|---|
-| migrations applied | 4 |
+| migrations applied | 5 |
 | hard bans | present 2026-11-21 |
+| main deploys | no |
 | docs migration | offered 2026-11-19: yes |
 
 ## All agents

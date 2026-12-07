@@ -1,4 +1,4 @@
-# Idle wakes of Pult and the leads
+# Idle wakes of PC Service and the leads
 
 Measured 2026-11-15..20 from the session transcripts and `servers.log`. The design that followed is in
 [Start leads at logon and heal them](../features/start-leads-at-logon-and-heal-them.md) and
@@ -7,14 +7,14 @@ Measured 2026-11-15..20 from the session transcripts and `servers.log`. The desi
 ## A model that re-arms a watcher burns tokens for nothing
 
 - Claim: an idle session costs nothing; the cost was waking it every 2 hours to re-arm a watcher the host kills.
-  Evidence (the Pult hub, 2026-11-19..20): about 13 wakes a day, 22 of 22 pushed nothing, 21 of 22 found the prompt
+  Evidence (the PC Service hub, then Pult, 2026-11-19..20): about 13 wakes a day, 22 of 22 pushed nothing, 21 of 22 found the prompt
   cache cold (each rewrote about 110k tokens and read about 230k), about 4.4M tokens a day for nothing. The
   Zhratva lead spent about 18M tokens a day (contexts 340k-540k) with 1 push in 33 wakes.
 - Total of idle wakes 2026-11-15..20: 23.6M units, about 3.4% of a weekly limit; the hub 87% of its own usage, the
   Zhratva lead 20%, the Prishch lead 11%; about 85% of it cache writes.
 - The 2 hours are the host's cap on a background Bash run (a 125-minute run was killed at 120); the Monitor tool
   caps at 30 minutes. So no watcher inside a session avoids the wakes.
-- Consequence: no model keeps a watcher; the Pult watcher script (no model) does all watching and wakes a session
+- Consequence: no model keeps a watcher; the Watcher script of the pc-kit plugin (no model) does all watching and wakes a session
   by message only on an event.
 
 ## Few real events, many reports
@@ -38,9 +38,9 @@ Measured 2026-11-15..20 from the session transcripts and `servers.log`. The desi
   `bypassPermissions` (2026-11-21) it also works, a held message was the earlier trouble of mixed modes.
 - A session with a background shell shows as busy, one with none as idle: a lead with no watcher of its own shows idle.
 - A push from a fresh session (a `-p` one-shot, a background session, one with Remote Control) is refused with
-  "Not sent - this terminal is active"; a push from a session the owner is attached to (Pult, or a live lead) goes
+  "Not sent - this terminal is active"; a push from a session the owner is attached to (PC Service, then Pult, or a live lead) goes
   through. While the Claude app is open on the phone, no push shows: a test push arrived only after the app was closed.
-- Consequence: the watcher script wakes sessions by message and asks a relay session to push; it never pushes itself.
+- Consequence: the Watcher script wakes sessions by message and asks a relay session to push; it never pushes itself.
 
 ## Token thresholds on 5 days of scans
 
@@ -48,5 +48,5 @@ Measured 2026-11-15..20 from the session transcripts and `servers.log`. The desi
   waste over 0.5%), the scans of 2026-11-16..20 gave 2, 2, 1, 5 and 6 lines a day. Spend over 2% fires on long
   Zhratva catalogue sessions most days; waste over 0.5% fires on the hub's idle wakes (0.56-0.60% a day before the fix)
   and on the Zhratva lead.
-- Consequence: the thresholds stay as the owner set them; Pult shows each problem once and again only after it
+- Consequence: the thresholds stay as the owner set them; PC Service shows each problem once and again only after it
   grew 1.25 times.

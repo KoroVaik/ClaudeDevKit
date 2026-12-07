@@ -5,7 +5,8 @@ Epic: [Check and design screens in the browser](../epics/check-and-design-screen
 ## Purpose
 The helpers that judge a look (`web-kit:designer` in every check it does: mockup boards, sandbox variants and the
 built screen, and the fresh designer that checks its fixes) judge it against references and the
-data a block shows, not by their own taste. Analysis of the miss that started this: [plan](../../plans/designer-weight.md).
+data a block shows, not by their own taste. Why: owner, 2026-12-03, on a block the designer passed: «під фото надто
+громіздке, як взагалі дизайнер схвалив це!?»; its rules then let it judge by taste on one short sample.
 
 ## Rules
 ### Judge against references, not taste
@@ -65,11 +66,17 @@ A fix the designer proposes is judged by another, fresh designer before it reach
   sample came from; an invented sample does not count.
 - Gallery entry: the neutral mockup JSON piece, approved or rejected, the owner's words why, the kind of project
   (not its name) and the date; the gallery's index lists entries by component type, like the catalogue.
-- First entries: the two rejected Zhratva states (the bulky block under the photo, the grey details line under the
-  chip) and one accepted board (Zhratva `review-idea-dish-type-sides.json`).
 - Weight and grouping principles come from the catalogue's design-system guidance, not from a new project standard.
-- Model: the designer keeps its model; if the acceptance replay still passes a rejected state, it moves to Opus.
 
 ## Acceptance criteria
-- A replay of the designer on the two rejected Zhratva board states gives FAIL with the right reason.
-- A board the owner accepted still passes.
+- The designer checks a board or variant: its report has one `References:` line naming the closest approved and
+  rejected gallery entries, or "no close entry".
+- A look nearer a rejected entry in the way its why names gets a FAIL line.
+- A board whose data block lacks its shortest and longest real sample, or whose spec does not say where a sample
+  came from, fails check 2a (real samples).
+
+## Built in
+- `plugins/web-kit/agents/designer.md`
+- `plugins/web-kit/skills/design-screen/SKILL.md`, `plugins/web-kit/skills/design-screen/stage1-mockup.md`, `plugins/web-kit/skills/visual-check/SKILL.md`
+- `plugins/web-kit/gallery/`, `plugins/web-kit/catalogue/`
+- Tests: `tools/tests/test_references.py`

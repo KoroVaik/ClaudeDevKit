@@ -30,6 +30,12 @@ Claude Code itself already blocks a lone long `sleep` or `Start-Sleep` ([Claude 
 "Claude Code blocks a lone long `sleep`"); the hook adds a wait inside a longer
 command (`echo start; sleep 70; echo end`) and the project's own list.
 
+### A coder helper runs only short checks
+`dev-kit:coder` runs a test or build only in the foreground with a 170-second limit; a longer one it lists for its
+caller to run. Why: retro of ClaudeDevKit, 2026-12-02: «кодер не може чекати довгий тест (немає Monitor, sleep
+заблоковано)»; the host moves a run over 180 seconds to the background, and a rule line telling the coder to wait was
+rejected.
+
 How the hook works: [hooks](../tech/hooks.md).
 
 ## Acceptance criteria

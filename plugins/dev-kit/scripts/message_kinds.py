@@ -1,7 +1,7 @@
 """The message form shared by the SendMessage hook (`hooks/message-form.py`) and the mailbox send command
 (`dev-kit-sessions mail send`, `session_mailbox.py`): the kind words of `messages.md`, the refusal of a message with no kind
 word or a bare ack, the refusal of a `ЧЕКАЮ` while the sender's own run goes on, and which kinds go through the
-mailbox (plans/mailbox.md, "Owner's approval", point 2)."""
+mailbox (docs/features/session-mailbox.md, "Every session has a mailbox")."""
 import json
 import re
 from pathlib import Path
@@ -12,7 +12,7 @@ MESSAGES = Path(__file__).resolve().parents[1] / 'messages.md'
 FALLBACK_KINDS = ('ГОТОВО', 'ЗАКРИТО', 'ПИТАННЯ', 'ЗАСТРЯГ', 'ЧЕКАЮ', 'ПРОДОВЖУЮ', 'ВЛАСНИК ВІДПОВІВ', 'ДОРУЧЕННЯ',
                   'ВІДПОВІДЬ', 'ВКАЗІВКА')
 
-# The bare acks the hook refuses (plans/retro-gaps.md, "Builder details"); case and closing punctuation ignored.
+# The bare acks the hook refuses (docs/tech/hooks.md, "Message form"); case and closing punctuation ignored.
 ACKS = ('ок', 'ok', 'прийняв', 'прийнято', 'зрозумів', 'дякую', '+')
 
 # Kinds that always go through the mailbox (no wait), and kinds that go there with the sender's wait and reason.

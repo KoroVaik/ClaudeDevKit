@@ -2,8 +2,6 @@
 
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
-Status: built 2026-11-27; one point open (below).
-
 ## Purpose
 The owner cares about tokens spent against the quality of the work, not the type of limit. Owner: «Мені пофігу на тип
 ліміту, головне це кількість потрачених токенів і якість виконаной роботи»; «Потрібно різними шляхами відловлювати
@@ -36,10 +34,7 @@ Why: owner, 2026-11-27, on what else shows wasted work: «Або ж вибран
   helper's own model.
 
 Why: owner, 2026-11-27: «Не хочу мікроменеджити опус і сонет. Хіба що для задач які очікують сильного заповнення
-контексту, а самі задачі не дуже важкі». The investigator's Opus low: his «Так» after one research brief cost about 30%
-less on it than on Sonnet high, both answering correctly (one sample). The coder's Opus low: 18 runs per variant, about 0.7M units per run against
-1.0M on Sonnet high, with fewer signs per run (1.3 against 1.7); in «M: Єдина база записів» (2026-12-02) four Sonnet high
-coders took over half of the session's 3.7% of the weekly limit, each 2-3 times an Opus low coder there (retro, 2026-12-03).
+контексту, а самі задачі не дуже важкі». Why Opus low for the investigator and the coder: [model choice experiments](../findings/model-choice-experiments.md).
 
 ### Experiments
 - `dev-kit:reviewer` and `rules-kit:rule-reviewer` alternate Sonnet high and Opus low, every other run (the
@@ -53,12 +48,12 @@ Why: owner, 2026-11-27: «Скрипт дає кількість спрацюв�
 продовжується».
 
 ### Critical findings
-A critical finding (an experiment variant with an obvious problem, a critical token problem, a refusal to move to a
-fresh context) is told once to the Lead of the project that reviews its rules (`rules-kit due`: `critical`); a
+A critical finding (an experiment variant with an obvious problem, a critical token problem, a refusal of a
+custom compact) is told once to the Lead of the project that reviews its rules (`rules-kit due`: `critical`); a
 helper takes it first. No retro starts out of turn (owner, 2026-11-29).
 
 ### Retro report every 3 days
-The weekly retro session is gone (owner, 2026-11-29: the old session nobody closed hung). Every 3 days the Lead offers the project's report
+Every 3 days the Lead offers the project's report
 (`rules-kit report --project <root> --days 3`) with a question that names its share of the weekly limit and how many
 interesting cases its summary holds («Показати звіт ретро? 20% ліміту, 2 цікаві випадки»); with no case it is not
 offered. The report: a two-line title (the share of the limit, the 3 days before in brackets), a short summary (the two
@@ -71,8 +66,8 @@ Why the new shape: owner, 2026-12-05/06 («Discuss: Звіт ретро», `plan
 Why its form: owner, 2026-11-29: «придумай таблицю або декілька таблиць щоб було не так розмито і спочатку основна і
 цікава інф а далі деталі менш мажливі окремим блоком»; «Не требп пояснення, текст і так розтягнутий».
 
-### Moving to a fresh context
-Sessions move to a fresh context through the handoff route at a safe point (no helper, background job or build
+### Moving by a custom compact
+Sessions move by a custom compact through the handoff route at a safe point (no helper, background job or build
 running; the work's state written into the handoff). A live session idle about 50 minutes, before its cache expires,
 is moved, but only when its conversation grew at least 50 thousand tokens since it started or last moved: one move per
 growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. PC Service
@@ -86,12 +81,12 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - `spend-kit stats` shows the spend by cause with last week's share next to each.
 - A helper running above its agent file's model or reasoning shows as a finding.
 - Two helpers of one session reading the same files show as a duplicated-work finding.
-- Every other `dev-kit:coder` launch runs on Opus with low reasoning while the experiment runs.
+- A `dev-kit:coder` launch runs on Opus with low reasoning, its agent file's model (the experiment is decided).
 - An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
 - The 3-day report of a project opens with a two-line title (its share of the limit, the period before in brackets) and a short summary of cases, then the tables «Проблеми» (each with its state, not yet fixed or fixed and not yet checked) and «Куди пішов ліміт», whose rows add up to the title's share.
 - The Lead's offer of the report names its share and number of cases, and a report with no case is not offered.
-- An idle session that grew 50 thousand tokens since its start or last move is moved to a fresh context before its cache expires, or its refusal is logged with the reason.
-- A freshly moved session that stays idle is not asked to move again.
+- An idle session that grew 50 thousand tokens since its start or last move is moved by a custom compact before its cache expires, or its refusal is logged with the reason.
+- A session just moved by a custom compact that stays idle is not asked to move again.
 
 ## Built in
 - `plugins/spend-kit/scripts/signals.py`, `spend.py` (scan, `findings`, `stats` block «Куди пішли токени», weekly `causes`)
@@ -101,8 +96,6 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - `plugins/dev-kit/agents/investigator.md`, `reviewer.md`, `plugins/rules-kit/agents/rule-reviewer.md`, the `dev-kit:manager` and `dev-kit:project-lead` skills
 
 ## Open
-- [ ] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move to a fresh context without
+- [ ] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move by a custom compact without
   losing the phone link; until then PC Service is not moved (Lead, 2026-11-27).
 - [ ] Check that the idle move's handoff turn ends before the cache expires at 60 minutes (not measured live).
-- [ ] The all-projects report covers 7 days by default: the owner's choice of the
-  period.

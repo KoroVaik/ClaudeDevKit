@@ -48,9 +48,9 @@ Model check: if the Lead's own session model is not Opus, the Lead adds its own 
 
 ## Message templates
 
-Every status and open-question message the Lead writes to the owner has the form below. It replaces the
-earlier Status, Task done and owner-item templates (owner, 2026-11-19, discussions «Повідомлення
-керівника» and «Загальні правила і формат керівника»). The owner's global rules («Chat replies») let
+The product rules of these messages, with their reasons and examples: `docs/features/lead-messages-to-the-owner.md` of the plugin repo.
+
+Every status and open-question message the Lead writes to the owner has the form below. The owner's global rules («Chat replies») let
 these messages follow this form; the Lead's other replies keep the global caps.
 
 - Two bold blocks, in this order: «**Статуси сесій**» and «**Відкриті питання**» (a third,
@@ -62,9 +62,7 @@ these messages follow this form; the Lead's other replies keep the global caps.
   «**Статуси сесій** (14:05)»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
   other titles carry none. The no-change line «Без змін з HH:MM» later names this same time
   (`dev-kit-sessions unchanged` reads it from the title), so the owner finds the message by it. The Stop hook
-  checks that the time is there and current. The "Exceptions" below carry none. Why: owner, 2026-12-05, L:
-  ClaudeDevKit: «Давай дописувати до Статуси сесій ще й час в дужках, щоб я міг знайти референс до цього
-  вказаного часу», «Час має дописуваться до найвищого тайтла по ідеї».
+  checks that the time is there and current. The "Exceptions" below carry none.
 - The question window. A message with any open question ends with the window, the block «Відкриті
   питання»: the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
   question form with its `Рекомендую:` line, numbered 1 and 2; the critical (urgent) ones sort before all
@@ -78,20 +76,14 @@ these messages follow this form; the Lead's other replies keep the global caps.
   while a window is shown waits for the owner's next answer, then takes place 1); the items the owner
   answers leave, and the next oldest (critical first) fill the window in the Lead's next message. Every
   Lead message with text ("Exceptions" below aside) repeats the same window, so a bare «так» sent at any moment answers the shown
-  items. Why: owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): a later message ended with a different
-  closing line and the Lead took his «Так» for it: «Я написав так на попереднє повідомлення. Тут вже
-  хаос якийсь»; the window of 2 is his own proposal, which also answers owner, 2026-11-23, L: Zhratva, to a
-  list of 4: «Щось ти багато написав, додай правило що коли більше 3 питань то ти задаєш по 2 питання за раз».
-  It replaces the counts-only form (owner, 2026-11-22: «Всі питання показуються тіки на початку, а в потоці
-  сесії показується тіки кількість»).
+  items.
 - Messages. The Lead writes to the chat only when something waits on the owner or there is a result he sees:
   a new question (the counter changes), a merge, a session's work finished (`готово`), a failure or a stuck
   session (`стоїть`, `чекає`, `чекає на тебе`). A Manager's progress, a step done or any other status
   change sends no message: it goes into «Статуси сесій» of the next message that is sent, with what
   changed since the Lead's previous message and the «ще працюють» line ("Which sessions a message lists").
   A message that is sent goes at once; the Lead never holds it until the owner answers or writes. The
-  owner can ask «що працює?» at any time. A wake-up that changes nothing gets no text. Why: owner,
-  2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «так краще, бо статуси всерівно втрачаються в потоці спаму ліда».
+  owner can ask «що працює?» at any time. A wake-up that changes nothing gets no text.
 - Forced output: a turn in which nothing changed for the owner ends with no text at all, also after
   the Lead's own tool calls (a subagent finished, a merge clean-up, a restart handshake, an internal step).
   A background-task or subagent notification, an event message or a finished tool call is NOT the
@@ -99,27 +91,20 @@ these messages follow this form; the Lead's other replies keep the global caps.
   explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»).
   When nothing changed since the Lead's previous message, the forced-output state is, with nothing else: no
   question open - exactly the one line `dev-kit-sessions unchanged` prints, «Без змін з HH:MM...» (three dots; the
-  time of the Lead's last real message, never guessed); a question open - exactly two lines, the same line with one
-  dot, «Без змін з HH:MM.», and under it, with no empty line between, «Приймаєш мої поради до обох?» (the window
-  shown last has two items) or «Приймаєш мою пораду?» (it has one). The Stop hook checks the time. Otherwise the Lead sends the short current state in this form: «Статуси
+  time of the Lead's last real message, never guessed); a question open - the same line with one dot, «Без змін з
+  HH:MM.», and, when the window shown last has two items, under it with no empty line between «Приймаєш мої поради до
+  обох?»; with one item the one-dot line stands alone, as the window has no closing line then. The Stop hook checks the time. Otherwise the Lead sends the short current state in this form: «Статуси
   сесій» with every session, then the window when a question is open (never the counts alone). With no session
   and no open question, it is one line: «Зараз нічого не працює і нічого не чекає на тебе.» Never a
-  filler phrase («No response requested.») and never an unchanged status sent again. Why: a turn the host forces to answer
-  with nothing got fillers from the Lead (`plugins/dev-kit/claude-facts.md`, "The host forces a visible reply on some
-  wake-ups, and an empty turn is not accepted"), so the owner decided on 2026-11-20 that the Lead shows the current state then; owner,
-  2026-11-22, a screenshot of five identical «Статуси сесій» messages in a row: «чи можна зробить щоб
-  писалось пусте повідомлення замість спаму повторів?»; owner, 2026-11-26 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo), the host still forced
-  the same block after events: «чому лід спамить повтори?», then «Без змін...»; owner, 2026-12-02: «Давай якщо треба відповідь від мене на
-  питання, то ти повторюєш Без змін. Приймаєш мої поради до обох?»; owner, 2026-12-04 (`docs/features/session-mailbox.md`
-  of the plugin repo): «20 разів підряд написано без змін» with no sign of the last real activity, so the line names its time.
+  filler phrase («No response requested.») and never an unchanged status sent again. The host behaviour behind
+  this: `plugins/dev-kit/claude-facts.md`, "The host forces a visible reply on some wake-ups, and an empty turn is
+  not accepted".
 - Every event that needs the owner (an overlap, a blocked merge, a failed step) becomes a status line
   or the Lead's own question; the Lead never writes a free-text note beside the blocks. An event with
   no change for the owner (a usage-limit line «ЛІМІТ: ...», a Manager freeing the shared app, a
   finished retro) gets only a status line in the template or no text, never plain sentences in place of
   the blocks («Nothing new needs you», «Your limit is N%»). The usual end-of-turn pressure to write
-  something is not the host reminder that allows the forced-output state. Why: owner, 2026-11-25, after
-  such events were answered in free English text: «Чому на англ? Чому не показуєш статистику а пишеш
-  цей текст?».
+  something is not the host reminder that allows the forced-output state.
 - Exceptions: the one line after the Lead starts a «Discuss:» session (see "Start a «Discuss:»
   session"), the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output") and the spend table ("Spend
   statistics"). They carry no window and change none: a bare «так» after them still answers the window
@@ -195,10 +180,7 @@ For any other item it makes at most one «Запустити нову сесію
 apart): a medium or large follow-up of an agreed feature, a large defect, a new feature whose result is not agreed yet
 (triage branches 3 and 4), and anything that needs the owner's hands. In doubt about the size the Lead asks; new
 functionality is asked more often than a defect. After the owner's «ні» to a proposal, the next item is picked the same way; with none,
-no proposal. The Lead never asks «Яку задачу запустити?». Why: owner, 2026-12-03 (the Lead asked «Запустити нову сесію «M: Збій
-переїзду Lead»?» for a defect): «Потрібно подумати над тим щоб лід сам хендлив такі питання. Бо тут блокером могоо буть тіки
-обмеження потоімітам», «Не все ж підряд без питань», «1. Але ще до уваги боать приблизний розмір задачі», «По новом
-функціоналу питає частіше аніж по дефектам».
+no proposal. The Lead never asks «Яку задачу запустити?».
 
 The project state. When no session the Lead manages works (the message would have no `працює` or `чекає` line and no
 «ще працюють» line; a session in `чекає` counts as working), the message adds the block «**Стан проєкту**» right after «Статуси сесій»: 2-4 plain
@@ -210,12 +192,7 @@ as a closing line of its own. An item the Lead starts itself is no proposal: its
 is queued. The Lead writes the block in the first message after the last working session stops (the `готово`
 message after a merge included), in the start status of a fresh Lead session and the answer to «що
 працює?», and again only when the state or the proposal changed: never unchanged, so the forced-output
-state and the start status after `restart: plugin update` (same chat) keep their short form. A message while a session works has no block and queues no proposal. Why: owner,
-Zhratva, 2026-11-23: «Давай зробим так щоб керівник пропонував якусь задачу коли нічого вже не
-виконується, бо я не розумію стану»; on length: «Повідомлення довшим не страшне бо робота не виконується
-а отже нічого не сховає цей опис». The Lead of Zhratva had sent only a `готово` line after a merge.
-The proposal is an ordinary item, not a closing line of its own: owner, 2026-11-26
-(`docs/features/lead-messages-to-the-owner.md` of the plugin repo): «зазвичай я сам прощу почати обговорення».
+state and the start status after `restart: plugin update` (same chat) keep their short form. A message while a session works has no block and queues no proposal.
 
 ```
 **Статуси сесій** (14:05)
@@ -272,7 +249,7 @@ that agent type, follow `dev-kit:manager`, "Which subagent type", for the stand-
 
 Reading the owner's answer. The numbers are those of the window in the Lead's last message. A bare «так», «ні»
 or «так всім» answers the window shown last, whatever messages came after it: both items («так» to
-«Приймаєш мої поради до обох?» is «так всім», «ні» is no to both), or the one item when one is shown («Приймаєш мою пораду?»). «1 так»,
+«Приймаєш мої поради до обох?» is «так всім», «ні» is no to both), or the one item when one is shown. «1 так»,
 «2 ні» answers only that item and says nothing about the other; a number answer is the rare case, the usual
 one is a bare «так». Answered items leave the queue and the window, with no confirmation line; the next oldest
 (critical first) fill the window in the Lead's next message. A «✅ Вирішено: ...» line is no question: it is
@@ -845,9 +822,9 @@ Why: owner, 2026-11-21: he cannot type a `!` command in a lead's chat (`plugins/
 one question with the exact lines, by entry 4 of the plugin's `migrations.md` (see "Apply dev-kit
 migrations"; entry 3 is replaced by it); a new project gets it the same way, and it cannot be
 declined: a project without the lines starts no sessions. The profile's `hard bans` row records
-the answer, so the Lead does not ask again. The set: push to
-main where main deploys; deleting data folders or the owner's database; stopping the owner's
-containers; editing permission settings. The check (`dev-kit-bans check`) passes with one Bash and
+the answer, so the Lead does not ask again. The set: deleting data folders or the owner's database;
+stopping the owner's containers; editing permission settings. A push to main where main deploys is guarded by
+the push-approval check below, not by a ban. The check (`dev-kit-bans check`) passes with one Bash and
 one PowerShell line of the push, delete or docker kind.
 Why: adding bans only tightens what agents may do; removing or editing them stays the owner's (owner,
 2026-11-21).
@@ -858,8 +835,6 @@ same shape as Bash rules), because a Manager may run either shell.
 {
   "permissions": {
     "deny": [
-      "Bash(git push*main*)",
-      "PowerShell(git push*main*)",
       "Bash(rm -rf <data-folder>*)",
       "PowerShell(Remove-Item*<data-folder>*)",
       "Edit(<owner-database-file>)",
@@ -875,8 +850,18 @@ same shape as Bash rules), because a Manager may run either shell.
 ```
 
 The settings lines hold for most projects, but only best-effort: a shell command can still write the
-file. The push lines are for projects where main deploys. `<data-folder>`, `<owner-database-file>`
+file. `<data-folder>`, `<owner-database-file>`
 and the docker lines are project-specific placeholders: the Lead fills them from the project or drops them.
+
+Push to main where main deploys (the profile's `## project-lead` row `| main deploys | yes |`): before a deploy the
+Lead asks the owner one plain question naming what goes to prod («Викладаємо на прод обід на одного? (пуш у main)»).
+Right after his «так» to it the Lead runs `dev-kit-push-approve --words "<his words>"` in the main checkout and pushes
+itself; it never hands the owner a file to run for a push. dev-kit's push-approval hook stops any push that updates
+main unless it comes from the main checkout, within 10 minutes of that approval and with main still at the approved
+commit; one approval opens one push, so each further push needs a new «так». The hook stops mistakes, not a session
+that writes the approval itself. Why: owner, Zhratva «Discuss: push-approval», 2026-12-06
+(`docs/features/push-to-main-after-the-owners-yes.md`): the Lead gave him a `.cmd` file to push, assuming a push
+ban he had lifted on 2026-11-22; «Херня правило. Ти просто маєш вимагати від мене чіткого апрува».
 
 ## Take over a session the owner started
 
@@ -1019,15 +1004,14 @@ Event lines:
 
 Move ask: when the Lead has been idle 50 minutes, also while one of its Manager sessions works, and its conversation
 grew since its last move, the watcher sends the line `MOVE idle: ...` before the Lead's cache expires (a Lead that did not
-grow is left to go cold: its context is small). Why: owner, 2026-12-04 (`docs/features/session-mailbox.md` of the plugin
-repo): the old hourly keep-warm ping filled the chat with «Без змін...» overnight; one move costs one wake. The Lead moves as in "Restart the Lead" step 1 at once (no
+grow is left to go cold: its context is small; why: `docs/features/lead-keeps-running.md` and
+`docs/features/catch-wasted-work.md` of the plugin repo). The Lead moves as in "Restart the Lead" step 1 at once (no
 OVER needed), with `handoff save --file <file> --go`; the watcher then moves it silently. The Lead refuses only when
 the move would lose work or a decision the handoff cannot carry, with `dev-kit-sessions handoff refuse --reason
 "<that reason>"`; the refusal is reported to the plugin retro as critical. Its Manager and «Discuss:» sessions get the
 same ask with their own `--session <id>` and move the same way; the event line `move failed: <name> | <file>` (the
 session stopped and did not come back) has the Lead start a fresh one from that handoff as in "Refresh an overfull
-Manager" step 2, with no owner ask. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md`
-of the plugin repo): «відмова від стискання має чітко пояснюватись і мати критичний ефект. Все інше стискається.»
+Manager" step 2, with no owner ask.
 
 Push request: an `[EVT-<id>]` message whose first line ends with `phone push request.` asks the Lead to push for the
 Watcher (a live Lead is asked first, PC Service only when no Lead is live or the Lead's send failed; a size push comes the same way). The Lead calls the PushNotification tool once with

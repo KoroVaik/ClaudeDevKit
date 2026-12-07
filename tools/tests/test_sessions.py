@@ -547,7 +547,7 @@ class SessionsTestCase(unittest.TestCase):
         self.assertTrue(lines[1].endswith(" owner: Так"), lines[1])
         self.assertEqual("  session after it: Закрито.", lines[2])
 
-    def test_answers_counts_a_mail_send_as_the_report(self):  # Rule: plans/mailbox.md point 9
+    def test_answers_counts_a_mail_send_as_the_report(self):  # Rule: docs/features/session-mailbox.md, "The retro"
         self.add("c1")
         self.listing([{"sessionId": "c1", "pid": 1, "status": "idle"}])
         call = {"type": "assistant", "timestamp": "2026-12-04T10:00:00Z", "message": {"role": "assistant", "content": [

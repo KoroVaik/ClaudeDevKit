@@ -1,4 +1,4 @@
-# One-time change-over from the old plugin pult to pc-kit (plans/pult-names.md, "Build"), in two runs:
+# One-time change-over from the old plugin pult to pc-kit (docs/epics/run-all-projects-from-the-phone.md), in two runs:
 #   1. Before the merge, from the branch's worktree: move-from-pult.ps1 -Prepare. It only writes the old hold file
 #      ~\.claude\pult\hold, text "move-from-pult.ps1 -Prepare <time>", so the old watcher pauses (no HEAL, no handoff
 #      move, no lead restart) while its files are replaced by the merge. The old watcher removes as stale only a hold

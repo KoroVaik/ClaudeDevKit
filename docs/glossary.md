@@ -16,7 +16,7 @@ approved by the owner on 2026-11-19.
 | Launch only the project's own agents | Feature: a project can start only its own agents and those of its enabled plugins. | - |
 | Hand work to the project lead | Feature: the owner gives work to the Lead, who starts task sessions and merges them. | - |
 | The Lead's messages to the owner | Feature: the Lead writes in one fixed form (session states, a window of the 2 oldest open questions) and pushes only critical items to the phone. | - |
-| The Lead keeps running | Feature: the Lead wakes only when needed, loses no report in a restart and moves itself to a fresh session. | - |
+| The Lead keeps running | Feature: the Lead wakes only when needed, loses no report in a restart and moves itself by a custom compact. | - |
 | Take over a session I started | Feature: the lead watches a session the owner started on their own; it ends its work with "Роботу завершено". | - |
 | Design a screen | Feature: a mockup the owner approves, then polish on real components in the design sandbox. | - |
 | Take a wide screenshot | Feature: a headless full-resolution screenshot of a wide screen. | - |
@@ -29,7 +29,19 @@ approved by the owner on 2026-11-19.
 | Fix agent problems in the retro | Feature: each project's problems of agent work are collected and fixed by a background retro session by itself; the owner gets a passive list from the Lead on ask and may say «поверни». | - |
 | State cost as a share of the weekly limit | Feature: agents state the cost of subscription work as a share of the weekly limit, never in dollars. | - |
 | Tidy the docs once a week | Feature: a background session audits a project's docs weekly, fixes the trivial and leaves the rest as items. | - |
+| Ask one store of records | Feature: one store on the PC holds the records of all projects (sessions, wakes and moves, limits, spend, tool calls), so a question gets its answer from one place. | - |
+| Catch wasted work | Feature: signals catch wasted work (re-asks, a wrong model or reasoning level, duplicated reads), the retro fixes the costliest first and the Lead offers a report every 3 days. | - |
+| Check the look by references | Feature: the helpers that judge a look judge it against references and the data a block shows, not by their own taste. | - |
+| Clean up scripts made for the owner | Feature: the `.cmd` files agents write for the owner land in one folder and vanish by themselves a day later. | - |
+| Keep Claude app facts | Feature: one file keeps what agents learned about how the Claude apps behave, so every session reads it before it relies on an app. | - |
+| Keep replies within the word caps | Feature: a check at the end of each turn counts the words of a reply against the owner's word caps. | - |
+| Show where the weekly limit went | Feature: on the owner's ask the Lead shows how the weekly limit split across projects, tasks, agents and skills, with past weeks for comparison. | - |
+| Messages between sessions through a mailbox | Feature: a message that can wait lies in the receiver's mailbox until the receiver is free, and the Lead writes the owner one message per batch. | - |
+| Solve a hard core problem | Feature: a strong engineer agent takes one hard subproblem of a project's core from the cause to the change, with helpers doing its side research. | - |
+| Stop an rm the safety check holds | Feature: a recursive `rm` whose path starts with a shell variable is refused before it runs, with the working forms named. | - |
+| Wind down work near a usage limit | Feature: near the weekly or 5-hour usage limit, work stops at safe points each Lead chooses. | - |
 | Project lead (Lead) | The one session per project that starts task sessions and merges their work; it does no task work itself. | - |
 | Task session (Manager) | A session the project lead starts for one task, in its own worktree. | - |
 | Owner queue | What waits on the owner, kept in PROGRESS.md "Open questions"; the Lead's messages show the 2 oldest open questions in full (urgent first) with a counter «і ще N питань» for the rest, and the window changes only after the owner's answer. | - |
+| Custom compact («кастомний компакт») | A session's context cleared with `/clear` and resumed from its handoff in the same session (a Lead's restart, the Watcher's move of an idle session); Claude Code's built-in compact is not used. | fresh session, fresh context, compact |
 | Discussion session («Discuss:») | A session where the owner settles the meaning and the mockup of a feature with one agent. | - |
