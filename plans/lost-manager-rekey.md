@@ -37,7 +37,9 @@ short id (`id` of a background entry in `claude agents --json`).
   three failed before the fix.
 - Live check from the BACKLOG entry (a bg session whose id changes): not run; the unit tests replay the Zhratva case.
 
-Spend: ~ (filled at hand-in)
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
+
+Checks: repo lint clean; full suite passed once; a second run had one Lead-heal timing failure (test_hung_heal_is_stopped..., run alongside another suite), which passes alone. A sonnet review found 5 problems (stale registry write, marks left under the old id, false WARN on the watcher rekey, short --id in watch, docstrings); all fixed and tested.
 
 ## Success criterion
 
