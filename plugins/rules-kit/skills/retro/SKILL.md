@@ -80,9 +80,20 @@ refuses) go on with the findings alone and note it in the closing `ГОТОВО`
 
 Run `rules-kit messages --project .`: it writes the owner's messages (each with the reply before it) and the
 messages between sessions added since the last run into batch files. For each batch path it prints, one
-`rules-kit:message-reader` (model opus) gets that path as its whole brief; every batch is read, none skipped. Put
-all their answer lines into one file and run `rules-kit message-finds --project . --file <that file>`; it records
-each find and prints a packet path per find, read below like the packets of `parts`. Why: owner, 2026-12-04
+`rules-kit:message-reader` gets that path as its whole brief (model haiku for an owner batch, opus for a sends batch);
+every batch is read, none skipped. Put all their answer lines into one file and run `rules-kit message-finds --project
+. --file <that file>`; it records each find and prints a packet path per find, read below like the packets of `parts`.
+
+Then `rules-kit talk-scores --project . --file <the owner batches' answer file>` scores each conversation by the
+levels, keeps the history and prints at most one `pick` per session kind (the lowest score). For each pick one
+`rules-kit:talk-reader` (model sonnet) gets the packet path as its whole brief; each `missed` or `improve` line it
+returns is recorded with `rules-kit add --set <set> --text "talk reader: <what> | <file>:<line> | <ref> | <why>"
+--packet <packet path>`; a `fix held` or `fix broken` line is a `check` verdict (`worked` or `did not work`) for its
+item key in step 3. Its
+items are never urgent: a change needs the same rule line behind a loss in a second conversation (another pick, or a
+`message-finds` find of any conversation). The `average` lines go into the closing `ГОТОВО`. Why: owner, 2026-12-07
+(`plans/retro-talk.md` of the plugin repo): «не лікувати проблему, а покращувати існуюче», and no invented
+improvements where nothing was lost. Why: owner, 2026-12-04
 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): «Від юзера звісно найважливіше, бо там часто я перепитую і пишу що щось
 не так»; sessions write to each other more than needed, and «важливіше нічого не пропустить».
 

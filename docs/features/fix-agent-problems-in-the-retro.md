@@ -108,6 +108,18 @@ a subscription, so money is the wrong measure; the goal is better ways of workin
 
 Known limits: decision items that other projects' retros reuse are not built (`IDEAS.md`).
 
+### The worst conversation of each kind is read whole
+Every owner message gets one level from a Haiku reader: high (nervous or angry, a repeated request, misread), medium
+(a calm «не так», disagreeing with a recommendation, «explain again», a re-asked question), low (an idea the session
+could have offered), hint (a question to understand or a new direction: the session gave too little) or none. A
+conversation with 5 or more of your messages scores 10 minus the points per 10 messages (3, 2, 1), at least 1; every
+score is kept, and the average per session kind shows whether things get better. Each run reads whole the lowest-scored
+conversation of each kind and finds losses the corrections missed, earlier fixes that held or broke, and where the
+flow could give more. Only a loss leads to a change, and only when the same rule line shows behind a loss in a second
+conversation; hint is the one improvement sign today, kept in one list for new ones.
+Why: owner, 2026-12-06 and 2026-12-07 (`plans/retro-talk.md`): «Чи наше ретро покриває флоу в перевірки повної
+сесії»; «не лікувати проблему, а покращувати існуюче», with no invented improvements.
+
 ## Acceptance criteria
 - A session of a project with a lead ends: its problems reach that project's own rule set folder; one of another folder does not.
 - A cause seen in one session waits; seen in a second session, a fix that the approver and the replay pass lands and shows in the Lead's retro list.
@@ -119,6 +131,7 @@ Known limits: decision items that other projects' retros reuse are not built (`I
 - Your «поверни» about a listed change reverts it at the next retro run.
 - A session spends over 2% of the weekly limit in a day: `spend-kit critical` lists it.
 - You answer a session with a calm «ні, не так»: the next retro run has it as a record.
+- A conversation with 20 of your messages, 2 high and 1 medium: score 6; the lowest of its kind is read whole.
 - Five rounds of the same question between two sessions: the next retro run has them as a record.
 - 100 new messages since the last retro: the Lead is told a retro is due.
 - A session sends another a bare «ок»: the send is refused.
@@ -132,6 +145,7 @@ Known limits: decision items that other projects' retros reuse are not built (`I
 - `plugins/rules-kit/scripts/fixes.py`
 - `plugins/rules-kit/agents/part-reader.md`
 - `plugins/rules-kit/agents/message-reader.md`
+- `plugins/rules-kit/agents/talk-reader.md`
 - `plugins/dev-kit/hooks/message-form.py`
 - `plugins/rules-kit/agents/approver.md`
 - `plugins/rules-kit/agents/replayer.md`

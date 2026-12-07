@@ -188,6 +188,83 @@ class MessageFindsTestCase(MessagesFixture):
         self.assertIn("finds: 0 written, 1 already a scan re-ask, 2 already written", out)
 
 
+    # protects: Flow
+    def test_owner_levels_become_findings_and_none_is_recorded_nowhere(self):
+        self.lead_session()
+        out, err = self.finds("L: repo (aaaa1111) L3 | medium | «кнопка не та»\n"
+                              "L: repo (aaaa1111) L9 | none\n"
+                              "L: repo (aaaa1111) L5 | none | plain info\n"
+                              "L: repo (aaaa1111) L11 | hint | he asks what blue means\n")
+        self.assertIn("finds: 1 written, 1 already a scan re-ask", out)
+        self.assertEqual(err, "")
+        self.assertIn("| owner correction | L3: medium: «кнопка не та»", self.new_text())
+        with mock.patch.object(retro, "scan_reask_at", return_value=False):  # L11 is a scan re-ask; see the hint
+            self.finds("L: repo (aaaa1111) L11 | hint | he asks what blue means\n")
+        self.assertIn("| owner correction | L11: hint (improvement sign): he asks", self.new_text())
+
+
+def levels(title, id8, *marks):
+    """Answer lines of one session: one per level given, lines L1, L2, ..."""
+    return "".join(f"{title} ({id8}) L{number} | {level} | why {number}\n" for number, level in enumerate(marks, 1))
+
+
+class TalkScoresTestCase(MessagesFixture):
+    def scores(self, text):
+        answers = self.tmp / "levels.txt"
+        answers.write_text(text, encoding="utf-8")
+        with mock.patch("sys.stderr", io.StringIO()):
+            return self.project_cmd("talk-scores", "--file", str(answers)).splitlines()
+
+    # protects: Rule
+    def test_the_score_is_ten_minus_points_per_ten_messages_at_least_one(self):
+        self.assertEqual(retro.talk_score(["high"] * 2 + ["medium"] + ["none"] * 17), 6)  # the approved example
+        self.assertEqual(retro.talk_score(["low", "hint", "none", "hint", "none"]), 8)
+        self.assertEqual(retro.talk_score(["high"] * 10), 1)
+        self.assertIsNone(retro.talk_score(["high"] * (retro.SCORE_MIN_MESSAGES - 1)))
+        self.assertEqual(retro.talk_kind("P: old lead"), "L:")
+        self.assertEqual(retro.talk_kind("Обговорення: x"), "Discuss:")
+
+    # protects: Flow
+    def test_the_lowest_score_under_ten_per_kind_is_picked_and_every_score_kept(self):
+        self.lead_session()
+        text = (levels("L: repo", "aaaa1111", "none", "none", "medium", "high", "none", "none")
+                + levels("L: other", "bbbb2222", "low", "none", "none", "none", "none")
+                + levels("M: task", "cccc3333", "none", "hint", "none", "none", "none")
+                + levels("Discuss: x", "dddd4444", "high", "high", "high", "high"))
+        lines = self.scores(text)
+        self.assertIn("score | L: | L: repo (aaaa1111) | 1.7 | messages 6 | high 1 medium 1 low 0 hint 0 none 4", lines)
+        self.assertIn("score | Discuss: | Discuss: x (dddd4444) | not scored | messages 4 | high 4 medium 0 low 0 hint 0 "
+                      "none 0", lines)
+        picks = [line for line in lines if line.startswith("pick | ")]
+        self.assertEqual(len(picks), 1, lines)  # L: other scores 8 but is not the lowest; M: task scores 10
+        self.assertTrue(picks[0].startswith("pick | L: | L: repo (aaaa1111) | score 1.7 | "), picks)
+        packet = Path(picks[0].split(" | ")[-1]).read_text(encoding="utf-8")
+        self.assertIn("\nL: repo (aaaa1111) L3 owner [medium: why 3]: кнопка не та, зроби синю", packet)
+        self.assertIn("L2 agent: Готово, кнопку додав", packet)
+        self.assertIn("## Earlier fixes\n\n", packet)
+        self.assertIn("average | L: | this run 4.8 (2) | earlier - (0)", lines)
+        history = retro.read_history(self.pfolder / retro.TALK_HISTORY)
+        self.assertEqual(len(history), 4)
+        self.assertEqual(history[3]["levels"]["high"], 4)
+        self.assertIn("average | L: | this run 4.8 (2) | earlier 4.8 (2)", self.scores(text))
+        self.assertEqual(len(retro.read_history(self.pfolder / retro.TALK_HISTORY)), 8)
+
+
+    # protects: Flow
+    def test_earlier_fixes_list_the_fixed_worked_and_second_try_items_of_the_sets(self):
+        items = self.retro / retro.SETS_FOLDER / "repo" / "items"
+        items.mkdir(parents=True)
+        fix = "- fix: 2026-12-01 | repo | abcdef1 | rules/a.md, rules/b.md | merged two lines\n"
+        for key, status in (("one", "fixed"), ("two", "worked"), ("three", "second-try"), ("four", "waiting"),
+                            ("five", "reverted")):
+            (items / f"{key}.md").write_text(f"# {key}\n- status: {status}\n{fix}", encoding="utf-8")
+        (items / "six.md").write_text("# six\n- status: fixed\n", encoding="utf-8")  # no fix line
+        self.assertEqual(sorted(retro.earlier_fixes(["repo", "missing"])),
+                         [f"{key} | repo | rules/a.md, rules/b.md | 2026-12-01 | merged two lines"
+                          for key in ("one", "three", "two")])
+        self.assertEqual(retro.earlier_fixes([]), [])
+
+
 class MessageDueTestCase(MessagesFixture):
     def retro_reasons(self):
         lines = self.project_cmd("due").splitlines()

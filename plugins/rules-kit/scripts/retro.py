@@ -33,6 +33,9 @@ default one when it has no file, is reviewed by that project).
     rules-kit message-finds [--project DIR] --file ANSWERS
                                                   the readers' finds as findings, records and part packets (see
                                                   "Messages"); one line per packet
+    rules-kit talk-scores [--project DIR] --file ANSWERS
+                                                  score each conversation of the owner-batch answers, keep the scores,
+                                                  write a whole-conversation packet per pick (see "Talk scores")
     rules-kit sets                                the sets found, their reviewers, and subscription files that fail
     rules-kit signals [--project DIR] [--days N]  the project's `weak code spot` and `spend sign` records (see Kinds),
                                                   N (default 3) the spend window; for the watcher, every 3 days
@@ -393,8 +396,11 @@ owner in <S> session(s), <M> sends (<F> failed); batches: <a> owner, <b> sends`,
 transcripts it read as `messages_pending` (its start time as `messages_pending_at`); `done` moves them into
 `messages_cursor` and `messages_at`, so an aborted run reads the same lines again.
 `rules-kit message-finds --file ANSWERS` reads the readers' lines `<ref> | <find kind> | <why>` (a `- ` before it and
-backticks around a field are allowed; `none`, `<ref> | ok` and blank lines skipped; a find ending in `| noted`, which a
-notes line of the batch already holds, is only counted; any other line is malformed: counted on stderr). Find kinds: OWNER_FINDS make an `owner correction` finding, SEND_FINDS a `needless message`. The ref is
+backticks around a field are allowed; `none`, `<ref> | ok`, `<ref> | none[ | <why>]` and blank lines skipped; a find ending in `| noted`, which a
+notes line of the batch already holds, is only counted; any other line is malformed: counted on stderr). Find kinds:
+the owner levels OWNER_LEVELS (`high`, `medium`, `low`, `hint`; `none` is recorded nowhere) and the old OWNER_FINDS
+make an `owner correction` finding, a level of IMPROVEMENT_SIGNS shown as `<level> (improvement sign)`; SEND_FINDS a
+`needless message`. The ref is
 resolved by its `(<id8>) L<line>` to the main transcript (of the project when several match) and its owner message
 or named send. A find is skipped when the transcript cannot be resolved, when its record key is in the project
 state's `message_finds_seen` (key -> day, kept SEEN_DAYS days) or twice in the file, and an owner find when the scan
@@ -405,6 +411,25 @@ own set, a problem record (see "Problem records") and, per part holding finds (`
 the line), one part packet (`packets.write`, general sign = the finding kind, its evidence the finds) under
 `<retro folder>/packets/messages/` (older than SEEN_DAYS deleted), printed like the lines of `parts`, then `finds: <N>
 written, ...; packets: <P>`. The packets go to `rules-kit:part-reader` as the ones of `parts` do.
+
+Talk scores (plans/retro-talk.md, «Owner's approval» 4-6, 8): `rules-kit talk-scores --file ANSWERS` reads the same
+owner-batch answers, every line `<ref> | <level>[ | <why>]` with a level of LEVEL_POINTS (`none` included; other lines
+ignored; a ref twice keeps its last line). Per session (the ref's id8) the owner messages are the refs answered; under
+SCORE_MIN_MESSAGES it is not scored, else score = max(1, 10 - points * 10 / messages), one decimal, points high 3,
+medium 2, low 1, hint and none 0. The levels that are improvement signs are IMPROVEMENT_SIGNS, the one place to add a
+criterion. The kind comes from the title prefix (TALK_KINDS: `L:`, `M:`, `Discuss:`, `Interaction:`, `Retro:`,
+`Docs:`, the old prefixes mapped; else `other`, never picked). Every session gets a line in TALK_HISTORY of the
+project's folder in the retro folder (`{"session", "title", "kind", "date", "run", "score" (null: not scored),
+"messages", "levels": {level: count}}`). Per kind the lowest score under SCORE_MAX is picked (the first on a tie) and
+gets a packet under `<retro folder>/packets/talks/` (older than SEEN_DAYS deleted): every owner message of the whole
+transcript as `<title (id8)> L<n> owner [<level>: <why>]: ...` (the reader's ref, copyable) with this run's level and
+why, every agent text (each cut to MESSAGE_CHARS), the notes lines whose session field is the title, "Earlier fixes":
+per item of the candidate sets with status `fixed`, `worked` or `second-try` the line `<item key> | <set> | <files of
+the fix> | <fix date> | <what>` from its last `fix:` line (`none` when empty), the candidate sets of the session part and their rule lines matched by the words of the whys.
+Printed: per session `score | <kind> | <title (id8)> | <score or not scored> | messages <N> | high <a> medium <b> low
+<c> hint <d> none <e>`, per pick `pick | <kind> | <title (id8)> | score <N> | <packet path>`, per kind with a score
+`average | <kind> | this run <avg> (<n>) | earlier <avg> (<n>)` (earlier: the history before this run; `- (0)` for
+none), then `talk-scores: <S> session(s), <K> scored, <P> pick(s); history: <path>`.
 
 Findings and item files are read as UTF-8 with a BOM allowed and bad bytes replaced. `notes.md` holds what only a
 session can see; sessions append one line per case (the owner's global `docs/process-mistakes.md`):
@@ -545,7 +570,19 @@ REASK_SIGN = "owner correction"  # the general sign of an owner's re-ask (packet
 NEEDLESS_KIND = "needless message"  # a message between sessions a model judged needless (`message-finds`)
 # The find kinds of `rules-kit:message-reader` (module doc, "Messages"): an owner kind becomes REASK_SIGN, a send kind
 # NEEDLESS_KIND.
-OWNER_FINDS = ("owner re-asks", "owner says wrong", "session re-asks", "session misread")
+OWNER_FINDS = ("owner re-asks", "owner says wrong", "session re-asks", "session misread")  # old kinds, still parsed
+# The level the reader gives every owner message (plans/retro-talk.md, «Owner's approval» 2) and its score points.
+LEVEL_POINTS = {"high": 3, "medium": 2, "low": 1, "hint": 0, "none": 0}
+# The levels that are improvement signs (ibid. 8): the one place to add a new criterion; they cost no score points.
+IMPROVEMENT_SIGNS = ("hint",)
+OWNER_LEVELS = tuple(level for level in LEVEL_POINTS if level != "none")  # the levels that are finds
+SCORE_MIN_MESSAGES = 5  # a conversation with fewer owner messages is not scored
+SCORE_MAX = 10  # a score of 10 is never picked
+TALK_KINDS = ((session_titles.LEAD_PREFIXES, "L:"), (session_titles.MANAGER_PREFIXES, "M:"),
+              (session_titles.DISCUSS_PREFIXES, "Discuss:"), (session_titles.INTERACTION_PREFIXES, "Interaction:"),
+              (session_titles.RETRO_PREFIXES, "Retro:"), (session_titles.DOCS_PREFIXES, "Docs:"))
+TALK_HISTORY = "talk-scores.jsonl"  # in the project's retro folder: one line per scored or counted conversation
+TALK_PACKETS = "talks"  # in the packets folder: the whole-conversation packets of `talk-scores`
 SEND_FINDS = ("bare ack", "repeat", "same question again", "answer in files", "relay seen", "mechanical ping",
               "question without answer", "wrong wait")
 MESSAGES_FOLDER = "messages"  # in the retro folder: the batch folders of `rules-kit messages`
@@ -2768,17 +2805,18 @@ def parse_finds(text):
     batch already holds it) is counted, not returned; a line with no ref, an unknown kind or no why counts as
     malformed."""
     found, malformed, noted = [], 0, 0
+    kinds = OWNER_FINDS + OWNER_LEVELS + SEND_FINDS
     for raw in text.splitlines():
         line = raw.strip().removeprefix("- ").strip()
         if not line or line.strip("`*. ").lower() == "none":
             continue
         fields = [field.strip().strip("`").strip() for field in line.split(" | ", 2)]
-        if len(fields) == 2 and fields[1].lower() == "ok" and MESSAGE_REF.search(fields[0]):
+        if len(fields) >= 2 and fields[1].lower() in ("ok", "none") and MESSAGE_REF.search(fields[0]):
             continue
-        if len(fields) == 3 and fields[2].lower().endswith("| noted") and fields[1].lower() in OWNER_FINDS + SEND_FINDS:
+        if len(fields) == 3 and fields[2].lower().endswith("| noted") and fields[1].lower() in kinds:
             noted += 1
             continue
-        if len(fields) < 3 or not fields[2] or fields[1].lower() not in OWNER_FINDS + SEND_FINDS \
+        if len(fields) < 3 or not fields[2] or fields[1].lower() not in kinds \
                 or not MESSAGE_REF.search(fields[0]):
             malformed += 1
             continue
@@ -2865,7 +2903,7 @@ def message_finds_command(directory=None, answers=None, out=None):
         if not message and to is None:
             counts["unresolved"] += 1
             continue
-        owner_find = find in OWNER_FINDS
+        owner_find = find in OWNER_FINDS or find in OWNER_LEVELS
         key = f"{path.stem}|message|{number}|{find.replace(' ', '_')}"
         if key in seen or key in keys:
             counts["already written"] += 1
@@ -2879,7 +2917,7 @@ def message_finds_command(directory=None, answers=None, out=None):
         said = f"owner: «{words}»" if to is None else f"to {to.replace('|', '/')}: «{words}»"
         at = parts.innermost(found, number)
         part = parts.body(at) if at is not None else (found[0] if found else None)
-        detail = f"L{number}: {find}: {one_line(why, DETAIL_CHARS).replace('|', '/')}; {said}"
+        detail = f"L{number}: {find_label(find)}: {one_line(why, DETAIL_CHARS).replace('|', '/')}; {said}"
         lines.append(f"- {path.parent.name} | {label} | {kind} | {detail}"
                      + (f" | part: {part.label()}" if part is not None else ""))
         keys[key] = (kind, mapper.name_of_transcript(path), path.stem, by_line.get(number, {}).get("timestamp"), find)
@@ -2892,7 +2930,7 @@ def message_finds_command(directory=None, answers=None, out=None):
         marks = group[0]
         marks.lines.add(number)
         marks.evidence.append(message)
-        group[4][kind].append((f"L{number} {find}: {why} («{words}»)", packets.pattern_of(message)))
+        group[4][kind].append((f"L{number} {find_label(find)}: {why} («{words}»)", packets.pattern_of(message)))
     if lines:
         stamp = datetime.datetime.now()
         path = write_new(own, f"messages-{stamp.date().isoformat()}-{stamp.strftime('%H%M%S')}.md", lines)
@@ -2927,6 +2965,190 @@ def message_finds_command(directory=None, answers=None, out=None):
     if malformed:
         print(f"{malformed} malformed line(s) skipped (want `<ref> | <find kind> | <why>`)", file=sys.stderr)
     return 0
+
+
+def find_label(find):
+    """A find kind as a finding line shows it: an improvement sign is marked so (IMPROVEMENT_SIGNS)."""
+    return f"{find} (improvement sign)" if find in IMPROVEMENT_SIGNS else find
+
+
+def parse_levels(text):
+    """`{ref: (level, why)}` of the owner-batch answer lines `<ref> | <level>[ | <why>][ | noted]` (`none` included; a
+    ref given twice keeps its last line); every other line is ignored."""
+    found = {}
+    for raw in text.splitlines():
+        fields = [field.strip().strip("`").strip() for field in raw.strip().removeprefix("- ").strip().split(" | ", 2)]
+        if len(fields) >= 2 and fields[1].lower() in LEVEL_POINTS and MESSAGE_REF.search(fields[0]):
+            why = fields[2] if len(fields) == 3 else ""
+            found[fields[0]] = (fields[1].lower(), why.removesuffix("| noted").strip())
+    return found
+
+
+def talk_kind(title):
+    """The session kind of a title (TALK_KINDS, the old prefixes too), or `other`."""
+    title = str(title or "").strip()
+    return next((kind for prefixes, kind in TALK_KINDS if title.startswith(prefixes)), "other")
+
+
+def talk_score(levels):
+    """The score of one conversation from the levels of its owner messages (plans/retro-talk.md, «Owner's approval»
+    4): None under SCORE_MIN_MESSAGES messages, else 10 minus the points per 10 messages, at least 1, one decimal."""
+    if len(levels) < SCORE_MIN_MESSAGES:
+        return None
+    points = sum(LEVEL_POINTS[level] for level in levels)
+    return round(max(1.0, SCORE_MAX - points * 10 / len(levels)), 1)
+
+
+def score_text(score):
+    return "not scored" if score is None else f"{score:g}"
+
+
+def read_history(path):
+    rows = []
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return rows
+    for line in text.splitlines():
+        with contextlib.suppress(ValueError):
+            row = json.loads(line)
+            if isinstance(row, dict):
+                rows.append(row)
+    return rows
+
+
+def session_notes(title):
+    """The lines of the owner's notes files (both) whose session field is this title, each once."""
+    found = []
+    for folder in (retro_dir(create=False), rules_dir.old_dir()):
+        if folder is None:
+            continue
+        for line in read_lines(Path(folder) / "notes.md"):
+            fields = [field.strip() for field in line.strip().removeprefix("- ").split("|")]
+            if line.startswith("- ") and len(fields) >= 5 and fields[2] == title and line.strip() not in found:
+                found.append(line.strip())
+    return found
+
+
+EARLIER_FIX_STATUSES = ("fixed", "worked", "second-try")  # the items a talk packet lists under "Earlier fixes"
+
+
+def earlier_fixes(sets):
+    """`<item key> | <set> | <files> | <fix date> | <what>` per item of the sets with a status of EARLIER_FIX_STATUSES,
+    from its last `fix:` line (fixes.py); `what` is that line's last field."""
+    found = []
+    for item in fixes.items_of(retro_dir() / SETS_FOLDER, sets):
+        lines = [line for line in item.lines if fixes.FIX_ANY.match(line)]
+        if item.status.lower() not in EARLIER_FIX_STATUSES or not lines or not item.fixes():
+            continue
+        date, _, _, files = item.fixes()[-1]
+        fields = [field.strip() for field in lines[-1].split("|")]
+        what = fields[-1] if len(fields) >= 3 else ""
+        found.append(f"{item.key} | {item.set} | {', '.join(files) or '-'} | {date or '-'} | {what or '-'}")
+    return found
+
+
+def talk_packet(folder, path, label, marks, registry, own):
+    """Write the whole-conversation packet of a picked session: every owner message with its level and every agent
+    text, the notes lines of the session and the rule lines of its candidate sets; returns its path."""
+    entries = parts.read_file(path)
+    title = parts.title_of(entries).strip()
+    found = parts.split(entries, "session", "", parts.HookIndex())
+    lines = [f"# Conversation packet: {label}", "", f"- transcript: {path}",
+             f"- kind: {talk_kind(title)}; score: {marks['score']:g} of {marks['count']} owner messages this run"]
+    sets = parts.candidates(found[0], registry, own) if found else []
+    lines += [f"- candidate sets: {', '.join(sets) or 'none'}", "", "## Conversation", ""]
+    for number, entry in entries:
+        kind = parts.prompt_kind(entry)
+        content = (entry.get("message") or {}).get("content")
+        if kind == "owner":
+            level = marks["levels"].get(number)
+            mark = f" [{find_label(level[0])}: {level[1]}]" if level and level[0] != "none" else ""
+            lines.append(f"{label} L{number} owner{mark}: {one_line(parts.text_of(content), MESSAGE_CHARS)}")
+        elif entry.get("type") == "assistant" and isinstance(content, list):
+            for block in content:
+                if isinstance(block, dict) and block.get("type") == "text" and str(block.get("text") or "").strip():
+                    lines.append(f"L{number} agent: {one_line(block['text'], MESSAGE_CHARS)}")
+    lines += ["", "## Notes of this session", ""] + (session_notes(title) or ["(none)"])
+    lines += ["", "## Earlier fixes", ""] + (earlier_fixes(sets) or ["none"])
+    whys = [why for level, why in marks["levels"].values() if level != "none"]
+    rules = packets.rule_lines(registry, sets, packets.chain_kinds(found[0], []), packets.keywords(whys)) \
+        if found and whys else []
+    lines += ["", "## Rule lines", ""] + ([] if rules else ["(none matched)"])
+    for name, rule_path, rel, picked in rules:
+        lines.append(f"### {name} | {rel or rule_path}")
+        lines += ["..." if item is None else f"{item[0]}: {item[1]}" for item in picked] + [""]
+    folder.mkdir(parents=True, exist_ok=True)
+    packet = folder / f"{path.stem[:8]}-{datetime.datetime.now():%Y%m%d-%H%M%S}.md"
+    packet.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return packet
+
+
+def talk_scores_command(directory=None, answers=None, out=None):
+    """`rules-kit talk-scores`: score each conversation of the owner-batch answers, append the scores to the history,
+    write a packet for the lowest score under 10 per kind (module doc, "Talk scores"); prints the lines."""
+    out = out or sys.stdout
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    try:
+        text = Path(answers).read_text(encoding="utf-8-sig", errors="replace")
+    except (OSError, TypeError):
+        print(f"no answers file at {answers}", file=sys.stderr)
+        return 2
+    sessions = {}  # id8 -> {"label", "levels": {line: (level, why)}}
+    for ref, (level, why) in parse_levels(text).items():
+        id8, number = MESSAGE_REF.search(ref).groups()
+        label = ref[:MESSAGE_REF.search(ref).start()].strip()
+        session = sessions.setdefault(id8.lower(), {"label": f"{label} ({id8.lower()})".strip(), "title": label,
+                                                      "levels": {}})
+        session["levels"][int(number)] = (level, why)
+    folder = project_folder(project)
+    folder.mkdir(parents=True, exist_ok=True)
+    history = folder / TALK_HISTORY
+    earlier = read_history(history)
+    day, run = today(), now_utc().isoformat()
+    rows = []
+    for id8, session in sessions.items():
+        levels = [level for level, _ in session["levels"].values()]
+        score = talk_score(levels)
+        counts = Counter(levels)
+        rows.append({"session": id8, "title": session["title"], "kind": talk_kind(session["title"]), "date": day,
+                     "run": run, "score": score, "messages": len(levels),
+                     "levels": {level: counts[level] for level in LEVEL_POINTS}})
+        print(f"score | {rows[-1]['kind']} | {session['label']} | {score_text(score)} | messages {len(levels)} | "
+              + " ".join(f"{level} {counts[level]}" for level in LEVEL_POINTS), file=out)
+    with project_lock(folder):  # appended even when the lock stays taken: a line is never lost
+        with history.open("a", encoding="utf-8") as stream:
+            for row in rows:
+                stream.write(json.dumps(row, ensure_ascii=False) + "\n")
+    picks = {}
+    for row in rows:
+        if row["kind"] != "other" and row["score"] is not None and row["score"] < SCORE_MAX and \
+                (row["kind"] not in picks or row["score"] < picks[row["kind"]]["score"]):
+            picks[row["kind"]] = row
+    registry = prepare(roots=[project.root], out=sys.stderr) if picks else None
+    own = project_set_name(registry, project) if registry else None
+    packet_folder = retro_dir() / PACKETS_FOLDER / TALK_PACKETS
+    prune(packet_folder, SEEN_DAYS)
+    mapper = Mapper()
+    for kind, row in picks.items():
+        session = sessions[row["session"]]
+        path = find_transcript(row["session"], project, mapper)
+        packet = talk_packet(packet_folder, path, session["label"], {"score": row["score"], "count": row["messages"],
+                             "levels": session["levels"]}, registry, own) if path else "(no transcript)"
+        print(f"pick | {kind} | {session['label']} | score {row['score']:g} | {packet}", file=out)
+    for kind in sorted({row["kind"] for row in rows + earlier if row.get("score") is not None}):
+        now = [row["score"] for row in rows if row["kind"] == kind and row["score"] is not None]
+        old = [row["score"] for row in earlier if row.get("kind") == kind and isinstance(row.get("score"), (int, float))]
+        print(f"average | {kind} | this run {average_text(now)} | earlier {average_text(old)}", file=out)
+    print(f"talk-scores: {len(rows)} session(s), {sum(row['score'] is not None for row in rows)} scored, "
+          f"{len(picks)} pick(s); history: {history}", file=out)
+    return 0
+
+
+def average_text(scores):
+    return f"{sum(scores) / len(scores):.1f} ({len(scores)})" if scores else "- (0)"
 
 
 def item_or_error(key, set_name):
@@ -3651,6 +3873,9 @@ def main(argv=None):
     command = sub.add_parser("message-finds")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--file", required=True, dest="answers", help="the message readers' answer lines")
+    command = sub.add_parser("talk-scores")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--file", required=True, dest="answers", help="the message readers' owner-batch answer lines")
     command = sub.add_parser("signals")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--days", type=float, default=SIGNALS_DAYS, help="the spend window in days")
@@ -3735,6 +3960,8 @@ def main(argv=None):
         return messages_command(args.project, args.batch)
     if args.command == "message-finds":
         return message_finds_command(args.project, args.answers)
+    if args.command == "talk-scores":
+        return talk_scores_command(args.project, args.answers)
     if args.command == "signals":
         return signals_command(args.project, args.days)
     return done(args.project, branch=args.branch)

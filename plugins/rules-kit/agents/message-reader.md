@@ -1,6 +1,6 @@
 ---
 name: message-reader
-description: Use when the retro has a message batch from `rules-kit messages` (the owner's messages to sessions with the reply before each, or the messages sessions sent each other) and needs every problem in it found. Reads only that batch; returns one line per item, `<ref> | ok` or `<ref> | <kind> | <why>`. Does not edit, run commands or decide fixes.
+description: Use when the retro has a message batch from `rules-kit messages` (the owner's messages to sessions with the reply before each, or the messages sessions sent each other) and needs every problem in it found. Reads only that batch; returns one line per item: owner batch `<ref> | <level> | <why>`, sends batch `<ref> | ok` or `<ref> | <kind> | <why>`. Does not edit, run commands or decide fixes.
 tools: Read
 model: opus
 effort: low
@@ -16,12 +16,22 @@ same complaint) with ` | noted`, never drop it.
 
 ## Owner batch
 
-Each item is one owner message with its ref and the session's reply just before it. Find every message where:
-- `owner re-asks`: the owner asks again or repeats what he already asked or said;
-- `owner says wrong`: he says something is wrong, in any words, a calm «ні, не так», «не те», «чому ...?» or a
-  puzzled «?» included, not only strong words;
-- `session re-asks`: the reply before it asked him again what he had already answered;
-- `session misread`: his message shows the session ignored or misread his earlier words.
+Each item is one owner message with its ref and the session's reply just before it. Give every message exactly one
+level, the highest that fits:
+- `high`: he is nervous or angry, in words or in marks; he repeats a request he already made; his message shows the
+  session misread or ignored his words;
+- `medium`: he calmly says something is wrong or missed («не так», «пропустив»); he corrects or disagrees with the
+  session's recommendation; he asks to explain differently, again or in other words; the reply before it asked him
+  again what he had already answered;
+- `low`: he adds an idea the session could have offered itself;
+- `hint`: a question to understand something, or a new direction (a change of course in the current topic): signs
+  the session gave him too little;
+- `none`: a plain «так», a request for more detail (a short reply by default is right), a new task (a new piece of
+  work), information.
+
+He writes in two styles. Voice dictation: long, few marks, displeasure only in words (swearing included); misheard
+words are normal and no problem, and length is no loss. Typed: short, typos, marks («!!!», «??») when upset. Marks
+inside text he pasted or quoted are not his.
 
 ## Sends batch
 
@@ -41,13 +51,17 @@ Also find a letter whose `stated wait` was clearly wrong, judged from the next m
 
 ## Answer
 
-Go through the items one by one, in the batch's order, and write one line for every item, none skipped:
+Go through the items one by one, in the batch's order, and write one line for every item, none skipped. Owner batch:
+
+    <ref> | <level> | <why, one sentence; quote the owner's words; a few words for `none`>[ | noted]
+
+Sends batch:
 
     <ref> | ok
 
 or, for a find,
 
-    <ref> | <kind> | <why, one sentence; quote the owner's or the sender's words>[ | noted]
+    <ref> | <kind> | <why, one sentence; quote the sender's words>[ | noted]
 
 The ref is the whole heading text after `### `, copied exactly: the session title, the 8 characters in brackets
 and the line number (`L: Zhratva (1a2b3c4d) L120`). Write nothing else.

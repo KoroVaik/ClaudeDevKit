@@ -57,3 +57,8 @@ Closing check (2026-12-07, reviewer): the remaining gaps were settled from the o
 Out of scope (IDEAS.md): the same review for talk between sessions, with helpers and the Lead's redundant session starts; handling misheard words in voice messages.
 
 Success: the owner approves how the retro finds conversations worth a deeper look and what that look checks; written in «Owner's approval» above for the builders.
+
+## Build (2026-12-07)
+
+Built in rules-kit 0.1.19: message-reader gives each owner message a level; `rules-kit talk-scores` scores, keeps `talk-scores.jsonl` and writes whole-conversation packets with earlier fixes; new agent `rules-kit:talk-reader` (sonnet) does the deep look; retro SKILL step 1 wires it in; feature doc updated. message-reader frontmatter stays opus (sends batch untested on Haiku); the skill passes haiku for owner batches. Retro:/Docs: sessions are never scored, since `rules-kit messages` already skips them.
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD
