@@ -1,9 +1,9 @@
 """Stop and UserPromptSubmit hook: the turn's final reply keeps the word caps of the owner's global rules («Chat replies»).
 
-It counts, in the final text only: each list item (at most 15 words; a question item of «Відкриті питання» may add
+It counts, in the final text only: each list item (at most 15 words; a question item of «Питання:» may add
 a bracket of at most 6 words; a «Рекомендую:» / «Recommend:» line at most 12 words after the label), and each prose
 paragraph (at most 5 sentences, each at most 15 words). The whole reply, or each `### ` block of it, has at most 5
-list items and at most 5 prose sentences outside «Відкриті питання»: a reply of many short lines keeps no cap
+list items and at most 5 prose sentences outside «Питання:»: a reply of many short lines keeps no cap
 otherwise (Zhratva «Discuss:» replies of 100-160 words passed; Zhratva retro, 2026-12-06). A word is any whitespace-separated piece with a letter or
 digit, so a name or path is one word. Left out before the count: code blocks, quoted lines, tables, headings, bold
 title lines and the launch lines. Not checked at all: a lead's turn not woken by the owner (its message form is the
@@ -118,7 +118,7 @@ def caps_problem(text):
             fenced = not fenced
         if fenced:
             pass
-        elif re.match(r"^\s*\*\*(Відкриті питання|Open questions)\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$", original):
+        elif re.match(r"^\s*\*\*(Питання:|Відкриті питання|Open questions)\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$", original):
             flush_paragraph()  # a paragraph right above the title is not part of the questions block
             in_questions = True
         elif re.match(r"^\s*###\s", original):  # a block of «Several questions in one message»: its own caps
@@ -142,7 +142,7 @@ def caps_problem(text):
             paragraph.append(line.strip())
     flush_paragraph()
 
-    items, prose = {}, {}  # per section, outside «Відкриті питання»
+    items, prose = {}, {}  # per section, outside «Питання:»
     for kind, value, flag in blocks:
         if kind == "item":
             problem = item_problem(value[0], value[1])

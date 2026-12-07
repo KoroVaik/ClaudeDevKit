@@ -9,10 +9,10 @@ after the agent too; the global rules still tell agents to count by hand before 
 
 ## Rules
 ### What is counted
-Only the turn's final reply. A list item has at most 15 words; a question in «Відкриті питання» may add a bracket of
+Only the turn's final reply. A list item has at most 15 words; a question in «Питання:» may add a bracket of
 at most 6 words; a «Рекомендую:» line has at most 12 words after the label. A paragraph has at most 5 sentences, each
 at most 15 words. The whole reply has at most 5 list items and at most 5 sentences outside a list; with
-`### ` blocks (one per question you asked) these caps count per block, and «Відкриті питання» is not counted in
+`### ` blocks (one per question you asked) these caps count per block, and «Питання:» is not counted in
 them. A name or path is one word. Code blocks, quotes, tables, headings, bold titles and launch lines are
 not counted.
 

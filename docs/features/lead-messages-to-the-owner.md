@@ -10,7 +10,7 @@ critical items also reach your phone. The Lead's other rules: [Hand work to the 
 ## Rules
 ### The Lead's messages: session states and the question window
 Every message from the Lead has up to two short blocks (a third when nothing works, below): «Статуси сесій» (each
-session's state and name) and, last, «Відкриті питання». That block is a window: the 2 oldest open questions,
+session's state and name) and, last, «Питання:». That block is a window: the 2 oldest open questions,
 written out in full and numbered 1 and 2 (urgent ones first, marked ❗), each after a separate cheap check that it
 reads in your own words with no agent terms. Every other open question waits behind one line «і ще N питань». The
 window changes only after you answer: answered questions leave and the next oldest come in; a new question only raises

@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import session_titles  # noqa: E402  the new and the old lead and discussion prefixes
 import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...» and its time
 
-TITLES = ("Відкриті питання", "Статуси сесій", "Стан проєкту")
+TITLES = ("Питання:", "Відкриті питання","Статуси сесій", "Стан проєкту")
 PROSE_TITLES = ("Стан проєкту",)  # blocks whose body is sentences, not a list
 ONE_LINERS = (
     "Зараз нічого не працює і нічого не чекає на тебе.",  # forced output with nothing running

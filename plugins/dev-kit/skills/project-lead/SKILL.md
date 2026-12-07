@@ -55,7 +55,7 @@ The product rules of these messages, with their reasons and examples: `docs/feat
 Every status and open-question message the Lead writes to the owner has the form below. The owner's global rules («Chat replies») let
 these messages follow this form; the Lead's other replies keep the global caps.
 
-- Two bold blocks, in this order: «**Статуси сесій**» and «**Відкриті питання**» (a third,
+- Two bold blocks, in this order: «**Статуси сесій**» and «**Питання:**» (a third,
   «**Стан проєкту**», only when nothing works, between them: "The project state" below). Each bold title
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
   «прийняв», no confirmation of an owner's answer, no other parts. A block with nothing to show is left
@@ -65,8 +65,8 @@ these messages follow this form; the Lead's other replies keep the global caps.
   other titles carry none. The no-change line «Без змін з HH:MM» later names this same time
   (`dev-kit-sessions unchanged` reads it from the title), so the owner finds the message by it. The Stop hook
   checks that the time is there and current. The "Exceptions" below carry none.
-- The question window. A message with any open question ends with the window, the block «Відкриті
-  питання»: the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
+- The question window. A message with any open question ends with the window, the block «Питання:»:
+  the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
   question form with its `Рекомендую:` line, numbered 1 and 2; the critical (urgent) ones sort before all
   others. When more wait, the line «і ще N питань» (питання when N ends in 1-4 but not 11-14, питань otherwise) follows them. The last line is
   the closing question the owner can answer with a bare «так» (how the Lead reads it: "Reading the owner's
@@ -112,7 +112,7 @@ these messages follow this form; the Lead's other replies keep the global caps.
   statistics"). They carry no window and change none: a bare «так» after them still answers the window
   shown last.
 
-«Відкриті питання»: the window over the queue of PROGRESS.md "Open questions" (what it shows and when it
+«Питання:»: the window over the queue of PROGRESS.md "Open questions" (what it shows and when it
 changes: "The question window" above). The queue is ordered urgent first, then oldest first. Urgent: the
 session stands and cannot move without the answer (the Lead's own question for a merge it could not do
 is urgent too: "Acceptance and merge"); the shown question is marked ❗. A session that asks
@@ -127,7 +127,7 @@ never the whole queue.
 - чекає на тебе - «M: Тести хуків» (дозвіл на запис у main)
 - ще працюють: «M: Пошук у журналі», «M: Нові іконки»
 
-**Відкриті питання**
+**Питання:**
 
 *M: Тести хуків*
 1. ❗ Дозволити запис у main? (інакше тести стоять)
@@ -145,7 +145,7 @@ never the whole queue.
 A window with the Lead's own question and a session's (two sub-sections, numbers continue through the block):
 
 ```
-**Відкриті питання** (14:05)
+**Питання:** (14:05)
 
 *Lead*
 1. Запустити нову сесію «M: Меню налаштувань»? (з'явиться екран налаштувань)
@@ -165,7 +165,7 @@ A window with one item (that item, unnumbered under its sub-section, is the last
 
 - ще працюють: «M: Нові іконки»
 
-**Відкриті питання**
+**Питання:**
 
 *M: Тести хуків*
 Дозволити запис у main? (інакше тести стоять)
@@ -207,7 +207,7 @@ state and the start status after `restart: plugin update` (same chat) keep their
 Каталог продуктів закінчено: пошук і фільтри працюють. Далі за планом - кошик. Оплата стоїть, поки
 немає ключа платіжного сервісу.
 
-**Відкриті питання**
+**Питання:**
 
 *Lead*
 Запустити нову сесію «M: Кошик»? (з'явиться кошик у застосунку)

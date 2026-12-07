@@ -73,6 +73,7 @@ class CapsTest(unittest.TestCase):
 
     def test_long_bracket_and_advice(self):
         self.assertIn("дужки", caps.caps_problem("**Відкриті питання**\n\n1. Робимо? (" + "а " * 7 + ")"))
+        self.assertIn("дужки", caps.caps_problem("**Питання:** (14:05)\n\n1. Робимо? (" + "а " * 7 + ")"))
         self.assertIn("Рекомендую", caps.caps_problem("1. Робимо?\n   Рекомендую: так - " + "б " * 13))
 
     def test_long_sentence_and_many_sentences(self):
@@ -89,7 +90,8 @@ class CapsTest(unittest.TestCase):
         block = "Раз. Два. Три.\n" + "\n".join(f"- Пункт {n}." for n in range(4))
         self.assertIsNone(caps.caps_problem("### Перше\n\n" + block + "\n\n### Друге\n\n" + block))
         batch = "\n".join(f"{n}. Лишаємо {n}?\n   Рекомендую: так - добре." for n in range(1, 8))
-        self.assertIsNone(caps.caps_problem("Раз.\n\n**Відкриті питання**\n\n" + batch))
+        self.assertIsNone(caps.caps_problem("Раз.\n\n**Відкриті питання**\n\n" + batch))  # the old title still parses
+        self.assertIsNone(caps.caps_problem("Раз.\n\n**Питання:**\n\n" + batch))  # Rule: the new title opens the block
 
     def test_paragraph_above_questions_and_heading_in_code_counted(self):
         text = "Раз. Два. Три.\n\nЧотири. Пять. Шість.\n**Відкриті питання**\n\n1. Так?\n   Рекомендую: так - добре."

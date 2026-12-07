@@ -35,7 +35,7 @@ WINDOW_ITEMS = """*M: Тести хуків*
 # The question window: two items, the counter line, the closing question.
 WINDOW = f"""{WINDOW_STATUS}
 
-**Відкриті питання**
+**Питання:**
 
 {WINDOW_ITEMS}
 
@@ -44,7 +44,7 @@ WINDOW = f"""{WINDOW_STATUS}
 Приймаєш мої поради до обох?"""
 
 # Two sub-sections: the Lead's own question and a session's, numbered through the block.
-TWO_SUBSECTIONS = """**Відкриті питання** (14:05)
+TWO_SUBSECTIONS = """**Питання:** (14:05)
 
 *Lead*
 1. Запустити нову сесію «M: Меню налаштувань»? (з'явиться екран налаштувань)
@@ -84,7 +84,7 @@ PROJECT_STATE = """**Статуси сесій** (14:05)
 LAUNCH = "помічник: dev-kit:question-reader · модель: haiku · reasoning: стандартний · скіл: немає"
 
 # A window with only resolved items: one line each, no recommendation.
-RESOLVED = """**Відкриті питання** (14:05)
+RESOLVED = """**Питання:** (14:05)
 
 ✅ Вирішено: «Нові іконки» закрито.
 ✅ Вирішено: гілки видалено."""
@@ -107,6 +107,7 @@ EXCEPTIONS = [
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (ОНОВЛЕННЯ ІНСТРУМЕНТІВ)",
     WINDOW, TWO_SUBSECTIONS, SINGLE, PROJECT_STATE, RESOLVED,
     WINDOW.replace("*M: Тести хуків*", "✅ Вирішено: «Нові іконки» закрито.\n\n*M: Тести хуків*", 1),  # resolved lines above the sub-sections
+    WINDOW.replace("**Питання:**", "**Відкриті питання**"),  # Edge: an old transcript's title still parses
     LAUNCH,  # Edge: the transcript does not hold the turn's last message yet
     LAUNCH + "\n\n" + WINDOW,
     "сесія: M: Пошук · модель: opus · reasoning: medium · скіл: dev-kit:manager\n" + SINGLE,
@@ -140,7 +141,7 @@ BAD = [
 
 Злиття не вдалося через конфлікт, розберу сам.
 
-**Відкриті питання**
+**Питання:**
 
 *M: Тести хуків*
 Дозволити запис у main? (інакше тести стоять)

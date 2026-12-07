@@ -97,7 +97,7 @@ open question of 2026-11-25: «ти маєш з контексту зрозум�
 Every other reply: one line on what was recorded, then **one question**, numbered 1 as the block below sets:
 the most critical point still open. Before asking, settle yourself what the owner's words, the task file and
 the backlog entry already answer; ask only what they leave open, since one answer often settles the next point. The
-question stands in the «Відкриті питання» block of the owner's global rules ("Chat replies"). Why: owner, 2026-12-03
+question stands in the «Питання:» block of the owner's global rules ("Chat replies"). Why: owner, 2026-12-03
 (Job, «Discuss: learning talk»), after 11 questions in rounds of three: «Питай по одном питанню в порядку
 критичності. Часто відповідь на одне питання вирішить наступне», «Сам вирішуй, не плутай мене». Each question is at most 30 words: the question, its example (one real example
 from the project of at most 15 words, as the owner's global rules ask) and
