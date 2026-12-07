@@ -16,7 +16,7 @@ with `-X utf8` added as `updatedInput` and no `permissionDecision`, so the sessi
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). The insert offsets come from a copy of the command with heredoc
 bodies and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. It reads the shell text with heredoc bodies cut out, so a `python`
 written inside a file body is not a launch. A heredoc body or a `python -c` string counts only for the `/tmp`
-and size checks. A PowerShell call gets only the plugin `bin` command check, on its text with here-strings and quoted strings
+and size checks. The `timeout` utility in command position is denied in both tools. A PowerShell call gets otherwise only the plugin `bin` command check; both PowerShell checks read its text with here-strings and quoted strings
 blanked unless a quoted path stands in command position. Any error in the hook lets the command run (no `onFailure: block`), so a hook bug never stops
 the shell. On other systems it does nothing. The rule the user sees:
 [Stop the known Windows shell traps](../features/stop-the-known-windows-shell-traps.md).

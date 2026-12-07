@@ -3,7 +3,7 @@
 Epic: [Run a task through the process](../epics/run-a-task.md)
 
 ## Purpose
-On Windows a shell command with one of four known traps fails after it runs and costs the agent a turn or more.
+On Windows a shell command with one of five known traps fails after it runs and costs the agent a turn or more.
 The command is stopped before it runs, with the working form named, so the next call works; a Python launch without UTF-8 mode is fixed and runs instead. The rule itself
 lives in the owner's global `tools.md` (Python section, in the `docs` folder of the owner's `.claude`); the hook enforces the narrower forms below, the ones the
 2026-11-20/21 sessions showed to fail.
@@ -40,6 +40,15 @@ instead, and `2>$null` hides the error from the agent. A name in quoted text or 
 to read) passes. Why: owner, 2026-11-26: «у мене постійно це вилазить, чому?»; L: Prishch ran
 `dev-kit-app stop` in PowerShell during a merge clean-up. The other three checks stay on the Bash tool only.
 
+### The timeout utility
+A Bash or PowerShell call that runs the `timeout` utility as a command (`timeout 170 npm test`, `timeout.exe /t 5`, also
+after `&&`, `;`, `|`, `$(`, `env` or `VAR=x`) is refused with "give the tool its own timeout parameter, or run a long
+command in the background" ([Claude facts](../../plugins/dev-kit/claude-facts.md), "The `timeout` utility's expiry may
+kill every Claude session on Windows"). The word in a flag (`--timeout 30`, `-TimeoutSec`), a variable or hashtable key,
+quoted text or a heredoc body passes. Why: 2026-12-07, a coder helper's `timeout 170 ... unittest discover` expired and
+within 10 s the Claude background service and every session on the PC died; the cause is likely, not proven, and is not
+reproduced on the live PC.
+
 ### What passes
 Read-only inline Python with `-X utf8`, any command on other systems, and `python` written inside text (a heredoc
 body, a commit message).
@@ -54,6 +63,8 @@ How the hook works: [hooks](../tech/hooks.md).
 - `open('/tmp/x.json')` in a Python heredoc body: refused; `npm ci > /tmp/npm.log`: runs.
 - `bash -c "cd /tmp && ls"` and `git commit -F - <<'EOF'` mentioning `/tmp`: run.
 - `dev-kit-app stop --project x` in a PowerShell call: refused, the reason names the Bash tool; the same in Bash: runs.
+- `timeout 5 python -c 1` in a Bash call: refused, the reason names the tool's own timeout parameter;
+  `python run.py --timeout 5`: runs. `timeout /t 5` in PowerShell: refused; `-TimeoutSec 30`: runs.
 
 ## Built in
 - `plugins/dev-kit/hooks/windows-traps.py`

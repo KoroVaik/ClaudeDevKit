@@ -30,7 +30,6 @@ class TrapTests(unittest.TestCase):
     def test_python_without_utf8_mode_gets_it_added(self):
         self.assertFixed("cd data && python script.py", "cd data && python -X utf8 script.py")
         self.assertFixed("python3 -c \"print('x')\"", "python3 -X utf8 -c \"print('x')\"")
-        self.assertFixed("timeout 900 python -B tools/run.py", "timeout 900 python -X utf8 -B tools/run.py")
         self.assertFixed("t=$(python -c 'import json')", "t=$(python -X utf8 -c 'import json')")
         self.assertFixed("C:/Python313/python.exe x.py", "C:/Python313/python.exe -X utf8 x.py")
         self.assertFixed("PYTHONIOENCODING=utf-8 python - <<'EOF'\nprint('python x')\nEOF",
@@ -101,6 +100,27 @@ class TrapTests(unittest.TestCase):
         self.assertPasses("git commit -F - <<'EOF'\nno more /tmp paths\nEOF")
         self.assertPasses("python -I -X utf8 - <<'EOF'\nopen('C:/tmp/x')\nEOF")
 
+    def test_timeout_utility_is_blocked(self):
+        # Bug: 2026-12-07, a coder's `timeout 170 ... unittest discover` expired and every Claude session died.
+        self.assertBlocked("timeout 170 python -I -X utf8 tools/lint.py; timeout 170 python -I -X utf8 -m unittest "
+                           "discover tools/tests", wt.BASH_TIMEOUT_FIX)
+        self.assertBlocked("timeout 5 python -c 1", wt.BASH_TIMEOUT_FIX)
+        self.assertBlocked("cd x && timeout -k 5 60 npm test", wt.BASH_TIMEOUT_FIX)
+        self.assertBlocked("npm ci | timeout 30 cat", wt.BASH_TIMEOUT_FIX)
+        self.assertBlocked("env A=1 timeout 9 make", wt.BASH_TIMEOUT_FIX)
+        self.assertBlocked("A=1 /usr/bin/timeout.exe 9 make", wt.BASH_TIMEOUT_FIX)
+        self.assertBlocked("r=$(timeout 9 curl x)", wt.BASH_TIMEOUT_FIX)
+        self.assertBlocked("if timeout 9 ping x; then echo ok; fi", wt.BASH_TIMEOUT_FIX)
+        self.assertBlocked("timeout", wt.BASH_TIMEOUT_FIX)
+
+    def test_timeout_as_a_flag_or_text_passes(self):
+        self.assertPasses("python -I -X utf8 run.py --timeout 5")
+        self.assertPasses("curl --connect-timeout 5 http://x/timeout")
+        self.assertPasses("grep -rn timeout docs; which timeout")
+        self.assertPasses("git commit -m 'ban timeout 170 in hooks'")
+        self.assertPasses("TIMEOUT=30 make; sleep 5")
+        self.assertPasses("cat > n.md <<'EOF'\ntimeout 170 npm test\nEOF")
+
     def test_job_tmp_folder_is_not_slash_tmp(self):
         self.assertPasses("python -I -X utf8 - <<'EOF'\nopen('C:/Users/x/.claude/jobs/1/tmp/a.txt')\nEOF")
         self.assertPasses("ls C:/repo/tmp_unused")
@@ -145,6 +165,19 @@ class PowerShellBinTests(unittest.TestCase):
         self.assertPasses("git commit -m @\"\nfix\ndev-kit-sessions end now in Bash\n\"@")
         self.assertBlocked("$p = @'\nnote\n'@; dev-kit-app stop", "dev-kit-app")
 
+    def test_timeout_utility_is_blocked(self):
+        for command in ("timeout 5 python -c 1", "timeout.exe /t 5", "Set-Location x; timeout /t 3 /nobreak",
+                        "& 'C:/Program Files/Git/usr/bin/timeout.exe' 9 npm test", "$r = timeout 9 git fetch"):
+            self.assertEqual(wt.PS_TIMEOUT_FIX, wt.powershell_trap(command), command)
+
+    def test_timeout_as_a_parameter_or_text_passes(self):
+        self.assertPasses("Invoke-WebRequest http://x -TimeoutSec 30")
+        self.assertPasses("Start-Sleep -Seconds 5")
+        self.assertPasses("$timeout = 5; @{ timeout = 5 }; @{timeout=5}")
+        self.assertPasses("Write-Output 'timeout 170 npm test'")
+        self.assertPasses("git log --grep=timeout; docker run -e MODE=timeout x")
+        self.assertPasses("python -X utf8 run.py --timeout 5")
+
     def test_bash_checks_do_not_apply_to_powershell(self):
         self.assertPasses("python x.py")
 
@@ -182,6 +215,13 @@ class HookTests(unittest.TestCase):
         self.assertIn("Bash tool", output["permissionDecisionReason"])
         self.assertEqual("", self.run_hook("dev-kit-app stop --project x"))
         self.assertEqual("", self.run_hook("python x.py", "PowerShell"))
+
+    def test_denies_the_timeout_utility_and_names_the_tool_parameter(self):
+        output = json.loads(self.run_hook("timeout 5 python -c 1"))["hookSpecificOutput"]
+        self.assertEqual("deny", output["permissionDecision"])
+        self.assertIn("Bash tool its own timeout parameter", output["permissionDecisionReason"])
+        self.assertNotIn("updatedInput", output)
+        self.assertEqual("", self.run_hook("python -I -X utf8 run.py --timeout 5"))
 
     def test_silent_on_bad_input(self):
         result = subprocess.run([sys.executable, str(SCRIPT)], input=b"not json", capture_output=True)
