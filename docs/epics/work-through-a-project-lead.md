@@ -26,6 +26,7 @@ all your sessions belong to [Run all projects from the phone](run-all-projects-f
 - [Keep Claude app facts](../features/keep-claude-app-facts.md)
 - [Show where the weekly limit went](../features/limit-usage-stats.md)
 - [Catch wasted work](../features/catch-wasted-work.md)
+- [Fewer pushes](../features/fewer-pushes.md)
 - [Ask one store of records](../features/ask-one-store-of-records.md)
 - [Wind down work near a usage limit](../features/wind-down-at-weekly-limit.md)
 - [Messages between sessions through a mailbox](../features/session-mailbox.md)

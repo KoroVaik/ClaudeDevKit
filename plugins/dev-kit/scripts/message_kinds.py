@@ -9,7 +9,7 @@ from pathlib import Path
 MESSAGES = Path(__file__).resolve().parents[1] / 'messages.md'
 
 # Used only when messages.md cannot be read or holds no kind table.
-FALLBACK_KINDS = ('ГОТОВО', 'ЗАКРИТО', 'ПИТАННЯ', 'ЗАСТРЯГ', 'ЧЕКАЮ', 'ПРОДОВЖУЮ', 'ВЛАСНИК ВІДПОВІВ', 'ДОРУЧЕННЯ',
+FALLBACK_KINDS = ('ГОТОВО', 'ЗАКРИТО', 'ПИТАННЯ', 'ЗАСТРЯГ', 'ЧЕКАЮ', 'ПРОДОВЖУЮ', 'ПУШ', 'ВЛАСНИК ВІДПОВІВ', 'ДОРУЧЕННЯ',
                   'ВІДПОВІДЬ', 'ВКАЗІВКА', 'ДО ВІДОМА')
 
 # The bare acks the hook refuses (docs/tech/hooks.md, "Message form"); case and closing punctuation ignored.

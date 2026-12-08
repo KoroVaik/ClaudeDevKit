@@ -118,14 +118,11 @@ event lines that need nothing. A push is one line under 200 characters: the proj
 first; it is skipped while you look at the screen.
 
 A reminder push is the one time-based push. A session that has waited on you 20 minutes (a question from
-it in the Lead's queue, or a taken-over session of yours that shows `чекає на тебе`), or a «Discuss:» or
-«Interaction:» session that has waited 40 minutes, gets one, before its cache runs out and the next answer costs its whole context again ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
+it in the Lead's queue, or a taken-over session of yours that shows `чекає на тебе`) gets one, before its cache runs out and the next answer costs its whole context again ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
 Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». One push per
 wait, also across restarts; a new wait may push again. A Manager that waits on the Lead pushes nothing, and sessions
-outside the Lead's registry are not covered. A «Discuss:» or «Interaction:» session first pushes you itself
-after 5 minutes of your silence; the Lead's push at 40 minutes is the backup for a session push that did not come.
-Why: owner, 2026-12-07 («Discuss: Тести з тобою поза чатом Lead»): «в ідеалі отримать пуш від самой сесії, а якщо не
-прийшов, то по ім лід точно пришле».
+outside the Lead's registry are not covered. A «Discuss:» or «Interaction:» session pushes you itself
+after 40 minutes of your silence; the Lead pushes for it only when that push failed ([Fewer pushes](fewer-pushes.md)).
 
 ### A push test asks you twice at most
 When a check needs a push on your phone, the Lead (or, for a longer test, an «Interaction:» session) writes one line: «Тест пушу: напиши + і одразу закрий застосунок.
