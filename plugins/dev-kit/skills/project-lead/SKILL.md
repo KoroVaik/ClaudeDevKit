@@ -614,7 +614,7 @@ the pending entries and the list's path. Exit 2 (a broken list or level): the Le
 `❗`, and starts nothing.
 
 - Pending entries and no migration Manager registered (`dev-kit-sessions list`): the Lead starts one Manager for all of
-  them, as in "Start a Manager", named «M: Міграції dev-kit» (or «M: dev-kit migrations» in English). The
+  them, as in "Start a Manager", named «M: Міграції dev-kit <project>» (or «M: dev-kit migrations <project>» in English). The
   task file lists the entry numbers and says: apply the entries in order; for each, follow its `How`
   under this project's rules, check its `Done when`, then run `dev-kit-migrations record <n>` in the
   worktree. An entry with an `Owner choice` goes to the Lead as a question before it is applied, and the Manager
