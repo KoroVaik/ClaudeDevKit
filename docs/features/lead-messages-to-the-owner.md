@@ -157,7 +157,7 @@ message of only such lines has no closing question.
 - The last working session finishes and the next task is not a defect that is not large or a small follow-up of an agreed feature: the Lead's message adds 2-4 sentences on the project's state and queues one proposal of the next task, which shows in the window in its turn; while a session still works, it has neither.
 - The last working session finishes and the next task is a defect that is not large or a small follow-up of an agreed feature: the Lead starts it with no question; the message lists it as `працює` and has no state block.
 - A task session crashes: you get it at once, also as a push to your phone.
-- A session waits on your answer for 20 minutes (a «Discuss:» or «Interaction:» session: itself after 5, the Lead after 40): you get one reminder push for that wait; a session waiting on the Lead pushes nothing.
+- A session waits on your answer for 20 minutes (a «Discuss:» or «Interaction:» session pushes itself after 40, the Lead only if that push failed): you get one reminder push for that wait; a session waiting on the Lead pushes nothing.
 - A second question arrives while one already waits on you: no second push until you write.
 - A check needs a push on your phone: you get one ready line, one push starting «Тест» and one «Прийшов? + або -»; with no answer in 10 minutes nobody asks about it again.
 - You answer a session's question inside that session: the Lead never asks you the same thing in its own chat.

@@ -386,7 +386,7 @@ session crashed (`стоїть, сесія впала`), a risk to data or money
 Phone push: a critical item of the kinds above also goes to the owner's phone with the
 PushNotification tool; the one exception is the Lead's urgent question for a blocked merge, whose critical-item
 push (its session's `чекає на тебе` included) is not sent (the owner approved only its display, 2026-12-02; it does not count as a question in the queue for the next push); the
-reminder push below stays as it is (a «Discuss:» session with a blocked merge still gets it). The queue pushes once, when it had no question for the owner and gets one;
+reminder push below stays as it is (a «Discuss:» session with a blocked merge pushes itself after 40 minutes, the Lead only on its `ПУШ`). The queue pushes once, when it had no question for the owner and gets one;
 later questions push nothing until the owner writes, and a status line alone (`готово`, a
 usage-limit stop) never pushes, nor does anything else (progress, merges, event lines that need
 nothing) (the owner's view: the feature «Hand work to the project lead», section

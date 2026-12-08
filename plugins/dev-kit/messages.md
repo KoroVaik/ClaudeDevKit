@@ -35,7 +35,7 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   through the mailbox: `dev-kit-sessions mail send --to "<name>" --text-file <file>` (or `--text "<text>"`). A
   `ПИТАННЯ` or `ЗАСТРЯГ` goes there too, with how long the sender can wait and why: `--wait <minutes> --why "<reason>"`;
   one that cannot wait at all starts «<KIND> терміново - » and goes by SendMessage (the retro checks the stated wait). The kinds that carry the owner's words or yes (`ВЛАСНИК ВІДПОВІВ`, `ДОРУЧЕННЯ`, `ЗАКРИТО`, `ВІДПОВІДЬ`,
-  `ВКАЗІВКА`) and any message to a session the watcher cannot wake (a session the owner started) go by SendMessage
+  `ВКАЗІВКА`), and `ПУШ`, which cannot wait, and any message to a session the watcher cannot wake (a session the owner started) go by SendMessage
   as before; the command refuses them with exit code 3 and says so. A scheduled task session of the desktop app
   Claude writes to a lead only with `dev-kit-sessions mail send`: SendMessage does not reach background leads from it
   (owner, 2026-12-07, relayed by the session `Job`: both SendMessage and send_message failed to reach L: ClaudeDevKit). The watcher brings a session its letters as one
