@@ -143,3 +143,11 @@ Template first lines (base rules, in the user's language), owner «Так» 2026
 
 Order: 1 edit-rules hint step; 2 base rules + templates (after yes); 3 global-rules move; 4 base-to-add-on sweep;
 5 install check; 6 one-time duplicate/hint sweep; run the install check on the global rules, report via the Lead.
+
+Result (2026-12-08): built on branch c/rules-org-build. Full test suite OK; lint 0 errors; rule-reviewer findings fixed.
+Install check run once on the owner's global rules: one contradiction - overrides.json `language.force = "uk"` (it keeps
+the retro's old "not ukrainian" check) vs the global "Reply language" rule that allows English replies to English messages.
+Behaviour is as before; to settle: drop `force` (the retro then stops flagging English replies) or keep it.
+Left for later (code, not rule text): dev-kit scripts still call rules-kit/spend-kit/pc-kit by name (sessions.py, records/);
+add-on to add-on links (rules-kit <-> spend-kit, pc-kit -> web-kit/unity-kit); migrations.md web-kit entry; add-on
+pointers inside claude-facts.md entries (facts-keeper's file).
