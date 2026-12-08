@@ -54,3 +54,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Session mailbox](docs/features/session-mailbox.md)
 - [ ] Defect: the idle-move ask reaches a session after its cache expired (L: Prishch be4b4984 L374-L381), cause unknown; `plugins/pc-kit/scripts/watch-servers.ps1`.
   [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Rules organisation leftovers (code, not rule text): dev-kit scripts still call rules-kit, spend-kit and pc-kit by name (`sessions.py`, `records/`); add-on to add-on links (rules-kit <-> spend-kit, pc-kit -> web-kit/unity-kit); the web-kit entry of `migrations.md`; add-on pointers inside `claude-facts.md` entries.
+  [plans/rules-org-talk.md](plans/rules-org-talk.md)
