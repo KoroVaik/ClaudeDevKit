@@ -470,12 +470,13 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### `SendMessage` needs the exact session name; a near name fails with "Did you mean"
-- What happens: `SendMessage` to a name that is not exactly a listed session name fails with "No agent named 'Discuss: <name>' is reachable. Use ListAgents to see everyone you can message." (several sessions). When a close name exists the error adds a hint: addressed as 'P: Prishch' it said "Did you mean: L: Prishch?"; addressed as 'M: <name> [c2d636]' (a name with a short-id suffix) it said "Did you mean: M: <name>?". So the old role letter and a `[ref]` suffix are not part of the name. Whether a «Discuss:» name was missing because the session was stopped or because the name differs was not told by the error.
+- What happens: `SendMessage` to a name that is not exactly a listed session name fails with "No agent named 'Discuss: <name>' is reachable. Use ListAgents to see everyone you can message." (several sessions). When a close name exists the error adds a hint: addressed as 'P: Prishch' it said "Did you mean: L: Prishch?"; addressed as 'M: <name> [c2d636]' (a name with a short-id suffix) it said "Did you mean: M: <name>?". So the old role letter is not part of the name. A full session id is not accepted either: a send to the `sessionId` of a running background session (listed busy in `claude agents --json`) failed with "No agent named '<session id>' is reachable. Use ListAgents to see everyone you can message." A name with a `[ref]` suffix was accepted when two sessions shared the name (see "Two sessions can share one name"). Whether a «Discuss:» name was missing because the session was stopped or because the name differs was not told by the error.
 - Workaround: take the exact name from `ListAgents` (or `claude agents --json`) before sending; send to the hinted name.
 - App: `SendMessage` tool | Claude Code: unknown
-- Seen: 2026-11-27 | error texts in the retro scan of 2026-11-27 | several sessions
+- Seen: 2026-11-27 | error texts in the retro scan of 2026-11-27 | several sessions; 2026-12-07 | full session id refused, transcript result | Prishch, L: Prishch (e511fb07)
 - Re-check: none cheap (needs a session to send from) | owner-only
 - Status: checked
+- History: on 2026-11-27 a `[ref]` suffix was read as not part of the name ('M: <name> [c2d636]' got "Did you mean: M: <name>?"); on 2026-12-07 'name [ref]' was delivered.
 
 ### `SendMessage` over the local pipe fails with ENOINBOX when no session registered an inbox
 - What happens: `SendMessage` can fail with "Failed to send to uds:\\.\pipe\LOCAL\cc-msg-<id>: No running session has registered an inbox ... (ENOINBOX: no-key) - refusing to s..." (text cut in the scan). The target is addressed by a pipe name, and no running session holds the inbox for it, so the send is refused and not queued. Cause on the target side (stopped session, wrong id) was not recorded.
@@ -528,12 +529,12 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### Two sessions can share one name during a refresh
-- What happens: Two sessions can share one name for a while (during a refresh).
-- Workaround: message the new one by its `[ref]` from `ListAgents`.
+- What happens: Two sessions can share one name: for a while during a refresh, or when two running sessions were given the same name (two projects' migration sessions). A send to the bare name then fails with "2 agents are named '<name>'. Re-send with the ref of the one you mean:" and lists each as '<name> [ref]'; a send to '<name> [ref]' is delivered. The list does not say which project each one belongs to.
+- Workaround: message the wanted one as '<name> [ref]', with the ref from the error or `ListAgents`.
 - App: `SendMessage` tool | Claude Code: unknown
-- Seen: date not stated | check not stated | project-lead skill
+- Seen: date not stated | check not stated | project-lead skill; 2026-12-07 | error text and a delivered resend, transcript result | Prishch, L: Prishch (e511fb07)
 - Re-check: none cheap | owner-only
-- Status: doubtful
+- Status: checked
 
 ### The host forces a visible reply on some wake-ups, and an empty turn is not accepted
 - What happens: The host demands a visible reply on some wake-ups. A turn forced to answer with nothing got filler text from the lead ("No response requested."). Claude Code does not accept an empty turn. A turn with tool calls can end with no text.
