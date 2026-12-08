@@ -98,7 +98,8 @@ to build without him.
      - «M: Слова питань (посилання): злиття в main - завершено»
    - Two statuses are enough. A failed or stopped run is `знайдено проблему: <what>`. News that needs the owner's
      action is not a news line: it becomes a question or a request to act in the session's «Питання:» block (point 1:
-     the owner converses only with questions). Settled by the session from the owner's words in point 1.
+     the owner converses only with questions), held like any news while another question is open (point 2). Settled
+     by the session from the owner's words in point 1.
 6. 2026-12-08, «Так» to «Записати: питання про вигляд тексту показує повні приклади, а скільки - вирішує сесія?»
    (process mistake in this talk: the news-line form was asked with only a 5-word bracket example; owner «Приклад
    давай!!!!!»; on a proposed fixed count of 2-3 lines: «Не треба 2, 3, 5, 6, 108. Краще просто хай дають приклади, хай
