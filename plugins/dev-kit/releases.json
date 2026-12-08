@@ -536,5 +536,6 @@
     "kind": "routine",
     "date": "2026-12-08",
     "reason": "a bare answer goes to the last open question; Lead messages carry session links; text-format questions show examples"
-  }
+  },
+  "0.1.209": {"kind": "routine", "date": "2026-12-08", "reason": "fewer pushes: talk sessions push themselves after 40 minutes; the Lead pushes only when that push failed"}
 }
