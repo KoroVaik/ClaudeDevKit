@@ -242,13 +242,16 @@ retro slot's skill". Every project with a lead has its own retro; no Lead runs a
 ending session's problems; the Lead starts and closes the retro on the `retro due` lines (event lines of
 `dev-kit:project-lead`, "Wake-up", or the start check below; the reasons: the docstring of `scripts/retro.py`, "Due").
 The retro session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.
+Both retro commands (`rules-kit due` and `rules-kit start`) run in the background, so the owner can write to the Lead
+meanwhile. Why: owner, 2026-12-08: «Якби вона була у фоні, ти б прочитав моє повідомлення без зупинки.»; the runs took up
+to 16 minutes and held his messages.
 
-Start check: at every start, a restart included, the Lead also runs `rules-kit due --project <root> --run-signals` (it
+Start check: at every start, a restart included, the Lead also runs `rules-kit due --project <root> --run-signals` in the background (it
 rewrites the flag file `<rules-kit dir>/due/<project folder>.json`), since a `retro due` line sent to a stopped Lead is
 lost; it acts on each line it prints as on that event line, and after a `critical`, `report` or `question` line runs
 `rules-kit due --project <root> --mark <reason>` itself.
 
-- `retro due: retro`: the Lead runs `rules-kit start --project <root>` (it checks the docs gate and a running retro
+- `retro due: retro`: the Lead runs `rules-kit start --project <root>` in the background (it checks the docs gate and a running retro
   itself; a `not started: <why>` line needs nothing more; near the weekly limit: `dev-kit:project-lead`, "Wake-up", the
   `ЛІМІТ` line). It starts the background session `Retro: <repo folder>`.
 - `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in `dev-kit:project-lead`, "Acceptance and merge",

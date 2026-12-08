@@ -100,5 +100,6 @@
   "0.1.201": {"kind": "critical", "date": "2026-12-08", "reason": "a Manager whose session id changed is followed by its job's short id: no false gone, still watched and respawned"},
   "0.1.202": {"kind": "routine", "date": "2026-12-08", "reason": "retro: the migrations session name carries the project; Claude facts on SendMessage names and background time limits"},
   "0.1.203": {"kind": "critical", "date": "2026-12-08", "reason": "the UTF-8 hook no longer adds -X utf8 inside a variable assignment (P=/x/python.exe), which broke such commands"},
-  "0.1.204": {"kind": "routine", "date": "2026-12-08", "reason": "a hook refuses commands that do nothing (:, true, bare echo); dev-kit:reviewer runs on Opus low"}
+  "0.1.204": {"kind": "routine", "date": "2026-12-08", "reason": "a hook refuses commands that do nothing (:, true, bare echo); dev-kit:reviewer runs on Opus low"},
+  "0.1.205": {"kind": "routine", "date": "2026-12-08", "reason": "project-lead: the retro due check and the retro start run in the background"}
 }

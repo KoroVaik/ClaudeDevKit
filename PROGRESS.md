@@ -16,18 +16,14 @@
 - Mailbox between sessions: watch the first real batches; open doubts in [plans/mailbox.md](plans/mailbox.md), «Build».
 - The leftover `plugins/pult` folder in the main checkout (the untracked stub `hooks/owner-scripts.py`, which running sessions still call) is deleted once every Lead has restarted on dev-kit 0.1.185; then check the owner's phone list shows «PC Service».
 - Agreed 2026-12-07: the retro scores every conversation with the owner 1-10 (a Haiku helper marks each owner message high/medium/low/hint), keeps the score history, reads the worst new conversation of each session kind whole, catches what the process-mistake flow missed, checks earlier fixes and improves the flow only where a loss shows twice. Next: a Manager builds it from [plans/retro-talk.md](plans/retro-talk.md), «Owner's approval».
+- Agreed 2026-12-08: the owner answers only a session's questions; a bare «так» goes to the last open question; news from helpers and sessions is one line, held while a question is open; every named session carries its link. Next: a Manager builds it from [plans/answer-overlap-talk.md](plans/answer-overlap-talk.md), «Owner's approval», started by the Lead once «M: Організація правил» is merged (both edit the global rules and the project-lead skill). Its point 2 settles the old question «поки твоє питання відкрите, сесія мовчить» (removed from the queue 2026-12-08).
 - Cleanup due 2026-12-19: drop the old forms kept for old messages and logs: the `Pult server watcher:` event line, the `Pult`/`Пульт` session name in `records/serverlog.py`, the old wake-state keys in `watch-servers.ps1`, the `pult` set alias in rules-kit and the `~/.claude/pult` fallbacks (every place marked «remove after 2026-12-19»).
 - Open 2026-12-07, from «Discuss: Тести з тобою поза чатом Lead»: a process-mistake idea for a small rule edit (reviewer, then the owner's yes): «Обговорення не вирішуватиме саме питання, що міняють правила чи твою роботу, а питатиме тебе» (cause: project-lead SKILL.md, Short plan, «settles itself what the owner's words already answer» has no limit).
 - Open 2026-12-05: a phone push came when the Lead started «M: Слова питань у перевірці розмов» (opus/medium, fresh worktree, no `--remote-control`); test sessions 7-10 (haiku, main or fresh worktree) gave none; cause unknown, no screenshot. Owner 2026-12-05: «Не проси. Якщо проблема повториться я дам знать» - do not ask; wait for his report.
 
-- 2026-12-08, «Discuss: Організація правил»: owner said «так» to the short plan 2026-12-08; next step: the Lead starts a Manager from plans/rules-org-talk.md, «Owner's approval».
+- In flight 2026-12-08: «M: Організація правил» builds [plans/rules-org-talk.md](plans/rules-org-talk.md), «Owner's approval».
 
 Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
-
-- 2026-12-07 · «Lead»: Ставимо ціль «Чат Lead лише для рішень»? (спершу будуємо окремі сесії для тестів з тобою) Рекомендую: так - це вже погоджена робота, вона найбільше розвантажує твій чат.
-- 2026-12-07 · «Lead»: Записати у твої правила: довгі очікування контролюємо самі, а не системним таймером Windows? (правило більше не суперечить забороні) Рекомендую: так - саме ця команда, ймовірно, зламала всі сесії.
-- 2026-12-08 · «Lead»: Записати: Lead завжди запускає перевірку і старт ретро у фоні, щоб розмова не зупинялась? (ти зможеш писати мені під час ретро) Рекомендую: так - ці запуски йдуть до 16 хв і блокували твої повідомлення.
-- 2026-12-08 · «M: Задачі ретро 8 грудня»: Записати у твої правила: поки твоє питання відкрите, сесія мовчить, навіть рядком «готово»? (одне правило замість двох, що суперечать) Рекомендую: так - зараз два рядки правил суперечать одне одному.
-
+- 2026-12-08 · «Lead»: Записати: коли твоя відповідь закрила питання, Lead показує поточний стан, а не «Без змін»? (більше не буде «Без змін», коли питання зникли) Рекомендую: так - зараз правило цього випадку не описує. (Edit: project-lead SKILL.md, Forced output, line 94: an owner answer that emptied or changed the window, or a queue change, counts as a change.)
