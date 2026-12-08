@@ -24,12 +24,12 @@ import sys
 # A heredoc opener (<<EOF, <<'EOF', <<-"EOF"), not a here-string (<<<); it counts only if its closing line exists.
 HEREDOC = re.compile(r'(?<!<)<<(?!<)-?[ \t]*([\'"]?)([A-Za-z_][\w.-]*)\1')
 # A python launcher in command position: start, after ; & | ( { ! ` $( newline or a shell keyword, then optional
-# prefixes such as env VAR=x, xargs, uv run (timeout 60 too, though trap (e) refuses that command first). A path before the name (/usr/bin/python3) is allowed.
+# prefixes such as env VAR=x, xargs, uv run (timeout 60 too, though trap (e) refuses that command first). A path before the name (/usr/bin/python3) is allowed; one with = in it is a variable assignment (P=/x/python.exe), not a launch.
 PYTHON = re.compile(
     r'(?:^|[;&|(`{!\n]|\$\(|\b(?:then|do|else|elif|if|while|until)\b)[ \t]*'
     r'(?:(?:env|exec|time|nohup|xargs|sudo|winpty|uv[ \t]+run|poetry[ \t]+run|timeout(?:[ \t]+-\S+)*[ \t]+\S+'
     r'|[A-Za-z_]\w*=\S*)[ \t]+)*'
-    r'(?:\S*[/\\])?(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?(?=[ \t\n;&|)`]|$)',
+    r'(?:[^\s=]*[/\\])?(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?(?=[ \t\n;&|)`]|$)',
     re.IGNORECASE)
 SEPARATOR = re.compile(r'[;&|\n`]|\$\(')
 UTF8_FLAG = re.compile(r'(?:^|\s)-X[ \t]*utf8\b')

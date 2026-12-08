@@ -39,7 +39,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Stop an rm the safety check holds](docs/features/stop-an-rm-the-safety-check-holds.md)
 - [ ] Run a 20-call batch of the catalogue judge in Zhratva with the hook on and count the failed shell calls, the live half of the check that the refusals cut the failures; needs a Zhratva run.
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
-- [ ] Defect (urgent): the UTF-8 hook rewrites `P=/path/python.exe; $P x.py` into `P=/path/python.exe -X utf8; ...`, so `P` stays unset and `-X` runs as a command; `plugins/dev-kit/hooks/windows-traps.py:32`.
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Defect: `long-commands.py:34` still asks for a time limit «inside the command», which leads to the refused `timeout` utility; `plugins/dev-kit/hooks/long-commands.py`.
   [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)

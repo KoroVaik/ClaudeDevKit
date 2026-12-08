@@ -36,6 +36,11 @@ class TrapTests(unittest.TestCase):
                          "PYTHONIOENCODING=utf-8 python -X utf8 - <<'EOF'\nprint('python x')\nEOF")
         self.assertFixed("python", "python -X utf8")
 
+    def test_python_path_in_a_variable_assignment_is_left_alone(self):
+        self.assertPasses("P=/c/Python313/python.exe; $P x.py")
+        self.assertPasses('P="C:/Python313/python.exe" && "$P" x.py')
+        self.assertFixed("P=/c/x; /c/Python313/python.exe x.py", "P=/c/x; /c/Python313/python.exe -X utf8 x.py")
+
     def test_launchers_after_keywords_and_prefixes(self):
         self.assertFixed("for f in *.py; do python $f; done", "for f in *.py; do python -X utf8 $f; done")
         self.assertFixed("if true; then python x.py; fi", "if true; then python -X utf8 x.py; fi")

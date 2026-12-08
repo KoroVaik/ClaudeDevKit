@@ -1,6 +1,6 @@
 # UTF-8 hook breaks variable assignments
 
-Status: started 2026-12-08 by L: ClaudeDevKit. Urgent defect from the retro of 2026-12-08.
+Status: done 2026-12-08 (dev-kit 0.1.203). Spend: ~1% of the weekly limit, estimate; API: 0 USD.
 
 ## Defect (BACKLOG.md)
 
