@@ -50,10 +50,13 @@ unclear answer, gets the same step again in one line, asking exactly what was or
 2026-11-23: a session read an unclear «-» as a test result; the owner: «тестував незрозуміло що ... і
 вже зробив висновки».
 
-- "так" / "ок" / "чудово" → accept the recommendation as asked. A bare «так» answers only the
-  question(s) written out in full in your last message: one written question, that question; a
-  question only named there (for example «4 і 5 ще чекають») stays open. This is one reading, so
-  never ask a reading check «Ти мав на увазі X?» about it. Why: the session wrote one question and named two others; the
+- "так" / "ок" / "чудово" → accept the recommendation as asked. A bare short answer («так», «ні», «+», «ок»)
+  answers only the question(s) written out in full in your last message that asked one, whatever information
+  messages (a helper's result, another session's report, a status) came after it: one written question, that
+  question; a question only named there (for example «4 і 5 ще чекають») stays open. A message that clearly is
+  not an answer (a new request, a comment, a question back) is read by its meaning. This is one reading, so
+  never ask a reading check «Ти мав на увазі X?» about it. Why: owner, 2026-12-08 (`plans/answer-overlap-talk.md`):
+  his «Okay.» to a question came after a status line, and the session asked which one he meant. Why: the session wrote one question and named two others; the
   owner's «Так» got a question which of two readings he meant, and he answered «??» (ClaudeDevKit, 2026-11-21).
 - "треба думать" / "окремий флоу" → record as open, offer options next round, don't push.
 - A counter-proposal → check its key fact in the code or docs first. If it holds, it wins: adjust the
@@ -102,7 +105,10 @@ question stands in the «Питання:» block of the owner's global rules ("C
 критичності. Часто відповідь на одне питання вирішить наступне», «Сам вирішуй, не плутай мене». Each question is at most 30 words: the question, its example (one real example
 from the project, within the question form of the user's rules) and
 the **recommendation** with its reason. This skill's questions are its own exception to the owner's global reply cap. A
-question about how a screen looks or changes has its picture in place of the word example: draw it first with the
+question about how a screen looks or changes has its picture in place of the word example. A question about how a
+message or text format looks (a chat line, a report, a status line) shows full example lines of the proposed form
+above it as its picture, as many as the session finds best; the bracket keeps only the short form (owner,
+2026-12-08: «Приклад давай!!!!!»). For a screen: draw it first with the
 `show-idea` slot (the manager's slot tables name the skill) and send it with the question every time the question is
 shown, even if it was sent before; that skill's show rules decide the form of such a question. With no skill filling
 `show-idea`, draw a short ASCII sketch in the message (as `dev-kit:new-feature`, step 2). Why: owner, 2026-12-04

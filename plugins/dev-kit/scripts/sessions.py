@@ -587,6 +587,14 @@ def cmd_end(args, path, records):
     return 0
 
 
+def session_link(record):
+    """The claude.ai link of a session's Remote Control session, or "no link" (started without Remote Control)."""
+    bridge = record.get("bridge") or job_bridge(record["id"])
+    if not bridge:
+        return "no link"
+    return "https://claude.ai/code/session_" + bridge.split("_", 1)[-1]
+
+
 def job_bridge(session_id):
     """The Remote Control session id (`bridgeSessionId`) of the newest background job of session_id, or None."""
     best = None
@@ -751,7 +759,8 @@ def moved_id(moved, given):
 def cmd_list(args, path, records):
     rows = active(records)
     for record in rows:
-        print(f"{record['name']} | {record['id']} | {record['worktree']} | {record['task']} | {record['started']}")
+        print(f"{record['name']} | {record['id']} | {record['worktree']} | {record['task']} | {record['started']}"
+              f" | {session_link(record)}")
     if not rows:
         print("no active sessions")
     return 0
