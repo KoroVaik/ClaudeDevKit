@@ -20,11 +20,12 @@
 - Open 2026-12-07, from «Discuss: Тести з тобою поза чатом Lead»: a process-mistake idea for a small rule edit (reviewer, then the owner's yes): «Обговорення не вирішуватиме саме питання, що міняють правила чи твою роботу, а питатиме тебе» (cause: project-lead SKILL.md, Short plan, «settles itself what the owner's words already answer» has no limit).
 - Open 2026-12-05: a phone push came when the Lead started «M: Слова питань у перевірці розмов» (opus/medium, fresh worktree, no `--remote-control`); test sessions 7-10 (haiku, main or fresh worktree) gave none; cause unknown, no screenshot. Owner 2026-12-05: «Не проси. Якщо проблема повториться я дам знать» - do not ask; wait for his report.
 
+- 2026-12-08, «Discuss: Організація правил»: owner said «так» to the short plan 2026-12-08; next step: the Lead starts a Manager from plans/rules-org-talk.md, «Owner's approval».
+
 Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-07 · «Lead»: Запустити нову сесію «Discuss: Організація правил»? (правила посилатимуться одне на одне, без розкиду) Рекомендую: так - зараз одне правило розкидане по п'яти файлах.
 - 2026-12-07 · «Lead»: Запустити нову сесію «Discuss: Питання під час твоєї відповіді»? (сесія не перепитуватиме твоє «так» на вже поставлене питання) Рекомендую: так - нове повідомлення сесії збиває, на що саме ти відповів.
 - 2026-12-07 · «Lead»: Ставимо ціль «Чат Lead лише для рішень»? (спершу будуємо окремі сесії для тестів з тобою) Рекомендую: так - це вже погоджена робота, вона найбільше розвантажує твій чат.
 - 2026-12-07 · «Lead»: Записати у твої правила: час очікування довгих завдань контролюємо самі, без команди Windows timeout? (правило більше не суперечить забороні) Рекомендую: так - саме команда timeout, ймовірно, поклала всі сесії.
