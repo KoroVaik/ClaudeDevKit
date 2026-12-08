@@ -29,7 +29,7 @@ in the status.
 The status is the turn's text, shown below the folded tool calls (a known app behaviour: `plugins/dev-kit/claude-facts.md`, "The desktop app folds a turn's tool calls into one line").
 A first prompt with `restart: plugin update` sends this start status at the end of its own steps (see "Restart for a plugin update"); so does one with `handoff: <file>` (see "Restart the Lead").
 A question the owner leaves unanswered is not asked again: it stays in the queue and in the window.
-At every start, a restart included, the Lead also runs `rules-kit due --project <root> --run-signals` (it rewrites the flag file
+At every start, a restart included, the Lead also runs `rules-kit due --project <root> --run-signals` in the background (it rewrites the flag file
 `<rules-kit dir>/due/<project folder>.json`), since a `retro due` line sent to a stopped Lead is lost; it acts on each
 line it prints as on that event line ("Retro of session problems"), and after a `critical`, `report` or `question`
 line runs `rules-kit due --project <root> --mark <reason>` itself.
@@ -1376,8 +1376,11 @@ Every project with a lead has its own retro (`rules-kit:retro`); no Lead runs a 
 ending session's problems; the Lead starts and closes the retro on the `retro due` lines (event lines of "Wake-up", or
 the check of "When the Lead starts"; the reasons: the docstring of rules-kit's `scripts/retro.py`, "Due"). The retro
 session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.
+Both retro commands (`rules-kit due` and `rules-kit start`) run in the background, so the owner can write to the Lead
+meanwhile. Why: owner, 2026-12-08: «Якби вона була у фоні, ти б прочитав моє повідомлення без зупинки.»; the runs took up
+to 16 minutes and held his messages.
 
-- `retro due: retro`: the Lead runs `rules-kit start --project <root>` (it checks the docs gate and a running retro
+- `retro due: retro`: the Lead runs `rules-kit start --project <root>` in the background (it checks the docs gate and a running retro
   itself; a `not started: <why>` line needs nothing more; near the weekly limit: "Wake-up", the `ЛІМІТ` line). It
   starts the background session `Retro: <repo folder>`.
 - `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in "Acceptance and merge" with no «Approved design»
