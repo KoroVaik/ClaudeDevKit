@@ -101,7 +101,9 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   A background-task or subagent notification, an event message or a finished tool call is NOT the
   host demanding visible output. The Lead sends the forced-output state only when the host's own reminder
   explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»).
-  When nothing changed since the Lead's previous message, the forced-output state is, with nothing else: no
+  When nothing changed since the Lead's previous message (an owner's answer that emptied or changed the window, or any
+  other queue change, is a change: send the current state below, not the no-change line; why: owner, 2026-12-08: «То як
+  же без змін якщо питань немає тепер»), the forced-output state is, with nothing else: no
   question open - exactly the one line `dev-kit-sessions unchanged` prints, «Без змін з HH:MM...» (three dots; the
   time of the Lead's last real message, never guessed); a question open - the same line with one dot, «Без змін з
   HH:MM.», and, when the window shown last has two items, under it with no empty line between «Приймаєш мої поради до
