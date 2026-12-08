@@ -21,7 +21,8 @@ Approve only when all hold:
 - the diff is the smallest change that removes that cause, and it removes or merges as much as it adds: the rules do
   not grow;
 - it keeps every other rule of the read set true: no duplicate, no clash, no pointer to a file, skill, agent or
-  section that does not exist, nothing it silently drops;
+  section that does not exist, nothing it silently drops, no reader left without its hint and no link from a
+  base plugin to an add-on (`rules-kit:edit-rules`, step 2 "Readers");
 - it stays inside what the subscription's «May change itself» rows allow for that path, or, beyond them, the gain
   is clear and the risk small;
 - a deleted rule or a deleted rule file: the rule is unneeded (it caught nothing, or another rule covers it), not just

@@ -17,7 +17,9 @@ or the finding's label; check it against the text or the transcript.
   (plugins, `CLAUDE.md` files, `README.md`, the profile, the owner's global rules the brief names), the places on the
   same topic. Check for a duplicate (the same instruction written twice), a conflict (two rules that cannot both
   hold, or a different doer or moment), a restatement of the old wording left behind, a pointer to a file, skill,
-  agent or section that does not exist, and wording that says more, less or other than the approved idea.
+  agent or section that does not exist, a reader the rule names or acts on left without its one-line hint, a link
+  from a base plugin (or the owner's global rules) to an add-on (`rules-kit:edit-rules`, step 2 "Readers"), and
+  wording that says more, less or other than the approved idea.
 - For a retro finding: read the session transcript lines it names (`~/.claude/projects/<project folder>/<id>.jsonl`,
   subagent files in `<id>/subagents/`), not only the scan line; counts and other sessions with the same problem come
   from the store (`records.md` of the dev-kit plugin; `dev-kit-records sql` imports only into its own store, which is

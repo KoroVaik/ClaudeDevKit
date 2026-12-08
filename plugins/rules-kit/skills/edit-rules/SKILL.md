@@ -46,6 +46,14 @@ List, with `file:line`:
   skill's general section, a skill before `slots.md` or a shared doc, those before `CLAUDE.md`, the owner's
   global rules only for a ban that must hold at once. A rule several skills need lives in the shared file
   they all load; the skills link to it.
+- **Readers**: every other session role, skill or program (hook, script) that must act on or knows about the rule.
+  Each gets one line at the step where it matters, in the file it opens: «X is set in <file>, section Y»; the rule
+  text is never copied there. Inside one plugin, or inside the owner's global rules, hints go both ways. Between
+  plugins a hint or link goes only from the add-on to the base it depends on; where a base needs an add-on's
+  behaviour it uses a slot or a neutral wording that names no add-on. The owner's global rules are the base of
+  all: they name no plugin, skill, agent or plugin file. Why: owner, 2026-12-08 («Discuss: Організація правил»,
+  `plans/rules-org-talk.md`): one change touched about a dozen files, and a Manager lacked a rule kept only in
+  the Lead's skill; «архітектура має лишаться блокова».
 
 ## 3. Propose
 
@@ -74,7 +82,8 @@ language, no em dash). A typo or broken link with no change of meaning skips ste
 ## 6. Review
 
 A `rules-kit:rule-reviewer` (sonnet) gets the diff, the read set, the step-2 list and the approved idea line. It
-checks for a duplicate, a conflict or a stale restatement left, a broken pointer, and wording that says
+checks for a duplicate, a conflict or a stale restatement left, a broken pointer, a reader left without its
+hint, a link from a base plugin (or the owner's global rules) to an add-on, and wording that says
 more, less or other than the approved idea. Fix its confirmed findings; a change of the idea goes back to
 step 3.
 

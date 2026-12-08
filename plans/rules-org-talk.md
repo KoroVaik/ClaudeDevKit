@@ -125,3 +125,21 @@ to build without him.
     the owner for a yes before they land.
 - Origin, checked in plans/owner-tests-talk.md:21 and :66: one change of the test-session talk touched about a dozen
   files, and a Manager lacked a rule that lived only in the Lead's skill.
+
+## Build (M: rules-org-build)
+
+Spend: ~0% of the weekly limit, estimate; API: 0 USD
+
+Draft template first lines (base rules, in the user's language; shown in Ukrainian), waiting for the owner's yes:
+
+| Kind | First line |
+|---|---|
+| question | «**Питання:**» (as today) |
+| done / result | «**Готово:** <що змінилось>» |
+| waiting on the owner | «**Чекаю на тебе:** <що треба>» |
+| status while work runs | «**Працює:** <що> (~N хв)» |
+| request to act | «👆 <дія, де>» (as today) |
+| closing | «**Сесію закрито.**» (as today) |
+
+Order: 1 edit-rules hint step; 2 base rules + templates (after yes); 3 global-rules move; 4 base-to-add-on sweep;
+5 install check; 6 one-time duplicate/hint sweep; run the install check on the global rules, report via the Lead.
