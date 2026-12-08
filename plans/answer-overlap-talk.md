@@ -80,5 +80,19 @@ to build without him.
    - A link counts as one word for the global word caps, like a name or path.
    - Builder check: where a session names another one (a Lead naming its Managers), make sure the link is at hand
      (the Lead's session list or the session's start record); add it there if it is missing.
-   - Where: the owner's global `CLAUDE.md` ("Chat replies", near the session-role naming bullet) and the
+   - Where (point 4): the owner's global `CLAUDE.md` ("Chat replies", near the session-role naming bullet) and the
      `project-lead` message templates, through `rules-kit:edit-rules`.
+5. 2026-12-08, «Норм» to «Записуємо рядки новин саме в такому вигляді?» (his idea: «писати тип помічника, його задачу
+   і статус завершено, або знайдено проблему»; on the session's advice to use plain Ukrainian words in place of the
+   type: «Ну й нехай англ, це ж не спілкування англ»).
+   - The one-line news form (point 1) is fixed: `<helper type>: <task in plain Ukrainian> - завершено` or
+     `<helper type>: <task> - знайдено проблему: <what, a few words>`. For another session:
+     `<session role and name> (<link>): <task> - <завершено | знайдено проблему: ...>`.
+   - The helper type is the agent's own short name in English, as is (reviewer, investigator, coder). This is a named
+     exception to the global ban on internal names in chat and to the "subagent is «помічник»" naming, for this line
+     only.
+   - The examples the owner approved, verbatim:
+     - «reviewer: перевірка розмови - завершено»
+     - «investigator: пошук причини накладки - знайдено проблему: статус прийшов після питання»
+     - «coder: правка правила про «так» - завершено»
+     - «M: Слова питань (посилання): злиття в main - завершено»
