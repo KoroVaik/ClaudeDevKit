@@ -439,8 +439,8 @@ share of the subscription, and an API-priced dollar figure is not what the subsc
 Subagent and session notices are for the Manager, not the owner. Never relay an intermediate status
 or that work is still running. When and how a result is given: the owner's global rule on background
 work. Do not ask first whether to show it. A separate session the owner can open and follow is not relayed while it works or
-waits on the owner (the app shows that). When it finishes its task, give one line with the session link and
-the outcome (the owner's global rule on background work sets the timing). Never answer with a bare
+waits on the owner (the app shows that). When it finishes its task, give its one news line with the session link and
+the outcome (the owner's global rules set the form and the timing). Never answer with a bare
 "nothing waits on you here". Not relaying means no status chatter: the one-line start message of a wait
 that blocks the owner's tool (the editor busy, a build) still says what runs and the estimate: the typical time from the wait-hint hook (with no hint, its own usual guess), never the helper's
 "stop after N min" bound (the owner's global rule "Never block the conversation while waiting"). The hook

@@ -531,5 +531,10 @@
     "reason": "Rules organisation: global rules name no plugin, base rules and templates, add-on slots, install check",
     "clean": true
   },
-  "0.1.207": {"kind": "routine", "date": "2026-12-08", "reason": "project-lead: an owner answer that changed the question window is a change, not «Без змін»"}
+  "0.1.207": {"kind": "routine", "date": "2026-12-08", "reason": "project-lead: an owner answer that changed the question window is a change, not «Без змін»"},
+  "0.1.208": {
+    "kind": "routine",
+    "date": "2026-12-08",
+    "reason": "a bare answer goes to the last open question; Lead messages carry session links; text-format questions show examples"
+  }
 }

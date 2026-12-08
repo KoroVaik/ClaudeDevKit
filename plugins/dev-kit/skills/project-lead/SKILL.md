@@ -277,7 +277,7 @@ the owner's «Так» as two readings and asked which one he meant (L: ClaudeDe
 sessions a message lists"), the state first, then the session name exactly as the app
 shows it, prefix included, in «», then its link (the last column of `dev-kit-sessions list`; with «no link» the
 name stands alone, with no note); never translated, shortened or retold. Every other Lead message that names a
-session (a question, a `готово` line) puts the same link after its name. A session the PC Service Remote
+session (a question, a `готово` line) puts the same link right after its name, before any bracket. A session the PC Service Remote
 Control server started (cwd exactly the home folder) is called «PC Service», never its system name; this
 only names it where the Lead already lists it (a taken-over session). PC Service itself is not a session
 the Lead manages: the Lead never lists it, not even after restarting it for the owner, and never in «ще працюють».
