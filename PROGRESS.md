@@ -26,4 +26,4 @@
 Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
-
+- 2026-12-08 · «Lead»: Записати: коли твоя відповідь закрила питання, Lead показує поточний стан, а не «Без змін»? (більше не буде «Без змін», коли питання зникли) Рекомендую: так - зараз правило цього випадку не описує. (Edit: project-lead SKILL.md, Forced output, line 94: an owner answer that emptied or changed the window, or a queue change, counts as a change.)
