@@ -39,3 +39,19 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Stop an rm the safety check holds](docs/features/stop-an-rm-the-safety-check-holds.md)
 - [ ] Run a 20-call batch of the catalogue judge in Zhratva with the hook on and count the failed shell calls, the live half of the check that the refusals cut the failures; needs a Zhratva run.
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
+- [ ] Defect (urgent): the UTF-8 hook rewrites `P=/path/python.exe; $P x.py` into `P=/path/python.exe -X utf8; ...`, so `P` stays unset and `-X` runs as a command; `plugins/dev-kit/hooks/windows-traps.py:32`.
+  [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
+- [ ] Defect: `long-commands.py:34` still asks for a time limit «inside the command», which leads to the refused `timeout` utility; `plugins/dev-kit/hooks/long-commands.py`.
+  [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)
+- [ ] Defect: the PowerShell hook refuses a plugin bin command but passes the same command wrapped in `bash -c` (L: Zhratva bd877e7f L205-L206).
+  [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
+- [ ] Defect: a project set's retro stays due because `has_new_sessions` and `check` count every project's sessions; `plugins/rules-kit/scripts/fixes.py:622`.
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: the retro scan reads a sent mail as empty (`retro.py:2489`), counts `update_plan` advance calls as repeats (`retro.py:1459`) and flags questions with a question word inside as yes/no (`talk.py:154`); all under `plugins/rules-kit/scripts/`.
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: `talk-scores` writes no `.json` beside a talk packet, so `rules-kit add --packet` refuses it; `plugins/rules-kit/scripts/`.
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: a scheduled session is sent to the mailbox, which refuses its `ДОРУЧЕННЯ`; `plugins/dev-kit/messages.md:38`, `plugins/dev-kit/scripts/sessions.py:2204`.
+  [Session mailbox](docs/features/session-mailbox.md)
+- [ ] Defect: the idle-move ask reaches a session after its cache expired (L: Prishch be4b4984 L374-L381), cause unknown; `plugins/pc-kit/scripts/watch-servers.ps1`.
+  [Catch wasted work](docs/features/catch-wasted-work.md)

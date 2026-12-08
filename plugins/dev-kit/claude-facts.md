@@ -401,6 +401,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: read `docs/findings/idle-wake-cost.md` data | safe
 - Status: checked
 
+### The Bash tool's `timeout` parameter does not limit a background command
+- What happens: A Bash call with `run_in_background: true` and a `timeout` is not stopped when that time passes. `sleep 30; echo "survived the limit"` with `timeout` 5000 ran to its end, exit code 0, and printed the line.
+- Workaround: none by the parameter; a limit on a background command has to come from inside the command or from whoever waits on it. For the `timeout` utility on Windows see "The `timeout` utility's expiry may kill every Claude session on Windows".
+- App: Bash tool, background commands | Claude Code: 2.1.337
+- Seen: 2026-12-08 | live test | ClaudeDevKit, retro session 16ac6b3d
+- Re-check: `sleep 30; echo "survived the limit"` in the Bash tool with `run_in_background: true` and `timeout: 5000`; the line should still be printed | safe
+- Status: checked (2026-12-08)
+
 ### A CronCreate job can outlive a lead restart
 - What happens: A job made with `CronCreate` can still exist after a lead is restarted; creating it again blindly made one reminder fire 4 times.
 - Workaround: check `CronList` first and create the job only if it is gone.
@@ -837,7 +845,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### The `timeout` utility's expiry may kill every Claude session on Windows
 - What happens: On 2026-12-07 a dev-kit:coder subagent of L: ClaudeDevKit ran in Git Bash `timeout 170 python -I -X utf8 tools/lint.py ...; timeout 170 python -I -X utf8 -m unittest discover tools/tests`. The test run hit the 170 s limit at 12:20:20Z (no unittest output). Within 10 s the Claude Code background service (daemon, pid 16984) died with no log line, and every background session on the PC died with it. Evidence: `~/.claude/daemon.log` line 5192 is its last line, and line 5198 reads "bg adopt: adopted=0 respawned=0 dead=7"; `~/.claude/pc-kit/logs/servers.log` has DOWN lines at 13:20:48-49 local; `~/PCLogs/pc-2026-12-07.csv` shows claude RAM 3.3 GB -> 1.7 GB between 13:20:19 and 13:20:29. No Windows event and no kill command in any transcript. Counter-observation: the same helper later started the same `timeout 170 ... unittest discover` again; the Lead killed only the python child before the limit, and the service survived. Likely cause, not proven: GNU `timeout` from Git Bash on expiry signals its process group, which on Windows may reach the Claude service tree.
-- Workaround: do not run the `timeout` utility in a Bash or PowerShell command; use the tool's own `timeout` parameter, or run a long command in the background. dev-kit's windows-traps hook refuses it (`docs/features/stop-the-known-windows-shell-traps.md`).
+- Workaround: do not run the `timeout` utility in a Bash or PowerShell command; for a foreground call use the tool's own `timeout` parameter, or run a long command in the background, where that parameter does not limit it (see "The Bash tool's `timeout` parameter does not limit a background command"). dev-kit's windows-traps hook refuses it (`docs/features/stop-the-known-windows-shell-traps.md`).
 - App: Bash tool, Claude Code background service | Claude Code: unknown
 - Seen: 2026-12-07 | daemon.log, servers.log, PC log as above | ClaudeDevKit, L: ClaudeDevKit coder subagent
 - Re-check: not safe on the live PC; only in a throwaway VM or with no other sessions running | owner-only
