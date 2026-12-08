@@ -1,105 +1,534 @@
 {
-  "0.1.103": {"kind": "routine", "date": "2026-11-23", "reason": "long sessions move at a third of the context; plugin updates timed by a critical or routine mark"},
-  "0.1.104": {"kind": "routine", "date": "2026-11-23", "reason": "a task session retries a failed send to its lead by itself; the lead sends no resend request after a restart"},
-  "0.1.105": {"kind": "routine", "date": "2026-11-23", "reason": "one Claude facts file kept by a facts agent; the daily scan routes Claude app errors to the plugin retro"},
-  "0.1.106": {"kind": "routine", "date": "2026-11-23", "reason": "a lead moves itself like a release restart, in the same session with no question and no phone push; task sessions start with no Remote Control"},
-  "0.1.107": {"kind": "routine", "date": "2026-11-23", "reason": "when nothing works, a lead's message adds a short project state and one next-task proposal"},
-  "0.1.108": {"kind": "routine", "date": "2026-11-23", "reason": "a lead hears of a usage-limit stop only when the Pult watcher could not get the session going after the reset"},
-  "0.1.109": {"kind": "routine", "date": "2026-11-23", "reason": "a task session reports a wait over a minute, and the lead shows it as «чекає» with the reason"},
-  "0.1.110": {"kind": "routine", "date": "2026-11-23", "reason": "the lead re-reads its skill right after merging a dev-kit version bump"},
-  "0.1.111": {"kind": "routine", "date": "2026-11-23", "reason": "Claude facts: the Pult hub holds messages from a bypass sender; a requested push may not reach the phone"},
-  "0.1.112": {"kind": "routine", "date": "2026-11-23", "reason": "one phone push per week when the weekly limit, at the recent pace, runs out over 6 hours before its reset"},
-  "0.1.113": {"kind": "routine", "date": "2026-11-23", "reason": "the weekly limit forecast push shows the current percent"},
-  "0.1.114": {"kind": "routine", "date": "2026-11-23", "reason": "a shared core engineer agent on Fable, with helpers that pass their answers as file paths"},
-  "0.1.115": {"kind": "routine", "date": "2026-11-24", "reason": "a phone push test with the owner: one readiness step, one push, one result question; live push facts"},
-  "0.1.116": {"kind": "routine", "date": "2026-11-24", "reason": "project-lead: a waiting discussion stays open; claude rm by short id with a failure check"},
-  "0.1.117": {"kind": "routine", "date": "2026-11-24", "reason": "task sessions show in the Claude app with no push; the owner may write to one and it tells its lead"},
-  "0.1.118": {"kind": "routine", "date": "2026-11-24", "reason": "no hand data work for the owner: labelling and data checks go to agents"},
-  "0.1.119": {"kind": "routine", "date": "2026-11-24", "reason": "retro: an investigator may write scratch scripts in the job tmp folder; Claude facts re-checked on 2.1.331"},
-  "0.1.120": {"kind": "routine", "date": "2026-11-24", "reason": "the retro, edit-rules and Claude spend code moved to the plugins rules-kit and spend-kit; the weekly docs session stays here; release marks are read per plugin"},
-  "0.1.121": {"kind": "routine", "date": "2026-11-24", "reason": "a talk on an idea the owner still weighs opens with one open question; a talk that builds nothing closes with one closing question, no plan"},
-  "0.1.122": {"kind": "routine", "date": "2026-11-24", "reason": "a console step for the owner is a ready .cmd file in his desktop folder Claude, never a command to type; the bans undo uses it"},
-  "0.1.123": {"kind": "routine", "date": "2026-11-25", "reason": "a discussion whose first message already names what to design and why starts with numbered questions, not an open talk"},
-  "0.1.124": {"kind": "routine", "date": "2026-11-25", "reason": "an «Обговорення:» session starts without the --remote-control flag, like a C, so it sends no «Remote control enabled» push"},
-  "0.1.125": {"kind": "routine", "date": "2026-11-25", "reason": "a lead stops sessions at safe points near a usage limit and wakes them after the reset; the watcher no longer misses a limit stop followed by helper reports"},
-  "0.1.126": {"kind": "routine", "date": "2026-11-25", "reason": "a lead stops all its sessions at 98% of the weekly limit when the reset is over 6 hours away"},
-  "0.1.127": {"kind": "routine", "date": "2026-11-25", "reason": "a coder runs on opus only after a sonnet run of the step failed, with the reason in the launch line"},
-  "0.1.128": {"kind": "routine", "date": "2026-11-25", "reason": "a lead gets a note when its reply to a session or event message has free text beside the bold blocks"},
-  "0.1.129": {"kind": "routine", "date": "2026-11-25", "reason": "the first reply of every «Обговорення:» session is an open talk with one question that never asks the owner to restate his words, even when they already name what to design and why"},
-  "0.1.130": {"kind": "routine", "date": "2026-11-25", "reason": "a lead shows the spend statistics table when the owner asks for it"},
-  "0.1.131": {"kind": "routine", "date": "2026-11-25", "reason": "the lead's push request rule no longer names the weekly limit forecast push, which was removed"},
-  "0.1.132": {"kind": "routine", "date": "2026-11-25", "reason": "a built screen is reviewed in its own «Обговорення:» session that passes the owner's remarks to the C that built it"},
-  "0.1.133": {"kind": "routine", "date": "2026-11-25", "reason": "after a PC reboot a lead no longer ends task sessions the Pult watcher brings back"},
-  "0.1.134": {"kind": "routine", "date": "2026-11-25", "reason": "roles are named Lead («L: <project>») and Manager («M: <task>»); rare sessions Discuss:, Retro:, Docs:; subagents are «помічник»; old titles still matched"},
-  "0.1.135": {"kind": "routine", "date": "2026-11-25", "reason": "a lead answers an event with no change for the owner (a usage-limit line, a freed shared app, a finished retro) with a status line or no text, never free sentences"},
-  "0.1.136": {"kind": "routine", "date": "2026-11-26", "reason": "the built-in web-fetch helper may be launched in every dev-kit project"},
-  "0.1.137": {"kind": "routine", "date": "2026-11-26", "reason": "a release that renames things a lead holds is marked clean and restarts the lead with a clean context; a discussion opens with a guess to confirm"},
-  "0.1.138": {"kind": "routine", "date": "2026-11-26", "reason": "a plugin command run in PowerShell is refused with a note to use Bash, so no «Pick an app» window opens; the lead clean-up names the shell"},
-  "0.1.139": {"kind": "routine", "date": "2026-11-26", "reason": "Claude facts: the app's session title is set once, at the first Remote Control connect"},
-  "0.1.140": {"kind": "routine", "date": "2026-11-26", "clean": true, "reason": "a lead shows a stable window of the 2 oldest open questions (closing line, counter, ✅ mark) and writes only when something waits on the owner or a result is ready; every question is queued first"},
-  "0.1.141": {"kind": "routine", "date": "2026-11-26", "reason": "a project's session edits and releases its own web-kit or unity-kit itself"},
-  "0.1.142": {"kind": "routine", "date": "2026-11-27", "reason": "a lead forced to reply with nothing changed writes only «Без змін...»"},
-  "0.1.143": {"kind": "routine", "date": "2026-11-27", "reason": "a built screen is judged against real-world references and each moving state is shown with a clip"},
-  "0.1.144": {"kind": "routine", "date": "2026-11-27", "reason": "Claude facts: Claude Code stops an idle background shell command under OS memory pressure, Windows too"},
-  "0.1.145": {"kind": "routine", "date": "2026-11-27", "reason": "dev-kit-bans works in a repo whose trunk is master when it has no main"},
-  "0.1.146": {"kind": "routine", "date": "2026-11-27", "reason": "new message kind ДОРУЧЕННЯ: the Lead takes a request Pult passed as a new owner request, never as approval"},
-  "0.1.147": {"kind": "routine", "date": "2026-11-27", "reason": "investigator on Opus low, reviewers medium; Leads and Managers answer the idle move ask; Managers alternate Opus low / medium"},
-  "0.1.148": {"kind": "routine", "date": "2026-11-27", "reason": "the lead merge check ignores the worktrees folder in the main checkout"},
-  "0.1.149": {"kind": "routine", "date": "2026-11-28", "reason": "the lead edits its own files through a throwaway worktree, never around the host guard"},
-  "0.1.150": {"kind": "routine", "date": "2026-11-29", "reason": "every session messages another session when the owner asks, opening «На прохання власника»"},
-  "0.1.151": {"kind": "routine", "date": "2026-11-29", "reason": "the weekly API credit check runs through a Chrome helper by script; a sign-in page keeps its tab and asks the owner once"},
-  "0.1.152": {"kind": "routine", "date": "2026-11-29", "reason": "claude-facts: two Chrome helper behaviours seen in the credit check run"},
-  "0.1.153": {"kind": "routine", "date": "2026-11-29", "reason": "a review session asks «екран прийнято?» alone in its own message; other questions come later, one at a time"},
-  "0.1.154": {"kind": "routine", "date": "2026-11-29", "reason": "the Lead starts and closes its project retro by the due check, retro questions in the queue, 3-day report offer", "clean": true},
-  "0.1.155": {"kind": "routine", "date": "2026-11-29", "reason": "a Discuss session launches its mechanism check in the background with the first reply"},
-  "0.1.156": {"kind": "routine", "date": "2026-11-30", "reason": "handoff save/go/request/refuse refuse to run from the Claude folder (markers landed where the watcher never looks)"},
-  "0.1.157": {"kind": "routine", "date": "2026-12-02", "reason": "a coder runs only commands within 170 s; its caller runs the longer ones"},
-  "0.1.158": {"kind": "routine", "date": "2026-12-02", "reason": "a live moved session is not reported gone when the session list shows its other id"},
-  "0.1.159": {"kind": "routine", "date": "2026-12-02", "reason": "a lead forced to reply with nothing changed repeats the closing question when a question is open", "clean": true},
-  "0.1.160": {"kind": "routine", "date": "2026-12-02", "reason": "a lead asks before long work near the weekly limit; checks a false gone before calling a session crashed"},
-  "0.1.161": {"kind": "routine", "date": "2026-12-02", "reason": "a lead merges over an uncommitted change in a file the branch does not touch"},
-  "0.1.162": {"kind": "routine", "date": "2026-12-02", "reason": "a finished session that waits for the owner before its merge shows as waiting and its question comes first"},
-  "0.1.163": {"kind": "routine", "date": "2026-12-02", "reason": "dev-kit-records: one store of records of all projects; the Lead records a task's outcome; sessions ask the store first"},
-  "0.1.164": {"kind": "routine", "date": "2026-12-03", "reason": "a resolved question shows once as one line and leaves; the reply-form hook lets launch lines through", "clean": true},
-  "0.1.165": {"kind": "routine", "date": "2026-12-03", "reason": "the coder runs on Opus with low reasoning, the winner of its spend experiment"},
-  "0.1.166": {"kind": "routine", "date": "2026-12-03", "reason": "questions to the owner: one at a time in talks, a closing check before the plan, one block «Відкриті питання»"},
-  "0.1.167": {"kind": "routine", "date": "2026-12-03", "reason": "the Lead starts a defect that is not large or a small follow-up of an agreed feature itself, with no question"},
-  "0.1.168": {"kind": "routine", "date": "2026-12-03", "reason": "the Lead handles a word-for-word repeat of a session message once"},
-  "0.1.169": {"kind": "routine", "date": "2026-12-03", "reason": "the Lead asks each rule idea as its own queue item, not a batch"},
-  "0.1.170": {"kind": "routine", "date": "2026-12-03", "reason": "the windows-traps hook adds -X utf8 to a Python launch instead of refusing it"},
-  "0.1.171": {"kind": "routine", "date": "2026-12-03", "reason": "a Stop hook notes a reply whose list items or sentences pass the word caps"},
-  "0.1.172": {"kind": "routine", "date": "2026-12-04", "reason": "discovery-round checks a counter-proposal's key fact and names it"},
-  "0.1.173": {"kind": "routine", "date": "2026-12-04", "reason": "the store keeps wait times by kind and a hook hints the typical time before a background launch"},
-  "0.1.174": {"kind": "routine", "date": "2026-12-04", "reason": "a discussion question about a screen carries its picture"},
-  "0.1.175": {"kind": "routine", "date": "2026-12-04", "reason": "a hook refuses at once an rm with a variable path, which the safety check would hold on a prompt"},
-  "0.1.176": {"kind": "routine", "date": "2026-12-04", "reason": "a hook refuses a message to another session with no kind word or only a bare ack"},
-  "0.1.177": {"kind": "routine", "date": "2026-12-04", "reason": "before a paid API run a session checks spend-kit-api balance; under 10 USD it asks its Lead"},
-  "0.1.178": {"kind": "routine", "date": "2026-12-04", "reason": "a design review session draws new-structure mockups itself and loads web-kit:design-screen; the Manager builds approved mockups only"},
-  "0.1.179": {"kind": "routine", "date": "2026-12-04", "reason": "the word-cap check no longer holds the turn open; its note comes once with the next owner message"},
-  "0.1.180": {"kind": "routine", "date": "2026-12-04", "reason": "a ЧЕКАЮ sent while the session's own background run goes on is refused"},
-  "0.1.181": {"kind": "routine", "date": "2026-12-04", "reason": "the Lead's restart warning says «КАСТОМНИЙ КОМПАКТ», the owner's word"},
-  "0.1.182": {"kind": "routine", "date": "2026-12-04", "reason": "the Lead's no-change line names the time of its last real message, from dev-kit-sessions unchanged; no keep-warm ping", "clean": true},
-  "0.1.183": {"kind": "routine", "date": "2026-12-05", "reason": "the Lead updates a finished branch itself when main moved only by its own plan edits"},
-  "0.1.184": {"kind": "routine", "date": "2026-12-05", "reason": "session mailbox: reports and questions that can wait go through dev-kit-sessions mail send and arrive as one batch", "clean": true},
-  "0.1.185": {"kind": "routine", "date": "2026-12-05", "reason": "the phone session Pult is now PC Service (emergencies only), the watcher is Watcher, the pult plugin is pc-kit; event lines start «Watcher:»", "clean": true},
-  "0.1.186": {"kind": "routine", "date": "2026-12-05", "reason": "a merge keeps a stub at every moved hook, bin or plugin path until sessions restart; the Lead checks it before merging"},
-  "0.1.187": {"kind": "routine", "date": "2026-12-05", "reason": "a closed session is archived so it leaves the phone list (dev-kit-sessions archive after claude rm)"},
-  "0.1.188": {"kind": "routine", "date": "2026-12-05", "reason": "the first title of a Lead message carries its time; the no-change line names that time; the hook checks it"},
-  "0.1.189": {"kind": "routine", "date": "2026-12-06", "reason": "a bare yes gets no reading check «Ти мав на увазі X?», the new name of the old two-reading question"},
-  "0.1.190": {"kind": "routine", "date": "2026-12-06", "reason": "the Lead offers the retro report with its spend and number of interesting cases, and not at all with none", "clean": true},
-  "0.1.191": {"kind": "routine", "date": "2026-12-06", "reason": "docs fixes: the Lead message templates keep their instructions and link the feature for reasons; finished plans retired"},
-  "0.1.192": {"kind": "routine", "date": "2026-12-06", "reason": "a push to main where main deploys needs the owner's fresh yes and comes from the Lead; the reply-form nudge bans a waiting line"},
-  "0.1.193": {"kind": "routine", "date": "2026-12-06", "reason": "new-feature asks one question per reply, a batch only for linked questions"},
-  "0.1.194": {"kind": "routine", "date": "2026-12-06", "clean": true, "reason": "a Lead's no-change line with one open question is the one-dot line alone, with no closing question"},
-  "0.1.195": {"kind": "routine", "date": "2026-12-07", "reason": "the word-cap hook also caps a whole reply: at most 5 list items and 5 sentences outside lists"},
-  "0.1.196": {"kind": "routine", "date": "2026-12-07", "clean": true, "reason": "brainstorm is a talk mode in any session; BACKLOG.md becomes IDEAS.md, a new BACKLOG.md queues agreed tasks and defects ordered by «Поточна ціль»"},
-  "0.1.197": {"kind": "routine", "date": "2026-12-07", "clean": true, "reason": "new session kind «Interaction:» for long tests and hand steps with the owner; talk sessions push themselves after 5 min, the Lead after 40; mailbox kind ДО ВІДОМА"},
-  "0.1.198": {"kind": "routine", "date": "2026-12-07", "reason": "the questions block in chat replies is titled «Питання:»; hooks accept it and the old title"},
-  "0.1.199": {"kind": "routine", "date": "2026-12-07", "reason": "shared-rule changes are decided by L: ClaudeDevKit; minor stylistic edit by a project session then a ДО ВІДОМА letter; scheduled sessions write to leads by the mailbox"},
-  "0.1.200": {"kind": "critical", "date": "2026-12-07", "reason": "the Windows traps hook refuses the timeout utility, whose expiry likely killed every Claude session; the coder no longer wraps runs in it"},
-  "0.1.201": {"kind": "critical", "date": "2026-12-08", "reason": "a Manager whose session id changed is followed by its job's short id: no false gone, still watched and respawned"},
-  "0.1.202": {"kind": "routine", "date": "2026-12-08", "reason": "retro: the migrations session name carries the project; Claude facts on SendMessage names and background time limits"},
-  "0.1.203": {"kind": "critical", "date": "2026-12-08", "reason": "the UTF-8 hook no longer adds -X utf8 inside a variable assignment (P=/x/python.exe), which broke such commands"},
-  "0.1.204": {"kind": "routine", "date": "2026-12-08", "reason": "a hook refuses commands that do nothing (:, true, bare echo); dev-kit:reviewer runs on Opus low"},
-  "0.1.205": {"kind": "routine", "date": "2026-12-08", "reason": "project-lead: the retro due check and the retro start run in the background"}
+  "0.1.103": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "long sessions move at a third of the context; plugin updates timed by a critical or routine mark"
+  },
+  "0.1.104": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "a task session retries a failed send to its lead by itself; the lead sends no resend request after a restart"
+  },
+  "0.1.105": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "one Claude facts file kept by a facts agent; the daily scan routes Claude app errors to the plugin retro"
+  },
+  "0.1.106": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "a lead moves itself like a release restart, in the same session with no question and no phone push; task sessions start with no Remote Control"
+  },
+  "0.1.107": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "when nothing works, a lead's message adds a short project state and one next-task proposal"
+  },
+  "0.1.108": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "a lead hears of a usage-limit stop only when the Pult watcher could not get the session going after the reset"
+  },
+  "0.1.109": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "a task session reports a wait over a minute, and the lead shows it as «чекає» with the reason"
+  },
+  "0.1.110": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "the lead re-reads its skill right after merging a dev-kit version bump"
+  },
+  "0.1.111": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "Claude facts: the Pult hub holds messages from a bypass sender; a requested push may not reach the phone"
+  },
+  "0.1.112": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "one phone push per week when the weekly limit, at the recent pace, runs out over 6 hours before its reset"
+  },
+  "0.1.113": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "the weekly limit forecast push shows the current percent"
+  },
+  "0.1.114": {
+    "kind": "routine",
+    "date": "2026-11-23",
+    "reason": "a shared core engineer agent on Fable, with helpers that pass their answers as file paths"
+  },
+  "0.1.115": {
+    "kind": "routine",
+    "date": "2026-11-24",
+    "reason": "a phone push test with the owner: one readiness step, one push, one result question; live push facts"
+  },
+  "0.1.116": {
+    "kind": "routine",
+    "date": "2026-11-24",
+    "reason": "project-lead: a waiting discussion stays open; claude rm by short id with a failure check"
+  },
+  "0.1.117": {
+    "kind": "routine",
+    "date": "2026-11-24",
+    "reason": "task sessions show in the Claude app with no push; the owner may write to one and it tells its lead"
+  },
+  "0.1.118": {
+    "kind": "routine",
+    "date": "2026-11-24",
+    "reason": "no hand data work for the owner: labelling and data checks go to agents"
+  },
+  "0.1.119": {
+    "kind": "routine",
+    "date": "2026-11-24",
+    "reason": "retro: an investigator may write scratch scripts in the job tmp folder; Claude facts re-checked on 2.1.331"
+  },
+  "0.1.120": {
+    "kind": "routine",
+    "date": "2026-11-24",
+    "reason": "the retro, edit-rules and Claude spend code moved to the plugins rules-kit and spend-kit; the weekly docs session stays here; release marks are read per plugin"
+  },
+  "0.1.121": {
+    "kind": "routine",
+    "date": "2026-11-24",
+    "reason": "a talk on an idea the owner still weighs opens with one open question; a talk that builds nothing closes with one closing question, no plan"
+  },
+  "0.1.122": {
+    "kind": "routine",
+    "date": "2026-11-24",
+    "reason": "a console step for the owner is a ready .cmd file in his desktop folder Claude, never a command to type; the bans undo uses it"
+  },
+  "0.1.123": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "a discussion whose first message already names what to design and why starts with numbered questions, not an open talk"
+  },
+  "0.1.124": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "an «Обговорення:» session starts without the --remote-control flag, like a C, so it sends no «Remote control enabled» push"
+  },
+  "0.1.125": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "a lead stops sessions at safe points near a usage limit and wakes them after the reset; the watcher no longer misses a limit stop followed by helper reports"
+  },
+  "0.1.126": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "a lead stops all its sessions at 98% of the weekly limit when the reset is over 6 hours away"
+  },
+  "0.1.127": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "a coder runs on opus only after a sonnet run of the step failed, with the reason in the launch line"
+  },
+  "0.1.128": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "a lead gets a note when its reply to a session or event message has free text beside the bold blocks"
+  },
+  "0.1.129": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "the first reply of every «Обговорення:» session is an open talk with one question that never asks the owner to restate his words, even when they already name what to design and why"
+  },
+  "0.1.130": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "a lead shows the spend statistics table when the owner asks for it"
+  },
+  "0.1.131": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "the lead's push request rule no longer names the weekly limit forecast push, which was removed"
+  },
+  "0.1.132": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "a built screen is reviewed in its own «Обговорення:» session that passes the owner's remarks to the C that built it"
+  },
+  "0.1.133": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "after a PC reboot a lead no longer ends task sessions the Pult watcher brings back"
+  },
+  "0.1.134": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "roles are named Lead («L: <project>») and Manager («M: <task>»); rare sessions Discuss:, Retro:, Docs:; subagents are «помічник»; old titles still matched"
+  },
+  "0.1.135": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "a lead answers an event with no change for the owner (a usage-limit line, a freed shared app, a finished retro) with a status line or no text, never free sentences"
+  },
+  "0.1.136": {
+    "kind": "routine",
+    "date": "2026-11-26",
+    "reason": "the built-in web-fetch helper may be launched in every dev-kit project"
+  },
+  "0.1.137": {
+    "kind": "routine",
+    "date": "2026-11-26",
+    "reason": "a release that renames things a lead holds is marked clean and restarts the lead with a clean context; a discussion opens with a guess to confirm"
+  },
+  "0.1.138": {
+    "kind": "routine",
+    "date": "2026-11-26",
+    "reason": "a plugin command run in PowerShell is refused with a note to use Bash, so no «Pick an app» window opens; the lead clean-up names the shell"
+  },
+  "0.1.139": {
+    "kind": "routine",
+    "date": "2026-11-26",
+    "reason": "Claude facts: the app's session title is set once, at the first Remote Control connect"
+  },
+  "0.1.140": {
+    "kind": "routine",
+    "date": "2026-11-26",
+    "clean": true,
+    "reason": "a lead shows a stable window of the 2 oldest open questions (closing line, counter, ✅ mark) and writes only when something waits on the owner or a result is ready; every question is queued first"
+  },
+  "0.1.141": {
+    "kind": "routine",
+    "date": "2026-11-26",
+    "reason": "a project's session edits and releases its own web-kit or unity-kit itself"
+  },
+  "0.1.142": {
+    "kind": "routine",
+    "date": "2026-11-27",
+    "reason": "a lead forced to reply with nothing changed writes only «Без змін...»"
+  },
+  "0.1.143": {
+    "kind": "routine",
+    "date": "2026-11-27",
+    "reason": "a built screen is judged against real-world references and each moving state is shown with a clip"
+  },
+  "0.1.144": {
+    "kind": "routine",
+    "date": "2026-11-27",
+    "reason": "Claude facts: Claude Code stops an idle background shell command under OS memory pressure, Windows too"
+  },
+  "0.1.145": {
+    "kind": "routine",
+    "date": "2026-11-27",
+    "reason": "dev-kit-bans works in a repo whose trunk is master when it has no main"
+  },
+  "0.1.146": {
+    "kind": "routine",
+    "date": "2026-11-27",
+    "reason": "new message kind ДОРУЧЕННЯ: the Lead takes a request Pult passed as a new owner request, never as approval"
+  },
+  "0.1.147": {
+    "kind": "routine",
+    "date": "2026-11-27",
+    "reason": "investigator on Opus low, reviewers medium; Leads and Managers answer the idle move ask; Managers alternate Opus low / medium"
+  },
+  "0.1.148": {
+    "kind": "routine",
+    "date": "2026-11-27",
+    "reason": "the lead merge check ignores the worktrees folder in the main checkout"
+  },
+  "0.1.149": {
+    "kind": "routine",
+    "date": "2026-11-28",
+    "reason": "the lead edits its own files through a throwaway worktree, never around the host guard"
+  },
+  "0.1.150": {
+    "kind": "routine",
+    "date": "2026-11-29",
+    "reason": "every session messages another session when the owner asks, opening «На прохання власника»"
+  },
+  "0.1.151": {
+    "kind": "routine",
+    "date": "2026-11-29",
+    "reason": "the weekly API credit check runs through a Chrome helper by script; a sign-in page keeps its tab and asks the owner once"
+  },
+  "0.1.152": {
+    "kind": "routine",
+    "date": "2026-11-29",
+    "reason": "claude-facts: two Chrome helper behaviours seen in the credit check run"
+  },
+  "0.1.153": {
+    "kind": "routine",
+    "date": "2026-11-29",
+    "reason": "a review session asks «екран прийнято?» alone in its own message; other questions come later, one at a time"
+  },
+  "0.1.154": {
+    "kind": "routine",
+    "date": "2026-11-29",
+    "reason": "the Lead starts and closes its project retro by the due check, retro questions in the queue, 3-day report offer",
+    "clean": true
+  },
+  "0.1.155": {
+    "kind": "routine",
+    "date": "2026-11-29",
+    "reason": "a Discuss session launches its mechanism check in the background with the first reply"
+  },
+  "0.1.156": {
+    "kind": "routine",
+    "date": "2026-11-30",
+    "reason": "handoff save/go/request/refuse refuse to run from the Claude folder (markers landed where the watcher never looks)"
+  },
+  "0.1.157": {
+    "kind": "routine",
+    "date": "2026-12-02",
+    "reason": "a coder runs only commands within 170 s; its caller runs the longer ones"
+  },
+  "0.1.158": {
+    "kind": "routine",
+    "date": "2026-12-02",
+    "reason": "a live moved session is not reported gone when the session list shows its other id"
+  },
+  "0.1.159": {
+    "kind": "routine",
+    "date": "2026-12-02",
+    "reason": "a lead forced to reply with nothing changed repeats the closing question when a question is open",
+    "clean": true
+  },
+  "0.1.160": {
+    "kind": "routine",
+    "date": "2026-12-02",
+    "reason": "a lead asks before long work near the weekly limit; checks a false gone before calling a session crashed"
+  },
+  "0.1.161": {
+    "kind": "routine",
+    "date": "2026-12-02",
+    "reason": "a lead merges over an uncommitted change in a file the branch does not touch"
+  },
+  "0.1.162": {
+    "kind": "routine",
+    "date": "2026-12-02",
+    "reason": "a finished session that waits for the owner before its merge shows as waiting and its question comes first"
+  },
+  "0.1.163": {
+    "kind": "routine",
+    "date": "2026-12-02",
+    "reason": "dev-kit-records: one store of records of all projects; the Lead records a task's outcome; sessions ask the store first"
+  },
+  "0.1.164": {
+    "kind": "routine",
+    "date": "2026-12-03",
+    "reason": "a resolved question shows once as one line and leaves; the reply-form hook lets launch lines through",
+    "clean": true
+  },
+  "0.1.165": {
+    "kind": "routine",
+    "date": "2026-12-03",
+    "reason": "the coder runs on Opus with low reasoning, the winner of its spend experiment"
+  },
+  "0.1.166": {
+    "kind": "routine",
+    "date": "2026-12-03",
+    "reason": "questions to the owner: one at a time in talks, a closing check before the plan, one block «Відкриті питання»"
+  },
+  "0.1.167": {
+    "kind": "routine",
+    "date": "2026-12-03",
+    "reason": "the Lead starts a defect that is not large or a small follow-up of an agreed feature itself, with no question"
+  },
+  "0.1.168": {
+    "kind": "routine",
+    "date": "2026-12-03",
+    "reason": "the Lead handles a word-for-word repeat of a session message once"
+  },
+  "0.1.169": {
+    "kind": "routine",
+    "date": "2026-12-03",
+    "reason": "the Lead asks each rule idea as its own queue item, not a batch"
+  },
+  "0.1.170": {
+    "kind": "routine",
+    "date": "2026-12-03",
+    "reason": "the windows-traps hook adds -X utf8 to a Python launch instead of refusing it"
+  },
+  "0.1.171": {
+    "kind": "routine",
+    "date": "2026-12-03",
+    "reason": "a Stop hook notes a reply whose list items or sentences pass the word caps"
+  },
+  "0.1.172": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "discovery-round checks a counter-proposal's key fact and names it"
+  },
+  "0.1.173": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "the store keeps wait times by kind and a hook hints the typical time before a background launch"
+  },
+  "0.1.174": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "a discussion question about a screen carries its picture"
+  },
+  "0.1.175": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "a hook refuses at once an rm with a variable path, which the safety check would hold on a prompt"
+  },
+  "0.1.176": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "a hook refuses a message to another session with no kind word or only a bare ack"
+  },
+  "0.1.177": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "before a paid API run a session checks spend-kit-api balance; under 10 USD it asks its Lead"
+  },
+  "0.1.178": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "a design review session draws new-structure mockups itself and loads web-kit:design-screen; the Manager builds approved mockups only"
+  },
+  "0.1.179": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "the word-cap check no longer holds the turn open; its note comes once with the next owner message"
+  },
+  "0.1.180": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "a ЧЕКАЮ sent while the session's own background run goes on is refused"
+  },
+  "0.1.181": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "the Lead's restart warning says «КАСТОМНИЙ КОМПАКТ», the owner's word"
+  },
+  "0.1.182": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "the Lead's no-change line names the time of its last real message, from dev-kit-sessions unchanged; no keep-warm ping",
+    "clean": true
+  },
+  "0.1.183": {
+    "kind": "routine",
+    "date": "2026-12-05",
+    "reason": "the Lead updates a finished branch itself when main moved only by its own plan edits"
+  },
+  "0.1.184": {
+    "kind": "routine",
+    "date": "2026-12-05",
+    "reason": "session mailbox: reports and questions that can wait go through dev-kit-sessions mail send and arrive as one batch",
+    "clean": true
+  },
+  "0.1.185": {
+    "kind": "routine",
+    "date": "2026-12-05",
+    "reason": "the phone session Pult is now PC Service (emergencies only), the watcher is Watcher, the pult plugin is pc-kit; event lines start «Watcher:»",
+    "clean": true
+  },
+  "0.1.186": {
+    "kind": "routine",
+    "date": "2026-12-05",
+    "reason": "a merge keeps a stub at every moved hook, bin or plugin path until sessions restart; the Lead checks it before merging"
+  },
+  "0.1.187": {
+    "kind": "routine",
+    "date": "2026-12-05",
+    "reason": "a closed session is archived so it leaves the phone list (dev-kit-sessions archive after claude rm)"
+  },
+  "0.1.188": {
+    "kind": "routine",
+    "date": "2026-12-05",
+    "reason": "the first title of a Lead message carries its time; the no-change line names that time; the hook checks it"
+  },
+  "0.1.189": {
+    "kind": "routine",
+    "date": "2026-12-06",
+    "reason": "a bare yes gets no reading check «Ти мав на увазі X?», the new name of the old two-reading question"
+  },
+  "0.1.190": {
+    "kind": "routine",
+    "date": "2026-12-06",
+    "reason": "the Lead offers the retro report with its spend and number of interesting cases, and not at all with none",
+    "clean": true
+  },
+  "0.1.191": {
+    "kind": "routine",
+    "date": "2026-12-06",
+    "reason": "docs fixes: the Lead message templates keep their instructions and link the feature for reasons; finished plans retired"
+  },
+  "0.1.192": {
+    "kind": "routine",
+    "date": "2026-12-06",
+    "reason": "a push to main where main deploys needs the owner's fresh yes and comes from the Lead; the reply-form nudge bans a waiting line"
+  },
+  "0.1.193": {
+    "kind": "routine",
+    "date": "2026-12-06",
+    "reason": "new-feature asks one question per reply, a batch only for linked questions"
+  },
+  "0.1.194": {
+    "kind": "routine",
+    "date": "2026-12-06",
+    "clean": true,
+    "reason": "a Lead's no-change line with one open question is the one-dot line alone, with no closing question"
+  },
+  "0.1.195": {
+    "kind": "routine",
+    "date": "2026-12-07",
+    "reason": "the word-cap hook also caps a whole reply: at most 5 list items and 5 sentences outside lists"
+  },
+  "0.1.196": {
+    "kind": "routine",
+    "date": "2026-12-07",
+    "clean": true,
+    "reason": "brainstorm is a talk mode in any session; BACKLOG.md becomes IDEAS.md, a new BACKLOG.md queues agreed tasks and defects ordered by «Поточна ціль»"
+  },
+  "0.1.197": {
+    "kind": "routine",
+    "date": "2026-12-07",
+    "clean": true,
+    "reason": "new session kind «Interaction:» for long tests and hand steps with the owner; talk sessions push themselves after 5 min, the Lead after 40; mailbox kind ДО ВІДОМА"
+  },
+  "0.1.198": {
+    "kind": "routine",
+    "date": "2026-12-07",
+    "reason": "the questions block in chat replies is titled «Питання:»; hooks accept it and the old title"
+  },
+  "0.1.199": {
+    "kind": "routine",
+    "date": "2026-12-07",
+    "reason": "shared-rule changes are decided by L: ClaudeDevKit; minor stylistic edit by a project session then a ДО ВІДОМА letter; scheduled sessions write to leads by the mailbox"
+  },
+  "0.1.200": {
+    "kind": "critical",
+    "date": "2026-12-07",
+    "reason": "the Windows traps hook refuses the timeout utility, whose expiry likely killed every Claude session; the coder no longer wraps runs in it"
+  },
+  "0.1.201": {
+    "kind": "critical",
+    "date": "2026-12-08",
+    "reason": "a Manager whose session id changed is followed by its job's short id: no false gone, still watched and respawned"
+  },
+  "0.1.202": {
+    "kind": "routine",
+    "date": "2026-12-08",
+    "reason": "retro: the migrations session name carries the project; Claude facts on SendMessage names and background time limits"
+  },
+  "0.1.203": {
+    "kind": "critical",
+    "date": "2026-12-08",
+    "reason": "the UTF-8 hook no longer adds -X utf8 inside a variable assignment (P=/x/python.exe), which broke such commands"
+  },
+  "0.1.204": {
+    "kind": "routine",
+    "date": "2026-12-08",
+    "reason": "a hook refuses commands that do nothing (:, true, bare echo); dev-kit:reviewer runs on Opus low"
+  },
+  "0.1.205": {
+    "kind": "routine",
+    "date": "2026-12-08",
+    "reason": "project-lead: the retro due check and the retro start run in the background"
+  },
+  "0.1.206": {
+    "kind": "routine",
+    "date": "2026-12-08",
+    "reason": "Rules organisation: global rules name no plugin, base rules and templates, add-on slots, install check",
+    "clean": true
+  }
 }

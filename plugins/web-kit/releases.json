@@ -1,16 +1,78 @@
 {
-  "0.4.2": {"kind": "routine", "date": "2026-11-24", "reason": "a rules subscription file for the rules checks of rules-kit"},
-  "0.4.3": {"kind": "routine", "date": "2026-11-25", "reason": "the polish of a built screen runs in the build session at the review session's remarks"},
-  "0.4.4": {"kind": "routine", "date": "2026-11-25", "reason": "web-kit-pair draws a label over each half: Мокап and Зроблено"},
-  "0.4.5": {"kind": "routine", "date": "2026-11-25", "reason": "rule text names the Lead and Manager roles and the «Discuss:» review session"},
-  "0.4.6": {"kind": "routine", "date": "2026-11-26", "reason": "a project that enables web-kit changes and releases it from its own sessions"},
-  "0.4.7": {"kind": "routine", "date": "2026-11-27", "reason": "the shot taker deletes files only by exact path"},
-  "0.4.8": {"kind": "routine", "date": "2026-11-27", "reason": "the facts check names the investigator without a model"},
-  "0.4.9": {"kind": "routine", "date": "2026-12-03", "reason": "screen design stages launch the coder on Opus"},
-  "0.4.10": {"kind": "routine", "date": "2026-12-03", "reason": "the design show points to discovery-round's one question per message"},
-  "0.4.11": {"kind": "routine", "date": "2026-12-04", "reason": "the designer judges by real data, a gallery of the owner's looks and a catalogue; its own fixes get a fresh designer"},
-  "0.4.12": {"kind": "routine", "date": "2026-12-04", "reason": "a more or less remark gets graded levels of one value as stage 2 variants"},
-  "0.4.13": {"kind": "routine", "date": "2026-12-04", "reason": "a board the designer still fails is not shown; helper briefs list allowed shell commands; pilot gallery entries"},
-  "0.4.14": {"kind": "routine", "date": "2026-12-05", "reason": "headless browser briefs name no shot folder; the tester never passes filename or reads its own shot back"},
-  "0.4.15": {"kind": "routine", "date": "2026-12-08", "reason": "the mockup reviewer runs on Opus"}
+  "0.4.2": {
+    "kind": "routine",
+    "date": "2026-11-24",
+    "reason": "a rules subscription file for the rules checks of rules-kit"
+  },
+  "0.4.3": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "the polish of a built screen runs in the build session at the review session's remarks"
+  },
+  "0.4.4": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "web-kit-pair draws a label over each half: Мокап and Зроблено"
+  },
+  "0.4.5": {
+    "kind": "routine",
+    "date": "2026-11-25",
+    "reason": "rule text names the Lead and Manager roles and the «Discuss:» review session"
+  },
+  "0.4.6": {
+    "kind": "routine",
+    "date": "2026-11-26",
+    "reason": "a project that enables web-kit changes and releases it from its own sessions"
+  },
+  "0.4.7": {
+    "kind": "routine",
+    "date": "2026-11-27",
+    "reason": "the shot taker deletes files only by exact path"
+  },
+  "0.4.8": {
+    "kind": "routine",
+    "date": "2026-11-27",
+    "reason": "the facts check names the investigator without a model"
+  },
+  "0.4.9": {
+    "kind": "routine",
+    "date": "2026-12-03",
+    "reason": "screen design stages launch the coder on Opus"
+  },
+  "0.4.10": {
+    "kind": "routine",
+    "date": "2026-12-03",
+    "reason": "the design show points to discovery-round's one question per message"
+  },
+  "0.4.11": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "the designer judges by real data, a gallery of the owner's looks and a catalogue; its own fixes get a fresh designer"
+  },
+  "0.4.12": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "a more or less remark gets graded levels of one value as stage 2 variants"
+  },
+  "0.4.13": {
+    "kind": "routine",
+    "date": "2026-12-04",
+    "reason": "a board the designer still fails is not shown; helper briefs list allowed shell commands; pilot gallery entries"
+  },
+  "0.4.14": {
+    "kind": "routine",
+    "date": "2026-12-05",
+    "reason": "headless browser briefs name no shot folder; the tester never passes filename or reads its own shot back"
+  },
+  "0.4.15": {
+    "kind": "routine",
+    "date": "2026-12-08",
+    "reason": "the mockup reviewer runs on Opus"
+  },
+  "0.4.16": {
+    "kind": "routine",
+    "date": "2026-12-08",
+    "reason": "Rules organisation: global rules name no plugin, base rules and templates, add-on slots, install check",
+    "clean": true
+  }
 }
