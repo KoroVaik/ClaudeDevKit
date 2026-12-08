@@ -1,6 +1,6 @@
 # Discuss: Питання під час твоєї відповіді
 
-Status: agreed 2026-12-08; owner's «Так» to the short plan; ready for a Manager.
+Status: built 2026-12-08 (dev-kit 0.1.208; global CLAUDE.md in its local git). Spend: subscription only, API 0 USD.
 
 ## Owner's words
 
