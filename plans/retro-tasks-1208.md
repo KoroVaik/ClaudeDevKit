@@ -19,7 +19,7 @@ Retro records: `C:/Users/korov/.claude/rules-kit/` (`rules-kit list`, `done.json
 
 ## Progress
 
-- Task 1: both ideas already passed the retro approver and replay (rules-kit items); two ПИТАННЯ sent to the Lead, waiting.
+- Task 1: both ideas already passed the retro approver and replay (rules-kit items); two ПИТАННЯ sent; moved to the Lead (ВКАЗІВКА 2026-12-08): it applies both after the owner's yes.
 - Task 2: `plugins/dev-kit/hooks/noop-commands.py` + tests; Lead Stop-hook nudge now forbids a tool call.
 - Task 3: reviewer.md opus/low, launch mentions -> opus, catch-wasted-work.md updated; rule-reviewer.md effort high.
 - Spend: ~1% of the weekly limit, estimate; API: 0 USD.
