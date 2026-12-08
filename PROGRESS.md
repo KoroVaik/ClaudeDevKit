@@ -26,5 +26,3 @@
 Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
-- 2026-12-08 · «Lead»: Лишаємо перевірку української як є? (вона спрацьовує лише на твої українські повідомлення) Рекомендую: так - англійську відповідь на англійське вона й так не чіпає. (Checked rules-kit talk.py:18-19,72: `not ukrainian` fires only when the owner message is mostly Cyrillic; the install check's «contradiction» was false; owner's earlier «Так» to dropping it was given on that false fact.)
-- 2026-12-08 · «Lead»: Запустити «M: Питання під час твоєї відповіді» зараз? (тижневий ліміт 90%, може зупинитись посередині) Рекомендую: так - роботу погоджено, правки невеликі, до оновлення ліміту доба.
