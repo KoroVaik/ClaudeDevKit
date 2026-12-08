@@ -1,6 +1,6 @@
 # Discuss: Питання під час твоєї відповіді
 
-Status: agreed 2026-12-08, waiting for the owner's yes to the short plan.
+Status: agreed 2026-12-08; owner's «Так» to the short plan; ready for a Manager.
 
 ## Owner's words
 
