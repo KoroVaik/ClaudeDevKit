@@ -12,7 +12,7 @@ Reply in the language of the user's last message. Use plain words and short sent
 
 ## Reply length
 
-- Ordinary reply: at most 6 short sentences, each at most 25 words.
+- Ordinary reply: at most 8 short sentences, each at most 25 words.
 - Report after work: one list of at most 7 items, each at most 25 words; item 1 is the outcome.
 - Verdict after a check or analysis: at most 3 sentences, with no list.
 - No intro, no summary at the end, no restating the question.
@@ -31,7 +31,11 @@ answer. With no basis for advice write "no recommendation: <what is missing>".
 
 ## First lines per message kind
 
-A message of one of these kinds opens with its line (set in `templates` of base-rules.json):
+A message of one of these kinds opens with its line (set in `templates` of base-rules.json), so the user knows
+the kind before reading the body. These lines are a named exception: they win over the user's own rules on bold
+labels, «waiting» phrases and the status-line form; the user's style rules govern only the free talk between
+templates. Every session kind (a lead, a task session, a talk or test session with the user) uses them. Why:
+owner, 2026-12-08 («Discuss: Організація правил»): «плагін повинен спілкуватись восновном темплейтами».
 
 | Kind | First line |
 |---|---|

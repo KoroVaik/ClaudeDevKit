@@ -52,7 +52,7 @@ The project lead of the plugin repo has a helper read the Console's spend per ke
 script, read only; a sign-in page keeps its tab open and asks the owner once) and runs
 `spend-kit-api reconcile`; a key whose Console sum and log sum differ by more than 0.50 USD and 10%, a key with
 spend and no lines, or lines under a key the Console does not list, is named to the owner as spend the log
-missed (rule: `dev-kit:project-lead`, "API credit check").
+missed (rule: `spend-kit:spend`, "API credit check").
 Why: owner, 2026-11-29, after the Lead ran the check itself: «Чому ти закривав сторінку після того як побачив
 незалогінену сторінку? Також чому лід сам збирає інфу а не помічник якись? І чому кліки нативні а не все скриптами?».
 

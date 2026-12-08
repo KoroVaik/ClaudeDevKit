@@ -21,6 +21,9 @@ that enforce them. The retro slot's plugin reads this file and holds its format.
 | skills/manager/SKILL.md | talk | skill dev-kit:manager | Stating the cost of work |
 | skills/manager/SKILL.md | talk | skill dev-kit:manager | Quiet about background work |
 | skills/manager/SKILL.md | process | skill dev-kit:manager | |
+| base-rules.md | talk | | |
+| base-rules.json | technical | | |
+| agents/rules-checker.md | process | agent dev-kit:rules-checker | |
 | skills/brainstorm/SKILL.md | process | skill dev-kit:brainstorm | |
 | skills/discovery-round/SKILL.md | process | skill dev-kit:discovery-round | |
 | skills/documentation/SKILL.md | process | skill dev-kit:documentation | |

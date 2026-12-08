@@ -541,7 +541,7 @@ it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/ha
   action, to run `claude --dangerously-skip-permissions` interactively and accept. With no prompts,
   the deny rules are the lock and the ask-the-Lead list is the discipline.
 - `--model` and `--effort` are always given. A Manager runs on `--model opus` (it decides without the owner, so
-  judgment matters) with the effort `spend-kit experiment next --type manager --task "<its name>"` prints (`low` or
+  judgment matters) with the effort the paid-api slot's experiment command prints for `--type manager --task "<its name>"` (its skill names the command) (`low` or
   `medium`, every other task while that experiment runs; `medium` when it prints nothing or fails). Why: owner,
   2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo). `sonnet` or `haiku` only for a mechanical batch with no
   decisions; a Fable model only after the owner's yes. Without the flags the Manager inherits the default

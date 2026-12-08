@@ -14,6 +14,8 @@ session as a code change. Format: `plugins/rules-kit/scripts/subscriptions.py`.
 
 | Path (glob, relative to the set root) | Type | Part kinds | Section |
 |---|---|---|---|
+| skills/spend/SKILL.md | process | skill spend-kit:spend | |
+| slots.md | process | | |
 | hooks/hooks.json | technical | hook spend-kit | |
 | hooks/*.py | technical | hook spend-kit | |
 | scripts/*.py | technical | | |

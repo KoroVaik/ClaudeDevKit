@@ -21,6 +21,7 @@ serve them. It subscribes itself, reviewed by ClaudeDevKit. Format:
 | agents/approver.md | process | agent rules-kit:approver | |
 | agents/replayer.md | process | agent rules-kit:replayer | |
 | templates/global-rules-subscription.md | process | skill rules-kit:retro | |
+| slots.md | process | | |
 | hooks/hooks.json | technical | hook rules-kit | |
 | hooks/*.py | technical | hook rules-kit | |
 | scripts/retro.py | technical | skill rules-kit:retro, hook rules-kit | |

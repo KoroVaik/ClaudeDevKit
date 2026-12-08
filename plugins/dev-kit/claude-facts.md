@@ -665,7 +665,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A subagent's first Chrome call in a headless auto-mode run is refused unless the brief says the owner approved
 - What happens: A subagent that uses the claude-in-chrome tools, launched in a headless `claude -p --chrome` run in auto mode, had its first Chrome call refused by the permission check ("Unauthorized Access") until its brief stated that the owner approved the check.
-- Workaround: the brief states the owner's approval and the read-only scope (see `plugins/dev-kit/skills/project-lead/SKILL.md`, "API credit check").
+- Workaround: the brief states the owner's approval and the read-only scope (see the paid-api slot's skill, its API credit check).
 - App: headless `claude -p --chrome`, claude-in-chrome tools, subagents | Claude Code: unknown
 - Seen: 2026-11-29 | live run, refusal text | ClaudeDevKit, «M: Перевірка кредиту через помічника», the plan credit-helper, "Result" (deleted, in commit 4856803)
 - Re-check: `claude -p --chrome` in auto mode, a subagent with a read-only Chrome call, once with and once without the approval sentence (starts a session) | owner-only
