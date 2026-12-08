@@ -5,6 +5,8 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
+- [ ] Check live: a real batch delivered to a Lead by the watcher, and how often the owner's typing is caught as a talk.
+  [Session mailbox](docs/features/session-mailbox.md)
 - [ ] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move by a custom compact without
   losing the phone link; until then PC Service is not moved (Lead, 2026-11-27). [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check that the idle move's handoff turn ends before the cache expires at 60 minutes (not measured live).
@@ -25,8 +27,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
 - [ ] Zhratva lists its whole-store court commands in its profile's `## long commands`; needs the owner's yes to a migration entry or a Zhratva task.
   [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)
-- [ ] Check live: a real batch delivered to a Lead by the watcher, and how often the owner's typing is caught as a talk.
-  [Session mailbox](docs/features/session-mailbox.md)
 - [ ] Check a real PC reboot: the watcher brings the task sessions back (not tested live).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check a real limit stop: the stopped session goes on by itself after the reset (not tested live).
