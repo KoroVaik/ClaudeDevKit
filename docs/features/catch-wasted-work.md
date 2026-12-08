@@ -28,17 +28,17 @@ Why: owner, 2026-11-27, on what else shows wasted work: «Або ж вибран
 завищений різонінг».
 
 ### Model choice without micromanagement
-- `dev-kit:investigator` runs on Opus with low reasoning; `dev-kit:reviewer` and `rules-kit:rule-reviewer` have medium
-  reasoning in their files; `dev-kit:coder` runs on Opus with low reasoning, the winner of its experiment below.
+- `dev-kit:investigator` runs on Opus with low reasoning; `dev-kit:coder` and `dev-kit:reviewer` run on Opus with low
+  reasoning, the winners of their experiments below; `rules-kit:rule-reviewer` has high reasoning in its file.
 - A caller's Opus or Fable choice for a helper whose work fills a large context but is not hard goes back to the
   helper's own model.
 
 Why: owner, 2026-11-27: «Не хочу мікроменеджити опус і сонет. Хіба що для задач які очікують сильного заповнення
-контексту, а самі задачі не дуже важкі». Why Opus low for the investigator and the coder: [model choice experiments](../findings/model-choice-experiments.md).
+контексту, а самі задачі не дуже важкі». Why Opus low for the investigator, the coder and the reviewer: [model choice experiments](../findings/model-choice-experiments.md).
 
 ### Experiments
-- `dev-kit:reviewer` and `rules-kit:rule-reviewer` alternate Sonnet high and Opus low, every other run (the
-  `dev-kit:coder` experiment is decided: Opus low); Managers alternate Opus low and Opus medium, every other task. Each run is marked with its variant.
+- The experiments are decided: `dev-kit:coder` and `dev-kit:reviewer` Opus low, `rules-kit:rule-reviewer` Sonnet high,
+  Managers Opus low. While a type's experiment runs, its runs alternate the variants and each run is marked with its variant.
 - Once a day a script counts each variant's runs, units per run and the signs after them (re-asks, a repeated helper
   launch, a failed check). After 3 runs of each, an alarming sign has a cheap model read those runs: an obvious
   problem stops that variant (the old one takes over); unclear goes on to 10 runs per variant, then the decision.

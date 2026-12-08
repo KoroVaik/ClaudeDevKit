@@ -165,6 +165,7 @@ message of only such lines has no closing question.
 - A check needs a push on your phone: you get one ready line, one push starting «Тест» and one «Прийшов? + або -»; with no answer in 10 minutes nobody asks about it again.
 - You answer a session's question inside that session: the Lead never asks you the same thing in its own chat.
 - A session's message wakes the Lead and the Lead writes a note beside the blocks: the Lead gets a reminder of the form and you do not get the message twice; the Lead's answer to your own question is not checked.
+- The Lead is told to end a step with no text: it ends the turn without any call too; a command that does nothing (`:`, `true`, a bare `echo`) is refused at once.
 
 ## Built in
 - `plugins/dev-kit/skills/project-lead/SKILL.md`
@@ -175,3 +176,5 @@ message of only such lines has no closing question.
 - `plugins/pc-kit/scripts/watch-servers.ps1`
 - `plugins/dev-kit/hooks/lead-reply-form.py`
 - `tools/tests/test_lead_reply_form.py`
+- `plugins/dev-kit/hooks/noop-commands.py`
+- `tools/tests/test_noop_commands.py`

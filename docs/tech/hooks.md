@@ -48,6 +48,13 @@ target starts with `$` or a backtick, naming the working forms. It reads the who
 bodies included, because Claude Code's own check, which it stands in front of, reads it so. Any error lets the command
 run. The rule the user sees: [Stop an rm the safety check holds](../features/stop-an-rm-the-safety-check-holds.md).
 
+## No-op commands (dev-kit, PreToolUse on `Bash` and `PowerShell`)
+
+`plugins/dev-kit/hooks/noop-commands.py` denies a command made only of no-op pieces (`:`, `true`, `exit 0`, `$null`, a
+bare `echo` or `Write-Output` with nothing or empty quotes, joined by `;`, `&&`, `||` or new lines) and says to finish the
+reply instead (a Lead the host forces to write gives its «Без змін» line). Any other word lets the command run, and so does any error. The rule the user
+sees: [The Lead's messages to the owner](../features/lead-messages-to-the-owner.md).
+
 ## Push approval (dev-kit, PreToolUse on `Bash` and `PowerShell`)
 
 `plugins/dev-kit/hooks/push-approval.py` denies a `git push` that would update main in a project whose profile says

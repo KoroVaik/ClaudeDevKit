@@ -51,7 +51,7 @@ numbered block.
    file:line. A claim it cannot confirm is fixed or marked as a placeholder in `authorNotes` before the owner
    sees the board. Run it again only when a later change adds a new claim.
 9. **Nothing lost,** when the board redesigns a screen that exists (in the app or on a `-current` board): a
-   read-only `dev-kit:reviewer` (sonnet) gets the current screen's board spec (or the page's component and
+   read-only `dev-kit:reviewer` (opus) gets the current screen's board spec (or the page's component and
    its feature doc) and the new spec, lists every piece of information and every action the current screen
    gives, and says for each whether the new board keeps it in view, keeps it behind one click, or drops it.
    Each dropped piece is drawn back on the temporary board (or on a variants board: kept against dropped) and

@@ -9,6 +9,13 @@ Results that set a helper's model and reasoning level. The rules they set: [Catc
   on Sonnet high, both answering correctly (one sample, 2026-11-27).
 - Consequence: `dev-kit:investigator` runs on Opus with low reasoning.
 
+## Reviewer: Opus low
+
+- Claim: 58 runs per variant; about 126k units per run on Opus low against 218k on Sonnet high, with fewer signs
+  per run (0.57 against 0.71) (retro, 2026-12-08).
+- Consequence: the `dev-kit:reviewer` experiment is decided; `plugins/dev-kit/agents/reviewer.md` sets Opus with low
+  reasoning.
+
 ## Coder: Opus low
 
 - Claim: 18 runs per variant; about 0.7M units per run on Opus low against 1.0M on Sonnet high, with fewer signs

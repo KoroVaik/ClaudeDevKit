@@ -23,7 +23,7 @@ deleted in this pass unless that consent is given.
 For each domain, smallest first. With no domains, a group is a folder, or a set of test files on
 one area of code (clustering, validation, transport); the steps below apply to each group.
 
-1. **Judge.** A `dev-kit:reviewer` (sonnet) reads the domain's tests and the code they call and
+1. **Judge.** A `dev-kit:reviewer` (opus) reads the domain's tests and the code they call and
    returns one line per test: `file:line name - verdict - reason`. Verdicts:
    - `keep <Mark>`: it names what breaks without it; the mark is `Flow`, `Rule`, `Bug` or `Edge`.
      `Bug` only when a comment or the test name shows the bug, or `git log -S` on the test where

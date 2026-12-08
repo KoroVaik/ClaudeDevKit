@@ -59,7 +59,7 @@ root. For each point below list the exact file and passage.
   repo that the work no longer needs (`git status`, bounded folder listings). Durable data is never
   listed for deletion without saying so.
 
-Sampling that needs reading many files goes to `dev-kit:reviewer` subagents on a cheaper model (sonnet), one
+Sampling that needs reading many files goes to `dev-kit:reviewer` subagents (model opus), one
 bounded set of files per call, each with the standard and the question to check; read the places they
 name before putting a finding in the list. Subagents do not edit.
 

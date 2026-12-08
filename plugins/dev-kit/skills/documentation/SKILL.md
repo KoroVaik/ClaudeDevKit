@@ -82,7 +82,7 @@ in the UI design standard, platform rules in the engineering standard, product p
   warning must be answered (split the file, or add a `size-ok` marker with its reason, see "Docs
   check"). Read the advisory lists: a feature that lists a changed file is updated or confirmed
   unchanged.
-- **Review.** When feature rules are added, removed or rewritten, `dev-kit:reviewer`, model sonnet,
+- **Review.** When feature rules are added, removed or rewritten, `dev-kit:reviewer`, model opus,
   checks the file: glossary names, no contradiction with other features, the epic or the standards, no
   technical detail, nothing stale. Small wording fixes need no review.
 - **Agent rules.** Edits of `CLAUDE.md`, `.claude/`, skills and agents follow `rules-kit:edit-rules`.

@@ -58,7 +58,7 @@ Record the outcome as the `dev-kit:documentation` skill says: update the feature
 tech files whose description changed, report the result as "Outcome of a task" says (what broke, what
 fixed it, the checks run, skipped or unverified checks, remaining work), and finish with "Before
 finishing" (the `check-docs` slot, `dev-kit-check-docs --pre-commit`). A change to feature rules gets
-a `dev-kit:reviewer` (model sonnet) check ("Review").
+a `dev-kit:reviewer` (model opus) check ("Review").
 
 ## Boundaries
 

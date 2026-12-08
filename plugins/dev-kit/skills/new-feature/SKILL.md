@@ -78,7 +78,7 @@ when the owner says the work is done (see `slots.md`). Report the real results a
 Record the outcome as the `dev-kit:documentation` skill says: update the feature, its epic and the
 tech files whose description changed, report the result as "Outcome of a task" says, and finish with
 "Before finishing" (the `check-docs` slot, `dev-kit-check-docs --pre-commit`). A change to feature
-rules gets a `dev-kit:reviewer` (model sonnet) check of the feature file ("Review"). Mark a finished
+rules gets a `dev-kit:reviewer` (model opus) check of the feature file ("Review"). Mark a finished
 step in its plan.
 
 ## Boundaries

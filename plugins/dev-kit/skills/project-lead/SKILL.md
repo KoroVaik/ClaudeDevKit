@@ -683,7 +683,7 @@ plan's question is the one closing question, and the session never asks a separa
 close, never offers closing as an option of a question and never decides by itself that the talk is done:
 it answers, records the point in the written section and ends with the talk's own next step. The owner's
 own words that the talk is done always start the way to the plan. Before every showing of the plan, the session launches a closing check: a
-`dev-kit:reviewer` (sonnet) gets the talk's transcript file (or, if it cannot be found, every owner message and
+`dev-kit:reviewer` (opus) gets the talk's transcript file (or, if it cannot be found, every owner message and
 question of the talk verbatim), the task file and the written section, and returns each question still open, each
 ambiguity and each gap. The session settles itself what the owner's words already answer, writes it into the section,
 and asks the rest one question per message, most critical first (`dev-kit:discovery-round`, step 4); the plan comes only
