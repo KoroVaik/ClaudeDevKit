@@ -96,3 +96,16 @@ to build without him.
      - «investigator: пошук причини накладки - знайдено проблему: статус прийшов після питання»
      - «coder: правка правила про «так» - завершено»
      - «M: Слова питань (посилання): злиття в main - завершено»
+   - Two statuses are enough. A failed or stopped run is `знайдено проблему: <what>`. News that needs the owner's
+     action is not a news line: it becomes a question or a request to act in the session's «Питання:» block (point 1:
+     the owner converses only with questions). Settled by the session from the owner's words in point 1.
+6. 2026-12-08, «Так» to «Записати: питання про вигляд тексту показує повні приклади, а скільки - вирішує сесія?»
+   (process mistake in this talk: the news-line form was asked with only a 5-word bracket example; owner «Приклад
+   давай!!!!!»; on a proposed fixed count of 2-3 lines: «Не треба 2, 3, 5, 6, 108. Краще просто хай дають приклади, хай
+   сама вирішує, який приклад буде краще»).
+   - A question about how a message or text format looks (a chat line, a report, a status line) shows full example
+     lines of the proposed form above the question, as its picture; the session picks how many. The bracket keeps
+     only the short form.
+   - Cause: `plugins/dev-kit/skills/discovery-round/SKILL.md`, step 4, the sentence «A question about how a screen
+     looks or changes has its picture in place of the word example» names only screens. Edit that sentence to cover a
+     message or text format, through `rules-kit:edit-rules`.
