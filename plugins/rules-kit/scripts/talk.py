@@ -15,7 +15,9 @@ Checks, each the finding kind `talk <check>`:
   (SKIP_LINE: «помічник:», «сесія:», their English forms and the old «агент:») are not counted;
 - `long list`: a list of more than MAX_ITEMS items; `long item`: an item over MAX_ITEM_WORDS words (a name or path is
   one word; a batch item's «Рекомендую» part is not counted; nested items are left out);
-- `not ukrainian`: the owner's message is mostly Cyrillic and a prose paragraph of more than two sentences is not;
+- `not ukrainian`: only when the user's values force Ukrainian (`language.force` "uk", `user_values.py`): the owner's
+  message is mostly Cyrillic and a prose paragraph of more than `force_when_paragraph_sentences_over` sentences is not;
+The caps (MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS) come from the user's values too (`configure`);
 - `yes-no first`: the owner asked one yes/no question (the last sentence, 2-25 words, no question word first after a
   leading number or filler word, no «чи»
   or "or" between two options) and the reply does not start with «так», «ні», yes or no.
@@ -30,11 +32,9 @@ from pathlib import Path
 import parts
 import session_titles
 import subscriptions
+import user_values
 
 CHECKS = ("dash", "long reply", "long list", "long item", "not ukrainian", "yes-no first")
-MAX_SENTENCES = 5
-MAX_ITEMS = 5
-MAX_ITEM_WORDS = 15
 QUESTION_WORDS_MAX = 25
 STARTED_BY_SESSION = session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES
 EXCERPT_CHARS = 80
@@ -60,7 +60,20 @@ SKIP_LINE = re.compile(r"^\W*(Рекомендую|Recommend|немає реко
                        r"Better:|помічник:|helper:|сесія:|session:|агент:|agent:|👆|Чекаю на підтвердження|Waiting for confirmation)", re.IGNORECASE)
 RECOMMEND = re.compile(r"\b(Рекомендую|Recommend|немає рекомендації|no recommendation)\b", re.IGNORECASE)
 BRACKET = re.compile(r"\([^()]*\)")
-BRACKET_WORDS = 6  # a question's example or consequence in brackets (the owner's "Question" rule)
+
+
+def configure():
+    """Set the caps and the forced language from the user's values (`user_values.load()`, read at each check)."""
+    global MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS, FORCE_UKRAINIAN, FORCE_OVER
+    values = user_values.load()
+    caps, language = values["caps"], values["language"]
+    MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS = caps["reply_sentences"], caps["list_items"], caps["item_words"]
+    BRACKET_WORDS = caps["bracket_words"]  # a question's example or consequence in brackets
+    FORCE_UKRAINIAN = language.get("force") == "uk"
+    FORCE_OVER = language.get("force_when_paragraph_sentences_over") or 0
+
+
+configure()
 SENTENCE_END = re.compile(r"(?<=[.!?…])[\"'»)\]*_]*\s+(?=[\"'«(\[*_]*[^\W_a-zа-яіїєґ])")
 LETTER = re.compile(r"[^\W\d_]")
 YES_NO = re.compile(r"^(так|ні|yes|no)\b", re.IGNORECASE)
@@ -177,13 +190,14 @@ def excerpt(text, index):
 
 def check_reply(owner_text, reply):
     """The checks a reply breaks: `[(check, excerpt)]`."""
+    configure()
     prose = cleaned(reply)
     hits = []
     dash = DASH.search(prose)
     if dash:
         hits.append(("dash", excerpt(prose, dash.start())))
     all_blocks = blocks(prose)
-    ukrainian_owner = is_ukrainian(cleaned(owner_text))
+    ukrainian_owner = FORCE_UKRAINIAN and is_ukrainian(cleaned(owner_text))
     for number, block in enumerate(all_blocks):
         paragraphs, lists = layout(block)
         paragraphs = [text for text in (without_extras(paragraph).strip() for paragraph in paragraphs) if text]
@@ -201,7 +215,7 @@ def check_reply(owner_text, reply):
                 hits.append(("long item", f"{item_words(long_items[0])} words: " + excerpt(long_items[0], 0)))
         if ukrainian_owner:
             for paragraph, found in zip(paragraphs, [sentences(paragraph) for paragraph in paragraphs]):
-                if len(found) > 2 and not is_ukrainian(paragraph) and cyrillic_share(paragraph) < 0.5:
+                if len(found) > FORCE_OVER and not is_ukrainian(paragraph) and cyrillic_share(paragraph) < 0.5:
                     hits.append(("not ukrainian", excerpt(paragraph, 0)))
                     break
     if is_yes_no(owner_text) and not YES_NO.match(reply_start(reply)):

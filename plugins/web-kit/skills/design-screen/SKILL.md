@@ -22,6 +22,10 @@ design standard, the language of the screen text, the sandbox (URL, port, data s
 selector, the window size and device scale of the shots, and the project's other specifics. It overrides
 the defaults here.
 
+dev-kit names this skill only as the show-idea slot's skill: its "mockup stage" is stage 1 here and its "polish
+stage" is stage 2. The review session of a built screen (`dev-kit:project-lead`, "Build a designed screen", step 2)
+loads this skill before its first shot, and its other questions go one at a time as "Show to the owner" says.
+
 ## Roles
 
 The main session (the one the owner talks with) decides, writes briefs, makes small spec edits, commits and
@@ -125,7 +129,7 @@ remarks outrank the mockup walk.
   its built result of one state are one picture (`web-kit-pair`) with its title and half labels drawn on it, and such
   pictures go one call per block. Sending, blocks and numbering follow browser-checks.md,
   "Screenshots go to the owner".
-- **The text** is exactly one line per variant or change, one recommendation line (at most 15 words) with
+- **The text** is exactly one line per variant or change, one recommendation line (within the question form of the user's rules) with
   its reason, and one question. Weak spots of the recommendation go into that line; a note that the pick
   changes a feature rule goes into the question's brackets. This is stricter than the global report list
   and wins over it: no other items, notes or arguments, no process words (built, sent, committed).

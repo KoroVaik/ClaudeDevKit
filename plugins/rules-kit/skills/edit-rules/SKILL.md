@@ -13,6 +13,9 @@ It does not change who approves an edit: agent rules still need the owner's yes 
 A session outside the plugin repo does not edit the plugins or the owner's global rules itself; it passes the
 change on (`dev-kit:manager`, "A change to the plugins themselves").
 
+dev-kit names this skill only as the `edit-rules` slot's skill (`slots.md` of this plugin), and its rule reviewer as
+"the rule reviewer of the edit-rules slot": that is `rules-kit:rule-reviewer`.
+
 The session that owns the edit runs the steps (a Lead, a Manager or a «Retro:» session); a subagent cannot run a skill. A
 `dev-kit:coder` or `dev-kit:mechanical-editor` may apply the edit from a brief that carries the step-3 list.
 
@@ -69,7 +72,8 @@ sessions replace the owner's yes and the review (`rules-kit:retro`, step 4).
 
 Make the smallest edit in the chosen home: reword an existing sentence before adding one, and replace
 restatements with a link. Keep the target's conventions (a `Why:` line for an owner decision, its
-language, no em dash). A typo or broken link with no change of meaning skips step 3 and the review.
+language). A `dev-kit:coder` or `dev-kit:mechanical-editor` applying the edit reports any other place in the touched
+files that now repeats or contradicts it (their agent files). A typo or broken link with no change of meaning skips step 3 and the review.
 
 ## 5. Re-check
 

@@ -16,7 +16,7 @@ rules and this skill does not restate them. Apply the language and approval rule
 `CLAUDE.md`. Read the profile section `## maintain-project-docs` of `.claude/dev-kit.md` if it exists; it
 adds to these steps and overrides them. The audit may edit any docs, agent rules and skills, but only
 after the owner's yes on the proposed list (step 3; the weekly run replaces that step, see "Weekly
-background run"); edits of agent rules and skills follow `rules-kit:edit-rules`. It never changes code or data, a problem found there
+background run"); edits of agent rules and skills follow the `edit-rules` slot's skill. It never changes code or data, a problem found there
 is reported.
 
 ## 1. Mechanical part
@@ -67,7 +67,7 @@ name before putting a finding in the list. Subagents do not edit.
 
 State a concrete change list: per item the file, the passage, the proposed change and why,
 plus the success criterion (the "Before finishing" rule of the standard). An edit of agent rules or
-skills is shown to the owner as one plain idea line, as `rules-kit:edit-rules` step 3 says. Wait for the owner's
+skills is shown to the owner as one plain idea line, as step 3 of the `edit-rules` slot's skill says. Wait for the owner's
 explicit yes before editing; a directly specified edit needs no repeat approval. Deleting a whole file
 or discarding unique evidence needs its own explicit yes. Age alone does not prove a claim obsolete:
 check it against the code or the evidence.

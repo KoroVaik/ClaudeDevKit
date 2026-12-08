@@ -18,11 +18,22 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import base_rules  # noqa: E402  the user's values: `lead.titles`, `lead.prose_titles`, `lead.advice`, `texts.lead_nudge`
 import session_titles  # noqa: E402  the new and the old lead and discussion prefixes
 import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...» and its time
 
-TITLES = ("Питання:", "Відкриті питання","Статуси сесій", "Стан проєкту")
-PROSE_TITLES = ("Стан проєкту",)  # blocks whose body is sentences, not a list
+
+def configure():
+    """Set the block titles, the closing advice words and the nudge from the user's values (read at each run)."""
+    global TITLES, PROSE_TITLES, CLOSING_RE, NUDGE
+    values = base_rules.load()
+    lead = values["lead"]
+    TITLES, PROSE_TITLES = tuple(lead["titles"]), tuple(lead["prose_titles"])  # prose: body is sentences, not a list
+    advice = "|".join(map(re.escape, lead["advice"]))
+    CLOSING_RE = re.compile(r"(\?\s*(\([^()]*\))?\s*$)|(\+ або -\s*$)|(^(" + advice + r")\b)")
+    NUDGE = values["texts"]["lead_nudge"]
+
+
 ONE_LINERS = (
     "Зараз нічого не працює і нічого не чекає на тебе.",  # forced output with nothing running
     *(f"Відкрий сесію «{prefix}" for prefix in session_titles.TALK_PREFIXES),  # the one line after starting a discussion or an interaction
@@ -35,12 +46,7 @@ TITLE_RE = re.compile(r"^\*\*(.+?)\*\*(?:\s*\((\d{2}:\d{2})\))?\s*$")  # a block
 LATE_MINUTES = 3  # the title's time may be this many minutes before the message's own timestamp (writing takes time)
 LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан|✅ Вирішено: |\*[^*]+\*\s*$)")  # the counter line; a resolved line; a sub-section line
 LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
-CLOSING_RE = re.compile(r"(\?\s*(\([^()]*\))?\s*$)|(\+ або -\s*$)|(^(Рекомендую|немає рекомендації)\b)")
-
-NUDGE = ("Хук форми повідомлень Lead: остання відповідь на подію не тримає форму «Message templates» "
-         "(dev-kit:project-lead): {why}. Власник її вже бачив: не надсилай її знову і не виправляй окремим "
-         "повідомленням. Закінчи цей крок без тексту і без порожніх команд (ні «:», ні true, ні echo; якщо хост вимагає вивід - лише рядок «Без змін» з dev-kit-sessions unchanged): ні рядка про очікування чи стан («чекаю...», «перевіряю ... (~N хв)»), а наступне повідомлення напиши у формі: порожньо або лише "
-         "жирні блоки, без вільного тексту поруч.")
+configure()
 
 
 def read_entries(path):
@@ -160,6 +166,7 @@ def form_problem(text, expected="", moment=None):
     """None when the text keeps the form, else a short reason in Ukrainian. `expected` is the HH:MM the forced line
     must name (unchanged_line.expected_time), '' when the transcript gives none: then any time, or none, passes.
     `moment` is the message's own local time; the first block title must carry a time near it (any time when None)."""
+    configure()
     text = LAUNCH_RE.sub("", text).strip()
     given = unchanged_line.given_time(text)
     if given is not None:  # forced output with nothing changed: only this text, nothing after it

@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import owner_values
+
 PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit"
 SCRIPT = PLUGIN / "hooks" / "word-caps.py"
 _spec = importlib.util.spec_from_file_location("word_caps", SCRIPT)
@@ -65,6 +67,9 @@ def title(name):
 
 
 class CapsTest(unittest.TestCase):
+    def setUp(self):
+        owner_values.use_owner(self)
+
     def test_long_item_refused(self):
         self.assertIn("16 слів", caps.caps_problem(LONG_ITEM))
 
@@ -107,7 +112,21 @@ class CapsTest(unittest.TestCase):
         self.assertIsNone(caps.caps_problem(text))
 
 
+class NeutralTest(unittest.TestCase):
+    def setUp(self):
+        owner_values.use_neutral(self)
+
+    def test_neutral_caps_and_english_hint_without_overrides(self):
+        # Rule: a user with no overrides gets the base caps and English texts, not the owner's 15 words and Ukrainian.
+        self.assertIsNone(caps.caps_problem(LONG_ITEM))
+        long_item = "- " + " ".join(["word"] * 26)
+        self.assertIn("has 26 words (cap 25)", hint([title("M: Hook"), OWNER, reply(long_item)]))
+
+
 class HookTest(unittest.TestCase):
+    def setUp(self):
+        owner_values.use_owner(self)
+
     def test_owner_turn_gets_one_hint_without_block(self):
         self.assertIn("16 слів", hint([title("M: Хук"), OWNER, reply(LONG_ITEM)]))
 

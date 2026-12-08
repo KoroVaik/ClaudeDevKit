@@ -78,7 +78,7 @@ its clips (`dev-kit:project-lead`, "Build a designed screen"), while it is built
 After consent use the
 check slots: `check-ui` for a scenario, `check-usability` for an ordinary user's walk, `check-look` for
 mockups and layout. The skill filling a slot owns how its check runs. A check with consent is never dropped silently for want of a tool (a background
-session has no in-app browser): the slot's skill names the route there (web-kit: its headless browser), and
+session has no in-app browser): the slot's skill names the route there (for example a headless browser), and
 when none works the report says "not run: <check>, <why>", which a Manager asks the Lead about with `ПИТАННЯ`. Run them in this order (owner
 decision of 2026-11-10): `check-look` first, then `check-ui`, then `check-usability` last, on a page that
 already matches the mockup and works; fix what one finds before the next.

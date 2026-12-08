@@ -10,10 +10,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-NOTE = ("Цю сесію відкрив власник, а тепер її веде Lead проєкту: він читає твій стан і останню відповідь, "
-        "повідомлень не надсилає. Коли задачу повністю закінчено, напиши в останній відповіді окремим рядком "
-        "«Роботу завершено»; поки є питання до власника, цього рядка не пиши.")
-COMMIT_NOTE = " Свою роботу коміть у main після кожного завершеного кроку: Lead її не зливає."
+def notes():
+    """(note, commit note) in the user's values: `texts.owner_session_note`, `texts.owner_session_commit_note`."""
+    import base_rules
+    texts = base_rules.load()["texts"]
+    return texts["owner_session_note"], texts["owner_session_commit_note"]
 
 
 def is_owner_session(project, session_id):
@@ -50,7 +51,8 @@ def main():
     try:
         if not is_owner_session(cwd, session_id):
             return
-        note = NOTE if in_worktree(cwd) else NOTE + COMMIT_NOTE
+        note, commit_note = notes()
+        note = note if in_worktree(cwd) else note + commit_note
         sys.stdout.reconfigure(encoding="utf-8")
         json.dump({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": note}}, sys.stdout)
     except Exception:

@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Use when a background session named «Retro: <project>» starts (the project's Lead starts it with `rules-kit start`, which runs "/rules-kit:retro") to review the problems logged from this project's sessions, fix the rules behind them through an approver and a replay, check earlier fixes and revert the ones that did not work, all with no owner ask.
+description: Use when a background session named «Retro: <project>» starts (the project's Lead starts it with `rules-kit start`, which runs "/rules-kit:retro") to review the problems logged from this project's sessions, fix the rules behind them through an approver and a replay, check earlier fixes and revert the ones that did not work, all with no owner ask. Also for a project lead at its start and on a `retro due` line («The Lead's part»).
 ---
 
 # Retro of session problems
@@ -23,6 +23,15 @@ for both) go to step 6 at once and leave the rest for the next run.
 Worktree: at the start of any run that has a fix, a revert or a revert request (`items` lists them), call
 `EnterWorktree` (name `retro-<YYYY-MM-DD>`) before the first edit or revert: writes into the main checkout are blocked,
 and `rules-kit revert` refuses to run in a main checkout. Only the owner's global folder is edited and reverted in place.
+
+dev-kit names this skill only as the `retro` slot's skill (`slots.md` of this plugin). The way to report a Claude app
+quirk that `dev-kit`'s `claude-facts.md` asks for: `rules-kit add --project ClaudeDevKit --text "claude app: <app>:
+<what happened>; workaround: <what you did>"` (in Bash; where `rules-kit` is not found, `python -X utf8 <this
+plugin>/scripts/retro.py` with the same arguments).
+
+Process notes: the user's global rules ask every session to append one line per owner correction or wrong order of
+steps to "the user's process notes file"; that file is `~/.claude/rules-kit/notes.md` (line format: the user's global
+process-mistakes rule). The retro reads it together with the scan's findings (`scripts/retro.py`).
 
 ## Scope
 
@@ -225,3 +234,47 @@ retro fixes each project's problems in its own context, only causes that recur. 
 («Мінімізуй мою участь, я всеодно буду бездумно апрувать»): the retro asks the
 owner nothing; an approver on another model, a replay on past sessions and a revert of what did not work replace
 his yes, and everything it did is a passive list (`rules-kit list`) the Lead shows on the owner's ask.
+
+## The Lead's part
+
+A project lead (`dev-kit:project-lead`) follows this section; the Lead's skill names no add-on and points here as "the
+retro slot's skill". Every project with a lead has its own retro; no Lead runs a scan. rules-kit hooks only log each
+ending session's problems; the Lead starts and closes the retro on the `retro due` lines (event lines of
+`dev-kit:project-lead`, "Wake-up", or the start check below; the reasons: the docstring of `scripts/retro.py`, "Due").
+The retro session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.
+
+Start check: at every start, a restart included, the Lead also runs `rules-kit due --project <root> --run-signals` (it
+rewrites the flag file `<rules-kit dir>/due/<project folder>.json`), since a `retro due` line sent to a stopped Lead is
+lost; it acts on each line it prints as on that event line, and after a `critical`, `report` or `question` line runs
+`rules-kit due --project <root> --mark <reason>` itself.
+
+- `retro due: retro`: the Lead runs `rules-kit start --project <root>` (it checks the docs gate and a running retro
+  itself; a `not started: <why>` line needs nothing more; near the weekly limit: `dev-kit:project-lead`, "Wake-up", the
+  `ЛІМІТ` line). It starts the background session `Retro: <repo folder>`.
+- `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in `dev-kit:project-lead`, "Acceptance and merge",
+  with no «Approved design» check, then closes the session with `claude stop <id>` (its id from `claude agents --json`
+  by its name); with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the
+  retro does not build itself) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the
+  `ЛІМІТ` line); so does each weak code spot it names. The Lead shows the owner nothing about the retro unless he asks
+  (on his ask, `rules-kit list` shows what it did).
+- `retro due: critical`: a `dev-kit:coder` (opus) takes the critical item first, with the same approver, replay and
+  spend cap as a retro fix (step 4 and "Spend cap" above); one that cannot leaves it a record. An item that is big
+  (more than one file, or needs a check in a live session) gets a full Manager instead. A critical cause in another
+  project's rule set is not fixed here: the scan already routes it to that set's owner project.
+- `retro due: question`: a fix failed twice and was parked (step 5 above). The Lead reads the item and puts one yes/no
+  question with its `Рекомендую:` line into the queue under «Питання від ретро» (`dev-kit:project-lead`, "Owner queue
+  and critical items"); the owner sees retro fixes nowhere else.
+- `retro due: report`: the Lead runs `rules-kit report --project <root> --days 3 --out <file in a scratch folder>` in
+  the background; its second line `offer: ...` is the queue question, asked word for word with its `Рекомендую:` line
+  («Показати звіт ретро? 20% ліміту, 2 цікаві випадки»: the spend and the summary's cases). On `offer: none` (no case)
+  it asks nothing. On «так» it sends that file with SendUserFile, with one plain line on what it holds. The
+  owner's «покажи ретро» gets the report even with no case. Why: owner, 2026-12-05: «вказуй скіки там цікавих айтемів
+  ..., щоб я не читав майже пустий репорт» (`plans/retro-report-talk.md` of the plugin repo).
+- The owner's «поверни <що>» about a retro change: the Lead finds its key in `rules-kit list` and runs `rules-kit
+  revert-request <key>`; the next retro run reverts it.
+
+Why: owner, 2026-11-24 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo, «Мінімізуй мою участь»):
+the retro asks the owner nothing; an approver agent and a replay on past sessions replace his yes, and every action is
+a passive list the Lead shows on the owner's ask. The Lead starts and closes the retro, no weekly retro session,
+questions and the 3-day report: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin
+repo): an old retro session nobody closed hung.

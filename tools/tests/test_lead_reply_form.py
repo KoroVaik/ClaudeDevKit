@@ -6,6 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import owner_values
+
 PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit"
 SCRIPT = PLUGIN / "hooks" / "lead-reply-form.py"
 
@@ -159,11 +161,12 @@ def assistant(text, msg_id="m1"):
 
 class LeadReplyFormTests(unittest.TestCase):
     def setUp(self):
+        owner_values.use_owner(self)
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def test_nudge_bans_a_waiting_line(self):
-        text = SCRIPT.read_text(encoding="utf-8")
+        text = owner_values.FIXTURE.read_text(encoding="utf-8")  # the nudge text lives in the user's values
         self.assertIn("ні рядка про очікування чи стан («чекаю...»", text)
 
     def test_reply_to_a_waiting_owner_question_is_not_checked(self):

@@ -14,6 +14,7 @@ from unittest import mock
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
 from test_retro import RetroFixture  # noqa: E402
+import owner_values  # noqa: E402
 
 PLUGIN = TESTS.parent.parent / "plugins" / "rules-kit"
 sys.path.insert(0, str(PLUGIN / "scripts"))
@@ -171,6 +172,9 @@ class SplitTestCase(unittest.TestCase):
 
 
 class TalkTestCase(unittest.TestCase):
+    def setUp(self):
+        owner_values.use_owner(self)
+
     def hits(self, owner_text, reply):
         return [check for check, _ in talk.check_reply(owner_text, reply)]
 

@@ -130,7 +130,7 @@ to build without him.
 
 Spend: ~0% of the weekly limit, estimate; API: 0 USD
 
-Draft template first lines (base rules, in the user's language; shown in Ukrainian), waiting for the owner's yes:
+Template first lines (base rules, in the user's language), owner «Так» 2026-12-08 via the Lead:
 
 | Kind | First line |
 |---|---|

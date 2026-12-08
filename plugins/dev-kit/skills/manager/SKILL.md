@@ -12,7 +12,8 @@ it adds the project's own skills and subagent types and overrides the defaults h
 The Manager is the main session. It owns the decision, the agreement with the owner, small code
 changes, the final conclusion, the docs (kept as the `dev-kit:documentation` skill says) and the
 commits. Subagents gather, run or change a bounded piece and return; the Manager checks the result
-before telling the owner.
+before telling the owner. How session roles and a «кастомний компакт» are named to the owner: `dev-kit:project-lead`,
+"Words the owner reads".
 
 ## A task from the project lead
 
@@ -26,7 +27,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   decision and consent request goes to the Lead as `${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent», says (the Lead's name is in the first prompt); then it
   waits for the Lead's answer. This covers every step a rule says needs the owner's consent or yes:
   `check-ui`, `check-usability`, `check-look`, the do-it-now yes/no for new work, and the same steps in
-  `fix-bug`, `test-change` and the extension plugins (`web-kit`, `unity-kit`). The Lead decides or asks the
+  `fix-bug`, `test-change` and the extension plugins. The Lead decides or asks the
   owner. A screen's approved mockup already gives the consent for its checks (`dev-kit:test-change`).
 - The owner sees every Manager in the Claude app and may write in its chat. A message there that is not from
   another session (not a cross-session message, not a subagent or tool notice) is the owner's: the Manager
@@ -37,7 +38,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   the ask-the-Lead list below still waits for the Lead's yes. Why: owner, 2026-11-24 («Discuss: Видимість сесій
   Manager», `docs/features/hand-work-to-the-project-lead.md` of the plugin repo).
 - It asks the Lead first before: starting the owner's app in the main checkout, loosening a validation or
-  safety guard, deleting tracked files, a paid API call (`spend-kit-api`) that would take the task's API
+  safety guard, deleting tracked files, a paid API call (the paid-api slot's command) that would take the task's API
   total past 1 USD (the Lead also lists these in the first prompt). The Manager keeps the task's spend line in its
   task file (see "Stating the cost of work"); API spend below 1 USD and subscription use are never asked, save the
   balance check before a paid run ("Claude API calls").
@@ -57,7 +58,8 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   (`dev-kit:project-lead`, "Build a designed screen", "Start an «Interaction:» session"); while an «Interaction:» test
   runs, it sends the Lead no `ГОТОВО`.
 - Every message to the Lead starts with its kind word (`ГОТОВО`, `ПИТАННЯ`, `ЗАСТРЯГ`, `ЧЕКАЮ`, `ПРОДОВЖУЮ`,
-  `ВІДПОВІДЬ`, `ВЛАСНИК ВІДПОВІВ`), as `${CLAUDE_PLUGIN_ROOT}/messages.md` sets.
+  `ВІДПОВІДЬ`, `ВЛАСНИК ВІДПОВІВ`), as `${CLAUDE_PLUGIN_ROOT}/messages.md` sets; the hook `hooks/message-form.py`
+  refuses a send without one.
 - A wait of more than 1 minute on something other than the Lead or the owner (low memory, a retry timer, a
   store cool-off, another session, the app queue), with the Manager itself idle (not its own build, test run or
   subagent), is not "stuck": once it sees such a wait the Manager sends the Lead `ЧЕКАЮ` with
@@ -83,10 +85,10 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   misses the silent restart and costs every session a turn.
 - A session named «Discuss: ...» is the exception: it talks with the owner directly and builds
   no product code; how it works and ends is in `dev-kit:project-lead`, "Start a «Discuss:» session". A session named
-  «Interaction: ...» is one too: it runs tests and hand steps with the owner (`dev-kit:project-lead`, "Start an
-  «Interaction:» session").
-- A background session named «Retro: <project>» is started and closed by its Lead (`rules-kit start`), and follows
-  `rules-kit:retro`; it never talks with the owner and sends its Lead only one `ГОТОВО` (never a `ПИТАННЯ`), plus a
+  «Interaction: ...» is one too: it runs tests and hand steps with the owner, on the model the Lead picks
+  (`dev-kit:project-lead`, "Start an «Interaction:» session").
+- A background session named «Retro: <project>» is started and closed by its Lead, and follows the retro slot's
+  skill; it never talks with the owner and sends its Lead only one `ГОТОВО` (never a `ПИТАННЯ`), plus a
   message the owner asks for (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask").
   The weekly «Docs: <project>» session, started by a dev-kit hook, follows `dev-kit:maintain-project-docs`,
   "Weekly background run", and sends its Lead only one `ГОТОВО`, plus a message the owner asks for.
@@ -123,7 +125,7 @@ fast.
 A small task - a few known places, no design or rule change - skips the `new-feature` and `fix-bug`
 chains and the subagents: the Manager makes the change itself and keeps what the project's rules
 require anyway (checks that fit, docs the change touches, the commit). Anything larger goes through
-the tables below. Any edit of rule text, small or not, runs `rules-kit:edit-rules`.
+the tables below. Any edit of rule text, small or not, runs the `edit-rules` slot.
 
 ## How routing reads
 
@@ -131,7 +133,7 @@ Route by tables, never by skill or agent descriptions. Read, in this order of we
 
 1. Core slots: `${CLAUDE_PLUGIN_ROOT}/slots.md` (slot -> what the step must do).
 2. Each enabled extension's slots: `slots.md` of the sibling plugin folder, e.g.
-   `${CLAUDE_PLUGIN_ROOT}/../web-kit/slots.md` (slot -> skill). A plugin without `slots.md` fills
+   `${CLAUDE_PLUGIN_ROOT}/../<extension>/slots.md` (slot -> skill). A plugin without `slots.md` fills
    no slot. If the sibling folder is missing (a plugin copied into the cache), take the extension's
    folder from its `installPath` in `~/.claude/plugins/installed_plugins.json`.
 3. The project profile `.claude/dev-kit.md`, section `## Slots`: overrides a slot for this project.
@@ -155,10 +157,11 @@ A slot nobody fills is told to the owner; do not guess a command for it.
 | Moving an existing project's docs onto the `dev-kit:documentation` standard (a dry run first) | `dev-kit:migrate-docs` |
 | A public showcase repo for a private project: create it or bring it up to date | `dev-kit:showcase` |
 | Prune a project's existing tests or mark old tests with what they protect | `dev-kit:prune-tests` |
-| Editing rule text: `CLAUDE.md`, `.claude/`, skills, agents, rule docs, the owner's global rules, notes | `rules-kit:edit-rules` |
 
 | Step | Slot |
 |---|---|
+| Editing rule text: `CLAUDE.md`, `.claude/`, skills, agents, rule docs, the owner's global rules, notes | `edit-rules` |
+| A paid Claude API call, the credit left, a session's share of the weekly limit | `paid-api` |
 | Run the tests a change affects | `run-tests` |
 | Start or restart the application for a check | `run-app` |
 | Stop what `run-app` started, when the owner says the work is done | `stop-app` |
@@ -193,10 +196,10 @@ Why: the Zhratva lead could not launch `dev-kit:overlap-checker` on 2026-11-15 a
 
 The project's own types come from its `## manager` section.
 
-spend-kit's hook on every helper launch may change the model you pass; pass it as usual
+An extension plugin's hook on every helper launch may change the model you pass; pass it as usual
 (`docs/features/catch-wasted-work.md` in the plugin repo). For `dev-kit:coder`, `dev-kit:reviewer` and
-`rules-kit:rule-reviewer` it sets the model and reasoning of its running experiment, unless you chose a model other
-than the one in the table; the launch line names the model you passed. A choice of Opus or Fable for a helper whose work fills a large context but is not hard
+the rule reviewer of the edit-rules slot it may set the model and reasoning of a running experiment, unless you chose a
+model other than the one in the table; the launch line names the model you passed. A choice of Opus or Fable for a helper whose work fills a large context but is not hard
 (overlap checks, question reads, mechanical edits, part reads, replays) goes back to the helper's own model. Why:
 owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo): «Не хочу мікроменеджити опус і сонет».
 
@@ -315,15 +318,15 @@ it becomes a `BACKLOG.md` item, and the questions go on.
 
 ## A change to the plugins themselves
 
-An agent working outside the plugin repo never edits the plugins (`dev-kit`, `web-kit`, `unity-kit`, `pc-kit`:
+An agent working outside the plugin repo never edits the plugins (this plugin and the plugins of its repo:
 skills, agents, hooks, scripts) or the owner's global rules (`CLAUDE.md` and `docs/` in his local `.claude` folder)
 directly, not even to fix a process mistake or a plugin defect; L: ClaudeDevKit decides such a change. Exceptions: the
-project's own kit (below), a «Retro:» session's fix (`rules-kit:retro`) and a minor stylistic edit (below). It adds
+project's own kit (below), a «Retro:» session's fix (the retro slot's skill) and a minor stylistic edit (below). It adds
 an entry to the plugin repo's own `IDEAS.md` (not the project's), at
 `C:/Users/korov/MyRepositories/ClaudeDevKit/IDEAS.md`; the plugin repo's `BACKLOG.md` holds only work its owner
 already agreed. A session working in that repo decides and
 builds the entry, only after the owner's yes. A project's own files (`CLAUDE.md`, `.claude/`) are edited
-in the project as before, through `rules-kit:edit-rules`. The agent still fixes its own work in the current task as before; the entry
+in the project as before, through the `edit-rules` slot. The agent still fixes its own work in the current task as before; the entry
 is only for the plugin rule, and the agent tells the owner (in a Lead-started session, tells the Lead) in one line that it added one.
 
 Entry format, appended at the end of the file, 2-4 lines under a `##` title:
@@ -354,19 +357,21 @@ test it or only note it. Anything that changes behaviour goes the entry way abov
 
 ### Exception: a project's own kit plugin
 
-Any session (Lead, Manager, «Discuss:») of a project whose `.claude/settings.json` enables `web-kit` or `unity-kit`
-changes and releases that kit itself (`plugins/web-kit` or `plugins/unity-kit` in
-`C:/Users/korov/MyRepositories/ClaudeDevKit`), with no `IDEAS.md` entry and no message to L: ClaudeDevKit. Only
-the kit the project enables. dev-kit, pc-kit, rules-kit, spend-kit and the repo's shared files
+A kit here is an extension plugin whose own `rules-subscription.md` names this exception in its `lands by` row. Any
+session (Lead, Manager, «Discuss:») of a project whose `.claude/settings.json` enables such a kit changes and releases
+that kit itself (`plugins/<kit>` in `C:/Users/korov/MyRepositories/ClaudeDevKit`), with no `IDEAS.md` entry and no
+message to L: ClaudeDevKit. Only the kit the project enables. Every other plugin of the repo and the repo's shared files
 (`.claude-plugin/marketplace.json`, `tools/`, `docs/` outside the kit's own feature text) stay with the backlog above.
+This is a named exception: it wins over the owner's global rule «Stay in the session's project» (no other-repo
+subagent, no new session for this edit).
 
 1. Make a fresh worktree of ClaudeDevKit's main (`git worktree add`, one branch per change), never the main checkout
    (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to the main checkout from another worktree").
-2. Read ClaudeDevKit's `CLAUDE.md` and `.claude/dev-kit.md` first. Edit rule text through `rules-kit:edit-rules`; a
+2. Read ClaudeDevKit's `CLAUDE.md` and `.claude/dev-kit.md` first. Edit rule text through the `edit-rules` slot; a
    script change goes to a `dev-kit:coder` (opus), its brief naming the worktree's path.
 3. Run the repo checks there: `python -I -X utf8 tools/lint.py` and `python -I -X utf8 -m unittest discover tools/tests`
    (that repo's `README.md`, "Develop").
-4. A `rules-kit:rule-reviewer` (sonnet) reviews the diff (steps 5-6 of `rules-kit:edit-rules`); its confident problems
+4. The rule reviewer of the `edit-rules` slot's skill (sonnet) reviews the diff (its steps 5-6); its confident problems
    are fixed before the merge.
 5. Bump `plugins/<kit>/.claude-plugin/plugin.json` and add the release mark to `plugins/<kit>/releases.json`, as that
    repo's `.claude/dev-kit.md` says.
@@ -389,10 +394,11 @@ Why: owner, 2026-11-26 («Discuss:» on direct kit edits, `docs/features/hand-wo
 
 ## Claude API calls
 
-An agent (main session or subagent) calls the paid Claude API only through `spend-kit-api call`, never by
+The commands named here (call, report, balance, session share) are the `paid-api` slot's; its skill gives them.
+An agent (main session or subagent) calls the paid Claude API only through the slot's call command, never by
 `curl`, a fetch tool or its own script, so each call leaves a spend line in the one local log
-(`spend-kit-api report` sums it). A project's own program that calls the API from its single call point
-appends the same line itself (format: the docstring of `scripts/api_client.py` in the spend-kit plugin; rules: `docs/features/log-and-reconcile-api-spend.md` in the plugin repo).
+(the slot's report command sums it). A project's own program that calls the API from its single call point
+appends the same line itself (format: the slot's skill; rules: `docs/features/log-and-reconcile-api-spend.md` in the plugin repo).
 The call needs the project's own API key in env `DEV_KIT_API_KEY` and its Console name (`--key-name` or env
 `DEV_KIT_API_KEY_NAME`). Never set `ANTHROPIC_API_KEY` in an agent's environment: a headless `claude -p` would
 then bill that key with no log line (`plugins/dev-kit/claude-facts.md`, "A headless `claude -p` bills
@@ -400,8 +406,8 @@ then bill that key with no log line (`plugins/dev-kit/claude-facts.md`, "A headl
 Deny rules back this where the owner added them. Why: owner, 2026-11-21 (`docs/features/log-and-reconcile-api-spend.md` in the plugin
 repo): the API credit was spent unseen by one project's keys; every call is to be logged and reconciled weekly.
 
-Before a paid run (a `spend-kit-api call` or a project's own program that calls the API), any session runs
-`spend-kit-api balance --min 10`: the credit left, estimated from the last weekly Console read minus the spend logged
+Before a paid run (the slot's call or a project's own program that calls the API), any session runs
+the slot's balance check with a 10 USD minimum: the credit left, estimated from the last weekly Console read minus the spend logged
 since. Exit 0 (10 USD or more): it runs without asking about the balance. Exit 3 (under 10 USD) or 1 (no Console
 read): it asks before the run (a Manager asks its Lead, the Lead asks the owner); that yes covers the task's later
 paid runs, so it is asked once per task. The 1 USD per task rule above still
@@ -418,10 +424,10 @@ of records first, and a gap is recorded at once: `${CLAUDE_PLUGIN_ROOT}/records.
 Work on the owner's subscription (sessions, subagents, `claude -p` on the subscription login) is not billed
 in money: a report or plan states its cost as a share of the owner's weekly subscription limit, marked as an
 estimate, never in USD: «~2% тижневого ліміту, оцінка» (in English «~2% of the weekly limit, estimate»). The
-figure comes from `spend-kit session` (the session that runs it and its subagents; `--id` or `--path` for
+figure comes from the `paid-api` slot's session-share command (the session that runs it and its subagents; `--id` or `--path` for
 another). Its uncertainty, about a third, is carried by the word «оцінка», not by a number. Claude Code's own
 USD figure (`/cost`, `costUSD` in session records) is never quoted, labelled or
-not (`plugins/dev-kit/claude-facts.md`, "Claude Code's own USD figure prices tokens at API rates"). Real money, calls through `spend-kit-api`, stays in USD; a report with both writes them apart: «~1%
+not (`plugins/dev-kit/claude-facts.md`, "Claude Code's own USD figure prices tokens at API rates"). Real money, calls through the `paid-api` slot, stays in USD; a report with both writes them apart: «~1%
 тижневого ліміту, оцінка; API: 0.40 USD». A task file's spend line takes the same form: `Spend: ~N% of the
 weekly limit, estimate; API: N USD`. Finished plans keep their old lines.
 
@@ -437,4 +443,5 @@ waits on the owner (the app shows that). When it finishes its task, give one lin
 the outcome (the owner's global rule on background work sets the timing). Never answer with a bare
 "nothing waits on you here". Not relaying means no status chatter: the one-line start message of a wait
 that blocks the owner's tool (the editor busy, a build) still says what runs and the estimate: the typical time from the wait-hint hook (with no hint, its own usual guess), never the helper's
-"stop after N min" bound (the owner's global rule "Never block the conversation while waiting").
+"stop after N min" bound (the owner's global rule "Never block the conversation while waiting"). The hook
+`hooks/long-commands.py` refuses a foreground `sleep` of 60 s or more.

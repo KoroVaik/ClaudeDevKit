@@ -1,9 +1,11 @@
-"""Stop and UserPromptSubmit hook: the turn's final reply keeps the word caps of the owner's global rules («Chat replies»).
+"""Stop and UserPromptSubmit hook: the turn's final reply keeps the word caps of the user's rules.
 
-It counts, in the final text only: each list item (at most 15 words; a question item of «Питання:» may add
-a bracket of at most 6 words; a «Рекомендую:» / «Recommend:» line at most 12 words after the label), and each prose
-paragraph (at most 5 sentences, each at most 15 words). The whole reply, or each `### ` block of it, has at most 5
-list items and at most 5 prose sentences outside «Питання:»: a reply of many short lines keeps no cap
+The caps, labels and texts come from `base_rules.load()` (dev-kit's base-rules.json with the user's overrides): `caps`,
+`labels.questions_titles`, `labels.advice`, `texts.word_caps_hint` and `texts.word_caps_reasons`. It counts, in the final
+text only: each list item (at most `item_words`; a question item under a questions title may add a bracket of at most
+`bracket_words`; an advice line at most `advice_words` after the label), and each prose paragraph (at most
+`paragraph_sentences` sentences, each at most `item_words`). The whole reply, or each `### ` block of it, has at most
+`list_items` list items and at most `reply_sentences` prose sentences outside the questions: a reply of many short lines keeps no cap
 otherwise (Zhratva «Discuss:» replies of 100-160 words passed; Zhratva retro, 2026-12-06). A word is any whitespace-separated piece with a letter or
 digit, so a name or path is one word. Left out before the count: code blocks, quoted lines, tables, headings, bold
 title lines and the launch lines. Not checked at all: a lead's turn not woken by the owner (its message form is the
@@ -22,31 +24,37 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "scripts"))
+import base_rules  # noqa: E402
 import session_titles  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("lead_reply_form", HERE / "lead-reply-form.py")
 form = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(form)
 
-ITEM_CAP = 15
-BRACKET_CAP = 6
-ADVICE_CAP = 12
-SENTENCES_CAP = 5
-ITEMS_CAP = 5
-REPLY_SENTENCES_CAP = 5
-
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 SKIP_LINE_RE = re.compile(r"^\s*(>|\||#{1,6}\s|\*\*[^*]+\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$|\*[^*]+\*\s*$)")
 ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$")
-ADVICE_RE = re.compile(r"^\s*(Рекомендую:|Recommend:|немає рекомендації:|no recommendation:)\s*(.*)$")
 WORD_RE = re.compile(r"\w", re.UNICODE)
 SENTENCE_RE = re.compile(r"(?<=[.!?…])\s+")
 TRAILING_BRACKET_RE = re.compile(r"\(([^()]*)\)\s*$")
 
-HINT = ("Хук лімітів слів: твоя попередня відповідь перевищила ліміти «Chat replies» з глобальних правил власника: "
-        "{why}. Власник її вже бачив: не повторюй її і не виправляй окремо, а цю відповідь тримай у лімітах. Якщо "
-        "та відповідь була винятком із правил (результат зі своїми правилами, чернетка, яку скіл велить показати "
-        "дослівно), нічого не роби.")
+
+def configure():
+    """Set the caps, label patterns and texts from the user's values (read at each run: tests switch them)."""
+    global ITEM_CAP, BRACKET_CAP, ADVICE_CAP, SENTENCES_CAP, ITEMS_CAP, REPLY_SENTENCES_CAP
+    global ADVICE_RE, QUESTIONS_RE, HINT, REASONS
+    values = base_rules.load()
+    caps = values["caps"]
+    ITEM_CAP, BRACKET_CAP, ADVICE_CAP = caps["item_words"], caps["bracket_words"], caps["advice_words"]
+    SENTENCES_CAP, ITEMS_CAP, REPLY_SENTENCES_CAP = caps["paragraph_sentences"], caps["list_items"], caps["reply_sentences"]
+    labels = values["labels"]
+    ADVICE_RE = re.compile(r"^\s*(" + "|".join(map(re.escape, labels["advice"])) + r")\s*(.*)$")
+    QUESTIONS_RE = re.compile(r"^\s*\*\*(" + "|".join(map(re.escape, labels["questions_titles"]))
+                              + r")\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$")
+    HINT, REASONS = values["texts"]["word_caps_hint"], values["texts"]["word_caps_reasons"]
+
+
+configure()
 
 
 def hint_path(session_id):
@@ -83,23 +91,25 @@ def item_problem(body, in_questions):
     advice = ADVICE_RE.match(body)
     if advice:
         count = len(words(plain(advice.group(2))))
-        return f"рядок «{advice.group(1)}» має {count} слів (ліміт {ADVICE_CAP})" if count > ADVICE_CAP else None
+        return REASONS["advice"].format(label=advice.group(1), count=count, cap=ADVICE_CAP) \
+            if count > ADVICE_CAP else None
     body = plain(body)
     bracket = TRAILING_BRACKET_RE.search(body) if in_questions else None
     if bracket:
         extra = len(words(bracket.group(1)))
         if extra > BRACKET_CAP:
-            return f"дужки питання мають {extra} слів (ліміт {BRACKET_CAP})"
+            return REASONS["bracket"].format(count=extra, cap=BRACKET_CAP)
         body = body[:bracket.start()]
     for sentence in SENTENCE_RE.split(body):  # report item 1 may be two sentences: the cap counts per sentence
         count = len(words(sentence))
         if count > ITEM_CAP:
-            return f"пункт «{' '.join(words(sentence)[:4])} ...» має {count} слів (ліміт {ITEM_CAP})"
+            return REASONS["item"].format(start=" ".join(words(sentence)[:4]), count=count, cap=ITEM_CAP)
     return None
 
 
 def caps_problem(text):
-    """None when the text keeps the caps, else the first miss as a short reason in Ukrainian."""
+    """None when the text keeps the caps, else the first miss as a short reason (`texts.word_caps_reasons`)."""
+    configure()
     in_questions = False
     paragraph = []
     blocks = []  # ("item", [text, in_questions], section) or ("prose", text, (section, in_questions))
@@ -118,7 +128,7 @@ def caps_problem(text):
             fenced = not fenced
         if fenced:
             pass
-        elif re.match(r"^\s*\*\*(Питання:|Відкриті питання|Open questions)\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$", original):
+        elif QUESTIONS_RE.match(original):
             flush_paragraph()  # a paragraph right above the title is not part of the questions block
             in_questions = True
         elif re.match(r"^\s*###\s", original):  # a block of «Several questions in one message»: its own caps
@@ -155,17 +165,17 @@ def caps_problem(text):
         if not flag[1]:
             prose[flag[0]] = prose.get(flag[0], 0) + len(sentences)
         if len(sentences) > SENTENCES_CAP:
-            return f"абзац має {len(sentences)} речень (ліміт {SENTENCES_CAP})"
+            return REASONS["paragraph"].format(count=len(sentences), cap=SENTENCES_CAP)
         for sentence in sentences:
             count = len(words(sentence))
             if count > ITEM_CAP:
-                return f"речення «{' '.join(words(sentence)[:4])} ...» має {count} слів (ліміт {ITEM_CAP})"
+                return REASONS["sentence"].format(start=" ".join(words(sentence)[:4]), count=count, cap=ITEM_CAP)
     for count in items.values():
         if count > ITEMS_CAP:
-            return f"список має {count} пунктів (ліміт {ITEMS_CAP})"
+            return REASONS["list"].format(count=count, cap=ITEMS_CAP)
     for count in prose.values():
         if count > REPLY_SENTENCES_CAP:
-            return f"відповідь має {count} речень поза списком (ліміт {REPLY_SENTENCES_CAP})"
+            return REASONS["reply"].format(count=count, cap=REPLY_SENTENCES_CAP)
     return None
 
 

@@ -1,0 +1,67 @@
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit" / "scripts"
+SCRIPT = SCRIPTS / "install_check.py"
+_spec = importlib.util.spec_from_file_location("base_rules", SCRIPTS / "base_rules.py")
+base_rules = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(base_rules)
+
+
+class BaseRulesTest(unittest.TestCase):
+    def test_overrides_merge_deep_and_lists_replace(self):
+        # Rule: a user's override of one cap keeps the other base caps; a list override replaces the base list.
+        base = {"caps": {"item_words": 25, "list_items": 7}, "user_agents": ["a"]}
+        merged = base_rules.merge(base, {"caps": {"item_words": 15}, "user_agents": ["b"]})
+        self.assertEqual(merged, {"caps": {"item_words": 15, "list_items": 7}, "user_agents": ["b"]})
+
+    def test_broken_overrides_fall_back_to_base(self):
+        # Edge: a hand-edited overrides file with a typo must not break every hook; the base values hold.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "overrides.json"
+            path.write_text("{", encoding="utf-8")
+            old = os.environ.get(base_rules.OVERRIDES_ENV)
+            os.environ[base_rules.OVERRIDES_ENV] = str(path)
+            try:
+                self.assertEqual(base_rules.load()["caps"]["item_words"], 25)
+                self.assertIn("does not parse", base_rules.overrides_problem())
+            finally:
+                os.environ.pop(base_rules.OVERRIDES_ENV)
+                if old is not None:
+                    os.environ[base_rules.OVERRIDES_ENV] = old
+
+
+class InstallCheckTest(unittest.TestCase):
+    def run_hook(self, home, *args):
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE_", "DEV_KIT_"))}
+        env.update({"USERPROFILE": str(home), "HOME": str(home), "DEV_KIT_STATE_DIR": str(home / "state")})
+        out = subprocess.run([sys.executable, "-I", "-X", "utf8", str(SCRIPT), *args], input=b"{}",
+                             capture_output=True, timeout=30, env=env)
+        return out.stdout.decode("utf-8")
+
+    def test_missing_skill_is_named_and_check_due_until_marked(self):
+        # Flow: a global rule citing a skill that does not exist is warned at session start; the model check
+        # is asked once, until the session records it.
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".claude").mkdir()
+            (home / ".claude" / "CLAUDE.md").write_text("Use `dev-kit:no-such-skill` and `dev-kit:manager`.",
+                                                       encoding="utf-8")
+            text = json.loads(self.run_hook(home, "--hook"))["hookSpecificOutput"]["additionalContext"]
+            self.assertIn("dev-kit:no-such-skill is no skill or agent", text)
+            self.assertNotIn("dev-kit:manager", text)
+            self.assertIn("dev-kit:rules-checker", text)
+            self.run_hook(home, "--mark-checked")
+            later = self.run_hook(home, "--hook")
+            self.assertNotIn("rules-checker", later)
+            self.assertIn("claude-facts.md", later)  # Rule: the pointer the global rules no longer carry, every session
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,5 +1,8 @@
 # Claude facts
 
+Before relying on how a Claude app behaves (sessions, Remote Control, background runs, hooks, the desktop or phone
+app), read the matching section of this file.
+
 How the Claude apps behave in practice, where official docs say little: the desktop and phone apps, claude.ai,
 Remote Control, background sessions, headless `claude -p`, plugins and hooks, subagents, the shell under Claude
 Code. Facts only, no rules: a rule that relies on a fact keeps what to do and links here.
@@ -11,9 +14,8 @@ Last re-check: 2026-11-28 | Claude Code: 2.1.332
 - Find the section of the app or area you rely on and read its entries.
 - `checked`: trust it. `doubtful`: a hypothesis; check it before you build on it. `outdated`: no longer true.
 - Met a quirk and used a workaround for it, and it is not here or behaves otherwise: add one line, no subagent
-  and no message: `rules-kit add --project ClaudeDevKit --text "claude app: <app>: <what happened>; workaround:
-  <what you did>"` (in Bash; where `rules-kit` is not found, `python -X utf8 <rules-kit plugin>/scripts/retro.py`
-  with the same arguments).
+  and no message, with the report command of the `retro` slot's skill (`slots.md`), text `claude app: <app>: <what
+  happened>; workaround: <what you did>`.
   Errors of tools (a failed send, a refused launch) are collected by the daily scan by themselves.
 - Only the `dev-kit:facts-keeper` agent edits this file. The ClaudeDevKit retro hands it new findings and has it
   re-check the facts weekly and after a Claude Code update.
@@ -829,7 +831,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### Python on Windows crashes printing Cyrillic, and `-I` ignores the UTF-8 variables
 - What happens: The Python console on Windows is cp1252, so printing Cyrillic crashes with `UnicodeEncodeError`. `-I` ignores `PYTHONIOENCODING` and `PYTHONUTF8`. About 130 encoding failures were in the hook data.
-- Workaround: run `python -I -X utf8`.
+- Workaround: run `python -I -X utf8` (the user's global tools rule states it too).
 - App: Python under the Bash tool | Claude Code: unknown
 - Seen: 2026-11-19 | retro; hook data of 2026-11-20 and 2026-11-21 | ClaudeDevKit
 - Re-check: plain `python -c "print(chr(1111))"` (Cyrillic ї written in ASCII) should end in `UnicodeEncodeError`, and the same with `python -I -X utf8` prints it; from dev-kit 0.1.170 the windows-traps hook no longer refuses a python launch in the Bash tool but adds `-X utf8` to it, so an agent cannot check the plain form there; the hook's Python check is Bash-only, so an agent runs the plain form in the PowerShell tool | safe

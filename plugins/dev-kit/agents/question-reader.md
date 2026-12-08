@@ -32,8 +32,8 @@ Return, per question, in its number order, nothing more:
 - `N. flagged: <the words, comma-separated>` and on the next line `N. plain: <the whole question
   rewritten, its sub-section line and ❗ kept>` - same facts and same yes/no decision, the same «так» advice, the consequence in brackets
   and the «Рекомендую: так - ...» line, all in plain everyday Ukrainian; describe what the owner will see
-  or get instead of how it works. Keep within the limits: question at most 15 words, brackets at most 6,
-  reason at most 12. Never add a fact the question did not hold; when a term cannot be put plainly
+  or get instead of how it works. Keep within the question form of the user's rules (its word caps for
+  the question, the brackets and the reason: the user's global `CLAUDE.md`, «Chat replies», unless the brief gives them). Never add a fact the question did not hold; when a term cannot be put plainly
   without one, write `N. unclear: <what is missing>` instead of `plain`.
 
 Example. Brief: «1. Додати правило підписувати цифри вартості? (приклад: «0.40 USD-еквівалент за цінами

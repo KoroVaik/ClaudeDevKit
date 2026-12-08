@@ -10,6 +10,8 @@ from io import StringIO
 from pathlib import Path
 from unittest import mock
 
+import owner_values
+
 PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit"
 SCRIPT = PLUGIN / "hooks" / "owner-session-note.py"
 sys.path.insert(0, str(PLUGIN / "scripts"))
@@ -26,6 +28,7 @@ def git(cwd, *args):
 
 class OwnerSessionNoteTests(unittest.TestCase):
     def setUp(self):
+        owner_values.use_owner(self)
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, True)
         self.state = tmp / "state"

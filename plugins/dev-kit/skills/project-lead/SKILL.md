@@ -15,6 +15,15 @@ talk with the owner directly. The owner's open items go to PROGRESS.md "Open que
 one home of the queue (`dev-kit:documentation`); a project without that file gets the docs migration
 offer of "When the Lead starts".
 
+## Words the owner reads
+
+Every session of this plugin, in chat: session roles are written «Lead» (the project's main
+session, `L: <project>`) and «Manager» (a task session, `M: <task>`), never «керівник», «менеджер», «P» or «C». A
+session's context cleared with `/clear` and resumed from its handoff (a Lead's restart, the watcher's move of an idle
+session) is written «кастомний компакт», never «нова сесія», «свіжий контекст» or a bare «компакт» (Claude Code's
+built-in compact is not used). Why: owner, 2026-11-25 (`docs/features/hand-work-to-the-project-lead.md`, "Roles", of
+the plugin repo): «менеджер» read two ways; owner, 2026-12-04, «Discuss: Скринька для повідомлень між сесіями».
+
 ## When the Lead starts
 
 On start (autorun included) the Lead notes the plugin version (see "Wake-up"), runs `dev-kit-sessions fill`, `dev-kit-sessions fill --self` and `dev-kit-sessions handoff status` (both for "Restart the Lead") and `dev-kit-sessions others` (the same `others` check runs at every later message to the owner; see "Take over a session the owner started"), runs `dev-kit-check-docs --structure` (see
@@ -29,10 +38,7 @@ in the status.
 The status is the turn's text, shown below the folded tool calls (a known app behaviour: `plugins/dev-kit/claude-facts.md`, "The desktop app folds a turn's tool calls into one line").
 A first prompt with `restart: plugin update` sends this start status at the end of its own steps (see "Restart for a plugin update"); so does one with `handoff: <file>` (see "Restart the Lead").
 A question the owner leaves unanswered is not asked again: it stays in the queue and in the window.
-At every start, a restart included, the Lead also runs `rules-kit due --project <root> --run-signals` (it rewrites the flag file
-`<rules-kit dir>/due/<project folder>.json`), since a `retro due` line sent to a stopped Lead is lost; it acts on each
-line it prints as on that event line ("Retro of session problems"), and after a `critical`, `report` or `question`
-line runs `rules-kit due --project <root> --mark <reason>` itself.
+At every start, a restart included, the Lead also runs the start checks of "Background sessions and add-on duties".
 
 Docs structure at start: `dev-kit-check-docs --structure` lists the base files of the documentation
 standard the project lacks (PROGRESS.md, `docs/product.md`, an epic, a feature, the tech map, a standard,
@@ -52,8 +58,12 @@ Model check: if the Lead's own session model is not Opus, the Lead adds its own 
 
 The product rules of these messages, with their reasons and examples: `docs/features/lead-messages-to-the-owner.md` of the plugin repo.
 
-Every status and open-question message the Lead writes to the owner has the form below. The owner's global rules («Chat replies») let
-these messages follow this form; the Lead's other replies keep the global caps.
+Every status and open-question message the Lead writes to the owner has the form below. This form is a named exception:
+for these messages it wins over the owner's global reply caps («Chat replies»), over the deferral paragraph of «Never
+block the conversation while waiting» and over «A session started from this chat»; the Lead's other replies keep the
+global caps. A bare «так» or «ні» to such a message has the one reading this section gives; the owner's
+read-two-ways rule («Ти мав на увазі X?») does not apply to it. A hook may check these messages' form and the word caps
+(`hooks/lead-reply-form.py`, `hooks/word-caps.py`).
 
 - Two bold blocks, in this order: «**Статуси сесій**» and «**Питання:**» (a third,
   «**Стан проєкту**», only when nothing works, between them: "The project state" below). Each bold title
@@ -407,7 +417,7 @@ decides alone»). An item enters the queue only when:
 - it is the start of a medium or large follow-up of an agreed feature, of a large defect, of an item whose size is in
   doubt or of one that needs the owner's hands (a proposal: "The Lead's own
   questions include its proposals");
-- API spend through `spend-kit-api` would pass 1 USD in total per task, or a paid run finds under 10 USD of API
+- Paid API spend (the paid-api slot's command) would pass 1 USD in total per task, or a paid run finds under 10 USD of API
   credit left (`dev-kit:manager`, "Claude API calls"); smaller spend and subscription use are never asked. The Manager's spend line and its ask to the Lead are in the first prompt of "Start a Manager".
 
 A Manager's ask for hand data work by the owner (labelling, spot-checking rows, a data dispute) never enters
@@ -419,7 +429,7 @@ One more item always enters the queue: «Взяти «<name>» під керув
 started that the Lead has not offered yet (see "Take over a session the owner started"). It is a normal
 item, never critical.
 
-A retro question (`retro due: question`, "Retro of session problems") enters the queue with «Ретро» as who asks, in
+A retro question (`retro due: question`, "Background sessions and add-on duties") enters the queue with «Ретро» as who asks, in
 its own subsection «Питання від ретро» of PROGRESS.md "Open questions"; the window shows it like any item, never
 critical. Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): retro questions stay apart.
 
@@ -522,7 +532,7 @@ it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/ha
   fresh worktree holds them. A refresh or a restart uses the same mode. What a bg session in `bypassPermissions` does after the
   disclaimer below: `plugins/dev-kit/claude-facts.md`, "After the disclaimer, a background session in `bypassPermissions` runs commands with no prompt".
   The Lead itself runs in this mode too: PC Service starts no lead without the bans on main (and the disclaimer
-  below) and logs the mode as `MODE L: <project> <mode>` in `~/.claude/pc-kit/logs/servers.log`, a
+  below) and logs the mode as `MODE L: <project> <mode>` in its own server log, a
   record only. The Watcher sends its event messages to the Lead in that mode too.
   Why: a session may hold a message from a session in another mode for the owner's approval
   (`plugins/dev-kit/claude-facts.md`, "A message between sessions in different permission modes may be held"),
@@ -589,8 +599,8 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
     project rule names, to the Lead (a question with how long you can wait) and wait for the Lead's answer."
   - The ask-the-Lead list: actions the Manager does only after the Lead's yes (see "Ask-the-Lead list").
   - "Keep the task's spend line in the task file (`dev-kit:manager`, «Stating the cost of work»); ask the Lead
-    before a paid API call (`spend-kit-api`) that would take the task's API total past 1 USD, or when
-    `spend-kit-api balance --min 10` fails before a paid run. Subscription use and API spend below 1 USD are
+    before a paid API call (the paid-api slot's command) that would take the task's API total past 1 USD, or when
+    its balance check (10 USD) fails before a paid run. Subscription use and API spend below 1 USD are
     otherwise never asked."
   - On done, the Manager ends its own chat with «Готово, Lead зіллє роботу й закриє цю сесію» and no
     question (`dev-kit:manager`, "A task from the project lead").
@@ -621,13 +631,13 @@ the pending entries and the list's path. Exit 2 (a broken list or level): the Le
   waits for the answer (it never records past an entry it has not applied). The Lead puts that choice in the
   owner queue and passes the answer back; a step the entry leaves to the Lead after the yes (entry 4: the Lead writes
   `.claude/hard-bans.json` and runs `dev-kit-bans add-approved`), the Lead does itself, and the Manager does not wait for it. With a migration Manager registered, the Lead starts no second one.
-- The Manager's edits of rule text run steps 1-2 and 5-6 of `rules-kit:edit-rules`: the owner's yes to the
+- The Manager's edits of rule text run steps 1-2 and 5-6 of the edit-rules slot's skill: the owner's yes to the
   entry, given when it was added to the list, is their approval (as in `dev-kit:migrate-docs`). The Lead does
   not apply entries itself.
 - The recorded number reaches main with the Lead's merge (see "Acceptance and merge"); until then `pending`
   still lists the entries.
 - Urgent edits needed in every project at once are not entries: PC Service starts a session in each project
-  for them (the `pc-kit` plugin's PC Service rules).
+  for them (the machine service's own rules).
 
 Why: the owner agreed on 2026-11-16 that a change every project needs is written once in dev-kit and
 each lead applies it under its own project's rules, with no agent editing other projects.
@@ -671,7 +681,8 @@ setup, registration) with these differences:
   session of a built screen, step 4 there instead.
 - After the launch the Lead writes exactly one line and nothing else: `Відкрий сесію «Discuss:
   <feature>» - там обговориш усе по задачі.`, with the exact name from the launch. No question, no
-  button, no status, no recommendation; the owner's global rules name this exception. When the owner
+  button, no status, no recommendation: a named exception to the owner's global rule to end every reply with a
+  next-step question. When the owner
   answers «так» or similar, the Lead writes nothing more about opening it.
 
 Short plan: the discussion session's last message before the done report, in the owner's chat. It is
@@ -736,8 +747,7 @@ run one after another; nothing unfinished is merged.
 1. The Lead starts a Manager as in "Start a Manager", from the feature file. Its first prompt adds: the owner's «так» to
    the mockup is consent for `check-look`, `check-ui` and `check-usability` of that screen
    (`dev-kit:test-change`); build the screen on your own branch and check it yourself in the
-   test-change order (`check-look`: in web-kit the designer compares headless shots with the mockup
-   and layout-checker checks the widths; then `check-ui`, then `check-usability`); the done report
+   test-change order (`check-look` as the slot's skill sets it; then `check-ui`, then `check-usability`); the done report
    carries shots of the built screen next to the mockup.
    It also adds: before you show anything, judge each state's look yourself against 2-3 real-world
    references (photos of the real thing; for a moving state, frames sampled across its clip), not only
@@ -745,8 +755,8 @@ run one after another; nothing unfinished is merged.
    size or shape, the references do. Never leave a visible look defect for the owner to name; the done
    report names the references. For each state whose point is a change over time (eyes that narrow and
    relax, a redness that fades, a tear that runs and dries), the done report and every later reply carry
-   a short clip of that change next to the same mockup state, besides the still: in a Unity project
-   `unity-kit:game-clip` (the profile's `## game-clip` section), saved where the review session can read
+   a short clip of that change next to the same mockup state, besides the still: made with the clip tool an extension plugin of the project gives (its profile
+   section names it), saved where the review session can read
    it, with its resolution and why that is enough to read what is judged; a project with no clip tool
    says so in the done report. The owner's «так» to the mockup also
    covers the clip's Play Mode run.
@@ -754,24 +764,23 @@ run one after another; nothing unfinished is merged.
    in its own queue or chat. The Lead starts a review session «Discuss: <feature>» as in "Start a
    «Discuss:» session", and in its own chat writes only that section's one launch line. Its first
    prompt replaces that section's one: the Manager's session name, which it may message; the task file and
-   feature file paths; where the Manager's shots, clips and the mockup are; "in a web-kit project, first load `web-kit:design-screen` before the first shot: its PNG, show and
-   gallery rules hold here; judge each shot against real-world
+   feature file paths; where the Manager's shots, clips and the mockup are; "first load the show-idea slot's skill (`${CLAUDE_PLUGIN_ROOT}/slots.md`, the manager's slot tables) before
+   the first shot, when one fills it: its picture, show and gallery rules hold here; judge each shot against real-world
    references too (your own remark goes to the Manager as a `ВКАЗІВКА` with the reference, and to the owner with
    the shot); show the owner each state's shot of the built screen next to its mockup, and for a state that is a
    change over time its clip next to the mockup too (ask the Manager for a missing clip), and ask «екран
    прийнято?» («так» / «є питання») in a message of its own: only those pictures and that one question, no
    defect note or other question beside it; every other question (your own remark, a user-walk point) comes
-   in a later message, one at a time (`web-kit:design-screen`, "Show to the owner"), never as a batch, and a
+   in a later message, one at a time (the show-idea slot's show rules), never as a batch, and a
    «так» to a batch never accepts the screen; pass each remark to the Manager (a `ВКАЗІВКА` with the
    owner's words and what to change); a remark that needs a structure no mockup draws is drawn here first
-   (`web-kit:design-screen` stage 1, its designer pass and the owner's «так») and only then goes to the Manager,
+   (the show-idea slot's mockup stage, its designer pass and the owner's «так») and only then goes to the Manager,
    which builds approved mockups only; show the new shots the Manager sends back, and repeat until the
    owner's «так» to the result; then update the feature file's «Approved design» if a remark changed
    it, show the short plan and send the Lead `ЗАКРИТО` after its «так»".
    Why of the stage 1 and load lines: owner, 2026-12-04 (Zhratva pilot review): «А чому менеджер взагалі мокапи малює?». Then the Lead sends the Manager a `ВКАЗІВКА`:
    «May message: <the review session's name>»; wait for fixes from that session.
-3. The Manager fixes each remark on its own branch, only to an approved mockup (the show-idea slot's polish stage; in web-kit,
-   `web-kit:design-screen` stage 2), checks the look as in step 1 and replies to the review session
+3. The Manager fixes each remark on its own branch, only to an approved mockup (the show-idea slot's polish stage), checks the look as in step 1 and replies to the review session
    (a `ВІДПОВІДЬ`) with the new shots and clips next to the mockup. Until step 4 the Manager's `ГОТОВО` is no merge
    signal: the Lead shows it as `працює`, and a `gone:` line for it is a crash (after the check in "Wake-up"). When its context gets too
    full, the Lead refreshes it as in "Refresh an overfull Manager": after the new Manager's «picked up» the Lead sends it the
@@ -874,8 +883,8 @@ Actions a Manager does only after the Lead's yes (the same list is in the first 
 - starting the owner's app in the main checkout;
 - loosening a validation or safety guard;
 - deleting tracked files;
-- a paid API call (`spend-kit-api`) that would take the task's API total past 1 USD;
-- a paid run when `spend-kit-api balance --min 10` fails (under 10 USD left or no Console read; `dev-kit:manager`, "Claude API calls");
+- a paid API call (the paid-api slot's command) that would take the task's API total past 1 USD;
+- a paid run when the paid-api slot's balance check (10 USD) fails (under 10 USD left or no Console read; `dev-kit:manager`, "Claude API calls");
 - any step a project rule says needs consent (check-ui, check-usability, check-look and similar),
   except the checks a screen's approved mockup already allows (`dev-kit:test-change`).
 
@@ -1028,7 +1037,7 @@ Event lines:
   nothing), and write its `готово` line at once.
 - `limited: <name> | <id> | resets <time>`: that Manager stopped on the usage limit and did not go on after the
   reset. The Watcher sends each limited lead and Manager it watches a «go on» message after the reset and
-  passes this line only when it could not get the session going (`plugins/pc-kit/README.md`, LIMIT-RESUME). Write its `стоїть, скінчився ліміт (до <time>)` line at once, and never `end` or stop that Manager. Each stop is reported once.
+  passes this line only when it could not get the session going (the Watcher's own docs, LIMIT-RESUME). Write its `стоїть, скінчився ліміт (до <time>)` line at once, and never `end` or stop that Manager. Each stop is reported once.
 - `ЛІМІТ: <тижневий | 5-годинний> <N>%, оновиться <time>`: the weekly limit reached 90%, 95% or 98%, or the 5-hour
   one 90% (each once per window). The Lead decides for each of its Manager sessions itself; nothing stops sessions centrally.
   Exception, the reserve: at the weekly 98% notice, when its reset time is more than 6 hours after the current
@@ -1066,7 +1075,7 @@ Event lines:
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
 - `MOVE idle: ...` and `move failed: <name> | <file>`: "Move ask" below.
-- `retro due: <reason> - <detail>`: "Retro of session problems". PC Service marks a delivered `critical`, `report` or
+- `retro due: <reason> - <detail>`: "Background sessions and add-on duties". PC Service marks a delivered `critical`, `report` or
   `question` line itself.
 - "No text" for `stale` means no news about the event (seen in L: Zhratva, 2026-11-15:
   text on watcher exits confused the owner); the Lead sends the forced-output state of "Message templates"
@@ -1249,8 +1258,8 @@ release restart, with no question and no push; a resume of the same session with
 
 ## Restart for a plugin update
 
-The Watcher restarts the leads after a version bump of dev-kit, or of another plugin the Lead loads (rules-kit,
-spend-kit, and web-kit or unity-kit when its project enables them), so they load the new skills, agents
+The Watcher restarts the leads after a version bump of dev-kit, or of another plugin the Lead loads (the
+extension plugins the project enables), so they load the new skills, agents
 and hooks (the owner's request of 2026-11-16). It notices the bump itself: it compares the version the Lead's
 process started on with `plugin.json` of the main checkout, and reads the release's mark in the plugin's own
 `releases.json` (`plugins/<plugin>/releases.json`; critical or routine; `.claude/dev-kit.md` of the plugin repo says who
@@ -1307,8 +1316,8 @@ repo): a restart per bump cut into talks with the owner several times an hour.
 ## Plugin backlog (plugin repo only)
 
 In the plugin repo (ClaudeDevKit) the Lead also handles `IDEAS.md`: agents in other projects commit plugin
-changes there and send no message (`dev-kit:manager`, "A change to the plugins themselves"); a project's own web-kit
-or unity-kit change lands without an entry and without this Lead (same section, "Exception: a project's own kit
+changes there and send no message (`dev-kit:manager`, "A change to the plugins themselves"); a change to an extension plugin
+a project enables lands without an entry and without this Lead (same section, "Exception: a project's own kit
 plugin"). The Lead has no
 timer. A new entry is one with no `Verdict:` line. The Lead checks the file on start (a restart included),
 and at every message to the owner. New entries reach the owner only as the Lead's questions after the review
@@ -1338,12 +1347,12 @@ A small rule edit is one place in one skill, agent or doc, with no clash with ot
 tests to run. The Lead does it itself, with no new session, whatever its source: an IDEAS.md entry, the owner's
 request in the Lead's chat or a process mistake. It edits the project's own rules (`CLAUDE.md`,
 `.claude/`, docs, in the plugin repo the plugins too); in another project a plugin rule still goes to the
-plugin repo's `IDEAS.md` (`dev-kit:manager`, "A change to the plugins themselves"), except the project's own
-web-kit or unity-kit, which the Lead changes and releases itself (same section, "Exception: a project's own kit
+plugin repo's `IDEAS.md` (`dev-kit:manager`, "A change to the plugins themselves"), except an extension plugin
+the project enables, which the Lead changes and releases itself (same section, "Exception: a project's own kit
 plugin"). This is the Lead's one
-exception to "no task work"; any other rule edit the Lead makes follows `rules-kit:edit-rules` too.
+exception to "no task work"; any other rule edit the Lead makes follows the edit-rules slot's skill too.
 
-- Up to 3 items at once: one `dev-kit:reviewer`, whose brief carries steps 1-2 of `rules-kit:edit-rules`,
+- Up to 3 items at once: one `dev-kit:reviewer`, whose brief carries steps 1-2 of the edit-rules slot's skill,
   reviews them together and returns, per item, a recommendation with its reason, the idea in one plain
   line and the exact edit.
 - An IDEAS.md entry gets a `Verdict:` line with the recommendation and is removed after the edit (in the
@@ -1353,11 +1362,11 @@ exception to "no task work"; any other rule edit the Lead makes follows `rules-k
   (Zhratva, «Discuss: Схвалення страв пілоту»): «не писать багато питань, якщо вони не взаємоповязані, або не риторичні
   або формальні». On «так» the Lead makes a throwaway worktree of main (`git worktree add`, as for a
   Manager); one `dev-kit:coder`, its brief naming that worktree's path, applies the edits there, bumps the plugin
-  version if a plugin changed (with its release mark, `.claude/dev-kit.md`) and runs the repo's lint; the Lead runs steps 5-6 of `rules-kit:edit-rules` on the diff,
+  version if a plugin changed (with its release mark, `.claude/dev-kit.md`) and runs the repo's lint; the Lead runs steps 5-6 of the edit-rules slot's skill on the diff,
   commits, merges into main as in "Acceptance and merge" (its checks of the main checkout, `--ff-only`) and
   removes the worktree. A rule edit never goes into the main checkout directly or around its guard: the
   harness blocks writes there by the Lead and its subagents (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to the main checkout from another worktree"). The owner's global files (the local `.claude` folder) are edited in place and committed in that
-  folder's local git (step 6 of `rules-kit:edit-rules`).
+  folder's local git (step 6 of the edit-rules slot's skill).
 
 Why: owner, 2026-11-20, retro: a retro session was started for one finding already fixed; owner: «То нащо
 ця сесія?» and «щось багато сесій створюється на різні мінорні зміни»; he prefers subagents for minor
@@ -1370,85 +1379,20 @@ four times in a minute while the owner was told to wait 12 minutes, and the Lead
 A question about sessions, wakes, spend, limits or problems (the owner's or the Lead's own) is answered from the store of
 records first, and a gap is recorded at once: `${CLAUDE_PLUGIN_ROOT}/records.md`.
 
-## Retro of session problems
+## Background sessions and add-on duties
 
-Every project with a lead has its own retro (`rules-kit:retro`); no Lead runs a scan. rules-kit hooks only log each
-ending session's problems; the Lead starts and closes the retro on the `retro due` lines (event lines of "Wake-up", or
-the check of "When the Lead starts"; the reasons: the docstring of rules-kit's `scripts/retro.py`, "Due"). The retro
-session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.
+The retro of session problems (its start check, the `retro due` event lines, the `Retro: <project>` session) is the
+retro slot's skill (`${CLAUDE_PLUGIN_ROOT}/slots.md`; the manager's slot tables name the skill), section «The Lead's
+part»: the Lead follows it at every start and on each such line. Spend statistics and the weekly API credit check are
+the paid-api slot's skill, section «The Lead's part». A slot nobody fills: the Lead skips that duty.
 
-- `retro due: retro`: the Lead runs `rules-kit start --project <root>` (it checks the docs gate and a running retro
-  itself; a `not started: <why>` line needs nothing more; near the weekly limit: "Wake-up", the `ЛІМІТ` line). It
-  starts the background session `Retro: <repo folder>`.
-- `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in "Acceptance and merge" with no «Approved design»
-  check, then closes the session with `claude stop <id>` (its id from `claude agents --json` by its name);
-  with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the retro
-  does not build itself) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the `ЛІМІТ`
-  line); so does each weak code spot it names. The Lead shows the owner nothing about the retro unless he asks
-  (on his ask, `rules-kit list` shows what it did).
-- `retro due: critical`: a `dev-kit:coder` (opus) takes the critical item first, with the same approver, replay and
-  spend cap as a retro fix (`rules-kit:retro`, step 4 and "Spend cap"); one that cannot leaves it a record. An item
-  that is big (more than one file, or needs a check in a live session) gets a full Manager instead. A critical cause
-  in another project's rule set is not fixed here: the scan already routes it to that set's owner project.
-- `retro due: question`: a fix failed twice and was parked (`rules-kit:retro`, step 5). The Lead reads the item and
-  puts one yes/no question with its `Рекомендую:` line into the queue under «Питання від ретро» ("Owner queue and
-  critical items"); the owner sees retro fixes nowhere else.
-- `retro due: report`: the Lead runs `rules-kit report --project <root> --days 3 --out <file in a scratch folder>` in
-  the background; its second line `offer: ...` is the queue question, asked word for word with its `Рекомендую:` line
-  («Показати звіт ретро? 20% ліміту, 2 цікаві випадки»: the spend and the summary's cases). On `offer: none` (no case)
-  it asks nothing. On «так» it sends that file with SendUserFile, with one plain line on what it holds. The
-  owner's «покажи ретро» gets the report even with no case. Why: owner, 2026-12-05: «вказуй скіки там цікавих айтемів
-  ..., щоб я не читав майже пустий репорт» (`plans/retro-report-talk.md` of the plugin repo).
-- The owner's «поверни <що>» about a retro change: the Lead finds its key in `rules-kit list` and runs `rules-kit
-  revert-request <key>`; the next retro run reverts it.
 - `ГОТОВО` from `Docs: <project>` (the weekly docs session, `dev-kit:maintain-project-docs`, "Weekly
   background run"): the Lead merges and closes it the same way. When its run wrote `open` docs items, the Lead starts one Manager
   `M: Docs <YYYY-MM-DD>` whose task file lists those item files; that Manager fixes them and sets each one's
   `status:` to `fixed`. Its items with `status: owner` (`dev-kit-docs items`) the Lead asks then as normal Lead questions of
   "Message templates"; on the answer it sets `fixed` or `rejected`.
 
-Why: owner, 2026-11-24 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo, «Мінімізуй мою участь»): the retro
-asks the owner nothing; an approver agent and a replay on past sessions replace his yes, and every action is a
-passive list the Lead shows on the owner's ask. The weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
-The Lead starts and closes the retro, no weekly retro session, questions and the 3-day report: owner, 2026-11-29
-(`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): an old retro session nobody closed hung.
-
-## Spend statistics
-
-When the owner asks where the weekly limit went («покажи статистику витрат»), the Lead runs `spend-kit stats` and
-shows its output in chat as a code block, unchanged, then the owner's usual next-step question; the table is a
-deliverable, an exception to the owner's «Chat replies» caps, and the Lead adds no analysis to it. A past week not in the
-archive (exit code 2): the Lead says so in one line. Asked for
-more on one group («детальніше», «по всіх агентах», «скільки пішло на помічників»), the Lead runs `spend-kit stats
---detail projects|tasks|agents|skills` for that group; asked about a past week, `spend-kit stats --week -1` (-2
-for the week before). Why: owner, 2026-11-25 (`docs/features/limit-usage-stats.md`).
-
-## API credit check (plugin repo only)
-
-Once a week, at the first start status or owner message at least 7 days after the
-last line of the local log `C:/Users/korov/.claude/spend-kit/credits.md` (copied once from the old `dev-kit` folder by spend-kit), the Lead launches a
-`spend-kit:console-reader` (sonnet) with the brief `start. The owner approved this weekly read-only check of his Claude
-Console in his Chrome (Billing and Cost pages).` (every later brief to it ends with the same sentence; without it the helper's Chrome tools were refused in the
-2026-11-29 test run); the Lead itself never drives Chrome. The helper reads the
-Console pages Billing and Cost by script in a new tab of the owner's Chrome, read only, and returns the credit balance,
-each credit's sum left and expiry date, and each API key's spend over 30 days. When it returns `sign-in needed: tab
-<id>`, the tab stays open and the Lead asks the owner once (`AskUserQuestion`: «👆 Увійди в Console у вкладці Chrome,
-яку відкрив помічник», «Готово» / «Не вийшло»). «Готово»: the Lead sends the same helper `continue tab <id>` by
-`SendMessage` (a new helper with that brief if that fails). «Не вийшло» or no answer by the Lead's next start: a new
-helper gets `close tab <id>`, and the Lead skips the check until its next start. `chrome unavailable`: the Lead skips and tries at its next start,
-with no question to the owner. Why: owner, 2026-11-29 (`docs/features/log-and-reconcile-api-spend.md`): the Lead closed a sign-in page,
-gathered the numbers itself and clicked natively.
-With the numbers the Lead reconciles the Console against the local spend log, per key: `spend-kit-api reconcile --days 30
---console "<key name>=<USD>"`, one `--console` per key the Cost page lists. A key marked `gap`, `not logged` or
-`not in Console`, or a model with no price, is spend the log missed or misplaced: the Lead records it as a defect of
-this repo (the key, both sums, the likely cause: a project that calls the API around the client, a key with no
-log line, a price missing in `api-prices.json`), as "Where things go" in `dev-kit:documentation` says. It appends one line to the
-log: `- <YYYY-MM-DD> | balance <$> | <credit>: <$> left, expires <date> | spent 30d <$> by <keys> |
-<the reconcile command's "line:" text>`. Why: owner, 2026-11-21 (`docs/features/log-and-reconcile-api-spend.md`): the API gives no
-balance (`plugins/dev-kit/claude-facts.md`, "The Anthropic API gives no credit balance"), so the Console check stays, now as a reconciliation against the log; its line is the base of `spend-kit-api balance`. It pushes (PushNotification, one line) when the balance is under 20 USD, or when
-a credit with more than 5 USD left expires within 7 days, and queues the same as a question only if the owner must act. Why: owner, 2026-11-20: «зробить хоч якийсь
-лог коштів і перевірку клод платформи раз на тиждень ... і звісно напоминалку про експайринг», plus
-«Перевірка на сайті також куди тратяться кошти».
+Why: the weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
 
 ## Not supported yet
 

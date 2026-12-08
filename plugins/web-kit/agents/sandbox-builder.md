@@ -56,7 +56,6 @@ for shooting with the board region selector for the mark, and any mark you could
 - Work only in the worktree the brief names (the build session's branch), never in the main checkout. Check the path before every edit.
 - Keep others' uncommitted changes. Keep the scope: no "while I'm here" edits.
 - Follow the project's comment policy: a comment only for a non-obvious decision, one or two lines.
-- Write no em dash characters, anywhere.
 - Change files only with Edit and Write. Never edit them through the shell (inline `python -`,
   `node -e`, `sed`, heredoc scripts): on Windows `python3` can hang for minutes before it fails,
   and shell edits are slow and fragile (owner, 2026-11-13).

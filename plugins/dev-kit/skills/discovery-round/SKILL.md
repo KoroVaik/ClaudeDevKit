@@ -100,7 +100,7 @@ the backlog entry already answer; ask only what they leave open, since one answe
 question stands in the «Питання:» block of the owner's global rules ("Chat replies"). Why: owner, 2026-12-03
 (Job, «Discuss: learning talk»), after 11 questions in rounds of three: «Питай по одном питанню в порядку
 критичності. Часто відповідь на одне питання вирішить наступне», «Сам вирішуй, не плутай мене». Each question is at most 30 words: the question, its example (one real example
-from the project of at most 15 words, as the owner's global rules ask) and
+from the project, within the question form of the user's rules) and
 the **recommendation** with its reason. This skill's questions are its own exception to the owner's global reply cap. A
 question about how a screen looks or changes has its picture in place of the word example: draw it first with the
 `show-idea` slot (the manager's slot tables name the skill) and send it with the question every time the question is

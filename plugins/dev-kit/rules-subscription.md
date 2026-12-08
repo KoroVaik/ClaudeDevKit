@@ -1,7 +1,7 @@
 # Rules subscription: dev-kit
 
 The development-process plugin: its skills, agents, slots, message kinds, Claude app facts and the hooks and scripts
-that enforce them. `rules-kit` (the retro) reads this file; format: `plugins/rules-kit/scripts/subscriptions.py`.
+that enforce them. The retro slot's plugin reads this file and holds its format.
 
 | Setting | Value |
 |---|---|

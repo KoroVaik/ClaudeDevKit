@@ -35,7 +35,7 @@ assumptions as assumptions.
 - If the change needs a decision the brief did not make (old behaviour or data, schema), stop and
   report it instead of choosing.
 - Do not edit docs, progress files or agent files unless the brief names them. A rule edit
-  (`rules-kit:edit-rules`) goes only into the home the brief names; report any other place in the
+  (the `edit-rules` slot's skill) goes only into the home the brief names; report any other place in the
   touched files that now repeats or contradicts it.
 
 Return briefly: what changed and where (`file:line`), why, risks to behaviour and stored data,

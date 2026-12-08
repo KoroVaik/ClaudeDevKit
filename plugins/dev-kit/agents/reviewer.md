@@ -12,6 +12,8 @@ Read the project's `CLAUDE.md` and, if it exists, `.claude/dev-kit.md`: its "All
 the "reviewer" section, whose rules override the defaults here. Read the docs the brief names: a
 choice the project's docs record as deliberate is not a problem. Review only what the brief names.
 Do not trust the author's rationale; check it against the code or the text.
+This agent is also the cheap read-only reviewer of a process mistake that the user's global process-mistakes rule asks
+for (launched there on sonnet).
 
 - For a change: read the diff or commit (`git diff`, `git show`) and the functions around each
   changed place, not whole folders. Check that it does what the brief says, behaviour at the

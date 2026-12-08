@@ -14,6 +14,9 @@ tables, never skill descriptions, to find who does a step.
 | check-look | Check how screens look against a mockup or at the agreed screen sizes |
 | check-docs | Check the project's docs against the documentation standard |
 | show-idea | Show an idea or a screen's design visually: a sketch while brainstorming, a feature's mockup the owner approves, the polish of a built screen |
+| edit-rules | Edit rule text (a `CLAUDE.md`, `.claude/` rules, the profile, a skill, an agent file, `slots.md`, a rule doc, the user's global rules) with one home per rule, no clash, and its review |
+| retro | Review the problems logged from a project's sessions and fix the rules behind them; take reports of Claude app quirks |
+| paid-api | Make every paid Claude API call through one logged command, tell the credit left, and state a session's share of the weekly limit |
 
 `run-app` and `stop-app` may each hold several rows in the profile, one command in backticks per row, both written
 in start order. `dev-kit-app start` runs the run-app rows in order and stops at the first failure; `dev-kit-app stop`

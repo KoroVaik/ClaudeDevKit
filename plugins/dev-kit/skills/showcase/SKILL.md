@@ -29,7 +29,7 @@ the owner asks). The project's rules are in its `CLAUDE.md`. Read the profile se
   covered (e.g. "business rules of X have unit tests"), never a count or a percentage.
 - Screenshots are refreshed only at milestones or when the owner asks.
 - A section "How it was built" links ClaudeDevKit and says in a few lines how the process works.
-- Plain English, short sentences, concrete facts. No buzzwords. Never an em dash or an en dash.
+- Plain English, short sentences, concrete facts. No buzzwords.
 - Never copy core code, prompts, agent rules, tuned numbers or internal docs verbatim: describe them.
 
 ## Privacy guard

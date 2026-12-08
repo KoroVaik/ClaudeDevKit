@@ -35,6 +35,12 @@ Unreadable source: say "not checked: <what>", never guess. A project's open ques
 
 ## Servers
 
+Restarting PC Service or the Watcher stops more than a session's own work: before advising it, follow the user's global
+rule on such actions (list every session on the machine, never while one is busy). The Watcher's move of an idle
+session (`/clear` and its handoff) is named to the owner «кастомний компакт» (`dev-kit:project-lead`, "Words the owner
+reads"). The Lead's mode is logged in `~/.claude/pc-kit/logs/servers.log` (line `MODE`), and a limit stop the Watcher
+could not resume reaches the Lead as in `README.md`, LIMIT-RESUME; the Lead's skill names these neutrally.
+
 The pc-kit plugin owns the start of the Remote Control servers and project leads: `{PLUGIN}/scripts/start-servers.ps1`
 (run at Windows logon by the Startup folder shortcut "pc-kit - project servers") and
 `{PLUGIN}/scripts/stop-servers.ps1` (graceful stop; never kill these processes: `{DEVKIT}/claude-facts.md`, "Stopping a Remote Control server: Ctrl-C is graceful, a kill can lock the folder"; it refuses while a session under a server's folder is busy, `-Force` overrides, `-CheckOnly` only lists). The list of servers is

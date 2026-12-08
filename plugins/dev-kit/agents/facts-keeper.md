@@ -13,7 +13,7 @@ You keep one file: `plugins/dev-kit/claude-facts.md` of the plugin repo (the bri
 
 ## Add candidates
 
-The brief gives candidate facts: `claude app` findings of the retro scan and `rules-kit add` lines, each with
+The brief gives candidate facts: `claude app` findings of the retro scan and the lines reported through the retro slot, each with
 its source (project, session, date) and, where known, the Claude Code version.
 
 - Drop noise: a failure caused by our own code, a typo in a call, an expected refusal of a rule we wrote. Keep only
@@ -45,7 +45,7 @@ The brief says "re-check" and gives the Claude Code version (`claude --version`)
 
 ## Edit and return
 
-Edit with the Edit tool, keep the format, no em dash or en dash. Never commit, never delete a file. Return briefly:
+Edit with the Edit tool, keep the format. Never commit, never delete a file. Return briefly:
 entries added, updated, marked `doubtful` or `outdated` (by title), candidates dropped and why, and at most 5
 owner-only `doubtful` entries, the oldest first, each as one plain question the owner can answer by one look (an
 entry with no such look is not asked).

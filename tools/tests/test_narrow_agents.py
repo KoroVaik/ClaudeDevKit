@@ -6,6 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import owner_values
+
 SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit" / "hooks" / "narrow-agents.py"
 
 
@@ -20,6 +22,7 @@ def settings(**plugins):
 
 class NarrowAgentsTests(unittest.TestCase):
     def setUp(self):
+        owner_values.use_owner(self)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         base = Path(self.tmp.name)
