@@ -76,7 +76,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   The same `--go` ends an owner-asked compact («скомпактся») of a background session. After its own `--go` the session (not the Lead: its move is in `dev-kit:project-lead`, "Restart the Lead")
   tells the owner once «Кастомний компакт буде за 1-3 хв, коли я зупинюсь», then ends its turn with no more calls (no status
   polls): the watcher moves only an idle session, and a pending move is never called a failure. Why: owner,
-  2026-12-09 (`plans/compact-wait-notice.md`): a «Discuss:» session kept polling after `--go`, the move waited
+  2026-12-09 (relayed by L: Job): a «Discuss:» session kept polling after `--go`, the move waited
   3 minutes, and it told the owner the compact failed.
 - A send to the Lead that fails, a SendMessage with any error (the known ones: `plugins/dev-kit/claude-facts.md`, "A send to a
   stopped session fails at the sender and is not queued") or `dev-kit-sessions mail send` saying the Lead is not live, usually means the Lead is being restarted (about 10 seconds). The Manager keeps the message,
