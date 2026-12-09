@@ -28,3 +28,24 @@ never calls a pending move a failure. Check on the transcript of that session or
 ## Spend line
 
 (keep per `dev-kit:manager`, «Stating the cost of work»)
+
+## Diagnosis (2026-12-09)
+
+Not a watcher bug. The watcher polls every 60 s (`plugins/pc-kit/scripts/watch-servers.ps1:373`) and moves only an idle
+session (`Get-TaskMoveWhy`, :2495-2499); HANDOFF-WAIT is only a log line (:2648-2653). After `--go` the session kept taking
+turns (status polls), so it stayed busy; the move came the first round it was idle. Nothing told it so: `sessions.py:1741/1749`
+print only «handoff saved / go», `manager/SKILL.md:70-75` says nothing about telling the owner or ending the turn, and the
+local skill `continue-work-in-another-context` step 5 (outside the repo) gives a paste-a-command text and never mentions `--go`.
+
+## Plan (one yes covers it)
+
+1. `sessions.py`: `handoff ... --go` prints «move starts when this session is idle (about 1-3 min); end your turn now, do
+   not poll; a pending move is not a failure». Test marked `Bug`.
+2. `manager/SKILL.md` near :70-75: after `--go` the session tells the owner once «компакт буде за 1-3 хв, коли я зупинюсь»,
+   ends its turn with no more calls, never calls a pending move a failure (via `rules-kit:edit-rules`).
+3. Local skill `continue-work-in-another-context` step 5 is the owner's global skill, not this repo: needs the Lead's yes.
+4. Not done: lowering the 60 s poll (trims little).
+
+## Spend line
+
+Subscription only; API 0 USD.
