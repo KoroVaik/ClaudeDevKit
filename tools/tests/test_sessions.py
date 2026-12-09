@@ -1099,6 +1099,14 @@ class SessionsTestCase(unittest.TestCase):
     def handoff_file(self):
         return dev_kit_state.project_state_dir(self.project) / sessions.HANDOFF
 
+    # protects: Bug - a session kept polling after --go and called the pending move a failure (2026-12-09)
+    def test_handoff_go_tells_session_to_end_turn(self):
+        sid = "aaaa1111-2222-3333-4444-555566667777"
+        self.run_main("handoff", "save", "--session", sid, "--file", "a.md")
+        out = self.run_main("handoff", "go", "--session", sid)[1]
+        self.assertIn("end your turn", out)
+        self.assertIn("not a failure", out)
+
     # protects: Flow
     def test_handoff_save_status_go_clear(self):
         # The lead saves, the watcher reads the status and clears the marker once the new lead runs.
@@ -1206,7 +1214,7 @@ class SessionsTestCase(unittest.TestCase):
         # The watcher asks an idle Manager to move; its marker must not be taken for the lead's, nor another Manager's.
         sid = "aaaa1111-2222-3333-4444-555566667777"
         self.assertEqual((0, "none\n"), self.run_main("handoff", "status", "--session", sid))
-        self.assertEqual((0, "handoff saved: m-1.md\n"),
+        self.assertEqual((0, "handoff saved: m-1.md\n" + sessions.GO_NOTE + "\n"),
                          self.run_main("handoff", "save", "--session", sid, "--file", "m-1.md", "--go"))
         self.assertRegex(self.run_main("handoff", "status", "--session", sid)[1], r"^go m-1\.md \d+\n$")
         self.assertEqual("none\n", self.run_main("handoff", "status")[1], "the lead's marker is its own")

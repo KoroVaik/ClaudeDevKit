@@ -1711,6 +1711,11 @@ def in_claude_folder(project):
     return where == root or root in where.parents
 
 
+# Bug 2026-12-09: a session kept polling after --go, stayed busy, and called the pending move a failure.
+GO_NOTE = ("the move starts once this session is idle (watcher checks every minute, usually 1-3 min): "
+           "tell the owner once (кастомний компакт), then end your turn now with no more calls; a pending move is not a failure")
+
+
 def cmd_handoff(args, path, records):
     if args.session and not SESSION_ID.fullmatch(args.session):
         print(f"dev-kit-sessions: {args.session!r} is not a session id (letters, digits and hyphens)", file=sys.stderr)
@@ -1739,6 +1744,8 @@ def cmd_handoff(args, path, records):
         live("handoff", args.project, action="save", session=args.session or os.environ.get("CLAUDE_CODE_SESSION_ID"),
              marker_session=args.session or None, file=args.file, go=data["go"])
         print(f"handoff saved: {args.file}")
+        if args.go and args.session:  # not the Lead: its move has its own warning flow
+            print(GO_NOTE)
     elif args.handoff_action in ("go", "request"):
         if saved is None:
             print("dev-kit-sessions: no handoff is saved", file=sys.stderr)
@@ -1750,6 +1757,8 @@ def cmd_handoff(args, path, records):
             live("handoff", args.project, action="go", session=args.session or os.environ.get("CLAUDE_CODE_SESSION_ID"),
                  marker_session=args.session or None, file=saved["file"])
             print(f"handoff go: {saved['file']}")
+            if args.session:  # not the Lead: its move has its own warning flow
+                print(GO_NOTE)
         elif saved.get("asked"):
             print(f"handoff already asked: {saved['file']}")
         else:

@@ -73,6 +73,11 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
   --reason "<that reason>"`). A
   «Discuss:» session does the same. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo).
+  The same `--go` ends an owner-asked compact («скомпактся») of a background session. After its own `--go` the session (not the Lead: its move is in `dev-kit:project-lead`, "Restart the Lead")
+  tells the owner once «Кастомний компакт буде за 1-3 хв, коли я зупинюсь», then ends its turn with no more calls (no status
+  polls): the watcher moves only an idle session, and a pending move is never called a failure. Why: owner,
+  2026-12-09 (`plans/compact-wait-notice.md`): a «Discuss:» session kept polling after `--go`, the move waited
+  3 minutes, and it told the owner the compact failed.
 - A send to the Lead that fails, a SendMessage with any error (the known ones: `plugins/dev-kit/claude-facts.md`, "A send to a
   stopped session fails at the sender and is not queued") or `dev-kit-sessions mail send` saying the Lead is not live, usually means the Lead is being restarted (about 10 seconds). The Manager keeps the message,
   goes on with its work and retries by itself: it starts `sleep 60` as a background command (never a

@@ -49,3 +49,9 @@ local skill `continue-work-in-another-context` step 5 (outside the repo) gives a
 ## Spend line
 
 Subscription only; API 0 USD.
+
+## Outcome (2026-12-09)
+
+Done: `handoff ... --go` with `--session` prints GO_NOTE (Bug test added, 111+1 tests OK); manager rule after the MOVE
+bullet; local skill step 5 exception (not committed: `skills` is gitignored in the local `.claude` repo). Lead excluded
+from both (its own flow, reviewer finding). Step 4 not done. No plugin version bump.
