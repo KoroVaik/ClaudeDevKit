@@ -28,4 +28,13 @@ with release marks; lint passes.
 
 ## Spend line
 
-(keep per `dev-kit:manager`, «Stating the cost of work»)
+Spend: ~2% of the weekly limit, estimate; API: 0 USD
+
+## Progress
+
+- Copied the three uncommitted entries from the main checkout.
+- Build (owner approved in the entry): custom compact, undelivered message, rule-edit names place.
+- Asked the Lead (ПИТАННЯ 2026-12-09): off-flow remark check, misheard voice words, Lead push kinds, retro every talk (park).
+- Built: undelivered send -> messages.md "How it is sent" (+ manager retry back-link); rule-edit place -> edit-rules step 3 and global process-mistakes.md; custom compact -> global CLAUDE.md "No built-in compact" (base-rules.md is loaded by no session). dev-kit 0.1.213, rules-kit 0.1.22.
+- Retro every talk: parked (Lead's ВІДПОВІДЬ). Items 1-3 wait in the owner's queue; built later after his yes.
+- Untested: whether `mail send` prints offline/held for an unreachable receiver (reviewer doubt).
