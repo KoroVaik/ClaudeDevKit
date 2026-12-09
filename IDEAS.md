@@ -49,6 +49,24 @@ What: after the whole-conversation review of the owner's talks (plans/retro-talk
 Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «треба буде оформити розгляд проблем при спілкуванні між сесіями, при спілкуванні сесій з помічниками, тобто для всіх видів спілкування. Звісно, що найпріоритетніше це те, як сесії спілкуються зі мною. І також треба, як сесія лід ... створює інші сесії, де це надлишкове ... Поки що це додаємо в беклог». Today the sends batch of `rules-kit messages` already marks needless messages between sessions one by one.
 Cheapest test: one past Lead day scored by the agreed criteria; a redundant session start is found.
 
+## Tell the owner at once when a sent message is not delivered
+
+What: in plugins/dev-kit/messages.md, "How it is sent", add: "Read the result of every send: when it says the receiver is offline, held, queued or refused, the message has not been delivered. The sender tells the owner at once, in one line, that the receiver is unreachable and what it does about it (waits for the reconnect, resends, or asks the Lead). It gives no «works / ~N min» status for work that has not started. This holds for every kind, ВКАЗІВКА and ВІДПОВІДЬ included."
+Why: owner, 2026-12-08 («Discuss: Відгуки в застосунку»): a review session sent ВКАЗІВКА messages to an offline Manager (the tool said "offline, delivery queued"), showed «робить (~20 хв)», and the owner learned of it only by asking: «І це я тільки зараз дізнаюсь, тобто тобі взагалі пофігу». The owner approved the idea («Так»). No rule covers a send that succeeds into a queue; claude-facts.md covers only failed sends.
+Cheapest test: replay that session part with the new rule and check the reply names the offline session at once.
+
+## A rule-edit question names where the rule goes
+
+What: in C:/Users/korov/.claude/docs/process-mistakes.md, first bullet ("show each rule edit as one plain line on what will behave differently"), add: "The line also names, in plain words, where the rule will live (the project's rules, a plugin's rules, or the owner's global rules) and who applies it."
+Why: owner, 2026-12-08 (Zhratva, «Discuss: Відгуки в застосунку»): asked «А куди його додати? В яке правило?» after a rule-edit question, then «І ще коли просиш чи додати правило, то вказуй, куди воно буде додане, це правило.»; approved («Так»).
+Cheapest test: replay that question with the rule and check it names the file's place.
+
+## Lead honours project push kinds and status sections from the profile
+
+- What: `dev-kit:project-lead` lets a project's `.claude/dev-kit.md` `## project-lead` section add its own push kinds (an exception to "only critical items push") and its own status sections built from a project command, and reads that section on every status and every mailbox letter.
+- Why: Job, 2026-12-08 («Discuss: Розклад пише Lead», plans/scheduled-to-lead.md): scheduled job runs send «L: Job» a letter «ВАКАНСІЇ ...» per worthy job; the owner wants a push per job and a status section «Гідні вакансії» from `scripts/reviews.py worthy`. Project-lead SKILL.md "Phone push" says nothing else pushes, so the project rule may be ignored.
+- Cheapest test: send L: Job a mailbox letter «ВАКАНСІЇ test 2026-12-08» with one job line; the Lead pushes once and its next status shows «Гідні вакансії».
+
 ## Every session knows the custom compact and never asks for the built-in /compact
 
 - What: a line in `plugins/dev-kit/base-rules.md` (the base rules every session loads, so Manager, «Discuss:», «Interaction:» and helpers' callers too), or a short pointer there to `project-lead/SKILL.md`: «Claude Code's built-in `/compact` is not used; never suggest it or ask the owner to type it. When the context grows full, offer or run the custom compact («кастомний компакт»): `continue-work-in-another-context save`, then `/clear` and `load` of that handoff (a background session: the Watcher's move or the Lead's refresh).»
