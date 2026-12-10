@@ -170,5 +170,10 @@
     "kind": "routine",
     "date": "2026-12-10",
     "reason": "push texts drop the sender's own session name; the phone shows it as the title"
+  },
+  "0.1.66": {
+    "kind": "routine",
+    "date": "2026-12-11",
+    "reason": "the watcher asks a Lead over a third of its window to save its handoff, once per session"
   }
 }

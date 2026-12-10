@@ -252,6 +252,11 @@
 #   after $PhoneRetrySec s. Not taken: sent again after $WakeConfirmSec s, after $WakeMaxTries sends every
 #   $PhoneRetrySec s (a size push too); events are never dropped. A move ask, a mail message or the PC Service note that is
 #   not taken is dropped (WAKE-FAILED).
+# - FILL ask: the size check (Invoke-SizeCheck, Invoke-FillAsk) queues a lead event line (Add-WakeLine, kind fillself:
+#   held while the owner talks, retried like events, dropped from the queue when the lead moves) with `$FillLine` to a live lead (not a task session, not PC Service) whose context reached $FillLimit (0.33) of its window
+#   and that has no handoff marker (`handoff status` none), once per session id (wake-state.json FillAsked: session id ->
+#   epoch; ids no longer live are dropped, a move gives a new id). Logged FILL-ASKED <name> <id> <tokens>. The lead then
+#   saves a handoff (no --go) and the move below runs; so the move no longer depends on its own `fill --self`.
 # - A lead whose context is a third full saves a handoff file and a marker (`sessions.py handoff save --file <name.md>
 #   [--go]`, handoff.json next to its registry; the project-lead skill's "Restart the Lead"). A pass after its version check
 #   each round (Invoke-HandoffCheck; not with -Once, not while the hold file or a full start runs, not while NO-BANS
@@ -451,6 +456,11 @@ $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a 
 $MoveGrowTokens = 50000
 $MoveGoAnswerSec = 900  # a go within this long after a move ask of the watcher answers that ask (Test-WatcherAskedGo)
 $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
+# A lead whose context reaches this share of its window is told once per session id to save a handoff ($FillLine,
+# Invoke-SizeCheck), so its move no longer waits for the lead's own `dev-kit-sessions fill --self` (owner, 2026-11-23:
+# past a third a long session costs more than a fresh one). {0}: percent, {1}: window, {P}: as in $MoveLine.
+$FillLimit = 0.33
+$FillLine = 'FILL self: your context passed a third of its window ({0}% of {1}). Do "Restart the Lead" step 1 now with no OVER needed: continue-work-in-another-context save, then dev-kit-sessions{P} handoff save --file <its file name> (no --go); the watcher moves you when quiet or sends handoff requested.'
 $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive as messages from the server watcher, like this one, so do not arm it again.'
 
 if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
@@ -1437,7 +1447,7 @@ function Save-WakeState {
 # wake-state.json as one flat table for the live records: "<map>|<key>" -> the value as compact json (ServiceNote: "ServiceNote|PC Service").
 function Get-WakeFlat {
     $flat = @{ 'ServiceNote|PC Service' = (ConvertTo-Json -InputObject ([bool]$wakeState.ServiceNote) -Compress) }
-    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase', 'Schedule') {
+    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'Schedule') {
         foreach ($k in @($wakeState[$map].Keys)) { $flat["$map|$k"] = (ConvertTo-Json -InputObject $wakeState[$map][$k] -Compress) }
     }
     return $flat
@@ -1677,6 +1687,23 @@ function Invoke-WakeFallback($Item, [string]$Why, $Targets, $Handled) {
     Send-PhoneItem $Item $Targets $Handled
 }
 
+# The FILL ask of a live lead past $FillLimit of its window (Invoke-SizeCheck): task sessions and PC Service are not
+# asked; a lead with a handoff marker (saved or go) is already on its way and is not asked either, nor marked, so it is
+# asked if the marker goes and the same context stays. Once per session id (wake-state.json FillAsked).
+function Invoke-FillAsk($Targets, [string]$Name, [string]$SessionId, [int64]$Tokens, [int64]$Window) {
+    $s = $servers | Where-Object { $_.Lead -and $_.Session -ceq $Name -and $_.Path } | Select-Object -First 1
+    if (-not $s) { return }
+    $t = $Targets[$Name]
+    if (-not $t -or -not $t.Live -or -not (Test-WakeLead $Name $t.Agent.pid)) { return }
+    if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go) ') { return }
+    $line = $FillLine.Replace('{0}', [string][Math]::Floor(100 * $Tokens / $Window)).Replace('{1}', [string]$Window).Replace('{P}', $(if ($s.Path -notmatch '"') { " --project `"$($s.Path)`"" } else { '' }))
+    # A lead event line (kind fillself): held while the owner talks and retried like the other events, never dropped.
+    Add-WakeLine $Name 'lead' $line 'fillself' "$Name|fillself|$SessionId" $null
+    $wakeState.FillAsked[$SessionId] = Get-Now
+    Save-WakeState
+    Write-Log "FILL-ASKED $Name $SessionId $Tokens"
+}
+
 # One `sessions.py size` call for the live leads, task sessions and PC Service: the size push and the SIZE lines.
 function Invoke-SizeCheck($Targets) {
     $ids = [ordered]@{}
@@ -1693,6 +1720,8 @@ function Invoke-SizeCheck($Targets) {
     if ($logNow) { $script:lastSizeLog = Get-Now }
     $gone = @($wakeState.MoveBase.Keys | Where-Object { -not $ids.Contains($_) })  # no longer live (a move gives a new id)
     if ($gone.Count) { foreach ($old in $gone) { $wakeState.MoveBase.Remove($old) }; Save-WakeState }
+    $gone = @($wakeState.FillAsked.Keys | Where-Object { -not $ids.Contains($_) })
+    if ($gone.Count) { foreach ($old in $gone) { $wakeState.FillAsked.Remove($old) }; Save-WakeState }
     $due = @()  # (name, thousands of tokens) of the sessions that pass the share this round: one push for all
     foreach ($line in ($r.Out -split "`r?`n")) {
         $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
@@ -1713,6 +1742,9 @@ function Invoke-SizeCheck($Targets) {
             Save-WakeState
             Write-Log "PUSH-SIZE $name $sid $tokens"
             $due += , @($name, [Math]::Round($tokens / 1000))
+        }
+        if ($window -gt 0 -and $tokens -ge $FillLimit * $window -and -not $wakeState.FillAsked.ContainsKey($sid)) {
+            Invoke-FillAsk $Targets $name $sid $tokens $window
         }
     }
     if (-not $due.Count) { return }
@@ -2465,10 +2497,10 @@ function Get-HandoffWhy($s, $Entry, [string]$Kind, [double]$Age = 0) {
 # Drops the `<kind> requested` lines (kind handoff or restart) of a lead's pending messages, sent but not seen yet ones
 # too (the lead was moved: its fresh context must not get the request of the old one, so none is sent again), and
 # their marks; a message left with no line is dropped.
-function Remove-RequestLines([string]$Name, [string]$Kind) {
+function Remove-RequestLines([string]$Name, [string]$Kind, [string]$Prefix = "$Kind requested: ") {
     foreach ($item in @($wakePending)) {
         if ($item.Target -cne $Name -or $item.Kinds -cnotcontains $Kind) { continue }
-        $item.Lines = @($item.Lines | Where-Object { -not ([string]$_).StartsWith("$Kind requested: ", [StringComparison]::Ordinal) })
+        $item.Lines = @($item.Lines | Where-Object { -not ([string]$_).StartsWith($Prefix, [StringComparison]::Ordinal) })
         $item.Marks = @($item.Marks | Where-Object { $_.Kind -cne $Kind })
         $item.EventKeys = @($item.EventKeys | Where-Object { -not ([string]$_).StartsWith("$Name|$Kind|", [StringComparison]::Ordinal) })
         $item.Kinds = @($item.Kinds | Where-Object { $_ -cne $Kind })
@@ -2608,6 +2640,7 @@ function Invoke-HandoffCheck($s, $m) {
             Save-WakeState
             Remove-RequestLines $name 'handoff'
             Remove-RequestLines $name 'restart'  # a moved lead is on the installed versions: a clean restart request is moot
+            Remove-RequestLines $name 'fillself' 'FILL self: '  # the old context's FILL ask
             $handoffWaited.Remove($name)  # the tried mark stays: a marker left by a failed clear is not moved again
             $handoffAsked.Remove($name)
             $noBansTold.Remove($name)
@@ -3055,7 +3088,8 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # SizePushed: session id -> tokens; LastWake: target -> epoch; LimitNotified: "<week|five>|<reset epoch>" -> lead names told;
 # MoveAsked: lead name or task session registry id -> epoch of the transcript's last write when its move ask was queued;
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
-$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; Schedule = @{} }
+# FillAsked: lead session id -> epoch its $FillLine was queued (once per id)
+$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; Schedule = @{} }
 $scheduleLast = @{}       # project folder key -> epoch of its last `schedule due` call (Invoke-Schedule)
 $sessionTokens = @{}  # session id -> its context tokens at the last size check (Invoke-SizeCheck), for Test-MoveGrown
 $decisionMemo = @{}   # "<target>|<decision>" -> @{ Reason; At }: the last reason Write-Decision wrote for it
@@ -3074,7 +3108,7 @@ try {
         # PultNote and the LastWake key 'Pult': the state of a watcher from before the session was renamed PC Service,
         # read once and saved under the new names (old form, remove after 2026-12-19).
         $wakeState.ServiceNote = [bool]$saved.ServiceNote -or [bool]$saved.PultNote
-        foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase') {
+        foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked') {
             if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$(if ($q.Name -ceq 'Pult') { 'PC Service' } else { $q.Name })] = [double]$q.Value } }
         }
         if ($saved.Schedule) {

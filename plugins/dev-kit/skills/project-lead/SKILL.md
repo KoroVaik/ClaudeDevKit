@@ -1099,6 +1099,7 @@ Event lines:
 - `restart requested: <version>`: the handshake of "Restart for a plugin update"; with a trailing ` clean`, its
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
+- `FILL self: ...`: the Lead's own context passed the fill limit; step 1 of "Restart the Lead" at once.
 - `MOVE idle: ...` and `move failed: <name> | <file>`: "Move ask" below.
 - `retro due: <reason> - <detail>`: "Background sessions and add-on duties". PC Service marks a delivered `critical`, `report` or
   `question` line itself.
@@ -1144,7 +1145,7 @@ restart for that by itself: the Watcher decides when a release restarts the Lead
 when it needs the handshake of "Restart for a plugin update". No message to the owner about it. Why: on 2026-11-23 the Lead merged 0.1.106 and kept working from the old text, so five Manager sessions started without the new `--settings` flag.
 
 On an owner message or a Manager report run `dev-kit-sessions fill` and, for the Lead itself, `dev-kit-sessions fill --self`
-(an OVER line starts "Restart the Lead").
+(an OVER line starts "Restart the Lead"; the watcher's `FILL self: ...` line does the same, so a missed run costs nothing).
 
 The fill limit is 0.33 (a third of the context window; owner, 2026-11-23: less spend on long sessions). The script takes the window from the Manager's model as Claude Code runs it
 (`plugins/dev-kit/claude-facts.md`, "Context window by model"); `--window` overrides it. For each
@@ -1257,7 +1258,8 @@ itself to a fresh session». State lives in project files and the registry; the 
 (the context is emptied, the session and its phone link stay, so no push), then resumes it again with the
 handoff prompt of step 4; if any of that fails it starts a fresh Lead with the same prompt instead (one push).
 
-1. `dev-kit-sessions fill --self` prints OVER. At the nearest point where a stop breaks nothing (as in
+1. The watcher sends the line `FILL self: ...` once when the Lead's context passes the fill limit (the Lead's own
+   `dev-kit-sessions fill --self` printing OVER starts it too). At the nearest point where a stop breaks nothing (as in
    the handshake of "Restart for a plugin update": a merge and its clean-up finished, an edit committed,
    a subagent waited for), the Lead runs `continue-work-in-another-context save` (its extra items for «Дослівно»: the current window's
    questions exactly as shown, and a pointer that the full queue is PROGRESS.md "Open questions") and then `dev-kit-sessions

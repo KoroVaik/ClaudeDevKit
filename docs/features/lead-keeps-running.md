@@ -34,7 +34,7 @@ and costs the Lead and every task session a turn. Your own message typed during 
 2026-11-23: «не губиться, я перевіряв»).
 
 ### The Lead moves itself by a custom compact
-When the Lead's own context is a third full, the Lead saves its notes and the watcher moves it by a custom compact, the
+When the Lead's own context is a third full, the watcher tells it so (once per session) and the Lead saves its notes and the watcher moves it by a custom compact, the
 way a plugin update restarts it: no question to you and no phone push. When you and the Lead are quiet, it happens
 silently; when the Lead is in a talk with you, it writes «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (КАСТОМНИЙ КОМПАКТ)» at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at

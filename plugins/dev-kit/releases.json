@@ -553,5 +553,6 @@
   },
   "0.1.218": {"kind": "routine", "date": "2026-12-10", "reason": "base rules: top line names the first-lines exception"},
   "0.1.220": {"kind": "routine", "date": "2026-12-10", "clean": true, "reason": "push texts drop the sender's own session name; the phone shows it as the title"},
-  "0.1.221": {"kind": "routine", "date": "2026-12-10", "reason": "base push template: body without the sender's own name"}
+  "0.1.221": {"kind": "routine", "date": "2026-12-10", "reason": "base push template: body without the sender's own name"},
+  "0.1.222": {"kind": "routine", "date": "2026-12-11", "reason": "Restart the Lead: step 1 starts on the watcher's FILL self line too"}
 }
