@@ -1713,7 +1713,7 @@ def in_claude_folder(project):
 
 
 # Bug 2026-12-09: a session kept polling after --go, stayed busy, and called the pending move a failure.
-GO_NOTE = ("the move starts once this session is idle (watcher checks every minute, usually 1-3 min): "
+GO_NOTE = ("the move starts within about 30-40 s of go (the watcher stops this session if it is still busy): "
            "tell the owner once (кастомний компакт), then end your turn now with no more calls; a pending move is not a failure")
 
 

@@ -74,7 +74,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   --reason "<that reason>"`). A
   «Discuss:» session does the same. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo).
   The same `--go` ends an owner-asked compact («скомпактся») of a background session. After its own `--go` the session (not the Lead: its move is in `dev-kit:project-lead`, "Restart the Lead")
-  tells the owner once «Кастомний компакт буде за 1-3 хв, коли я зупинюсь», then ends its turn with no more calls (no status
+  tells the owner once «Кастомний компакт буде менш ніж за хвилину», then ends its turn with no more calls (no status
   polls): the watcher moves only an idle session, and a pending move is never called a failure. Why: owner,
   2026-12-09 (relayed by L: Job): a «Discuss:» session kept polling after `--go`, the move waited
   3 minutes, and it told the owner the compact failed.

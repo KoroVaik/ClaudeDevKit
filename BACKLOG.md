@@ -56,3 +56,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Rules organisation leftovers (code, not rule text): dev-kit scripts still call rules-kit, spend-kit and pc-kit by name (`sessions.py`, `records/`); add-on to add-on links (rules-kit <-> spend-kit, pc-kit -> web-kit/unity-kit); the web-kit entry of `migrations.md`; add-on pointers inside `claude-facts.md` entries.
   [plans/rules-org-talk.md](plans/rules-org-talk.md)
+- [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
+  the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
