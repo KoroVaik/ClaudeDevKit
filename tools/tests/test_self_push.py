@@ -73,7 +73,8 @@ class SelfPushTests(unittest.TestCase):
                                 sender=lambda name, text, folder: sent.append((name, text)) or True)
         self.assertEqual(result, "sent")
         self.assertEqual(len(sent), 1)
-        self.assertIn("Discuss: Меню: чекаю на тебе", sent[0][1])
+        self.assertIn("`чекаю на тебе`", sent[0][1])
+        self.assertNotIn("Меню: чекаю", sent[0][1])
         self.assertEqual(self.call("Stop"), "armed")
         self.assertTrue(self_push.load(self.folder, "abc-1")["pushed"])
 

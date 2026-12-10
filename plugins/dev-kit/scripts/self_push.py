@@ -152,7 +152,7 @@ def state(record, now, wait=WAIT_SEC):
 
 def wake_text(name):
     return (f"{MARKER} The owner has not written for 40 minutes. Call PushNotification once with the text "
-            f"`{name}: чекаю на тебе`, then end the turn.")
+            "`чекаю на тебе`, then end the turn.")
 
 
 def send(name, text, folder):

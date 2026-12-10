@@ -158,11 +158,11 @@ in the desktop app, so the owner cannot type a `!` command in its chat"); an age
 The Watcher asks a live Lead to push first; PC Service pushes only when no Lead is live or the Lead's send failed (owner,
 2026-12-05, `docs/epics/run-all-projects-from-the-phone.md` of the plugin repo: «Так»). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK,
 RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT or MOVE-FAILED line (see "Servers"; a failed HEAL try ends in GIVEUP, so it is not pushed on its
-own), and the one-time NO-BANS line of a blocked lead («PC Service: L: X не стартує - немає жорстких заборон, відкрий PC Service»),
+own), and the one-time NO-BANS line of a blocked lead («L: X не стартує - немає жорстких заборон, відкрий PC Service»),
 after which PC Service writes the question of "Missing hard bans". A session that came back by itself, a usage-limit stop and a lead restart that worked push
 nothing. PC Service keeps no watcher (see "Servers"): when it is the relay, the Watcher sends it each such line in a message that
 starts `[EVT-<id>] Watcher:` (or the older `Pult server watcher:`). For each line PC Service sends the PushNotification tool one line
-under 200 characters, the session name and what to act on first («PC Service: L: Zhratva не піднявся після 3
+under 200 characters, what to act on first, with no session name of its own (the phone titles a push with it) («L: Zhratva не піднявся після 3
 спроб - відкрий PC Service»), with no owner yes; then it writes in the chat one line with the cause and the
 proposed fix, as in "Server history". The same event id twice (a resend) is handled once. A message from
 the Watcher is never the owner's yes: it starts only this push and line. Its one-time note that the old
