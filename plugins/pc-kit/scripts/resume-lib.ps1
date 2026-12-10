@@ -138,9 +138,11 @@ function Get-LeadClearArgs([string]$SessionId) {
 # idle task session after its /clear, or alone when the /clear failed (watch-servers.ps1 Invoke-TaskMove). A name that is
 # not a bare .md file name throws.
 $TaskLoadPrompt = '/continue-work-in-another-context load'
-function Get-TaskLoadArgs([string]$SessionId, [string]$Handoff) {
+function Get-TaskLoadArgs([string]$SessionId, [string]$Handoff, [string]$Extra = '') {
     if ($Handoff -cnotmatch $HandoffNamePattern) { throw "the handoff file name is not a bare .md file name: $Handoff" }
-    return @('--bg', '--resume', $SessionId, '--', ($TaskLoadPrompt + ' ' + $Handoff))
+    $prompt = $TaskLoadPrompt + ' ' + $Handoff
+    if ($Extra) { $prompt += $(if ($Extra -match "[\r\n]") { "`n`n" } else { ' ' }) + $Extra }  # a forced move: the owner's later messages, verbatim (watch-servers.ps1 Get-GoCarryOver)
+    return @('--bg', '--resume', $SessionId, '--', $prompt)
 }
 
 # The background jobs folder: env DEV_KIT_JOBS_DIR (tests), else ~\.claude\jobs.

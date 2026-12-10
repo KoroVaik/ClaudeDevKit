@@ -300,6 +300,7 @@ RESTART = "restart.json"
 HANDOFF = "handoff.json"
 HANDOFF_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.md")  # a bare file name: the watcher puts it on a command line
 SESSION_ID = re.compile(r"[0-9A-Za-z-]+")  # a session id: part of a marker file name and of a command line
+SHORT_ID = re.compile(r"[0-9a-f]{8}")  # the short id `claude --bg` prints
 REFUSALS = "refusals.jsonl"  # the move refusals of the state folder (`handoff refuse`)
 RULES_KIT_TIMEOUT = 60  # seconds the report of a refusal to rules-kit may take
 REFUSAL_REPEAT_HOURS = 12  # a session refusing again within this is logged but not reported to the retro again
@@ -1728,6 +1729,15 @@ def cmd_handoff(args, path, records):
         return 1
     if args.handoff_action == "refuse":
         return cmd_refuse(args, path)
+    if args.session and SHORT_ID.fullmatch(args.session):
+        # Bug 2026-12-10: a short id was used as the marker name (handoff-f25655f8.json), a file the watcher never reads
+        # (it looks under the full id): the marker goes under the registry record's id.
+        record = resolve([r for r in load(path.with_name(REGISTRY)) if r.get("status") == "active"], args.session)
+        if record is None:
+            print(f"dev-kit-sessions: no single registered session starts with {args.session!r} "
+                  "(unknown or ambiguous): pass the full session id", file=sys.stderr)
+            return 1
+        args.session = str(record["id"])
     target = path.with_name(handoff_file_name(args.session))
     saved = read_handoff(path, args.session)
     if args.handoff_action == "save":

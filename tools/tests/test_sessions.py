@@ -1224,6 +1224,22 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual((0, "handoff cleared\n"), self.run_main("handoff", "clear", "--session", sid))
         self.assertFalse(self.session_marker(sid).exists())
 
+    # protects: Bug
+    def test_handoff_short_id_writes_the_marker_under_the_full_id_the_watcher_reads(self):
+        # 2026-12-10: `--session f25655f8` made handoff-f25655f8.json, which the watcher (full id) never saw.
+        full = "f25655f8-6c7c-4862-ad4e-bf4df517f616"
+        self.run_main("add", "--id", full, "--name", "M: x", "--worktree", "wt", "--task", "t")
+        self.run_main("add", "--id", "f25655f8-0000-4862-ad4e-bf4df517f617", "--name", "M: y", "--worktree", "wt", "--task", "t")
+        code, out = self.run_main("handoff", "save", "--session", "f25655f8", "--file", "m-1.md", "--go")
+        self.assertEqual(1, code, "two sessions start with it: ambiguous")
+        self.assertEqual(0, self.run_main("end", "--id", "f25655f8-0000-4862-ad4e-bf4df517f617")[0])
+        code, out = self.run_main("handoff", "save", "--session", "f25655f8", "--file", "m-1.md", "--go")
+        self.assertEqual(0, code, out)
+        self.assertTrue(self.session_marker(full).exists())
+        self.assertFalse(self.session_marker("f25655f8").exists())
+        self.assertRegex(self.run_main("handoff", "status", "--session", "f25655f8")[1], r"^go m-1\.md \d+\n$")
+        self.assertEqual(1, self.run_main("handoff", "status", "--session", "deadbeef")[0], "unknown short id")
+
     # protects: Rule
     def test_handoff_session_id_must_be_a_plain_id(self):
         # It becomes part of a file name: no path may come in through it.

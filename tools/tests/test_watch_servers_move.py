@@ -146,6 +146,56 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
         self.assertEqual(4, len(self.fake_calls()), log)
 
     # protects: Rule
+    def test_go_marker_of_a_busy_session_waits_until_it_is_30_s_old_then_forces_the_move(self):
+        # The owner's compact must not wait for an idle moment (each of his messages wakes the session): a young go waits
+        # like any marker, one past ReadyWarnSec is moved while the turn runs, with the owner's later messages in the load prompt.
+        self.sessions("handoff", "save", "--session", TASK_SID, "--file", FILE, "--go")
+        self.set_task("busy")
+        log = self.run_watch(2)
+        self.assertEqual([], self.fake_calls(), "a go younger than 30 s still waits")
+        self.assertEqual(1, len(self.lines(log, "HANDOFF-WAIT")), log)
+        self.assertEqual([], self.lines(log, "MOVE-FORCED"))
+        stamp = lambda secs: time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(time.time() + secs))  # noqa: E731
+        user = lambda secs, content, **kw: {"type": "user", "timestamp": stamp(secs), "message": {"role": "user", "content": content}, **kw}  # noqa: E731
+        reply = lambda secs, text: {"type": "assistant", "timestamp": stamp(secs), "message": {"role": "assistant", "content": [{"type": "text", "text": text}]}}  # noqa: E731
+        rows = [user(-3600, "before the go"), reply(-3500, "old reply"),
+                user(5, "Чому так довго?"), reply(6, "first answer"),
+                user(7, [{"type": "tool_result", "tool_use_id": "t", "content": "x"}]),
+                user(8, "<task-notification>injected</task-notification>"),
+                user(9, "inject", origin={"kind": "task-notification"}),
+                user(10, [{"type": "text", "text": "second message"}]), reply(11, "the cut reply")]
+        (self.tmp / f"{TASK_SID}.jsonl").write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in rows), encoding="utf-8")
+        log = self.run_watch(1, "-ReadyWarnSec", "0", "-HandoffClearWaitSec", "10")
+        calls = self.fake_calls()
+        self.assertEqual([["stop", SHORT], self.CLEAR, ["stop", SHORT]], calls[:3])
+        load = calls[3][-1]
+        # The fake `claude` is a .cmd wrapper, which cuts an argument at a line break: the text goes as one line.
+        self.assertTrue(load.startswith(f"/continue-work-in-another-context load {FILE} NOTE FROM THE WATCHER"), load)
+        self.assertNotIn("\n", load)
+        self.assertIn("--- owner message --- // Чому так довго?", load)
+        self.assertIn("--- owner message --- // second message", load)
+        self.assertIn("the cut reply", load)
+        for left_out in ("before the go", "old reply", "first answer", "injected", "inject\n", "tool_result"):
+            self.assertNotIn(left_out, load)
+        self.assertEqual(1, len(self.lines(log, "MOVE-FORCED")), log)
+        self.assertEqual(1, len(self.lines(log, "MOVE")), log)
+
+    # protects: Rule
+    def test_go_that_answers_a_move_ask_of_the_watcher_keeps_the_idle_wait_when_busy(self):
+        # The idle MOVE line makes the session run `handoff save --go` too: only a go the owner asked is forced.
+        (self.tmp / "pult").mkdir(exist_ok=True)
+        (self.tmp / "pult" / "wake-state.json").write_text(json.dumps({"MoveAsked": {TASK_SID: time.time() - 20}}), encoding="utf-8")
+        self.sessions("handoff", "save", "--session", TASK_SID, "--file", FILE, "--go")
+        self.set_task("busy")
+        log = self.run_watch(2, "-ReadyWarnSec", "0")
+        self.assertEqual([], self.fake_calls(), log)
+        self.assertEqual([], self.lines(log, "MOVE-FORCED"))
+        self.assertTrue(self.lines(log, "HANDOFF-WAIT")[0].endswith("(busy) [" + TASK_SID + "]"), log)
+        self.set_task("idle")
+        self.run_watch(1, "-HandoffClearWaitSec", "10")
+        self.assertEqual(4, len(self.fake_calls()), "idle: moved as before")
+
+    # protects: Rule
     def test_marker_under_the_id_the_list_shows_moves_a_session_registered_by_its_short_id(self):
         # The lead registers the short id `claude --bg` prints; the session runs `handoff save --session` with its own
         # full id: the watcher finds that marker, and the rekey turns the short id into the new full id.

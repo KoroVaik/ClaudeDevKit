@@ -145,5 +145,10 @@
     "date": "2026-12-08",
     "reason": "Rules organisation: global rules name no plugin, base rules and templates, add-on slots, install check",
     "clean": true
+  },
+  "0.1.61": {
+    "kind": "routine",
+    "date": "2026-12-10",
+    "reason": "an owner-asked compact (go) is moved 30 s after go even if the session is busy, the watcher polls every 5 s while one waits, and the new session gets the owner messages sent after go"
   }
 }

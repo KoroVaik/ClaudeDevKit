@@ -377,7 +377,7 @@ param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 
     [int]$WakeConfirmSec = 120, [int]$WakeCooldownSec = 120, [int]$WakeDownSec = 600, [int]$HandoffStopWaitSec = 60,
     [int]$ReadyWarnSec = 30, [int]$HandoffClearWaitSec = 120, [int]$HealWaitSec = 300, [int]$LeadRestartWaitSec = 600,
     [int]$HandoffMoveWaitSec = 600, [int]$LimitGraceSec = 180, [int]$LimitRetrySec = 900, [int]$CleanWaitSec = 600,
-    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60)
+    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60, [int]$GoPollSec = 5)
 
 # A run with its own state folder is a test: its live records go nowhere unless env RECORDS_DIR says (records-lib.ps1).
 $RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.ContainsKey('DevKitStateDir')
@@ -436,6 +436,7 @@ $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a 
 # check saw while the session was idle after its start or last move (wake-state.json MoveBase, by session id; a /clear
 # move gives a new id, so a new baseline). One move per growth, not per idle hour (docs/features/lead-keeps-running.md).
 $MoveGrowTokens = 50000
+$MoveGoAnswerSec = 900  # a go within this long after a move ask of the watcher answers that ask (Test-WatcherAskedGo)
 $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then dev-kit-sessions handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions handoff refuse{S} --reason "<that reason>".'
 $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive as messages from the server watcher, like this one, so do not arm it again.'
 
@@ -1944,6 +1945,18 @@ function Test-MoveGrown([string]$SessionId) {
     return [double]$sessionTokens[$SessionId] -ge [double]$wakeState.MoveBase[$SessionId] + $MoveGrowTokens
 }
 
+# True when the go marker that started at $GoAt answers a move ask of the watcher (the idle $MoveLine makes a session run
+# `handoff save --go` too): wake-state.json MoveAsked under one of $Keys holds an ask from at most $MoveGoAnswerSec s
+# before the go (or a minute after it). Such a go keeps the idle wait; only a go the owner asked is forced.
+function Test-WatcherAskedGo([string[]]$Keys, [double]$GoAt) {
+    foreach ($k in $Keys) {
+        if (-not $k) { continue }
+        $asked = [double]$wakeState.MoveAsked[$k]
+        if ($asked -gt 0 -and $asked -le $GoAt + 60 -and $GoAt - $asked -le $MoveGoAnswerSec) { return $true }
+    }
+    return $false
+}
+
 # The {S} part of $MoveLine: ` --project "<folder>"` when the folder is known, plus ` --session <id>` for a registry session.
 function Get-MoveArgs([string]$Project, [string]$SessionId) {
     $a = ''
@@ -2006,7 +2019,7 @@ function Get-TaskMarker($X) {
         }
         $r = Invoke-Sessions @('--project', $project, 'handoff', 'status', '--session', $id)
         if ($r.Code -eq 0 -and $r.Out -cmatch '^(saved|go) (\S+) (\d+)$') {
-            return @{ Id = $id; Kind = $Matches[1]; File = $Matches[2]; Age = [int]$Matches[3]; Project = $project }
+            return @{ Id = $id; Kind = $Matches[1]; File = $Matches[2]; Age = [int]$Matches[3]; Project = $project; GoAt = (Get-Now) - [int]$Matches[3] }
         }
     }
     return $null
@@ -2304,7 +2317,8 @@ function Invoke-WakePass {
 # $Kind now, '' when it can: 'busy' (not idle; also for go), 'just woken' (saved: a message was sent to it less than
 # $HandoffWakeQuietSec s ago, not handled yet), else (saved) what Get-LeadActivity finds, as for a silent release
 # restart: 'idle, <task> working', 'owner active', 'open question', 'no transcript', 'unknown'.
-function Get-HandoffWhy($s, $Entry, [string]$Kind) {
+function Get-HandoffWhy($s, $Entry, [string]$Kind, [double]$Age = 0) {
+    if ($Entry -and $Kind -eq 'go' -and $Age -ge $ReadyWarnSec -and -not (Test-WatcherAskedGo @([string]$s.Session) ((Get-Now) - $Age))) { return '' }  # an owner-asked move is not postponed by a running turn
     if (-not $Entry -or $Entry.status -ne 'idle') { return 'busy' }
     if ($Kind -eq 'go') { return '' }
     if ((Get-Age ([double]$wakeState.LastWake[[string]$s.Session])) -lt $HandoffWakeQuietSec) { return 'just woken' }  # keyed by the lead's name in the list, not the entry's (an old "P: X")
@@ -2395,7 +2409,7 @@ function Invoke-HandoffCheck($s, $m) {
     $key = "$name|$file"
     if ($handoffTried[$name] -ceq $key) { Write-Decision $name 'handoff' 'already_tried' $hsid -Extra @{ file = $file }; return }
     $sid = [string]$m.sessionId
-    $why = Get-HandoffWhy $s $m $kind
+    $why = Get-HandoffWhy $s $m $kind $age
     if ($why) {
         # Not quiet for another reason than a running turn or a message just sent: the lead is asked once, as for a
         # critical release (the `handoff` event of the wakes reaches it); it warns the owner and runs `handoff go`.
@@ -2422,11 +2436,12 @@ function Invoke-HandoffCheck($s, $m) {
     $script:agentsText = $keep
     $cur = $fresh | Where-Object { $_.kind -eq 'background' -and (Test-LeadEntryName ([string]$_.name) $name) -and $_.pid } | Select-Object -First 1
     # The same job by its short id (stable; the sessionId the list shows changes with each /clear move).
-    if (-not $cur -or [string]$cur.id -cne [string]$m.id -or (Get-HandoffWhy $s $cur $kind)) {
+    if (-not $cur -or [string]$cur.id -cne [string]$m.id -or (Get-HandoffWhy $s $cur $kind ([Math]::Max($age, $ReadyWarnSec)))) {
         Write-Decision $name 'handoff' 'changed_since_list' $sid -Extra @{ file = $file; still_live = [bool]$cur }
         return
     }
     $handoffTried[$name] = $key
+    if ($kind -eq 'go' -and $cur.status -ne 'idle') { Write-Log "MOVE-FORCED $name $file (busy, go $([int]$age) s old)$(Get-IdSuffix $sid)" }
     Write-Decision $name 'handoff' 'moving' $sid -Extra @{ file = $file; marker = $kind }
     $null = claude stop $cur.id 2>&1
     $stopped = Wait-HandoffStopped $name $sid
@@ -2492,17 +2507,66 @@ function Get-AgentsQuiet {
 # list does not show it idle: a turn, a helper or a background shell is running; also for go) or, for saved, 'just woken'
 # (a message was sent to it less than $HandoffWakeQuietSec s ago, not handled yet). Nobody is talking to a task session
 # at this hour, so there is no owner-active or open-question check and no 30-second warning, as for a lead.
-function Get-TaskMoveWhy($Entry, [string]$Kind, [string]$Name) {
+function Get-TaskMoveWhy($Entry, [string]$Kind, [string]$Name, [double]$GoAt = 0, [string[]]$AskKeys = @()) {
+    # A go marker (the owner asked for the compact) 30 s old (ReadyWarnSec) is moved whatever the session does: each owner
+    # message wakes it, so waiting for idle could postpone the move for ever. Invoke-TaskMove stops it first.
+    if ($Entry -and $Kind -eq 'go' -and $GoAt -gt 0 -and (Get-Age $GoAt) -ge $ReadyWarnSec -and -not (Test-WatcherAskedGo $AskKeys $GoAt)) { return '' }
     if (-not $Entry -or $Entry.status -ne 'idle') { return 'busy' }
     if ($Kind -ne 'go' -and (Get-Age ([double]$wakeState.LastWake[$Name])) -lt $HandoffWakeQuietSec) { return 'just woken' }
     return ''
 }
 
+# What the owner said after a forced move's go marker ($GoAt: its epoch time) in the old transcript ($SessionId), as the
+# text the new session's first prompt carries: every owner message after $GoAt verbatim (a `user` entry that is not a tool
+# result, not meta or sidechain, not an injected `<...>` block, and not marked as something else than human) and the last
+# assistant text after $GoAt (the reply the stop may have cut). '' when there is neither. Reads the last 8 MB of the file.
+function Get-GoCarryOver([string]$SessionId, [double]$GoAt) {
+    $tr = Find-Transcript $SessionId
+    if (-not $tr) { return '' }
+    $owner = New-Object System.Collections.Generic.List[string]
+    $lastReply = ''
+    $fs = $null
+    try {
+        $fs = [IO.File]::Open($tr.FullName, 'Open', 'Read', 'ReadWrite')
+        $from = [Math]::Max(0, $fs.Length - 8MB)
+        [void]$fs.Seek($from, 'Begin')
+        $rd = New-Object IO.StreamReader($fs, (New-Object Text.UTF8Encoding($false)))
+        if ($from -gt 0) { [void]$rd.ReadLine() }  # a cut first line
+        while ($null -ne ($line = $rd.ReadLine())) {
+            if ($line -cnotmatch '"type"\s*:\s*"(user|assistant)"' -or $line -cnotmatch '"timestamp"\s*:\s*"([^"]+)"') { continue }
+            $at = [DateTimeOffset]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture).ToUnixTimeMilliseconds() / 1000.0
+            if ($at -lt $GoAt) { continue }
+            try { $e = $line | ConvertFrom-Json } catch { continue }
+            if ($e.isSidechain -or $e.isMeta -or -not $e.message) { continue }
+            $content = $e.message.content
+            if ($e.type -eq 'user') {
+                if ($e.origin -and $e.origin.kind -and $e.origin.kind -ne 'human') { continue }
+                $text = if ($content -is [string]) { $content }
+                    elseif ($content -and -not @($content | Where-Object { $_.type -ne 'text' })) { (@($content | ForEach-Object { $_.text }) -join "`n") }
+                    else { '' }
+                if ($text.Trim() -and $text.TrimStart()[0] -ne '<') { $owner.Add($text) }
+            } elseif ($e.type -eq 'assistant') {
+                $texts = @($content | Where-Object { $_.type -eq 'text' -and ([string]$_.text).Trim() } | ForEach-Object { [string]$_.text })
+                if ($texts.Count) { $lastReply = $texts[-1] }
+            }
+        }
+    } catch { Write-Log "WARN cannot read the transcript of $SessionId for the carry-over: $_"; return '' }
+    finally { if ($fs) { $fs.Dispose() } }
+    if (-not $owner.Count -and -not $lastReply) { return '' }
+    $out = @('NOTE FROM THE WATCHER: this move was forced while the old session was still working, so the handoff file may miss what follows. It is given verbatim.')
+    if ($owner.Count) {
+        $out += '=== OWNER MESSAGES SENT AFTER THE COMPACT WAS ASKED (the old session may not have answered them; answer them now) ==='
+        $out += ($owner | ForEach-Object { "--- owner message ---`n$_" })
+    }
+    if ($lastReply) { $out += "=== LAST REPLY OF THE OLD SESSION AFTER THAT (may be cut off by the stop) ===`n$lastReply" }
+    return ($out -join "`n")
+}
+
 # One `claude --bg --resume` of a task session, bounded by $TaskResumeWaitSec: '' when it woke the session, else why not
 # (a timeout, an exit code, or a copy it started instead, which is stopped and removed: plugins/dev-kit/claude-facts.md,
 # "A just-stopped session keeps its processes for about 1 s").
-function Invoke-TaskResume([string]$Name, [string[]]$ResumeArgs) {
-    $res = Invoke-Bounded $ClaudeExe $ResumeArgs $TaskResumeWaitSec
+function Invoke-TaskResume([string]$Name, [string[]]$ResumeArgs, [string]$Exe = $ClaudeExe) {
+    $res = Invoke-Bounded $Exe $ResumeArgs $TaskResumeWaitSec
     $copy = Get-ResumeCopyId $res.Out
     if ($copy) {
         $null = claude stop $copy 2>&1
@@ -2517,6 +2581,17 @@ function Invoke-TaskResume([string]$Name, [string[]]$ResumeArgs) {
         return "exit $($res.Code) ($first)"
     }
     return ''
+}
+
+# The program and the carry-over text for the load resume of a forced move. `claude.cmd` (the npm wrapper) passes %* on
+# and cuts an argument at its first line break, so the real claude.exe of the package (next to the wrapper) is run when
+# it exists and the text goes in as it is; with no such file (or another wrapper) the text is made one line (line breaks
+# become " // ", double quotes single, "%" "pct") and goes through the wrapper.
+function Get-LoadResumeTarget([string]$Extra) {
+    if (-not $Extra -or $ClaudeExe -notmatch '\.(cmd|bat)$') { return @{ Exe = $ClaudeExe; Extra = $Extra } }
+    $native = Join-Path (Split-Path -Parent $ClaudeExe) 'node_modules\@anthropic-ai\claude-code\bin\claude.exe'
+    if (Test-Path -LiteralPath $native) { return @{ Exe = $native; Extra = $Extra } }
+    return @{ Exe = $ClaudeExe; Extra = (($Extra -replace '\s*\r?\n\s*', ' // ') -replace '"', "'" -replace '%', 'pct') }
 }
 
 # Stops the task session of the job with this short id and waits until it is gone. $true when stopped.
@@ -2569,11 +2644,13 @@ function Invoke-TaskMove($X, $Mk) {
     # Right before the stop: look again (a message may have woken the session since the round's list was read).
     $fresh = Get-AgentsQuiet
     $cur = $fresh | Where-Object { $_.kind -eq 'background' -and [string]$_.id -ceq [string]$X.Entry.id -and $_.pid } | Select-Object -First 1
-    if (-not $cur -or (Get-TaskMoveWhy $cur $Mk.Kind $name)) {
+    if (-not $cur -or (Get-TaskMoveWhy $cur $Mk.Kind $name $Mk.GoAt @($X.Id, [string]$X.Entry.sessionId))) {
         Write-Decision $name 'task_move' 'changed_since_list' $oldSid -Extra @{ file = $file; registry_id = $X.Id; still_live = [bool]$cur }
         return
     }
     $taskMoveTried[$X.Id] = "$($X.Id)|$file"
+    $forced = ($Mk.Kind -eq 'go' -and $cur.status -ne 'idle')
+    if ($forced) { Write-Log "MOVE-FORCED $name $file (busy, go $([int](Get-Age $Mk.GoAt)) s old)$(Get-IdSuffix $oldSid)" }
     Write-Decision $name 'task_move' 'moving' $oldSid -Extra @{ file = $file; registry_id = $X.Id; marker = $Mk.Kind }
     $short = [string]$cur.id
     $jobId = Get-JobResumeId $oldSid
@@ -2581,6 +2658,8 @@ function Invoke-TaskMove($X, $Mk) {
     if (-not (Stop-TaskSession $name $oldSid $short $known)) {
         Write-MoveFailed $X $file 'still running after the stop'
     } else {
+        # Read before the /clear: it points the job at a new transcript file.
+        $carry = if ($forced) { Get-GoCarryOver $oldSid $Mk.GoAt } else { '' }
         $why = Invoke-TaskClear $name $jobId $known $short
         $stopped = $true
         if ($why) {
@@ -2590,7 +2669,8 @@ function Invoke-TaskMove($X, $Mk) {
         if (-not $stopped) {
             Write-MoveFailed $X $file 'still running after the stop that follows the failed /clear'
         } else {
-            $why = Invoke-TaskResume $name (Get-TaskLoadArgs $jobId $file)
+            $target = Get-LoadResumeTarget $carry
+            $why = Invoke-TaskResume $name (Get-TaskLoadArgs $jobId $file $target.Extra) $target.Exe
             $back = $null
             if (-not $why) {
                 $until = (Get-Date).AddSeconds($TaskComeBackWaitSec)
@@ -2645,7 +2725,7 @@ function Invoke-TaskMoveCheck {
         if ($mk.File -cnotmatch $HandoffNamePattern) { Write-Decision $x.Name 'task_move' 'bad_file_name' $xsid -Extra @{ file = $mk.File; registry_id = $x.Id }; continue }  # goes on a command line: only a bare .md name
         $key = "$($x.Id)|$($mk.File)"
         if ($taskMoveTried[$x.Id] -ceq $key) { Write-Decision $x.Name 'task_move' 'already_tried' $xsid -Extra @{ file = $mk.File; registry_id = $x.Id }; continue }
-        $why = Get-TaskMoveWhy $x.Entry $mk.Kind $x.Name
+        $why = Get-TaskMoveWhy $x.Entry $mk.Kind $x.Name $mk.GoAt @($x.Id, $xsid)
         if ($why) {
             if ($taskMoveWaited[$x.Id] -cne $key) { $taskMoveWaited[$x.Id] = $key; Write-Log "HANDOFF-WAIT $($x.Name) $($mk.File) ($why)$(Get-IdSuffix $xsid)" }
             Write-Decision $x.Name 'task_move' ('wait_' + ($why -replace '[^A-Za-z]+', '_').Trim('_').ToLowerInvariant()) $xsid -Extra @{ file = $mk.File; registry_id = $x.Id; marker = $mk.Kind }
@@ -2653,6 +2733,31 @@ function Invoke-TaskMoveCheck {
         }
         Invoke-TaskMove $x $mk
     }
+}
+
+# True when a go marker (the owner asked for a compact: `"go": true` in a handoff*.json of a registry folder) was written
+# in the last 10 minutes; an older one is a leftover (its session is gone or tried) and does not speed the watcher up.
+function Test-GoMarkerPending {
+    if (-not $DevKitStateDir -or -not (Test-Path -LiteralPath $DevKitStateDir)) { return $false }
+    $recent = (Get-Date).AddMinutes(-10)
+    foreach ($dir in Get-ChildItem -LiteralPath $DevKitStateDir -Directory -ErrorAction SilentlyContinue) {
+        foreach ($f in Get-ChildItem -LiteralPath $dir.FullName -Filter 'handoff*.json' -File -ErrorAction SilentlyContinue) {
+            if ($f.LastWriteTime -lt $recent) { continue }
+            try { if ((Get-Content -Raw -LiteralPath $f.FullName) -match '"go"\s*:\s*true') { return $true } } catch { }
+        }
+    }
+    return $false
+}
+
+# The wait between two rounds: $IntervalSec s, but $GoPollSec s while a go marker exists, and cut short when one appears
+# (checked every $GoPollSec s), so an owner-asked compact is seen within seconds, not up to a minute later.
+function Wait-NextRound {
+    $until = (Get-Date).AddSeconds($IntervalSec)
+    do {
+        $step = [Math]::Min($GoPollSec, [Math]::Max(0, ($until - (Get-Date)).TotalSeconds))
+        if ($step -gt 0) { Start-Sleep -Milliseconds ([int]($step * 1000)) }
+        if (Test-GoMarkerPending) { return }
+    } while ((Get-Date) -lt $until)
 }
 
 # SHA-256 (hex) over the files of $CodeFiles, or $null when one cannot be read (mid-merge, locked).
@@ -3016,5 +3121,5 @@ while ($true) {
     }
     $lastCheck = Get-Date
     if ($Once -or ($Rounds -gt 0 -and $round -ge $Rounds)) { break }
-    Start-Sleep -Seconds $IntervalSec
+    Wait-NextRound
 }
