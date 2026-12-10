@@ -122,8 +122,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   finished retro) gets only a status line in the template or no text, never plain sentences in place of
   the blocks («Nothing new needs you», «Your limit is N%»). The usual end-of-turn pressure to write
   something is not the host reminder that allows the forced-output state.
-- Exceptions: the one line after the Lead starts a «Discuss:» or «Interaction:» session (see "Start a «Discuss:»
-  session", "Start an «Interaction:» session"), the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output") and the spend table ("Spend
+- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output") and the spend table ("Spend
   statistics"). They carry no window and change none: a bare «так» after them still answers the window
   shown last.
 
@@ -703,11 +702,13 @@ setup, registration) with these differences:
   that done report, as in "Acceptance and merge", but never a screen's branch whose feature file lacks
   the «Approved design» section: the Lead sends it back (a `ВКАЗІВКА`). Then the Lead starts a Manager from that feature file (see "Build a designed screen"); after a review
   session of a built screen, step 4 there instead.
-- After the launch the Lead writes exactly one line and nothing else: `Відкрий сесію «Discuss:
-  <feature>» - там обговориш усе по задачі.`, with the exact name from the launch. No question, no
-  button, no status, no recommendation: a named exception to the owner's global rule to end every reply with a
-  next-step question. When the owner
-  answers «так» or similar, the Lead writes nothing more about opening it.
+- After the launch the Lead writes the line `Відкрий сесію «Discuss:
+  <feature>» - там обговориш усе по задачі.`, with the exact name from the launch. When a question is open,
+  the «Питання:» block of the window ("The question window") follows in the same message, so the owner's
+  answer is at once followed by the next queued question; with none open, the line stands alone. No push, no
+  status. Why: owner, 2026-12-10: «Чому ти відразу мені не написав це питання після створення сесії?» - after
+  his «+» to a live-check proposal only the launch line came and the next queued question waited. When the owner
+  answers «так» or similar to the launch line, the Lead writes nothing more about opening it.
 
 Short plan: the discussion session's last message before the done report, in the owner's chat. It is
 shown when the owner says in his own words that the talk is done, or in place of asking him whether it
@@ -888,8 +889,9 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   answers nothing; it notes it in PROGRESS.md only when it changes a status.
 - The self-push text is `<session name>: чекаю на тебе`, never starting «Тест», so it is not taken for a test push;
   while a push-test step waits on the owner, the session sets no self-push timer.
-- After the launch the Lead writes exactly one line: `Відкрий сесію «Interaction: <що робимо>» - там пройдемо <що>.`,
-  with no question and no push.
+- After the launch the Lead writes the line `Відкрий сесію «Interaction: <що робимо>» - там пройдемо <що>.`;
+  when a question is open, the «Питання:» block of the window follows in the same message (as in "Start a
+  «Discuss:» session"); with none open, the line stands alone. No push.
 - «Закриваємо?» alone, with no «Рекомендую» line, is a named exception to the owner's global question form, like the
   «Discuss:» closing question. No short plan: it builds nothing.
 - On its `ГОТОВО` the Lead passes nothing on (the Manager already has the result) and closes it as in "Acceptance and
