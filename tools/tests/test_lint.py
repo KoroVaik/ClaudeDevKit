@@ -186,6 +186,20 @@ class MarketplaceTests(LintTestCase):
         write(self.root / "plugins" / "stray" / "slots.md", "text")
         self.assertErrorContains(self.run_lint(), "plugins/stray: folder is not referenced")
 
+    # protects: Bug - an untracked stub at an old plugin path (kept for sessions started before a merge) broke
+    # commits in the main checkout; a tracked folder missing from the marketplace must still fail.
+    def test_untracked_stub_folder_is_skipped_in_git_checkout(self):
+        write(self.root / "plugins" / "stray" / "slots.md", "text")
+        write(self.root / "plugins" / "stub" / "hooks" / "owner-scripts.py", "pass\n")
+        git = ["git", "-C", str(self.root)]
+        subprocess.run(git + ["init", "-q"], check=True)
+        subprocess.run(git + ["add", ".claude-plugin", "plugins/dev-kit", "plugins/web-kit", "plugins/stray"],
+                       check=True)
+        findings = self.run_lint()
+        errors = self.messages(findings, "error")
+        self.assertFalse(any("plugins/stub" in error for error in errors), errors)
+        self.assertErrorContains(findings, "plugins/stray: folder is not referenced")
+
 
 class SkillTests(LintTestCase):
     def test_description_without_use_when_fails(self):

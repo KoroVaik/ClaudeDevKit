@@ -3,6 +3,7 @@ profiles (including the `## documentation` settings table)."""
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -179,8 +180,23 @@ def headings(text):
     return [m.group(1) for m in re.finditer(r"^##\s+(.*?)\s*$", strip_fences(text), re.MULTILINE)]
 
 
+def tracked_plugin_names(root):
+    """Names of the plugins/ folders that hold a file git tracks, or None when root is not a git checkout. An untracked
+    folder (a stub kept at an old plugin path for sessions started before a merge) is no plugin of the marketplace."""
+    try:
+        result = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", "plugins"], capture_output=True,
+                                timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    return {Path(name).parts[1] for name in result.stdout.decode("utf-8", "replace").split("\0")
+            if len(Path(name).parts) > 2}
+
+
 def plugin_dirs(root):
-    return sorted(p for p in (root / "plugins").glob("*") if p.is_dir())
+    tracked = tracked_plugin_names(root)
+    return sorted(p for p in (root / "plugins").glob("*") if p.is_dir() and (tracked is None or p.name in tracked))
 
 
 def skill_names(root, plugin):

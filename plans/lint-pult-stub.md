@@ -1,6 +1,6 @@
 # Defect: the untracked plugins/pult stub breaks commits in the main checkout
 
-Status: started 2026-12-10 by the Lead.
+Status: done 2026-12-10.
 
 ## What happens
 
@@ -19,4 +19,13 @@ whether the stub can go now (no session started before 2026-12-05 that loads pul
 
 ## Spend line
 
-(keep per `dev-kit:manager`, «Stating the cost of work»)
+Subscription only; API 0 USD.
+
+## Result
+
+- `tools/lint.py` `plugin_dirs`: in a git checkout, a `plugins/` folder with no tracked file is skipped (all lint checks
+  that walk plugin folders). Outside git (test fixtures) every folder counts, as before. No plugin changed, no bump.
+- Test (Bug): `test_untracked_stub_folder_is_skipped_in_git_checkout` - untracked stub skipped, tracked stray still
+  fails. `test_lint` 135 OK. Lint run on the main checkout with the new code: 0 errors, no pult finding.
+- Stub can go? No: `claude agents --json` (2026-12-10) still lists «Retro: korov», started 2026-11-29 (before the
+  2026-12-05 merge). Remove the stub once that session is gone.
