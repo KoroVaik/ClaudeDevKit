@@ -68,3 +68,10 @@ Cheapest test: rerun `web-kit:designer` on the pair [1-phone-list.png](ideas-evi
 Evidence (board on the left, built screen on the right):
 - [1-phone-list.png](ideas-evidence/designer-scale-spacing/1-phone-list.png): phone, the heading floats with a big gap above its first row; the board draws it tight.
 - [6-desktop-admin.png](ideas-evidence/designer-scale-spacing/6-desktop-admin.png): computer, the built screen is drawn at a much larger scale than the board.
+
+## Evidence an entry cites is copied into the repo, never linked from a temp folder
+
+What: in `plugins/dev-kit/skills/documentation/SKILL.md`, add an "Evidence" bullet next to the Defect / Idea bullets (about line 125): "Evidence: an entry (idea, defect, backlog item, finding) that cites a file (screenshot, log, output) copies it first into the target repo and links that copy. It never links a temp, job, scratchpad or run folder that will be deleted." Open points for the lead: where the copies live (this repo used `ideas-evidence/<topic>/` for the first case), and whether a project's run folders count as durable (the Findings bullet, about line 134, allows "run folder").
+Why: owner, 2026-12-11 («Так» to the idea). Case: a Zhratva session filed the entry "Designer misses differences in scale and spacing..." citing a screenshot only by a path under `C:/Users/korov/.claude/jobs/<id>/tmp/`, which is deleted with the session; the owner had to ask for the evidence and said he expected the agent to see that this recurs in other sessions. A read-only check found no current rule on durable evidence (documentation SKILL.md lines 36 and 108-131; manager SKILL.md 324-332; the `other-repo-editor` agent).
+Cheapest test: give a session a brief to file a defect with a screenshot sitting in its job tmp folder, and see whether the entry links a repo copy.
+Status: approved by the owner (idea, 2026-12-11).
