@@ -9,8 +9,10 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Session mailbox](docs/features/session-mailbox.md)
 - [x] Defect: the watcher's wake of L: ClaudeDevKit failed 27 times («No agent named 'ClaudeDevKit' is reachable», servers.log 2026-12-09), so letters waited 14-44 min; suspected the one-shot sender drops the «L: » prefix (`watch-servers.ps1:227`), not checked.
   [Session mailbox](docs/features/session-mailbox.md)
-- [ ] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move by a custom compact without
+- [x] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move by a custom compact without
   losing the phone link; until then PC Service is not moved (Lead, 2026-11-27). [Catch wasted work](docs/features/catch-wasted-work.md)
+  Result 2026-12-11: `/clear` then the handoff load line, typed in a Remote Control server session from the phone, keep the same phone entry and clear the context; the watcher's `--bg --resume` move cannot do it (plans/pc-service-compact.md).
+- [ ] PC Service's idle move: the watcher has no way to type `/clear` into the server session; find one (or ask PC Service to have the owner type the two lines) before PC Service gets the idle move. [Catch wasted work](docs/features/catch-wasted-work.md)
 - [x] Check that the idle move's handoff turn ends before the cache expires at 60 minutes: all 6 real idle moves in servers.log ended 52-57 min after the last turn (plans/idle-move-timing.md).
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] A script language writing the file (`python -c "open(...)"`) is not refused, and such a file is not recorded.
