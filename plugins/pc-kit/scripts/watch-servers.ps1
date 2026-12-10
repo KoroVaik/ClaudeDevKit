@@ -189,6 +189,17 @@
 #     lead is skipped (the lead reads its flag file at start). The message of a critical, report or question line carries a
 #     mark: after the lead took it (the usual delivery check, or the phone fallback) `retro.py due --project <root> --mark
 #     <reason>` stamps it as announced. Logged: RETRO-DUE <lead> <reason> (<folder>). A failing call is logged once as a WARN.
+#   - Scheduled wakes (docs/features/scheduled-wakes.md; Invoke-Schedule): for every project folder of the list with a
+#     `## schedule` section in its .claude/dev-kit.md (the lead need not be live), every $ScheduleSec s (60) one
+#     `sessions.py --project <Path> schedule due --state <file>` call. A `wake` line: the named session is live and idle ->
+#     one Send-Wake with the wake text (SCHEDULE-WAKE); busy -> kept and sent when it is idle, the slot is never dropped
+#     (only the newest slot is ever due, so a wake missed while the PC was off is caught up once); not live -> once per slot
+#     the lead line `schedule: <session> не запущена (<slot>)`. A `check` line (the check delay after the wake passed):
+#     `sessions.py schedule word` looks for the code word in the assistant text of the session transcript written after
+#     the wake (no model call); missing -> the lead line `schedule missed: <session> <date> - немає слова <word>`
+#     (SCHEDULE-MISSED). Lead lines (kind schedule) are kept in wake-state.json Schedule ("<project folder>|<session>|
+#     <slot>": Woke, Checked, Told, Out, Created) and queued only while the lead of that project is live; records older
+#     than 3 days are dropped. A failing call is logged once as a WARN.
 #   - Mailbox delivery (docs/features/session-mailbox.md; docs/tech/project-lead.md, "Mailbox"): for each lead checked above
 #     (same version gate, same session list file) one `sessions.py --project <Path> mail due` call. Each JSON line
 #     {to, to_id, ids, text} becomes one message (cause mail, kind mail) for the live lead or live registry session
@@ -367,12 +378,12 @@
 # scripts\limit_notices.py, which the limit notices run.
 # -RulesKitDir: the rules-kit plugin folder (default: ..\..\rules-kit); it holds scripts\retro.py (`rules-kit`), which the
 # retro due check runs. -RetroDueSec: the time between those checks (default 900); -RetroDueWaitSec: the longest one may take
-# (default 120; both for tests).
+# (default 120; both for tests). -ScheduleSec: the time between the scheduled-wake calls per project (default 60; for tests).
 # Keep this file saved as UTF-8 with BOM (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 misreads
 # Cyrillic in a script saved without a BOM").
 param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 3,
     [string]$ConfigFile, [string]$StateDir, [string]$DevKitStateDir, [string]$DaemonLog, [string]$DevKitDir,
-    [string]$SpendKitDir, [string]$RulesKitDir, [int]$RetroDueSec = 900, [int]$RetroDueWaitSec = 120,
+    [string]$SpendKitDir, [string]$RulesKitDir, [int]$RetroDueSec = 900, [int]$RetroDueWaitSec = 120, [int]$ScheduleSec = 60,
     [string]$RestartExe = 'powershell.exe', [string]$WakeExe, [string]$SessionsPy,
     [int]$WakeConfirmSec = 120, [int]$WakeCooldownSec = 120, [int]$WakeDownSec = 600, [int]$HandoffStopWaitSec = 60,
     [int]$ReadyWarnSec = 30, [int]$HandoffClearWaitSec = 120, [int]$HealWaitSec = 300, [int]$LeadRestartWaitSec = 600,
@@ -1424,7 +1435,7 @@ function Save-WakeState {
 # wake-state.json as one flat table for the live records: "<map>|<key>" -> the value as compact json (ServiceNote: "ServiceNote|PC Service").
 function Get-WakeFlat {
     $flat = @{ 'ServiceNote|PC Service' = (ConvertTo-Json -InputObject ([bool]$wakeState.ServiceNote) -Compress) }
-    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase') {
+    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase', 'Schedule') {
         foreach ($k in @($wakeState[$map].Keys)) { $flat["$map|$k"] = (ConvertTo-Json -InputObject $wakeState[$map][$k] -Compress) }
     }
     return $flat
@@ -1889,6 +1900,120 @@ function Invoke-RetroDue($Targets) {
     if ($changed) { Save-WakeState }
 }
 
+# The live background entry named $Name in the round's session list (with a pid), else $null.
+function Find-LiveEntry([string]$Name) {
+    return @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $Name -and $_.pid }) | Select-Object -First 1
+}
+
+# The session id whose transcript holds the answers of the scheduled session $Name: the live one, else the newest listed.
+function Get-ScheduleSessionId([string]$Name) {
+    $live = Find-LiveEntry $Name
+    if ($live) { return [string]$live.sessionId }
+    $e = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $Name -and $_.sessionId }) |
+        Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1
+    return $(if ($e) { [string]$e.sessionId } else { '' })
+}
+
+# A slot record of wake-state.json Schedule: Woke (epoch of the wake, 0 = not sent), Checked (epoch of the code-word
+# check, 0 = not done), Told (the `not running` line was made), Out (lead lines made and not queued yet), Created.
+function Get-ScheduleRecord([string]$Key) {
+    if (-not $wakeState.Schedule.ContainsKey($Key)) {
+        $wakeState.Schedule[$Key] = @{ Woke = 0.0; Checked = 0.0; Told = $false; Out = @(); Created = Get-Now }
+    }
+    return $wakeState.Schedule[$Key]
+}
+
+# The scheduled wakes (see the header, docs/features/scheduled-wakes.md). For every project folder of the list with a
+# `## schedule` section in .claude/dev-kit.md, at most every $ScheduleSec s one `sessions.py --project <Path> schedule due
+# --state <file>` call (the state: this map's records of the project). `wake` line: the named session is live and idle ->
+# Send-Wake with the wake text, record Woke; live but busy -> kept, sent in a later round as soon as it is idle (the slot is
+# never dropped; only the newest slot is ever due); not live -> once per slot the lead line `schedule: <session> не
+# запущена (<slot>)`, the wake still goes when the session is up. `check` line: `schedule word` reads the session
+# transcript (no model call); the word missing -> the lead line `schedule missed: <session> <date> - немає слова <word>`.
+# Lead lines are kept in the record (Out) and queued with Add-WakeLine (kind schedule, key per line) only while the
+# lead of that project is live (Get-NoticeLeads), every round, so a lead that is down gets them when it is back. Records
+# older than 3 days are dropped.
+function Invoke-Schedule($Targets) {
+    $leadsLive = @(Get-NoticeLeads $Targets)
+    $done = @{}
+    $changed = $false
+    foreach ($s in $servers) {
+        if (-not $s.Path -or -not (Test-Path -LiteralPath $s.Path)) { continue }
+        $pk = Get-FolderKey $s.Path
+        if (-not $pk -or $done.ContainsKey($pk)) { continue }
+        $done[$pk] = $true
+        $lead = @($servers | Where-Object { $_.Lead -and (Get-FolderKey $_.Path) -ceq $pk } | ForEach-Object { [string]$_.Session }) | Select-Object -First 1
+        # Held lead lines first: no script call, every round.
+        foreach ($key in @($wakeState.Schedule.Keys | Where-Object { $_.StartsWith("$pk|", [StringComparison]::Ordinal) })) {
+            $rec = $wakeState.Schedule[$key]
+            if (-not $lead -or $leadsLive -cnotcontains $lead -or -not @($rec.Out).Count) { continue }
+            foreach ($line in @($rec.Out)) { Add-WakeLine $lead 'lead' $line 'schedule' "schedule|$key|$line" $null }
+            $rec.Out = @(); $changed = $true
+        }
+        if ((Get-Age ([double]$scheduleLast[$pk])) -lt $ScheduleSec) { continue }
+        $profileFile = Join-Path $s.Path '.claude\dev-kit.md'
+        if (-not (Test-Path -LiteralPath $profileFile) -or -not (Select-String -LiteralPath $profileFile -Pattern '^##\s+schedule\s*$' -CaseSensitive -Quiet)) { continue }
+        $scheduleLast[$pk] = Get-Now
+        $state = @{}
+        foreach ($key in @($wakeState.Schedule.Keys | Where-Object { $_.StartsWith("$pk|", [StringComparison]::Ordinal) })) {
+            $rec = $wakeState.Schedule[$key]
+            $state[$key.Substring($pk.Length + 1)] = @{ woke = $(if ([double]$rec.Woke -gt 0) { [DateTimeOffset]::FromUnixTimeMilliseconds([int64]([double]$rec.Woke * 1000)).ToString('o') } else { '' })
+                checked = ([double]$rec.Checked -gt 0) }
+        }
+        New-Item -ItemType Directory -Force (Join-Path $StateDir 'wake') | Out-Null
+        $stateFile = Join-Path $StateDir 'wake\schedule-state.json'
+        [IO.File]::WriteAllText($stateFile, (ConvertTo-Json -InputObject $state -Depth 4), (New-Object System.Text.UTF8Encoding $false))
+        $r = Invoke-Sessions @('--project', [string]$s.Path, 'schedule', 'due', '--state', $stateFile)
+        if ($r.Code -ne 0) { Write-WarnOnce "schedule $pk" ("schedule due of {0} failed (exit {1}): {2}" -f $s.Path, $r.Code, ($r.Out -replace '\s+', ' ')); continue }
+        $warnedOnce.Remove("schedule $pk")
+        foreach ($line in ($r.Out -split "`r?`n")) {
+            if ($line -match '^dev-kit-sessions: schedule: bad line') { Write-WarnOnce "schedule line $pk" ($line -replace '\s+', ' '); continue }
+            $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
+            if ($p[0] -ceq 'wake' -and $p.Count -ge 4) {
+                $session = $p[1]; $slot = $p[2]; $text = $p[3..($p.Count - 1)] -join ' | '
+                $key = "$pk|$session|$slot"
+                $rec = Get-ScheduleRecord $key
+                $e = Find-LiveEntry $session
+                if (-not $e) {
+                    if (-not $rec.Told) {
+                        $rec.Told = $true
+                        $rec.Out = @($rec.Out) + @("schedule: $session не запущена ($slot)")
+                        Write-Log "SCHEDULE-NOT-RUNNING $session ($slot)"
+                    }
+                    $changed = $true
+                    continue
+                }
+                if ($e.status -ne 'idle') { Write-Decision $session 'schedule_wake' 'busy' ([string]$e.sessionId) -Gap $DecisionGapSec; continue }
+                $res = Send-Wake ([string]$e.name) (Get-CleanLine "Scheduled wake ${slot}: $text" 1000) $WakeMode ([string]$e.sessionId)
+                if (-not $res.Ok) { Write-Log "SCHEDULE-WAKE-FAILED $session ($slot) $($res.Reason)"; continue }
+                $rec.Woke = Get-Now; $changed = $true
+                Write-Log "SCHEDULE-WAKE $session ($slot)$(Get-IdSuffix ([string]$e.sessionId))"
+                Save-WakeState
+            } elseif ($p[0] -ceq 'check' -and $p.Count -ge 5) {
+                $session = $p[1]; $slot = $p[2]; $word = $p[3]; $woke = $p[4]
+                $rec = Get-ScheduleRecord "$pk|$session|$slot"
+                $f = Find-Transcript (Get-ScheduleSessionId $session)
+                $found = 1
+                if ($f) {
+                    $w = Invoke-Sessions @('schedule', 'word', '--file', $f.FullName, '--word', $word, '--after', $woke)
+                    $found = $w.Code
+                }
+                if ($found -ne 0 -and $found -ne 1) { Write-WarnOnce "schedule word $pk" "schedule word of $session failed (exit $found)"; continue }
+                $rec.Checked = Get-Now; $changed = $true
+                if ($found -eq 1) {
+                    $rec.Out = @($rec.Out) + @("schedule missed: $session $($slot.Substring(0, 10)) - немає слова $word")
+                    Write-Log "SCHEDULE-MISSED $session ($slot)"
+                } else { Write-Log "SCHEDULE-WORD-OK $session ($slot)" }
+            }
+        }
+    }
+    $cutoff = (Get-Now) - 3 * 86400
+    foreach ($key in @($wakeState.Schedule.Keys)) {
+        if ([double]$wakeState.Schedule[$key].Created -lt $cutoff) { $wakeState.Schedule.Remove($key); $changed = $true }
+    }
+    if ($changed) { Save-WakeState }
+}
+
 # A folder path as one comparable string: resolved, no trailing slash, lower case. '' when it is empty or unreadable.
 function Get-FolderKey($Path) {
     if (-not [string]$Path) { return '' }
@@ -2250,6 +2375,7 @@ function Invoke-WakePass {
         try { Invoke-LimitNotices $targets } catch { Write-Log "WARN limit notices failed: $_" }
         try { Invoke-LimitCatchUp $targets } catch { Write-Log "WARN limit catch-up failed: $_" }
         try { Invoke-RetroDue $targets } catch { Write-Log "WARN retro due failed: $_" }
+        try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" }
     }
 
     # Sends: one sender at a time; per target only its oldest message, at most one per round. The pass stops after
@@ -2918,7 +3044,8 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # SizePushed: session id -> tokens; LastWake: target -> epoch; LimitNotified: "<week|five>|<reset epoch>" -> lead names told;
 # MoveAsked: lead name or task session registry id -> epoch of the transcript's last write when its move ask was queued;
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
-$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{} }
+$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; Schedule = @{} }
+$scheduleLast = @{}       # project folder key -> epoch of its last `schedule due` call (Invoke-Schedule)
 $sessionTokens = @{}  # session id -> its context tokens at the last size check (Invoke-SizeCheck), for Test-MoveGrown
 $decisionMemo = @{}   # "<target>|<decision>" -> @{ Reason; At }: the last reason Write-Decision wrote for it
 $agentsPrev = $null   # job short id -> the last session list's entry, for the agent_state records (Write-AgentRecords)
@@ -2938,6 +3065,12 @@ try {
         $wakeState.ServiceNote = [bool]$saved.ServiceNote -or [bool]$saved.PultNote
         foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase') {
             if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$(if ($q.Name -ceq 'Pult') { 'PC Service' } else { $q.Name })] = [double]$q.Value } }
+        }
+        if ($saved.Schedule) {
+            foreach ($q in $saved.Schedule.PSObject.Properties) {
+                $wakeState.Schedule[$q.Name] = @{ Woke = [double]$q.Value.Woke; Checked = [double]$q.Value.Checked; Told = [bool]$q.Value.Told
+                    Created = [double]$q.Value.Created; Out = @(@($q.Value.Out) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ }) }
+            }
         }
         if ($saved.LimitNotified) {
             foreach ($q in $saved.LimitNotified.PSObject.Properties) {

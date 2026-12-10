@@ -1101,6 +1101,11 @@ Event lines:
 - `MOVE idle: ...` and `move failed: <name> | <file>`: "Move ask" below.
 - `retro due: <reason> - <detail>`: "Background sessions and add-on duties". PC Service marks a delivered `critical`, `report` or
   `question` line itself.
+- `schedule: <session> не запущена (<slot>)`: a session of the project's `## schedule` section is not running and its
+  wake is waiting. Start or restart that session as for any background session; the Watcher sends the wake when it is up.
+  Reported once per slot.
+- `schedule missed: <session> <date> - немає слова <word>`: the session was woken but wrote no code word. Send the owner one
+  push per miss (the push of "Owner queue and critical items"), saying which duty and day; do not restart anything unasked.
 - "No text" for `stale` means no news about the event (seen in L: Zhratva, 2026-11-15:
   text on watcher exits confused the owner); the Lead sends the forced-output state of "Message templates"
   only under the condition set there (the host's own reminder asks the Lead to tell the user something).

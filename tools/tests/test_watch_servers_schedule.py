@@ -1,0 +1,202 @@
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1, Invoke-Schedule) wakes the session a project's `## schedule`
+section names, checks its code word in the transcript, and tells the project's Lead when the session is not running or the
+word is missing (docs/features/scheduled-wakes.md). Runs a copy of the pc-kit and dev-kit scripts in a temp folder with a
+fake `claude` on PATH and a fake one-shot sender, so no real session is touched. The "lead" is this test process (its pid
+is alive); the scheduled session is a second list entry with the same pid."""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+TESTS = Path(__file__).resolve().parent
+sys.path.insert(0, str(TESTS))
+from test_watch_servers_wake import (  # noqa: E402
+    FAKE_SESSIONS, FAKE_WAKE, LEAD, LEAD_SID, OLD_TIME, PLUGINS, POWERSHELL, STUB_RESTART, dev_kit_state)
+
+SCHED = "Scheduled: Jobs"
+SCHED_SID = "44444444-aaaa-bbbb-cccc-000000000004"
+WAKE_TEXT = "Update the list now"
+
+
+@unittest.skipUnless(os.name == "nt" and POWERSHELL, "the Watcher runs on Windows PowerShell")
+class WatchServersScheduleTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        out = subprocess.run([POWERSHELL, "-NoProfile", "-Command",
+                              f"(Get-Process -Id {os.getpid()}).StartTime.ToUniversalTime().ToString('o', "
+                              "[Globalization.CultureInfo]::InvariantCulture)"],
+                             check=True, capture_output=True, text=True, timeout=60)
+        cls.started = out.stdout.strip()
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        self.plugins = self.tmp / "plugins"
+        for plugin in ("pc-kit", "dev-kit"):
+            shutil.copytree(PLUGINS / plugin / "scripts", self.plugins / plugin / "scripts",
+                            ignore=shutil.ignore_patterns("__pycache__"))
+        self.scripts = self.plugins / "pc-kit" / "scripts"
+        (self.scripts / "restart-leads.ps1").write_text(STUB_RESTART, encoding="ascii")
+        for name, version in (("pc-kit", "1.0.0"), ("dev-kit", "0.1.78")):
+            f = self.plugins / name / ".claude-plugin" / "plugin.json"
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text(json.dumps({"name": name, "version": version}), encoding="ascii")
+            os.utime(f, (OLD_TIME, OLD_TIME))
+        self.project = self.tmp / "project"
+        (self.project / ".claude").mkdir(parents=True)
+        self.today = datetime.now().strftime("%Y-%m-%d")
+        # Slot 00:00: the newest slot is always today's, so a wake is due from the first round.
+        (self.project / ".claude" / "dev-kit.md").write_text(
+            f"## schedule\n\n- {SCHED} | daily 00:00 | word done-{{date}} | check after 0 min | {WAKE_TEXT}\n", encoding="utf-8")
+        self.state = self.tmp / "devkit-state"
+        self.state.mkdir()
+        with mock.patch.dict(os.environ, {"DEV_KIT_STATE_DIR": str(self.state)}):
+            dev_kit_state.project_state_dir(str(self.project))
+        self.projects = self.tmp / "projects" / "p1"
+        self.projects.mkdir(parents=True)
+        self.bin = self.tmp / "bin"
+        self.bin.mkdir()
+        (self.bin / "claude.cmd").write_text('@type "%~dp0agents.json"\r\n', encoding="ascii")
+        (self.bin / "fake_sessions.py").write_text(FAKE_SESSIONS, encoding="utf-8")
+        (self.bin / "fake_wake.py").write_text(FAKE_WAKE, encoding="utf-8")
+        (self.bin / "wake.cmd").write_text(f'@"{sys.executable}" "%~dp0fake_wake.py" %*\r\n', encoding="ascii")
+        self.pult = self.tmp / "pult"
+        (self.pult / "logs").mkdir(parents=True)
+        self.lead_transcript = self.projects / f"{LEAD_SID}.jsonl"
+        self.lead_transcript.write_text(
+            json.dumps({"type": "assistant", "message": {"role": "assistant", "content": "x"}}) + "\n", encoding="utf-8")
+        self.sched_transcript = self.projects / f"{SCHED_SID}.jsonl"
+        self.sched_transcript.write_text("", encoding="utf-8")
+        (self.bin / "wake-plan.json").write_text(json.dumps(
+            {"deliver": True, "transcripts": {LEAD: str(self.lead_transcript)}}), encoding="utf-8")
+        (self.pult / "lead-versions.json").write_text(json.dumps(
+            {LEAD: {"pid": os.getpid(), "started": self.started, "version": "0.1.78", "ext": {}}}), encoding="utf-8")
+        (self.pult / "wake-state.json").write_text(json.dumps({"ServiceNote": True}), encoding="utf-8")
+        self.config_file = self.tmp / "servers.psd1"
+        self.config_file.write_text("@{ Servers = @( @{ Session = '%s'; Lead = $true; Path = '%s' } ) }\n"
+                                    % (LEAD, self.project), encoding="utf-8-sig")
+        self.agents(lead_live=True, sched="idle")
+
+    def agents(self, lead_live, sched):
+        """The session list: the lead (live or its process gone) and the scheduled session (idle, busy or None = stopped)."""
+        rows = [{"pid": os.getpid() if lead_live else 999999, "kind": "background", "name": LEAD, "sessionId": LEAD_SID,
+                 "id": LEAD_SID[:8], "state": "idle", "status": "idle"}]
+        if sched:
+            rows.append({"pid": os.getpid(), "kind": "background", "name": SCHED, "sessionId": SCHED_SID,
+                         "id": SCHED_SID[:8], "state": sched, "status": sched, "startedAt": 1})
+        else:
+            rows.append({"kind": "background", "name": SCHED, "sessionId": SCHED_SID, "id": SCHED_SID[:8],
+                         "state": "stopped", "status": "stopped", "startedAt": 1})
+        (self.bin / "agents.json").write_text(json.dumps(rows), encoding="utf-8")
+
+    def answer(self, text, hours=1):
+        """The scheduled session writes `text` (assistant text, `hours` after now)."""
+        when = (datetime.now(timezone.utc) + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        entry = {"type": "assistant", "timestamp": when, "message": {"role": "assistant", "content": [{"type": "text", "text": text}]}}
+        with open(self.sched_transcript, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry) + "\n")
+
+    def run_watch(self, rounds):
+        env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
+                   RECORDS_DIR=str(self.tmp / "records"), RECORDS_CLAUDE_DIR=str(self.tmp / "claude"),
+                   DEV_KIT_PROJECTS_DIR=str(self.projects.parent), DEV_KIT_STATE_DIR=str(self.state),
+                   DEV_KIT_JOBS_DIR=str(self.tmp / "jobs"), DEV_KIT_USAGE_LOG=str(self.tmp / "usage"),
+                   TEST_DIR=str(self.bin), TEST_CALLS_FILE=str(self.tmp / "restart-calls.txt"),
+                   TEST_REAL_SESSIONS=str(self.plugins / "dev-kit" / "scripts" / "sessions.py"))
+        subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                        str(self.scripts / "watch-servers.ps1"),
+                        "-Rounds", str(rounds), "-IntervalSec", "0", "-ConfigFile", str(self.config_file),
+                        "-StateDir", str(self.pult), "-DevKitStateDir", str(self.state),
+                        "-DaemonLog", str(self.tmp / "daemon.log"), "-DevKitDir", str(self.plugins / "dev-kit"),
+                        "-RulesKitDir", str(self.plugins / "rules-kit"),
+                        "-SessionsPy", str(self.bin / "fake_sessions.py"), "-WakeExe", str(self.bin / "wake.cmd"),
+                        "-WakeCooldownSec", "0", "-ScheduleSec", "0"],
+                       env=env, check=True, capture_output=True, timeout=300)
+        log = (self.pult / "logs" / "servers.log").read_text(encoding="utf-8-sig")
+        return [line.split(" ", 1)[1] for line in log.splitlines() if " " in line]
+
+    def sent(self):
+        """(target, text) of every message the fake sender got."""
+        out = []
+        f = self.bin / "wakes.jsonl"
+        for line in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []):
+            stdin = json.loads(line)["stdin"]
+            to = re.search(r"no quotes or brackets added: (.+)", stdin).group(1)
+            out.append((to, re.search(r"\nBEGIN-\S+\n(.*)\nEND-\S+\n", stdin, re.S).group(1)))
+        return out
+
+    def to_session(self):
+        return [t for to, t in self.sent() if to == SCHED]
+
+    def to_lead(self):
+        return [line for to, t in self.sent() if to == LEAD for line in t.split("\n") if line.startswith("schedule")]
+
+    # protects: Flow
+    def test_idle_session_gets_the_wake_once(self):
+        log = self.run_watch(3)
+        self.assertEqual([f"Scheduled wake {self.today}T00:00: {WAKE_TEXT}"], self.to_session(), log)
+        self.assertIn(f"SCHEDULE-WAKE {SCHED} ({self.today}T00:00)", " ".join(log))
+
+    # protects: Rule
+    def test_busy_session_keeps_the_slot_and_is_woken_when_idle(self):
+        self.agents(lead_live=True, sched="busy")
+        self.run_watch(2)
+        self.assertEqual([], self.to_session())
+        self.agents(lead_live=True, sched="idle")  # a new watcher run: the slot is still due
+        self.run_watch(2)
+        self.assertEqual(1, len(self.to_session()))
+
+    # protects: Rule
+    def test_stopped_session_is_reported_to_the_lead_once_and_woken_when_it_runs(self):
+        self.agents(lead_live=True, sched=None)
+        self.run_watch(3)
+        self.assertEqual([], self.to_session())
+        self.assertEqual([f"schedule: {SCHED} не запущена ({self.today}T00:00)"], self.to_lead())
+        self.agents(lead_live=True, sched="idle")
+        self.run_watch(2)
+        self.assertEqual(1, len(self.to_session()))
+        self.assertEqual(1, len(self.to_lead()))
+
+    # protects: Flow
+    def test_missing_word_reaches_the_lead_and_the_word_does_not(self):
+        self.answer("I did something else")
+        self.run_watch(4)
+        self.assertEqual([f"schedule missed: {SCHED} {self.today} - немає слова done-{self.today}"], self.to_lead())
+
+    # protects: Rule
+    def test_word_in_the_transcript_means_no_lead_line(self):
+        self.answer(f"done-{self.today}")
+        self.run_watch(4)
+        self.assertEqual(1, len(self.to_session()))
+        self.assertEqual([], self.to_lead())
+
+    # protects: Rule
+    def test_lead_line_waits_until_the_lead_is_live(self):
+        self.agents(lead_live=False, sched="idle")
+        self.run_watch(4)
+        self.assertEqual(1, len(self.to_session()))  # the wake needs no lead
+        self.assertEqual([], self.to_lead())
+        self.agents(lead_live=True, sched="idle")
+        self.run_watch(2)  # the lead is back: the held line is queued
+        self.assertEqual([f"schedule missed: {SCHED} {self.today} - немає слова done-{self.today}"], self.to_lead())
+        self.assertEqual(1, len(self.to_session()))
+
+    # protects: Rule
+    def test_old_records_are_dropped(self):
+        key = f"{str(self.project).lower()}|{SCHED}|2000-01-01T00:00"
+        (self.pult / "wake-state.json").write_text(json.dumps({"ServiceNote": True, "Schedule": {
+            key: {"Woke": 946684800.0, "Checked": 946684800.0, "Told": False, "Out": [], "Created": 946684800.0}}}), encoding="utf-8")
+        self.run_watch(2)
+        state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))["Schedule"]
+        self.assertNotIn(key, state)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -11,12 +11,13 @@ RULES_PLUGIN = "rules-kit"  # its `scripts/subscriptions.py` reads the rule sets
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "plugins" / CORE_PLUGIN / "scripts"))
 import check_docs  # noqa: E402  the documentation settings are validated by the code that reads them
 import migrations  # noqa: E402  the migrations list is validated by the code that reads it
+import scheduled_wakes  # noqa: E402  the schedule lines are validated by the code that reads them
 import run_app  # noqa: E402  the run-app and stop-app lists are validated by the code that runs them
 KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 REFERENCE = re.compile(r"^([\w-]+):([\w.-]+)$")
 SEPARATOR = re.compile(r"^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$")
 BLOCK_SCALARS = {">", "|", ">-", "|-"}
-PROFILE_SECTIONS_SKIPPED = {"All agents", "Slots", "long commands"}
+PROFILE_SECTIONS_SKIPPED = {"All agents", "Slots", "long commands", "schedule"}
 CORE_HEADER = ["Slot", "What it must do"]
 EXTENSION_HEADER = ["Slot", "Skill"]
 PROFILE_HEADER = ["Slot", "Skill or command"]
@@ -489,6 +490,8 @@ def check_profile(root, plugins, core_slots, profile, findings):
     check_profile_tables(root, plugins, where, text, findings)
     for message in check_docs.profile_errors(text):
         findings.error(where, f"documentation section: {message}")
+    for line in scheduled_wakes.parse(text)[1]:
+        findings.error(where, f"schedule section: bad line: {line}")
     for heading in headings(text):
         if heading not in PROFILE_SECTIONS_SKIPPED and not role_exists(root, plugins, heading):
             findings.error(where, f"section '{heading}' names no agent or skill of a marketplace plugin")

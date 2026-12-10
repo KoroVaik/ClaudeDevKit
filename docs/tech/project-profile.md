@@ -20,6 +20,11 @@ project facts. Code: `plugins/dev-kit` (the profile is read by its skills, agent
   sections built from a project command (`dev-kit:project-lead`, "Project push kinds and status sections").
 - `## long commands` - optional table `| Pattern | Why |`: Python regexes of the project's long commands, refused in
   the foreground ([feature](../features/run-long-commands-in-the-background.md)).
+- `## schedule` - optional, one line per duty: `- <session name> | daily HH:MM | word <text, {date} = YYYY-MM-DD> |
+  check after <N> min | <wake text>`. The watcher wakes the named session every day at that local time, checks its
+  transcript for the code word after the delay, and tells the project's Lead when the session is not running or the word
+  is missing ([feature](../features/scheduled-wakes.md)). The wake text must not spell the code word. A bad line is
+  skipped by the watcher and reported by `tools/lint.py`.
 - `## documentation` - table `| Setting | Value |` for the docs check (code folders, scanned folders, size
   limits); the setting names are listed in `plugins/dev-kit/scripts/check_docs.py`.
 

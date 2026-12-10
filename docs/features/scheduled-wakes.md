@@ -1,0 +1,54 @@
+# Scheduled wakes for project sessions
+
+Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
+
+## Purpose
+A project has a duty that must run at a fixed time (Job: update the vacancies every day at 9:00). A cron job inside a
+session dies with the session, and a Lead that keeps its own timer wastes turns. Now the project writes the duty into its
+profile, PC Service's watcher wakes the named session on time, catches up a wake missed while the PC was off, checks at
+no token cost that the work was done, and tells the project's Lead when it was not.
+
+## Rules
+Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій» (L: Job): «треба зробити скедлюнінг всього на рівні DevKit
+плагіна, щоб він давав таку можливість і підтримував це централізовано»; the design: [plan](../../plans/shared-scheduler.md).
+
+### A project subscribes in its profile
+- One line per duty in the section `## schedule` of `.claude/dev-kit.md`:
+  `- <session name> | daily 09:00 | word оновлено-{date} | check after 120 min | <wake text>`
+  ([profile standard](../tech/project-profile.md)). `{date}` is the day of the slot, `YYYY-MM-DD`. The time is local.
+- The wake text must not spell the code word: the word then proves the session did the work, not that it read the wake.
+- The session is named, not started: the project's Lead starts and restarts it.
+
+### The wake
+- The watcher reads the section of every project of its server list, whether or not that project's Lead is live.
+- At the slot time an idle live session gets the wake text as a message. A busy one gets it as soon as it is idle; the
+  slot is not dropped.
+- A session that is not running makes one event line for the project's Lead: `schedule: <session> не запущена (<slot>)`.
+  The Lead starts the session; the wake goes out as soon as it is up.
+- After a PC that was off, the newest slot that was never woken is due at once. Only the newest: a PC off for three days
+  gets one wake, not three. The same holds for a new line: its newest past slot is woken in the first minute.
+- One session may have several lines (two times a day); each slot keeps its own word and check delay.
+
+### The check
+- After the check delay from the wake the watcher looks in the session's transcript for the code word, only in text the
+  assistant wrote after the wake (the wake message itself, tool calls and older text do not count). No model call.
+- The word is missing: the project's Lead gets `schedule missed: <session> <date> - немає слова <word>` and pushes the
+  owner once for that miss.
+
+### When the Lead is down
+- Lead lines are kept (in `wake-state.json`, `Schedule`) and queued only while that Lead is live, so a Lead that was down
+  gets them when it is back. Records older than 3 days are dropped.
+
+## Acceptance criteria
+- A profile with a line at 09:00 and an idle session: the session gets the wake text at 09:00, once.
+- The session is busy at 09:00: it gets the wake when its turn ends.
+- The session is stopped: the Lead gets «schedule: ... не запущена» once, and after the Lead starts the session the wake arrives.
+- The PC was off at 09:00 and starts at 14:00: one wake at 14:00.
+- The session did the work and wrote the word: nobody is told. It did not: the Lead gets «schedule missed» and pushes the owner.
+- The Lead is down at the check time: the line arrives when the Lead is live.
+
+## Built in
+- `plugins/dev-kit/scripts/scheduled_wakes.py`, `plugins/dev-kit/scripts/sessions.py` (`schedule due`, `schedule word`)
+- `plugins/pc-kit/scripts/watch-servers.ps1` (`Invoke-Schedule`), `tools/lint.py` (the section is checked)
+- `plugins/dev-kit/skills/project-lead/SKILL.md` ("Wake-up")
+- Tests: `tools/tests/test_scheduled_wakes.py`, `test_watch_servers_schedule.py`

@@ -26,6 +26,7 @@ full their context is.
     dev-kit-sessions quiet --id <session id> [--minutes 5]
     dev-kit-sessions mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason>] [--self <id>]
     dev-kit-sessions mail read [--self <id>] | due | ids | done --ids <id,id> | talk --id <session id>
+    dev-kit-sessions schedule due [--now <ISO time>] [--state <json file>] | word --file <transcript> --word <text> --after <ISO time>
 
 The registry is `sessions.json` in the project state folder (see dev_kit_state.py; the same folder for all worktrees
 of one repository). Ids (`--id`, `--parent`, `--predecessor`, `--self`) and the registry's ids are trimmed of spaces and
@@ -269,6 +270,13 @@ that is no longer live to the one live lead or registry session of the same name
 short or expired wait). `ids` prints every waiting letter id; `done --ids` moves letters to done; `talk --id` prints
 `talk` or `free`. Exit 0 unless named above.
 
+`schedule` is the scheduled wakes (scheduled_wakes.py; docs/features/scheduled-wakes.md), needs no registry. `due` reads the
+`## schedule` section of `<--project>/.claude/dev-kit.md` and prints one line per due item: `wake | <session> | <slot> | <wake
+text>` (the newest slot never woken, also one missed while the PC was off) and `check | <session> | <slot> | <word> | <wake
+time>` (a woken slot whose check delay passed). `--state` is the json file {"<session>|<slot>": {"woke": ISO, "checked":
+bool}} the caller keeps; `--now` is for tests. A bad line is reported on stderr and skipped. `word` prints `found` (exit 0) or
+`missing` (exit 1): the assistant wrote the word in the transcript at or after the wake time (no model call).
+
 Exit code: 0 done (fill too, whatever the transcripts), 1 unknown or duplicate id (restart: `ready` with no
 request), 2 registry unreadable, 3 the session list could not be read.
 """
@@ -289,6 +297,7 @@ import dev_kit_state  # noqa: E402
 import session_mailbox as mailbox  # noqa: E402  the session mailbox (`mail`)
 import message_kinds  # noqa: E402  the message form shared with hooks/message-form.py
 import rules_kit_client  # noqa: E402
+import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
 import session_titles  # noqa: E402  the new and the old session title prefixes
 import spend_client  # noqa: E402
 import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...»
@@ -2343,6 +2352,29 @@ def cmd_mail(args, path, records):
     return 0
 
 
+def cmd_schedule(args, path, records):
+    if args.schedule_action == "word":
+        try:
+            found = scheduled_wakes.word_after(args.file, args.word, scheduled_wakes.parse_time(args.after))
+        except ValueError:
+            print(f"dev-kit-sessions: bad --after time: {args.after}", file=sys.stderr)
+            return 2
+        print("found" if found else "missing")
+        return 0 if found else 1
+    try:
+        now = scheduled_wakes.parse_time(args.now) if args.now else datetime.now().astimezone()
+        state = json.loads(Path(args.state).read_text(encoding="utf-8-sig")) if args.state else {}
+    except (ValueError, OSError) as exc:
+        print(f"dev-kit-sessions: schedule: {exc}", file=sys.stderr)
+        return 2
+    entries, bad = scheduled_wakes.parse(scheduled_wakes.read_profile(args.project))
+    for line in bad:
+        print(f"dev-kit-sessions: schedule: bad line skipped: {line}", file=sys.stderr)
+    for item in scheduled_wakes.due(entries, state, now):
+        print(" | ".join(item))
+    return 0
+
+
 def cmd_watch(args, path, records):
     lock = None if args.id else path.with_name(WATCH_LOCK)
     deadline = time.monotonic() + args.max_minutes * 60
@@ -2537,6 +2569,15 @@ def main(argv=None):
     mail_sub.add_parser("ids")
     mail_sub.add_parser("done").add_argument("--ids", required=True, help="letter ids, comma separated")
     mail_sub.add_parser("talk").add_argument("--id", required=True, help="the full session id")
+    schedule = sub.add_parser("schedule", help="the scheduled wakes of the project profile: what is due, the code-word check")
+    schedule_sub = schedule.add_subparsers(dest="schedule_action", required=True)
+    schedule_due = schedule_sub.add_parser("due")
+    schedule_due.add_argument("--now", default="", help="the time to use (ISO; default: now), for tests")
+    schedule_due.add_argument("--state", default="", help="a json file {\"<session>|<slot>\": {\"woke\": ISO, \"checked\": bool}}")
+    schedule_word = schedule_sub.add_parser("word")
+    schedule_word.add_argument("--file", required=True, help="the session transcript (jsonl)")
+    schedule_word.add_argument("--word", required=True)
+    schedule_word.add_argument("--after", required=True, help="the wake time (ISO): earlier text does not count")
     args = parser.parse_args(argv)
     for key in ("id", "parent", "predecessor", "self", "name", "worktree", "task", "old", "new", "session", "to"):  # ids pasted with a CR or spaces
         value = getattr(args, key, None)
@@ -2545,14 +2586,14 @@ def main(argv=None):
         elif isinstance(value, list):
             setattr(args, key, [item.strip() for item in value])
     try:
-        stateless = args.action in ("limited", "size", "release", "quiet", "unchanged", "now")  # no project state: transcripts or a file
+        stateless = args.action in ("limited", "size", "release", "quiet", "unchanged", "now", "schedule")  # no project state: transcripts or a file
         path = registry_path(args.project, create=not stateless)
         no_rows = args.action in ("restart", "handoff", "mail") or (args.action == "fill" and args.self is not None)
         records = [] if no_rows or stateless else load(path)  # the handshakes and `fill --self` work with a broken registry too
         return {"add": cmd_add, "end": cmd_end, "archive": cmd_archive, "rekey": cmd_rekey, "list": cmd_list, "fill": cmd_fill, "restart": cmd_restart, "handoff": cmd_handoff,
                 "others": cmd_others, "state": cmd_state, "answers": cmd_answers, "watch": cmd_watch, "check": cmd_check, "mark": cmd_mark,
                 "size": cmd_size, "limited": cmd_limited, "release": cmd_release,
-                "quiet": cmd_quiet, "unchanged": cmd_unchanged, "now": cmd_now, "mail": cmd_mail}[args.action](args, path, records)
+                "quiet": cmd_quiet, "unchanged": cmd_unchanged, "now": cmd_now, "mail": cmd_mail, "schedule": cmd_schedule}[args.action](args, path, records)
     except Unreadable as exc:
         print(f"dev-kit-sessions: {exc}", file=sys.stderr)
         return 2
