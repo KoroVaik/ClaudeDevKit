@@ -4,7 +4,7 @@ Neutral defaults of dev-kit for talking with the user, for any user. The values 
 `plugins/dev-kit/base-rules.json`; a user changes them in the optional file overrides.json in the folder
 `.claude/dev-kit` of the user's home, merged over the base values.
 
-Where the user's global rules set the same thing (reply length, question form, language), theirs win.
+Where the user's global rules set the same thing (reply length, question form, language), theirs win, except the first lines of "First lines per message kind" below, which win over them.
 
 ## Language
 

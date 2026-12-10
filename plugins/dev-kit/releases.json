@@ -549,5 +549,6 @@
     "kind": "routine",
     "date": "2026-12-10",
     "reason": "claude-facts: a send to a live idle lead can fail as not reachable"
-  }
+  },
+  "0.1.218": {"kind": "routine", "date": "2026-12-10", "reason": "base rules: top line names the first-lines exception"}
 }
