@@ -28,7 +28,7 @@ be. Measure before and after on a real or replayed case. A change to the watcher
 
 ## Spend line
 
-(keep per `dev-kit:manager`, «Stating the cost of work»)
+Subscription only; API 0 USD.
 
 ## Diagnosis (investigator, 2026-12-10)
 
