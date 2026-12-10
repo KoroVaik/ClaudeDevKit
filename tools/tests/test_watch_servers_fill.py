@@ -10,6 +10,10 @@ from test_watch_servers_wake import LEAD, LEAD_SID, TASK, WatchServersWakeTest  
 
 
 class WatchServersFillTest(WatchServersWakeTest):
+    def setUp(self):
+        super().setUp()
+        self.wake_state(ServiceNote=True, FillAsked={})  # the harness marks the lead as asked; here it is not
+
     def fill_wakes(self):
         return [w for w in self.wakes() if "FILL self:" in self.message(w)]
 
