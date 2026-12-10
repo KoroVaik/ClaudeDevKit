@@ -206,6 +206,16 @@ class LeadReplyFormTests(unittest.TestCase):
                 self.assertEqual(out["decision"], "block")
                 self.assertIn("не надсилай її знову", out["reason"])
 
+    def test_relayed_request_line_passes_and_free_text_does_not(self):
+        relayed = ("**Статуси сесій** (14:05)\n\n- передано «M: Пошук»: кнопка експорту\n"
+                   "- ще працюють: «M: Нові іконки»")
+        done = "**Статуси сесій** (14:05)\n\n- зроблено: тема перемкнута на темну"
+        for text in (relayed, done):
+            with self.subTest(text=text[-30:]):
+                self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
+        out = self.run_hook("L: Zhratva", PEER, "Передав «M: Пошук» кнопку експорту.")
+        self.assertEqual(out["decision"], "block")
+
     def test_owner_turn_is_not_checked(self):
         self.assertIsNone(self.run_hook("L: Zhratva", OWNER, BAD[0]))
 

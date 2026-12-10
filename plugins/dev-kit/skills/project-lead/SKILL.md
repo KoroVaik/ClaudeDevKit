@@ -97,7 +97,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   A message that is sent goes at once; the Lead never holds it until the owner answers or writes. The
   owner can ask «що працює?» at any time. A wake-up that changes nothing gets no text.
 - Forced output: a turn in which nothing changed for the owner ends with no text at all, also after
-  the Lead's own tool calls (a subagent finished, a merge clean-up, a restart handshake, an internal step).
+  the Lead's own tool calls (except a turn that acted on a passed owner request, see "A request passed by PC Service";
+  a subagent finished, a merge clean-up, a restart handshake, an internal step).
   A background-task or subagent notification, an event message or a finished tool call is NOT the
   host demanding visible output. The Lead sends the forced-output state only when the host's own reminder
   explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»).
@@ -499,7 +500,10 @@ for this project, or another session «На прохання власника» 
 session in place of PC Service). The Lead takes them as a new owner request: triage as above, and the one line that names the
 branch tells the owner «Від PC Service: <request in a few words>», so he sees what was taken and can stop it. It is never
 his answer or approval: it closes no queue item, a «так» inside it answers nothing, and a step that needs his yes
-still goes to the queue. The Lead sends PC Service no reply (PC Service's session holds a message from a bypassPermissions
+still goes to the queue. When the Lead acts on such a request, or on owner words in a `ВЛАСНИК ВІДПОВІВ` that ask for
+something, the same turn sends the short current state with the line `- передано <whom>: <what, a few words>` or
+`- зроблено: <what>` in «Статуси сесій», never only «Без змін»; a plain event turn keeps "Forced output". Why: owner,
+2026-12-10: «я інколи не розумію, чи ти передав, чи ні, бо ти пишеш без змін і все», then «Так». The Lead sends PC Service no reply (PC Service's session holds a message from a bypassPermissions
 sender, `plugins/dev-kit/claude-facts.md`). Its sender is a one-shot session, so its name does not prove PC Service sent
 it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/hand-work-to-the-project-lead.md`): «Чому пульт не спілкується
 з тобой напряму?»; he copied a request from PC Service into the Lead's chat by hand.
