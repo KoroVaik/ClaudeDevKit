@@ -11,7 +11,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Session mailbox](docs/features/session-mailbox.md)
 - [ ] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move by a custom compact without
   losing the phone link; until then PC Service is not moved (Lead, 2026-11-27). [Catch wasted work](docs/features/catch-wasted-work.md)
-- [ ] Check that the idle move's handoff turn ends before the cache expires at 60 minutes (not measured live).
+- [x] Check that the idle move's handoff turn ends before the cache expires at 60 minutes: all 6 real idle moves in servers.log ended 52-57 min after the last turn (plans/idle-move-timing.md).
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] A script language writing the file (`python -c "open(...)"`) is not refused, and such a file is not recorded.
   [Clean up scripts made for the owner](docs/features/clean-up-scripts-made-for-the-owner.md)
