@@ -31,26 +31,9 @@ Why: owner, 2026-11-21: reuse of experience between projects; today each project
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
 
-## Sessions check an owner's off-flow remark for a repeating rule gap
-
-What: when the owner asks, inside a standard flow (a skill run), for something that differs from the flow's default, the session also checks whether the flow's rules would let the same gap happen on the next run and, if so, proposes the rule edit in the same reply. The Lead decides where it lives: the owner's global rules, `docs/process-mistakes.md` or the retro.
-Why: Job, 2026-12-07, session «Щоденний збір вакансій і топ», follow-up flow: the owner said «лінку мені кидай» (give the LinkedIn profile link, not a name to search). The session fixed it on the spot and went on, with no check on whether the flow would repeat the gap, and proposed no rule change until he asked "why did you ignore it"; earlier in the same session a similar correction (show all application documents together) did get a rule proposal, so the behaviour is inconsistent. Owner: «зробив це не задумавшись чи повториться проблема в майбутньому». Evidence: `~/.claude/rules-kit/notes.md`, lines dated 2026-12-07 for Job.
-Cheapest test: replay the Job follow-up case (the «лінку мені кидай» remark) with the change and see that the reply carries a rule-edit proposal.
-
-## Sessions handle misheard words in the owner's voice messages
-
-What: a session that gets a voice-dictated owner message reads a word that makes no sense as a likely misheard one (e.g. «Хайко» for Haiku) and goes by the sense, asking only when two readings change the outcome.
-Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «часто голосові неправильно розпізнаються, це також потрібно хендлить, але це не так важливо».
-Cheapest test: one past owner voice message with a misheard word, given to a session; it acts on the meant word.
-
 ## Retro reviews every kind of talk, not only talks with the owner
 
 What: after the whole-conversation review of the owner's talks (plans/retro-talk.md), the same scoring and improvement search for the talk between sessions, between a session and its helpers, and for how a Lead starts other sessions (where a new session was not needed, and so on); the owner's own talks stay first.
 Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «треба буде оформити розгляд проблем при спілкуванні між сесіями, при спілкуванні сесій з помічниками, тобто для всіх видів спілкування. Звісно, що найпріоритетніше це те, як сесії спілкуються зі мною. І також треба, як сесія лід ... створює інші сесії, де це надлишкове ... Поки що це додаємо в беклог». Today the sends batch of `rules-kit messages` already marks needless messages between sessions one by one.
 Cheapest test: one past Lead day scored by the agreed criteria; a redundant session start is found.
-
-## Every session knows the custom compact and never asks for the built-in /compact
-
-- What: a line in `plugins/dev-kit/base-rules.md` (the base rules every session loads, so Manager, «Discuss:», «Interaction:» and helpers' callers too), or a short pointer there to `project-lead/SKILL.md`: «Claude Code's built-in `/compact` is not used; never suggest it or ask the owner to type it. When the context grows full, offer or run the custom compact («кастомний компакт»): `continue-work-in-another-context save`, then `/clear` and `load` of that handoff (a background session: the Watcher's move or the Lead's refresh).»
-- Why: owner, 2026-12-08, Job session «Discuss: Урок техніка»: it asked him to type the built-in /compact; he said «Скажи ліду, що всі агенти повинні знати кастомну команду зкомпактиться. Встроєну ми не юзаєм». Today the rule and the name live only in `plugins/dev-kit/skills/project-lead/SKILL.md:21-25`, with a pointer in `manager/SKILL.md:15` and `pc-kit/rules/hub.md:40`, so sessions that read none of them do not know it. The owner decided the idea; only the wording and the place are open.
-- Cheapest test: in a session with a nearly full context, ask "what do we do about the context?" and check it names the custom compact and never `/compact`.
+Verdict (2026-12-09): keep as an idea - the owner said «Поки що це додаємо в беклог». Owner: yes (2026-12-09, via the Lead).

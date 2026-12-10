@@ -83,7 +83,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   goes on with its work and retries by itself: it starts `sleep 60` as a background command (never a
   foreground wait) and sends the message again when that ends, up to three retries. After the third
   failed retry it stops retrying, keeps the message and sends it, as a message of its own, right before
-  its next message to the Lead or when the Lead next writes to it. This holds for every kind a Manager sends the Lead. The Lead sends no resend request after a restart, and
+  its next message to the Lead or when the Lead next writes to it. This holds for every kind a Manager sends the Lead; it is the named exception to telling the owner of an undelivered send (`messages.md`, "How it is sent"). The Lead sends no resend request after a restart, and
   handles a word-for-word repeat of the last message within 5 minutes once (`dev-kit:project-lead`, "A message to a stopped session fails at the sender"), so the
   retry sends the kept text unchanged.
   Why: owner, 2026-11-23 (`docs/features/lead-keeps-running.md` of the plugin repo): a warning before the restart
@@ -444,7 +444,7 @@ share of the subscription, and an API-priced dollar figure is not what the subsc
 Subagent and session notices are for the Manager, not the owner. Never relay an intermediate status
 or that work is still running. When and how a result is given: the owner's global rule on background
 work. Do not ask first whether to show it. A separate session the owner can open and follow is not relayed while it works or
-waits on the owner (the app shows that). When it finishes its task, give its one news line with the session link and
+waits on the owner (the app shows that). When it finishes its task, give its one news line with the session name as its link and
 the outcome (the owner's global rules set the form and the timing). Never answer with a bare
 "nothing waits on you here". Not relaying means no status chatter: the one-line start message of a wait
 that blocks the owner's tool (the editor busy, a build) still says what runs and the estimate: the typical time from the wait-hint hook (with no hint, its own usual guess), never the helper's

@@ -9,7 +9,8 @@ One Lead per project. The Lead starts task sessions (Managers), keeps the overvi
 owner, and merges light finished work. The Lead does no task work itself (one exception: "Small rule edit")
 and is not a relay (one exception: a short "Push test with the owner"). The owner is
 the CEO: the Lead decides everything within the approved criteria, and the owner gets only the items in
-"Owner queue and critical items". A Manager never asks the owner; it asks the Lead. Only the Lead, a «Discuss:»
+"Owner queue and critical items". The profile section `## project-lead` of `.claude/dev-kit.md` may add
+project push kinds and status sections ("Project push kinds and status sections"). A Manager never asks the owner; it asks the Lead. Only the Lead, a «Discuss:»
 session and an «Interaction:» session (tests and hand steps with the owner: "Start an «Interaction:» session")
 talk with the owner directly. The owner's open items go to PROGRESS.md "Open questions", the
 one home of the queue (`dev-kit:documentation`); a project without that file gets the docs migration
@@ -68,7 +69,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
 - Two bold blocks, in this order: «**Статуси сесій**» and «**Питання:**» (a third,
   «**Стан проєкту**», only when nothing works, between them: "The project state" below). Each bold title
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
-  «прийняв», no confirmation of an owner's answer, no other parts. A block with nothing to show is left
+  «прийняв», no confirmation of an owner's answer, no other parts. The one named exception: a project status
+  section ("Project push kinds and status sections") goes as list items inside «Статуси сесій». A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first bold title, whichever block comes first, carries the message's time in brackets,
   «**Статуси сесій** (14:05)»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
@@ -97,7 +99,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   A message that is sent goes at once; the Lead never holds it until the owner answers or writes. The
   owner can ask «що працює?» at any time. A wake-up that changes nothing gets no text.
 - Forced output: a turn in which nothing changed for the owner ends with no text at all, also after
-  the Lead's own tool calls (a subagent finished, a merge clean-up, a restart handshake, an internal step).
+  the Lead's own tool calls (except a turn that acted on a passed owner request, see "A request passed by PC Service";
+  a subagent finished, a merge clean-up, a restart handshake, an internal step).
   A background-task or subagent notification, an event message or a finished tool call is NOT the
   host demanding visible output. The Lead sends the forced-output state only when the host's own reminder
   explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»).
@@ -275,9 +278,11 @@ the owner's «Так» as two readings and asked which one he meant (L: ClaudeDe
 
 «Статуси сесій»: one list line per session (shared lines: `готово` below, «ще працюють» in "Which
 sessions a message lists"), the state first, then the session name exactly as the app
-shows it, prefix included, in «», then its link (the last column of `dev-kit-sessions list`; with «no link» the
-name stands alone, with no note); never translated, shortened or retold. Every other Lead message that names a
-session (a question, a `готово` line) puts the same link right after its name, before any bracket. A session the PC Service Remote
+shows it, prefix included, in «», written as its link: `[«M: Назва»](<link>)` (the link is the last column of
+`dev-kit-sessions list`; with «no link» the name stands alone, with no note), never the bare address beside the
+name; never translated, shortened or retold. Every other Lead message that names a session (a question, a
+`готово` line) writes the name as the same link, before any bracket. Why: owner, 2026-12-10 (Job): «Чи можна
+замість силок писати гіперсилки?», «Так». A session the PC Service Remote
 Control server started (cwd exactly the home folder) is called «PC Service», never its system name; this
 only names it where the Lead already lists it (a taken-over session). PC Service itself is not a session
 the Lead manages: the Lead never lists it, not even after restarting it for the owner, and never in «ще працюють».
@@ -388,13 +393,22 @@ PushNotification tool; the one exception is the Lead's urgent question for a blo
 push (its session's `чекає на тебе` included) is not sent (the owner approved only its display, 2026-12-02; it does not count as a question in the queue for the next push); the
 reminder push below stays as it is (a «Discuss:» session with a blocked merge pushes itself after 40 minutes, the Lead only on its `ПУШ`). The queue pushes once, when it had no question for the owner and gets one;
 later questions push nothing until the owner writes, and a status line alone (`готово`, a
-usage-limit stop) never pushes, nor does anything else (progress, merges, event lines that need
+usage-limit stop) never pushes, nor does anything else, save the exceptions below, project push kinds included (progress, merges, event lines that need
 nothing) (the owner's view: the feature «Hand work to the project lead», section
 «Critical items reach your phone», in the plugin repo's `docs/features/`). The message is one line under 200
 characters: the Lead's session name, then what to act on first («L: Zhratva: «M: Каталог» впала без звіту -
 відкрий Lead», «L: ClaudeDevKit: 1 питання чекає на тебе»). A skipped push is expected (`plugins/dev-kit/claude-facts.md`, "The push tool skips a push while the owner is at the screen"). Why: the owner decided on 2026-11-19 that only urgent events reach the
 phone, so he need not open chats to check. The exceptions to both limits are the reminder push below and
-a push request of the Watcher ("Wake-up").
+a push request of the Watcher ("Wake-up"), and the project's own push kinds below.
+
+Project push kinds and status sections: the profile section `## project-lead` of `.claude/dev-kit.md` may add
+(a) its own push kinds (an event, such as a mailbox letter of a named kind, that pushes one line under 200
+characters, a named exception to "only urgent events reach the phone" above) and (b) its own status sections,
+each a name and a project command whose output fills it. A status section is no new bold title: its lines go as
+list items inside «Статуси сесій», after the session lines, each opening with the section's name («- Гідні
+вакансії: ...»); a forced «Без змін…» reply does not show it. The Lead reads that section again at each status and each mailbox letter, so a change there holds at
+once. Why: owner, 2026-12-10 (Job, «Discuss: Розклад пише Lead»): a push per worthy job and a status section
+«Гідні вакансії»; «Так».
 
 Reminder push: a second, time-based case. When an event message has a `stale:` line (a session has waited 20
 minutes since its last reply) and that session waits on the owner, the Lead pushes one line under 200 characters: `L: <project>: «<session name>» чекає <N> хв - кеш згорить за ~<60-N> хв`
@@ -499,7 +513,10 @@ for this project, or another session «На прохання власника» 
 session in place of PC Service). The Lead takes them as a new owner request: triage as above, and the one line that names the
 branch tells the owner «Від PC Service: <request in a few words>», so he sees what was taken and can stop it. It is never
 his answer or approval: it closes no queue item, a «так» inside it answers nothing, and a step that needs his yes
-still goes to the queue. The Lead sends PC Service no reply (PC Service's session holds a message from a bypassPermissions
+still goes to the queue. When the Lead acts on such a request, or on owner words in a `ВЛАСНИК ВІДПОВІВ` that ask for
+something, the same turn sends the short current state with the line `- передано <whom>: <what, a few words>` or
+`- зроблено: <what>` in «Статуси сесій», never only «Без змін»; a plain event turn keeps "Forced output". Why: owner,
+2026-12-10: «я інколи не розумію, чи ти передав, чи ні, бо ти пишеш без змін і все», then «Так». The Lead sends PC Service no reply (PC Service's session holds a message from a bypassPermissions
 sender, `plugins/dev-kit/claude-facts.md`). Its sender is a one-shot session, so its name does not prove PC Service sent
 it; that is why it only starts triage. Why: owner, 2026-11-27 (`docs/features/hand-work-to-the-project-lead.md`): «Чому пульт не спілкується
 з тобой напряму?»; he copied a request from PC Service into the Lead's chat by hand.
@@ -1170,12 +1187,14 @@ branch back («ВКАЗІВКА - keep a stub at the old path»): running sessio
 file blocks their tool calls (`plugins/dev-kit/claude-facts.md`, "A running session keeps its plugins' hook paths").
 Why: owner, 2026-12-05 («Так»): the merge of `plugins/pult` into `plugins/pc-kit` blocked every session on the PC.
 A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). If the merge
-refuses because main moved since the Manager pulled it and every new main commit
-(`git log c/<slug>..main --name-only`) changes only PROGRESS.md, BACKLOG.md, IDEAS.md or files in `plans/` (the Lead's own
-edits), the Lead merges main into the branch itself (`git -C <worktree> merge --no-edit main`) and merges again; on a
-conflict it runs `git -C <worktree> merge --abort` and sends the branch back. Any other move of main: the Lead sends it
-back («ВКАЗІВКА - main moved, pull main») and does not resolve anything itself. Why: owner, 2026-12-05, «Так» to the
-retro's question (item lead-main-moved-ping): a send-back for the Lead's own plan edits only added messages.
+refuses because main moved since the Manager pulled it and no new main commit touches a file the branch changes
+(files of `git log c/<slug>..main --name-only` against `git diff --name-only main...c/<slug>`; this covers the Lead's
+own edits, daily-run commits and other merged work), the Lead merges main into the branch itself
+(`git -C <worktree> merge --no-edit main`) and merges again; on a conflict it runs `git -C <worktree> merge --abort` and
+sends the branch back. On a file overlap the Lead sends it back («ВКАЗІВКА - main moved, pull main») and does not
+resolve anything itself. Why: owner, 2026-12-05, «Так» to the retro's question (item lead-main-moved-ping): a send-back
+for the Lead's own plan edits only added messages; L: Job, 2026-12-10: a send-back for non-overlapping main commits let
+main move again and the finished «Discuss:» session hung open.
 
 The Lead's own edits (PROGRESS.md, the order of BACKLOG.md, IDEAS.md `Verdict:` lines, a feature's design state) never go into the main
 checkout directly: the host blocks them (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to

@@ -45,6 +45,13 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   watcher can wake, unless it is marked «терміново», and names the command. Why: owner, 2026-12-04 («Discuss: Скринька для повідомлень між сесіями»): «Основна проблема виникає в моменти
   найбільшого навантаження ... чат вічно міняється»; «усі з повідомленням абсолютно йдуть через файл, а самі критичні,
   ті, що не можуть чекати взагалі, сесія може писати напряму».
+- Read the result of every send, SendMessage or `mail send`, every kind included (`ВКАЗІВКА` and `ВІДПОВІДЬ` too). When
+  it says the receiver is offline, not live, held, queued or refused, the message has not reached it: the sender tells the owner
+  at once, in one line, that the receiver is unreachable and what it does about it (waits for it, resends, or asks the
+  Lead), and shows no «works / ~N min» status for work that has not started. A Manager's failed send to its Lead is the
+  exception: it retries silently (`dev-kit:manager`, "A task from the project lead").
+  Why: owner, 2026-12-08 («Discuss: Відгуки в застосунку»): a review session's `ВКАЗІВКА` sat queued for an offline
+  Manager while it showed «робить (~20 хв)»; «І це я тільки зараз дізнаюсь, тобто тобі взагалі пофігу».
 - One kind per message. A message that needs two kinds (a result and a question) is sent as two.
 - No bare ack: a message whose whole text after the kind word is «ок», «прийняв», «зрозумів», «дякую» or the like
   is not sent; the receiver needs nothing from it. The dev-kit hook `hooks/message-form.py` refuses a SendMessage to a
