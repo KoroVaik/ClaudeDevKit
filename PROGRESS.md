@@ -27,4 +27,3 @@
 Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
-- 2026-12-10 · «Lead»: Lead сам підтягує в готову роботу сесії свіжі зміни, якщо вони не чіпають ті самі файли? (готові сесії не зависатимуть відкритими) Рекомендую: так - у проєкті Job сесія висіла, поки ти не спитав. (Edit text: C:/Users/korov/.claude/jobs/e173b177/tmp/merge-rule-edit.md)

@@ -1174,12 +1174,14 @@ branch back («ВКАЗІВКА - keep a stub at the old path»): running sessio
 file blocks their tool calls (`plugins/dev-kit/claude-facts.md`, "A running session keeps its plugins' hook paths").
 Why: owner, 2026-12-05 («Так»): the merge of `plugins/pult` into `plugins/pc-kit` blocked every session on the PC.
 A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). If the merge
-refuses because main moved since the Manager pulled it and every new main commit
-(`git log c/<slug>..main --name-only`) changes only PROGRESS.md, BACKLOG.md, IDEAS.md or files in `plans/` (the Lead's own
-edits), the Lead merges main into the branch itself (`git -C <worktree> merge --no-edit main`) and merges again; on a
-conflict it runs `git -C <worktree> merge --abort` and sends the branch back. Any other move of main: the Lead sends it
-back («ВКАЗІВКА - main moved, pull main») and does not resolve anything itself. Why: owner, 2026-12-05, «Так» to the
-retro's question (item lead-main-moved-ping): a send-back for the Lead's own plan edits only added messages.
+refuses because main moved since the Manager pulled it and no new main commit touches a file the branch changes
+(files of `git log c/<slug>..main --name-only` against `git diff --name-only main...c/<slug>`; this covers the Lead's
+own edits, daily-run commits and other merged work), the Lead merges main into the branch itself
+(`git -C <worktree> merge --no-edit main`) and merges again; on a conflict it runs `git -C <worktree> merge --abort` and
+sends the branch back. On a file overlap the Lead sends it back («ВКАЗІВКА - main moved, pull main») and does not
+resolve anything itself. Why: owner, 2026-12-05, «Так» to the retro's question (item lead-main-moved-ping): a send-back
+for the Lead's own plan edits only added messages; L: Job, 2026-12-10: a send-back for non-overlapping main commits let
+main move again and the finished «Discuss:» session hung open.
 
 The Lead's own edits (PROGRESS.md, the order of BACKLOG.md, IDEAS.md `Verdict:` lines, a feature's design state) never go into the main
 checkout directly: the host blocks them (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to

@@ -539,5 +539,6 @@
   },
   "0.1.209": {"kind": "routine", "date": "2026-12-08", "reason": "fewer pushes: talk sessions push themselves after 40 minutes; the Lead pushes only when that push failed"},
   "0.1.210": {"kind": "routine", "date": "2026-12-09", "reason": "after handoff --go a session tells the owner the custom compact comes in 1-3 min and ends its turn"},
-  "0.1.211": {"kind": "routine", "date": "2026-12-10", "reason": "a Lead that acts on a passed owner request shows a передано or зроблено status line, not only Без змін"}
+  "0.1.211": {"kind": "routine", "date": "2026-12-10", "reason": "a Lead that acts on a passed owner request shows a передано or зроблено status line, not only Без змін"},
+  "0.1.212": {"kind": "routine", "date": "2026-12-10", "reason": "the Lead pulls main into a finished branch itself when no new main commit touches the branch's files"}
 }
