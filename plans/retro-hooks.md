@@ -8,3 +8,6 @@ Status: started 2026-12-10 by L: ClaudeDevKit from the ГОТОВО of Retro: Cl
 4. A prompt hook that reminds to read C:/Users/korov/.claude/docs/process-mistakes.md on an owner message with !!! or ????.
 
 Success criterion: each built with a test that shows it works, or reported back with why not; rule text edits follow the edit-rules slot's skill; releases marked routine.
+
+Result: all 4 built with tests (hooks self-push, puzzled-marks; spend-kit experiment override; tools/release-number.py). dev-kit 0.1.219, spend-kit 0.1.18, routine. Not tested live: the detached self-push waiter on Windows.
+Spend: ~3% of the weekly limit, estimate; API: 0 USD

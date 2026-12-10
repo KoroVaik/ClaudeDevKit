@@ -1,6 +1,6 @@
 {
   "name": "spend-kit",
-  "version": "0.1.17",
+  "version": "0.1.18",
   "description": "Claude spend: weekly limit, per-session spend and API money",
   "author": { "name": "KoroVaik" }
 }
