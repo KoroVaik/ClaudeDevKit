@@ -1780,8 +1780,9 @@ def scan_locked(folder, days, force, out, transcript):
         if found:
             route(project, session, f"- {project} | {label} | {REASK_SIGN} | {correction_detail(found)}")
             record_corrections(found, name, session, result["times"])
-        hits =[hit for hit in result["talk"] if not (
-            hit["first_prompt"] and titles.get((project, session), "").startswith(talk.STARTED_BY_SESSION))]
+        title = titles.get((project, session), "").strip()
+        hits = [hit for hit in result["talk"] if not (hit["first_prompt"] and title.startswith(talk.STARTED_BY_SESSION))
+                and (hit["check"] not in talk.DISCUSS_ONLY or title.startswith(talk.DISCUSS_PREFIXES))]
         if hits and not sub:
             refs = refs or talk.rule_refs(registry)
             for check in talk.CHECKS:

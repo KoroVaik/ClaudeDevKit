@@ -20,7 +20,11 @@ Checks, each the finding kind `talk <check>`:
 The caps (MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS) come from the user's values too (`configure`);
 - `yes-no first`: the owner asked one yes/no question (the last sentence, 2-25 words, no question word first after a
   leading number or filler word, no «чи»
-  or "or" between two options) and the reply does not start with «так», «ні», yes or no.
+  or "or" between two options) and the reply does not start with «так», «ні», yes or no;
+- `why no cause`: the owner asked «чому» (WHY_WORDS first, after a leading filler word) and the reply has a
+  «Питання:» block (or the old «Відкриті питання») with no cause word (CAUSE) in its text before that block;
+- `no example`: the owner said he is lost (LOST) and the reply has no example (EXAMPLE: «наприклад», «Ти мав на
+  увазі», their English forms). Only a «Discuss:» session's hits count: the caller drops it in others (DISCUSS_ONLY).
 
 `rule_refs` finds the rule line of each check in the rule sets: the talk-typed Files rows of the subscriptions (their
 Section, else the whole file; then the whole files of those rows) searched for the words of PROBES; with no match, the
@@ -34,7 +38,9 @@ import session_titles
 import subscriptions
 import user_values
 
-CHECKS = ("dash", "long reply", "long list", "long item", "not ukrainian", "yes-no first")
+CHECKS = ("dash", "long reply", "long list", "long item", "not ukrainian", "yes-no first", "why no cause", "no example")
+DISCUSS_ONLY = ("no example",)
+DISCUSS_PREFIXES = session_titles.DISCUSS_PREFIXES
 QUESTION_WORDS_MAX = 25
 STARTED_BY_SESSION = session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES
 EXCERPT_CHARS = 80
@@ -45,7 +51,14 @@ PROBES = {  # check -> (words of the rule line, the section of the fallback)
     "long item": ("at most 15", "Chat replies"),
     "not ukrainian": ("Reply in Ukrainian whenever", "Reply language"),
     "yes-no first": ("yes/no question gets", "Check before you act or agree"),
+    "why no cause": ('a "why" gets the', "Check before you act or agree"),
+    "no example": ("he says he is lost", "Check before you act or agree"),
 }
+WHY_WORDS = {"чому", "навіщо", "нащо", "нахера", "чо", "why"}
+QUESTION_BLOCK = re.compile(r"^\W*((Відкриті\s+)?питання|(Open\s+)?questions?)\W*$", re.IGNORECASE | re.MULTILINE)
+CAUSE = re.compile(r"(?<!\w)(бо|тому|через|причин\w*|because|since|cause\w*)(?!\w)", re.IGNORECASE)
+LOST = re.compile(r"не\s+зрозумі\w*|не\s+розумі\w*|заплута\w*|don'?t\s+understand|(?<!\w)i'?m\s+lost", re.IGNORECASE)
+EXAMPLE = re.compile(r"наприклад|приклад|ти мав на увазі|for example|for instance|e\.g\.|did you mean", re.IGNORECASE)
 FALLBACK_FILE = "CLAUDE.md"
 DASH = re.compile(r"[—–]")
 ECHO = re.compile(r"^\s*\[SYSTEM NOTIFICATION|<task-notification>")  # the model echoed a host notice: no reply of its own
@@ -220,6 +233,16 @@ def check_reply(owner_text, reply):
                     break
     if is_yes_no(owner_text) and not YES_NO.match(reply_start(reply)):
         hits.append(("yes-no first", excerpt(" ".join(owner_text.split()), 0) + " -> " + excerpt(reply_start(reply), 0)))
+    owner_own = cleaned(owner_text)
+    first = [word.strip(".,!?:;()*\"'").lower() for word in owner_own.split()]
+    first = [word for word in first if word]
+    while len(first) > 1 and first[0] in LEADING:
+        first = first[1:]
+    block = QUESTION_BLOCK.search(prose)
+    if first and first[0] in WHY_WORDS and block and not CAUSE.search(prose[:block.start()]):
+        hits.append(("why no cause", excerpt(" ".join(owner_own.split()), 0) + " -> " + excerpt(reply_start(prose), 0)))
+    if LOST.search(owner_own) and not EXAMPLE.search(reply):
+        hits.append(("no example", excerpt(" ".join(owner_own.split()), 0) + " -> " + excerpt(reply_start(prose), 0)))
     seen = set()
     return [hit for hit in hits if not (hit[0] in seen or seen.add(hit[0]))]
 

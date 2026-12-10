@@ -218,6 +218,26 @@ class TalkTestCase(unittest.TestCase):
                 self.assertEqual(self.hits(owner_text, reply), [])
 
     # protects: Rule
+    def test_a_why_needs_its_cause_before_the_questions_and_a_lost_owner_needs_an_example(self):
+        # real cases: Zhratva in-app-feedback-review 86935d0f L553/L600, Job schedule-talk 46395c2c L804/L830,
+        # Zhratva pilot-usability d9e3b705 L1004/L1020, Zhratva composition-source 0aaf7a7f L329/L334
+        why_bad = ("1. Як зараз: великий порожній блок займає пів колонки.\n2. Як можна: один сірий рядок.\n\n"
+                   "**Питання:**\n\n1. Робимо один рядок замість великого блоку? (варіант 2)\n"
+                   "   Рекомендую: так - коротше і не схоже на поле завантаження.")
+        self.assertEqual(self.hits("А нащо варіант без знімка? Про що ти?", why_bad), ["why no cause"])
+        why_good = ("Список склеївся через мою помилку в розмітці.\n\n**Питання:**\n\n"
+                    "1. Одне оновлення щодня о 9:00? (як у файлі)\n   Рекомендую: так - одне пробудження на день.")
+        self.assertEqual(self.hits("Чому нема переходу на наступний рядок для не IT?", why_good), [])
+        self.assertEqual(self.hits("Що далі?", why_bad), [])  # not a «чому»
+        lost_bad = ("Що треба обрати страву, зрозуміло всім. Незрозуміло інше: як саме обрати.\n\n"
+                    "**Відкриті питання**\n\n1. Беремо палець у куті кожного фото?\n   Рекомендую: так - видно одразу.")
+        self.assertEqual(self.hits("І все не розумію як може буть незрозуміло що треба вибрать страву", lost_bad),
+                         ["no example"])
+        lost_good = "Ось як це йде. Лишаються товари без складу (наприклад, борошно). Так стало зрозуміліше?"
+        self.assertEqual(self.hits("поясни простими словами, бо щось я заплутався", lost_good), [])
+        self.assertEqual(self.hits("Не зрозумів.", "Ти мав на увазі «кнопку Зберегти»?"), [])
+
+    # protects: Rule
     def test_only_turns_the_owner_opened_are_checked_on_their_last_reply(self):
         entries = numbered([
             owner("Brief from the lead: build it."),             # 1: the first prompt (a Manager gets it from the Lead)
@@ -423,6 +443,16 @@ class ScanPartsTestCase(RetroFixture):
         talk_lines = [text for text in self.new_lines("global") if "| talk " in text]
         self.assertEqual(len(talk_lines), 1, talk_lines)
         self.assertIn("| s1 | talk dash | global: CLAUDE.md:16 (No em dash): x1; L2:", talk_lines[0])
+
+    # protects: Rule
+    def test_a_lost_owner_with_no_example_counts_only_in_a_discuss_session(self):
+        for name, title in (("s1", "Discuss: Topic"), ("s2", "M: Build")):
+            self.write(f"proj/{name}.jsonl", [line("custom-title", customTitle=title), owner("Brief."), said("Ок."),
+                                              owner("Не зрозумів."), said("Це просто правило.")])
+        self.run_cmd("scan", "--force")
+        talk_lines = [text for text in self.new_lines("global") if "| talk " in text]
+        self.assertEqual(len(talk_lines), 1, talk_lines)
+        self.assertIn("Discuss: Topic (s1) | talk no example | global: CLAUDE.md", talk_lines[0])
 
     # protects: Rule
     def test_parts_never_drops_a_re_ask_for_the_limit_and_the_limit_counts_only_the_other_packets(self):
