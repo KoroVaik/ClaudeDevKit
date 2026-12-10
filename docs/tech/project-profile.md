@@ -16,7 +16,8 @@ project facts. Code: `plugins/dev-kit` (the profile is read by its skills, agent
   `copy` or `link` (a junction to the main checkout's folder). A `| Setting | Value |` table there holds
   `migrations applied`: the last entry of `plugins/dev-kit/migrations.md` the project has applied (written
   by `dev-kit-migrations record`). Free text there may add the project's own signs for stopping a session near a
-  usage limit (`dev-kit:project-lead`, "Wake-up", the `ЛІМІТ:` lines).
+  usage limit (`dev-kit:project-lead`, "Wake-up", the `ЛІМІТ:` lines), and its own push kinds and status
+  sections built from a project command (`dev-kit:project-lead`, "Project push kinds and status sections").
 - `## long commands` - optional table `| Pattern | Why |`: Python regexes of the project's long commands, refused in
   the foreground ([feature](../features/run-long-commands-in-the-background.md)).
 - `## documentation` - table `| Setting | Value |` for the docs check (code folders, scanned folders, size

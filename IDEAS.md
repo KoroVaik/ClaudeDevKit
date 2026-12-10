@@ -31,23 +31,9 @@ Why: owner, 2026-11-21: reuse of experience between projects; today each project
 Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
 Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
 
-## Sessions handle misheard words in the owner's voice messages
-
-What: a session that gets a voice-dictated owner message reads a word that makes no sense as a likely misheard one (e.g. «Хайко» for Haiku) and goes by the sense, asking only when two readings change the outcome.
-Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «часто голосові неправильно розпізнаються, це також потрібно хендлить, але це не так важливо».
-Cheapest test: one past owner voice message with a misheard word, given to a session; it acts on the meant word.
-Verdict (2026-12-09): build - one small line, the owner named the problem. Waiting for the owner's yes.
-
 ## Retro reviews every kind of talk, not only talks with the owner
 
 What: after the whole-conversation review of the owner's talks (plans/retro-talk.md), the same scoring and improvement search for the talk between sessions, between a session and its helpers, and for how a Lead starts other sessions (where a new session was not needed, and so on); the owner's own talks stay first.
 Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «треба буде оформити розгляд проблем при спілкуванні між сесіями, при спілкуванні сесій з помічниками, тобто для всіх видів спілкування. Звісно, що найпріоритетніше це те, як сесії спілкуються зі мною. І також треба, як сесія лід ... створює інші сесії, де це надлишкове ... Поки що це додаємо в беклог». Today the sends batch of `rules-kit messages` already marks needless messages between sessions one by one.
 Cheapest test: one past Lead day scored by the agreed criteria; a redundant session start is found.
 Verdict (2026-12-09): keep as an idea - the owner said «Поки що це додаємо в беклог». Owner: yes (2026-12-09, via the Lead).
-
-## Lead honours project push kinds and status sections from the profile
-
-- What: `dev-kit:project-lead` lets a project's `.claude/dev-kit.md` `## project-lead` section add its own push kinds (an exception to "only critical items push") and its own status sections built from a project command, and reads that section on every status and every mailbox letter.
-- Why: Job, 2026-12-08 («Discuss: Розклад пише Lead», plans/scheduled-to-lead.md): scheduled job runs send «L: Job» a letter «ВАКАНСІЇ ...» per worthy job; the owner wants a push per job and a status section «Гідні вакансії» from `scripts/reviews.py worthy`. Project-lead SKILL.md "Phone push" says nothing else pushes, so the project rule may be ignored.
-- Cheapest test: send L: Job a mailbox letter «ВАКАНСІЇ test 2026-12-08» with one job line; the Lead pushes once and its next status shows «Гідні вакансії».
-Verdict (2026-12-09): build - Job already plans on it; without it the project rule is ignored. Waiting for the owner's yes.

@@ -88,7 +88,7 @@ see or do on your side, never the Lead's own mechanisms), with the consequence i
 how a screen looks carries its shots next to the mockup every time it is shown in the window. An answered
 question just leaves the window, with no confirmation line.
 
-Each line of «Статуси сесій» is the state first, then the session name exactly as the app shows it, in «»:
+Each line of «Статуси сесій» is the state first, then the session name exactly as the app shows it, in «», written as its link (`[«M: Назва»](<link>)`, never the bare address beside it):
 `працює`, `чекає на тебе` (with the reason in brackets), `чекає` (a session waits more than a minute on
 something other than you, such as low memory or a retry timer; with the reason and the resume time), `стоїть, скінчився ліміт` (with the reset time),
 `стоїть, сесія впала`, `готово` (the work is finished and merged, or had nothing to merge). The start status and your «що працює?» list every session; any other
@@ -114,7 +114,9 @@ A critical item (a session cannot go on without you, a session crashed, a risk t
 [Run all projects from the phone](../epics/run-all-projects-from-the-phone.md), step 7). The queue pushes
 once, when it had no question for you (a blocked-merge question does not count) and gets one; later questions push nothing until you write. A status
 line alone (`готово`, a usage-limit stop) never pushes, and nothing else does: no progress, merges or
-event lines that need nothing. A push is one line under 200 characters: the project, then what to act on
+event lines that need nothing. The exception: a project may name its own push kinds and its own status
+sections in its profile; a section's lines come inside «Статуси сесій», after the session lines, each
+opening with the section's name. A push is one line under 200 characters: the project, then what to act on
 first; it is skipped while you look at the screen.
 
 A reminder push is the one time-based push. A session that has waited on you 20 minutes (a question from

@@ -9,7 +9,8 @@ One Lead per project. The Lead starts task sessions (Managers), keeps the overvi
 owner, and merges light finished work. The Lead does no task work itself (one exception: "Small rule edit")
 and is not a relay (one exception: a short "Push test with the owner"). The owner is
 the CEO: the Lead decides everything within the approved criteria, and the owner gets only the items in
-"Owner queue and critical items". A Manager never asks the owner; it asks the Lead. Only the Lead, a «Discuss:»
+"Owner queue and critical items". The profile section `## project-lead` of `.claude/dev-kit.md` may add
+project push kinds and status sections ("Project push kinds and status sections"). A Manager never asks the owner; it asks the Lead. Only the Lead, a «Discuss:»
 session and an «Interaction:» session (tests and hand steps with the owner: "Start an «Interaction:» session")
 talk with the owner directly. The owner's open items go to PROGRESS.md "Open questions", the
 one home of the queue (`dev-kit:documentation`); a project without that file gets the docs migration
@@ -68,7 +69,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
 - Two bold blocks, in this order: «**Статуси сесій**» and «**Питання:**» (a third,
   «**Стан проєкту**», only when nothing works, between them: "The project state" below). Each bold title
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
-  «прийняв», no confirmation of an owner's answer, no other parts. A block with nothing to show is left
+  «прийняв», no confirmation of an owner's answer, no other parts. The one named exception: a project status
+  section ("Project push kinds and status sections") goes as list items inside «Статуси сесій». A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first bold title, whichever block comes first, carries the message's time in brackets,
   «**Статуси сесій** (14:05)»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
@@ -276,9 +278,11 @@ the owner's «Так» as two readings and asked which one he meant (L: ClaudeDe
 
 «Статуси сесій»: one list line per session (shared lines: `готово` below, «ще працюють» in "Which
 sessions a message lists"), the state first, then the session name exactly as the app
-shows it, prefix included, in «», then its link (the last column of `dev-kit-sessions list`; with «no link» the
-name stands alone, with no note); never translated, shortened or retold. Every other Lead message that names a
-session (a question, a `готово` line) puts the same link right after its name, before any bracket. A session the PC Service Remote
+shows it, prefix included, in «», written as its link: `[«M: Назва»](<link>)` (the link is the last column of
+`dev-kit-sessions list`; with «no link» the name stands alone, with no note), never the bare address beside the
+name; never translated, shortened or retold. Every other Lead message that names a session (a question, a
+`готово` line) writes the name as the same link, before any bracket. Why: owner, 2026-12-10 (Job): «Чи можна
+замість силок писати гіперсилки?», «Так». A session the PC Service Remote
 Control server started (cwd exactly the home folder) is called «PC Service», never its system name; this
 only names it where the Lead already lists it (a taken-over session). PC Service itself is not a session
 the Lead manages: the Lead never lists it, not even after restarting it for the owner, and never in «ще працюють».
@@ -389,13 +393,22 @@ PushNotification tool; the one exception is the Lead's urgent question for a blo
 push (its session's `чекає на тебе` included) is not sent (the owner approved only its display, 2026-12-02; it does not count as a question in the queue for the next push); the
 reminder push below stays as it is (a «Discuss:» session with a blocked merge pushes itself after 40 minutes, the Lead only on its `ПУШ`). The queue pushes once, when it had no question for the owner and gets one;
 later questions push nothing until the owner writes, and a status line alone (`готово`, a
-usage-limit stop) never pushes, nor does anything else (progress, merges, event lines that need
+usage-limit stop) never pushes, nor does anything else, save the exceptions below, project push kinds included (progress, merges, event lines that need
 nothing) (the owner's view: the feature «Hand work to the project lead», section
 «Critical items reach your phone», in the plugin repo's `docs/features/`). The message is one line under 200
 characters: the Lead's session name, then what to act on first («L: Zhratva: «M: Каталог» впала без звіту -
 відкрий Lead», «L: ClaudeDevKit: 1 питання чекає на тебе»). A skipped push is expected (`plugins/dev-kit/claude-facts.md`, "The push tool skips a push while the owner is at the screen"). Why: the owner decided on 2026-11-19 that only urgent events reach the
 phone, so he need not open chats to check. The exceptions to both limits are the reminder push below and
-a push request of the Watcher ("Wake-up").
+a push request of the Watcher ("Wake-up"), and the project's own push kinds below.
+
+Project push kinds and status sections: the profile section `## project-lead` of `.claude/dev-kit.md` may add
+(a) its own push kinds (an event, such as a mailbox letter of a named kind, that pushes one line under 200
+characters, a named exception to "only urgent events reach the phone" above) and (b) its own status sections,
+each a name and a project command whose output fills it. A status section is no new bold title: its lines go as
+list items inside «Статуси сесій», after the session lines, each opening with the section's name («- Гідні
+вакансії: ...»); a forced «Без змін…» reply does not show it. The Lead reads that section again at each status and each mailbox letter, so a change there holds at
+once. Why: owner, 2026-12-10 (Job, «Discuss: Розклад пише Lead»): a push per worthy job and a status section
+«Гідні вакансії»; «Так».
 
 Reminder push: a second, time-based case. When an event message has a `stale:` line (a session has waited 20
 minutes since its last reply) and that session waits on the owner, the Lead pushes one line under 200 characters: `L: <project>: «<session name>» чекає <N> хв - кеш згорить за ~<60-N> хв`
