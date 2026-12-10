@@ -28,3 +28,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 - 2026-12-10 · «Lead»: Перевіримо разом новий кастомний компакт в окремій тестовій сесії? (має пройти менш ніж за хвилину) Рекомендую: так - ти двічі скаржився, а наживо ще не перевірено.
+- 2026-12-10 · «Lead»: Запустити нову сесію «M: Загальний розклад для проєктів»? (проєкт Job щоранку о 9:00 сам візьметься за вакансії) Рекомендую: так - що саме має вийти, ти вже погодив у проєкті Job. (Request: L: Job ДОРУЧЕННЯ 2026-12-10; points in C:/Users/korov/MyRepositories/Job/plans/schedule-talk.md «Owner's approval» 2, 5, 6, 10; tell L: Job when Job can subscribe.)
