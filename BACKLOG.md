@@ -5,7 +5,9 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
-- [ ] Check live: a real batch delivered to a Lead by the watcher, and how often the owner's typing is caught as a talk.
+- [x] Check live: a real batch delivered to a Lead by the watcher, and how often the owner's typing is caught as a talk.
+  [Session mailbox](docs/features/session-mailbox.md)
+- [ ] Defect: the watcher's wake of L: ClaudeDevKit failed 27 times («No agent named 'ClaudeDevKit' is reachable», servers.log 2026-12-09), so letters waited 14-44 min; suspected the one-shot sender drops the «L: » prefix (`watch-servers.ps1:227`), not checked.
   [Session mailbox](docs/features/session-mailbox.md)
 - [ ] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move by a custom compact without
   losing the phone link; until then PC Service is not moved (Lead, 2026-11-27). [Catch wasted work](docs/features/catch-wasted-work.md)

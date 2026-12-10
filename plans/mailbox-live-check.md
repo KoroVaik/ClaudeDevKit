@@ -23,4 +23,7 @@ except docs; no owner involvement.
 
 ## Spend line
 
-(keep per `dev-kit:manager`, «Stating the cost of work»)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+## Result
+Done 2026-12-10: numbers in the feature file; wake failure filed in BACKLOG.md.

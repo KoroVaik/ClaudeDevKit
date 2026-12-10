@@ -52,6 +52,14 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 - Claude Code forces a Lead reply and nothing changed: the reply names the time of the Lead's last real message, «Без змін з 14:05...».
 - A Lead stays silent overnight while a task session works: no hourly «Без змін...»; at most one кастомний компакт.
 
+## Measured live (2026-12-10)
+Lead transcripts and the watcher log of 2026-12-08 to 12-10, all leads:
+- 126 letters, none lost or held forever; 21 (17%) were held because the owner was talking.
+- A held letter waited 90 s at least, about 2.5 min typically, 11.5 min at most.
+- A letter sent while nobody talked waited about one watcher round (55 s typically).
+- No case found where a held letter made the owner ask about what it said; the 16:55 «Interaction» ГОТОВО was not held, it waited one round.
+- Failed wakes of L: ClaudeDevKit (BACKLOG) delayed some letters by 14-44 min.
+
 ## Built in
 - `plugins/dev-kit/scripts/session_mailbox.py`, `plugins/dev-kit/scripts/message_kinds.py`, `plugins/dev-kit/scripts/sessions.py` (`mail`, `unchanged`, `answers`)
 - `plugins/dev-kit/hooks/message-form.py`, `plugins/dev-kit/hooks/lead-reply-form.py`
