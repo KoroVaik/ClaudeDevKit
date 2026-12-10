@@ -16,3 +16,9 @@ Success criterion: the move done and the owner's answer recorded; BACKLOG item t
 - Proposed check: throwaway `claude remote-control` server in a scratch folder; type `/clear` + a prompt from the phone; does the same entry stay and the context clear?
 
 Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+## Result (2026-12-11)
+
+Phone test on a throwaway `claude remote-control` server («Interaction: Проба PC Service з телефона», owner's hands): `/clear` and `/continue-work-in-another-context load handoff-test.md` typed from the phone ran as commands; the same entry stayed and answered; it knew the handoff's word and not the pre-clear one. So a custom compact keeps the phone link, but only when typed in the session; the watcher cannot inject it. Real PC Service not moved (not needed to settle it). Follow-up filed in BACKLOG.md. Note: a server in a never-opened folder hangs unseen on the trust prompt (first try under ~/.claude/jobs).
+
+Status: done.
