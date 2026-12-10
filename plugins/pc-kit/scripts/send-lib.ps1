@@ -85,5 +85,6 @@ function Send-Wake([string]$Target, [string]$Text, [string]$Mode, [string]$Targe
         return @{ Ok = $true; Reason = '' }
     }
     Write-SendRecord $Target $TargetId $Text $Mode $json $false 'not-sent'
-    return @{ Ok = $false; Reason = (Get-CleanLine $result 200) }
+    $why = if ($result) { Get-CleanLine $result 200 } else { 'empty result' }  # a blank answer is still logged with a reason
+    return @{ Ok = $false; Reason = $why }
 }

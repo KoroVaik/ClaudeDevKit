@@ -155,5 +155,10 @@
     "kind": "routine",
     "date": "2026-12-10",
     "reason": "the watcher wakes scheduled sessions on time, catches up a missed slot and checks the code word with no model call"
+  },
+  "0.1.63": {
+    "kind": "routine",
+    "date": "2026-12-10",
+    "reason": "a wake the send tool calls not reachable is sent once more after 30 s; a blank sender answer is logged as empty result"
   }
 }

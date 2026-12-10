@@ -228,7 +228,9 @@
 #   one mode of every session of the plugin; plugins/dev-kit/claude-facts.md, "A one-shot `claude -p` delivers a
 #   message into a running session") in <StateDir>\wake, the
 #   prompt by stdin; it is stopped after $WakeWaitSec s; its json `result` says sent or failed. Logged: WAKE
-#   <target> <id> cause=event|move|note|mail kinds=<kinds> (first send), WAKE-SENT, WAKE-FAILED <reason>. A message
+#   <target> <id> cause=event|move|note|mail kinds=<kinds> (first send), WAKE-SENT, WAKE-FAILED <reason> (a blank answer:
+#   `empty result`). A send that fails as not reachable is sent once more after $WakeUnreachableRetrySec s (30) in the same
+#   round: WAKE-RETRY (a stopgap: a SendMessage failure in Claude Code, cause unknown). A message
 #   is delivered when `[EVT-<id>]` shows in the tail of the target's transcript (Find-Transcript: the linkScanPath of
 #   the session's job in <jobs>\*\state.json whose sessionId or resumeSessionId is the id, env DEV_KIT_JOBS_DIR or
 #   ~\.claude\jobs: a /clear keeps the job but writes a new file, whose id the session list then shows; else <projects>\*\<session id>.jsonl, env DEV_KIT_PROJECTS_DIR or ~\.claude\projects;
@@ -385,7 +387,7 @@ param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 
     [string]$ConfigFile, [string]$StateDir, [string]$DevKitStateDir, [string]$DaemonLog, [string]$DevKitDir,
     [string]$SpendKitDir, [string]$RulesKitDir, [int]$RetroDueSec = 900, [int]$RetroDueWaitSec = 120, [int]$ScheduleSec = 60,
     [string]$RestartExe = 'powershell.exe', [string]$WakeExe, [string]$SessionsPy,
-    [int]$WakeConfirmSec = 120, [int]$WakeCooldownSec = 120, [int]$WakeDownSec = 600, [int]$HandoffStopWaitSec = 60,
+    [int]$WakeConfirmSec = 120, [int]$WakeUnreachableRetrySec = 30, [int]$WakeCooldownSec = 120, [int]$WakeDownSec = 600, [int]$HandoffStopWaitSec = 60,
     [int]$ReadyWarnSec = 30, [int]$HandoffClearWaitSec = 120, [int]$HealWaitSec = 300, [int]$LeadRestartWaitSec = 600,
     [int]$HandoffMoveWaitSec = 600, [int]$LimitGraceSec = 180, [int]$LimitRetrySec = 900, [int]$CleanWaitSec = 600,
     [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60, [int]$GoPollSec = 5)
@@ -1567,6 +1569,14 @@ function Send-WakeItem($Item, $T) {
     $wakeState.LastWake[$Item.Target] = $Item.Sent
     Save-WakeState
     $r = Send-Wake $T.Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the session name: for the hub its system name, not 'PC Service'
+    # Stopgap (cause: a SendMessage failure in Claude Code, cause unknown; plans/lead-wake-fail.md): the tool now and then
+    # says a live session is not reachable, and the same send goes through minutes later. One resend after
+    # $WakeUnreachableRetrySec s in this round. WAKE-RETRY <target> <id> (<reason>).
+    if (-not $r.Ok -and $r.Reason -match 'not reachable|is reachable|no agent named') {
+        Write-Log "WAKE-RETRY $($Item.Target) $($Item.Id) ($($r.Reason))$(Get-IdSuffix $Item.SessionId)"
+        if ($WakeUnreachableRetrySec -gt 0) { Start-Sleep -Seconds $WakeUnreachableRetrySec }
+        $r = Send-Wake $T.Name (Get-WakeText $Item) $Item.Mode $Item.SessionId
+    }
     if (-not $r.Ok) { Write-Log "WAKE-FAILED $($Item.Target) $($Item.Id) $($r.Reason)$(Get-IdSuffix $Item.SessionId)"; return }
     Write-Log "WAKE-SENT $($Item.Target) $($Item.Id) (try $($Item.Tries), mode $($Item.Mode))$(Get-IdSuffix $Item.SessionId)"
     $null = Test-WakeTaken $Item  # usually already in the transcript; else looked for in the next rounds

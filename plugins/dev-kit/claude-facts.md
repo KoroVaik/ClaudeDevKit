@@ -488,6 +488,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 - History: on 2026-11-27 a `[ref]` suffix was read as not part of the name ('M: <name> [c2d636]' got "Did you mean: M: <name>?"); on 2026-12-07 'name [ref]' was delivered.
 
+### A send to a live, idle lead can fail with "No agent named ... is reachable" and the error drops the "L: " prefix
+- What happens: A one-shot `claude -p` (haiku, `SendMessage` only) sending to the live, idle background lead "L: ClaudeDevKit" (Remote Control, listed by `ListAgents`) failed intermittently with "No agent named 'ClaudeDevKit' is reachable". The error names the lead WITHOUT the "L: " prefix, while a send to a name that does not exist keeps the prefix in the error ('L: ClaudeDevKitQ', 16 runs, see "`SendMessage` needs the exact session name; a near name fails with "Did you mean""). In the watcher log of 2026-12-07..10, 33 of 80 sends to that lead failed (L: Job 48 sends, 0 failed; L: Zhratva 26/0; L: Prishch 14/0). All failures fell while the lead was idle between turns (0 of 21 sends during its busy turns failed). The same unchanged message went through 2-3 min later. The log shows no restart, handoff or second session of that name. The cause inside Claude Code is unknown.
+- Workaround: send the same message again 30 s to a few minutes later (the watcher resends once after 30 s, pc-kit 0.1.63); see the entry on a send to a stopped session for the retry rule.
+- App: `SendMessage` tool, background sessions, Remote Control, headless `claude -p` | Claude Code: 2.1.341
+- Seen: 2026-12-10 | watcher log read (`servers.log` 2026-12-09/10) and 16 one-shot runs with a non-existing name | ClaudeDevKit, plan lead-wake-fail (`plans/lead-wake-fail.md`)
+- Re-check: list the lead with `claude agents --json`, then send to its exact name with a one-shot `claude -p --no-session-persistence --model haiku --safe-mode --tools SendMessage` while it is idle, several times, and read each error (sends a message to a live lead) | owner-only
+- Status: checked
+
 ### `SendMessage` over the local pipe fails with ENOINBOX when no session registered an inbox
 - What happens: `SendMessage` can fail with "Failed to send to uds:\\.\pipe\LOCAL\cc-msg-<id>: No running session has registered an inbox ... (ENOINBOX: no-key) - refusing to s..." (text cut in the scan). The target is addressed by a pipe name, and no running session holds the inbox for it, so the send is refused and not queued. Cause on the target side (stopped session, wrong id) was not recorded.
 - Workaround: none known; check that the target runs (`claude agents --json`) and send again by its exact name (see the entry on a send to a stopped session).

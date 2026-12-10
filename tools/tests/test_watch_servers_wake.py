@@ -92,6 +92,11 @@ to = re.search(r"no quotes or brackets added: (.+)", text)
 eid = re.search(r"\[EVT-[^\]]+\]", text)
 deliver = plan.get("deliver")  # true: every target takes it; a list: only those
 failed = bool(to and to.group(1) in plan.get("fail", []))  # the send to these targets fails, nothing delivered
+flaky = d / "flaky-done.txt"  # "fail_once": the first send to these targets fails as not reachable (the tool's own words)
+unreachable = bool(to and to.group(1) in plan.get("fail_once", []) and not flaky.exists())
+if unreachable:
+    flaky.write_text("1", encoding="utf-8")
+    failed = True
 if to and eid and deliver and not failed and (deliver is True or to.group(1) in deliver) and to.group(1) in plan["transcripts"]:
     entry = {"type": "user", "isMeta": True, "origin": {"kind": "peer"},
              "message": {"role": "user", "content": eid.group(0) + " Watcher: ..."}}
@@ -99,7 +104,7 @@ if to and eid and deliver and not failed and (deliver is True or to.group(1) in 
         f.write(json.dumps(entry) + "\n")
         if plan.get("relimit"):  # the turn the message starts hits the usage limit again: a new notice
             f.write(json.dumps(dict(plan["relimit"], uuid=eid.group(0))) + "\n")
-print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": "failed: test" if failed else plan.get("result", "sent")}))
+print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": ("failed: No agent named 'ClaudeDevKit' is reachable." if unreachable else "failed: test") if failed else plan.get("result", "sent")}))
 '''
 
 STUB_RESTART = '''param($Name, $Ready, $ConfigFile, $StateDir)
@@ -342,6 +347,19 @@ class WatchServersWakeTest(unittest.TestCase):
         log = self.run_watch(2)
         self.assertTrue(any(line.startswith(f"WAKE-TAKEN {LEAD} ") for line in log), log)
         self.assertEqual([f"stale|{TASK}|{STALE_KEY}"], self.marks())
+
+    # protects: Bug
+    # Broke: a live lead the send tool said was not reachable waited minutes for the next try (L: ClaudeDevKit, 2026-12-09)
+    def test_send_that_fails_as_not_reachable_is_sent_again_in_the_same_round(self):
+        (self.bin / "wake-plan.json").write_text(json.dumps(
+            {"deliver": True, "fail_once": [LEAD], "transcripts": {LEAD: str(self.lead_transcript), HUB: str(self.pult_transcript)}}),
+            encoding="utf-8")
+        (self.bin / "check.txt").write_text(STALE_LINE + "\n", encoding="utf-8")
+        log = self.run_watch(1, "-WakeUnreachableRetrySec", "0")
+        self.assertTrue(any(line.startswith(f"WAKE-RETRY {LEAD} ") for line in log), log)
+        self.assertEqual(2, len([w for w in self.wakes() if self.to(w) == LEAD]), log)
+        self.assertTrue(any(line.startswith(f"WAKE-TAKEN {LEAD} ") for line in log), log)
+        self.assertFalse(any(line.startswith(f"WAKE-FAILED {LEAD} ") for line in log), log)
 
     # protects: Flow
     def test_message_not_taken_is_sent_again_then_pushed_through_pult(self):

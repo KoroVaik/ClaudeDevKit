@@ -37,3 +37,13 @@ the same failure did not hit other leads or sessions. Tick the BACKLOG item.
   ~30 s within the same round budget instead of waiting the confirm window; and log the empty reason as «empty result».
 
 Spend line: subscription only (about 30 haiku one-shots), API 0 USD.
+
+## Lead's checks (2026-12-10)
+
+- Busy or moving: every failure fell while L: ClaudeDevKit was idle between turns (28 idle, 0 busy); sends during its
+  busy turns all went through (21). No handoff or restart in the failure windows. Recorded.
+- Name clash (Lead's hypothesis): no second session named like ClaudeDevKit in the watcher's session lists of the
+  failure rounds; a clash gives the tool's own «N agents are named X» error, not this one. Not supported by the data;
+  ListAgents at the failure moments is not recorded, so not fully excluded.
+- Done: stopgap retry (WAKE-RETRY, -WakeUnreachableRetrySec 30) and «empty result»; Bug test in
+  tools/tests/test_watch_servers_wake.py; pc-kit 0.1.63 routine.

@@ -58,7 +58,8 @@ Lead transcripts and the watcher log of 2026-12-08 to 12-10, all leads:
 - A held letter waited 90 s at least, about 2.5 min typically, 11.5 min at most.
 - A letter sent while nobody talked waited about one watcher round (55 s typically).
 - No case found where a held letter made the owner ask about what it said; the 16:55 «Interaction» ГОТОВО was not held, it waited one round.
-- Failed wakes of L: ClaudeDevKit (BACKLOG) delayed some letters by 14-44 min.
+- Failed wakes of L: ClaudeDevKit (BACKLOG) delayed some letters by 14-44 min; cause: the send tool now and then does not find that live lead (only when it is idle), cause
+  inside Claude Code unknown. Stopgap since pc-kit 0.1.63: one resend after 30 s in the same round.
 
 ## Built in
 - `plugins/dev-kit/scripts/session_mailbox.py`, `plugins/dev-kit/scripts/message_kinds.py`, `plugins/dev-kit/scripts/sessions.py` (`mail`, `unchanged`, `answers`)
