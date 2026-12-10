@@ -34,3 +34,26 @@ test session. Docs: a feature file, the profile standard. When done, the Lead te
 ## Spend line
 
 (keep per `dev-kit:manager`, «Stating the cost of work»)
+
+## Proposed design (for the Lead's go)
+
+1. Profile section `## schedule` in a project's `.claude/dev-kit.md`, one line per duty:
+   `- <session name> | daily 09:00 | word оновлено-{date} | check after 120 min | <wake text>`.
+   Documented in `docs/tech/project-profile.md`; feature file `docs/features/scheduled-wakes.md`.
+2. `dev-kit-sessions schedule due --project <root> --state <file>` (python, no model): reads the section, gives the slots
+   that are due now, including the newest slot missed while the PC was off (one catch-up, not one per missed day), and the
+   slots whose check time passed. Unit tests: schedule maths, catch-up, code-word check on a sample transcript.
+3. Watcher `Invoke-Schedule` in `Invoke-WakePass` next to `Invoke-RetroDue`: for each project with a live Lead, a due slot
+   is sent to the named session with `Send-Wake` (same path as other wakes); a stopped or missing session becomes an event
+   line `schedule: <session> не запущена` for that Lead (the Lead restarts it, as Job's plan says). After the check delay
+   the watcher reads the session transcript (`Test-TranscriptHas`, no model call) for the word, only in text written after
+   the wake; missing -> event line `schedule missed: <session> <date>` for the Lead, who pushes the owner. State in
+   wake-state.json `Schedule` (keys per slot, pruned after 3 days). Watcher test like test_watch_servers_retro.py.
+4. First, a cheap live check: wake an idle throwaway haiku background session by `Send-Wake` and see it start a turn
+   (claude-facts.md:475 open point); result goes to facts via dev-kit:facts-keeper. Then one live wake of a test session
+   through the watcher.
+5. Bump pc-kit and dev-kit versions with release marks.
+
+## Spend line
+
+Subscription only so far; no API spend (haiku one-shots for the live wake check run on the subscription).
