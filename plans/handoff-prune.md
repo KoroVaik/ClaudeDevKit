@@ -16,3 +16,4 @@ Success criterion: the command keeps the newest 10 files in a test folder, is no
 - Waiting for the Lead's yes (ПИТАННЯ) before writing to the global skill folder.
 
 Spend: ~1% of the weekly limit, estimate; API: 0 USD
+- Done after the Lead's yes: script placed beside the skill, line 88 changed as proposed. Not committed: the local `.claude` git ignores `skills/` (`.gitignore` line 1 `*`, no exception for skills), so the skill folder is untracked there.
