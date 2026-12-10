@@ -57,3 +57,12 @@ test session. Docs: a feature file, the profile standard. When done, the Lead te
 ## Spend line
 
 Subscription only so far; no API spend (haiku one-shots for the live wake check run on the subscription).
+
+## Outcome (2026-12-10)
+
+Built as designed with the Lead's three refinements. Tests: full suite OK; new test_scheduled_wakes.py, test_watch_servers_schedule.py.
+Live: an idle background session starts a turn on a SendMessage (claude-facts.md updated). Not done: a live wake through
+the running watcher (needs a project with a `## schedule` line after the plugin update).
+How Job subscribes: add to Job's `.claude/dev-kit.md`:
+`## schedule` / `- Scheduled: Вакансії | daily 09:00 | word оновлено-{date} | check after 120 min | <wake text without the word>`.
+Spend: subscription only, API 0 USD.

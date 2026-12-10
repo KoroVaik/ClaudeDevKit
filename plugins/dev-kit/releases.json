@@ -543,5 +543,6 @@
   "0.1.212": {"kind": "routine", "date": "2026-12-10", "reason": "the Lead pulls main into a finished branch itself when no new main commit touches the branch's files"},
   "0.1.213": {"kind": "routine", "date": "2026-12-10", "reason": "an undelivered send is told to the owner at once; session names are their own links; a project profile adds push kinds and status sections"},
   "0.1.214": {"kind": "routine", "date": "2026-12-10", "reason": "handoff --session takes the 8-hex short id and writes the marker under the full id the watcher reads; the go notice says the compact comes in under a minute"},
-  "0.1.215": {"kind": "routine", "date": "2026-12-10", "reason": "after the launch line of a Discuss or Interaction session the Lead also shows the question window when a question is open"}
+  "0.1.215": {"kind": "routine", "date": "2026-12-10", "reason": "after the launch line of a Discuss or Interaction session the Lead also shows the question window when a question is open"},
+  "0.1.216": {"kind": "routine", "date": "2026-12-10", "reason": "a project profile section ## schedule subscribes a session to daily wakes; the Lead handles schedule: and schedule missed: lines"}
 }

@@ -150,5 +150,10 @@
     "kind": "routine",
     "date": "2026-12-10",
     "reason": "an owner-asked compact (go) is moved 30 s after go even if the session is busy, the watcher polls every 5 s while one waits, and the new session gets the owner messages sent after go"
+  },
+  "0.1.62": {
+    "kind": "routine",
+    "date": "2026-12-10",
+    "reason": "the watcher wakes scheduled sessions on time, catches up a missed slot and checks the code word with no model call"
   }
 }
