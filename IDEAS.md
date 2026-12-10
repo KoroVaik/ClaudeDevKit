@@ -58,3 +58,20 @@ What: in `plugins/dev-kit/skills/project-lead/SKILL.md`, only the after-merge cl
 Why: owner, 2026-12-11 (L: Zhratva): a crashed Manager stayed offline in the phone list next to its fresh copy: «Чому ти її раніше не прибрав зі списку? Це проблема явна.»; owner said «так» to this rule idea the same day.
 Cheapest test: crash-restart one Manager and check the phone list shows one session.
 Status: approved by the owner (idea, 2026-12-11).
+
+## Designer misses differences in scale and spacing between a built screen and its board
+
+What: `web-kit:designer` often misses differences in scale (computer: built screen drawn much larger than its board) and spacing between a built screen and its mockup board. Concrete case (2026-12-11, Zhratva, screen «Вхід вибором акаунта», phone, tab «Мобілка»): the board draws each group heading («Справжні акаунти (2)», «Симулятор · ...») tight against its first account row; the built screen puts a large gap under the heading, about equal to the gap above it, so the heading floats between groups. The designer reported «phone matches»; the owner prefers the board's tight spacing. Also missed: the board's chevron sits right after the heading text while the build puts it at the right edge (that one was approved, but the board was not redrawn).
+Why: owner, 2026-12-11: «З масштабами і відстанями в дизайнера часто проблеми». `plugins/web-kit/agents/designer.md` step 1 already lists "spacing" under the look to compare, but line ~76 says "For a built screen, sizes, fonts and exact shades the board leaves open are not compared", a likely reason the designer treats spacing and scale as "left open". Cause not confirmed.
+Cheapest test: rerun `web-kit:designer` on the pair [1-phone-list.png](ideas-evidence/designer-scale-spacing/1-phone-list.png) with a brief that lists no deliberate spacing differences and see whether it flags the heading-to-first-row gap; then repeat with a rule line saying that relative spacing (heading to its rows against between groups) and relative scale are always compared, even when exact values are left open.
+
+Evidence (board on the left, built screen on the right):
+- [1-phone-list.png](ideas-evidence/designer-scale-spacing/1-phone-list.png): phone, the heading floats with a big gap above its first row; the board draws it tight.
+- [6-desktop-admin.png](ideas-evidence/designer-scale-spacing/6-desktop-admin.png): computer, the built screen is drawn at a much larger scale than the board.
+
+## Evidence an entry cites is copied into the repo, never linked from a temp folder
+
+What: in `plugins/dev-kit/skills/documentation/SKILL.md`, add an "Evidence" bullet next to the Defect / Idea bullets (about line 125): "Evidence: an entry (idea, defect, backlog item, finding) that cites a file (screenshot, log, output) copies it first into the target repo and links that copy. It never links a temp, job, scratchpad or run folder that will be deleted." Open points for the lead: where the copies live (this repo used `ideas-evidence/<topic>/` for the first case), and whether a project's run folders count as durable (the Findings bullet, about line 134, allows "run folder").
+Why: owner, 2026-12-11 («Так» to the idea). Case: a Zhratva session filed the entry "Designer misses differences in scale and spacing..." citing a screenshot only by a path under `C:/Users/korov/.claude/jobs/<id>/tmp/`, which is deleted with the session; the owner had to ask for the evidence and said he expected the agent to see that this recurs in other sessions. A read-only check found no current rule on durable evidence (documentation SKILL.md lines 36 and 108-131; manager SKILL.md 324-332; the `other-repo-editor` agent).
+Cheapest test: give a session a brief to file a defect with a screenshot sitting in its job tmp folder, and see whether the entry links a repo copy.
+Status: approved by the owner (idea, 2026-12-11).
