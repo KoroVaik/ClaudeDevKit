@@ -160,5 +160,10 @@
     "kind": "routine",
     "date": "2026-12-10",
     "reason": "a wake the send tool calls not reachable is sent once more after 30 s; a blank sender answer is logged as empty result"
+  },
+  "0.1.64": {
+    "kind": "routine",
+    "date": "2026-12-10",
+    "reason": "the idle move ask puts --project before the handoff subcommand, so its commands run"
   }
 }

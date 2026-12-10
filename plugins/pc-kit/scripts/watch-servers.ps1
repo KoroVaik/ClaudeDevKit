@@ -440,9 +440,9 @@ $RecordsLogShare = 0.9     # the import runs every round while servers.log is at
 # A session idle this long is asked to move to a fresh context before its one-hour prompt cache expires (plugins/dev-kit/
 # claude-facts.md, "A main session's prompt cache lives about one hour"). The ask starts at 50-51 minutes (the round is
 # 60 s plus its work); the session's handoff turn must start before the 60. Lower this when real moves do not start
-# their handoff turn before 60 minutes (not measured yet). {S}: ` --project "<project folder>"`
+# their handoff turn before 60 minutes (not measured yet). {P}: ` --project "<project folder>"`, before the subcommand
 # (the lead's folder, a registry session's worktree; a session that runs the command from its handoffs folder would
-# leave the marker where the watcher never looks, L: Zhratva 2026-11-30), plus ` --session <id>` for a registry session.
+# leave the marker where the watcher never looks, L: Zhratva 2026-11-30); {S}: ` --session <id>` for a registry session.
 $MoveQuietMin = 50
 $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a transcript write this long after that (real work), then 50 idle minutes again
 # A session is asked to move only when its context grew this many tokens over its baseline: the size the first SIZE
@@ -450,7 +450,7 @@ $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a 
 # move gives a new id, so a new baseline). One move per growth, not per idle hour (docs/features/lead-keeps-running.md).
 $MoveGrowTokens = 50000
 $MoveGoAnswerSec = 900  # a go within this long after a move ask of the watcher answers that ask (Test-WatcherAskedGo)
-$MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then dev-kit-sessions handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions handoff refuse{S} --reason "<that reason>".'
+$MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
 $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive as messages from the server watcher, like this one, so do not arm it again.'
 
 if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
@@ -2092,12 +2092,13 @@ function Test-WatcherAskedGo([string[]]$Keys, [double]$GoAt) {
     return $false
 }
 
-# The {S} part of $MoveLine: ` --project "<folder>"` when the folder is known, plus ` --session <id>` for a registry session.
-function Get-MoveArgs([string]$Project, [string]$SessionId) {
-    $a = ''
-    if ($Project -and $Project -notmatch '"') { $a += " --project `"$Project`"" }
-    if ($SessionId) { $a += " --session $SessionId" }
-    return $a
+# $MoveLine filled: {P} is ` --project "<folder>"` when the folder is known (a top-level option of sessions.py, so it
+# goes before the subcommand: after it the command fails with exit 2), {S} is ` --session <id>` for a registry session.
+function Get-MoveLine([string]$Project, [string]$SessionId) {
+    $p = ''; $s = ''
+    if ($Project -and $Project -notmatch '"') { $p = " --project `"$Project`"" }
+    if ($SessionId) { $s = " --session $SessionId" }
+    return $MoveLine.Replace('{P}', $p).Replace('{S}', $s)
 }
 
 # How long a session has been idle, for the move ask: @{ Minutes; Written } or $null (woken or
@@ -2192,7 +2193,7 @@ function Invoke-TaskMoveAsks($Targets) {
         }
         if (Get-TaskMarker $x) { Write-Decision $x.Name 'move_ask' 'marker_exists' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
         $item = New-WakeItem $x.Name 'task' 'move'
-        $item.Lines = @($MoveLine.Replace('{S}', (Get-MoveArgs ([string]$x.Record.worktree) ([string]$x.Entry.sessionId)))); $item.Kinds = @('move')
+        $item.Lines = @(Get-MoveLine ([string]$x.Record.worktree) ([string]$x.Entry.sessionId)); $item.Kinds = @('move')
         Add-PendingItem $item
         $script:wakeDirty = $true
         $wakeState.MoveAsked[$x.Id] = Get-Now
@@ -2363,7 +2364,7 @@ function Invoke-WakePass {
             # A lead that left a handoff is about to be replaced (or the move failed): it is not asked again.
             if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go) ') { Write-Decision $name 'move_ask' 'handoff_marker' $t.SessionId -Gap $DecisionGapSec; continue }
             $item = New-WakeItem $name 'lead' 'move'
-            $item.Lines = @($MoveLine.Replace('{S}', (Get-MoveArgs $s.Path ''))); $item.Kinds = @('move')
+            $item.Lines = @(Get-MoveLine $s.Path ''); $item.Kinds = @('move')
             $wakeState.MoveAsked[$name] = Get-Now
             Save-WakeState
             Write-Decision $name 'move_ask' 'asked' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes }

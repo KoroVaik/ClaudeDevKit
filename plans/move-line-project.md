@@ -1,6 +1,7 @@
 ﻿# Defect: the idle-move line puts --project after the subcommand
 
-Status: started 2026-12-10 by L: ClaudeDevKit.
+Status: done 2026-12-10 (pc-kit 0.1.64). Fix: $MoveLine has {P} before the subcommand, Get-MoveLine fills it; built line checked, sessions.py parses it.
+Spend: subscription only, no API.
 
 The watcher's MOVE idle line (`plugins/pc-kit/scripts/watch-servers.ps1:453`, filled by `Get-MoveArgs`, line 2095) tells a session to run `dev-kit-sessions handoff save --project <folder> ... --go`. `--project` is a top-level option of `sessions.py` (line 2470), so after the subcommand it fails with exit 2. Found by L: ClaudeDevKit on its own idle move (2026-12-10).
 
