@@ -124,7 +124,7 @@ transcript, helper file and signs with line numbers and excerpts, about 40 lines
 more runs of each variant one finding `experiment result` with both variants' numbers, once per type until decided.
 Both carry the session, title and cwd of the type's newest run. `experiments --json` prints the status as a JSON list, one
 object per type: `{"type", "old", "variants": [{"variant", "runs", "units_per_run", "signs_per_run"}], "stopped":
-{variant: reason}, "decided": variant or null, "reason"}`. A caller's own other model for a helper is left alone;
+{variant: reason}, "decided": variant or null, "reason"}`. A caller's dearer model for a helper is left alone, a cheaper one is overridden;
 a context-heavy helper (CONTEXT_HEAVY) whose model is Opus or Fable is reset to its file's model by the hook.
 
 A session's day is a problem when it spent NOTE_SPEND_PCT or wasted NOTE_WASTE_PCT of the weekly limit

@@ -61,6 +61,20 @@ class HookTestCase(ExperimentFixture):
         self.assertEqual(self.picks(), [])
         self.assertEqual(self.call("dev-kit:coder", model="sonnet")["effort"], "high")  # the file's own model: not a choice
 
+    # protects: Bug
+    # Broke: a caller's `sonnet` for an Opus coder was left alone as "its own choice" (16 of 65 coder runs on Sonnet)
+    def test_a_cheaper_model_for_the_coder_is_overridden_and_a_dearer_one_is_left_alone(self):
+        self.agent_file("dev-kit", "coder", model="opus", effort="high")
+        self.assertIsNone(self.call("dev-kit:coder", model="fable"))
+        self.assertEqual(self.picks(), [])
+        answer = self.call("dev-kit:coder", 1, model="sonnet")
+        self.assertEqual((answer["model"], answer["effort"]), ("sonnet", "high"))  # the experiment's pick, logged
+        self.assertEqual((self.call("dev-kit:coder", 2, model="haiku")["model"]), "opus")
+        self.assertEqual([pick["variant"] for pick in self.picks()], ["sonnet-high", "opus-low"])
+        self.assertEqual(self.run_code("experiment", "stop", "--type", "dev-kit:coder", "--variant", "opus-low",
+                                       "--reason", "x")[0], 0)
+        self.assertNotIn("model", self.call("dev-kit:coder", 3, model="sonnet"))  # no pick: the file's model applies
+
     # protects: Rule
     def test_opus_for_a_context_heavy_helper_goes_back_to_the_files_model(self):
         self.agent_file("dev-kit", "mechanical-editor", model="sonnet")

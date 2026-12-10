@@ -1,0 +1,50 @@
+"""Stop and UserPromptSubmit hook: the self-push wait of a «Discuss:» session (see `scripts/self_push.py`).
+
+Stop in a discussion session arms the wait and starts its waiter when none is alive; an owner message clears it.
+It never blocks and prints nothing: any error ends it with exit code 0."""
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
+
+
+def handle(call, folder=None, start=None):
+    """Act on one hook call; returns 'armed', 'armed+waiter', 'cleared' or 'skip'."""
+    import self_push
+    folder = folder or self_push.root()
+    start = start or self_push.start_waiter
+    session_id = str(call.get("session_id") or "")
+    if not SAFE_ID.match(session_id):
+        return "skip"
+    event = call.get("hook_event_name")
+    if event == "UserPromptSubmit":
+        if not self_push.is_owner_prompt(call.get("prompt")) or self_push.load(folder, session_id) is None:
+            return "skip"
+        self_push.clear(folder, session_id)
+        return "cleared"
+    if event != "Stop":
+        return "skip"
+    title = self_push.session_title(str(call.get("transcript_path") or ""))
+    if not self_push.is_discussion(title):
+        return "skip"
+    if self_push.arm(folder, session_id, title, time.time()):
+        start(folder, session_id)
+        return "armed+waiter"
+    return "armed"
+
+
+def main():
+    try:
+        handle(json.loads(sys.stdin.buffer.read().decode("utf-8-sig")))
+    except Exception:
+        return
+
+
+if __name__ == "__main__":
+    main()
+    sys.exit(0)

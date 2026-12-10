@@ -692,9 +692,8 @@ setup, registration) with these differences:
   only after the owner's «так» to that plan, and only if no owner message came after that «так»; without that section and that «так» you may not report
   done. When the owner answers here something the Lead may ask him (a question the Lead put to him, a change
   of scope), send the Lead a `ВЛАСНИК ВІДПОВІВ` message with his words; the closing «так» is the `ЗАКРИТО`
-  message instead"; and the self-push: "after each of your replies that waits on the owner, set a one-shot
-  40-minute timer (CronCreate); when it fires and the owner has not written since, send one push (PushNotification)
-  under 200 characters, `<your session name>: чекаю на тебе`; an owner message cancels the wait. Only when the push
+  message instead"; and the self-push: "a hook watches your waits on the owner: 40 minutes after your last reply with no owner message, it sends you a `[SELF-PUSH]` message; only then send one push (PushNotification)
+  under 200 characters, `<your session name>: чекаю на тебе`, and end the turn; set no timer yourself. Only when the push
   call itself returns an error, send the Lead `ПУШ - <your session name> чекає 40 хв` (any «Not sent ...» or «Mobile
   push requested» answer counts as done)". The Lead pushes only on that message ("Owner queue and critical items",
   "Reminder push").
@@ -888,7 +887,7 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   steps and result the Manager now waits for. The Lead relays nothing between them. A `ДО ВІДОМА` letter it reads and
   answers nothing; it notes it in PROGRESS.md only when it changes a status.
 - The self-push text is `<session name>: чекаю на тебе`, never starting «Тест», so it is not taken for a test push;
-  while a push-test step waits on the owner, the session sets no self-push timer.
+  a `[SELF-PUSH]` that comes while a push-test step waits on the owner is answered with no push.
 - After the launch the Lead writes the line `Відкрий сесію «Interaction: <що робимо>» - там пройдемо <що>.`;
   when a question is open, the «Питання:» block of the window follows in the same message (as in "Start a
   «Discuss:» session"); with none open, the line stands alone. No push.
@@ -1186,6 +1185,8 @@ uncommitted change in any other file never blocks the merge and stays as it is. 
 (that is the owner's work in progress, not the Manager's conflict). Why: L: Prishch, 2026-12-02: a finished session hung
 unmerged because of one changed file the app rewrites, and the owner found it himself; checked: `git merge --ff-only`
 keeps an unrelated changed file and refuses when the branch changes it.
+In ClaudeDevKit, before main is merged into the branch, the Lead runs `python -I -X utf8 tools/release-number.py` in the branch's worktree and commits what it renumbers; in that merge a conflict only in a plugin's version line (`plugin.json`, keep the branch's higher number) or in `releases.json` (keep both marks) is resolved, not sent back, and the Lead never sends «version is taken». Why: retro, 2026-12-10: three such pings in one day.
+
 Before the merge the Lead lists the files the branch deletes or renames (`D` and `R` lines of
 `git diff --name-status -M main...c/<slug>`). If one is a hook script, a `bin` command or a plugin folder of a plugin
 that loads from this checkout and the branch keeps no stub at its old path (removing an old stub is fine once `claude agents --json` lists no session
@@ -1196,8 +1197,8 @@ Why: owner, 2026-12-05 («Так»): the merge of `plugins/pult` into `plugins/p
 A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). If the merge
 refuses because main moved since the Manager pulled it and no new main commit touches a file the branch changes
 (files of `git log c/<slug>..main --name-only` against `git diff --name-only main...c/<slug>`; this covers the Lead's
-own edits, daily-run commits and other merged work), the Lead merges main into the branch itself
-(`git -C <worktree> merge --no-edit main`) and merges again; on a conflict it runs `git -C <worktree> merge --abort` and
+own edits, daily-run commits and other merged work; a plugin's `plugin.json` and `releases.json` do not count), the Lead merges main into the branch itself
+(`git -C <worktree> merge --no-edit main`) and merges again; on a conflict other than the release ones above it runs `git -C <worktree> merge --abort` and
 sends the branch back. On a file overlap the Lead sends it back («ВКАЗІВКА - main moved, pull main») and does not
 resolve anything itself. Why: owner, 2026-12-05, «Так» to the retro's question (item lead-main-moved-ping): a send-back
 for the Lead's own plan edits only added messages; L: Job, 2026-12-10: a send-back for non-overlapping main commits let

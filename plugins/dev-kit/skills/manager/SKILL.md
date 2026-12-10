@@ -204,7 +204,7 @@ The project's own types come from its `## manager` section.
 An extension plugin's hook on every helper launch may change the model you pass; pass it as usual
 (`docs/features/catch-wasted-work.md` in the plugin repo). For `dev-kit:coder`, `dev-kit:reviewer` and
 the rule reviewer of the edit-rules slot it may set the model and reasoning of a running experiment, unless you chose a
-model other than the one in the table; the launch line names the model you passed. A choice of Opus or Fable for a helper whose work fills a large context but is not hard
+model dearer than the one in the table (a cheaper one is overridden); the launch line names the model you passed. A choice of Opus or Fable for a helper whose work fills a large context but is not hard
 (overlap checks, question reads, mechanical edits, part reads, replays) goes back to the helper's own model. Why:
 owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo): «Не хочу мікроменеджити опус і сонет».
 
@@ -380,7 +380,7 @@ subagent, no new session for this edit).
    are fixed before the merge.
 5. Bump `plugins/<kit>/.claude-plugin/plugin.json` and add the release mark to `plugins/<kit>/releases.json`, as that
    repo's `.claude/dev-kit.md` says.
-6. Commit, rebase on a newer main if there is one, merge `--ff-only` into ClaudeDevKit's main, push (that repo pushes
+6. Commit, run `python -I -X utf8 tools/release-number.py` and commit what it renumbers, rebase on a newer main if there is one, merge `--ff-only` into ClaudeDevKit's main, push (that repo pushes
    on its own) and remove the worktree. If the main checkout is not on `main`, has uncommitted changes, or the
    merge still refuses after one rebase, do not merge: tell the owner in one line (a Manager tells its Lead). L: ClaudeDevKit does not check the change afterwards; the watcher
    restarts the leads that enable the kit as for any release.

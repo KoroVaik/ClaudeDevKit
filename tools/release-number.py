@@ -1,0 +1,86 @@
+"""Give a branch's plugin release the next free version number before it merges into main.
+
+Run in the branch's worktree: python -I -X utf8 tools/release-number.py [--base main] [--root <worktree>]
+For each plugin the branch bumped (its `.claude-plugin/plugin.json` version differs from the fork point), a version that is not above
+the base's version, or is already a key of the base's `releases.json`, is renumbered to the next free patch number:
+in `plugin.json` and as the key of its release mark in `releases.json` (text edits, the rest of each file stays as
+it is). Prints one line per plugin it renumbered; changes nothing when every number is free. It does not commit.
+Why: several Managers bumped the same number on their branches and the Lead had to ping «version is taken».
+"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+def parse(version):
+    return tuple(int(part) for part in version.split("."))
+
+
+def git_show(root, base):
+    def read(path):
+        done = subprocess.run(["git", "-C", str(root), "show", f"{base}:{path}"], capture_output=True)
+        return done.stdout.decode("utf-8-sig") if done.returncode == 0 else None
+    return read
+
+
+def next_free(base_version, taken):
+    parts = list(parse(base_version))
+    while True:
+        parts[-1] += 1
+        candidate = ".".join(str(part) for part in parts)
+        if candidate not in taken:
+            return candidate
+
+
+def renumber(root, read_base, read_fork):
+    """Renumber taken versions under <root>/plugins. read_base / read_fork (relative path) give the text in the base
+    branch / at the branch's fork point from it, or None; a plugin whose version equals the fork point's is not bumped."""
+    changes = []
+    for manifest in sorted(Path(root).glob("plugins/*/.claude-plugin/plugin.json")):
+        plugin = manifest.parent.parent
+        rel = f"plugins/{plugin.name}/.claude-plugin/plugin.json"
+        base_text = read_base(rel)
+        if base_text is None:
+            continue
+        text = manifest.read_text(encoding="utf-8-sig")
+        version = json.loads(text)["version"]
+        base_version = json.loads(base_text)["version"]
+        fork_text = read_fork(rel)
+        if fork_text is not None and json.loads(fork_text)["version"] == version:
+            continue
+        base_marks = read_base(f"plugins/{plugin.name}/releases.json")
+        taken = set(json.loads(base_marks)) if base_marks else set()
+        taken.add(base_version)
+        if parse(version) > parse(base_version) and version not in taken:
+            continue
+        new = next_free(max(base_version, *taken, key=parse), taken)
+        manifest.write_text(re.sub(r'("version"\s*:\s*")' + re.escape(version) + '"', r"\g<1>" + new + '"', text, count=1),
+                            encoding="utf-8")
+        marks = plugin / "releases.json"
+        if marks.exists():
+            marks_text = marks.read_text(encoding="utf-8-sig")
+            marks.write_text(marks_text.replace(f'"{version}":', f'"{new}":', 1), encoding="utf-8")
+        changes.append((plugin.name, version, new))
+    return changes
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--base", default="main")
+    parser.add_argument("--root", default=".")
+    args = parser.parse_args()
+    root = Path(args.root).resolve()
+    fork = subprocess.run(["git", "-C", str(root), "merge-base", args.base, "HEAD"], capture_output=True, text=True)
+    if fork.returncode != 0:
+        print(f"no fork point between {args.base} and HEAD", file=sys.stderr)
+        return 1
+    for name, old, new in renumber(root, git_show(root, args.base), git_show(root, fork.stdout.strip())):
+        print(f"{name}: {old} -> {new}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

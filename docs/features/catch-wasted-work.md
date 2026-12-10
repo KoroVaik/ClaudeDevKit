@@ -32,6 +32,8 @@ Why: owner, 2026-11-27, on what else shows wasted work: «Або ж вибран
   reasoning, the winners of their experiments below; `rules-kit:rule-reviewer` has high reasoning in its file.
 - A caller's Opus or Fable choice for a helper whose work fills a large context but is not hard goes back to the
   helper's own model.
+- A caller's cheaper model for a helper in an experiment (coder, reviewer, rule reviewer) is overridden by the
+  hook; a dearer one is left alone. Why: retro, 2026-12-10: 16 of 65 coder runs went on Sonnet.
 
 Why: owner, 2026-11-27: «Не хочу мікроменеджити опус і сонет. Хіба що для задач які очікують сильного заповнення
 контексту, а самі задачі не дуже важкі». Why Opus low for the investigator, the coder and the reviewer: [model choice experiments](../findings/model-choice-experiments.md).
