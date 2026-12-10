@@ -1210,6 +1210,11 @@ checkout directly: the host blocks them (`plugins/dev-kit/claude-facts.md`, "The
 the main checkout from another worktree"). They are made in a throwaway worktree and merged `--ff-only` as a rule edit
 is; never a Python or shell script around the guard.
 
+Before acting on a Manager's `ГОТОВО`, the Lead checks that no «Interaction:» session it started with «May message: <that Manager>» is still
+listed in `claude agents --json`; while one is, it merges and closes nothing, and acts on the Manager's `ГОТОВО` only after that session's own
+`ГОТОВО` closes it ("Start an «Interaction:» session"). Why: owner, 2026-12-11: the Lead closed «M: Кастомний компакт PC Service» while
+«Interaction: Проба PC Service з телефона» was still open, and that session asked the owner to forward its result by hand; «Так» to the fix.
+
 For a «Discuss:» session, before the merge and before `claude rm`, the Lead reads its
 transcript and finds the owner's «так» to the short plan (or to «Закриваємо обговорення?» when nothing
 is built, see "Short plan"). If an owner message follows it, the Lead does not
