@@ -70,3 +70,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 ## pc-kit watcher tests fail on main
 
 Four tests in tools/tests/test_watch_servers_move.py and test_watch_servers_wake.py (idle move asks, clear-turn fallback) fail on c/retro-hooks, which has no pc-kit change after merging main on 2026-12-10; so they likely fail on main too (not run on main).
+
+- [ ] Defect: `dev-kit-sessions archive` archives only the stored Remote Control id; a session whose id changed (respawn) leaves an old entry on the phone, and a `claude remote-control` test server a Manager starts is never archived (2026-12-11: «Interaction: Проба PC Service з телефона», «Проба PC Service» stayed in the phone list; archived by hand). `plugins/dev-kit/scripts/sessions.py` cmd_archive.
