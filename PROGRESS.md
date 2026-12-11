@@ -29,4 +29,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
+- 2026-12-11 · «Ретро»: Показати звіт ретро? 12.2% ліміту, 2 цікаві випадки Рекомендую: так - два випадки варто глянути. Context: report file C:/Users/korov/.claude/jobs/e173b177/tmp/retro-report.md; on «так» SendUserFile.
+
 
