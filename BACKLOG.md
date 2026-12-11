@@ -9,8 +9,10 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Session mailbox](docs/features/session-mailbox.md)
 - [x] Defect: the watcher's wake of L: ClaudeDevKit failed 27 times («No agent named 'ClaudeDevKit' is reachable», servers.log 2026-12-09), so letters waited 14-44 min; suspected the one-shot sender drops the «L: » prefix (`watch-servers.ps1:227`), not checked.
   [Session mailbox](docs/features/session-mailbox.md)
-- [ ] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move by a custom compact without
+- [x] Check whether PC Service (a Remote Control server session, not a `--bg` job) can move by a custom compact without
   losing the phone link; until then PC Service is not moved (Lead, 2026-11-27). [Catch wasted work](docs/features/catch-wasted-work.md)
+  Result 2026-12-11: `/clear` then the handoff load line, typed in a Remote Control server session from the phone, keep the same phone entry and clear the context; the watcher's `--bg --resume` move cannot do it (plans/pc-service-compact.md).
+- [ ] PC Service's idle move: the watcher has no way to type `/clear` into the server session; find one (or ask PC Service to have the owner type the two lines) before PC Service gets the idle move. [Catch wasted work](docs/features/catch-wasted-work.md)
 - [x] Check that the idle move's handoff turn ends before the cache expires at 60 minutes: all 6 real idle moves in servers.log ended 52-57 min after the last turn (plans/idle-move-timing.md).
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] A script language writing the file (`python -c "open(...)"`) is not refused, and such a file is not recorded.
@@ -64,3 +66,4 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [plans/rules-org-talk.md](plans/rules-org-talk.md)
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
   the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
+- [ ] Defect: `dev-kit-sessions archive` archives only the stored Remote Control id; a session whose id changed (respawn) leaves an old entry on the phone, and a `claude remote-control` test server a Manager starts is never archived (2026-12-11: «Interaction: Проба PC Service з телефона», «Проба PC Service» stayed in the phone list; archived by hand; «Проба PC Service» was still active after that hand archive, and the Lead's own move at 00:58 left its old «L: ClaudeDevKit» entry active beside the new one, both archived by the Lead at 01:00). `plugins/dev-kit/scripts/sessions.py` cmd_archive.

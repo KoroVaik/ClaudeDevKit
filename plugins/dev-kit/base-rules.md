@@ -45,3 +45,9 @@ owner, 2026-12-08 («Discuss: Організація правил»): «плаг
 | status while work runs | **Working:** <what> (~N min) |
 | request to act | 👆 <action, where> |
 | closing | **Session closed.** |
+| phone push | <message> |
+
+A phone push (PushNotification) body is the message only: one line under 200 characters. It never starts with
+the sending session's own name or «L: <project>:», since the phone titles the push with it; another session it
+is about may be named. A project's own push kinds add only their content in this form. Why: owner, 2026-12-10:
+«щоб в тілі сповіщення не повторювалась назва сесії, якщо це сповіщення було кинуто з цієї самої сесії».

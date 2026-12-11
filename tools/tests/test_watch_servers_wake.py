@@ -215,6 +215,7 @@ class WatchServersWakeTest(unittest.TestCase):
     def wake_state(self, **state):
         # The lead and the task session have grown past their move baseline unless a test says otherwise (Test-MoveGrown).
         state.setdefault("MoveBase", {LEAD_SID: -1e6, TASK: -1e6})
+        state.setdefault("FillAsked", {LEAD_SID: 1.0})  # the lead was asked already: a size over a third sends no FILL line here (test_watch_servers_fill.py covers it)
         (self.pult / "wake-state.json").write_text(json.dumps(state), encoding="utf-8")
 
     def wake_plan(self, deliver):

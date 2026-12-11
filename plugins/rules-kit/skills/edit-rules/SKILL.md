@@ -61,7 +61,8 @@ List, with `file:line`:
 ## 3. Propose
 
 Show the owner one plain line per change of behaviour (not per file) on what will behave differently, naming in plain words where the rule will live (the step-2 home: the project's rules,
-a plugin's rules or the owner's global rules). The owner approves the
+a plugin's rules or the owner's global rules) and whether it is a direct edit or an entry in another project's backlog
+(owner, 2026-12-11: «я не розумію, куди ти хочеш записати правило. І чи це буде беклог, чи редагування»). The owner approves the
 idea; the exact wording goes to the owner only on request (owner, 2026-11-16: «я апрувлю тіки ідею»). A
 duplicate or conflict that changes the idea (a rule moved, another rule given way) is part of that line.
 The full list with the wording stays in the task file or a scratchpad for the agents.

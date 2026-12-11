@@ -395,14 +395,14 @@ later questions push nothing until the owner writes, and a status line alone (`�
 usage-limit stop) never pushes, nor does anything else, save the exceptions below, project push kinds included (progress, merges, event lines that need
 nothing) (the owner's view: the feature «Hand work to the project lead», section
 «Critical items reach your phone», in the plugin repo's `docs/features/`). The message is one line under 200
-characters: the Lead's session name, then what to act on first («L: Zhratva: «M: Каталог» впала без звіту -
-відкрий Lead», «L: ClaudeDevKit: 1 питання чекає на тебе»). A skipped push is expected (`plugins/dev-kit/claude-facts.md`, "The push tool skips a push while the owner is at the screen"). Why: the owner decided on 2026-11-19 that only urgent events reach the
+characters: what to act on first, with no session name of its own, since the phone titles each push with the session's
+name («M: Каталог» впала без звіту - відкрий Lead», «1 питання чекає на тебе»; owner, 2026-12-10: «тайтл - це назва сесії, а тіло - це те, що в повідомленні»). A skipped push is expected (`plugins/dev-kit/claude-facts.md`, "The push tool skips a push while the owner is at the screen"). Why: the owner decided on 2026-11-19 that only urgent events reach the
 phone, so he need not open chats to check. The exceptions to both limits are the reminder push below and
 a push request of the Watcher ("Wake-up"), and the project's own push kinds below.
 
 Project push kinds and status sections: the profile section `## project-lead` of `.claude/dev-kit.md` may add
 (a) its own push kinds (an event, such as a mailbox letter of a named kind, that pushes one line under 200
-characters, a named exception to "only urgent events reach the phone" above) and (b) its own status sections,
+characters in the push template of base-rules.md, with no own session name in the body, a named exception to "only urgent events reach the phone" above) and (b) its own status sections,
 each a name and a project command whose output fills it. A status section is no new bold title: its lines go as
 list items inside «Статуси сесій», after the session lines, each opening with the section's name («- Гідні
 вакансії: ...»); a forced «Без змін…» reply does not show it. The Lead reads that section again at each status and each mailbox letter, so a change there holds at
@@ -410,14 +410,14 @@ once. Why: owner, 2026-12-10 (Job, «Discuss: Розклад пише Lead»): a
 «Гідні вакансії»; «Так».
 
 Reminder push: a second, time-based case. When an event message has a `stale:` line (a session has waited 20
-minutes since its last reply) and that session waits on the owner, the Lead pushes one line under 200 characters: `L: <project>: «<session name>» чекає <N> хв - кеш згорить за ~<60-N> хв`
+minutes since its last reply) and that session waits on the owner, the Lead pushes one line under 200 characters: `«<session name>» чекає <N> хв - кеш згорить за ~<60-N> хв`
 (N from the `stale:` line); several such sessions
 in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner when a
 question from it stands in the owner queue (a taken-over owner session in `чекає на тебе` counts); a Manager that
 waits on the Lead pushes nothing. A «Discuss:» or «Interaction:» session gets no reminder push on a `stale:` line: it
 pushes itself after 40 minutes of the owner's silence (its first prompt: "Start a «Discuss:» session"), and only when
 that push call returns an error does it send the Lead a `ПУШ` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the Lead
-then pushes once, `L: <project>: «<session name>» чекає 40 хв - кеш згорить за ~20 хв`, several such messages in one
+then pushes once, `«<session name>» чекає 40 хв - кеш згорить за ~20 хв`, several such messages in one
 wake-up making one push that names the first and adds «і ще <N>». Why: owner, 2026-12-08 («Discuss: Пуш-повідомлення»,
 `docs/features/fewer-pushes.md` of the plugin repo): the session's 5-minute push and the Lead's 40-minute reminder
 pushed the same wait twice; «Сесії пушать, а лід тіки коли сесії не змогли». The Watcher sends each wait
@@ -693,7 +693,7 @@ setup, registration) with these differences:
   done. When the owner answers here something the Lead may ask him (a question the Lead put to him, a change
   of scope), send the Lead a `ВЛАСНИК ВІДПОВІВ` message with his words; the closing «так» is the `ЗАКРИТО`
   message instead"; and the self-push: "a hook watches your waits on the owner: 40 minutes after your last reply with no owner message, it sends you a `[SELF-PUSH]` message; only then send one push (PushNotification)
-  under 200 characters, `<your session name>: чекаю на тебе`, and end the turn; set no timer yourself. Only when the push
+  under 200 characters, `чекаю на тебе`, and end the turn; set no timer yourself. Only when the push
   call itself returns an error, send the Lead `ПУШ - <your session name> чекає 40 хв` (any «Not sent ...» or «Mobile
   push requested» answer counts as done)". The Lead pushes only on that message ("Owner queue and critical items",
   "Reminder push").
@@ -886,7 +886,7 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   from the project lead"). The Lead answers the Manager's `ПИТАННЯ` with a `ВІДПОВІДЬ` that it opened that session, whose
   steps and result the Manager now waits for. The Lead relays nothing between them. A `ДО ВІДОМА` letter it reads and
   answers nothing; it notes it in PROGRESS.md only when it changes a status.
-- The self-push text is `<session name>: чекаю на тебе`, never starting «Тест», so it is not taken for a test push;
+- The self-push text is `чекаю на тебе`, never starting «Тест», so it is not taken for a test push;
   a `[SELF-PUSH]` that comes while a push-test step waits on the owner is answered with no push.
 - After the launch the Lead writes the line `Відкрий сесію «Interaction: <що робимо>» - там пройдемо <що>.`;
   when a question is open, the «Питання:» block of the window follows in the same message (as in "Start a
@@ -1099,6 +1099,7 @@ Event lines:
 - `restart requested: <version>`: the handshake of "Restart for a plugin update"; with a trailing ` clean`, its
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
+- `FILL self: ...`: the Lead's own context passed the fill limit; step 1 of "Restart the Lead" at once.
 - `MOVE idle: ...` and `move failed: <name> | <file>`: "Move ask" below.
 - `retro due: <reason> - <detail>`: "Background sessions and add-on duties". PC Service marks a delivered `critical`, `report` or
   `question` line itself.
@@ -1144,7 +1145,7 @@ restart for that by itself: the Watcher decides when a release restarts the Lead
 when it needs the handshake of "Restart for a plugin update". No message to the owner about it. Why: on 2026-11-23 the Lead merged 0.1.106 and kept working from the old text, so five Manager sessions started without the new `--settings` flag.
 
 On an owner message or a Manager report run `dev-kit-sessions fill` and, for the Lead itself, `dev-kit-sessions fill --self`
-(an OVER line starts "Restart the Lead").
+(an OVER line starts "Restart the Lead"; the watcher's `FILL self: ...` line does the same, so a missed run costs nothing).
 
 The fill limit is 0.33 (a third of the context window; owner, 2026-11-23: less spend on long sessions). The script takes the window from the Manager's model as Claude Code runs it
 (`plugins/dev-kit/claude-facts.md`, "Context window by model"); `--window` overrides it. For each
@@ -1209,6 +1210,11 @@ checkout directly: the host blocks them (`plugins/dev-kit/claude-facts.md`, "The
 the main checkout from another worktree"). They are made in a throwaway worktree and merged `--ff-only` as a rule edit
 is; never a Python or shell script around the guard.
 
+Before acting on a Manager's `ГОТОВО`, the Lead checks that no «Interaction:» session it started with «May message: <that Manager>» is still
+listed in `claude agents --json`; while one is, it merges and closes nothing, and acts on the Manager's `ГОТОВО` only after that session's own
+`ГОТОВО` closes it ("Start an «Interaction:» session"). Why: owner, 2026-12-11: the Lead closed «M: Кастомний компакт PC Service» while
+«Interaction: Проба PC Service з телефона» was still open, and that session asked the owner to forward its result by hand; «Так» to the fix.
+
 For a «Discuss:» session, before the merge and before `claude rm`, the Lead reads its
 transcript and finds the owner's «так» to the short plan (or to «Закриваємо обговорення?» when nothing
 is built, see "Short plan"). If an owner message follows it, the Lead does not
@@ -1257,7 +1263,8 @@ itself to a fresh session». State lives in project files and the registry; the 
 (the context is emptied, the session and its phone link stay, so no push), then resumes it again with the
 handoff prompt of step 4; if any of that fails it starts a fresh Lead with the same prompt instead (one push).
 
-1. `dev-kit-sessions fill --self` prints OVER. At the nearest point where a stop breaks nothing (as in
+1. The watcher sends the line `FILL self: ...` once when the Lead's context passes the fill limit (the Lead's own
+   `dev-kit-sessions fill --self` printing OVER starts it too). At the nearest point where a stop breaks nothing (as in
    the handshake of "Restart for a plugin update": a merge and its clean-up finished, an edit committed,
    a subagent waited for), the Lead runs `continue-work-in-another-context save` (its extra items for «Дослівно»: the current window's
    questions exactly as shown, and a pointer that the full queue is PROGRESS.md "Open questions") and then `dev-kit-sessions

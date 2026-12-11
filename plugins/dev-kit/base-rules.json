@@ -24,7 +24,8 @@
     "waiting": "**Waiting on you:** <what is needed>",
     "status": "**Working:** <what> (~N min)",
     "request": "👆 <action, where>",
-    "closing": "**Session closed.**"
+    "closing": "**Session closed.**",
+    "push": "<message, one line under 200 characters, without the sending session's own name>"
   },
   "lead": {
     "titles": ["Questions:", "Session statuses", "Project state"],
