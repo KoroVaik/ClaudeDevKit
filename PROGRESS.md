@@ -28,6 +28,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-11 · «Lead»: Записати: повтор нагадування раз на 10 годин, поки сесія чекає на відповідь? (одразу в інструментах; може прийти вночі) Рекомендую: так - лише коли без відповіді робота стоїть. Context: owner 2026-12-11 said «так» to reminder pushes only in the first 60 min of a wait (plugins/dev-kit/scripts/sessions.py:1468 STALE_MAX_MINUTES=60, project-lead SKILL.md Reminder push), adding «якщо питання дійсно потребує вирішення то можна повторювати кожні 10 годин потім». Build both in one Manager after this answer.
 - 2026-12-11 · «Lead»: Зробиш: у Claude на телефоні відкрий нову сесію на RosPC через пункт «PC New»? (так перевіримо, що це працює) Рекомендую: так - одна дія, а без неї не знаємо, чи працює. Context: plans/phone-new-sessions.md (merged); on «-» start a fresh Manager with the owner's words.
 
