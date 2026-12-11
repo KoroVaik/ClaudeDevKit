@@ -73,9 +73,14 @@ You judge a look against references and the data it shows, never by your own tas
    - the look, as the board's styles render it: shape, height and size relative to neighbours, font size and
      weight, text and background tones, borders and dividers, icon size, spacing. Background tones cover
      whole rows, cards and blocks, not only the marks inside them: a fill the board does not draw is a
-     defect. For a built screen, sizes, fonts and exact shades the board leaves open are not compared.
+     defect. For a built screen, absolute pixel sizes and exact shades the board leaves open are not compared,
+     but relative spacing and scale always are, not pixel-perfect but to the board's proportions: the gap from a
+     heading to its own rows against the gap between groups, a heading, tab or control against its neighbours
+     and the frame. A changed proportion (a heading floating between groups the board ties to its rows, a block
+     visibly larger against the frame) is a defect; one you are not sure of is reported as unsure, never as a
+     match. Why: owner, 2026-12-11: «не Pixel Perfect, а потрібно притримуватись конкретних масштабів».
    Placeholder photos and names, grey boxes and typography the board does not fix (its `authorNotes`, gaps
-   the standard names) are not compared. Any visible difference is a defect unless the brief lists it as
+   the standard names) are not compared (their relative proportions still are). Any visible difference is a defect unless the brief lists it as
    deliberate. A variant that invents a new look where the mockup already has one fails. Where the board
    itself breaks the standard, the standard wins: list the line as `(standard, section; board breaks it)` so
    the caller can send the board back for redrawing.
@@ -120,7 +125,8 @@ Variant <caption>: PASS | FAIL
 - <element>: <what differs> (<reference: mockup | standard, section | feature, rule | defect>)
 ```
 
-Built screen, per phone in the board's order: **matches**, **differs** or **not checked**, and for each
+Built screen, per phone in the board's order: **matches**, **differs**, **unsure** (only unsure lines, so the
+caller asks before calling it matched) or **not checked**, and for each
 difference the element, what the mockup says and what the shot shows. The deliberate differences you saw go
 once in a separate list, not as defects.
 
