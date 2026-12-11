@@ -4,7 +4,8 @@ No model call and no state of its own: the caller (the watcher of pc-kit) passes
 
 A line of the section: `- <session name> | daily HH:MM | word <text, {date} = YYYY-MM-DD> | check after <N> min | <wake text>`.
 The slot of a day is its HH:MM in local time; its key is `YYYY-MM-DDTHH:MM`. State (a json file): {"<session>|<slot>":
-{"woke": "<ISO time of the wake>", "checked": true|false}}; a slot with no `woke` was not woken yet.
+{"woke": "<ISO time of the wake>", "checked": true|false, "created": "<ISO time the slot was first due>"}}; a slot
+with no `woke` was not woken yet.
 """
 import json
 import re
@@ -96,7 +97,9 @@ def word_for(entry, key):
 def due(entries, state, now):
     """The due lines for `now` (a datetime). `wake`: the newest slot of an entry that was never woken (a slot missed while
     the PC was off is caught up once; the older ones are not). `check`: a woken slot whose check delay passed and that
-    was not checked. Returns tuples: ("wake", session, slot key, wake text) and ("check", session, slot key, word, woke)."""
+    was not checked. `unwoken`: a slot the state holds that was never woken nor checked, whose check delay passed from
+    max(slot time, its `created`). Returns tuples: ("wake", session, slot key, wake text), ("check", session, slot key,
+    word, woke) and ("unwoken", session, slot key)."""
     out = []
     here = local(now)
     for entry in entries:
@@ -108,7 +111,19 @@ def due(entries, state, now):
         record = state[state_key] or {}
         session, _, key = state_key.rpartition("|")
         entry = by_slot.get((session, key[11:16]))
-        if not entry or not record.get("woke") or record.get("checked"):
+        if not entry or record.get("checked"):
+            continue
+        if not record.get("woke"):
+            # Never woken (the session was down or busy): a miss once the check delay passed from the slot time, or from
+            # when the caller first saw the slot due (`created`), whichever is later.
+            try:
+                base = aware(datetime.fromisoformat(key))
+                if record.get("created"):
+                    base = max(base, aware(parse_time(record["created"])))
+            except ValueError:
+                continue
+            if aware(now) >= base + timedelta(minutes=entry.check):
+                out.append(("unwoken", session, key))
             continue
         try:
             woke = aware(parse_time(record["woke"]))

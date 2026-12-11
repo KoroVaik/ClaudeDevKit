@@ -276,8 +276,9 @@ short or expired wait). `ids` prints every waiting letter id; `done --ids` moves
 `schedule` is the scheduled wakes (scheduled_wakes.py; docs/features/scheduled-wakes.md), needs no registry. `due` reads the
 `## schedule` section of `<--project>/.claude/dev-kit.md` and prints one line per due item: `wake | <session> | <slot> | <wake
 text>` (the newest slot never woken, also one missed while the PC was off) and `check | <session> | <slot> | <word> | <wake
-time>` (a woken slot whose check delay passed). `--state` is the json file {"<session>|<slot>": {"woke": ISO, "checked":
-bool}} the caller keeps; `--now` is for tests. A bad line is reported on stderr and skipped. `word` prints `found` (exit 0) or
+time>` (a woken slot whose check delay passed) and `unwoken | <session> | <slot>` (a slot of the state never woken whose
+check delay passed from the slot time or its `created`). `--state` is the json file {"<session>|<slot>": {"woke": ISO,
+"checked": bool, "created": ISO}} the caller keeps; `--now` is for tests. A bad line is reported on stderr and skipped. `word` prints `found` (exit 0) or
 `missing` (exit 1): the assistant wrote the word in the transcript at or after the wake time (no model call).
 
 Exit code: 0 done (fill too, whatever the transcripts), 1 unknown or duplicate id (restart: `ready` with no
