@@ -54,7 +54,7 @@ class AgentKitTests(unittest.TestCase):
         self.write(self.home, {"commit": "ask", "push": "ask", "scripts_folder": "~/Run"})
         self.write(self.project, {"commit": "self"})
         self.assertEqual({"commit": "self", "push": "ask", "scripts_folder": "~/Run", "process_mistakes_doc": None,
-                          "skip_title_prefixes": [], "long_commands": []}, self.load())
+                          "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False}, self.load())
 
     def values(self):
         code = ("import sys, json; sys.path.insert(0, sys.argv[1]); import agent_kit_values as v; "

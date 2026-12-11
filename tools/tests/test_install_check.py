@@ -63,6 +63,17 @@ class InstallCheckTest(unittest.TestCase):
             self.assertNotIn("rules-checker", later)
             self.assertIn("claude-facts.md", later)  # Rule: the pointer the global rules no longer carry, every session
 
+    def test_a_change_to_the_users_agent_kit_settings_makes_the_check_due(self):
+        # Rule: the user's values moved to ~/.claude/agent-kit.json; changing them asks for a rules check again.
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".claude").mkdir()
+            self.run_hook(home, "--mark-checked")
+            self.assertNotIn("rules-checker", self.run_hook(home, "--hook"))
+            (home / ".claude" / "agent-kit.json").write_text('{"values": {"caps": {"item_words": 15}}}',
+                                                             encoding="utf-8")
+            self.assertIn("rules-checker", self.run_hook(home, "--hook"))
+
     def test_warns_once_when_agent_kit_is_off(self):
         # Rule: dev-kit's moved hooks live in agent-kit; with agent-kit off in the merged settings the session is told.
         with tempfile.TemporaryDirectory() as tmp:

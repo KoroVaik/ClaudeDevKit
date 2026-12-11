@@ -1,4 +1,5 @@
 {
+  "0.1.237": {"kind": "routine", "date": "2026-12-11", "reason": "install check: a change to agent-kit's values.json or ~/.claude/agent-kit.json makes the rules check due"},
   "0.1.236": {"kind": "routine", "date": "2026-12-11", "reason": "word caps and long commands moved to agent-kit; reply values read from agent-kit; dev-kit keeps the lead caps check"},
   "0.1.235": {"kind": "routine", "date": "2026-12-11", "reason": "hooks moved to agent-kit (Windows traps, no-op commands, variable rm, puzzled marks); install check warns when agent-kit is off"},
   "0.1.233": {"kind": "routine", "date": "2026-12-11", "clean": true, "reason": "When pushes are sent: quiet talks after 5 h then daily, critical talks and Manager waits 40 min, 5 h, daily; night shift; one push format"},

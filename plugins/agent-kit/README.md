@@ -35,6 +35,7 @@ Optional JSON files, merged in this order (a later one wins): the defaults, `~/.
 | `process_mistakes_doc` | a doc path the agent reads on puzzled marks | not set: a short note with no path |
 | `skip_title_prefixes` | session title prefixes the word caps check leaves out | `[]` |
 | `long_commands` | extra long commands: `[{"pattern": "<regex>", "why": "<text>"}]` | `[]` |
+| `dated_quotes_check` | `true` refuses an edit that adds a dated owner quote (`Why: owner, <date>: «...»`) to a rule file | `false` |
 | `values` | the reply values: `language`, `caps`, `labels`, `texts.word_caps_hint`, `texts.word_caps_reasons` (see `values.json`; merged key by key) | `values.json` |
 
 A list replaces the list of an earlier file. While the user file has no `values`, the user's values come from

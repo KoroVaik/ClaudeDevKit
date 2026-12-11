@@ -1,6 +1,6 @@
 ---
 name: rules-checker
-description: Use when the dev-kit install check says the plugin or the user's global rules changed since the last rules check. Reads the user's global rules and dev-kit's base rules and reports real contradictions between them as a short warning for the user. Read-only; edits nothing.
+description: Use when the dev-kit install check says the plugin, the user's global rules or agent-kit's values changed since the last rules check. Reads the user's global rules and dev-kit's base rules and reports real contradictions between them as a short warning for the user. Read-only; edits nothing.
 tools: Read, Glob
 model: sonnet
 effort: low
@@ -9,7 +9,9 @@ effort: low
 # Rules checker
 
 Read the user's global rules: `CLAUDE.md` and every `docs/*.md` in the `.claude` folder of the user's home.
-Read dev-kit's base rules: `base-rules.md` and `base-rules.json` in the plugin's folder. Read nothing else.
+Read dev-kit's base rules: `base-rules.md` and `base-rules.json` in the plugin's folder; agent-kit's reply values:
+`values.json` in the agent-kit plugin folder and the user's `.claude/agent-kit.json` (its `values` override them). Read nothing
+else.
 
 Find real contradictions only: two rules that cannot both be kept in one reply or one action. Where the global
 rules set the same thing as the base rules (reply length, question form, language), the global rules win by the

@@ -14,7 +14,8 @@ out, and so are the state folder `~/.claude/dev-kit`, whose files appear on dema
 `known_gone_paths` in the user's values, and, in plugin files, another user's home folder `C:/Users/<name>/...`). The anchors hooks need: the
 overrides file parses (`base_rules.py`) and `base-rules.json` has every key of REQUIRED. User rules are never edited.
 
-A rules check by a model is due when the plugin version or the hash of the global rules differs from the state
+A rules check by a model is due when the plugin version or the hash of the global rules (with agent-kit's
+`values.json` and the user's `~/.claude/agent-kit.json`, `watched_files`) differs from the state
 `<state root>/install-check.json` (state root: env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`); the hook then asks
 the session to launch the `dev-kit:rules-checker` agent and to run `--mark-checked` after it. Any error in hook mode
 ends with exit code 0 and no output."""
@@ -27,6 +28,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import agent_kit_path  # noqa: E402
 import base_rules  # noqa: E402
 
 PLUGIN_ROOT = HERE.parent
@@ -157,9 +159,23 @@ def version():
         return ""
 
 
+def watched_files():
+    """The files whose change makes a rules check due: the global rules, agent-kit's `values.json` (its defaults the
+    user's values override) and the user's `~/.claude/agent-kit.json`."""
+    files = global_files()
+    try:
+        kit = agent_kit_path.root()
+    except Exception:
+        kit = None
+    for path in ([kit / "values.json"] if kit else []) + [home() / ".claude" / "agent-kit.json"]:
+        if path.is_file():
+            files.append(path)
+    return files
+
+
 def rules_hash():
     digest = hashlib.sha256()
-    for path in global_files():
+    for path in watched_files():
         digest.update(path.name.encode() + b"\0" + read(path).encode("utf-8") + b"\0")
     return digest.hexdigest()
 
@@ -222,7 +238,7 @@ def hook_text(project=None):
         lines.append("dev-kit install check, tell the user once: these cited names or paths do not resolve: "
                      + "; ".join(found[:SHOWN]) + more + ".")
     if check_due():
-        lines.append("dev-kit: the plugin or the user's global rules changed since the last rules check. Launch the "
+        lines.append("dev-kit: the plugin, the user's global rules or agent-kit's values changed since the last rules check. Launch the "
                      "`dev-kit:rules-checker` agent (model sonnet) in the background, pass its warning to the user, "
                      "then run `dev-kit-install-check --mark-checked` in the Bash tool, not PowerShell.")
     return "\n".join(lines)

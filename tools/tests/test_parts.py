@@ -270,6 +270,27 @@ class TalkTestCase(unittest.TestCase):
             fallback = talk.rule_refs(subscriptions.discover(plugins=tmp / "none", global_folder=tmp))["long list"]
         self.assertEqual((fallback.set, fallback.rel, fallback.line, fallback.section), ("global", "CLAUDE.md", 0, "Chat replies"))
 
+    # protects: Rule
+    def test_a_rule_moved_from_the_global_rules_to_an_installed_agent_kit_is_still_found(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        (tmp / "global").mkdir()
+        (tmp / "global" / "CLAUDE.md").write_text("# Empty\n", encoding="utf-8")
+        shutil.copy(PLUGIN / "templates" / "global-rules-subscription.md", tmp / "global" / "rules-subscription.md")
+        kit = tmp / "cache" / "agent-kit"
+        kit.mkdir(parents=True)
+        (kit / "rules-subscription.md").write_text(
+            "| Setting | Value |\n|---|---|\n| set | agent-kit |\n| reviewed by | ClaudeDevKit |\n| lands by | x |\n\n"
+            "## Files\n\n| Path | Type | Part kinds | Section |\n|---|---|---|---|\n| talk.md | talk | | |\n",
+            encoding="utf-8")
+        (kit / "talk.md").write_text("# Talk\n\n## Replies\n\n- A report: at most 5 items.\n", encoding="utf-8")
+        with mock.patch.dict(os.environ, {subscriptions.GLOBAL_ENV: str(tmp / "global")}), \
+                mock.patch.object(talk.user_values, "agent_kit_root", return_value=kit):
+            refs = talk.rule_refs(subscriptions.discover(plugins=tmp / "none", global_folder=tmp / "global"))
+        self.assertEqual((refs["long list"].set, refs["long list"].rel, refs["long list"].line),
+                         ("agent-kit", "talk.md", 5))
+        self.assertEqual(refs["dash"].rel, "CLAUDE.md")  # not moved yet: the fallback stays
+
 
 class PacketTestCase(unittest.TestCase):
     def setUp(self):

@@ -72,6 +72,16 @@ target starts with `$` or a backtick, naming the working forms. It reads the who
 bodies included, because Claude Code's own check, which it stands in front of, reads it so. Any error lets the command
 run. The rule the user sees: [Stop an rm the safety check holds](../features/stop-an-rm-the-safety-check-holds.md).
 
+## No dated quotes (agent-kit, PreToolUse on `Write` and `Edit`)
+
+`plugins/agent-kit/hooks/no-dated-quotes.py` runs only when the setting `dated_quotes_check` is true (off by default).
+It denies an edit whose added lines (Edit: new_string against old_string; Write: new content against the file on disk)
+hold a `Why:` or `Чому:` passage with a date, the owner and a quote of 3+ words, when the file is a rule file: any
+CLAUDE.md, skills, agents, a project's `.claude/*.md`, the user's `~/.claude/docs/*.md`, a plugin's top-level `*.md`
+(not README, releases, claude-facts). Plans, `docs/`, PROGRESS.md, IDEAS.md, BACKLOG.md and memory files are never
+refused; a quote the file already has never blocks. The reason says to put the quote in the commit message. Any error
+lets the edit through. The rule the user sees: [Global rules plugin](../features/global-rules-plugin.md).
+
 ## No-op commands (agent-kit, PreToolUse on `Bash` and `PowerShell`)
 
 `plugins/agent-kit/hooks/noop-commands.py` denies a command made only of no-op pieces (`:`, `true`, `exit 0`, `$null`, a

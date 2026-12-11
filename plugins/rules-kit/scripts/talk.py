@@ -27,8 +27,11 @@ The caps (MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS) come from the
   увазі», their English forms). Only a «Discuss:» session's hits count: the caller drops it in others (DISCUSS_ONLY).
 
 `rule_refs` finds the rule line of each check in the rule sets: the talk-typed Files rows of the subscriptions (their
-Section, else the whole file; then the whole files of those rows) searched for the words of PROBES; with no match, the
-owner's global set, its CLAUDE.md and the section FALLBACK names."""
+Section, else the whole file; then the whole files of those rows) searched for the words of PROBES, the owner's global
+set first, then agent-kit's set, then the rest; with no match, the owner's global set, its CLAUDE.md and the section
+FALLBACK names. agent-kit's set comes from the registry, else from the agent-kit folder `user_values.agent_kit_root`
+finds (an installed plugin is not a sibling the registry sees), so a rule moved from the global rules to agent-kit is
+still found."""
 import re
 from collections import namedtuple
 from pathlib import Path
@@ -287,11 +290,29 @@ def check_entries(entries, at_start=True):
     return hits
 
 
+AGENT_KIT = "agent-kit"
+
+
+def agent_kit_set():
+    """agent-kit's subscription read from the folder `user_values.agent_kit_root` finds, or None."""
+    try:
+        root = user_values.agent_kit_root()
+        return subscriptions.load(root / subscriptions.FILE_NAME, root) if root else None
+    except Exception:
+        return None
+
+
 def rule_refs(registry):
     """`{check: Ref}`: where each talk check's rule stands (module doc)."""
     rows = []  # (subscription, path, section or None)
     owner = parts.global_set(registry)
-    for subscription in sorted(registry.sets.values(), key=lambda found: found.name != owner):  # the global rules first
+    sets = list(registry.sets.values())
+    if AGENT_KIT not in registry.sets:
+        extra = agent_kit_set()
+        if extra is not None and extra.name not in registry.sets:
+            sets.append(extra)
+    # The global rules first, then agent-kit's, then the rest.
+    for subscription in sorted(sets, key=lambda found: (found.name != owner, found.name != AGENT_KIT)):
         for rule in subscription.files:
             if rule.type == "talk":
                 rows += [(subscription, path, rule.section) for path in parts.expand(subscription, rule)]

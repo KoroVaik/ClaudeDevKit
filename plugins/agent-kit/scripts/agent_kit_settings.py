@@ -10,6 +10,7 @@ Keys:
     skip_title_prefixes   session title prefixes whose replies the word caps hook does not check; default []
     long_commands         extra long commands, a list of {"pattern": <regex>, "why": <text>}; default []
                           (a later file's list replaces an earlier one, as for any key)
+    dated_quotes_check    true: the quotes hook refuses a dated owner quote added to a rule file; default false
     values                the reply values, read by agent_kit_values.py, not here
 """
 import json
@@ -19,7 +20,7 @@ from pathlib import Path
 FILE_NAME = "agent-kit.json"
 CHOICES = ("self", "ask", "rules")
 DEFAULTS = {"commit": None, "push": None, "scripts_folder": "~/Desktop/Claude", "process_mistakes_doc": None,
-            "skip_title_prefixes": [], "long_commands": []}
+            "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False}
 
 
 def user_file():
@@ -51,6 +52,8 @@ def read_file(path):
     for key in ("scripts_folder", "process_mistakes_doc"):
         if isinstance(data.get(key), str) and data[key].strip():
             found[key] = data[key].strip()
+    if isinstance(data.get("dated_quotes_check"), bool):
+        found["dated_quotes_check"] = data["dated_quotes_check"]
     prefixes = data.get("skip_title_prefixes")
     if isinstance(prefixes, list):
         found["skip_title_prefixes"] = [p for p in prefixes if isinstance(p, str) and p.strip()]
