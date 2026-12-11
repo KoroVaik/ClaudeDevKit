@@ -169,6 +169,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: start a throwaway background session without the flag, look at the phone | owner-only
 - Status: doubtful
 
+### A background task's completion notice can show on the phone as a raw chat entry
+- What happens: A background task's completion notice can show in Claude on the phone (Remote Control view) as a raw chat entry that begins «[SYSTEM NOTIFICATION - NOT USER INPUT]», followed by the task id, the tool-use id, the `.output` path and the command. Claude Code itself adds that prefix (no plugin file holds it), so a hook cannot strip it. Seen once: a notice that arrived 1 s after an owner message, while a turn ran, stored in the transcript as an attachment `queued_command` (`commandMode` `task-notification`); the phone input box showed «Поставте в чергу». Not reproduced in a live test with the owner watching the phone: a notice landing mid-turn (also stored as `queued_command`) and one waking an idle session both did NOT show. So a mid-turn notice alone is not the condition; the trigger is unknown. Untested guess: the owner's own message queued at the same moment. Rare.
+- Workaround: none; no plugin rule prevents it reliably.
+- App: phone app, Remote Control, background Bash commands | Claude Code: 2.1.341
+- Seen: 2026-12-11 | transcript read (one sighting) and a live test that did not reproduce it | Zhratva, L: Zhratva, transcript `C--Users-korov-MyRepositories-Zhratva/66f76599-2ea1-4f30-a17e-5ff582dac81a.jsonl` line 350; live test: session 11b515ce-756a-431d-a6b6-b18171afc1a7 (mid-turn notice at line 151, idle wake), ClaudeDevKit
+- Re-check: run a short background Bash command in a session the owner watches on the phone, send an owner message a moment before it ends, look for the raw entry | owner-only
+- Status: doubtful
+
 ## claude.ai and the Console
 
 ### The Anthropic API gives no credit balance

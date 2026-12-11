@@ -73,6 +73,16 @@ class DueTest(unittest.TestCase):
         self.assertEqual(1, len(got))
         self.assertEqual(("check", "Scheduled: Jobs", "2026-12-10T09:00", "done-2026-12-10"), got[0][:4])
 
+    # protects: Bug
+    def test_a_never_woken_slot_is_due_as_unwoken_after_the_delay_from_the_later_of_slot_and_created(self):
+        state = {"Scheduled: Jobs|2026-12-10T09:00": {"woke": "", "checked": False, "created": "2026-12-10T10:00:00"}}
+        self.assertEqual([], [d for d in sw.due(self.entries, state, at("2026-12-10T11:59")) if d[0] == "unwoken"])
+        got = sw.due(self.entries, state, at("2026-12-10T12:00:01"))
+        self.assertIn(("unwoken", "Scheduled: Jobs", "2026-12-10T09:00"), got)
+        self.assertNotIn("check", [d[0] for d in got])
+        state["Scheduled: Jobs|2026-12-10T09:00"]["checked"] = True  # told once
+        self.assertEqual([], [d for d in sw.due(self.entries, state, at("2026-12-10T13:00")) if d[0] == "unwoken"])
+
     # protects: Edge
     def test_a_slot_of_a_removed_entry_is_ignored(self):
         state = {"Gone|2026-12-10T09:00": {"woke": "2026-12-10T09:10:00"}}

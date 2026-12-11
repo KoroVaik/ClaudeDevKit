@@ -1960,7 +1960,7 @@ function Get-ScheduleSessionId([string]$Name) {
 # check, 0 = not done), Told (the `not running` line was made), Out (lead lines made and not queued yet), Created.
 function Get-ScheduleRecord([string]$Key) {
     if (-not $wakeState.Schedule.ContainsKey($Key)) {
-        $wakeState.Schedule[$Key] = @{ Woke = 0.0; Checked = 0.0; Told = $false; Out = @(); Created = Get-Now }
+        $wakeState.Schedule[$Key] = @{ Woke = 0.0; Checked = 0.0; Told = $false; Busy = $false; Out = @(); Created = Get-Now }
     }
     return $wakeState.Schedule[$Key]
 }
@@ -1972,6 +1972,7 @@ function Get-ScheduleRecord([string]$Key) {
 # never dropped; only the newest slot is ever due); not live -> once per slot the lead line `schedule: <session> не
 # запущена (<slot>)`, the wake still goes when the session is up. `check` line: `schedule word` reads the session
 # transcript (no model call); the word missing -> the lead line `schedule missed: <session> <date> - немає слова <word>`.
+# `unwoken` line (never woken by the check delay): once the lead line `schedule missed: <session> <date> - не розбуджено`.
 # Lead lines are kept in the record (Out) and queued with Add-WakeLine (kind schedule, key per line) only while the
 # lead of that project is live (Get-NoticeLeads), every round, so a lead that is down gets them when it is back. Records
 # older than 3 days are dropped.
@@ -2000,7 +2001,8 @@ function Invoke-Schedule($Targets) {
         foreach ($key in @($wakeState.Schedule.Keys | Where-Object { $_.StartsWith("$pk|", [StringComparison]::Ordinal) })) {
             $rec = $wakeState.Schedule[$key]
             $state[$key.Substring($pk.Length + 1)] = @{ woke = $(if ([double]$rec.Woke -gt 0) { [DateTimeOffset]::FromUnixTimeMilliseconds([int64]([double]$rec.Woke * 1000)).ToString('o') } else { '' })
-                checked = ([double]$rec.Checked -gt 0) }
+                checked = ([double]$rec.Checked -gt 0)
+                created = [DateTimeOffset]::FromUnixTimeMilliseconds([int64]([double]$rec.Created * 1000)).ToString('o') }
         }
         New-Item -ItemType Directory -Force (Join-Path $StateDir 'wake') | Out-Null
         $stateFile = Join-Path $StateDir 'wake\schedule-state.json'
@@ -2020,12 +2022,18 @@ function Invoke-Schedule($Targets) {
                     if (-not $rec.Told) {
                         $rec.Told = $true
                         $rec.Out = @($rec.Out) + @("schedule: $session не запущена ($slot)")
-                        Write-Log "SCHEDULE-NOT-RUNNING $session ($slot)"
+                        # Why no live entry: the newest entry of that name (kind, status, pid), or none at all.
+                        $n = @($agents | Where-Object { [string]$_.name -ceq $session }) | Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1
+                        $why = if ($n) { "kind=$($n.kind) status=$($n.status) pid=$(if ($n.pid) { $n.pid } else { 'none' })" } else { 'no entry' }
+                        Write-Log "SCHEDULE-NOT-RUNNING $session ($slot) $why"
                     }
                     $changed = $true
                     continue
                 }
-                if ($e.status -ne 'idle') { Write-Decision $session 'schedule_wake' 'busy' ([string]$e.sessionId) -Gap $DecisionGapSec; continue }
+                if ($e.status -ne 'idle') {
+                    if (-not $rec.Busy) { $rec.Busy = $true; $changed = $true; Write-Log "SCHEDULE-BUSY $session ($slot) status=$($e.status)$(Get-IdSuffix ([string]$e.sessionId))" }
+                    Write-Decision $session 'schedule_wake' 'busy' ([string]$e.sessionId) -Gap $DecisionGapSec; continue
+                }
                 $res = Send-Wake ([string]$e.name) (Get-CleanLine "Scheduled wake ${slot}: $text" 1000) $WakeMode ([string]$e.sessionId)
                 if (-not $res.Ok) { Write-Log "SCHEDULE-WAKE-FAILED $session ($slot) $($res.Reason)"; continue }
                 $rec.Woke = Get-Now; $changed = $true
@@ -2046,6 +2054,13 @@ function Invoke-Schedule($Targets) {
                     $rec.Out = @($rec.Out) + @("schedule missed: $session $($slot.Substring(0, 10)) - немає слова $word")
                     Write-Log "SCHEDULE-MISSED $session ($slot)"
                 } else { Write-Log "SCHEDULE-WORD-OK $session ($slot)" }
+            } elseif ($p[0] -ceq 'unwoken' -and $p.Count -ge 3) {
+                $session = $p[1]; $slot = $p[2]
+                $rec = Get-ScheduleRecord "$pk|$session|$slot"
+                if ([double]$rec.Checked -gt 0) { continue }
+                $rec.Checked = Get-Now; $changed = $true
+                $rec.Out = @($rec.Out) + @("schedule missed: $session $($slot.Substring(0, 10)) - не розбуджено")
+                Write-Log "SCHEDULE-MISSED-UNWOKEN $session ($slot)"
             }
         }
     }
@@ -3113,7 +3128,7 @@ try {
         }
         if ($saved.Schedule) {
             foreach ($q in $saved.Schedule.PSObject.Properties) {
-                $wakeState.Schedule[$q.Name] = @{ Woke = [double]$q.Value.Woke; Checked = [double]$q.Value.Checked; Told = [bool]$q.Value.Told
+                $wakeState.Schedule[$q.Name] = @{ Woke = [double]$q.Value.Woke; Checked = [double]$q.Value.Checked; Told = [bool]$q.Value.Told; Busy = [bool]$q.Value.Busy
                     Created = [double]$q.Value.Created; Out = @(@($q.Value.Out) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ }) }
             }
         }

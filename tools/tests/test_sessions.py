@@ -33,7 +33,8 @@ class SessionsTestCase(unittest.TestCase):
         self.jobs = tmp / "jobs"  # no job: transcripts are found by file name unless a test writes a job state
         env = mock.patch.dict(os.environ, {"DEV_KIT_STATE_DIR": str(self.state), "DEV_KIT_PROJECTS_DIR": str(self.projects),
                                            "DEV_KIT_JOBS_DIR": str(self.jobs),
-                                           "RECORDS_DIR": str(tmp / "records")})  # the live records: never the real store
+                                           "RECORDS_DIR": str(tmp / "records"),
+                                           sessions.NIGHT_ENV: "0-0"})  # the live records: never the real store
         env.start()
         self.addCleanup(env.stop)
 
@@ -946,6 +947,28 @@ class SessionsTestCase(unittest.TestCase):
             self.transcript(sid, [self.human("go"), self.reply("Question?", timestamp=self.ago(41))])
         self.assertEqual(["c1-session", "c2-session", "c3-session"],
                          sorted(s[1] for s in sessions.stale_sessions(watched, agents, 20, time.time())))
+
+    # protects: Rule
+    def test_a_wait_is_first_reported_under_an_hour_then_each_10_hours_and_never_at_night(self):
+        self.add("c1-session", name="M: task")
+        self.listing([{"sessionId": "c1-session", "pid": 5, "status": "idle", "state": "idle"}])
+        agents = sessions.agents_list(True)
+        watched = [("M: task", "c1-session")]
+        for minutes, expected in ((800, [800]), (59, [59]), (61, []), (601, [601]), (1201, [1201])):
+            self.transcript("c1-session", [self.human("go"), self.reply("Q?", timestamp=self.ago(minutes))])
+            found = sessions.stale_sessions(watched, agents, 20, time.time())
+            self.assertEqual(expected, [s[3] for s in found], minutes)
+            if minutes == 800:  # past the first hour only a repeat key, pushed for an urgent wait alone
+                self.assertTrue(found[0][2].endswith("#r1"))
+        self.assertTrue(found[0][2].endswith("#r2"))
+        with mock.patch.dict(os.environ, {sessions.NIGHT_ENV: "23-8"}):
+            from datetime import datetime
+            night = datetime.now().replace(hour=2, minute=0).timestamp()
+            day = datetime.now().replace(hour=8, minute=0).timestamp()
+            self.assertTrue(sessions.is_night(night))
+            self.assertFalse(sessions.is_night(day))
+            with mock.patch.object(sessions, "is_night", return_value=True):
+                self.assertEqual([], sessions.stale_sessions(watched, agents, 20, time.time()))
 
     # protects: Rule
     def test_a_busy_asked_or_limited_session_is_not_stale(self):

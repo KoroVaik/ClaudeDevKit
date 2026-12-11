@@ -53,8 +53,7 @@ class WatchServersScheduleTest(unittest.TestCase):
         (self.project / ".claude").mkdir(parents=True)
         self.today = datetime.now().strftime("%Y-%m-%d")
         # Slot 00:00: the newest slot is always today's, so a wake is due from the first round.
-        (self.project / ".claude" / "dev-kit.md").write_text(
-            f"## schedule\n\n- {SCHED} | daily 00:00 | word done-{{date}} | check after 0 min | {WAKE_TEXT}\n", encoding="utf-8")
+        self.profile(0)
         self.state = self.tmp / "devkit-state"
         self.state.mkdir()
         with mock.patch.dict(os.environ, {"DEV_KIT_STATE_DIR": str(self.state)}):
@@ -83,6 +82,11 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.config_file.write_text("@{ Servers = @( @{ Session = '%s'; Lead = $true; Path = '%s' } ) }\n"
                                     % (LEAD, self.project), encoding="utf-8-sig")
         self.agents(lead_live=True, sched="idle")
+
+    def profile(self, check_min):
+        (self.project / ".claude" / "dev-kit.md").write_text(
+            f"## schedule\n\n- {SCHED} | daily 00:00 | word done-{{date}} | check after {check_min} min | {WAKE_TEXT}\n",
+            encoding="utf-8")
 
     def agents(self, lead_live, sched):
         """The session list: the lead (live or its process gone) and the scheduled session (idle, busy or None = stopped)."""
@@ -155,6 +159,7 @@ class WatchServersScheduleTest(unittest.TestCase):
 
     # protects: Rule
     def test_stopped_session_is_reported_to_the_lead_once_and_woken_when_it_runs(self):
+        self.profile(600)  # the session starts well before the check delay ends: no miss
         self.agents(lead_live=True, sched=None)
         self.run_watch(3)
         self.assertEqual([], self.to_session())
@@ -163,6 +168,22 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.run_watch(2)
         self.assertEqual(1, len(self.to_session()))
         self.assertEqual(1, len(self.to_lead()))
+
+    # protects: Bug
+    def test_listed_session_without_pid_is_never_woken_and_the_lead_gets_a_miss(self):
+        # 2026-12-11: the session was listed (respawned, shown working) with no pid; the slot only gave «не запущена».
+        rows = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        rows[1].pop("pid")
+        rows[1]["state"] = rows[1]["status"] = "working"
+        (self.bin / "agents.json").write_text(json.dumps(rows), encoding="utf-8")
+        log = self.run_watch(3)
+        self.assertEqual([], self.to_session())
+        self.assertEqual([f"schedule: {SCHED} не запущена ({self.today}T00:00)",
+                          f"schedule missed: {SCHED} {self.today} - не розбуджено"], self.to_lead())
+        self.assertIn(f"SCHEDULE-NOT-RUNNING {SCHED} ({self.today}T00:00) kind=background status=working pid=none",
+                      " ".join(log))
+        self.run_watch(2)
+        self.assertEqual(2, len(self.to_lead()))  # once
 
     # protects: Flow
     def test_missing_word_reaches_the_lead_and_the_word_does_not(self):
