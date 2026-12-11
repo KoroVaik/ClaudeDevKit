@@ -114,5 +114,6 @@
   },
   "0.1.22": {"kind": "routine", "date": "2026-12-09", "reason": "edit-rules: a rule-edit line names where the rule will live"},
   "0.1.23": {"kind": "routine", "date": "2026-12-10", "reason": "talk checks: a why answered with questions and no cause; a lost owner in Discuss gets no example"},
-  "0.1.24": {"kind": "routine", "date": "2026-12-11", "reason": "edit-rules: the proposal line also says direct edit or backlog entry"}
+  "0.1.24": {"kind": "routine", "date": "2026-12-11", "reason": "edit-rules: the proposal line also says direct edit or backlog entry"},
+  "0.1.25": {"kind": "routine", "date": "2026-12-11", "reason": "talk check reads the reply values from agent-kit when present"}
 }

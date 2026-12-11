@@ -29,13 +29,29 @@ blanked unless a quoted path stands in command position. Any error in the hook l
 the shell. On other systems it does nothing. The rule the user sees:
 [Stop the known Windows shell traps](../features/stop-the-known-windows-shell-traps.md).
 
-## Long commands (dev-kit, PreToolUse on the `Bash` and `PowerShell` tools)
+## Long commands (agent-kit, PreToolUse on the `Bash` and `PowerShell` tools)
 
-`plugins/dev-kit/hooks/long-commands.py` runs before each shell command and denies a known long one unless the
-call sets `run_in_background`. It adds up the waits (`sleep`, `Start-Sleep`, `timeout /t`) in command position and
-reads the rows of the profile's `## long commands` section. It cuts heredoc bodies out with its own copy of the
-windows-traps reader (agent-kit), so text in a file body or a commit message is not a command. Any error lets the command run. The rule the
+`plugins/agent-kit/hooks/long-commands.py` runs before each shell command and denies a known long one unless the
+call sets `run_in_background`. It adds up the waits (`sleep`, `Start-Sleep`, `timeout /t`) in command position, reads
+the setting `long_commands` of agent-kit.json (a list of `{"pattern", "why"}`) and the rows of dev-kit's profile
+section `## long commands`. It cuts heredoc bodies out with its own copy of the windows-traps reader, so text in a file
+body or a commit message is not a command. Any error lets the command run. The old path
+`plugins/dev-kit/hooks/long-commands.py` is an exit-0 stub for sessions started before dev-kit 0.1.235. The rule the
 user sees: [Run long commands in the background](../features/run-long-commands-in-the-background.md).
+
+## Word caps (agent-kit, Stop and UserPromptSubmit; dev-kit, Stop)
+
+`plugins/agent-kit/hooks/word-caps.py` counts the words, items and sentences of the turn's final reply against the
+reply values (`plugins/agent-kit/scripts/agent_kit_values.py`: `values.json`, then the user's values - env
+DEV_KIT_OVERRIDES, else `values` of `~/.claude/agent-kit.json`, else `~/.claude/dev-kit/overrides.json` - then `values`
+of the project's agent-kit.json). On a miss the Stop run saves one hint in `~/.claude/agent-kit/word-caps/` (env
+AGENT_KIT_STATE_DIR) and the next UserPromptSubmit run gives it once; it never blocks. A session whose title starts with
+a prefix of the setting `skip_title_prefixes` is not checked and its pending hint stays. dev-kit's
+`plugins/dev-kit/hooks/word-caps.py` checks only lead titles, on Stop: a lead's turn woken by the owner, not in the
+template form, through agent-kit's hook loaded by path (`plugins/dev-kit/scripts/agent_kit_path.py`); so the lead
+prefixes belong in `skip_title_prefixes`. dev-kit's `base_rules.py` and rules-kit's `user_values.py` read the reply values
+from agent-kit the same way. The rule the user sees:
+[Keep replies within the word caps](../features/keep-replies-within-the-word-caps.md).
 
 ## Message form (dev-kit, PreToolUse on the `SendMessage` tool)
 

@@ -449,4 +449,4 @@ the outcome (the owner's global rules set the form and the timing). Never answer
 "nothing waits on you here". Not relaying means no status chatter: the one-line start message of a wait
 that blocks the owner's tool (the editor busy, a build) still says what runs and the estimate: the typical time from the wait-hint hook (with no hint, its own usual guess), never the helper's
 "stop after N min" bound (the owner's global rule "Never block the conversation while waiting"). The hook
-`hooks/long-commands.py` refuses a foreground `sleep` of 60 s or more.
+agent-kit's `hooks/long-commands.py` refuses a foreground `sleep` of 60 s or more.

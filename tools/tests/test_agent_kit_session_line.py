@@ -53,8 +53,27 @@ class AgentKitTests(unittest.TestCase):
     def test_project_file_wins_over_user_file_over_defaults(self):  # Rule
         self.write(self.home, {"commit": "ask", "push": "ask", "scripts_folder": "~/Run"})
         self.write(self.project, {"commit": "self"})
-        self.assertEqual({"commit": "self", "push": "ask", "scripts_folder": "~/Run", "process_mistakes_doc": None},
-                         self.load())
+        self.assertEqual({"commit": "self", "push": "ask", "scripts_folder": "~/Run", "process_mistakes_doc": None,
+                          "skip_title_prefixes": [], "long_commands": []}, self.load())
+
+    def values(self):
+        code = ("import sys, json; sys.path.insert(0, sys.argv[1]); import agent_kit_values as v; "
+                "print(json.dumps(v.load(sys.argv[2])['caps']))")
+        env = {k: v for k, v in self.env.items() if k != "DEV_KIT_OVERRIDES"}
+        result = subprocess.run([sys.executable, "-c", code, str(PLUGIN / "scripts"), str(self.project)],
+                                capture_output=True, timeout=30, env=env)
+        return json.loads(result.stdout.decode("utf-8"))
+
+    def test_values_fall_back_to_dev_kit_overrides_until_the_user_file_has_values(self):  # Rule
+        # The owner's caps lived in dev-kit's overrides.json before the move: they hold until agent-kit.json has values.
+        (self.home / ".claude" / "dev-kit").mkdir()
+        (self.home / ".claude" / "dev-kit" / "overrides.json").write_text(
+            json.dumps({"caps": {"item_words": 15}}), encoding="utf-8")
+        self.assertEqual((15, 7), (self.values()["item_words"], self.values()["list_items"]))
+        self.write(self.home, {"values": {"caps": {"item_words": 12}}})
+        self.assertEqual(12, self.values()["item_words"])
+        self.write(self.project, {"values": {"caps": {"list_items": 3}}})
+        self.assertEqual((12, 3), (self.values()["item_words"], self.values()["list_items"]))
 
     def test_bad_json_or_values_leave_that_file_out(self):  # Edge
         self.write(self.home, {"commit": "rules", "push": "never"})

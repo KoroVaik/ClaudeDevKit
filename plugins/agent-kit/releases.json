@@ -1,3 +1,4 @@
 {
-  "0.1.0": {"kind": "routine", "date": "2026-12-11", "reason": "new plugin: session-start settings line; hooks moved from dev-kit and pc-kit"}
+  "0.1.0": {"kind": "routine", "date": "2026-12-11", "reason": "new plugin: session-start settings line; hooks moved from dev-kit and pc-kit"},
+  "0.1.1": {"kind": "routine", "date": "2026-12-11", "reason": "word caps and long commands hooks moved from dev-kit; reply values and settings skip_title_prefixes, long_commands"}
 }

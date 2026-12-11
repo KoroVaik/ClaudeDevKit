@@ -64,7 +64,7 @@ for these messages it wins over the owner's global reply caps («Chat replies»)
 block the conversation while waiting» and over «A session started from this chat»; the Lead's other replies keep the
 global caps. A bare «так» or «ні» to such a message has the one reading this section gives; the owner's
 read-two-ways rule («Ти мав на увазі X?») does not apply to it. A hook may check these messages' form and the word caps
-(`hooks/lead-reply-form.py`, `hooks/word-caps.py`).
+(`hooks/lead-reply-form.py`, `hooks/word-caps.py`, which hands the count to agent-kit's word-caps check).
 
 - Two bold blocks, in this order: «**Статуси сесій**» and «**Питання:**» (a third,
   «**Стан проєкту**», only when nothing works, between them: "The project state" below). Each bold title

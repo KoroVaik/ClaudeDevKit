@@ -66,7 +66,7 @@ that enforce them. The retro slot's plugin reads this file and holds its format.
 | Sign | Kind | Pattern |
 |---|---|---|
 | Lead asked what a rule says the Lead decides | process | the owner is asked whether to merge, clean up a branch or commit, which "Acceptance and merge" gives to the Lead: «(?i)(змерджит|змержит|мерджимо|мержимо|видаляємо гілку|видалити гілку|закомітит|комітимо|merge it|shall i merge|commit it)[^\n?]{0,60}\?» |
-| hook blocks the same call again | technical | a dev-kit PreToolUse hook (narrow-agents, windows-traps, noop-commands, long-commands) denies a call and the next calls repeat it nearly unchanged |
+| hook blocks the same call again | technical | a PreToolUse hook (dev-kit's narrow-agents; agent-kit's windows-traps, noop-commands, long-commands) denies a call and the next calls repeat it nearly unchanged |
 
 ## May change itself
 

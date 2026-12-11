@@ -9,8 +9,10 @@ from pathlib import Path
 
 import owner_values
 
-PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit"
-SCRIPT = PLUGIN / "hooks" / "word-caps.py"
+PLUGINS = Path(__file__).resolve().parents[2] / "plugins"
+SCRIPT = PLUGINS / "agent-kit" / "hooks" / "word-caps.py"
+LEAD_SCRIPT = PLUGINS / "dev-kit" / "hooks" / "word-caps.py"
+SKIP = ["L:", "P:", "Retro:", "Ретро:", "Docs:", "Документація:"]  # the owner's titles (proposal for his agent-kit.json)
 _spec = importlib.util.spec_from_file_location("word_caps", SCRIPT)
 caps = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(caps)
@@ -29,31 +31,37 @@ QUESTIONS = """**Відкриті питання**
    Рекомендую: так - так само працює хук форми Lead."""
 
 
-def hook(call, state):
-    """One hook run with its state root in `state`: its parsed output, or None when it printed nothing."""
-    env = {**os.environ, "DEV_KIT_STATE_DIR": str(state)}
-    out = subprocess.run([sys.executable, "-I", "-X", "utf8", str(SCRIPT)], input=json.dumps(call).encode(),
+def hook(call, state, script=SCRIPT, skip=SKIP):
+    """One hook run with its state root, home and project in `state` (the project's agent-kit.json sets
+    `skip_title_prefixes`): its parsed output, or None when it printed nothing."""
+    project = Path(state) / "project"
+    (project / ".claude").mkdir(parents=True, exist_ok=True)
+    (project / ".claude" / "agent-kit.json").write_text(json.dumps({"skip_title_prefixes": skip}), encoding="utf-8")
+    env = {**os.environ, "AGENT_KIT_STATE_DIR": str(state), "CLAUDE_PROJECT_DIR": str(project),
+           "HOME": str(state), "USERPROFILE": str(state)}
+    out = subprocess.run([sys.executable, "-I", "-X", "utf8", str(script)], input=json.dumps(call).encode(),
                          capture_output=True, timeout=30, env=env)
     text = out.stdout.decode("utf-8").strip()
     return json.loads(text) if text else None
 
 
-def run(entries, extra=None):
-    """The Stop run on the transcript, then two prompts: (Stop output, hint of the first prompt, of the second)."""
+def run(entries, extra=None, skip=SKIP):
+    """The Stop runs (agent-kit's, then dev-kit's lead check) on the transcript, then two prompts: (Stop outputs,
+    hint of the first prompt, of the second)."""
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "t.jsonl"
         path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
         call = {"hook_event_name": "Stop", "session_id": "s-1", "transcript_path": str(path), **(extra or {})}
-        stopped = hook(call, tmp)
+        stopped = hook(call, tmp, skip=skip) or hook(call, tmp, LEAD_SCRIPT, skip)
         prompt = {"hook_event_name": "UserPromptSubmit", "session_id": "s-1", "transcript_path": str(path)}
         first, second = hook(prompt, tmp), hook(prompt, tmp)
         hints = [o["hookSpecificOutput"]["additionalContext"] if o else None for o in (first, second)]
         return stopped, *hints
 
 
-def hint(entries, extra=None):
+def hint(entries, extra=None, skip=SKIP):
     """The hint the next prompt gets; also asserts the turn is never blocked and the hint comes only once."""
-    stopped, first, second = run(entries, extra)
+    stopped, first, second = run(entries, extra, skip)
     assert stopped is None and second is None, (stopped, second)
     return first
 
@@ -152,6 +160,22 @@ class HookTest(unittest.TestCase):
         self.assertIsNone(hint([title("L: Kit"), PEER, reply(LONG_ITEM)]))
         self.assertIsNone(hint([title("Retro: Kit"), OWNER, reply(LONG_ITEM)]))
         self.assertIn("16 слів", hint([title("L: Kit"), OWNER, reply(LONG_ITEM)]))
+
+    def test_skip_list_is_a_setting_and_a_skipped_turn_keeps_the_pending_hint(self):
+        # Rule: with no skip_title_prefixes every title is checked; a skipped session (a lead's event turn) must not
+        # delete the hint its owner turn left, or dev-kit's lead check and agent-kit race over one file.
+        self.assertIn("16 слів", hint([title("Retro: Kit"), OWNER, reply(LONG_ITEM)], skip=[]))
+        with tempfile.TemporaryDirectory() as tmp:
+            calls = []
+            for n, entries in enumerate(([title("M: Хук"), OWNER, reply(LONG_ITEM)],
+                                         [title("L: Kit"), OWNER, reply(GOOD_REPORT)])):
+                path = Path(tmp) / f"t{n}.jsonl"
+                path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
+                calls.append({"hook_event_name": "Stop", "session_id": "s-1", "transcript_path": str(path)})
+            hook(calls[0], tmp)
+            hook(calls[1], tmp)  # agent-kit skips the lead title
+            out = hook({"hook_event_name": "UserPromptSubmit", "session_id": "s-1"}, tmp)
+            self.assertIn("16 слів", out["hookSpecificOutput"]["additionalContext"])
 
     def test_lead_template_skipped(self):
         status = "**Статуси сесій** (14:05)\n\n- ще працюють: " + ", ".join(f"«M: Сесія {n}»" for n in range(9))

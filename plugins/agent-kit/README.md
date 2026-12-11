@@ -33,3 +33,16 @@ Optional JSON files, merged in this order (a later one wins): the defaults, `~/.
 | `push` | the same | not set: the agent asks once |
 | `scripts_folder` | a folder path, `~` allowed (Windows only) | `~/Desktop/Claude` |
 | `process_mistakes_doc` | a doc path the agent reads on puzzled marks | not set: a short note with no path |
+| `skip_title_prefixes` | session title prefixes the word caps check leaves out | `[]` |
+| `long_commands` | extra long commands: `[{"pattern": "<regex>", "why": "<text>"}]` | `[]` |
+| `values` | the reply values: `language`, `caps`, `labels`, `texts.word_caps_hint`, `texts.word_caps_reasons` (see `values.json`; merged key by key) | `values.json` |
+
+A list replaces the list of an earlier file. While the user file has no `values`, the user's values come from
+`~/.claude/dev-kit/overrides.json`, where dev-kit kept them before.
+
+## Word caps and long commands
+
+- After each reply the word caps hook counts the words, list items and sentences against `values.caps`; on a miss
+  the next prompt gets one short hint. It never blocks a turn.
+- A foreground command that waits 60 s or more, or matches `long_commands` (or a row of dev-kit's profile section
+  `## long commands`), is refused with a hint to run it in the background.

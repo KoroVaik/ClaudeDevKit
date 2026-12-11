@@ -30,14 +30,9 @@ sys.path.insert(0, str(HERE))
 import base_rules  # noqa: E402
 
 PLUGIN_ROOT = HERE.parent
-REQUIRED = {"language": ("reply", "force", "force_when_paragraph_sentences_over"),
-            "caps": ("item_words", "bracket_words", "advice_words", "paragraph_sentences", "list_items",
-                     "reply_sentences"),
-            "labels": ("questions_titles", "advice"),
-            "templates": ("question", "done", "waiting", "status", "request", "closing"),
+REQUIRED = {"templates": ("question", "done", "waiting", "status", "request", "closing"),  # the reply keys are agent-kit's
             "lead": ("titles", "prose_titles", "advice"),
-            "texts": ("word_caps_hint", "word_caps_reasons", "lead_nudge", "owner_session_note",
-                      "owner_session_commit_note"),
+            "texts": ("lead_nudge", "owner_session_note", "owner_session_commit_note"),
             "user_agents": (),
             "known_gone_paths": ()}
 FACTS_LINE = ("Before relying on how a Claude app behaves (sessions, Remote Control, background runs, hooks, desktop or "

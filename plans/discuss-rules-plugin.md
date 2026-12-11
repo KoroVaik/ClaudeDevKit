@@ -105,3 +105,20 @@ Probe: a throwaway plugin (`--plugin-dir`, headless `claude -p`, haiku) whose `S
   (also `resume`), and a hook that prints on every source keeps it; one that prints only on `startup` loses it.
 - Consequence for agent-kit: its one resolved line is printed on every `SessionStart` source and again on
   `SubagentStart`.
+
+### (b) Build, slices 1-2 (2026-12-11)
+
+- Slice 1: `plugins/agent-kit` 0.1.0 with the session line (every SessionStart source and SubagentStart) and the
+  hooks windows-traps, noop-commands, variable-rm, puzzled-marks (dev-kit) and owner-scripts (pc-kit); stubs at old
+  paths; dev-kit install check warns when agent-kit is off.
+- Slice 2: reply values (`values.json`, overrides under `values` in `~/.claude/agent-kit.json`, fallback to
+  `~/.claude/dev-kit/overrides.json`), word-caps (dev-kit keeps a thin lead-only Stop hook), long-commands
+  (`long_commands` setting plus the old profile rows). wait-hint stays in dev-kit (records store).
+- Owner's local `~/.claude/agent-kit.json` written: commit/push "rules", scripts folder, process-mistakes doc,
+  `skip_title_prefixes` for L:/P:/Retro/Docs. His `values` still come from overrides.json (move in step c).
+- Open: a dev-kit user without `L:` in `skip_title_prefixes` gets lead hints from both hooks; the first-run setup
+  should add dev-kit's prefixes, or dev-kit's install check should say so. Sessions started before the release lose
+  the non-lead caps check until restart.
+- Left for (b): base-rules.md generic prose into agent-kit rules, message forms (one source), rules-checker and
+  install check comparing the owner's settings with agent-kit defaults, talk.py sections, global-rules subscription
+  template, dated-quotes hook, first-run setup line beyond commit/push. Then (c) and (d).

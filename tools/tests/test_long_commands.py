@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit" / "hooks" / "long-commands.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "agent-kit" / "hooks" / "long-commands.py"
 SPEC = importlib.util.spec_from_file_location("long_commands", SCRIPT)
 lc = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(lc)
@@ -82,7 +82,7 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual([], lc.profile_patterns(Path(self.dir.name) / "missing"))
 
     def run_hook(self, tool_input):
-        env = dict(os.environ, CLAUDE_PROJECT_DIR=self.dir.name)
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=self.dir.name, HOME=self.dir.name, USERPROFILE=self.dir.name)
         call = {"tool_name": "Bash", "tool_input": tool_input, "cwd": self.dir.name}
         out = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT)], input=json.dumps(call).encode("utf-8"),
                              capture_output=True, env=env, check=True).stdout.decode("utf-8")
@@ -95,6 +95,15 @@ class ProfileTests(unittest.TestCase):
         self.assertIsNone(self.run_hook({"command": "sleep 120", "run_in_background": True}))
         self.assertIsNotNone(self.run_hook({"command": "python -X utf8 court.py check-all"}))
         self.assertIsNone(self.run_hook({"command": "ls"}))
+
+    def test_setting_patterns_are_refused_beside_the_profile_rows(self):
+        # Flow: a project without dev-kit lists its long commands in agent-kit.json; the profile rows still count.
+        (Path(self.dir.name) / ".claude" / "agent-kit.json").write_text(json.dumps(
+            {"long_commands": [{"pattern": r"gradlew\s+build", "why": "the build runs for minutes"},
+                               {"pattern": "([bad", "why": "skipped"}]}), encoding="utf-8")
+        denied = self.run_hook({"command": "./gradlew build"})
+        self.assertIn("the build runs for minutes", denied["permissionDecisionReason"])
+        self.assertIsNotNone(self.run_hook({"command": "npm run e2e"}))
 
 
 if __name__ == "__main__":

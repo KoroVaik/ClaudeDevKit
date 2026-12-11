@@ -7,6 +7,10 @@ Keys:
     push                  the same values; unset by default
     scripts_folder        the folder for script files the user runs (Windows only); `~` allowed; default ~/Desktop/Claude
     process_mistakes_doc  the doc to read when the user reacts with puzzled marks; unset by default
+    skip_title_prefixes   session title prefixes whose replies the word caps hook does not check; default []
+    long_commands         extra long commands, a list of {"pattern": <regex>, "why": <text>}; default []
+                          (a later file's list replaces an earlier one, as for any key)
+    values                the reply values, read by agent_kit_values.py, not here
 """
 import json
 import os
@@ -14,7 +18,8 @@ from pathlib import Path
 
 FILE_NAME = "agent-kit.json"
 CHOICES = ("self", "ask", "rules")
-DEFAULTS = {"commit": None, "push": None, "scripts_folder": "~/Desktop/Claude", "process_mistakes_doc": None}
+DEFAULTS = {"commit": None, "push": None, "scripts_folder": "~/Desktop/Claude", "process_mistakes_doc": None,
+            "skip_title_prefixes": [], "long_commands": []}
 
 
 def user_file():
@@ -46,6 +51,13 @@ def read_file(path):
     for key in ("scripts_folder", "process_mistakes_doc"):
         if isinstance(data.get(key), str) and data[key].strip():
             found[key] = data[key].strip()
+    prefixes = data.get("skip_title_prefixes")
+    if isinstance(prefixes, list):
+        found["skip_title_prefixes"] = [p for p in prefixes if isinstance(p, str) and p.strip()]
+    rows = data.get("long_commands")
+    if isinstance(rows, list):
+        found["long_commands"] = [{"pattern": r["pattern"], "why": r.get("why") if isinstance(r.get("why"), str) else ""}
+                                  for r in rows if isinstance(r, dict) and isinstance(r.get("pattern"), str)]
     return found
 
 

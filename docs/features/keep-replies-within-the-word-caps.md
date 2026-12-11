@@ -42,4 +42,4 @@ The line «Count the words of every item and question before sending» stays in 
 - A reply with 6 list items, or 6 sentences outside lists, gets a note; a question batch of any size does not.
 
 ## Built in
-`plugins/dev-kit/hooks/word-caps.py` (a Stop hook that saves the note, and a UserPromptSubmit hook that gives it), tests in `tools/tests/test_word_caps.py`.
+`plugins/agent-kit/hooks/word-caps.py` (a Stop hook that saves the note, and a UserPromptSubmit hook that gives it), `plugins/dev-kit/hooks/word-caps.py` (the lead part), tests in `tools/tests/test_word_caps.py`.

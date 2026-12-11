@@ -1,8 +1,9 @@
 # Base rules
 
-Neutral defaults of dev-kit for talking with the user, for any user. The values the hooks check are in
-`plugins/dev-kit/base-rules.json`; a user changes them in the optional file overrides.json in the folder
-`.claude/dev-kit` of the user's home, merged over the base values.
+Neutral defaults of dev-kit for talking with the user, for any user. The reply values the hooks check (language,
+caps, labels) are agent-kit's `plugins/agent-kit/values.json`, changed under `values` in the user's
+`.claude/agent-kit.json` (agent-kit's `README.md`); the Lead's values are in `plugins/dev-kit/base-rules.json`, changed
+in the optional file overrides.json in the folder `.claude/dev-kit` of the user's home, merged over the base values.
 
 Where the user's global rules set the same thing (reply length, question form, language), theirs win, except the first lines of "First lines per message kind" below, which win over them.
 
