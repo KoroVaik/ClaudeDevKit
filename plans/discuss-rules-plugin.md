@@ -29,3 +29,63 @@ He then said «Так» to: «Запустити нову сесію «Discuss: 
 What moves into a plugin enabled for all projects (new or existing), what stays global, what is duplicated or stale
 across global, project and plugin rules, and the order of the work. Not agreed yet. The build is planned in this
 repo; edits in other repos go through their own leads or rules.
+
+## Owner's approval
+
+Agreed in the talk on 2026-12-11, point by point (each with the owner's words): the rules of the new plugin are in
+[docs/features/global-rules-plugin.md](../docs/features/global-rules-plugin.md), «Rules (agreed so far)». In short:
+
+1. A new plugin `agent-kit`, enabled for all projects, in this public repo; it depends on no other plugin, works
+   with no project settings, is neutral (no owner quotes, names or PC paths); Windows-only parts marked and off
+   elsewhere.
+2. It carries the talk style with its convenient forms and the common process rules (replies, how an agent works,
+   helpers, the Windows block, the scripts folder, «say where a rule edit goes»), with the generic hooks moved from
+   dev-kit (base reply rules, word caps, background waits, shell traps, puzzled marks) and from pc-kit (scripts
+   folder). dev-kit keeps only the project process.
+3. The owner's global rules become his settings for the plugin plus truly personal points (language, his numbers,
+   his words, the path of his scripts folder, his PC notes, his Chrome); the forms and the scripts-folder mechanism
+   are in the plugin.
+4. Defaults: actions outside the chat or hard to undo (commits, push, desktop files, a browser with sign-ins) are
+   asked once per project in a first-run setup the agent runs itself (no install script) and the answers are
+   stored in the project; style and cost choices get neutral softer defaults; chat follows the user's language,
+   project files are English by default and not asked. No placeholders in context: a session gets only the one resolved line at start.
+5. Cleanup: project rules lose repeats the plugin covers; dated owner quotes leave global rules, plugins (the
+   project-lead skill first) and projects for git history, keeping one short reason; a hook refuses new dated quotes
+   in rule files (not in plans or feature files); the rule-editing convention that asks for `Why:` changes with it.
+
+Order of the work (agent's choice): (a) check first that a line given at session start reaches helpers and survives
+context compaction; (b) build `agent-kit` and move the hooks and base rules into it, dev-kit and pc-kit relying on
+it; (c) move style and process out of the global rules, leaving the settings; (d) clean dev-kit, the other plugins
+and the projects (other repos through their own leads), with the quotes hook. Global rule edits go through
+`rules-kit:edit-rules`.
+
+### Gaps found by the rules scan (2026-12-11), for the builders
+
+The owner asked for a surface scan of all rules before closing; it found gaps in machinery, not in what was agreed.
+They are settled by the agreed principle (generic goes to agent-kit, the owner's own goes to his settings, project
+process stays in dev-kit) and are part of the build:
+
+- The owner's local caps file now read by dev-kit hooks and `plugins/rules-kit/scripts/user_values.py` moves to
+  agent-kit's own settings path, with a move step, so no hook loses the owner's caps.
+- `plugins/rules-kit/scripts/talk.py` names global sections («Check before you act or agree» and others): point it at
+  agent-kit's rules plus the owner's settings; decide whether it shares the word count with agent-kit's hook.
+- `plugins/rules-kit/templates/global-rules-subscription.md` is rewritten for the new split (agent-kit rules plus the
+  owner's settings file).
+- `dev-kit:rules-checker` and the install check compare the owner's settings with agent-kit's defaults instead of
+  the global rules with dev-kit's base rules; the check moves with the base rules.
+- `plugins/dev-kit/hooks/puzzled-marks.py` hard-codes the global process-mistakes doc: in agent-kit the doc path is a
+  setting or the doc ships neutral with the plugin.
+- Message forms: dev-kit's base «First lines» (bold labels), the project-lead templates and the hooks
+  `lead-reply-form.py`, `message-form.py` keep one source; the form goes to agent-kit, the owner's labels to his
+  settings; Lead-only templates stay in dev-kit.
+- Homes of the remaining global sections: «Stay in the session's project» (with the `other-repo-editor` helper),
+  «Scheduled routine runs», the Fable-launch doc, push modes, the memory rules and «One yes per plan» are generic
+  (agent-kit, or dev-kit where they are project process); the custom compact, the jargon list and the PC notes are
+  the owner's own.
+- Rule-editing process has one owner: `rules-kit:edit-rules`; agent-kit carries only «say where a rule edit goes»,
+  and the dev-kit slot, the project-lead «Small rule edit» and the rules-checker point to it.
+- Stale items join the cleanup: `pult@korov-dev` in the user settings, the leftover `plugins/pult` folder (already
+  queued in PROGRESS), the «P:» prefix code (`lead-reply-form.py`, `pc-kit/rules/hub.md`, `status-page.py`), the
+  `pult` name in the gallery-pilot profile.
+- Project contradictions (KnowledgeBase branch rule vs worktrees, Zhratva «no AI attribution», the
+  Zhratva-design-sandbox copy, glued lines in Pult) are decided with each project's lead, not by this plan.
