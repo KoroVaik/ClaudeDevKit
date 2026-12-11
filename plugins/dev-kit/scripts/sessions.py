@@ -110,7 +110,10 @@ first. Lines and exit codes:
 LIMITS in the state folder keeps the stop already reported, so the re-armed watcher stays quiet until the session
 goes on and stops again) and `stale: <name> | <id> | waiting <N> min` (one per live session in `waiting` whose last
 assistant entry, see `wait_started`, is at least `--stale-minutes` old, default 20, or TALK_STALE_MINUTES (40) for a
-`Discuss:` or `Interaction:` session; each wait is reported once:
+`Discuss:` or `Interaction:` session, and under FIRST_STALE_MAX_MINUTES (60), when the cache may still be saved;
+past REPEAT_MINUTES (600) the wait is reported again once per such span, key `<wait start>#r<n>`, for the lead to
+push only for a session that stands on the owner's answer; nothing is reported in the night hours (23:00-08:00
+local, NIGHT_HOURS), a repeat held by them comes at their end; each wait is reported once:
 STALE in the state folder keeps the wait start already reported, so the re-armed watcher stays quiet until the
 session answers again and a new wait passes the threshold; the lead decides whether the wait is on the owner and
 pushes a reminder, since the cache of a waiting session runs out: plugins/dev-kit/claude-facts.md, "A main session's prompt cache lives about one hour") exit 0; `time limit: <N> min,
@@ -322,6 +325,13 @@ CHUNK = 256 * 1024
 AGENTS_ENV = "DEV_KIT_AGENTS_JSON"
 # The stale threshold of an owner-talk session (plans/owner-tests-talk.md, "Owner's approval").
 TALK_STALE_MINUTES = 40
+# Reminder limits (plans/reminder-push-limits.md, owner 2026-12-11): the first report of a wait only while the
+# session's prompt cache may still be saved, a repeat each REPEAT_MINUTES of the wait, none at night (local hours,
+# start inclusive, end exclusive); a report held by the night goes at its end. NIGHT_ENV "<start>-<end>" overrides.
+FIRST_STALE_MAX_MINUTES = 60
+REPEAT_MINUTES = 600
+NIGHT_HOURS = (23, 8)
+NIGHT_ENV = "DEV_KIT_NIGHT_HOURS"
 # Sessions no owner started, so `others` leaves them out: the lead, the background retro session the rules-kit
 # SessionStart hook starts (rules-kit:retro) and the weekly docs session the dev-kit SessionStart hook starts
 # (dev-kit:maintain-project-docs); each with its old prefix too.
@@ -1465,15 +1475,33 @@ def stale_sessions(watched, agents, minutes, at):
         title = name or str(entries[0].get("name") or "")
         limit = TALK_STALE_MINUTES if title.startswith(session_titles.TALK_PREFIXES) else minutes
         start = wait_started(transcript)
-        if start and at - start[1] >= limit * 60:
-            found.append((title, wanted, start[0], int((at - start[1]) // 60)))
+        if not start or at - start[1] < limit * 60 or is_night(at):
+            continue
+        waited = int((at - start[1]) // 60)
+        if waited < FIRST_STALE_MAX_MINUTES:
+            found.append((title, wanted, start[0], waited))
+        elif waited >= REPEAT_MINUTES:
+            found.append((title, wanted, f"{start[0]}#r{waited // REPEAT_MINUTES}", waited))
     return found
+
+
+def is_night(at):
+    """True when epoch `at` falls in the night hours (NIGHT_HOURS, or NIGHT_ENV "<start>-<end>") of local time."""
+    start, end = NIGHT_HOURS
+    raw = os.environ.get(NIGHT_ENV)
+    if raw:
+        try:
+            start, end = (int(part) for part in raw.split("-"))
+        except ValueError:
+            pass
+    hour = time.localtime(at).tm_hour
+    return (start <= hour or hour < end) if start > end else start <= hour < end
 
 
 def prune_stale(known):
     """The STALE map without the entries whose wait started over STALE_KEEP_DAYS ago."""
     cutoff = time.time() - STALE_KEEP_DAYS * 86400
-    return {key: value for key, value in known.items() if (parse_time(value) or 0) >= cutoff}
+    return {key: value for key, value in known.items() if (parse_time(str(value).split("#")[0]) or 0) >= cutoff}
 
 
 def new_stale(stale, path):

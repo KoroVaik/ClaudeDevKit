@@ -1,6 +1,6 @@
 # Reminder pushes: only while they help, repeat rarely, never at night
 
-Status: started 2026-12-11 by the Lead.
+Status: done 2026-12-11. Spend: no paid API calls.
 
 ## Owner's words (2026-12-11)
 

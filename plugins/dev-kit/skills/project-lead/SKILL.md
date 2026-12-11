@@ -411,7 +411,12 @@ once. Why: owner, 2026-12-10 (Job, «Discuss: Розклад пише Lead»): a
 
 Reminder push: a second, time-based case. When an event message has a `stale:` line (a session has waited 20
 minutes since its last reply) and that session waits on the owner, the Lead pushes one line under 200 characters: `«<session name>» чекає <N> хв - кеш згорить за ~<60-N> хв`
-(N from the `stale:` line); several such sessions
+(N from the `stale:` line), only when N is under 60, while the cache can still be saved; with N of 60 or more the
+line is a repeat (the watcher sends one per 10 hours of the wait), and the Lead pushes `«<session name>» чекає <N/60>
+год` only when that session stands on the owner's answer (its queue item is ❗), else nothing. The watcher sends no
+`stale:` line between 23:00 and 08:00, so no reminder comes at night. Why: owner, 2026-12-11: «Нащо ти кинув
+сповіщення? Пуш.» (a wait of 800 min), «можна повторювати кожні 10 годин», «не треба кидати повідомлення в нічний
+час». Several such sessions
 in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner when a
 question from it stands in the owner queue (a taken-over owner session in `чекає на тебе` counts); a Manager that
 waits on the Lead pushes nothing. A «Discuss:» or «Interaction:» session gets no reminder push on a `stale:` line: it
@@ -1092,7 +1097,7 @@ Event lines:
   Why: owner, 2026-11-24/25 (`docs/features/wind-down-at-weekly-limit.md` of the plugin repo): sessions were cut mid-step at
   the weekly limit; the last share of the limit must not be left unused out of caution.
 - `stale: <name> | <id> | waiting <N> min` (one line per session): if the session waits on the
-  owner and is not a «Discuss:» or «Interaction:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
+  owner and is not a «Discuss:» or «Interaction:» session, send the reminder push (N of 60 or more: only for a ❗ wait) of "Owner queue and critical items" ("Reminder push"); else nothing.
   No text. Each wait is reported once.
 - `fill: <name> | <id> | <percent> of <window>`: that Manager passed the fill limit below; refresh it ("Refresh an
   overfull Manager"). Each Manager is reported once.
