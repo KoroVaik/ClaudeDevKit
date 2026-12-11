@@ -15,7 +15,7 @@ for days, and hook output reaches a session only at its start (`{DEVKIT}/claude-
 
 The projects are the lead entries (`Lead = $true`) in `{PLUGIN}/scripts/servers.psd1`; each has its name and path there. To add a project, add one row there and nothing else.
 
-All use the dev-kit plugin. Each has a project lead "L: <project>": a background session with Remote Control that `{PLUGIN}/scripts/start-servers.ps1` starts directly (no server). The lead starts task sessions "M: <feature>". Only PC Service itself runs as a Remote Control server.
+All use the dev-kit plugin. Each has a project lead "L: <project>": a background session with Remote Control that `{PLUGIN}/scripts/start-servers.ps1` starts directly (no server). The lead starts task sessions "M: <feature>". Only PC Service and "PC New" run as Remote Control servers; "PC New" (folder `MyRepositories`, `--spawn same-dir`, up to 4 sessions) only opens new sessions from the phone.
 
 ## Finding the problem
 

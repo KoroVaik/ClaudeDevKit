@@ -175,5 +175,10 @@
     "kind": "routine",
     "date": "2026-12-11",
     "reason": "the watcher asks a Lead over a third of its window to save its handoff, once per session"
+  },
+  "0.1.67": {
+    "kind": "routine",
+    "date": "2026-12-11",
+    "reason": "a second Remote Control server \"PC New\" opens new sessions from the phone in the MyRepositories folder"
   }
 }
