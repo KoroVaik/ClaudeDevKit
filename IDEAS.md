@@ -45,3 +45,18 @@ Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's c
 could not set its pushes. From «Discuss: Коли слати пуші», [plans/discuss-when-push.md](plans/discuss-when-push.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
+
+## The owner's ask to pass something goes as ДОРУЧЕННЯ, never a mailbox letter
+
+What: when a session passes the owner's words or his request to another session (his «+» to «Передати «L: Job» цю помилку?»),
+it must use `ДОРУЧЕННЯ` by SendMessage (`plugins/dev-kit/messages.md`, «On the owner's ask», lines 23-27, and «How it is
+sent», line 37). Make it hold mechanically: `dev-kit-sessions mail send` refuses (or warns and asks for `--kind`)
+a letter whose text says «на прохання власника» / «власник погодився» / quotes the owner, pointing to SendMessage
+with `ДОРУЧЕННЯ`; and/or one line in `dev-kit:project-lead` where a Lead passes a defect to another project's Lead.
+Why: owner, 2026-12-12 (via «L: Job»): L: ClaudeDevKit sent his defect (a visible console window from Job's
+`scripts/refresh.py`) to L: Job as a mailbox `ДО ВІДОМА`; it waited while he talked with L: Job, and L: Job learned
+of it only from his question. Owner: «лід дев кіта затупив і не позначив це важливим, бо консолька це те що я бачу і
+воно мені муляє очі»; he asked for this rule in the plugin backlog. The rule already existed; the Lead did not read
+messages.md before sending and chose the kind itself.
+Cheapest test: in a Lead session, the owner says «+» to passing a defect to another Lead; check the send is a
+SendMessage `ДОРУЧЕННЯ` with his words in «», and that `mail send` refuses the same text as a letter.
