@@ -54,16 +54,14 @@ List, with `file:line`:
   text is never copied there. Inside one plugin, or inside the owner's global rules, hints go both ways. Between
   plugins a hint or link goes only from the add-on to the base it depends on; where a base needs an add-on's
   behaviour it uses a slot or a neutral wording that names no add-on. The owner's global rules are the base of
-  all: they name no plugin, skill, agent or plugin file. Why: owner, 2026-12-08 («Discuss: Організація правил»,
-  `plans/rules-org-talk.md`): one change touched about a dozen files, and a Manager lacked a rule kept only in
-  the Lead's skill; «архітектура має лишаться блокова».
+  all: they name no plugin, skill, agent or plugin file. Why: one change touched about a dozen files, and a
+  Manager lacked a rule kept only in the Lead's skill (`plans/rules-org-talk.md`).
 
 ## 3. Propose
 
 Show the owner one plain line per change of behaviour (not per file) on what will behave differently, naming in plain words where the rule will live (the step-2 home: the project's rules,
-a plugin's rules or the owner's global rules) and whether it is a direct edit or an entry in another project's backlog
-(owner, 2026-12-11: «я не розумію, куди ти хочеш записати правило. І чи це буде беклог, чи редагування»). The owner approves the
-idea; the exact wording goes to the owner only on request (owner, 2026-11-16: «я апрувлю тіки ідею»). A
+a plugin's rules or the owner's global rules) and whether it is a direct edit or an entry in another project's backlog.
+The owner approves the idea; the exact wording goes to the owner only on request. A
 duplicate or conflict that changes the idea (a rule moved, another rule given way) is part of that line.
 The full list with the wording stays in the task file or a scratchpad for the agents.
 
@@ -73,8 +71,9 @@ sessions replace the owner's yes and the review (`rules-kit:retro`, step 4).
 ## 4. Edit
 
 Make the smallest edit in the chosen home: reword an existing sentence before adding one, and replace
-restatements with a link. Keep the target's conventions (a `Why:` line for an owner decision, its
-language). A `dev-kit:coder` or `dev-kit:mechanical-editor` applying the edit reports any other place in the touched
+restatements with a link. Keep the target's conventions (its language). A rule keeps at most one short
+reason sentence (`Why: <reason>`); the owner's words and the date go into the commit message, never the rule
+(the agent-kit quotes hook refuses a dated owner quote in a rule file when `dated_quotes_check` is on). A `dev-kit:coder` or `dev-kit:mechanical-editor` applying the edit reports any other place in the touched
 files that now repeats or contradicts it (their agent files). A typo or broken link with no change of meaning skips step 3 and the review.
 
 ## 5. Re-check
@@ -95,9 +94,8 @@ step 3.
 
 After the review, an edit of the owner's global rules (`CLAUDE.md` and `docs/` in the owner's `.claude`
 folder) is committed in that folder's local git repo, when it is one (no remote, no push), with the
-reason in the message: the incident or the owner's decision and its date. Why: owner, 2026-11-20 (plugin
-backlog): nobody could say why five global rules exist, since the folder kept no history.
+reason in the message: the incident or the owner's decision, with the owner's words and the date (the rule
+keeps only its short reason, step 4). Why: without that history nobody could say why a global rule exists.
 
-Why: on 2026-11-10 one commit wrote the stop-app rule into four skills, `slots.md` and `README.md`, although
-`slots.md` holds it for every skill; the next rewording missed the `README.md` copy, which then contradicted it. The owner asked on
-2026-11-16 for every rule edit to be checked this way as part of the dev-kit workflow.
+Why: one commit once wrote a rule into several files although one shared file held it for all; the next
+rewording missed a copy, which then contradicted it.

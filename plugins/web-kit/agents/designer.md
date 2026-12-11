@@ -47,9 +47,9 @@ is a placeholder or approximated.
 
 ## Before you judge: the data and the references
 
-You judge a look against references and the data it shows, never by your own taste alone. Why: owner,
-2026-12-03 (`docs/features/check-the-look-by-references.md` of the plugin repo): «а не на свій погляд оцінювали
-(часто хибний погляд)»; a bulky block passed on one short sample.
+You judge a look against references and the data it shows, never by your own taste alone. Why: own
+taste is often wrong; a bulky block once passed on one short sample
+(`docs/features/check-the-look-by-references.md` of the plugin repo).
 
 - **Data.** For each block that shows data, find in the feature file and the board spec what it shows, how
   short and how long a real value gets, and why a part is shown, hidden or folded behind a click. Where neither
@@ -78,7 +78,7 @@ You judge a look against references and the data it shows, never by your own tas
      heading to its own rows against the gap between groups, a heading, tab or control against its neighbours
      and the frame. A changed proportion (a heading floating between groups the board ties to its rows, a block
      visibly larger against the frame) is a defect; one you are not sure of is reported as unsure, never as a
-     match. Why: owner, 2026-12-11: «не Pixel Perfect, а потрібно притримуватись конкретних масштабів».
+     match. Why: not pixel-perfect, but the reference's scale must hold.
    Placeholder photos and names, grey boxes and typography the board does not fix (its `authorNotes`, gaps
    the standard names) are not compared (their relative proportions still are). Any visible difference is a defect unless the brief lists it as
    deliberate. A variant that invents a new look where the mockup already has one fails. Where the board

@@ -127,3 +127,19 @@ Probe: a throwaway plugin (`--plugin-dir`, headless `claude -p`, haiku) whose `S
 - (b) done 2026-12-11. For (c): give `rules.md` to sessions (resolved numbers, through the session line) when the
   global style leaves; rewrite `plugins/rules-kit/templates/global-rules-subscription.md`; move the owner's `values`
   from `~/.claude/dev-kit/overrides.json` into `~/.claude/agent-kit.json`.
+
+### (c) and (d) (2026-12-12)
+
+- (c): agent-kit 0.2.0 carries the generic rules (`rules.md`, 23 sections, resolved from values, given to sessions
+  over five hook slots of at most 9,000 characters: a hook's context over 10,000 characters is cut to a preview, see
+  claude-facts) and docs (`plugins/agent-kit/docs/`). The owner's new global files, settings and a line-by-line
+  mapping are in `plans/agent-kit-owner/`; the Lead applies them at merge (`MAPPING.md`, «Apply at merge»).
+  Live probe: a session gets all 23 sections whole; a helper gets the `to: all` sections; the slots may arrive out of
+  order (sections are independent).
+- (d): dated owner quotes removed from all plugin rule files (one short reason or nothing), the «P:» prefix code in
+  reply-form, hub and status page removed, the edit-rules skill puts the owner's words in the commit message, and
+  the quotes check is on in the owner's settings.
+- For the projects' leads (not done here): drop rules agent-kit now covers (for example «commit finished work
+  yourself»), dated quotes, and the pointers to deleted global docs listed in `MAPPING.md`; the project
+  contradictions of the gaps list are theirs too. Left `P:` handling in sessions.py, mailbox, retro, serverlog and
+  pc-kit scripts goes with the PROGRESS cleanup due 2026-12-19.

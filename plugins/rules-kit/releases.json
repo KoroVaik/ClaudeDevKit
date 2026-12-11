@@ -1,4 +1,5 @@
 {
+  "0.1.28": {"kind": "routine", "date": "2026-12-12", "reason": "dated owner quotes leave the rules (history stays in git)"},
   "0.1.27": {"kind": "routine", "date": "2026-12-12", "reason": "talk probes, retro and the global-rules subscription follow agent-kit rules.md"},
   "0.1.0": {
     "kind": "routine",

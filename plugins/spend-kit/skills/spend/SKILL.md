@@ -41,7 +41,7 @@ each credit's sum left and expiry date, and each API key's spend over 30 days. W
 яку відкрив помічник», «Готово» / «Не вийшло»). «Готово»: the Lead sends the same helper `continue tab <id>` by
 `SendMessage` (a new helper with that brief if that fails). «Не вийшло» or no answer by the Lead's next start: a new
 helper gets `close tab <id>`, and the Lead skips the check until its next start. `chrome unavailable`: the Lead skips and tries at its next start,
-with no question to the owner. Why: owner, 2026-11-29 (`docs/features/log-and-reconcile-api-spend.md`): the Lead closed a sign-in page,
+with no question to the owner. Why (`docs/features/log-and-reconcile-api-spend.md`): the Lead closed a sign-in page,
 gathered the numbers itself and clicked natively.
 With the numbers the Lead reconciles the Console against the local spend log, per key: `spend-kit-api reconcile --days 30
 --console "<key name>=<USD>"`, one `--console` per key the Cost page lists. A key marked `gap`, `not logged` or
@@ -49,8 +49,7 @@ With the numbers the Lead reconciles the Console against the local spend log, pe
 this repo (the key, both sums, the likely cause: a project that calls the API around the client, a key with no
 log line, a price missing in `api-prices.json`), as "Where things go" in `dev-kit:documentation` says. It appends one line to the
 log: `- <YYYY-MM-DD> | balance <$> | <credit>: <$> left, expires <date> | spent 30d <$> by <keys> |
-<the reconcile command's "line:" text>`. Why: owner, 2026-11-21 (`docs/features/log-and-reconcile-api-spend.md`): the API gives no
+<the reconcile command's "line:" text>`. Why (`docs/features/log-and-reconcile-api-spend.md`): the API gives no
 balance (`plugins/dev-kit/claude-facts.md`, "The Anthropic API gives no credit balance"), so the Console check stays, now as a reconciliation against the log; its line is the base of `spend-kit-api balance`. It pushes (PushNotification, one line) when the balance is under 20 USD, or when
-a credit with more than 5 USD left expires within 7 days, and queues the same as a question only if the owner must act. Why: owner, 2026-11-20: «зробить хоч якийсь
-лог коштів і перевірку клод платформи раз на тиждень ... і звісно напоминалку про експайринг», plus
-«Перевірка на сайті також куди тратяться кошти».
+a credit with more than 5 USD left expires within 7 days, and queues the same as a question only if the owner must act. Why: the owner wants a spend log, a weekly Console
+check of where the money goes and a reminder before a credit expires.

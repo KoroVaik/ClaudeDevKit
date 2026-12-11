@@ -1,4 +1,5 @@
 {
+  "0.1.240": {"kind": "routine", "date": "2026-12-12", "reason": "dated owner quotes leave the rules (history stays in git)"},
   "0.1.239": {"kind": "routine", "date": "2026-12-12", "reason": "pointers to the owner's global reply rules now name agent-kit rules.md sections"},
   "0.1.238": {"kind": "routine", "date": "2026-12-11", "reason": "reply rules and message templates moved to agent-kit; base-rules keeps the Lead's part"},
   "0.1.237": {"kind": "routine", "date": "2026-12-11", "reason": "install check: a change to agent-kit's values.json or ~/.claude/agent-kit.json makes the rules check due"},

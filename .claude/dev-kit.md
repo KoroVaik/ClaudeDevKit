@@ -36,8 +36,7 @@
   hook paths"); the stub goes in a later release, only once `claude agents --json` lists no session started before
   the release that added the stub (a `clean` mark does not help: `/clear` is not shown to reload hook paths). The reviewer checks every path
   in the old `hooks/hooks.json` and `bin` against the branch tree and reports a missing one as critical; the Lead checks
-  it again before the merge (`plugins/dev-kit/skills/project-lead/SKILL.md`, "Acceptance and merge"). Why: owner,
-  2026-12-05 («Так»): the merge that moved `plugins/pult` to `plugins/pc-kit` blocked every Bash, PowerShell and Write
+  it again before the merge (`plugins/dev-kit/skills/project-lead/SKILL.md`, "Acceptance and merge"). Why: the merge that moved `plugins/pult` to `plugins/pc-kit` blocked every Bash, PowerShell and Write
   call in every session.
 
 ## documentation

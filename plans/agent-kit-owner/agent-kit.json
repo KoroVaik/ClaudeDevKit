@@ -2,6 +2,7 @@
   "commit": "self",
   "push": "rules",
   "scripts_folder": "~/Desktop/Claude",
+  "dated_quotes_check": true,
   "skip_title_prefixes": [
     "L:",
     "P:",

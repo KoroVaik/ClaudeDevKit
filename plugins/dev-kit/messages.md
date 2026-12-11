@@ -29,8 +29,8 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   "A task from the project lead"; a «Discuss:» or «Interaction:» session counts it as an owner message). The send is SendMessage (its kinds go straight, see «How it is sent»); PC Service sends with its script (`hub.md`, "A message
   on the owner's ask"). A send to a session in another permission mode may be held for the owner's approval
   (`claude-facts.md`, "A message between sessions in different permission modes may be held"): say so in one line.
-  Why: owner, 2026-11-29 (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo): «Абсолютно всі типи сесій
-  повинні вміти писати іншим сесіям якщо це прошу я».
+  Why: every session type must be able to pass the owner's ask to another session
+  (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo).
 - How it is sent: through the receiver's mailbox or straight, by kind. `ГОТОВО`, `ДО ВІДОМА`, `ЧЕКАЮ` and `ПРОДОВЖУЮ` always go
   through the mailbox: `dev-kit-sessions mail send --to "<name>" --text-file <file>` (or `--text "<text>"`). A
   `ПИТАННЯ` or `ЗАСТРЯГ` goes there too, with how long the sender can wait and why: `--wait <minutes> --why "<reason>"`;
@@ -38,13 +38,12 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   `ВКАЗІВКА`), and `ПУШ`, which cannot wait, and any message to a session the watcher cannot wake (a session the owner started) go by SendMessage
   as before; the command refuses them with exit code 3 and says so. A scheduled task session of the desktop app
   Claude writes to a lead only with `dev-kit-sessions mail send`: SendMessage does not reach background leads from it
-  (owner, 2026-12-07, relayed by the session `Job`: both SendMessage and send_message failed to reach L: ClaudeDevKit). The watcher brings a session its letters as one
+  (both SendMessage and send_message failed to reach a Lead from one). The watcher brings a session its letters as one
   message when the owner is not talking with it, a letter whose wait is short or ran out at once
   (`docs/features/session-mailbox.md` of the plugin repo); a session may read its own mailbox at any time with
   `dev-kit-sessions mail read`. The hook `hooks/message-form.py` refuses a SendMessage of a mailbox kind to a session the
-  watcher can wake, unless it is marked «терміново», and names the command. Why: owner, 2026-12-04 («Discuss: Скринька для повідомлень між сесіями»): «Основна проблема виникає в моменти
-  найбільшого навантаження ... чат вічно міняється»; «усі з повідомленням абсолютно йдуть через файл, а самі критичні,
-  ті, що не можуть чекати взагалі, сесія може писати напряму».
+  watcher can wake, unless it is marked «терміново», and names the command. Why: direct messages at busy moments kept
+  interrupting the receiver's chat; only the ones that cannot wait go straight.
 - Read the result of every send, SendMessage or `mail send`, every kind included (`ВКАЗІВКА` and `ВІДПОВІДЬ` too). When
   it says the receiver is offline, not live, held, queued or refused, the message has not reached it: the sender tells the owner (a sender
   with a Lead tells its Lead) at once, in one line, that the receiver is unreachable and what it does about it (waits for it, resends, or asks the
@@ -52,20 +51,17 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   «later» unless `claude agents --json` lists the receiver: one not listed is not running and never comes back by itself,
   whatever a «queued until that machine reconnects» answer says. A Manager's failed send to its Lead is the
   exception: it retries silently (`dev-kit:manager`, "A task from the project lead").
-  Why: owner, 2026-12-10 (Zhratva), on an unchecked «дійде пізніше»: «ти не перевірив факт того, що в принципі воно коли-небудь дійде»;
-  2026-12-08 («Discuss: Відгуки в застосунку»): a review session's `ВКАЗІВКА` sat queued for an offline
-  Manager while it showed «робить (~20 хв)»; «І це я тільки зараз дізнаюсь, тобто тобі взагалі пофігу».
+  Why: a message queued for an offline session sat unseen while the sender showed the work as running.
 - One kind per message. A message that needs two kinds (a result and a question) is sent as two.
 - No bare ack: a message whose whole text after the kind word is «ок», «прийняв», «зрозумів», «дякую» or the like
   is not sent; the receiver needs nothing from it. The dev-kit hook `hooks/message-form.py` refuses a SendMessage to a
   session (not to a subagent) that does not start with a kind word of the table, or is such an ack; the body stays
-  free text. Why: owner, 2026-12-04 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): sessions write to each other more
-  than needed; «Ок» to refusing a send with no kind word or a bare ack.
+  free text. Why: sessions wrote to each other more than needed
+  (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 - In an English project the same capital words are used: they are fixed markers, not chat text.
 - A message with no kind word (a session started before this rule) is read as before, by its text.
 - Not covered: the watcher's event messages (`gone:`, `finished:`, the usage limit notice `ЛІМІТ:` and the
   rest, `dev-kit:project-lead` "Wake-up"), which are machine lines, PC Service's other messages, and a session's first prompt.
 
-Why: on 2026-11-21 the owner said «Так» inside «Discuss: Повідомлення між сесіями» after its last report;
-nothing told the Lead, and the Lead asked him again. The owner agreed the same day on a short fixed list of kinds, so
-each session type knows what to send and the receiver what to expect.
+Why: an owner's yes given in a discussion session never reached the Lead, which asked him again; a short fixed list
+of kinds tells each session type what to send and the receiver what to expect.

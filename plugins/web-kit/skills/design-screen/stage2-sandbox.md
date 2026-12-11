@@ -27,8 +27,7 @@ following the project's process rules. The session never writes the CSS: `web-ki
    only in how that defect is fixed. When the remark asks for more or less of one value (more transparent,
    smaller, lighter, thinner), the variants are 3-4 graded levels of that one value in the asked direction (for
    example steps of opacity); today's look stays only the reference of step 5, so the owner picks a level from
-   pictures instead of one guess. Why: owner, 2026-12-04 (Zhratva pilot review, the finger icon on the lunch pair
-   photos): «Дай декілька рівнів прозорості я виберу який кращий». A change to an approved mark (shape, fill, colour, divider, separator)
+   pictures instead of one guess. A change to an approved mark (shape, fill, colour, divider, separator)
    appears only when the owner asks for that mark to change in their own words, and then as a separate
    variant next to variant 1. A remark that contradicts the standard is checked against it; variant 1 keeps
    the standard.

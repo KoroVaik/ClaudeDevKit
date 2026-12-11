@@ -25,8 +25,7 @@ started, with the Lead, see the manager skill):
 - Ask one question per reply about what the plan and docs leave open (who does what, edge cases,
   scope limits): the most critical one first, since its answer often settles the next. A batch only
   when the questions are linked (one answer depends on another), as the owner's global rule «One
-  question per message» says. Do not re-ask settled decisions. Why: owner, 2026-12-03, as in
-  `dev-kit:discovery-round`: «Питай по одном питанню в порядку критичності».
+  question per message» says. Do not re-ask settled decisions.
 - An open question about how something looks or is laid out (a block, its order, where an action
   sits, what a value shows) is never asked in text: run the `show-idea` slot, draw 2-3 variants on
   one temporary board and ask only "which one?". Do it at once, with no yes first; that "which
