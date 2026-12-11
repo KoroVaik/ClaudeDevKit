@@ -3,7 +3,7 @@
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
 ## Purpose
-You get one «сесія чекає» push per wait, not two. Owner, 2026-12-08: «Їх треба зменшить, бо надто часто».
+You get each «сесія чекає» push once, at a moment that fits how urgent the wait is, never two for the same moment. Owner, 2026-12-08: «Їх треба зменшить, бо надто часто».
 
 ## Rules
 - A talk («Discuss:», «Interaction:») is quiet unless the Lead marks it critical: another session or another project's

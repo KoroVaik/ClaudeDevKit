@@ -111,20 +111,21 @@ list (`plugins/dev-kit/messages.md`), such as «ГОТОВО», «ПИТАННЯ
 
 ### Critical items reach your phone
 A critical item (a session cannot go on without you, a session crashed, a risk to data or money; except a question for a blocked merge) also comes as a push to your phone (the phone side:
-[Run all projects from the phone](../epics/run-all-projects-from-the-phone.md), step 7). The queue pushes
-once, when it had no question for you (a blocked-merge question does not count) and gets one; later questions push nothing until you write. A status
+[Run all projects from the phone](../epics/run-all-projects-from-the-phone.md), step 7). Every critical item
+pushes once, when it appears, even before you answered the earlier ones ([Fewer pushes](fewer-pushes.md)). A status
 line alone (`готово`, a usage-limit stop) never pushes, and nothing else does: no progress, merges or
 event lines that need nothing. The exception: a project may name its own push kinds and its own status
 sections in its profile; a section's lines come inside «Статуси сесій», after the session lines, each
-opening with the section's name. A push is one line under 200 characters: the project, then what to act on
-first; it is skipped while you look at the screen.
+opening with the section's name. A push is one line under 200 characters in one format, `«M: Кошик» - впала 2 хв тому` or
+`«M: Каталог» - чекає 10 хв · питання: видаляти старі записи?`; it is skipped while you look at the screen.
 
-A reminder push is the one time-based push. A session that has waited on you 20 minutes (a question from
-it in the Lead's queue, or a taken-over session of yours that shows `чекає на тебе`) gets one, before its cache runs out and the next answer costs its whole context again ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
-Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». One push per
-wait, also across restarts; a new wait may push again. A Manager that waits on the Lead pushes nothing, and sessions
-outside the Lead's registry are not covered. A «Discuss:» or «Interaction:» session pushes you itself
-after 40 minutes of your silence; the Lead pushes for it only when that push failed ([Fewer pushes](fewer-pushes.md)).
+A reminder push is the one time-based push. A session that waits on you (a question from it in the Lead's queue,
+or a taken-over session of yours that shows `чекає на тебе`) gets one after 40 minutes, one 5 hours later, then
+about one a day; one at night moves to the morning, a daily one to about 22:00 before. Several such sessions in one
+wake-up make one push that names the first and adds «і ще <N>». Each push goes once, also across restarts. A Manager
+that waits on the Lead pushes nothing, and sessions outside the Lead's registry are not covered. A «Discuss:» or
+«Interaction:» session pushes you itself (a quiet talk after 5 hours, a talk someone stands on after 40 minutes);
+the Lead pushes for it only when that push failed ([Fewer pushes](fewer-pushes.md)).
 
 ### A push test asks you twice at most
 When a check needs a push on your phone, the Lead (or, for a longer test, an «Interaction:» session) writes one line: «Тест пушу: напиши + і одразу закрий застосунок.
@@ -138,7 +139,7 @@ came while he was writing; «ти спамиш якусь фігню пості�
 
 Known limits:
 - The reader check covers only the Lead's questions, its own and those it relays from sessions, each once when first written in full; sessions that talk with you directly are not checked, and developer words (a branch name like «main») count as unclear, which fits a non-developer reader.
-- The reminder push names the session's threshold (20 or 40 minutes), even for a longer wait found after a Lead restart, and a wait whose question is not yet in your queue when the watcher's message arrives gets no reminder.
+- A wait whose question is not yet in your queue when the watcher's message arrives gets no reminder.
 - Your global rules keep five lines that Lead messages override (no headings or bold labels, deferring a result mid-discussion, no relay of a started session, every question written out, the closing next-step question); they still guard ordinary sessions, so a one-line exception names the Lead's format, and those rules change only through `rules-kit:edit-rules` outside this repo.
 
 Why the reader check: owner, 2026-11-22: the rule «every question in your words» alone did not stop «USD-еквівалент за цінами
@@ -159,8 +160,8 @@ message of only such lines has no closing question.
 - The last working session finishes and the next task is not a defect that is not large or a small follow-up of an agreed feature: the Lead's message adds 2-4 sentences on the project's state and queues one proposal of the next task, which shows in the window in its turn; while a session still works, it has neither.
 - The last working session finishes and the next task is a defect that is not large or a small follow-up of an agreed feature: the Lead starts it with no question; the message lists it as `працює` and has no state block.
 - A task session crashes: you get it at once, also as a push to your phone.
-- A session waits on your answer for 20 minutes (a «Discuss:» or «Interaction:» session pushes itself after 40, the Lead only if that push failed): you get one reminder push for that wait; a session waiting on the Lead pushes nothing.
-- A second question arrives while one already waits on you: no second push until you write.
+- A session waits on your answer for 40 minutes (a «Discuss:» or «Interaction:» session pushes itself, the Lead only if that push failed): you get a reminder push, another 5 hours later, then daily; a session waiting on the Lead pushes nothing.
+- A second urgent question arrives while one already waits on you: it gets its own push.
 - A check needs a push on your phone: you get one ready line, one push starting «Тест» and one «Прийшов? + або -»; with no answer in 10 minutes nobody asks about it again.
 - You answer a session's question inside that session: the Lead never asks you the same thing in its own chat.
 - A session's message wakes the Lead and the Lead writes a note beside the blocks: the Lead gets a reminder of the form and you do not get the message twice; the Lead's answer to your own question is not checked.

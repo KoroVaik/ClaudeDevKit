@@ -39,7 +39,8 @@ The lead's rules (queue, task sessions, merge) are in the epic
    continues its previous conversation (resumed, not fresh), reloading the skill. When and how the restart
    happens: [Start leads at logon and heal them](../features/start-leads-at-logon-and-heal-them.md).
 7. Only urgent events reach your phone: a Lead pushes when a Manager crashed or cannot go on without you, a risk to
-   data or money, and once when its first question waits on you; a push also comes when the Watcher gave up on a
+   data or money (each such item its own push), and reminds you of a session waiting on you after 40 minutes, 5 hours,
+   then daily; a push also comes when the Watcher gave up on a
    server or session. You also get one push when a session's conversation grows past 0.7 of its window, so you
    move it to a new session. The Watcher cannot push by itself (a new session's push is refused: [Claude facts](../../plugins/dev-kit/claude-facts.md), "A push from a fresh session is refused"), so it asks a
    running Lead to send each push, and PC Service only when no Lead is running or the Lead's send failed. Nothing is shown while the Claude app is open on screen ("No push shows while the Claude app is open on the phone").

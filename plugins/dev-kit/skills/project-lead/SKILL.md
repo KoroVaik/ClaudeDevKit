@@ -389,14 +389,19 @@ session crashed (`стоїть, сесія впала`), a risk to data or money
 
 Phone push: a critical item of the kinds above also goes to the owner's phone with the
 PushNotification tool; the one exception is the Lead's urgent question for a blocked merge, whose critical-item
-push (its session's `чекає на тебе` included) is not sent (the owner approved only its display, 2026-12-02; it does not count as a question in the queue for the next push); the
-reminder push below stays as it is (a «Discuss:» session with a blocked merge pushes itself after 40 minutes, the Lead only on its `ПУШ`). The queue pushes once, when it had no question for the owner and gets one;
-later questions push nothing until the owner writes, and a status line alone (`готово`, a
+push (its session's `чекає на тебе` included) is not sent (the owner approved only its display, 2026-12-02); the
+reminder push below stays as it is (a «Discuss:» session with a blocked merge pushes itself, the Lead only on its `ПУШ`). Every critical item pushes once, when it appears,
+even while the owner has not answered earlier ones (owner, 2026-12-11, `plans/discuss-when-push.md` of the plugin repo: «на кожну проблему свій пуш
+від ліда»; pushes stack per sending session on the phone), and a status line alone (`готово`, a
 usage-limit stop) never pushes, nor does anything else, save the exceptions below, project push kinds included (progress, merges, event lines that need
 nothing) (the owner's view: the feature «Hand work to the project lead», section
 «Critical items reach your phone», in the plugin repo's `docs/features/`). The message is one line under 200
-characters: what to act on first, with no session name of its own, since the phone titles each push with the session's
-name («M: Каталог» впала без звіту - відкрий Lead», «1 питання чекає на тебе»; owner, 2026-12-10: «тайтл - це назва сесії, а тіло - це те, що в повідомленні»). A skipped push is expected (`plugins/dev-kit/claude-facts.md`, "The push tool skips a push while the owner is at the screen"). Why: the owner decided on 2026-11-19 that only urgent events reach the
+characters in the one push format `<who> <what> <how long> · <what is needed>` (the part after « · » only when
+something is needed): the session it is about in «» and « - » after it, never the Lead's own name, since the phone titles
+each push with the sender's name: `«M: Кошик» - впала 2 хв тому`, `«M: Каталог» - чекає 10 хв · питання: видаляти
+старі записи?`, `«M: Оплата» - зупинилась 5 хв тому · ризик: міграція зітре замовлення`. No «відкрий Lead» tail: tapping
+the push opens the Lead. Owner, 2026-12-10: «тайтл - це назва сесії, а тіло - це те, що в повідомленні»; 2026-12-11: «нехай
+буде якийсь один конкретний формат». A skipped push is expected (`plugins/dev-kit/claude-facts.md`, "The push tool skips a push while the owner is at the screen"). Why: the owner decided on 2026-11-19 that only urgent events reach the
 phone, so he need not open chats to check. The exceptions to both limits are the reminder push below and
 a push request of the Watcher ("Wake-up"), and the project's own push kinds below.
 
@@ -409,27 +414,29 @@ list items inside «Статуси сесій», after the session lines, each o
 once. Why: owner, 2026-12-10 (Job, «Discuss: Розклад пише Lead»): a push per worthy job and a status section
 «Гідні вакансії»; «Так».
 
-Reminder push: a second, time-based case. When an event message has a `stale:` line (a session has waited 20
-minutes since its last reply) and that session waits on the owner, the Lead pushes one line under 200 characters: `«<session name>» чекає <N> хв - кеш згорить за ~<60-N> хв`
-(N from the `stale:` line), only when N is under 60, while the cache can still be saved; with N of 60 or more the
-line is a repeat (the watcher sends one per 10 hours of the wait), and the Lead pushes `«<session name>» чекає <N/60>
-год` only when that session stands on the owner's answer (its queue item is ❗), else nothing. The watcher sends no
-`stale:` line between 23:00 and 08:00, so no reminder comes at night. Why: owner, 2026-12-11: «Нащо ти кинув
-сповіщення? Пуш.» (a wait of 800 min), «можна повторювати кожні 10 годин», «не треба кидати повідомлення в нічний
-час». Several such sessions
-in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner when a
-question from it stands in the owner queue (a taken-over owner session in `чекає на тебе` counts); a Manager that
-waits on the Lead pushes nothing. A «Discuss:» or «Interaction:» session gets no reminder push on a `stale:` line: it
-pushes itself after 40 minutes of the owner's silence (its first prompt: "Start a «Discuss:» session"), and only when
-that push call returns an error does it send the Lead a `ПУШ` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the Lead
-then pushes once, `«<session name>» чекає 40 хв - кеш згорить за ~20 хв`, several such messages in one
-wake-up making one push that names the first and adds «і ще <N>». Why: owner, 2026-12-08 («Discuss: Пуш-повідомлення»,
-`docs/features/fewer-pushes.md` of the plugin repo): the session's 5-minute push and the Lead's 40-minute reminder
-pushed the same wait twice; «Сесії пушать, а лід тіки коли сесії не змогли». The Watcher sends each wait
-once, so the Lead pushes once per wait (a new wait may push again); a push
-the tool skips while the owner is at the screen still counts. Why: the owner decided on 2026-11-20 to be reminded before the
-session's prompt cache runs out and the next turn re-reads its whole context at full price
-(`plugins/dev-kit/claude-facts.md`, "A main session's prompt cache lives about one hour").
+Reminder push: a second, time-based case. When an event message has a `stale:` line, a Manager waits on the owner
+and a push of its wait is due: the watcher sends one 40 minutes after the session's last reply, one 5 hours after
+that, then one about every 24 hours, and moves one that would fall at night (23:00-08:00) to the morning or, for a
+daily one, to about 22:00 before (the moments: `scripts/push_schedule.py`). For each, the Lead pushes one line under
+200 characters in the push format above, `«<session name>» - чекає <N хв | N год | N днів>` (N from the `stale:` line),
+for every wait on the owner, urgent or not. A Manager never pushes itself; the Lead is responsible for its pushes.
+Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner
+when a question from it stands in the owner queue (a taken-over owner session in `чекає на тебе` counts); a Manager
+that waits on the Lead pushes nothing. A «Discuss:» or «Interaction:» session gets no reminder push on a `stale:`
+line: it pushes itself (its first prompt: "Start a «Discuss:» session"), and only when that push call returns an
+error does it send the Lead a `ПУШ` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the Lead then pushes once,
+`«<session name>» - <the push text from the message>`, several such messages in one wake-up making one push that
+names the first and adds «і ще <N>». Its own pushes: a talk is quiet by default and pushes 5 hours after its last
+activity, then about daily; the Lead marks it critical when another session or another project's Lead stands until
+its result, and may set or take off the mark at any point, with `dev-kit-self-push mark --name "<session name>"
+--critical on --by "<who waits>"` (`--critical off` to take it off; «A build starts after the talk» does not make it
+critical); a critical talk pushes after 40 minutes, then 5 hours after, then daily (`scripts/self_push.py`). Each push
+is sent once; a push the tool skips while the owner is at the screen still counts. When a reply must follow a
+push turn ("Forced output"), a sent push makes it «Надіслано пуш (<HH:MM>)» in place of the no-change line; a «Not
+sent ...» answer leaves the no-change line as it is (owner, 2026-12-11). Why: owner, 2026-12-11
+(`plans/discuss-when-push.md` of the plugin repo, «Owner's approval»; `docs/features/fewer-pushes.md`): «Давай для
+всіх це 5-годинний додамо», «То має лід слать, пуш, і він відповідальний», and a talk he returns to on his own is
+not worth a push every 40 minutes.
 
 The Lead decides alone everything within the approved criteria (the owner's view: the feature, section «What the Lead
 decides alone»). An item enters the queue only when:
@@ -699,10 +706,11 @@ setup, registration) with these differences:
   only after the owner's «так» to that plan, and only if no owner message came after that «так»; without that section and that «так» you may not report
   done. When the owner answers here something the Lead may ask him (a question the Lead put to him, a change
   of scope), send the Lead a `ВЛАСНИК ВІДПОВІВ` message with his words; the closing «так» is the `ЗАКРИТО`
-  message instead"; and the self-push: "a hook watches your waits on the owner: 40 minutes after your last reply with no owner message, it sends you a `[SELF-PUSH]` message; only then send one push (PushNotification)
-  under 200 characters, `чекаю на тебе`, and end the turn; set no timer yourself. Only when the push
-  call itself returns an error, send the Lead `ПУШ - <your session name> чекає 40 хв` (any «Not sent ...» or «Mobile
-  push requested» answer counts as done)". The Lead pushes only on that message ("Owner queue and critical items",
+  message instead"; and the self-push: "a hook watches your waits on the owner and, when a push is due, sends you a `[SELF-PUSH]`
+  message with the push text; only then send that one push (PushNotification) and do what the message says; set no
+  timer yourself. When the owner says plainly he wants no pushes for this talk, run `dev-kit-self-push off --name
+  "<your session name>"`". Right after the launch, mark the talk critical when someone stands until its result
+  ("Reminder push"). The Lead pushes for it only on its `ПУШ` message ("Owner queue and critical items",
   "Reminder push").
 - It ends with the owner's «так» to the short plan, when no owner message follows it. The Lead merges and closes it only after
   that done report, as in "Acceptance and merge", but never a screen's branch whose feature file lacks
@@ -901,9 +909,9 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
 - With a task's Manager, the Lead also sends that Manager a `ВКАЗІВКА` «May message: <the Interaction session's name>»,
   as in "Build a designed screen", step 2: the Manager follows its steps and replies to it (`dev-kit:manager`, "A task
   from the project lead"). The Lead answers the Manager's `ПИТАННЯ` with a `ВІДПОВІДЬ` that it opened that session, whose
-  steps and result the Manager now waits for. The Lead relays nothing between them. A `ДО ВІДОМА` letter it reads and
+  steps and result the Manager now waits for, and marks the session critical with that Manager as who waits ("Reminder push"). The Lead relays nothing between them. A `ДО ВІДОМА` letter it reads and
   answers nothing; it notes it in PROGRESS.md only when it changes a status.
-- The self-push text is `чекаю на тебе`, never starting «Тест», so it is not taken for a test push;
+- The self-push text starts with `чекаю`, never «Тест», so it is not taken for a test push;
   a `[SELF-PUSH]` that comes while a push-test step waits on the owner is answered with no push.
 - After the launch the Lead writes the line `Відкрий сесію «Interaction: <що робимо>» - там пройдемо <що>.`;
   when a question is open, the «Питання:» block of the window follows in the same message (as in "Start a
@@ -1113,9 +1121,9 @@ Event lines:
   `ПРОДОВЖУЮ`. A Manager cut by the limit itself is woken by the watcher, as for `limited` above.
   Why: owner, 2026-11-24/25 (`docs/features/wind-down-at-weekly-limit.md` of the plugin repo): sessions were cut mid-step at
   the weekly limit; the last share of the limit must not be left unused out of caution.
-- `stale: <name> | <id> | waiting <N> min` (one line per session): if the session waits on the
-  owner and is not a «Discuss:» or «Interaction:» session, send the reminder push (N of 60 or more: only for a ❗ wait) of "Owner queue and critical items" ("Reminder push"); else nothing.
-  No text. Each wait is reported once.
+- `stale: <name> | <id> | waiting <N> min` (one line per due push of a wait): if the session waits on the
+  owner and is not a «Discuss:» or «Interaction:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
+  No text. Each push is reported once.
 - `fill: <name> | <id> | <percent> of <window>`: that Manager passed the fill limit below; refresh it ("Refresh an
   overfull Manager"). Each Manager is reported once.
 - `restart requested: <version>`: the handshake of "Restart for a plugin update"; with a trailing ` clean`, its

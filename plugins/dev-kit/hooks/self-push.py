@@ -1,6 +1,6 @@
-"""Stop and UserPromptSubmit hook: the self-push wait of a «Discuss:» session (see `scripts/self_push.py`).
+"""Stop and UserPromptSubmit hook: the self-push wait of a «Discuss:» or «Interaction:» session (see `scripts/self_push.py`).
 
-Stop in a discussion session arms the wait and starts its waiter when none is alive; an owner message clears it.
+Stop in a discussion session arms the wait and starts its waiter when none is alive; an owner message clears it (its marks stay).
 It never blocks and prints nothing: any error ends it with exit code 0."""
 import json
 import re

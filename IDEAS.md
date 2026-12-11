@@ -41,7 +41,7 @@ Verdict (2026-12-09): keep as an idea - the owner said «Поки що це до
 
 What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a
 work session the Lead pushes for); dev-kit runs the pushes the same way.
-Why: today only the «Discuss:»/«Interaction:» title prefix picks the self-push; a project with its own session kind
+Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind
 could not set its pushes. From «Discuss: Коли слати пуші», [plans/discuss-when-push.md](plans/discuss-when-push.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»

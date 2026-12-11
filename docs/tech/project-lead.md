@@ -18,7 +18,8 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
   feature, section "The Lead wakes only when needed".
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
   live, it exits when one ends, writes the line "Роботу завершено", stops on the usage limit, or has waited
-  `--stale-minutes` (20; 40 for a «Discuss:» or «Interaction:» session) since its last reply.
+  a push moment of `scripts/push_schedule.py` since its last reply (`--stale-minutes`, default 40, then 5 hours, then
+  daily; 5 hours, then daily for a «Discuss:» or «Interaction:» session).
 - `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear`
   keeps the lead's handoff marker that the watcher acts on (`request` is the watcher's ask that reaches the lead
   as `handoff requested: <file>`). `restart request --version V --clean` asks for a move to a clean context (a release marked

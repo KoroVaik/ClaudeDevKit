@@ -10,8 +10,8 @@ full their context is.
     dev-kit-sessions others [--self <id>] [--json]
     dev-kit-sessions state [--id <id> ...]
     dev-kit-sessions answers [--id <id> ...]
-    dev-kit-sessions watch [--id <id> ...] [--interval 60] [--max-minutes 120] [--stale-minutes 20]
-    dev-kit-sessions check [--id <id> ...] [--stale-minutes 20] [--fill-limit 0.33]
+    dev-kit-sessions watch [--id <id> ...] [--interval 60] [--max-minutes 120] [--stale-minutes 40]
+    dev-kit-sessions check [--id <id> ...] [--stale-minutes 40] [--fill-limit 0.33]
     dev-kit-sessions mark --kind gone|finished|limited|stale|fill|restart|handoff [--id <id>] --key <key>
     dev-kit-sessions size --id <id> [--id <id> ...] [--wakes <state file>]
     dev-kit-sessions limited --id <id> [--id <id> ...]
@@ -109,11 +109,11 @@ first. Lines and exit codes:
 <time or unknown>` (one per live session that stopped on the usage limit, see `state`; each stop is reported once:
 LIMITS in the state folder keeps the stop already reported, so the re-armed watcher stays quiet until the session
 goes on and stops again) and `stale: <name> | <id> | waiting <N> min` (one per live session in `waiting` whose last
-assistant entry, see `wait_started`, is at least `--stale-minutes` old, default 20, or TALK_STALE_MINUTES (40) for a
-`Discuss:` or `Interaction:` session, and under FIRST_STALE_MAX_MINUTES (60), when the cache may still be saved;
-past REPEAT_MINUTES (600) the wait is reported again once per such span, key `<wait start>#r<n>`, for the lead to
-push only for a session that stands on the owner's answer; nothing is reported in the night hours (23:00-08:00
-local, NIGHT_HOURS), a repeat held by them comes at their end; each wait is reported once:
+assistant entry, see `wait_started`, began long enough ago that a push is due by `push_schedule.py`: for a
+Manager `--stale-minutes` (default 40), then 5 hours after, then about daily; for a `Discuss:` or `Interaction:`
+session (which pushes itself) 5 hours, then daily; each push is reported once, key `<wait start>` for the first and
+`<wait start>#s<n>` for the n-th, for the lead to push; the schedule moves a push off the night hours (23:00-08:00
+local) by itself; each wait is reported once:
 STALE in the state folder keeps the wait start already reported, so the re-armed watcher stays quiet until the
 session answers again and a new wait passes the threshold; the lead decides whether the wait is on the owner and
 pushes a reminder, since the cache of a waiting session runs out: plugins/dev-kit/claude-facts.md, "A main session's prompt cache lives about one hour") exit 0; `time limit: <N> min,
@@ -136,7 +136,7 @@ closed session works across calls: `check-closed.json` next to the registry keep
 first seen; besides it `check` writes only the registry, for follow_jobs and for the Remote Control ids
 fill_bridges stores; a call with `--id` keeps the clocks of the other ids); `finished` (owner
 sessions; key = timestamp of the last assistant reply); `limited` (detail `resets <time or unknown>`; key = the limit
-key; delivered when LIMITS holds it); `stale` (detail `waiting <N> min`; key = wait start; delivered when STALE holds
+key; delivered when LIMITS holds it); `stale` (detail `waiting <N> min`; key = wait start, `#s<n>` added for the n-th push; delivered when STALE holds
 it); `fill` (an active registry record that is not an owner session and whose context reaches `--fill-limit` of its
 window; detail like `65% of 1000000`; key `fill`, so once per id); `restart` (an open, not ready, not notified
 request of `restart.json`: `restart | - | - | <version> | <version>`; the detail reads `<version> clean` for a clean request); `handoff` (a saved handoff that was asked for
@@ -305,6 +305,7 @@ import session_mailbox as mailbox  # noqa: E402  the session mailbox (`mail`)
 import message_kinds  # noqa: E402  the message form shared with hooks/message-form.py
 import rules_kit_client  # noqa: E402
 import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
+import push_schedule  # noqa: E402  when a waiting session is pushed
 import session_titles  # noqa: E402  the new and the old session title prefixes
 import spend_client  # noqa: E402
 import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...»
@@ -327,15 +328,6 @@ NATIVE_1M_WINDOW = 1000000
 USAGE_FIELDS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 CHUNK = 256 * 1024
 AGENTS_ENV = "DEV_KIT_AGENTS_JSON"
-# The stale threshold of an owner-talk session (plans/owner-tests-talk.md, "Owner's approval").
-TALK_STALE_MINUTES = 40
-# Reminder limits (plans/reminder-push-limits.md, owner 2026-12-11): the first report of a wait only while the
-# session's prompt cache may still be saved, a repeat each REPEAT_MINUTES of the wait, none at night (local hours,
-# start inclusive, end exclusive); a report held by the night goes at its end. NIGHT_ENV "<start>-<end>" overrides.
-FIRST_STALE_MAX_MINUTES = 60
-REPEAT_MINUTES = 600
-NIGHT_HOURS = (23, 8)
-NIGHT_ENV = "DEV_KIT_NIGHT_HOURS"
 # Sessions no owner started, so `others` leaves them out: the lead, the background retro session the rules-kit
 # SessionStart hook starts (rules-kit:retro) and the weekly docs session the dev-kit SessionStart hook starts
 # (dev-kit:maintain-project-docs); each with its old prefix too.
@@ -1519,8 +1511,8 @@ def wait_started(path):
 
 def stale_sessions(watched, agents, minutes, at):
     """(name, id, key, waited minutes) of each watched (name, id) that is live, not busy, not stopped on the usage
-    limit and whose wait (see wait_started) began at least `minutes` before `at` (epoch seconds); TALK_STALE_MINUTES
-    for an owner-talk session (`Discuss:`, `Interaction:`), where the owner may take long to answer."""
+    limit and whose wait (see wait_started) has a push due at `at` (epoch seconds) by push_schedule: urgent (first after
+    `minutes`) for a Manager, quiet (first after 5 hours) for an owner-talk session (`Discuss:`, `Interaction:`)."""
     found = []
     for name, wanted in watched:
         entries = agent_entries(agents, wanted)
@@ -1534,29 +1526,20 @@ def stale_sessions(watched, agents, minutes, at):
         if not transcript or usage_limit(transcript):
             continue
         title = name or str(entries[0].get("name") or "")
-        limit = TALK_STALE_MINUTES if title.startswith(session_titles.TALK_PREFIXES) else minutes
         start = wait_started(transcript)
-        if not start or at - start[1] < limit * 60 or is_night(at):
+        if not start:
+            continue
+        urgent = not title.startswith(session_titles.TALK_PREFIXES)
+        number, _due = push_schedule.latest_due(start[1], urgent, at, wanted, first_sec=minutes * 60)
+        if not number:
             continue
         waited = int((at - start[1]) // 60)
-        if waited < FIRST_STALE_MAX_MINUTES:
-            found.append((title, wanted, start[0], waited))
-        elif waited >= REPEAT_MINUTES:
-            found.append((title, wanted, f"{start[0]}#r{waited // REPEAT_MINUTES}", waited))
+        found.append((title, wanted, start[0] if number == 1 else f"{start[0]}#s{number}", waited))
     return found
 
 
-def is_night(at):
-    """True when epoch `at` falls in the night hours (NIGHT_HOURS, or NIGHT_ENV "<start>-<end>") of local time."""
-    start, end = NIGHT_HOURS
-    raw = os.environ.get(NIGHT_ENV)
-    if raw:
-        try:
-            start, end = (int(part) for part in raw.split("-"))
-        except ValueError:
-            pass
-    hour = time.localtime(at).tm_hour
-    return (start <= hour or hour < end) if start > end else start <= hour < end
+is_night = push_schedule.is_night
+NIGHT_ENV = push_schedule.NIGHT_ENV
 
 
 def prune_stale(known):
@@ -2592,11 +2575,11 @@ def main(argv=None):
     watch.add_argument("--id", action="append", default=[], help="a session to watch (repeatable; default: the registry)")
     watch.add_argument("--interval", type=float, default=60, help="seconds between reads of the session list")
     watch.add_argument("--max-minutes", type=float, default=120, help="exit with the time-limit line after this")
-    watch.add_argument("--stale-minutes", type=float, default=20,
+    watch.add_argument("--stale-minutes", type=float, default=40,
                        help="report a session waiting this long since its last assistant entry")
     check = sub.add_parser("check", help="one round of watch: the events not delivered yet, one line each; marks nothing")
     check.add_argument("--id", action="append", default=[], help="a session to check (repeatable; default: the registry)")
-    check.add_argument("--stale-minutes", type=float, default=20,
+    check.add_argument("--stale-minutes", type=float, default=40,
                        help="report a session waiting this long since its last assistant entry")
     check.add_argument("--fill-limit", type=float, default=FILL_LIMIT,
                        help="report an active Manager whose context reaches this share of its window")

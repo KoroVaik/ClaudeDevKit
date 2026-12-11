@@ -928,47 +928,42 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual((4, "time limit: 0.5 min, all alive\n"), (code, out))
         self.transcript("c1-session", [self.reply("Question?", timestamp=wait), self.human("yes"),
                                        self.reply("Next question?", timestamp=self.ago(20))])
-        code, out = self.run_main("watch", "--interval", "0")  # a new wait reports again
+        code, out = self.run_main("watch", "--interval", "0", "--stale-minutes", "20")  # a new wait reports again
         self.assertEqual((0, "stale: C: wait | c1-session | waiting 20 min\n"), (code, out))
 
     # protects: Rule
-    def test_an_owner_talk_session_goes_stale_after_40_minutes(self):
+    def test_a_manager_is_reported_at_40_minutes_and_a_talk_at_5_hours(self):
         names = {"c1-session": "Interaction: тест", "c2-session": "Discuss: тема", "c3-session": "M: task"}
         listing = []
         for pid, (sid, name) in enumerate(names.items(), start=5):
             self.add(sid, name=name)
             listing.append({"sessionId": sid, "pid": pid, "status": "idle", "state": "idle"})
-            self.transcript(sid, [self.human("go"), self.reply("Question?", timestamp=self.ago(30))])
+            self.transcript(sid, [self.human("go"), self.reply("Question?", timestamp=self.ago(41))])
         self.listing(listing)
         agents = sessions.agents_list(True)
         watched = list((name, sid) for sid, name in names.items())
-        self.assertEqual(["c3-session"], [s[1] for s in sessions.stale_sessions(watched, agents, 20, time.time())])
+        self.assertEqual(["c3-session"], [s[1] for s in sessions.stale_sessions(watched, agents, 40, time.time())])
+        for sid in names:
+            self.transcript(sid, [self.human("go"), self.reply("Question?", timestamp=self.ago(30))])
+        self.assertEqual([], sessions.stale_sessions(watched, agents, 40, time.time()))
         for sid in ("c1-session", "c2-session"):
-            self.transcript(sid, [self.human("go"), self.reply("Question?", timestamp=self.ago(41))])
-        self.assertEqual(["c1-session", "c2-session", "c3-session"],
-                         sorted(s[1] for s in sessions.stale_sessions(watched, agents, 20, time.time())))
+            self.transcript(sid, [self.human("go"), self.reply("Question?", timestamp=self.ago(301))])
+        self.assertEqual(["c1-session", "c2-session"],
+                         sorted(s[1] for s in sessions.stale_sessions(watched, agents, 40, time.time())
+                                if s[1] != "c3-session"))
 
     # protects: Rule
-    def test_a_wait_is_first_reported_under_an_hour_then_each_10_hours_and_never_at_night(self):
+    def test_a_manager_wait_is_reported_at_40_minutes_5_hours_later_then_daily(self):
         self.add("c1-session", name="M: task")
         self.listing([{"sessionId": "c1-session", "pid": 5, "status": "idle", "state": "idle"}])
         agents = sessions.agents_list(True)
         watched = [("M: task", "c1-session")]
-        for minutes, expected in ((800, [800]), (59, [59]), (61, []), (601, [601]), (1201, [1201])):
+        keys = []
+        for minutes in (39, 41, 339, 341, 1439, 1441, 2881):
             self.transcript("c1-session", [self.human("go"), self.reply("Q?", timestamp=self.ago(minutes))])
-            found = sessions.stale_sessions(watched, agents, 20, time.time())
-            self.assertEqual(expected, [s[3] for s in found], minutes)
-            if minutes == 800:  # past the first hour only a repeat key, pushed for an urgent wait alone
-                self.assertTrue(found[0][2].endswith("#r1"))
-        self.assertTrue(found[0][2].endswith("#r2"))
-        with mock.patch.dict(os.environ, {sessions.NIGHT_ENV: "23-8"}):
-            from datetime import datetime
-            night = datetime.now().replace(hour=2, minute=0).timestamp()
-            day = datetime.now().replace(hour=8, minute=0).timestamp()
-            self.assertTrue(sessions.is_night(night))
-            self.assertFalse(sessions.is_night(day))
-            with mock.patch.object(sessions, "is_night", return_value=True):
-                self.assertEqual([], sessions.stale_sessions(watched, agents, 20, time.time()))
+            found = sessions.stale_sessions(watched, agents, 40, time.time())
+            keys.append(found[0][2].rsplit("#", 1)[-1] if found and "#" in found[0][2] else ("s1" if found else ""))
+        self.assertEqual(["", "s1", "s1", "s2", "s2", "s3", "s4"], keys)
 
     # protects: Rule
     def test_a_busy_asked_or_limited_session_is_not_stale(self):
@@ -999,7 +994,7 @@ class SessionsTestCase(unittest.TestCase):
         self.transcript("o1-session", [self.human("go"), self.reply("Done.\nWork finished", timestamp="2026-11-20T10:00:00Z")])
         self.transcript("g1-session", [self.reply("bye", timestamp="2026-11-20T09:00:00Z")])
         self.transcript("l1-session", [self.reply("x"), self.limit_notice(resets=None)])
-        self.transcript("s1-session", [self.human("go"), self.reply("Question?", timestamp=self.ago(30))])
+        self.transcript("s1-session", [self.human("go"), self.reply("Question?", timestamp=self.ago(45))])
         self.transcript("f1-session", [self.assistant(0, 0, 130000)])
         self.run_main("restart", "request", "--version", "9.9.9")
         return ["restart | - | - | 9.9.9 | 9.9.9",
@@ -1016,7 +1011,7 @@ class SessionsTestCase(unittest.TestCase):
         lines = out.splitlines()
         stale = [line for line in lines if line.startswith("stale | ")]
         self.assertEqual(1, len(stale))
-        self.assertRegex(stale[0], r"^stale \| C: wait \| s1-session \| waiting 30 min \| \S+Z$")
+        self.assertRegex(stale[0], r"^stale \| C: wait \| s1-session \| waiting 45 min \| \S+Z$")
         self.assertEqual(expected, [line for line in lines if not line.startswith("stale | ")])
         folder = dev_kit_state.project_state_dir(self.project)
         for name in (sessions.LIMITS, sessions.STALE, sessions.DELIVERED):

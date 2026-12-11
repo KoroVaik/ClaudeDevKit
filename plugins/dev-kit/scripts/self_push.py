@@ -1,22 +1,33 @@
-"""The self-push of a «Discuss:» session: one push to the owner when he has not written for 40 minutes.
+"""The self-push of a «Discuss:» or «Interaction:» session: pushes to the owner while he does not answer.
+
+When (plans/discuss-when-push.md, «Owner's approval», owner 2026-12-11; the moments: `push_schedule.py`):
+- a quiet talk (the default): 5 hours after its last activity, then about daily, until the owner writes, the talk
+  ends, or he says plainly he wants no pushes for it (`off`);
+- a critical talk (the Lead marks it with `mark --critical on`: another session or project stands until its result):
+  40 minutes after, then 5 hours after, then daily. The mark may be set or taken off at any point.
 
 The hook `hooks/self-push.py` arms and clears the wait, so the session makes no tool calls for it:
-- Stop in a session whose title starts with a talk prefix (`session_titles.TALK_PREFIXES`, «Discuss:» and «Interaction:»): every reply of
-  such a session waits on the owner, so each Stop arms the wait (`since` = now). A wait already pushed is not armed
-  again until the owner writes. When no waiter process of the session is alive, the hook starts one, detached.
-- UserPromptSubmit of an owner message clears the wait. A message of another session and the self-push wake itself
-  are not the owner's and leave it as it is.
-- The waiter (`self_push.py wait --session <id>`) sleeps until `since` + WAIT_SEC, reads the wait again and, while it
-  stands unchanged, marks it pushed and sends the session one message by a one-shot `claude -p` (the sender of
-  pc-kit's `Send-Wake`): the session then calls PushNotification once. A cleared wait ends the waiter; a newer `since`
-  makes it sleep on.
+- Stop in a session whose title starts with a talk prefix (`session_titles.TALK_PREFIXES`) arms the wait (`since` =
+  now), unless a push of this wait was already sent (the session's own reply to the wake is no activity) or its
+  pushes are off. When no waiter process of the session is alive, the hook starts one, detached.
+- UserPromptSubmit of an owner message clears the wait (the marks stay). A message of another session and the
+  self-push wake itself are not the owner's and leave it as it is.
+- The waiter (`self_push.py wait --session <id>`) sleeps until the next push moment, reads the record again and, when
+  a push is due that was not sent, records it and sends the session one message by a one-shot `claude -p` (the
+  sender of pc-kit's `Send-Wake`): the session then calls PushNotification once. A cleared wait or pushes turned
+  off end the waiter, and so does a failed send (the session is gone; its next Stop starts a new waiter).
 
-State: one json file per session, `<root>/self-push/<session id>.json` = {"name", "since" (epoch s), "waiter" (pid),
-"pushed" (bool)}; `<root>` is env DEV_KIT_STATE_DIR if set, else `~/.claude/dev-kit`. No model call except the sender.
+Commands: `wait --session <id>` (the waiter); `mark (--session <id> | --name <title>) --critical on|off [--by <who
+waits>]` (the Lead; by name also before the talk's first reply); `off (--session <id> | --name <title>)` (the session, on the owner's plain «no pushes»).
+State: one json file per session, `<root>/self-push/<session id>.json` = {"name", "since" (epoch s or null), "sent"
+(pushes sent in this wait), "waiter" (pid), "critical" (bool), "by" (who waits, text), "off" (bool)}; `<root>` is env
+DEV_KIT_STATE_DIR if set, else `~/.claude/dev-kit`. No model call except the sender.
 """
 import argparse
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -24,12 +35,14 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import push_schedule  # noqa: E402
 import session_titles  # noqa: E402
 
-WAIT_SEC = 40 * 60
+RECHECK_SEC = 600  # the waiter reads the record at least this often (a mark may change the moments)
 MARKER = "[SELF-PUSH]"  # the start of the wake text; the clear hook leaves a prompt with it alone
 PEER_PREFIX = "Another Claude session sent a message"  # how a message of another session reaches a session
 SEND_WAIT_SEC = 60  # a sender still running after this is stopped
+SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 CREATE_NO_WINDOW = 0x08000000
 DETACHED_PROCESS = 0x00000008
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -111,12 +124,25 @@ def is_discussion(title):
     return title.startswith(session_titles.TALK_PREFIXES)
 
 
+def pending_id(name):
+    """The record id of a mark the Lead set by name before the talk's first reply."""
+    return "pending-" + hashlib.sha1(str(name).encode("utf-8")).hexdigest()[:16]
+
+
 def arm(folder, session_id, name, now, alive=pid_alive):
-    """Arm the wait at `now`. Returns whether a waiter must be started (none alive); False for a pushed wait."""
-    record = load(folder, session_id) or {}
-    if record.get("pushed"):
+    """Arm the wait at `now`. Returns whether a waiter must be started (none alive); False when pushes are off."""
+    record = load(folder, session_id)
+    if record is None:  # the first reply: take over a mark set by name at launch
+        record = load(folder, pending_id(name)) or {}
+        try:
+            path_of(folder, pending_id(name)).unlink()
+        except OSError:
+            pass
+    if record.get("off"):
         return False
-    record.update(name=name, since=now, pushed=False)
+    record["name"] = name
+    if not (record.get("sent") and record.get("since")):
+        record.update(since=now, sent=0)
     save(folder, session_id, record)
     return not alive(record.get("waiter"))
 
@@ -134,25 +160,45 @@ def is_owner_prompt(prompt):
 
 
 def clear(folder, session_id):
-    try:
-        path_of(folder, session_id).unlink()
-    except OSError:
-        pass
+    """The owner wrote: no wait stands; the Lead's mark and the owner's «off» stay."""
+    record = load(folder, session_id)
+    if record is None:
+        return
+    record.update(since=None, sent=0)
+    save(folder, session_id, record)
 
 
-def state(record, now, wait=WAIT_SEC):
-    """('gone'|'pushed'|'due', 0) or ('wait', seconds left) for a wait record at `now`."""
-    if not record:
-        return "gone", 0
-    if record.get("pushed"):
-        return "pushed", 0
-    left = float(record.get("since") or 0) + wait - now
-    return ("due", 0) if left <= 0 else ("wait", left)
+def next_push(record, now, seed=""):
+    """('gone', 0, 0) for no wait or pushes off; ('due', number, 0) for a push not sent yet; else ('wait', 0,
+    seconds to the next moment)."""
+    if not record or record.get("off") or not record.get("since"):
+        return "gone", 0, 0
+    since = float(record["since"])
+    urgent = bool(record.get("critical"))
+    number, _moment = push_schedule.latest_due(since, urgent, now, seed)
+    if number > int(record.get("sent") or 0):
+        return "due", number, 0
+    for index, due in enumerate(push_schedule.due_times(since, urgent, seed), start=1):
+        if index > number:
+            return "wait", 0, max(due - now, 1)
+    return "gone", 0, 0
 
 
-def wake_text(name):
-    return (f"{MARKER} The owner has not written for 40 minutes. Call PushNotification once with the text "
-            "`чекаю на тебе`, then end the turn.")
+def push_body(record, number, now):
+    """The push text in the one format: «чекаю <how long>[ · <what is needed>]»."""
+    body = "чекаю " + push_schedule.waited_text(now - float(record.get("since") or now))
+    if record.get("critical") and record.get("by"):
+        return body + f" · на мене чекає {record['by']}"
+    if number >= (3 if record.get("critical") else 2):  # the daily ones
+        return body + " · закінчи або вимкни пуші"
+    return body
+
+
+def wake_text(name, body="чекаю 40 хв"):
+    return (f"{MARKER} The owner has not answered. Call PushNotification once with exactly this text: `{body}`. "
+            "If it answers «Not sent ...», write only `Без змін.`; if it sent the push, write only `Надіслано пуш "
+            "(<HH:MM>)` with the local time now. Only if the call itself returns an error, send the Lead "
+            f"`ПУШ - {name} {body}` (messages.md, «How it is sent»). Then end the turn.")
 
 
 def send(name, text, folder):
@@ -195,28 +241,82 @@ def start_waiter(folder, session_id):
 
 
 def wait(folder, session_id, sleep=time.sleep, clock=time.time, sender=send):
-    """The waiter's loop; returns the end state ('gone', 'pushed', 'sent' or 'failed')."""
+    """The waiter's loop; returns the end state ('gone' or 'failed')."""
     while True:
-        kind, left = state(load(folder, session_id), clock())
-        if kind in ("gone", "pushed"):
+        record = load(folder, session_id)
+        now = clock()
+        kind, number, left = next_push(record, now, session_id)
+        if kind == "gone":
             return kind
         if kind == "wait":
-            sleep(min(left + 1, WAIT_SEC))
+            sleep(min(left + 1, RECHECK_SEC))
             continue
-        record = load(folder, session_id)
-        record["pushed"] = True
+        record["sent"] = number
         save(folder, session_id, record)
-        return "sent" if sender(record.get("name") or "", wake_text(record.get("name") or ""), folder) else "failed"
+        name = record.get("name") or ""
+        if not sender(name, wake_text(name, push_body(record, number, now)), folder):
+            return "failed"
+
+
+def find(folder, session_id=None, name=None):
+    """The session id of a record by id or by its exact title; None when there is none."""
+    if session_id:
+        return session_id
+    for path in sorted(Path(folder).glob("*.json")):
+        try:
+            if json.loads(path.read_text(encoding="utf-8")).get("name") == name:
+                return path.stem
+        except (OSError, ValueError):
+            continue
+    return None
+
+
+def update(folder, session_id, name=None, **fields):
+    record = load(folder, session_id) or {}
+    if name and not record.get("name"):
+        record["name"] = name
+    record.update(fields)
+    save(folder, session_id, record)
+    return record
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    run = sub.add_parser("wait", help="sleep until the wait of a session is due, then wake it once")
+    run = sub.add_parser("wait", help="sleep until a push of a session is due, then wake it, while the wait stands")
     run.add_argument("--session", required=True)
     run.add_argument("--folder", default=None)
+    mark = sub.add_parser("mark", help="the Lead marks a talk critical (someone stands until its result) or quiet")
+    off = sub.add_parser("off", help="turn the pushes of a talk off (the owner said plainly he wants none)")
+    for command in (mark, off):
+        command.add_argument("--session", default=None)
+        command.add_argument("--name", default=None)
+        command.add_argument("--folder", default=None)
+    mark.add_argument("--critical", choices=("on", "off"), required=True)
+    mark.add_argument("--by", default="", help="who stands until the result, e.g. «L: Job»")
     args = parser.parse_args(argv)
-    wait(Path(args.folder) if args.folder else root(), args.session)
+    folder = Path(args.folder) if args.folder else root()
+    if args.command == "wait":
+        wait(folder, args.session)
+        return 0
+    if not (args.session or args.name):
+        print("dev-kit-self-push: give --session or --name", file=sys.stderr)
+        return 1
+    session_id = find(folder, args.session, args.name) or pending_id(args.name)  # before the first reply: by name
+    if not SAFE_ID.match(session_id):
+        print("dev-kit-self-push: bad --session", file=sys.stderr)
+        return 2
+    if args.command == "off":
+        update(folder, session_id, args.name, off=True)
+        print(f"pushes off: {args.name or session_id}")
+        return 0
+    critical = args.critical == "on"
+    record = load(folder, session_id) or {}
+    sent = 0
+    if record.get("since"):  # the new schedule's pushes already past count as sent: no burst, no skip
+        sent = push_schedule.latest_due(float(record["since"]), critical, time.time(), session_id)[0]
+    update(folder, session_id, args.name, critical=critical, by=args.by.strip() if critical else "", sent=sent)
+    print(f"marked {'critical' if critical else 'quiet'}: {args.name or session_id}")
     return 0
 
 

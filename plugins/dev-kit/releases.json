@@ -1,4 +1,5 @@
 {
+  "0.1.233": {"kind": "routine", "date": "2026-12-11", "clean": true, "reason": "When pushes are sent: quiet talks after 5 h then daily, critical talks and Manager waits 40 min, 5 h, daily; night shift; one push format"},
   "0.1.232": {"kind": "routine", "date": "2026-12-11", "reason": "Install-check hint says to run the mark command in the Bash tool"},
   "0.1.231": {"kind": "routine", "date": "2026-12-11", "reason": "Lead does agent-doable owner hand steps on a local or test copy itself, never queues them"},
   "0.1.230": {"kind": "routine", "date": "2026-12-11", "reason": "Archive finds the Remote Control id of a retired and removed session; a skipped archive is told"},

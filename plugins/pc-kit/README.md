@@ -76,7 +76,7 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   purpose stays stopped»). To retire one project, remove its row from `servers.psd1`.
 - No Claude session keeps a watcher of its own. Each minute the watcher also runs `dev-kit-sessions check`
   for every lead on dev-kit 0.1.78 or later and sends each new event (a task session gone, finished, on the
-  usage limit, waiting 20 minutes (a «Discuss:» or «Interaction:» session 40), past a third of its context, or a restart request) to the lead as a
+  usage limit, a waiting session's reminder moment (40 minutes, 5 hours, then daily), past a third of its context, or a restart request) to the lead as a
   cross-session message `[EVT-<id>] Watcher: ...`, by a one-shot `claude -p` (haiku, safe mode,
   only the SendMessage tool, `bypassPermissions`; `plugins/dev-kit/claude-facts.md`, "A one-shot `claude -p` delivers a message into a running session"). GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED go to
   your phone by a relay push (below). Every live session (a Manager, a

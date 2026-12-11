@@ -22,7 +22,7 @@ A test or hand step with you that takes more than two of your messages, or is ha
 the Lead opens, not in the Lead's chat; a shorter one stays in the Lead's chat. The Lead picks its model by how hard the
 steps are (Sonnet, Opus with low or medium reasoning). It talks with the task's Manager directly, never calls the Lead
 for help, leaves the Lead only `ДО ВІДОМА` letters and its result, and ends with «Закриваємо?». Like a «Discuss:»
-session it pushes you after 40 minutes of silence; the Lead pushes for it only when that push failed
+session it pushes you itself (after 5 hours, or 40 minutes when the Lead marked it critical); the Lead pushes for it only when that push failed
 ([Fewer pushes](fewer-pushes.md)).
 Why: owner, 2026-12-07 («Discuss: Тести з тобою поза чатом Lead»): «Окрема сесія має сенс тільки, якщо це питання займе
 більше, ніж 2 моїх повідомлення, або це доволі важке питання. Не потрібно відкривати сесії по пустякам.»
