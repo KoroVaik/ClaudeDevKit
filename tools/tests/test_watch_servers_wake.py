@@ -540,8 +540,8 @@ class WatchServersWakeTest(unittest.TestCase):
         line = self.message(wakes[0]).split("\n")[1]
         self.assertTrue(line.startswith("MOVE idle: you have been idle 50 min and your cache expires at 60."), line)
         project = f'--project "{self.project}"'  # never the cwd: a lead in its handoffs folder missed the marker
-        self.assertIn(f"dev-kit-sessions handoff save {project} --file <its file name> --go", line)
-        self.assertIn(f'dev-kit-sessions handoff refuse {project} --reason "<that reason>"', line)
+        self.assertIn(f"dev-kit-sessions {project} handoff save --file <its file name> --go", line)
+        self.assertIn(f'dev-kit-sessions {project} handoff refuse --reason "<that reason>"', line)
         self.assertNotIn("--session", line, "a lead has the project's own marker")
         self.assertTrue(any(re.match(rf"WAKE {LEAD} \S+ cause=move kinds=move \[{LEAD_SID}\]$", entry) for entry in log), log)
         self.assertFalse([entry for entry in log if "cause=ping" in entry], log)
@@ -652,8 +652,8 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual("C: task", self.to(wakes[0]))
         line = self.message(wakes[0]).split("\n")[1]
         project = f'--project "{self.project}"'
-        self.assertIn(f"dev-kit-sessions handoff save {project} --session {TASK} --file <its file name> --go", line)
-        self.assertIn(f'dev-kit-sessions handoff refuse {project} --session {TASK} --reason "<that reason>"', line)
+        self.assertIn(f"dev-kit-sessions {project} handoff save --session {TASK} --file <its file name> --go", line)
+        self.assertIn(f'dev-kit-sessions {project} handoff refuse --session {TASK} --reason "<that reason>"', line)
         self.assertEqual(1, len(self.move_asked(log)), log)
         self.assertRegex(self.move_asked(log)[0], r"^MOVE-ASKED C: task 22222222 idle 5[12] min$")
         self.assertTrue(any(re.match(rf"WAKE C: task \S+ cause=move kinds=move \[{TASK}\]$", entry) for entry in log), log)
