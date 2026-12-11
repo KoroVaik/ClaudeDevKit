@@ -64,7 +64,3 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [plans/rules-org-talk.md](plans/rules-org-talk.md)
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
   the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
-
-## pc-kit watcher tests fail on main
-
-Four tests in tools/tests/test_watch_servers_move.py and test_watch_servers_wake.py (idle move asks, clear-turn fallback) fail on c/retro-hooks, which has no pc-kit change after merging main on 2026-12-10; so they likely fail on main too (not run on main).
