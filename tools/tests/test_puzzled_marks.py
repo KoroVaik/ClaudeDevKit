@@ -32,13 +32,13 @@ class PuzzledMarksTests(unittest.TestCase):
                                 capture_output=True, timeout=30, env=env)
         return result.stdout
 
-    def test_hook_note_names_the_doc_only_when_set(self):
-        # Rule: with no `process_mistakes_doc` the note names no path; with it, the note names that doc.
+    def test_hook_note_names_the_plugin_doc_or_the_set_doc(self):
+        # Rule: with no `process_mistakes_doc` the note names the plugin's own doc; with it, the note names that doc.
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
             out = json.loads(self.run_hook(home, "!!!").decode("utf-8"))["hookSpecificOutput"]
             self.assertEqual(out["hookEventName"], "UserPromptSubmit")
-            self.assertEqual(pm.NEUTRAL, out["additionalContext"])
+            self.assertIn(pm.PLUGIN_DOC.as_posix(), out["additionalContext"])
             (home / ".claude").mkdir()
             (home / ".claude" / "agent-kit.json").write_text(
                 json.dumps({"process_mistakes_doc": "~/.claude/docs/process-mistakes.md"}), encoding="utf-8")

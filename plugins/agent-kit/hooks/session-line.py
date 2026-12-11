@@ -1,20 +1,43 @@
 """SessionStart (every source: startup, resume, clear, compact) and SubagentStart hook: gives the agent one short line
-with the resolved agent-kit settings (scripts/agent_kit_settings.py).
+with the resolved agent-kit settings (scripts/agent_kit_settings.py), then the rules of `rules.md` resolved with the
+merged values (scripts/agent_kit_values.py).
 
-A helper does not see the SessionStart line, and a compacted session loses it unless the hook prints it again, so the
-line is printed on every SessionStart source and on SubagentStart (plans/discuss-rules-plugin.md, "Build log" (a)).
+A helper does not see the SessionStart text, and a compacted session loses it unless the hook prints it again, so the
+text is printed on every SessionStart source and on SubagentStart (plans/discuss-rules-plugin.md, "Build log" (a)).
 While `commit` or `push` is unset in every settings file, the session's line asks the agent to ask the user once and
-store the answers; a helper never asks the user, so its line keeps only the resolved values, and nothing when none.
-The scripts-folder part is on Windows only. Never fails: any error ends with exit code 0 and no output."""
+store the answers; a helper never asks the user, so its line keeps only the resolved values. The scripts-folder part
+is on Windows only.
+
+Rules: a section of rules.md is given when its marker `<!-- to: ... -->` names `session` (sessions only) or `all`
+(sessions and helpers); `windows` in the marker keeps it to Windows. `{{key.path}}` takes the merged value (a number
+indexes a list, a whole list is joined with ", "), `{{docs}}` the plugin's docs folder; an unknown placeholder stays
+as written. Setting `rules` false gives the line only.
+
+Slots: the host replaces one hook's text over 10,000 chars with a short preview, so hooks.json runs this file 5 times
+per event with the argument 0..4 (none means 0). Each run builds the same text (the line first), packs it into chunks
+of at most 9,000 chars at section boundaries (a longer section at paragraphs) and prints only its own chunk, nothing
+when there is none. Past 5 chunks the last one ends with a line naming rules.md to read. Never fails: any error ends with exit code 0, and a failure in
+the rules part still gives the line."""
 import json
+import re
 import sys
 from pathlib import Path
 
+PLUGIN = Path(__file__).resolve().parent.parent
 try:
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    sys.path.insert(0, str(PLUGIN / "scripts"))
     import agent_kit_settings  # noqa: E402
 except Exception:
     sys.exit(0)
+
+RULES_PATH = PLUGIN / "rules.md"
+DOCS_PATH = PLUGIN / "docs"
+MARKER = re.compile(r"^<!--\s*to:\s*([^>]*?)\s*-->\s*$")
+PLACEHOLDER = re.compile(r"\{\{\s*([\w.]+)\s*\}\}")
+CHUNK = 9000  # the host cuts one hook's additionalContext over 10,000 chars to a preview; several hooks arrive whole
+SLOTS = 5  # hooks.json runs this file once per slot 0..4 for each event
+OVERFLOW = "The rest of agent-kit's rules did not fit here: read {path} now (sections after this point)."
+
 
 def action_part(word, value):
     if value == "self":
@@ -40,14 +63,120 @@ def line(settings, event, windows):
     return "agent-kit: " + "; ".join(parts) + "." if parts else ""
 
 
+def sections(text, helper, windows):
+    """The rules.md sections for the audience, markers left out."""
+    kept, keep = [], False
+    for row in text.splitlines():
+        found = MARKER.match(row.strip())
+        if found:
+            words = {w.strip() for w in found.group(1).split(",")}
+            keep = ("all" in words or ("session" in words and not helper)) and (windows or "windows" not in words)
+            continue
+        if keep:
+            kept.append(row)
+    return "\n".join(kept).strip()
+
+
+def lookup(values, path):
+    node = values
+    for key in path.split("."):
+        if isinstance(node, dict) and key in node:
+            node = node[key]
+        elif isinstance(node, list) and key.isdigit() and int(key) < len(node):
+            node = node[int(key)]
+        else:
+            return None
+    if isinstance(node, list):
+        return ", ".join(str(x) for x in node)
+    return None if isinstance(node, dict) or node is None else str(node)
+
+
+def resolve(text, values, docs):
+    def one(found):
+        if found.group(1) == "docs":
+            return docs
+        value = lookup(values, found.group(1))
+        return found.group(0) if value is None else value
+    return PLACEHOLDER.sub(one, text)
+
+
+def rules_text(cwd, helper, windows):
+    try:
+        import agent_kit_values  # noqa: E402
+        values = agent_kit_values.load(cwd)
+        body = sections(RULES_PATH.read_text(encoding="utf-8"), helper, windows)
+        return resolve(body, values, DOCS_PATH.as_posix())
+    except Exception:
+        return ""
+
+
+def pieces(text, budget):
+    """Pieces of at most `budget` chars: the text's `## ` sections, a section over the budget split at paragraphs, a
+    paragraph over it cut at lines and then at the budget."""
+    blocks, current = [], []
+    for row in text.split("\n"):
+        if row.startswith("## ") and current:
+            blocks.append("\n".join(current).strip())
+            current = []
+        current.append(row)
+    blocks.append("\n".join(current).strip())
+    out = []
+    for block in filter(None, blocks):
+        if len(block) <= budget:
+            out.append(block)
+            continue
+        for para in filter(None, (p.strip() for p in block.split("\n\n"))):
+            while len(para) > budget:
+                cut = para.rfind("\n", 0, budget)
+                cut = cut if cut > 0 else budget
+                out.append(para[:cut].rstrip())
+                para = para[cut:].lstrip("\n")
+            if para:
+                out.append(para)
+    return out
+
+
+def chunks(text, budget=CHUNK, slots=SLOTS, overflow_path=None):
+    """The text packed in order into at most `slots` chunks of at most `budget` chars, joined at piece boundaries.
+    When it needs more, the last chunk ends with OVERFLOW naming where the rest is."""
+    packed = []
+    for piece in pieces(text, budget):
+        if packed and len(packed[-1]) + 2 + len(piece) <= budget:
+            packed[-1] += "\n\n" + piece
+        else:
+            packed.append(piece)
+    if len(packed) <= slots:
+        return packed
+    note = OVERFLOW.format(path=overflow_path or RULES_PATH.as_posix())
+    last, room = packed[slots - 1], budget - len(note) - 2
+    if len(last) > room:
+        cut = last.rfind("\n\n", 0, room)
+        last = last[:cut if cut > 0 else room].rstrip()
+    return packed[:slots - 1] + [last + "\n\n" + note]
+
+
+def slot_of(argv):
+    try:
+        return int(argv[1]) if len(argv) > 1 else 0
+    except ValueError:
+        return 0
+
+
 def main():
     try:
+        slot = slot_of(sys.argv)
         call = json.loads(sys.stdin.buffer.read().decode("utf-8-sig") or "{}")
         event = call.get("hook_event_name") or "SessionStart"
         settings = agent_kit_settings.load(call.get("cwd"))
-        text = line(settings, event, sys.platform == "win32")
-        if not text:
+        windows = sys.platform == "win32"
+        text = line(settings, event, windows)
+        if settings.get("rules", True):
+            rules = rules_text(call.get("cwd"), event == "SubagentStart", windows)
+            text = "\n\n".join(part for part in (text, rules) if part)
+        parts = chunks(text) if text else []
+        if slot >= len(parts):
             return
+        text = parts[slot]
         sys.stdout.reconfigure(encoding="utf-8")
         json.dump({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}, sys.stdout,
                   ensure_ascii=False)

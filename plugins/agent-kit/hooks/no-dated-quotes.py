@@ -3,7 +3,8 @@ history stays in git (docs/features/global-rules-plugin.md, «History stays in g
 `dated_quotes_check` is true (scripts/agent_kit_settings.py); off by default.
 
 A quote: an added paragraph (a run of added lines up to a blank line, a list item or the next `Why:` line) that holds
-`Why:` or `Чому:`, a date YYYY-MM-DD, a person (owner, власник) and a passage of 3+ words in «», “” or "" quotes.
+`Why:` (or a word of `labels.quote_why_words`), a date YYYY-MM-DD, a person (owner, or a word of
+`labels.quote_person_words`, any ending) and a passage of 3+ words in «», “” or "" quotes.
 Added lines: the lines of the new text not in the old one (Edit: new_string against old_string; Write: the new
 content against the file on disk), so a quote the file already has never blocks.
 
@@ -22,9 +23,27 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import agent_kit_settings  # noqa: E402
 
-WHY = re.compile(r"\b(Why|Чому):")
 DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
-PERSON = re.compile(r"\b(owner|власник\w*)\b", re.IGNORECASE)
+
+
+def configure(cwd=None):
+    """The `Why:` and person words from the values `labels.quote_why_words` and `labels.quote_person_words` (a person
+    word matches with any ending); the plugin's defaults are kept, so English always counts."""
+    global WHY, PERSON
+    why, person = {"Why"}, {"owner"}
+    try:
+        import agent_kit_values  # noqa: E402
+        for values in (agent_kit_values.load(cwd), agent_kit_values.read_object(agent_kit_values.DEFAULTS_PATH) or {}):
+            labels = values.get("labels") or {}
+            why.update(w for w in labels.get("quote_why_words") or [] if isinstance(w, str) and w.strip())
+            person.update(w for w in labels.get("quote_person_words") or [] if isinstance(w, str) and w.strip())
+    except Exception:
+        pass
+    WHY = re.compile(r"\b(" + "|".join(map(re.escape, sorted(why))) + r"):")
+    PERSON = re.compile(r"\b(" + "|".join(map(re.escape, sorted(person))) + r")\w*\b", re.IGNORECASE)
+
+
+configure()
 QUOTE = re.compile(r"«([^»]*)»|“([^”]*)”|\"([^\"]*)\"")
 ITEM = re.compile(r"^\s*([-*+]|\d+[.)])\s")
 NEVER_NAMES = {"progress.md", "ideas.md", "backlog.md", "memory.md"}
@@ -135,6 +154,7 @@ def main():
         call = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
         if not isinstance(call, dict) or not agent_kit_settings.load(call.get("cwd")).get("dated_quotes_check"):
             return
+        configure(call.get("cwd"))
         reason = refusal(call)
     except Exception:
         return

@@ -2,5 +2,6 @@
   "0.1.0": {"kind": "routine", "date": "2026-12-11", "reason": "new plugin: session-start settings line; hooks moved from dev-kit and pc-kit"},
   "0.1.1": {"kind": "routine", "date": "2026-12-11", "reason": "word caps and long commands hooks moved from dev-kit; reply values and settings skip_title_prefixes, long_commands"},
   "0.1.2": {"kind": "routine", "date": "2026-12-11", "reason": "quotes hook (off by default, setting dated_quotes_check): refuses a dated owner quote added to a rule file"},
-  "0.1.3": {"kind": "routine", "date": "2026-12-11", "reason": "reply rules and message forms moved from dev-kit: rules.md and templates in values.json"}
+  "0.1.3": {"kind": "routine", "date": "2026-12-11", "reason": "reply rules and message forms moved from dev-kit: rules.md and templates in values.json"},
+  "0.2.0": {"kind": "routine", "date": "2026-12-12", "reason": "rules.md becomes the full common rule text, given resolved at session and helper start (setting rules); on-demand docs in docs/"}
 }

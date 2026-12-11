@@ -22,7 +22,7 @@ class AgentKitTests(unittest.TestCase):
         self.project = Path(tmp.name) / "project"
         (self.home / ".claude").mkdir(parents=True)
         (self.project / ".claude").mkdir(parents=True)
-        self.env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
+        self.env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_PROJECT_DIR", "DEV_KIT_OVERRIDES")}
         self.env.update({"USERPROFILE": str(self.home), "HOME": str(self.home)})
 
     def write(self, folder, data):
@@ -30,10 +30,17 @@ class AgentKitTests(unittest.TestCase):
         (folder / ".claude" / "agent-kit.json").write_text(text, encoding="utf-8")
 
     def run_hook(self, event, source=None):
+        """The text of all five slots, joined as the host joins the hooks' contexts."""
+        texts = [self.run_slot(event, source, slot) for slot in range(5)]
+        for text in texts:
+            self.assertLessEqual(len(text), 9000)
+        return "\n\n".join(text for text in texts if text)
+
+    def run_slot(self, event, source=None, slot=0):
         call = {"hook_event_name": event, "cwd": str(self.project)}
         if source:
             call["source"] = source
-        result = subprocess.run([sys.executable, str(SCRIPT)], input=json.dumps(call).encode("utf-8"),
+        result = subprocess.run([sys.executable, str(SCRIPT), str(slot)], input=json.dumps(call).encode("utf-8"),
                                 capture_output=True, timeout=30, env=self.env)
         self.assertEqual(0, result.returncode)
         out = result.stdout.decode("utf-8")
@@ -54,7 +61,8 @@ class AgentKitTests(unittest.TestCase):
         self.write(self.home, {"commit": "ask", "push": "ask", "scripts_folder": "~/Run"})
         self.write(self.project, {"commit": "self"})
         self.assertEqual({"commit": "self", "push": "ask", "scripts_folder": "~/Run", "process_mistakes_doc": None,
-                          "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False}, self.load())
+                          "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True},
+                         self.load())
 
     def values(self):
         code = ("import sys, json; sys.path.insert(0, sys.argv[1]); import agent_kit_values as v; "
@@ -117,6 +125,88 @@ class AgentKitTests(unittest.TestCase):
         values.update(commit="self", push="ask")
         self.assertEqual("agent-kit: commit by yourself; ask the user before a push.",
                          module.line(values, "SessionStart", False))
+
+    def hook_module(self):
+        spec = importlib.util.spec_from_file_location("session_line", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def test_rules_resolve_the_user_values_over_the_defaults(self):  # Flow
+        # The user's caps and labels replace the defaults in the rules every session reads.
+        self.write(self.project, {"commit": "self", "push": "self"})
+        text = self.run_hook("SessionStart", "startup")
+        self.assertIn("at most 8 short sentences", text)
+        self.assertIn("**Questions:**", text)
+        self.assertNotIn("{{caps.", text)
+        self.assertIn((PLUGIN / "docs").as_posix() + "/git.md", text)
+        self.write(self.home, {"values": {"caps": {"reply_sentences": 5}, "labels": {"advice": ["Рекомендую:", "x"]},
+                                          "templates": {"question": "**Питання:**"}}})
+        text = self.run_hook("SessionStart", "compact")
+        self.assertIn("at most 5 short sentences", text)
+        self.assertIn("**Питання:**", text)
+        self.assertIn("Рекомендую: yes - <reason>", text)
+
+    def test_helpers_get_only_the_sections_for_all(self):  # Rule
+        self.write(self.project, {"commit": "self", "push": "self"})
+        session = self.run_hook("SessionStart", "startup")
+        helper = self.run_hook("SubagentStart")
+        for title in ("## Verify before you claim", "## Helpers and models", "## Git"):
+            self.assertIn(title, helper)
+        for title in ("## Questions to the user", "## Reply style", "## Message forms"):
+            self.assertIn(title, session)
+            self.assertNotIn(title, helper)
+        self.assertNotIn("<!--", session + helper)
+        self.assertNotIn("Maintainer note", session)
+
+    def test_windows_sections_only_on_windows(self):  # Edge
+        module = self.hook_module()
+        text = "intro\n<!-- to: all, windows -->\n## W\nw\n<!-- to: session -->\n## S\ns"
+        self.assertEqual("## W\nw\n## S\ns", module.sections(text, False, True))
+        self.assertEqual("## S\ns", module.sections(text, False, False))
+        self.assertEqual("## W\nw", module.sections(text, True, True))
+
+    def test_rules_false_gives_only_the_line(self):  # Rule
+        self.write(self.project, {"commit": "self", "push": "ask", "rules": False})
+        text = self.run_hook("SessionStart", "startup")
+        self.assertTrue(text.startswith("agent-kit: commit by yourself"))
+        self.assertNotIn("##", text)
+
+    def test_unknown_placeholder_stays_and_lists_join(self):  # Edge
+        module = self.hook_module()
+        values = {"a": {"b": ["x", "y"]}, "n": 3}
+        self.assertEqual("x, y | y | 3 | {{a.c}} | {{a}} | /d",
+                         module.resolve("{{a.b}} | {{a.b.1}} | {{n}} | {{a.c}} | {{a}} | {{docs}}", values, "/d"))
+
+    def test_broken_rules_file_still_gives_the_line(self):  # Edge
+        module = self.hook_module()
+        module.RULES_PATH = Path(self.home) / "missing.md"
+        self.assertEqual("", module.rules_text(str(self.project), False, True))
+
+    def test_slots_split_the_text_at_sections_in_order(self):  # Bug
+        # The host cuts one hook's text over 10,000 chars to a preview: each slot stays at most 9,000.
+        module = self.hook_module()
+        sections = [f"## S{n}\n" + ("word " * 300).strip() for n in range(8)]  # about 1,500 chars each
+        text = "agent-kit: line.\n\n" + "\n\n".join(sections)
+        parts = module.chunks(text, budget=4000, slots=5)
+        self.assertTrue(parts[0].startswith("agent-kit: line."))
+        self.assertTrue(all(len(p) <= 4000 for p in parts))
+        self.assertEqual(text, "\n\n".join(parts))  # order kept, nothing lost
+        self.assertTrue(all(p.startswith("## ") for p in parts[1:]))  # cut only at section boundaries
+
+    def test_long_section_splits_at_paragraphs_and_overflow_names_rules(self):  # Edge
+        module = self.hook_module()
+        big = "## Big\n" + "\n\n".join(("para %d " % n) + "x" * 900 for n in range(12))
+        parts = module.chunks(big, budget=2000, slots=5, overflow_path="/p/rules.md")
+        self.assertEqual(5, len(parts))
+        self.assertTrue(all(len(p) <= 2000 for p in parts))
+        self.assertTrue(parts[-1].endswith(module.OVERFLOW.format(path="/p/rules.md")))
+        self.assertTrue(parts[1].startswith("para "))
+
+    def test_slot_without_a_chunk_prints_nothing(self):  # Edge
+        self.write(self.project, {"commit": "self", "push": "self", "rules": False})
+        self.assertTrue(self.run_slot("SessionStart", "startup", 0).startswith("agent-kit:"))
+        self.assertEqual("", self.run_slot("SessionStart", "startup", 1))
 
     def test_broken_input_is_silent(self):  # Edge
         result = subprocess.run([sys.executable, str(SCRIPT)], input=b"not json", capture_output=True, timeout=30,

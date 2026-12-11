@@ -60,8 +60,8 @@ Model check: if the Lead's own session model is not Opus, the Lead adds its own 
 The product rules of these messages, with their reasons and examples: `docs/features/lead-messages-to-the-owner.md` of the plugin repo.
 
 Every status and open-question message the Lead writes to the owner has the form below. This form is a named exception:
-for these messages it wins over the owner's global reply caps («Chat replies»), over the deferral paragraph of «Never
-block the conversation while waiting» and over «A session started from this chat»; the Lead's other replies keep the
+for these messages it wins over the reply caps of agent-kit's rules («Reply style») and over its «News from helpers
+and sessions» (the held news line and «A session started from this chat»); the Lead's other replies keep the
 global caps. A bare «так» or «ні» to such a message has the one reading this section gives; the owner's
 read-two-ways rule («Ти мав на увазі X?») does not apply to it. A hook may check these messages' form and the word caps
 (`hooks/lead-reply-form.py`, `hooks/word-caps.py`, which hands the count to agent-kit's word-caps check).
@@ -955,7 +955,7 @@ the main checkout and runs `dev-kit-bans add-approved <main checkout>` itself (t
 makes one commit on main per run, with both files; it never pushes). When no Lead runs, PC Service does the same.
 No agent runs `dev-kit-bans add` or `undo`, and no agent removes or edits a ban: that stays the owner's alone. To
 take back a wrong set, the Lead writes a `.cmd` file that runs `python -I -X utf8 <full path of the plugin's bin/dev-kit-bans> undo <main checkout>`
-into the folder `Claude` on the owner's desktop and asks him to run it (the owner's global rules, «Chat replies»; only the
+into the folder `Claude` on the owner's desktop and asks him to run it (agent-kit's rules, «Questions to the user»; only the
 latest add; a second step is refused).
 Why: owner, 2026-11-21: he cannot type a `!` command in a lead's chat (`plugins/dev-kit/claude-facts.md`,
 "A lead is not a local session in the desktop app, so the owner cannot type a `!` command in its chat"), and the Lead running `add-approved` in

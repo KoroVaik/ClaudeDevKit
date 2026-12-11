@@ -721,6 +721,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: the same probe (`claude -p` on the subscription, starts a session) | owner-only
 - Status: checked
 
+### A hook's `SessionStart` `additionalContext` over about 10,000 characters is replaced by a preview
+- What happens: A `SessionStart` hook's `additionalContext` of 9,000 characters reaches the model whole. One of 10,500 or 30,000 characters is replaced by a preview of about 2 KB, and the full text is saved to a file that the model must read with a tool. Three separate hook commands of one event, each of 9,000 characters, all arrive whole: the limit is per hook command.
+- Workaround: split long context across several hook commands, each under 10,000 characters (the agent-kit session-line slots).
+- App: hooks, `claude` CLI, headless `claude -p --plugin-dir` | Claude Code: 2.1.341
+- Seen: 2026-12-12 | live test: headless `claude -p --plugin-dir` with haiku, hooks of 9,000, 10,500 and 30,000 characters, and three hook commands of 9,000 characters | ClaudeDevKit, agent-kit session-line
+- Re-check: a throwaway plugin whose `SessionStart` hook prints a 10,500-character marked text, then a headless `claude -p --plugin-dir` session asked to quote the marked text (starts a session) | owner-only
+- Status: checked
+
 ### A running session keeps its plugins' hook paths; a missing hook file blocks tool calls
 - What happens: A running session keeps the hook command paths of its loaded plugins (pointing into the main checkout) until restart or `/reload-plugins`. If a merge moves or deletes such a hook file, the hook command exits 2 and blocks every matching tool call (Bash, PowerShell, Write for a PreToolUse hook) in every running session.
 - Workaround: keep the old path working (a stub at the old path that exits 0 or forwards to the new file) until every session restarted.

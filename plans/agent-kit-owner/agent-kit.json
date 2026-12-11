@@ -1,0 +1,76 @@
+{
+  "commit": "self",
+  "push": "rules",
+  "scripts_folder": "~/Desktop/Claude",
+  "skip_title_prefixes": [
+    "L:",
+    "P:",
+    "Retro:",
+    "Ретро:",
+    "Docs:",
+    "Документація:"
+  ],
+  "values": {
+    "language": {
+      "force": "uk",
+      "force_when_paragraph_sentences_over": 2
+    },
+    "caps": {
+      "item_words": 15,
+      "bracket_words": 6,
+      "advice_words": 12,
+      "paragraph_sentences": 5,
+      "list_items": 5,
+      "reply_sentences": 5,
+      "verdict_sentences": 3,
+      "verdict_points": 3,
+      "heading_words": 6,
+      "inline_read_lines": 100
+    },
+    "labels": {
+      "questions_titles": ["Питання:", "Відкриті питання", "Open questions"],
+      "advice": ["Рекомендую:", "немає рекомендації:", "Recommend:", "no recommendation:"],
+      "yes_words": ["так", "запиши", "роби", "ок", "окей", "okay", "yes", "+"],
+      "no_word": "ні",
+      "rule_edit_yes_words": ["так", "запиши", "роби", "ок", "окей", "okay"],
+      "unmeasured": "не виміряно",
+      "unchecked": "не перевірено",
+      "standard_effort": "стандартний",
+      "quote_why_words": ["Why", "Чому"],
+      "quote_person_words": ["owner", "власник"],
+      "buttons": ["Готово", "Не вийшло"],
+      "mockup_pair": ["Мокап", "Зроблено"]
+    },
+    "templates": {
+      "question": "**Питання:**",
+      "done": "**Готово:** <що змінилось>",
+      "waiting": "**Чекаю на тебе:** <що треба>",
+      "status": "**Працює:** <що> (~N хв)",
+      "request": "👆 <дія, де>",
+      "closing": "**Сесію закрито.**",
+      "closing_next": "Далі можна: <крок>",
+      "request_fallback": "Чекаю на підтвердження \"+\"",
+      "reading_check": "Ти мав на увазі <X>?",
+      "rule_edit": "Записати: <ідея кількома словами>? (<де: глобальні правила, плагін чи проєкт>, <пряма правка чи запис у беклог іншого проєкту>)",
+      "launch": "помічник: <type> · модель: <model> · reasoning: <level> · скіл: <starting skill | немає>",
+      "launch_session_prefix": "сесія:",
+      "news_done": "<helper type>: <задача> - завершено",
+      "news_problem": "<helper type>: <задача> - знайдено проблему: <що, кількома словами>",
+      "scheduled_question": "❓❓❓ <питання> ❓❓❓",
+      "scheduled_answer": "ТАК   /    НІ",
+      "no_change": "Без змін."
+    },
+    "texts": {
+      "word_caps_hint": "Хук лімітів слів: твоя попередня відповідь перевищила ліміти відповіді (правила agent-kit, «Reply style», і глобальні правила власника): {why}. Власник її вже бачив: не повторюй її і не виправляй окремо, а цю відповідь тримай у лімітах. Якщо та відповідь була винятком із правил (результат зі своїми правилами, чернетка, яку скіл велить показати дослівно), нічого не роби.",
+      "word_caps_reasons": {
+        "advice": "рядок «{label}» має {count} слів (ліміт {cap})",
+        "bracket": "дужки питання мають {count} слів (ліміт {cap})",
+        "item": "пункт «{start} ...» має {count} слів (ліміт {cap})",
+        "paragraph": "абзац має {count} речень (ліміт {cap})",
+        "sentence": "речення «{start} ...» має {count} слів (ліміт {cap})",
+        "list": "список має {count} пунктів (ліміт {cap})",
+        "reply": "відповідь має {count} речень поза списком (ліміт {cap})"
+      }
+    }
+  }
+}

@@ -6,13 +6,12 @@ project's values): `caps`, `labels.questions_titles`, `labels.advice`, `texts.wo
 under a questions title may add a bracket of at most `bracket_words`; an advice line at most `advice_words` after the
 label), and each prose paragraph (at most `paragraph_sentences` sentences, each at most `item_words`). The whole reply,
 or each `### ` block of it, has at most `list_items` list items and at most `reply_sentences` prose sentences outside
-the questions: a reply of many short lines keeps no cap otherwise (Zhratva «Discuss:» replies of 100-160 words passed;
-Zhratva retro, 2026-12-06). A word is any whitespace-separated piece with a letter or digit, so a name or path is one
+the questions: a reply of many short lines keeps no cap otherwise (talk replies of 100-160 words passed). A word is any whitespace-separated piece with a letter or digit, so a name or path is one
 word. Left out before the count: code blocks, quoted lines, tables, headings, bold title lines and the launch lines.
 Not checked at all: a session whose title starts with one of the setting `skip_title_prefixes` (agent-kit.json; a
 plugin with its own form for a session kind checks that kind itself, as dev-kit does for its leads), and a text after
 the `stop_hook_active` retry; a skipped session's pending hint is left alone. A miss never blocks the turn: a block
-made agents invent no-op tool calls and then a filler reply to close it (ClaudeDevKit session d73edf34, 2026-12-04).
+made agents invent no-op tool calls and then a filler reply to close it.
 The Stop run only saves one hint for the session (`<state root>/word-caps/<session id>.txt`, the state root env
 AGENT_KIT_STATE_DIR, else ~/.claude/agent-kit); the next UserPromptSubmit run adds it to the context once and deletes
 it; a later Stop with no miss deletes it too. A deliverable or a verbatim draft the rules allow is named as the way
@@ -33,15 +32,37 @@ ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$")
 WORD_RE = re.compile(r"\w", re.UNICODE)
 SENTENCE_RE = re.compile(r"(?<=[.!?…])\s+")
 TRAILING_BRACKET_RE = re.compile(r"\(([^()]*)\)\s*$")
-LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
 SKIPPED = object()  # check(): the session is not checked, its pending hint stays
+
+
+def launch_pattern(sources):
+    """A launch line: `<lead label>: ... · <model label>: ...`, the labels taken from `templates.launch` and
+    `templates.launch_session_prefix` of each values source (the user's and the plugin's defaults)."""
+    leads, models = set(), set()
+    for values in sources:
+        templates = values.get("templates") or {}
+        launch = templates.get("launch")
+        if isinstance(launch, str) and "·" in launch:
+            parts = [part.strip() for part in launch.split("·")]
+            leads.add(parts[0].split(":")[0].strip())
+            models.add(parts[1].split(":")[0].strip())
+        prefix = templates.get("launch_session_prefix")
+        if isinstance(prefix, str) and prefix.strip():
+            leads.add(prefix.strip().rstrip(":"))
+    leads.discard("")
+    models.discard("")
+    if not leads or not models:
+        return re.compile(r"(?!x)x")
+    return re.compile(r"^\s*(" + "|".join(map(re.escape, sorted(leads))) + r"): .+ · ("
+                      + "|".join(map(re.escape, sorted(models))) + r"): .*$\n?", re.MULTILINE)
 
 
 def configure(cwd=None):
     """Set the caps, label patterns and texts from the user's values (read at each run: tests switch them)."""
     global ITEM_CAP, BRACKET_CAP, ADVICE_CAP, SENTENCES_CAP, ITEMS_CAP, REPLY_SENTENCES_CAP
-    global ADVICE_RE, QUESTIONS_RE, HINT, REASONS
+    global ADVICE_RE, QUESTIONS_RE, HINT, REASONS, LAUNCH_RE
     values = agent_kit_values.load(cwd)
+    LAUNCH_RE = launch_pattern([values, agent_kit_values.read_object(agent_kit_values.DEFAULTS_PATH) or {}])
     caps = values["caps"]
     ITEM_CAP, BRACKET_CAP, ADVICE_CAP = caps["item_words"], caps["bracket_words"], caps["advice_words"]
     SENTENCES_CAP, ITEMS_CAP, REPLY_SENTENCES_CAP = caps["paragraph_sentences"], caps["list_items"], caps["reply_sentences"]

@@ -12,7 +12,7 @@ refusing (docs/features/stop-the-known-windows-shell-traps.md in the plugins' re
 (d) PowerShell tool only: a plugin bin command (dev-kit-app, rules-kit, ...). The bin files have no extension, so
     Windows opens the "Pick an app" window instead of running them (plugins/dev-kit/claude-facts.md, "Plugin `bin`
     commands run only in the Bash tool"). Checks (a)-(c) are for the Bash tool only.
-(e) Bash and PowerShell: the timeout utility run as a command (timeout 170 cmd, timeout.exe /t 5). On 2026-12-07 a
+(e) Bash and PowerShell: the timeout utility run as a command (timeout 170 cmd, timeout.exe /t 5). Once a
     GNU timeout expiry in Git Bash was followed within 10 s by the death of the Claude background service and every
     session on the PC (plugins/dev-kit/claude-facts.md, "The `timeout` utility's expiry may kill every Claude session
     on Windows"). The word in a flag (--timeout 30, -TimeoutSec), quoted text or a hashtable key passes.

@@ -1,0 +1,11 @@
+# Python and files on Windows
+
+Read on demand from agent-kit's rules ("Windows tools"). agent-kit's Windows hooks refuse a command that breaks these.
+
+- Run Python as `python -I -X utf8 ...`: `-I` ignores `PYTHONIOENCODING` and `PYTHONUTF8`, and the console crashes
+  printing non-Latin text without `-X utf8`.
+- Write a file with the Write tool, never a large `cat > file <<'EOF'` heredoc in the shell (it fails with "unexpected
+  EOF while looking for matching quote").
+- Keep scratch files in the job's tmp folder (`$CLAUDE_JOB_DIR/tmp`) as a `C:/` path, never `/tmp`: Git Bash's `/tmp`
+  and Python's `/tmp` are different folders.
+- Never use the `timeout` utility to limit a command; use the tool's own time limit.

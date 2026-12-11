@@ -20,6 +20,26 @@ def edit(path, old, new):
     return {"tool_name": "Edit", "tool_input": {"file_path": path, "old_string": old, "new_string": new}}
 
 
+class WordsFromValuesTests(unittest.TestCase):
+    # Rule: the hook is neutral; the user's own `Why:` and person words come from the values.
+    UK = "- Тримай коротко.\n  Чому: власник, 2026-12-11: «нащо це дублювати і забувати».\n"
+    PATH = REPO + "plugins/dev-kit/skills/manager/SKILL.md"
+
+    def tearDown(self):
+        nq.configure()
+
+    def test_user_words_only_with_the_user_values(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import owner_values
+        owner_values.use_neutral(self)
+        nq.configure()
+        self.assertIsNone(nq.refusal(edit(self.PATH, "", self.UK)))
+        self.assertIn("commit message", nq.refusal(edit(self.PATH, "- Keep it short.\n", QUOTE)))
+        owner_values.use_owner(self)
+        nq.configure()
+        self.assertIn("commit message", nq.refusal(edit(self.PATH, "", self.UK)))
+
+
 class RefusalTests(unittest.TestCase):
     def test_a_new_quote_in_a_skill_is_refused(self):
         # Rule: a dated owner quote goes to the commit message, not into a rule file.

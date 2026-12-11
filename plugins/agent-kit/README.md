@@ -32,20 +32,24 @@ Optional JSON files, merged in this order (a later one wins): the defaults, `~/.
 | `commit` | `"self"`, `"ask"`, `"rules"` (follow the session's git rules) | not set: the agent asks once |
 | `push` | the same | not set: the agent asks once |
 | `scripts_folder` | a folder path, `~` allowed (Windows only) | `~/Desktop/Claude` |
-| `process_mistakes_doc` | a doc path the agent reads on puzzled marks | not set: a short note with no path |
+| `process_mistakes_doc` | a doc path the agent reads on puzzled marks | not set: the plugin's `docs/process-mistakes.md` |
+| `rules` | `false` gives only the settings line, not `rules.md` | `true` |
 | `skip_title_prefixes` | session title prefixes the word caps check leaves out | `[]` |
 | `long_commands` | extra long commands: `[{"pattern": "<regex>", "why": "<text>"}]` | `[]` |
 | `dated_quotes_check` | `true` refuses an edit that adds a dated owner quote (`Why: owner, <date>: «...»`) to a rule file | `false` |
-| `values` | the reply values: `language`, `caps`, `labels`, `templates`, `texts.word_caps_hint`, `texts.word_caps_reasons` (see `values.json`; merged key by key) | `values.json` |
+| `values` | the reply values: `language`, `caps`, `labels`, `templates`, `texts.word_caps_hint`, `texts.word_caps_reasons` (see `values.json`; merged key by key); they also fill the placeholders of `rules.md` | `values.json` |
 
 A list replaces the list of an earlier file. While the user file has no `values`, the user's values come from
 `~/.claude/dev-kit/overrides.json`, where dev-kit kept them before.
 
-## Reply rules
+## Rules
 
-`rules.md` holds the reply rules and message forms (language, reply length, questions, first lines per message kind,
-phone push) with the defaults of `values.json`. It is the reference text the checks follow; it is not yet given to
-sessions by the plugin.
+`rules.md` holds the common rules: checks before acting, reply style, questions, news lines, waits, helpers and models,
+machine hygiene, and pointers to the on-demand docs in `docs/` (git, plans, process mistakes, browsers, Windows tools,
+helpers on the costliest models). Numbers and labels in it are placeholders of `values.json`. At every session start
+and helper start the settings-line hook gives the rules with the merged values filled in: a session gets every section,
+a helper only the sections marked for all agents, and Windows-only sections are left out elsewhere. Set `rules` to
+`false` to get only the settings line (for users who keep their own rules).
 
 ## Word caps and long commands
 

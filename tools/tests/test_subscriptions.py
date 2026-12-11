@@ -364,8 +364,9 @@ class GlobalFileTestCase(unittest.TestCase):
         sub = subscriptions.parse(subscriptions.TEMPLATE.read_text(encoding="utf-8"), "/home/me/.claude")
         self.assertEqual((sub.name, sub.reviewer), ("global", "ClaudeDevKit"))
         claude = "/home/me/.claude/CLAUDE.md"
-        self.assertEqual((sub.type_of(claude, "Chat replies"), sub.type_of(claude, "Reply language"), sub.type_of(claude, "Git")),
-                         ("talk", "talk", "process"))
+        self.assertEqual((sub.type_of(claude, "The owner's words"), sub.type_of(claude, "Reply language"),
+                          sub.type_of(claude, "Models"), sub.type_of("/home/me/.claude/agent-kit.json")),
+                         ("talk", "talk", "process", "talk"))
         self.assertEqual((sub.type_of("/home/me/.claude/docs/jargon.md"), sub.type_of("/home/me/.claude/docs/git.md")),
                          ("talk", "process"))
 

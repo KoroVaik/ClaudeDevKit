@@ -432,7 +432,7 @@ Printed: per session `score | <kind> | <title (id8)> | <score or not scored> | m
 none), then `talk-scores: <S> session(s), <K> scored, <P> pick(s); history: <path>`.
 
 Findings and item files are read as UTF-8 with a BOM allowed and bad bytes replaced. `notes.md` holds what only a
-session can see; sessions append one line per case (the owner's global `docs/process-mistakes.md`):
+session can see; sessions append one line per case (agent-kit's `docs/process-mistakes.md`, or the doc of its setting `process_mistakes_doc`):
 
     - <YYYY-MM-DD> | <project> | <session name> | <correction | wrong order> | <what happened, one sentence>
 

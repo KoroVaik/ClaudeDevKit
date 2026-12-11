@@ -124,6 +124,12 @@ class NeutralTest(unittest.TestCase):
     def setUp(self):
         owner_values.use_neutral(self)
 
+    def test_launch_line_labels_come_from_the_values(self):
+        # Rule: the hook is neutral: the English launch line is skipped by default, the user's labels only with values.
+        long_tail = " · reasoning: low · skill: " + "word " * 30
+        self.assertIsNone(caps.caps_problem("helper: dev-kit:coder · model: opus" + long_tail))
+        self.assertIsNotNone(caps.caps_problem("помічник: dev-kit:coder · модель: opus" + long_tail))
+
     def test_neutral_caps_and_english_hint_without_overrides(self):
         # Rule: a user with no overrides gets the base caps and English texts, not the owner's 15 words and Ukrainian.
         self.assertIsNone(caps.caps_problem(LONG_ITEM))

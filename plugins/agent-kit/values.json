@@ -11,21 +11,46 @@
     "advice_words": 20,
     "paragraph_sentences": 6,
     "list_items": 7,
-    "reply_sentences": 8
+    "reply_sentences": 8,
+    "verdict_sentences": 3,
+    "verdict_points": 3,
+    "heading_words": 8,
+    "inline_read_lines": 100
   },
   "labels": {
     "questions_titles": ["Questions:"],
-    "advice": ["Recommend:", "no recommendation:"]
+    "advice": ["Recommend:", "no recommendation:"],
+    "yes_words": ["yes", "ok", "+"],
+    "no_word": "no",
+    "rule_edit_yes_words": ["yes", "ok", "go ahead"],
+    "unmeasured": "not measured",
+    "unchecked": "not checked",
+    "standard_effort": "standard",
+    "quote_why_words": ["Why"],
+    "quote_person_words": ["owner"],
+    "buttons": ["Done", "Didn't work"],
+    "mockup_pair": ["Mockup", "Result"]
   },
   "templates": {
-    "_status": "first lines per message kind (rules.md, \"First lines per message kind\"); the user changes them under `values`",
+    "_status": "message forms and fixed lines of rules.md (first lines: section \"Message forms\"); the user changes them under `values`",
     "question": "**Questions:**",
     "done": "**Done:** <what changed>",
     "waiting": "**Waiting on you:** <what is needed>",
     "status": "**Working:** <what> (~N min)",
     "request": "👆 <action, where>",
     "closing": "**Session closed.**",
-    "push": "<message, one line under 200 characters, without the sending session's own name>"
+    "push": "<message, one line under 200 characters, without the sending session's own name>",
+    "closing_next": "Next you can: <step>",
+    "request_fallback": "Waiting for confirmation \"+\"",
+    "reading_check": "Did you mean <X>?",
+    "rule_edit": "Write this down: <the idea in a few words>? (<where: the user's global rules, a plugin or the project>, <direct edit or a backlog entry>)",
+    "launch": "helper: <type> · model: <model> · reasoning: <level> · skill: <starting skill | none>",
+    "launch_session_prefix": "session:",
+    "news_done": "<helper type>: <task> - done",
+    "news_problem": "<helper type>: <task> - problem found: <what, a few words>",
+    "scheduled_question": "❓❓❓ <question> ❓❓❓",
+    "scheduled_answer": "YES   /   NO",
+    "no_change": "No change."
   },
   "texts": {
     "word_caps_hint": "Word caps hook: your previous reply went over the reply caps of the user's rules: {why}. The user already saw it: do not repeat or fix it separately, keep this reply within the caps. If that reply was an exception the rules allow (a deliverable with its own rules, a draft a skill says to show verbatim), do nothing.",

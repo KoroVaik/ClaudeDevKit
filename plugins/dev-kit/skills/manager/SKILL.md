@@ -219,7 +219,7 @@ owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo): «�
 - A subagent cannot start other subagents (`plugins/dev-kit/claude-facts.md`, "A subagent cannot start other subagents"). What it needs from another role, the Manager does
   between their turns.
 - Continue a subagent that has the context (`SendMessage`) instead of starting a new one.
-- Launch line and approval of an expensive model: the owner's global rules.
+- Launch line and approval of an expensive model: agent-kit's rules («Launch line», «Helpers and models»).
 
 ## A core engineer and its helpers
 
@@ -234,7 +234,7 @@ never does there) may use `dev-kit:core-engineer` for one hard, bounded subprobl
   name for its note files.
 - A continuation after more than an hour is cold and costly: start a fresh run from the engineer's handoff
   note instead (a new launch, so a new yes). Near about 85% of its context window, tell it to write the note
-  and stop (the owner's global rules on Fable subagents).
+  and stop (agent-kit's doc `docs/costly-model-subagents.md`).
 - A new approach or an architecture change comes back described without code. Check it, get the owner's
   yes, then send the go-ahead to the same run by `SendMessage` within the hour while its cache is warm.
 - Helper questions: for each, launch a `dev-kit:investigator` (haiku for a lookup, its own model for a cause) with
@@ -274,16 +274,16 @@ build the proper, reusable piece (a first-class command, validated, documented) 
 hack or a throwaway helper, and do not offer the quick hack as the first option. Prefer the data
 source and model that stay right at full scale over the one that is merely available today.
 This principle chooses the design of what the plan lists. It adds no fixes, steps or review rounds
-beyond the plan and the owner's global cap on fix rounds ("One yes per plan"): a reviewer doubt below
+beyond the plan and the cap on fix rounds of agent-kit's `docs/plans.md` ("One yes per plan"): a reviewer doubt below
 the report threshold is recorded, not fixed.
 
 ## Say who does the work
 
-Each step of a plan for the owner's yes names its doer in the format of the owner's global rule
-"One yes per plan": the Manager itself, a subagent (type and model) or the owner. Pick the doer by
-cost (the owner's global "Subagents" rule) and the table above. A proposal that is not a plan
+Each step of a plan for the owner's yes names its doer in the format of agent-kit's
+`docs/plans.md`: the Manager itself, a subagent (type and model) or the owner. Pick the doer by
+cost (agent-kit's rules, "Helpers and models") and the table above. A proposal that is not a plan
 carries one real example, as the project's rules say; routine yes/no questions are excepted there.
-The owner's global "Chat replies" caps win over this: the example becomes a list item or sits in the
+The reply caps of agent-kit's rules ("Reply style") win over this: the example becomes a list item or sits in the
 question's brackets, within the same word limits. Never a paragraph outside the list.
 
 ## A brief
@@ -305,7 +305,7 @@ Check the diff or rerun the check before reporting; a subagent's "done" is not e
 test output stays out of the Manager's context. The Manager runs the verification once, on the
 finished work before reporting, and sends failures back to the same subagent. Pass the result
 to the owner as a conclusion of at most 3 sentences, not the subagent's full report, inside the
-owner's "Chat replies" caps.
+reply caps of agent-kit's rules ("Reply style").
 
 ## One task in the session
 
@@ -445,8 +445,8 @@ Subagent and session notices are for the Manager, not the owner. Never relay an 
 or that work is still running. When and how a result is given: the owner's global rule on background
 work. Do not ask first whether to show it. A separate session the owner can open and follow is not relayed while it works or
 waits on the owner (the app shows that). When it finishes its task, give its one news line with the session name as its link and
-the outcome (the owner's global rules set the form and the timing). Never answer with a bare
+the outcome (agent-kit's rules, «News from helpers and sessions», set the form and the timing). Never answer with a bare
 "nothing waits on you here". Not relaying means no status chatter: the one-line start message of a wait
 that blocks the owner's tool (the editor busy, a build) still says what runs and the estimate: the typical time from the wait-hint hook (with no hint, its own usual guess), never the helper's
-"stop after N min" bound (the owner's global rule "Never block the conversation while waiting"). The hook
+"stop after N min" bound (agent-kit's rules, "Waits"). The hook
 agent-kit's `hooks/long-commands.py` refuses a foreground `sleep` of 60 s or more.

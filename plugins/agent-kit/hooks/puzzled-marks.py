@@ -3,7 +3,7 @@ process mistake before it replies.
 
 Marks are «!!!», «????» (three or four in a row and more), or a message that is only question marks. Marks inside pasted
 text (`<pasted_content>` blocks) do not count. The note names the doc of the setting `process_mistakes_doc`
-(scripts/agent_kit_settings.py) when it is set. It never blocks: any error ends it with exit code 0 and no output."""
+(scripts/agent_kit_settings.py) when it is set, else the plugin's own `docs/process-mistakes.md`. It never blocks: any error ends it with exit code 0 and no output."""
 import json
 import re
 import sys
@@ -24,11 +24,15 @@ def has_marks(prompt):
     return bool(MARKS.search(text) or ONLY_QUESTIONS.match(text))
 
 
+PLUGIN_DOC = Path(__file__).resolve().parent.parent / "docs" / "process-mistakes.md"
+
+
 def note(settings):
     doc = settings.get("process_mistakes_doc")
-    if not doc:
+    path = agent_kit_settings.expand(doc) if doc else PLUGIN_DOC
+    if not path.is_file() and not doc:
         return NEUTRAL
-    return f"Before responding, read {agent_kit_settings.expand(doc).as_posix()}"
+    return f"{NEUTRAL} Read {path.as_posix()} first."
 
 
 def main():
