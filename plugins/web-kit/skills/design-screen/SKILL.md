@@ -110,7 +110,10 @@ remarks outrank the mockup walk.
 - **Show, do not describe.** While a screen or a visual idea is discussed, draw it (a temporary board, a
   variants board or sandbox variants) and send the pictures instead of explaining the change in text. A
   temporary mockup is not a code or doc edit, so the global "yes before edit" does not apply to drawing it:
-  when the owner proposes a visual change, draw it at once, never ask "redraw?".
+  when the owner proposes a visual change, draw it at once, never ask "redraw?". A change the owner himself
+  asked for is shown with no «робимо?»: his reaction to the picture is the answer; ask only about a detail the
+  mockup leaves open (whether folded parts start open), and with none left the show asks nothing. Why: owner,
+  2026-12-10: «не перепитувати один в один, чи я дійсно хочу зробити те, що я хочу побачити в макапі».
 - **Every visual proposal or choice is drawn**, whoever raises it: the agent's own idea, a point of the
   loop, a piece to restore, a choice between options (save flow, button tone, marker colour, a yes/no on
   how something looks). A yes/no becomes "as now" against "changed". Never put it as text, a bullet list or
@@ -133,7 +136,7 @@ remarks outrank the mockup walk.
   its reason, and one question. Weak spots of the recommendation go into that line; a note that the pick
   changes a feature rule goes into the question's brackets. This is stricter than the global report list
   and wins over it: no other items, notes or arguments, no process words (built, sent, committed).
-  A show asks one question, with its own pictures, and opens with a counter «Питання N/M» (M may grow when
+  A show asks at most one question (none for a change the owner asked for and left nothing open in), with its own pictures, and opens with a counter «Питання N/M» (M may grow when
   a new question comes up). When several visual questions are open, ask the first; ask the next only after
   the owner answers. This is `dev-kit:discovery-round`'s one question per message, with pictures and a counter.
   Why: owner, 2026-11-20: three questions with eight pictures in one message, so he could not tell which

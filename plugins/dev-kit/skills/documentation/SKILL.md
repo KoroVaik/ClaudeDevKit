@@ -129,9 +129,13 @@ is recorded where its code lives.
   `dev-kit:brainstorm` talk go there.
 - **Plugin change or plugin defect:** not recorded in the project's docs; it goes to the plugin repo's
   `IDEAS.md` as the `dev-kit:manager` skill, section "A change to the plugins themselves", says.
+- **Evidence:** an entry (idea, defect, backlog item, finding) that cites a file (screenshot, log, output) first
+  copies it into the repo that holds the entry, in `ideas-evidence/<topic>/` at its root,
+  commits it with the entry and links that copy; never a temp, job, scratchpad or run folder, which is deleted. The copy
+  goes when its entry leaves. Why: owner, 2026-12-11: a Zhratva entry linked a screenshot in a job folder deleted with its session.
 - **Finding:** durable conclusions of research (model behaviour, executor comparisons, cost and
   performance measurements) go to `docs/findings/`, one file per topic, never to `PROGRESS.md`. A
-  finding states the claim, its evidence (date, numbers, run folder) and its consequence; a new result
+  finding states the claim, its evidence (date, numbers, an `ideas-evidence/` copy) and its consequence; a new result
   edits the finding in place and a disproved one is removed.
 - **Chat and commit only:** intermediate attempts, hypotheses, changing results, check results with
   their evidence (commands, counts, sizes, dates) and skipped, declined or not-yet-run checks (including

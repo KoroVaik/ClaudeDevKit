@@ -5,7 +5,7 @@ Part of the [ClaudeDevKit product](../product.md).
 ## What it gives
 
 The `pc-kit` plugin holds the machinery of this PC: it starts the project leads at Windows logon, runs the
-Watcher that brings sessions back, and runs one Remote Control server, the "PC Service" session. PC Service
+Watcher that brings sessions back, and runs two Remote Control servers: the "PC Service" session and "PC New", which opens new sessions from the phone in the `MyRepositories` folder. PC Service
 is the emergency entry from the phone: for a problem a Lead cannot handle (the Lead is down or will not start) or
 something wrong on the PC as a whole. The state of a project you ask its Lead. PC Service reads other projects' status
 files and session state; on a problem it proposes a fix and acts after an explicit yes. A request you give it for

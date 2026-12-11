@@ -34,6 +34,8 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
   assistant wrote after the wake (the wake message itself, tool calls and older text do not count). No model call.
 - The word is missing: the project's Lead gets `schedule missed: <session> <date> - немає слова <word>` and pushes the
   owner once for that miss.
+- A slot never woken (the session down or busy all along) gives the Lead `schedule missed: <session> <date> - не
+  розбуджено` once, after the check delay from the slot time (or from when the watcher first saw it due, if later).
 
 ### When the Lead is down
 - Lead lines are kept (in `wake-state.json`, `Schedule`) and queued only while that Lead is live, so a Lead that was down

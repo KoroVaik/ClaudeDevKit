@@ -411,7 +411,12 @@ once. Why: owner, 2026-12-10 (Job, «Discuss: Розклад пише Lead»): a
 
 Reminder push: a second, time-based case. When an event message has a `stale:` line (a session has waited 20
 minutes since its last reply) and that session waits on the owner, the Lead pushes one line under 200 characters: `«<session name>» чекає <N> хв - кеш згорить за ~<60-N> хв`
-(N from the `stale:` line); several such sessions
+(N from the `stale:` line), only when N is under 60, while the cache can still be saved; with N of 60 or more the
+line is a repeat (the watcher sends one per 10 hours of the wait), and the Lead pushes `«<session name>» чекає <N/60>
+год` only when that session stands on the owner's answer (its queue item is ❗), else nothing. The watcher sends no
+`stale:` line between 23:00 and 08:00, so no reminder comes at night. Why: owner, 2026-12-11: «Нащо ти кинув
+сповіщення? Пуш.» (a wait of 800 min), «можна повторювати кожні 10 годин», «не треба кидати повідомлення в нічний
+час». Several such sessions
 in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner when a
 question from it stands in the owner queue (a taken-over owner session in `чекає на тебе` counts); a Manager that
 waits on the Lead pushes nothing. A «Discuss:» or «Interaction:» session gets no reminder push on a `stale:` line: it
@@ -1054,7 +1059,7 @@ Event lines:
   and the Lead's restart question, see "Message templates"). Recommend a fresh Manager in the same worktree,
   same name and flags, whose
   first prompt adds: "a previous Manager left unfinished work here; read `git status`, `git log main..` and
-  the task file first". Register it with `--predecessor <old id> --reason fresh`. For a taken-over owner session
+  the task file first". Register it with `--predecessor <old id> --reason fresh` and retire the old one ("Acceptance and merge", the paragraph «A Manager replaced by a fresh one»). For a taken-over owner session
   `gone` only means it ended: run `end --id <id>`, no crash line.
 - `finished: <name> | <id>`: a taken-over owner session wrote «Роботу завершено» (a Manager never
   reports `finished`; its end is `gone` plus its "done" report). Do the
@@ -1092,7 +1097,7 @@ Event lines:
   Why: owner, 2026-11-24/25 (`docs/features/wind-down-at-weekly-limit.md` of the plugin repo): sessions were cut mid-step at
   the weekly limit; the last share of the limit must not be left unused out of caution.
 - `stale: <name> | <id> | waiting <N> min` (one line per session): if the session waits on the
-  owner and is not a «Discuss:» or «Interaction:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
+  owner and is not a «Discuss:» or «Interaction:» session, send the reminder push (N of 60 or more: only for a ❗ wait) of "Owner queue and critical items" ("Reminder push"); else nothing.
   No text. Each wait is reported once.
 - `fill: <name> | <id> | <percent> of <window>`: that Manager passed the fill limit below; refresh it ("Refresh an
   overfull Manager"). Each Manager is reported once.
@@ -1159,7 +1164,8 @@ line marked OVER, refresh that Manager.
    permission mode, with the command of "Start a Manager"; first prompt: `/continue-work-in-another-context load <file>`, then "once loaded,
    send the Lead «ВІДПОВІДЬ - picked up» by SendMessage".
 3. Only after the new Manager's «picked up» reaches the Lead, register it with `dev-kit-sessions add ...
-   --predecessor <old id> --reason fresh` (this ends the old record as `replaced`), then run `claude stop <old id>`.
+   --predecessor <old id> --reason fresh` (this ends the old record as `replaced`), then run `claude stop <old id>` and
+   retire it ("Acceptance and merge", the paragraph «A Manager replaced by a fresh one»).
 
 The handoff of a fresh bg Manager in an existing worktree goes in its first prompt
 (`plugins/dev-kit/claude-facts.md`, "A fresh background Manager in an existing worktree loads a handoff from its first prompt").
@@ -1239,6 +1245,12 @@ remove` refuses over untracked files, the Lead looks at them: nothing from the t
 asks the owner. A Manager that ended without a merge gets `dev-kit-sessions end --id <id> --status stopped --outcome cancelled`
 (`--outcome redone` when the same task is started again from the beginning; Bash tool),
 then `claude stop <id>` (in this order, so no `gone` event reports it), and its worktree and branch stay.
+A Manager replaced by a fresh one (after a crash or a refresh) is retired without asking: once the new
+one runs (for a refresh, after its «picked up»), `dev-kit-sessions archive --id <old short id>` then `claude rm <old short id>`
+(archive first: it reads the Remote Control id from the job that `claude rm` deletes), with the failure handling above;
+the shared worktree stays. A cancelled Manager whose worktree stays for a later resume is not retired.
+Why of the retire step: owner, 2026-12-11 (L: Zhratva): a crashed Manager stayed in the phone list next to its fresh
+copy: «Чому ти її раніше не прибрав зі списку? Це проблема явна.»
 Why of the archive step: owner, 2026-12-05, a closed Manager still in the phone list: «То я й питаю чому воно висить!!!!!».
 Why: 2026-11-24, L: Zhratva: «No session matching '<full id>'» was ignored, and the closed discussion stayed in the owner's app list («вона висить»).
 
@@ -1397,7 +1409,7 @@ exception to "no task work"; any other rule edit the Lead makes follows the edit
   reviews them together and returns, per item, a recommendation with its reason, the idea in one plain
   line and the exact edit.
 - An IDEAS.md entry gets a `Verdict:` line with the recommendation and is removed after the edit (in the
-  worktree's commit) or on «ні». An owner-chat or process-mistake item has no entry.
+  worktree's commit, with its `ideas-evidence/<topic>` folder unless another entry links it) or on «ні». An owner-chat or process-mistake item has no entry.
 - The Lead asks the owner about the ideas, not the wording: each idea is its own yes/no item in the queue (linked ideas
   make one item), and an idea that only follows the owner's own new decision is not asked. Why: owner, 2026-12-03
   (Zhratva, «Discuss: Схвалення страв пілоту»): «не писать багато питань, якщо вони не взаємоповязані, або не риторичні

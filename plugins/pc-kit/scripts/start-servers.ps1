@@ -311,10 +311,17 @@ foreach ($p in $projects) {
     if ($p.Prefix) { $base += " --remote-control-session-name-prefix '$($p.Prefix)'" }
     # First try to reattach to the server's last session (no --spawn: plugins/dev-kit/claude-facts.md,
     # "`claude remote-control --continue` cannot be combined with `--spawn`"). If that fails at once (nothing recorded in the last hours), start fresh.
+    if ($p.Spawn) {
+        # A spawn-only server (new sessions from the phone): no --continue, it cannot take --spawn.
+        if ($p.Spawn -cnotin @('same-dir', 'worktree')) { Write-Output "Bad Spawn, skipped: $sessionName"; continue }
+        $cap = if ($p.Capacity) { [int]$p.Capacity } else { 4 }
+        $cmd = "claude remote-control $base --spawn $($p.Spawn) --capacity $cap"
+    } else {
     $cmd = "`$t = Get-Date; claude remote-control --continue $base; " +
         "if (`$LASTEXITCODE -ne 0 -and ((Get-Date) - `$t).TotalSeconds -lt 20) { " +
         "Add-Content -LiteralPath '$log' -Encoding UTF8 -Value ((Get-Date -Format s) + ' CONTINUE-FAILED $sessionName, starting fresh'); " +
         "claude remote-control $base --spawn same-dir }"
+    }
     # When the server process ends, its window writes the exit time and code to the log.
     $cmd += "; Add-Content -LiteralPath '$log' -Encoding UTF8 -Value ((Get-Date -Format s) + ' EXIT $sessionName code ' + `$LASTEXITCODE)"
     Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $p.Path `
