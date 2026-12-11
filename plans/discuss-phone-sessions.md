@@ -121,3 +121,9 @@ For the builders:
 - Check: from the phone, «RosPC korov» shows PC Service and «+» opens a new session; a «+» session comes back after
   a restart and «Завершити» frees its place (only the pre-created session was tested on 2026-12-11); a new session gets no PC
   Service rules; after a graceful server restart PC Service is the same conversation.
+
+## Build (2026-12-11, M: one-phone-entry)
+
+Built in pc-kit 0.1.69: PC Service row gets `Spawn`/`Capacity = 4`, «PC New» removed; `hub-rules.py` gives the rules only to the session kept in `~/.claude/pc-kit/service-session.json` (the server's oldest live session when the kept one is gone, log SERVICE-SESSION); Watcher and the title sync prefer that id. Checked live: a spawn server's pre-created session is a child `--session-id cse_<id>` process with the same flags a «+» session gets, so the key is the kept id, not a flag. Weak spot: if after a restart a «+» session comes back before the kept one, it takes over PC Service; the owner ends it with «Завершити». Phone check pending (via the Lead).
+
+Spend: ~3% of the weekly limit, estimate; API: 0 USD

@@ -1,4 +1,4 @@
-# Helpers for start-servers.ps1 (ASCII only; dot-source to test).
+﻿# Helpers for start-servers.ps1 (ASCII only; dot-source to test).
 
 # Project leads are named "L: <project>"; until the running ones are renamed they carry the old name "P: <project>"
 # (docs/features/hand-work-to-the-project-lead.md, "Roles"). The old name is found by these helpers only: a lead "L: X" counts as running when a session
@@ -39,16 +39,29 @@ function Test-ServerNameRunning([string[]]$CommandLines, [string]$Name) {
     return $false
 }
 
+# The PC Service session id ("cse_...") that hooks/hub-rules.py keeps in ~\.claude\pc-kit\service-session.json, or ''.
+function Get-KeptServiceSession([string]$UserHome = $env:USERPROFILE) {
+    try {
+        $f = Join-Path $UserHome '.claude\pc-kit\service-session.json'
+        if (-not (Test-Path -LiteralPath $f)) { return '' }
+        return [string](Get-Content -LiteralPath $f -Raw -Encoding UTF8 | ConvertFrom-Json).session
+    } catch { return '' }
+}
+
 # The Remote Control session id ("session_...") of the own session of the server named $Name, or $null. $Processes:
 # objects with ProcessId, ParentProcessId, CreationDate and CommandLine (Get-CimInstance Win32_Process). The server is a
 # `remote-control` process with exactly `--name <Name>`; its sessions are child processes run with
-# `--session-id cse_<id>`. Its own session is the oldest child: `--continue` reattaches it at the server's start, and
-# sessions spawned from the phone come later. Used to keep the app title of the PC Service server's session in step
+# `--session-id cse_<id>`. Its own session is the one kept in ~\.claude\pc-kit\service-session.json (hooks/hub-rules.py,
+# Get-KeptServiceSession) when it is a live child, else the oldest child: a restarted spawn server brings its sessions
+# back in any order, and sessions opened from the phone come later on a fresh start. Used to keep the app title of the PC Service server's session in step
 # with its name (start-servers.ps1, sync-app-titles.py --bridge).
-function Get-ServerBridgeId($Processes, [string]$Name) {
+function Get-ServerBridgeId($Processes, [string]$Name, [string]$Kept = (Get-KeptServiceSession)) {
     $servers = @($Processes | Where-Object {
         [string]$_.CommandLine -match '\sremote-control\s' -and (Test-ServerNameRunning @([string]$_.CommandLine) $Name) })
     foreach ($s in $servers) {
+        if ($Kept -and ($Processes | Where-Object { $_.ParentProcessId -eq $s.ProcessId -and [string]$_.CommandLine -match "--session-id\s+$([regex]::Escape($Kept))\b" })) {
+            return "session_$($Kept -replace '^cse_', '')"
+        }
         $child = $Processes |
             Where-Object { $_.ParentProcessId -eq $s.ProcessId -and [string]$_.CommandLine -match '--session-id\s+cse_\w+' } |
             Sort-Object CreationDate | Select-Object -First 1

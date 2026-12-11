@@ -152,7 +152,7 @@ if (-not $Only -and -not $watching) {
     Write-Output 'Started: watcher'
 }
 
-# The app lists a server's own session by the title it got at its first connect; `--continue` keeps that session, so
+# The app lists a server's own session by the title it got at its first connect; a restart brings that session back, so
 # after a rename (Pult -> PC Service) the phone still showed the old name, and `--name` does not change it
 # (plugins/dev-kit/claude-facts.md, "The app's session title is set once, at the first Remote Control connect"). Set it
 # to the server's name: find the session (resume-lib.ps1, Get-ServerBridgeId; a just-started server needs a few seconds
@@ -309,19 +309,14 @@ foreach ($p in $projects) {
     }
     $base = "--name '$sessionName' --permission-mode $LeadPermissionMode"
     if ($p.Prefix) { $base += " --remote-control-session-name-prefix '$($p.Prefix)'" }
-    # First try to reattach to the server's last session (no --spawn: plugins/dev-kit/claude-facts.md,
-    # "`claude remote-control --continue` cannot be combined with `--spawn`"). If that fails at once (nothing recorded in the last hours), start fresh.
-    if ($p.Spawn) {
-        # A spawn-only server (new sessions from the phone): no --continue, it cannot take --spawn.
-        if ($p.Spawn -cnotin @('same-dir', 'worktree')) { Write-Output "Bad Spawn, skipped: $sessionName"; continue }
-        $cap = if ($p.Capacity) { [int]$p.Capacity } else { 4 }
-        $cmd = "claude remote-control $base --spawn $($p.Spawn) --capacity $cap"
-    } else {
-    $cmd = "`$t = Get-Date; claude remote-control --continue $base; " +
-        "if (`$LASTEXITCODE -ne 0 -and ((Get-Date) - `$t).TotalSeconds -lt 20) { " +
-        "Add-Content -LiteralPath '$log' -Encoding UTF8 -Value ((Get-Date -Format s) + ' CONTINUE-FAILED $sessionName, starting fresh'); " +
-        "claude remote-control $base --spawn same-dir }"
-    }
+    # A spawn server (PC Service: its own session plus new sessions from the phone): no --continue, it cannot take
+    # --spawn, and a plain re-run brings the server's sessions back within ~4 h (plugins/dev-kit/claude-facts.md, "A
+    # `claude remote-control --spawn` server brings back its sessions when started again"). When nothing comes back,
+    # the server's fresh pre-created session is the new PC Service (hooks/hub-rules.py logs SERVICE-SESSION).
+    $spawn = [string]$p.Spawn
+    if ($spawn -cnotin @('same-dir', 'worktree')) { Write-Output "Bad Spawn, skipped: $sessionName"; continue }
+    $cap = if ($p.Capacity) { [int]$p.Capacity } else { 4 }
+    $cmd = "claude remote-control $base --spawn $spawn --capacity $cap"
     # When the server process ends, its window writes the exit time and code to the log.
     $cmd += "; Add-Content -LiteralPath '$log' -Encoding UTF8 -Value ((Get-Date -Format s) + ' EXIT $sessionName code ' + `$LASTEXITCODE)"
     Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $p.Path `

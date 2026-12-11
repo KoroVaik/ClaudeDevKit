@@ -2087,7 +2087,8 @@ function Get-FolderKey($Path) {
 # session has a system name"; status-page.py treats a home-folder session as PC Service the same way): a session named
 # "PC Service" first, else an interactive session with cwd = the home folder; of several, the one whose parent process is
 # the server (a claude process with ` remote-control ` and "PC Service" in its command line, the test of hub.md), else the
-# first. Name is what a message must name as its target.
+# first; with the spawn server, the session kept in service-session.json (Get-KeptServiceSession) wins over both.
+# Name is what a message must name as its target.
 function Find-ServiceAgent($List) {
     $live = @($List | Where-Object { $_.kind -eq 'interactive' -and $_.pid })
     $named = $live | Where-Object { $_.name -ceq 'PC Service' } | Select-Object -First 1
@@ -2096,15 +2097,24 @@ function Find-ServiceAgent($List) {
     if (-not $home1) { return $null }
     $cands = @($live | Where-Object { (Get-FolderKey $_.cwd) -ceq $home1 })
     if (-not $cands.Count) { return $null }
-    $pick = $cands[0]
+    $pick = $cands[0]; $oldest = $null
     if ($cands.Count -gt 1) {
+        # The kept PC Service session (hooks/hub-rules.py) first: «+» sessions of the spawn server run in the home folder too.
+        $kept = Get-KeptServiceSession
+        if ($kept) {
+            foreach ($c in $cands) {
+                try { $own = Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$c.pid)" -ErrorAction Stop } catch { continue }
+                if ([string]$own.CommandLine -match "--session-id\s+$([regex]::Escape($kept))\b") { return @{ Agent = $c; Name = [string]$c.name } }
+            }
+        }
         foreach ($c in $cands) {
             try {
                 $own = Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$c.pid)" -ErrorAction Stop
                 $par = Get-CimInstance Win32_Process -Filter "ProcessId=$([int]$own.ParentProcessId)" -ErrorAction Stop
             } catch { continue }
             if ($par.Name -in @('claude.exe', 'node.exe') -and [string]$par.CommandLine -match '\sremote-control\s' -and [string]$par.CommandLine -match 'PC Service') {
-                $pick = $c; break
+                # All sessions of the spawn server share this parent: take the oldest.
+                if (-not $oldest -or $own.CreationDate -lt $oldest) { $pick = $c; $oldest = $own.CreationDate }
             }
         }
     }
