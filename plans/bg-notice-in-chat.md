@@ -49,3 +49,14 @@ Cheapest check that settles it: a live test with the owner's phone open on one s
 finishes mid-turn, and one that finishes while the session is idle; see which shows as a chat entry.
 
 Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+## Live test and outcome (2026-12-11)
+
+Session «Interaction: Службовий текст на телефоні» (11b515ce-756a-431d-a6b6-b18171afc1a7), owner watching on the phone:
+A (notice lands mid-turn, stored as queued_command, line 151) - not shown; B (notice wakes an idle session) - not shown.
+So the mid-turn guess is disproved; the trigger is unknown (untested guess: the owner's own message queued at the same
+moment). Recorded as a `doubtful` fact in `plugins/dev-kit/claude-facts.md` ("Phone app"). No fix built: the host adds the
+text, no hook can strip it, and no rule targets a known trigger.
+
+Status: done.
+Spend: ~2% of the weekly limit, estimate; API: 0 USD
