@@ -1054,7 +1054,7 @@ Event lines:
   and the Lead's restart question, see "Message templates"). Recommend a fresh Manager in the same worktree,
   same name and flags, whose
   first prompt adds: "a previous Manager left unfinished work here; read `git status`, `git log main..` and
-  the task file first". Register it with `--predecessor <old id> --reason fresh`. For a taken-over owner session
+  the task file first". Register it with `--predecessor <old id> --reason fresh` and retire the old one ("Acceptance and merge", the paragraph «A Manager replaced by a fresh one»). For a taken-over owner session
   `gone` only means it ended: run `end --id <id>`, no crash line.
 - `finished: <name> | <id>`: a taken-over owner session wrote «Роботу завершено» (a Manager never
   reports `finished`; its end is `gone` plus its "done" report). Do the
@@ -1159,7 +1159,8 @@ line marked OVER, refresh that Manager.
    permission mode, with the command of "Start a Manager"; first prompt: `/continue-work-in-another-context load <file>`, then "once loaded,
    send the Lead «ВІДПОВІДЬ - picked up» by SendMessage".
 3. Only after the new Manager's «picked up» reaches the Lead, register it with `dev-kit-sessions add ...
-   --predecessor <old id> --reason fresh` (this ends the old record as `replaced`), then run `claude stop <old id>`.
+   --predecessor <old id> --reason fresh` (this ends the old record as `replaced`), then run `claude stop <old id>` and
+   retire it ("Acceptance and merge", the paragraph «A Manager replaced by a fresh one»).
 
 The handoff of a fresh bg Manager in an existing worktree goes in its first prompt
 (`plugins/dev-kit/claude-facts.md`, "A fresh background Manager in an existing worktree loads a handoff from its first prompt").
@@ -1239,6 +1240,12 @@ remove` refuses over untracked files, the Lead looks at them: nothing from the t
 asks the owner. A Manager that ended without a merge gets `dev-kit-sessions end --id <id> --status stopped --outcome cancelled`
 (`--outcome redone` when the same task is started again from the beginning; Bash tool),
 then `claude stop <id>` (in this order, so no `gone` event reports it), and its worktree and branch stay.
+A Manager replaced by a fresh one (after a crash or a refresh) is retired without asking: once the new
+one runs (for a refresh, after its «picked up»), `dev-kit-sessions archive --id <old short id>` then `claude rm <old short id>`
+(archive first: it reads the Remote Control id from the job that `claude rm` deletes), with the failure handling above;
+the shared worktree stays. A cancelled Manager whose worktree stays for a later resume is not retired.
+Why of the retire step: owner, 2026-12-11 (L: Zhratva): a crashed Manager stayed in the phone list next to its fresh
+copy: «Чому ти її раніше не прибрав зі списку? Це проблема явна.»
 Why of the archive step: owner, 2026-12-05, a closed Manager still in the phone list: «То я й питаю чому воно висить!!!!!».
 Why: 2026-11-24, L: Zhratva: «No session matching '<full id>'» was ignored, and the closed discussion stayed in the owner's app list («вона висить»).
 
@@ -1397,7 +1404,7 @@ exception to "no task work"; any other rule edit the Lead makes follows the edit
   reviews them together and returns, per item, a recommendation with its reason, the idea in one plain
   line and the exact edit.
 - An IDEAS.md entry gets a `Verdict:` line with the recommendation and is removed after the edit (in the
-  worktree's commit) or on «ні». An owner-chat or process-mistake item has no entry.
+  worktree's commit, with its `ideas-evidence/<topic>` folder unless another entry links it) or on «ні». An owner-chat or process-mistake item has no entry.
 - The Lead asks the owner about the ideas, not the wording: each idea is its own yes/no item in the queue (linked ideas
   make one item), and an idea that only follows the owner's own new decision is not asked. Why: owner, 2026-12-03
   (Zhratva, «Discuss: Схвалення страв пілоту»): «не писать багато питань, якщо вони не взаємоповязані, або не риторичні

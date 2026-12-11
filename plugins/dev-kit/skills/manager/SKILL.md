@@ -340,7 +340,7 @@ Entry format, appended at the end of the file, 2-4 lines under a `##` title:
 - `Why:` the concrete case that showed the need (project, date, what went wrong).
 - `Cheapest test:` the smallest check that shows the change works.
 
-Commit only that file (`git add IDEAS.md`; the repo may hold other uncommitted work) and do not push.
+Commit only that file and its evidence copies (`git add IDEAS.md ideas-evidence/<topic>`; "Evidence" in `dev-kit:documentation`; the repo may hold other uncommitted work) and do not push.
 Send no message to `L: ClaudeDevKit`: it finds entries with no `Verdict:` line itself
 and names them to the owner (`dev-kit:project-lead`, "Plugin backlog").
 A git conflict in it is resolved by keeping both entries.

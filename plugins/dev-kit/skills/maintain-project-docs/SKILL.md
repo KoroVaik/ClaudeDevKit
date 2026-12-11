@@ -56,7 +56,7 @@ root. For each point below list the exact file and passage.
   is edited or removed.
 - **Names.** Terms in docs, skills and agent files that the glossary lists in "Do not say".
 - **Leftovers.** Scratch files, logs, caches, run folders, one-off scripts and untracked files in the
-  repo that the work no longer needs (`git status`, bounded folder listings). Durable data is never
+  repo that the work no longer needs; an `ideas-evidence/` file an entry still links is needed (`git status`, bounded folder listings). Durable data is never
   listed for deletion without saying so.
 
 Sampling that needs reading many files goes to `dev-kit:reviewer` subagents (model opus), one

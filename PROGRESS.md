@@ -28,7 +28,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-11 · «M: Ідеї з 11 грудня»: Дизайнер завжди порівнює відступи й масштаб з макетом? (інакше пропускає зазори, як на екрані входу) Рекомендую: так - на тому знімку він тоді знайшов зазор першим.
-- 2026-12-11 · «Lead»: Запустити нову сесію «M: Службовий текст у чаті на телефоні»? (вона правитиме ті самі тексти правил, що й «M: Ідеї з 11 грудня») Рекомендую: так - задачі різні, спільні тексти звіримо до внесення змін.
-- 2026-12-11 · «Lead»: Записати: нагадування пушем лише перші 60 хв очікування? (плагін dev-kit, пряма правка; пізніше пуш нічого не рятує) Рекомендую: так - після години пам'ять сесії вже пропала. Details: reviewer 2026-12-11: plugins/dev-kit/scripts/sessions.py:1468 stale has no top limit; add STALE_MAX_MINUTES=60 there and N<60 in project-lead SKILL.md Reminder push and stale bullet.
+- 2026-12-11 · «Lead»: Записати: повтор нагадування раз на 10 годин, поки сесія чекає на відповідь? (одразу в інструментах; може прийти вночі) Рекомендую: так - лише коли без відповіді робота стоїть. Context: owner 2026-12-11 said «так» to reminder pushes only in the first 60 min of a wait (plugins/dev-kit/scripts/sessions.py:1468 STALE_MAX_MINUTES=60, project-lead SKILL.md Reminder push), adding «якщо питання дійсно потребує вирішення то можна повторювати кожні 10 годин потім». Build both in one Manager after this answer.
 
