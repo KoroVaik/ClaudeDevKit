@@ -877,14 +877,16 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
 - Name `Interaction: <що робимо>`. Model by how hard the steps are: `--model sonnet` for simple mechanical steps (even
   many), `--model opus --effort low` for ordinary ones, `--model opus --effort medium` for hard ones. A named exception
   to the owner's global rule that a session he talks with runs on Opus with medium reasoning.
-- First prompt: the steps and what to look for; the task's Manager name, if any, with «May message: <Manager>»; the
+- First prompt: the steps and what to look for; the test's acceptance criterion (what result means the test is done); the task's Manager name, if any, with «May message: <Manager>»; the
   PROGRESS.md "In flight" line, if any; the answers the owner already gave; the self-push of "Start a «Discuss:»
   session"; and these rules: "Run each step in the format of `dev-kit:project-lead`, «Push test with the owner»: one step
   per message, readiness «+», one result question «+ або -»; plain text for a notification test, the owner's
   request-to-act form for other hand steps. In a test of the push itself, you send the push. Never ask the Lead for
   help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions
-  (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is the result and the one question «Закриваємо?», alone,
-  with no «Рекомендую» line; any other owner reply goes on with more steps. After his «так», send the Lead `ГОТОВО`
+  (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is three lines: the bold title «**Критерій приймання
+  виконано**»; one plain sentence on which criterion and what came out; the one question «Закриваємо?», alone, with no
+  «Рекомендую» line. Example: «**Критерій приймання виконано**» / «Критерій був один: чи з'являється текст
+  «[SYSTEM NOTIFICATION» у чаті на телефоні в двох випадках; в обох тестах текст не з'явився.» / «Закриваємо?». Any other owner reply goes on with more steps. After his «так», send the Lead `ГОТОВО`
   with the result."
 - With a task's Manager, the Lead also sends that Manager a `ВКАЗІВКА` «May message: <the Interaction session's name>»,
   as in "Build a designed screen", step 2: the Manager follows its steps and replies to it (`dev-kit:manager`, "A task
@@ -897,7 +899,10 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   when a question is open, the «Питання:» block of the window follows in the same message (as in "Start a
   «Discuss:» session"); with none open, the line stands alone. No push.
 - «Закриваємо?» alone, with no «Рекомендую» line, is a named exception to the owner's global question form, like the
-  «Discuss:» closing question. No short plan: it builds nothing.
+  «Discuss:» closing question; the title and the criterion sentence come before it in the same message. No short plan: it
+  builds nothing. Why: owner, 2026-12-11 («Interaction: Службовий текст на телефоні»): the session asked «Закриваємо?»
+  with no reason; owner: «Хз», then «Це інтерактивна сесія для тестування і там маєш знати аксептенс критерії»,
+  «Коли просиш закривать, кажеш чому це треба зробить», «Критерій приймання виконано. Це має буть тайтлом».
 - On its `ГОТОВО` the Lead passes nothing on (the Manager already has the result) and closes it as in "Acceptance and
   merge"; with no commit on its branch it only removes the worktree and the session.
 

@@ -558,5 +558,6 @@
   "0.1.222": {"kind": "routine", "date": "2026-12-11", "reason": "Restart the Lead: step 1 starts on the watcher's FILL self line too"},
   "0.1.223": {"kind": "routine", "date": "2026-12-11", "reason": "Lead holds a Manager's done while its Interaction session is open"},
   "0.1.225": {"kind": "routine", "date": "2026-12-11", "reason": "Reminder push only under 60 min, a 10-hour repeat for an urgent wait, none at night"},
-  "0.1.226": {"kind": "routine", "date": "2026-12-11", "reason": "schedule due reports a slot never woken after the check delay"}
+  "0.1.226": {"kind": "routine", "date": "2026-12-11", "reason": "schedule due reports a slot never woken after the check delay"},
+  "0.1.227": {"kind": "routine", "date": "2026-12-11", "reason": "Interaction session names its acceptance criterion and why the test is done before Закриваємо?"}
 }
