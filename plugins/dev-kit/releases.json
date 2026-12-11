@@ -565,5 +565,10 @@
   "0.1.226": {"kind": "routine", "date": "2026-12-11", "reason": "schedule due reports a slot never woken after the check delay"},
   "0.1.227": {"kind": "routine", "date": "2026-12-11", "reason": "Interaction session names its acceptance criterion and why the test is done before Закриваємо?"},
   "0.1.228": {"kind": "routine", "date": "2026-12-11", "reason": "Interaction session closes with two headed lists: unmet and met acceptance criteria, then Закриваємо?"},
-  "0.1.229": {"kind": "routine", "date": "2026-12-11", "reason": "Interaction criteria name the situation in the owner words, no A/B marks"}
+  "0.1.229": {"kind": "routine", "date": "2026-12-11", "reason": "Interaction criteria name the situation in the owner words, no A/B marks"},
+  "0.1.234": {
+    "kind": "routine",
+    "date": "2026-12-11",
+    "reason": "the Lead reads its mailbox in every turn that answers the owner"
+  }
 }
