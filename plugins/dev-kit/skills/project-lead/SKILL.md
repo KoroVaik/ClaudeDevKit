@@ -885,7 +885,7 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the heading «### Критерії приймання не виконані» and a list of
   what did not work and why; then the heading «### Критерії виконані» and a list; the last line «Закриваємо?» alone,
-  with no «Рекомендую» line. With no unmet criteria, leave the first block out. Any other owner reply goes on with more
+  with no «Рекомендую» line. With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more
   steps. After his «так», send the Lead `ГОТОВО` with the result." Example of the last message:
 
   ```
@@ -912,7 +912,7 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   builds nothing. Why: owner, 2026-12-11 («Interaction: Службовий текст на телефоні»): the session asked «Закриваємо?»
   with no reason; owner: «Хз», then «Це інтерактивна сесія для тестування і там маєш знати аксептенс критерії»,
   «Коли просиш закривать, кажеш чому це треба зробить», «Критерій приймання виконано. Це має буть тайтлом»; then «Спочатку пишемо ... невиконані критерії приймання, список і
-  далі виконані критерії, також список.», «Два тайтли. Критерії приймання не виконані та критерії виконані.».
+  далі виконані критерії, також список.», «Два тайтли. Критерії приймання не виконані та критерії виконані.», «обидва критерії мають ідентичний текст, тільки відрізняється А і Б, який для мене нічого не значить.».
 - On its `ГОТОВО` the Lead passes nothing on (the Manager already has the result) and closes it as in "Acceptance and
   merge"; with no commit on its branch it only removes the worktree and the session.
 
