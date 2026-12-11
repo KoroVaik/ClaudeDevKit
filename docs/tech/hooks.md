@@ -1,6 +1,14 @@
 # Hooks
 
-Code: `plugins/dev-kit/hooks`, `plugins/pc-kit/hooks`.
+Code: `plugins/dev-kit/hooks`, `plugins/pc-kit/hooks`, `plugins/agent-kit/hooks`.
+
+## Session line (agent-kit, SessionStart and SubagentStart)
+
+`plugins/agent-kit/hooks/session-line.py` runs on every SessionStart source (startup, resume, clear, compact) and on
+SubagentStart, and adds one line with the resolved agent-kit settings (`plugins/agent-kit/scripts/agent_kit_settings.py`:
+defaults, then `~/.claude/agent-kit.json`, then the project's `.claude/agent-kit.json`). While `commit` or `push` is
+unset, a session's line asks the agent to ask the user once and store the answers; a helper's line keeps only the
+resolved values. The scripts-folder part is on Windows only. Any error ends it silently.
 
 ## Narrow agents (dev-kit, PreToolUse on the `Agent` tool)
 
@@ -8,9 +16,9 @@ Code: `plugins/dev-kit/hooks`, `plugins/pc-kit/hooks`.
 it is allowed. The rule the user sees: [Launch only the project's own agents](../features/launch-only-the-projects-own-agents.md).
 A project that had its own copy of this hook removes it.
 
-## Windows traps (dev-kit, PreToolUse on the `Bash` and `PowerShell` tools)
+## Windows traps (agent-kit, PreToolUse on the `Bash` and `PowerShell` tools)
 
-`plugins/dev-kit/hooks/windows-traps.py` runs before each shell command on Windows and denies one with a known
+`plugins/agent-kit/hooks/windows-traps.py` runs before each shell command on Windows and denies one with a known
 trap, naming the working form in one line. A Python launch without UTF-8 mode is not denied: the hook returns the command
 with `-X utf8` added as `updatedInput` and no `permissionDecision`, so the session's permission check still applies
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). The insert offsets come from a copy of the command with heredoc
@@ -25,8 +33,8 @@ the shell. On other systems it does nothing. The rule the user sees:
 
 `plugins/dev-kit/hooks/long-commands.py` runs before each shell command and denies a known long one unless the
 call sets `run_in_background`. It adds up the waits (`sleep`, `Start-Sleep`, `timeout /t`) in command position and
-reads the rows of the profile's `## long commands` section. It cuts heredoc bodies out with the windows-traps
-reader, so text in a file body or a commit message is not a command. Any error lets the command run. The rule the
+reads the rows of the profile's `## long commands` section. It cuts heredoc bodies out with its own copy of the
+windows-traps reader (agent-kit), so text in a file body or a commit message is not a command. Any error lets the command run. The rule the
 user sees: [Run long commands in the background](../features/run-long-commands-in-the-background.md).
 
 ## Message form (dev-kit, PreToolUse on the `SendMessage` tool)
@@ -41,18 +49,18 @@ registry of the call's cwd) and names the `mail send` command ([Messages between
 It reads stdin as UTF-8 (Cyrillic otherwise arrives garbled on Windows). Any error lets the send go. The rule the
 user sees: [Fix agent problems in the retro](../features/fix-agent-problems-in-the-retro.md).
 
-## Variable rm (dev-kit, PreToolUse on the `Bash` tool)
+## Variable rm (agent-kit, PreToolUse on the `Bash` tool)
 
-`plugins/dev-kit/hooks/variable-rm.py` runs before each Bash command and denies a recursive `rm` (or any `rmdir`) whose
+`plugins/agent-kit/hooks/variable-rm.py` runs before each Bash command and denies a recursive `rm` (or any `rmdir`) whose
 target starts with `$` or a backtick, naming the working forms. It reads the whole text, quoted strings and heredoc
 bodies included, because Claude Code's own check, which it stands in front of, reads it so. Any error lets the command
 run. The rule the user sees: [Stop an rm the safety check holds](../features/stop-an-rm-the-safety-check-holds.md).
 
-## No-op commands (dev-kit, PreToolUse on `Bash` and `PowerShell`)
+## No-op commands (agent-kit, PreToolUse on `Bash` and `PowerShell`)
 
-`plugins/dev-kit/hooks/noop-commands.py` denies a command made only of no-op pieces (`:`, `true`, `exit 0`, `$null`, a
+`plugins/agent-kit/hooks/noop-commands.py` denies a command made only of no-op pieces (`:`, `true`, `exit 0`, `$null`, a
 bare `echo` or `Write-Output` with nothing or empty quotes, joined by `;`, `&&`, `||` or new lines) and says to finish the
-reply instead (a Lead the host forces to write gives its «Без змін» line). Any other word lets the command run, and so does any error. The rule the user
+reply instead. Any other word lets the command run, and so does any error. The rule the user
 sees: [The Lead's messages to the owner](../features/lead-messages-to-the-owner.md).
 
 ## Push approval (dev-kit, PreToolUse on `Bash` and `PowerShell`)
@@ -108,11 +116,11 @@ when it is not there yet (`spend-kit stats`). It runs in every project, prints n
 `plugins/pc-kit/hooks/hub-rules.py` adds the PC Service rules to a session whose cwd is exactly the home folder and
 prints nothing elsewhere; see [the plugin README](../../plugins/pc-kit/README.md).
 
-## Scripts made for the owner (pc-kit, PreToolUse, PostToolUse, SessionStart)
+## Scripts made for the owner (agent-kit, PreToolUse, PostToolUse, SessionStart)
 
-`plugins/pc-kit/hooks/owner-scripts.py` runs in every session on the machine, one mode per event: `pre` refuses a Write of
-a `.cmd` or `.bat` file on the desktop outside the folder `Claude`, and a Bash or PowerShell command that writes,
+`plugins/agent-kit/hooks/owner-scripts.py` runs in every session on Windows (nothing elsewhere), one mode per event: `pre` refuses a Write of
+a `.cmd` or `.bat` file on the desktop outside the scripts folder (setting `scripts_folder`, default `~/Desktop/Claude`), and a Bash or PowerShell command that writes,
 copies or moves one anywhere on the desktop (a regex over the command; deleting passes); `post` records such a file written there (time,
-text hash) in `~/.claude/pc-kit/owner-scripts.json`; `start` deletes a recorded file older than a day whose hash still
-matches, logging to `~/.claude/pc-kit/logs/owner-scripts.log`. Rules:
+text hash) in `~/.claude/agent-kit/owner-scripts.json` (the old pc-kit ledger is read while the new one is missing); `start` deletes a recorded file older than a day whose hash still
+matches, logging to `~/.claude/agent-kit/logs/owner-scripts.log`. Rules:
 [Clean up scripts made for the owner](../features/clean-up-scripts-made-for-the-owner.md). It always exits 0.

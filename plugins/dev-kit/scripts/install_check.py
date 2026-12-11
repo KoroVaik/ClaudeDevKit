@@ -1,8 +1,9 @@
 """Install check of dev-kit: what the user's global rules and the plugin's own rule files cite must resolve.
 
     dev-kit-install-check                 print the problems, one per line (nothing when all resolve)
-    dev-kit-install-check --hook          SessionStart: the claude-facts pointer line every session, one line on
-                                          problems, one on a due rules check
+    dev-kit-install-check --hook          SessionStart: the claude-facts pointer line every session, one line when
+                                          the agent-kit plugin is not enabled (user, project and local
+                                          `enabledPlugins` merged), one on problems, one on a due rules check
     dev-kit-install-check --mark-checked  record the plugin version and the global rules' hash as checked
 
 Read: the global rules (`~/.claude/CLAUDE.md`, `~/.claude/docs/*.md`) and the plugin's `*.md` files. In them, a
@@ -187,9 +188,39 @@ def mark_checked():
     path.write_text(json.dumps(current(), indent=2), encoding="utf-8")
 
 
-def hook_text():
+def enabled_plugins(project):
+    """Plugin keys '<plugin>@<marketplace>' set to true after merging the user, project and local settings (a later
+    file wins), as Claude Code merges `enabledPlugins`."""
+    merged = {}
+    files = [home() / ".claude" / "settings.json"]
+    if project:
+        files += [Path(project) / ".claude" / "settings.json", Path(project) / ".claude" / "settings.local.json"]
+    for path in files:
+        try:
+            data = json.loads(read(path) or "{}")
+        except ValueError:
+            continue
+        plugins = data.get("enabledPlugins") if isinstance(data, dict) else None
+        if isinstance(plugins, dict):
+            merged.update(plugins)
+    return {key for key, value in merged.items() if value is True}
+
+
+def agent_kit_line(project):
+    """One warning line when agent-kit is not enabled, else None."""
+    if any(key.split("@")[0] == "agent-kit" for key in enabled_plugins(project)):
+        return None
+    return ("dev-kit install check, tell the user once: the agent-kit plugin is not enabled; dev-kit expects it "
+            "(its Windows shell traps, script-folder and no-op command hooks moved there). Enable it with "
+            "`claude plugin install agent-kit@korov-dev --scope user`.")
+
+
+def hook_text(project=None):
     """The additionalContext of the SessionStart run: the claude-facts pointer, then the problems and the due check."""
     lines = [FACTS_LINE.format(path=(PLUGIN_ROOT / "claude-facts.md").as_posix())]
+    missing = agent_kit_line(project)
+    if missing:
+        lines.append(missing)
     found = problems()
     if found:
         more = f"; and {len(found) - SHOWN} more (run dev-kit-install-check)" if len(found) > SHOWN else ""
@@ -210,8 +241,13 @@ def main(argv):
         return
     if "--hook" in argv:
         try:
-            sys.stdin.read()
-            text = hook_text()
+            raw = sys.stdin.read()
+            try:
+                call = json.loads(raw or "{}")
+            except ValueError:
+                call = {}
+            cwd = call.get("cwd") if isinstance(call, dict) else None
+            text = hook_text(os.environ.get("CLAUDE_PROJECT_DIR") or cwd)
         except Exception:
             return
         if text:

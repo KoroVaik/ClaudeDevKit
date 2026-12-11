@@ -385,11 +385,12 @@ class RealFilesTestCase(unittest.TestCase):
     def test_the_real_plugins_are_found_together_and_own_their_files(self):
         registry = subscriptions.discover(PLUGINS, PLUGINS / "none", [])
         self.assertEqual(registry.errors, [])
-        self.assertEqual(sorted(registry.sets), ["dev-kit", "pc-kit", "rules-kit", "spend-kit", "unity-kit", "web-kit"])
+        self.assertEqual(sorted(registry.sets), ["agent-kit", "dev-kit", "pc-kit", "rules-kit", "spend-kit", "unity-kit",
+                                                 "web-kit"])
         skill = registry.owner(PLUGINS / "dev-kit" / "skills" / "manager" / "SKILL.md")
         self.assertEqual((skill.set.name, skill.set.type_of(PLUGINS / "dev-kit" / "skills" / "manager" / "SKILL.md")), ("dev-kit", "process"))
         self.assertEqual(registry.type_of(PLUGINS / "dev-kit" / "skills" / "manager" / "SKILL.md", "Stating the cost of work"), "talk")
-        self.assertEqual(registry.type_of(PLUGINS / "dev-kit" / "hooks" / "windows-traps.py"), "technical")
+        self.assertEqual(registry.type_of(PLUGINS / "agent-kit" / "hooks" / "windows-traps.py"), "technical")
         self.assertEqual(registry.type_of(PLUGINS / "rules-kit" / "rules-subscription.md"), "process")
         self.assertEqual([sub.name for sub in registry.candidates("skill", "web-kit:e2e-check")], ["web-kit"])
         self.assertEqual([sub.name for sub in registry.candidates("hook", "pc-kit:hub-rules")], ["pc-kit"])

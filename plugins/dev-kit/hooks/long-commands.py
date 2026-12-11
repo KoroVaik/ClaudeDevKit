@@ -6,17 +6,15 @@ A command passes when the call sets run_in_background. Known long commands:
 - a line of the project's profile, section "## long commands": `| `<regex>` | <why> |`.
 Any error lets the command run, so a hook bug never stops the shell.
 """
-import importlib.util
 import json
 import os
 import re
 import sys
 from pathlib import Path
 
-# Heredoc bodies are text, not commands: reuse the windows-traps reader that cuts them out.
-_SPEC = importlib.util.spec_from_file_location('windows_traps', Path(__file__).with_name('windows-traps.py'))
-_TRAPS = importlib.util.module_from_spec(_SPEC)
-_SPEC.loader.exec_module(_TRAPS)
+# A heredoc opener (<<EOF, <<'EOF', <<-"EOF"), not a here-string (<<<); it counts only if its closing line exists.
+# Own copy of the reader in agent-kit's windows-traps hook: no plugin imports another's code.
+HEREDOC = re.compile(r'(?<!<)<<(?!<)-?[ \t]*([\'"]?)([A-Za-z_][\w.-]*)\1')
 
 LIMIT_SECONDS = 60
 UNITS = {'': 1, 's': 1, 'm': 60, 'h': 3600, 'd': 86400}
@@ -69,9 +67,28 @@ def profile_patterns(project_dir):
     return rows
 
 
+def strip_heredocs(command):
+    """The command with heredoc bodies cut out: they are text, not commands."""
+    lines = command.split('\n')
+    body, i = set(), 0
+    while i < len(lines):
+        line = lines[i]
+        i += 1
+        for match in HEREDOC.finditer(line):
+            tag, strip_tabs = match.group(2), line[match.start() + 2:match.start() + 3] == '-'
+            end = i
+            while end < len(lines) and (lines[end].lstrip('\t') if strip_tabs else lines[end]).rstrip('\r') != tag:
+                end += 1
+            if end == len(lines):
+                continue  # no closing line: not a heredoc (e.g. $((1 << n)))
+            body.update(range(i, end))
+            i = end + 1
+    return '\n'.join(line for n, line in enumerate(lines) if n not in body)
+
+
 def reason(command, patterns):
     """Why the command is long, or None."""
-    command, _ = _TRAPS.strip_heredocs(command)
+    command = strip_heredocs(command)
     seconds = wait_seconds(command)
     if seconds >= LIMIT_SECONDS:
         return 'it waits %d s' % seconds

@@ -1,0 +1,6 @@
+{
+  "name": "agent-kit",
+  "version": "0.1.0",
+  "description": "Common agent rules for every project: a session-start line with the commit and push settings, Windows shell trap checks, a scripts folder for console steps, and small guards against wasted or risky commands",
+  "author": { "name": "KoroVaik" }
+}

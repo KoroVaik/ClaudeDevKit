@@ -34,6 +34,11 @@
       "name": "rules-kit",
       "source": "./plugins/rules-kit",
       "description": "Rules: how to write them and how to improve them; the retro of session problems"
+    },
+    {
+      "name": "agent-kit",
+      "source": "./plugins/agent-kit",
+      "description": "Common agent rules for every project: commit and push settings line, Windows shell traps, a scripts folder, guards against wasted or risky commands"
     }
   ]
 }

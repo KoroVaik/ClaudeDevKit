@@ -38,10 +38,11 @@ class BaseRulesTest(unittest.TestCase):
 
 
 class InstallCheckTest(unittest.TestCase):
-    def run_hook(self, home, *args):
+    def run_hook(self, home, *args, call=None):
         env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE_", "DEV_KIT_"))}
         env.update({"USERPROFILE": str(home), "HOME": str(home), "DEV_KIT_STATE_DIR": str(home / "state")})
-        out = subprocess.run([sys.executable, "-I", "-X", "utf8", str(SCRIPT), *args], input=b"{}",
+        out = subprocess.run([sys.executable, "-I", "-X", "utf8", str(SCRIPT), *args],
+                             input=json.dumps(call or {}).encode("utf-8"),
                              capture_output=True, timeout=30, env=env)
         return out.stdout.decode("utf-8")
 
@@ -61,6 +62,23 @@ class InstallCheckTest(unittest.TestCase):
             later = self.run_hook(home, "--hook")
             self.assertNotIn("rules-checker", later)
             self.assertIn("claude-facts.md", later)  # Rule: the pointer the global rules no longer carry, every session
+
+    def test_warns_once_when_agent_kit_is_off(self):
+        # Rule: dev-kit's moved hooks live in agent-kit; with agent-kit off in the merged settings the session is told.
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".claude").mkdir()
+            settings = home / ".claude" / "settings.json"
+            settings.write_text(json.dumps({"enabledPlugins": {"dev-kit@korov-dev": True}}), encoding="utf-8")
+            self.assertEqual(1, self.run_hook(home, "--hook").count("agent-kit plugin is not enabled"))
+            settings.write_text(json.dumps({"enabledPlugins": {"agent-kit@korov-dev": True}}), encoding="utf-8")
+            self.assertNotIn("agent-kit plugin is not enabled", self.run_hook(home, "--hook"))
+            project = home / "project"
+            (project / ".claude").mkdir(parents=True)
+            (project / ".claude" / "settings.local.json").write_text(
+                json.dumps({"enabledPlugins": {"agent-kit@korov-dev": False}}), encoding="utf-8")
+            off = self.run_hook(home, "--hook", call={"cwd": str(project)})
+            self.assertIn("agent-kit plugin is not enabled", off)
 
 
 if __name__ == "__main__":

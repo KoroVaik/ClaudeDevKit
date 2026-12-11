@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit" / "hooks" / "variable-rm.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "agent-kit" / "hooks" / "variable-rm.py"
 SPEC = importlib.util.spec_from_file_location("variable_rm", SCRIPT)
 vr = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(vr)

@@ -190,5 +190,10 @@
     "kind": "routine",
     "date": "2026-12-11",
     "reason": "one phone entry: PC Service is a spawn server, \"+\" opens a new session on the PC; \"PC New\" removed"
+  },
+  "0.1.70": {
+    "kind": "routine",
+    "date": "2026-12-11",
+    "reason": "hooks moved to agent-kit (the scripts folder hook)"
   }
 }

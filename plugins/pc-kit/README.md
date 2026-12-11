@@ -16,9 +16,8 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   session whose cwd is exactly the home folder: the SessionStart hook `hooks/hub-rules.py` then adds the
   PC Service rules (`rules/hub.md`) to the context. Everywhere else (any project folder, including those under
   home) the hook prints nothing.
-- One hook acts in every session: `hooks/owner-scripts.py` keeps the `.cmd` files agents write for you in the
-  folder `Claude` on your desktop and deletes one left there over a day unchanged (log
-  `~/.claude/pc-kit/logs/owner-scripts.log`; rules:
+- The hook that keeps the `.cmd` files agents write for you in the folder `Claude` on your desktop moved to the
+  `agent-kit` plugin (`plugins/agent-kit/hooks/owner-scripts.py`; rules:
   [Clean up scripts made for the owner](../../docs/features/clean-up-scripts-made-for-the-owner.md)).
 - The Remote Control server "PC Service" runs with cwd = the home folder, so its sessions get these rules.
 - The project list is the lead entries of `scripts/servers.psd1`. To add a project, add one row there.

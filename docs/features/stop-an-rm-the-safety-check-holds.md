@@ -36,6 +36,6 @@ How the hook works: [hooks](../tech/hooks.md).
 - `rm -rf build` and `rm -f "$tmpfile"`: run.
 
 ## Built in
-- `plugins/dev-kit/hooks/variable-rm.py`
+- `plugins/agent-kit/hooks/variable-rm.py`
 - `plugins/dev-kit/hooks/hooks.json`
 - `tools/tests/test_variable_rm.py`

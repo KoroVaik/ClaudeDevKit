@@ -1,0 +1,67 @@
+"""The settings of agent-kit, merged in order: defaults < the user file `~/.claude/agent-kit.json` < the project file
+`<project>/.claude/agent-kit.json`. The project folder is env CLAUDE_PROJECT_DIR, else the hook's `cwd`. A file that is
+missing, does not parse or is not a JSON object is left out; a key with a value of the wrong type is left out too.
+
+Keys:
+    commit                "self" | "ask" | "rules" (follow the git rules the session already has); unset by default
+    push                  the same values; unset by default
+    scripts_folder        the folder for script files the user runs (Windows only); `~` allowed; default ~/Desktop/Claude
+    process_mistakes_doc  the doc to read when the user reacts with puzzled marks; unset by default
+"""
+import json
+import os
+from pathlib import Path
+
+FILE_NAME = "agent-kit.json"
+CHOICES = ("self", "ask", "rules")
+DEFAULTS = {"commit": None, "push": None, "scripts_folder": "~/Desktop/Claude", "process_mistakes_doc": None}
+
+
+def user_file():
+    return Path.home() / ".claude" / FILE_NAME
+
+
+def project_dir(cwd=None):
+    folder = os.environ.get("CLAUDE_PROJECT_DIR") or cwd
+    return Path(folder) if folder else None
+
+
+def project_file(cwd=None):
+    folder = project_dir(cwd)
+    return folder / ".claude" / FILE_NAME if folder else None
+
+
+def read_file(path):
+    """The valid keys of one settings file; {} when the file is missing or bad."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError, TypeError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    found = {}
+    for key in ("commit", "push"):
+        if data.get(key) in CHOICES:
+            found[key] = data[key]
+    for key in ("scripts_folder", "process_mistakes_doc"):
+        if isinstance(data.get(key), str) and data[key].strip():
+            found[key] = data[key].strip()
+    return found
+
+
+def load(cwd=None):
+    """The merged settings."""
+    merged = dict(DEFAULTS)
+    merged.update(read_file(user_file()))
+    path = project_file(cwd)
+    if path is not None:
+        merged.update(read_file(path))
+    return merged
+
+
+def expand(path):
+    """A settings path as a Path, with `~` expanded to the user's home."""
+    text = str(path)
+    if text == "~" or text.startswith(("~/", "~\\")):
+        return Path.home() / text[2:]
+    return Path(text)

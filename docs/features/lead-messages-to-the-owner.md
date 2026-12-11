@@ -176,5 +176,5 @@ message of only such lines has no closing question.
 - `plugins/pc-kit/scripts/watch-servers.ps1`
 - `plugins/dev-kit/hooks/lead-reply-form.py`
 - `tools/tests/test_lead_reply_form.py`
-- `plugins/dev-kit/hooks/noop-commands.py`
+- `plugins/agent-kit/hooks/noop-commands.py`
 - `tools/tests/test_noop_commands.py`

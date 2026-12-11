@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit" / "hooks" / "noop-commands.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "agent-kit" / "hooks" / "noop-commands.py"
 SPEC = importlib.util.spec_from_file_location("noop_commands", SCRIPT)
 nc = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(nc)

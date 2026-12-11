@@ -286,7 +286,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### An rm with a variable path asks for permission even in bypassPermissions
 - What happens: Claude Code does not auto-approve a recognized rm/rmdir critical-path removal in any mode. Docs (https://code.claude.com/docs/en/permission-modes, "Actions no mode auto-approves"): "Claude Code doesn't auto-approve the following in any mode, including `bypassPermissions`": such removals, "which no allow rule or PreToolUse hook "allow" approves, and Bash commands flagged `Dangerous rm operation not ruled out`". Critical paths: root, a direct child of root, home, drive roots, the working directory and its parents; a target starting with a variable counts (an empty variable can make `$J/$b` a child of root). Deny rules and a PreToolUse hook deny still work in every mode. In a background session the prompt has no one to answer: the session shows waitingFor "permission prompt", and after about 2 minutes (16:08:43Z -> 16:10:44Z) the tool result is an error: "Permission for this command was denied by a built-in Claude Code safety check, not by the user... (the permission prompt timed out, or none was shown). The command was NOT run" ... "Dangerous rm operation detected". The same denial came for an rm text only inside a single-quoted `claude -p` prompt; the denial says such an rm "is parsed again before it runs (it is inside a quoted string or after eval), so a pasted guard's quotes would not protect it."
-- Workaround: write a literal absolute path, or delete in Python (`shutil.rmtree` on a checked path); the dev-kit 0.1.175 hook `plugins/dev-kit/hooks/variable-rm.py` refuses such commands at once.
+- Workaround: write a literal absolute path, or delete in Python (`shutil.rmtree` on a checked path); the hook `plugins/agent-kit/hooks/variable-rm.py` (dev-kit 0.1.175, in agent-kit since 0.1.0) refuses such commands at once.
 - App: background sessions | Claude Code: 2.1.336
 - Seen: 2026-12-04 | live (error text, waitingFor state) | Zhratva, transcript f741c8aa (bg, bypassPermissions, `for b in ...; do rm -rf $J/$b; ...; done` with J a literal job tmp path); ClaudeDevKit, transcript 53b79ca6 (bg, bypassPermissions, rm text inside a quoted `claude -p` prompt)
 - Re-check: owner-only (it holds a session on a prompt); not to be re-run by a background session
@@ -715,7 +715,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A PreToolUse hook's `updatedInput` rewrites a Bash or PowerShell command, and the permission check still runs on the result
 - What happens: A PreToolUse hook's `hookSpecificOutput.updatedInput` (the whole tool_input with the change) is applied to Bash and PowerShell calls: `echo MARKAAA` printed MARKBBB in all four runs (each tool, with `permissionDecision: "allow"` and with none). With no `permissionDecision` the rewritten call still goes through the session's permission check: `mkdir MARKAAA` in a scratch folder under %TEMP% without `--allowedTools` was refused (folder not made); with `permissionDecision: "allow"` the same call ran with no prompt and made MARKBBB. In a folder under ~/.claude both variants were refused as a "sensitive file" edit, so `allow` does not skip that check.
-- Workaround: to fix a command without loosening the owner's permission prompts, return `updatedInput` with no `permissionDecision`. Used by `plugins/dev-kit/hooks/windows-traps.py` (dev-kit 0.1.170).
+- Workaround: to fix a command without loosening the owner's permission prompts, return `updatedInput` with no `permissionDecision`. Used by `plugins/agent-kit/hooks/windows-traps.py` (dev-kit 0.1.170, in agent-kit since 0.1.0).
 - App: hooks, Bash and PowerShell tools | Claude Code: 2.1.335
 - Seen: 2026-12-03 | live test: `claude -p --model haiku --permission-mode default --settings <file>`, a test PreToolUse hook on matcher `Bash|PowerShell` rewriting `MARKAAA` to `MARKBBB` | ClaudeDevKit, python-utf8-auto
 - Re-check: the same probe (`claude -p` on the subscription, starts a session) | owner-only
@@ -840,7 +840,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### Plugin `bin` commands run only in the Bash tool
 - What happens: A plugin's `bin` folder is on the PATH of the Bash tool only. In the PowerShell tool an extensionless bin file (e.g. `dev-kit-app stop --project ...`) is not run: Windows opens the «Pick an app» window instead, and with `2>$null` the agent sees no error. In the home folder the bin files are not on the PATH.
-- Workaround: run the `bin` commands (`dev-kit-sessions`, `dev-kit-app`) in the Bash tool. The dev-kit hook `windows-traps.py` refuses such a PowerShell call (dev-kit 0.1.138).
+- Workaround: run the `bin` commands (`dev-kit-sessions`, `dev-kit-app`) in the Bash tool. The agent-kit hook `windows-traps.py` refuses such a PowerShell call (dev-kit 0.1.138, in agent-kit since 0.1.0).
 - App: Bash tool, PowerShell tool, plugins | Claude Code: unknown
 - Seen: 2026-11-26 | transcript read (two PowerShell calls of `dev-kit-app stop` at 10:58:20Z and 11:11:24Z) and the owner's screenshot of two «Pick an app» windows the same day | Prishch, lead session 7f750d10; earlier: date not stated | check not stated | project-lead skill
 - Re-check: `which dev-kit-sessions` in the Bash tool, and `Get-Command dev-kit-sessions` in the PowerShell tool (a run of a bin file there opens «Pick an app», so do not run it) | safe
@@ -884,12 +884,12 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Workaround: keep scratch files in `$CLAUDE_JOB_DIR/tmp`, written as a `C:/` path.
 - App: Bash tool, Python | Claude Code: unknown
 - Seen: 2026-11-19 | retro | ClaudeDevKit
-- Re-check: write `/tmp/x` in Git Bash and read it with Python (the dev-kit windows-traps hook refuses `/tmp`, so the owner runs it) | owner-only
+- Re-check: write `/tmp/x` in Git Bash and read it with Python (the agent-kit windows-traps hook refuses `/tmp`, so the owner runs it) | owner-only
 - Status: checked
 
 ### The `timeout` utility's expiry may kill every Claude session on Windows
 - What happens: On 2026-12-07 a dev-kit:coder subagent of L: ClaudeDevKit ran in Git Bash `timeout 170 python -I -X utf8 tools/lint.py ...; timeout 170 python -I -X utf8 -m unittest discover tools/tests`. The test run hit the 170 s limit at 12:20:20Z (no unittest output). Within 10 s the Claude Code background service (daemon, pid 16984) died with no log line, and every background session on the PC died with it. Evidence: `~/.claude/daemon.log` line 5192 is its last line, and line 5198 reads "bg adopt: adopted=0 respawned=0 dead=7"; `~/.claude/pc-kit/logs/servers.log` has DOWN lines at 13:20:48-49 local; `~/PCLogs/pc-2026-12-07.csv` shows claude RAM 3.3 GB -> 1.7 GB between 13:20:19 and 13:20:29. No Windows event and no kill command in any transcript. Counter-observation: the same helper later started the same `timeout 170 ... unittest discover` again; the Lead killed only the python child before the limit, and the service survived. Likely cause, not proven: GNU `timeout` from Git Bash on expiry signals its process group, which on Windows may reach the Claude service tree.
-- Workaround: do not run the `timeout` utility in a Bash or PowerShell command; for a foreground call use the tool's own `timeout` parameter, or run a long command in the background, where that parameter does not limit it (see "The Bash tool's `timeout` parameter does not limit a background command"). dev-kit's windows-traps hook refuses it (`docs/features/stop-the-known-windows-shell-traps.md`).
+- Workaround: do not run the `timeout` utility in a Bash or PowerShell command; for a foreground call use the tool's own `timeout` parameter, or run a long command in the background, where that parameter does not limit it (see "The Bash tool's `timeout` parameter does not limit a background command"). agent-kit's windows-traps hook refuses it (`docs/features/stop-the-known-windows-shell-traps.md`).
 - App: Bash tool, Claude Code background service | Claude Code: unknown
 - Seen: 2026-12-07 | daemon.log, servers.log, PC log as above | ClaudeDevKit, L: ClaudeDevKit coder subagent
 - Re-check: not safe on the live PC; only in a throwaway VM or with no other sessions running | owner-only
@@ -900,7 +900,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Workaround: write the file with the Write tool, then run it.
 - App: Bash tool | Claude Code: unknown
 - Seen: 2026-11-19 | error text in retro data; again 2026-11-20 and 2026-11-21 | ClaudeDevKit
-- Re-check: a heredoc of 8000 characters in the Bash tool (the dev-kit windows-traps hook refuses it, so the owner runs it) | owner-only
+- Re-check: a heredoc of 8000 characters in the Bash tool (the agent-kit windows-traps hook refuses it, so the owner runs it) | owner-only
 - Status: checked
 
 ### `| Select-Object -First 1` on a native command leaves a wrong exit code

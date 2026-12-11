@@ -40,6 +40,6 @@ How the hook works: [hooks](../tech/hooks.md).
 - `cat > Desktop/Claude/x.cmd` or `Set-Content` into it: refused, the reason names the Write tool; `rm` of it passes.
 
 ## Built in
-- `plugins/pc-kit/hooks/owner-scripts.py`
+- `plugins/agent-kit/hooks/owner-scripts.py`
 - `plugins/pc-kit/hooks/hooks.json`
 - `tools/tests/test_owner_scripts.py`
