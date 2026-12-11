@@ -58,3 +58,34 @@ context compaction; (b) build `agent-kit` and move the hooks and base rules into
 it; (c) move style and process out of the global rules, leaving the settings; (d) clean dev-kit, the other plugins
 and the projects (other repos through their own leads), with the quotes hook. Global rule edits go through
 `rules-kit:edit-rules`.
+
+### Gaps found by the rules scan (2026-12-11), for the builders
+
+The owner asked for a surface scan of all rules before closing; it found gaps in machinery, not in what was agreed.
+They are settled by the agreed principle (generic goes to agent-kit, the owner's own goes to his settings, project
+process stays in dev-kit) and are part of the build:
+
+- The owner's local caps file now read by dev-kit hooks and `plugins/rules-kit/scripts/user_values.py` moves to
+  agent-kit's own settings path, with a move step, so no hook loses the owner's caps.
+- `plugins/rules-kit/scripts/talk.py` names global sections («Check before you act or agree» and others): point it at
+  agent-kit's rules plus the owner's settings; decide whether it shares the word count with agent-kit's hook.
+- `plugins/rules-kit/templates/global-rules-subscription.md` is rewritten for the new split (agent-kit rules plus the
+  owner's settings file).
+- `dev-kit:rules-checker` and the install check compare the owner's settings with agent-kit's defaults instead of
+  the global rules with dev-kit's base rules; the check moves with the base rules.
+- `plugins/dev-kit/hooks/puzzled-marks.py` hard-codes the global process-mistakes doc: in agent-kit the doc path is a
+  setting or the doc ships neutral with the plugin.
+- Message forms: dev-kit's base «First lines» (bold labels), the project-lead templates and the hooks
+  `lead-reply-form.py`, `message-form.py` keep one source; the form goes to agent-kit, the owner's labels to his
+  settings; Lead-only templates stay in dev-kit.
+- Homes of the remaining global sections: «Stay in the session's project» (with the `other-repo-editor` helper),
+  «Scheduled routine runs», the Fable-launch doc, push modes, the memory rules and «One yes per plan» are generic
+  (agent-kit, or dev-kit where they are project process); the custom compact, the jargon list and the PC notes are
+  the owner's own.
+- Rule-editing process has one owner: `rules-kit:edit-rules`; agent-kit carries only «say where a rule edit goes»,
+  and the dev-kit slot, the project-lead «Small rule edit» and the rules-checker point to it.
+- Stale items join the cleanup: `pult@korov-dev` in the user settings, the leftover `plugins/pult` folder (already
+  queued in PROGRESS), the «P:» prefix code (`lead-reply-form.py`, `pc-kit/rules/hub.md`, `status-page.py`), the
+  `pult` name in the gallery-pilot profile.
+- Project contradictions (KnowledgeBase branch rule vs worktrees, Zhratva «no AI attribution», the
+  Zhratva-design-sandbox copy, glued lines in Pult) are decided with each project's lead, not by this plan.
