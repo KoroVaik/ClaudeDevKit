@@ -673,12 +673,21 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A `SessionStart` hook of a user-scope plugin runs in every session on the machine
-- What happens: A plugin enabled at user scope runs its `SessionStart` hook in every session on the machine. A long-lived resumed session gets the hook's output only at its start (PC Service resumes the same conversation for days).
+- What happens: A plugin enabled at user scope runs its `SessionStart` hook in every session on the machine. A resumed session runs it again at the resume (`claude -p --resume` fired it with source `resume`, 2026-12-11). The owner's report says a long-lived resumed session (PC Service resumes the same conversation for days) gets the hook's output only at its start; the probe does not show which holds in the app.
 - Workaround: the PC Service rules hook decides by the session's folder.
-- App: hooks | Claude Code: unknown
-- Seen: 2026-11-16 | owner's report, not re-seen | ClaudeDevKit, pc-kit
+- App: hooks | Claude Code: 2.1.341 (probe)
+- Seen: 2026-11-16 | owner's report, not re-seen | ClaudeDevKit, pc-kit; 2026-12-11 | live test: headless `claude -p --resume` in a throwaway plugin, the hook fired again | ClaudeDevKit, plans/discuss-rules-plugin.md, «Build log» (a)
 - Re-check: start a throwaway session in another folder and read what the hook printed | owner-only
 - Status: doubtful
+- History: until 2026-12-11 the entry read only "A long-lived resumed session gets the hook's output only at its start", with no check.
+
+### After `/compact` a `SessionStart` hook's `additionalContext` is lost unless the hook prints it again
+- What happens: After `/compact` the `additionalContext` of a `SessionStart` hook is lost from the session, unless the hook prints it again. `SessionStart` fires again with source `compact` after `/compact`, and with source `resume` on `claude -p --resume`.
+- Workaround: print the context on every `SessionStart` source (`compact` and `resume` included), so the session keeps it after a `/compact`.
+- App: hooks, `claude` CLI | Claude Code: 2.1.341
+- Seen: 2026-12-11 | live test: headless `claude -p --plugin-dir` with a throwaway plugin, `/compact` in the prompt, model haiku | ClaudeDevKit, plans/discuss-rules-plugin.md, «Build log» (a)
+- Re-check: `claude -p --plugin-dir <throwaway plugin>` with a `SessionStart` hook printing a marker, then `/compact`, then ask for the marker (starts a session) | owner-only
+- Status: checked (2026-12-11)
 
 ### The status line JSON holds the subscription limits
 - What happens: For subscribers the status line JSON holds `rate_limits.seven_day.used_percentage` and `resets_at` (and `five_hour`). Claude Code runs the status line script on each turn. Without `rate_limits` (API login, old version) nothing is given.
@@ -803,6 +812,13 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-11-16 | measured from transcripts | ClaudeDevKit, `docs/findings/token-weights-and-weekly-limit.md`; 2026-12-10 | 814 of 838 transcripts of the last 13 days repeat a message id | ClaudeDevKit, retro
 - Re-check: count equal message ids in one transcript | safe
 - Status: checked
+### A `SessionStart` hook's `additionalContext` does not reach subagents; a `SubagentStart` hook's does
+- What happens: A `SessionStart` hook's `additionalContext` does not reach a subagent. A `SubagentStart` hook's `additionalContext` does.
+- Workaround: give a subagent its extra context from a `SubagentStart` hook, not from a `SessionStart` one.
+- App: subagents, hooks | Claude Code: 2.1.341
+- Seen: 2026-12-11 | live test: headless `claude -p --plugin-dir` with a throwaway plugin, model haiku | ClaudeDevKit, plans/discuss-rules-plugin.md, «Build log» (a)
+- Re-check: `claude -p --plugin-dir <throwaway plugin>` with a `SessionStart` and a `SubagentStart` hook, each printing a marker, a subagent asked to repeat its context (starts a session and a subagent) | owner-only
+- Status: checked (2026-12-11)
 
 ## Windows shell
 
@@ -815,12 +831,12 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### Git Bash rewrites a prompt that starts with `/` and `C:/` paths
-- What happens: Git Bash rewrites a prompt that starts with `/` and any `C:/...` path in it.
+- What happens: Git Bash rewrites a prompt that starts with `/` and any `C:/...` path in it. A `claude -p "/compact"` argument became the Windows path `C:/Program Files/Git/compact`.
 - Workaround: run `claude ...` from PowerShell, or set `MSYS_NO_PATHCONV=1` in Git Bash (it kept `/clear` a prompt on 2026-11-23).
-- App: Bash tool (Git Bash) | Claude Code: unknown
-- Seen: date not stated | check not stated | project-lead skill
+- App: Bash tool (Git Bash) | Claude Code: 2.1.341
+- Seen: date not stated | check not stated | project-lead skill; 2026-12-11 | live test: `claude -p "/compact"` in Git Bash, mangled without `MSYS_NO_PATHCONV=1` | ClaudeDevKit, plans/discuss-rules-plugin.md, «Build log» (a)
 - Re-check: run `claude -p '/help'` in the Bash tool, with and without `MSYS_NO_PATHCONV=1` | owner-only
-- Status: doubtful
+- Status: checked (2026-12-11)
 
 ### Plugin `bin` commands run only in the Bash tool
 - What happens: A plugin's `bin` folder is on the PATH of the Bash tool only. In the PowerShell tool an extensionless bin file (e.g. `dev-kit-app stop --project ...`) is not run: Windows opens the «Pick an app» window instead, and with `2>$null` the agent sees no error. In the home folder the bin files are not on the PATH.
