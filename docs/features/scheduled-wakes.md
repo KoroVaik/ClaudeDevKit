@@ -23,6 +23,9 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
 - The watcher reads the section of every project of its server list, whether or not that project's Lead is live.
 - At the slot time an idle live session gets the wake text as a message. A busy one gets it as soon as it is idle; the
   slot is not dropped.
+- A session listed without a process (Claude closed it after 8 h idle, or a respawn left it without a pid) is
+  brought back once per slot with `claude respawn`; the wake goes once it is live. Only when no such entry exists or
+  the respawn fails does the line below go.
 - A session that is not running makes one event line for the project's Lead: `schedule: <session> не запущена (<slot>)`.
   The Lead starts the session; the wake goes out as soon as it is up.
 - After a PC that was off, the newest slot that was never woken is due at once. Only the newest: a PC off for three days

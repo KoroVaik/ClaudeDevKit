@@ -21,3 +21,16 @@ Logs: ~/.claude/pc-kit/logs/servers.log. The Watcher was restarted 2026-12-11 ~2
 A schedule slot of the `## schedule` section wakes a live session whose name has Cyrillic letters, also one listed
 without a pid after a respawn; the slot key uses the local date; a test covers both; the 09:00 wake of
 «Scheduled: Вакансії» on 2026-12-12 goes out (check servers.log after 09:00, or prove it with a test slot).
+
+## Result
+
+- Cause (checked): `Get-Agents` read `claude agents --json` in the Watcher's hidden console as IBM437, so «Вакансії»
+  came in mangled and no `-ceq` matched (`no entry`). A hidden PowerShell reproduced it. Fix: UTF-8 around the call.
+- A scheduled session listed without a pid (Claude closed it: 8 h idle retire, or a respawn without a process) is now
+  respawned once per slot (`SCHEDULE-RESPAWN`, `-FAILED`); the wake goes in a later round once it is live.
+- Slot key date: no bug. Before today's 00:02 the newest slot is yesterday's (12-11T00:02), the designed catch-up.
+- Tests: `test_watch_servers_schedule.py` - Cyrillic name in a hidden IBM437 console (fails on the old script),
+  pid-less entry respawned once then woken. pc-kit 0.1.72, critical.
+- Not checked: `claude respawn` on a session that is pid-less yet still running (the 12-11 case per daemon.log).
+
+Spend: ~1% of the weekly limit, estimate; API: 0 USD

@@ -491,6 +491,8 @@ function Write-Log($msg) {
 # The parsed session list, or $null; $script:agentsText keeps the text as read (the wakes pass it to sessions.py).
 function Get-Agents([switch]$All) {
     $script:agentsText = $null
+    # UTF-8, or a name with Cyrillic letters comes in mangled under a hidden console (IBM437) and no -ceq matches it.
+    try { $oldEnc = [Console]::OutputEncoding; [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     try {
         $out = if ($All) { claude agents --json --all } else { claude agents --json }
         $text = $out | Out-String
@@ -500,6 +502,8 @@ function Get-Agents([switch]$All) {
     } catch {
         Write-Log "WARN cannot list background sessions: $_"
         return $null
+    } finally {
+        if ($oldEnc) { try { [Console]::OutputEncoding = $oldEnc } catch { } }
     }
 }
 
@@ -1945,7 +1949,7 @@ function Get-ScheduleSessionId([string]$Name) {
 # check, 0 = not done), Told (the `not running` line was made), Out (lead lines made and not queued yet), Created.
 function Get-ScheduleRecord([string]$Key) {
     if (-not $wakeState.Schedule.ContainsKey($Key)) {
-        $wakeState.Schedule[$Key] = @{ Woke = 0.0; Checked = 0.0; Told = $false; Busy = $false; Out = @(); Created = Get-Now }
+        $wakeState.Schedule[$Key] = @{ Woke = 0.0; Checked = 0.0; Told = $false; Busy = $false; Respawned = $false; Out = @(); Created = Get-Now }
     }
     return $wakeState.Schedule[$Key]
 }
@@ -1954,7 +1958,8 @@ function Get-ScheduleRecord([string]$Key) {
 # `## schedule` section in .claude/dev-kit.md, at most every $ScheduleSec s one `sessions.py --project <Path> schedule due
 # --state <file>` call (the state: this map's records of the project). `wake` line: the named session is live and idle ->
 # Send-Wake with the wake text, record Woke; live but busy -> kept, sent in a later round as soon as it is idle (the slot is
-# never dropped; only the newest slot is ever due); not live -> once per slot the lead line `schedule: <session> не
+# never dropped; only the newest slot is ever due); listed with no pid -> `claude respawn` once per slot, woken once live;
+# not live (or the respawn failed) -> once per slot the lead line `schedule: <session> не
 # запущена (<slot>)`, the wake still goes when the session is up. `check` line: `schedule word` reads the session
 # transcript (no model call); the word missing -> the lead line `schedule missed: <session> <date> - немає слова <word>`.
 # `unwoken` line (never woken by the check delay): once the lead line `schedule missed: <session> <date> - не розбуджено`.
@@ -2004,6 +2009,18 @@ function Invoke-Schedule($Targets) {
                 $rec = Get-ScheduleRecord $key
                 $e = Find-LiveEntry $session
                 if (-not $e) {
+                    # Closed by Claude (no pid: a respawn left it unlisted-alive, or the 8 h idle retire): respawned once per
+                    # slot, the wake goes in a later round once it is live (SCHEDULE-RESPAWN, -FAILED on an error).
+                    $c = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $session -and -not $_.pid -and ($_.id -or $_.sessionId) }) |
+                        Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1
+                    if ($c -and -not $rec.Respawned -and -not $Once -and -not (Test-Path -LiteralPath $hold)) {
+                        $rec.Respawned = $true; $changed = $true
+                        $rid = if ($c.id) { [string]$c.id } else { [string]$c.sessionId }
+                        Write-Log "SCHEDULE-RESPAWN $session ($slot) $rid status=$($c.status)"
+                        $res = Invoke-Bounded $ClaudeExe @('respawn', $rid) $HealWaitSec
+                        if ($res.TimedOut -or $res.Code -ne 0) { Write-Log ("SCHEDULE-RESPAWN-FAILED {0} ({1}) {2}" -f $session, $slot, ($res.Out.Trim() -replace '\s+', ' ')) }
+                        else { continue }
+                    }
                     if (-not $rec.Told) {
                         $rec.Told = $true
                         $rec.Out = @($rec.Out) + @("schedule: $session не запущена ($slot)")
@@ -3126,7 +3143,7 @@ try {
         }
         if ($saved.Schedule) {
             foreach ($q in $saved.Schedule.PSObject.Properties) {
-                $wakeState.Schedule[$q.Name] = @{ Woke = [double]$q.Value.Woke; Checked = [double]$q.Value.Checked; Told = [bool]$q.Value.Told; Busy = [bool]$q.Value.Busy
+                $wakeState.Schedule[$q.Name] = @{ Woke = [double]$q.Value.Woke; Checked = [double]$q.Value.Checked; Told = [bool]$q.Value.Told; Busy = [bool]$q.Value.Busy; Respawned = [bool]$q.Value.Respawned
                     Created = [double]$q.Value.Created; Out = @(@($q.Value.Out) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ }) }
             }
         }

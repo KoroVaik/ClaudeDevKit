@@ -200,5 +200,10 @@
     "kind": "routine",
     "date": "2026-12-11",
     "reason": "hooks moved to agent-kit (the scripts folder hook)"
+  },
+  "0.1.72": {
+    "kind": "critical",
+    "date": "2026-12-12",
+    "reason": "the scheduled wake reaches a session with a Cyrillic name and respawns a scheduled session Claude closed"
   }
 }
