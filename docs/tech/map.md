@@ -32,7 +32,8 @@ is listed below.
 
 ## Processes
 
-- The watcher (`plugins/pc-kit/scripts/watch-servers.ps1`, started at logon) checks the leads every minute,
+- The watcher (`plugins/pc-kit/scripts/watch-servers.ps1`, started at logon and kept alive by the scheduled task
+  "pc-kit watcher guard", `ensure-watcher.ps1`) checks the leads every minute,
   runs `dev-kit-sessions check` for each lead and wakes the leads and PC Service by a cross-session message (a one-shot
   `claude -p`) only on an event, imports new records into the store of records after the messages; it also moves a lead that saved a handoff by a custom compact (a resume with the clear command, or a fresh session as the fallback).
 - The Remote Control server "PC Service", with cwd = the home folder, serves the phone; it passes the owner's requests to

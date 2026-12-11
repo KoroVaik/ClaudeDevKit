@@ -52,3 +52,10 @@ named or a log now captures it; the rule is in the skill.
   5 min by a scheduled task that start-servers.ps1 registers (WATCH-REVIVED log line).
 - To do 4 (Manager falls back to SendMessage): not done; with the restarter and the Lead's per-turn mail read the
   letter's wait is bounded by about 5 minutes. Decision left to the Lead if it still wants it.
+- Live test 2026-12-11 22:01-22:02: the Watcher stopped by hand, ensure-watcher.ps1 brought it back with
+  WATCH-REVIVED twice. The first live run found its own `-WatcherScript` argument as a "watcher" and did nothing; fixed
+  (the script must be the `-File` target, own pid excluded). The guard task itself registers only at the next full
+  start-servers.ps1 run (logon); not registered or run by the task yet.
+- WATCH-EXIT trace (to do 1, part) not done: a try around the main loop would end the Watcher on errors it survives
+  today; the guard's WATCH-REVIVED line marks any silent death instead.
+- Spend: ~3% of the weekly limit, estimate; API: 0 USD.

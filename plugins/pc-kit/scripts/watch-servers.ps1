@@ -338,13 +338,14 @@
 #   of its 1 MB rotation, so a rotation loses no line. No script there, or a test run with no RECORDS_DIR: nothing. A
 #   failure is a WARN once and never breaks the round.
 # - Its own code and its list: it takes a fingerprint (SHA-256) of this script, the scripts it dot-sources
-#   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1, state-lib.ps1) and -ConfigFile (servers.psd1) at start. When the fingerprint differs and was the same in the previous round
+#   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1, state-lib.ps1, proc-lib.ps1) and -ConfigFile (servers.psd1) at start. When the fingerprint differs and was the same in the previous round
 #   (the file is stable, not in the middle of a git merge), the new files are parse-checked (the list
 #   must also load and name a Session in every row): with an
 #   error WATCH-RESTART-SKIPPED <reason> is logged once (it tries again only when the fingerprint changes
 #   again); otherwise WATCH-RESTART <old pc-kit version> -> <new> (pc-kit plugin.json; version+short hash when
 #   the versions are equal) is logged, a fresh copy is started the way start-servers.ps1 starts it (hidden,
-#   the same parameters) and this one exits, but only after the new copy wrote its own "WATCH started" line
+#   the same parameters, detached through WMI: proc-lib.ps1 Start-Detached, so its parent pid is never this
+#   process, which exits and whose pid a later child may get) and this one exits, but only after the new copy wrote its own "WATCH started" line
 #   (waits up to 20 s; WATCH-RESTART is logged then, after that line). A copy that exits or stays silent is
 #   stopped if it still runs and WATCH-RESTART-SKIPPED <reason> is logged: this copy keeps running the old
 #   code and tries again only when the fingerprint changes. Checked at the end of a round, never while a full start-servers.ps1
@@ -359,6 +360,10 @@
 #   only the time of the last SIZE lines is lost (they are logged again at once).
 # start-servers.ps1 starts it at logon in a hidden window. -Once: one check, then exit; -Rounds N:
 # N checks, then exit (both for tests; -Once never restarts anything, touches restart.json or wakes anyone).
+# A scheduled task (start-servers.ps1, "pc-kit watcher guard") runs ensure-watcher.ps1 every 5 minutes: a watcher that
+# is gone is started again (WATCH-REVIVED), one whose state files stopped changing is logged (WARN ... silent since).
+# A run stopped on its time bound (Invoke-Bounded) has its tree stopped by proc-lib.ps1 Stop-ProcessTree: only true
+# descendants (created no earlier than their parent), never this watcher or its ancestors.
 # -RestartExe: the program that starts the new copy (default powershell.exe; for tests).
 # -WakeExe: the program of the one-shot sender (default: claude from PATH); -SessionsPy: the sessions.py it calls
 # (default: <DevKitDir>\scripts\sessions.py); -WakeConfirmSec, -WakeCooldownSec, -WakeDownSec: the waits of the
@@ -404,10 +409,11 @@ $RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.
 . (Join-Path $PSScriptRoot 'records-lib.ps1')  # Write-Record, Test-RecordsOn
 . (Join-Path $PSScriptRoot 'send-lib.ps1')  # Get-CleanLine, New-WakeId, Send-Wake
 . (Join-Path $PSScriptRoot 'state-lib.ps1')  # Get-PcKitStateDir
+. (Join-Path $PSScriptRoot 'proc-lib.ps1')  # Stop-ProcessTree, Start-Detached, Get-WatcherCommandLine
 $scriptParams = @{} + $PSBoundParameters  # what the new copy gets on a WATCH-RESTART
 $CodeFiles = @($PSCommandPath, (Join-Path $PSScriptRoot 'plugin-versions.ps1'), (Join-Path $PSScriptRoot 'resume-lib.ps1'),
     (Join-Path $PSScriptRoot 'records-lib.ps1'), (Join-Path $PSScriptRoot 'send-lib.ps1'),
-    (Join-Path $PSScriptRoot 'state-lib.ps1'))  # this script and what it dot-sources
+    (Join-Path $PSScriptRoot 'state-lib.ps1'), (Join-Path $PSScriptRoot 'proc-lib.ps1'))  # this script and what it dot-sources
 
 if (-not $DaemonLog) { $DaemonLog = Join-Path $env:USERPROFILE '.claude\daemon.log' }
 if (-not $DevKitDir) { $DevKitDir = Join-Path $PSScriptRoot '..\..\dev-kit' }
@@ -646,27 +652,6 @@ function ConvertTo-ArgText([string]$Text) {
     $q = $Text -replace '(\\*)"', '$1$1\"'
     $q = $q -replace '(\\+)$', '$1$1'
     return '"' + $q + '"'
-}
-
-# Stops process $RootId and its child processes, except a long-lived one that a run may start and must keep: a
-# Remote Control server (its window), Claude's background service (`claude daemon run`, which a `claude --bg` starts
-# when none runs) and a background session's host. Their own children are left too.
-function Stop-ProcessTree([int]$RootId) {
-    $all = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
-    $seen = @{}; $kill = @(); $queue = @($RootId)
-    while ($queue.Count) {
-        $next = @()
-        foreach ($id in $queue) {
-            if ($seen[$id]) { continue }
-            $seen[$id] = $true; $kill += $id
-            foreach ($c in @($all | Where-Object { $_.ParentProcessId -eq $id -and $_.ProcessId -ne $id })) {
-                if ([string]$c.CommandLine -match '\sremote-control\s|\sdaemon\s+run\b|--bg-pty-host') { continue }
-                $next += [int]$c.ProcessId
-            }
-        }
-        $queue = $next
-    }
-    foreach ($id in $kill) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
 }
 
 # Runs $File with $ArgList and waits up to $WaitSec s: @{ Out; Code; TimedOut } (Out: stdout and stderr). A run
@@ -2997,7 +2982,7 @@ function Test-CodeParses {
 # still runs, so the caller can go on with the old code and never two watchers run.
 $RestartWaitSec = 20
 function Start-NewWatcher {
-    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"")
+    $argList = @()
     foreach ($k in $scriptParams.Keys) {
         $v = $scriptParams[$k]
         if ($v -is [switch]) { if ($v) { $argList += "-$k" }; continue }
@@ -3005,11 +2990,14 @@ function Start-NewWatcher {
         $argList += $(if ($v -is [string]) { "`"$v`"" } else { "$v" })
     }
     $before = if (Test-Path -LiteralPath $log) { (Get-Item -LiteralPath $log).Length } else { 0 }
-    try { $proc = Start-Process -FilePath $RestartExe -WindowStyle Hidden -ArgumentList $argList -PassThru }
+    # Detached (proc-lib.ps1): the copy's parent pid is never this process, which exits and whose pid may be reused.
+    try { $newId = Start-Detached (Get-WatcherCommandLine $PSCommandPath $argList $RestartExe) }
     catch { return "cannot start the new copy: $($_.Exception.Message)" }
+    $proc = Get-Process -Id $newId -ErrorAction SilentlyContinue  # $null: it already exited
+    if ($proc) { try { $null = $proc.Handle } catch { } }  # Windows PowerShell 5.1 leaves ExitCode empty unless the handle was taken
     $until = (Get-Date).AddSeconds($RestartWaitSec)
     while ($true) {
-        $gone = $proc.HasExited  # read before the log: a copy that wrote its line and exited still counts
+        $gone = (-not $proc) -or $proc.HasExited  # read before the log: a copy that wrote its line and exited still counts
         try {
             $fs = [IO.File]::Open($log, 'Open', 'Read', 'ReadWrite')
             try {
@@ -3025,8 +3013,8 @@ function Start-NewWatcher {
         Start-Sleep -Milliseconds 300
     }
     $reason = "the new copy did not confirm with a WATCH started line"
-    if ($gone) { $reason += " and exited (code $($proc.ExitCode))" }
-    else { $reason += " within $RestartWaitSec s, stopped it"; try { Stop-Process -Id $proc.Id -Force -ErrorAction Stop } catch { $reason += " (cannot stop it: $($_.Exception.Message))" } }
+    if ($gone) { $reason += " and exited (code $(if ($proc) { $proc.ExitCode } else { 'unknown' }))" }
+    else { $reason += " within $RestartWaitSec s, stopped it"; try { Stop-Process -Id $newId -Force -ErrorAction Stop } catch { $reason += " (cannot stop it: $($_.Exception.Message))" } }
     return $reason
 }
 
