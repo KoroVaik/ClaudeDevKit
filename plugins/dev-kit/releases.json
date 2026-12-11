@@ -1,4 +1,5 @@
 {
+  "0.1.230": {"kind": "routine", "date": "2026-12-11", "reason": "Archive finds the Remote Control id of a retired and removed session; a skipped archive is told"},
   "0.1.224": {"kind": "routine", "date": "2026-12-11", "reason": "Owner request is the yes; no unchecked «later» promise; retire replaced Managers; evidence copied into the repo"},
   "0.1.219": {"kind": "routine", "date": "2026-12-10", "reason": "Self-push hook replaces the CronCreate timer, a puzzled-marks reminder hook, release numbers at merge"},
   "0.1.103": {

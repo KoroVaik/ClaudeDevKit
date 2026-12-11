@@ -1249,7 +1249,7 @@ Windows «Pick an app» window; `plugins/dev-kit/claude-facts.md`, "Plugin `bin`
 `dev-kit-sessions end --id <id> --outcome accepted` (the short id works; the outcome only for a Manager's task: it is the
 store's record of how the task ended),
 `dev-kit-app stop --project <that Manager's worktree>` (releases the app lock if the Manager left the app running),
-`claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then `dev-kit-sessions archive --id <short id>` (archives the session's Remote Control session, which `end` stored, so its line leaves the owner's phone list: `claude rm` does that only for a job Claude had not already retired; an `ARCHIVE-FAILED` is said to the owner in one line, `ARCHIVE-SKIP` is not), then removes each `link` row's junction without following
+`claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then `dev-kit-sessions archive --id <short id>` (archives the session's Remote Control session, whose id `add`, `check` or `end` stored, so its line leaves the owner's phone list: `claude rm` does that only for a job Claude had not already retired; an `ARCHIVE-FAILED` or `ARCHIVE-SKIP` (no id found, so the line may stay) is said to the owner in one line), then removes each `link` row's junction without following
 it (`cmd /c rmdir "<worktree>\<path>"`, PowerShell tool, no `/s`; never `Remove-Item`, `rm -r` or
 `--force` while a junction is there: `plugins/dev-kit/claude-facts.md`, "Removing a folder with a junction may
 delete the target's data"), then, from the main
@@ -1262,7 +1262,7 @@ asks the owner. A Manager that ended without a merge gets `dev-kit-sessions end 
 then `claude stop <id>` (in this order, so no `gone` event reports it), and its worktree and branch stay.
 A Manager replaced by a fresh one (after a crash or a refresh) is retired without asking: once the new
 one runs (for a refresh, after its «picked up»), `dev-kit-sessions archive --id <old short id>` then `claude rm <old short id>`
-(archive first: it reads the Remote Control id from the job that `claude rm` deletes), with the failure handling above;
+(archive first, as in the close step), with the failure handling above;
 the shared worktree stays. A cancelled Manager whose worktree stays for a later resume is not retired.
 Why of the retire step: owner, 2026-12-11 (L: Zhratva): a crashed Manager stayed in the phone list next to its fresh
 copy: «Чому ти її раніше не прибрав зі списку? Це проблема явна.»

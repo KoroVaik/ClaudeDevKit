@@ -33,3 +33,18 @@ archive visible to the Lead. Trace gap 2. Tests. Do not touch other repos.
 ## Success criterion
 
 A test of the retire-then-`rm` case and of a closed «Discuss:» shows the Remote Control session archived.
+
+## Result (Manager, 2026-12-11)
+
+- Gap 1 fixed in `sessions.py`: `add` (and `add --predecessor` for the replaced record), `check` (`fill_bridges`, each
+  active record without one) and `end` store `bridge`; the source is the job state, else the newest
+  `remote_session_change` url in the transcript, which outlives `claude rm`. `archive` uses the same chain and exits 4
+  on `ARCHIVE-SKIP`; the Lead's close step now tells the owner of a skip like a failure.
+- Gap 2 traced: e4c20c1f «Discuss: Технічна співбесіда Google» is not closed. Its record is `active`, job state `done`
+  only means its turn ended; its last replies are «Без змін.» while it waits on the owner. Every ended Job session of
+  12-10/12-11 read via GET is `archived`, incl. its predecessor f0d06738 and 46395c2c (no stored bridge; its id was in
+  the transcript). So no skipped step to fix; the new transcript fallback covers records like 46395c2c.
+- Tests: `tools/tests/test_sessions_archive.py` (retire-then-rm, closed «Discuss:» from transcript, check fill and
+  predecessor).
+
+Spend: ~2% of the weekly limit, estimate; API: 0 USD
