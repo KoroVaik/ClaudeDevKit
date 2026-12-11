@@ -66,5 +66,58 @@ class HubRulesTests(unittest.TestCase):
             self.assertEqual("", self.run_hook(data), data)
 
 
+class ServiceSessionTests(HubRulesTests):
+    """PC Service is a spawn server in the home folder: only its own session gets the rules, not a «+» session."""
+
+    SERVER = "claude.exe remote-control --name 'PC Service' --permission-mode bypassPermissions --spawn same-dir --capacity 4"
+
+    def session(self, pid, cse, at):
+        return {"pid": pid, "ppid": 10, "created": at,
+                "cmd": f"claude.exe --print --sdk-url https://x/v1/code/sessions/{cse} --session-id {cse} --input-format stream-json"}
+
+    def run_in(self, own_pid, rows, server=None):
+        rows = [{"pid": 10, "ppid": 1, "created": "2026-12-11T00:00", "cmd": server or self.SERVER}, *rows,
+                {"pid": os.getpid(), "ppid": own_pid, "created": "2026-12-11T01:00", "cmd": "python -m unittest"}]
+        f = self.home.parent / "procs.json"
+        f.write_text(json.dumps(rows), encoding="utf-8")
+        self.env["PC_KIT_TEST_PROCS"] = str(f)
+        return self.run_hook({"cwd": str(self.home)})
+
+    def kept(self):
+        return json.loads((self.home / ".claude" / "pc-kit" / "service-session.json").read_text(encoding="utf-8"))["session"]
+
+    def two(self):
+        return [self.session(11, "cse_own", "2026-12-11T00:01"), self.session(12, "cse_plus", "2026-12-11T00:05")]
+
+    def test_fresh_server_own_session_gets_rules_and_is_kept(self):  # Flow
+        self.assertIn("SessionStart", self.run_in(11, self.two()))
+        self.assertEqual("cse_own", self.kept())
+        log = (self.home / ".claude" / "pc-kit" / "logs" / "servers.log").read_text(encoding="utf-8")
+        self.assertIn("SERVICE-SESSION PC Service cse_own", log)
+
+    def test_plus_session_gets_nothing(self):  # Rule
+        self.assertEqual("", self.run_in(12, self.two()))
+
+    def test_kept_session_wins_after_restart_even_if_younger(self):  # Edge
+        self.run_in(11, self.two())
+        # After a restart the sessions come back in any order; the kept id stays PC Service.
+        back = [self.session(13, "cse_plus", "2026-12-11T02:00"), self.session(14, "cse_own", "2026-12-11T02:01")]
+        self.assertEqual("", self.run_in(13, back))
+        self.assertIn("SessionStart", self.run_in(14, back))
+        self.assertEqual("cse_own", self.kept())
+
+    def test_gone_kept_session_hands_over_to_the_fresh_one(self):  # Edge
+        self.run_in(11, self.two())
+        fresh = [self.session(15, "cse_new", "2026-12-12T09:00")]
+        self.assertIn("SessionStart", self.run_in(15, fresh))
+        self.assertEqual("cse_new", self.kept())
+
+    def test_session_of_another_server_or_plain_home_session_keeps_rules(self):  # Rule
+        other = "claude.exe remote-control --name 'RC Test' --spawn same-dir"
+        self.assertIn("SessionStart", self.run_in(12, self.two(), server=other))
+        plain = [{"pid": 30, "ppid": 1, "created": "2026-12-11T00:00", "cmd": "claude.exe"}]
+        self.assertIn("SessionStart", self.run_in(30, plain))
+
+
 if __name__ == "__main__":
     unittest.main()

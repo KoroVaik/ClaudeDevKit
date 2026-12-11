@@ -37,8 +37,11 @@ What: after the whole-conversation review of the owner's talks (plans/retro-talk
 Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «треба буде оформити розгляд проблем при спілкуванні між сесіями, при спілкуванні сесій з помічниками, тобто для всіх видів спілкування. Звісно, що найпріоритетніше це те, як сесії спілкуються зі мною. І також треба, як сесія лід ... створює інші сесії, де це надлишкове ... Поки що це додаємо в беклог». Today the sends batch of `rules-kit messages` already marks needless messages between sessions one by one.
 Cheapest test: one past Lead day scored by the agreed criteria; a redundant session start is found.
 Verdict (2026-12-09): keep as an idea - the owner said «Поки що це додаємо в беклог». Owner: yes (2026-12-09, via the Lead).
-## Lead does agent-doable owner hand steps itself
+## A project's own session kind picks its push level
 
-What: in `plugins/dev-kit/skills/project-lead/SKILL.md`, section «Owner queue and critical items», the sentence starting «A Manager's ask for hand data work by the owner (labelling, spot-checking rows, a data dispute)» becomes: «A Manager's ask, or a plan or doc step, for hand work by the owner that an agent can do (labelling, spot-checking rows, a data dispute, pressing a button or calling an endpoint in a local or test copy)», keeping the rest of the sentence.
-Why: owner, 2026-12-11, L: Zhratva: the Lead queued «press «Підготувати БД» in «Симулятор» of your local Zhratva copy» (a step a Manager wrote into a plan and feature doc) as an owner hand step; it was one admin API call the Lead could do. Owner: «Нащо мені шось робить, якщо це тестовий енв і ти сам можеш все натиснуть». The Manager skill («Less of the owner's involvement») already says to look for an agent way first; the Lead's queue filter only sends back hand data work, not app actions. The owner said «так» to recording this rule.
-Cheapest test: give a Lead a queued «press a button in the local copy» item and check that it does the step itself instead of asking.
+What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a
+work session the Lead pushes for); dev-kit runs the pushes the same way.
+Why: today only the «Discuss:»/«Interaction:» title prefix picks the self-push; a project with its own session kind
+could not set its pushes. From «Discuss: Коли слати пуші», [plans/discuss-when-push.md](plans/discuss-when-push.md).
+Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
+Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»

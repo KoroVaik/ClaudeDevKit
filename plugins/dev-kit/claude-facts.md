@@ -191,11 +191,19 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### `claude remote-control --continue` cannot be combined with `--spawn`
 - What happens: `claude remote-control --continue` cannot take `--spawn` (same-dir is the default).
-- Workaround: try `--continue` first; if it fails within 20 s, log CONTINUE-FAILED and start fresh with `--spawn same-dir`.
+- Workaround: `--continue` is not needed for a spawn server to keep its sessions: a plain re-run of the same `--spawn` command brings them back (see "A `claude remote-control --spawn` server brings back its sessions when started again"). The old line "try `--continue` first; if it fails within 20 s, log CONTINUE-FAILED and start fresh with `--spawn same-dir`" no longer implies that a fresh `--spawn` start loses the session.
 - App: Remote Control | Claude Code: unknown
-- Seen: date not stated | check not stated; "not yet checked on a real restart" | pc-kit hub rules
+- Seen: date not stated | check not stated; "not yet checked on a real restart" | pc-kit hub rules; 2026-12-11 | the `--spawn` restart test in the entry linked above (the `--continue` combination itself was not re-run) | ClaudeDevKit, discuss-phone-sessions
 - Re-check: restart a Remote Control server of a throwaway folder with `--continue` | owner-only
 - Status: doubtful
+
+### A `claude remote-control --spawn` server brings back its sessions when started again
+- What happens: A server started with `claude remote-control --name 'RC Test' --spawn same-dir --capacity 4`, stopped gracefully with Ctrl-C (pc-kit `stop-servers.ps1 -TargetPid`) and started again with the exact same command in the same folder, brought back its earlier session: same claude.ai session id (session_0118yroFEwZeV22ZuBC1gqNd), same local sessionId (5097a27e-...), output "Capacity: 1/4". Docs (https://code.claude.com/docs/en/remote-control): a plain re-run "brings back every session the server was serving"; it works about four hours after the stop (the same window as `--continue`); not when the server was started with `--no-create-session-in-dir` (its sessions are archived on stop). A spawn server also pre-creates one session in its folder by default (the phone picker shows "1 сесія"). `claude remote-control` in a folder never trusted fails with "Workspace not trusted". Not checked: a reboot (only a stop and start), a session with real messages, more than one session.
+- Workaround: none needed; start the server again with the same command (no `--continue`, see "`claude remote-control --continue` cannot be combined with `--spawn`").
+- App: Remote Control | Claude Code: current on 2026-12-11 (version number not recorded)
+- Seen: 2026-12-11 | live test on this PC, ids and the "Capacity: 1/4" output read; docs re-read | ClaudeDevKit, discuss-phone-sessions
+- Re-check: start a throwaway `claude remote-control --spawn same-dir --capacity 4` server in a trusted folder, stop it with Ctrl-C, start it again with the same command, compare the session ids (starts a server and a session) | owner-only
+- Status: checked
 
 ### The Remote Control server's own session has a system name
 - What happens: The session of a Remote Control server (cwd = the home folder) has a system name like "<user>-e9" in `claude agents --json` (kind `interactive`). The app shows the name the server sets ("PC Service"). `SendMessage` to the name the server sets does not resolve; to the system name it does.
@@ -207,12 +215,13 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - History: until 2026-11-23 the entry named only the list; `SendMessage` to the system name was not recorded (status doubtful, date not stated).
 
 ### Stopping a Remote Control server: Ctrl-C is graceful, a kill can lock the folder
-- What happens: Ctrl-C typed in the console of a `claude remote-control` server is graceful: the server shuts its sessions down and keeps them for the next start. Killing the process can lock the project folder for minutes.
+- What happens: Ctrl-C typed in the console of a `claude remote-control` server is graceful: the server shuts its sessions down and keeps them for the next start. Killing the process can lock the project folder for minutes. Confirmed 2026-12-11: after Ctrl-C by `stop-servers.ps1 -TargetPid` the same command brought back the same session (see "A `claude remote-control --spawn` server brings back its sessions when started again").
 - Workaround: send Ctrl-C into the server's console (`plugins/pc-kit/scripts/stop-servers.ps1` injects it).
 - App: Remote Control | Claude Code: unknown
-- Seen: date not stated | check not stated | pc-kit scripts
+- Seen: date not stated | check not stated | pc-kit scripts; 2026-12-11 | live test, graceful stop and restart (the kill-locks-the-folder part not re-tested) | ClaudeDevKit, discuss-phone-sessions
 - Re-check: stop a throwaway server with Ctrl-C, then restart it | owner-only
-- Status: doubtful
+- Status: checked (2026-12-11)
+- History: until 2026-12-11 status doubtful (check not stated).
 
 ### The «Remote control enabled» push comes with the `--remote-control` flag, not with Remote Control itself
 - What happens: A new session started with `--remote-control "<name>"` gives the phone push «Remote control enabled». A new `claude --bg` session started with no `--remote-control` and no `--settings` gets Remote Control from the owner's `remoteControlAtStartup: true` (its job `state.json` has a `bridgeSessionId`), shows in the app, and gives NO push (seen twice, «Тест 3 пушу» and «Тест 5 пушу»; the flag sessions «Тест 4 пушу» and «Тест 6 пушу» pushed, the last started 3 s after «Тест 5»). So the push is tied to the flag, not to the link. `claude --bg --resume <id>` of the same session gives no push, with or without a stored `--remote-control`. `CLAUDE_CLIENT_PRESENCE_FILE` in the environment of `claude --bg` did not stop the push of a flag session.
@@ -308,7 +317,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### "Workspace not trusted" blocks a background session in a new folder
-- What happens: A background session in a folder never opened with `claude` stops with "Workspace not trusted".
+- What happens: A background session in a folder never opened with `claude` stops with "Workspace not trusted". `claude remote-control` in such a folder fails with the same text (seen 2026-12-11, ClaudeDevKit, discuss-phone-sessions).
 - Workaround: the owner runs `claude` once in that folder and accepts the prompt.
 - App: background sessions | Claude Code: unknown
 - Seen: date not stated | error text | project-lead skill; 2026-12-04 | refusal of a test folder under `~/.claude/jobs` as a session folder | ClaudeDevKit, plan mailbox

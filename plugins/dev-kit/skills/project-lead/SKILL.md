@@ -337,7 +337,7 @@ answer (Zhratva, 2026-11-16).
 A stuck or crashed Manager: its line is `- стоїть, сесія впала - «<name>»` (crashed) or `- чекає на тебе - «<name>»
 (<cause>)` (it cannot go on without the owner), and the Lead adds its own question with a recommendation: restart, set
 aside, or hand to another Manager. A step the owner must do by hand is a question too: «Зробиш <what,
-where>?» (hand data work aside, see "Owner queue and critical items"), when it is short; a long or hard one goes to
+where>?» (hand work an agent can do aside, see "Owner queue and critical items"), when it is short; a long or hard one goes to
 an «Interaction:» session instead (the short/long test: "Start an «Interaction:» session"). The owner's «так» answers it: the item leaves the queue and
 the window at once; the Lead tracks the pending step in PROGRESS.md "In flight" (with its time, if any) and,
 for a timed step, sets a one-shot CronCreate reminder at that time (for a long step it opens the «Interaction:» session
@@ -443,10 +443,12 @@ decides alone»). An item enters the queue only when:
 - Paid API spend (the paid-api slot's command) would pass 1 USD in total per task, or a paid run finds under 10 USD of API
   credit left (`dev-kit:manager`, "Claude API calls"); smaller spend and subscription use are never asked. The Manager's spend line and its ask to the Lead are in the first prompt of "Start a Manager".
 
-A Manager's ask for hand data work by the owner (labelling, spot-checking rows, a data dispute) never enters
+A Manager's ask, or a plan or doc step, for hand work by the owner that an agent can do (labelling, spot-checking
+rows, a data dispute, pressing a button or calling an endpoint in a local or test copy) never enters
 the queue: the Lead sends it back to the Manager to do with agents (`dev-kit:manager`, "Less of the owner's involvement
-over time") and decides a dispute the agents leave open itself, inside the approved criteria; a product
-choice still enters the queue.
+over time"), or does it itself when no Manager owns it, and decides a dispute the agents leave open itself, inside the
+approved criteria; a product choice and any step on prod still enter the queue. Why: owner, 2026-12-11 (L: Zhratva):
+«Нащо мені шось робить, якщо це тестовий енв і ти сам можеш все натиснуть».
 
 One more item always enters the queue: «Взяти «<name>» під керування?» for each session the owner
 started that the Lead has not offered yet (see "Take over a session the owner started"). It is a normal
@@ -1249,7 +1251,7 @@ Windows «Pick an app» window; `plugins/dev-kit/claude-facts.md`, "Plugin `bin`
 `dev-kit-sessions end --id <id> --outcome accepted` (the short id works; the outcome only for a Manager's task: it is the
 store's record of how the task ended),
 `dev-kit-app stop --project <that Manager's worktree>` (releases the app lock if the Manager left the app running),
-`claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then `dev-kit-sessions archive --id <short id>` (archives the session's Remote Control session, which `end` stored, so its line leaves the owner's phone list: `claude rm` does that only for a job Claude had not already retired; an `ARCHIVE-FAILED` is said to the owner in one line, `ARCHIVE-SKIP` is not), then removes each `link` row's junction without following
+`claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then `dev-kit-sessions archive --id <short id>` (archives the session's Remote Control session, whose id `add`, `check` or `end` stored, so its line leaves the owner's phone list: `claude rm` does that only for a job Claude had not already retired; an `ARCHIVE-FAILED` or `ARCHIVE-SKIP` (no id found, so the line may stay) is said to the owner in one line), then removes each `link` row's junction without following
 it (`cmd /c rmdir "<worktree>\<path>"`, PowerShell tool, no `/s`; never `Remove-Item`, `rm -r` or
 `--force` while a junction is there: `plugins/dev-kit/claude-facts.md`, "Removing a folder with a junction may
 delete the target's data"), then, from the main
@@ -1262,7 +1264,7 @@ asks the owner. A Manager that ended without a merge gets `dev-kit-sessions end 
 then `claude stop <id>` (in this order, so no `gone` event reports it), and its worktree and branch stay.
 A Manager replaced by a fresh one (after a crash or a refresh) is retired without asking: once the new
 one runs (for a refresh, after its «picked up»), `dev-kit-sessions archive --id <old short id>` then `claude rm <old short id>`
-(archive first: it reads the Remote Control id from the job that `claude rm` deletes), with the failure handling above;
+(archive first, as in the close step), with the failure handling above;
 the shared worktree stays. A cancelled Manager whose worktree stays for a later resume is not retired.
 Why of the retire step: owner, 2026-12-11 (L: Zhratva): a crashed Manager stayed in the phone list next to its fresh
 copy: «Чому ти її раніше не прибрав зі списку? Це проблема явна.»

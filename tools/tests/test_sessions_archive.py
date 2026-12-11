@@ -1,4 +1,4 @@
-"""dev-kit-sessions `end` stores the job's Remote Control id; `archive` archives that session (fake API server)."""
+"""dev-kit-sessions `add`, `check` and `end` store the session's Remote Control id; `archive` archives that session (fake API server)."""
 import io
 import json
 import os
@@ -113,7 +113,7 @@ class ArchiveTest(unittest.TestCase):
         self.add_and_end(sid)
         self.assertNotIn("bridge", self.record(sid))
         code, out = self.run_main("archive", "--id", sid)
-        self.assertEqual(0, code)
+        self.assertEqual(4, code)
         self.assertIn("ARCHIVE-SKIP", out)
         sid2 = "eeee5555-0000-0000-0000-000000000000"
         self.job("eeee5555", sid2, "cse_unknown")  # the fake server answers 404
@@ -121,6 +121,49 @@ class ArchiveTest(unittest.TestCase):
         code, out = self.run_main("archive", "--id", sid2)
         self.assertEqual(1, code)
         self.assertIn("ARCHIVE-FAILED", out)
+
+    def transcript(self, session_id, bridge):
+        folder = self.project.parent / "projects" / "C--work"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"{session_id}.jsonl").write_text(json.dumps({"type": "attachment", "attachment": {
+            "type": "remote_session_change", "url": f"https://claude.ai/code/{bridge}"}}) + "\n")
+
+    def test_retired_job_removed_before_end_still_archives(self):
+        """The daemon retires the job, the Lead runs `claude rm` before `end`: the id stored at `add` archives it."""
+        sid = "ffff6666-0000-0000-0000-000000000000"
+        self.job("ffff6666", sid, "cse_retired")
+        FakeApi.status["cse_retired"] = "active"
+        self.run_main("add", "--id", sid, "--name", "Scheduled: x", "--worktree", "wt", "--task", "t.md")
+        self.assertEqual("cse_retired", self.record(sid)["bridge"])
+        shutil.rmtree(self.jobs)
+        self.run_main("end", "--id", sid)
+        code, out = self.run_main("archive", "--id", sid)
+        self.assertEqual((0, "archived"), (code, FakeApi.status["cse_retired"]), out)
+
+    def test_closed_discuss_without_job_archives_from_transcript(self):
+        """A «Discuss:» registered before its job had a Remote Control id, its job gone at the end: the transcript has it."""
+        sid = "abab7777-0000-0000-0000-000000000000"
+        self.run_main("add", "--id", sid, "--name", "Discuss: x", "--worktree", "wt", "--task", "t.md")
+        self.assertNotIn("bridge", self.record(sid))
+        self.transcript(sid, "session_discuss")
+        FakeApi.status["session_discuss"] = "active"
+        self.run_main("end", "--id", sid)
+        self.assertEqual("session_discuss", self.record(sid)["bridge"])
+        code, out = self.run_main("archive", "--id", sid)
+        self.assertEqual((0, "archived"), (code, FakeApi.status["session_discuss"]), out)
+        self.assertIn(("POST", "/v1/code/sessions/session_discuss/archive", "Bearer tok"), FakeApi.calls)
+
+    def test_check_fills_a_missing_bridge_and_predecessor_keeps_its_own(self):
+        old, new = "acac8888-0000-0000-0000-000000000000", "adad9999-0000-0000-0000-000000000000"
+        self.run_main("add", "--id", old, "--name", "Discuss: y", "--worktree", "wt", "--task", "t.md")
+        self.job("acac8888", old, "cse_first")
+        with mock.patch.object(sessions, "agents_list", return_value=[]):
+            self.run_main("check")
+        self.assertEqual("cse_first", self.record(old)["bridge"])
+        shutil.rmtree(self.jobs)
+        self.run_main("add", "--id", new, "--name", "Discuss: y", "--worktree", "wt", "--task", "t.md",
+                      "--predecessor", old)
+        self.assertEqual(("replaced", "cse_first"), (self.record(old)["status"], self.record(old)["bridge"]))
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ Control connect"). So for each name given: the newest job in ~/.claude/jobs whos
 that has a "bridgeSessionId" gets its title read (GET /v1/code/sessions/<id>) and, when it differs, set to the name
 (PUT with {"title": ...}), the same call Claude Code makes when it retitles a session.
 `--bridge <id> <name>` (any number of pairs, mixed with names) gives the Remote Control session itself, for a session
-that has no job: the PC Service server's own session (start-servers.ps1, Sync-ServerTitle; resume-lib.ps1, Get-ServerBridgeId). Its `--continue` keeps the
+that has no job: the PC Service server's own session (start-servers.ps1, Sync-ServerTitle; resume-lib.ps1, Get-ServerBridgeId). A restart brings back the
 session made at the server's first start, with that start's title (the server was once named Pult), and `--name`
 does not change it. In the output its <job> is the bridge id. Auth: the owner's Claude login
 (~/.claude/.credentials.json, claudeAiOauth.accessToken). Nothing is written locally.
