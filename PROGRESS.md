@@ -32,6 +32,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## Open questions
 
 - 2026-12-11 · «Lead»: Зробиш перевірку на телефоні? (у сесії «RosPC korov» натисни «+» - має відкритись нова сесія на ПК) Рекомендую: так - на ПК все працює, лишився лише вигляд на телефоні. Context: M: Один вхід ПК на телефоні closed, branch merged.
+- 2026-12-11 · «Lead»: Запустити «M: Плагін agent-kit» після того, як закінчиться «M: Коли слати пуші»? (обидві правлять ті самі файли правил) Рекомендую: так - паралельно вони б заважали одна одній. Context: Discuss closed and merged; task file plans/discuss-rules-plugin.md «Owner's approval», feature docs/features/global-rules-plugin.md; effort low.
 - 2026-12-11 · «Ретро»: Показати звіт ретро? 12.2% ліміту, 2 цікаві випадки Рекомендую: так - два випадки варто глянути. Context: report file C:/Users/korov/.claude/jobs/e173b177/tmp/retro-report.md; on «так» SendUserFile.
 
 
