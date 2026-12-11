@@ -22,6 +22,7 @@
 - Open 2026-12-07, from «Discuss: Тести з тобою поза чатом Lead»: a process-mistake idea for a small rule edit (reviewer, then the owner's yes): «Обговорення не вирішуватиме саме питання, що міняють правила чи твою роботу, а питатиме тебе» (cause: project-lead SKILL.md, Short plan, «settles itself what the owner's words already answer» has no limit).
 - Open 2026-12-05: a phone push came when the Lead started «M: Слова питань у перевірці розмов» (opus/medium, fresh worktree, no `--remote-control`); test sessions 7-10 (haiku, main or fresh worktree) gave none; cause unknown, no screenshot. Owner 2026-12-05: «Не проси. Якщо проблема повториться я дам знать» - do not ask; wait for his report.
 
+- Agreed 2026-12-11: a new user-scope plugin `agent-kit` takes the talk style and common process rules with their hooks (from dev-kit and pc-kit); the global rules become the owner's settings; cleanup of repeats and dated quotes. Next: a Manager builds it from [plans/discuss-rules-plugin.md](plans/discuss-rules-plugin.md), «Owner's approval», first checking that a line given at session start reaches helpers and survives compaction.
 - Done 2026-12-08: rules organisation built (dev-kit 0.1.206): global rules name no plugin, base rules and message templates in dev-kit, add-on slots, install check; leftovers in BACKLOG.md.
 
 Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
