@@ -13,3 +13,9 @@ Success: each approved entry is applied through `rules-kit:edit-rules`, plugin v
 
 ## Status
 - started 2026-12-11
+- entry 4: investigator found likely cause designer.md:76 ("sizes ... left open are not compared"); A/B rerun with and without a relative-spacing line running
+- read-set sweep for entries 1,2,3,5 running (rule-reviewer)
+- Spend: ~1% of the weekly limit, estimate; API: 0 USD
+- entry 4 A/B (sonnet, image only, no spec): without the line the gap was noted as a minor item among many; with the line it led the report with measured ratios and the scale mismatch, and blocked "matched". Original miss likely came from a brief with spec/known differences plus designer.md:76. Proposed: replace the last sentence of designer.md:76 with the relative spacing/scale line.
+- entries 1,2,3,5 applied (global CLAUDE.md, messages.md, project-lead, documentation, manager, maintain-project-docs, design-screen); reviewer findings fixed; lint and tests pass; dev-kit 0.1.224, web-kit 0.4.17
+- entry 4: ПИТАННЯ sent to the Lead, waiting
