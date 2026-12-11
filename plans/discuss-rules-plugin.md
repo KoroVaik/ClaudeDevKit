@@ -89,3 +89,19 @@ process stays in dev-kit) and are part of the build:
   `pult` name in the gallery-pilot profile.
 - Project contradictions (KnowledgeBase branch rule vs worktrees, Zhratva «no AI attribution», the
   Zhratva-design-sandbox copy, glued lines in Pult) are decided with each project's lead, not by this plan.
+
+## Build log
+
+Spend: ~1% of the weekly limit, estimate; API: 0 USD.
+
+### (a) Session-start line: helpers and compaction (checked 2026-12-11, Claude Code 2.1.341)
+
+Probe: a throwaway plugin (`--plugin-dir`, headless `claude -p`, haiku) whose `SessionStart` hook returns
+`additionalContext`; then `/compact` on the resumed session and a question.
+
+- A helper (subagent) does NOT see the `SessionStart` line (answered NONE).
+- A `SubagentStart` hook's `additionalContext` DOES reach the helper.
+- After `/compact` the line is gone unless the hook prints it again: `SessionStart` fires with source `compact`
+  (also `resume`), and a hook that prints on every source keeps it; one that prints only on `startup` loses it.
+- Consequence for agent-kit: its one resolved line is printed on every `SessionStart` source and again on
+  `SubagentStart`.
