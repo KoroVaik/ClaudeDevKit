@@ -31,7 +31,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-11 · Lead starts «M: Плагін agent-kit» (plans/discuss-rules-plugin.md «Owner's approval», effort low) right after «M: Коли слати пуші» is merged; owner said «так».
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.
 
 ## Open questions
