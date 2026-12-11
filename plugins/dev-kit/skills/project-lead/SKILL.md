@@ -337,7 +337,7 @@ answer (Zhratva, 2026-11-16).
 A stuck or crashed Manager: its line is `- стоїть, сесія впала - «<name>»` (crashed) or `- чекає на тебе - «<name>»
 (<cause>)` (it cannot go on without the owner), and the Lead adds its own question with a recommendation: restart, set
 aside, or hand to another Manager. A step the owner must do by hand is a question too: «Зробиш <what,
-where>?» (hand data work aside, see "Owner queue and critical items"), when it is short; a long or hard one goes to
+where>?» (hand work an agent can do aside, see "Owner queue and critical items"), when it is short; a long or hard one goes to
 an «Interaction:» session instead (the short/long test: "Start an «Interaction:» session"). The owner's «так» answers it: the item leaves the queue and
 the window at once; the Lead tracks the pending step in PROGRESS.md "In flight" (with its time, if any) and,
 for a timed step, sets a one-shot CronCreate reminder at that time (for a long step it opens the «Interaction:» session
@@ -443,10 +443,12 @@ decides alone»). An item enters the queue only when:
 - Paid API spend (the paid-api slot's command) would pass 1 USD in total per task, or a paid run finds under 10 USD of API
   credit left (`dev-kit:manager`, "Claude API calls"); smaller spend and subscription use are never asked. The Manager's spend line and its ask to the Lead are in the first prompt of "Start a Manager".
 
-A Manager's ask for hand data work by the owner (labelling, spot-checking rows, a data dispute) never enters
+A Manager's ask, or a plan or doc step, for hand work by the owner that an agent can do (labelling, spot-checking
+rows, a data dispute, pressing a button or calling an endpoint in a local or test copy) never enters
 the queue: the Lead sends it back to the Manager to do with agents (`dev-kit:manager`, "Less of the owner's involvement
-over time") and decides a dispute the agents leave open itself, inside the approved criteria; a product
-choice still enters the queue.
+over time"), or does it itself when no Manager owns it, and decides a dispute the agents leave open itself, inside the
+approved criteria; a product choice and any step on prod still enter the queue. Why: owner, 2026-12-11 (L: Zhratva):
+«Нащо мені шось робить, якщо це тестовий енв і ти сам можеш все натиснуть».
 
 One more item always enters the queue: «Взяти «<name>» під керування?» for each session the owner
 started that the Lead has not offered yet (see "Take over a session the owner started"). It is a normal
