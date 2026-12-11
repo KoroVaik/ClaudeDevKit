@@ -119,6 +119,11 @@ Probe: a throwaway plugin (`--plugin-dir`, headless `claude -p`, haiku) whose `S
 - Open: a dev-kit user without `L:` in `skip_title_prefixes` gets lead hints from both hooks; the first-run setup
   should add dev-kit's prefixes, or dev-kit's install check should say so. Sessions started before the release lose
   the non-lead caps check until restart.
-- Left for (b): base-rules.md generic prose into agent-kit rules, message forms (one source), rules-checker and
-  install check comparing the owner's settings with agent-kit defaults, talk.py sections, global-rules subscription
-  template, dated-quotes hook, first-run setup line beyond commit/push. Then (c) and (d).
+- Slice 3: dated-quotes hook in agent-kit, OFF by default (`dated_quotes_check`), turned on in (d) together with the
+  edit-rules `Why:` convention change (`plugins/rules-kit/skills/edit-rules/SKILL.md` steps 4 and 6 still ask for
+  quotes); talk.py finds rules moved into agent-kit; the rules check also watches agent-kit's values and rules.
+- Slice 4: `plugins/agent-kit/rules.md` holds the reply rules and message forms (reference text, not yet given to
+  sessions); `templates` moved to agent-kit `values.json`; dev-kit base-rules keeps the Lead part.
+- (b) done 2026-12-11. For (c): give `rules.md` to sessions (resolved numbers, through the session line) when the
+  global style leaves; rewrite `plugins/rules-kit/templates/global-rules-subscription.md`; move the owner's `values`
+  from `~/.claude/dev-kit/overrides.json` into `~/.claude/agent-kit.json`.
