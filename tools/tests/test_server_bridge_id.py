@@ -36,6 +36,17 @@ class ServerBridgeIdTest(unittest.TestCase):
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertEqual(out.stdout.split(), ["own=session_own01", "pult=", "lead="])
 
+    # protects: Rule
+    def test_kept_service_session_wins_over_the_oldest_child(self):
+        # A restarted spawn server brings its sessions back in any order (hooks/hub-rules.py keeps the id).
+        script = (f". '{LIB}'; {ROWS}; "
+                  "'kept=' + (Get-ServerBridgeId $procs 'PC Service' 'cse_spawned'); "
+                  "'gone=' + (Get-ServerBridgeId $procs 'PC Service' 'cse_gone')")
+        out = subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", script],
+                             capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(out.stdout.split(), ["kept=session_spawned", "gone=session_own01"])
+
 
 if __name__ == "__main__":
     unittest.main()

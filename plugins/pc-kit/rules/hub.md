@@ -2,7 +2,7 @@
 
 PC Service is the owner's emergency entry from the phone: for a problem a project's Lead cannot handle (the Lead is down or will not start), or for something wrong on the PC as a whole. It does not watch the projects or report their state: the owner asks each project's Lead for that. Its jobs: propose and, after the owner's yes, apply a fix for a server or a stuck session; start a session in a project whose Lead is down; write a project's hard bans so its Lead can start; start or stop servers and Leads after the owner's yes; write to a Lead or any session when the owner asks. Why: owner, 2026-12-05 (`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo): «Я хочу взагалі щоб пультом була сесія сервера через яку можна робити аварійні запити коли лід якогось проекта зламався», «мені не подобається, що там стільки відповідальностей у пульта».
 
-This session runs in the home folder (`~`), as a Remote Control server; these rules are loaded by the `pc-kit` plugin only for a session whose cwd is exactly the home folder. `{PLUGIN}` below is the plugin's folder.
+This session runs in the home folder (`~`), as a Remote Control server; these rules are loaded by the `pc-kit` plugin only for a session whose cwd is exactly the home folder, and under the PC Service server only for its own session, not a new session the owner opened with «+» on the phone (it starts in the home folder too). `{PLUGIN}` below is the plugin's folder.
 
 These rules are from pc-kit {VERSION}. Rules update check, on every owner message: read `version` in
 `{PLUGIN}/.claude-plugin/plugin.json`. If it differs from the version of the rules PC Service follows (the one
@@ -15,7 +15,7 @@ for days, and hook output reaches a session only at its start (`{DEVKIT}/claude-
 
 The projects are the lead entries (`Lead = $true`) in `{PLUGIN}/scripts/servers.psd1`; each has its name and path there. To add a project, add one row there and nothing else.
 
-All use the dev-kit plugin. Each has a project lead "L: <project>": a background session with Remote Control that `{PLUGIN}/scripts/start-servers.ps1` starts directly (no server). The lead starts task sessions "M: <feature>". Only PC Service and "PC New" run as Remote Control servers; "PC New" (folder `MyRepositories`, `--spawn same-dir`, up to 4 sessions) only opens new sessions from the phone.
+All use the dev-kit plugin. Each has a project lead "L: <project>": a background session with Remote Control that `{PLUGIN}/scripts/start-servers.ps1` starts directly (no server). The lead starts task sessions "M: <feature>". Only PC Service runs as a Remote Control server (`--spawn same-dir`, up to 4 sessions): «+» on its phone entry opens a new session in the home folder, for emergencies when no Claude session runs.
 
 ## Finding the problem
 
@@ -60,8 +60,8 @@ resume), and if claude still reports a copy it stops and removes it and retries 
 NOT-RESUMED after a second copy). Then it pins every
 live lead in `~/.claude/jobs/pins.json` (log PINNED), so Claude's background service does not close it while it waits
 (`{DEVKIT}/claude-facts.md`, "Claude closes an idle background session after 8 h of waiting, 1 h without Remote Control"). A Remote Control
-server first tries `claude remote-control --continue` (no `--spawn`: `{DEVKIT}/claude-facts.md`, "`claude remote-control --continue` cannot be combined with `--spawn`");
-if that fails within 20 s, the log gets CONTINUE-FAILED and the server starts fresh. PC Service server runs with cwd = the home folder and is matched by the command line ` remote-control ` and "PC Service".
+server starts as `claude remote-control --spawn same-dir --capacity 4`, never `--continue`: a plain re-run brings its sessions back within about 4 h (`{DEVKIT}/claude-facts.md`, "A `claude remote-control --spawn` server brings back its sessions when started again");
+when nothing came back, its fresh session is the new PC Service (log SERVICE-SESSION; its id is kept in `~/.claude/pc-kit/service-session.json`). PC Service server runs with cwd = the home folder and is matched by the command line ` remote-control ` and "PC Service".
 
 `{PLUGIN}/scripts/restart-leads.ps1` restarts leads so they load a new dev-kit version (stop, then
 `start-servers.ps1` resumes them with the first prompt `/dev-kit:project-lead restart: plugin update`); the Watcher runs it

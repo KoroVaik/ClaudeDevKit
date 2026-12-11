@@ -185,5 +185,10 @@
     "kind": "routine",
     "date": "2026-12-11",
     "reason": "a scheduled slot never woken gives the Lead a schedule missed line; the watcher logs why it saw no live session"
+  },
+  "0.1.69": {
+    "kind": "routine",
+    "date": "2026-12-11",
+    "reason": "one phone entry: PC Service is a spawn server, \"+\" opens a new session on the PC; \"PC New\" removed"
   }
 }

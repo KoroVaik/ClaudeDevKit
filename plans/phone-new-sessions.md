@@ -1,6 +1,6 @@
 # Open new PC sessions from the phone
 
-Status: started 2026-12-11 by the Lead.
+Status: replaced 2026-12-11 by plans/discuss-phone-sessions.md («PC New» removed; PC Service opens new sessions).
 
 ## Owner's words
 

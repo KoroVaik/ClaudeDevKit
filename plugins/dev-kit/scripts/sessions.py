@@ -133,7 +133,8 @@ none; exit 0, exit 3 when the session list cannot be read, no lock. Watched: the
 active records. Kinds (detection is the same code as `watch`): `gone` (detail = state; key = the timestamp of the
 last transcript entry, or `none`, so a session that came back and went again reports again; the CLOSED_GRACE of a
 closed session works across calls: `check-closed.json` next to the registry keeps the epoch each closed session was
-first seen, the one file `check` writes; a call with `--id` keeps the clocks of the other ids); `finished` (owner
+first seen; besides it `check` writes only the registry, for follow_jobs and for the Remote Control ids
+fill_bridges stores; a call with `--id` keeps the clocks of the other ids); `finished` (owner
 sessions; key = timestamp of the last assistant reply); `limited` (detail `resets <time or unknown>`; key = the limit
 key; delivered when LIMITS holds it); `stale` (detail `waiting <N> min`; key = wait start; delivered when STALE holds
 it); `fill` (an active registry record that is not an owner session and whose context reaches `--fill-limit` of its
@@ -213,13 +214,15 @@ The id defaults to env CLAUDE_CODE_SESSION_ID (none: stderr, exit 1); no transcr
 that line, or with a question open the same time with one dot, with the closing question under it when the window has two items (dev-kit:project-lead,
 "Message templates"). The registry is not read.
 
-`end` also stores the job's Remote Control session id (`bridge`, the `bridgeSessionId` of its newest job state) in the
-record, since `claude rm` deletes the job folder. `archive --id` (run after `claude rm`) archives that Remote Control
+`add`, `check` (for each active record without one) and `end` store the session's Remote Control session id (`bridge`:
+the `bridgeSessionId` of its newest job state, else the newest `remote_session_change` url in its transcript) in the
+record, since `claude rm` deletes the job folder; `add --predecessor` stores the replaced record's too. `archive --id` (run after `claude rm`) archives that Remote Control
 session so the closed session leaves the app's list: GET /v1/code/sessions/<bridge>, and when its status is not
 "archived", POST .../archive with {} and read the status back (plugins/dev-kit/claude-facts.md, "A background job
 retired by Claude and then removed with `claude rm` keeps its Remote Control session active"). Auth: the owner's Claude
 login (~/.claude/.credentials.json, or env DEV_KIT_CREDENTIALS_FILE); base URL env DEV_KIT_SESSIONS_API (tests). One
-line: `ARCHIVED`, `ARCHIVE-OK` (already archived), `ARCHIVE-SKIP` (no id stored, exit 0: nothing to do) or `ARCHIVE-FAILED` (exit 1).
+line: `ARCHIVED`, `ARCHIVE-OK` (already archived), `ARCHIVE-FAILED` (exit 1) or `ARCHIVE-SKIP` (exit 4: no id in the record, the job or the transcript, so the session may
+stay in the app's list).
 
 `rekey --old <session id> --new <session id>` gives the registry record of the old id (full, or 8+ char short id as in
 `end`) the new id, keeping every other field: a `/clear` resume gives the background job a new session id (plugins/dev-kit/claude-facts.md,
@@ -572,12 +575,18 @@ def cmd_add(args, path, records):
             print(f"dev-kit-sessions: predecessor {args.predecessor} is not registered", file=sys.stderr)
             return 1
         old.update(status="replaced", ended=now())
+        old_bridge = old.get("bridge") or find_bridge(old["id"])
+        if old_bridge:
+            old["bridge"] = old_bridge
     job = next((short for short, _ in job_states(args.id)), None)
     records.append({"id": args.id, "name": args.name, "worktree": args.worktree, "task": args.task,
                     "parent": args.parent, "predecessor": old["id"] if args.predecessor else None, "status": "active",
                     "started": now(), "ended": None, **({"owner": True} if args.owner else {}),
                     **({"task_id": args.task_id} if args.task_id else {}), **({"reason": args.reason} if args.reason else {}),
                     **({"job": job} if job else {})})
+    bridge = find_bridge(args.id)
+    if bridge:
+        records[-1]["bridge"] = bridge
     save(path, records)
     if args.predecessor:
         live("registry", args.project, action="status", session=old["id"], name=old.get("name"), status="replaced",
@@ -596,7 +605,7 @@ def cmd_end(args, path, records):
         print(f"dev-kit-sessions: id {args.id} is not registered (or the short id fits several)", file=sys.stderr)
         return 1
     record.update(status=args.status, ended=now())
-    bridge = job_bridge(record["id"])
+    bridge = find_bridge(record["id"]) or record.get("bridge")
     if bridge:
         record["bridge"] = bridge
     save(path, records)
@@ -610,7 +619,7 @@ def cmd_end(args, path, records):
 
 def session_link(record):
     """The claude.ai link of a session's Remote Control session, or "no link" (started without Remote Control)."""
-    bridge = record.get("bridge") or job_bridge(record["id"])
+    bridge = record.get("bridge") or find_bridge(record["id"])
     if not bridge:
         return "no link"
     return "https://claude.ai/code/session_" + bridge.split("_", 1)[-1]
@@ -624,6 +633,56 @@ def job_bridge(session_id):
         if isinstance(bridge, str) and bridge and (best is None or str(data.get("updatedAt") or "") > best[0]):
             best = (str(data.get("updatedAt") or ""), bridge)
     return best and best[1]
+
+
+def transcript_bridge(session_id):
+    """The Remote Control session id of session_id from its transcript (the newest `remote_session_change` attachment,
+    its url .../code/session_<id>), or None. The transcript outlives `claude rm`, which deletes the job folder."""
+    transcript = find_transcript(session_id)
+    if transcript is None:
+        return None
+    found = None
+    try:
+        with open(transcript, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if "remote_session_change" not in line:
+                    continue
+                try:
+                    url = (json.loads(line).get("attachment") or {}).get("url")
+                except (ValueError, AttributeError):
+                    continue
+                if isinstance(url, str) and "/session_" in url:
+                    found = "session_" + url.rsplit("/session_", 1)[1].split("?")[0]
+    except OSError:
+        return None
+    return found
+
+
+def find_bridge(session_id):
+    """The Remote Control session id of session_id: its job state, else its transcript; None when neither has one."""
+    return job_bridge(session_id) or transcript_bridge(session_id)
+
+
+def fill_bridges(path, records):
+    """Store the Remote Control id of each active record that has none yet, so a later `archive` finds it after the job
+    is retired and removed. Reads only job states (cheap each round); `end` and `archive` also read the transcript.
+    Re-reads the registry before saving, as follow_jobs does, so an `end` or `add` run meanwhile is not overwritten."""
+    found = {}
+    for record in active(records):
+        if not record.get("bridge"):
+            bridge = job_bridge(record.get("id"))
+            if bridge:
+                found[record.get("id")] = record["bridge"] = bridge
+    if not found:
+        return
+    try:
+        fresh = load(path)
+    except Unreadable:
+        return
+    for record in fresh:
+        if record.get("id") in found and not record.get("bridge"):
+            record["bridge"] = found[record["id"]]
+    save(path, fresh)
 
 
 SESSIONS_API_ENV = "DEV_KIT_SESSIONS_API"
@@ -651,15 +710,16 @@ def cmd_archive(args, path, records):
     """Archive the Remote Control session of an ended record, so it leaves the app's session list: `claude rm` does
     that only for a job that had not settled yet (plugins/dev-kit/claude-facts.md, "A background job retired by Claude
     and then removed with `claude rm` keeps its Remote Control session active"). The bridge id comes from the record
-    (`end` stores it), else from the job if it is still there. Exit 0 archived, already archived or no id stored, 1 failed."""
+    (`add`, `check` and `end` store it), else from the job or the transcript. Exit 0 archived or already archived, 1 failed,
+    4 no id found (the session may stay in the app's list: the Lead tells the owner)."""
     record = resolve(records, args.id)
     if record is None:
         print(f"dev-kit-sessions: id {args.id} is not registered (or the short id fits several)", file=sys.stderr)
         return 1
-    bridge = record.get("bridge") or job_bridge(record["id"])
+    bridge = record.get("bridge") or find_bridge(record["id"])
     if not bridge:
-        print(f"ARCHIVE-SKIP {record['name']}: no Remote Control session id stored")
-        return 0
+        print(f"ARCHIVE-SKIP {record['name']}: no Remote Control session id in the record, the job or the transcript")
+        return 4
     creds = Path(os.environ.get(CREDENTIALS_ENV) or Path.home() / ".claude" / ".credentials.json")
     try:
         token = json.loads(creds.read_text(encoding="utf-8"))["claudeAiOauth"]["accessToken"]
@@ -1884,7 +1944,7 @@ def event_line(kind, name, wanted, detail, key):
 
 
 def cmd_check(args, path, records):
-    """One round of `watch` with no side effects but the closed-session clock and follow_jobs: one line per event not delivered yet
+    """One round of `watch` with no side effects but the closed-session clock, follow_jobs and fill_bridges: one line per event not delivered yet
     (see `mark`): `<kind> | <name> | <id> | <detail> | <key>`."""
     at = time.time()
     if args.id:
@@ -1901,6 +1961,7 @@ def cmd_check(args, path, records):
             return 3
         moved = follow_jobs(args.project, path, records, agents)
         watched = [(name, moved_id(moved, wanted)) for name, wanted in watched]
+    fill_bridges(path, records)
     watched_ids = {wanted for _, wanted in watched}
     delivered = read_map(path.with_name(DELIVERED))
     limits, waits = read_map(path.with_name(LIMITS)), read_map(path.with_name(STALE))

@@ -8,9 +8,21 @@ session's cwd is exactly the home folder (a project folder under home gets nothi
 of this plugin; in the plugin cache the newest version folder that holds `bin/dev-kit-sessions`), `{SPENDKIT}` with
 the spend-kit plugin's folder (found the same way by `bin/spend-kit`) and `{RULESKIT}` with the rules-kit plugin's
 folder (by `bin/rules-kit`).
+PC Service runs as a `claude remote-control --spawn same-dir` server in the home folder, so a session opened with «+» on
+the phone also starts in the home folder. Only the server's own session gets the rules: the hook walks up its process
+tree to the session process (`--session-id cse_<id>`); when that process's parent is the PC Service server, the
+session is PC Service only if its id is the one kept in `~/.claude/pc-kit/service-session.json`. When the kept id
+is not among the server's live sessions (first start, or the PC was off past the ~4 h window and the server
+pre-created a fresh session), the server's oldest live session is PC Service (weak spot: a «+» session brought back
+before the kept one after a restart would take over; the owner then ends it with «Завершити»): its id is kept and a line SERVICE-SESSION
+goes to `logs/servers.log`. A home-folder session not under that server (a plain `claude` in the home folder) gets the
+rules as before. Tests set env PC_KIT_TEST_PROCS to a JSON file of process rows.
 Never fails: any error ends it with exit code 0 and no output."""
+import datetime
 import json
 import os
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -54,11 +66,84 @@ def plugin_version():
         return "unknown"
 
 
+CSE = re.compile(r"--session-id\s+(cse_\w+)")
+
+
+def processes():
+    """Process rows {pid, ppid, cmd, created} (created: sortable string)."""
+    test = os.environ.get("PC_KIT_TEST_PROCS")
+    if test:
+        rows = json.loads(Path(test).read_text(encoding="utf-8"))
+    else:
+        ps = ("Get-CimInstance Win32_Process | "
+              "ForEach-Object { [pscustomobject]@{ pid = $_.ProcessId; ppid = $_.ParentProcessId; cmd = [string]$_.CommandLine; "
+              "created = $_.CreationDate.ToString('o') } } | ConvertTo-Json -Compress")
+        out = subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], capture_output=True, timeout=8)
+        rows = json.loads(out.stdout.decode("utf-8", "replace") or "[]")
+        rows = rows if isinstance(rows, list) else [rows]
+    return [{"pid": int(r["pid"]), "ppid": int(r["ppid"]), "cmd": str(r.get("cmd") or ""),
+             "created": str(r.get("created") or "")} for r in rows]
+
+
+def is_service_server(cmd):
+    return bool(re.search(r"\sremote-control(\s|$)", cmd)) and "PC Service" in cmd
+
+
+def state_dir():
+    return Path.home() / ".claude" / "pc-kit"
+
+
+def kept_id():
+    try:
+        return str(json.loads((state_dir() / "service-session.json").read_text(encoding="utf-8"))["session"])
+    except Exception:
+        return ""
+
+
+def keep_id(cse):
+    folder = state_dir()
+    (folder / "logs").mkdir(parents=True, exist_ok=True)
+    (folder / "service-session.json").write_text(json.dumps({"session": cse}), encoding="utf-8")
+    stamp = datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+    with open(folder / "logs" / "servers.log", "a", encoding="utf-8") as f:
+        f.write(f"{stamp} SERVICE-SESSION PC Service {cse} (fresh conversation)\n")
+
+
+def gets_rules():
+    """False only for a session of the PC Service server that is not its own session."""
+    rows = processes()
+    by_pid = {r["pid"]: r for r in rows}
+    cur, own, seen = by_pid.get(os.getppid()), None, set()
+    while cur and cur["pid"] not in seen:
+        seen.add(cur["pid"])
+        m = CSE.search(cur["cmd"])
+        if m:
+            own = (cur, m.group(1))
+            break
+        cur = by_pid.get(cur["ppid"])
+    if not own:
+        return True
+    server = by_pid.get(own[0]["ppid"])
+    if not server or not is_service_server(server["cmd"]):
+        return True
+    live = sorted((r for r in rows if r["ppid"] == server["pid"] and CSE.search(r["cmd"])), key=lambda r: r["created"])
+    ids = [CSE.search(r["cmd"]).group(1) for r in live]
+    kept = kept_id()
+    if kept in ids:
+        return own[1] == kept
+    if not ids:
+        return False
+    keep_id(ids[0])
+    return own[1] == ids[0]
+
+
 def main():
     try:
         call = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))  # unreadable input: no output
         cwd = str(call.get("cwd") or "")  # a missing field falls back to the process cwd
         if norm(cwd or os.getcwd()) != norm(Path.home()):
+            return
+        if not gets_rules():
             return
         text = RULES.read_text(encoding="utf-8")
         text = text.replace("{VERSION}", plugin_version())
