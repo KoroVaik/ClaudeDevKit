@@ -7,6 +7,7 @@
 # timeout, no-start, no-json, exit <n>, not-sent), name = $Target,
 # target_session = the optional $TargetId, evt = the event id of the message. Never the text of the message.
 . (Join-Path $PSScriptRoot 'records-lib.ps1')  # Write-Record
+. (Join-Path $PSScriptRoot 'proc-lib.ps1')  # Stop-ProcessTree
 
 # One line of a message: no control characters, at most $Max characters.
 function Get-CleanLine([string]$Text, [int]$Max = 300) {
@@ -62,7 +63,7 @@ function Send-Wake([string]$Target, [string]$Text, [string]$Mode, [string]$Targe
         return @{ Ok = $false; Reason = $why }
     }
     if (-not $p.WaitForExit($WakeWaitSec * 1000)) {
-        & taskkill.exe /T /F /PID $p.Id 2>&1 | Out-Null
+        Stop-ProcessTree $p.Id  # proc-lib.ps1: true descendants only, never the caller (a reused parent pid)
         Write-SendRecord $Target $TargetId $Text $Mode $null $false 'timeout'
         return @{ Ok = $false; Reason = "no answer in $WakeWaitSec s, stopped" }
     }

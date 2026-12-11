@@ -1053,12 +1053,15 @@ or a move ask, and writes to the owner at once when something waits on him or a 
 view: the feature, section «The Lead wakes only when needed»).
 
 Mailbox: most reports reach the Lead as one PC Service message «Mailbox: N letter(s)» holding several sessions' letters
-(`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»); a report waits until the owner's talk with the Lead ends, a
+(`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»); the watcher holds a report until the owner's talk with the Lead ends, a
 question or a «stuck» letter at most as long as its sender said it can wait. The Lead handles each letter as the message it carries and then writes the owner one
 message with only what needs him (a question, a result for him), in the form of "Message templates"; the rest it handles
-silently. It may read its mailbox itself at any time with `dev-kit-sessions mail read`: when it sees the talk is over,
-or a letter belongs to the topic of the talk. Why: owner, 2026-12-04 (`docs/features/session-mailbox.md` of the plugin
-repo): «Треба якось це все хендлить. Гнучко»; «Ну окей» to one message per batch.
+silently. During a talk with the owner it runs `dev-kit-sessions mail read` in every turn that answers him, before writing
+the answer: silent work (a `ГОТОВО` merge) it does at once, a letter on the talk's topic goes into the answer, anything else
+for the owner goes to PROGRESS.md "Open questions". Outside a talk it may read the mailbox at any time. Why: owner,
+2026-12-04 (`docs/features/session-mailbox.md` of the plugin repo): «Треба якось це все хендлить. Гнучко»; «Ну окей» to
+one message per batch; 2026-12-11 (`plans/watcher-dies-silently.md`): a `ГОТОВО` waited 46 minutes in the mailbox while
+the Watcher was down and the Lead talked with the owner.
 
 The Lead keeps no watcher of its own (no `dev-kit-sessions watch`, no background task). The Watcher
 (`watch-servers.ps1`, outside Claude Code) runs `dev-kit-sessions check` on the Lead's registry every minute (Manager

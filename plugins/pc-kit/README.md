@@ -69,7 +69,11 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   or the list `servers.psd1` changed on disk and stayed the same for two checks, it checks that the new file parses (the list: loads) and starts a fresh
   copy of itself; once the new copy has written its own "WATCH started" line it logs WATCH-RESTART and exits
   (a broken file, or a new copy that dies at start-up, is logged once as WATCH-RESTART-SKIPPED and the old
-  copy keeps running). `stop-servers.ps1` and
+  copy keeps running). A full `start-servers.ps1` run also registers the scheduled task "pc-kit watcher guard"
+  (current user, every 5 minutes, hidden; log GUARD-TASK registered): it runs `ensure-watcher.ps1`, which starts a
+  watcher that is gone (log WATCH-REVIVED, with the time of the last state write) and logs WARN watcher pid N silent
+  since <time> once when one runs but its state files stopped changing for 10 minutes. Every watcher start (logon,
+  self-restart, guard) goes through WMI, so the watcher is never the child of a shell or a task. `stop-servers.ps1` and
   `restart-leads.ps1` pause it with a hold file (`~/.claude/pc-kit/hold`; log HOLD on, HOLD off) that a full
   `start-servers.ps1` run removes; a stale hold it removes itself (log HOLD-STALE; when: the feature, «A stop on
   purpose stays stopped»). To retire one project, remove its row from `servers.psd1`.

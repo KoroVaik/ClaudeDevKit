@@ -1,6 +1,6 @@
 {
-  "0.1.235": {"kind": "routine", "date": "2026-12-11", "reason": "word caps and long commands moved to agent-kit; reply values read from agent-kit; dev-kit keeps the lead caps check"},
-  "0.1.234": {"kind": "routine", "date": "2026-12-11", "reason": "hooks moved to agent-kit (Windows traps, no-op commands, variable rm, puzzled marks); install check warns when agent-kit is off"},
+  "0.1.236": {"kind": "routine", "date": "2026-12-11", "reason": "word caps and long commands moved to agent-kit; reply values read from agent-kit; dev-kit keeps the lead caps check"},
+  "0.1.235": {"kind": "routine", "date": "2026-12-11", "reason": "hooks moved to agent-kit (Windows traps, no-op commands, variable rm, puzzled marks); install check warns when agent-kit is off"},
   "0.1.233": {"kind": "routine", "date": "2026-12-11", "clean": true, "reason": "When pushes are sent: quiet talks after 5 h then daily, critical talks and Manager waits 40 min, 5 h, daily; night shift; one push format"},
   "0.1.232": {"kind": "routine", "date": "2026-12-11", "reason": "Install-check hint says to run the mark command in the Bash tool"},
   "0.1.231": {"kind": "routine", "date": "2026-12-11", "reason": "Lead does agent-doable owner hand steps on a local or test copy itself, never queues them"},
@@ -567,5 +567,10 @@
   "0.1.226": {"kind": "routine", "date": "2026-12-11", "reason": "schedule due reports a slot never woken after the check delay"},
   "0.1.227": {"kind": "routine", "date": "2026-12-11", "reason": "Interaction session names its acceptance criterion and why the test is done before Закриваємо?"},
   "0.1.228": {"kind": "routine", "date": "2026-12-11", "reason": "Interaction session closes with two headed lists: unmet and met acceptance criteria, then Закриваємо?"},
-  "0.1.229": {"kind": "routine", "date": "2026-12-11", "reason": "Interaction criteria name the situation in the owner words, no A/B marks"}
+  "0.1.229": {"kind": "routine", "date": "2026-12-11", "reason": "Interaction criteria name the situation in the owner words, no A/B marks"},
+  "0.1.234": {
+    "kind": "routine",
+    "date": "2026-12-11",
+    "reason": "the Lead reads its mailbox in every turn that answers the owner"
+  }
 }
