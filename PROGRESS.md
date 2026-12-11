@@ -28,5 +28,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-11 · «Lead»: Зробиш: у Claude на телефоні відкрий нову сесію на RosPC через пункт «PC New»? (так перевіримо, що це працює) Рекомендую: так - одна дія, а без неї не знаємо, чи працює. Context: plans/phone-new-sessions.md (merged); on «-» start a fresh Manager with the owner's words.
 
