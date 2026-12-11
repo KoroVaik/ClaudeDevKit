@@ -39,3 +39,16 @@ Status: started 2026-12-11.
 
 Success: a killed Watcher comes back within a few minutes on its own, with a log line; the cause of today's exit is
 named or a log now captures it; the rule is in the skill.
+
+## Findings (Manager, 2026-12-11)
+
+- The 19:40 copy (pid 32288) was started by the 0.1.68 copy (pid 10904) with Start-Process, so its ParentProcessId
+  stayed 10904 after that copy exited. Stop-ProcessTree (a timed-out bounded run) picks children by ParentProcessId
+  only: if a later child run got the reused pid 10904 and timed out, the Watcher counted itself as that run's child and
+  killed itself, with no log line. Likely cause, not confirmed (no process-creation audit for 20:26); the fix makes it
+  impossible and the restarter logs any other silent death.
+- Fixes: true-descendant check (creation time) in the tree stop, shared with send-lib's sender stop (was taskkill /T);
+  WATCH-EXIT log line on an unhandled error; detached starts (Win32_Process Create); ensure-watcher.ps1 run every
+  5 min by a scheduled task that start-servers.ps1 registers (WATCH-REVIVED log line).
+- To do 4 (Manager falls back to SendMessage): not done; with the restarter and the Lead's per-turn mail read the
+  letter's wait is bounded by about 5 minutes. Decision left to the Lead if it still wants it.
