@@ -42,3 +42,12 @@ Verdict (2026-12-09): keep as an idea - the owner said «Поки що це до
 What: in `plugins/dev-kit/skills/project-lead/SKILL.md`, section «Owner queue and critical items», the sentence starting «A Manager's ask for hand data work by the owner (labelling, spot-checking rows, a data dispute)» becomes: «A Manager's ask, or a plan or doc step, for hand work by the owner that an agent can do (labelling, spot-checking rows, a data dispute, pressing a button or calling an endpoint in a local or test copy)», keeping the rest of the sentence.
 Why: owner, 2026-12-11, L: Zhratva: the Lead queued «press «Підготувати БД» in «Симулятор» of your local Zhratva copy» (a step a Manager wrote into a plan and feature doc) as an owner hand step; it was one admin API call the Lead could do. Owner: «Нащо мені шось робить, якщо це тестовий енв і ти сам можеш все натиснуть». The Manager skill («Less of the owner's involvement») already says to look for an agent way first; the Lead's queue filter only sends back hand data work, not app actions. The owner said «так» to recording this rule.
 Cheapest test: give a Lead a queued «press a button in the local copy» item and check that it does the step itself instead of asking.
+
+## A project's own session kind picks its push level
+
+What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a
+work session the Lead pushes for); dev-kit runs the pushes the same way.
+Why: today only the «Discuss:»/«Interaction:» title prefix picks the self-push; a project with its own session kind
+could not set its pushes. From «Discuss: Коли слати пуші», [plans/discuss-when-push.md](plans/discuss-when-push.md).
+Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
+Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
