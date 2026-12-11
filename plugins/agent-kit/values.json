@@ -1,5 +1,5 @@
 {
-  "_about": "Neutral defaults of agent-kit's reply values for any user. Read through scripts/agent_kit_values.py, merged under the key `values` of ~/.claude/agent-kit.json (while it has none: ~/.claude/dev-kit/overrides.json; env DEV_KIT_OVERRIDES wins over both) and then under the key `values` of the project's .claude/agent-kit.json (deep merge: an object merges key by key, any other value replaces). dev-kit's base_rules.py and rules-kit's user_values.py read these values too.",
+  "_about": "Neutral defaults of agent-kit's reply values and message forms for any user; the prose is rules.md. Read through scripts/agent_kit_values.py, merged under the key `values` of ~/.claude/agent-kit.json (while it has none: ~/.claude/dev-kit/overrides.json; env DEV_KIT_OVERRIDES wins over both) and then under the key `values` of the project's .claude/agent-kit.json (deep merge: an object merges key by key, any other value replaces). dev-kit's base_rules.py and rules-kit's user_values.py read these values too.",
   "language": {
     "reply": "user",
     "force": null,
@@ -16,6 +16,16 @@
   "labels": {
     "questions_titles": ["Questions:"],
     "advice": ["Recommend:", "no recommendation:"]
+  },
+  "templates": {
+    "_status": "first lines per message kind (rules.md, \"First lines per message kind\"); the user changes them under `values`",
+    "question": "**Questions:**",
+    "done": "**Done:** <what changed>",
+    "waiting": "**Waiting on you:** <what is needed>",
+    "status": "**Working:** <what> (~N min)",
+    "request": "👆 <action, where>",
+    "closing": "**Session closed.**",
+    "push": "<message, one line under 200 characters, without the sending session's own name>"
   },
   "texts": {
     "word_caps_hint": "Word caps hook: your previous reply went over the reply caps of the user's rules: {why}. The user already saw it: do not repeat or fix it separately, keep this reply within the caps. If that reply was an exception the rules allow (a deliverable with its own rules, a draft a skill says to show verbatim), do nothing.",

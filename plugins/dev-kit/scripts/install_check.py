@@ -32,8 +32,7 @@ import agent_kit_path  # noqa: E402
 import base_rules  # noqa: E402
 
 PLUGIN_ROOT = HERE.parent
-REQUIRED = {"templates": ("question", "done", "waiting", "status", "request", "closing"),  # the reply keys are agent-kit's
-            "lead": ("titles", "prose_titles", "advice"),
+REQUIRED = {"lead": ("titles", "prose_titles", "advice"),  # the reply keys and templates are agent-kit's
             "texts": ("lead_nudge", "owner_session_note", "owner_session_commit_note"),
             "user_agents": (),
             "known_gone_paths": ()}
@@ -160,14 +159,14 @@ def version():
 
 
 def watched_files():
-    """The files whose change makes a rules check due: the global rules, agent-kit's `values.json` (its defaults the
-    user's values override) and the user's `~/.claude/agent-kit.json`."""
+    """The files whose change makes a rules check due: the global rules, agent-kit's `values.json` and `rules.md` (its
+    defaults the user's values override) and the user's `~/.claude/agent-kit.json`."""
     files = global_files()
     try:
         kit = agent_kit_path.root()
     except Exception:
         kit = None
-    for path in ([kit / "values.json"] if kit else []) + [home() / ".claude" / "agent-kit.json"]:
+    for path in ([kit / "values.json", kit / "rules.md"] if kit else []) + [home() / ".claude" / "agent-kit.json"]:
         if path.is_file():
             files.append(path)
     return files

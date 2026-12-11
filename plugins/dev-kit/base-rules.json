@@ -1,15 +1,5 @@
 {
-  "_about": "Neutral defaults of dev-kit for any user; the prose is base-rules.md. The reply values (language, caps, labels, texts.word_caps_*) live in agent-kit (plugins/agent-kit/values.json, the user sets them under `values` in ~/.claude/agent-kit.json); these are the templates and the lead-only keys. Hooks read them through scripts/base_rules.py: agent-kit values < this file < the user's optional ~/.claude/dev-kit/overrides.json or the file named by env DEV_KIT_OVERRIDES (deep merge: an object merges key by key, any other value replaces).",
-  "templates": {
-    "_status": "first lines per message kind, easy to change: edit a value here or override it in overrides.json",
-    "question": "**Questions:**",
-    "done": "**Done:** <what changed>",
-    "waiting": "**Waiting on you:** <what is needed>",
-    "status": "**Working:** <what> (~N min)",
-    "request": "👆 <action, where>",
-    "closing": "**Session closed.**",
-    "push": "<message, one line under 200 characters, without the sending session's own name>"
-  },
+  "_about": "Neutral defaults of dev-kit for any user; the prose is base-rules.md. The reply values and message forms (language, caps, labels, templates, texts.word_caps_*) live in agent-kit (plugins/agent-kit/values.json, prose plugins/agent-kit/rules.md, the user sets them under `values` in ~/.claude/agent-kit.json); these are the lead-only keys. Hooks read them through scripts/base_rules.py: agent-kit values < this file < the user's optional ~/.claude/dev-kit/overrides.json or the file named by env DEV_KIT_OVERRIDES (deep merge: an object merges key by key, any other value replaces).",
   "lead": {
     "titles": ["Questions:", "Session statuses", "Project state"],
     "prose_titles": ["Project state"],

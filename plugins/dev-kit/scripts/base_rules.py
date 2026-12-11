@@ -1,6 +1,6 @@
-"""The values of dev-kit's base rules for hooks: agent-kit's reply values (language, caps, labels, texts.word_caps_*;
-`agent_kit_values.load()`, which already holds the user's values), under dev-kit's `base-rules.json` (the lead-only keys
-and templates), under the user's dev-kit overrides. Without agent-kit the reply keys are missing.
+"""The values of dev-kit's base rules for hooks: agent-kit's reply values (language, caps, labels, templates,
+texts.word_caps_*; `agent_kit_values.load()`, which already holds the user's values), under dev-kit's `base-rules.json`
+(the lead-only keys), under the user's dev-kit overrides. Without agent-kit the reply keys and templates are missing.
 
     load() -> dict                 the merged values (a broken overrides file is left out)
     overrides_path() -> Path       env DEV_KIT_OVERRIDES if set, else ~/.claude/dev-kit/overrides.json

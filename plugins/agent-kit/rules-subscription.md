@@ -1,6 +1,6 @@
 # Rules subscription: agent-kit
 
-Common agent rules for every project: the session-start settings line and the generic hooks (Windows shell traps,
+Common agent rules for every project: the reply rules and message forms (`rules.md`, `values.json`), the session-start settings line and the generic hooks (Windows shell traps,
 the scripts folder, no-op commands, variable rm, puzzled marks, word caps, long commands). `rules-kit` (the retro) reads this file; format:
 `plugins/rules-kit/scripts/subscriptions.py`.
 
@@ -19,6 +19,7 @@ the scripts folder, no-op commands, variable rm, puzzled marks, word caps, long 
 | hooks/*.py | technical | hook agent-kit | |
 | scripts/*.py | technical | | |
 | values.json | talk | | |
+| rules.md | talk | | |
 
 ## Signs
 

@@ -407,7 +407,7 @@ a push request of the Watcher ("Wake-up"), and the project's own push kinds belo
 
 Project push kinds and status sections: the profile section `## project-lead` of `.claude/dev-kit.md` may add
 (a) its own push kinds (an event, such as a mailbox letter of a named kind, that pushes one line under 200
-characters in the push template of base-rules.md, with no own session name in the body, a named exception to "only urgent events reach the phone" above) and (b) its own status sections,
+characters in the push template of agent-kit's `plugins/agent-kit/rules.md`, with no own session name in the body, a named exception to "only urgent events reach the phone" above) and (b) its own status sections,
 each a name and a project command whose output fills it. A status section is no new bold title: its lines go as
 list items inside «Статуси сесій», after the session lines, each opening with the section's name («- Гідні
 вакансії: ...»); a forced «Без змін…» reply does not show it. The Lead reads that section again at each status and each mailbox letter, so a change there holds at

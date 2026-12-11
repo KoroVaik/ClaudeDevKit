@@ -36,10 +36,16 @@ Optional JSON files, merged in this order (a later one wins): the defaults, `~/.
 | `skip_title_prefixes` | session title prefixes the word caps check leaves out | `[]` |
 | `long_commands` | extra long commands: `[{"pattern": "<regex>", "why": "<text>"}]` | `[]` |
 | `dated_quotes_check` | `true` refuses an edit that adds a dated owner quote (`Why: owner, <date>: «...»`) to a rule file | `false` |
-| `values` | the reply values: `language`, `caps`, `labels`, `texts.word_caps_hint`, `texts.word_caps_reasons` (see `values.json`; merged key by key) | `values.json` |
+| `values` | the reply values: `language`, `caps`, `labels`, `templates`, `texts.word_caps_hint`, `texts.word_caps_reasons` (see `values.json`; merged key by key) | `values.json` |
 
 A list replaces the list of an earlier file. While the user file has no `values`, the user's values come from
 `~/.claude/dev-kit/overrides.json`, where dev-kit kept them before.
+
+## Reply rules
+
+`rules.md` holds the reply rules and message forms (language, reply length, questions, first lines per message kind,
+phone push) with the defaults of `values.json`. It is the reference text the checks follow; it is not yet given to
+sessions by the plugin.
 
 ## Word caps and long commands
 
