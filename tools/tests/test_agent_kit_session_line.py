@@ -33,7 +33,7 @@ class AgentKitTests(unittest.TestCase):
         """The text of all five slots, joined as the host joins the hooks' contexts."""
         texts = [self.run_slot(event, source, slot) for slot in range(5)]
         for text in texts:
-            self.assertLessEqual(len(text), 9000)
+            self.assertLessEqual(len(text), 9500)
         return "\n\n".join(text for text in texts if text)
 
     def run_slot(self, event, source=None, slot=0):
@@ -207,6 +207,13 @@ class AgentKitTests(unittest.TestCase):
         self.write(self.project, {"commit": "self", "push": "self", "rules": False})
         self.assertTrue(self.run_slot("SessionStart", "startup", 0).startswith("agent-kit:"))
         self.assertEqual("", self.run_slot("SessionStart", "startup", 1))
+
+    def test_each_part_says_its_place_when_there_are_several(self):  # Bug
+        texts = [self.run_slot("SessionStart", "startup", slot) for slot in range(5)]
+        used = [text for text in texts if text]
+        if len(used) > 1:
+            for number, text in enumerate(used, 1):
+                self.assertIn(f"part {number} of {len(used)}", text.splitlines()[0])
 
     def test_broken_input_is_silent(self):  # Edge
         result = subprocess.run([sys.executable, str(SCRIPT)], input=b"not json", capture_output=True, timeout=30,

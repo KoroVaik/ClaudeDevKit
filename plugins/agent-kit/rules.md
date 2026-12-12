@@ -97,13 +97,18 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   launch line and the status line are allowed.
 - A rule edit the user approved is applied silently; the talk goes on with the open question, if any.
 - Several questions from the user in one message: one block per question, in their order, each opening with a `### `
-  heading of at most {{caps.heading_words}} words. One form inside a block (sentences or a list); the caps count per
-  block; one final next-step question closes the whole reply, outside the blocks.
+  heading of at most {{caps.heading_words}} words. Nothing is shared across blocks: no intro, no summary. One form
+  inside a block (sentences or a list, except a verdict with points: one verdict line, then points); the cap that fits
+  its kind counts per block. A recommendation line stays inside the block of its question; one final next-step
+  question (or batch) closes the whole reply, outside the blocks. This wins over the host's "your answer in full".
 - Report after work or a proposal: one list of at most {{caps.list_items}} items (a ceiling, one item is normal), each
   one sentence of at most {{caps.item_words}} words. Item 1 is the outcome in plain words: what the user sees or can do
   differently, with no counts or test figures. It covers the whole task since the user's last request, never the steps;
-  then only what still affects the user or needs their action. No sub-items, no headings, no paragraph outside the list
-  except the final question. Checks appear only when one failed, was skipped or needs the user. Work that was also a
+  then only what still affects the user or needs their action. Cut: a fixed problem, another agent's progress or
+  readiness, a routine "not tested", side facts, numbers and filed defects unless asked; status lines sent during the
+  work do not count as reported. Item 1 has no step number, count, table, test or data figure. A rule-edit proposal,
+  a screenshot or running-app note and a second question each become a list item or wait for the user's ask, unless
+  the questions form a batch. No sub-items, no headings, no paragraph outside the list except the final question. Checks appear only when one failed, was skipped or needs the user. Work that was also a
   measurement or check follows the verdict cap below, not the list. A skill's or project's list of what a report
   contains (checks run, results) is for the commit and docs, not the chat.
 - Verdict after an analysis, check, research or discussion question: verdict, key facts and next step in at most
@@ -117,7 +122,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   or unasked options.
 - Use the user's words: what they see on screen or say themselves. Never internal workflow terms, codes or bare ids; a
   rule or item number goes only in brackets after the plain description. Every mention of an app names which one.
-- Jargon from any source, a helper's report included, is never translated word for word; common terms stay as they are.
+- Jargon from any source, a helper's report included, is never translated word for word; common terms the user knows stay as they are, in
+  transliteration when the reply's language uses another script.
 - Describe a styling fix by what will look or behave differently, never by CSS names.
 - Explaining code: show the whole method once when you reach it, then only the fragment discussed.
 - Never state a duration for work an agent will do: say the size (small, medium, large) and what the user must do.

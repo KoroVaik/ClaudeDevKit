@@ -15,6 +15,7 @@ they may set the language of deliverables.
   gives a verdict the owner will act on, or is about a hard-to-undo action. A reply that mixes such a part with a
   status is wholly Ukrainian.
 - Reply in Ukrainian whenever any paragraph of the reply has more than two sentences.
+- The language rule applies once to the whole reply: one block that needs Ukrainian makes every block Ukrainian.
 - A one-word owner answer («Так», «Ні») keeps the language of the previous reply. English comes only when he writes
   English.
 - One hint line, only when it helps, right before the final question or batch:

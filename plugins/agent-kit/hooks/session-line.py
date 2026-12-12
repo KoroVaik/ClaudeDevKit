@@ -177,6 +177,10 @@ def main():
         if slot >= len(parts):
             return
         text = parts[slot]
+        if len(parts) > 1:
+            # Parallel hooks may join in finish order: each part says which it is and holds whole sections.
+            text = (f"[agent-kit rules, part {slot + 1} of {len(parts)}; the parts may arrive in any order, "
+                    f"each holds whole sections]\n" + text)
         sys.stdout.reconfigure(encoding="utf-8")
         json.dump({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}, sys.stdout,
                   ensure_ascii=False)
