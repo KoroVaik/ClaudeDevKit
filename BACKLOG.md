@@ -72,3 +72,12 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect: two wake tests expect `dev-kit-sessions handoff save --project ...` while the watcher writes `dev-kit-sessions --project ... handoff save`; `tools/tests/test_watch_servers_wake.py:543` and `:655`.
 
 - [ ] Defect: `has_new_sessions` counts a Lead session made by a custom compact (a `/clear` and a handoff command, no owner prompt), so "check waits" wakes the Lead and starts an empty retro; count a Lead session only with an owner prompt (`parts.prompt_kind(entry) == "owner"`); `plugins/rules-kit/scripts/fixes.py:642`.
+
+- [ ] Defect: the retro scan takes a chained or piped command's output as the sent letter (`mail_letter`, `plugins/rules-kit/scripts/retro.py`; L: ClaudeDevKit 7253db7f L1467, d1ffad81 L736).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: a handoff skill part runs to the end of the session, so its findings name the wrong skill; end it at the next owner message (`plugins/rules-kit/scripts/parts.py:19-22`).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: a plain Lead resume with no handoff and no restart re-sends `/dev-kit:project-lead` (`plugins/pc-kit/scripts/resume-lib.ps1:126, 133-136`); check first that `lead-reply-form.py` and spend attribution still know the Lead.
+  [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Not checked: over-cap replies of «Discuss:» sessions (60f646c0 L247) may get no word-caps hint (`plugins/agent-kit/hooks/word-caps.py`).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
