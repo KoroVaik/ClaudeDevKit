@@ -694,7 +694,7 @@ setup, registration) with these differences:
   write the «Approved design» section in the feature file (`dev-kit:documentation`, "Feature file"),
   or for a discussion with no screen the «Owner's approval» section in the task file, with every
   agreed point in the detail the builders need, and a next-step line in PROGRESS.md; once the owner
-  says the talk is done, or answers «так» to «Це все, що хотів обговорити?», which you ask when every point is decided and nothing waits (see "Short plan"), show the short plan (`dev-kit:project-lead`, "Start a «Discuss:» session", "Short plan") and send the Lead
+  says the talk is done, or answers «так» to «Це все, що хотів обговорити?», which you ask when every point is decided, nothing waits and the closing check found nothing (see "Short plan"), show the short plan (`dev-kit:project-lead`, "Start a «Discuss:» session", "Short plan") and send the Lead
   your done report, a `ЗАКРИТО` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`), by SendMessage
   only after the owner's «так» to that plan, and only if no owner message came after that «так»; without that section and that «так» you may not report
   done. When the owner answers here something the Lead may ask him (a question the Lead put to him, a change
@@ -720,14 +720,17 @@ Short plan: the discussion session's last message before the done report, in the
 shown only when the owner says in his own words that the talk is done, or answers «так» to the topic question.
 Once every agreed point is decided and nothing waits on a build or a decision outside the talk (for
 example another project's agent that must be built first) or on the owner's «почекаєм», «поки ...», the
-session asks, with no «Рекомендую», «Це все, що хотів обговорити?»: a question about
+session first runs the closing check below and settles what it finds; only when it finds nothing does the
+session ask, with no «Рекомендую», «Це все, що хотів обговорити?»: a question about
 topics, not about closing. On «ні» it asks what else he wants to discuss and never picks a topic itself. The
 plan's question stays the one closing question, and the session never asks a separate «Закриваємо розмову?».
 While a point waits, the session asks no topic question, shows no plan, never asks whether to
 close, never offers closing as an option of a question and never decides by itself that the talk is done:
 it answers, records the point in the written section and ends with the talk's own next step. The owner's
 own words that the talk is done always start the way to the plan. Why the topic question: a session that judged
-the talk done by itself showed a plan the owner had not asked for. Before every showing of the plan, the session launches a closing check: a
+the talk done by itself showed a plan the owner had not asked for. After the owner's «так» to it the plan comes at once;
+when he says in his own words that the talk is done, or a new point was discussed after the last check, the check runs
+before the plan. The closing check: a
 `dev-kit:reviewer` (opus) gets the talk's transcript file (or, if it cannot be found, every owner message and
 question of the talk verbatim), the task file and the written section, and returns each question still open, each
 ambiguity and each gap. The session settles itself what the owner's words already answer, writes it into the section,
