@@ -894,7 +894,8 @@ class RetroCommandsTestCase(RetroFixture):
     # protects: Flow
     def test_due_tells_a_critical_line_a_question_the_report_and_signals_once_each_until_marked(self):
         self.retro_state()
-        self.assertEqual(self.due(), [("report", "never"), ("signals", "never")])
+        self.put("items/big.md", f"# t\n- status: fixed\n- change: {retro.today()} | retro | yes | 4 | Кодер | x | -\n")
+        self.assertEqual(self.due(), [("report", "1 interesting change(s); last offer never"), ("signals", "never")])
         flag = self.retro / retro.DUE_FOLDER / f"{folder_naming.folder_name(self.repo)}.json"
         self.assertEqual([entry["reason"] for entry in json.loads(flag.read_text(encoding="utf-8"))["reasons"]],
                          ["report", "signals"])  # what a Lead reads at its start
@@ -1246,6 +1247,8 @@ data = json.loads(Path(__file__).with_name("fake.json").read_text(encoding="utf-
 command = sys.argv[1] if len(sys.argv) > 1 else ""
 if command == "findings":
     print(json.dumps({"findings": data.get("findings", []), "table": []}, ensure_ascii=False))
+elif command == "session" and sys.argv[3] in data.get("sessions", {}):
+    print(f"~{data['sessions'][sys.argv[3]]}% of the weekly limit, estimate")
 elif command in ("stats", "experiments") and "--json" in sys.argv:
     key = "stats_closed" if "-1" in sys.argv else command
     if data.get(key) is None:
@@ -1409,40 +1412,23 @@ class LimitSpendTestCase(RetroFixture):
                                 "e-free | waiting | no rule | sightings 3 | cost 0%",
                                 "a-cheap | waiting | no rule | sightings 2 | cost 0%"])
 
-    def weekly_item(self, set_name, key, status, title, *details, days_ago=1):
-        """An item file; a detail is the text of one `- seen:` line after the session column, the n-th dated
-        `days_ago` + n days before today (inside the week of `weekly_report` by default)."""
+    def change_item(self, key, status, *changes, set_name="repo", fix_days_ago=None):
+        """An item file of the set `set_name` with `change:` lines; a change is `(days ago, source, change, why,
+        effect, saves, visible)`; `fix_days_ago`: a `fix:` line that many days back too."""
         path = self.set_folder(set_name) / "items" / f"{key}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         today = datetime.date.today()
-        path.write_text(f"# {title}\n- status: {status}\n" + "".join(
-            f"- seen: {today - datetime.timedelta(days=days_ago + n)} | S | {detail}\n"
-            for n, detail in enumerate(details)), encoding="utf-8")
+        lines = [f"# {key}", f"- status: {status}"]
+        if fix_days_ago is not None:
+            lines.append(f"- fix: {today - datetime.timedelta(days=fix_days_ago)} | {set_name} | abcdef12 | a.md | -")
+        lines += [retro.fixes.change_line(today - datetime.timedelta(days=ago), source, change, why, effect, saves,
+                                          visible) for ago, source, change, why, effect, saves, visible in changes]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    def window_stamps(self):
-        """`(start, end)` of the stats window of `project_stats`: the three days before today, at noon UTC."""
-        today = datetime.date.today()
-        return tuple(f"{today - datetime.timedelta(days=days)}T12:00:00Z" for days in (3, 0))
-
-    def project_stats(self, **changes):
-        """The `spend-kit stats --days 3 --project NAME --compare --json` object of a project."""
-        start, end = self.window_stamps()
-        stats = {"v": 1, "project": "repo", "days": 3.0, "compare": True, "start": start, "end": end,
-                 "limit_units": 1000, "units": 120, "share": 12.04,
-                 "helpers": [{"type": "coder", "model": "Opus", "units": 60, "share": 6.0, "runs": 3, "per_run": 20,
-                              "before": {"units": 15, "runs": 1, "per_run": 15}, "grew": True},
-                             {"type": "dev-kit:reviewer", "model": "Sonnet", "units": 10, "share": 1.0, "runs": 2,
-                              "per_run": 5, "before": None, "grew": False},
-                             {"type": "mystery", "model": "Sonnet", "units": 1, "share": 0.1, "runs": 1, "per_run": 1,
-                              "before": {"units": 2, "runs": 1, "per_run": 2}, "grew": False}],
-                 "skills": [{"name": "manager", "units": 40, "share": 4.0, "runs": 2}],
-                 "biggest": {"kind": "helper", "name": "coder · Opus", "units": 60, "share": 6.0},
-                 "previous": {"start": start, "end": end, "units": 90, "share": 9.0}}
-        stats.update(changes)
-        return stats
-
-    def local_date(self, stamp):
-        return datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().strftime("%d.%m")
+    def retro_session(self, session_id, days_ago=1, name="Retro: repo"):
+        stamp = (retro.now_utc() - datetime.timedelta(days=days_ago)).isoformat()
+        self.write(f"proj/{session_id}.jsonl", [{"type": "custom-title", "customTitle": name},
+                                                {"type": "user", "timestamp": stamp, "message": {"content": "x"}}])
 
     def report(self, *args):
         """`rules-kit report --out <file> ARGS`: `(printed lines, the file's text)`."""
@@ -1451,149 +1437,71 @@ class LimitSpendTestCase(RetroFixture):
         return printed, path.read_text(encoding="utf-8")
 
     # protects: Flow
-    def test_the_report_of_a_project_shows_a_summary_its_problems_and_where_the_limit_went(self):
-        today = datetime.date.today()
-        old = today - datetime.timedelta(days=10)
-        spend = "rework {}% of the weekly limit"
-        self.weekly_item("repo", "fixed-ok", "worked", "Ціна A", spend.format(2.0))
-        self.weekly_item("repo", "fixed-open", "fixed", "Ціна B", spend.format(5.0))
-        self.weekly_item("repo", "long-ago", "fixed", "Давня", spend.format(9.0))
-        self.weekly_item("alpha", "wait-a", "waiting", "Чекає A", spend.format(1.0))
-        self.weekly_item("alpha", "wait-b", "second-try", "Чекає B", spend.format(1.5), spend.format(1.5))
-        self.weekly_item("alpha", "work-two", "waiting", "Хук хибно блокує", "x", "y")
-        self.weekly_item("repo", "parked-one", "parked", "Відкладена", spend.format(8.0))
-        record = retro.fixes.record
-        record(self.retro, "repo", "fixed-ok", "fixed", "Виправлено: Ціна A", today)
-        record(self.retro, "repo", "fixed-ok", "worked", "Перевірено: Ціна A", today)
-        record(self.retro, "repo", "fixed-open", "fixed", "Виправлено: Ціна B", today)
-        record(self.retro, "repo", "long-ago", "fixed", "Виправлено: Давня", old)
-        record(self.retro, "repo", "parked-one", "parked", "Відкладено: Відкладена", today)
-        self.fake(stats=self.project_stats(), experiments=[
-            {"type": "dev-kit:coder", "old": "sonnet-high", "stopped": {}, "decided": None, "reason": "", "variants": [
-                {"variant": "sonnet-high", "runs": 2, "units_per_run": 5, "signs_per_run": 0.0},
-                {"variant": "opus-low", "runs": 1, "units_per_run": 5, "signs_per_run": 2.0}]},
-            {"type": "manager", "old": "opus-medium", "stopped": {}, "decided": None, "reason": "", "variants": [
-                {"variant": "opus-medium", "runs": 0, "units_per_run": 0, "signs_per_run": 0.0}]}])
-        first, last = map(self.local_date, self.window_stamps())
+    def test_the_report_lists_interesting_changes_sums_the_small_ones_and_ends_with_the_retros_cost(self):
+        coder = (2, "retro", "Кодер тепер на Sonnet замість Опус", "коштував утричі дорожче", "", 3.0, False)
+        ask = (1, "retro", "Сесія більше не перепитує після твого «так»", "питала двічі", "розмову з Lead", None, True)
+        self.change_item("coder", "fixed", coder)
+        self.change_item("ask", "worked", ask)
+        self.change_item("dot", "fixed", (1, "retro", "Крапка в правилі", "-", "", 1.5, False))
+        self.change_item("bare", "fixed", fix_days_ago=1)  # recorded without --change: small, no saving
+        self.change_item("unchecked", "fixed", (1, "session", "Правка іншої сесії", "x", "", 9.0, True))  # not worked yet
+        self.change_item("undone", "reverted", (1, "retro", "Повернута", "x", "", 9.0, True))
+        self.change_item("old", "worked", (10, "retro", "Давня", "x", "", 9.0, True))  # before the window
+        self.change_item("theirs", "fixed", (1, "retro", "Чужий набір", "x", "", 9.0, True), set_name="alpha")
+        self.retro_session("aaaa1111")
+        self.retro_session("bbbb2222")
+        self.retro_session("cccc3333", name="Retro: other")
+        self.fake(sessions={"aaaa1111": 0.2, "bbbb2222": 0.1, "cccc3333": 5.0})
         printed, text = self.report("--project", str(self.repo))
         self.assertEqual(printed, [str((self.tmp / "out" / "report.md").resolve()),
-                                   "offer: Показати звіт ретро? 12% ліміту, 2 цікаві випадки"])
-        coder = "помічник «пише код», Opus, 3 запуски"
+                                   "offer: Ретро repo за тиждень: 2 зміни, ~3% ліміту на тиждень менше. Показати?"])
         self.assertEqual(text, "\n".join([
-            f"# Ретро repo, {first} - {last}", "Витрачено 12% тижневого ліміту (попередні 3 дні: 9%)", "",
-            f"- Найдорожче: {coder} (6%) і інструкція «ведення задачі» (4%)",
-            f"- Запуск дорожчий: {coder}",
-            "- Виправлено, не перевірено: Ціна B", "",
-            "## Проблеми", "| Проблема | Разів | Ліміту | Стан |", "|---|---|---|---|",
-            "| Ціна B | 1 | 5% | виправлено, не перевірено |", "",  # the set `alpha` is not the project's
-            "## Куди пішов ліміт", "| Що | Ліміту | Порівняно з минулими 3 днями |", "|---|---|---|",
-            f"| {coder} | 6% | запуск дорожчий |", "| інструкція «ведення задачі» | 4% | новий |",
-            "| помічник «перевіряє зміну», Sonnet, 2 запуски | 1% | новий |",
-            "| помічник «mystery», Sonnet, 1 запуск | 0.1% |  |",
-            "| Решта роботи | 0.9% |  |"]) + "\n")  # 120 units less 111 shown, of 1000
-        printed, text = self.report("--all", "--days", "7")
-        self.assertEqual(printed[1], "offer: Показати звіт ретро? 12% ліміту, 3 цікаві випадки")
-        self.assertTrue(text.startswith(f"# Усі проєкти, {first} - {last}\n"))
-        self.assertIn("- Найчастіше: Чекає B (2 рази)\n", text)  # 2 sightings and the larger share beat «Хук»
-        self.assertIn("| Чекає B | 2 | 3% | ще не виправлено |", text)  # every set
-        self.assertIn("| Хук хибно блокує | 2 | - | ще не виправлено |", text)
-        self.assertTrue(text.endswith("## Перевірка дешевших моделей\n| Помічник і варіант | Запусків | Ознак на запуск |\n"
-                                      "|---|---|---|\n| пише код, sonnet-high | 2 | 0.0 |\n| пише код, opus-low | 1 | 2.0 |\n"))
+            "# Ретро repo за тиждень", "",
+            "1. Кодер тепер на Sonnet замість Опус. Навіщо: коштував утричі дорожче. Ефект: ~3% ліміту на тиждень менше.",
+            "2. Сесія більше не перепитує після твого «так». Навіщо: питала двічі. Лагодить: розмову з Lead.",
+            "Ще 2 дрібні зміни, разом ~1.5% ліміту.", "",
+            "Ціна ретро: ~0.3% ліміту."]) + "\n")
+        self.assertTrue(self.report("--project", str(self.repo), "--days", "3")[1].startswith("# Ретро repo за 3 дні\n"))
+        self.fake()  # spend-kit gives no share for the retro sessions
+        self.assertTrue(self.report("--project", str(self.repo))[1].endswith("\nЦіна ретро: невідомо.\n"))
 
-    # protects: Edge
-    def test_a_report_with_no_units_no_period_before_and_no_case_is_two_lines_and_not_offered(self):
-        self.fake(stats=self.project_stats(units=0, share=0, helpers=[], skills=[], biggest=None, previous=None))
-        printed, text = self.report("--project", str(self.repo), "--days", "1")
-        first, last = map(self.local_date, self.window_stamps())
-        self.assertEqual(text, f"# Ретро repo, {first} - {last}\nВитрачено 0% тижневого ліміту\n")
-        self.assertEqual(printed[1], "offer: none")
+    # protects: Rule
+    def test_a_change_of_another_session_shows_once_worked_and_the_window_starts_at_the_last_offer(self):
+        self.change_item("theirs", "fixed", (1, "session", "Правка сесії", "x", "", None, True))
+        self.change_item("small", "fixed", (1, "retro", "Слово в правилі", "x", "", 1.0, False))
+        printed, text = self.report("--project", str(self.repo))
+        self.assertEqual(printed[1], "offer: none")  # only a small change counts so far
+        self.assertEqual(text, "# Ретро repo за тиждень\n\nЩе 1 дрібна зміна, разом ~1% ліміту.\n\nЦіна ретро: 0% ліміту.\n")
+        self.change_item("theirs", "worked", (1, "session", "Правка сесії", "x", "", None, True))
+        self.assertEqual(self.report("--project", str(self.repo))[0][1],
+                         "offer: Ретро repo за тиждень: 1 зміна у роботі сесій. Показати?")
+        retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: retro.now_utc().isoformat()})
+        self.assertEqual(self.report("--project", str(self.repo))[0][1], "offer: none")  # offered today, change of yesterday
         self.assertEqual(self.exit_code("report", "--project", str(self.repo), "--out", "x.md", "--days", "0"), 2)
         self.assertEqual(self.exit_code("report", "--project", str(self.tmp), "--out", "x.md"), 2)  # no retro project
 
     # protects: Rule
-    def test_the_rest_row_makes_the_rows_add_up_and_the_comparison_column_needs_the_days_before(self):
-        stats = self.project_stats(previous=None)
-        rows = retro.limit_rows(stats)
-        self.assertEqual(rows[-1][0], "Решта роботи")
-        self.assertAlmostEqual(sum(share for _, share, _ in rows), 12.0)
-        self.assertEqual({trend for _, _, trend in rows}, {""})
-        lines, _ = retro.report_lines("Ретро repo", 1, self.project_stats(), [], (None, None))
-        self.assertIn("Витрачено 12% тижневого ліміту (попередній 1 день: 9%)", lines)
-        self.assertIn("| Що | Ліміту | Порівняно з минулим днем |", lines)
-        lines, _ = retro.report_lines("Ретро repo", 21, self.project_stats(), [], (None, None))
-        self.assertIn("Витрачено 12% тижневого ліміту (попередній 21 день: 9%)", lines)
-        empty = self.project_stats(previous={"start": "x", "end": "y", "units": 0, "share": 0})  # transcripts deleted
-        lines, _ = retro.report_lines("Ретро repo", 3, empty, [], (None, None))
-        self.assertIn("Витрачено 12% тижневого ліміту", lines)
-        self.assertIn("| Що | Ліміту |", lines)
-        self.assertEqual([retro.days_word(days) for days in (1, 3, 5, 11, 21, 1.5)],
-                         ["1 день", "3 дні", "5 днів", "11 днів", "21 день", "1.5 дня"])
-        self.assertEqual([retro.share_text(share) for share in (12.04, 0.01, 0, 3.25)], ["12%", "<0.1%", "0%", "3.2%"])
+    def test_the_report_is_due_a_week_after_the_last_offer_and_only_with_an_interesting_change(self):
+        def due():
+            return [line.split(" | ")[3] for line in self.run_cmd("due", "--project", str(self.repo)).splitlines()]
+
+        retro.save_project(self.pfolder, {"root": str(self.repo)})
+        self.assertNotIn("report", due())  # never offered, but nothing to show
+        self.change_item("small", "fixed", (1, "retro", "Слово", "x", "", 1.0, False))
+        self.assertNotIn("report", due())  # only a small change
+        self.change_item("big", "fixed", (1, "retro", "Кодер на Sonnet", "x", "", 4.0, False))
+        self.assertIn("report", due())
+        offered = lambda days: (retro.now_utc() - datetime.timedelta(days=days)).isoformat()  # noqa: E731
+        retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: offered(3)})
+        self.assertNotIn("report", due())  # offered 3 days ago: not within the week
+        retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: offered(8)})
+        self.assertIn("report", due())  # a week passed and the change came after the offer
+        self.change_item("big", "fixed", (9, "retro", "Кодер на Sonnet", "x", "", 4.0, False))
+        self.assertNotIn("report", due())  # a week passed, but the interesting change is older than the offer
 
     def exit_code(self, *args):
         with mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", io.StringIO()):
             return retro.main(list(args))
-
-    # protects: Rule
-    def test_a_problems_count_and_share_take_only_the_windows_sightings(self):
-        cost = "rework {}% of the weekly limit"
-        self.weekly_item("alpha", "both", "waiting", "Нинішня ціна", cost.format(1.0))
-        path = self.set_folder("alpha") / "items" / "both.md"
-        path.write_text(path.read_text(encoding="utf-8") + f"- seen: 2026-01-05 | S | {cost.format(3.0)}\n",
-                        encoding="utf-8")
-        self.weekly_item("alpha", "old", "waiting", "Давня ціна", cost.format(2.0), days_ago=20)
-        self.weekly_item("alpha", "none", "waiting", "Дорогий помічник", "x")
-        today = datetime.date.today()
-        window = (today - datetime.timedelta(days=7), today)
-        rows = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER, window)
-        self.assertEqual([row[:3] for row in rows], [
-            ("Нинішня ціна", 1, 1.0), ("Дорогий помічник", 1, None), ("Давня ціна", 0, 0.0)])
-
-    # protects: Rule
-    def test_a_fix_counts_from_the_first_day_of_the_window_to_today_so_a_late_report_loses_none(self):
-        today = datetime.date.today()
-        for key, days in (("before", 12), ("in", 5), ("after", 1)):
-            self.weekly_item("alpha", key, "fixed", f"Пункт {key}")
-            retro.fixes.record(self.retro, "alpha", key, "fixed", f"Виправлено {key}", today - datetime.timedelta(days=days))
-        window = (today - datetime.timedelta(days=9), today - datetime.timedelta(days=2))  # a week that closed 2 days ago
-        rows = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER, window)
-        self.assertEqual(sorted(row[0] for row in rows), ["Пункт after", "Пункт in"])
-
-    # protects: Edge
-    def test_the_report_without_spend_kit_says_the_spend_is_unknown_and_still_lists_the_problems(self):
-        self.weekly_item("alpha", "work-two", "waiting", "Хук хибно блокує", "x", "y")
-        self.fake()  # stats and experiments exit 2, as an older spend-kit without `--days` does
-        first, end = retro.report_window(3)
-        expected = "\n".join([
-            f"# Усі проєкти, {first:%d.%m} - {end - datetime.timedelta(days=1):%d.%m}", "Витрати невідомі", "",
-            "- Найчастіше: Хук хибно блокує (2 рази)", "",
-            "## Проблеми", "| Проблема | Разів | Стан |", "|---|---|---|",
-            "| Хук хибно блокує | 2 | ще не виправлено |"]) + "\n"
-        printed, text = self.report("--all")
-        self.assertEqual((printed[1], text), ("offer: Показати звіт ретро? 1 цікавий випадок", expected))
-        with mock.patch.dict(os.environ, {"SPEND_KIT_BIN": str(self.tmp / "none")}):  # a path that is no file
-            self.assertEqual(self.report("--all")[1], expected)
-
-    # protects: Rule
-    def test_problems_come_fixed_first_then_by_sightings_then_by_share(self):
-        cost = "rework {}% of the weekly limit"
-        self.weekly_item("alpha", "few", "waiting", "Рідко", "x")
-        self.weekly_item("alpha", "cheap", "waiting", "Часто дешево", cost.format(0.1), cost.format(0.1))
-        self.weekly_item("alpha", "dear", "waiting", "Часто дорого", cost.format(1.0), cost.format(1.0))
-        self.weekly_item("alpha", "done", "fixed", "Виправлене")
-        retro.fixes.record(self.retro, "alpha", "done", "fixed", "Виправлено", datetime.date.today())
-        rows = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER)
-        self.assertEqual([row[0] for row in rows], ["Виправлене", "Часто дорого", "Часто дешево", "Рідко"])
-
-    # protects: Rule
-    def test_an_item_fixed_in_the_week_stays_unconfirmed_until_a_later_worked_line_and_a_reverted_one_is_dropped(self):
-        today = datetime.date.today()
-        for key, status in (("a", "fixed"), ("b", "fixed"), ("c", "reverted")):
-            self.weekly_item("alpha", key, status, f"Пункт {key}", "x")
-            retro.fixes.record(self.retro, "alpha", key, "fixed", f"Виправлено {key}", today - datetime.timedelta(days=2))
-        retro.fixes.record(self.retro, "alpha", "b", "worked", "Перевірено b", today - datetime.timedelta(days=1))
-        rows = retro.weekly_items(self.retro, self.retro / retro.SETS_FOLDER)
-        self.assertEqual([(row[0], row[3]) for row in rows], [("Пункт a", "виправлено, не перевірено")])
 
 
 def owner_says(text, stamp="2026-11-19T10:00:00Z"):

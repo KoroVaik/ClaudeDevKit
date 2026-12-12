@@ -13,7 +13,7 @@ from unittest import mock
 
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
-from test_retro import RetroFixture  # noqa: E402
+from test_retro import RetroFixture, make_repo  # noqa: E402
 import owner_values  # noqa: E402
 
 PLUGIN = TESTS.parent.parent / "plugins" / "rules-kit"
@@ -493,6 +493,16 @@ class ScanPartsTestCase(RetroFixture):
         self.assertIn("cccccccc", out)  # the newest of the other packets takes the one place of the limit
         self.assertNotIn("bbbbbbbb", out)
         self.assertIn("packets: 2 (1 more over the limit of 1)", out)
+
+    # protects: Bug - BACKLOG retro defects: `parts` had no project filter, so a project's retro read every project
+    def test_parts_with_a_project_reads_only_that_projects_sessions(self):
+        other = make_repo(self.tmp / "other")
+        self.write("proj/aaaaaaaa-0.jsonl", [owner("Збери."), said("Готово."), owner("?")])
+        self.write("proj/bbbbbbbb-0.jsonl", [owner("Збери."), said("Готово."), owner("?")], cwd=other)
+        out = self.run_cmd("parts", "--since", "2000-01-01", "--project", str(self.repo))
+        self.assertIn("aaaaaaaa", out)
+        self.assertNotIn("bbbbbbbb", out)
+        self.assertIn("bbbbbbbb", self.run_cmd("parts", "--since", "2000-01-01"))  # no --project: every project
 
     # protects: Bug
     def test_line_numbers_go_on_across_scans_of_one_growing_transcript(self):

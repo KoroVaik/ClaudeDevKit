@@ -242,6 +242,9 @@ class TalkScoresTestCase(MessagesFixture):
         self.assertIn("\nL: repo (aaaa1111) L3 owner [medium: why 3]: кнопка не та, зроби синю", packet)
         self.assertIn("L2 agent: Готово, кнопку додав", packet)
         self.assertIn("## Earlier fixes\n\n", packet)
+        # Bug - BACKLOG retro defects: `add --packet` refused a talk packet, which had no `.json` beside it
+        self.assertIn("added to", self.project_cmd("add", "--text", "talk reader: asked twice",
+                                                   "--packet", picks[0].split(" | ")[-1]))
         self.assertIn("average | L: | this run 4.8 (2) | earlier - (0)", lines)
         history = retro.read_history(self.pfolder / retro.TALK_HISTORY)
         self.assertEqual(len(history), 4)

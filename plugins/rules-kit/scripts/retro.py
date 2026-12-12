@@ -23,9 +23,10 @@ default one when it has no file, is reviewed by that project).
                                                   `claude app` or `owner check`: FACTS_SET), else to its own set; with
                                                   --packet (the part reader's answer on that packet) also a `sign-gap`
                                                   line when none of the set's own signs fired for the part
-    rules-kit parts [--session ID] [--since DATE] [--limit N]
+    rules-kit parts [--project DIR] [--session ID] [--since DATE] [--limit N]
                                                   split the transcripts into parts and write a packet per part with a
-                                                  sign for the part reader (see "Parts")
+                                                  sign for the part reader (see "Parts"); --project: only the
+                                                  sessions of that project (default: every project's)
     rules-kit messages [--project DIR] [--batch N]
                                                   the batch files of the owner messages and the messages between
                                                   sessions added since the last run, for `rules-kit:message-reader`;
@@ -43,8 +44,12 @@ default one when it has no file, is reviewed by that project).
                                                   write the replay packets of an item: its problem parts and up to 5
                                                   good parts (`scripts/fixes.py`, "Replay"); one line per packet
     rules-kit fixed --item KEY --commit HASH [--set S] [--what TEXT] [--sign]
+                    [--change TEXT --why TEXT [--effect TEXT] [--saves PCT] [--visible]]
                                                   record a landed fix: `fix:` line with the set, the hash and the
-                                                  commit's files, status `fixed`, a done-list line
+                                                  commit's files, status `fixed`, a done-list line; with --change also
+                                                  a `change:` line, source `retro` (`scripts/fixes.py`), for the
+                                                  report: PCT the estimated share of the weekly limit saved per week,
+                                                  --visible: it changes what the owner sees or does
     rules-kit check [--project DIR]               the post-change check of the fixed items of the sets the project
                                                   reviews: in main since when, and the sessions started after that
     rules-kit revert --item KEY [--set S]         `git revert --no-edit` of the item's last fix in the current folder
@@ -65,10 +70,11 @@ default one when it has no file, is reviewed by that project).
     rules-kit due --project DIR --mark critical|report|question
                                                   the Lead told the owner: that reason is not repeated
     rules-kit start --project DIR                 the Lead starts its project's retro session now (see "Start")
-    rules-kit report --out PATH [--project DIR | --all] [--days N]
-                                                  the retro report of the project (or of all) for the last N days
-                                                  (default 3) as a Markdown file; prints its path and
-                                                  `offer: <the Lead's question or none>` (see "Report")
+    rules-kit report --out PATH [--project DIR] [--days N]
+                                                  the project's retro report of the changes since the last offer
+                                                  (none: the last 7 days; N: the last N days) as a Markdown file;
+                                                  prints its path and `offer: <the Lead's question or none>` (see
+                                                  "Report")
     rules-kit budget --session-id ID              the run's spend against the cap: `under`, `over` or `unknown`
                                                   (exit 0 for `under`, 1 otherwise: an unknown spend stops the run)
     rules-kit hook-start | hook-end               SessionStart and SessionEnd hooks of the plugin (JSON on stdin)
@@ -186,8 +192,9 @@ project; `--project`: only that one) it prints one line per reason (`--json`: a 
 - `question`: one line per record in the state's `questions` (`{"item": "<set>/<key>", "why", "date"}`, left by
   `revert` when it parks an item after the second failed try, `fixes.question_why`), detail `<set>/<key>: <why>`,
   until `--mark question` empties the list;
-- `report`: the state's `report_offered` is DUE_DAYS days old or missing (detail `last <date>` or `never`); the Lead
-  builds the report (`rules-kit report`), asks its `offer:` line unless it is `none`, and runs `--mark report`;
+- `report`: the state's `report_offered` is REPORT_WEEK_DAYS days old or missing and at least one interesting change
+  (as in "Report") is in the report's window (detail `<N> interesting change(s); last offer <date or never>`); the
+  Lead builds the report (`rules-kit report`), asks its `offer:` line unless it is `none`, and runs `--mark report`;
 - `signals`: the state's `signals_run` (stamped by every `rules-kit signals` of the project) is DUE_DAYS days old or
   missing; with `--run-signals` `signals` runs now for the project (its output on stderr) and, when it succeeds, there
   is no line.
@@ -329,39 +336,26 @@ the `cwd` like the first four.
 
 A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11-29): `due` tells the Lead.
 
-Report (owner, 2026-11-29, docs/features/catch-wasted-work.md; shape agreed 2026-12-06, plans/retro-report-talk.md):
-`rules-kit report --out PATH [--project DIR | --all] [--days N]` writes a Markdown file (no dash but ` - `) and prints
-its absolute path, then the line `offer: <question>` or `offer: none`. The Lead offers it every DUE_DAYS days (`due`:
-`report`) with that question, `Показати звіт ретро? <N>% ліміту, <K> цікаві випадки` (no share when spend-kit gave no
-numbers), and does not offer it on `none`; PC Service makes the `--all` one. Spend comes from `spend-kit stats --days N
---compare --json` (`--project <repo folder>` unless `--all`). The file, parts with no rows left out:
-- Title, two lines: `# Ретро <repo folder>, DD.MM - DD.MM` (`# Усі проєкти, ...` for `--all`; the window of the stats,
-  local dates; without stats the report's own window) and `Витрачено N% тижневого ліміту (попередні 3 дні: M%)` (one
-  decimal at most; the bracket only when spend-kit gave the period before with units; days declined), or `Витрати невідомі`.
-- Summary, a list of at most 4 lines in this order: `Найдорожче: <row> (N%) і <row> (N%)` (the top two rows of «Куди
-  пішов ліміт» but «Решта роботи»; not a case), then the cases: `Запуск дорожчий: <rows>` (helpers whose units per run
-  grew), `Найчастіше: <title> (N разів)` (the problem with most sightings in the window, at least 2; ties by the larger
-  share, then the title), `Виправлено, не перевірено: <titles>`. Each names the table's own row text. The offer counts
-  the cases (0-3).
-- `## Проблеми`: `Проблема | Разів | Ліміту | Стан` (no `Ліміту` when no row has a share). The retro items of the sets the
-  project reviews (`--all`: of every set), the title as stored (no set label), at most WEEKLY_LIST_MAX rows. State `ще
-  не виправлено`: status `waiting`, `second-try` or `handed` (handed over as a task: the fix is queued); `виправлено, не
-  перевірено`: status `fixed` with a `fixed` or `sign added` done-list line dated from the first day of the report's
-  window (the last N days, today included) to today, so a late or skipped report loses no fix, and no `worked` line of
-  the item dated on or after it (a confirmed fix, parked, rejected, expired or reverted item is not listed; the retro's
-  post-change check writes `worked`). `Разів`: its `seen:` lines dated in the window. `Ліміту`: the `% of the weekly
-  limit` of those lines (`0%` when its costed sightings are all outside the window), `-` when no sighting carries a
-  cost. Order: fixed first, then the most sightings, then the largest share.
-- `## Куди пішов ліміт`: `Що | Ліміту | Порівняно з минулими N днями` (no last column without the period before): every
-  helper (`помічник «<plain words from HELPER_WORDS>», <model>, <runs> запуски`) and session instruction (`інструкція
-  «<SKILL_WORDS>»`) with units, largest first, then `Решта роботи`: the title's units less theirs (a unit is in one row:
-  spend-kit counts a helper's units from its subagent file and a skill's only from the main session), so the rows add up
-  to the title's share. Comparison: `запуск дорожчий` when spend-kit says the units per run grew, `новий` for a helper and
-  model or an instruction missing from the period before, else empty.
-- Only `--all` ends with `## Перевірка дешевших моделей` (`spend-kit experiments --json`, the experiments belong to the
-  plugins: `Ще не було жодного запуску.` while no variant has a run, else `Помічник і варіант | Запусків | Ознак на
-  запуск`; `spend-kit недоступний` when it failed).
-`report` exits 2 with no `--out`, `--days` not above 0, or (without `--all`) no retro project.
+Report (owner, 2026-12-13, plans/discuss-retro-review.md, «Owner's approval» 1-3: changes only, interesting ones by
+name, one project, at most weekly): `rules-kit report --out PATH [--project DIR] [--days N]` writes a Markdown file and
+prints its absolute path, then the line `offer: <question>` or `offer: none`. There is no report across projects.
+Window: from the day of the project's last offer (`report_offered`, stamped by `due --mark report`; that day included,
+so a change of the offer's day may show twice rather than never), else the last REPORT_WEEK_DAYS days; `--days N`:
+the last N days. Changes: the `change:` lines (`scripts/fixes.py`) of the items of the sets the project reviews dated
+in the window; one with source `retro` counts while its item is `fixed` or `worked`, one of any other source only once
+its item is `worked` (checked); a `fixed` or `worked` item with a `fix:` line in the window and no `change:` line is
+one small hidden change with no saving. The file, plain Ukrainian:
+- `# Ретро <repo folder> за тиждень` (`за N днів` for `--days` other than 7), an empty line;
+- the interesting changes numbered: `<n>. <change>. Навіщо: <why>. Ефект: ~X% ліміту на тиждень менше. Лагодить:
+  <effect>.` (`Навіщо` with a why, `Ефект` with a saving, `Лагодить` with an effect);
+- `Ще N дрібних змін, разом ~X% ліміту.` for the rest (no `разом` part when they save nothing); `Змін немає.` with no
+  change at all;
+- an empty line, then `Ціна ретро: ~X% ліміту.`: the share of the weekly limit spent by the project's `Retro: <repo
+  folder>` sessions (the old title too) started in the window, each by `spend-kit session --id` (as `fixes.budget`),
+  summed; `Ціна ретро: невідомо.` when one is unknown.
+Offer: `Ретро <repo folder> за тиждень: N змін, ~X% ліміту на тиждень менше. Показати?` (N the interesting changes, X
+their summed saving), `... за тиждень: N змін у роботі сесій. Показати?` when they save nothing, `none` with no
+interesting change. `report` exits 2 with no `--out`, `--days` not above 0, or no retro project.
 
 Problem records (docs/features/ask-one-store-of-records.md; `record_events.py`): what the scan, `parts`, `signals` and `add` find
 is also appended, one `problem` line each, to the store's live file, with names and numbers only. Keys: scan findings
@@ -426,6 +420,8 @@ transcript as `<title (id8)> L<n> owner [<level>: <why>]: ...` (the reader's ref
 why, every agent text (each cut to MESSAGE_CHARS), the notes lines whose session field is the title, "Earlier fixes":
 per item of the candidate sets with status `fixed`, `worked` or `second-try` the line `<item key> | <set> | <files of
 the fix> | <fix date> | <what>` from its last `fix:` line (`none` when empty), the candidate sets of the session part and their rule lines matched by the words of the whys.
+Beside it goes the packet's `.json` (as `packets.write` writes: session, transcript, the session part and its lines,
+the candidate sets, no signs), so `add --packet <talk packet>` takes it (no sign-gap line: it has no signs).
 Printed: per session `score | <kind> | <title (id8)> | <score or not scored> | messages <N> | high <a> medium <b> low
 <c> hint <d> none <e>`, per pick `pick | <kind> | <title (id8)> | score <N> | <packet path>`, per kind with a score
 `average | <kind> | this run <avg> (<n>) | earlier <avg> (<n>)` (earlier: the history before this run; `- (0)` for
@@ -484,7 +480,7 @@ START_GUARD_HOURS = 6  # a retro started this recently and not reviewed since (`
 # A retro run costs a Sonnet session and an Opus approver; fewer new lines than this rarely show a cause that repeats,
 # so they wait for more (build choice).
 RETRO_ENOUGH = 5
-DUE_DAYS = 3  # the report offer and the `signals` run are due again after this many days (the owner's «every 3 days»)
+DUE_DAYS = 3  # the `signals` run is due again after this many days (the owner's «every 3 days»)
 DUE_FOLDER = "due"  # in the retro folder: the due flag file of each project (see the module doc, "Due")
 DUE_REASONS = ("retro", "critical", "question", "report", "signals")  # the order of the `due` lines of a project
 DUE_MARKS = ("critical", "report", "question")  # what `due --mark` stamps
@@ -494,43 +490,11 @@ REPORT_OFFERED = "report_offered"  # project state: when the Lead last offered t
 SIGNALS_RUN = "signals_run"  # project state: when `rules-kit signals` last ran for the project
 CRITICAL_FILE_END = "-critical.md"  # an `add --critical` file: every line in it is critical
 CRITICAL_LABEL_CHARS = 100  # the first critical line's kind and title in the `critical` detail
-REPORT_DAYS = 3  # the default window of `rules-kit report`
+REPORT_WEEK_DAYS = 7  # the report's window with no offer yet, and how old the last offer must be for `due` `report`
 SPEND_SET = "spend-kit"  # the set that gets the experiment lines and a copy of every critical token line
 SPEND_SET_KINDS = ("experiment alarm", "experiment result")  # spend-kit's kinds that go to SPEND_SET whatever their cwd
 CRITICAL_KINDS = ("experiment alarm", "move refusal")  # a finding of these kinds is critical (`due`: `critical`)
-WEEKLY_DAYS = 7  # the window of the report's «Проблеми» when none is given
-WEEKLY_FIXED_ACTIONS = ("fixed", "sign added")  # the done-list lines that make an item `виправлено` in the report
-WEEKLY_PLANNED = ("waiting", "second-try", "handed")  # the item statuses the report lists as `ще не виправлено`
-WEEKLY_PLANNED_WORD = "ще не виправлено"
-WEEKLY_FIXED_WORD = "виправлено, не перевірено"
-WEEKLY_LIST_MAX = 10  # rows of the report's «Проблеми»
-WEEKLY_NO_SPEND = "spend-kit недоступний"
-REPORT_NO_SPEND = "Витрати невідомі"  # the report's second title line when spend-kit gave no numbers
-REPORT_REST = "Решта роботи"  # the last row of «Куди пішов ліміт»
-WEEKLY_NO_RUNS = "Ще не було жодного запуску."
-SPEND_STATS_TIMEOUT_S = 120  # the `spend-kit stats` and `experiments` calls of the report
-HELPER_WORDS = {  # a subagent type (no plugin prefix) in plain words
-    "coder": "пише код", "core-engineer": "розв'язує складну задачу в ядрі", "facts-keeper": "веде факти про Claude",
-    "investigator": "шукає причину проблеми", "mechanical-editor": "робить механічні правки",
-    "overlap-checker": "перевіряє, чи задачу вже робить інша сесія", "question-reader": "перевіряє питання до тебе",
-    "reviewer": "перевіряє зміну", "approver": "схвалює правки правил", "part-reader": "читає частини сесій для ретро",
-    "replayer": "програє правку правил на минулій сесії", "rule-reviewer": "перевіряє правки правил",
-    "run-reader": "читає запуски експерименту", "unity-operator": "керує Unity", "designer": "оцінює вигляд екранів",
-    "layout-checker": "перевіряє розкладку", "sandbox-builder": "будує варіанти вигляду",
-    "shot-taker": "робить знімки екрана", "ui-tester": "перевіряє сценарій у застосунку",
-    "user": "проходить екран як користувач", "catalogue-judge": "оцінює каталог Zhratva", "Explore": "шукає по коду",
-    "general-purpose": "загальний помічник", "Plan": "складає план"}
-SKILL_WORDS = {  # a skill (no plugin prefix) in plain words
-    "manager": "ведення задачі", "edit-rules": "правка правил", "project-lead": "робота Lead",
-    "continue-work-in-another-context": "перенос у нову сесію", "write-test-cases": "написання тест-кейсів",
-    "brainstorm": "мозковий штурм", "discovery-round": "уточнення задачі", "documentation": "робота з документацією",
-    "fix-bug": "виправлення помилки", "maintain-project-docs": "підтримка документації",
-    "migrate-docs": "перенесення документації", "new-feature": "нова функція", "prune-tests": "чистка тестів",
-    "showcase": "вітрина проєкту", "test-change": "перевірка зміни", "retro": "ретро проєкту",
-    "weekly-retro": "тижневе ретро", "game-clip": "гіф гри", "game-view-check": "перевірка вигляду гри",
-    "scene-sketch": "ескіз сцени", "unity-editor": "робота в Unity", "user-check": "перевірка гри як користувач",
-    "design-screen": "проєктування екрана", "e2e-check": "наскрізна перевірка", "user-walk": "прохід як користувач",
-    "visual-check": "візуальна перевірка"}
+REPORT_RETRO_STATUSES = ("fixed", "worked")  # a `retro` change counts in the report while its item has one of these
 SEEN_DAYS = 30  # `done` deletes what is older in `seen/`
 LOCK_NAME = "scan.lock"
 LOCK_STALE_S = 600
@@ -2219,14 +2183,36 @@ def retro_reasons(names, state, registry=None):
         found.append(f"{count} new records")
     found += [f"revert request {name}/{key}" for name, key in fixes.requests(retro_dir(), names)]
     since = parse_time(state.get("last_review", ""))
+    mapper = Mapper()
     for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
         status = item.status.lower()
+        subscription = registry.sets.get(item.set) if registry else None
         if status == "reverted":
             found.append(f"second try waits {item.set}/{item.key}")
-        elif status == "fixed" and fixes.has_new_sessions(item, registry.sets.get(item.set) if registry else None,
-                                                          projects_dir(), since):
+        elif status == "fixed" and fixes.has_new_sessions(item, subscription, projects_dir(), since,
+                                                          sessions_of_set(subscription, mapper)):
             found.append(f"check waits {item.set}/{item.key}")
     return found
+
+
+def sessions_of_set(subscription, mapper):
+    """The sessions whose transcripts can show a set's problem, as `wanted(transcript path)` for `fixes.check` and
+    `fixes.has_new_sessions`; None: every project's sessions. A project's own set (its root is a retro project's main
+    checkout) is checked in that project's sessions only; a plugin set and the owner's global set in the sessions of
+    every project (the global rules hold in all projects)."""
+    if subscription is None:
+        return None
+    root = subscriptions.fold(subscriptions.canon(subscription.root))
+    if root == subscriptions.fold(subscriptions.canon(subscriptions.global_dir())):
+        return None
+    project = mapper.project_of_cwd(str(subscription.root))
+    if project is None or subscriptions.fold(subscriptions.canon(project.root)) != root:
+        return None
+
+    def wanted(path):
+        found = mapper.project_of_transcript(path)
+        return found is not None and subscriptions.fold(subscriptions.canon(found.root)) == root
+    return wanted
 
 
 def message_total(state):
@@ -2386,10 +2372,15 @@ def add(text, sender=None, directory=None, out=None, set_name=None, packet=None,
     return 0
 
 
-def parts_command(session=None, since=None, limit=PACKETS_MAX, out=None):
+def parts_command(session=None, since=None, limit=PACKETS_MAX, out=None, directory=None):
     """Split the chosen transcripts into parts, write a packet per part with a sign and list them (module doc,
-    "Parts")."""
+    "Parts"); `directory`: only the sessions of that project (None: every project's)."""
     out = out or sys.stdout
+    only = None
+    if directory:
+        only = project_for(directory)
+        if not only:
+            return no_project(directory)
     root = projects_dir()
     if not session and not since:
         since = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
@@ -2422,6 +2413,9 @@ def parts_command(session=None, since=None, limit=PACKETS_MAX, out=None):
         if title.startswith(SKIP_TITLES):
             continue
         project = mapper.project_of_transcript(main)
+        if only and (project is None or subscriptions.fold(subscriptions.canon(project.root))
+                     != subscriptions.fold(subscriptions.canon(only.root))):
+            continue
         own = project_set_name(registry, project) if project else None
         label = f"{title} ({main.stem[:8]})" if title else main.stem
         files = [(main, entries, "session", title, label)]
@@ -3082,6 +3076,10 @@ def talk_packet(folder, path, label, marks, registry, own):
     folder.mkdir(parents=True, exist_ok=True)
     packet = folder / f"{path.stem[:8]}-{datetime.datetime.now():%Y%m%d-%H%M%S}.md"
     packet.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    data = {"session": label, "transcript": str(path), "part": found[0].label() if found else "session",
+            "lines": [found[0].start, found[0].end] if found else [1, len(entries)], "candidates": sets,
+            "own_signs": {}, "general": []}  # what `packets.load` reads, so `add --packet` takes this packet
+    packet.with_suffix(".json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
     return packet
 
 
@@ -3184,7 +3182,9 @@ def replay_command(key, set_name=None, files=(), out=None):
     return 0
 
 
-def fixed_command(key, commit, set_name=None, what="", sign=False, out=None):
+def fixed_command(key, commit, set_name=None, what="", sign=False, out=None, change=None):
+    """`rules-kit fixed`: record a landed fix (`fixes.fixed`); `change`: the dict of `--change`, `--why`, `--effect`,
+    `--saves`, `--visible` (a `change:` line with source `retro` when `--change` is given)."""
     out = out or sys.stdout
     item, registry = item_or_error(key, set_name)
     if not item:
@@ -3195,7 +3195,7 @@ def fixed_command(key, commit, set_name=None, what="", sign=False, out=None):
     if files is None:
         print(f"no commit {commit} in {repo}", file=sys.stderr)
         return 1
-    fixes.fixed(item, retro_dir(), item.set, commit, files, what, sign)
+    fixes.fixed(item, retro_dir(), item.set, commit, files, what, sign, change=change)
     print(f"fixed {item.set}/{item.key}: {commit[:8]} ({', '.join(files)}); landed in the last 7 days: "
           f"{fixes.landed(retro_dir(), item.set)} of {FIXES_PER_WEEK}", file=out)
     return 0
@@ -3209,10 +3209,13 @@ def check_command(directory=None, out=None):
     registry = prepare(roots=[project.root], out=sys.stderr)
     names = reviewed_sets(registry, project)
     shown = 0
+    mapper = Mapper()
     for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
         if item.status.lower() != "fixed":
             continue
-        text, sessions = fixes.check(item, registry.sets.get(item.set), projects_dir())
+        subscription = registry.sets.get(item.set)
+        text, sessions = fixes.check(item, subscription, projects_dir(),
+                                     wanted=sessions_of_set(subscription, mapper))
         print(f"{item.set} | {item.key} | {text} | sessions after: {len(sessions)}", file=out)
         for line in sessions:
             print(f"  {line}", file=out)
@@ -3316,47 +3319,6 @@ def list_command(days=None, out=None):
     return 0
 
 
-def spend_json(args):
-    """`(object, code)`: the JSON that `spend-kit <args>` printed (None when it is not installed, runs over the time,
-    fails or prints no JSON object or list) and its exit code (None when it did not run)."""
-    done = spend_client.run(args, SPEND_STATS_TIMEOUT_S)
-    if done is None:
-        return None, None
-    if done.returncode != 0:
-        return None, done.returncode
-    try:
-        found = json.loads(done.stdout)
-    except ValueError:
-        return None, done.returncode
-    return (found if isinstance(found, (dict, list)) else None), done.returncode
-
-
-def plain_name(name):
-    """A helper type or a skill (a plugin prefix and `·` model parts not included) in plain words; an unknown one keeps
-    its own name."""
-    name = str(name).rpartition(":")[2]
-    return HELPER_WORDS.get(name) or SKILL_WORDS.get(name) or name
-
-
-def md_cell(text):
-    return str(text).replace("|", "/").replace("\n", " ").strip()
-
-
-def md_table(head, rows):
-    """A Markdown table: `head` the column names, `rows` lists of cells; no rows: the one line `Немає.`"""
-    if not rows:
-        return ["Немає."]
-    lines = [f"| {' | '.join(head)} |", f"|{'---|' * len(head)}"]
-    return lines + [f"| {' | '.join(md_cell(cell) for cell in row)} |" for row in rows]
-
-
-def weekly_dates(report):
-    """`DD.MM - DD.MM` of the report's window, in the local time zone."""
-    first, last = (datetime.datetime.fromisoformat(str(report[key]).replace("Z", "+00:00")).astimezone()
-                   for key in ("start", "end"))
-    return f"{first:%d.%m} - {last:%d.%m}"
-
-
 def share_text(share):
     """A share of the weekly limit with at most one decimal (a few days of one project are often under 1%): `8.7%`,
     `20%`, `<0.1%` for a share above 0 that rounds to 0."""
@@ -3383,213 +3345,134 @@ def days_word(days):
     return count_word(int(days), "день", "дні", "днів")
 
 
-def has_previous(stats):
-    """Whether spend-kit gave a period before with units: an empty one (its transcripts deleted) counts as none, so the
-    report shows no bracket and no comparison rather than 0% and every row «новий»."""
-    previous = stats.get("previous")
-    return isinstance(previous, dict) and float(previous.get("units") or 0) > 0
+def report_since(state, days=None):
+    """The first day of the report's window (module doc, "Report"): `days` days back with `days`, else the day of the
+    last offer (`report_offered`), else REPORT_WEEK_DAYS days back."""
+    now = now_utc()
+    stamp = None if days else parse_time(state.get(REPORT_OFFERED, ""))
+    return (stamp or now - datetime.timedelta(days=days or REPORT_WEEK_DAYS)).astimezone().date()
 
 
-def limit_rows(stats):
-    """The rows of «Куди пішов ліміт» (module doc, "Report"), each `(what, share, comparison)`: the helpers and the
-    session instructions of `spend-kit stats` largest first, then `Решта роботи` (the total's units less theirs: a helper's
-    units come from its own subagent file and a skill's only from the main session's, so no unit is in two rows).
-    Comparison: `запуск дорожчий` for a helper whose units per run grew, `новий` for a helper and model or an instruction
-    missing from the days before, else empty; always empty without the days before."""
-    compare = has_previous(stats)
-    rows = []
-    for row in stats.get("helpers") or []:
-        trend = "" if not compare else "запуск дорожчий" if row.get("grew") else "новий" if not row.get("before") else ""
-        runs = count_word(int(row.get("runs") or 0), "запуск", "запуски", "запусків")
-        rows.append((float(row.get("units") or 0), f"помічник «{plain_name(row.get('type'))}», {row.get('model')}, {runs}",
-                     float(row.get("share") or 0), trend))
-    for row in stats.get("skills") or []:
-        trend = "новий" if compare and not row.get("before") else ""
-        rows.append((float(row.get("units") or 0), f"інструкція «{plain_name(row.get('name'))}»",
-                     float(row.get("share") or 0), trend))
-    rows = [row for row in rows if row[2] > 0]
-    rows.sort(key=lambda row: (-row[2], row[1]))
-    total, limit = float(stats.get("units") or 0), float(stats.get("limit_units") or 0)
-    if limit > 0:
-        rest = (total - sum(row[0] for row in rows)) * 100 / limit
-    else:
-        rest = float(stats.get("share") or 0) - sum(row[2] for row in rows)
-    found = [(what, share, trend) for _, what, share, trend in rows]
-    if rest >= 0.05:
-        found.append((REPORT_REST, rest, ""))
-    return found
+def report_changes(names, since):
+    """The changes of the report (module doc, "Report"): `[fixes.Change]` of the items of the sets `names` dated on or
+    after the day `since`, oldest first. A `retro` change counts while its item is `fixed` or `worked`, a change of any
+    other source only once its item is `worked`. A fixed item with a `fix:` line in the window and no `change:` line
+    (a fix recorded without `--change`) is one small hidden change with no saving."""
+    found = []
+    for item in fixes.items_of(retro_dir(create=False) / SETS_FOLDER, names):
+        status = item.status.lower()
+        changes = item.changes()
+        for change in changes:
+            if change.date and change.date >= since and (
+                    status == "worked" or (change.source == "retro" and status == "fixed")):
+                found.append(change)
+        dates = [when for when in item.fix_dates() if when and when >= since]
+        if not changes and dates and status in REPORT_RETRO_STATUSES:
+            found.append(fixes.Change(max(dates), "retro", False, None, item.title, "", ""))
+    return sorted(found, key=lambda change: change.date)
 
 
-def weekly_experiments(experiments):
-    """The lines of «Перевірка дешевших моделей»: one line while no variant has a run, else a table of the variants that
-    have runs (the helper in plain words and the variant, the runs, the signs per run)."""
-    if not isinstance(experiments, list):
-        return [WEEKLY_NO_SPEND]
-    rows = []
-    for kind in experiments:
-        for variant in kind.get("variants", []):
-            if variant.get("runs"):
-                rows.append([f"{plain_name(kind.get('type'))}, {variant.get('variant')}", int(variant["runs"]),
-                             f"{variant.get('signs_per_run') or 0:.1f}"])
-    return md_table(["Помічник і варіант", "Запусків", "Ознак на запуск"], rows) if rows else [WEEKLY_NO_RUNS]
+def report_period(days):
+    """`за тиждень`, or `за N днів` for `--days` other than REPORT_WEEK_DAYS."""
+    return "за тиждень" if not days or days == REPORT_WEEK_DAYS else f"за {days_word(days)}"
 
 
-def report_window(days, today=None):
-    """`(first day, end day)` of the last `days` days as local dates, today included, the end day not included."""
-    end = (today or datetime.date.today()) + datetime.timedelta(days=1)
-    first = (datetime.datetime.combine(end, datetime.time()) - datetime.timedelta(days=days)).date()
-    return first, end
+def plain(text):
+    """A text with no closing dot, for a sentence the report ends itself."""
+    return " ".join(str(text).split()).rstrip(".")
 
 
-def weekly_items(data_dir, sets_root, window=None, names=None):
-    """The rows of «Проблеми» (module doc, "Report"), each `(title, sightings, share, state)`; `window`: `(first day, end
-    day)` of the report (`report_window`), by default the last WEEKLY_DAYS days; `names`: only the items of these sets
-    (None: of every set).
+def change_text(change):
+    """One interesting change of the report: `<change>. Навіщо: <why>. Ефект: ~X% ліміту на тиждень менше.` and/or
+    `Лагодить: <effect>.`"""
+    words = [f"{plain(change.change)}."]
+    if plain(change.why):
+        words.append(f"Навіщо: {plain(change.why)}.")
+    if change.saves:
+        words.append(f"Ефект: ~{share_text(change.saves)} ліміту на тиждень менше.")
+    if plain(change.effect):
+        words.append(f"Лагодить: {plain(change.effect)}.")
+    return " ".join(words)
 
-    Items: `ще не виправлено` for status in WEEKLY_PLANNED; `виправлено, не перевірено` for an item with a `fixed` or
-    `sign added` line in the done list dated on or after the window's first day (to today, so a late or skipped report
-    loses none), status still `fixed` and no `worked` line of it dated on or after that day. Others are not listed
-    (confirmed fixes, parked, rejected, expired). Sightings: the `seen:` lines dated in the window. Share: the cost of
-    those sightings (None for an item none of whose sightings carries a cost). Order: fixed first, then the most
-    sightings, then the largest share, then the key; at most WEEKLY_LIST_MAX rows."""
-    first, end = window or report_window(WEEKLY_DAYS)
-    fixed_on, worked_on = {}, {}
-    for entry in fixes.read_done(data_dir):
-        item = (str(entry.get("set")), str(entry.get("key")))
-        when = str(entry.get("date"))
-        if entry.get("action") == "worked":
-            worked_on[item] = max(worked_on.get(item, ""), when)
-        if entry.get("action") in WEEKLY_FIXED_ACTIONS and (fixes.day(when) or datetime.date.min) >= first:
-            fixed_on[item] = max(fixed_on.get(item, ""), when)
-    rows = []
-    root = Path(sets_root)
-    for folder in sorted(root.iterdir()) if root.is_dir() else []:
-        if names is not None and folder.name not in names:
+
+def retro_cost(project, since):
+    """The share of the weekly limit the project's «Retro: <project>» sessions (the old title too) started on or after
+    the day `since` spent (`spend-kit session --id`, as `fixes.budget`); 0 for none, None when one is unknown."""
+    start = datetime.datetime.combine(since, datetime.time()).astimezone()
+    names = {f"{prefix} {project.name}".lower() for prefix in session_titles.RETRO_PREFIXES}
+    total = 0.0
+    for _, main in fixes.main_transcripts(projects_dir(), start.timestamp()):
+        try:
+            raw = main.read_bytes()
+        except OSError:
             continue
-        for item in fixes.items_of(root, [folder.name]):
-            status, _, _, cost = read_item(item.path)
-            fixed_day = fixed_on.get((item.set, item.key))
-            if fixed_day and status.lower() == "fixed":
-                if worked_on.get((item.set, item.key), "") >= fixed_day:
-                    continue
-                state = WEEKLY_FIXED_WORD
-            elif status.lower() in WEEKLY_PLANNED:
-                state = WEEKLY_PLANNED_WORD
-            else:
-                continue
-            inside = [rest for when, rest in item.seen() if when and first <= when < end]
-            share = sum(seen_cost(rest) for rest in inside) if cost > 0 else None
-            rows.append(((state != WEEKLY_FIXED_WORD, -len(inside), -(share or 0), item.key),
-                         item.title, len(inside), share, state))
-    rows.sort(key=lambda row: row[0])
-    return [row[1:] for row in rows[:WEEKLY_LIST_MAX]]
+        if not any(prefix.encode("utf-8") in raw or json.dumps(prefix).encode("ascii") in raw
+                   for prefix in session_titles.RETRO_PREFIXES):
+            continue  # most transcripts are no retro: not parsed
+        entries = parts.read_entries(raw.splitlines())
+        if parts.title_of(entries).strip().lower() not in names:
+            continue
+        begin = fixes.started(entries)
+        if begin and begin < start:
+            continue
+        _, share, _ = fixes.budget(main.stem)
+        if share is None:
+            return None
+        total += share
+    return total
 
 
-def report_summary(stats, limits, problems):
-    """`(lines, cases)` of the report's summary (module doc, "Report"): «Найдорожче» from the top two rows of `limits`
-    (not a case), then up to three cases: the helpers whose run got pricier, the problem seen most in the window (2 or
-    more; ties by the larger share, then the title), the fixes not yet checked."""
-    lines = []
-    shown = [row for row in limits if row[0] != REPORT_REST][:2]
-    if stats is not None and shown:
-        lines.append("Найдорожче: " + " і ".join(f"{what} ({share_text(share)})" for what, share, _ in shown))
-    cases = []
-    pricier = [what for what, _, trend in limits if trend == "запуск дорожчий"]
-    if pricier:
-        cases.append("Запуск дорожчий: " + "; ".join(pricier))
-    often = sorted((-count, -(share or 0), title, count) for title, count, share, _ in problems if count >= 2)
-    if often:
-        cases.append(f"Найчастіше: {often[0][2]} ({count_word(often[0][3], 'раз', 'рази', 'разів')})")
-    unchecked = [title for title, _, _, state in problems if state == WEEKLY_FIXED_WORD]
-    if unchecked:
-        cases.append("Виправлено, не перевірено: " + "; ".join(unchecked))
-    return lines + cases, len(cases)
+def report_lines(name, days, changes, cost):
+    """The report of `rules-kit report` as lines (module doc, "Report")."""
+    lines = [f"# Ретро {name} {report_period(days)}", ""]
+    shown = [change for change in changes if change.interesting]
+    small = [change for change in changes if not change.interesting]
+    lines += [f"{number}. {change_text(change)}" for number, change in enumerate(shown, 1)]
+    if small:
+        saved = sum(change.saves or 0 for change in small)
+        lines.append(f"Ще {count_word(len(small), 'дрібна зміна', 'дрібні зміни', 'дрібних змін')}"
+                     + (f", разом ~{share_text(saved)} ліміту." if saved > 0 else "."))
+    if not changes:
+        lines.append("Змін немає.")
+    lines += ["", "Ціна ретро: невідомо." if cost is None else
+              f"Ціна ретро: {'~' if cost > 0 else ''}{share_text(cost)} ліміту."]
+    return lines
 
 
-def report_lines(title, days, stats, problems, window, experiments=False):
-    """`(lines, cases)`: the report of `rules-kit report` as Markdown lines (module doc, "Report") and the number of its
-    summary cases; `window` the `(first day, end day)` of the items; `experiments`: False leaves that section out, else
-    what `spend-kit experiments --json` gave (None: it failed)."""
-    if stats is not None:
-        dates = weekly_dates(stats)
-    else:
-        first, end = window
-        dates = f"{first:%d.%m} - {end - datetime.timedelta(days=1):%d.%m}"
-    lines = [f"# {title}, {dates}"]
-    limits = []
-    if stats is None:
-        lines.append(REPORT_NO_SPEND)
-    else:
-        spent = f"Витрачено {share_text(stats.get('share'))} тижневого ліміту"
-        if has_previous(stats):
-            word = days_word(days)
-            before = "попередній" if word.endswith(" день") else "попередні"
-            spent += f" ({before} {word}: {share_text(stats['previous'].get('share'))})"
-        lines.append(spent)
-        limits = limit_rows(stats)
-    summary, cases = report_summary(stats, limits, problems)
-    if summary:
-        lines += [""] + [f"- {line}" for line in summary]
-    if problems:
-        measured = any(share is not None for _, _, share, _ in problems)
-        head = ["Проблема", "Разів"] + (["Ліміту"] if measured else []) + ["Стан"]
-        rows = [[title, count] + ([share_text(share) if share is not None else "-"] if measured else []) + [state]
-                for title, count, share, state in problems]
-        lines += ["", "## Проблеми"] + md_table(head, rows)
-    if limits:
-        compare = has_previous(stats)
-        column = "Порівняно з минулим днем" if days == 1 else f"Порівняно з минулими {days:g} днями"
-        head = ["Що", "Ліміту"] + ([column] if compare else [])
-        rows = [[what, share_text(share)] + ([trend] if compare else []) for what, share, trend in limits]
-        lines += ["", "## Куди пішов ліміт"] + md_table(head, rows)
-    if experiments is not False:
-        lines += ["", "## Перевірка дешевших моделей"] + weekly_experiments(experiments)
-    return lines, cases
-
-
-def report_offer(stats, cases):
-    """The Lead's question for the report (module doc, "Report"), or `none` when it has no case."""
-    if not cases:
+def report_offer(name, days, changes):
+    """The Lead's question for the report (module doc, "Report"), or `none` with no interesting change."""
+    shown = [change for change in changes if change.interesting]
+    if not shown:
         return "none"
-    spend = f"{share_text(stats.get('share'))} ліміту, " if stats is not None else ""
-    return f"Показати звіт ретро? {spend}{count_word(cases, 'цікавий випадок', 'цікаві випадки', 'цікавих випадків')}"
+    count = count_word(len(shown), "зміна", "зміни", "змін")
+    saved = sum(change.saves or 0 for change in shown)
+    effect = f"{count}, ~{share_text(saved)} ліміту на тиждень менше" if saved > 0 else f"{count} у роботі сесій"
+    return f"Ретро {name} {report_period(days)}: {effect}. Показати?"
 
 
-def report_command(directory=None, days=REPORT_DAYS, every=False, out_path=None, out=None):
-    """`rules-kit report`: write the report of the project (with `every` of all projects) for the last `days` days to
-    `out_path`, print that path and the line `offer: <the Lead's question or none>` (module doc, "Report"). Exit 2 for
-    bad arguments or no retro project."""
+def report_command(directory=None, days=None, out_path=None, out=None):
+    """`rules-kit report`: write the project's report of the changes since the last offer (or of the last `days` days)
+    to `out_path`, print that path and the line `offer: <the Lead's question or none>` (module doc, "Report"). Exit 2
+    for bad arguments or no retro project."""
     out = out or sys.stdout
-    if days <= 0:
+    if days is not None and days <= 0:
         print("--days needs a number above 0", file=sys.stderr)
         return 2
     if not out_path:
         print("--out names the report file", file=sys.stderr)
         return 2
-    args = ["stats", "--days", f"{days:g}", "--compare", "--json"]
-    if every:
-        title, names = "Усі проєкти", None
-    else:
-        project = project_for(directory)
-        if not project:
-            return no_project(directory)
-        registry = prepare(roots=[project.root], out=sys.stderr)
-        title, names = f"Ретро {project.name}", reviewed_sets(registry, project)
-        args += ["--project", project.name]
-    stats, _ = spend_json(args)
-    stats = stats if isinstance(stats, dict) else None
-    data_dir = retro_dir(create=False)
-    window = report_window(days)
-    problems = weekly_items(data_dir, data_dir / SETS_FOLDER, window, names)
-    experiments = False
-    if every and stats is not None:  # the experiments belong to the plugins: only the all-projects report shows them
-        experiments, _ = spend_json(["experiments", "--json"])
-    lines, cases = report_lines(title, days, stats, problems, window, experiments)
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    registry = prepare(roots=[project.root], out=sys.stderr)
+    since = report_since(load_project(project_folder(project)), days)
+    changes = report_changes(reviewed_sets(registry, project), since)
+    lines = report_lines(project.name, days, changes, retro_cost(project, since))
     path = Path(out_path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(path, file=out)
-    print(f"offer: {report_offer(stats, cases)}", file=out)
+    print(f"offer: {report_offer(project.name, days, changes)}", file=out)
     return 0
 
 
@@ -3746,10 +3629,15 @@ def due_reasons(project, folder, state, registry):
     for entry in state.get(QUESTIONS) or []:
         if isinstance(entry, dict):
             found.append(("question", f"{entry.get('item')}: {entry.get('why')}"))
-    for reason, key in (("report", REPORT_OFFERED), ("signals", SIGNALS_RUN)):
-        if older(state, key, DUE_DAYS * 24):
-            stamp = parse_time(state.get(key, ""))
-            found.append((reason, f"last {stamp.astimezone():%Y-%m-%d}" if stamp else "never"))
+    if older(state, REPORT_OFFERED, REPORT_WEEK_DAYS * 24):
+        shown = [change for change in report_changes(names, report_since(state)) if change.interesting]
+        if shown:
+            stamp = parse_time(state.get(REPORT_OFFERED, ""))
+            found.append(("report", f"{len(shown)} interesting change(s); last offer "
+                          + (f"{stamp.astimezone():%Y-%m-%d}" if stamp else "never")))
+    if older(state, SIGNALS_RUN, DUE_DAYS * 24):
+        stamp = parse_time(state.get(SIGNALS_RUN, ""))
+        found.append(("signals", f"last {stamp.astimezone():%Y-%m-%d}" if stamp else "never"))
     return found
 
 
@@ -3864,6 +3752,7 @@ def main(argv=None):
             command.add_argument("--critical", action="store_true",
                                  help="the line is critical: `due` tells the Lead of the sets' reviewers")
     command = sub.add_parser("parts")
+    command.add_argument("--project", help="only the sessions of this project (default: every project's)")
     command.add_argument("--session", help="the start of a session id")
     command.add_argument("--since", help="a date YYYY-MM-DD (default: yesterday)")
     command.add_argument("--limit", type=int, default=PACKETS_MAX)
@@ -3890,6 +3779,11 @@ def main(argv=None):
             command.add_argument("--commit", required=True)
             command.add_argument("--what", default="", help="what the fix removed or merged")
             command.add_argument("--sign", action="store_true", help="the fix adds a sign to the subscription")
+            command.add_argument("--change", default="", help="what changed, plain Ukrainian, one line")
+            command.add_argument("--why", default="", help="the problem in plain words: what broke or ate the limit")
+            command.add_argument("--effect", default="", help="which mechanic of a session, helper or skill it fixes")
+            command.add_argument("--saves", type=float, help="estimated share of the weekly limit saved per week")
+            command.add_argument("--visible", action="store_true", help="it changes what the owner sees or does")
         if name == "mark":
             command.add_argument("--status", required=True)
             command.add_argument("--note", default="")
@@ -3912,8 +3806,7 @@ def main(argv=None):
     command.add_argument("--project", required=True, help="any folder of the project")
     command = sub.add_parser("report")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
-    command.add_argument("--days", type=float, default=REPORT_DAYS)
-    command.add_argument("--all", action="store_true", dest="every", help="every project")
+    command.add_argument("--days", type=float, help="the last N days (default: since the last offer, else 7 days)")
     command.add_argument("--out", required=True, dest="out_path", help="the report file to write")
     command = sub.add_parser("budget")
     command.add_argument("--session-id", required=True)
@@ -3931,7 +3824,9 @@ def main(argv=None):
     if args.command == "replay":
         return replay_command(args.item, args.set_name, args.file)
     if args.command == "fixed":
-        return fixed_command(args.item, args.commit, args.set_name, args.what, args.sign)
+        return fixed_command(args.item, args.commit, args.set_name, args.what, args.sign,
+                             change={"change": args.change, "why": args.why, "effect": args.effect,
+                                     "saves": args.saves, "visible": args.visible})
     if args.command == "revert":
         return revert_command(args.item, args.set_name)
     if args.command == "mark":
@@ -3949,12 +3844,12 @@ def main(argv=None):
     if args.command == "start":
         return start_command(args.project)
     if args.command == "report":
-        return report_command(args.project, args.days, args.every, args.out_path)
+        return report_command(args.project, args.days, args.out_path)
     if args.command == "add":
         return add(args.text, args.sender, args.project, set_name=args.set_name, packet=args.packet,
                    critical=args.critical)
     if args.command == "parts":
-        return parts_command(args.session, args.since, args.limit)
+        return parts_command(args.session, args.since, args.limit, directory=args.project)
     if args.command == "sets":
         return list_sets()
     if args.command == "messages":

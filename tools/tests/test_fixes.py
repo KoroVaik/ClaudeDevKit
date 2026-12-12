@@ -11,7 +11,7 @@ from unittest import mock
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
 from test_parts import command, owner, plugins_with_demo, said  # noqa: E402
-from test_retro import RetroFixture, git  # noqa: E402
+from test_retro import RetroFixture, git, make_repo  # noqa: E402
 
 PLUGIN = TESTS.parent.parent / "plugins" / "rules-kit"
 sys.path.insert(0, str(PLUGIN / "scripts"))
@@ -139,6 +139,48 @@ class FixLoopTestCase(RetroFixture):
         self.assertIn("sessions after: 1", out)
         self.assertIn("(bbbb2222)", out)
         self.assertNotIn("aaaa1111", out)
+
+    # protects: Bug - BACKLOG retro defects: another project's sessions and a Lead made by a custom compact started
+    # empty retros ("check waits") for a project's own set
+    def test_the_check_of_a_projects_own_set_counts_only_its_real_work_sessions(self):
+        self.item("late", "# Пізно\n- status: fixed\n")
+        self.run_cmd("fixed", "--item", "late", "--commit", self.commit("CLAUDE.md", "rule\n"))
+        retro.save_project(self.pfolder, {"root": str(self.repo)})
+        after = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)).isoformat()
+        other = make_repo(self.tmp / "other")
+        compact = [{"type": "user", "timestamp": after,
+                    "message": {"content": "<command-name>/dev-kit:project-lead</command-name>"}}]
+        self.write("proj/aaaa1111-0.jsonl", [{"type": "custom-title", "customTitle": "L: repo"}] + compact)
+        self.write("proj/bbbb2222-0.jsonl", [{"type": "user", "timestamp": after, "origin": {"kind": "human"},
+                                             "message": {"content": "y"}}], cwd=other)
+        out = self.project_cmd("check")
+        self.assertIn("sessions after: 0", out)
+        self.assertNotIn("check waits", self.project_cmd("due"))
+        self.write("proj/cccc3333-0.jsonl", compact + [{"type": "user", "timestamp": after, "origin": {"kind": "human"},
+                                                        "message": {"content": "do it"}}])
+        out = self.project_cmd("check")
+        self.assertIn("sessions after: 1", out)
+        self.assertIn("(cccc3333)", out)  # a slash command, then the owner: real work
+        self.assertIn("check waits repo/late", self.project_cmd("due"))
+
+    # protects: Flow
+    def test_fixed_with_a_change_writes_the_change_line_the_report_reads(self):
+        self.item("coder", "# Кодер\n- status: waiting\n")
+        commit = self.commit("CLAUDE.md", "rule\n")
+        self.run_cmd("fixed", "--item", "coder", "--commit", commit, "--change", "Кодер тепер на Sonnet | не Opus",
+                     "--why", "коштував утричі дорожче", "--saves", "3")
+        self.run_cmd("fixed", "--item", "coder", "--commit", commit, "--change", "Без перепитування",
+                     "--why", "питала двічі", "--effect", "розмову з Lead", "--visible")
+        self.run_cmd("fixed", "--item", "coder", "--commit", commit, "--change", "Крапка", "--why", "-", "--saves", "0.5")
+        self.run_cmd("fixed", "--item", "coder", "--commit", commit)  # no --change: no change line
+        item = fixes.Item(self.set_folder("repo") / "items" / "coder.md", "repo")
+        self.assertIn(f"- change: {TODAY} | retro | yes | 3 | Кодер тепер на Sonnet / не Opus | коштував утричі дорожче | -",
+                      item.lines)
+        self.assertEqual([(change.interesting, change.saves, change.change, change.effect) for change in item.changes()],
+                         [(True, 3.0, "Кодер тепер на Sonnet / не Opus", ""),
+                          (True, None, "Без перепитування", "розмову з Lead"),
+                          (False, 0.5, "Крапка", "")])
+        self.assertEqual(len(item.fixes()), 4)
 
     # protects: Edge
     def test_the_check_reads_a_master_repo_from_its_master_branch_not_the_current_work_branch(self):

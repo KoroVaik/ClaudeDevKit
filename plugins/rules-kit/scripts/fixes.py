@@ -10,6 +10,14 @@ Item file (`<sets folder>/<set>/items/<key>.md`, written by the retro session, `
     - fix: <YYYY-MM-DD> | <set> | <commit hash> | <files, relative to the set root, `, `> | <what it removed or merged>
     - revert: <YYYY-MM-DD> | <revert commit hash> | <fix hash>
     - mark: <YYYY-MM-DD> | <status> | <note>
+    - change: <YYYY-MM-DD> | <source> | <interesting yes|no> | <saves or -> | <change> | <why> | <effect or ->
+
+A `change:` line is one change for the retro report (`retro.py`, "Report"; plans/discuss-retro-review.md, «Owner's
+approval» 1-2): `source` `retro` (`fixed --change`), `session` or `sweep` (an edit another session made, later
+`rules-kit change`); `saves` the estimated share of the weekly limit it saves per week (a number, `-` for none);
+`change`, `why` (the problem in plain words) and `effect` (the mechanic it fixes, `-` for none) one plain Ukrainian
+line each, `|` made `/`. Interesting (`yes`) = it changes what the owner sees or does, or saves INTERESTING_SAVES% or
+more (`interesting`). `Item.changes()` reads them.
 
 Items of the old retro are read as the new ones: status `disputed` is `waiting` (the loop reviews it again), `trivial-fixed`
 is `fixed` (`status_word`; the migration rewrites the status line, `normalize_text`); an old `fix:` line
@@ -33,7 +41,9 @@ A new line goes after the last `- ` line of the head (the lines before the first
 - Post-change check (`check`): per item with status `fixed`, whether its last fix commit is in the set's main
   branch (`main`, else the current branch: the owner's global folder) and since when (the oldest entry of the
   branch's reflog that holds it; no reflog: the commit's time), then the sessions started after that moment, newest
-  first, CHECK_SESSIONS at most, those with the item's part kinds at work when it has any.
+  first, CHECK_SESSIONS at most, those with the item's part kinds at work when it has any. Counted only: sessions
+  `wanted` takes (the caller passes the projects whose sessions can show the set's problem, `retro.sessions_of_set`)
+  that are real work (`real_work`); `has_new_sessions` counts the same sessions.
 - Revert (`revert`): `git revert --no-edit <last fix hash>` in the current folder (the global set: its folder);
   success adds a `revert:` line and sets `reverted`, or `parked` when the item was reverted before (the second try
   failed too); a failed revert is aborted, nothing recorded. A revert request of the item is removed. A park also
@@ -54,6 +64,7 @@ import json
 import os
 import re
 import subprocess
+from collections import namedtuple
 from pathlib import Path
 
 import packets
@@ -97,6 +108,9 @@ PART_LABEL = re.compile(r"\b(skill|agent) ([\w.-]+:[\w.-]+)")
 LINES = re.compile(r"\blines (\d+)-(\d+)")
 REFLOG_TIME = re.compile(r"@\{(\d+)\}")
 SHARE = re.compile(r"~?([\d.]+)% of the weekly limit")
+CHANGE = re.compile(r"^- change:\s*(\d{4}-\d\d-\d\d)\s*\|(.*)$")
+INTERESTING_SAVES = 3.0  # a hidden change saving this share of the weekly limit per week or more is interesting
+Change = namedtuple("Change", "date source interesting saves change why effect")  # saves: float or None; effect "" for none
 
 
 def day(value):
@@ -165,6 +179,24 @@ class Item:
                 files = [name.strip() for name in names.split(",") if name.strip()]
                 last = re.split(r"\s*,\s*", commit.group(1))[-1] if commit else None
                 found.append((day(old.group(1)), "", last, files))
+        return found
+
+    def changes(self):
+        """`[Change]` of the `change:` lines (module doc), in file order; a line with fewer than 6 fields is skipped."""
+        found = []
+        for match in map(CHANGE.match, self.lines):
+            if not match:
+                continue
+            fields = [field.strip() for field in match.group(2).split("|")]
+            if len(fields) < 6:
+                continue
+            try:
+                saves = None if fields[2] in ("", "-") else float(fields[2].lstrip("~").rstrip("%"))
+            except ValueError:
+                saves = None
+            effect = fields[5] if len(fields) > 5 else ""
+            found.append(Change(day(match.group(1)), fields[0], fields[1].lower() == "yes", saves, fields[3], fields[4],
+                                "" if effect == "-" else effect))
         return found
 
     def fix_dates(self):
@@ -571,8 +603,29 @@ def own_set(project_of, path):
 # Post-change check
 
 
-def check(item, subscription, projects_root, today=None):
-    """The post-change check of one fixed item (module doc): `(text, [session lines])`."""
+def real_work(entries):
+    """Whether a session is real work for a check: it has an owner prompt (`parts.prompt_kind` "owner"), or its first
+    prompt is a task another session gave it ("other"). A session that opens with a slash command and has no owner
+    prompt is not: a Lead made by a custom compact (`/clear`, then the handoff command) only resumes earlier work."""
+    first = None
+    for _, entry in entries:
+        kind = parts.prompt_kind(entry)
+        if kind == "owner":
+            return True
+        if kind and first is None:
+            first = kind
+    return first == "other"
+
+
+def counted(entries):
+    """Whether a session the caller's `wanted` took counts for the post-change check (module doc): its title is no
+    «Retro:» or «Docs:» one and it is real work."""
+    return not parts.title_of(entries).strip().startswith(SKIP_TITLES) and real_work(entries)
+
+
+def check(item, subscription, projects_root, today=None, wanted=None):
+    """The post-change check of one fixed item (module doc): `(text, [session lines])`. `wanted(transcript path)`: the
+    sessions that can show the item's problem (None: all)."""
     fixes = item.fixes()
     if not fixes:
         return "no fix commit recorded", []
@@ -604,10 +657,12 @@ def check(item, subscription, projects_root, today=None):
     for _, main in main_transcripts(projects_root, moment.timestamp()):
         if len(sessions) >= CHECK_SESSIONS:
             break
+        if wanted is not None and not wanted(main):
+            continue
         entries = parts.read_file(main)
         begin = started(entries)
         title = parts.title_of(entries).strip()
-        if not begin or begin < moment or title.startswith(SKIP_TITLES):
+        if not begin or begin < moment or not counted(entries):
             continue
         if kinds:
             at_work = kinds_at_work(parts.split(entries, "session", "", hooks))
@@ -619,10 +674,10 @@ def check(item, subscription, projects_root, today=None):
     return f"{label}: {where} {moment.astimezone().strftime('%Y-%m-%d %H:%M')}", sessions
 
 
-def has_new_sessions(item, subscription, projects_root, since=None):
+def has_new_sessions(item, subscription, projects_root, since=None, wanted=None):
     """Whether a session started after the item's last fix reached its branch (a date-only fix: after its date) and
-    after `since` (the last review), a «Retro:» or «Docs:» session (or an old-titled one) not counted: the post-change check of the
-    item has something new to read. False when the fix cannot be placed."""
+    after `since` (the last review) that the post-change check counts (`counted`: `wanted` takes it, no «Retro:» or
+    «Docs:» title, real work): the check of the item has something new to read. False when the fix cannot be placed."""
     fixes = item.fixes()
     if not fixes:
         return False
@@ -637,9 +692,11 @@ def has_new_sessions(item, subscription, projects_root, since=None):
             return False
     floor = max(moment, since) if since else moment
     for _, main in main_transcripts(projects_root, floor.timestamp()):
+        if wanted is not None and not wanted(main):
+            continue
         entries = parts.read_file(main)
         begin = started(entries)
-        if begin and begin >= floor and not parts.title_of(entries).strip().startswith(SKIP_TITLES):
+        if begin and begin >= floor and counted(entries):
             return True
     return False
 
@@ -647,10 +704,31 @@ def has_new_sessions(item, subscription, projects_root, since=None):
 # Fix record, revert, requests
 
 
-def fixed(item, data_dir, set_name, commit, files, what="", sign=False, today=None):
-    """Record a landed fix (module doc): the `fix:` line, status `fixed`, a done-list line."""
+def interesting(visible, saves):
+    """Whether a change goes into the report by name (module doc): it changes what the owner sees or does, or saves
+    INTERESTING_SAVES% of the weekly limit per week or more."""
+    return bool(visible) or (saves or 0) >= INTERESTING_SAVES
+
+
+def field(text):
+    return " ".join(str(text or "").replace("|", "/").split())
+
+
+def change_line(when, source, change, why, effect="", saves=None, visible=False):
+    """The `change:` line of one change (module doc)."""
+    return (f"- change: {when.isoformat()} | {source} | {'yes' if interesting(visible, saves) else 'no'} | "
+            f"{'-' if saves is None else f'{saves:g}'} | {field(change)} | {field(why) or '-'} | {field(effect) or '-'}")
+
+
+def fixed(item, data_dir, set_name, commit, files, what="", sign=False, today=None, change=None):
+    """Record a landed fix (module doc): the `fix:` line, status `fixed`, a done-list line. `change`: a dict of
+    `change_line`'s `change`, `why`, `effect`, `saves`, `visible`; with one (and a `change` text) a `change:` line with
+    source `retro` is added too."""
     today = today or datetime.date.today()
     item.add(f"- fix: {today.isoformat()} | {set_name} | {commit} | {', '.join(files)} | {' '.join(what.split()) or '-'}")
+    if change and field(change.get("change")):
+        item.add(change_line(today, "retro", change["change"], change.get("why", ""), change.get("effect", ""),
+                             change.get("saves"), change.get("visible", False)))
     item.set_status("fixed")
     item.write()
     action = "sign added" if sign else "fixed"
