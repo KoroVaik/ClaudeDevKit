@@ -100,6 +100,14 @@ class MailboxRouteTests(unittest.TestCase):
         self.deny_reason(run({"to": "M: x", "message": "ЧЕКАЮ - мало пам'яті"}, cwd=work))
         self.assertIsNone(run({"to": "M: x", "message": "ЧЕКАЮ - мало пам'яті"}))  # another project: not its registry
 
+    def test_owner_ask_as_a_letter_is_refused_toward_doruchennia(self):  # Rule: plugins/dev-kit/messages.md, «On the owner's ask»
+        for to in ("L: Job", OWN):
+            why = self.deny_reason(run({"to": to, "message": "ДО ВІДОМА - На прохання власника: «консоль видно»"}))
+            self.assertIn("ДОРУЧЕННЯ", why)
+        why = self.deny_reason(run({"to": "L: Job", "message": "ДО ВІДОМА - власник просить передати помилку"}))
+        self.assertIn("SendMessage", why)
+        self.assertIsNone(run({"to": "L: Job", "message": "ДОРУЧЕННЯ - На прохання власника: «консоль видно»"}))
+
     def test_direct_routes_pass(self):  # Rule: owner-started receivers, urgent letters and direct kinds stay direct
         self.assertIsNone(run({"to": OWN, "message": "ГОТОВО - зроблено"}))
         self.assertIsNone(run({"to": "L: ClaudeDevKit", "message": "ПИТАННЯ терміново - сервер впав, що робити?"}))

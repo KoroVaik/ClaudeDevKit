@@ -2313,6 +2313,8 @@ def mail_send(args, state_dir, at):
     kind = message_kinds.kind_of(text, words)
     if kind not in message_kinds.MAILBOX_KINDS + message_kinds.WAIT_KINDS:
         return bad(f"{kind} carries the owner's words or an order and goes direct", 3)
+    if message_kinds.owner_ask(text, words):
+        return bad(message_kinds.OWNER_ASK_HINT, 3)
     if message_kinds.urgent(text, kind):
         return bad("a letter marked «терміново» cannot wait and goes direct", 3)
     waits = kind in message_kinds.WAIT_KINDS

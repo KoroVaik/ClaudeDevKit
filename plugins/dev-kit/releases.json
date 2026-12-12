@@ -577,5 +577,6 @@
     "kind": "routine",
     "date": "2026-12-11",
     "reason": "the Lead reads its mailbox in every turn that answers the owner"
-  }
+  },
+  "0.1.242": {"kind": "routine", "date": "2026-12-13", "reason": "mail send and the message hook refuse a letter that passes the owner's ask; it goes as ДОРУЧЕННЯ"}
 }

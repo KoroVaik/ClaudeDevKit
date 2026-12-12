@@ -1603,5 +1603,21 @@ class ReleaseMarksRepoTest(unittest.TestCase):
                 self.assertIn(version, [entry[1] for entry in entries])
                 self.assertTrue(marks[version]["reason"].strip())
 
+
+class MailSendOwnerAskTests(unittest.TestCase):
+    def test_owner_ask_letter_is_refused_with_exit_3(self):  # Rule: plugins/dev-kit/messages.md, «On the owner's ask»
+        import argparse
+        args = argparse.Namespace(text="ДО ВІДОМА - На прохання власника: «консоль видно»", text_file=None,
+                                  to="L: Job", wait=None, why=None)
+        setattr(args, "self", "me")
+        out = io.StringIO()
+        with mock.patch.object(sessions, "find_transcript", return_value=None), \
+                mock.patch.object(sessions, "agents_list", side_effect=AssertionError("must refuse first")), \
+                redirect_stdout(out):
+            code = sessions.mail_send(args, Path(tempfile.gettempdir()), 0)
+        self.assertEqual(code, 3)
+        self.assertIn("ДОРУЧЕННЯ", out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

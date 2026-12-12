@@ -36,7 +36,9 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   `ПИТАННЯ` or `ЗАСТРЯГ` goes there too, with how long the sender can wait and why: `--wait <minutes> --why "<reason>"`;
   one that cannot wait at all starts «<KIND> терміново - » and goes by SendMessage (the retro checks the stated wait). The kinds that carry the owner's words or yes (`ВЛАСНИК ВІДПОВІВ`, `ДОРУЧЕННЯ`, `ЗАКРИТО`, `ВІДПОВІДЬ`,
   `ВКАЗІВКА`), and `ПУШ`, which cannot wait, and any message to a session the watcher cannot wake (a session the owner started) go by SendMessage
-  as before; the command refuses them with exit code 3 and says so. A scheduled task session of the desktop app
+  as before; the command refuses them with exit code 3 and says so, and refuses the same way a letter whose text
+  passes the owner's ask (it opens with «На прохання власника:» or says he asks to pass something): that is a
+  `ДОРУЧЕННЯ` (the hook refuses it by SendMessage too). A scheduled task session of the desktop app
   Claude writes to a lead only with `dev-kit-sessions mail send`: SendMessage does not reach background leads from it
   (both SendMessage and send_message failed to reach a Lead from one). The watcher brings a session its letters as one
   message when the owner is not talking with it, a letter whose wait is short or ran out at once

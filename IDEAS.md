@@ -45,25 +45,4 @@ Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's c
 could not set its pushes. From «Discuss: Коли слати пуші», [plans/discuss-when-push.md](plans/discuss-when-push.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
-
-## The owner's ask to pass something goes as ДОРУЧЕННЯ, never a mailbox letter
-
-What: when a session passes the owner's words or his request to another session (his «+» to «Передати «L: Job» цю помилку?»),
-it must use `ДОРУЧЕННЯ` by SendMessage (`plugins/dev-kit/messages.md`, «On the owner's ask», lines 23-27, and «How it is
-sent», line 37). Make it hold mechanically: `dev-kit-sessions mail send` refuses (or warns and asks for `--kind`)
-a letter whose text says «на прохання власника» / «власник погодився» / quotes the owner, pointing to SendMessage
-with `ДОРУЧЕННЯ`; and/or one line in `dev-kit:project-lead` where a Lead passes a defect to another project's Lead.
-Why: owner, 2026-12-12 (via «L: Job»): L: ClaudeDevKit sent his defect (a visible console window from Job's
-`scripts/refresh.py`) to L: Job as a mailbox `ДО ВІДОМА`; it waited while he talked with L: Job, and L: Job learned
-of it only from his question. Owner: «лід дев кіта затупив і не позначив це важливим, бо консолька це те що я бачу і
-воно мені муляє очі»; he asked for this rule in the plugin backlog. The rule already existed; the Lead did not read
-messages.md before sending and chose the kind itself.
-Cheapest test: in a Lead session, the owner says «+» to passing a defect to another Lead; check the send is a
-SendMessage `ДОРУЧЕННЯ` with his words in «», and that `mail send` refuses the same text as a letter.
-
-## agent-kit: the user's direct request counts as the yes in a rule talk too
-
-What: in `plugins/agent-kit` rules.md, «Check before you act or agree», the bullet «The user's own request to do a named thing is the yes: never ask it back (in a rule talk the bullet above holds)»: drop the rule-talk exception, so a direct «зроби X» / «запиши X» in a talk about a rule is the yes and the agent does not ask «Записати?» back. Ideas and refinements in a rule talk stay hypotheses as before.
-Why: owner's «Так» on 2026-12-12 in L: Zhratva to «Вважати твоє пряме «зроби X» згодою і в обговоренні правил?»; owner, 2026-12-10: «Ну я ж сам попросив це зробити, нащо ти мене перепитуєш»; 2026-12-11: «Ну я ж сам попросив, нащо ти перепитуєш мене, чи треба це зробити? Звісно, що треба.» Found by the Zhratva retro.
-Cheapest test: a rule talk where the owner writes «запиши X»: the agent edits with no «Записати?».
-Verdict: owner said yes (2026-12-12, L: Zhratva); start a Manager.
+Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).

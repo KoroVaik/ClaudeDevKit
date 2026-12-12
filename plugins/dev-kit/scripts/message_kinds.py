@@ -71,6 +71,21 @@ def urgent(message, kind):
     return kind in WAIT_KINDS and message.lstrip().startswith(kind + URGENT)
 
 
+OWNER_ASK_OPENING = re.compile(r'на прохання власника\s*:')  # messages.md, «On the owner's ask»: the opening
+OWNER_ASK_WORDS = re.compile(r'власник\w*\s+(?:просить|попросив)\s+передати')
+OWNER_ASK_HINT = ("the text passes the owner's ask («На прохання власника:» or «власник просить передати»): send it by "
+                  "SendMessage as «ДОРУЧЕННЯ - На прохання власника: «<his words>»» (plugins/dev-kit/messages.md, "
+                  "«On the owner's ask»), never as a mailbox letter")
+
+
+def owner_ask(message, words):
+    """Whether a message passes the owner's ask: the text after its kind word opens with «На прохання власника:», or it
+    says the owner asks to pass something. Such a message is a `ДОРУЧЕННЯ` (or `ВЛАСНИК ВІДПОВІВ`), never a letter."""
+    kind = kind_of(message, words) or ''
+    rest = message.lstrip()[len(kind):].lstrip(' -:' + DASHES).lower()
+    return bool(OWNER_ASK_OPENING.match(rest) or OWNER_ASK_WORDS.search(rest))
+
+
 def mailbox_kind(message, words):
     """The kind when the message goes through the mailbox (to a receiver the watcher can wake), else None: a mailbox
     kind, or a wait kind that is not marked urgent."""
