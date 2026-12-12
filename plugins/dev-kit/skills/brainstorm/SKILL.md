@@ -10,9 +10,7 @@ and the agent. The agent offers ideas one at a time, with mockups for anything v
 kills or twists them. When the owner picks one, the same session records it as a decision at once. Any
 session enters this mode when a new idea comes up or a non-trivial solution must be found, and goes back
 to its task after the pick. It does not start for a trivial point with one obvious answer: a ping-pong
-there only slows the talk. Why: owner, 2026-12-07 («Discuss: Переосмислити брейншторм»): «Брейншторм має
-бути частиною любого розгляду ідеї, де б це не було... гнучка, дженерик штука», «брейншторм - це і є
-накидування ідей, і мокапи теж».
+there only slows the talk. Why: brainstorming is part of weighing any idea, wherever it comes up, mockups included.
 
 The project's rules are in its `CLAUDE.md`. Read the profile section `## brainstorm` of
 `.claude/dev-kit.md` if it exists; it adds to these rules and overrides them.

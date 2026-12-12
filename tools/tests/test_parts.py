@@ -261,14 +261,39 @@ class TalkTestCase(unittest.TestCase):
         with mock.patch.dict(os.environ, {subscriptions.GLOBAL_ENV: str(tmp)}):
             registry = subscriptions.discover(plugins=tmp / "none", global_folder=tmp)
             refs = talk.rule_refs(registry)
-        self.assertEqual((refs["long reply"].set, refs["long reply"].line, refs["long reply"].section),
-                         ("global", 9, "Chat replies"))
-        self.assertEqual((refs["dash"].line, refs["dash"].section), (16, "No em dash"))
-        self.assertEqual((refs["yes-no first"].line, refs["yes-no first"].section), (5, "Check before you act or agree"))
+        # The reply caps and the answering rules moved to agent-kit's rules.md (step c); the em dash ban stays global.
+        self.assertEqual((refs["long reply"].set, refs["long reply"].section), ("agent-kit", "Reply style"))
+        self.assertEqual((refs["dash"].set, refs["dash"].line, refs["dash"].section), ("global", 16, "No em dash"))
+        self.assertEqual((refs["yes-no first"].set, refs["yes-no first"].section), ("agent-kit", "Answering"))
+        for check in ("long list", "long item", "why no cause", "no example"):  # every probe still finds its rule line
+            self.assertEqual(refs[check].set, "agent-kit", check)
+            self.assertGreater(refs[check].line, 0, check)
         (tmp / "CLAUDE.md").write_text("# Empty\n", encoding="utf-8")
-        with mock.patch.dict(os.environ, {subscriptions.GLOBAL_ENV: str(tmp)}):
+        with mock.patch.dict(os.environ, {subscriptions.GLOBAL_ENV: str(tmp)}), \
+                mock.patch.object(talk.user_values, "agent_kit_root", return_value=None):
             fallback = talk.rule_refs(subscriptions.discover(plugins=tmp / "none", global_folder=tmp))["long list"]
-        self.assertEqual((fallback.set, fallback.rel, fallback.line, fallback.section), ("global", "CLAUDE.md", 0, "Chat replies"))
+        self.assertEqual((fallback.set, fallback.rel, fallback.line, fallback.section), ("global", "CLAUDE.md", 0, "Reply style"))
+
+    # protects: Rule
+    def test_a_rule_moved_from_the_global_rules_to_an_installed_agent_kit_is_still_found(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        (tmp / "global").mkdir()
+        (tmp / "global" / "CLAUDE.md").write_text("# Empty\n", encoding="utf-8")
+        shutil.copy(PLUGIN / "templates" / "global-rules-subscription.md", tmp / "global" / "rules-subscription.md")
+        kit = tmp / "cache" / "agent-kit"
+        kit.mkdir(parents=True)
+        (kit / "rules-subscription.md").write_text(
+            "| Setting | Value |\n|---|---|\n| set | agent-kit |\n| reviewed by | ClaudeDevKit |\n| lands by | x |\n\n"
+            "## Files\n\n| Path | Type | Part kinds | Section |\n|---|---|---|---|\n| talk.md | talk | | |\n",
+            encoding="utf-8")
+        (kit / "talk.md").write_text("# Talk\n\n## Replies\n\n- A report: at most {{caps.list_items}} items.\n", encoding="utf-8")
+        with mock.patch.dict(os.environ, {subscriptions.GLOBAL_ENV: str(tmp / "global")}), \
+                mock.patch.object(talk.user_values, "agent_kit_root", return_value=kit):
+            refs = talk.rule_refs(subscriptions.discover(plugins=tmp / "none", global_folder=tmp / "global"))
+        self.assertEqual((refs["long list"].set, refs["long list"].rel, refs["long list"].line),
+                         ("agent-kit", "talk.md", 5))
+        self.assertEqual(refs["dash"].rel, "CLAUDE.md")  # not moved yet: the fallback stays
 
 
 class PacketTestCase(unittest.TestCase):
@@ -450,9 +475,10 @@ class ScanPartsTestCase(RetroFixture):
             self.write(f"proj/{name}.jsonl", [line("custom-title", customTitle=title), owner("Brief."), said("Ок."),
                                               owner("Не зрозумів."), said("Це просто правило.")])
         self.run_cmd("scan", "--force")
-        talk_lines = [text for text in self.new_lines("global") if "| talk " in text]
+        # The rule is agent-kit's now; agent-kit is no set of this fixture's registry, so the finding lands in the repo set.
+        talk_lines = [text for text in self.new_lines("repo") if "| talk " in text]
         self.assertEqual(len(talk_lines), 1, talk_lines)
-        self.assertIn("Discuss: Topic (s1) | talk no example | global: CLAUDE.md", talk_lines[0])
+        self.assertIn("Discuss: Topic (s1) | talk no example | agent-kit: rules.md", talk_lines[0])
 
     # protects: Rule
     def test_parts_never_drops_a_re_ask_for_the_limit_and_the_limit_counts_only_the_other_packets(self):

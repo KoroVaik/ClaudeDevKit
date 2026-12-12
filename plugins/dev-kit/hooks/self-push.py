@@ -1,6 +1,6 @@
-"""Stop and UserPromptSubmit hook: the self-push wait of a «Discuss:» session (see `scripts/self_push.py`).
+"""Stop and UserPromptSubmit hook: the self-push wait of a «Discuss:» or «Interaction:» session (see `scripts/self_push.py`).
 
-Stop in a discussion session arms the wait and starts its waiter when none is alive; an owner message clears it.
+Stop in a discussion session arms the wait and starts its waiter when none is alive; an owner message clears it (its marks stay).
 It never blocks and prints nothing: any error ends it with exit code 0."""
 import json
 import re
@@ -22,14 +22,14 @@ def handle(call, folder=None, start=None):
     if not SAFE_ID.match(session_id):
         return "skip"
     event = call.get("hook_event_name")
-    if event == "UserPromptSubmit":
-        if not self_push.is_owner_prompt(call.get("prompt")) or self_push.load(folder, session_id) is None:
-            return "skip"
-        self_push.clear(folder, session_id)
-        return "cleared"
-    if event != "Stop":
+    if event not in ("UserPromptSubmit", "Stop"):
+        return "skip"
+    if event == "UserPromptSubmit" and not self_push.is_owner_prompt(call.get("prompt")):
         return "skip"
     title = self_push.session_title(str(call.get("transcript_path") or ""))
+    if event == "UserPromptSubmit":  # every record of the talk: its id may change after a `/clear` resume
+        name = title if self_push.is_discussion(title) else ""
+        return "cleared" if self_push.clear(folder, session_id, name) else "skip"
     if not self_push.is_discussion(title):
         return "skip"
     if self_push.arm(folder, session_id, title, time.time()):

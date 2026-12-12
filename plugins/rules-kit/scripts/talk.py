@@ -27,8 +27,11 @@ The caps (MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS) come from the
   увазі», their English forms). Only a «Discuss:» session's hits count: the caller drops it in others (DISCUSS_ONLY).
 
 `rule_refs` finds the rule line of each check in the rule sets: the talk-typed Files rows of the subscriptions (their
-Section, else the whole file; then the whole files of those rows) searched for the words of PROBES; with no match, the
-owner's global set, its CLAUDE.md and the section FALLBACK names."""
+Section, else the whole file; then the whole files of those rows) searched for the words of PROBES, the owner's global
+set first, then agent-kit's set, then the rest; with no match, the owner's global set, its CLAUDE.md and the section
+FALLBACK names. agent-kit's set comes from the registry, else from the agent-kit folder `user_values.agent_kit_root`
+finds (an installed plugin is not a sibling the registry sees), so a rule moved from the global rules to agent-kit is
+still found."""
 import re
 from collections import namedtuple
 from pathlib import Path
@@ -44,15 +47,15 @@ DISCUSS_PREFIXES = session_titles.DISCUSS_PREFIXES
 QUESTION_WORDS_MAX = 25
 STARTED_BY_SESSION = session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES
 EXCERPT_CHARS = 80
-PROBES = {  # check -> (words of the rule line, the section of the fallback)
+PROBES = {  # check -> (words of the rule line, the section of the fallback); the words match agent-kit's rules.md
     "dash": ("em dash", "No em dash"),
-    "long reply": ("Ordinary reply", "Chat replies"),
-    "long list": ("at most 5 items", "Chat replies"),
-    "long item": ("at most 15", "Chat replies"),
+    "long reply": ("Ordinary reply", "Reply style"),
+    "long list": ("{{caps.list_items}} items", "Reply style"),
+    "long item": ("at most {{caps.item_words}} words", "Reply style"),
     "not ukrainian": ("Reply in Ukrainian whenever", "Reply language"),
-    "yes-no first": ("yes/no question gets", "Check before you act or agree"),
-    "why no cause": ('a "why" gets the', "Check before you act or agree"),
-    "no example": ("he says he is lost", "Check before you act or agree"),
+    "yes-no first": ("yes/no question gets", "Answering"),
+    "why no cause": ('"why" gets the', "Answering"),
+    "no example": ("says they are lost", "Answering"),
 }
 WHY_WORDS = {"чому", "навіщо", "нащо", "нахера", "чо", "why"}
 QUESTION_BLOCK = re.compile(r"^\W*((Відкриті\s+)?питання|(Open\s+)?questions?)\W*$", re.IGNORECASE | re.MULTILINE)
@@ -287,11 +290,29 @@ def check_entries(entries, at_start=True):
     return hits
 
 
+AGENT_KIT = "agent-kit"
+
+
+def agent_kit_set():
+    """agent-kit's subscription read from the folder `user_values.agent_kit_root` finds, or None."""
+    try:
+        root = user_values.agent_kit_root()
+        return subscriptions.load(root / subscriptions.FILE_NAME, root) if root else None
+    except Exception:
+        return None
+
+
 def rule_refs(registry):
     """`{check: Ref}`: where each talk check's rule stands (module doc)."""
     rows = []  # (subscription, path, section or None)
     owner = parts.global_set(registry)
-    for subscription in sorted(registry.sets.values(), key=lambda found: found.name != owner):  # the global rules first
+    sets = list(registry.sets.values())
+    if AGENT_KIT not in registry.sets:
+        extra = agent_kit_set()
+        if extra is not None and extra.name not in registry.sets:
+            sets.append(extra)
+    # The global rules first, then agent-kit's, then the rest.
+    for subscription in sorted(sets, key=lambda found: (found.name != owner, found.name != AGENT_KIT)):
         for rule in subscription.files:
             if rule.type == "talk":
                 rows += [(subscription, path, rule.section) for path in parts.expand(subscription, rule)]

@@ -13,6 +13,13 @@
 # (not a scheduled task: plugins/dev-kit/claude-facts.md, "Windows scheduled tasks start hidden windows that die when the task ends").
 
 # The list of servers is servers.psd1 (shared with watch-servers.ps1).
+# A full run starts the watcher (watch-servers.ps1) when none runs, detached through WMI (proc-lib.ps1 Start-Detached),
+# and registers the scheduled task "pc-kit watcher guard" (current user, no admin): every 5 minutes, hidden
+# (`conhost.exe --headless`), at most one instance, up to 2 minutes, it runs ensure-watcher.ps1, which starts a watcher
+# that is gone (WATCH-REVIVED). It is registered again when the script path in it changed (a moved plugin cache);
+# each registration logs GUARD-TASK registered, a failure a WARN and the run goes on. Not from a git worktree (it goes away), nor with -Only, -ConfigFile or
+# -StateDir (tests). The task only checks and starts a detached process, so the "hidden windows die when the task
+# ends" fact (plugins/dev-kit/claude-facts.md) does not touch the watcher it starts.
 # Every start and every server exit (with its exit code) goes to ~\.claude\pc-kit\logs\servers.log (state-lib.ps1
 # moves the old ~\.claude\pult there once).
 # Keep this file saved as UTF-8 with BOM (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 misreads Cyrillic in a script saved without a BOM").
@@ -53,6 +60,7 @@ if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
 . (Join-Path $PSScriptRoot 'state-lib.ps1')  # Get-PcKitStateDir
 if (-not $StateDir) { $StateDir = Get-PcKitStateDir }  # outside the plugin folder
 . (Join-Path $PSScriptRoot 'resume-lib.ps1')
+. (Join-Path $PSScriptRoot 'proc-lib.ps1')  # Start-Detached, Get-WatcherCommandLine
 if ($Handoff) {
     if ($Only.Count -ne 1) { Write-Output 'Error: -Handoff needs exactly one -Only name.'; exit 1 }
     if ($Handoff -cnotmatch $HandoffNamePattern) { Write-Output "Error: -Handoff is not a bare .md file name: $Handoff"; exit 1 }
@@ -147,9 +155,30 @@ function Invoke-HandoffClear([string]$Name, [string]$JobId, [string[]]$KnownIds,
 $watching = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
     Where-Object { $_.CommandLine -like '*watch-servers.ps1*' }
 if (-not $Only -and -not $watching) {
-    Start-Process powershell.exe -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy',
-        'Bypass', '-File', "`"$(Join-Path $PSScriptRoot 'watch-servers.ps1')`""
+    # Detached (proc-lib.ps1): never a child of this run or of a Claude session's shell.
+    $null = Start-Detached (Get-WatcherCommandLine (Join-Path $PSScriptRoot 'watch-servers.ps1')) $PSScriptRoot
     Write-Output 'Started: watcher'
+}
+
+# The watcher guard (see the header): registered on a full run with the default list and state folder (never by a test).
+$guardName = 'pc-kit watcher guard'
+if (-not $Only -and -not $PSBoundParameters.ContainsKey('ConfigFile') -and -not $PSBoundParameters.ContainsKey('StateDir') -and
+    $PSScriptRoot -notmatch '[\\/]\.claude[\\/]worktrees[\\/]') {
+    try {
+        $guardScript = Join-Path $PSScriptRoot 'ensure-watcher.ps1'
+        $guardArgs = "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$guardScript`""
+        $old = Get-ScheduledTask -TaskName $guardName -ErrorAction SilentlyContinue
+        if (-not $old -or -not @($old.Actions | Where-Object { $_.Arguments -ceq $guardArgs }).Count) {
+            $action = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument $guardArgs -WorkingDirectory $PSScriptRoot
+            $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 5)
+            $settings = New-ScheduledTaskSettingsSet -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 2) `
+                -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+            $principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType Interactive -RunLevel Limited
+            $null = Register-ScheduledTask -TaskName $guardName -Action $action -Trigger $trigger -Settings $settings `
+                -Principal $principal -Force -ErrorAction Stop
+            Write-Log 'GUARD-TASK registered'
+        }
+    } catch { Write-Log "WARN watcher guard task not registered: $($_.Exception.Message)" }
 }
 
 # The app lists a server's own session by the title it got at its first connect; a restart brings that session back, so

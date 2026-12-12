@@ -61,6 +61,4 @@ Without that section, tell the owner which facts are missing; never guess a comm
 - The GIF is temporary: it stays where the script wrote it unless the owner asks to keep it somewhere;
   old output (frames included) is deleted only at the owner's request.
 
-Why the detail resolution: owner, 2026-11-26 (Prishch, after 300 px GIFs of a faint redness): «треба щоб
-гіфки записувались в роздільній здатності достатній для розуміння того на що треб звернуть увагу ... для
-графічних деталией потрібно краща картинка».
+Why the detail resolution: small GIFs hid a faint visual detail; a clip must be sharp enough to show what to look at.

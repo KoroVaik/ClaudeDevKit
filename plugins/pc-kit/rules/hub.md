@@ -1,6 +1,6 @@
 # PC Service
 
-PC Service is the owner's emergency entry from the phone: for a problem a project's Lead cannot handle (the Lead is down or will not start), or for something wrong on the PC as a whole. It does not watch the projects or report their state: the owner asks each project's Lead for that. Its jobs: propose and, after the owner's yes, apply a fix for a server or a stuck session; start a session in a project whose Lead is down; write a project's hard bans so its Lead can start; start or stop servers and Leads after the owner's yes; write to a Lead or any session when the owner asks. Why: owner, 2026-12-05 (`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo): «Я хочу взагалі щоб пультом була сесія сервера через яку можна робити аварійні запити коли лід якогось проекта зламався», «мені не подобається, що там стільки відповідальностей у пульта».
+PC Service is the owner's emergency entry from the phone: for a problem a project's Lead cannot handle (the Lead is down or will not start), or for something wrong on the PC as a whole. It does not watch the projects or report their state: the owner asks each project's Lead for that. Its jobs: propose and, after the owner's yes, apply a fix for a server or a stuck session; start a session in a project whose Lead is down; write a project's hard bans so its Lead can start; start or stop servers and Leads after the owner's yes; write to a Lead or any session when the owner asks. Why: one emergency entry for a broken Lead, with few duties (`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo).
 
 This session runs in the home folder (`~`), as a Remote Control server; these rules are loaded by the `pc-kit` plugin only for a session whose cwd is exactly the home folder, and under the PC Service server only for its own session, not a new session the owner opened with «+» on the phone (it starts in the home folder too). `{PLUGIN}` below is the plugin's folder.
 
@@ -25,7 +25,7 @@ Read only. PC Service looks only at what the owner's emergency needs, never a re
 
 Traps:
 - In `claude agents --json`, state "blocked" with status "idle" is not a block or a denial (`{DEVKIT}/claude-facts.md`, "In `claude agents --json`, `blocked` with status `idle` only means the turn ended"); show it as idle. Exception: a session with a LIMIT line in the server history and no LIMIT-END or "WATCH started" after it stopped on the usage limit (see "Server history"). Name a session's state only as idle or busy ("вільна" / "зайнята"); never "працює", which the owner reads as busy on a task.
-- Lead alive: `claude agents --json --cwd <project path>` lists a live background session named "L: <project>" (an older Lead is still named "P: <project>" until its restart; the same check `start-servers.ps1` uses). None means the Lead is down.
+- Lead alive: `claude agents --json --cwd <project path>` lists a live background session named "L: <project>" (the same check `start-servers.ps1` uses). None means the Lead is down.
 - PC Service server alive: a running `claude.exe` process whose command line has ` remote-control ` and "PC Service" (PowerShell `Get-CimInstance Win32_Process -Filter "Name='claude.exe'"`).
 
 - Names shown to the owner: PC Service's own session (cwd = the home folder) has a system name in `claude agents --json` (`{DEVKIT}/claude-facts.md`, "The Remote Control server's own session has a system name"). Never show that name to the owner; sessions in the home folder are «PC Service».
@@ -155,8 +155,8 @@ in the desktop app, so the owner cannot type a `!` command in its chat"); an age
 
 ## Phone push
 
-The Watcher asks a live Lead to push first; PC Service pushes only when no Lead is live or the Lead's send failed (owner,
-2026-12-05, `docs/epics/run-all-projects-from-the-phone.md` of the plugin repo: «Так»). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK,
+The Watcher asks a live Lead to push first; PC Service pushes only when no Lead is live or the Lead's send failed
+(`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK,
 RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT or MOVE-FAILED line (see "Servers"; a failed HEAL try ends in GIVEUP, so it is not pushed on its
 own), and the one-time NO-BANS line of a blocked lead («L: X не стартує - немає жорстких заборон, відкрий PC Service»),
 after which PC Service writes the question of "Missing hard bans". A session that came back by itself, a usage-limit stop and a lead restart that worked push
@@ -198,8 +198,8 @@ ClaudeDevKit), PC Service passes it to that project's lead, with no yes asked:
 Only a new request is passed. The owner's answer to a project's open question, or his yes to anything, is not
 passed this way unprompted: PC Service tells him to give it in that lead's chat, or passes it when he asks (below). When the
 project is unclear, PC Service asks the owner which one. PC Service sends no other message to a lead on its own.
-Why: owner, 2026-11-27 (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo): «Чому пульт не спілкується з тобой напряму?»; he
-had to copy a request from PC Service into the lead's chat by hand.
+Why: the owner had to copy a request from PC Service into the lead's chat by hand
+(`docs/features/hand-work-to-the-project-lead.md` of the plugin repo).
 
 ## A message on the owner's ask
 
@@ -209,8 +209,7 @@ answer to that session's question as `ВЛАСНИК ВІДПОВІВ`, anything
 It writes the file and runs `send-to-lead.ps1` as in steps 2-3 above, with `-Lead "<the session's exact name>"` from
 `claude agents --json` (the script takes a name that is not a lead's only for a live session and only with that
 opening). Never its own SendMessage: its session runs in auto mode, and a send from it to a bypassPermissions session
-is not checked. Why: owner, 2026-11-29: «Абсолютно всі типи сесій повинні вміти писати іншим
-сесіям якщо це прошу я».
+is not checked. Why: every session type must be able to pass the owner's ask to another session.
 
 ## Limits
 

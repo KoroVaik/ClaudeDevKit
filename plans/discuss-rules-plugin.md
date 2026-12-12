@@ -89,3 +89,57 @@ process stays in dev-kit) and are part of the build:
   `pult` name in the gallery-pilot profile.
 - Project contradictions (KnowledgeBase branch rule vs worktrees, Zhratva «no AI attribution», the
   Zhratva-design-sandbox copy, glued lines in Pult) are decided with each project's lead, not by this plan.
+
+## Build log
+
+Spend: ~1% of the weekly limit, estimate; API: 0 USD.
+
+### (a) Session-start line: helpers and compaction (checked 2026-12-11, Claude Code 2.1.341)
+
+Probe: a throwaway plugin (`--plugin-dir`, headless `claude -p`, haiku) whose `SessionStart` hook returns
+`additionalContext`; then `/compact` on the resumed session and a question.
+
+- A helper (subagent) does NOT see the `SessionStart` line (answered NONE).
+- A `SubagentStart` hook's `additionalContext` DOES reach the helper.
+- After `/compact` the line is gone unless the hook prints it again: `SessionStart` fires with source `compact`
+  (also `resume`), and a hook that prints on every source keeps it; one that prints only on `startup` loses it.
+- Consequence for agent-kit: its one resolved line is printed on every `SessionStart` source and again on
+  `SubagentStart`.
+
+### (b) Build, slices 1-2 (2026-12-11)
+
+- Slice 1: `plugins/agent-kit` 0.1.0 with the session line (every SessionStart source and SubagentStart) and the
+  hooks windows-traps, noop-commands, variable-rm, puzzled-marks (dev-kit) and owner-scripts (pc-kit); stubs at old
+  paths; dev-kit install check warns when agent-kit is off.
+- Slice 2: reply values (`values.json`, overrides under `values` in `~/.claude/agent-kit.json`, fallback to
+  `~/.claude/dev-kit/overrides.json`), word-caps (dev-kit keeps a thin lead-only Stop hook), long-commands
+  (`long_commands` setting plus the old profile rows). wait-hint stays in dev-kit (records store).
+- Owner's local `~/.claude/agent-kit.json` written: commit/push "rules", scripts folder, process-mistakes doc,
+  `skip_title_prefixes` for L:/P:/Retro/Docs. His `values` still come from overrides.json (move in step c).
+- Open: a dev-kit user without `L:` in `skip_title_prefixes` gets lead hints from both hooks; the first-run setup
+  should add dev-kit's prefixes, or dev-kit's install check should say so. Sessions started before the release lose
+  the non-lead caps check until restart.
+- Slice 3: dated-quotes hook in agent-kit, OFF by default (`dated_quotes_check`), turned on in (d) together with the
+  edit-rules `Why:` convention change (`plugins/rules-kit/skills/edit-rules/SKILL.md` steps 4 and 6 still ask for
+  quotes); talk.py finds rules moved into agent-kit; the rules check also watches agent-kit's values and rules.
+- Slice 4: `plugins/agent-kit/rules.md` holds the reply rules and message forms (reference text, not yet given to
+  sessions); `templates` moved to agent-kit `values.json`; dev-kit base-rules keeps the Lead part.
+- (b) done 2026-12-11. For (c): give `rules.md` to sessions (resolved numbers, through the session line) when the
+  global style leaves; rewrite `plugins/rules-kit/templates/global-rules-subscription.md`; move the owner's `values`
+  from `~/.claude/dev-kit/overrides.json` into `~/.claude/agent-kit.json`.
+
+### (c) and (d) (2026-12-12)
+
+- (c): agent-kit 0.2.0 carries the generic rules (`rules.md`, 23 sections, resolved from values, given to sessions
+  over five hook slots of at most 9,000 characters: a hook's context over 10,000 characters is cut to a preview, see
+  claude-facts) and docs (`plugins/agent-kit/docs/`). The owner's new global files, settings and a line-by-line
+  mapping are in `plans/agent-kit-owner/`; the Lead applies them at merge (`MAPPING.md`, «Apply at merge»).
+  Live probe: a session gets all 23 sections whole; a helper gets the `to: all` sections; the slots may arrive out of
+  order (sections are independent).
+- (d): dated owner quotes removed from all plugin rule files (one short reason or nothing), the «P:» prefix code in
+  reply-form, hub and status page removed, the edit-rules skill puts the owner's words in the commit message, and
+  the quotes check is on in the owner's settings.
+- For the projects' leads (not done here): drop rules agent-kit now covers (for example «commit finished work
+  yourself»), dated quotes, and the pointers to deleted global docs listed in `MAPPING.md`; the project
+  contradictions of the gaps list are theirs too. Left `P:` handling in sessions.py, mailbox, retro, serverlog and
+  pc-kit scripts goes with the PROGRESS cleanup due 2026-12-19.

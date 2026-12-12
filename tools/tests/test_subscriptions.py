@@ -364,8 +364,9 @@ class GlobalFileTestCase(unittest.TestCase):
         sub = subscriptions.parse(subscriptions.TEMPLATE.read_text(encoding="utf-8"), "/home/me/.claude")
         self.assertEqual((sub.name, sub.reviewer), ("global", "ClaudeDevKit"))
         claude = "/home/me/.claude/CLAUDE.md"
-        self.assertEqual((sub.type_of(claude, "Chat replies"), sub.type_of(claude, "Reply language"), sub.type_of(claude, "Git")),
-                         ("talk", "talk", "process"))
+        self.assertEqual((sub.type_of(claude, "The owner's words"), sub.type_of(claude, "Reply language"),
+                          sub.type_of(claude, "Models"), sub.type_of("/home/me/.claude/agent-kit.json")),
+                         ("talk", "talk", "process", "talk"))
         self.assertEqual((sub.type_of("/home/me/.claude/docs/jargon.md"), sub.type_of("/home/me/.claude/docs/git.md")),
                          ("talk", "process"))
 
@@ -385,11 +386,12 @@ class RealFilesTestCase(unittest.TestCase):
     def test_the_real_plugins_are_found_together_and_own_their_files(self):
         registry = subscriptions.discover(PLUGINS, PLUGINS / "none", [])
         self.assertEqual(registry.errors, [])
-        self.assertEqual(sorted(registry.sets), ["dev-kit", "pc-kit", "rules-kit", "spend-kit", "unity-kit", "web-kit"])
+        self.assertEqual(sorted(registry.sets), ["agent-kit", "dev-kit", "pc-kit", "rules-kit", "spend-kit", "unity-kit",
+                                                 "web-kit"])
         skill = registry.owner(PLUGINS / "dev-kit" / "skills" / "manager" / "SKILL.md")
         self.assertEqual((skill.set.name, skill.set.type_of(PLUGINS / "dev-kit" / "skills" / "manager" / "SKILL.md")), ("dev-kit", "process"))
         self.assertEqual(registry.type_of(PLUGINS / "dev-kit" / "skills" / "manager" / "SKILL.md", "Stating the cost of work"), "talk")
-        self.assertEqual(registry.type_of(PLUGINS / "dev-kit" / "hooks" / "windows-traps.py"), "technical")
+        self.assertEqual(registry.type_of(PLUGINS / "agent-kit" / "hooks" / "windows-traps.py"), "technical")
         self.assertEqual(registry.type_of(PLUGINS / "rules-kit" / "rules-subscription.md"), "process")
         self.assertEqual([sub.name for sub in registry.candidates("skill", "web-kit:e2e-check")], ["web-kit"])
         self.assertEqual([sub.name for sub in registry.candidates("hook", "pc-kit:hub-rules")], ["pc-kit"])

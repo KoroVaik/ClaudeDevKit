@@ -338,13 +338,14 @@
 #   of its 1 MB rotation, so a rotation loses no line. No script there, or a test run with no RECORDS_DIR: nothing. A
 #   failure is a WARN once and never breaks the round.
 # - Its own code and its list: it takes a fingerprint (SHA-256) of this script, the scripts it dot-sources
-#   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1, state-lib.ps1) and -ConfigFile (servers.psd1) at start. When the fingerprint differs and was the same in the previous round
+#   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1, state-lib.ps1, proc-lib.ps1) and -ConfigFile (servers.psd1) at start. When the fingerprint differs and was the same in the previous round
 #   (the file is stable, not in the middle of a git merge), the new files are parse-checked (the list
 #   must also load and name a Session in every row): with an
 #   error WATCH-RESTART-SKIPPED <reason> is logged once (it tries again only when the fingerprint changes
 #   again); otherwise WATCH-RESTART <old pc-kit version> -> <new> (pc-kit plugin.json; version+short hash when
 #   the versions are equal) is logged, a fresh copy is started the way start-servers.ps1 starts it (hidden,
-#   the same parameters) and this one exits, but only after the new copy wrote its own "WATCH started" line
+#   the same parameters, detached through WMI: proc-lib.ps1 Start-Detached, so its parent pid is never this
+#   process, which exits and whose pid a later child may get) and this one exits, but only after the new copy wrote its own "WATCH started" line
 #   (waits up to 20 s; WATCH-RESTART is logged then, after that line). A copy that exits or stays silent is
 #   stopped if it still runs and WATCH-RESTART-SKIPPED <reason> is logged: this copy keeps running the old
 #   code and tries again only when the fingerprint changes. Checked at the end of a round, never while a full start-servers.ps1
@@ -359,6 +360,10 @@
 #   only the time of the last SIZE lines is lost (they are logged again at once).
 # start-servers.ps1 starts it at logon in a hidden window. -Once: one check, then exit; -Rounds N:
 # N checks, then exit (both for tests; -Once never restarts anything, touches restart.json or wakes anyone).
+# A scheduled task (start-servers.ps1, "pc-kit watcher guard") runs ensure-watcher.ps1 every 5 minutes: a watcher that
+# is gone is started again (WATCH-REVIVED), one whose state files stopped changing is logged (WARN ... silent since).
+# A run stopped on its time bound (Invoke-Bounded) has its tree stopped by proc-lib.ps1 Stop-ProcessTree: only true
+# descendants (created no earlier than their parent), never this watcher or its ancestors.
 # -RestartExe: the program that starts the new copy (default powershell.exe; for tests).
 # -WakeExe: the program of the one-shot sender (default: claude from PATH); -SessionsPy: the sessions.py it calls
 # (default: <DevKitDir>\scripts\sessions.py); -WakeConfirmSec, -WakeCooldownSec, -WakeDownSec: the waits of the
@@ -404,10 +409,11 @@ $RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.
 . (Join-Path $PSScriptRoot 'records-lib.ps1')  # Write-Record, Test-RecordsOn
 . (Join-Path $PSScriptRoot 'send-lib.ps1')  # Get-CleanLine, New-WakeId, Send-Wake
 . (Join-Path $PSScriptRoot 'state-lib.ps1')  # Get-PcKitStateDir
+. (Join-Path $PSScriptRoot 'proc-lib.ps1')  # Stop-ProcessTree, Start-Detached, Get-WatcherCommandLine
 $scriptParams = @{} + $PSBoundParameters  # what the new copy gets on a WATCH-RESTART
 $CodeFiles = @($PSCommandPath, (Join-Path $PSScriptRoot 'plugin-versions.ps1'), (Join-Path $PSScriptRoot 'resume-lib.ps1'),
     (Join-Path $PSScriptRoot 'records-lib.ps1'), (Join-Path $PSScriptRoot 'send-lib.ps1'),
-    (Join-Path $PSScriptRoot 'state-lib.ps1'))  # this script and what it dot-sources
+    (Join-Path $PSScriptRoot 'state-lib.ps1'), (Join-Path $PSScriptRoot 'proc-lib.ps1'))  # this script and what it dot-sources
 
 if (-not $DaemonLog) { $DaemonLog = Join-Path $env:USERPROFILE '.claude\daemon.log' }
 if (-not $DevKitDir) { $DevKitDir = Join-Path $PSScriptRoot '..\..\dev-kit' }
@@ -485,6 +491,8 @@ function Write-Log($msg) {
 # The parsed session list, or $null; $script:agentsText keeps the text as read (the wakes pass it to sessions.py).
 function Get-Agents([switch]$All) {
     $script:agentsText = $null
+    # UTF-8, or a name with Cyrillic letters comes in mangled under a hidden console (IBM437) and no -ceq matches it.
+    try { $oldEnc = [Console]::OutputEncoding; [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     try {
         $out = if ($All) { claude agents --json --all } else { claude agents --json }
         $text = $out | Out-String
@@ -494,6 +502,8 @@ function Get-Agents([switch]$All) {
     } catch {
         Write-Log "WARN cannot list background sessions: $_"
         return $null
+    } finally {
+        if ($oldEnc) { try { [Console]::OutputEncoding = $oldEnc } catch { } }
     }
 }
 
@@ -646,27 +656,6 @@ function ConvertTo-ArgText([string]$Text) {
     $q = $Text -replace '(\\*)"', '$1$1\"'
     $q = $q -replace '(\\+)$', '$1$1'
     return '"' + $q + '"'
-}
-
-# Stops process $RootId and its child processes, except a long-lived one that a run may start and must keep: a
-# Remote Control server (its window), Claude's background service (`claude daemon run`, which a `claude --bg` starts
-# when none runs) and a background session's host. Their own children are left too.
-function Stop-ProcessTree([int]$RootId) {
-    $all = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
-    $seen = @{}; $kill = @(); $queue = @($RootId)
-    while ($queue.Count) {
-        $next = @()
-        foreach ($id in $queue) {
-            if ($seen[$id]) { continue }
-            $seen[$id] = $true; $kill += $id
-            foreach ($c in @($all | Where-Object { $_.ParentProcessId -eq $id -and $_.ProcessId -ne $id })) {
-                if ([string]$c.CommandLine -match '\sremote-control\s|\sdaemon\s+run\b|--bg-pty-host') { continue }
-                $next += [int]$c.ProcessId
-            }
-        }
-        $queue = $next
-    }
-    foreach ($id in $kill) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
 }
 
 # Runs $File with $ArgList and waits up to $WaitSec s: @{ Out; Code; TimedOut } (Out: stdout and stderr). A run
@@ -1960,7 +1949,7 @@ function Get-ScheduleSessionId([string]$Name) {
 # check, 0 = not done), Told (the `not running` line was made), Out (lead lines made and not queued yet), Created.
 function Get-ScheduleRecord([string]$Key) {
     if (-not $wakeState.Schedule.ContainsKey($Key)) {
-        $wakeState.Schedule[$Key] = @{ Woke = 0.0; Checked = 0.0; Told = $false; Busy = $false; Out = @(); Created = Get-Now }
+        $wakeState.Schedule[$Key] = @{ Woke = 0.0; Checked = 0.0; Told = $false; Busy = $false; Respawned = $false; Out = @(); Created = Get-Now }
     }
     return $wakeState.Schedule[$Key]
 }
@@ -1969,7 +1958,8 @@ function Get-ScheduleRecord([string]$Key) {
 # `## schedule` section in .claude/dev-kit.md, at most every $ScheduleSec s one `sessions.py --project <Path> schedule due
 # --state <file>` call (the state: this map's records of the project). `wake` line: the named session is live and idle ->
 # Send-Wake with the wake text, record Woke; live but busy -> kept, sent in a later round as soon as it is idle (the slot is
-# never dropped; only the newest slot is ever due); not live -> once per slot the lead line `schedule: <session> не
+# never dropped; only the newest slot is ever due); listed with no pid -> `claude respawn` once per slot, woken once live;
+# not live (or the respawn failed) -> once per slot the lead line `schedule: <session> не
 # запущена (<slot>)`, the wake still goes when the session is up. `check` line: `schedule word` reads the session
 # transcript (no model call); the word missing -> the lead line `schedule missed: <session> <date> - немає слова <word>`.
 # `unwoken` line (never woken by the check delay): once the lead line `schedule missed: <session> <date> - не розбуджено`.
@@ -2019,6 +2009,18 @@ function Invoke-Schedule($Targets) {
                 $rec = Get-ScheduleRecord $key
                 $e = Find-LiveEntry $session
                 if (-not $e) {
+                    # Closed by Claude (no pid: a respawn left it unlisted-alive, or the 8 h idle retire): respawned once per
+                    # slot, the wake goes in a later round once it is live (SCHEDULE-RESPAWN, -FAILED on an error).
+                    $c = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $session -and -not $_.pid -and ($_.id -or $_.sessionId) }) |
+                        Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1
+                    if ($c -and -not $rec.Respawned -and -not $Once -and -not (Test-Path -LiteralPath $hold)) {
+                        $rec.Respawned = $true; $changed = $true
+                        $rid = if ($c.id) { [string]$c.id } else { [string]$c.sessionId }
+                        Write-Log "SCHEDULE-RESPAWN $session ($slot) $rid status=$($c.status)"
+                        $res = Invoke-Bounded $ClaudeExe @('respawn', $rid) $HealWaitSec
+                        if ($res.TimedOut -or $res.Code -ne 0) { Write-Log ("SCHEDULE-RESPAWN-FAILED {0} ({1}) {2}" -f $session, $slot, ($res.Out.Trim() -replace '\s+', ' ')) }
+                        else { continue }
+                    }
                     if (-not $rec.Told) {
                         $rec.Told = $true
                         $rec.Out = @($rec.Out) + @("schedule: $session не запущена ($slot)")
@@ -2997,7 +2999,7 @@ function Test-CodeParses {
 # still runs, so the caller can go on with the old code and never two watchers run.
 $RestartWaitSec = 20
 function Start-NewWatcher {
-    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"")
+    $argList = @()
     foreach ($k in $scriptParams.Keys) {
         $v = $scriptParams[$k]
         if ($v -is [switch]) { if ($v) { $argList += "-$k" }; continue }
@@ -3005,11 +3007,14 @@ function Start-NewWatcher {
         $argList += $(if ($v -is [string]) { "`"$v`"" } else { "$v" })
     }
     $before = if (Test-Path -LiteralPath $log) { (Get-Item -LiteralPath $log).Length } else { 0 }
-    try { $proc = Start-Process -FilePath $RestartExe -WindowStyle Hidden -ArgumentList $argList -PassThru }
+    # Detached (proc-lib.ps1): the copy's parent pid is never this process, which exits and whose pid may be reused.
+    try { $newId = Start-Detached (Get-WatcherCommandLine $PSCommandPath $argList $RestartExe) }
     catch { return "cannot start the new copy: $($_.Exception.Message)" }
+    $proc = Get-Process -Id $newId -ErrorAction SilentlyContinue  # $null: it already exited
+    if ($proc) { try { $null = $proc.Handle } catch { } }  # Windows PowerShell 5.1 leaves ExitCode empty unless the handle was taken
     $until = (Get-Date).AddSeconds($RestartWaitSec)
     while ($true) {
-        $gone = $proc.HasExited  # read before the log: a copy that wrote its line and exited still counts
+        $gone = (-not $proc) -or $proc.HasExited  # read before the log: a copy that wrote its line and exited still counts
         try {
             $fs = [IO.File]::Open($log, 'Open', 'Read', 'ReadWrite')
             try {
@@ -3025,8 +3030,8 @@ function Start-NewWatcher {
         Start-Sleep -Milliseconds 300
     }
     $reason = "the new copy did not confirm with a WATCH started line"
-    if ($gone) { $reason += " and exited (code $($proc.ExitCode))" }
-    else { $reason += " within $RestartWaitSec s, stopped it"; try { Stop-Process -Id $proc.Id -Force -ErrorAction Stop } catch { $reason += " (cannot stop it: $($_.Exception.Message))" } }
+    if ($gone) { $reason += " and exited (code $(if ($proc) { $proc.ExitCode } else { 'unknown' }))" }
+    else { $reason += " within $RestartWaitSec s, stopped it"; try { Stop-Process -Id $newId -Force -ErrorAction Stop } catch { $reason += " (cannot stop it: $($_.Exception.Message))" } }
     return $reason
 }
 
@@ -3138,7 +3143,7 @@ try {
         }
         if ($saved.Schedule) {
             foreach ($q in $saved.Schedule.PSObject.Properties) {
-                $wakeState.Schedule[$q.Name] = @{ Woke = [double]$q.Value.Woke; Checked = [double]$q.Value.Checked; Told = [bool]$q.Value.Told; Busy = [bool]$q.Value.Busy
+                $wakeState.Schedule[$q.Name] = @{ Woke = [double]$q.Value.Woke; Checked = [double]$q.Value.Checked; Told = [bool]$q.Value.Told; Busy = [bool]$q.Value.Busy; Respawned = [bool]$q.Value.Respawned
                     Created = [double]$q.Value.Created; Out = @(@($q.Value.Out) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ }) }
             }
         }

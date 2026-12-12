@@ -224,14 +224,6 @@ class LeadReplyFormTests(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertIsNone(self.run_hook(title, PEER, BAD[0]))
 
-    def test_old_lead_title_is_still_checked(self):
-        """Edge: a lead that runs under «P: » (not yet restarted as «L: ») keeps its message form checked."""
-        out = self.run_hook("P: Zhratva", PEER, BAD[0])
-        self.assertIsNotNone(out)
-        self.assertEqual(out["decision"], "block")
-        self.assertIn("Lead", out["reason"])
-        self.assertNotIn("керівник", out["reason"])
-
     def test_no_second_block_in_a_row(self):
         self.assertIsNone(self.run_hook("L: Zhratva", PEER, BAD[0], active=True))
 

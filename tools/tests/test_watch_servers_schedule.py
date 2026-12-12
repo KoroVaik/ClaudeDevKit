@@ -62,7 +62,8 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.projects.mkdir(parents=True)
         self.bin = self.tmp / "bin"
         self.bin.mkdir()
-        (self.bin / "claude.cmd").write_text('@type "%~dp0agents.json"\r\n', encoding="ascii")
+        (self.bin / "claude.cmd").write_text('@if "%1"=="respawn" (echo %*>>"%~dp0respawn.txt") else type "%~dp0agents.json"\r\n',
+                                            encoding="ascii")
         (self.bin / "fake_sessions.py").write_text(FAKE_SESSIONS, encoding="utf-8")
         (self.bin / "fake_wake.py").write_text(FAKE_WAKE, encoding="utf-8")
         (self.bin / "wake.cmd").write_text(f'@"{sys.executable}" "%~dp0fake_wake.py" %*\r\n', encoding="ascii")
@@ -98,7 +99,7 @@ class WatchServersScheduleTest(unittest.TestCase):
         else:
             rows.append({"kind": "background", "name": SCHED, "sessionId": SCHED_SID, "id": SCHED_SID[:8],
                          "state": "stopped", "status": "stopped", "startedAt": 1})
-        (self.bin / "agents.json").write_text(json.dumps(rows), encoding="utf-8")
+        (self.bin / "agents.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
 
     def answer(self, text, hours=1):
         """The scheduled session writes `text` (assistant text, `hours` after now)."""
@@ -107,7 +108,8 @@ class WatchServersScheduleTest(unittest.TestCase):
         with open(self.sched_transcript, "a", encoding="utf-8") as f:
             f.write(json.dumps(entry) + "\n")
 
-    def run_watch(self, rounds):
+    def run_watch(self, rounds, own_console=False):
+        """own_console: a hidden console of its own (code page IBM437, as the real watcher has), not this test's."""
         env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
                    RECORDS_DIR=str(self.tmp / "records"), RECORDS_CLAUDE_DIR=str(self.tmp / "claude"),
                    DEV_KIT_PROJECTS_DIR=str(self.projects.parent), DEV_KIT_STATE_DIR=str(self.state),
@@ -122,9 +124,16 @@ class WatchServersScheduleTest(unittest.TestCase):
                         "-RulesKitDir", str(self.plugins / "rules-kit"),
                         "-SessionsPy", str(self.bin / "fake_sessions.py"), "-WakeExe", str(self.bin / "wake.cmd"),
                         "-WakeCooldownSec", "0", "-ScheduleSec", "0"],
-                       env=env, check=True, capture_output=True, timeout=300)
+                       env=env, check=True, capture_output=True, timeout=300, **(self.hidden_console() if own_console else {}))
         log = (self.pult / "logs" / "servers.log").read_text(encoding="utf-8-sig")
         return [line.split(" ", 1)[1] for line in log.splitlines() if " " in line]
+
+    @staticmethod
+    def hidden_console():
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 0
+        return {"creationflags": subprocess.CREATE_NEW_CONSOLE, "startupinfo": si}
 
     def sent(self):
         """(target, text) of every message the fake sender got."""
@@ -170,20 +179,33 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.assertEqual(1, len(self.to_lead()))
 
     # protects: Bug
-    def test_listed_session_without_pid_is_never_woken_and_the_lead_gets_a_miss(self):
-        # 2026-12-11: the session was listed (respawned, shown working) with no pid; the slot only gave «не запущена».
+    def test_listed_session_without_pid_is_respawned_once_then_reported(self):
+        # 2026-12-11: the session was listed (respawned, shown working) with no pid and got no wake; now the watcher
+        # respawns it once per slot (the wake goes once it is live), and only then tells the lead it is not running.
         rows = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
         rows[1].pop("pid")
         rows[1]["state"] = rows[1]["status"] = "working"
-        (self.bin / "agents.json").write_text(json.dumps(rows), encoding="utf-8")
+        (self.bin / "agents.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
         log = self.run_watch(3)
+        self.assertEqual(["respawn " + SCHED_SID[:8]], [l.strip() for l in (self.bin / "respawn.txt").read_text(encoding="ascii").splitlines()])
+        self.assertIn(f"SCHEDULE-RESPAWN {SCHED} ({self.today}T00:00) {SCHED_SID[:8]} status=working", " ".join(log))
         self.assertEqual([], self.to_session())
-        self.assertEqual([f"schedule: {SCHED} не запущена ({self.today}T00:00)",
-                          f"schedule missed: {SCHED} {self.today} - не розбуджено"], self.to_lead())
-        self.assertIn(f"SCHEDULE-NOT-RUNNING {SCHED} ({self.today}T00:00) kind=background status=working pid=none",
-                      " ".join(log))
+        self.assertEqual(f"schedule: {SCHED} не запущена ({self.today}T00:00)", self.to_lead()[0])
+        self.agents(lead_live=True, sched="idle")  # the respawn took
         self.run_watch(2)
-        self.assertEqual(2, len(self.to_lead()))  # once
+        self.assertEqual(1, len(self.to_session()))
+        self.assertEqual(1, len((self.bin / "respawn.txt").read_text(encoding="ascii").splitlines()))  # once per slot
+
+    # protects: Bug
+    def test_session_with_a_cyrillic_name_is_woken(self):
+        # 2026-12-12: «Scheduled: Вакансії» was live with a pid, but the hidden console read the list as IBM437: «no entry».
+        global SCHED
+        old, SCHED = SCHED, "Scheduled: Вакансії"
+        self.addCleanup(lambda: globals().__setitem__("SCHED", old))
+        self.profile(0)
+        self.agents(lead_live=True, sched="idle")
+        log = self.run_watch(2, own_console=True)
+        self.assertEqual([f"Scheduled wake {self.today}T00:00: {WAKE_TEXT}"], self.to_session(), log)
 
     # protects: Flow
     def test_missing_word_reaches_the_lead_and_the_word_does_not(self):

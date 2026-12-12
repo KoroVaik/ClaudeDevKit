@@ -22,6 +22,9 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 - Letters that carry the owner's own words or yes, a letter that cannot wait at all, and a letter to a session
   the watcher cannot wake go straight, as now. Why: owner, 2026-12-04, «Так» to «Твої відповіді й листи до сесій,
   які ти запустив сам, ідуть напряму, без скриньки?».
+- A letter whose text passes the owner's ask (it opens with «На прохання власника:» or says he asks to pass
+  something) is refused by the send command and by the message hook, which point to the direct «ДОРУЧЕННЯ». Why:
+  owner, 2026-12-12: a Lead sent his defect to another Lead as a «ДО ВІДОМА» letter and it waited unread.
 - PC Service's own signals to a session wait the same way while the owner talks; a signal that needs action now (a server
   down, a session gone) goes straight.
 
@@ -30,7 +33,9 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
   takes it into the work it is doing; an idle one answers it once.
 - While the owner talks with a session, its other letters wait. They come 2 minutes after the session's reply if
   the owner says nothing; a letter that can wait only a few minutes, or whose wait runs out, comes at once.
-- The session may read its mailbox itself at any time: when it sees the talk is over or a letter belongs to the talk.
+- The session may read its mailbox itself at any time. The Lead reads it in every turn that answers the owner, before
+  the answer: a finished task is merged at once, a letter on the talk's topic goes into the answer, the rest for the owner
+  waits in its open questions (owner, 2026-12-11: a finished task waited 46 minutes while the Watcher was down).
 
 ### What the owner sees
 - After a batch the Lead writes the owner one message with only what needs him; the rest it handles silently.
@@ -45,7 +50,7 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
   letter's stated wait was true.
 
 ## Acceptance criteria
-- Three sessions report to a busy Lead while you write to it: their reports come after the Lead's reply to you, as one message, not one by one.
+- Three sessions report to a busy Lead while you write to it: the Lead reads them itself before its reply to you (or they come after it, as one message), not one by one.
 - A session asks the Lead a question it can wait 10 minutes for: it reaches the Lead within those 10 minutes even if your talk goes on.
 - A session sends a report while nobody talks with the Lead: it arrives within about two minutes.
 - A message that carries your words or yes reaches the Lead at once, as before.

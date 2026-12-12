@@ -47,6 +47,6 @@ How the hook works: [hooks](../tech/hooks.md).
 - `sleep 5`, `echo "sleep 120"` and a commit message with `sleep 120` in a heredoc: run.
 
 ## Built in
-- `plugins/dev-kit/hooks/long-commands.py`
-- `plugins/dev-kit/hooks/hooks.json`
+- `plugins/agent-kit/hooks/long-commands.py`
+- `plugins/agent-kit/hooks/hooks.json`
 - `tools/tests/test_long_commands.py`

@@ -1,8 +1,11 @@
 # Rules subscription: global
 
-The owner's global rules: `CLAUDE.md` and `docs/*.md` in the user's `.claude` folder. The `rules-kit` retro writes this
-file from its template on its first run when it is missing, and commits it in this folder's local git repository (no
-push). Format: `plugins/rules-kit/scripts/subscriptions.py` in the rules-kit plugin.
+The owner's global rules: his personal points in `CLAUDE.md`, his personal docs in `docs/*.md`, and his settings for
+agent-kit (`agent-kit.json`: commit and push modes, scripts folder, and under `values` his reply caps, labels and
+words) in the user's `.claude` folder. The common rules (talk style, questions, helpers, waits, git, plans, process
+mistakes) are agent-kit's `rules.md` and `docs/`, reviewed through agent-kit's own subscription. The `rules-kit` retro
+writes this file from its template on its first run when it is missing, and commits it in this folder's local git
+repository (no push). Format: `plugins/rules-kit/scripts/subscriptions.py` in the rules-kit plugin.
 
 | Setting | Value |
 |---|---|
@@ -14,10 +17,11 @@ push). Format: `plugins/rules-kit/scripts/subscriptions.py` in the rules-kit plu
 
 | Path (glob, relative to the set root) | Type | Part kinds | Section |
 |---|---|---|---|
-| CLAUDE.md | talk | | Chat replies |
 | CLAUDE.md | talk | | Reply language |
+| CLAUDE.md | talk | | The owner's words |
 | CLAUDE.md | talk | | No em dash |
 | CLAUDE.md | process | | |
+| agent-kit.json | talk | | |
 | docs/jargon.md | talk | | |
 | docs/*.md | process | | |
 

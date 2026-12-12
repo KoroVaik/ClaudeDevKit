@@ -1,6 +1,6 @@
 """Stop hook: a project lead's reply to an event keeps the message form.
 
-Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a lead session (its title starts with «L: », or the old «P: », see `scripts/session_titles.py`), only a
+Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a lead session (its title starts with «L: », see `scripts/session_titles.py`), only a
 turn not woken by the owner (a session's message, a PC Service event, a subagent notice, a timer), and only the turn's
 final text. That text must be empty, one of the named short exceptions of `dev-kit:project-lead` (the forced line
 «Без змін з HH:MM...» must name the time `unchanged_line` gives, as `dev-kit-sessions unchanged` does, when it gives one), or the bold
@@ -216,7 +216,7 @@ def check(call):
     if not path:
         return None
     entries = read_entries(path)
-    if not session_title(entries).startswith(session_titles.LEAD_PREFIXES):
+    if not session_title(entries).startswith(session_titles.LEAD):
         return None
     start = turn_start(entries)
     if start is None or woken_by_owner(entries[start]) or owner_still_waits(entries, start):

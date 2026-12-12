@@ -9,7 +9,7 @@ import time
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "pc-kit" / "hooks" / "owner-scripts.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "agent-kit" / "hooks" / "owner-scripts.py"
 
 
 class OwnerScriptsTests(unittest.TestCase):
@@ -19,9 +19,10 @@ class OwnerScriptsTests(unittest.TestCase):
         self.home = tmp / "home"
         self.folder = self.home / "Desktop" / "Claude"
         self.folder.mkdir(parents=True)
-        self.ledger = self.home / ".claude" / "pc-kit" / "owner-scripts.json"
+        self.ledger = self.home / ".claude" / "agent-kit" / "owner-scripts.json"
         # The hook finds the desktop and its ledger under the user's home folder; point that at the temp folder.
-        self.env = {**os.environ, "USERPROFILE": str(self.home), "HOME": str(self.home)}
+        self.env = {**{k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"},
+                    "USERPROFILE": str(self.home), "HOME": str(self.home)}
 
     def run_hook(self, mode, payload):
         data = payload if isinstance(payload, bytes) else json.dumps(payload).encode("utf-8")
@@ -50,21 +51,33 @@ class OwnerScriptsTests(unittest.TestCase):
         self.assertFalse(script.is_file())
         self.assertEqual({}, json.loads(self.ledger.read_text(encoding="utf-8")))
 
-    def test_before_the_move_the_old_folder_is_used_and_the_new_one_never_made(self):  # Bug
-        # The ledger was in ~/.claude/pult before 2026-12-05; a script recorded there must not stay on the desktop, and
-        # the hook must not make ~/.claude/pc-kit, or the PowerShell move of the old folder is skipped.
-        script = self.folder / "old.cmd"
-        script.write_text("@echo old", encoding="utf-8")
-        old = self.home / ".claude" / "pult" / "owner-scripts.json"
-        old.parent.mkdir(parents=True)
-        entry = {"path": str(script), "written": time.time() - 2 * 86400, "hash": hashlib.sha256(script.read_bytes()).hexdigest()}
-        old.write_text(json.dumps({"k": entry}), encoding="utf-8")
-        self.run_hook("start", {})
-        self.assertFalse(script.is_file())
-        self.assertEqual({}, json.loads(old.read_text(encoding="utf-8")))
-        self.write(self.folder / "new.cmd")
-        self.assertIn("new.cmd", old.read_text(encoding="utf-8"))
-        self.assertFalse(self.ledger.parent.exists())
+    def test_a_script_recorded_by_pc_kit_is_still_cleaned_up(self):  # Edge
+        # The ledger was in ~/.claude/pc-kit before the hook moved to agent-kit; a script recorded there must not stay
+        # on the desktop.
+        for old_folder in ("pc-kit", "pult"):
+            script = self.folder / "old.cmd"
+            script.write_text("@echo old", encoding="utf-8")
+            old = self.home / ".claude" / old_folder / "owner-scripts.json"
+            old.parent.mkdir(parents=True)
+            entry = {"path": str(script), "written": time.time() - 2 * 86400,
+                     "hash": hashlib.sha256(script.read_bytes()).hexdigest()}
+            old.write_text(json.dumps({"k": entry}), encoding="utf-8")
+            self.run_hook("start", {})
+            self.assertFalse(script.is_file(), old_folder)
+            self.assertEqual({}, json.loads(self.ledger.read_text(encoding="utf-8")))
+            self.ledger.unlink()
+            shutil.rmtree(old.parent)
+
+    def test_scripts_folder_comes_from_the_settings(self):  # Rule
+        (self.home / ".claude").mkdir(exist_ok=True)
+        (self.home / ".claude" / "agent-kit.json").write_text(json.dumps({"scripts_folder": "~/Desktop/Run"}),
+                                                              encoding="utf-8")
+        inside = self.home / "Desktop" / "Run" / "x.cmd"
+        self.assertEqual("", self.run_hook("pre", {"tool_name": "Write", "tool_input": {"file_path": str(inside)}}))
+        out = self.run_hook("pre", {"tool_name": "Write", "tool_input": {"file_path": str(self.folder / "x.cmd")}})
+        self.assertIn("Desktop/Run", json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"])
+        self.write(inside)
+        self.assertIn("x.cmd", self.ledger.read_text(encoding="utf-8"))
 
     def test_owner_file_is_never_deleted(self):  # Flow
         own = self.folder / "mine.cmd"

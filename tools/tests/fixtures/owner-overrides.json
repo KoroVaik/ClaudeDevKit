@@ -13,7 +13,9 @@
   },
   "labels": {
     "questions_titles": ["Питання:", "Відкриті питання", "Open questions"],
-    "advice": ["Рекомендую:", "Recommend:", "немає рекомендації:", "no recommendation:"]
+    "advice": ["Рекомендую:", "Recommend:", "немає рекомендації:", "no recommendation:"],
+    "quote_why_words": ["Why", "Чому"],
+    "quote_person_words": ["owner", "власник"]
   },
   "templates": {
     "question": "**Питання:**",
@@ -21,7 +23,9 @@
     "waiting": "**Чекаю на тебе:** <що треба>",
     "status": "**Працює:** <що> (~N хв)",
     "request": "👆 <дія, де>",
-    "closing": "**Сесію закрито.**"
+    "closing": "**Сесію закрито.**",
+    "launch": "помічник: <type> · модель: <model> · reasoning: <level> · скіл: <starting skill | немає>",
+    "launch_session_prefix": "сесія:"
   },
   "lead": {
     "titles": ["Питання:", "Відкриті питання", "Статуси сесій", "Стан проєкту"],

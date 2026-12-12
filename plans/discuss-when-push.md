@@ -1,6 +1,7 @@
 # Discuss: when sessions send phone pushes
 
-Status: agreed 2026-12-11; next: a Manager builds it from «Owner's approval».
+Status: built 2026-12-11 (dev-kit 0.1.233: push_schedule.py, self_push.py marks, sessions.py stale schedule, project-lead rules); next: the Lead merges.
+Spend: ~3% of the weekly limit, estimate; API: 0 USD
 
 ## Owner's words (2026-12-11, Lead chat)
 

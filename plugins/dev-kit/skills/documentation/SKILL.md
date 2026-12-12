@@ -111,9 +111,8 @@ is recorded where its code lives.
   after the owner agrees. The top item is the next one; the project lead keeps the order by the current
   goal (`dev-kit:project-lead`, "Backlog order and the current goal"), and an agent adding an item puts it
   at the end. An item is ticked `[x]` only for what was actually run and checked, and removed once
-  finished; never create an item just to tick it. Why: owner, 2026-12-07 («Discuss: Переосмислити
-  брейншторм»): «беклог - це фактично вже набір готових задач, готових ідей обдуманих, і з них по черзі вони
-  беруться і перетворюються в фічі».
+  finished; never create an item just to tick it. Why: the backlog is a queue of thought-out tasks
+  taken in turn and built into features.
 - **Defect:** an agent that finds something broken outside its task records
   `- [ ] Defect: <what goes wrong>; <where in code or screen>` in `BACKLOG.md`, linking the feature (or
   tech file) of that code, and goes on with its task. A defect is a fact, so it needs no owner yes (a task

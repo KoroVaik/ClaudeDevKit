@@ -16,9 +16,8 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   session whose cwd is exactly the home folder: the SessionStart hook `hooks/hub-rules.py` then adds the
   PC Service rules (`rules/hub.md`) to the context. Everywhere else (any project folder, including those under
   home) the hook prints nothing.
-- One hook acts in every session: `hooks/owner-scripts.py` keeps the `.cmd` files agents write for you in the
-  folder `Claude` on your desktop and deletes one left there over a day unchanged (log
-  `~/.claude/pc-kit/logs/owner-scripts.log`; rules:
+- The hook that keeps the `.cmd` files agents write for you in the folder `Claude` on your desktop moved to the
+  `agent-kit` plugin (`plugins/agent-kit/hooks/owner-scripts.py`; rules:
   [Clean up scripts made for the owner](../../docs/features/clean-up-scripts-made-for-the-owner.md)).
 - The Remote Control server "PC Service" runs with cwd = the home folder, so its sessions get these rules.
 - The project list is the lead entries of `scripts/servers.psd1`. To add a project, add one row there.
@@ -70,13 +69,17 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   or the list `servers.psd1` changed on disk and stayed the same for two checks, it checks that the new file parses (the list: loads) and starts a fresh
   copy of itself; once the new copy has written its own "WATCH started" line it logs WATCH-RESTART and exits
   (a broken file, or a new copy that dies at start-up, is logged once as WATCH-RESTART-SKIPPED and the old
-  copy keeps running). `stop-servers.ps1` and
+  copy keeps running). A full `start-servers.ps1` run also registers the scheduled task "pc-kit watcher guard"
+  (current user, every 5 minutes, hidden; log GUARD-TASK registered): it runs `ensure-watcher.ps1`, which starts a
+  watcher that is gone (log WATCH-REVIVED, with the time of the last state write) and logs WARN watcher pid N silent
+  since <time> once when one runs but its state files stopped changing for 10 minutes. Every watcher start (logon,
+  self-restart, guard) goes through WMI, so the watcher is never the child of a shell or a task. `stop-servers.ps1` and
   `restart-leads.ps1` pause it with a hold file (`~/.claude/pc-kit/hold`; log HOLD on, HOLD off) that a full
   `start-servers.ps1` run removes; a stale hold it removes itself (log HOLD-STALE; when: the feature, «A stop on
   purpose stays stopped»). To retire one project, remove its row from `servers.psd1`.
 - No Claude session keeps a watcher of its own. Each minute the watcher also runs `dev-kit-sessions check`
   for every lead on dev-kit 0.1.78 or later and sends each new event (a task session gone, finished, on the
-  usage limit, waiting 20 minutes (a «Discuss:» or «Interaction:» session 40), past a third of its context, or a restart request) to the lead as a
+  usage limit, a waiting session's reminder moment (40 minutes, 5 hours, then daily), past a third of its context, or a restart request) to the lead as a
   cross-session message `[EVT-<id>] Watcher: ...`, by a one-shot `claude -p` (haiku, safe mode,
   only the SendMessage tool, `bypassPermissions`; `plugins/dev-kit/claude-facts.md`, "A one-shot `claude -p` delivers a message into a running session"). GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED go to
   your phone by a relay push (below). Every live session (a Manager, a

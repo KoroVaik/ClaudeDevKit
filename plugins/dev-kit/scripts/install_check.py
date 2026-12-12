@@ -1,8 +1,9 @@
 """Install check of dev-kit: what the user's global rules and the plugin's own rule files cite must resolve.
 
     dev-kit-install-check                 print the problems, one per line (nothing when all resolve)
-    dev-kit-install-check --hook          SessionStart: the claude-facts pointer line every session, one line on
-                                          problems, one on a due rules check
+    dev-kit-install-check --hook          SessionStart: the claude-facts pointer line every session, one line when
+                                          the agent-kit plugin is not enabled (user, project and local
+                                          `enabledPlugins` merged), one on problems, one on a due rules check
     dev-kit-install-check --mark-checked  record the plugin version and the global rules' hash as checked
 
 Read: the global rules (`~/.claude/CLAUDE.md`, `~/.claude/docs/*.md`) and the plugin's `*.md` files. In them, a
@@ -13,7 +14,8 @@ out, and so are the state folder `~/.claude/dev-kit`, whose files appear on dema
 `known_gone_paths` in the user's values, and, in plugin files, another user's home folder `C:/Users/<name>/...`). The anchors hooks need: the
 overrides file parses (`base_rules.py`) and `base-rules.json` has every key of REQUIRED. User rules are never edited.
 
-A rules check by a model is due when the plugin version or the hash of the global rules differs from the state
+A rules check by a model is due when the plugin version or the hash of the global rules (with agent-kit's
+`values.json` and the user's `~/.claude/agent-kit.json`, `watched_files`) differs from the state
 `<state root>/install-check.json` (state root: env DEV_KIT_STATE_DIR, else `~/.claude/dev-kit`); the hook then asks
 the session to launch the `dev-kit:rules-checker` agent and to run `--mark-checked` after it. Any error in hook mode
 ends with exit code 0 and no output."""
@@ -26,17 +28,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import agent_kit_path  # noqa: E402
 import base_rules  # noqa: E402
 
 PLUGIN_ROOT = HERE.parent
-REQUIRED = {"language": ("reply", "force", "force_when_paragraph_sentences_over"),
-            "caps": ("item_words", "bracket_words", "advice_words", "paragraph_sentences", "list_items",
-                     "reply_sentences"),
-            "labels": ("questions_titles", "advice"),
-            "templates": ("question", "done", "waiting", "status", "request", "closing"),
-            "lead": ("titles", "prose_titles", "advice"),
-            "texts": ("word_caps_hint", "word_caps_reasons", "lead_nudge", "owner_session_note",
-                      "owner_session_commit_note"),
+REQUIRED = {"lead": ("titles", "prose_titles", "advice"),  # the reply keys and templates are agent-kit's
+            "texts": ("lead_nudge", "owner_session_note", "owner_session_commit_note"),
             "user_agents": (),
             "known_gone_paths": ()}
 FACTS_LINE = ("Before relying on how a Claude app behaves (sessions, Remote Control, background runs, hooks, desktop or "
@@ -161,9 +158,23 @@ def version():
         return ""
 
 
+def watched_files():
+    """The files whose change makes a rules check due: the global rules, agent-kit's `values.json` and `rules.md` (its
+    defaults the user's values override) and the user's `~/.claude/agent-kit.json`."""
+    files = global_files()
+    try:
+        kit = agent_kit_path.root()
+    except Exception:
+        kit = None
+    for path in ([kit / "values.json", kit / "rules.md"] if kit else []) + [home() / ".claude" / "agent-kit.json"]:
+        if path.is_file():
+            files.append(path)
+    return files
+
+
 def rules_hash():
     digest = hashlib.sha256()
-    for path in global_files():
+    for path in watched_files():
         digest.update(path.name.encode() + b"\0" + read(path).encode("utf-8") + b"\0")
     return digest.hexdigest()
 
@@ -187,16 +198,46 @@ def mark_checked():
     path.write_text(json.dumps(current(), indent=2), encoding="utf-8")
 
 
-def hook_text():
+def enabled_plugins(project):
+    """Plugin keys '<plugin>@<marketplace>' set to true after merging the user, project and local settings (a later
+    file wins), as Claude Code merges `enabledPlugins`."""
+    merged = {}
+    files = [home() / ".claude" / "settings.json"]
+    if project:
+        files += [Path(project) / ".claude" / "settings.json", Path(project) / ".claude" / "settings.local.json"]
+    for path in files:
+        try:
+            data = json.loads(read(path) or "{}")
+        except ValueError:
+            continue
+        plugins = data.get("enabledPlugins") if isinstance(data, dict) else None
+        if isinstance(plugins, dict):
+            merged.update(plugins)
+    return {key for key, value in merged.items() if value is True}
+
+
+def agent_kit_line(project):
+    """One warning line when agent-kit is not enabled, else None."""
+    if any(key.split("@")[0] == "agent-kit" for key in enabled_plugins(project)):
+        return None
+    return ("dev-kit install check, tell the user once: the agent-kit plugin is not enabled; dev-kit expects it "
+            "(its Windows shell traps, script-folder and no-op command hooks moved there). Enable it with "
+            "`claude plugin install agent-kit@korov-dev --scope user`.")
+
+
+def hook_text(project=None):
     """The additionalContext of the SessionStart run: the claude-facts pointer, then the problems and the due check."""
     lines = [FACTS_LINE.format(path=(PLUGIN_ROOT / "claude-facts.md").as_posix())]
+    missing = agent_kit_line(project)
+    if missing:
+        lines.append(missing)
     found = problems()
     if found:
         more = f"; and {len(found) - SHOWN} more (run dev-kit-install-check)" if len(found) > SHOWN else ""
         lines.append("dev-kit install check, tell the user once: these cited names or paths do not resolve: "
                      + "; ".join(found[:SHOWN]) + more + ".")
     if check_due():
-        lines.append("dev-kit: the plugin or the user's global rules changed since the last rules check. Launch the "
+        lines.append("dev-kit: the plugin, the user's global rules or agent-kit's values changed since the last rules check. Launch the "
                      "`dev-kit:rules-checker` agent (model sonnet) in the background, pass its warning to the user, "
                      "then run `dev-kit-install-check --mark-checked` in the Bash tool, not PowerShell.")
     return "\n".join(lines)
@@ -210,8 +251,13 @@ def main(argv):
         return
     if "--hook" in argv:
         try:
-            sys.stdin.read()
-            text = hook_text()
+            raw = sys.stdin.read()
+            try:
+                call = json.loads(raw or "{}")
+            except ValueError:
+                call = {}
+            cwd = call.get("cwd") if isinstance(call, dict) else None
+            text = hook_text(os.environ.get("CLAUDE_PROJECT_DIR") or cwd)
         except Exception:
             return
         if text:

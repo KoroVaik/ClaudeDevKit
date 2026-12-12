@@ -28,6 +28,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check the credit helper's sign-in cycle and resuming a finished helper by `SendMessage` (not tested live).
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
 - [ ] Defect: the Console names the Zhratva key «Zhratva test Expired» while the log names it «Zhratva test», so reconcile shows «not logged» and «not in Console» for one key (30d to 2026-12-06: Console $95.08, log $64.14, about $31 not logged); `plugins/spend-kit/scripts/api_client.py` reconcile and the key name the Zhratva client logs.
+- [ ] Defect: the Console key «Factorio» spent $0.95 in 30d to 2026-12-12 with no line in the spend log; find which project calls the API with it around the logging client (`plugins/spend-kit/scripts/api_client.py`).
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
 - [ ] Zhratva lists its whole-store court commands in its profile's `## long commands`; needs the owner's yes to a migration entry or a Zhratva task.
   [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)
@@ -46,7 +47,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Defect: `long-commands.py:34` still asks for a time limit «inside the command», which leads to the refused `timeout` utility; `plugins/dev-kit/hooks/long-commands.py`.
   [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)
-- [ ] Defect: the `timeout` ban also refuses the word inside a quoted string (Job a102517b); `plugins/dev-kit/hooks/windows-traps.py:200`.
+- [ ] Defect: the `timeout` ban also refuses the word inside a quoted string (Job a102517b); `plugins/agent-kit/hooks/windows-traps.py` (`powershell_trap`).
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Defect: `rules-kit parts` has no `--project` filter, so a retro gets other projects' packets; `plugins/rules-kit/scripts/retro.py:3865`.
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
@@ -71,6 +72,14 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect: two wake tests expect `dev-kit-sessions handoff save --project ...` while the watcher writes `dev-kit-sessions --project ... handoff save`; `tools/tests/test_watch_servers_wake.py:543` and `:655`.
 
 - [ ] Defect: `has_new_sessions` counts a Lead session made by a custom compact (a `/clear` and a handoff command, no owner prompt), so "check waits" wakes the Lead and starts an empty retro; count a Lead session only with an owner prompt (`parts.prompt_kind(entry) == "owner"`); `plugins/rules-kit/scripts/fixes.py:642`.
+- [ ] Defect: the retro scan takes a chained or piped command's output as the sent letter (`mail_letter`, `plugins/rules-kit/scripts/retro.py`; L: ClaudeDevKit 7253db7f L1467, d1ffad81 L736).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: a handoff skill part runs to the end of the session, so its findings name the wrong skill; end it at the next owner message (`plugins/rules-kit/scripts/parts.py:19-22`).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: a plain Lead resume with no handoff and no restart re-sends `/dev-kit:project-lead` (`plugins/pc-kit/scripts/resume-lib.ps1:126, 133-136`); check first that `lead-reply-form.py` and spend attribution still know the Lead.
+  [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Not checked: over-cap replies of «Discuss:» sessions (60f646c0 L247) may get no word-caps hint (`plugins/agent-kit/hooks/word-caps.py`).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] New helper `dev-kit:second-opinion`: on the owner's phrase «Друга думка» (or «Друга думка х3» for several) the
   session launches it on the current question with the files it touches; it forms its own view first, then compares
   with the session's proposal and returns the ideas worth taking; the session merges them. No separate skill: one rule

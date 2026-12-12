@@ -17,7 +17,7 @@ before telling the owner. How session roles and a «кастомний комп�
 
 ## A task from the project lead
 
-A session the project lead started (its first prompt names `L: <project>`; an older Lead writes `P: <project>`) hands its finished work to
+A session the project lead started (its first prompt names `L: <project>`) hands its finished work to
 the Lead, which merges it and closes the session. Its last turn after the "done" report ends with the line
 «Готово, Lead зіллє роботу й закриє цю сесію» (in the reply's language) and asks the owner
 nothing: the merge is the Lead's step, so the owner sees in this chat why the session closes. Such a session
@@ -35,8 +35,8 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   «На прохання власника» counts as his), and at once sends the Lead a
   `ВЛАСНИК ВІДПОВІВ` message with the owner's words verbatim. It answers the owner in its chat in short,
   under the owner's chat rules, and still asks him nothing: a question goes to the Lead as above, and a step on
-  the ask-the-Lead list below still waits for the Lead's yes. Why: owner, 2026-11-24 («Discuss: Видимість сесій
-  Manager», `docs/features/hand-work-to-the-project-lead.md` of the plugin repo).
+  the ask-the-Lead list below still waits for the Lead's yes. Why:
+  `docs/features/hand-work-to-the-project-lead.md` of the plugin repo.
 - It asks the Lead first before: starting the owner's app in the main checkout, loosening a validation or
   safety guard, deleting tracked files, a paid API call (the paid-api slot's command) that would take the task's API
   total past 1 USD (the Lead also lists these in the first prompt). The Manager keeps the task's spend line in its
@@ -65,19 +65,17 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   subagent), is not "stuck": once it sees such a wait the Manager sends the Lead `ЧЕКАЮ` with
   the reason in plain words and the time it resumes, if known (`ЧЕКАЮ - мало пам'яті для запуску
   застосунку, повтор о 14:30`), and `ПРОДОВЖУЮ` when it goes on. A wait for the Lead's answer is not one.
-  Why: owner, 2026-11-23 (Zhratva): a Manager reported a 30-minute retry wait and the Lead still showed it as
-  `працює`; «сесія не застрягла, а просто очікує на щось, то так і писати з причиною очікування».
+  Why: a Manager waiting on a retry was still shown as working; a wait is reported with its reason.
 - A `MOVE idle: ...` line from the watcher (the session idle 50 minutes, its cache about to expire) is done as
   it says, at a safe point, with no message to the Lead: `continue-work-in-another-context save`, then `dev-kit-sessions
   handoff save --session <id> --file <file> --go`; the watcher resumes the session with `/clear` and that handoff. A
   refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
   --reason "<that reason>"`). A
-  «Discuss:» session does the same. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo).
+  «Discuss:» session does the same. Why: `docs/features/catch-wasted-work.md` of the plugin repo.
   The same `--go` ends an owner-asked compact («скомпактся») of a background session. After its own `--go` the session (not the Lead: its move is in `dev-kit:project-lead`, "Restart the Lead")
   tells the owner once «Кастомний компакт буде менш ніж за хвилину», then ends its turn with no more calls (no status
-  polls): the watcher moves only an idle session, and a pending move is never called a failure. Why: owner,
-  2026-12-09 (relayed by L: Job): a «Discuss:» session kept polling after `--go`, the move waited
-  3 minutes, and it told the owner the compact failed.
+  polls): the watcher moves only an idle session, and a pending move is never called a failure. Why: a
+  session that kept polling after `--go` held off the move and told the owner the compact failed.
 - A send to the Lead that fails, a SendMessage with any error (the known ones: `plugins/dev-kit/claude-facts.md`, "A send to a
   stopped session fails at the sender and is not queued") or `dev-kit-sessions mail send` saying the Lead is not live, usually means the Lead is being restarted (about 10 seconds). The Manager keeps the message,
   goes on with its work and retries by itself: it starts `sleep 60` as a background command (never a
@@ -86,7 +84,7 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
   its next message to the Lead or when the Lead next writes to it. This holds for every kind a Manager sends the Lead; it is the named exception to telling the owner of an undelivered send (`messages.md`, "How it is sent"). The Lead sends no resend request after a restart, and
   handles a word-for-word repeat of the last message within 5 minutes once (`dev-kit:project-lead`, "A message to a stopped session fails at the sender"), so the
   retry sends the kept text unchanged.
-  Why: owner, 2026-11-23 (`docs/features/lead-keeps-running.md` of the plugin repo): a warning before the restart
+  Why (`docs/features/lead-keeps-running.md` of the plugin repo): a warning before the restart
   misses the silent restart and costs every session a turn.
 - A session named «Discuss: ...» is the exception: it talks with the owner directly and builds
   no product code; how it works and ends is in `dev-kit:project-lead`, "Start a «Discuss:» session". A session named
@@ -206,7 +204,7 @@ An extension plugin's hook on every helper launch may change the model you pass;
 the rule reviewer of the edit-rules slot it may set the model and reasoning of a running experiment, unless you chose a
 model dearer than the one in the table (a cheaper one is overridden); the launch line names the model you passed. A choice of Opus or Fable for a helper whose work fills a large context but is not hard
 (overlap checks, question reads, mechanical edits, part reads, replays) goes back to the helper's own model. Why:
-owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo): «Не хочу мікроменеджити опус і сонет».
+the owner does not pick models per helper by hand (`docs/features/catch-wasted-work.md` of the plugin repo).
 
 - Do it yourself when the problem is small or the answer is in a few named places. A subagent
   starts cold and rereads the rules; on a small task that costs more than doing it.
@@ -219,7 +217,7 @@ owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo): «�
 - A subagent cannot start other subagents (`plugins/dev-kit/claude-facts.md`, "A subagent cannot start other subagents"). What it needs from another role, the Manager does
   between their turns.
 - Continue a subagent that has the context (`SendMessage`) instead of starting a new one.
-- Launch line and approval of an expensive model: the owner's global rules.
+- Launch line and approval of an expensive model: agent-kit's rules («Launch line», «Helpers and models»).
 
 ## A core engineer and its helpers
 
@@ -234,7 +232,7 @@ never does there) may use `dev-kit:core-engineer` for one hard, bounded subprobl
   name for its note files.
 - A continuation after more than an hour is cold and costly: start a fresh run from the engineer's handoff
   note instead (a new launch, so a new yes). Near about 85% of its context window, tell it to write the note
-  and stop (the owner's global rules on Fable subagents).
+  and stop (agent-kit's doc `docs/costly-model-subagents.md`).
 - A new approach or an architecture change comes back described without code. Check it, get the owner's
   yes, then send the go-ahead to the same run by `SendMessage` within the hour while its cache is warm.
 - Helper questions: for each, launch a `dev-kit:investigator` (haiku for a lookup, its own model for a cause) with
@@ -245,7 +243,7 @@ never does there) may use `dev-kit:core-engineer` for one hard, bounded subprobl
 - If the type is missing in the session, launch no stand-in (it would lack the 1-hour cache): ask the
   owner (a Manager asks the Lead) to run `/reload-plugins` or start a new session.
 
-Why: owner, 2026-11-23 (Zhratva «Discuss: Інженер ядра аналізу»): projects need Prishch's core engineer,
+Why: projects need a shared core engineer,
 shared from dev-kit with project tuning, and helpers whose results pass as file paths so neither the
 session's nor the engineer's context fills with side research.
 
@@ -264,8 +262,8 @@ handed the session the task, data work is not his: labelling, spot-checking rows
 over data goes to independent agents (a second labeller on another model, an arbiter); what they leave
 open the session decides, and a Manager sends it to the Lead. Only a label that is really a product choice goes to
 the owner as a question. Where no agent way exists yet for another step, do it with the owner and name the missing tool
-as a follow-up item in the project's plans. Why: owner, 2026-11-24 (Zhratva, «M: Переробка ядра
-аналізу»): a design had the owner check 60 random labels; «Які нафіг 60?! Мені зайнятись нічим?!».
+as a follow-up item in the project's plans. Why: a design once had the owner
+spot-check dozens of data labels by hand.
 
 ## Long-term quality over speed
 
@@ -274,16 +272,16 @@ build the proper, reusable piece (a first-class command, validated, documented) 
 hack or a throwaway helper, and do not offer the quick hack as the first option. Prefer the data
 source and model that stay right at full scale over the one that is merely available today.
 This principle chooses the design of what the plan lists. It adds no fixes, steps or review rounds
-beyond the plan and the owner's global cap on fix rounds ("One yes per plan"): a reviewer doubt below
+beyond the plan and the cap on fix rounds of agent-kit's `docs/plans.md` ("One yes per plan"): a reviewer doubt below
 the report threshold is recorded, not fixed.
 
 ## Say who does the work
 
-Each step of a plan for the owner's yes names its doer in the format of the owner's global rule
-"One yes per plan": the Manager itself, a subagent (type and model) or the owner. Pick the doer by
-cost (the owner's global "Subagents" rule) and the table above. A proposal that is not a plan
+Each step of a plan for the owner's yes names its doer in the format of agent-kit's
+`docs/plans.md`: the Manager itself, a subagent (type and model) or the owner. Pick the doer by
+cost (agent-kit's rules, "Helpers and models") and the table above. A proposal that is not a plan
 carries one real example, as the project's rules say; routine yes/no questions are excepted there.
-The owner's global "Chat replies" caps win over this: the example becomes a list item or sits in the
+The reply caps of agent-kit's rules ("Reply style") win over this: the example becomes a list item or sits in the
 question's brackets, within the same word limits. Never a paragraph outside the list.
 
 ## A brief
@@ -305,7 +303,7 @@ Check the diff or rerun the check before reporting; a subagent's "done" is not e
 test output stays out of the Manager's context. The Manager runs the verification once, on the
 finished work before reporting, and sends failures back to the same subagent. Pass the result
 to the owner as a conclusion of at most 3 sentences, not the subagent's full report, inside the
-owner's "Chat replies" caps.
+reply caps of agent-kit's rules ("Reply style").
 
 ## One task in the session
 
@@ -345,21 +343,16 @@ Send no message to `L: ClaudeDevKit`: it finds entries with no `Verdict:` line i
 and names them to the owner (`dev-kit:project-lead`, "Plugin backlog").
 A git conflict in it is resolved by keeping both entries.
 
-Why: the owner decided on 2026-11-14 that plugin changes are decided in one place, so a fix made in
-one project's session does not bend the process for all the others. No message, since 2026-11-19: the Lead
-finds the entries itself, and a session messages only its own Lead (owner, 2026-11-21). The global rules too,
-since 2026-12-07 (owner, to a project session): «він має вирішувать питання архітектурного рівня правил, а не ти»
-(he is L: ClaudeDevKit).
+Why: plugin changes are decided in one place, so a fix made in one project's session does not bend the process
+for all the others. No message: the Lead finds the entries itself, and a session messages only its own Lead. The
+global rules too: `L: ClaudeDevKit` decides questions of how the rules are built.
 
 ### Exception: a minor stylistic edit
 
 A minor stylistic edit the owner asked for in that session (a wording, a title, a rename; no change of what any
 agent does) may be made by the session itself, on its own branch in the plugin repo. It then sends
 `L: ClaudeDevKit` a `ДО ВІДОМА` letter (what changed, the branch); the Lead merges it and decides itself whether to
-test it or only note it. Anything that changes behaviour goes the entry way above. Why: owner, 2026-12-07: «цей момент
-норм. Але також передай що після подібних мінорних правок, стилстичних, потрібно давати про це знати ліду, щоб він
-протестував чи просто був вкурсі (твоє завдання просто дати знати йому а він сам вирішить що робити з цьой інфой)».
-
+test it or only note it. Anything that changes behaviour goes the entry way above.
 ### Exception: a project's own kit plugin
 
 A kit here is an extension plugin whose own `rules-subscription.md` names this exception in its `lands by` row. Any
@@ -393,9 +386,8 @@ relies on, a profile-section doc) lands as above only if the kit part works with
 `IDEAS.md` entry as above. The session's own task rules still hold (a Manager stays within its task and asks its
 Lead what its rules send there).
 
-Why: owner, 2026-11-26 («Discuss:» on direct kit edits, `docs/features/hand-work-to-the-project-lead.md` of the plugin repo): «в
-обговорення тих проектів я часто потребую апдейта відразу, а сесії починають спілкуватись одна з іншой фактично
-втрачаючи контекст нашой розмови»; the review before the merge replaces L: ClaudeDevKit's check afterwards.
+Why: a project's discussion often needs the kit update at once, and handing it to another session loses the talk's
+context (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo); the review before the merge replaces L: ClaudeDevKit's check afterwards.
 
 ## Claude API calls
 
@@ -416,8 +408,7 @@ the slot's balance check with a 10 USD minimum: the credit left, estimated from 
 since. Exit 0 (10 USD or more): it runs without asking about the balance. Exit 3 (under 10 USD) or 1 (no Console
 read): it asks before the run (a Manager asks its Lead, the Lead asks the owner); that yes covers the task's later
 paid runs, so it is asked once per task. The 1 USD per task rule above still
-holds. Why: owner, 2026-12-03 (Zhratva «Discuss: Перевірка фото рецептів»): «має буть один централізований апі який
-видає остачу коштів ... бо фігня якась з цими перепитуваннями».
+holds. Why: one central balance check replaces asking before every paid run.
 
 ## A question about records
 
@@ -445,8 +436,8 @@ Subagent and session notices are for the Manager, not the owner. Never relay an 
 or that work is still running. When and how a result is given: the owner's global rule on background
 work. Do not ask first whether to show it. A separate session the owner can open and follow is not relayed while it works or
 waits on the owner (the app shows that). When it finishes its task, give its one news line with the session name as its link and
-the outcome (the owner's global rules set the form and the timing). Never answer with a bare
+the outcome (agent-kit's rules, «News from helpers and sessions», set the form and the timing). Never answer with a bare
 "nothing waits on you here". Not relaying means no status chatter: the one-line start message of a wait
 that blocks the owner's tool (the editor busy, a build) still says what runs and the estimate: the typical time from the wait-hint hook (with no hint, its own usual guess), never the helper's
-"stop after N min" bound (the owner's global rule "Never block the conversation while waiting"). The hook
-`hooks/long-commands.py` refuses a foreground `sleep` of 60 s or more.
+"stop after N min" bound (agent-kit's rules, "Waits"). The hook
+agent-kit's `hooks/long-commands.py` refuses a foreground `sleep` of 60 s or more.

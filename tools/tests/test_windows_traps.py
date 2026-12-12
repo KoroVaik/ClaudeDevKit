@@ -5,7 +5,7 @@ import sys
 import unittest
 from pathlib import Path
 
-SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit" / "hooks" / "windows-traps.py"
+SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "agent-kit" / "hooks" / "windows-traps.py"
 SPEC = importlib.util.spec_from_file_location("windows_traps", SCRIPT)
 wt = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(wt)

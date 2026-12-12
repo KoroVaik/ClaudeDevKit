@@ -100,11 +100,10 @@ returns is recorded with `rules-kit add --set <set> --text "talk reader: <what> 
 --packet <packet path>`; a `fix held` or `fix broken` line is a `check` verdict (`worked` or `did not work`) for its
 item key in step 3. Its
 items are never urgent: a change needs the same rule line behind a loss in a second conversation (another pick, or a
-`message-finds` find of any conversation). The `average` lines go into the closing `ГОТОВО`. Why: owner, 2026-12-07
-(`plans/retro-talk.md` of the plugin repo): «не лікувати проблему, а покращувати існуюче», and no invented
-improvements where nothing was lost. Why: owner, 2026-12-04
-(`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): «Від юзера звісно найважливіше, бо там часто я перепитую і пишу що щось
-не так»; sessions write to each other more than needed, and «важливіше нічого не пропустить».
+`message-finds` find of any conversation). The `average` lines go into the closing `ГОТОВО`. Why: the
+retro improves what exists, with no invented improvements where nothing was lost (`plans/retro-talk.md` of the
+plugin repo). Why: the owner's own messages show most problems, sessions write to each other more than needed,
+and missing nothing matters more (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
 Run `rules-kit parts`. For each packet path it prints, and each one `message-finds` printed, one `rules-kit:part-reader` (model haiku) gets that path as
 its whole brief. An answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
@@ -146,7 +145,7 @@ that names no file of a set goes to the project's own set); a known key adds a `
 The owner reads the title in the retro report (`rules-kit report`): roles are named Lead, Manager, помічник or кодер,
 with no English words or tool names («Кодер не запускає тести», not «coder skips run-tests»). Each run re-titles every
 open item (waiting, second-try, handed or fixed) of its sets whose title breaks this. Why:
-owner, 2026-12-06 («Discuss: Звіт ретро», `plans/retro-report-talk.md`): «якась каша, непонятно з чого».
+titles with English words and tool names were unreadable to the owner (`plans/retro-report-talk.md`).
 
 The `fix:`, `revert:` and `mark:` lines are written only by `rules-kit fixed`, `revert` and `mark`. A recurrence
 counts separate sessions or days: a lead and its own subagents are one session. When an item's cause is known and when its
@@ -229,10 +228,9 @@ what is needed (merge branch `<branch>`, the `task:` lines, or nothing); the res
 `messages` printed. The session then waits; the Lead closes it
 (`claude stop`). Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): a retro session nobody closed hung.
 
-Why: owner, 2026-11-21 and 2026-11-22 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): the
-retro fixes each project's problems in its own context, only causes that recur. Owner, 2026-11-24
-(«Мінімізуй мою участь, я всеодно буду бездумно апрувать»): the retro asks the
-owner nothing; an approver on another model, a replay on past sessions and a revert of what did not work replace
+Why: the retro fixes each project's problems in its own context, only causes that recur
+(`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo). The owner's yes would be given unread, so the
+retro asks the owner nothing; an approver on another model, a replay on past sessions and a revert of what did not work replace
 his yes, and everything it did is a passive list (`rules-kit list`) the Lead shows on the owner's ask.
 
 ## The Lead's part
@@ -243,8 +241,8 @@ ending session's problems; the Lead starts and closes the retro on the `retro du
 `dev-kit:project-lead`, "Wake-up", or the start check below; the reasons: the docstring of `scripts/retro.py`, "Due").
 The retro session fixes, checks and reverts rules by itself and asks the owner nothing. No retro runs out of turn.
 Both retro commands (`rules-kit due` and `rules-kit start`) run in the background, so the owner can write to the Lead
-meanwhile. Why: owner, 2026-12-08: «Якби вона була у фоні, ти б прочитав моє повідомлення без зупинки.»; the runs took up
-to 16 minutes and held his messages.
+meanwhile. Why: foreground runs took up to 16 minutes and held the owner's
+messages.
 
 Start check: at every start, a restart included, the Lead also runs `rules-kit due --project <root> --run-signals` in the background (it
 rewrites the flag file `<rules-kit dir>/due/<project folder>.json`), since a `retro due` line sent to a stopped Lead is
@@ -271,13 +269,12 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   the background; its second line `offer: ...` is the queue question, asked word for word with its `Рекомендую:` line
   («Показати звіт ретро? 20% ліміту, 2 цікаві випадки»: the spend and the summary's cases). On `offer: none` (no case)
   it asks nothing. On «так» it sends that file with SendUserFile, with one plain line on what it holds. The
-  owner's «покажи ретро» gets the report even with no case. Why: owner, 2026-12-05: «вказуй скіки там цікавих айтемів
-  ..., щоб я не читав майже пустий репорт» (`plans/retro-report-talk.md` of the plugin repo).
+  owner's «покажи ретро» gets the report even with no case. Why: the count of cases spares the owner an almost
+  empty report (`plans/retro-report-talk.md` of the plugin repo).
 - The owner's «поверни <що>» about a retro change: the Lead finds its key in `rules-kit list` and runs `rules-kit
   revert-request <key>`; the next retro run reverts it.
 
-Why: owner, 2026-11-24 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo, «Мінімізуй мою участь»):
+Why: the owner's part is kept minimal (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo):
 the retro asks the owner nothing; an approver agent and a replay on past sessions replace his yes, and every action is
 a passive list the Lead shows on the owner's ask. The Lead starts and closes the retro, no weekly retro session,
-questions and the 3-day report: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin
-repo): an old retro session nobody closed hung.
+questions and the 3-day report: an old retro session nobody closed hung.

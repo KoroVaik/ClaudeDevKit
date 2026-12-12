@@ -67,6 +67,6 @@ How the hook works: [hooks](../tech/hooks.md).
   `python run.py --timeout 5`: runs. `timeout /t 5` in PowerShell: refused; `-TimeoutSec 30`: runs.
 
 ## Built in
-- `plugins/dev-kit/hooks/windows-traps.py`
+- `plugins/agent-kit/hooks/windows-traps.py`
 - `plugins/dev-kit/hooks/hooks.json`
 - `tools/tests/test_windows_traps.py`

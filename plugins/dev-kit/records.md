@@ -24,5 +24,5 @@ The store cannot answer: the same turn add one entry to the plugin repo's `IDEAS
 plugins themselves"; `What:` the missing record, `Why:` what was asked), unless an entry for it exists, and
 `dev-kit-records problem --kind gap --key "gap:<missing record>" --detail "<missing record>"`. Then answer from what there
 is and say what is missing. A helper that changes nothing names the gap in its answer; its caller records it.
-Why: owner, 2026-12-02 (`docs/features/ask-one-store-of-records.md` of the plugin repo): «Поминен бути зручний механізм
-для отримання інфи, а не постійне збираня інфи по частинам».
+Why: facts come from one handy store, not gathered piece by piece each time
+(`docs/features/ask-one-store-of-records.md` of the plugin repo).

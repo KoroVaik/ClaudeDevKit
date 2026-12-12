@@ -45,8 +45,8 @@ run one after another, with the full brief each time (they remember nothing).
 - Stage 2: `web-kit:sandbox-builder` (sonnet), modes `try`, `fix`, `apply`, `sync-mockups`.
 - Every helper brief here lists the shell commands the helper may run: `web-kit-mockups`, `web-kit-shot`,
   `web-kit-pair`, `dev-kit-check-docs` and the profile's checks its mode needs; no `sed`, delete or other file
-  edit through the shell: files change by Edit and Write. Why: owner, 2026-12-04 (Zhratva pilot review): a helper's `sed` edits raised permission
-  prompts on his phone, «Якого хуя воно знов вилізло».
+  edit through the shell: files change by Edit and Write. Why: a helper's `sed` edits raised permission
+  prompts on the owner's phone.
 
 A tool without subagents or headless shots skips the loop and says so in the hand-over.
 
@@ -82,7 +82,7 @@ Before the owner sees a board or a set of variants:
    recommended is drawn by copying its `blocks` and filling them with real data. Rebuild, shoot again. A fix the
    designer proposed (a new or changed block, tone or look) is then judged by a fresh `web-kit:designer` run
    with the same brief and the line "this look is another designer's fix; judge it as a new look"; one it fails
-   is not shown. Why: owner, 2026-12-03, «+» (`docs/features/check-the-look-by-references.md` of the plugin repo):
+   is not shown. Why (`docs/features/check-the-look-by-references.md` of the plugin repo):
    the bulky block under a photo was the designer's own fix and nobody checked it.
 4. At most **2 iterations** of steps 1-3. What remains on a passed look ("owner's call" points, user
    questions without a fix) goes to the owner with the show, each by the show rules below. A board or variant the
@@ -98,9 +98,8 @@ renamed) is never applied in the loop: it is an "owner's call".
 While the owner tunes a look round by round (a shade, a size, a spacing of elements the designer already
 passed), skip the loop and run it once when the series ends, before the commit. Anything new drawn mid-discussion
 (a screen, a popup, a state, a control, a block, a tone or a button kind the board did not have) goes to
-`web-kit:designer` before the owner sees it, even when the user walk is skipped. Why: owner, Zhratva,
-2026-11-20: new popups and a tab switcher went out without the designer and the switcher read «МоїОлі» («це
-має буть флоу де дизайнер апрувить а потім мені дається»).
+`web-kit:designer` before the owner sees it, even when the user walk is skipped. Why: new popups
+and a tab switcher once reached the owner without the designer, with a broken label; the designer approves first.
 
 Once the screen is built, the live app is walked by `web-kit:user` in mode live (`web-kit:user-walk`); its
 remarks outrank the mockup walk.
@@ -112,8 +111,7 @@ remarks outrank the mockup walk.
   temporary mockup is not a code or doc edit, so the global "yes before edit" does not apply to drawing it:
   when the owner proposes a visual change, draw it at once, never ask "redraw?". A change the owner himself
   asked for is shown with no «робимо?»: his reaction to the picture is the answer; ask only about a detail the
-  mockup leaves open (whether folded parts start open), and with none left the show asks nothing. Why: owner,
-  2026-12-10: «не перепитувати один в один, чи я дійсно хочу зробити те, що я хочу побачити в макапі».
+  mockup leaves open (whether folded parts start open), and with none left the show asks nothing.
 - **Every visual proposal or choice is drawn**, whoever raises it: the agent's own idea, a point of the
   loop, a piece to restore, a choice between options (save flow, button tone, marker colour, a yes/no on
   how something looks). A yes/no becomes "as now" against "changed". Never put it as text, a bullet list or
@@ -139,8 +137,8 @@ remarks outrank the mockup walk.
   A show asks at most one question (none for a change the owner asked for and left nothing open in), with its own pictures, and opens with a counter «Питання N/M» (M may grow when
   a new question comes up). When several visual questions are open, ask the first; ask the next only after
   the owner answers. This is `dev-kit:discovery-round`'s one question per message, with pictures and a counter.
-  Why: owner, 2026-11-20: three questions with eight pictures in one message, so he could not tell which
-  picture went with which question («По черзі!!!!!!»); the counter shows how many are left.
+  Why: three questions with eight pictures in one message left the owner unable to tell which
+  picture went with which question; the counter shows how many are left.
 - **A rejected look goes to the gallery.** When the owner rejects a look the designer passed, the session that
   showed it adds, in the same turn and with no step from him, an entry to the plugin's gallery: the look redrawn
   as neutral mockup blocks (the plugin repository is public: no screenshot, real names or project text) with his
