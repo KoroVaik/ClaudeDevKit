@@ -34,8 +34,8 @@ class SelfPushTests(unittest.TestCase):
         path.write_text(json.dumps({"type": "custom-title", "customTitle": title}) + "\n", encoding="utf-8")
         return str(path)
 
-    def call(self, event, title="Discuss: Меню", prompt="так"):
-        payload = {"hook_event_name": event, "session_id": "abc-1", "transcript_path": self.transcript(title),
+    def call(self, event, title="Discuss: Меню", prompt="так", session="abc-1"):
+        payload = {"hook_event_name": event, "session_id": session, "transcript_path": self.transcript(title),
                    "prompt": prompt}
         return hook.handle(payload, self.folder, lambda folder, sid: self.started.append(sid))
 
@@ -126,6 +126,48 @@ class SelfPushTests(unittest.TestCase):
         self.call("Stop")
         self.assertTrue(self_push.load(self.folder, "abc-1")["critical"])
         self.assertIsNone(self_push.load(self.folder, self_push.pending_id("Discuss: Меню")))
+
+    def test_off_and_mark_by_name_change_every_record_of_the_title(self):
+        # Bug (L: Job, 2026-12-12): one talk had three records (ids before and after a `/clear` resume); `off --name`
+        # turned off only the first, and the owner who said «no pushes» got another one.
+        for sid in ("old-1", "new-2", "list-3"):
+            self_push.save(self.folder, sid, {"name": "Discuss: Меню", "since": 1000.0, "sent": 0})
+        self_push.save(self.folder, "other-4", {"name": "Discuss: Інше", "since": 1000.0, "sent": 0})
+        self.assertEqual(self_push.main(["mark", "--name", "Discuss: Меню", "--critical", "on", "--by", "L: Job",
+                                         "--folder", str(self.folder)]), 0)
+        self.assertEqual(self_push.main(["off", "--name", "Discuss: Меню", "--folder", str(self.folder)]), 0)
+        for sid in ("old-1", "new-2", "list-3"):
+            record = self_push.load(self.folder, sid)
+            self.assertTrue(record["off"] and record["critical"], sid)
+            self.assertEqual(self_push.wait(self.folder, sid, sleep=lambda s: None, clock=lambda: 10 ** 10,
+                                            sender=lambda *a: self.fail("sent")), "gone")
+        self.assertFalse(self_push.load(self.folder, "other-4").get("off"))
+
+    def test_new_id_after_clear_resume_takes_over_the_talk(self):
+        # Cause of the extra records: after a `/clear` resume the hook gets a new id; it inherits the old record
+        # («off», the mark, the wait) and the old one is deleted, so one talk keeps one record.
+        self.call("Stop", session="old-1")
+        self_push.set_waiter(self.folder, "old-1", self_push.os.getpid())
+        self_push.main(["mark", "--session", "old-1", "--critical", "on", "--folder", str(self.folder)])
+        self_push.update(self.folder, "old-1", sent=1)  # a push of this wait was sent: the wait goes on
+        since = self_push.load(self.folder, "old-1")["since"]
+        self.assertEqual(self.call("Stop", session="new-2"), "armed+waiter")  # the old waiter is not this id's
+        self.assertIsNone(self_push.load(self.folder, "old-1"))
+        record = self_push.load(self.folder, "new-2")
+        self.assertTrue(record["critical"])
+        self.assertEqual(record["since"], since)
+        self_push.main(["off", "--session", "new-2", "--folder", str(self.folder)])
+        self.assertEqual(self.call("Stop", session="old-1"), "armed")  # the id flips back: still off, no waiter
+        self.assertIsNone(self_push.load(self.folder, "new-2"))
+
+    def test_owner_message_under_any_id_clears_every_record_of_the_talk(self):
+        # Flow: the owner writes while the hook sees the other id of the talk: no push may follow.
+        self.call("Stop", session="old-1")
+        self_push.save(self.folder, "new-2", {"name": "Discuss: Меню", "since": 5.0, "sent": 0})
+        self.assertEqual(self.call("UserPromptSubmit", session="third-3"), "cleared")
+        for sid in ("old-1", "new-2"):
+            self.assertIsNone(self_push.load(self.folder, sid)["since"], sid)
+        self.assertEqual(self.call("UserPromptSubmit", title="M: Task", session="m-1"), "skip")
 
     def test_waiter_ends_when_owner_wrote(self):
         # Flow: an owner message before the first push means no push.

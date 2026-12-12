@@ -22,14 +22,14 @@ def handle(call, folder=None, start=None):
     if not SAFE_ID.match(session_id):
         return "skip"
     event = call.get("hook_event_name")
-    if event == "UserPromptSubmit":
-        if not self_push.is_owner_prompt(call.get("prompt")) or self_push.load(folder, session_id) is None:
-            return "skip"
-        self_push.clear(folder, session_id)
-        return "cleared"
-    if event != "Stop":
+    if event not in ("UserPromptSubmit", "Stop"):
+        return "skip"
+    if event == "UserPromptSubmit" and not self_push.is_owner_prompt(call.get("prompt")):
         return "skip"
     title = self_push.session_title(str(call.get("transcript_path") or ""))
+    if event == "UserPromptSubmit":  # every record of the talk: its id may change after a `/clear` resume
+        name = title if self_push.is_discussion(title) else ""
+        return "cleared" if self_push.clear(folder, session_id, name) else "skip"
     if not self_push.is_discussion(title):
         return "skip"
     if self_push.arm(folder, session_id, title, time.time()):
