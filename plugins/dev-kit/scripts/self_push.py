@@ -19,6 +19,11 @@ The hook `hooks/self-push.py` arms and clears the wait, so the session makes no 
 
 Commands: `wait --session <id>` (the waiter); `mark (--session <id> | --name <title>) --critical on|off [--by <who
 waits>]` (the Lead; by name also before the talk's first reply); `off (--session <id> | --name <title>)` (the session, on the owner's plain «no pushes»).
+By name, `mark` and `off` change every record of that title: one talk may hold several ids. Its id changes after a
+resume with `/clear` (the custom compact), and the hook may get either the old or the new id
+(`plugins/dev-kit/claude-facts.md`, "A resume with `/clear` as its prompt ..."). So the first Stop under a new id takes
+over every record of the same title (its marks, «off» and wait) and deletes them, and an owner message clears the wait
+of every record of the session's title. Pushes reach the session by its name anyway, so one title is one talk.
 State: one json file per session, `<root>/self-push/<session id>.json` = {"name", "since" (epoch s or null), "sent"
 (pushes sent in this wait), "waiter" (pid), "critical" (bool), "by" (who waits, text), "off" (bool)}; `<root>` is env
 DEV_KIT_STATE_DIR if set, else `~/.claude/dev-kit`. No model call except the sender.
@@ -129,15 +134,51 @@ def pending_id(name):
     return "pending-" + hashlib.sha1(str(name).encode("utf-8")).hexdigest()[:16]
 
 
+def named(folder, name):
+    """The ids of every record whose title is `name`, the pending one included, oldest change first."""
+    found = []
+    if not name:
+        return found
+    for path in Path(folder).glob("*.json"):
+        try:
+            if json.loads(path.read_text(encoding="utf-8")).get("name") == name:
+                found.append((path.stat().st_mtime, path.stem))
+        except (OSError, ValueError, AttributeError):
+            continue
+    pending = pending_id(name)
+    if path_of(folder, pending).exists() and all(sid != pending for _time, sid in found):
+        found.append((0, pending))
+    return [sid for _time, sid in sorted(found)]
+
+
+def take_over(folder, session_id, name):
+    """The record for a new id of a talk: the latest of its title's other records (a mark set by name at launch, or
+    the record under its id before a `/clear` resume), «off» if any was off. The old records are deleted."""
+    record = {}
+    off = False
+    for other in named(folder, name):
+        if other == session_id:
+            continue
+        old = load(folder, other) or {}
+        off = off or bool(old.get("off"))
+        if "critical" not in old and "critical" in record:  # a mark set on an older record stays
+            old.update(critical=record["critical"], by=record.get("by", ""))
+        record = old
+        try:
+            path_of(folder, other).unlink()
+        except OSError:
+            pass
+    if off:
+        record["off"] = True
+    record.pop("waiter", None)  # an old record's waiter ends when it finds its record gone; this id needs its own
+    return record
+
+
 def arm(folder, session_id, name, now, alive=pid_alive):
     """Arm the wait at `now`. Returns whether a waiter must be started (none alive); False when pushes are off."""
     record = load(folder, session_id)
-    if record is None:  # the first reply: take over a mark set by name at launch
-        record = load(folder, pending_id(name)) or {}
-        try:
-            path_of(folder, pending_id(name)).unlink()
-        except OSError:
-            pass
+    if record is None:  # the first reply, or a new id after a `/clear` resume: take over the records of this title
+        record = take_over(folder, session_id, name)
     if record.get("off"):
         return False
     record["name"] = name
@@ -159,13 +200,18 @@ def is_owner_prompt(prompt):
     return not (text.startswith(MARKER) or text.startswith(PEER_PREFIX) or MARKER in text[:400])
 
 
-def clear(folder, session_id):
-    """The owner wrote: no wait stands; the Lead's mark and the owner's «off» stay."""
-    record = load(folder, session_id)
-    if record is None:
-        return
-    record.update(since=None, sent=0)
-    save(folder, session_id, record)
+def clear(folder, session_id, name=""):
+    """The owner wrote: no wait stands for the session's record nor any record of its title; the Lead's mark and the
+    owner's «off» stay. Returns whether any record was cleared."""
+    cleared = False
+    for sid in dict.fromkeys([session_id] + named(folder, name)):
+        record = load(folder, sid)
+        if record is None:
+            continue
+        record.update(since=None, sent=0)
+        save(folder, sid, record)
+        cleared = True
+    return cleared
 
 
 def next_push(record, now, seed=""):
@@ -251,6 +297,8 @@ def wait(folder, session_id, sleep=time.sleep, clock=time.time, sender=send):
         if kind == "wait":
             sleep(min(left + 1, RECHECK_SEC))
             continue
+        if not path_of(folder, session_id).exists():  # a new id of the talk took the record over: its waiter pushes
+            return "gone"
         record["sent"] = number
         save(folder, session_id, record)
         name = record.get("name") or ""
@@ -259,16 +307,11 @@ def wait(folder, session_id, sleep=time.sleep, clock=time.time, sender=send):
 
 
 def find(folder, session_id=None, name=None):
-    """The session id of a record by id or by its exact title; None when there is none."""
+    """The ids of the records to change: the one given, else every record of the exact title, else the pending id
+    that a mark by name before the talk's first reply goes to."""
     if session_id:
-        return session_id
-    for path in sorted(Path(folder).glob("*.json")):
-        try:
-            if json.loads(path.read_text(encoding="utf-8")).get("name") == name:
-                return path.stem
-        except (OSError, ValueError):
-            continue
-    return None
+        return [session_id]
+    return named(folder, name) or [pending_id(name)]
 
 
 def update(folder, session_id, name=None, **fields):
@@ -302,21 +345,24 @@ def main(argv=None):
     if not (args.session or args.name):
         print("dev-kit-self-push: give --session or --name", file=sys.stderr)
         return 1
-    session_id = find(folder, args.session, args.name) or pending_id(args.name)  # before the first reply: by name
-    if not SAFE_ID.match(session_id):
+    ids = find(folder, args.session, args.name)
+    if not all(SAFE_ID.match(sid) for sid in ids):
         print("dev-kit-self-push: bad --session", file=sys.stderr)
         return 2
+    label = f"{args.name or args.session} ({len(ids)} record{'s' if len(ids) > 1 else ''})"
     if args.command == "off":
-        update(folder, session_id, args.name, off=True)
-        print(f"pushes off: {args.name or session_id}")
+        for session_id in ids:
+            update(folder, session_id, args.name, off=True)
+        print(f"pushes off: {label}")
         return 0
     critical = args.critical == "on"
-    record = load(folder, session_id) or {}
-    sent = 0
-    if record.get("since"):  # the new schedule's pushes already past count as sent: no burst, no skip
-        sent = push_schedule.latest_due(float(record["since"]), critical, time.time(), session_id)[0]
-    update(folder, session_id, args.name, critical=critical, by=args.by.strip() if critical else "", sent=sent)
-    print(f"marked {'critical' if critical else 'quiet'}: {args.name or session_id}")
+    for session_id in ids:
+        record = load(folder, session_id) or {}
+        sent = 0
+        if record.get("since"):  # the new schedule's pushes already past count as sent: no burst, no skip
+            sent = push_schedule.latest_due(float(record["since"]), critical, time.time(), session_id)[0]
+        update(folder, session_id, args.name, critical=critical, by=args.by.strip() if critical else "", sent=sent)
+    print(f"marked {'critical' if critical else 'quiet'}: {label}")
     return 0
 
 
