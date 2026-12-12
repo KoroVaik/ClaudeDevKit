@@ -694,7 +694,7 @@ setup, registration) with these differences:
   write the «Approved design» section in the feature file (`dev-kit:documentation`, "Feature file"),
   or for a discussion with no screen the «Owner's approval» section in the task file, with every
   agreed point in the detail the builders need, and a next-step line in PROGRESS.md; once the owner
-  says the talk is done, or where you would ask him whether it is and nothing waits (see "Short plan"), show the short plan (`dev-kit:project-lead`, "Start a «Discuss:» session", "Short plan") and send the Lead
+  says the talk is done, or answers «так» to «Це все, що хотів обговорити?», which you ask when every point is decided and nothing waits (see "Short plan"), show the short plan (`dev-kit:project-lead`, "Start a «Discuss:» session", "Short plan") and send the Lead
   your done report, a `ЗАКРИТО` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`), by SendMessage
   only after the owner's «так» to that plan, and only if no owner message came after that «так»; without that section and that «так» you may not report
   done. When the owner answers here something the Lead may ask him (a question the Lead put to him, a change
@@ -717,14 +717,17 @@ setup, registration) with these differences:
   answers «так» or similar to the launch line, the Lead writes nothing more about opening it.
 
 Short plan: the discussion session's last message before the done report, in the owner's chat. It is
-shown when the owner says in his own words that the talk is done, or in place of asking him whether it
-is, once every agreed point is decided and nothing waits on a build or a decision outside the talk (for
-example another project's agent that must be built first) or on the owner's «почекаєм», «поки ...»: the
-plan's question is the one closing question, and the session never asks a separate
-«Закриваємо розмову?» before it. While a point waits, the session shows no plan, never asks whether to
+shown only when the owner says in his own words that the talk is done, or answers «так» to the topic question.
+Once every agreed point is decided and nothing waits on a build or a decision outside the talk (for
+example another project's agent that must be built first) or on the owner's «почекаєм», «поки ...», the
+session asks, with no «Рекомендую», «Це все, що хотів обговорити?»: a question about
+topics, not about closing. On «ні» it asks what else he wants to discuss and never picks a topic itself. The
+plan's question stays the one closing question, and the session never asks a separate «Закриваємо розмову?».
+While a point waits, the session asks no topic question, shows no plan, never asks whether to
 close, never offers closing as an option of a question and never decides by itself that the talk is done:
 it answers, records the point in the written section and ends with the talk's own next step. The owner's
-own words that the talk is done always start the way to the plan. Before every showing of the plan, the session launches a closing check: a
+own words that the talk is done always start the way to the plan. Why the topic question: a session that judged
+the talk done by itself showed a plan the owner had not asked for. Before every showing of the plan, the session launches a closing check: a
 `dev-kit:reviewer` (opus) gets the talk's transcript file (or, if it cannot be found, every owner message and
 question of the talk verbatim), the task file and the written section, and returns each question still open, each
 ambiguity and each gap. The session settles itself what the owner's words already answer, writes it into the section,
@@ -736,8 +739,8 @@ gets (build work only, never a check of the idea: `dev-kit:discovery-round`, ste
 stay in the written section for the builders. When the agreed outcome builds nothing (the owner chose not to
 do it), there is no plan: «Закриваємо обговорення?» is that one closing question, and its «так» counts as
 the «так» to the plan wherever this skill or `messages.md` names it (the first prompt, the done report,
-the Lead's merge check); the session's last line is then «Обговорення закрите.» and the Lead starts no Manager. Either
-question is always alone in its message: never an
+the Lead's merge check); the session's last line is then «Обговорення закрите.» and the Lead starts no Manager. Each
+of these questions, the topic question included, is always alone in its message: never an
 item of a batch or of a numbered list, never repeated in the replies after the plan message. A named
 exception to the owner's global "Batches of questions": a «так всім» or a «так» to a batch never
 approves the plan; only a «так» to a message whose one question is the plan does. Any owner message
