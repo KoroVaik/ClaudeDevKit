@@ -60,3 +60,10 @@ of it only from his question. Owner: «лід дев кіта затупив і 
 messages.md before sending and chose the kind itself.
 Cheapest test: in a Lead session, the owner says «+» to passing a defect to another Lead; check the send is a
 SendMessage `ДОРУЧЕННЯ` with his words in «», and that `mail send` refuses the same text as a letter.
+
+## agent-kit: the user's direct request counts as the yes in a rule talk too
+
+What: in `plugins/agent-kit` rules.md, «Check before you act or agree», the bullet «The user's own request to do a named thing is the yes: never ask it back (in a rule talk the bullet above holds)»: drop the rule-talk exception, so a direct «зроби X» / «запиши X» in a talk about a rule is the yes and the agent does not ask «Записати?» back. Ideas and refinements in a rule talk stay hypotheses as before.
+Why: owner's «Так» on 2026-12-12 in L: Zhratva to «Вважати твоє пряме «зроби X» згодою і в обговоренні правил?»; owner, 2026-12-10: «Ну я ж сам попросив це зробити, нащо ти мене перепитуєш»; 2026-12-11: «Ну я ж сам попросив, нащо ти перепитуєш мене, чи треба це зробити? Звісно, що треба.» Found by the Zhratva retro.
+Cheapest test: a rule talk where the owner writes «запиши X»: the agent edits with no «Записати?».
+Verdict: owner said yes (2026-12-12, L: Zhratva); start a Manager.
