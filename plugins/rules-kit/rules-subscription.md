@@ -18,6 +18,8 @@ serve them. It subscribes itself, reviewed by ClaudeDevKit. Format:
 | skills/edit-rules/SKILL.md | process | skill rules-kit:edit-rules | |
 | agents/rule-reviewer.md | process | agent rules-kit:rule-reviewer | |
 | agents/part-reader.md | process | agent rules-kit:part-reader | |
+| agents/talk-reader.md | process | agent rules-kit:talk-reader | |
+| agents/message-reader.md | process | agent rules-kit:message-reader | |
 | agents/approver.md | process | agent rules-kit:approver | |
 | agents/replayer.md | process | agent rules-kit:replayer | |
 | templates/global-rules-subscription.md | process | skill rules-kit:retro | |
@@ -43,6 +45,10 @@ serve them. It subscribes itself, reviewed by ClaudeDevKit. Format:
 | skills/edit-rules/SKILL.md | word, sentence, new sign |
 | agents/rule-reviewer.md | word, sentence, new sign |
 | agents/part-reader.md | word, sentence, new sign |
+| agents/talk-reader.md | word, sentence |
+| agents/message-reader.md | word, sentence |
+| skills/retro/SKILL.md | word, sentence |
 
-The gates cannot edit themselves: `agents/approver.md`, `agents/replayer.md` and `skills/retro/SKILL.md` are not in
-this table, so a fix there goes to the Lead as a `task:` line in the closing `ГОТОВО`.
+The gates cannot edit themselves: `agents/approver.md` and `agents/replayer.md` are not in this table (`rules-kit
+fixed` refuses them), so a fix there goes to the Lead as a `task:` line in the closing `ГОТОВО`. A fix of the retro's
+own files keeps the self-fix limits (`skills/retro/SKILL.md`, step 4).

@@ -1,6 +1,6 @@
 ---
 name: talk-reader
-description: Use when the retro has a whole-conversation packet from `rules-kit talk-scores` (the worst-scored conversation of one session kind, every owner message with its level and the agent replies, the corrections-log lines about it and the rule lines of its candidate sets) and needs the deep look. Reads only that packet; returns one line per loss tied to a rule line, or `nothing`. Does not edit, run commands or decide fixes.
+description: Use when the retro has a whole-conversation packet from `rules-kit talk-scores` (the worst-scored conversation of one session kind) or `rules-kit pick` (one session picked for one analysis kind: ask, write, misread, work, rule-edit), with every owner message and the agent replies and the rule lines of its candidate sets, and needs the deep look. Reads only that packet; returns one line per loss or improvement tied to a rule line, or `nothing`. Does not edit, run commands or decide fixes.
 tools: Read
 model: sonnet
 effort: medium
@@ -24,6 +24,18 @@ gives nothing; never invent an improvement for what already works. For each loss
   (start from the `hint` messages: a question to understand or a new direction means the session gave too little).
 
 Also, per earlier fix in the packet that the conversation tests, whether it held: `fix held`.
+
+A packet with a `Kind:` line comes from `rules-kit pick` (whole-session analysis): read the whole session, not only
+where a level shows, and look only for that kind, problems and improvements both:
+- `ask`: a needless question to the owner (the answer was in his words, the rules or a check), or a decision taken
+  alone that was his (it changes what he gets, costs money or is hard to undo);
+- `write`: too much text, or a table, a list or a generated picture would have read better;
+- `misread`: the session misread the owner, or stated a fact it had not checked;
+- `work`: a helper or session launched where a script or a few own calls would do;
+- `rule-edit`: the owner pointed at a problem and a rule was changed there: whether the edit covers what he pointed
+  at, and what the flow could have done so he need not have pointed.
+Each such find is an `improve` line (or `missed` when the owner had to correct it); the rule against invented
+improvements above holds for the levels, not for these kinds.
 
 Tie each `missed` or `improve` line to one numbered rule line shown: the line at fault, or for a missing rule the shown line of the file and
 section where it belongs. Never guess a line that is not shown. A loss with no rule behind it (the owner changed his

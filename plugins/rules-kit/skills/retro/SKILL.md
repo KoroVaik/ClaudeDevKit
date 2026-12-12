@@ -105,7 +105,7 @@ retro improves what exists, with no invented improvements where nothing was lost
 plugin repo). Why: the owner's own messages show most problems, sessions write to each other more than needed,
 and missing nothing matters more (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
-Run `rules-kit parts`. For each packet path it prints, and each one `message-finds` printed, one `rules-kit:part-reader` (model haiku) gets that path as
+Run `rules-kit parts --project .`. For each packet path it prints, and each one `message-finds` printed, one `rules-kit:part-reader` (model haiku) gets that path as
 its whole brief. An answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
 reader: <file>:<line> | <why> | <session and part from the printed line>" --packet <packet path>`; `not a rule` is
 dropped. Then run `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`)
@@ -124,7 +124,10 @@ minutes. Give it both outputs, the transcripts folder (`~/.claude/projects/<proj
 - the fix: one plain line, the exact edit with `file:line`, steps 1-2 of `rules-kit:edit-rules` done on it, and what
   it removes or merges so the rules do not grow; for `ignored rule` another means (a hook, a check, a script);
 - urgent or not: lost work, a critical token problem, blocked work, or one cause repeated the same day;
-- per fixed item of `check`: `worked`, `did not work` or `not met yet`, from the listed sessions only; per
+- per fixed item of `check`: `worked`, `did not work`, `not met yet` or `needless` (its situation never met in a month
+  since it landed, or it repeats another rule, with that rule's `file:line`), from the listed sessions only; for an
+  edit of the global or a plugin set, also whether it clashes with this project's own rules (a clash is a new
+  finding); per
   `possible breakage: <key>` line: whether fix `<key>` caused it.
 
 A line it marks unsure goes to a second reviewer before it counts.
@@ -161,17 +164,21 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   landed fixes for its set this week; an urgent one also over the cap. Take them in the order `items` lists them:
   costliest first, by the share of the weekly limit behind their sightings (owner, 2026-11-27, `docs/features/catch-wasted-work.md`
   of the plugin repo).
-- `ignored rule`: its fix is a hook, script or check, never a new wording: a `task: <what to build and why>` line for
+- `ignored rule`: its fix is a hook, script or check, never a new wording: a `task: <what to build and why> (item
+  <set>/<key>)` line for
   the closing `ГОТОВО`, then `rules-kit mark --item <key> --status handed --note "<task>"`.
 - `sign-gap`: the fix is a new row in that set's Signs table, through step 4 like any fix (`fixed --sign`).
 - `check` verdicts: `worked` -> `rules-kit mark --item <key> --status worked`; `did not work`, or a breakage the
   reviewer lays to that fix -> step 5; `not met yet` changes nothing.
 - A revert request `items` lists -> step 5 at once, with no check.
-- In ClaudeDevKit only: each plugin commit since the last review that changes agent behaviour (`git log
-  --since=<last review> -- plugins`) gets an item `check-<slug>` with `status: fixed` and a hand-written line `- fix:
-  <date> | <set> | <hash> | <files> | plugin commit`; the check reads later sessions for it the same way, and its
-  `did not work` becomes a new finding, never a revert of another session's work; such items do not count to the
-  weekly cap of landed fixes.
+- Every rule edit is checked, not only the retro's own: a session's edit already has an `edit-<date>-<hash>` item
+  (`rules-kit:edit-rules` writes it); `rules-kit sweep --project .`, run before `check`, gives each other commit to
+  this project's sets since the last review a `check-<hash>` item. The check reads later sessions for them the same
+  way (an edit of the global or a plugin set in every project's sessions); their `did not work` becomes a new finding,
+  never a revert of another session's work. They do not count to the weekly cap of landed fixes.
+- `needless` (the edit's situation never met in a month, or it repeats another rule): `rules-kit mark --item <key>
+  --status needless --note "<why>"`, then through steps 4.2-4.3 `rules-kit revert --item <key> --change "Прибрано
+  зайве правило: <що>" --why "<why>"`; the item keeps `needless`, with no second try.
 
 ## 4. Fix through the gates
 
@@ -179,9 +186,19 @@ Work in the worktree of "Worktree" above. A fix of the owner's global set is mad
 (`C:/Users/korov/.claude/`, its own git repo, edited in place): before the edit run `rules-kit global check --file
 <each file>`; on exit 1 a file has uncommitted changes (the owner's own edit), so do not touch it: skip the fix and
 say it in the closing `ГОТОВО` (`global file <file> has uncommitted changes, fix skipped`). Only a file the set's
-«May change itself» table lists is edited here; for any other file (rules-kit's own approver, replayer and retro skill
-are not listed: the gates cannot edit themselves) write a `task:` line for the closing `ГОТОВО` and
-`rules-kit mark --item <key> --status handed --note "<task>"`. Each fix, one at a time:
+«May change itself» table lists is edited here; for any other file (rules-kit's own approver and replayer are not
+listed: the gates cannot edit themselves) write a `task:` line for the closing `ГОТОВО` and
+`rules-kit mark --item <key> --status handed --note "<task>"`.
+
+Self-fix limits: a fix of the retro's own skill or reader agents is a self-fix. `rules-kit fixed` refuses it (exit 3)
+when another self-fix landed in the last 7 days or an earlier one on the same file has no verdict yet: undo the edit,
+leave the item `waiting` and name the reason in the closing `ГОТОВО`. A new problem of the retro that a reviewer lays to
+its own earlier self-fix is not fixed: it is a `question:` line of the closing `ГОТОВО`. Exempt: an owner-pointed item
+(its finding came from an owner message a message or talk reader marked a correction or puzzlement, or from the
+corrections log); write `- owner-pointed: yes` under its `kind:` line (`add --owner-pointed` marks the finding line).
+Why: no cascade of the retro fixing itself (`plans/discuss-retro-review.md` of the plugin repo).
+
+Each fix, one at a time:
 1. Edit through `rules-kit:edit-rules` steps 4-5 (the reviewer did steps 1-2; steps 3 and 6 are replaced by the
    gates below): the smallest edit, removing or merging what the reviewer named.
 2. Approve: one `rules-kit:approver` (model opus) gets the item file, the diff (`git diff`), the set's
@@ -194,8 +211,13 @@ are not listed: the gates cannot edit themselves) write a `task:` line for the c
    `rejected` as above.
 4. Commit it alone (`retro-fix: <set> <key>`), so a revert is one `git revert`; in the global folder `rules-kit global
    commit --file <each file> --message "retro-fix: global <key>"` (it commits only those files and prints the hash);
-   then `rules-kit fixed --item <key> --commit <hash> --what "<what it removed or merged>"` (add `--sign` for a Signs
-   row).
+   then `rules-kit fixed --item <key> --commit <hash> --what "<what it removed or merged>" --change "<what changed>"
+   --why "<the problem: what broke or what was eating the limit>"` with `--effect "<which mechanic of a session,
+   helper or skill it fixes>"` and/or `--saves <estimated % of the weekly limit saved a week, from the token counts
+   behind its sightings>`, and `--visible` when it changes what the owner sees or does (add `--sign` for a Signs row).
+   These are the report's lines, in plain Ukrainian with no file or tool names («Кодер тепер на Sonnet замість Opus»).
+   A change is interesting, and alone is listed and offered, when it is `--visible` or saves at least 3%; a wording
+   tweak gets neither.
 
 After the last fix, each changed plugin gets one version bump (`.claude-plugin/plugin.json`) with a routine release
 mark in its own `releases.json` (the format of `plugins/dev-kit/releases.json`; create the file when missing), in one
@@ -224,8 +246,10 @@ reason and never asked.
 
 Run `rules-kit done --branch <branch>` (plain `rules-kit done` when nothing was committed): the weekly docs session
 waits for that branch's merge. Then send the Lead one `ГОТОВО` in 3 lines: state, result (fixes landed, reverted, parked),
-what is needed (merge branch `<branch>`, the `task:` lines, or nothing); the result line also carries the count line
-`messages` printed. The session then waits; the Lead closes it
+what is needed (merge branch `<branch>`, the `task:` lines, `question:` lines, or nothing); the result line also
+carries the count line `messages` printed. A decision the run needs (whether to start or merge something included) is
+a `question: <yes/no question> Рекомендую: <так/ні - reason>` line there, never a question in its own chat: its last
+turn is that `ГОТОВО`. The session then waits; the Lead closes it
 (`claude stop`). Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): a retro session nobody closed hung.
 
 Why: the retro fixes each project's problems in its own context, only causes that recur
@@ -255,8 +279,10 @@ lost; it acts on each line it prints as on that event line, and after a `critica
 - `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in `dev-kit:project-lead`, "Acceptance and merge",
   with no «Approved design» check, then closes the session with `claude stop <id>` (its id from `claude agents --json`
   by its name); with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the
-  retro does not build itself) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the
-  `ЛІМІТ` line); so does each weak code spot it names. The Lead shows the owner nothing about the retro unless he asks
+  retro does not build itself; it ends with `(item <set>/<key>)`, which the Manager's first prompt passes on for
+  `rules-kit change --item`) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the
+  `ЛІМІТ` line); so does each weak code spot it names. Each `question:` line goes into the queue under «Питання від
+  ретро», as for `retro due: question` below. The Lead shows the owner nothing else about the retro unless he asks
   (on his ask, `rules-kit list` shows what it did).
 - `retro due: critical`: a `dev-kit:coder` (opus) takes the critical item first, with the same approver, replay and
   spend cap as a retro fix (step 4 and "Spend cap" above); one that cannot leaves it a record. An item that is big
@@ -265,16 +291,17 @@ lost; it acts on each line it prints as on that event line, and after a `critica
 - `retro due: question`: a fix failed twice and was parked (step 5 above). The Lead reads the item and puts one yes/no
   question with its `Рекомендую:` line into the queue under «Питання від ретро» (`dev-kit:project-lead`, "Owner queue
   and critical items"); the owner sees retro fixes nowhere else.
-- `retro due: report`: the Lead runs `rules-kit report --project <root> --days 3 --out <file in a scratch folder>` in
-  the background; its second line `offer: ...` is the queue question, asked word for word with its `Рекомендую:` line
-  («Показати звіт ретро? 20% ліміту, 2 цікаві випадки»: the spend and the summary's cases). On `offer: none` (no case)
-  it asks nothing. On «так» it sends that file with SendUserFile, with one plain line on what it holds. The
-  owner's «покажи ретро» gets the report even with no case. Why: the count of cases spares the owner an almost
-  empty report (`plans/retro-report-talk.md` of the plugin repo).
+- `retro due: report` (at most once a week, and only when an interesting change landed since the last offer): the Lead
+  runs `rules-kit report --project <root> --out <file in a scratch folder>` in the background; its second line
+  `offer: ...` is the queue question, asked word for word with its `Рекомендую:` line («Ретро Zhratva за тиждень: 3
+  зміни, ~2% ліміту на тиждень менше. Показати?»). On `offer: none` it asks nothing. On «так» it sends that file with
+  SendUserFile, with one plain line on what it holds. The owner's «покажи ретро» gets the report even with no
+  interesting change. Each project keeps its own report; there is no joint one. Why: the owner wants only what was
+  improved, rarely (`plans/discuss-retro-review.md` of the plugin repo).
 - The owner's «поверни <що>» about a retro change: the Lead finds its key in `rules-kit list` and runs `rules-kit
   revert-request <key>`; the next retro run reverts it.
 
 Why: the owner's part is kept minimal (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo):
 the retro asks the owner nothing; an approver agent and a replay on past sessions replace his yes, and every action is
 a passive list the Lead shows on the owner's ask. The Lead starts and closes the retro, no weekly retro session,
-questions and the 3-day report: an old retro session nobody closed hung.
+questions and the weekly report: an old retro session nobody closed hung.

@@ -1667,5 +1667,161 @@ class SignalsTestCase(RetroFixture):
         self.assertNotIn("spend sign", text)
 
 
+RULES_KIT_SUBSCRIPTION = """| Setting | Value |
+|---|---|
+| set | rules-kit |
+| reviewed by | ClaudeDevKit |
+| lands by | merged |
+
+## Files
+
+| Path | Type | Part kinds |
+|---|---|---|
+| skills/retro/SKILL.md | process | skill rules-kit:retro |
+"""
+
+
+def human(text, stamp="2026-12-10T10:00:00Z"):
+    return {"type": "user", "timestamp": stamp, "origin": {"kind": "human"}, "message": {"role": "user", "content": text}}
+
+
+def text_reply(text, stamp="2026-12-10T10:00:05Z"):
+    return {"type": "assistant", "timestamp": stamp, "message": {"content": [{"type": "text", "text": text}]}}
+
+
+class DeepTestCase(RetroFixture):
+    """«Retro:» / «Docs:» sessions read by the reviewing project, `pick`, `deep-cost` and `spend-table`."""
+
+    def setUp(self):
+        super().setUp()
+        plugin = self.tmp / "plugins" / "rules-kit"
+        (plugin / "skills" / "retro").mkdir(parents=True)
+        (plugin / "rules-subscription.md").write_text(RULES_KIT_SUBSCRIPTION, encoding="utf-8")
+        (plugin / "skills" / "retro" / "SKILL.md").write_text("# Retro\n\nRead the packets.\n", encoding="utf-8")
+        (self.repo / "CLAUDE.md").write_text("# Rules\n\nAsk before you deploy.\n", encoding="utf-8")
+
+    def retro_transcript(self, session, title="Retro: repo", age_s=1800):
+        """A retro session of the project `repo` with a repeated failing call (a finding and a part sign)."""
+        entries = [{"type": "custom-title", "customTitle": title}]
+        for n in range(3):
+            entries.append(call(f"r{n}", "Read", {"file_path": "a.py"}, f"2026-12-10T10:0{n}:00Z"))
+            entries.append(result(f"r{n}", f"2026-12-10T10:0{n}:10Z", error=True))
+        path = self.write(f"proj/{session}.jsonl", entries)
+        os.utime(path, (time.time() - age_s, time.time() - age_s))
+        return path
+
+    # protects: Rule
+    def test_a_retro_sessions_findings_go_to_the_rules_kit_set_not_the_projects_own(self):
+        self.retro_transcript("abcdef1234")
+        self.run_cmd("scan", "--force")
+        self.assertIn("abcdef12", self.new_text(self.set_folder("rules-kit")))
+        self.assertNotIn("abcdef12", self.new_text())
+
+    # protects: Rule
+    def test_parts_of_the_reviewing_project_take_an_ended_retro_session_of_another_project_not_a_running_one(self):
+        devkit, _ = self.devkit_project()
+        self.retro_transcript("abcdef1234")
+        self.retro_transcript("fedcba9876", age_s=0)  # still running
+        since = (datetime.date.today() - datetime.timedelta(days=2)).isoformat()
+        text = self.run_cmd("parts", "--since", since, "--project", str(devkit))
+        self.assertIn("abcdef12", text)
+        self.assertNotIn("fedcba98", text)
+        self.assertNotIn("abcdef12", self.run_cmd("parts", "--since", since, "--project", str(self.repo)))
+
+    def talk(self, session, owner_texts, extra=(), reply="ok"):
+        """A main session of `repo`: owner messages, each answered by `reply` (None: no text), and `extra` lines."""
+        entries = [{"type": "custom-title", "customTitle": f"Work {session}"}]  # no task title: no brief left out
+        for text in owner_texts:
+            entries.append(human(text))
+            if reply is not None:
+                entries.append(text_reply(reply))
+        entries += list(extra)
+        return self.write(f"proj/{session}.jsonl", entries)
+
+    def picks(self, text):
+        return [line.split(" | ") for line in text.splitlines() if line.startswith("pick | ")]
+
+    # protects: Rule
+    def test_pick_gives_each_kind_its_session_by_counts_and_a_session_to_one_kind_only(self):
+        asks = [call(f"q{n}", "AskUserQuestion", {"questions": []}, "2026-12-10T10:01:00Z") for n in range(2)]
+        launches = [call(f"a{n}", "Agent", {"subagent_type": "coder"}, "2026-12-10T10:02:00Z") for n in range(3)]
+        self.talk("aaaaaaaa1", ["one", "two", "three"], asks + launches)  # most asks and most launches
+        self.talk("bbbbbbbb1", ["one", "two", "three"], launches[:1], reply="a long reply " * 20)
+        self.talk("cccccccc1", ["one", "two", "three"], launches[:1], reply=None)
+        self.talk("dddddddd1", ["one", "two"], asks)  # under 3 owner messages: no candidate
+        with mock.patch.object(retro, "PICK_PER_KIND", 1):
+            found = {kind: label for _, kind, label, *_ in self.picks(self.project_cmd("pick"))}
+        self.assertEqual(found, {"ask": "Work aaaaaaaa1 (aaaaaaaa)", "write": "Work bbbbbbbb1 (bbbbbbbb)",
+                                 "work": "Work cccccccc1 (cccccccc)"})
+
+    # protects: Rule
+    def test_pick_takes_the_part_of_a_rule_edit_and_its_packet_loads_and_marks_the_finding(self):
+        edit = call("e", "Edit", {"file_path": str(self.repo / "CLAUDE.md")}, "2026-12-10T10:03:00Z")
+        self.talk("eeeeeeee1", ["one", "two", "fix the rule"], [edit])
+        rows = [row for row in self.picks(self.project_cmd("pick")) if row[1] == "rule-edit"]
+        self.assertEqual(len(rows), 1)
+        packet = rows[0][4].strip()
+        self.assertIn("Kind: rule-edit", Path(packet).read_text(encoding="utf-8"))
+        self.project_cmd("add", "--text", "a finding", "--packet", packet)
+        self.assertIn("| deep: rule-edit", self.new_text())
+
+    # protects: Rule
+    def test_pick_keeps_its_packets_under_the_cap(self):
+        for n in range(4):
+            self.talk(f"{n}aaaaaaa1", ["one", "two", "three?"], reply="words " * 200 + "?")
+        text = self.project_cmd("pick", "--cap", "500")
+        total = int(re.search(r"pick total \| (\d+) of 500", text).group(1))
+        self.assertLessEqual(total, 500)
+        self.assertIn("(over the cap, not written)", text)
+
+    # protects: Rule
+    def test_pick_runs_every_n_retro_runs_and_writes_nothing_between(self):
+        self.talk("aaaaaaaa1", ["one", "two", "three"], [call("a", "Agent", {}, "2026-12-10T10:02:00Z")])
+        retro.write_json(self.pfolder / "state.json", {"root": str(self.repo), "deep_every": 2, "last_review": "r1"})
+        self.assertTrue(self.picks(self.project_cmd("pick")))
+        state = json.loads((self.pfolder / "state.json").read_text(encoding="utf-8"))
+        retro.write_json(self.pfolder / "state.json", {**state, "last_review": "r2"})
+        text = self.project_cmd("pick")
+        self.assertEqual(text.strip(), "pick: not this run (every 2 runs, next in 1)")
+        self.assertEqual(len((self.pfolder / retro.DEEP_RUNS).read_text(encoding="utf-8").splitlines()), 1)
+
+    # protects: Flow
+    def test_deep_cost_counts_the_runs_and_findings_and_every_sets_the_frequency_with_a_change_line(self):
+        self.talk("aaaaaaaa1", ["one", "two", "three"], [call("a", "Agent", {}, "2026-12-10T10:02:00Z")])
+        self.project_cmd("pick")
+        items = self.folder / "items"
+        items.mkdir(parents=True)
+        (items / "x.md").write_text("# X\n- status: worked\n- seen: 2026-12-10 | a | deep: work\n", encoding="utf-8")
+        last = self.project_cmd("deep-cost").strip().splitlines()[-1]
+        self.assertRegex(last, r"^deep-cost: ~[\d.e-]+% of the weekly limit over 1 runs, 1 findings, 1 landed; every 1 runs$")
+        self.project_cmd("deep-cost", "--every", "3", "--why", "few findings")
+        state = json.loads((self.pfolder / "state.json").read_text(encoding="utf-8"))
+        self.assertEqual(state["deep_every"], 3)
+        item = (self.set_folder("rules-kit") / "items" / f"{retro.DEEP_ITEM}.md").read_text(encoding="utf-8")
+        self.assertIn("- status: worked", item)
+        self.assertIn("Глибокий розбір сесій тепер раз на 3 ретро | few findings", item)
+
+    # protects: Flow
+    def test_spend_table_sorts_rows_by_share_and_shows_unknown_parts(self):
+        hook = {"type": "attachment", "attachment": {"type": "hook_additional_context", "content": ["x" * 4000]}}
+        turns = [{"type": "assistant", "message": {"id": f"m{n}", "content": []}} for n in range(3)]
+        self.write("proj/hooks0001.jsonl", [hook] + turns)
+        moved = {"type": "assistant", "message": {"id": "f", "usage": {"input_tokens": 10, "cache_read_input_tokens":
+                                                                        999990}, "content": []}}
+        self.write("proj/moved001.jsonl", [{"type": "user", "origin": {"kind": "human"}, "message": {
+            "content": "<command-name>/dev-kit:project-lead</command-name>"}}, moved])
+        api_log = self.tmp / "api.jsonl"
+        api_log.write_text(json.dumps({"ts": "2099-01-01T00:00:00Z", "project": "repo", "cost_usd": 1.5}) + "\n",
+                           encoding="utf-8")
+        with mock.patch.dict(os.environ, {"DEV_KIT_API_LOG": str(api_log)}):
+            rows = [line.split(" | ") for line in self.project_cmd("spend-table").splitlines()[1:]]
+        self.assertEqual([row[0] for row in rows[:2]], ["кастомний компакт, переїзди", "контекст хуків"])
+        self.assertEqual(rows[0][1], "1000000")
+        self.assertEqual(rows[1][1], "3000")
+        self.assertIn(["пробудження: невідомо", "невідомо", "невідомо"], [row[:3] for row in rows])
+        self.assertIn("1.50", [row[3] for row in rows if row[0] == "платні виклики API"])
+        self.assertEqual(rows[-1][:2], ["top", "кастомний компакт, переїзди"])
+
+
 if __name__ == "__main__":
     unittest.main()

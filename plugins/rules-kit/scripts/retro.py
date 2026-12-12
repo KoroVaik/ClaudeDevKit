@@ -40,6 +40,16 @@ default one when it has no file, is reviewed by that project).
     rules-kit talk-scores [--project DIR] --file ANSWERS
                                                   score each conversation of the owner-batch answers, keep the scores,
                                                   write a whole-conversation packet per pick (see "Talk scores")
+    rules-kit pick [--project DIR] [--cap TOKENS] [--out DIR]
+                                                  the whole-session sample of the deep analysis: 2 sessions per kind
+                                                  (ask, write, misread, work) and the rule-edit parts, one packet each,
+                                                  under a token cap (see "Pick"); one line per packet
+    rules-kit deep-cost [--project DIR] [--every N --why TEXT [--saves PCT]]
+                                                  the cost check of the deep analysis over the last pick runs; with
+                                                  --every: `pick` every N retro runs and a change line (see "Pick")
+    rules-kit spend-table [--project DIR] [--days N]
+                                                  the token table of the spend no session reads as talk (see "Spend
+                                                  table")
     rules-kit sets                                the sets found, their reviewers, and subscription files that fail
     rules-kit signals [--project DIR] [--days N]  the project's `weak code spot` and `spend sign` records (see Kinds),
                                                   N (default 3) the spend window; for the watcher, every 3 days
@@ -120,7 +130,10 @@ a hook refusal the set of the hook's plugin; else the session's project set); it
 to a plugin set or the owner's global set is routed from every project (the global rules are checked in the sessions
 of every project); one laid to a project's own set only from a retro project, as below. `rules-kit parts` reads whole
 transcripts (with --session, the main files whose id starts with ID and their subagents; else those changed since
-DATE, default yesterday; the newest first; «Retro:» and «Docs:» sessions left out, the old «Ретро:» and «Документація:» too), marks the parts with a sign
+DATE, default yesterday; the newest first; «Retro:» and «Docs:» sessions, the old «Ретро:» and «Документація:» too,
+are read only with `--project` of the project that reviews RETRO_SET (`rules-kit`) or DOCS_SET (`dev-kit`): those of
+every project, once ended (the transcript RUNNING_S old) and started before the run's own start (`retro_started`), so
+a run never reads itself; their packets' own set is that set; other projects never take them), marks the parts with a sign
 and writes their packets (`scripts/packets.py`) to `<retro folder>/packets/` (older than SEEN_DAYS days deleted), at
 most `--limit` (PACKETS_MAX) packets that are no re-ask: a packet whose part has the sign `owner correction` (the
 owner re-asked: strong words, a bare «?», «що?» or «ще раз», or a repeated question, `packets.reask`) is always written
@@ -139,8 +152,12 @@ a project with no lead, PC Service and the home folder included, go to the set F
 app facts) when it is known, else to the own set of the retro project named `ClaudeDevKit` (found by its repository
 folder name among the known retro projects and this scan's projects, never by the place of this script), and not to
 the set of their transcript's project; with no such project they stay in the log. The findings of a session whose title starts with `Retro:` (a retro session)
-or `Docs:` (the weekly docs session; the old `Ретро:` and `Документація:` too) and of its subagents are dropped everywhere (log included), so the retro
-never feeds on these hook-started sessions; their token spend still counts in spend-kit.
+or `Docs:` (the weekly docs session; the old `Ретро:` and `Документація:` too) and of its subagents, its token findings
+included, go only to RETRO_SET (`rules-kit`) for a retro session and DOCS_SET (`dev-kit`) for a docs session, whatever
+project it ran in, and to the log; never to the project's own or the global set (no such set known: dropped, log
+included). The full scan leaves such a transcript changed in the last RUNNING_S seconds for a later scan (it may
+still run); so the run that reviews these sets reads them one run late. `messages`, `talk-scores` and the message
+count of "Due" still skip them (no owner talk; no retro is due because of a retro session).
 
 Folders: the retro folder is env RULES_KIT_DIR, else `~/.claude/rules-kit` (local, outside any repository; the retro
 used `~/.claude/dev-kit/retro` before, which `scripts/rules_dir.py` copies here once on the first run and leaves as it
@@ -460,6 +477,52 @@ repository: one date-only item per listed file changed after the last review, `c
 same for one edit, at once (`fixes.edit_item`). These items are checked like any fixed item (`check`; a plugin or
 global set's item in every project's sessions) and never count to the weekly cap.
 
+Pick (points 4, 6 and 8 of plans/discuss-retro-review.md, «Owner's approval»): `rules-kit pick` picks the sessions a
+`rules-kit:talk-reader` reads whole, by counts with no model. Window: the one of `messages` (`message_since`).
+Candidates: the project's main transcripts changed in it with PICK_MIN_OWNER or more owner messages (as `messages`
+counts them: an `M:` / `Discuss:` / `Interaction:` session's first one is its brief); in the project that reviews
+RETRO_SET or DOCS_SET also the «Retro:» / «Docs:» sessions of every project as `parts` takes them, for kind `work`
+only. Counts per session:
+- `ask`: AskUserQuestion calls, plus replies to the owner (the agent texts of a turn the owner opened) that hold a
+  question block (`talk.QUESTION_BLOCK`) or whose last text ends with «?»;
+- `write`: the words of those replies per reply, with PICK_MIN_REPLIES or more replies (else 0);
+- `misread`: owner messages that match MISREAD_SIGNS (a bare «?» or «??..», «не зрозумів», «не так», «я ж казав»,
+  «що?», «чому ти», «ні,» at the start);
+- `work`: Agent calls plus Bash / PowerShell commands that match LAUNCH_COMMAND (`dev-kit-sessions start`, `claude
+  ... -p`).
+First the `rule-edit` parts of every candidate with owner talk: per Edit / Write / MultiEdit / NotebookEdit call on a
+file `file_owner` gives a set for, or a `rules-kit change` command, a part from the PICK_EDIT_BEFORE-th owner message
+before it through it (edits with no owner message between them: one part; none before it: no part). Then per kind in
+PICK_KINDS order the PICK_PER_KIND sessions with the highest count above 0 not yet taken by an earlier kind, ties to the
+later start; a kind's packet is the whole session. A packet (`<retro folder>/packets/picks/`, or `--out`) has the
+header line `Kind: <kind>`, the owner messages, agent texts and the asks, launches and rule edits, and the rule lines
+of its candidate sets as a talk packet has; its `.json` beside it is what `packets.load` reads plus DEEP_KEY, so `add
+--packet` takes it and ends the finding `| deep: <kind>`. Cap: tokens = chars / CHARS_PER_TOKEN over the run's packets
+(default PICK_CAP); a packet that would pass it is not written (`(over the cap, not written)`), one longer than the
+cap alone is cut to its last lines that fit. Prints `pick | <kind> | <title (id8)> | <count> | <packet path>` per
+packet, then `pick total | <tokens> of <cap>`, and appends `{"date", "run", "packets": {kind: n}, "tokens", "files"}` to
+`<project folder>/deep-runs.jsonl`. Frequency: the project state's DEEP_EVERY (default 1); a retro run is counted
+when `last_review` changed since the last `pick` (DEEP_RUN); a run that is not due prints only `pick: not this run
+(every N runs, next in M)` and writes nothing; a second `pick` in a due run picks again.
+`rules-kit deep-cost` prints per the last DEEP_COST_RUNS pick runs `deep run | <date> | tokens N | packets: ...`, then
+`deep findings | F | landed L | rejected R` (the items of the reviewed sets with a `seen:` line carrying `| deep: `;
+landed: status `fixed` or `worked`), the limit used, and `deep-cost: ~X% of the weekly limit over N runs, F findings, L
+landed; every K runs`. X: the packets' tokens over WEEKLY_LIMIT_UNITS (spend-kit's seed, a token as one unit: a floor,
+the reader's own output and prompt not counted). `--every N --why TEXT [--saves PCT]` sets DEEP_EVERY and adds a
+`change:` line (source `retro`, «Глибокий розбір сесій тепер раз на N ретро») to the item DEEP_ITEM of RETRO_SET,
+made with status `worked` when missing.
+
+Spend table (point 8): `rules-kit spend-table` prints `spend-table | <project> | since <date> | ...`, then one row
+`<source> | <tokens> | <share of the weekly limit> | <USD> | <note>` per source, the largest share first, unknown ones
+last, then `top | <source> | ~<share>`. Window: `--days`, else since the last review (none: DUE_DAYS days). Sources:
+wakes (`claude -p` runs and watcher resumes: spend-kit does not separate them, one row «пробудження: невідомо»); hook
+context (per hook-added context attachment of the project's transcripts its chars times the assistant messages after
+it, / CHARS_PER_TOKEN); custom compact and context moves (a session whose first prompt is a slash command and that is
+no real work, `fixes.real_work`: the prompt tokens of its first message); the project's «Retro:» and «Docs:» sessions
+(their spend-kit session shares, as `retro_cost`); paid API calls (spend-kit's API log files read as files, USD of the
+project's lines, `невідомо` when none is priced). Tokens become a share over WEEKLY_LIMIT_UNITS. An unknown figure is
+«невідомо», never 0.
+
 Exit codes: 0 done, 2 bad arguments, 3 a refused self-fix (`fixed`).
 """
 import argparse
@@ -534,6 +597,9 @@ PROJECT_LOCK_WAIT_S = 2
 RETRO_TITLE = session_titles.RETRO  # the title this script gives the retro session it starts
 # Retro sessions and the weekly docs session of dev-kit, the old titles too: their findings are dropped, they start nothing.
 SKIP_TITLES = session_titles.RETRO_PREFIXES + session_titles.DOCS_PREFIXES
+RETRO_SET = fixes.SELF_SET  # the set a «Retro:» session's findings go to, whatever project it ran in
+DOCS_SET = FACTS_SET  # the set a «Docs:» session's findings go to (dev-kit owns the docs session)
+RUNNING_S = 600  # a «Retro:» or «Docs:» transcript changed this recently may still run: no run reads it yet
 WINDOWS = os.name == "nt"
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -623,6 +689,35 @@ APP_IDS = ((re.compile(r"\b(cse|local)_[\w-]+"), r"\1_<id>"), (re.compile(r"cc-m
 # ids and hashes of a failure text, replaced so that the same failure of two sessions or two calls is one line
 SPEND_TIMEOUT_FULL_S = 300  # the `spend-kit findings` call of a full scan (it may read a week of transcripts)
 SPEND_TIMEOUT_TRANSCRIPT_S = 60  # the same for the one-transcript scan of the SessionEnd hook
+
+
+def background_set(title):
+    """RETRO_SET for a «Retro:» title, DOCS_SET for a «Docs:» one (the old titles too), else None."""
+    title = str(title or "").strip()
+    if title.startswith(session_titles.RETRO_PREFIXES):
+        return RETRO_SET
+    return DOCS_SET if title.startswith(session_titles.DOCS_PREFIXES) else None
+
+
+def background_ended(mtime, entries, run_start):
+    """Whether a «Retro:» or «Docs:» session may be read: its transcript is RUNNING_S old and it started before
+    `run_start` (the reading run's own start), so a run never reads itself."""
+    begin = fixes.started(entries)
+    return time.time() - mtime >= RUNNING_S and (begin is None or run_start is None or begin < run_start)
+
+
+def background_sets_of(registry, project):
+    """The sets among RETRO_SET and DOCS_SET that `project` reviews: it reads the «Retro:» / «Docs:» sessions of
+    every project for them. None (no project): an empty set."""
+    if project is None:
+        return set()
+    reviewed = reviewed_sets(registry, project)
+    return {name for name in (RETRO_SET, DOCS_SET) if name in reviewed and name in registry.sets}
+
+
+def run_start_of(project):
+    """The start of the project's current retro run (`retro_started`), else now."""
+    return parse_time(load_project(project_folder(project)).get("retro_started") or "") or now_utc()
 
 
 def retro_dir(create=True):
@@ -1680,6 +1775,10 @@ def scan_locked(folder, days, force, out, transcript):
             offset = 0
         if offset == size:
             continue
+        if not transcript and time.time() - mtime < RUNNING_S:  # a running «Retro:»/«Docs:» session waits (offset kept)
+            label_project, label_session, _ = session_label(path, root)
+            if background_set(known.get(f"{label_project}/{label_session}")):
+                continue
         owner = mapper.project_of_transcript(path)  # None: not a retro project; its findings stay in the log only
         base = line_counts.get(key) if offset else 0
         if not isinstance(base, int):
@@ -1712,9 +1811,9 @@ def scan_locked(folder, days, force, out, transcript):
         """The set of a session's own project: a finding that names no other set is the project's own."""
         return project_set_name(registry, project)
 
-    def retro_session(project, session):
-        """A retro session's own findings never feed the retro again (its token statistics still count)."""
-        return titles.get((project, session), "").strip().startswith(SKIP_TITLES)
+    def background(project, session):
+        """The set a «Retro:» or «Docs:» session's findings go to (`background_set`), None for another session."""
+        return background_set(titles.get((project, session), ""))
 
     def route(project, session, line):
         """A finding line to the scan log, and to the project of its session when that is a retro project."""
@@ -1745,12 +1844,18 @@ def scan_locked(folder, days, force, out, transcript):
             route(project, session, line)
 
     for (project, session, sub, run), result in windows.items():
-        if retro_session(project, session):
-            continue
         name = names[(project, session)]
         label = f"{titles[(project, session)]} ({session[:8]})" if (project, session) in titles else session
         if sub:
             label += " / " + sub
+        target = background(project, session)
+        if target:  # only to its set (reviewed by ClaudeDevKit), never the project's own or the global set
+            if target in registry.sets:
+                for finding in finding_records(result):
+                    line = f"- {project} | {label} | {finding[0]} | {finding[1]}"
+                    out_lines.append(line)
+                    routed[target].append(line)
+            continue
         home = homes[(project, session)]
         own = own_set(home) if home else None
         for finding in finding_records(result):
@@ -1817,7 +1922,11 @@ def scan_locked(folder, days, force, out, transcript):
                                       detail=what)
     spend_lines, table = spend_kit_findings(transcript)
     for entry in spend_lines:  # the token findings (long session, opus coder, token spend and waste), see spend-kit
-        if str(entry.get("title") or "").strip().startswith(SKIP_TITLES):
+        target = background_set(entry.get("title"))
+        if target:
+            if target in registry.sets:
+                out_lines.append(entry["line"])
+                routed[target].append(entry["line"])
             continue
         out_lines.append(entry["line"])
         if finding_kind(entry["line"]) in SPEND_SET_KINDS and SPEND_SET in registry.sets:
@@ -2383,6 +2492,8 @@ def add(text, sender=None, directory=None, out=None, set_name=None, packet=None,
         sender = origin.name
     stamp = datetime.datetime.now()
     line = f"- {stamp.date().isoformat()} | from {sender} | {' '.join(str(text).split())}"
+    if data and data.get(DEEP_KEY):  # a finding from a `pick` packet: `deep-cost` counts it
+        line += f" | deep: {data[DEEP_KEY]}"
     if owner_pointed:  # the retro copies the line into the item's `seen:`, which makes the item owner-pointed
         line += f" | {fixes.OWNER_POINTED}"
     for name in names:
@@ -2432,21 +2543,28 @@ def parts_command(session=None, since=None, limit=PACKETS_MAX, out=None, directo
         mains.append((mtime, path))
     mapper = Mapper()
     registry = prepare(mapper, out=sys.stderr)
+    takes = background_sets_of(registry, only)
+    run_start = run_start_of(only) if takes else None
     folder = retro_dir() / PACKETS_FOLDER
     prune(folder, SEEN_DAYS)
     hooks = parts.HookIndex()
     kinds = Counter()
     written = capped = skipped = 0  # `capped`: the packets that count against the limit (a re-ask packet never does)
-    for _, main in sorted(mains, reverse=True):
+    for mtime, main in sorted(mains, reverse=True):
         entries = parts.read_file(main)
         title = parts.title_of(entries).strip()
-        if title.startswith(SKIP_TITLES):
-            continue
-        project = mapper.project_of_transcript(main)
-        if only and (project is None or subscriptions.fold(subscriptions.canon(project.root))
-                     != subscriptions.fold(subscriptions.canon(only.root))):
-            continue
-        own = project_set_name(registry, project) if project else None
+        target = background_set(title)
+        if target:  # read only by the project reviewing its set, once ended and older than this run
+            if target not in takes or not background_ended(mtime, entries, run_start):
+                continue
+            project = mapper.project_of_transcript(main)
+            own = target
+        else:
+            project = mapper.project_of_transcript(main)
+            if only and (project is None or subscriptions.fold(subscriptions.canon(project.root))
+                         != subscriptions.fold(subscriptions.canon(only.root))):
+                continue
+            own = project_set_name(registry, project) if project else None
         label = f"{title} ({main.stem[:8]})" if title else main.stem
         files = [(main, entries, "session", title, label)]
         for sub in sorted((main.with_suffix("") / "subagents").glob("*.jsonl")):
@@ -3178,6 +3296,441 @@ def talk_scores_command(directory=None, answers=None, out=None):
 
 def average_text(scores):
     return f"{sum(scores) / len(scores):.1f} ({len(scores)})" if scores else "- (0)"
+
+
+# Pick: the whole-session sample of the deep analysis (module doc, "Pick")
+
+PICK_KINDS = ("ask", "write", "misread", "work")  # the analysis kinds, in the order a session is given to one
+RULE_EDIT_KIND = "rule-edit"
+PICK_PER_KIND = 2
+PICK_MIN_OWNER = 3  # a candidate has at least this many owner messages («Retro:»/«Docs:» ones for `work` excepted)
+PICK_MIN_REPLIES = 3  # `write` counts a session with at least this many replies to the owner
+PICK_CAP = 150000  # the default token cap over all packets of one `pick` run
+PICK_EDIT_BEFORE = 10  # the owner messages before a rule edit its packet starts with
+CHARS_PER_TOKEN = 4
+PICK_PACKETS = "picks"  # in the packets folder
+DEEP_KEY = "deep_kind"  # a pick packet's JSON: its kind; `add --packet` ends the finding `| deep: <kind>`
+DEEP_EVERY = "deep_every"  # project state: `pick` runs every N retro runs (default 1)
+DEEP_RUN = "deep_run"  # project state: `{"review": last_review seen, "index": run count, "picked": index of the last pick}`
+DEEP_RUNS = "deep-runs.jsonl"  # in the project's retro folder: one line per `pick` run that wrote packets
+DEEP_COST_RUNS = 5  # `deep-cost` reads the last this many pick runs
+DEEP_ITEM = "deep-analysis-cost"  # the standing item of RETRO_SET on the deep analysis' frequency
+DEEP_ITEM_TITLE = "Глибокий розбір сесій: як часто"
+WEEKLY_LIMIT_UNITS = 690e6  # the seed of spend-kit's weekly limit (docs/findings/token-weights-and-weekly-limit.md);
+# a packet token counts as one unit (a fresh Sonnet input token), so a share here is a floor estimate
+MISREAD_SIGNS = re.compile(r"^[\s?.!]*\?[\s?.!]*$|не зрозумів|не так|я ж казав|(?:^|\s)що\?|чому ти|^\s*ні,",
+                           re.IGNORECASE)  # an owner message puzzled by or correcting the agent (kind `misread`)
+LAUNCH_COMMAND = re.compile(r"dev-kit-sessions\s+start|\bclaude\b[^\n|;&]*\s-p\b")  # a session launched from a shell
+RULE_CHANGE_COMMAND = re.compile(r"rules-kit\s+change\b")
+EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
+SHELL_TOOLS = {"Bash", "PowerShell"}
+
+
+def session_counts(entries, title, owns_rule):
+    """The cheap counts of one main transcript for `pick`: `{"owner", "ask", "write", "misread", "work", "edits"}`.
+    `owns_rule(path, cwd)`: whether a file is a rule file of a set. `edits`: the line numbers of the rule edits."""
+    owner_items, _ = message_items(entries, title)
+    owner_lines = {item["line"] for item in owner_items}
+    asks = launches = 0
+    replies, current, edits = [], None, []
+    for number, entry in entries:
+        kind = parts.prompt_kind(entry)
+        if kind:
+            if current:
+                replies.append(current)
+            current = [] if number in owner_lines else None
+            continue
+        content = (entry.get("message") or {}).get("content")
+        if entry.get("type") != "assistant" or not isinstance(content, list):
+            continue
+        for block in content:
+            if not isinstance(block, dict):
+                continue
+            if block.get("type") == "text" and str(block.get("text") or "").strip() and current is not None:
+                current.append(str(block["text"]))
+            if block.get("type") != "tool_use":
+                continue
+            name, tool_input = block.get("name"), block.get("input") or {}
+            command = str(tool_input.get("command") or "") if isinstance(tool_input, dict) else ""
+            if name in WAITING_TOOLS:
+                asks += 1
+            elif name == parts.AGENT_TOOL or (name in SHELL_TOOLS and LAUNCH_COMMAND.search(command)):
+                launches += 1
+            if name in SHELL_TOOLS and RULE_CHANGE_COMMAND.search(command):
+                edits.append(number)
+            elif name in EDIT_TOOLS and isinstance(tool_input, dict) and \
+                    owns_rule(tool_input.get("file_path") or tool_input.get("notebook_path"), entry.get("cwd")):
+                edits.append(number)
+    if current:
+        replies.append(current)
+    texts = ["\n".join(reply) for reply in replies]
+    asks += sum(1 for reply, text in zip(replies, texts)
+                if talk.QUESTION_BLOCK.search(text) or reply[-1].rstrip().endswith("?"))
+    words = sum(len(text.split()) for text in texts) / len(texts) if len(texts) >= PICK_MIN_REPLIES else 0
+    misread = sum(1 for item in owner_items if MISREAD_SIGNS.search(item["text"].strip()))
+    return {"owner": len(owner_items), "owner_lines": sorted(owner_lines), "ask": asks, "write": round(words),
+            "misread": misread, "work": launches, "edits": edits}
+
+
+def edit_ranges(owner_lines, edits):
+    """`[(start, end)]` of the rule-edit parts: from the PICK_EDIT_BEFORE-th owner message before an edit through it;
+    edits with no owner message between them are one part; an edit with no owner message before it is none."""
+    found = []
+    for line in sorted(edits):
+        before = [number for number in owner_lines if number < line]
+        if not before:
+            continue
+        if found and not any(found[-1][1] < number < line for number in owner_lines):
+            found[-1] = (found[-1][0], line)
+            continue
+        found.append((before[-PICK_EDIT_BEFORE:][0], line))
+    return found
+
+
+def pick_body(entries, start, end, rule_edits):
+    """The conversation lines of a pick packet between two transcript lines: owner messages, agent texts and the
+    calls a reader judges (questions, launches, rule edits)."""
+    body, owner_texts = [], []
+    for number, entry in entries:
+        if number < start or number > end:
+            continue
+        content = (entry.get("message") or {}).get("content")
+        if parts.prompt_kind(entry) == "owner":
+            text = parts.text_of(content)
+            owner_texts.append(text)
+            body.append(f"L{number} owner: {one_line(text, MESSAGE_CHARS)}")
+        elif entry.get("type") == "assistant" and isinstance(content, list):
+            for block in content:
+                if not isinstance(block, dict):
+                    continue
+                if block.get("type") == "text" and str(block.get("text") or "").strip():
+                    body.append(f"L{number} agent: {one_line(block['text'], MESSAGE_CHARS)}")
+                elif block.get("type") == "tool_use":
+                    name, tool_input = block.get("name"), block.get("input") or {}
+                    if not isinstance(tool_input, dict):
+                        continue
+                    command = str(tool_input.get("command") or "")
+                    if name in WAITING_TOOLS:
+                        body.append(f"L{number} ask: {one_line(json.dumps(tool_input, ensure_ascii=False), REPLY_CHARS)}")
+                    elif name == parts.AGENT_TOOL:
+                        body.append(f"L{number} launch: {tool_input.get('subagent_type') or parts.DEFAULT_AGENT}: "
+                                    f"{one_line(tool_input.get('description') or tool_input.get('prompt') or '', REPLY_CHARS)}")
+                    elif name in SHELL_TOOLS and (LAUNCH_COMMAND.search(command) or RULE_CHANGE_COMMAND.search(command)):
+                        body.append(f"L{number} shell: {one_line(command, REPLY_CHARS)}")
+                    elif number in rule_edits and name in EDIT_TOOLS:
+                        body.append(f"L{number} rule edit: {tool_input.get('file_path') or tool_input.get('notebook_path')}")
+    return body, owner_texts
+
+
+def pick_packet(folder, path, entries, label, kind, count, span, registry, own, room, cap, rule_edits):
+    """Write one pick packet (.md and the .json `packets.load` reads) when it fits `room` tokens; a packet longer than
+    `cap` alone is cut to its last lines that fit. Returns `(path, tokens)` or None when it is not written."""
+    start, end = span
+    found = parts.split(entries, "session", "", parts.HookIndex())
+    sets = parts.candidates(found[0], registry, own) if found else []
+    body, owner_texts = pick_body(entries, start, end, rule_edits)
+    rules = packets.rule_lines(registry, sets, packets.chain_kinds(found[0], []), packets.keywords(owner_texts)) \
+        if found and owner_texts else []
+    head = [f"# Pick packet: {label}", "", f"Kind: {kind}", "", f"- transcript: {path} (lines {start}-{end})",
+            f"- count: {count}", f"- candidate sets: {', '.join(sets) or 'none'}", "", "## Conversation", ""]
+    tail = ["", "## Rule lines", ""] + ([] if rules else ["(none matched)"])
+    for name, rule_path, rel, picked in rules:
+        tail.append(f"### {name} | {rel or rule_path}")
+        tail += ["..." if item is None else f"{item[0]}: {item[1]}" for item in picked] + [""]
+
+    def size(lines):
+        return -(-len("\n".join(head + lines + tail) + "\n") // CHARS_PER_TOKEN)
+
+    if size(body) > room:
+        if size(body) <= cap:
+            return None
+        marker = f"(cut: the first {len(body)} lines left out)"  # the longest marker: the kept lines fit with any
+        free = room * CHARS_PER_TOKEN - len("\n".join(head + [marker] + tail) + "\n") - 1
+        cut = len(body)
+        while cut > 0 and free - len(body[cut - 1]) - 1 >= 0:
+            free -= len(body[cut - 1]) + 1
+            cut -= 1
+        if cut >= len(body):
+            return None
+        body = [f"(cut: the first {cut} lines left out)"] + body[cut:]
+    text = "\n".join(head + body + tail) + "\n"
+    folder.mkdir(parents=True, exist_ok=True)
+    packet = folder / f"{path.stem[:8]}-{kind}-L{start}-{datetime.datetime.now():%Y%m%d-%H%M%S}.md"
+    packet.write_text(text, encoding="utf-8")
+    data = {"session": label, "transcript": str(path), "part": found[0].label() if found else "session",
+            "lines": [start, end], "candidates": sets, "own_signs": {}, "general": [], DEEP_KEY: kind}
+    packet.with_suffix(".json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    return packet, size(body)
+
+
+def deep_turn(state):
+    """Count this retro run for the deep analysis (a run: `last_review` changed since the last `pick`) and say whether
+    `pick` is due: `(due, every, runs to the next)`. Changes `state` (the caller saves it)."""
+    every = state.get(DEEP_EVERY) if isinstance(state.get(DEEP_EVERY), int) and state.get(DEEP_EVERY) > 0 else 1
+    run = state.get(DEEP_RUN) if isinstance(state.get(DEEP_RUN), dict) else {}
+    if "review" not in run or run.get("review") != state.get("last_review"):
+        run = {**run, "review": state.get("last_review"), "index": int(run.get("index") or 0) + 1}
+    picked = run.get("picked")
+    due = picked is None or picked == run["index"] or run["index"] - picked >= every
+    if due:
+        run["picked"] = run["index"]
+    state[DEEP_RUN] = run
+    return due, every, 0 if due else every - (run["index"] - picked)
+
+
+def pick_command(directory=None, cap=PICK_CAP, out_dir=None, out=None):
+    """`rules-kit pick`: the whole-session sample of the deep analysis (module doc, "Pick")."""
+    out = out or sys.stdout
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    folder = project_folder(project)
+    folder.mkdir(parents=True, exist_ok=True)
+    with project_lock(folder) as held:
+        if not held:
+            return state_busy()
+        state = load_project(folder)
+        due, every, left = deep_turn(state)
+        save_project(folder, state)
+    if not due:
+        print(f"pick: not this run (every {every} runs, next in {left})", file=out)
+        return 0
+    since = message_since(state)
+    mapper = Mapper()
+    registry = prepare(mapper, roots=[project.root], out=sys.stderr)
+    takes = background_sets_of(registry, project)
+    run_start = run_start_of(project) if takes else None
+    owners = {}
+
+    def owns_rule(name, cwd):
+        if not name:
+            return False
+        path = Path(name) if Path(name).is_absolute() or not cwd else Path(cwd) / name
+        if str(path) not in owners:
+            owners[str(path)] = file_owner(registry, str(path))[0] is not None
+        return owners[str(path)]
+
+    candidates, seen = [], set()
+    paths = [(None, path) for path in project_transcripts(project, mapper, since.timestamp() - MTIME_MARGIN_S)]
+    if takes:
+        paths += fixes.main_transcripts(projects_dir(), since.timestamp() - MTIME_MARGIN_S)
+    for mtime, path in paths:
+        if str(path) in seen:
+            continue
+        seen.add(str(path))
+        entries, _ = complete_entries(path)
+        title = parts.title_of(entries).strip()
+        target = background_set(title)
+        if target and (target not in takes or not background_ended(mtime or path.stat().st_mtime, entries, run_start)):
+            continue
+        counts = session_counts(entries, title, owns_rule)
+        if not target and counts["owner"] < PICK_MIN_OWNER:
+            continue
+        begin = fixes.started(entries)
+        candidates.append({"path": path, "entries": entries, "label": session_ref_label(title, path), "own": target
+                           or project_set_name(registry, project), "background": bool(target), "counts": counts,
+                           "start": begin.timestamp() if begin else 0})
+    packet_folder = Path(out_dir) if out_dir else retro_dir() / PACKETS_FOLDER / PICK_PACKETS
+    if not out_dir:
+        prune(packet_folder, SEEN_DAYS)
+    total, per_kind, files = 0, Counter(), []
+
+    def emit(row, kind, count, span):
+        nonlocal total
+        made = pick_packet(packet_folder, row["path"], row["entries"], row["label"], kind, count, span, registry,
+                           row["own"], cap - total, cap, set(row["counts"]["edits"]))
+        if not made:
+            print(f"pick | {kind} | {row['label']} | {count} | (over the cap, not written)", file=out)
+            return False
+        total += made[1]
+        per_kind[kind] += 1
+        files.append(str(made[0]))
+        print(f"pick | {kind} | {row['label']} | {count} | {made[0]}", file=out)
+        return True
+
+    for row in candidates:
+        if row["background"]:
+            continue
+        for span in edit_ranges(row["counts"]["owner_lines"], row["counts"]["edits"]):
+            emit(row, RULE_EDIT_KIND, sum(1 for line in row["counts"]["edits"] if span[0] <= line <= span[1]), span)
+    taken = set()
+    for kind in PICK_KINDS:
+        rows = [row for row in candidates if str(row["path"]) not in taken and row["counts"][kind] > 0
+                and (not row["background"] or kind == "work")]
+        rows.sort(key=lambda row: (-row["counts"][kind], -row["start"]))
+        for row in rows[:PICK_PER_KIND]:
+            taken.add(str(row["path"]))
+            last = max((number for number, _ in row["entries"]), default=1)
+            emit(row, kind, row["counts"][kind], (1, last))
+    print(f"pick total | {total} of {cap}", file=out)
+    with (folder / DEEP_RUNS).open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps({"date": today(), "run": now_utc().isoformat(), "packets": dict(per_kind),
+                                 "tokens": total, "files": files}, ensure_ascii=False) + "\n")
+    return 0
+
+
+def deep_cost_command(directory=None, every=None, why="", saves=None, out=None):
+    """`rules-kit deep-cost`: the cost check of the deep analysis, or with `every` its new frequency and a change line
+    on the standing item DEEP_ITEM of RETRO_SET (module doc, "Pick")."""
+    out = out or sys.stdout
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    folder = project_folder(project)
+    if every is not None:
+        if every < 1 or not plain(why):
+            print("--every needs a number of 1 or more and --why", file=sys.stderr)
+            return 2
+        with project_lock(folder) as held:
+            if not held:
+                return state_busy()
+            state = load_project(folder)
+            state[DEEP_EVERY] = every
+            save_project(folder, state)
+        path = retro_dir() / SETS_FOLDER / RETRO_SET / "items" / f"{DEEP_ITEM}.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.is_file():
+            path.write_text(f"# {DEEP_ITEM_TITLE}\n- status: worked\n", encoding="utf-8")
+        item = fixes.Item(path, RETRO_SET)
+        item.add(fixes.change_line(datetime.date.today(), "retro", f"Глибокий розбір сесій тепер раз на {every} ретро",
+                                   why, "", saves, False))
+        item.write()
+        print(f"deep_every: {every}; change line on {RETRO_SET}/{DEEP_ITEM}", file=out)
+        return 0
+    runs = read_history(folder / DEEP_RUNS)[-DEEP_COST_RUNS:]
+    tokens = 0
+    for row in runs:
+        tokens += int(row.get("tokens") or 0)
+        kinds = ", ".join(f"{kind} {count}" for kind, count in sorted((row.get("packets") or {}).items())) or "none"
+        print(f"deep run | {row.get('date')} | tokens {row.get('tokens')} | packets: {kinds}", file=out)
+    registry = prepare(roots=[project.root], out=sys.stderr)
+    found = landed = rejected = 0
+    for item in fixes.items_of(retro_dir() / SETS_FOLDER, reviewed_sets(registry, project)):
+        if not any(line.startswith("- seen:") and "| deep: " in line for line in item.lines):
+            continue
+        found += 1
+        landed += item.status.lower() in ("fixed", "worked")
+        rejected += item.status.lower() == "rejected"
+    share = tokens / WEEKLY_LIMIT_UNITS * 100
+    print(f"deep findings | {found} | landed {landed} | rejected {rejected}", file=out)
+    print(f"limit | {WEEKLY_LIMIT_UNITS / 1e6:g}M units (spend-kit seed); a packet token counts as one unit", file=out)
+    state = load_project(folder)
+    current = state.get(DEEP_EVERY) if isinstance(state.get(DEEP_EVERY), int) and state.get(DEEP_EVERY) > 0 else 1
+    print(f"deep-cost: ~{share:.2g}% of the weekly limit over {len(runs)} runs, {found} findings, {landed} landed; "
+          f"every {current} runs", file=out)
+    return 0
+
+
+# Spend table (module doc, "Spend table")
+
+HOOK_CONTEXT = "hook_additional_context"  # the attachment type of a hook's added context in a transcript
+UNKNOWN = "невідомо"
+
+
+def api_log_paths():
+    """spend-kit's API spend logs, read as files (its `api_client.py` module doc): env DEV_KIT_API_LOG alone, else the
+    one in its data folder and the old one in `~/.claude/dev-kit/`."""
+    if os.environ.get("DEV_KIT_API_LOG"):
+        return [Path(os.environ["DEV_KIT_API_LOG"])]
+    data = Path(os.environ.get("SPEND_KIT_DIR") or Path.home() / ".claude" / "spend-kit")
+    return [data / "api-calls.jsonl", Path.home() / ".claude" / "dev-kit" / "api-calls.jsonl"]
+
+
+def api_usd(project, since):
+    """The USD of the project's paid API calls since `since`, or None when no line has a price; each line once."""
+    total, priced, seen = 0.0, False, set()
+    for path in api_log_paths():
+        for row in read_history(path):
+            key = json.dumps(row, sort_keys=True)
+            stamp = parse_time(str(row.get("ts") or ""))
+            if key in seen or str(row.get("project") or "").lower() != project.name.lower() or not stamp or stamp < since:
+                continue
+            seen.add(key)
+            if isinstance(row.get("cost_usd"), (int, float)):
+                total += row["cost_usd"]
+                priced = True
+    return total if priced else None
+
+
+def first_turn_input(entries):
+    """The prompt tokens (input + cache read + cache write) of a transcript's first assistant message, or 0."""
+    for _, entry in entries:
+        usage = (entry.get("message") or {}).get("usage") if entry.get("type") == "assistant" else None
+        if isinstance(usage, dict):
+            return sum(int(usage.get(key) or 0) for key in ("input_tokens", "cache_read_input_tokens",
+                                                             "cache_creation_input_tokens"))
+    return 0
+
+
+def hook_context_tokens(entries):
+    """The tokens of hook-added context carried by the turns after it: per hook context its chars times the assistant
+    messages (by id) after it, over CHARS_PER_TOKEN."""
+    chars, total, seen = 0, 0, set()
+    for _, entry in entries:
+        attachment = entry.get("attachment") if entry.get("type") == "attachment" else None
+        if isinstance(attachment, dict) and attachment.get("type") == HOOK_CONTEXT:
+            content = attachment.get("content")
+            chars += sum(len(str(part)) for part in content) if isinstance(content, list) else len(str(content or ""))
+        elif entry.get("type") == "assistant":
+            message_id = (entry.get("message") or {}).get("id") or id(entry)
+            if message_id not in seen:
+                seen.add(message_id)
+                total += chars
+    return total // CHARS_PER_TOKEN
+
+
+def context_move(entries):
+    """Whether a session resumes earlier work from a handoff (a custom compact or a context move): its first prompt is
+    a slash command and it has no owner prompt before it (`fixes.real_work` is false)."""
+    first = next((parts.prompt_kind(entry) for _, entry in entries if parts.prompt_kind(entry)), None)
+    return first == "command" and not fixes.real_work(entries)
+
+
+def spend_table_command(directory=None, days=None, out=None):
+    """`rules-kit spend-table`: the token table of the spend no session reads as talk (module doc, "Spend table")."""
+    out = out or sys.stdout
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    state = load_project(project_folder(project))
+    since = now_utc() - datetime.timedelta(days=days) if days else (
+        parse_time(state.get("last_review") or "") or now_utc() - datetime.timedelta(days=DUE_DAYS))
+    hooks = moves = 0
+    background, background_known = 0.0, True
+    names = {f"{prefix} {project.name}".lower() for prefix in SKIP_TITLES}
+    for path in project_transcripts(project, Mapper(), since.timestamp() - MTIME_MARGIN_S):
+        entries = parts.read_file(path)
+        if parts.title_of(entries).strip().lower() in names:
+            _, share, _ = fixes.budget(path.stem)
+            if share is None:
+                background_known = False
+            else:
+                background += share
+            continue
+        hooks += hook_context_tokens(entries)
+        if context_move(entries):
+            moves += first_turn_input(entries)
+    usd = api_usd(project, since)
+
+    def share_of(tokens):
+        return tokens / WEEKLY_LIMIT_UNITS * 100
+
+    # (source, tokens text, share or None, USD text, note); a share None with no other figure is «невідомо»
+    rows = [(f"пробудження: {UNKNOWN}", UNKNOWN, None, "-", "spend-kit does not separate `claude -p` runs and watcher "
+                                                            "resumes"),
+            ("контекст хуків", str(hooks), share_of(hooks), "-", "chars per turn x turns / 4"),
+            ("кастомний компакт, переїзди", str(moves), share_of(moves), "-", "first-turn input of resumed sessions"),
+            ("сесії Retro: і Docs:", "-", background if background_known else None, "-", "spend-kit session share"),
+            ("платні виклики API", "-", None, UNKNOWN if usd is None else f"{usd:.2f}", "USD, not in the limit")]
+    rows.sort(key=lambda row: (row[2] is None, -(row[2] or 0)))
+    print(f"spend-table | {project.name} | since {since.astimezone().date().isoformat()} | source | tokens | share of "
+          f"the weekly limit | USD | note", file=out)
+    for source, tokens, share, money, note in rows:
+        print(f"{source} | {tokens} | {UNKNOWN if share is None and money == '-' else '-' if share is None else f'~{share:.2g}%'}"
+              f" | {money} | {note}", file=out)
+    top = next((row for row in rows if row[2] is not None), None)
+    print(f"top | {top[0]} | ~{top[2]:.2g}%" if top else f"top | {UNKNOWN}", file=out)
+    return 0
 
 
 def item_or_error(key, set_name):
@@ -3978,6 +4531,18 @@ def main(argv=None):
     command = sub.add_parser("talk-scores")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--file", required=True, dest="answers", help="the message readers' owner-batch answer lines")
+    command = sub.add_parser("pick")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--cap", type=int, default=PICK_CAP, help="the token cap over all packets of the run")
+    command.add_argument("--out", dest="out_dir", help="the folder of the packets (default: packets/picks)")
+    command = sub.add_parser("deep-cost")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--every", type=int, help="run `pick` every N retro runs from now on")
+    command.add_argument("--why", default="", help="why the frequency changes (with --every)")
+    command.add_argument("--saves", type=float, help="the share of the weekly limit saved per week (with --every)")
+    command = sub.add_parser("spend-table")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--days", type=float, help="the last N days (default: since the last review)")
     command = sub.add_parser("signals")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--days", type=float, default=SIGNALS_DAYS, help="the spend window in days")
@@ -4072,6 +4637,12 @@ def main(argv=None):
         return talk_scores_command(args.project, args.answers)
     if args.command == "signals":
         return signals_command(args.project, args.days)
+    if args.command == "pick":
+        return pick_command(args.project, args.cap, args.out_dir)
+    if args.command == "deep-cost":
+        return deep_cost_command(args.project, args.every, args.why, args.saves)
+    if args.command == "spend-table":
+        return spend_table_command(args.project, args.days)
     return done(args.project, branch=args.branch)
 
 

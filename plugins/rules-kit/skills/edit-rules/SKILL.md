@@ -97,5 +97,15 @@ folder) is committed in that folder's local git repo, when it is one (no remote,
 reason in the message: the incident or the owner's decision, with the owner's words and the date (the rule
 keeps only its short reason, step 4). Why: without that history nobody could say why a global rule exists.
 
+## 7. Check item
+
+Once the edit is committed (a plain project, a plugin branch or the global folder), run in Bash `rules-kit change
+--project <the project root> --file <each edited file> --commit <hash> --change "<what changed, plain Ukrainian>"
+--why "<the problem it solves>"`, with `--effect "<which mechanic it fixes>"`, `--saves <estimated % of the weekly
+limit saved a week>` and `--visible` (it changes what the owner sees or does) where they fit, and `--item <key>` when the
+edit builds a finding the retro handed over. The retro then checks the edit in later sessions and lists it in its
+report once it worked. A «Retro:» fix skips this: `rules-kit fixed` records it. Why: every rule edit, not only the
+retro's, is checked (`plans/discuss-retro-review.md` of the plugin repo).
+
 Why: one commit once wrote a rule into several files although one shared file held it for all; the next
 rewording missed a copy, which then contradicted it.
