@@ -59,7 +59,9 @@ its Lead lands in the folder the watcher reads for that Lead's project.
   (`--wait` and `--why` required). Exit 0 with the echo `mail sent | to=<name> | id=<letter id> | kind=<KIND> |
   wait=<min or ->` then a line per text line (the readers parse it); exit 2 bad form or receiver not live; exit 3
   «send this with SendMessage: <why>» for a direct kind (ВЛАСНИК ВІДПОВІВ, ДОРУЧЕННЯ, ЗАКРИТО, ВІДПОВІДЬ, ВКАЗІВКА), a
-  letter whose text starts `<KIND> терміново - `, or a receiver the watcher cannot wake. Wakeable
+  letter whose text starts `<KIND> терміново - `, a letter that passes the owner's ask (`owner_ask`: the text after
+  the kind opens with «На прохання власника:» or says «власник просить передати»; it is a ДОРУЧЕННЯ), or a receiver the
+  watcher cannot wake. Wakeable
   (`wakeable(name, state_dir)`): a lead title (`session_titles.LEAD_PREFIXES`) or an active non-owner record of the
   registry.
 - `mail read [--self <id>]`: the caller's letters whole, oldest first, in the delivery format; moves them to done;

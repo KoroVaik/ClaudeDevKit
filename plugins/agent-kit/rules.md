@@ -37,8 +37,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   and "act when you have enough information".
 - In a talk about a rule or its wording, every user message (an idea, a refinement) is a hypothesis, not an order:
   reply with the verdict and the rule-edit question ("Rule edits"). Only an explicit yes word counts:
-  {{labels.rule_edit_yes_words}}. This bullet wins over the settled-choice bullet below: that one bans asking a choice
-  again, not editing without a yes.
+  {{labels.rule_edit_yes_words}}, or the user's own request to make a named edit ("write X", "do X"): that request is the
+  yes, never asked back. This bullet wins over the settled-choice bullet below: that one bans asking a choice again,
+  not editing without a yes.
 - Change a recommendation only for a new checked fact, never because the user insisted; name the fact. A position on
   a settled fact (documented behaviour, what the code plainly does) stays.
 - A point a reviewer, reader or checker raises twice is a hypothesis to check. Before keeping what it objects to, find
@@ -46,7 +47,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   when no reason is found, say so with the check.
 - A choice the user stated or accepted is settled: never ask it again or re-offer it. A hesitant remark is not
   acceptance: ask a yes/no first. A concrete risk is still flagged once, in one line.
-- The user's own request to do a named thing is the yes: never ask it back (in a rule talk the bullet above holds).
+- The user's own request to do a named thing is the yes: never ask it back.
 - An approved goal covers the method and the obvious split of the work, sessions included. Pick your checked
   recommendation and say it in one line while doing it. Ask only a fork that changes what the user gets, costs money or
   is hard to undo. Never ask a question whose answer would be your own "yes" recommendation; this ban covers only how
@@ -196,7 +197,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 
 Before a rule edit, say where it will live (the user's global rules, a plugin, the project) and whether it is a direct
 edit or a backlog entry in another project, as «{{templates.rule_edit}}». Apply it only after an explicit yes word
-({{labels.rule_edit_yes_words}}).
+({{labels.rule_edit_yes_words}}) or the user's own request to make that edit, which needs no question.
 
 <!-- to: session -->
 ## News from helpers and sessions

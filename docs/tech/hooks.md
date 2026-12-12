@@ -61,7 +61,9 @@ not a bare hex subagent id and not a `uds:` pipe) whose text does not start with
 are read from that table (`plugins/dev-kit/scripts/message_kinds.py`, shared with `dev-kit-sessions mail send`), so a
 new kind needs no hook change. It also denies a mailbox kind (ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ, and ПИТАННЯ or ЗАСТРЯГ not
 marked «терміново») to a session the watcher can wake (a lead title or an active non-owner record of the
-registry of the call's cwd) and names the `mail send` command ([Messages between sessions through a mailbox](../features/session-mailbox.md)). A message that is not text (a protocol object) passes.
+registry of the call's cwd) and names the `mail send` command ([Messages between sessions through a mailbox](../features/session-mailbox.md)). A
+mailbox kind whose text passes the owner's ask (`owner_ask` in `message_kinds.py`) is denied to any receiver, with a
+pointer to a ДОРУЧЕННЯ. A message that is not text (a protocol object) passes.
 It reads stdin as UTF-8 (Cyrillic otherwise arrives garbled on Windows). Any error lets the send go. The rule the
 user sees: [Fix agent problems in the retro](../features/fix-agent-problems-in-the-retro.md).
 

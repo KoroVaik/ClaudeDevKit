@@ -22,6 +22,9 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 - Letters that carry the owner's own words or yes, a letter that cannot wait at all, and a letter to a session
   the watcher cannot wake go straight, as now. Why: owner, 2026-12-04, «Так» to «Твої відповіді й листи до сесій,
   які ти запустив сам, ідуть напряму, без скриньки?».
+- A letter whose text passes the owner's ask (it opens with «На прохання власника:» or says he asks to pass
+  something) is refused by the send command and by the message hook, which point to the direct «ДОРУЧЕННЯ». Why:
+  owner, 2026-12-12: a Lead sent his defect to another Lead as a «ДО ВІДОМА» letter and it waited unread.
 - PC Service's own signals to a session wait the same way while the owner talks; a signal that needs action now (a server
   down, a session gone) goes straight.
 

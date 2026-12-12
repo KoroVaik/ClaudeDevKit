@@ -23,7 +23,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from message_kinds import (ACKS, FALLBACK_KINDS, KIND_ROW, MAILBOX_KINDS, MESSAGES, SHELLS, SUBAGENT_ID, TIMER,  # noqa: E402,F401
-                           checked, kinds, mailbox_kind, own_run_problem, own_runs, problem)
+                           OWNER_ASK_HINT, checked, kinds, mailbox_kind, owner_ask, own_run_problem, own_runs,
+                           problem)
 
 MAILBOX_HINT = ('Цей лист іде через скриньку: dev-kit-sessions mail send --to "{to}" --text-file <file>'
                 '{wait}. Write the text to a file and run that command instead of SendMessage.')
@@ -34,6 +35,8 @@ def mailbox_problem(message, to, cwd):
     kind = mailbox_kind(message, kinds())
     if kind is None:
         return None
+    if owner_ask(message, kinds()):  # the owner's ask goes as ДОРУЧЕННЯ, to every receiver
+        return OWNER_ASK_HINT[0].upper() + OWNER_ASK_HINT[1:] + '.'
     try:
         import dev_kit_state
         import session_mailbox as mailbox
