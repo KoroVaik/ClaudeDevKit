@@ -67,6 +67,34 @@ C:/Users/korov/.claude/jobs/e173b177/tmp/retro-report.md.
 - Owner, 2026-12-13: the limit bar is 3% of the weekly limit, not 1%; percent is not the best measure of interest:
   a change is interesting also when it changes what he sees (e.g. the format of a message after he confirms
   something); under the hood, the token count is the measure.
+- Owner, 2026-12-13 («окей»): small hidden changes are not listed; one line at the end sums them.
+- Owner, 2026-12-13, on «Це все?»: «Ні», next topic: the retro handling other kinds of interaction (IDEAS.md
+  «Retro reviews every kind of talk, not only talks with the owner»).
+- Owner, 2026-12-13 («Так, я хочу на всі»): the retro should handle absolutely every Claude call that spends tokens:
+  commands, sessions calling other sessions, scripts that start sessions or write to them, «абсолютно все, що
+  витрачає токени». First step: a list of all of them.
+- Inventory (helper, 2026-12-13; weights are guesses): covered - owner sessions and their subagents (scan reads
+  `subagents/*.jsonl`, retro.py:150,1670), messages between sessions (`rules-kit messages`). Partly - watcher resumes
+  and `claude -p` haiku wakes (pc-kit send-lib.ps1:54, watch-servers.ps1), self-push wakes (dev-kit self_push.py:170),
+  context hooks add every turn, paid API calls (spend signs only), spend-kit run-reader. Not covered - «Retro:» and
+  «Docs:» sessions with their opus subagents (dropped in the scan, retro.py:120; Retro is the biggest job group, 28 of
+  108 sampled), custom compact / context moves. Open: whether `claude -p` wakes (no transcript) are counted at all.
+- Owner, 2026-12-13: «звісно, тоді його треба додавати» - the retro's own sessions get reviewed. He doubts one skill
+  and one agent can handle all kinds; asks how it is now and wants a plan of which skills and helpers handle what.
+- Second opinion (opus reviewer, 2026-12-13, at the owner's ask). Its key points: split readers by the 4 analysis
+  kinds, not by source (a script turns every source into one packet form); wakes, hooks, compact and API calls go to
+  script token tables, a model reads only the top consumer (no wake-reader); the retro's own sessions are read by the
+  next run (one-run lag) and a fix to the retro's own files always passes the approver and shows in the report; edits
+  outside edit-rules are found by a script sweep; a hard per-run token cap enforced by the script; helper-reader may
+  duplicate the scan, which already reads subagents; message-reader on opus may be enough on sonnet (guess).
+- Owner, 2026-12-13: «Ну, виглядає складно, але окей» to the merged structure (approval point 8); hard to see from
+  the block how it works.
+- Owner, 2026-12-13 («Okay»): backlog item for a `dev-kit:second-opinion` helper started by «Друга думка».
+- Owner, 2026-12-13, on «Це все?»: the Lead shows interesting changes once a week (not 2 weeks). Asks whether the
+  self-check is safe from a cascade: the retro fixes itself, that makes it fix itself elsewhere, «і так до
+  безкінечності».
+- Owner, 2026-12-13 («окей»): the self-fix limits are left to the session (approval point 9); a problem he points at
+  in chat, even by a hint, is exempt from them.
 - Owner, 2026-12-12 (settled by point 4 of the approval): the reader should see what can be improved in a session, not only
   explicit problems (a question repeated often, etc.); maybe let it make changes that cut the amount of text.
   «Не певен, що це гарна ідея, але треба обдумати.»
@@ -82,15 +110,18 @@ dev-kit Lead:
    sessions made themselves (point 5), once checked. No table of open or unfixed problems («не треба перечисляти весь
    смітник»). «Навіщо» names what was eating the limit or what broke («що витрачало купу лімітів»). It ends with the
    retro's own cost, not the project's total spend. Example:
-   «Ретро Zhratva за 2 тижні / 1. Кодер тепер на Sonnet замість Opus. Навіщо: коштував утричі дорожче. Ефект: ~3%
+   «Ретро Zhratva за тиждень / 1. Кодер тепер на Sonnet замість Opus. Навіщо: коштував утричі дорожче. Ефект: ~3%
    ліміту на тиждень менше. / 2. Сесія більше не перепитує після твого «так». Лагодить: розмову з Lead. / Ціна
    ретро: 0.3% ліміту.»
-2. **Interesting changes only.** The retro marks each change interesting or not. Interesting = noticeably saves limit
-   or changes how sessions, helpers or skills behave; a wording tweak (a dot, a letter, a word) is not. The report shows
-   only interesting changes.
+2. **Interesting changes only.** The retro marks each change interesting or not. Interesting = changes what the
+   owner sees or does (e.g. the format of a message after he confirms something, a question he no longer gets), or,
+   under the hood, saves at least 3% of the weekly limit (an estimate by token count). A wording tweak (a dot, a
+   letter, a word) or a hidden change below 3% is not listed; the report ends with one line summing those, e.g.
+   «Ще 10 дрібних змін, разом ~5% ліміту» (owner, 2026-12-13: «нехай показується, це ж небагато тексту»). The offer
+   (point 3) counts only interesting changes.
 3. **Rare offer, per project.** Each project keeps its own report (no joint report across projects). Its Lead offers it
-   at most once in 2 weeks, and only when there is at least one interesting change since the last offer; otherwise no
-   offer. The offer line names the count and the effect, e.g. «Ретро Zhratva за 2 тижні: 3 зміни, ~2% ліміту на
+   at most once a week (owner, 2026-12-13; was 2 weeks), and only when there is at least one interesting change since the last offer; otherwise no
+   offer. The offer line names the count and the effect, e.g. «Ретро Zhratva за тиждень: 3 зміни, ~2% ліміту на
    тиждень менше. Показати?» (replaces «Показати звіт ретро? 12.2% ліміту, 2 цікаві випадки» every 3 days).
 4. **Whole-session analysis for improvements, not only explicit problems.** Four kinds, each its own helper read:
    1) ask or decide alone - needless questions to the owner and decisions that should have been his; 2) how it is
@@ -114,7 +145,31 @@ dev-kit Lead:
 6. **Cost check of the deep analysis.** The retro gets a standing item of its own: judge whether the whole-session
    analysis (point 4) pays off against its cost and whether it should run rarer; its verdict goes into the report as a
    change when it changes the frequency.
-7. **Fix the retro's faults.** A retro run never ends with a question to the owner (seen: «Запускаємо?», «merge into
+7. **Fix the retro's faults.** A retro run never ends with a question to the owner in its own chat; a question it needs goes only into the Lead's question queue (as parked fixes do today, «Питання від ретро») (seen: «Запускаємо?», «merge into
    ClaudeDevKit?»); no empty runs (`has_new_sessions` counts only the project's own sessions and skips a Lead session
    made by a custom compact); `parts` gets a project filter; `talk-scores` writes the `.json` beside its packet so
    `add --packet` takes it (BACKLOG retro defects).
+8. **Cover every Claude call that spends tokens, with this structure** (owner, 2026-12-13: «виглядає складно, але
+   окей»; merged with an independent opus second opinion, see Talk log):
+   - Collect: `retro.py collect` turns every source into one packet form: owner talks, sessions with each other,
+     sessions with their helpers, background sessions including «Retro:» and «Docs:» (no longer dropped at
+     retro.py:120). `retro.py pick` takes 2 sessions per analysis kind (point 4) plus the parts where a rule was edited
+     in-session, under a hard token cap per run that the script enforces.
+   - Skill `rules-kit:retro` only orchestrates and fixes (approver, replay as now).
+   - Readers: `rules-kit:talk-reader` (sonnet) is one helper; the analysis kind of point 4 is passed in its brief and
+     it reads any packet source. `rules-kit:message-reader` (messages between sessions) and `rules-kit:part-reader`
+     (haiku) stay. No new reader agents.
+   - Spend: wakes (`claude -p`, watcher, scheduled, self-push), hooks' per-turn context, custom compact and paid API
+     calls go to a script token table; a model reads only the biggest consumer.
+   - The retro's own sessions: read by the next run, in ClaudeDevKit only (one-run lag, never judged in the same run);
+     a fix to the retro's own files always passes the approver and shows in the report.
+   - Check items (point 5): `rules-kit:edit-rules` writes one per edit; a script sweep (git log per set, file dates
+     for global files) catches edits made without it. `rules-kit:rule-reviewer` gives the verdicts, «зайва» included.
+9. **No cascade of self-fixes** (owner, 2026-12-13: «обмеження, гадай, ти сам придумаєш», but they must not hold
+   back real problems). A fix the retro makes to its own files on its own finding: at most one a week; the retro does
+   not touch that fix again until its check verdict; a new problem of the retro caused by its own earlier self-fix is
+   not fixed by the retro but becomes a question to the owner through the Lead. Exempt: a problem the owner points at
+   in any chat, plainly or by a hint (his correction, «?», a puzzled remark), is fixed the usual way and does not count
+   to these limits. Owner-pointed means the finding comes from an owner message that `rules-kit:message-reader` or
+   `rules-kit:talk-reader` marked as a correction or puzzlement, or from the corrections log; every other finding is the
+   retro's own.

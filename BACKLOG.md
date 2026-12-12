@@ -71,3 +71,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect: two wake tests expect `dev-kit-sessions handoff save --project ...` while the watcher writes `dev-kit-sessions --project ... handoff save`; `tools/tests/test_watch_servers_wake.py:543` and `:655`.
 
 - [ ] Defect: `has_new_sessions` counts a Lead session made by a custom compact (a `/clear` and a handoff command, no owner prompt), so "check waits" wakes the Lead and starts an empty retro; count a Lead session only with an owner prompt (`parts.prompt_kind(entry) == "owner"`); `plugins/rules-kit/scripts/fixes.py:642`.
+- [ ] New helper `dev-kit:second-opinion`: on the owner's phrase «Друга думка» (or «Друга думка х3» for several) the
+  session launches it on the current question with the files it touches; it forms its own view first, then compares
+  with the session's proposal and returns the ideas worth taking; the session merges them. No separate skill: one rule
+  line for the trigger. Owner, 2026-12-13 («Okay»): he often asks for such a checker by hand.
+  [Work through a project lead](docs/epics/work-through-a-project-lead.md)
