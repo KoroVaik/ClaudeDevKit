@@ -5,7 +5,8 @@ reverts and revert requests, the done list and the spend cap. No model here; `re
 Item file (`<sets folder>/<set>/items/<key>.md`, written by the retro session, `skills/retro/SKILL.md`): a `# ` title
 (Ukrainian, the done list quotes it), then `- name: value` lines; this module reads and writes:
 
-    - status: waiting | fixed | worked | reverted | second-try | parked | expired | rejected | handed | no-fix
+    - status: waiting | fixed | worked | reverted | second-try | parked | expired | rejected | handed | no-fix | needless
+    - owner-pointed: yes
     - seen: <YYYY-MM-DD> | <session title (id8)>[ / subagent <type>] | <the finding line>
     - fix: <YYYY-MM-DD> | <set> | <commit hash> | <files, relative to the set root, `, `> | <what it removed or merged>
     - revert: <YYYY-MM-DD> | <revert commit hash> | <fix hash>
@@ -58,7 +59,22 @@ A new line goes after the last `- ` line of the head (the lines before the first
   `over`; no share (spend-kit missing or failing) is `unknown`. The command exits 0 for `under` and 1 for `over` and
   `unknown`: it fails closed, an unknown spend stops the run like an over one.
 - `mark --status parked --note <reason>`: the note is the reason the done list shows; `revert` parks an item itself
-  only after the second failed try."""
+  only after the second failed try.
+- Edits of other sessions (point 5 of plans/discuss-retro-review.md; `edit_item`): every rule edit becomes a check
+  item with status `fixed`, a `fix:` line `<date> | <set> | <hash> | <files> | <source> edit` (no git: the date-only
+  form `<date> | <files> | <source> edit`) and a `change:` line. Source `session` (`rules-kit change`, item
+  `edit-<date>-<hash7>`), `handed` (`change --item`: a finding the retro handed over, built by another session) or
+  `sweep` (`rules-kit sweep`, item `check-<hash7>`). They never write a done-list `fixed` line, so they do not count
+  to the weekly cap. The verdict `needless` («зайва»: the situation never met in a month, or the edit repeats another
+  rule) is set by `mark --status needless`; `revert` then undoes the edit and the item keeps `needless` (no second
+  try) with a done-list line `needless` «Прибрано зайве правило: <title>».
+- Self-fix (point 9; `self_fix_refusal`, run by `rules-kit fixed`): a fix whose files include SELF_FILES of the
+  rules-kit set (its retro skill and reader agents) is a self-fix. A fix touching GATE_FILES (approver, replayer) is
+  always refused. A self-fix of an item that is not owner-pointed (`Item.owner_pointed`: a `- owner-pointed: yes` line,
+  or a `seen:` line of an `add --owner-pointed` finding) is refused when another retro self-fix that is not
+  owner-pointed landed in the last SELF_FIX_DAYS days (status not `reverted` or `rejected`), or when an earlier one
+  touching one of the same files still has status `fixed` (no verdict). Owner-pointed items never count and are never
+  refused; items of other sessions' edits (OTHERS_PREFIXES) are no self-fixes."""
 import datetime
 import json
 import os
@@ -88,7 +104,17 @@ PACKETS_FOLDER = "packets"  # the same folder as `rules-kit parts` (retro.PACKET
 REPLAY_PREFIX = "replay-"
 SKIP_TITLES = session_titles.RETRO_PREFIXES + session_titles.DOCS_PREFIXES
 ACTIONS = ("fixed", "sign added", "reverted", "second try handed", "parked", "expired", "worked", "handed",
-           "revert requested", "out-of-turn retro")  # the last one: old lines only (module doc)
+           "revert requested", "needless", "out-of-turn retro")  # the last one: old lines only (module doc)
+NEEDLESS = "needless"  # the verdict «зайва»: `revert` undoes the edit and the item keeps this status
+# Point 9 (plans/discuss-retro-review.md): the files of the rules-kit set the retro may fix in itself (a self-fix,
+# limited) and the gates it never fixes; paths relative to the rules-kit plugin folder.
+SELF_FILES = ("skills/retro/SKILL.md", "agents/talk-reader.md", "agents/message-reader.md", "agents/part-reader.md",
+              "agents/rule-reviewer.md")
+GATE_FILES = ("agents/approver.md", "agents/replayer.md")
+SELF_SET = "rules-kit"
+SELF_FIX_DAYS = 7
+OTHERS_PREFIXES = ("edit-", "check-")  # items of edits other sessions made (`change`, `sweep`, old hand-written ones)
+OWNER_POINTED = "owner-pointed: yes"
 MARK_ACTIONS = {"worked": "worked", "second-try": "second try handed", "parked": "parked",
                 "handed": "handed"}  # the marks that go to the done list
 MARK_WORDS = {"worked": "Перевірено, зміна спрацювала", "second try handed": "Друга спроба передана Lead як задача",
@@ -198,6 +224,13 @@ class Item:
             found.append(Change(day(match.group(1)), fields[0], fields[1].lower() == "yes", saves, fields[3], fields[4],
                                 "" if effect == "-" else effect))
         return found
+
+    @property
+    def owner_pointed(self):
+        """Whether the owner pointed at the problem (module doc, "Self-fix"): a head line `- owner-pointed: yes`, or a
+        `seen:` line that carries `owner-pointed: yes` (an `add --owner-pointed` finding copied into the item)."""
+        return any(line.strip() == f"- {OWNER_POINTED}" or (line.startswith("- seen:") and OWNER_POINTED in line)
+                   for line in self.lines)
 
     def fix_dates(self):
         return [day(match.group(1)) for match in map(FIX_ANY.match, self.lines) if match]
@@ -737,6 +770,70 @@ def fixed(item, data_dir, set_name, commit, files, what="", sign=False, today=No
     record(data_dir, set_name, item.key, action, text, today)
 
 
+def own_rel(set_name, name):
+    """A fix's file relative to the rules-kit plugin folder (module doc, "Self-fix"), or None for a file of another
+    set: relative to the set root in the rules-kit set, else after `plugins/rules-kit/` of a repository path."""
+    text = str(name).replace("\\", "/").lstrip("./")
+    if set_name == SELF_SET:
+        return text
+    match = re.search(r"(?:^|/)plugins/rules-kit/(.+)$", text)
+    return match.group(1) if match else None
+
+
+def self_files(set_name, files, which=SELF_FILES):
+    return sorted({rel for rel in (own_rel(set_name, name) for name in files) if rel in which})
+
+
+def self_fix_refusal(item, set_name, files, sets_root, today=None):
+    """Why the fix of `item` touching `files` must not land (module doc, "Self-fix"), or None."""
+    gates = self_files(set_name, files, GATE_FILES)
+    if gates:
+        return f"refused: the retro never fixes its own gates ({', '.join(gates)})"
+    own = self_files(set_name, files)
+    if not own or item.owner_pointed:
+        return None
+    today = today or datetime.date.today()
+    root = Path(sets_root)
+    names = sorted(path.name for path in root.iterdir() if path.is_dir()) if root.is_dir() else []
+    for other in items_of(root, names):
+        if other.path == item.path or other.key.startswith(OTHERS_PREFIXES) or other.owner_pointed:
+            continue
+        status = other.status.lower()
+        for when, fix_set, _, fix_files in other.fixes():
+            touched = self_files(fix_set or other.set, fix_files)
+            if not touched:
+                continue
+            if status not in ("reverted", "rejected") and when and (today - when).days < SELF_FIX_DAYS:
+                return (f"refused: another self-fix ({other.set}/{other.key}) landed on {when.isoformat()}; at most one "
+                        f"self-fix in {SELF_FIX_DAYS} days unless the owner pointed at the problem")
+            if status == "fixed" and set(touched) & set(own):
+                return (f"refused: the earlier self-fix {other.set}/{other.key} of {', '.join(sorted(set(touched) & set(own)))} "
+                        f"has no check verdict yet")
+    return None
+
+
+def edit_item(sets_root, set_name, key, title, commit, files, when, source, change, item=None):
+    """Write (or, for an existing key or `item`, update) the item of an edit another session made (module doc,
+    "Edits of other sessions"): status `fixed`, a `fix:` line whose last field is `source` and a `change:` line.
+    `change`: the dict of `change_line`. Never a done-list line: these fixes do not count to the weekly cap."""
+    if item is None:
+        path = Path(sets_root) / set_name / "items" / f"{key}.md"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.is_file():
+            path.write_text(f"# {field(title) or key}\n- status: fixed\n", encoding="utf-8")
+        item = Item(path, set_name)
+    if commit:
+        item.add(f"- fix: {when.isoformat()} | {set_name} | {commit} | {', '.join(files)} | {source} edit")
+    else:  # no git: a date-only fix (module doc, the old retro's form), the check goes by its date
+        item.add(f"- fix: {when.isoformat()} | {', '.join(files)} | {source} edit")
+    if field(change.get("change")):
+        item.add(change_line(when, source, change["change"], change.get("why", ""), change.get("effect", ""),
+                             change.get("saves"), change.get("visible", False)))
+    item.set_status("fixed")
+    item.write()
+    return item
+
+
 def changed_files(repo, commit, subscription):
     """The files of a commit, relative to the set root when the set holds them, else to the repository."""
     code, out = git(repo, "show", "--name-only", "--format=", commit)
@@ -758,9 +855,10 @@ def question_why(item):
     return f"Зміна «{item.title}» двічі не спрацювала і відкладена: вирішити, що з нею робити"
 
 
-def revert(item, data_dir, repo, today=None, ask=None):
+def revert(item, data_dir, repo, today=None, ask=None, change=None):
     """Revert the item's last fix commit in `repo` (module doc); `(ok, text)`. `ask(item, why)`: called when the item
-    is parked (the second failed try), to leave the owner a question."""
+    is parked (the second failed try), to leave the owner a question. An item with status `needless` keeps it, gets a
+    `needless` done-list line and, with `change` (as `fixed`), a `change:` line with source `retro`."""
     today = today or datetime.date.today()
     fixes = item.fixes()
     if not fixes:
@@ -776,6 +874,14 @@ def revert(item, data_dir, repo, today=None, ask=None):
     code, head = git(repo, "rev-parse", "HEAD")
     second = item.reverted_before()
     item.add(f"- revert: {today.isoformat()} | {head if code == 0 else '?'} | {commit}")
+    if item.status.lower() == NEEDLESS:  # the edit was needless: undone, never a second try
+        if change and field(change.get("change")):
+            item.add(change_line(today, "retro", change["change"], change.get("why", ""), change.get("effect", ""),
+                                 change.get("saves"), change.get("visible", False)))
+        item.write()
+        record(data_dir, item.set, item.key, "needless", f"Прибрано зайве правило: {item.title}", today)
+        remove_request(data_dir, item.set, item.key)
+        return True, f"reverted {commit[:8]} in {repo}; status {NEEDLESS} (needless edit removed)"
     item.set_status("parked" if second else "reverted")
     item.write()
     record(data_dir, item.set, item.key, "reverted", f"Повернуто зміну, бо не спрацювала: {item.title}", today)

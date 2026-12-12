@@ -182,6 +182,84 @@ class FixLoopTestCase(RetroFixture):
                           (False, 0.5, "Крапка", "")])
         self.assertEqual(len(item.fixes()), 4)
 
+    # protects: Flow
+    def test_a_sessions_rule_edit_in_a_worktree_becomes_a_check_item_that_does_not_count_to_the_cap(self):
+        work = self.enter_worktree()
+        commit = self.commit("CLAUDE.md", "rule\n", repo=work)
+        out = self.project_cmd("change", "--file", "CLAUDE.md", "--file", "notes.txt", "--commit", commit,
+                               "--change", "Коротші відповіді", "--why", "забагато тексту")
+        key = f"edit-{TODAY}-{commit[:7]}"
+        self.assertIn(f"edit item: repo/{key} | CLAUDE.md", out)
+        self.assertIn("no set: notes.txt", out)
+        item = fixes.Item(self.set_folder("repo") / "items" / f"{key}.md", "repo")
+        self.assertEqual((item.status, item.fixes()[-1][2], item.fixes()[-1][3]), ("fixed", commit, ["CLAUDE.md"]))
+        self.assertEqual([(change.source, change.change) for change in item.changes()], [("session", "Коротші відповіді")])
+        self.assertEqual(fixes.landed(self.retro, "repo"), 0)
+        self.assertIn(f"repo | {key} |", self.project_cmd("check"))  # checked like any fixed item
+        self.item("handed-one", "# Передане\n- status: handed\n")
+        self.project_cmd("change", "--file", "CLAUDE.md", "--commit", commit, "--change", "Збудовано", "--why", "x",
+                         "--item", "handed-one")
+        self.assertEqual(self.status("handed-one"), "fixed")
+        handed = fixes.Item(self.set_folder("repo") / "items" / "handed-one.md", "repo")
+        self.assertEqual([change.source for change in handed.changes()], ["handed"])
+
+    # protects: Rule
+    def test_the_sweep_makes_one_item_per_new_rule_commit_and_skips_the_retros_own_and_known_ones(self):
+        mine = self.commit("CLAUDE.md", "a\n", message="dev-kit: shorter replies")
+        self.commit("CLAUDE.md", "b\n", message="retro-fix: repo x")
+        known = self.commit("CLAUDE.md", "c\n", message="known edit")
+        self.commit("src/app.py", "x\n", message="code only")
+        self.item("old", f"# Old\n- status: fixed\n- fix: {TODAY} | repo | {known} | CLAUDE.md | -\n")
+        out = self.project_cmd("sweep")
+        self.assertIn(f"sweep item: repo/check-{mine[:7]} | dev-kit: shorter replies", out)
+        self.assertIn("sweep: 1 new item(s)", out)
+        item = fixes.Item(self.set_folder("repo") / "items" / f"check-{mine[:7]}.md", "repo")
+        self.assertEqual([(change.source, change.change, change.why) for change in item.changes()],
+                         [("sweep", "dev-kit: shorter replies", "-")])
+        self.assertIn("sweep: 0 new item(s)", self.project_cmd("sweep"))  # run again: nothing twice
+
+    # protects: Flow
+    def test_a_needless_edit_is_reverted_and_stays_needless_with_its_own_done_line(self):
+        work = self.enter_worktree()
+        commit = self.commit("CLAUDE.md", "rule\n", repo=work)
+        self.project_cmd("change", "--file", "CLAUDE.md", "--commit", commit, "--change", "Нове правило", "--why", "x")
+        key = f"edit-{TODAY}-{commit[:7]}"
+        self.run_cmd("mark", "--item", key, "--status", "needless", "--note", "never met in a month")
+        out = self.run_cmd("revert", "--item", key, "--change", "Прибрано зайве правило", "--why", "повторювало інше")
+        self.assertIn("status needless", out)
+        self.assertFalse((work / "CLAUDE.md").exists())
+        self.assertEqual(self.status(key), "needless")  # not `reverted`: no second try
+        self.assertEqual([entry["action"] for entry in self.done_list()], ["needless"])
+        self.assertIn("Прибрано зайве правило: Нове правило", self.done_list()[0]["text"])
+        item = fixes.Item(self.set_folder("repo") / "items" / f"{key}.md", "repo")
+        self.assertEqual([change.source for change in item.changes()], ["session", "retro"])
+        self.assertNotIn("second try", self.project_cmd("due"))
+
+    # protects: Rule
+    def test_self_fixes_are_one_a_week_wait_for_a_verdict_never_touch_the_gates_and_owner_pointed_ones_are_free(self):
+        skill, reader = "plugins/rules-kit/skills/retro/SKILL.md", "plugins/rules-kit/agents/talk-reader.md"
+        for key in ("a", "b", "e"):
+            self.item(key, f"# {key}\n- status: waiting\n")
+        self.item("c", "# c\n- status: waiting\n- seen: 2026-12-01 | S | x | owner-pointed: yes\n")
+        self.item("d", "# d\n- status: waiting\n- owner-pointed: yes\n")
+        self.assertEqual(self.code("fixed", "--item", "a", "--commit", self.commit(skill, "1\n"))[0], 0)
+        code, _, text = self.code("fixed", "--item", "b", "--commit", self.commit(reader, "1\n"))
+        self.assertEqual(code, 3)
+        self.assertIn("another self-fix (repo/a)", text)
+        self.assertEqual(self.code("fixed", "--item", "c", "--commit", self.commit(skill, "2\n"))[0], 0)  # owner-pointed
+        code, _, text = self.code("fixed", "--item", "d", "--commit", self.commit("plugins/rules-kit/agents/approver.md", "1\n"))
+        self.assertEqual(code, 3)  # the gates: never, owner-pointed or not
+        self.assertIn("own gates", text)
+        path = self.set_folder("repo") / "items" / "a.md"
+        path.write_text(path.read_text(encoding="utf-8").replace(f"- fix: {TODAY}", f"- fix: {days_ago(10)}"),
+                        encoding="utf-8")
+        code, _, text = self.code("fixed", "--item", "e", "--commit", self.commit(skill, "3\n"))
+        self.assertEqual(code, 3)  # a week passed, but a's fix of the same file has no verdict yet
+        self.assertIn("repo/a of skills/retro/SKILL.md has no check verdict", text)
+        self.run_cmd("mark", "--item", "a", "--status", "worked")
+        self.assertEqual(self.code("fixed", "--item", "e", "--commit", self.commit(skill, "4\n"))[0], 0)
+        self.assertEqual(self.status("b"), "waiting")  # a refused fix records nothing
+
     # protects: Edge
     def test_the_check_reads_a_master_repo_from_its_master_branch_not_the_current_work_branch(self):
         git(self.repo, "branch", "-q", "-m", "main", "master")
