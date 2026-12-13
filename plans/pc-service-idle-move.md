@@ -25,3 +25,17 @@ Spend: ~2% of the weekly limit, estimate; API: 0 USD
 - Built: the watcher asks PC Service to move ($ServiceMoveLine, same gates as a lead; its size baseline dropped 300 s after the ask); hub.md "Idle move" tells it to save a handoff and schedule `/clear` + the load line by `send_later`. Feature doc and BACKLOG updated; pc-kit 0.1.76.
 - Checked: full test suite passes (new test for the PC Service ask); the tool schema has `delay_minutes`.
 - Not checked live: the live probe on PC Service was not done - its old rules made it ask the owner first (in its own chat). The Lead chose to release and check the first real move (BACKLOG item).
+
+## Live test failed (2026-12-13, ДОРУЧЕННЯ from PC Service, owner «Ок.»)
+
+PC Service did hub.md "Idle move": `continue-work-in-another-context save`
+(C:/Users/korov/.claude/handoffs/korov/pc-service-idle-move-test.md), then `send_later` "/clear" (1 min) and
+"/continue-work-in-another-context load pc-service-idle-move-test.md" (2 min). Both arrived at 12:20 and 12:21 as plain
+messages from the routine (trigger), not as commands: the context was NOT cleared and the load skill did not run. So
+the `send_later` route does not work for `/clear`; the "Idle move" rule must change.
+
+Task (Lead, 2026-12-13): find a route that really clears PC Service's context and keeps the phone entry «RosPC korov»
+(the 2026-12-11 result: `/clear` typed in the session works; the watcher's `--bg --resume` move does not). If none is
+found, stop PC Service's idle move (a stopgap, named so) and record the fact in claude-facts through the facts-keeper.
+Also: this ДОРУЧЕННЯ is the first real relay from PC Service to a Lead (BACKLOG «Check a real relay from PC Service to
+a Lead»): it arrived and the Lead acted on it.
