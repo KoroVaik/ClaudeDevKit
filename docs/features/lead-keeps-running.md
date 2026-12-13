@@ -62,7 +62,7 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 - A plugin update renames a session prefix: the restarted Lead starts its next session with the new prefix; after a small fix the Lead keeps its conversation.
 
 ## Built in
-- `plugins/dev-kit/skills/project-lead/SKILL.md`
+- `plugins/dev-kit/skills/project-lead/SKILL.md`, `plugins/dev-kit/skills/project-lead/restarts.md`
 - `plugins/pc-kit/scripts/watch-servers.ps1`
 - `plugins/pc-kit/scripts/restart-leads.ps1`
 - `tools/tests/test_watch_servers_restart.py`

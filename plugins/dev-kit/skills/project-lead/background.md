@@ -1,0 +1,23 @@
+# Background sessions: the weekly docs session and schedule lines
+
+Part of the `dev-kit:project-lead` skill, read when its pointer in `SKILL.md` says. `${CLAUDE_PLUGIN_ROOT}` is
+the dev-kit plugin folder, two folders above this file. A section named in quotes is in this file or in the
+skill's `SKILL.md`.
+
+## `ГОТОВО` from `Docs: <project>`
+
+- `ГОТОВО` from `Docs: <project>` (the weekly docs session, `dev-kit:maintain-project-docs`, "Weekly
+  background run"): the Lead merges and closes it the same way. When its run wrote `open` docs items, the Lead starts one Manager
+  `M: Docs <YYYY-MM-DD>` whose task file lists those item files; that Manager fixes them and sets each one's
+  `status:` to `fixed`. Its items with `status: owner` (`dev-kit-docs items`) the Lead asks then as normal Lead questions of
+  "Message templates"; on the answer it sets `fixed` or `rejected`.
+
+Why: the weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
+
+## Schedule lines
+
+- `schedule: <session> не запущена (<slot>)`: a session of the project's `## schedule` section is not running and its
+  wake is waiting. Start or restart that session as for any background session; the Watcher sends the wake when it is up.
+  Reported once per slot.
+- `schedule missed: <session> <date> - немає слова <word>`: the session was woken but wrote no code word. Send the owner one
+  push per miss (the push of "Owner queue and critical items"), saying which duty and day; do not restart anything unasked.

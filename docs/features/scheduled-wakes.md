@@ -55,5 +55,5 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
 ## Built in
 - `plugins/dev-kit/scripts/scheduled_wakes.py`, `plugins/dev-kit/scripts/sessions.py` (`schedule due`, `schedule word`)
 - `plugins/pc-kit/scripts/watch-servers.ps1` (`Invoke-Schedule`), `tools/lint.py` (the section is checked)
-- `plugins/dev-kit/skills/project-lead/SKILL.md` ("Wake-up")
+- `plugins/dev-kit/skills/project-lead/SKILL.md` ("Wake-up"), `plugins/dev-kit/skills/project-lead/background.md` ("Schedule lines")
 - Tests: `tools/tests/test_scheduled_wakes.py`, `test_watch_servers_schedule.py`
