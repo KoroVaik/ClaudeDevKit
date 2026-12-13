@@ -53,3 +53,9 @@ What: in `plugins/dev-kit/skills/project-lead/SKILL.md`, «Message templates» (
 Why: owner, 2026-12-13, L: Zhratva: he asked the Lead to start the local test copy for his phone; the fix of a phone error was told only as a «- зроблено:» status line next to an urgent question, he missed it and asked «Що там із запуском?», then «То чому ти сам мені не написав, а мені довелось тобі писати?». Cause (reviewer): the Lead template has no form for the result of the owner's own request, and the form hook rejects any text before the blocks.
 Cheapest test: a Lead turn that finishes an owner request while an urgent question is open; the reply opens with «**Готово:**» and the hook passes it.
 Verdict: owner said yes (2026-12-13, L: Zhratva) to «результат твого прохання Lead пише першим рядком «Готово:», над статусами»; start a Manager.
+
+## Message kinds for a talk that agrees builds with Managers
+
+- What: `messages.md` rows for a «Discuss:» talk that asks its Lead to start builds of the owner's picks (now sent as `ДОРУЧЕННЯ` with a profile note), sends `ВКАЗІВКА` to build Managers before a build (now only a review session after one), and gets their how-questions inside `ВІДПОВІДЬ`.
+- Why: Zhratva, 2026-12-13, the `feedback-run` skill (talk «Discuss: Відгуки <date>»); the reviewer found these uses outside the kinds table.
+- Cheapest test: the next Zhratva feedback run's talk and Managers exchange these messages with no hook refusal and no Lead triage line.
