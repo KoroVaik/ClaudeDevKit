@@ -38,5 +38,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
+- 2026-12-13 · «M: Ключі API у звірці витрат»: Лишаємо ключ доступу «Factorio», яким користується мод гри Factorio (близько 1 $ на місяць)? Рекомендую: так - сума мала, а без ключа мод перестане працювати.
 
 
