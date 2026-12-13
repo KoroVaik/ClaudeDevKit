@@ -33,6 +33,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
+- 2026-12-13 · «Discuss: Мала робота після обговорення»: agreed, a «Discuss:» session builds a small agreed scope itself through helpers; next: build plans/discuss-small-build.md «Owner's approval».
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.
 
 ## Open questions
