@@ -32,4 +32,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-13 · «M: Залишки розділення правил» · ❗: Зупинити «M: Залишки розділення правил» і лишити як є? (робота виявилась на ~3 год, а не 40 хв) Рекомендую: так - зараз усе працює, а велика переробка може щось зламати. (Manager's proposal: a Command column in each add-on's slots.md, plugins find commands by slot name; plans/rules-org-talk.md «Leftovers»)
