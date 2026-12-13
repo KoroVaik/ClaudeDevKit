@@ -1,4 +1,5 @@
 {
+  "0.1.253": {"kind": "routine", "date": "2026-12-13", "reason": "Lead answers a complaint first, stays silent on the mid-turn nudge; message kinds for a Discuss talk with build Managers"},
   "0.1.250": {"kind": "routine", "date": "2026-12-13", "reason": "archive closes every Remote Control id a session had; --bridge for a test server"},
   "0.1.241": {"kind": "routine", "date": "2026-12-12", "reason": "dated owner quotes leave the rules (history stays in git)"},
   "0.1.240": {"kind": "routine", "date": "2026-12-12", "reason": "pointers to the owner's global reply rules now name agent-kit rules.md sections"},

@@ -15,4 +15,6 @@ Success: each rule lives in one place with no clash (rules-kit:edit-rules review
 versions are bumped and `releases.json` marked as the repo's `.claude/dev-kit.md` says, and each entry's «Cheapest test»
 is run where it can be run without the owner (or named as not run).
 
-Spend line: (the Manager keeps it here)
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
+
+Done: all five built. Tests: hook accepts «**Відповідь:**» first line and refuses bare text (run). Other cheapest tests need live Lead/owner turns: not run. Unit suite: 2 watcher tests failed under full-suite load, pass alone. Global skill edited in place (C:/Users/korov/.claude is not a git repo, so no commit there).
