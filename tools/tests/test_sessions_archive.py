@@ -153,6 +153,31 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual((0, "archived"), (code, FakeApi.status["session_discuss"]), out)
         self.assertIn(("POST", "/v1/code/sessions/session_discuss/archive", "Bearer tok"), FakeApi.calls)
 
+    def test_respawn_archives_every_earlier_id(self):
+        """The session got a new Remote Control id (respawn, move): archive closes the old line too."""
+        sid = "a1a1a1a1-0000-0000-0000-000000000000"
+        self.job("a1a1a1a1", sid, "cse_first")
+        self.run_main("add", "--id", sid, "--name", "L: x", "--worktree", "wt", "--task", "t.md")
+        shutil.rmtree(self.jobs)
+        self.job("a2a2a2a2", sid, "cse_second")
+        self.run_main("end", "--id", sid)
+        rec = self.record(sid)
+        self.assertEqual(("cse_second", ["cse_first"]), (rec["bridge"], rec["bridges"]))
+        shutil.rmtree(self.jobs)
+        self.transcript(sid, "session_third")
+        FakeApi.status.update(cse_first="active", cse_second="active", session_third="archived")
+        code, out = self.run_main("archive", "--id", sid)
+        self.assertEqual(0, code, out)
+        self.assertEqual("archived", FakeApi.status["cse_first"])
+        self.assertEqual("archived", FakeApi.status["cse_second"])
+        self.assertIn("ARCHIVE-OK", out)
+
+    def test_bridge_option_archives_a_test_server_session(self):
+        FakeApi.status["session_rctest"] = "active"
+        code, out = self.run_main("archive", "--bridge", "session_rctest")
+        self.assertEqual((0, "archived"), (code, FakeApi.status["session_rctest"]), out)
+        self.assertEqual(1, self.run_main("archive")[0])
+
     def test_check_fills_a_missing_bridge_and_predecessor_keeps_its_own(self):
         old, new = "acac8888-0000-0000-0000-000000000000", "adad9999-0000-0000-0000-000000000000"
         self.run_main("add", "--id", old, "--name", "Discuss: y", "--worktree", "wt", "--task", "t.md")

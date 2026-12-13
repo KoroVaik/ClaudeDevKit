@@ -50,6 +50,10 @@ nothing: the merge is the Lead's step, so the owner sees in this chat why the se
 - A hard ban (a deny rule in the project's settings) is never edited or worked around. A Manager never writes
   a ban or `.claude/hard-bans.json`; the Lead (or PC Service when no Lead runs) writes that file and adds it with
   `dev-kit-bans add-approved` on the owner's «так»; removing a ban stays the owner's.
+- A Manager that starts a test `claude remote-control` server archives that server's sessions before it stops the
+  server: `dev-kit-sessions archive --bridge <id>` (Bash tool) for each `bridgeSessionId` in the `~/.claude/sessions/<pid>.json`
+  files of the server's child processes. Why: the Lead's close archives only registered sessions, so a test server's
+  line stayed in the owner's phone list.
 - It sends a message only to its own Lead (this limits messages to sessions, not to its own subagents). Another session
   only when its first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a line «May message: <sessions>», or
   when the owner asks for it in its chat (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"). A

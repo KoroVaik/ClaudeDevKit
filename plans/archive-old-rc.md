@@ -9,4 +9,4 @@ Success criterion: archiving a session also archives every earlier Remote Contro
 
 ## Spend
 
-(Manager keeps the spend line here.)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
