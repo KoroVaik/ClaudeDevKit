@@ -9,4 +9,14 @@ Owner's words (2026-12-13, L: ClaudeDevKit):
 
 Scope: dev-kit:project-lead «Forced output» (the one-dot no-change line), the `dev-kit-sessions unchanged` command (prints the new line when the last Lead message had a window, with N), the Lead reply-form Stop hook (accepts the new line, checks N and the time), docs/features/lead-messages-to-the-owner.md. With no question open «Без змін з ЧЧ:ХХ...» stays as is. Rule text edits go through rules-kit:edit-rules.
 
+Spend: ~2% of the weekly limit, estimate; API: 0 USD
+
+Done (Manager): `unchanged_line.line()` decides from the last real Lead message in block form: a «Питання:»/«Відкриті
+питання» window with open items gives the waiting line (N = numbered items, or 1 for one unnumbered item; time = that
+message's title time or timestamp); else the old «Без змін з HH:MM...». The hook compares the forced line with that exact
+line (an undated transcript lets any forced line pass); the old one-dot form is still skipped as forced when dating but
+now refused. The Lead nudge text (base-rules.json, the owner's `~/.claude/dev-kit/overrides.json` and its test fixture)
+no longer says «only the «Без змін» line, no «чекаю...» line», which would clash with the new line. Release 0.1.243,
+`clean` (a fixed Lead line changed).
+
 Success criterion: with one item shown, `unchanged` prints «Чекаю на твою відповідь на 1 питання (з ЧЧ:ХХ).»; with two, «... на 2 питання ...» and the hook accepts it with the closing line; with no question it prints the old line; tests cover the three cases.

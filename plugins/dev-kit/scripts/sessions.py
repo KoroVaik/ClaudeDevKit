@@ -208,11 +208,12 @@ is one line (white space folded).
 
 `now` prints the owner's local time HH:MM, the time a Lead writes in brackets after its message's first title
 («**Статуси сесій** (14:05)»); `unchanged` later names that same time (unchanged_line.py).
-`unchanged [--self <id>]` prints the Lead's forced-output line with the time of its last real message (the owner's
-local time; unchanged_line.py): «Без змін з HH:MM...», or «Без змін...» when the transcript holds no real message yet.
+`unchanged [--self <id>]` prints the Lead's forced-output line (the owner's local time; unchanged_line.py): while the
+question window the Lead showed last waits, «Чекаю на твою відповідь на N питання (з HH:MM).» (N the window's items,
+the time that message's; with two items «Приймаєш мої поради до обох?» on a second line); else «Без змін з HH:MM...»
+with the time of its last real message, or «Без змін...» when the transcript holds no real message yet.
 The id defaults to env CLAUDE_CODE_SESSION_ID (none: stderr, exit 1); no transcript: «Без змін...». The Lead writes
-that line, or with a question open the same time with one dot, with the closing question under it when the window has two items (dev-kit:project-lead,
-"Message templates"). The registry is not read.
+exactly what it prints (dev-kit:project-lead, "Message templates"). The registry is not read.
 
 `add`, `check` (for each active record without one) and `end` store the session's Remote Control session id (`bridge`:
 the `bridgeSessionId` of its newest job state, else the newest `remote_session_change` url in its transcript) in the
@@ -308,7 +309,7 @@ import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
 import push_schedule  # noqa: E402  when a waiting session is pushed
 import session_titles  # noqa: E402  the new and the old session title prefixes
 import spend_client  # noqa: E402
-import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...»
+import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...» or «Чекаю на твою відповідь ...»
 
 REGISTRY = "sessions.json"
 START_REASONS = ("new", "fresh", "retro", "docs", "owner", "other")  # why `add` started a session (the reason code)
@@ -2622,7 +2623,7 @@ def main(argv=None):
     release.add_argument("--to", required=True, help="the installed version of the plugin")
     release.add_argument("--started", default="", help="the start time of the lead process (ISO), for --from older")
     release.add_argument("--file", default="", help="the release marks file (default: releases.json of dev-kit)")
-    unchanged = sub.add_parser("unchanged", help="the Lead's forced line «Без змін з HH:MM...» with the time of its last real message")
+    unchanged = sub.add_parser("unchanged", help="the Lead's forced line: «Без змін з HH:MM...», or «Чекаю на твою відповідь на N питання (з HH:MM).» while a window waits")
     sub.add_parser("now", help="the local time HH:MM for the first title of a Lead message")
     unchanged.add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
     quiet = sub.add_parser("quiet", help="whether a lead's chat is quiet: no recent owner message, no open question")
