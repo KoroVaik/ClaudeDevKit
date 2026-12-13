@@ -66,3 +66,9 @@ What: after a session move (a handoff load by the owner's skill `continue-work-i
 Why: owner, 2026-12-13 («Discuss: Відгуки 2026-12-13», Zhratva): after a handoff load the agent retold the open question as a 9-sentence «Чекаю на тебе» paragraph with no question block; the owner: «Можеш нормально питання написать, а не цей спам», then «А контекст до питання де?», then asked for the screenshot and his own quote.
 Cheapest test: load a handoff whose «Дослівно» has an open question; the first reply is one «Питання:» block with the quote and the picture.
 Verdict: owner approved the idea (2026-12-13, same talk, «Ок»); start a Manager.
+
+## dev-kit-app stop in a worktree must not stop the main checkout's app
+
+What: the Lead's close step `dev-kit-app stop --project <Manager worktree>` (project-lead SKILL.md, «Acceptance and merge») acts only on processes that belong to that worktree: the profile setup step never copies another checkout's process records (`.agent-env/` App.json, Vite.json, ComfyUI.json, Urls.json) into a fresh worktree, and `dev-kit-app stop` refuses a PID or port not started from that worktree.
+Why: Zhratva, 2026-12-13 (owner approved the idea in L: Zhratva): that stop killed the main checkout's Vite and ComfyUI, and the owner's phone copy of the app stopped opening; a worktree whose Manager started its own app (own Urls.json) was safe the same day. Likely cause, not checked in code: the setup step copies `.agent-env/` from main, so the worktree holds main's records.
+Cheapest test: copy `.agent-env` with main's App.json into a worktree, run `dev-kit-app stop --project` on it, and check that main's Vite still listens.
