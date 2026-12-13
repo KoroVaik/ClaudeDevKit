@@ -33,12 +33,9 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-13 · «Discuss: Мала робота після обговорення»: agreed, a «Discuss:» session builds a small agreed scope itself through helpers; next: build plans/discuss-small-build.md «Owner's approval».
+- 2026-12-13 · «M: Самоочищення PC Service»: PC Service gets the idle move like other sessions (BACKLOG item «PC Service's idle move»); owner said «так» 2026-12-13.
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.
 
 ## Open questions
 
-- 2026-12-13 · «M: Ключі API у звірці витрат»: Лишаємо ключ доступу «Factorio», яким користується мод гри Factorio (близько 1 $ на місяць)? Рекомендую: так - сума мала, а без ключа мод перестане працювати.
-- 2026-12-13 · «Lead»: Запустити нову сесію «M: Самоочищення PC Service»? (PC Service сам очищатиме свою розмову, коли простоює, як інші сесії) Рекомендую: так - менше ручних перезапусків PC Service.
-
-
+none
