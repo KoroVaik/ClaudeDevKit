@@ -6,7 +6,8 @@ the turn's last message (a step note before or between tool calls; launch lines 
 out) is a miss, in any language.
 The turn's final text must be empty, one of the named short exceptions of `dev-kit:project-lead` (the forced line
 «Без змін з HH:MM...», or «Чекаю на твою відповідь на N питання (з HH:MM).» while a question window waits, must be the
-line `unchanged_line` gives, as `dev-kit-sessions unchanged` prints it, when the transcript dates one), or the bold
+line `unchanged_line` gives, as `dev-kit-sessions unchanged` prints it, when the transcript dates one; a forced line
+where that command gives the window again in full is a miss), or the bold
 blocks of "Message templates" (the first title carries the message's time, «**Статуси сесій** (14:05)», within
 a few minutes before the message's timestamp) with no free text before, between or after them (a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
 the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, may open the reply or be all of it; the question window's closing question, or its one item with its `Рекомендую:` line, may end the message). The launch lines the owner's global
@@ -195,6 +196,8 @@ def form_problem(text, expected="", moment=None):
     configure()
     text = LAUNCH_RE.sub("", text).strip()
     if unchanged_line.is_forced(text):  # forced output with nothing changed: only this line, nothing after it
+        if expected and not unchanged_line.is_forced(expected):  # the window is due again (unchanged_line.repeat)
+            return "вікно питань уже далеко в чаті: покажи його знову повністю, як дає команда dev-kit-sessions unchanged"
         if expected and unchanged_line.given_time(expected) and text != expected:
             shown = expected.replace("\n", " / ")
             return f"рядок без змін не той: має бути «{shown}» з команди dev-kit-sessions unchanged"
@@ -255,7 +258,7 @@ def check(call):
     if early_texts(entries, start):
         problem = "текст перед викликом інструмента або між викликами: на такому кроці пиши лише кінцеве повідомлення"
     if problem is None:
-        problem = form_problem(final_text(entries, start), unchanged_line.line(entries),
+        problem = form_problem(final_text(entries, start), unchanged_line.line(entries, start + 1),
                                final_moment(entries, start))
     if problem is None:
         return None

@@ -11,11 +11,17 @@ The first bold title of a Lead message carries the message's time, «**Стат�
 `dev-kit-sessions now`. When the last real message has such a time, that time is the one the forced line names, so
 the owner finds the message by it (docs/features/lead-messages-to-the-owner.md); else the message's own timestamp.
 
-The waiting form: the last real Lead message in the block form (its first line a block title) decides. When it ends
+The waiting form: the last real Lead message in the block form (its first line a block title, or the «**Готово:**»,
+«**Не вийшло:**» or «**Відповідь:**» line that opens a message before its blocks) decides. When it ends
 with a question window (a «Питання:» or «Відкриті питання» block with open items), N is the number of items in that
 window (the numbered ones, or 1 for a single unnumbered item), never the queue size, and the time is that message's
 time; with two items the closing question «Приймаєш мої поради до обох?» stays under the line, so a bare «так» still
 answers the window. Owner, 2026-12-13 (plans/waiting-line.md).
+
+The repeat: when REPEAT_AFTER or more messages (the owner's and the Lead's together, forced lines included) stand
+after the message that showed the waiting window, the owner would have to scroll for it, so the forced output is the
+window again in full: `line` gives that message's «Питання:» block with its title time set to now. Sent, it is
+itself the window's message, so the count starts over. Owner, 2026-12-13 (plans/unchanged-after-done.md).
 """
 import re
 from datetime import datetime
@@ -27,10 +33,16 @@ FORCED_RE = re.compile(r"^(?:Без змін(?: з (\d{2}:\d{2}))?(?:\.\.\.|\." 
                        r"|Чекаю на твою відповідь на \d+ питання(?: \(з (\d{2}:\d{2})\))?\." + _CLOSING + r")$")
 TITLE_TIME_RE = re.compile(r"^\*\*(?:Статуси сесій|Стан проєкту|Питання:|Відкриті питання)\*\* \((\d{2}:\d{2})\)\s*$")
 BLOCK_TITLE_RE = re.compile(r"^\*\*(Статуси сесій|Стан проєкту|Питання:|Відкриті питання)\*\*(?: \(\d{2}:\d{2}\))?\s*$")
+# The allowed first lines of a Lead message before its blocks (project-lead «Message templates»): such a message is in the
+# block form too, so a later «**Готово:** ...» with no window ends the wait on an earlier window (plans/unchanged-after-done.md).
+LEAD_LINE_RE = re.compile(r"^\*\*(?:Готово|Не вийшло|Відповідь):\*\*")
 WINDOW_TITLES = ("Питання:", "Відкриті питання")
 ITEM_RE = re.compile(r"^\d+\.\s")  # a numbered window item
 ADVICE_RE = re.compile(r"^\s*(Рекомендую:|немає рекомендації:|Recommend:|no recommendation:)")  # an item's advice line
 LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
+
+
+REPEAT_AFTER = 4  # messages after the window's message from which the window is shown again in full
 
 
 def is_forced(text):
@@ -62,7 +74,9 @@ def window_size(text):
 
 def title_time(text):
     """The HH:MM in the first title of a Lead message (launch lines left out), or None."""
-    lines = LAUNCH_RE.sub("", text).strip().splitlines()
+    lines = [raw for raw in LAUNCH_RE.sub("", text).strip().splitlines() if raw.strip()]
+    if lines and LEAD_LINE_RE.match(lines[0].strip()):  # «**Готово:** ...» opens the message; the first title follows
+        lines = lines[1:]
     match = TITLE_TIME_RE.match(lines[0].strip()) if lines else None
     return match.group(1) if match else None
 
@@ -83,13 +97,20 @@ def _text(entry):
 
 def _is_block(text):
     lines = text.splitlines()
-    return bool(lines) and bool(BLOCK_TITLE_RE.match(lines[0].strip()))
+    return bool(lines) and bool(BLOCK_TITLE_RE.match(lines[0].strip()) or LEAD_LINE_RE.match(lines[0].strip()))
 
 
-def _last_real(entries, end=None, blocks_only=False):
+def _last_real(entries, end=None, blocks_only=False, with_index=False):
     """(text, local time or None) of the last real Lead text among entries[:end] (only a block message when
-    blocks_only), or (None, None)."""
-    for entry in reversed(entries[:end] if end is not None else entries):
+    blocks_only), or (None, None); with_index, (text, time, index in entries) or (None, None, None)."""
+    found = _find_real(entries, end, blocks_only)
+    return found if with_index else found[:2]
+
+
+def _find_real(entries, end, blocks_only):
+    stop = len(entries) if end is None else end
+    for index in range(stop - 1, -1, -1):
+        entry = entries[index]
         if entry.get("type") != "assistant" or entry.get("isSidechain"):
             continue
         text = LAUNCH_RE.sub("", _text(entry)).strip()
@@ -97,10 +118,49 @@ def _last_real(entries, end=None, blocks_only=False):
             continue
         stamp = str(entry.get("timestamp") or "")
         try:
-            return text, datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone()
+            return text, datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(), index
         except ValueError:
-            return text, None
-    return None, None
+            return text, None, index
+    return None, None, None
+
+
+def _is_owner(entry):
+    origin = entry.get("origin") or {}
+    return entry.get("type") == "user" and (origin.get("kind") == "human" or entry.get("turnOrigin") == "human")
+
+
+def messages_after(entries, index, end=None):
+    """The chat messages after entries[index] up to end: the owner's own and the Lead's texts (one per message id)."""
+    seen, count = set(), 0
+    for entry in entries[index + 1:end]:
+        if entry.get("isSidechain"):
+            continue
+        if _is_owner(entry):
+            count += 1
+        elif entry.get("type") == "assistant" and LAUNCH_RE.sub("", _text(entry)).strip():
+            key = (entry.get("message") or {}).get("id") or id(entry)
+            if key not in seen:
+                seen.add(key)
+                count += 1
+    return count
+
+
+def window_block(text):
+    """The «Питання:» or «Відкриті питання» block of a message, from its title to the end, or ''."""
+    lines = LAUNCH_RE.sub("", text).strip().splitlines()
+    starts = [i for i, raw in enumerate(lines) if (m := BLOCK_TITLE_RE.match(raw.strip())) and m.group(1) in WINDOW_TITLES]
+    return "\n".join(lines[starts[-1]:]).strip() if starts else ""
+
+
+def repeat(entries, end=None, hhmm=None):
+    """The window to show again in full (its title time set to hhmm, default now), or '' when it is not due."""
+    text, _, index = _last_real(entries, end, blocks_only=True, with_index=True)
+    if text is None or not window_size(text) or messages_after(entries, index, end) < REPEAT_AFTER:
+        return ""
+    block = window_block(text)
+    first, _, rest = block.partition("\n")
+    title = BLOCK_TITLE_RE.match(first.strip()).group(1)
+    return f"**{title}** ({hhmm or now()})" + ("\n" + rest if rest else "")
 
 
 def last_change(entries, end=None):
@@ -128,7 +188,10 @@ def waiting(entries, end=None):
 def line(entries, end=None):
     """The forced line, as `dev-kit-sessions unchanged` prints it: «Чекаю на твою відповідь на N питання (з HH:MM).»
     (with the closing question under it when N is 2) while a window waits, else «Без змін з HH:MM...», or «Без змін...»
-    with no real message to date it."""
+    with no real message to date it; the window itself in full when it is due again (`repeat`)."""
+    again = repeat(entries, end)
+    if again:
+        return again
     count, hhmm = waiting(entries, end)
     if count:
         text = f"Чекаю на твою відповідь на {count} питання" + (f" (з {hhmm})." if hhmm else ".")

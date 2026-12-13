@@ -111,8 +111,11 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   with nothing else, exactly what `dev-kit-sessions unchanged` prints, never guessed: no question open - «Без змін з
   HH:MM...» (the time of the Lead's last real message); a question open - «Чекаю на твою відповідь на N питання (з
   HH:MM).», N being the items of the window shown last (1 or 2, never the queue size) and the time that message's,
-  with «Приймаєш мої поради до обох?» under it for two items, so a bare «так» still answers the window. The Stop hook
-  checks the line, its N and its time. Otherwise the Lead sends the short current state in this form: «Статуси
+  with «Приймаєш мої поради до обох?» under it for two items, so a bare «так» still answers the window; a message
+  that opens with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» and shows no window ends that wait. When 4 or
+  more messages (the owner's and the Lead's together) stand after the message that showed the window, the command
+  prints the window itself in full with the time now, and the Lead sends that in place of the waiting line. Why: the
+  owner had to scroll up for a question. The Stop hook checks the line, its N, its time and the repeat. Otherwise the Lead sends the short current state in this form: «Статуси
   сесій» with every session, then the window when a question is open (never the counts alone). With no session
   and no open question, it is one line: «Зараз нічого не працює і нічого не чекає на тебе.» Never a
   filler phrase («No response requested.») and never an unchanged status sent again. The host behaviour behind
@@ -124,7 +127,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   finished retro) gets only a status line in the template or no text, never plain sentences in place of
   the blocks («Nothing new needs you», «Your limit is N%»). The usual end-of-turn pressure to write
   something is not the host reminder that allows the forced-output state.
-- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"), the one-line merge note «Злито: <session name>» ("Wake-up") and the spend table ("Spend
+- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"; not the window repeat there, which is a window message with its time), the one-line merge note «Злито: <session name>» ("Wake-up") and the spend table ("Spend
   statistics"). They carry no window and change none: a bare «так» after them still answers the window
   shown last.
 

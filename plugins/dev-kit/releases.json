@@ -1,4 +1,5 @@
 {
+  "0.1.256": {"kind": "routine", "date": "2026-12-13", "clean": true, "reason": "Lead no-change line: a Готово message ends the wait; the question window is shown again in full once 4 messages stand after it"},
   "0.1.254": {"kind": "routine", "date": "2026-12-13", "reason": "dev-kit-app stop in a linked worktree with no app lock stops nothing; the Lead no longer copies .agent-env/"},
   "0.1.253": {"kind": "routine", "date": "2026-12-13", "reason": "Lead answers a complaint first, stays silent on the mid-turn nudge; message kinds for a Discuss talk with build Managers"},
   "0.1.250": {"kind": "routine", "date": "2026-12-13", "reason": "archive closes every Remote Control id a session had; --bridge for a test server"},

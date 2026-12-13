@@ -27,7 +27,7 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
   as `handoff requested: <file>`). `restart request --version V --clean` asks for a move to a clean context (a release marked
   `"clean": true`; the event line ends with ` clean`), and `release` prints a second line `clean` for such a range.
 - `unchanged` prints the lead's forced-output line: the waiting line with N and the time of the question window shown
-  last, else the no-change line with the local time of its last real message (`unchanged_line.py`, shared with the Stop
+  last (the window itself in full, time now, once 4 or more messages stand after it), else the no-change line with the local time of its last real message (`unchanged_line.py`, shared with the Stop
   hook `lead-reply-form.py`, which checks the line the lead wrote).
 - `fill --over-only` prints only the sessions past the fill limit; `size --id ...` prints a session's
   conversation size and window (the watcher's 0.7 push and its size log).

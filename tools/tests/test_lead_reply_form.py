@@ -1,3 +1,4 @@
+from datetime import datetime
 import json
 import shutil
 import subprocess
@@ -329,8 +330,45 @@ class LeadReplyFormTests(unittest.TestCase):
         reply = dict(assistant("### Чому\n\nТак задумано.", "m1"), timestamp="2026-12-04T12:30:00Z")
         self.assertEqual("Чекаю на твою відповідь на 2 питання (з 12:04).\nПриймаєш мої поради до обох?",
                          unchanged_line.line([OWNER, real, OWNER, reply, PEER]))
+        # Edge: a later «**Готово:**» or «**Відповідь:**» message with no window ends the wait (plans/unchanged-after-done.md).
+        for first in ("**Готово:** злито.", "**Не вийшло:** тест впав.", "**Відповідь:** так задумано."):
+            with self.subTest(first=first):
+                done = dict(assistant(first + "\n\n**Статуси сесій**\n\n- нічого", "m2"), timestamp="2026-12-04T12:42:00Z")
+                hhmm = datetime.fromisoformat("2026-12-04T12:42:00+00:00").astimezone().strftime("%H:%M")
+                self.assertEqual(f"Без змін з {hhmm}...", unchanged_line.line([OWNER, real, OWNER, done, PEER]))
+        self.assertEqual("12:04", unchanged_line.title_time("**Готово:** злито.\n\n" + two))  # Edge: title after it
         self.assertEqual(2, unchanged_line.window_size(TWO_SUBSECTIONS))
         self.assertEqual(0, unchanged_line.window_size(WINDOW_STATUS))
+
+    def test_window_far_up_is_shown_again(self):
+        """Four or more messages after the window's message: the forced output is the window again in full, with
+        the time now; three keep the waiting line; the hook flags a waiting line once the repeat is due."""
+        sys.path.insert(0, str(PLUGIN / "scripts"))
+        import unchanged_line
+        two = WINDOW.replace("14:05", "12:04", 1)
+        real = dict(assistant(two, "m0"), timestamp="2026-12-04T12:05:30Z")
+        reply = lambda n: dict(assistant("### Чому\n\nТак задумано.", f"r{n}"), timestamp="2026-12-04T12:30:00Z")
+        three = [OWNER, real, OWNER, reply(1), OWNER, PEER]  # Edge: three messages after it, peer notes not counted
+        self.assertTrue(unchanged_line.line(three).startswith("Чекаю на твою відповідь на 2 питання (з 12:04)."))
+        four = [OWNER, real, OWNER, reply(1), OWNER, reply(2), PEER]
+        again = unchanged_line.repeat(four, hhmm="13:10")
+        self.assertTrue(again.startswith("**Питання:** (13:10)\n"), again)
+        self.assertIn(WINDOW_ITEMS, again)
+        self.assertTrue(again.endswith("Приймаєш мої поради до обох?"))
+        self.assertNotIn("Статуси сесій", again)
+        self.assertEqual(unchanged_line.window_size(two), unchanged_line.window_size(again))
+        self.assertTrue(unchanged_line.line(four).startswith("**Питання:** ("))
+        # Edge: the repeat sent is the window's message, so the count starts over.
+        shown = dict(assistant(again, "m9"), timestamp="2026-12-04T13:10:00Z")
+        self.assertTrue(unchanged_line.line(four + [shown, PEER]).startswith("Чекаю на твою відповідь на 2 питання (з 13:10)."))
+        path = self.tmp / "far.jsonl"
+        entries = [{"type": "custom-title", "customTitle": "L: Zhratva"}] + four + [
+            assistant("Чекаю на твою відповідь на 2 питання (з 12:04).\nПриймаєш мої поради до обох?", "f1")]
+        path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
+        call = json.dumps({"session_id": "s", "transcript_path": str(path), "hook_event_name": "Stop"})
+        done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT)], input=call.encode("utf-8"),
+                              capture_output=True, timeout=30)
+        self.assertIn("покажи його знову повністю", json.loads(done.stdout.decode("utf-8"))["reason"])
 
     def run_stamped(self, text, stamp):
         """The turn's final message carries `stamp` (UTC ISO) as its timestamp."""
