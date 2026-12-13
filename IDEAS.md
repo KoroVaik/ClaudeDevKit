@@ -37,6 +37,7 @@ What: after the whole-conversation review of the owner's talks (plans/retro-talk
 Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «треба буде оформити розгляд проблем при спілкуванні між сесіями, при спілкуванні сесій з помічниками, тобто для всіх видів спілкування. Звісно, що найпріоритетніше це те, як сесії спілкуються зі мною. І також треба, як сесія лід ... створює інші сесії, де це надлишкове ... Поки що це додаємо в беклог». Today the sends batch of `rules-kit messages` already marks needless messages between sessions one by one.
 Cheapest test: one past Lead day scored by the agreed criteria; a redundant session start is found.
 Verdict (2026-12-09): keep as an idea - the owner said «Поки що це додаємо в беклог». Owner: yes (2026-12-09, via the Lead).
+
 ## A project's own session kind picks its push level
 
 What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a
@@ -46,13 +47,6 @@ could not set its pushes. From «Discuss: Коли слати пуші», [plans
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
-
-## project-lead: the result of the owner's own request opens with «**Готово:**» above the blocks
-
-What: in `plugins/dev-kit/skills/project-lead/SKILL.md`, «Message templates» (near line 72, after the project status section exception), add a second exception: the turn that finishes or fails a request the owner gave in the Lead's chat opens with agent-kit's first line («**Готово:** <result, link>» or «**Не вийшло:** <why>»), an empty line, then the blocks; that result is not repeated as a `- зроблено:` line. In «A request passed by PC Service» (near line 505), after `- зроблено: <what>`, note that a request given in the Lead's own chat uses the «**Готово:**» first line instead. In `plugins/dev-kit/hooks/lead-reply-form.py` (near lines 178-181), skip a first paragraph that starts with «**Готово:**» or «**Не вийшло:**» before looking for the first block title, and accept a reply of only that line. Checked: `docs/features/lead-messages-to-the-owner.md` has no deliberate ban on this first line, only the general rule of no free text before the blocks (it needs the exception too); the hook has no tests, «текст перед блоками» appears only in the hook itself (line 181).
-Why: owner, 2026-12-13, L: Zhratva: he asked the Lead to start the local test copy for his phone; the fix of a phone error was told only as a «- зроблено:» status line next to an urgent question, he missed it and asked «Що там із запуском?», then «То чому ти сам мені не написав, а мені довелось тобі писати?». Cause (reviewer): the Lead template has no form for the result of the owner's own request, and the form hook rejects any text before the blocks.
-Cheapest test: a Lead turn that finishes an owner request while an urgent question is open; the reply opens with «**Готово:**» and the hook passes it.
-Verdict: owner said yes (2026-12-13, L: Zhratva) to «результат твого прохання Lead пише першим рядком «Готово:», над статусами»; start a Manager.
 
 ## Show an example of the result before proposing a rule edit
 

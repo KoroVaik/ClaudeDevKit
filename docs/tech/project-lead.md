@@ -16,8 +16,8 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
 - `check` is one round of the watch, run by the watcher each minute for each lead: one line per event
   not delivered yet (gone, finished, limited, stale, fill, restart), marks nothing. The watcher sends the
   lines to the lead as a cross-session message and, once the message reached the lead, runs `mark` for each
-  (`delivered.json`, `limits.json`, `stale.json` or the restart file beside the registry). When the Lead wakes: the
-  feature, section "The Lead wakes only when needed".
+  (`delivered.json`, `limits.json`, `stale.json` or the restart file beside the registry). When the Lead wakes: [Lead keeps running](../features/lead-keeps-running.md),
+  section "The Lead wakes only when needed".
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
   live, it exits when one ends, writes the line "Роботу завершено", stops on the usage limit, or has waited
   a push moment of `scripts/push_schedule.py` since its last reply (`--stale-minutes`, default 40, then 5 hours, then
