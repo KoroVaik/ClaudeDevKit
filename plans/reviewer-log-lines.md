@@ -8,4 +8,4 @@ Success criterion: a `rules-kit` command prints the asked lines of a transcript 
 
 ## Spend
 
-(Manager keeps the task's spend line here.)
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD

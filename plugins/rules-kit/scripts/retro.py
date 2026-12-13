@@ -4922,7 +4922,7 @@ def parse_line_spec(spec):
     return sorted(numbers)
 
 
-def find_transcript(name):
+def transcript_by_name(name):
     """The transcript path of a path or a session id (or its start) under the projects folder; None if not one."""
     path = Path(name)
     if path.is_file():
@@ -4941,7 +4941,7 @@ def lines_command(name, spec, full=False, out=None):
     except ValueError:
         print(f"--lines needs numbers and ranges like 120-140,201, not {spec}", file=sys.stderr)
         return 2
-    path = find_transcript(name)
+    path = transcript_by_name(name)
     if not path:
         print(f"no single transcript found for {name}", file=sys.stderr)
         return 2
