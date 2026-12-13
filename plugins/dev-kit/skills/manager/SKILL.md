@@ -235,7 +235,8 @@ the owner does not pick models per helper by hand (`docs/features/catch-wasted-w
   yourself stuck, naming the holder. Always run `stop`, so the next session can start.
 - A subagent cannot start other subagents (`plugins/dev-kit/claude-facts.md`, "A subagent cannot start other subagents"). What it needs from another role, the Manager does
   between their turns.
-- Continue a subagent that has the context (`SendMessage`) instead of starting a new one.
+- Continue a subagent that has the context (`SendMessage`) instead of starting a new one, for the same step
+  (a coder's next step gets a new coder, "A brief").
 - Launch line and approval of an expensive model: agent-kit's rules («Launch line», «Helpers and models»).
 
 ## A core engineer and its helpers
@@ -314,6 +315,10 @@ A `dev-kit:coder`'s brief lists only build and test commands that end within 170
 the tests the change affects); a longer one the caller runs itself, in the background, after the coder returns.
 Why: the coder cannot wait for a longer run (`agents/coder.md`); retro, 2026-11-22 to 2026-12-02: coders polled a
 suite's output by hand or called a Monitor they do not have.
+
+A `dev-kit:coder` gets one step: independent steps of a plan go to one coder each, in turn when they touch the
+same files, never one brief listing them all. Why: each turn of a coder rereads its whole context, so one coder
+carrying several steps paid about twice the tokens of one coder per step (retro, 2026-12-13).
 
 ## After a subagent
 
