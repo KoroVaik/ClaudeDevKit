@@ -12,4 +12,10 @@ Success criterion: the agent file exists with its model and brief; one rule line
 
 ## Spend
 
-(Manager keeps the spend line here.)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+## Done
+
+- Agent `plugins/dev-kit/agents/second-opinion.md` (opus, low): its description holds the trigger, seen by every session.
+- Rule line: a row in `plugins/dev-kit/skills/manager/SKILL.md`, "Which subagent type" (brief, merge, one-line note).
+- dev-kit 0.1.251, routine; BACKLOG ticked; lint green.

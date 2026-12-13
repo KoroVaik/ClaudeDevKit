@@ -72,7 +72,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Not checked: over-cap replies of «Discuss:» sessions (60f646c0 L247) may get no word-caps hint (`plugins/agent-kit/hooks/word-caps.py`).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] New helper `dev-kit:second-opinion`: on the owner's phrase «Друга думка» (or «Друга думка х3» for several) the
+- [x] New helper `dev-kit:second-opinion`: on the owner's phrase «Друга думка» (or «Друга думка х3» for several) the
   session launches it on the current question with the files it touches; it forms its own view first, then compares
   with the session's proposal and returns the ideas worth taking; the session merges them. No separate skill: one rule
   line for the trigger. Owner, 2026-12-13 («Okay»): he often asks for such a checker by hand.

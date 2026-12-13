@@ -28,6 +28,7 @@ that enforce them. The retro slot's plugin reads this file and holds its format.
 | base-rules.md | talk | | |
 | base-rules.json | technical | | |
 | agents/rules-checker.md | process | agent dev-kit:rules-checker | |
+| agents/second-opinion.md | process | agent dev-kit:second-opinion | |
 | skills/brainstorm/SKILL.md | process | skill dev-kit:brainstorm | |
 | skills/discovery-round/SKILL.md | process | skill dev-kit:discovery-round | |
 | skills/documentation/SKILL.md | process | skill dev-kit:documentation | |
