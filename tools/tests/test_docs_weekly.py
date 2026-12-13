@@ -169,12 +169,62 @@ class DocsWeeklyTestCase(unittest.TestCase):
         code, out, _ = self.cli("items", "--project", str(self.repo))
         self.assertEqual(code, 0)
         self.assertEqual(out.splitlines()[0], str(self.docs))
-        self.assertTrue(out.rstrip().endswith("## Docs items\nno-status | ?\nproduct-rule | owner\nstale-epic | open"))
+        self.assertTrue(out.rstrip().endswith(
+            "## Docs items\nno-status | ? | problem: status must be one of owner, open, fixed, rejected\n"
+            "product-rule | owner\nstale-epic | open"))
         self.assertEqual(self.cli("done", "--project", str(self.repo))[:2], (0, "docs run stamped\n"))
         self.assertIsNotNone(docs_weekly.parse_time(self.read_stamps()["docs_done"]))
         plain = make_repo(self.tmp / "plain", lead=False)
         for command in ("items", "done"):
             self.assertEqual(self.cli(command, "--project", str(plain))[0], 2)  # not a project with a lead
+
+    def item(self, key, *lines):
+        (self.docs / "docs-items").mkdir(parents=True, exist_ok=True)
+        (self.docs / "docs-items" / f"{key}.md").write_text("# x\n" + "".join(f"{line}\n" for line in lines),
+                                                             encoding="utf-8")
+
+    # protects: Rule
+    def test_items_show_waiting_mark_old_unclosed_items_and_report_a_free_text_status(self):
+        # Rule: docs items waited weeks with nothing raising them again (plans/discuss-retro-docs.md, point 7 (a)):
+        # the weekly run's ГОТОВО lists unclosed items first seen over 7 days ago, with their `waiting:` reason.
+        today = datetime.date.today()
+        old, recent = (today - datetime.timedelta(days=8)).isoformat(), (today - datetime.timedelta(days=7)).isoformat()
+        self.item("parked", "- status: owner", f"- seen: {today} | a", f"- seen: {old} | b",
+                  "- waiting: 2026-12-01 | owner question in PROGRESS.md")
+        self.item("fresh", "- status: open", f"- seen: {recent} | a")
+        self.item("done", "- status: fixed", f"- seen: {old} | a")
+        self.item("free", "- status: rejected - not this session's file (main checkout)", f"- seen: {old} | a")
+        code, out, _ = self.cli("items", "--project", str(self.repo))
+        self.assertEqual(code, 0)
+        lines = out.splitlines()
+        self.assertIn("done | fixed", lines)
+        self.assertIn("fresh | open", lines)
+        self.assertIn(f"parked | owner | waiting: 2026-12-01 | owner question in PROGRESS.md | old: first seen {old}",
+                      lines)
+        self.assertIn(f"free | rejected - not this session's file (main checkout) | old: first seen {old} | problem: "
+                      "status must be one of owner, open, fixed, rejected", lines)
+        self.assertEqual(lines[-1], "Old items (not fixed or rejected, first seen over 7 days ago): free, parked")
+
+    # protects: Rule
+    def test_items_task_blocks_the_merge_while_a_listed_item_is_not_closed(self):
+        # Rule: the Lead's merge check of `M: Docs <date>` refuses while an item its task file lists is still open
+        # (plans/discuss-retro-docs.md, "Point 7, settled": the Manager sets `status:` when done).
+        self.item("a", "- status: fixed")
+        self.item("b", "- status: open")
+        self.item("c", "- status: rejected")
+        task = self.tmp / "task.md"
+        task.write_text(f"Fix these:\n- {self.docs / 'docs-items' / 'a.md'}: set `status:` when done\n"
+                        "- docs-items/b.md\n- docs-items/gone.md\n", encoding="utf-8")
+        code, out, _ = self.cli("items", "--project", str(self.repo), "--task", str(task))
+        self.assertEqual(code, 3)
+        self.assertEqual(out.splitlines(), ["a | fixed", "b | open", "gone | missing",
+                                            "not closed (set `status:` to fixed or rejected before the merge): b, gone"])
+        task.write_text("- docs-items/a.md\n- docs-items/c.md\n", encoding="utf-8")
+        self.assertEqual(self.cli("items", "--project", str(self.repo), "--task", str(task))[:2],
+                         (0, "a | fixed\nc | rejected\nall items closed\n"))
+        task.write_text("no items here\n", encoding="utf-8")
+        self.assertEqual(self.cli("items", "--project", str(self.repo), "--task", str(task))[0], 2)
+        self.assertEqual(self.cli("items", "--project", str(self.repo), "--task", str(self.tmp / "none.md"))[0], 2)
 
     # protects: Flow
     def test_the_docs_stamps_and_items_of_the_old_retro_folder_are_copied_once_and_stay(self):

@@ -3,6 +3,7 @@
 
     dev-kit-docs done [--project DIR]     stamp the end of the weekly docs run (`docs_done`)
     dev-kit-docs items [--project DIR]    print the project's docs folder and its docs items, see below
+    dev-kit-docs items --task FILE [--project DIR]   the Lead's merge check of an `M: Docs <date>` Manager, see below
     dev-kit-docs hook-start               SessionStart hook of the plugin (JSON on stdin); never fails, exit 0
 
 `--project DIR` is any folder of the project (a worktree too; default the current folder). A project counts when its
@@ -13,9 +14,23 @@ Docs folder: `<state root>/<repo-folder-name>-<10 hex>/` of `dev_kit_state.py` (
 `~/.claude/dev-kit`; local, outside any repository). It holds `docs.json` with `docs_started` and `docs_done` (ISO
 times, written atomically while the lock file `docs.lock` exists: stale after LOCK_STALE_S, wait up to LOCK_WAIT_S; a
 hook that cannot get it starts nothing) and `docs-items/<key>.md`, one file per docs item written by the weekly docs
-session; its line `- status: owner` marks an item the owner decides. `items` prints the docs folder path, then one line
-`<key> | <status>` per item file. These files used to live in the retro folder (`~/.claude/dev-kit/retro/<folder>/`,
-env DEV_KIT_OLD_RETRO_DIR); the first run copies the two stamps and the item files from there once (the old ones stay).
+session. An item file has the lines `- status: owner | open | fixed | rejected` (`owner`: the owner decides), one or more
+`- seen: <YYYY-MM-DD> | <file and passage>`, and optionally `- waiting: <YYYY-MM-DD> | <what: an owner question in
+PROGRESS.md, an outside event, another plan>`, set by whoever parks the item and removed when it moves.
+
+`items` prints the docs folder path, then one line per item file:
+`<key> | <status>[ | waiting: <date> | <what>][ | old: first seen <date>][ | problem: status must be one of ...]`.
+`old` marks an item not `fixed` or `rejected` whose earliest `seen:` date is over OLD_ITEM_DAYS days ago; a last line
+`Old items (...): <keys>` lists them for the weekly run's `ГОТОВО`. A status outside the four (a free-text one, or none:
+`?`) is a problem. Exit 0.
+
+`items --task FILE`: FILE is the task file of an `M: Docs <date>` Manager; it names each item on its own line by its file,
+`docs-items/<key>.md` (a full path or any path ending so; one line per item). It prints `<key> | <status>` per named item
+(`missing` when its file is gone) and exits 3, naming the ones not `fixed` or `rejected`, while any is; 0 when all are; 2
+when FILE cannot be read or names no item.
+
+The docs stamps and items used to live in the retro folder (`~/.claude/dev-kit/retro/<folder>/`, env
+DEV_KIT_OLD_RETRO_DIR); the first run copies the two stamps and the item files from there once (the old ones stay).
 With DEV_KIT_STATE_DIR set and DEV_KIT_OLD_RETRO_DIR not, there is no old folder (tests never read the real `~/.claude`).
 
 `hook-start`: in a project with a lead, a session titled `Retro:` or `Docs:` (or the old `Ретро:`, `Документація:`)
@@ -38,6 +53,7 @@ import contextlib
 import datetime
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -57,6 +73,11 @@ DOCS_DAYS = 7  # the weekly docs session runs once in this many days
 DOCS_MERGE_WAIT_HOURS = 48  # the docs session waits this long for the retro's branch to be merged
 DOCS_GUARD_HOURS = 24  # no new docs session while the last start is younger (one that ended with no `done` too)
 START_GUARD_HOURS = 6  # a retro session started less than this long ago may still run (the retro's own guard)
+ITEM_STATUSES = ("owner", "open", "fixed", "rejected")  # the only statuses of a docs item
+CLOSED_STATUSES = ("fixed", "rejected")
+OLD_ITEM_DAYS = 7  # an item not closed whose first `seen:` is older than this is marked old
+SEEN_RX = re.compile(r"^- seen:\s*(\d{4}-\d{2}-\d{2})")
+TASK_ITEM_RX = re.compile(r"docs-items[/\\]([\w.-]+)\.md")
 LOCK_NAME = "docs.lock"
 LOCK_STALE_S = 60
 LOCK_WAIT_S = 2
@@ -314,29 +335,105 @@ def done(directory=None, out=None):
     return 0
 
 
+def item_lines(path):
+    try:
+        return path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    except OSError:
+        return []
+
+
+def line_value(lines, name):
+    """The value of the first `- <name>:` line, or None."""
+    for line in lines:
+        if line.startswith(f"- {name}:"):
+            return line[len(name) + 3:].strip()
+    return None
+
+
 def read_status(path):
     """The value of the `- status:` line of an item file, `?` when it has none."""
-    try:
-        text = path.read_text(encoding="utf-8-sig", errors="replace")
-    except OSError:
-        return "?"
-    for line in text.splitlines():
-        if line.startswith("- status:"):
-            return line[len("- status:"):].strip() or "?"
-    return "?"
+    return line_value(item_lines(path), "status") or "?"
 
 
-def items(directory=None, out=None):
-    """Print the docs folder and one `<key> | <status>` line per docs item."""
+def first_seen(lines):
+    """The earliest date of the item's `- seen: <YYYY-MM-DD> | ...` lines, or None."""
+    dates = []
+    for line in lines:
+        match = SEEN_RX.match(line)
+        if match:
+            with contextlib.suppress(ValueError):
+                dates.append(datetime.date.fromisoformat(match.group(1)))
+    return min(dates) if dates else None
+
+
+def item_line(path, today):
+    """`<key> | <status>` with the item's `waiting:` line, its age mark and a bad status (module doc, `items`)."""
+    lines = item_lines(path)
+    status = line_value(lines, "status") or "?"
+    parts = [path.stem, status]
+    waiting = line_value(lines, "waiting")
+    if waiting:
+        parts.append(f"waiting: {waiting}")
+    seen = first_seen(lines)
+    old = status not in CLOSED_STATUSES and seen is not None and (today - seen).days > OLD_ITEM_DAYS
+    if old:
+        parts.append(f"old: first seen {seen.isoformat()}")
+    if status not in ITEM_STATUSES:
+        parts.append(f"problem: status must be one of {', '.join(ITEM_STATUSES)}")
+    return " | ".join(parts), old
+
+
+def item_files(folder):
+    return sorted((folder / "docs-items").glob("*.md")) if (folder / "docs-items").is_dir() else []
+
+
+def items(directory=None, out=None, task=None):
+    """Print the docs folder and one line per docs item; with `task`, the merge check (module doc, `items --task`)."""
     out = out or sys.stdout
     project = project_of(directory)
     if not project:
         return no_project(directory)
     folder = docs_folder(*project)
+    if task:
+        return task_check(folder, task, out)
     print(folder, file=out)
     print("\n## Docs items", file=out)
-    found = sorted((folder / "docs-items").glob("*.md")) if (folder / "docs-items").is_dir() else []
-    print("\n".join(f"{path.stem} | {read_status(path)}" for path in found) or "(none)", file=out)
+    today = datetime.date.today()
+    lines, old = [], []
+    for path in item_files(folder):
+        line, is_old = item_line(path, today)
+        lines.append(line)
+        if is_old:
+            old.append(path.stem)
+    print("\n".join(lines) or "(none)", file=out)
+    if old:
+        print(f"\nOld items (not fixed or rejected, first seen over {OLD_ITEM_DAYS} days ago): {', '.join(old)}",
+              file=out)
+    return 0
+
+
+def task_check(folder, task, out):
+    """Exit 3 while an item the task file names is not `fixed` or `rejected`; 0 when all are; 2 on a bad task file."""
+    try:
+        text = Path(task).read_text(encoding="utf-8-sig", errors="replace")
+    except OSError as exc:
+        print(f"cannot read the task file {task}: {exc}", file=sys.stderr)
+        return 2
+    keys = list(dict.fromkeys(TASK_ITEM_RX.findall(text)))
+    if not keys:
+        print(f"the task file {task} names no docs item (a line with `docs-items/<key>.md`)", file=sys.stderr)
+        return 2
+    unclosed = []
+    for key in keys:
+        path = folder / "docs-items" / f"{key}.md"
+        status = read_status(path) if path.is_file() else "missing"
+        print(f"{key} | {status}", file=out)
+        if status not in CLOSED_STATUSES:
+            unclosed.append(key)
+    if unclosed:
+        print(f"not closed (set `status:` to fixed or rejected before the merge): {', '.join(unclosed)}", file=out)
+        return 3
+    print("all items closed", file=out)
     return 0
 
 
@@ -349,12 +446,15 @@ def main(argv=None):
     for name in ("done", "items"):
         command = sub.add_parser(name)
         command.add_argument("--project", help="any folder of the project (default: the current folder)")
+        if name == "items":
+            command.add_argument("--task", metavar="FILE", help="merge check: exit 3 while an item this task file "
+                                                                "names is not fixed or rejected")
     sub.add_parser("hook-start")
     args = parser.parse_args(argv)
     if args.command == "hook-start":
         return hook_main()
     if args.command == "items":
-        return items(args.project)
+        return items(args.project, task=args.task)
     return done(args.project)
 
 

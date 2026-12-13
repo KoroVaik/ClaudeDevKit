@@ -48,7 +48,7 @@ a
 """
 
 BASE = {
-    "docs/product.md": "# Product\n\n## Epics\n\n- [E](epics/e.md)\n",
+    "docs/product.md": "# Product\n\nПоточна ціль:\n\n## Epics\n\n- [E](epics/e.md)\n",
     "docs/epics/e.md": "# E\n\nPart of the [product](../product.md).\n\n## Features\n\n- [F](../features/f.md)\n",
     "docs/features/f.md": FEATURE,
     "docs/tech/map.md": "# Map\n\n- `src/` the code ([T](t.md)).\n",
@@ -728,6 +728,149 @@ class OpenSectionTests(DocsTestCase):
         self.assertEqual([], self.flagged())
 
 
+class ContentKindTests(DocsTestCase):
+    """The content kinds of the documentation standard (dev-kit skill `documentation`); each finding is a warning,
+    so a project that does not follow a kind yet still commits (plans/discuss-retro-docs.md, point 7 (d))."""
+
+    def flagged(self, rule):
+        code, lines = self.check()
+        self.assertEqual(0, code)
+        return [line for line in lines if f"warning [{rule}]" in line]
+
+    def test_open_questions_need_a_date_and_a_feature_link(self):
+        # Rule: an open question has the date it was added and links its feature.
+        self.write("PROGRESS.md", "# Progress\n\n## Open questions\n\n"
+                                  "- 2026-12-01 · Lead: ok? ([F](docs/features/f.md))\n"
+                                  "- Lead: no date? ([F](docs/features/f.md))\n"
+                                  "- 2026-12-02 · Lead: no link?\n\n### From the retro\n\n- 2026-12-03 · x\n\n"
+                                  "Declined, do not ask again:\n\n- not a question\n")
+        found = self.flagged("open-question")
+        self.assertEqual(["PROGRESS.md:6: warning [open-question] open question without the date it was added",
+                          "PROGRESS.md:7: warning [open-question] open question does not link its feature (docs/features/...)",
+                          "PROGRESS.md:11: warning [open-question] open question does not link its feature (docs/features/...)"],
+                         found)
+
+    def test_top_priorities_link_their_backlog_item(self):
+        # Rule: PROGRESS.md top priorities link to their backlog items.
+        self.write("BACKLOG.md", "# Backlog\n")
+        self.write("PROGRESS.md", "# Progress\n\n## Top priorities\n\n1. Linked\n   ([backlog](BACKLOG.md#backlog)).\n"
+                                  "2. Not linked ([F](docs/features/f.md)).\n")
+        self.assertEqual(["PROGRESS.md:7: warning [top-priority] top priority does not link its item in BACKLOG.md"],
+                         self.flagged("top-priority"))
+
+    def test_backlog_items_are_unticked_checkboxes(self):
+        # Rule: BACKLOG.md items are `- [ ] <task>`; a finished item is removed, not left ticked.
+        self.write("BACKLOG.md", "# Backlog\n\nIntro text.\n\n- [ ] Good task.\n  wrapped\n- [x] Done task.\n- Plain item.\n")
+        found = self.flagged("backlog-format")
+        self.assertEqual(2, len(found), found)
+        self.assertTrue(found[0].startswith("BACKLOG.md:7:") and "ticked" in found[0], found)
+        self.assertTrue(found[1].startswith("BACKLOG.md:8:") and "'- [ ] <task>'" in found[1], found)
+
+    def test_defect_line_has_where_and_a_feature_or_tech_link(self):
+        # Rule: `- [ ] Defect: <what>; <where>` linking the feature or tech file of that code.
+        self.write("BACKLOG.md", "# Backlog\n\n- [ ] Defect: crash; `src/app.py` ([T](docs/tech/t.md))\n"
+                                 "- [ ] Defect: crash with no where ([F](docs/features/f.md))\n"
+                                 "- [ ] Defect: crash; `src/app.py`\n- [ ] A task with no link.\n")
+        found = self.flagged("defect-format")
+        self.assertEqual(["BACKLOG.md:4: warning [defect-format] defect is not 'Defect: <what goes wrong>; <where in code or screen>'",
+                          "BACKLOG.md:5: warning [defect-format] defect does not link the feature or tech file of its code"],
+                         found)
+
+    def test_current_goal_stands_right_under_the_product_title(self):
+        # Rule: docs/product.md has `Поточна ціль: <goal>` right under its title; the line may be empty.
+        self.write("docs/product.md", "# Product\n\nIntro.\n\nПоточна ціль: x\n\n## Epics\n\n- [E](epics/e.md)\n")
+        self.assertEqual(1, len(self.flagged("current-goal")))
+        self.write("docs/product.md", "# Product\nПоточна ціль: x\n\n## Epics\n\n- [E](epics/e.md)\n")
+        self.assertEqual([], self.flagged("current-goal"))
+
+    def test_idea_entries_are_two_to_four_lines(self):
+        # Rule: an idea is 2-4 lines (what, why, the cheapest test), a `##` section or a listed item.
+        self.write("IDEAS.md", "# Ideas\n\nPreamble\nof any length\nis\nnot\nan entry.\n\n"
+                               "## Good\n\nWhat: a\nWhy: b\nCheapest test: c\nVerdict: d\n\n"
+                               "## Long\n\nWhat: a\nWhy: b\nCheapest test: c\nMore.\nMore.\n\n"
+                               "## Listed\n- one item\n  wrapped once\n- one long\n  b\n  c\n  d\n  e\n")
+        found = self.flagged("idea-size")
+        self.assertEqual(["IDEAS.md:16: warning [idea-size] idea entry has 5 lines; an idea is 2-4 lines: what, why, "
+                          "the cheapest test",
+                          "IDEAS.md:27: warning [idea-size] idea entry has 5 lines; an idea is 2-4 lines: what, why, "
+                          "the cheapest test"], found)
+
+    def test_mockups_are_linked_and_named_after_their_feature(self):
+        # Rule: a mockup is named `<feature>-<screen>` and linked from its feature; one nothing links to is flagged.
+        self.write("docs/features/f.md", FEATURE + "\nMockups: [a](../mockups/f-main.html), [b](../mockups/lunch.html)\n")
+        for name in ("f-main.html", "lunch.html", "orphan.png", "index.html", "style.css"):
+            self.write(f"docs/mockups/{name}", "x")
+        self.assertEqual(["docs/mockups/orphan.png:1: warning [mockup-link] no feature links this mockup: link it from "
+                          "its feature or delete it"], self.flagged("mockup-link"))
+        self.assertEqual(["docs/mockups/lunch.html:1: warning [mockup-name] mockup is not named after the feature that "
+                          "links it: f-<screen>"], self.flagged("mockup-name"))
+
+    def test_evidence_copies_are_linked_and_no_temp_folder_is_cited(self):
+        # Rule: an `ideas-evidence/<topic>/` copy is linked by its entry; an entry never cites a temp or scratch
+        # folder, which is deleted (owner, 2026-12-11: a Zhratva entry linked a screenshot in a deleted job folder).
+        self.write("ideas-evidence/topic/shot.png", "x")
+        self.write("ideas-evidence/topic/orphan.log", "x")
+        self.write("IDEAS.md", "# Ideas\n\n## A\n\nWhat: see [shot](ideas-evidence/topic/shot.png)\n"
+                               "Why: C:\\Users\\me\\AppData\\Local\\Temp\\run\\out.log and /tmp/x.png\n")
+        self.assertEqual(
+            ["IDEAS.md:6: warning [evidence] links a temp or scratch folder, which gets deleted: copy the file into "
+             "ideas-evidence/<topic>/ and link the copy",
+             "ideas-evidence/topic/orphan.log:1: warning [evidence] evidence copy nothing links to: delete it with its "
+             "entry, or link it"],
+            self.flagged("evidence"))
+
+    def test_finding_has_an_evidence_date(self):
+        # Rule: a finding states its evidence with a date.
+        self.write("docs/findings/dated.md", "# Dated\n\nMeasured 2026-12-01: 3 ms.\n")
+        self.write("docs/findings/undated.md", "# Undated\n\nIt is fast.\n")
+        self.assertEqual(["docs/findings/undated.md:1: warning [finding] finding has no evidence date (YYYY-MM-DD)"],
+                         self.flagged("finding"))
+
+    def test_approved_design_fields_and_rule_headings(self):
+        # Rule: "## Approved design" holds Mockup, User situation and State; a `###` rule has a name, no number or date.
+        rules = "### 1. First rule\n\nx\n\n### Rule 2026-12-01\n\nx\n\n### Pick a dish in 2 taps\n\nx"
+        text = feature(sections=("Purpose", "Rules", "Acceptance criteria", "Approved design", "Built in"))
+        text = text.replace("## Rules\n\ntext", "## Rules\n\n" + rules)
+        text = text.replace("## Approved design\n\ntext", "## Approved design\n\nMockup: [m](../mockups/f.html)\nState: built")
+        self.write("docs/features/f.md", text)
+        self.write("docs/mockups/f.html", "x")
+        design = self.flagged("approved-design")
+        self.assertEqual(1, len(design), design)
+        self.assertIn('no "User situation:" line', design[0])
+        headings = self.flagged("rule-heading")
+        self.assertEqual(2, len(headings), headings)
+
+    def test_epic_has_the_product_line_and_a_features_list(self):
+        # Rule: an epic has a `Part of the [product]` line and a "Features" list.
+        self.write("docs/epics/e.md", "# E\n\n- [F](../features/f.md)\n")
+        found = self.flagged("epic-format")
+        self.assertEqual(2, len(found), found)
+
+    def test_glossary_names_every_feature_and_epic(self):
+        # Rule: a feature or epic name enters the glossary when its file is written.
+        self.write("docs/glossary.md", "# Glossary\n\n| Name | Meaning |\n|---|---|\n| feature f | the feature |\n")
+        self.assertEqual(["docs/epics/e.md:1: warning [glossary] name \"E\" is not in docs/glossary.md"],
+                         self.flagged("glossary"))
+
+    def test_no_dated_log_closed_section_or_decisions_heading_in_docs(self):
+        # Rule: docs show the current state only (no dated log, no closed or archived state) and have no
+        # Decisions section; a wrapped sentence that starts with a date and a screen's "Archive" are fine.
+        self.write("docs/tech/t.md", "# T\n\n## Decisions\n\nx\n\n## Closed\n\n- 2026-12-01: pass one\n\n"
+                                     "### Archive\n\nWhy: owner,\n2026-12-01: words.\n")
+        self.write("docs/findings/x.md", "# X\n\n- 2026-12-01: measured\n")
+        self.assertEqual(["docs/tech/t.md:3: warning [decisions-heading] a Decisions section: put each reason as a "
+                          "Why: line next to its rule"], self.flagged("decisions-heading"))
+        found = self.flagged("dated-log")
+        self.assertEqual(["docs/tech/t.md:7:", "docs/tech/t.md:9:"], [line.split(" ")[0] for line in found])
+
+    def test_plan_file_in_docs(self):
+        # Rule: a plan lives in plans/<name>.md, never in docs/.
+        for rel in ("docs/plan.md", "docs/plan-unity-kit.md", "docs/x/move-plan.md", "docs/planet.md"):
+            self.write(rel, "# P\n")
+        found = [line.split(":")[0] for line in self.flagged("plan-in-docs")]
+        self.assertEqual({"docs/plan.md", "docs/plan-unity-kit.md", "docs/x/move-plan.md"}, set(found))
+
+
 @unittest.skipUnless(HAS_GIT, "git is not installed")
 class PreCommitTests(DocsTestCase):
     def test_without_staged_code_and_with_full_coverage_there_is_only_the_summary(self):
@@ -855,20 +998,17 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual((200, 60), (settings.size_limit, settings.map_limit))
         self.assertIn("node_modules", settings.skip_dirs)
         self.assertEqual("skills-lock.json", settings.skills_lock)
-        self.assertIn(".py", settings.known_file_ext())
 
     def test_every_setting(self):
         settings, errors = self.parse(
             ("scan", "backend: .cs"), ("scan", "web/src: .TS, .tsx"), ("code-root", "backend 3"), ("code-root", "web/src/ 2"),
-            ("skip-dirs", "data, logs"), ("skip-dirs", ".run"), ("area-alias", "src/ -> web/src/"),
-            ("file-ext", ".cs .ts"), ("file-ext", ".md"), ("skills-lock", "none"), ("size-limit", "100"), ("map-limit", "20"),
+            ("skip-dirs", "data, logs"), ("skip-dirs", ".run"), ("skills-lock", "none"), ("size-limit", "100"),
+            ("map-limit", "20"),
         )
         self.assertEqual([], errors)
         self.assertEqual([("backend", [".cs"]), ("web/src", [".ts", ".tsx"])], settings.scan)
         self.assertEqual([("backend", 3), ("web/src", 2)], settings.code_roots)
         self.assertTrue({"data", "logs", ".run", ".git"} <= settings.skip_dirs)
-        self.assertEqual([("src/", "web/src/")], settings.area_aliases)
-        self.assertEqual([".cs", ".ts", ".md"], settings.file_ext)
         self.assertEqual(("none", 100, 20), (settings.skills_lock, settings.size_limit, settings.map_limit))
 
     def test_bad_values_are_reported(self):
@@ -879,8 +1019,6 @@ class SettingsTests(unittest.TestCase):
             ("code-root", "backend"): "setting 'code-root': expected",
             ("code-root", "backend 0"): "depth of 1 or more",
             ("skip-dirs", "a/b"): "must be a folder name",
-            ("area-alias", "src/"): "expected '<prefix> -> <replacement>'",
-            ("file-ext", "cs"): "is not an extension",
             ("skills-lock", "a b"): "project-relative file path or 'none'",
             ("size-limit", "many"): "whole number",
             ("map-limit", "0"): "whole number",
@@ -889,6 +1027,17 @@ class SettingsTests(unittest.TestCase):
         for row, message in cases.items():
             errors = self.parse(row)[1]
             self.assertTrue(any(message in e for e in errors), f"{row}: {errors}")
+
+    # protects: Edge
+    def test_removed_settings_are_accepted_with_any_value(self):
+        # Edge: older profiles in other projects still carry area-alias and file-ext; a removed setting must not
+        # make their run fail, even with a value the old parser refused.
+        rows = [("area-alias", "src/"), ("area-alias", "a -> b"), ("file-ext", "cs"), ("file-ext", ".md")]
+        self.assertEqual([], self.parse(*rows)[1])
+        help_text = check_docs.build_parser().format_help()
+        self.assertNotIn("--by-file", help_text)
+        self.assertNotIn("area-alias", check_docs.__doc__)
+        self.assertNotIn("file-ext", check_docs.__doc__)
 
     def test_single_settings_cannot_be_set_twice(self):
         errors = self.parse(("size-limit", "1"), ("size-limit", "2"))[1]
