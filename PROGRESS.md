@@ -38,4 +38,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-13 · Lead: Зробити так, щоб написи в англійських відповідях (поради, кнопки) були однакові щоразу? (зараз їх щоразу придумують заново) Рекомендую: так - правка мала, у твоїх загальних правилах. (rules-checker 2026-12-13: global CLAUDE.md «Reply language» names English forms that agent-kit.json overrides with Ukrainian ones)
