@@ -32,4 +32,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-13 · Lead: Запустити нову сесію «M: Залишки розділення правил»? (окремі частини набору менше залежатимуть одна від одної) Рекомендую: так - це остання задача у списку, яка не чекає на тебе. (BACKLOG «Rules organisation leftovers», plans/rules-org-talk.md)
+none
