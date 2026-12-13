@@ -8,5 +8,6 @@
   "0.2.2": {"kind": "routine", "date": "2026-12-13", "reason": "a dictated message may lose its \"?\": judge question or statement by meaning; a user's claim is checked and never recorded as a decision"},
   "0.2.3": {"kind": "routine", "date": "2026-12-13", "reason": "a script language (python -c, node -e) writing a desktop .cmd is refused like a shell write"},
   "0.2.4": {"kind": "routine", "date": "2026-12-13", "reason": "long-command refusal no longer asks for a limit inside the command; a quoted \"timeout\" passes in PowerShell"},
-  "0.2.5": {"kind": "routine", "date": "2026-12-13", "reason": "a plugin bin command inside bash -c from PowerShell is refused: PowerShell may run WSL bash, which fails silently"}
+  "0.2.5": {"kind": "routine", "date": "2026-12-13", "reason": "a plugin bin command inside bash -c from PowerShell is refused: PowerShell may run WSL bash, which fails silently"},
+  "0.2.6": {"kind": "routine", "date": "2026-12-13", "reason": "a dictated message that reads like a question without \"?\" gets a reminder to decide question or statement"}
 }

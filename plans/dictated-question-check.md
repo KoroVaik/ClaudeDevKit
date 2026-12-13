@@ -8,4 +8,8 @@ Success criterion: a hook (or extension of an existing one) gives the session a 
 
 ## Spend
 
-(Manager keeps the task's spend line here.)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+## Done
+
+Hook `plugins/agent-kit/hooks/dictated-question.py` (UserPromptSubmit): no «?», 3+ words, a question word at a sentence start or «чи» anywhere -> reminder to judge question or statement, reading check when unsure. Tests: `tools/tests/test_dictated_question.py`. agent-kit 0.2.6. Full suite and lint pass (one earlier flaky failure, clean on rerun).
