@@ -1608,7 +1608,7 @@ class MailSendOwnerAskTests(unittest.TestCase):
     def test_owner_ask_letter_is_refused_with_exit_3(self):  # Rule: plugins/dev-kit/messages.md, «On the owner's ask»
         import argparse
         args = argparse.Namespace(text="ДО ВІДОМА - На прохання власника: «консоль видно»", text_file=None,
-                                  to="L: Job", wait=None, why=None)
+                                  to="L: Job", wait=None, why=None, at_once=False)
         setattr(args, "self", "me")
         out = io.StringIO()
         with mock.patch.object(sessions, "find_transcript", return_value=None), \
@@ -1617,6 +1617,28 @@ class MailSendOwnerAskTests(unittest.TestCase):
             code = sessions.mail_send(args, Path(tempfile.gettempdir()), 0)
         self.assertEqual(code, 3)
         self.assertIn("ДОРУЧЕННЯ", out.getvalue())
+
+    def test_at_once_stores_a_doruchennia_with_wait_0(self):
+        # Rule: plugins/dev-kit/messages.md, «How it is sent»: a scheduled task session reaches a lead only through
+        # the mailbox, so its ДОРУЧЕННЯ is stored with --at-once and comes at once.
+        import argparse
+        text = "ДОРУЧЕННЯ - На прохання власника: «перевір прод»"
+        args = argparse.Namespace(text=text, text_file=None, to="L: Job", wait=None, why=None, at_once=True)
+        setattr(args, "self", "me")
+        agents = [{"pid": 1, "sessionId": "lead-1", "name": "L: Job"}]
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(sessions, "find_transcript", return_value=None), \
+                mock.patch.object(sessions, "agents_list", return_value=agents), \
+                mock.patch.object(sessions.mailbox, "registry", return_value=[]), \
+                redirect_stdout(io.StringIO()) as out:
+            code = sessions.mail_send(args, Path(tmp), time.time())
+            letters = sessions.mailbox.folders(Path(tmp)).get("lead-1", [])
+        self.assertEqual(0, code, out.getvalue())
+        self.assertEqual(["ДОРУЧЕННЯ"], [letter["kind"] for letter in letters])
+        self.assertEqual(0, letters[0]["wait_min"])
+        args.wait = 5
+        with mock.patch.object(sessions, "find_transcript", return_value=None), redirect_stderr(io.StringIO()):
+            self.assertEqual(2, sessions.mail_send(args, Path(tempfile.gettempdir()), 0))
 
 
 if __name__ == "__main__":

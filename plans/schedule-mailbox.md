@@ -7,3 +7,4 @@ Success criterion: a scheduled session's ДОРУЧЕННЯ reaches the Lead by 
 ## Spend
 
 (Manager keeps the spend line here.)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD

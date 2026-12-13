@@ -53,10 +53,10 @@ is the project's (`dev_kit_state.project_state_dir`, the same for every worktree
 its Lead lands in the folder the watcher reads for that Lead's project.
 
 - Storage: `<state dir>/mail/<receiver session id>/<letter id>.json`, letter id `<UTC yyyymmddHHMMSS>-<4 hex>`;
-  fields `id, sent, from, from_id, to, to_id, kind, text, wait_min (null = until the talk ends), why`. One file per
+  fields `id, sent, from, from_id, to, to_id, kind, text, wait_min (null = until the talk ends, 0 = at once), why`. One file per
   letter, keyed by session id, not name (names repeat across projects and during moves). A read or delivered letter
   moves to `mail/<id>/done/`; done letters older than 14 days are deleted by any `mail` call.
-- `mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason>] [--self <id>]`.
+- `mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--self <id>]`.
   Sender: `--self` or env CLAUDE_CODE_SESSION_ID, name from `agents_list`. The kind check is shared with the hook
   `message-form.py` (`message_kinds.py`). Mailbox kinds: ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ (no wait), ПИТАННЯ and ЗАСТРЯГ
   (`--wait` and `--why` required). Exit 0 with the echo `mail sent | to=<name> | id=<letter id> | kind=<KIND> |
@@ -64,7 +64,8 @@ its Lead lands in the folder the watcher reads for that Lead's project.
   «send this with SendMessage: <why>» for a direct kind (ВЛАСНИК ВІДПОВІВ, ДОРУЧЕННЯ, ЗАКРИТО, ВІДПОВІДЬ, ВКАЗІВКА), a
   letter whose text starts `<KIND> терміново - `, a letter that passes the owner's ask (`owner_ask`: the text after
   the kind opens with «На прохання власника:» or says «власник просить передати»; it is a ДОРУЧЕННЯ), or a receiver the
-  watcher cannot wake. Wakeable
+  watcher cannot wake. `--at-once` (a sender whose SendMessage cannot reach the receiver: a scheduled task session)
+  lifts all but the last of these refusals and stores the letter with `wait_min` 0. Wakeable
   (`wakeable(name, state_dir)`): a lead title (`session_titles.LEAD_PREFIXES`) or an active non-owner record of the
   registry.
 - `mail read [--self <id>]`: the caller's letters whole, oldest first, in the delivery format; moves them to done;

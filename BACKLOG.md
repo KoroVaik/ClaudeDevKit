@@ -52,7 +52,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Defect: the retro scan reads a sent mail as empty (`retro.py:2489`), counts `update_plan` advance calls as repeats (`retro.py:1459`) and flags questions with a question word inside as yes/no (`talk.py:154`); all under `plugins/rules-kit/scripts/`.
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: a scheduled session is sent to the mailbox, which refuses its `ДОРУЧЕННЯ`; `plugins/dev-kit/messages.md:38`, `plugins/dev-kit/scripts/sessions.py:2204`.
+- [x] Defect: a scheduled session is sent to the mailbox, which refuses its `ДОРУЧЕННЯ`; `plugins/dev-kit/messages.md:38`, `plugins/dev-kit/scripts/sessions.py:2204`.
   [Session mailbox](docs/features/session-mailbox.md)
 - [ ] Defect: the idle-move ask reaches a session after its cache expired (L: Prishch be4b4984 L374-L381), cause unknown; `plugins/pc-kit/scripts/watch-servers.ps1`.
   [Catch wasted work](docs/features/catch-wasted-work.md)

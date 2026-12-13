@@ -584,5 +584,6 @@
   "0.1.245": {"kind": "routine", "date": "2026-12-13", "reason": "a Lead turn that finishes or fails the owner's own request opens with «**Готово:**» or «**Не вийшло:**» above the blocks; the form hook accepts it"},
   "0.1.246": {"kind": "routine", "date": "2026-12-13", "reason": "the Lead queues the retro's question: lines; the weekly docs run hands rule text to the retro, marks old and waiting items, more docs checks"},
   "0.1.247": {"kind": "routine", "date": "2026-12-13", "reason": "a hook shows the Lead its waiting mailbox letters at each owner message; a number in a recommendation is checked at its source"},
-  "0.1.248": {"kind": "routine", "date": "2026-12-13", "reason": "a «Discuss:» session builds small agreed work itself through helpers after the plan's «так»; the Lead merges its branch"}
+  "0.1.248": {"kind": "routine", "date": "2026-12-13", "reason": "a «Discuss:» session builds small agreed work itself through helpers after the plan's «так»; the Lead merges its branch"},
+  "0.1.249": {"kind": "routine", "date": "2026-12-13", "reason": "mail send --at-once: a scheduled session's ДОРУЧЕННЯ reaches the Lead"}
 }

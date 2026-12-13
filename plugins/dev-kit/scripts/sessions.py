@@ -24,7 +24,7 @@ full their context is.
     dev-kit-sessions fill --self [<id>] [--limit 0.33] [--window N] [--over-only]
     dev-kit-sessions release --from <V|older> --to <V> [--started <ISO time>] [--file <releases.json>]  (prints a `clean` line too)
     dev-kit-sessions quiet --id <session id> [--minutes 5]
-    dev-kit-sessions mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason>] [--self <id>]
+    dev-kit-sessions mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--self <id>]
     dev-kit-sessions mail read [--self <id>] | due | ids | done --ids <id,id> | talk --id <session id>
     dev-kit-sessions schedule due [--now <ISO time>] [--state <json file>] | word --file <transcript> --word <text> --after <ISO time>
 
@@ -268,8 +268,10 @@ session id>/` of the project state folder, and every `mail` call first deletes d
 checks the form as the SendMessage hook does (message_kinds.py; exit 2 also for a `--wait`/`--why` missing on ПИТАННЯ or
 ЗАСТРЯГ or given on another kind, a wait under 1 minute, a receiver with no live entry in the session list, a list or
 registry that cannot be read), then exits 3 with «send this with SendMessage: <why>» for a direct kind, a
-`<KIND> терміново - ` letter or a receiver the watcher cannot wake (not a lead title, not an active non-owner registry
-record); else it stores the letter and prints `mail sent | to=<name> | id=<letter id> | kind=<KIND> | wait=<min or ->`
+`<KIND> терміново - ` letter, a letter passing the owner's ask or a receiver the watcher cannot wake (not a lead title,
+not an active non-owner registry record); with `--at-once` (a sender whose SendMessage cannot reach the receiver, such as
+a scheduled task session; no `--wait`/`--why` with it) only the last of these is refused and the letter is stored with
+wait 0, so it comes at once; else it stores the letter and prints `mail sent | to=<name> | id=<letter id> | kind=<KIND> | wait=<min or ->`
 and the text. The sender is `--self`, else env CLAUDE_CODE_SESSION_ID, named from the session list. `read` prints the
 caller's letters whole and moves them to done (`no letters` when none). `due` first moves the letters of a receiver id
 that is no longer live to the one live lead or registry session of the same name, then prints one JSON line
@@ -2312,13 +2314,19 @@ def mail_send(args, state_dir, at):
     if why:
         return bad(why)
     kind = message_kinds.kind_of(text, words)
-    if kind not in message_kinds.MAILBOX_KINDS + message_kinds.WAIT_KINDS:
-        return bad(f"{kind} carries the owner's words or an order and goes direct", 3)
-    if message_kinds.owner_ask(text, words):
-        return bad(message_kinds.OWNER_ASK_HINT, 3)
-    if message_kinds.urgent(text, kind):
-        return bad("a letter marked «терміново» cannot wait and goes direct", 3)
-    waits = kind in message_kinds.WAIT_KINDS
+    direct = kind not in message_kinds.MAILBOX_KINDS + message_kinds.WAIT_KINDS
+    owner = message_kinds.owner_ask(text, words)
+    urgent = message_kinds.urgent(text, kind)
+    if args.at_once and (args.wait is not None or args.why):
+        return bad("--at-once takes no --wait or --why: the letter comes at once")
+    if not args.at_once:
+        if direct:
+            return bad(f"{kind} carries the owner's words or an order and goes direct", 3)
+        if owner:
+            return bad(message_kinds.OWNER_ASK_HINT, 3)
+        if urgent:
+            return bad("a letter marked «терміново» cannot wait and goes direct", 3)
+    waits = kind in message_kinds.WAIT_KINDS and not args.at_once
     if waits and (args.wait is None or not (args.why or "").strip()):
         return bad(f"{kind} needs --wait <minutes> and --why <reason> (or «{kind} терміново - » and SendMessage)")
     if not waits and (args.wait is not None or args.why):
@@ -2344,9 +2352,11 @@ def mail_send(args, state_dir, at):
     sender = next((str(agent.get("name") or "") for agent in agents if me and str(agent.get("sessionId")) == me), "")
     sender = sender or next((str(r.get("name") or "") for r in records if me and r.get("id") == me), "") or "?"
     letter = mailbox.new_letter(at, sender, me or None, args.to, str(target["sessionId"]), kind, text.strip(),
-                                args.wait if waits else None, args.why.strip() if waits else None)
+                                0 if args.at_once else args.wait if waits else None,
+                                "sent at once by a session whose SendMessage cannot reach the receiver" if args.at_once
+                                else args.why.strip() if waits else None)
     mailbox.store(state_dir, letter)
-    print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={args.wait if waits else '-'}")
+    print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={0 if args.at_once else args.wait if waits else '-'}")
     for line in letter["text"].splitlines():
         print(line)
     return 0
@@ -2639,6 +2649,9 @@ def main(argv=None):
     source.add_argument("--text-file", help="a file with the letter text")
     mail_send_parser.add_argument("--wait", type=int, help="minutes the letter can wait (ПИТАННЯ, ЗАСТРЯГ)")
     mail_send_parser.add_argument("--why", help="why it can wait that long (ПИТАННЯ, ЗАСТРЯГ)")
+    mail_send_parser.add_argument("--at-once", action="store_true",
+                                  help="a sender whose SendMessage cannot reach the receiver (a scheduled task session): "
+                                       "any kind, owner's asks and «терміново» included, stored to come at once")
     mail_send_parser.add_argument("--self", default="", help="the sender's session id (default: env CLAUDE_CODE_SESSION_ID)")
     mail_sub.add_parser("read").add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
     mail_sub.add_parser("due")
