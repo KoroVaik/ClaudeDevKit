@@ -316,7 +316,7 @@ DETACHED_PROCESS, which makes the console children, git, open windows); when the
 Kinds, per transcript and per scan window (each subagent run, its own file, counts alone, never summed with another run
 of its type; thresholds below):
 - `repeated call`: the same tool with the same input, REPEAT_MIN or more times (`run_in_background` calls left out:
-  a watcher a lead on dev-kit before 0.1.78 re-arms after each exit is by design);
+  a watcher a lead on dev-kit before 0.1.78 re-arms after each exit is by design; plan updates, PLAN_TOOL, too);
 - `failed calls`: ERRORS_MIN or more tool results marked as an error;
 - `many calls`: MANY_CALLS or more tool calls;
 - `slow call`: a tool result that came SLOW_CALL_MIN or more minutes after its call (tools that wait on the owner
@@ -427,7 +427,8 @@ message (`parts.prompt_kind` "owner"; the first one of an `M:`, `Discuss:` or `I
 session's last text since his previous message (`reply before`, cut to REPLY_CHARS), and each SendMessage call to a
 named session (`to` no bare hex subagent id and no `uds:` pipe; a `message` that is no text is left out) with whether
 it failed (an error result or `"success": false`), and each letter sent by a Bash or PowerShell `mail send` call (its
-result starts with the echo line MAIL_ECHO; the item's line, receiver, text and stated wait come from that result; a
+result starts with the echo line MAIL_ECHO; the item's line, receiver and stated wait come from that result, its text
+from the call's command (`command_letter`), else from the result when the `mail send` part ends the command; a
 send with no echo line failed and is no letter). Each item has the ref `<session title> (<id8>) L<line>` (`|` in a
 title made `/`; no title: `(<id8>) L<line>`). It writes `<retro folder>/messages/<project folder>-<YYYYMMDD-HHMMSS>/`
 (folders older than SEEN_DAYS deleted): `owner-<n>.md` (OWNER_BATCH items each, or `--batch`), the sessions in the time
@@ -564,6 +565,7 @@ import json
 import os
 import re
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
@@ -711,9 +713,11 @@ SCRIPT_MIN_CHARS = 30  # shorter Bash commands (git status, ls) are not worth a 
 DETAIL_CHARS = 160
 CLAUDE_APP_KIND = "claude app"  # a finding about the Claude app itself, not about the session: routed to DEVKIT_NAME
 DEVKIT_NAME = "claudedevkit"  # the retro project (lower-case repository folder name) that gets every `claude app` line
+PLAN_TOOL = "update_plan"  # the end of the plan tool's name (`mcp__ccd_turn__update_plan`): a plan update is progress
 MAIL_SHELLS = {"Bash", "PowerShell"}  # the tools a `dev-kit-sessions mail send` letter is sent with
 MAIL_COMMAND = "mail send"  # in the call's command
 MAIL_ECHO = "mail sent | "  # the first line of a sent letter's result: `mail sent | to=<name> | id= | kind= | wait=`
+HEREDOC = re.compile(r"^([^\n]*?)<<-?[ \t]*(['\"]?)(\w+)\2([^\n]*)\n(.*?)\n[ \t]*\3[ \t]*$", re.MULTILINE | re.DOTALL)
 APP_SEND_TOOLS = {"SendMessage"}  # a failure is a JSON result with "success": false, not marked as an error
 APP_START_TOOLS = {"Agent", "mcp__ccd_session__start_session", "mcp__ccd_session__hand_off_to_session",
                    "mcp__ccd_session__spawn_task", "mcp__ccd_session__move_to_cloud"}  # a refusal is an error result
@@ -1329,8 +1333,9 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
                 key = name + " " + json.dumps(tool_input, sort_keys=True, ensure_ascii=False)
                 own = name == "Bash" and isinstance(tool_input, dict) and any(
                     own_command in str(tool_input.get("command")) for own_command in OWN_COMMAND)
-                if not (isinstance(tool_input, dict) and tool_input.get("run_in_background")) and not own:
-                    repeats[key] += 1  # an older lead's re-armed background watcher and the plugin's own checks are by design
+                if not (isinstance(tool_input, dict) and tool_input.get("run_in_background")) and not own \
+                        and not name.endswith(PLAN_TOOL):
+                    repeats[key] += 1  # an older lead's re-armed background watcher, the plugin's own checks and plan updates are by design
                     first_line_of.setdefault(key, number)
                 first_input.setdefault(key, (name, tool_input))
                 calls[block.get("id")] = (name, stamp)
@@ -2665,9 +2670,61 @@ def mail_call(block):
     return isinstance(command, str) and MAIL_COMMAND in command
 
 
-def mail_letter(block):
+def command_letter(command):
+    """`(text, last)` of a shell command holding `mail send`: the letter text its arguments give (`--text <text>`, a
+    heredoc fed to `--text -`, or a heredoc written to the `--text-file` file; None when the command does not show it)
+    and whether the `mail send` part is the command's last (no other command after it or piped from it)."""
+    heredocs = []
+
+    def cut(match):
+        heredocs.append((match.group(1) + match.group(4), match.group(5)))
+        return match.group(1) + match.group(4)
+
+    flat = HEREDOC.sub(cut, command)
+    try:
+        lexer = shlex.shlex(flat, posix=True, punctuation_chars=";&|\n")
+        lexer.whitespace = " \t\r"
+        lexer.whitespace_split = True
+        tokens = list(lexer)
+    except ValueError:  # an unclosed quote (a PowerShell here-string): the output is all there is
+        return None, True
+    segments = [[]]
+    for token in tokens:
+        if token and set(token) <= set(";&|\n"):
+            segments.append([])
+        else:
+            segments[-1].append(token)
+    segments = [segment for segment in segments if segment]
+    index = next((i for i, segment in enumerate(segments)
+                  if any(segment[k:k + 2] == ["mail", "send"] for k in range(len(segment)))), None)
+    if index is None:
+        return None, True
+    segment, last = segments[index], index == len(segments) - 1
+    for k, token in enumerate(segment):
+        option, _, value = token.partition("=")
+        if option not in ("--text", "--text-file"):
+            continue
+        if not value and k + 1 < len(segment):
+            value = segment[k + 1]
+        shell = "$(" in value or "`" in value or value.lstrip().startswith("$")
+        if option == "--text" and value != "-" and not shell:
+            return value.strip(), last
+        if option == "--text" and shell and "<<" not in value:
+            return None, last  # a variable or command substitution: the text is not in the command
+        if option == "--text" or not value:
+            target = re.compile(MAIL_COMMAND)
+        else:
+            target = re.compile(r">\s*['\"]?" + re.escape(value) + r"['\"]?(\s|$)")
+        body = next((text for head, text in heredocs if target.search(head)), None)
+        return (body.strip() if body is not None else None), last
+    return None, last
+
+
+def mail_letter(block, command=None):
     """`{"to", "text", "wait"}` of a tool result whose text starts with the echo line of a sent letter (`wait` the
-    stated minutes or '-'); None for any other block, a failed send (no echo line) included."""
+    stated minutes or '-'); None for any other block, a failed send (no echo line) included. The text is what the
+    call's `command` gives (`command_letter`), else the echoed lines after the echo line when the `mail send` part is
+    the command's last (a cut or chained output holds no or other text: then '')."""
     if not isinstance(block, dict) or block.get("type") != "tool_result" or block.get("is_error"):
         return None
     head, _, rest = result_text(block).lstrip().partition("\n")
@@ -2677,7 +2734,21 @@ def mail_letter(block):
     to = fields.get("to", "").strip()
     if not to:
         return None
-    return {"to": to, "text": rest.strip(), "wait": fields.get("wait", "").strip() or "-"}
+    text, last = command_letter(command) if isinstance(command, str) else (None, True)
+    if text is None:
+        text = rest.strip() if last else ""
+    return {"to": to, "text": text, "wait": fields.get("wait", "").strip() or "-"}
+
+
+def mail_commands(entries):
+    """`{tool_use id: command}` of the `mail send` calls of a transcript's entries."""
+    found = {}
+    for _, entry in entries:
+        content = (entry.get("message") or {}).get("content")
+        for block in content if entry.get("type") == "assistant" and isinstance(content, list) else []:
+            if mail_call(block) and block.get("id"):
+                found[block["id"]] = block["input"]["command"]
+    return found
 
 
 def mail_results(entry, calls):
@@ -2733,7 +2804,7 @@ def message_items(entries, title):
     brief = title.strip().startswith(talk.STARTED_BY_SESSION)
     first = True
     pending = {}  # tool_use id -> its send, for the result
-    mail = set()  # tool_use ids of the `mail send` calls whose result is not read yet
+    mail = {}  # tool_use id -> command of the `mail send` calls whose result is not read yet
     for number, entry in entries:
         kind = entry.get("type")
         content = (entry.get("message") or {}).get("content")
@@ -2750,11 +2821,10 @@ def message_items(entries, title):
                     sends.append(item)
                     pending[block.get("id") or f"line{number}"] = item
                 elif mail_call(block) and block.get("id"):
-                    mail.add(block["id"])
+                    mail[block["id"]] = block["input"]["command"]
         elif kind == "user":
             for block in mail_results(entry, mail):  # a letter's line is its result's: the echo names the receiver
-                mail.discard(block.get("tool_use_id"))
-                letter = mail_letter(block)
+                letter = mail_letter(block, mail.pop(block.get("tool_use_id"), None))
                 sends.append({"line": number, "time": entry.get("timestamp"), "to": letter["to"],
                               "text": letter["text"], "failed": False, "wait": letter["wait"]})
             if parts.prompt_kind(entry) == "owner":
@@ -3026,8 +3096,9 @@ def scan_reask_at(entries, title, line):
     return False
 
 
-def message_at(entry):
-    """`(text, to)` of the owner message or the first named send on a transcript line; ('', None) for neither."""
+def message_at(entry, commands=None):
+    """`(text, to)` of the owner message or the first named send on a transcript line; ('', None) for neither.
+    `commands`: the transcript's `mail_commands`, so a `mail send` letter's text comes from its call."""
     if parts.prompt_kind(entry) == "owner":
         return parts.text_of((entry.get("message") or {}).get("content")), None
     content = (entry.get("message") or {}).get("content")
@@ -3035,7 +3106,8 @@ def message_at(entry):
         found = named_send(block)
         if found:
             return found[1], found[0]
-        letter = mail_letter(block)  # a `mail send` letter's line is its result's (`message_items`)
+        letter = mail_letter(block, (commands or {}).get(block.get("tool_use_id")) if isinstance(block, dict) else None)
+        # a `mail send` letter's line is its result's (`message_items`)
         if letter:
             return letter["text"], letter["to"]
     return "", None
@@ -3076,9 +3148,9 @@ def message_finds_command(directory=None, answers=None, out=None):
         if path not in files:
             entries = parts.read_file(path)
             files[path] = (dict(entries), entries, parts.split(entries, "session", "", hooks),
-                           parts.title_of(entries).strip())
-        by_line, entries, found, title = files[path]
-        message, to = message_at(by_line.get(number) or {})
+                           parts.title_of(entries).strip(), mail_commands(entries))
+        by_line, entries, found, title, commands = files[path]
+        message, to = message_at(by_line.get(number) or {}, commands)
         if not message and to is None:
             counts["unresolved"] += 1
             continue

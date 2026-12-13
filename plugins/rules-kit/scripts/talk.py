@@ -18,9 +18,8 @@ Checks, each the finding kind `talk <check>`:
 - `not ukrainian`: only when the user's values force Ukrainian (`language.force` "uk", `user_values.py`): the owner's
   message is mostly Cyrillic and a prose paragraph of more than `force_when_paragraph_sentences_over` sentences is not;
 The caps (MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS) come from the user's values too (`configure`);
-- `yes-no first`: the owner asked one yes/no question (the last sentence, 2-25 words, no question word first after a
-  leading number or filler word, no «чи»
-  or "or" between two options) and the reply does not start with «так», «ні», yes or no;
+- `yes-no first`: the owner asked one yes/no question (the last sentence, 2-25 words after a leading number or filler
+  word, no question word first or inside it, save «що», «шо», «як» inside, no «чи» or "or" between two options) and the reply does not start with «так», «ні», yes or no;
 - `why no cause`: the owner asked «чому» (WHY_WORDS first, after a leading filler word) and the reply has a
   «Питання:» block (or the old «Відкриті питання») with no cause word (CAUSE) in its text before that block;
 - `no example`: the owner said he is lost (LOST) and the reply has no example (EXAMPLE: «наприклад», «Ти мав на
@@ -99,6 +98,7 @@ QUESTION_WORDS = {
     "де", "куди", "звідки", "коли", "хто", "кого", "кому", "ким", "скільки", "котрий", "котра", "котре", "чий", "чия",
     "чиє", "чиї", "чо", "нахера", "яком", "what", "why", "how", "where", "when", "who", "whom", "which", "whose",
 }
+CONJUNCTIONS = {"що", "шо", "як"}  # inside a sentence mostly "that" / "as": no question word there
 Ref = namedtuple("Ref", "set path rel line section")
 
 
@@ -189,7 +189,8 @@ def is_yes_no(text):
     words = [word for word in words if word]
     while words and (words[0] in LEADING or words[0].isdigit()) and len(words) > 1:
         words = words[1:]
-    if not 2 <= len(words) <= QUESTION_WORDS_MAX or words[0] in QUESTION_WORDS:
+    if not 2 <= len(words) <= QUESTION_WORDS_MAX or words[0] in QUESTION_WORDS or any(
+            word in QUESTION_WORDS and word not in CONJUNCTIONS for word in words[1:]):
         return False
     return "чи" not in words[1:] and "or" not in words
 

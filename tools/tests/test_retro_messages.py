@@ -141,6 +141,29 @@ class MessagesTestCase(MessagesFixture):
         self.assertEqual(retro.message_at(entries[5]), ("ПИТАННЯ - merge?\nline two", "L: repo"))
         self.assertEqual(retro.message_at(entries[7]), ("", None))
 
+    # protects: Bug
+    # Broke: a send piped to `head -1` echoed no text and the letter read as empty; a send chained before another
+    # command took that command's output as part of the letter
+    def test_a_mail_letters_text_comes_from_its_command_when_the_output_is_cut_or_mixed(self):
+        echo = "mail sent | to=L: repo | id=1 | kind=ДО ВІДОМА | wait=-"
+        piped = ("f=/tmp/m.txt; cat > $f <<'EOF'\nДО ВІДОМА - from a file\nline two\nEOF\n"
+                 "cd /repo; dev-kit-sessions mail send --to \"L: repo\" --text-file $f | head -1")
+        chained = "dev-kit-sessions mail send --to 'L: repo' --text 'ДО ВІДОМА - inline' && git status"
+        stdin = "cd /repo && dev-kit-sessions mail send --to 'L: repo' --text - <<'EOF'\nДО ВІДОМА - stdin\nEOF"
+        cases = [(piped, echo, "ДО ВІДОМА - from a file\nline two"),
+                 (chained, echo + "\nДО ВІДОМА - inline\nOn branch main", "ДО ВІДОМА - inline"),
+                 (stdin, echo + "\nДО ВІДОМА - stdin", "ДО ВІДОМА - stdin"),
+                 ("git pull; dev-kit-sessions mail send --to x --text-file f.txt", echo + "\nfrom the echo", "from the echo"),
+                 ("dev-kit-sessions mail send --to x --text \"$(cat <<'EOF'\nДО ВІДОМА - substituted\nEOF\n)\"",
+                  echo + "\nДО ВІДОМА - substituted", "ДО ВІДОМА - substituted"),
+                 ("dev-kit-sessions mail send --to x --text \"$msg\"", echo + "\nfrom a variable", "from a variable")]
+        for command, output, text in cases:
+            with self.subTest(command=command):
+                entries = list(enumerate([{"type": "custom-title"}, mail("b1", command, ago(hours=1)),
+                                          mailed("b1", output, ago(hours=1))], 1))
+                self.assertEqual(retro.message_items(entries, "L: repo")[1][0]["text"], text)
+                self.assertEqual(retro.message_at(entries[2][1], retro.mail_commands(entries)), (text, "L: repo"))
+
     # protects: Edge
     def test_a_small_batch_size_splits_the_items_over_files(self):
         self.lead_session()

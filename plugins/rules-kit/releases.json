@@ -1,4 +1,5 @@
 {
+  "0.1.30": {"kind": "routine", "date": "2026-12-13", "reason": "retro scan: sent-mail text from its command, no plan-update repeats, question words inside a question, handoff part ends at the owner message"},
   "0.1.29": {"kind": "routine", "date": "2026-12-13", "reason": "retro: report of changes offered weekly, every rule edit checked, whole-session analysis in four kinds, self-fix limits, docs-run rule findings fixed at once", "clean": true},
   "0.1.28": {"kind": "routine", "date": "2026-12-12", "reason": "dated owner quotes leave the rules (history stays in git)"},
   "0.1.27": {"kind": "routine", "date": "2026-12-12", "reason": "talk probes, retro and the global-rules subscription follow agent-kit rules.md"},

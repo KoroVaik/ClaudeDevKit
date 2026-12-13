@@ -17,8 +17,9 @@ plugin whose `hooks/`, `scripts/` or `rules/` files hold some run of the reason'
 None when neither tells.
 
 Parts: the whole file is the root part (`session`, or `agent <type>` for a subagent file); a skill part runs from its
-start to the line before a `/clear`, else to the file's end, and a skill started while another is at work lies inside
-it (a lead's skill stays at work while it runs a handoff skill; a skill already at work is not opened again); an Agent
+start to the line before a `/clear`, else to the file's end (a handoff skill, HANDOFF_SKILLS, to the line before the
+next owner message), and a skill started while another is at work lies inside it (a lead's skill stays at work while
+it runs a handoff skill; a skill already at work is not opened again); an Agent
 call part and a hook part lie inside the latest skill at work (their `parent`). `innermost` gives the part at work on
 a line, `body` the session, skill or subagent part around it. A part's candidate sets (`candidates`): the sets whose Files rows name its part kind,
 then those of its parents, then the owner's global set and the session's project set (`subscriptions.py`).
@@ -43,6 +44,7 @@ BUILTIN_COMMANDS = {
     "add-dir", "statusline", "bashes", "todos", "upgrade", "release-notes", "output-style", "feedback", "bug", "rewind",
 }
 END_COMMANDS = {"clear"}  # the context is gone: no skill is at work after it
+HANDOFF_SKILLS = {"continue-work-in-another-context"}  # done once the work is handed off: ends at the next owner message
 COMMAND = re.compile(r"<command-name>\s*/?([^<\s]+)\s*</command-name>")
 HOOK_ERROR = re.compile(r"^\s*([A-Za-z]+(?::[\w.*|-]+)?) hook error: (.*)", re.DOTALL)
 COMMAND_PREFIX = re.compile(r"^\[(.+?)\]:\s*(.*)", re.DOTALL)
@@ -288,6 +290,10 @@ def split(entries, root_kind="session", root_name="", hooks=None):
                         event, reason, command = refusal
                         found.append(Part("hook", event, hooks.plugin(reason, command) if hooks else None, number,
                                           number, at_work(), reason))
+            if prompt_kind(entry) == "owner":
+                for skill in [skill for skill in stack if skill.name.rpartition(":")[2] in HANDOFF_SKILLS]:
+                    skill.end = max(skill.start, number - 1)
+                    stack.remove(skill)
             if prompt_kind(entry) == "command":
                 command = slash_command(text_of(content))
                 if command in END_COMMANDS:

@@ -13,3 +13,8 @@ Success criterion: each defect fixed with a test that failed before; the full ru
 ## Spend
 
 (Manager keeps the spend line here.)
+Spend: ~2% of the weekly limit, estimate; API: 0 USD
+
+## Result
+
+All five fixed with Bug tests (each failed before). Reviewer found `--text "$(...)"`/`"$var"` returned as letter text; fixed with two more test cases. «що/шо/як» inside a question do not block yes/no (they are mostly "that"). Full suite 1487 OK, lint 0 errors. rules-kit 0.1.30.

@@ -145,6 +145,22 @@ class SplitTestCase(unittest.TestCase):
         self.assertEqual(parts.innermost(found, 9).label(), "session")
         self.assertEqual(parts.body(parts.innermost(found, 7)).label(), "skill demo:build")
 
+    # protects: Bug
+    # Broke: a handoff skill ran to the file's end, so later findings named it instead of the lead's skill
+    def test_a_handoff_skill_ends_before_the_next_owner_message(self):
+        entries = numbered([
+            command("demo:lead"),                                                    # 1
+            use("h", "Skill", {"skill": "dev-kit:continue-work-in-another-context"}),  # 2: a handoff
+            said("handed off"),                                                      # 3
+            owner("next task"),                                                      # 4
+            said("on it"),                                                           # 5
+        ])
+        found = parts.split(entries, hooks=self.hooks)
+        self.assertEqual([(p.label(), p.start, p.end) for p in found],
+                         [("session", 1, 5), ("skill demo:lead", 1, 5),
+                          ("skill dev-kit:continue-work-in-another-context", 2, 3)])
+        self.assertEqual(parts.innermost(found, 5).label(), "skill demo:lead")
+
     # protects: Rule
     def test_a_hooks_plugin_comes_from_its_command_path_else_from_the_words_only_one_plugin_holds(self):
         self.assertEqual(self.hooks.plugin("x", "python C:/a/.claude/plugins/cache/mkt/web-kit/1.0/hooks/h.py"), "web-kit")
@@ -188,6 +204,7 @@ class TalkTestCase(unittest.TestCase):
                          ["not ukrainian"])
         self.assertEqual(self.hits("Тести зелені?", "Усі тести пройшли."), ["yes-no first"])
         self.assertEqual(self.hits("Тести зелені?", "**Так**, усі тести пройшли."), [])
+        self.assertEqual(self.hits("Ти думаєш, що це добре?", "Думаю, так."), ["yes-no first"])  # «що» as "that"
 
     # protects: Edge
     def test_text_that_is_not_the_agents_own_prose_and_the_allowed_extras_raise_nothing(self):
@@ -204,6 +221,8 @@ class TalkTestCase(unittest.TestCase):
             ("Нахера ти це зробив?", "Бо тест падав."),
             ("Яком чином це працює?", "Через хук."),
             ("1 так, а як тести?", "Зелені."),  # a numbered answer: the number is skipped before the first word
+            ("Тож ти думаєш, коли це буде?", "Завтра."),  # a question word inside the question, not first
+            ("Then what do you think?", "Ship it."),
             ("Робимо A чи B?", "B, бо дешевше."),  # either-or
             ("What now?", "Run the tests. Then the lint. Then report. Then wait."),  # an English owner: no language check
             # launch lines (new «помічник:», «сесія:», English and the old «агент:») are not prose

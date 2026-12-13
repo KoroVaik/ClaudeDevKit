@@ -395,6 +395,16 @@ class RetroTestCase(RetroFixture):
         self.assertEqual(retro.findings_of(twice), retro.findings_of(once))
         self.assertEqual((once["errors"], sum(once["repeats"].values())), (2, 2))
 
+    # protects: Bug
+    # Broke: the same plan sent again with update_plan read as a repeated call; a plan update is progress, not a loop
+    def test_plan_updates_are_no_repeated_call(self):
+        stamp = "2026-11-19T10:00:00Z"
+        plan = {"items": [{"content": "Write the fix", "status": "in_progress"}]}
+        entries = []
+        for n in range(4):
+            entries += [call(f"p{n}", "mcp__ccd_turn__update_plan", plan, stamp), result(f"p{n}", stamp)]
+        self.assertEqual(sum(retro.analyse([json.dumps(e) for e in entries])["repeats"].values()), 0)
+
     # protects: Rule
     def test_claude_app_failures_are_found_by_the_tool_not_by_the_words(self):
         stamp = "2026-11-19T10:00:00Z"
