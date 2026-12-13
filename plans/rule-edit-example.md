@@ -12,4 +12,6 @@ hook part, then remove the entry from IDEAS.md (or build what is missing).
 Success: the rule lives in one place with no clash, both entries leave IDEAS.md, versions bumped as the repo's
 `.claude/dev-kit.md` says.
 
-Spend line: (the Manager keeps it here)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+Done: rule in agent-kit "Rule edits" (edit-rules step 3 points to it); «Готово:» entry was already built (project-lead SKILL.md:65, lead-reply-form.py:49), removed; both IDEAS entries removed; agent-kit 0.2.10, rules-kit 0.1.32.

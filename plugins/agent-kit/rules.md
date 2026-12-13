@@ -201,8 +201,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 <!-- to: session -->
 ## Rule edits
 
-Before a rule edit, say where it will live (the user's global rules, a plugin, the project) and whether it is a direct
-edit or a backlog entry in another project, as «{{templates.rule_edit}}». Apply it only after an explicit yes word
+Before proposing a rule edit, show one short example of what the user will see once it applies (a sample reply line or
+output the new rule produces) as a list item of one sentence before the question, never a paragraph; then say where it
+will live (the user's global rules, a plugin, the project) and whether it is a direct edit or a backlog entry in another project, as «{{templates.rule_edit}}». Apply it only after an explicit yes word
 ({{labels.rule_edit_yes_words}}) or the user's own request to make that edit, which needs no question.
 
 <!-- to: session -->
