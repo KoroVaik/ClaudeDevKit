@@ -9,3 +9,10 @@ Success criterion: a plain resume of a Lead (no handoff, no restart) no longer r
 ## Spend
 
 (Manager keeps the spend line here.)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+## Result
+
+- `resume-lib.ps1` Get-LeadStartArgs: a plain resume (no -Restarted, no -Handoff) sends `$PlainResumeNote` in place of the skill line; restart and handoff unchanged.
+- Lead recognition checked: `lead-reply-form.py` reads the `L: ` title; spend attribution reads titles; the retro's skill part (`parts.py`) runs from the earlier skill line to the file end unless `/clear`, so a plain resume keeps it.
+- Test: `tools/tests/test_lead_permission_mode.py` test_plain_resume_does_not_resend_the_skill. pc-kit 0.1.74.

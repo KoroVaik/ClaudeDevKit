@@ -129,6 +129,18 @@ class LeadPermissionModeTest(unittest.TestCase):
         self.assertIn("--resume old-session-id", plain)  # without -Handoff nothing changes
 
     # protects: Rule
+    def test_plain_resume_does_not_resend_the_skill(self):
+        # A resumed Lead still holds the skill; only a restart or a handoff sends the skill line.
+        plain = ps("(Get-LeadStartArgs 'L: X' 'old-session-id') -join ' '")
+        self.assertEqual("--bg --resume old-session-id -- " + ps("$PlainResumeNote"), plain)
+        self.assertNotIn("/dev-kit:project-lead", plain)
+        self.assertNotIn('"', plain)
+        restarted = ps("(Get-LeadStartArgs 'L: X' 'old-session-id' -Restarted) -join ' '")
+        self.assertTrue(restarted.endswith("-- /dev-kit:project-lead restart: plugin update"), restarted)
+        resumed = ps("(Get-LeadStartArgs 'L: X' 'old-session-id' -Handoff 'h.md' -ResumeHandoff) -join ' '")
+        self.assertTrue(resumed.endswith("-- /dev-kit:project-lead handoff: h.md"), resumed)
+
+    # protects: Rule
     def test_handoff_name_with_a_path_or_a_quote_is_refused(self):
         # The name goes into a command line (no double quote survives Windows PowerShell 5.1).
         for bad in ("..\\x.md", "a b.md", 'a"b.md', "x.txt", "a;b.md"):

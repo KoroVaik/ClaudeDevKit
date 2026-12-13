@@ -1,4 +1,5 @@
 {
+  "0.1.74": {"kind": "routine", "date": "2026-12-13", "reason": "a plain Lead resume no longer re-sends the project-lead skill"},
   "0.1.73": {"kind": "routine", "date": "2026-12-12", "reason": "dated owner quotes leave the rules (history stays in git)"},
   "0.1.32": {
     "kind": "routine",

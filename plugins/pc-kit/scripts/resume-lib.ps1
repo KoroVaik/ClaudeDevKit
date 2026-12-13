@@ -110,6 +110,11 @@ function Get-LeadResumeEntry([string]$Name, [string]$Path, $Sessions) {
 # (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 cuts a prompt at the first double quote").
 $RestartNote = 'restart: plugin update'
 
+# The whole first prompt of a plain resume (no restart, no handoff): the resumed session still holds the skill, so the
+# skill line is not sent again (it would load the whole skill text a second time). The Lead is still known by its title
+# (`L: `, lead-reply-form.py, spend attribution) and the retro by its earlier skill line in the same transcript.
+$PlainResumeNote = 'resume: you are still the Lead of this project; run the start steps of your skill again'
+
 # The word that, followed by the handoff file name, ends the first prompt of a lead started for a handoff (the
 # project-lead skill, "Restart the Lead"; the watcher does this, watch-servers.ps1 Invoke-HandoffCheck).
 # Same rule as sessions.py HANDOFF_NAME: a bare file name that goes on a command line, so no space or quote.
@@ -132,6 +137,7 @@ function Get-LeadStartArgs([string]$SessionName, [string]$SessionId, [switch]$Re
     }
     if ($SessionId) {
         if ($Restarted) { $Prompt += ' ' + $RestartNote }
+        elseif (-not $Handoff) { $Prompt = $PlainResumeNote }
         # No flags besides the prompt (plugins/dev-kit/claude-facts.md, "`claude --bg --resume <id>` with any other flag starts a copy").
         return @('--bg', '--resume', $SessionId, '--', $Prompt)
     }

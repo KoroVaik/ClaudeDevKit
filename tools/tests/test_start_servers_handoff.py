@@ -67,6 +67,8 @@ else:
     print("started")
 '''
 SID = "11111111-aaaa-bbbb-cccc-000000000001"
+# The whole prompt of a plain resume (resume-lib.ps1 $PlainResumeNote): no skill line.
+PLAIN_RESUME = "resume: you are still the Lead of this project; run the start steps of your skill again"
 NEW = "99999999-aaaa-bbbb-cccc-000000000009"  # the id of the transcript an earlier move's /clear wrote
 
 
@@ -151,7 +153,7 @@ class StartServersHandoffTest(unittest.TestCase):
         self.assertEqual(0, code, out)
         self.assertIn(f"Resumed lead: {LEAD}", out)
         # The resume keeps no extra flag (a resume with any flag starts a copy): the saved options carry the name.
-        self.assertEqual([["--bg", "--resume", SID, "--", "/dev-kit:project-lead"]], self.claude_calls())
+        self.assertEqual([["--bg", "--resume", SID, "--", PLAIN_RESUME]], self.claude_calls())
         job = self.job_state()
         self.assertEqual(LEAD, job["name"])
         self.assertEqual(["--remote-control", LEAD, "--name", LEAD, "--model", "opus", "--effort", "medium",
@@ -256,7 +258,7 @@ class StartServersHandoffTest(unittest.TestCase):
         self.moved_before()
         code, out = self.run_start("-Only", LEAD)
         self.assertEqual(0, code, out)
-        self.assertEqual([["--bg", "--resume", SID, "--", "/dev-kit:project-lead"]], self.claude_calls())
+        self.assertEqual([["--bg", "--resume", SID, "--", PLAIN_RESUME]], self.claude_calls())
 
     def assert_fresh_fallback(self, out, reason):
         self.assertIn(f"Started lead: {LEAD}", out)
