@@ -8,4 +8,8 @@ Success criterion: the wake tests pass and match the command the watcher really 
 
 ## Spend
 
-(Manager keeps the spend line here.)
+API: 0 USD (no paid calls).
+
+## Result
+
+Already fixed by commit 793fbc1 (2026-12-11): tests :543 and :655 expect `dev-kit-sessions --project "<folder>" handoff save ...`, the same order the watcher builds ($MoveLine/$FillLine, `{P}` before the subcommand; `--project` is a top-level option of sessions.py). Only the BACKLOG tick was missing.
