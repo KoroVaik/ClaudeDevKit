@@ -499,6 +499,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: busy throwaway haiku session, send 2-3 messages with `claude -p`, read the transcript for `absorbed_mid_turn` | owner-only
 - Status: checked
 
+### What the owner sees in a session's chat is not the whole transcript
+- What happens: A session's JSONL holds more than the chat shows. It has `type: "user"` lines for incoming cross-session messages («Another Claude session sent a message: <cross-session-message ...>», also the Watcher's `[EVT-...] Watcher: Mailbox: ...` event text), next to tool-call entries and hook or system text (see "A message to a busy session is absorbed into its running turn at the next tool-result boundary" for how such messages are recorded). The owner reports that in his chat (the desktop app, and Claude on the phone via Remote Control) he does not see incoming cross-session messages or their metadata; he sees the session's own text. Not checked: whether `SendMessage` tool-call summaries and hook output show in the chat.
+- Workaround: never show transcript lines to the owner as "what you saw"; show only the session's own text, or say what the transcript holds and that the app may hide it.
+- App: desktop app, phone app, Remote Control | Claude Code: unknown
+- Seen: 2026-12-13 | owner's report, not verified by a check | ClaudeDevKit, discuss-english-labels
+- Re-check: after a cross-session message reaches a session, look at that session's chat in the desktop app and on the phone | owner-only
+- Status: doubtful
+
 ### `SendMessage` needs the exact session name; a near name fails with "Did you mean"
 - What happens: `SendMessage` to a name that is not exactly a listed session name fails with "No agent named 'Discuss: <name>' is reachable. Use ListAgents to see everyone you can message." (several sessions). When a close name exists the error adds a hint: addressed as 'P: Prishch' it said "Did you mean: L: Prishch?"; addressed as 'M: <name> [c2d636]' (a name with a short-id suffix) it said "Did you mean: M: <name>?". So the old role letter is not part of the name. A full session id is not accepted either: a send to the `sessionId` of a running background session (listed busy in `claude agents --json`) failed with "No agent named '<session id>' is reachable. Use ListAgents to see everyone you can message." A name with a `[ref]` suffix was accepted when two sessions shared the name (see "Two sessions can share one name"). Whether a «Discuss:» name was missing because the session was stopped or because the name differs was not told by the error.
 - Workaround: take the exact name from `ListAgents` (or `claude agents --json`) before sending; send to the hinted name.
