@@ -92,6 +92,8 @@ class ProfileTests(unittest.TestCase):
         denied = self.run_hook({"command": "sleep 120"})
         self.assertEqual("deny", denied["permissionDecision"])
         self.assertIn("run_in_background", denied["permissionDecisionReason"])
+        self.assertNotIn("inside the command", denied["permissionDecisionReason"])
+        self.assertIn("never with the timeout utility", denied["permissionDecisionReason"])
         self.assertIsNone(self.run_hook({"command": "sleep 120", "run_in_background": True}))
         self.assertIsNotNone(self.run_hook({"command": "python -X utf8 court.py check-all"}))
         self.assertIsNone(self.run_hook({"command": "ls"}))

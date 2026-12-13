@@ -45,7 +45,9 @@ A Bash or PowerShell call that runs the `timeout` utility as a command (`timeout
 after `&&`, `;`, `|`, `$(`, `env` or `VAR=x`) is refused with "give the tool its own timeout parameter, or run a long
 command in the background" ([Claude facts](../../plugins/dev-kit/claude-facts.md), "The `timeout` utility's expiry may
 kill every Claude session on Windows"). The word in a flag (`--timeout 30`, `-TimeoutSec`), a variable or hashtable key,
-quoted text or a heredoc body passes. Why: 2026-12-07, a coder helper's `timeout 170 ... unittest discover` expired and
+quoted text or a heredoc body passes. In PowerShell a quoted string counts only after the call operator `&`
+(`& "timeout" 5`), since only `&` runs a quoted name; a bare `"TIMEOUT"` output line passes (Job, 2026-12-10: a wait
+loop that printed "TIMEOUT" was refused). Why: 2026-12-07, a coder helper's `timeout 170 ... unittest discover` expired and
 within 10 s the Claude background service and every session on the PC died; the cause is likely, not proven, and is not
 reproduced on the live PC.
 

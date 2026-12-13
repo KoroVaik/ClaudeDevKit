@@ -183,6 +183,13 @@ class PowerShellBinTests(unittest.TestCase):
         self.assertPasses("git log --grep=timeout; docker run -e MODE=timeout x")
         self.assertPasses("python -X utf8 run.py --timeout 5")
 
+    def test_timeout_in_a_quoted_string_passes(self):
+        """The refused shape comes from Job a102517b: a wait loop printed "TIMEOUT" inside a block."""
+        self.assertPasses("while($x){ Start-Sleep 30 }; if((Get-Date) -ge $end){ \"TIMEOUT\"; $s }")
+        self.assertPasses('"timeout"; Write-Output "a; timeout 5"')
+        self.assertPasses("$r | Select-String 'timeout'")
+        self.assertEqual(wt.PS_TIMEOUT_FIX, wt.powershell_trap("& \"timeout\" 5"))
+
     def test_bash_checks_do_not_apply_to_powershell(self):
         self.assertPasses("python x.py")
 

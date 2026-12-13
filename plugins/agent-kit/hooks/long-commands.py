@@ -34,8 +34,8 @@ START_SLEEP = re.compile(
 TIMEOUT_T = re.compile(START + r'timeout(?:\.exe)?[ \t]+/t[ \t]+(\d+)', re.IGNORECASE)
 PROFILE_ROW = re.compile(r'^\|\s*`([^`]+)`\s*\|\s*(.*?)\s*\|\s*$')
 
-FIX = ('run it with run_in_background: true and a hard time limit inside the command, so the user can talk to the '
-       'session while it runs')
+FIX = ('run it with run_in_background: true, so the user can talk to the session while it runs; keep its time limit '
+       'yourself (check it once the limit passes), never with the timeout utility')
 
 
 def wait_seconds(command):

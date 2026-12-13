@@ -15,7 +15,7 @@ refusing (docs/features/stop-the-known-windows-shell-traps.md in the plugins' re
 (e) Bash and PowerShell: the timeout utility run as a command (timeout 170 cmd, timeout.exe /t 5). Once a
     GNU timeout expiry in Git Bash was followed within 10 s by the death of the Claude background service and every
     session on the PC (plugins/dev-kit/claude-facts.md, "The `timeout` utility's expiry may kill every Claude session
-    on Windows"). The word in a flag (--timeout 30, -TimeoutSec), quoted text or a hashtable key passes.
+    on Windows"). The word in a flag (--timeout 30, -TimeoutSec), quoted text (in PowerShell, unless after &) or a hashtable key passes.
 """
 import json
 import re
@@ -190,13 +190,13 @@ def trap(command):
 
 def powershell_trap(command):
     """The fix line if the PowerShell command runs the timeout utility or a plugin bin command, or None. Quoted text is
-    blanked unless it stands in command position (a quoted path after & or at the start), so a name in a message is
-    not a launch."""
+    blanked unless the call operator & stands before it (& 'C:/x/timeout.exe'): PowerShell runs a quoted name only
+    through &, and elsewhere it is a value, so a word in a message or a bare "TIMEOUT" output line is not a launch."""
     text = PS_HERE.sub("''", command)
 
     def blank(match):
         before = text[:match.start()].rstrip(' \t')
-        return match.group(0) if not before or before[-1] in ';|&({\n' else "''"  # after = it is a value
+        return match.group(0) if before.endswith('&') and not before.endswith('>&') else "''"
     text = PS_QUOTED.sub(blank, text)
     if PS_TIMEOUT.search(text):
         return PS_TIMEOUT_FIX

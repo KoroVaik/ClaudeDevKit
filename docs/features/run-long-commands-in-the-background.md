@@ -7,6 +7,9 @@ A long command run in the foreground holds the session: the owner cannot talk to
 owner's global rule already says a wait over about a minute runs in the background, but a text rule did not stop
 it (Zhratva, 2026-11-05: a store repair ran in the foreground). Now a known long command run in the foreground is
 refused before it runs, with the fix named, so the agent runs it again in the background.
+The fix names the background run and says the agent keeps the time limit itself, never with the `timeout` utility
+(agent-kit's rule «Background commands»; Why: 2026-12-10, the old fix asked for a limit «inside the command», which
+led agents to the refused `timeout` utility).
 
 ## Rules
 Why: owner «+», 2026-11-23: an agent must not be able to take the chat with a long command. A hook in dev-kit, not
