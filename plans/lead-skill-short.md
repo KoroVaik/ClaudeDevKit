@@ -21,6 +21,6 @@ Success criterion: the skill file is at most half its current size; a reviewer f
   (claude-facts.md and pc-kit's hub.md are left as they are for that reason).
 - Size: 127,376 -> 63,436 characters (0.498).
 - `rules-subscription.md` lists the new files (pushes and push test as talk); feature and tech docs point to the
-  new files; dev-kit 0.1.243, routine.
+  new files; dev-kit 0.1.244, routine.
 
 Spend: ~1% of the weekly limit, estimate; API: 0 USD

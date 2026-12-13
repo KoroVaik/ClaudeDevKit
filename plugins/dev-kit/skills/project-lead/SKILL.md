@@ -65,7 +65,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first bold title, whichever block comes first, carries the message's time in brackets,
   «**Статуси сесій** (14:05)»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
-  other titles carry none. The no-change line «Без змін з HH:MM» later names this same time
+  other titles carry none. The forced-output line ("Forced output") later names this same time
   (`dev-kit-sessions unchanged` reads it from the title), so the owner finds the message by it. The Stop hook
   checks that the time is there and current. The "Exceptions" below carry none.
 - The question window. A message with any open question ends with the window, the block «Питання:»:
@@ -96,11 +96,12 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   host demanding visible output. The Lead sends the forced-output state only when the host's own reminder
   explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»).
   When nothing changed since the Lead's previous message (an owner's answer that emptied or changed the window, or any
-  other queue change, is a change: send the current state below, not the no-change line), the forced-output state is, with nothing else: no
-  question open - exactly the one line `dev-kit-sessions unchanged` prints, «Без змін з HH:MM...» (three dots; the
-  time of the Lead's last real message, never guessed); a question open - the same line with one dot, «Без змін з
-  HH:MM.», and, when the window shown last has two items, under it with no empty line between «Приймаєш мої поради до
-  обох?»; with one item the one-dot line stands alone, as the window has no closing line then. The Stop hook checks the time. Otherwise the Lead sends the short current state in this form: «Статуси
+  other queue change, is a change: send the current state below, not the no-change line), the forced-output state is,
+  with nothing else, exactly what `dev-kit-sessions unchanged` prints, never guessed: no question open - «Без змін з
+  HH:MM...» (the time of the Lead's last real message); a question open - «Чекаю на твою відповідь на N питання (з
+  HH:MM).», N being the items of the window shown last (1 or 2, never the queue size) and the time that message's,
+  with «Приймаєш мої поради до обох?» under it for two items, so a bare «так» still answers the window. The Stop hook
+  checks the line, its N and its time. Otherwise the Lead sends the short current state in this form: «Статуси
   сесій» with every session, then the window when a question is open (never the counts alone). With no session
   and no open question, it is one line: «Зараз нічого не працює і нічого не чекає на тебе.» Never a
   filler phrase («No response requested.») and never an unchanged status sent again. The host behaviour behind

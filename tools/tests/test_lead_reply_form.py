@@ -100,6 +100,8 @@ EXCEPTIONS = [
     "Без змін з 14:05...",  # Edge: the transcript dates nothing, so any time passes
     "Без змін з 14:05.\nПриймаєш мої поради до обох?",
     "Без змін з 09:30.",
+    "Чекаю на твою відповідь на 1 питання (з 14:05).",  # Edge: the transcript dates nothing, so any waiting line passes
+    "Чекаю на твою відповідь на 2 питання (з 14:05).\nПриймаєш мої поради до обох?",
     "Відкрий сесію «Discuss: Нова тема» і говори там.",
     "Відкрий сесію «Обговорення: Нова тема» і говори там.",  # Edge: the old title, a lead that has not restarted yet
     "Відкрий сесію «Interaction: Тест входу» - там пройдемо вхід.",  # Flow: the launch line of an owner-test session
@@ -132,6 +134,9 @@ BAD = [
     "Без змін з 14:05",  # Edge: the timed line needs its dots too
     "Без змін з 14:05...\nПриймаєш мої поради до обох?",
     "Без змін з 9:30...",  # Edge: two-digit hours only
+    "Чекаю на твою відповідь на 2 питання (з 14:05). Приймаєш мої поради до обох?",  # Edge: two lines, not one
+    "Чекаю на твою відповідь на 1 питання (з 14:05)",  # Edge: the line ends with a dot
+    "Чекаю на твою відповідь на 1 питання (з 14:05).\nЧекаю на «M: Пошук».",
     "Прийняв. Чекаю на відповідь сесії.",
     "Прийняв.\n\n" + WINDOW,
     WINDOW + "\n\nПеревірю ще раз за 10 хвилин.",
@@ -167,7 +172,7 @@ class LeadReplyFormTests(unittest.TestCase):
 
     def test_nudge_bans_a_waiting_line(self):
         text = owner_values.FIXTURE.read_text(encoding="utf-8")  # the nudge text lives in the user's values
-        self.assertIn("ні рядка про очікування чи стан («чекаю...»", text)
+        self.assertIn("жодного іншого рядка про очікування чи стан («чекаю на сесію...»", text)
 
     def test_reply_to_a_waiting_owner_question_is_not_checked(self):
         """The owner asked, the Lead waited on a subagent with no reply yet: the subagent's turn answers the owner."""
@@ -227,10 +232,10 @@ class LeadReplyFormTests(unittest.TestCase):
     def test_no_second_block_in_a_row(self):
         self.assertIsNone(self.run_hook("L: Zhratva", PEER, BAD[0], active=True))
 
-    def run_timed(self, text):
+    def run_timed(self, text, real_text="**Статуси сесій**\n\n- ще працюють: «M: Пошук»"):
         """A transcript whose Lead texts carry timestamps: a real reply, then a forced line; the turn ends with text."""
         path = self.tmp / "timed.jsonl"
-        real = dict(assistant("**Статуси сесій**\n\n- ще працюють: «M: Пошук»", "m0"), timestamp="2026-12-04T12:05:30Z")
+        real = dict(assistant(real_text, "m0"), timestamp="2026-12-04T12:05:30Z")
         forced = dict(assistant("Без змін з 12:05...", "m0b"), timestamp="2026-12-04T13:00:00Z")
         entries = [{"type": "custom-title", "customTitle": "L: Zhratva"}, OWNER, real, PEER, forced, PEER,
                    assistant(text)]
@@ -250,9 +255,10 @@ class LeadReplyFormTests(unittest.TestCase):
         from datetime import datetime, timezone
         hhmm = datetime(2026, 12, 4, 12, 5, 30, tzinfo=timezone.utc).astimezone().strftime("%H:%M")
         self.assertIsNone(self.run_timed(f"Без змін з {hhmm}..."))
-        self.assertIsNone(self.run_timed(f"Без змін з {hhmm}."))
         other = "00:01" if hhmm != "00:01" else "00:02"
-        for text in (f"Без змін з {other}...", "Без змін...", "Без змін.", "Без змін.\nПриймаєш мої поради до обох?"):
+        for text in (f"Без змін з {other}...", "Без змін...", "Без змін.", "Без змін.\nПриймаєш мої поради до обох?",
+                     f"Без змін з {hhmm}.",  # Edge: the old one-dot form is gone
+                     f"Чекаю на твою відповідь на 1 питання (з {hhmm})."):  # Edge: no window, nothing waits
             with self.subTest(text=text):
                 out = self.run_timed(text)
                 self.assertIsNotNone(out)
@@ -260,6 +266,37 @@ class LeadReplyFormTests(unittest.TestCase):
         lines = [json.loads(line) for line in (self.tmp / "timed.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual(f"Без змін з {hhmm}...", unchanged_line.line(lines))
         self.assertEqual("Без змін...", unchanged_line.line([OWNER, PEER]))  # Edge: nothing to date it
+
+    def test_waiting_line_names_the_window_size_and_its_time(self):
+        """A question window shown last: the forced line waits on its N items (1 or 2, never the queue size) from its
+        time, with the closing question under it for two; a wrong N, time or old line is flagged."""
+        sys.path.insert(0, str(PLUGIN / "scripts"))
+        import unchanged_line
+        two, one = WINDOW.replace("14:05", "12:04", 1), SINGLE.replace("14:05", "12:04", 1)
+        cases = [(two, "Чекаю на твою відповідь на 2 питання (з 12:04).\nПриймаєш мої поради до обох?"),
+                 (one, "Чекаю на твою відповідь на 1 питання (з 12:04)."),
+                 (RESOLVED.replace("14:05", "12:04"), "Без змін з 12:04...")]  # Edge: only resolved lines, nothing waits
+        for real_text, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertIsNone(self.run_timed(expected, real_text))
+                lines = [json.loads(line) for line in (self.tmp / "timed.jsonl").read_text(encoding="utf-8").splitlines()]
+                self.assertEqual(expected, unchanged_line.line(lines))
+        for text in ("Чекаю на твою відповідь на 1 питання (з 12:04).",  # Edge: N must be the window's 2
+                     "Чекаю на твою відповідь на 2 питання (з 12:04).",  # Edge: two items keep the closing question
+                     "Чекаю на твою відповідь на 2 питання (з 12:05).\nПриймаєш мої поради до обох?",
+                     "Чекаю на твою відповідь на 26 питання (з 12:04).\nПриймаєш мої поради до обох?",  # not the queue
+                     "Без змін з 12:04...", "Без змін з 12:04.\nПриймаєш мої поради до обох?"):
+            with self.subTest(text=text):
+                out = self.run_timed(text, two)
+                self.assertIsNotNone(out)
+                self.assertIn("на 2 питання (з 12:04)", out["reason"])
+        # Edge: a later reply out of the block form (an answer to the owner) keeps the window and its time.
+        real = dict(assistant(two, "m0"), timestamp="2026-12-04T12:05:30Z")
+        reply = dict(assistant("### Чому\n\nТак задумано.", "m1"), timestamp="2026-12-04T12:30:00Z")
+        self.assertEqual("Чекаю на твою відповідь на 2 питання (з 12:04).\nПриймаєш мої поради до обох?",
+                         unchanged_line.line([OWNER, real, OWNER, reply, PEER]))
+        self.assertEqual(2, unchanged_line.window_size(TWO_SUBSECTIONS))
+        self.assertEqual(0, unchanged_line.window_size(WINDOW_STATUS))
 
     def run_stamped(self, text, stamp):
         """The turn's final message carries `stamp` (UTC ISO) as its timestamp."""
@@ -300,8 +337,11 @@ class LeadReplyFormTests(unittest.TestCase):
         sys.path.insert(0, str(PLUGIN / "scripts"))
         import unchanged_line
         real = dict(assistant(SINGLE.replace("14:05", "12:04", 1), "m0"), timestamp="2026-12-04T12:05:30Z")
-        forced = dict(assistant("Без змін з 12:04...", "m0b"), timestamp="2026-12-04T13:00:00Z")
-        self.assertEqual("Без змін з 12:04...", unchanged_line.line([OWNER, real, PEER, forced, PEER]))
+        forced = dict(assistant("Чекаю на твою відповідь на 1 питання (з 12:04).", "m0b"), timestamp="2026-12-04T13:00:00Z")
+        self.assertEqual("Чекаю на твою відповідь на 1 питання (з 12:04).",
+                         unchanged_line.line([OWNER, real, PEER, forced, PEER]))
+        plain = dict(assistant("**Статуси сесій** (12:04)\n\n- ще працюють: «M: Пошук»", "m0"), timestamp="2026-12-04T12:05:30Z")
+        self.assertEqual("Без змін з 12:04...", unchanged_line.line([OWNER, plain, PEER]))
         self.assertEqual("12:04", unchanged_line.title_time("сесія: M: Х · модель: opus · reasoning: medium\n"
                                                             + SINGLE.replace("14:05", "12:04", 1)))
         self.assertIsNone(unchanged_line.title_time("**Статуси сесій**\n\n- x"))
