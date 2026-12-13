@@ -53,7 +53,7 @@
     "no_change": "No change."
   },
   "texts": {
-    "word_caps_hint": "Word caps hook: your previous reply went over the reply caps of the user's rules: {why}. The user already saw it: do not repeat or fix it separately, keep this reply within the caps. If that reply was an exception the rules allow (a deliverable with its own rules, a draft a skill says to show verbatim), do nothing.",
+    "word_caps_hint": "Word caps hook: your previous reply went over the reply caps of the user's rules: {why}. The user already saw it: do not repeat or fix it separately, keep this reply within the caps. Still answer the user's last message by its meaning; never a bare one-word reply («Ok.», «Got it.»). If that reply was an exception the rules allow (a deliverable with its own rules, a draft a skill says to show verbatim), do nothing.",
     "word_caps_reasons": {
       "advice": "the «{label}» line has {count} words (cap {cap})",
       "bracket": "the question's brackets have {count} words (cap {cap})",

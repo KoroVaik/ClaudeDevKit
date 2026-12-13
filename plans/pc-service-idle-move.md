@@ -56,3 +56,12 @@ Facts from PC Service:
 4. The owner was angry at repeated and one-word replies before the move.
 Transcripts: before 7966c247-5da3-505e-9f88-279448e31671.jsonl, after a7e62dc5-2b91-49f9-bb57-e44c9935bc73.jsonl (~/.claude/projects/C--Users-korov/).
 Task: find the rule lines behind each problem; fix them through rules-kit:edit-rules; say whether the owner must sign in again by hand.
+
+### Part 2 result (2026-12-13, Manager)
+
+- Repeat (17:08): after «просто ти пояснив якось невірно» it explained again. Against agent-kit rules.md "After a correction" and "Never re-send": model behaviour, no rule change.
+- One-word replies «Зрозумів.», «Ок.» (17:08): came right after the word-caps hook hint «не повторюй її ... тримай у лімітах» (cause likely, not replayed). Fix: the hint now says to still answer by meaning, never one word (agent-kit 0.2.9 values.json; the owner's override in ~/.claude/agent-kit.json).
+- Lost topic: the handoff was patched by one Edit, the Factorio problem left as a later fact, Goal «No task in progress», Next step «nothing else». Fix: continue-work-in-another-context SKILL.md step 2: an open problem the user still talks about is main work, goes in the goal, and the next step continues it; editing an earlier handoff redoes the sort (global skill, ~/.claude, not in git).
+- «Нахріна ти вийшов із застосунку»: PC Service did not sign out; its ask to sign in read as if it had. Model wording, no rule change.
+- Sign-in: only the Factorio session has remoteControlAwaitsSignIn (since 14:01), and remote-control-state.json has authStaleNotified. Not checked: whether signing in by hand clears it; no record of a try.
+- Not changed: prompt mode of the handoff skill has no sort step; a "continue the talk" next step still needs the user's approval mark to start without asking.
