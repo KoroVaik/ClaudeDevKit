@@ -552,6 +552,38 @@ class WatchServersWakeTest(unittest.TestCase):
         self.run_watch(1)
         self.assertEqual(1, len(self.wakes()), "no second ask within 50 minutes of the last wake")
 
+    # protects: Flow
+    def test_idle_pc_service_is_asked_to_move_itself_and_its_baseline_is_dropped_after_its_move(self):
+        # Owner, 2026-12-13: PC Service moves itself (send_later) before its cache expires; its /clear may keep the id,
+        # so its baseline goes 300 s after the ask, never at it (a size check before its /clear would keep the old size).
+        self.agents(lead="busy", pult=True)
+        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: -1e6, TASK: -1e6, PULT_SID: -1e6})
+        self.sizes(PULT_SID, 1000)
+        when = time.time() - 60 * 60
+        os.utime(self.pult_transcript, (when, when))
+        log = self.run_watch(1)
+        wakes = self.wakes()
+        self.assertEqual([HUB], [self.to(w) for w in wakes], log)
+        self.assertEqual("default", self.arg(wakes[0], "--permission-mode"))
+        line = self.message(wakes[0]).split("\n")[1]
+        self.assertTrue(line.startswith("MOVE idle: you have been idle 50 min"), line)
+        self.assertIn('section "Idle move"', line)
+        self.assertNotIn("--go", line, "the watcher does not move PC Service")
+        self.assertTrue(any(re.match(r"WAKE PC Service \S+ cause=move kinds=move", entry) for entry in log), log)
+        self.assertRegex(self.move_asked(log)[0], r"^MOVE-ASKED PC Service ")
+        state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
+        self.assertIn(PULT_SID, state["MoveBase"], "kept right after the ask")
+        self.assertGreater(state["ServiceBaseDropAt"], time.time() + 200)
+        # The drop time passed (pre-seeded mark; the transcript is fresh again, so no new ask).
+        self.pult_transcript.touch()
+        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: -1e6, TASK: -1e6, PULT_SID: -1e6},
+                        ServiceBaseDropAt=time.time() - 1)
+        log = self.run_watch(1)
+        state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
+        self.assertNotIn(PULT_SID, state["MoveBase"], log)
+        self.assertFalse(state["ServiceBaseDropAt"])
+        self.assertIn(f"MOVE-BASE-DROP PC Service {PULT_SID}", [entry.split(" [")[0] for entry in log], log)
+
     # protects: Rule
     def test_idle_time_counts_from_the_last_turn_not_a_later_touch_of_the_transcript(self):
         # L: Prishch, 2026-12-05: the transcript was touched 28 min after the last turn with no new row; the ask came

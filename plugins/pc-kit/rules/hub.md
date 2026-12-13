@@ -211,6 +211,18 @@ It writes the file and runs `send-to-lead.ps1` as in steps 2-3 above, with `-Lea
 opening). Never its own SendMessage: its session runs in auto mode, and a send from it to a bypassPermissions session
 is not checked. Why: every session type must be able to pass the owner's ask to another session.
 
+## Idle move
+
+A `MOVE idle: ...` line from the Watcher asks PC Service to move to a clean context, as other sessions do
+(`{DEVKIT}/skills/manager/SKILL.md`, "A task from the project lead", the `MOVE idle` item). The Watcher cannot type
+`/clear` into this session, so PC Service moves itself: at a safe point it runs `continue-work-in-another-context
+save`, then calls `send_later` twice to its own session, `/clear` with `delay_minutes` 1 and
+`/continue-work-in-another-context load <that file>` with `delay_minutes` 2, and ends its turn with no text. No
+`handoff save --go`, which needs a background job. This self-move needs no owner yes ("Limits" does not apply: it
+starts and stops no session). Why: the same two lines typed from the phone kept its phone entry and cleared its
+context (`plans/pc-service-compact.md` of the plugin repo); the `send_later` route is not yet checked live
+(`plans/pc-service-idle-move.md`).
+
 ## Limits
 
 - Exception held by this project: read other projects' status files (PROGRESS.md and similar) and session state.

@@ -11,4 +11,17 @@ Fallback if no way to type into the session is found: PC Service asks the owner 
 
 ## Spend
 
-(Manager keeps the task's spend line here.)
+Spend: ~2% of the weekly limit, estimate; API: 0 USD
+
+## Findings (2026-12-13, Manager)
+
+- PC Service's process is `claude --print --sdk-url ... --input-format stream-json`, child of `claude remote-control`: its input comes only from the cloud session (the phone path), so the watcher cannot type into it locally.
+- Every Remote Control server session has the tool `mcp__claude-code-remote__send_later` (seen in the tool list of PC Service and of the 2026-12-11 throwaway server): "Schedule a message to be delivered back into THIS SESSION at a future time", one-minute steps, waits for a running turn to end. It goes in by the same cloud path as a phone message.
+- Plan: the watcher asks PC Service to move like other sessions (its own move line); PC Service saves a handoff, then calls `send_later` twice: `/clear` in 1 min and `/continue-work-in-another-context load <file>` in 2 min, and ends its turn.
+- Unknown (needs one live run): whether a `send_later` message `/clear` runs as a command. Never used before (no tool call in any transcript).
+
+## Result (2026-12-13)
+
+- Built: the watcher asks PC Service to move ($ServiceMoveLine, same gates as a lead; its size baseline dropped 300 s after the ask); hub.md "Idle move" tells it to save a handoff and schedule `/clear` + the load line by `send_later`. Feature doc and BACKLOG updated; pc-kit 0.1.76.
+- Checked: full test suite passes (new test for the PC Service ask); the tool schema has `delay_minutes`.
+- Not checked live: the live probe on PC Service was not done - its old rules made it ask the owner first (in its own chat). The Lead chose to release and check the first real move (BACKLOG item).
