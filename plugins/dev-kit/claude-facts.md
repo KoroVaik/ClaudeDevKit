@@ -266,6 +266,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: retire or stop a throwaway job, `claude rm` it, read the status with GET (starts a session and uses the owner's login token) | owner-only
 - Status: checked
 
+### A message a Remote Control server session schedules into itself with `send_later` arrives as plain text, not as a command
+- What happens: In a Remote Control server session (PC Service, the child of `claude remote-control`), a message the session schedules into itself with the tool `mcp__claude-code-remote__send_later` arrives as a plain message from the routine (trigger), not as a typed command. `/clear` sent this way at 12:20 and `/continue-work-in-another-context load <file>` at 12:21 did not run: the context was not cleared and the skill did not run. The same two lines typed from the phone do run as commands (`plans/pc-service-compact.md`, 2026-12-11). Not tested, from Claude Code's binary strings only: sending a user event to a session through the cloud API (`sendEventToRemoteSession`, POST .../events) is refused unsigned by a session bound to this machine ("Refused unsigned by a session bound to this machine; resending signed").
+- Workaround: none found; PC Service's idle move is off (pc-kit 0.1.78).
+- App: Remote Control | Claude Code: 2.1.346 (the version on 2026-12-13, when this entry was written; not read inside the failed session)
+- Seen: 2026-12-13 | live test (the two lines did not run); the `sendEventToRemoteSession` text from the binary, not tested | ClaudeDevKit, `plans/pc-service-idle-move.md` "Live test failed"
+- Re-check: in a throwaway Remote Control server, `send_later` "/clear" in 1 min, then ask for a word said before (starts a server and a session) | owner-only
+- Status: checked
+
 ## Background sessions
 
 ### `claude --bg` with `bypassPermissions` fails until the owner accepts a disclaimer once

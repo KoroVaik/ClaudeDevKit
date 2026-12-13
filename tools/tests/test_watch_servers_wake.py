@@ -577,27 +577,17 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(1, len(self.wakes()), "no second ask within 50 minutes of the last wake")
 
     # protects: Flow
-    def test_idle_pc_service_is_asked_to_move_itself_and_its_baseline_is_dropped_after_its_move(self):
-        # Owner, 2026-12-13: PC Service moves itself (send_later) before its cache expires; its /clear may keep the id,
-        # so its baseline goes 300 s after the ask, never at it (a size check before its /clear would keep the old size).
+    def test_idle_pc_service_is_not_asked_to_move_while_its_move_is_off(self):
+        # Lead, 2026-12-13 (plans/pc-service-idle-move.md): its send_later /clear ran as plain text, so the move is a
+        # stopgap off; an idle, grown PC Service gets no move ask. A drop mark left from before is still cleared.
         self.agents(lead="busy", pult=True)
         self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: -1e6, TASK: -1e6, PULT_SID: -1e6})
         self.sizes(PULT_SID, 1000)
         when = time.time() - 60 * 60
         os.utime(self.pult_transcript, (when, when))
         log = self.run_watch(1)
-        wakes = self.wakes()
-        self.assertEqual([HUB], [self.to(w) for w in wakes], log)
-        self.assertEqual("default", self.arg(wakes[0], "--permission-mode"))
-        line = self.message(wakes[0]).split("\n")[1]
-        self.assertTrue(line.startswith("MOVE idle: you have been idle 50 min"), line)
-        self.assertIn('section "Idle move"', line)
-        self.assertNotIn("--go", line, "the watcher does not move PC Service")
-        self.assertTrue(any(re.match(r"WAKE PC Service \S+ cause=move kinds=move", entry) for entry in log), log)
-        self.assertRegex(self.move_asked(log)[0], r"^MOVE-ASKED PC Service ")
-        state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
-        self.assertIn(PULT_SID, state["MoveBase"], "kept right after the ask")
-        self.assertGreater(state["ServiceBaseDropAt"], time.time() + 200)
+        self.assertEqual([], [w for w in self.wakes() if self.to(w) == HUB], log)
+        self.assertEqual([], [e for e in self.move_asked(log) if e.startswith("MOVE-ASKED PC Service")], log)
         # The drop time passed (pre-seeded mark; the transcript is fresh again, so no new ask).
         self.pult_transcript.touch()
         self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: -1e6, TASK: -1e6, PULT_SID: -1e6},

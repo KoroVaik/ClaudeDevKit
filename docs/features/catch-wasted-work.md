@@ -66,9 +66,9 @@ Sessions move by a custom compact through the handoff route at a safe point (no 
 running; the work's state written into the handoff). A live session idle about 50 minutes, before its cache expires,
 is moved, but only when its conversation grew at least 50 thousand tokens since it started or last moved: one move per
 growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. PC Service
-moves itself: the Watcher cannot type into its session, so on the ask it saves its handoff and schedules `/clear`
-and the load line into its own session (`send_later`); typed from the phone these lines kept its phone link, the `send_later` route
-is not yet checked live. A session may refuse only with a written reason whose effect is critical (work or a decision the handoff
+is not moved for now (a stopgap): the Watcher cannot type into its session, and `/clear` it schedules into itself
+(`send_later`) arrives as plain text, so it clears nothing (live test 2026-12-13); typed from the phone it works.
+A session may refuse only with a written reason whose effect is critical (work or a decision the handoff
 cannot carry would be lost); a refusal is logged as a critical record for the Lead.
 Why: owner, 2026-11-27: «Але чистку треба зробить розумнішой, щоб відбувалась без втрати проміжних данних, якщо іде якась
 робота»; «Зроби відразу що відмова від стискання має чітко пояснюватись і мати критичний ефект. Все інше стискається.»

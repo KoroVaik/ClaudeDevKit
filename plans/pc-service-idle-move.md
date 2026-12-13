@@ -45,3 +45,14 @@ a Lead»): it arrived and the Lead acted on it.
 - Phone-typed `/clear` runs as a command (2026-12-11); `send_later` text comes as a routine trigger, not a command (live test above).
 - The only other route seen: post the user event through the cloud API as the phone does (Claude Code's `sendEventToRemoteSession`, `POST .../events`). Its code says a session bound to this machine refuses an unsigned event and the sender "resends signed". Making the watcher sign and post owner-like messages means working around that guard; not tried.
 - No local way: the session's input is only the cloud stream (Findings above).
+
+## Part 2: the bad talk with PC Service (Lead's ВКАЗІВКА, 2026-12-13)
+
+Owner via PC Service: «Передай всю інформацію DevKit-ліду стосовно всіх проблем цих. Також передай, що спілкування з цією сесією, з тобою, тобто, дуже погане. Нехай проаналізує цю сесію і попередньо те, що очистилось до цього.»
+Facts from PC Service:
+1. Idle move ~18:09: the handoff (~/.claude/handoffs/korov/pc-service-idle-move-test.md) put the open problem (session «Factorio сервер з'єднання») only under «Later facts» and wrote «No task in progress» in Goal; after the load the talk was not continued. Owner: «Не розумію, чому ти не підхопив нашу розмову і не продовжуєш її.»
+2. «Factorio сервер з'єднання» (MyPC) not reachable from Claude on the phone: the Claude desktop app waits for a Remote Control re-sign-in since 14:01 (remoteControlAwaitsSignIn in its local session file, checked 18:10).
+3. The send_later /clear failure (above).
+4. The owner was angry at repeated and one-word replies before the move.
+Transcripts: before 7966c247-5da3-505e-9f88-279448e31671.jsonl, after a7e62dc5-2b91-49f9-bb57-e44c9935bc73.jsonl (~/.claude/projects/C--Users-korov/).
+Task: find the rule lines behind each problem; fix them through rules-kit:edit-rules; say whether the owner must sign in again by hand.

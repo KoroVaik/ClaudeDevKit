@@ -134,7 +134,7 @@
 #   - PC Service events: each GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED line also goes to PC Service (the session list entry
 #     named exactly PC Service, kind interactive). Once ever (wake-state.json), when PC Service is live, it is told that its
 #     log watcher (watch-log.py) is retired and must not be armed again.
-#   - Move ask (docs/features/catch-wasted-work.md): every live session the watcher knows, PC Service too, is asked to move to a fresh context when it has been idle
+#   - Move ask (docs/features/catch-wasted-work.md): every live session the watcher knows (PC Service: off now, see below) is asked to move to a fresh context when it has been idle
 #     $MoveQuietMin (50) minutes, before its one-hour prompt cache expires. Targets: (a) a lead (version as above) that is
 #     live and idle, also while a task session of its registry works, and (b) a live registry session (an active record that is not a lead and not
 #     an owner session, as HEAL-TASK walks them; a Manager, a `Discuss:` session) that the list shows idle. Both: the
@@ -159,7 +159,8 @@
 #     round is 60 s plus its work, so the ask goes out at 50-51 minutes idle and the session's handoff turn must start
 #     before the cache expires at about 60; lower $MoveQuietMin if real moves do not start their handoff turn before
 #     60 minutes (not measured yet).
-#     PC Service (a Remote Control server session, not a `--bg` job: the watcher cannot restart it) gets the same gates
+#     PC Service: OFF now ($ServiceMoveOn, a stopgap: its send_later /clear runs as plain text). When on, PC Service
+#     (a Remote Control server session, not a `--bg` job: the watcher cannot restart it) gets the same gates
 #     as a lead except the handoff marker, and `$ServiceMoveLine`: it saves a handoff and moves itself by `send_later`
 #     (`/clear`, then `/continue-work-in-another-context load <file>`), as its hub rules say ("Idle move"); no go
 #     marker, no watcher-side move. Its /clear may keep the session id, so the ask sets wake-state.json
@@ -481,6 +482,9 @@ $MoveGoAnswerSec = 900  # a go within this long after a move ask of the watcher 
 $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
 # The move ask of PC Service: it moves itself (send_later), so no `handoff save --go`.
 $ServiceBaseDropSec = 300  # after its ask, its MoveBase is dropped this late: past the /clear and load it schedules at 1 and 2 min
+# Stopgap (2026-12-13, plans/pc-service-idle-move.md): PC Service's idle move is off. Its send_later /clear arrived as
+# plain text, so the move cleared nothing; no other route clears it without going around the cloud's signature check.
+$ServiceMoveOn = $false
 $ServiceMoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then move yourself as your hub rules say, section "Idle move". Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions handoff refuse --session <your session id> --reason "<that reason>".'
 # A lead whose context reaches this share of its window is told once per session id to save a handoff ($FillLine,
 # Invoke-SizeCheck), so its move no longer waits for the lead's own `dev-kit-sessions fill --self` (owner, 2026-11-23:
@@ -2536,7 +2540,8 @@ function Invoke-WakePass {
         if ($t -and $t.Live -and $t.SessionId) {
             $name = 'PC Service'
             $idle = $null
-            if (-not $t.Idle) { Write-Decision $name 'move_ask' 'not_idle' $t.SessionId -Gap $DecisionGapSec }
+            if (-not $ServiceMoveOn) { Write-Decision $name 'move_ask' 'service_move_off' $t.SessionId -Gap $DecisionGapSec }
+            elseif (-not $t.Idle) { Write-Decision $name 'move_ask' 'not_idle' $t.SessionId -Gap $DecisionGapSec }
             elseif ($wakePending | Where-Object { $_.Target -ceq $name -or $_.From -ceq $name }) { Write-Decision $name 'move_ask' 'message_pending' $t.SessionId -Gap $DecisionGapSec }
             elseif (-not ($idle = Get-IdleInfo $name $t.SessionId)) { }  # Get-IdleInfo recorded why
             elseif ($idle.Minutes -lt $MoveQuietMin) { Write-Decision $name 'move_ask' 'idle_short' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes } -Gap $DecisionGapSec }
