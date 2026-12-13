@@ -42,6 +42,7 @@ ONE_LINERS = (
     "Пуш «Тест",  # push test result question
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ",  # restart lines
     "Обговорення закрите",
+    "Злито: ",  # the one-line merge note of a ГОТОВО during the owner's talk (project-lead "Wake-up")
 )
 RESULT_LINES = ("**Готово:**", "**Не вийшло:**")  # first line of a turn that finishes or fails an owner request
 TITLE_RE = re.compile(r"^\*\*(.+?)\*\*(?:\s*\((\d{2}:\d{2})\))?\s*$")  # a block title; the first one has the time

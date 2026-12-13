@@ -67,6 +67,20 @@ elif words[0] == "mail":  # the mailbox contract (docs/tech/project-lead.md, "Ma
         for o in due:
             if not gone & set(o["ids"]):
                 print(json.dumps(o, ensure_ascii=False))
+        nxt = d / "mail-next.txt"  # its `next-due <epoch>` line, when present
+        if nxt.exists():
+            print(nxt.read_text(encoding="utf-8").strip())
+    elif words[1] == "late":  # mail-late.txt holds its JSON lines; a key marked by late-mark is not printed again
+        f, marked = d / "mail-late.txt", d / "mail-late-marks.txt"
+        seen = marked.read_text(encoding="utf-8").splitlines() if marked.exists() else []
+        for x in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []):
+            o = json.loads(x)
+            if f"{o['to_id']}|{o['key']}" not in seen:
+                print(json.dumps(o, ensure_ascii=False))
+    elif words[1] == "late-mark":
+        a = dict(zip(words[2::2], words[3::2]))
+        with open(d / "mail-late-marks.txt", "a", encoding="utf-8") as out:
+            out.write(f"{a['--id']}|{a['--key']}\n")
     elif words[1] == "ids":  # mail-ids.txt, when present, says which letters still wait
         ids = d / "mail-ids.txt"
         print("\n".join(ids.read_text(encoding="utf-8").split() if ids.exists()
@@ -227,7 +241,8 @@ class WatchServersWakeTest(unittest.TestCase):
         when = time.time() - minutes * 60
         os.utime(self.lead_transcript, (when, when))
 
-    def run_watch(self, rounds, *extra, restart_busy=False):
+    def run_watch(self, rounds, *extra, restart_busy=False, interval=0, cooldown=0, started=None):
+        """Runs the watcher for `rounds` rounds; `started`: called with the Popen while it runs (then waited for)."""
         env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
                    DEV_KIT_PROJECTS_DIR=str(self.projects.parent), DEV_KIT_STATE_DIR=str(self.state),
                    DEV_KIT_JOBS_DIR=str(self.tmp / "jobs"), DEV_KIT_USAGE_LOG=str(self.tmp / "usage"),
@@ -237,14 +252,23 @@ class WatchServersWakeTest(unittest.TestCase):
         env.pop("TEST_RESTART_BUSY", None)
         if restart_busy:  # the stub restart-leads.ps1 answers "Busy, skipped": the ready mark stays
             env["TEST_RESTART_BUSY"] = "1"
-        subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                        str(self.scripts / "watch-servers.ps1"),
-                        "-Rounds", str(rounds), "-IntervalSec", "0", "-ConfigFile", str(self.config_file),
-                        "-StateDir", str(self.pult), "-DevKitStateDir", str(self.state),
-                        "-DaemonLog", str(self.tmp / "daemon.log"), "-DevKitDir", str(self.plugins / "dev-kit"),
-                        "-SessionsPy", str(self.bin / "fake_sessions.py"), "-WakeExe", str(self.bin / "wake.cmd"),
-                        "-WakeCooldownSec", "0", *extra],
-                       env=env, check=True, capture_output=True, timeout=300)
+        command = [POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                   str(self.scripts / "watch-servers.ps1"),
+                   "-Rounds", str(rounds), "-IntervalSec", str(interval), "-ConfigFile", str(self.config_file),
+                   "-StateDir", str(self.pult), "-DevKitStateDir", str(self.state),
+                   "-DaemonLog", str(self.tmp / "daemon.log"), "-DevKitDir", str(self.plugins / "dev-kit"),
+                   "-SessionsPy", str(self.bin / "fake_sessions.py"), "-WakeExe", str(self.bin / "wake.cmd"),
+                   "-WakeCooldownSec", str(cooldown), *extra]
+        if started is None:
+            subprocess.run(command, env=env, check=True, capture_output=True, timeout=300)
+        else:
+            with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
+                try:
+                    started(proc)
+                    self.assertEqual(0, proc.wait(timeout=300))
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
         log = (self.pult / "logs" / "servers.log").read_text(encoding="utf-8-sig")
         return [line.split(" ", 1)[1] for line in log.splitlines() if " " in line]
 
@@ -1215,6 +1239,77 @@ class WatchServersWakeTest(unittest.TestCase):
         wakes = self.wakes()
         self.assertEqual(2, len(wakes), log)
         self.assertIn("ГОТОВО from «C: task» (10:00): done", self.message(wakes[1]))
+
+    # protects: Rule
+    def test_ready_mail_skips_the_wake_cooldown_and_other_mail_keeps_it(self):
+        # Owner, 2026-12-13 (plans/discuss-mailbox-wait.md): a ГОТОВО reaches a Lead woken just before.
+        for text, sent in (("Mailbox: 1 letter\nЧЕКАЮ from «C: task» (10:00): ревʼю", 0),
+                           ("Mailbox: 1 letter\nГОТОВО from «C: task» (10:00): done", 1)):
+            self.reset_wakes()
+            self.wake_state(ServiceNote=True, LastWake={LEAD: time.time()})
+            self.mail_due((LEAD, LEAD_SID, ["L1"], text))
+            log = self.run_watch(1, cooldown=120)
+            self.assertEqual(sent, len(self.wakes()), (text, log))
+
+    def mail_letter(self, name="20261213120000-abcd.json"):
+        box = self.registry / "mail" / LEAD_SID
+        box.mkdir(parents=True, exist_ok=True)
+        (box / name).write_text("{}", encoding="utf-8")
+
+    # protects: Flow
+    def test_a_due_held_letter_starts_the_next_round_within_seconds(self):
+        (self.bin / "mail-next.txt").write_text(f"next-due {int(time.time()) + 2}\n", encoding="utf-8")
+        began = time.time()
+        self.run_watch(2, "-GoPollSec", "1", interval=120)
+        self.assertLess(time.time() - began, 60, "the look started the round, not the 120 s wait")
+        self.assertEqual(2, len(self.sessions_calls("due")))
+
+    # protects: Flow
+    def test_a_new_letter_file_starts_the_next_round_within_seconds(self):
+        self.mail_letter("20261213110000-0000.json")  # an old letter: no early round by itself
+
+        def write_letter(proc):
+            deadline = time.time() + 120
+            while not self.sessions_calls("due") and time.time() < deadline and proc.poll() is None:
+                time.sleep(0.2)
+            time.sleep(1)
+            self.mail_letter()
+        began = time.time()
+        self.run_watch(2, "-GoPollSec", "1", interval=120, started=write_letter)
+        self.assertLess(time.time() - began, 100, "the new file started the round, not the 120 s wait")
+        self.assertEqual(2, len(self.sessions_calls("due")))
+
+    def late_line(self, key, text):
+        with open(self.bin / "mail-late.txt", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"to": "C: task", "to_id": TASK, "key": key, "text": text}, ensure_ascii=False) + "\n")
+
+    # protects: Flow
+    def test_late_reason_reaches_the_manager_once_and_is_marked_and_a_new_reason_goes_again(self):
+        self.registry_task()
+        self.agents(lead="busy", task="idle")
+        self.task_chat(1)
+        text = "PC Service, причина затримки злиття - покажи власнику один рядок: Ще не злито: лист у Ліда з 12:08, причина невідома."
+        self.late_line("L1|unknown", text)
+        log = self.run_watch(2)
+        wakes = self.wakes()
+        self.assertEqual(["C: task"], [self.to(w) for w in wakes], log)
+        self.assertEqual([text], self.message(wakes[0]).split("\n")[1:], "the line as given, no instruction line")
+        self.assertTrue(any(line.startswith(f"LATE C: task L1|unknown [{TASK}]") for line in log), log)
+        self.assertEqual([f"{TASK}|L1|unknown"], (self.bin / "mail-late-marks.txt").read_text(encoding="utf-8").split())
+        self.late_line("L1|busy", text.replace("лист у Ліда з 12:08, причина невідома", "Лід зайнятий іншою роботою з 12:08"))
+        self.run_watch(1)
+        self.assertEqual(2, len(self.wakes()))
+        self.assertIn("Лід зайнятий", self.message(self.wakes()[1]))
+
+    # protects: Rule
+    def test_late_is_told_when_the_last_wake_to_the_lead_failed(self):
+        (self.bin / "wake-plan.json").write_text(json.dumps(
+            {"deliver": True, "fail": [LEAD], "transcripts": {LEAD: str(self.lead_transcript)}}), encoding="utf-8")
+        (self.bin / "check.txt").write_text(STALE_LINE + "\n", encoding="utf-8")
+        self.run_watch(2, "-WakeUnreachableRetrySec", "0")
+        late = self.sessions_calls("late")
+        self.assertNotIn("--wake-failed", late[0], "round 1 runs before any send")
+        self.assertIn("--wake-failed", late[-1])
 
     FINISHED_LINE =f"finished | C: task | {TASK} | done | k-fin"
 

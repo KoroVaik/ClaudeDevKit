@@ -11,6 +11,10 @@ Feature: [Session mailbox](../docs/features/session-mailbox.md). Related: [plans
 
 Success criterion: the owner approves a short plan of how and when finished work and waiting reports reach him, so he never sees a finished session while the Lead says nothing; written in «Owner's approval» below.
 
+## Build
+
+Built 2026-12-13 by the Manager (dev-kit 0.1.252, pc-kit 0.1.77): points 1-5 and the build details. Not checked live yet: the whole success criterion needs a live run. Spend: ~3% of the weekly limit, estimate; API: 0 USD.
+
 ## Talk notes
 
 - 2026-12-13, checked (investigator, Zhratva Lead transcript `0b61f46b`, `~/.claude/pc-kit/logs/servers.log:1667-1694`): the 12:08 ГОТОВО was held by the 2-minute window after the Lead's last reply (owner's last message 12:06:03, Lead's final reply 12:07:53, `talk()` true until 12:09:53, `session_mailbox.py:25-27, 291-328`); the watcher woke the Lead at 12:10:16, the owner wrote at 12:10:18, the Lead read it at 12:10:20. On top: wake sends fail with «No agent named 'Zhratva' is reachable» (12:10, 11:56, 12:15), known BACKLOG item. The Lead told the owner wrong times (12:07 / 12:08).
