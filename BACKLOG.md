@@ -5,8 +5,8 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
-- [ ] Check live the first idle move of PC Service (it schedules `/clear` and the load line by `send_later`): the phone entry «RosPC korov» stays and PC Service answers after it (plans/pc-service-idle-move.md).
-  Result 2026-12-13: failed - the `send_later` `/clear` arrived as plain text, the context was not cleared; PC Service's idle move is off as a stopgap until a route is found. [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Find a way for PC Service to move by a custom compact without losing the phone link: a `send_later` `/clear` arrived as plain text on 2026-12-13, so its idle move is off as a stopgap (plans/pc-service-idle-move.md).
+  [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check the built-screen review by replaying the Prishch review prompt (needs a Unity run there; not tested live).
   [Design a screen](docs/features/design-a-screen.md)
 - [ ] Check live that archiving a real retired task session removes it from the phone list (only the read was tried).
@@ -16,9 +16,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
   live). [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check the credit helper's sign-in cycle and resuming a finished helper by `SendMessage` (not tested live).
-  [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
-- [x] Defect: the Console key «Factorio» spent $0.95 in 30d to 2026-12-12 with no line in the spend log; find which project calls the API with it around the logging client (`plugins/spend-kit/scripts/api_client.py`).
-  Checked 2026-12-13: no repository on this PC uses the key; the only match is the Factorio mod ai-player-v3 (installed 2026-12-08 for the TEXAS multiplayer server), whose settings offer an `anthropic` provider through an outside bridge program. Its local settings hold no Anthropic key and no bridge runs here, so the bridge is likely on the TEXAS server or set up by the session «Factorio сервер з'єднання» (не перевірено). It is not a project's code, so it cannot log; Owner 2026-12-13: keep the key; it is a known source outside the logging client (about 1 USD a month).
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
 - [ ] Zhratva lists its whole-store court commands in its profile's `## long commands`; needs the owner's yes to a migration entry or a Zhratva task.
   [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)

@@ -37,6 +37,11 @@ approved by the owner on 2026-11-19.
 | Keep replies within the word caps | Feature: a check at the end of each turn counts the words of a reply against the owner's word caps. | - |
 | Show where the weekly limit went | Feature: on the owner's ask the Lead shows how the weekly limit split across projects, tasks, agents and skills, with past weeks for comparison. | - |
 | Messages between sessions through a mailbox | Feature: a message that can wait lies in the receiver's mailbox until the receiver is free, and the Lead writes the owner one message per batch. | - |
+| Push fewer times | Feature: each «сесія чекає» push comes once, at a moment that fits how urgent the wait is; a quiet talk pushes only after 5 hours. | Fewer pushes |
+| Schedule wakes for project sessions | Feature: a project's duty in its profile wakes the named session at a fixed time through the watcher, which checks the work was done. | Scheduled wakes for project sessions |
+| Push to main after the owner's yes | Feature: where main deploys, the Lead pushes to main only after the owner's «так», and a hook stops a push made by mistake. | - |
+| Keep common agent rules in agent-kit | Feature: one plugin enabled for every project carries the common agent rules and their hooks; the owner's global rules keep only his settings and personal points. | Global rules plugin |
+| agent-kit | The plugin of common agent rules for every project; it depends on no other plugin. | global rules plugin, rules plugin |
 | Solve a hard core problem | Feature: a strong engineer agent takes one hard subproblem of a project's core from the cause to the change, with helpers doing its side research. | - |
 | Stop an rm the safety check holds | Feature: a recursive `rm` whose path starts with a shell variable is refused before it runs, with the working forms named. | - |
 | Wind down work near a usage limit | Feature: near the weekly or 5-hour usage limit, work stops at safe points each Lead chooses. | - |

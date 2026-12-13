@@ -68,6 +68,9 @@ is moved, but only when its conversation grew at least 50 thousand tokens since 
 growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. PC Service
 is not moved for now (a stopgap): the Watcher cannot type into its session, and `/clear` it schedules into itself
 (`send_later`) arrives as plain text, so it clears nothing (live test 2026-12-13); typed from the phone it works.
+Checked 2026-12-10 in the Watcher's `servers.log`: all 6 real idle moves ended 52-57 minutes after the session's last
+turn, before the cache expired. The idle clock counts from the last transcript row's time, not the file's write time,
+which may move later with no new turn (pc-kit 0.1.75).
 A session may refuse only with a written reason whose effect is critical (work or a decision the handoff
 cannot carry would be lost); a refusal is logged as a critical record for the Lead.
 Why: owner, 2026-11-27: «Але чистку треба зробить розумнішой, щоб відбувалась без втрати проміжних данних, якщо іде якась

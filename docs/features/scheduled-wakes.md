@@ -1,4 +1,4 @@
-# Scheduled wakes for project sessions
+# Schedule wakes for project sessions
 
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
@@ -10,7 +10,7 @@ no token cost that the work was done, and tells the project's Lead when it was n
 
 ## Rules
 Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій» (L: Job): «треба зробити скедлюнінг всього на рівні DevKit
-плагіна, щоб він давав таку можливість і підтримував це централізовано»; the design: [plan](../../plans/shared-scheduler.md).
+плагіна, щоб він давав таку можливість і підтримував це централізовано».
 
 ### A project subscribes in its profile
 - One line per duty in the section `## schedule` of `.claude/dev-kit.md`:
@@ -39,6 +39,11 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
   owner once for that miss.
 - A slot never woken (the session down or busy all along) gives the Lead `schedule missed: <session> <date> - не
   розбуджено` once, after the check delay from the slot time (or from when the watcher first saw it due, if later).
+
+### Known limits
+- The watcher reads `claude agents --json` as UTF-8: its hidden console read it as IBM437, so a Cyrillic session
+  name matched nothing and the 2026-12-11 and 12-12 wakes of «Scheduled: Вакансії» (L: Job) were missed (pc-kit 0.1.72).
+- Not checked: `claude respawn` on a session listed without a pid that is still running.
 
 ### When the Lead is down
 - Lead lines are kept (in `wake-state.json`, `Schedule`) and queued only while that Lead is live, so a Lead that was down

@@ -82,7 +82,7 @@ hold a `Why:` or `Чому:` passage with a date, the owner and a quote of 3+ wo
 CLAUDE.md, skills, agents, a project's `.claude/*.md`, the user's `~/.claude/docs/*.md`, a plugin's top-level `*.md`
 (not README, releases, claude-facts). Plans, `docs/`, PROGRESS.md, IDEAS.md, BACKLOG.md and memory files are never
 refused; a quote the file already has never blocks. The reason says to put the quote in the commit message. Any error
-lets the edit through. The rule the user sees: [Global rules plugin](../features/global-rules-plugin.md).
+lets the edit through. The rule the user sees: [Keep common agent rules in agent-kit](../features/global-rules-plugin.md).
 
 ## No-op commands (agent-kit, PreToolUse on `Bash` and `PowerShell`)
 
@@ -113,7 +113,9 @@ The hook adds no `retro: N items due` line for the lead any more: the retro asks
 `plugins/dev-kit/hooks/lead-mail-inject.py` runs at each prompt of a lead session (transcript title starts with a
 lead prefix of `session_titles.py`) and adds the letters waiting in its mailbox, whole (`session_mailbox.full_block`),
 to the turn's context. It marks nothing read: the Lead still runs `dev-kit-sessions mail read`, and an unread letter
-stays for the Watcher's delivery. Any error is ignored. Why: `plans/lead-mail-inject.md`.
+stays for the Watcher's delivery. Any error is ignored. Why: on 2026-12-13 a Manager's
+`ГОТОВО` waited in the mailbox while the owner talked with the Lead, the Lead did not read its mail in that turn, and
+the merge was late.
 
 ## Retro (rules-kit, SessionStart and SessionEnd)
 

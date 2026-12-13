@@ -123,7 +123,7 @@ list (`plugins/dev-kit/messages.md`), such as «ГОТОВО», «ПИТАННЯ
 ### Critical items reach your phone
 A critical item (a session cannot go on without you, a session crashed, a risk to data or money; except a question for a blocked merge) also comes as a push to your phone (the phone side:
 [Run all projects from the phone](../epics/run-all-projects-from-the-phone.md), step 7). Every critical item
-pushes once, when it appears, even before you answered the earlier ones ([Fewer pushes](fewer-pushes.md)). A status
+pushes once, when it appears, even before you answered the earlier ones ([Push fewer times](fewer-pushes.md)). A status
 line alone (`готово`, a usage-limit stop) never pushes, and nothing else does: no progress, merges or
 event lines that need nothing. The exception: a project may name its own push kinds and its own status
 sections in its profile; a section's lines come inside «Статуси сесій», after the session lines, each
@@ -136,7 +136,7 @@ about one a day; one at night moves to the morning, a daily one to about 22:00 b
 wake-up make one push that names the first and adds «і ще <N>». Each push goes once, also across restarts. A Manager
 that waits on the Lead pushes nothing, and sessions outside the Lead's registry are not covered. A «Discuss:» or
 «Interaction:» session pushes you itself (a quiet talk after 5 hours, a talk someone stands on after 40 minutes);
-the Lead pushes for it only when that push failed ([Fewer pushes](fewer-pushes.md)).
+the Lead pushes for it only when that push failed ([Push fewer times](fewer-pushes.md)).
 
 ### A push test asks you twice at most
 When a check needs a push on your phone, the Lead (or, for a longer test, an «Interaction:» session) writes one line: «Тест пушу: напиши + і одразу закрий застосунок.

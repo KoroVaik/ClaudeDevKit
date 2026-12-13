@@ -1,4 +1,4 @@
-"""When a session that waits on the owner is pushed (plans/discuss-when-push.md, «Owner's approval», owner 2026-12-11).
+"""When a session that waits on the owner is pushed (docs/features/fewer-pushes.md, owner 2026-12-11).
 
 One schedule for every wait that began at the session's last activity:
 - an urgent wait (a critical talk, a Manager waiting on the owner): a push 40 minutes after, then 5 hours after that;

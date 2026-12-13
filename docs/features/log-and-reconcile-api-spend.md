@@ -37,6 +37,10 @@ leading `*`; whether a leading `*` works in Bash and PowerShell rules is not che
 Known limits: a project's worker that is not running (Zhratva's home Docker worker, stopped for two weeks on
 2026-11-21) is not joined to the log yet; it keeps its per-call records in its own database until it runs again.
 
+Known limits: the Console key «Factorio» is spent by a source outside any project (the Factorio mod ai-player-v3
+through an outside bridge, about 1 USD a month), so it never writes a line and shows up in each reconcile as unlogged.
+Why: owner, 2026-12-13: keep the key; it is a known source outside the logging client.
+
 ### Cost from one price table
 The API returns tokens, not dollars. `plugins/spend-kit/api-prices.json` holds the USD per million tokens of each
 model, and `spend-kit-api report` and `reconcile` compute every line's cost from this table, so a line with

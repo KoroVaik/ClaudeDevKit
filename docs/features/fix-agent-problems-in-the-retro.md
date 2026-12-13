@@ -64,7 +64,7 @@ A SessionEnd hook scans the ending session's transcript; a SessionStart hook run
 also catches sessions killed by force, which end with no event). The retro starts when enough records piled up (5
 new lines), or a revert, a check or a second try of a fix waits, and the last review is old enough: the project's
 Lead starts a background session «Retro: <project>» that ends after it reports to the Lead. What is due is said by
-one script (`rules-kit due`, which the watcher is to run and pass to the Lead) and kept in a flag file the Lead
+one script (`rules-kit due`, which the watcher runs and passes to the Lead) and kept in a flag file the Lead
 reads when it starts.
 Why: owner, 2026-11-29: each project runs its own retro when enough records piled
 up, not on a timer; its Lead starts and closes it, since an old retro session nobody closed hung. He chose to redesign

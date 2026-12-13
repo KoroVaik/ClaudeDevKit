@@ -56,7 +56,7 @@ once read an unclear «-» as a test result and drew conclusions from it.
   not an answer (a new request, a comment, a question back) is read by its meaning. This is one reading, so
   never ask a reading check «Ти мав на увазі X?» about it. Why: sessions asked which question a bare yes
   answered when a status line came after the question, or when other questions were only named
-  (`plans/answer-overlap-talk.md`).
+  (owner's talk, 2026-12-08).
 - "треба думать" / "окремий флоу" → record as open, offer options next round, don't push.
 - A counter-proposal → check its key fact in the code or docs first. If it holds, it wins: adjust the
   recommendation, name the checked fact in the reply and record it as the decision; if not, keep the

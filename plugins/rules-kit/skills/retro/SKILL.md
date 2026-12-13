@@ -164,7 +164,7 @@ that names no file of a set goes to the project's own set); a known key adds a `
 The owner reads the title in the retro report (`rules-kit report`): roles are named Lead, Manager, помічник or кодер,
 with no English words or tool names («Кодер не запускає тести», not «coder skips run-tests»). Each run re-titles every
 open item (waiting, second-try, handed or fixed) of its sets whose title breaks this. Why:
-titles with English words and tool names were unreadable to the owner (`plans/retro-report-talk.md`).
+titles with English words and tool names were unreadable to the owner (owner, 2026-12-06; `docs/features/fix-agent-problems-in-the-retro.md`).
 
 The `fix:`, `revert:` and `mark:` lines are written only by `rules-kit fixed`, `revert` and `mark`. A recurrence
 counts separate sessions or days: a lead and its own subagents are one session. When an item's cause is known and when its

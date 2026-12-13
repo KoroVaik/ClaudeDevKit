@@ -16,12 +16,12 @@ The waiting form: the last real Lead message in the block form (its first line a
 with a question window (a «Питання:» or «Відкриті питання» block with open items), N is the number of items in that
 window (the numbered ones, or 1 for a single unnumbered item), never the queue size, and the time is that message's
 time; with two items the closing question «Приймаєш мої поради до обох?» stays under the line, so a bare «так» still
-answers the window. Owner, 2026-12-13 (plans/waiting-line.md).
+answers the window. Owner, 2026-12-13 (docs/features/lead-messages-to-the-owner.md).
 
 The repeat: when REPEAT_AFTER or more messages (the owner's and the Lead's together, forced lines included) stand
 after the message that showed the waiting window, the owner would have to scroll for it, so the forced output is the
 window again in full: `line` gives that message's «Питання:» block with its title time set to now. Sent, it is
-itself the window's message, so the count starts over. Owner, 2026-12-13 (plans/unchanged-after-done.md).
+itself the window's message, so the count starts over. Owner, 2026-12-13 (docs/features/lead-messages-to-the-owner.md).
 """
 import re
 from datetime import datetime

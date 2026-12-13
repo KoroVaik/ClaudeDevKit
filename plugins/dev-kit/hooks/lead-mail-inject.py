@@ -4,7 +4,7 @@ Only a lead session (its title, the latest custom title or agent name of its tra
 `scripts/session_titles.py`). The hook adds the waiting letters, whole, to the turn's context and marks nothing read:
 the Lead still handles each letter and runs `dev-kit-sessions mail read`, which marks them done. A letter the Lead
 never reads stays in the mailbox and the Watcher delivers it as before, so nothing is lost. Why:
-`plans/lead-mail-inject.md` of the plugin repo (a `ГОТОВО` waited while the owner talked with the Lead). It never
+`docs/tech/hooks.md` of the plugin repo (a `ГОТОВО` waited while the owner talked with the Lead). It never
 blocks: any error ends it with exit code 0 and no output."""
 import json
 import os
