@@ -46,3 +46,8 @@ could not set its pushes. From «Discuss: Коли слати пуші», [Push 
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
+
+## Manager's closing line names a guessed merge time.
+What: on 2026-12-14 about 00:37 a Zhratva Manager («M: Знімок і назва сторінки у відгуку», effort low) ended with «Готово, Lead зіллє роботу до 15:00 і закриє цю сесію.» though dev-kit:manager, "A task from the project lead", says HH:MM is the clock time of the ГОТОВО plus 5 minutes, never guessed; the Lead merged within minutes. The owner read it as nonsense («Це ж якийсь бред»).
+Why: a wrong time in the owner's chat makes him think the Lead will wait half a day.
+Cheapest test: have `dev-kit-sessions mail send` print the ready closing line with the computed time when it sends a ГОТОВО, so the Manager copies it instead of writing the time itself.
