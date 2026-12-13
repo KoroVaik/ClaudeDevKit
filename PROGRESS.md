@@ -32,4 +32,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-13 · «M: Залишки розділення правил» · ❗: Зупинити «M: Залишки розділення правил» і лишити як є? (робота виявилась на ~3 год, а не 40 хв) Рекомендую: так - зараз усе працює, а велика переробка може щось зламати. (Manager's proposal: a Command column in each add-on's slots.md, plugins find commands by slot name; plans/rules-org-talk.md «Leftovers»)
+- 2026-12-13 · «M: Залишки розділення правил» · ❗: Нехай «M: Залишки розділення правил» робить усю роботу зараз, у цій самій сесії? (~3 год, нової сесії потім не буде) Рекомендую: так - вона вже знає, що міняти, а пізніше це коштувало б більше. (replaced «Зупинити ...?» after owner: «Тобто будемо плодити лишні сесії?»; Manager's proposal: a Command column in each add-on's slots.md; plans/rules-org-talk.md «Leftovers»)
