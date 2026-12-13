@@ -37,7 +37,6 @@ What: after the whole-conversation review of the owner's talks (plans/retro-talk
 Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «треба буде оформити розгляд проблем при спілкуванні між сесіями, при спілкуванні сесій з помічниками, тобто для всіх видів спілкування. Звісно, що найпріоритетніше це те, як сесії спілкуються зі мною. І також треба, як сесія лід ... створює інші сесії, де це надлишкове ... Поки що це додаємо в беклог». Today the sends batch of `rules-kit messages` already marks needless messages between sessions one by one.
 Cheapest test: one past Lead day scored by the agreed criteria; a redundant session start is found.
 Verdict (2026-12-09): keep as an idea - the owner said «Поки що це додаємо в беклог». Owner: yes (2026-12-09, via the Lead).
-
 ## A project's own session kind picks its push level
 
 What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a
@@ -47,11 +46,3 @@ could not set its pushes. From «Discuss: Коли слати пуші», [Push 
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
-
-## Show an example of the result before proposing a rule edit
-
-What: before any rule edit is proposed to the owner (the «Записати: ...?» question in agent-kit "Rule edits", and `rules-kit:edit-rules` step 3), show a short example of how the result will look in practice (e.g. a sample of the output the new rule produces), so he decides seeing the result. The plugin repo session decides where it lives: agent-kit "Rule edits" or the owner's global rules.
-Why: owner, 2026-12-13, session «Discuss: Технічна співбесіда Google» (project Job): «Перед тим, як ти кожен раз хочеш записувати якусь зміну, покажи приклад, як це буде виглядати.» He said yes to recording it as a rule.
-Cheapest test: the next rule edit proposed to the owner carries a sample of the new rule's output next to the «Записати: ...?» question; check he answers without asking what it will look like.
-Verdict: owner said yes to recording it as a rule (2026-12-13); the plugin repo session picks where.
-
