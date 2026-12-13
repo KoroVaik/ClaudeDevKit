@@ -151,3 +151,17 @@ Behaviour is as before; to settle: drop `force` (the retro then stops flagging E
 Left for later (code, not rule text): dev-kit scripts still call rules-kit/spend-kit/pc-kit by name (sessions.py, records/);
 add-on to add-on links (rules-kit <-> spend-kit, pc-kit -> web-kit/unity-kit); migrations.md web-kit entry; add-on
 pointers inside claude-facts.md entries (facts-keeper's file).
+
+## Leftovers (M: rules-org-leftovers)
+
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+Scope found 2026-12-13: dev-kit code names add-ons in 15 files (live calls: sessions.py runs `rules-kit add`
+and `spend-kit units`; records/ reads spend-kit prices, pc-kit logs, rules-kit done.jsonl); rules-kit uses
+spend-kit in 7 files (retro.py 48 lines: findings, stats, session spend); spend-kit keeps copies of rules-kit
+code (signals.py) and names rules-kit agents (experiments.py); pc-kit names web-kit/unity-kit in 5 files;
+claude-facts.md names add-ons in 51 lines. Most are live behaviour, not wording.
+Proposed mechanism (asked the Lead): each add-on's slots.md gains a `Command` column; a plugin finds a
+command or data folder by slot name (retro, paid-api, a new `watcher` slot), never by plugin name; comments
+become neutral; add-on-to-add-on calls go through those slots; kept-equal copies point one way only.
+Size: large, ~3 h of work, not ~40 min.
