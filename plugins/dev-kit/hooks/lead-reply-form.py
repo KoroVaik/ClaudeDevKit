@@ -6,8 +6,8 @@ final text. That text must be empty, one of the named short exceptions of `dev-k
 «Без змін з HH:MM...», or «Чекаю на твою відповідь на N питання (з HH:MM).» while a question window waits, must be the
 line `unchanged_line` gives, as `dev-kit-sessions unchanged` prints it, when the transcript dates one), or the bold
 blocks of "Message templates" (the first title carries the message's time, «**Статуси сесій** (14:05)», within
-a few minutes before the message's timestamp) with no free text before, between or after them (the question window's closing
-question, or its one item with its `Рекомендую:` line, may end the message). The launch lines the owner's global
+a few minutes before the message's timestamp) with no free text before, between or after them (a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
+the owner's own request, may open the reply or be all of it; the question window's closing question, or its one item with its `Рекомендую:` line, may end the message). The launch lines the owner's global
 rules demand («помічник: ...», «сесія: ...») are left out before the check: the Lead writes one before the tool call,
 and the transcript may not hold the turn's last message yet when the hook reads it. A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
@@ -43,6 +43,7 @@ ONE_LINERS = (
     "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ",  # restart lines
     "Обговорення закрите",
 )
+RESULT_LINES = ("**Готово:**", "**Не вийшло:**")  # first line of a turn that finishes or fails an owner request
 TITLE_RE = re.compile(r"^\*\*(.+?)\*\*(?:\s*\((\d{2}:\d{2})\))?\s*$")  # a block title; the first one has the time
 LATE_MINUTES = 3  # the title's time may be this many minutes before the message's own timestamp (writing takes time)
 LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан|✅ Вирішено: |\*[^*]+\*\s*$)")  # the counter line; a resolved line; a sub-section line
@@ -178,6 +179,10 @@ def form_problem(text, expected="", moment=None):
     if not text or text.startswith(ONE_LINERS):
         return None
     paragraphs = [p.strip("\n") for p in re.split(r"\n\s*\n", text) if p.strip()]
+    if paragraphs[0].startswith(RESULT_LINES):  # the result of the owner's own request opens the reply, above the blocks
+        paragraphs = paragraphs[1:]
+        if not paragraphs:
+            return None
     first = TITLE_RE.match(paragraphs[0].splitlines()[0].strip())
     if not first or first.group(1) not in TITLES:
         return "текст перед блоками або замість них"

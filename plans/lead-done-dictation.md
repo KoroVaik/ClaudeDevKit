@@ -21,3 +21,7 @@ Verdict: owner approved the idea (2026-12-13, same talk); start a Manager.
 ## Spend
 
 (Manager keeps the spend line here.)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+## Result
+Built both entries. dev-kit 0.1.245 (Lead «**Готово:**»/«**Не вийшло:**» first line; hook accepts it; test added), agent-kit 0.2.2 (dictated "?" loss, user's claim checked and never a decision). Rule reviewer findings fixed (no hardcoded Ukrainian in agent-kit; hook docstring; "first block title").

@@ -221,6 +221,16 @@ class LeadReplyFormTests(unittest.TestCase):
         out = self.run_hook("L: Zhratva", PEER, "Передав «M: Пошук» кнопку експорту.")
         self.assertEqual(out["decision"], "block")
 
+    def test_result_line_above_blocks_passes(self):
+        blocks = "**Статуси сесій** (14:05)\n\n- ще працюють: «M: Нові іконки»"
+        for text in ("**Готово:** тестова копія запущена, посилання: http://x\n\n" + blocks,
+                     "**Не вийшло:** копія не стартує, мало пам'яті\n\n" + blocks,
+                     "**Готово:** тестова копія запущена"):
+            with self.subTest(text=text[:20]):
+                self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
+        out = self.run_hook("L: Zhratva", PEER, "**Готово:** копія\n\nЩе текст.\n\n" + blocks)
+        self.assertEqual(out["decision"], "block")
+
     def test_owner_turn_is_not_checked(self):
         self.assertIsNone(self.run_hook("L: Zhratva", OWNER, BAD[0]))
 

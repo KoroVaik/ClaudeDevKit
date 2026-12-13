@@ -61,9 +61,12 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   «**Стан проєкту**», only when nothing works, between them: "The project state" below). Each bold title
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
   «прийняв», no confirmation of an owner's answer, no other parts. The one named exception: a project status
-  section ("Project push kinds and status sections") goes as list items inside «Статуси сесій». A block with nothing to show is left
+  section ("Project push kinds and status sections") goes as list items inside «Статуси сесій». The second: the turn
+  that finishes or fails a request the owner gave in the Lead's chat opens with one first line: «**Готово:**
+  <result, link>» (agent-kit's done line) or «**Не вийшло:** <why>», an empty line, then the blocks; that result is not repeated as a
+  `- зроблено:` line. Why: a result told only as a status line beside an urgent question was missed. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
-- The time. The message's first bold title, whichever block comes first, carries the message's time in brackets,
+- The time. The message's first block title, whichever block comes first, carries the message's time in brackets,
   «**Статуси сесій** (14:05)»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
   other titles carry none. The forced-output line ("Forced output") later names this same time
   (`dev-kit-sessions unchanged` reads it from the title), so the owner finds the message by it. The Stop hook
