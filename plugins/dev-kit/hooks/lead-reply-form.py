@@ -1,8 +1,10 @@
 """Stop hook: a project lead's reply to an event keeps the message form.
 
 Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a lead session (its title starts with «L: », see `scripts/session_titles.py`), only a
-turn not woken by the owner (a session's message, a PC Service event, a subagent notice, a timer), and only the turn's
-final text. That text must be empty, one of the named short exceptions of `dev-kit:project-lead` (the forced line
+turn not woken by the owner (a session's message, a PC Service event, a subagent notice, a timer). Any text block before
+the turn's last message (a step note before or between tool calls; launch lines and the named one-liners, such as the restart line, left
+out) is a miss, in any language.
+The turn's final text must be empty, one of the named short exceptions of `dev-kit:project-lead` (the forced line
 «Без змін з HH:MM...», or «Чекаю на твою відповідь на N питання (з HH:MM).» while a question window waits, must be the
 line `unchanged_line` gives, as `dev-kit-sessions unchanged` prints it, when the transcript dates one), or the bold
 blocks of "Message templates" (the first title carries the message's time, «**Статуси сесій** (14:05)», within
@@ -141,6 +143,26 @@ def final_text(entries, start):
     return "\n".join(parts).strip()
 
 
+def early_texts(entries, start):
+    """Non-empty text blocks of the turn's assistant messages before its last one, launch lines left out: on an
+    event turn each is a step note the owner sees (project-lead "Forced output"), with no exception."""
+    last_id = None
+    for entry in entries[start + 1:]:
+        if entry.get("type") == "assistant":
+            last_id = (entry.get("message") or {}).get("id")
+    texts = []
+    for entry in entries[start + 1:]:
+        message = entry.get("message") or {}
+        if entry.get("type") != "assistant" or message.get("id") == last_id:
+            continue
+        for part in message.get("content") or []:
+            if isinstance(part, dict) and part.get("type") == "text":
+                text = LAUNCH_RE.sub("", part.get("text") or "").strip()
+                if text and not text.startswith(ONE_LINERS):  # a named one-liner, the restart line most of all
+                    texts.append(text)
+    return texts
+
+
 def final_moment(entries, start):
     """The local time of the turn's last assistant message, or None."""
     for entry in reversed(entries[start + 1:]):
@@ -229,8 +251,12 @@ def check(call):
     start = turn_start(entries)
     if start is None or woken_by_owner(entries[start]) or owner_still_waits(entries, start):
         return None
-    problem = form_problem(final_text(entries, start), unchanged_line.line(entries),
-                           final_moment(entries, start))
+    problem = None
+    if early_texts(entries, start):
+        problem = "текст перед викликом інструмента або між викликами: на такому кроці пиши лише кінцеве повідомлення"
+    if problem is None:
+        problem = form_problem(final_text(entries, start), unchanged_line.line(entries),
+                               final_moment(entries, start))
     if problem is None:
         return None
     return {"decision": "block", "reason": NUDGE.format(why=problem)}

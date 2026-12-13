@@ -24,6 +24,8 @@ POWERSHELL = shutil.which("powershell.exe") or shutil.which("powershell")
 sys.path.insert(0, str(PLUGINS / "dev-kit" / "scripts"))
 import dev_kit_state  # noqa: E402
 
+LEAD_QUIET = ('This turn: no text before or between tool calls, in any language; only the final message your rules allow'
+              ' (a launch line or the restart line is fine).')
 LEAD = "L: Lead"
 LEAD_SID = "11111111-aaaa-bbbb-cccc-000000000001"
 TASK = "22222222-aaaa-bbbb-cccc-000000000002"
@@ -336,7 +338,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertIn(f"brackets added: {LEAD}\n", w["stdin"])
         lines = self.message(w).split("\n")
         self.assertRegex(lines[0], r"^\[EVT-[0-9]{10}-[0-9a-f]{4}\] Watcher:$")
-        self.assertEqual([f"stale: C: task | {TASK} | waiting 25 min", "Act on these lines per your project-lead skill."],
+        self.assertEqual([f"stale: C: task | {TASK} | waiting 25 min", "Act on these lines per your project-lead skill.", LEAD_QUIET],
                          lines[1:])
         event_id = lines[0][5:20]
         self.assertIn(f"WAKE {LEAD} {event_id} cause=event kinds=stale [{LEAD_SID}]", log)
@@ -352,7 +354,7 @@ class WatchServersWakeTest(unittest.TestCase):
         log = self.run_watch(2)
         wakes = self.wakes()
         self.assertEqual(1, len(wakes), log)
-        self.assertEqual(["handoff requested: handoff-2.md", "Act on these lines per your project-lead skill."],
+        self.assertEqual(["handoff requested: handoff-2.md", "Act on these lines per your project-lead skill.", LEAD_QUIET],
                          self.message(wakes[0]).split("\n")[1:])
         self.assertEqual(["handoff|-|handoff-2.md"], self.marks())
 
@@ -1162,7 +1164,7 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(LEAD, self.to(wakes[0]))
         lines = self.message(wakes[0]).split("\n")
         self.assertRegex(lines[0], r"^\[EVT-[0-9]{10}-[0-9a-f]{4}\] Watcher:$")
-        self.assertEqual(self.MAIL_TEXT.split("\n"), lines[1:], "the text as given: not cut, no instruction line")
+        self.assertEqual(self.MAIL_TEXT.split("\n") + [LEAD_QUIET], lines[1:], "the text as given, then the quiet line")
         event_id = lines[0][5:20]
         self.assertIn(f"WAKE {LEAD} {event_id} cause=mail kinds=mail [{LEAD_SID}]", log)
         self.assertTrue(any(line.startswith(f"WAKE-TAKEN {LEAD} {event_id} (") for line in log), log)
