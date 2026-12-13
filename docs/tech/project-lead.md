@@ -106,7 +106,7 @@ the changes made, offered by the Lead at most weekly and only with an interestin
 week, after the retro's branch is merged (or on its own in a week with no retro), a dev-kit hook (`dev-kit-docs`,
 `docs_weekly.py`) launches a background
 «Docs: <project>» session (`dev-kit:maintain-project-docs`, "Weekly background run"): it fixes trivial docs
-problems, writes the rest as local docs items and ends; the Lead asks the owner its important items after it reports. The
+problems, hands rule-text findings to the retro (`rules-kit docs-finding`), writes the rest as local docs items and ends; the Lead asks the owner its important items after it reports. The
 critical token problems are listed by `spend-kit critical`. `spend-kit session` gives one session's
 units as a share of the weekly limit; the message readers (`rules-kit messages`, agent `rules-kit:message-reader`)
 take 12 owner messages or 20 sends per batch and run on Opus with low reasoning. Why: test of 2026-12-04 on one week

@@ -288,9 +288,7 @@ his yes, and everything it did is a passive list (`rules-kit list`) the Lead sho
 The weekly docs run hands each finding that would change rule text here, with `rules-kit docs-finding --project
 <root> --file <file> --passage "<short passage>" --change "<proposed change>" --key <its own item key>`: `docs item:`
 or `known:` means the retro has it; `no set:` or exit 2 (no retro in the project) means the run keeps its own docs
-item. Once, at the build of this rule, each open docs item about rule text moved here with `rules-kit docs-finding
---project <root> --from-item <docs item path>`; on `moved:` the docs item is set `rejected` with the note «moved to
-retro <set>/<key>».
+item.
 
 ## The Lead's part
 

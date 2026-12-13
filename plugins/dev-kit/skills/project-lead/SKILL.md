@@ -696,7 +696,8 @@ In ClaudeDevKit, before main is merged into a branch, read [merge-checks.md](mer
 
 Before every merge the Lead lists the files the branch deletes or renames (`D` and `R` lines of
 `git diff --name-status -M main...c/<slug>`); with any, it reads [merge-checks.md](merge-checks.md), "Deleted or renamed files".
-A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). If the merge
+A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). An `M: Docs <date>`
+Manager is merged only after the check in [background.md](background.md), «`ГОТОВО` from `Docs: <project>`». If the merge
 refuses because main moved since the Manager pulled it and no new main commit touches a file the branch changes
 (files of `git log c/<slug>..main --name-only` against `git diff --name-only main...c/<slug>`; this covers the Lead's
 own edits, daily-run commits and other merged work; a plugin's `plugin.json` and `releases.json` do not count), the Lead merges main into the branch itself

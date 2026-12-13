@@ -12,7 +12,8 @@ skill's `SKILL.md`.
   `status:` when done»; that Manager fixes them and sets each one's `status:` to `fixed` (or `rejected`). The Lead
   merges that Manager only when `dev-kit-docs items --task <its task file>` exits 0 (exit 3 names the items still
   open). The items the `ГОТОВО` lists as `old` the Lead raises again: owner ones as queue questions, open ones into the
-  next `M: Docs`. Its items with `status: owner` (`dev-kit-docs items`) the Lead asks then as normal Lead questions of
+  next `M: Docs`. Whoever parks an item on the owner or an outside event (the Lead or that Manager) writes its
+  `waiting:` line and removes it when the item moves (`dev-kit:maintain-project-docs`, "Weekly background run"). Its items with `status: owner` (`dev-kit-docs items`) the Lead asks then as normal Lead questions of
   "Message templates"; on the answer it sets `fixed` or `rejected`.
 
 Why: the weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md`).
