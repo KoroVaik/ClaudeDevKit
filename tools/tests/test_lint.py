@@ -700,9 +700,10 @@ class DocumentationSettingsTests(LintTestCase):
         findings = self.profile_with(DOCUMENTATION.replace("`backend: .cs`", "`backend: cs`"))
         self.assertErrorContains(findings, "'cs' is not an extension")
 
-    def test_alias_needs_an_arrow(self):
+    def test_an_old_alias_with_any_value_is_ignored(self):
+        # area-alias has no effect since --open reads BACKLOG.md; older profiles keep it, so its value is not checked
         findings = self.profile_with(DOCUMENTATION.replace("`src/ -> frontend/src/`", "`src/`"))
-        self.assertErrorContains(findings, "setting 'area-alias': expected '<prefix> -> <replacement>'")
+        self.assertFalse([m for m in self.messages(findings, "error") if "area-alias" in m])
 
     def test_single_setting_twice_fails(self):
         findings = self.profile_with(DOCUMENTATION + "| size-limit | `300` |\n")
