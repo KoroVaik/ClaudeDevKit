@@ -39,6 +39,39 @@ change; the owner thought it hung, the Lead did not know).
    puts that reason into the status line; the owner judges whether the work is needed, e.g.
    `- працює - «M: Тести rules-kit» (лишилось ~2 год: запустив усі тести репозиторію)`.
 
+10. The retro checks every interaction that spends tokens, with no exceptions: the progress reports and the Lead's
+    wakes on them included. This principle is written into the retro's rules (rules-kit retro skill; today it is not
+    stated there). The message reader is told the progress report is a kind by design, so a regular report is not a
+    «repeat» finding by itself; it still checks each report (time left given, reason on a big growth, needed at all).
+    Owner's words: «ретро перевіряє абсолютно всі взаємодії, які тратять токени. Абсолютно всі, без виключень».
+
+11. Every estimate is stored (the Lead's first one and each Manager report's) with the real end time of the task. The
+    retro compares them and fixes the estimate rules when estimates miss by about 2 times or more (example: 20 min
+    estimated, 2 hours real). Estimates learn from real past times, not guesses.
+
+12. «лишилось ~N» counts only the Manager's own work. While it waits on the owner (open question, «чекає на тебе»)
+    the clock stops and the status line shows «чекає на тебе» instead of a time. Data behind it: over 240 past Manager
+    tasks the median wall time was 19 min but active work only 8 min; most wall time is waiting on the owner.
+
+13. At night too (23:00-08:00) a missed report wakes the Lead to check the Manager: a task hung at 03:00 must not
+    stand till morning. (Pushes to the owner keep their night rule.)
+
+Builders' notes from the reviewer (2026-12-13; build decisions, not owner points):
+- A missed report counts only while the Manager is working: not in «чекає», «чекає на тебе», an open question or
+  «застряг», out of limit, or moving to a fresh context (`dev-kit-sessions check` already knows these states).
+- An idle Manager cannot speak by itself: before a background wait (run, helper) longer than its next due report it
+  states the expected wait in a report, and the due clock counts from it; a long helper runs in the background.
+- The due time and the latest estimate live in the per-session registry or Watcher state, so they outlive a Lead
+  restart and cover several Managers; each miss is reported once (like `stale`).
+- No progress reports for a task under 10 minutes.
+- Named exceptions needed: agent-kit duration ban (rules.md «Reply style»), project-lead «Wake-up» list (a new
+  `report missed` event line) and the rule that a Manager's progress sends the owner nothing (point 8 overrides it);
+  a big growth is not held by the mailbox.
+- New message kind in messages.md, the Manager's kind list, message_kinds.py and hooks/message-form.py; the retro's
+  repeat query and message-reader brief get the «by design» note; point 10 goes into the retro's scope section.
+- Store each estimate with a task tag (project at least: the analysis found project the strongest signal; name words
+  predicted little) so point 11 can compare like with like.
+
 Builders' notes (from the talk's check of the code, not owner decisions): today the Lead never wakes by itself
 (project-lead «Wake-up»), its status lines have no time field, there is no progress message kind, and agent-kit
 «Reply style» bans stating a duration of agent work: these need the named exceptions and the new kind. Past session
