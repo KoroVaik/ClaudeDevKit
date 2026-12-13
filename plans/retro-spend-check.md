@@ -13,4 +13,21 @@ skill says.
 Success: the cause is named with evidence (transcript lines or spend lines), and either a rule fix lands or the item
 holds a «not a rule» record.
 
-Spend line: (the Manager keeps it here)
+## Findings (2026-12-14)
+
+`spend-kit session`: 2.6% = main 0.9% + 8 helpers 1.6%. Cache reads per run (from the transcript usage lines):
+- coder `agent-a1a5fc6c` (opus): 318 turns, 63.0M cache read, context grew 13k -> ~300k with no reset; its brief
+  bundled several independent plan points (A1, A2, ... of points 1, 2, 3, 7). Largest single consumer.
+- main session: 266 turns, 54.5M (avg ~205k context; 23 own test runs).
+- coders `a5a77591` 12.6M, `aec42312` 9.6M, `a73430be` 4.1M; reviewers 6.4M together.
+
+Cause: the Manager's rule "A brief" set no limit on how many steps one coder carries, and "Continue a subagent that has
+the context" pushed reuse. Each coder turn rereads its whole context, so one coder per step would cost about half.
+The work itself (a 9-point build) was real, not needless.
+
+Fix: `plugins/dev-kit/skills/manager/SKILL.md`, "A brief": one coder per step, independent steps to separate coders
+(in turn when they share files); the "Continue a subagent" bullet limited to the same step.
+
+Spend line: Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
+
+Approver: approve. Replay on packet 856362bf-agent-a1a5fc6c-L1: misses only because the packet carries no Manager rule lines (it is the coder's part, the brief came from the Manager); not a counter-sign.
