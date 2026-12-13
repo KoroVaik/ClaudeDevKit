@@ -65,3 +65,9 @@ What: in agent-kit's common rules (`plugins/agent-kit/rules.md`, "Process mistak
 Why: owner, 2026-12-13 (Zhratva session «Discuss: Відгуки 2026-12-13-2», verbatim): «Це має бути глобальне правило, що мені не цікаві твої обіцянки по фіксу в конкретній сесії. Якщо ти таке замічаєш, то ти, відповідно, повинен щось фіксити в правилах. Бо є якась явна проблема, яка змусила тебе зробити цю помилку.» Incident: the owner asked «Чому ти написав це посеред наступного розбору?»; the agent answered with the cause and «Далі записуватиму вибір мовчки», starting no rule fix; the trigger list in `rules.md` ~325-328 names puzzled marks, apologies and "I should have", not a calm "why" or a promise.
 Cheapest test: replay that "why" message; the reply must hold the cause and a «Записати: ...?» question, with no "далі буду..." line.
 Owner said (2026-12-13): approved as an idea.
+
+## Watcher reports a false `gone` for a Manager started a minute ago
+
+What: on 2026-12-13 23:42 the Watcher sent L: Zhratva `gone: M: Значок скасування дії | f47f1978-... | not in the session list` about one minute after the Lead started and registered it, while `claude agents --json` showed it working with a pid.
+Why: a false gone makes a Lead end or restart a healthy Manager (`plugins/dev-kit/skills/project-lead/crashes.md`, "A `gone` line with no done report", asks for this entry).
+Cheapest test: start a bg session, register it at once, and run `dev-kit-sessions check` every few seconds for two minutes; see whether the session list misses a brand-new job.
