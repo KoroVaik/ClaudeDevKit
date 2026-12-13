@@ -116,7 +116,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   finished retro) gets only a status line in the template or no text, never plain sentences in place of
   the blocks («Nothing new needs you», «Your limit is N%»). The usual end-of-turn pressure to write
   something is not the host reminder that allows the forced-output state.
-- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output") and the spend table ("Spend
+- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"), the one-line merge note «Злито: <session name>» ("Wake-up") and the spend table ("Spend
   statistics"). They carry no window and change none: a bare «так» after them still answers the window
   shown last.
 
@@ -533,7 +533,7 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
     before a paid API call (the paid-api slot's command) that would take the task's API total past 1 USD, or when
     its balance check (10 USD) fails before a paid run. Subscription use and API spend below 1 USD are
     otherwise never asked."
-  - On done, the Manager ends its own chat with «Готово, Lead зіллє роботу й закриє цю сесію» and no
+  - On done, the Manager ends its own chat with «Готово, Lead зіллє роботу до HH:MM і закриє цю сесію.» and no
     question (`dev-kit:manager`, "A task from the project lead").
 - Register every Manager at once (the Watcher watches the registry's active sessions, see "Wake-up"). Take its full `sessionId` from `claude agents --json` (match by `name` or
   `cwd`; the transcript needs the full id, not the 8-hex short id), then
@@ -609,8 +609,14 @@ or a move ask, and writes to the owner at once when something waits on him or a 
 view: the feature, section «The Lead wakes only when needed»).
 
 Mailbox: most reports reach the Lead as one PC Service message «Mailbox: N letter(s)» holding several sessions' letters
-(`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»); the watcher holds a report until the owner's talk with the Lead ends, a
-question or a «stuck» letter at most as long as its sender said it can wait. The Lead handles each letter as the message it carries and then writes the owner one
+(`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»); the watcher holds a report until the owner's talk with the Lead ends (20 s
+after the Lead's reply), a question or a «stuck» letter at most as long as its sender said it can wait; a `ГОТОВО` is never
+held by the talk. A `ГОТОВО` that comes during the talk (`dev-kit-sessions mail talk --id <its id>` says `talk`, or the
+turn answers the owner) is merged as in "Acceptance and merge"; a turn of its own for the letter shows exactly one line
+«Злито: <session name>», a turn that answers the owner shows the answer and then that line: no status block, no window, no «Без змін»; the full «готово» message of "Message templates",
+the window and the next item's start wait until the talk ends. A `ГОТОВО` the Lead reads and does not merge at once
+(a dirty main checkout, a wait for another step) also gets a `ВКАЗІВКА` «Не зливаю: <причина>» to that Manager, the reason worded for the owner in the third person
+(«Лід не зливає, бо в головній копії твої незбережені зміни. Чекає на тебе.»), so its chat shows why; a send-back keeps its own `ВКАЗІВКА`. The Lead handles each letter as the message it carries and then writes the owner one
 message with only what needs him (a question, a result for him), in the form of "Message templates"; the rest it handles
 silently. During a talk with the owner the hook `hooks/lead-mail-inject.py` shows it the waiting letters at each owner message,
 unread; it runs `dev-kit-sessions mail read` in every turn that answers him, before writing the answer: silent work (a `ГОТОВО` merge) it does at once, a letter on the talk's topic goes into the answer, anything else
@@ -742,7 +748,7 @@ Why: a «No session matching ...» output was once ignored, and the closed discu
 A taken-over owner session working on main: [takeover.md](takeover.md), "A taken-over session on main".
 
 After the clean-up the Lead re-reads the next-work sections of PROGRESS.md and writes the message
-of "Message templates": the Manager's `готово` line and the window; when no session works, the next item is started by the Lead itself
+of "Message templates": the Manager's `готово` line and the window (during the owner's talk only «Злито: <session name>», the rest after the talk: "Wake-up"); when no session works, the next item is started by the Lead itself
 or its start proposal enters the queue as an ordinary item ("The project state"), and when no session works then the message
 also has the «Стан проєкту» block.
 

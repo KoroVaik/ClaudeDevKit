@@ -33,11 +33,26 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 ### When a letter is read
 - With no talk going on, the watcher's next round brings all of a session's letters as one message. A busy session
   takes it into the work it is doing; an idle one answers it once.
-- While the owner talks with a session, its other letters wait. They come 2 minutes after the session's reply if
+- The watcher looks at the mailboxes every 5 seconds between its rounds, so a letter that is due reaches an idle
+  session within about 10 seconds.
+- While the owner talks with a session, its other letters wait. They come 20 seconds after the session's reply if
   the owner says nothing; a letter that can wait only a few minutes, or whose wait runs out, comes at once.
+- A «ГОТОВО» is never held by the talk: the Lead merges it as soon as it is free and writes the owner one line,
+  «Злито: <session name>»; the full report and the next task's start wait until the talk ends.
 - The session may read its mailbox itself at any time. The Lead reads it in every turn that answers the owner, before
   the answer: a finished task is merged at once, a letter on the talk's topic goes into the answer, the rest for the owner
   waits in its open questions (owner, 2026-12-11: a finished task waited 46 minutes while the Watcher was down).
+
+### What the Manager's chat shows
+- The Manager's last line names a time: «Готово, Lead зіллє роботу до 12:13 і закриє цю сесію.» (the report time plus
+  5 minutes).
+- Not merged 5 minutes after the report: the Manager writes one line with the reason, from PC Service or from the
+  Lead: «Ще не злито: Лід зайнятий іншою роботою з 12:08. Новий строк - 12:18.», «Ще не злито: Лід відповідає тобі з
+  12:08. Новий строк - 12:18.», «Ще не злито: Лід не відповідає з 12:08, PC Service пробує ще.», «Ще не злито: Лід не
+  зливає, бо в головній копії твої незбережені зміни. Чекає на тебе.», «Ще не злито: лист у Ліда з 12:08, причина
+  невідома.» A new line comes only when the reason changes.
+- Why: owner, 2026-12-13, «Discuss: Чому сесії чекають у скриньці»: he saw a finished Manager while the Lead said
+  nothing and could not tell what it waited for.
 
 ### What the owner sees
 - After a batch the Lead writes the owner one message with only what needs him; the rest it handles silently.
@@ -54,7 +69,9 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 ## Acceptance criteria
 - Three sessions report to a busy Lead while you write to it: the Lead reads them itself before its reply to you (or they come after it, as one message), not one by one.
 - A session asks the Lead a question it can wait 10 minutes for: it reaches the Lead within those 10 minutes even if your talk goes on.
-- A session sends a report while nobody talks with the Lead: it arrives within about two minutes.
+- A session sends a report while nobody talks with the Lead: it arrives within about 10 seconds.
+- A Manager finishes while you talk with the Lead: the Lead merges it within about a minute and writes only «Злито: <name>».
+- The Manager's last line says «до HH:MM»; still not merged 5 minutes later, its chat shows one line with the reason.
 - A message that carries your words or yes reaches the Lead at once, as before.
 - Claude Code forces a Lead reply and nothing changed: the reply names the time of the Lead's last real message, «Без змін з 14:05...».
 - A Lead stays silent overnight while a task session works: no hourly «Без змін...»; at most one кастомний компакт.

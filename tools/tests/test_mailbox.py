@@ -76,7 +76,12 @@ class MailboxTestCase(unittest.TestCase):
     def due(self):
         code, out, err = self.run_main("mail", "due")
         self.assertEqual(0, code, err)
-        return [json.loads(line) for line in out.splitlines()]
+        return [json.loads(line) for line in out.splitlines() if line.startswith("{")]
+
+    def next_due(self):
+        out = self.run_main("mail", "due")[1]
+        found = [float(line.split()[1]) for line in out.splitlines() if line.startswith("next-due ")]
+        return found[0] if found else None
 
     def put(self, to, to_id, text, wait=None, ago=0, kind="ГОТОВО", token="0000"):
         letter = mailbox.new_letter(time.time() - ago, "M: a", "m-1", to, to_id, kind, text, wait, "x" if wait else None,
@@ -140,11 +145,11 @@ class MailboxTestCase(unittest.TestCase):
         self.assertEqual("no letters\n", self.run_main("mail", "read", "--self", "lead-1")[1])
 
     def test_due_waits_for_the_talk_but_not_for_short_or_expired_waits(self):  # Rule: talk gate (point 3, 4)
-        plain = self.put("L: Proj", "lead-1", "ГОТОВО - зроблено", token="0001")
+        plain = self.put("L: Proj", "lead-1", "ЧЕКАЮ - ревʼю", kind="ЧЕКАЮ", token="0001")
         self.transcript("lead-1", [owner(3600), reply(3500)])
         rows = self.due()
         self.assertEqual([("L: Proj", "lead-1", [plain])], [(r["to"], r["to_id"], r["ids"]) for r in rows])
-        self.assertIn("ГОТОВО from «M: a»", rows[0]["text"])
+        self.assertIn("ЧЕКАЮ from «M: a»", rows[0]["text"])
         self.transcript("lead-1", [owner(30)])  # the owner just wrote, no reply yet
         self.assertEqual([], self.due())
         short = self.put("L: Proj", "lead-1", "ПИТАННЯ - так?", wait=2, kind="ПИТАННЯ", token="0002")
@@ -153,6 +158,25 @@ class MailboxTestCase(unittest.TestCase):
         expired = self.put("L: Proj", "lead-1", "ЗАСТРЯГ - тест", wait=10, ago=700, kind="ЗАСТРЯГ", token="0003")
         self.put("L: Proj", "lead-1", "ПИТАННЯ - пізніше", wait=10, kind="ПИТАННЯ", token="0004")
         self.assertEqual([[expired]], [r["ids"] for r in self.due()])
+
+    def test_ready_letter_is_due_during_a_talk_and_others_stay_held(self):  # Rule: owner 2026-12-13, ГОТОВО never held
+        held = self.put("L: Proj", "lead-1", "ЧЕКАЮ - ревʼю", kind="ЧЕКАЮ", token="0001")
+        ready = self.put("L: Proj", "lead-1", "ГОТОВО - зроблено", token="0002")
+        short = self.put("L: Proj", "lead-1", "ПИТАННЯ - так?", wait=2, kind="ПИТАННЯ", token="0003")
+        self.transcript("lead-1", [owner(30)])
+        rows = self.due()
+        self.assertEqual([[ready, short]], [r["ids"] for r in rows])
+        self.assertNotIn("ЧЕКАЮ", rows[0]["text"])
+        self.assertIn(held, self.run_main("mail", "ids")[1].split())
+
+    def test_next_due_names_when_a_held_letter_comes(self):  # Flow: the watcher's 5-second look starts a round then
+        self.put("L: Proj", "lead-1", "ЧЕКАЮ - ревʼю", kind="ЧЕКАЮ", token="0001")
+        self.transcript("lead-1", [owner(60), reply(10)])  # talk ends 10 s from now
+        self.assertAlmostEqual(time.time() + 10, self.next_due(), delta=3)
+        self.transcript("lead-1", [owner(30)])  # no reply yet: looked at again TALK_AFTER_REPLY s from now
+        self.assertAlmostEqual(time.time() + mailbox.TALK_AFTER_REPLY, self.next_due(), delta=3)
+        self.transcript("lead-1", [owner(3600), reply(3500)])  # no talk: all due, nothing held
+        self.assertIsNone(self.next_due())
 
     def test_due_skips_a_receiver_with_a_saved_handoff_or_not_live(self):  # Rule: no letter to a context mid-move
         self.put("L: Proj", "lead-1", "ГОТОВО - зроблено")
@@ -192,10 +216,10 @@ class MailboxTestCase(unittest.TestCase):
         kept = [path.stem for path in (self.state / "mail" / "lead-1" / "done").glob("*.json")]
         self.assertEqual([first], kept)
 
-    def test_talk_command_and_rules(self):  # Rule: talk window (point 4)
-        self.transcript("lead-1", [owner(60), reply(30)])
+    def test_talk_command_and_rules(self):  # Rule: talk window 20 s after the reply (owner 2026-12-13)
+        self.transcript("lead-1", [owner(60), reply(15)])
         self.assertEqual("talk\n", self.run_main("mail", "talk", "--id", "lead-1")[1])
-        self.transcript("lead-1", [owner(400), reply(200)])
+        self.transcript("lead-1", [owner(60), reply(25)])
         self.assertEqual("free\n", self.run_main("mail", "talk", "--id", "lead-1")[1])
         self.assertEqual("free\n", self.run_main("mail", "talk", "--id", "nobody")[1])
         now = time.time()
@@ -234,6 +258,64 @@ class MailboxTestCase(unittest.TestCase):
             code, out, err = self.run_main("mail", "send", "--to", "L: Proj", "--text", "-")
         self.assertEqual(0, code, err)
         self.assertEqual("ГОТОВО - з stdin", out.splitlines()[1])
+
+    # ---- `mail late`: the reason line for a Manager whose ГОТОВО is not merged in 5 minutes (owner 2026-12-13) ----
+
+    def late(self, *extra):
+        code, out, err = self.run_main("mail", "late", *extra)
+        self.assertEqual(0, code, err)
+        return [json.loads(line) for line in out.splitlines()]
+
+    @staticmethod
+    def hhmm(seconds_ago):
+        return datetime.fromtimestamp(time.time() - seconds_ago).strftime("%H:%M")
+
+    def late_setup(self, read=True, lead_status="idle"):
+        self.run_main("add", "--id", "m-1", "--name", "M: a", "--worktree", "wt", "--task", "t")
+        self.agents([dict(LEAD, status=lead_status), SENDER])
+        letter = self.put("L: Proj", "lead-1", "ГОТОВО - зроблено", ago=400)
+        if read:
+            mailbox.done(self.state, [letter], time.time() - 300)
+        return letter
+
+    def test_late_unknown_reason_once_until_it_changes(self):  # Rule: one line per reason, a new one on a change
+        letter = self.late_setup()
+        rows = self.late()
+        line = f"Ще не злито: лист у Ліда з {self.hhmm(400)}, причина невідома."
+        self.assertEqual([{"to": "M: a", "to_id": "m-1", "key": f"{letter}|unknown", "text": mailbox.LATE_HEAD + line}], rows)
+        self.assertEqual(1, len(self.late()), "not delivered yet: listed again")
+        self.assertEqual(0, self.run_main("mail", "late-mark", "--id", "m-1", "--key", f"{letter}|unknown")[0])
+        self.assertEqual([], self.late(), "the same reason after the new deadline sends nothing")
+        rows = self.late("--wake-failed", str(time.time() - 120))
+        self.assertEqual([(f"{letter}|down", mailbox.LATE_HEAD + f"Ще не злито: Лід не відповідає з {self.hhmm(120)}, PC Service пробує ще.")],
+                         [(r["key"], r["text"]) for r in rows])
+
+    def test_late_busy_and_owner_reasons(self):  # Rule: the Lead's running turn, on other work or answering the owner
+        self.late_setup(read=False, lead_status="busy")
+        peer = {"type": "user", "timestamp": stamp(200), "isMeta": True, "origin": {"kind": "peer"}, "message": {"content": "x"}}
+        self.transcript("lead-1", [owner(3600), reply(3500), peer, tool_use(100)])
+        deadline = self.hhmm(-300)
+        self.assertEqual([f"Ще не злито: Лід зайнятий іншою роботою з {self.hhmm(200)}. Новий строк - {deadline}."],
+                         [r["text"][len(mailbox.LATE_HEAD):] for r in self.late()])
+        self.transcript("lead-1", [owner(3600), reply(3500), owner(90), tool_use(60)])
+        self.assertEqual([f"Ще не злито: Лід відповідає тобі з {self.hhmm(90)}. Новий строк - {deadline}."],
+                         [r["text"][len(mailbox.LATE_HEAD):] for r in self.late()])
+
+    def test_late_nothing_when_answered_early_or_sender_ended(self):  # Rule: the Manager already shows the Lead's reason
+        letter = self.late_setup()
+        send = {"type": "assistant", "timestamp": stamp(60), "message": {"role": "assistant", "content": [
+            {"type": "tool_use", "id": "s", "name": "SendMessage",
+             "input": {"to": "M: a", "message": "ВКАЗІВКА - Не зливаю: у головній копії незбережені зміни."}}]}}
+        self.transcript("lead-1", [owner(3600), reply(3500), send])
+        self.assertEqual([], self.late())
+        self.assertEqual({"m-1": f"{letter}|answered"}, mailbox.late_state(self.state))
+        self.transcript("lead-1", [owner(3600), reply(3500)])
+        self.run_main("end", "--id", "m-1")
+        self.assertEqual([], self.late(), "merged: the Lead ended the Manager")
+        self.assertEqual({}, mailbox.late_state(self.state))
+        self.run_main("add", "--id", "m-1", "--name", "M: a", "--worktree", "wt", "--task", "t")
+        self.put("L: Proj", "lead-1", "ГОТОВО - ще", ago=60, token="0009")
+        self.assertEqual([], self.late(), "under 5 minutes")
 
     def test_wakeable(self):  # Rule: which receivers the hook and send route to the mailbox
         self.run_main("add", "--id", "m-2", "--name", "M: b", "--worktree", "wt", "--task", "t")
