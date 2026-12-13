@@ -207,6 +207,20 @@ class TalkTestCase(unittest.TestCase):
         self.assertEqual(self.hits("Ти думаєш, що це добре?", "Думаю, так."), ["yes-no first"])  # «що» as "that"
 
     # protects: Edge
+    def test_an_event_wake_ends_the_owner_turn_and_yakomu_asks(self):
+        def say(text):
+            return {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}
+        entries = list(enumerate([
+            {"type": "user", "origin": {"kind": "human"}, "message": {"content": "Тести зелені?"}},
+            say("Так, усі пройшли."),
+            {"type": "user", "isMeta": True, "origin": {"kind": "peer"}, "message": {"content": "ГОТОВО"}},
+            say("Прийняв звіт."),
+        ], 1))
+        self.assertEqual([(turn[1], turn[3]) for turn in talk.owner_turns(entries)],
+                         [("Тести зелені?", "Так, усі пройшли.")])
+        self.assertFalse(talk.is_yes_no("А якому файлу це писати?"))
+
+    # protects: Edge
     def test_text_that_is_not_the_agents_own_prose_and_the_allowed_extras_raise_nothing(self):
         cases = [
             ("ok", "Code:\n```\na — b\n```\nQuote: «a — b». Also “c – d”."),  # code and quotes keep their dashes
