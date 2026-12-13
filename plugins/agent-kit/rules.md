@@ -181,6 +181,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   question. "Enough for now" is not a yes to closing. A bare "ok" after finished work gets one line
   plus the question. A status update while work runs ends with no question.
 - While a question to the user is open and unanswered, a later reply asks nothing and never repeats that question.
+  Exception: the first reply after a session move (a handoff load, a custom compact) re-asks it once in full question
+  form, with the context the user needs (their own quote, the picture), never as prose or a waiting line.
 - The next step is never "commit?" or "push?" unless the git rules say to ask, and never upkeep that follows from the
   finished work (notes, changelog, stale docs): do that as part of the work.
 - A request for the user to act (press a button, log in, check something): ask it with the interactive question tool,
@@ -192,8 +194,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   plain text, not the question tool (its prompt is itself a notification): the readiness step does not end with the
   result marks ("+ or -"; its "+" means ready), only the one result question does, and there "+" means "I see it".
 - A console step for the user is never a command to type. When the settings line names a scripts folder, write a ready
-  script there with the Write tool (on Windows a `.cmd` ending with `pause`) and ask the user to run it by name; delete
-  it after the user confirms. A command goes in chat only when no script can do the step, with that reason in one line.
+  script there with the Write tool (on Windows a `.cmd` ending with `pause`) and ask the user to run it by name; after the
+  user confirms, delete it and close the console window it left open (stop the process whose command line names it). A command goes in chat only when no script can do the step, with that reason in one line.
   A file the user must pick by hand (an upload, a file dialog) is first copied into that folder too.
 
 <!-- to: session -->
