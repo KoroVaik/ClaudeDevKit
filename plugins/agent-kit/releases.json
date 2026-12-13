@@ -5,5 +5,6 @@
   "0.1.3": {"kind": "routine", "date": "2026-12-11", "reason": "reply rules and message forms moved from dev-kit: rules.md and templates in values.json"},
   "0.2.0": {"kind": "routine", "date": "2026-12-12", "reason": "rules.md becomes the full common rule text, given resolved at session and helper start (setting rules); on-demand docs in docs/"},
   "0.2.1": {"kind": "routine", "date": "2026-12-13", "reason": "a direct request to make a rule edit is the yes in a rule talk too"},
-  "0.2.2": {"kind": "routine", "date": "2026-12-13", "reason": "a dictated message may lose its \"?\": judge question or statement by meaning; a user's claim is checked and never recorded as a decision"}
+  "0.2.2": {"kind": "routine", "date": "2026-12-13", "reason": "a dictated message may lose its \"?\": judge question or statement by meaning; a user's claim is checked and never recorded as a decision"},
+  "0.2.3": {"kind": "routine", "date": "2026-12-13", "reason": "a script language (python -c, node -e) writing a desktop .cmd is refused like a shell write"}
 }

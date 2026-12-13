@@ -124,11 +124,24 @@ WRITERS = re.compile(r"(?<![\w-])(?:set-content|add-content|out-file|new-item|co
                      r"xcopy|robocopy|sc|ac|cpi|mi|rni)(?![\w-])", re.I)
 
 
+# A script language run from the shell (`python -c`, `node -e`, a heredoc piped to `python -`).
+INTERPRETER = re.compile(r"(?<![\w-])(?:python[0-9.]*|py|node|deno|bun|perl|ruby|php)(?:\.exe)?(?![\w-])", re.I)
+# Its calls that write, copy or move a file: `open(p, "w")`, `write_text`, `fs.writeFileSync`, `shutil.copy`,
+# `os.rename`, perl's `open(F, ">p")`, ruby's `File.write`. A plain `open(p)` or `read_text` reads, so it passes.
+SCRIPT_WRITES = re.compile(r"open\([^)]*?,\s*(?:mode\s*=\s*)?[rbu]?[\"'][rbt]*[wax+]|open\([^)]*?[\"']\s*\+?>|"
+                           r"write_(?:text|bytes)|write(?:file|filesync)|append(?:file|filesync)|"
+                           r"createwritestream|copy(?:file|filesync|2|fileobj|tree)?\s*\(|"
+                           r"(?:os|fs|path|shutil|file|fileutils)\.(?:rename|replace|move|mv|cp|copy)|"
+                           r"\.write\s*\(|file_put_contents", re.I)
+
+
 def writes_desktop_script(command):
     """True when a shell command writes, copies or moves a `.cmd` or `.bat` file on the desktop."""
     if not DESKTOP_SCRIPT.search(command):
         return False
-    return bool(REDIRECT.search(command) or WRITERS.search(command))
+    if REDIRECT.search(command) or WRITERS.search(command):
+        return True
+    return bool(INTERPRETER.search(command) and SCRIPT_WRITES.search(command))
 
 
 def pre_shell(call):
