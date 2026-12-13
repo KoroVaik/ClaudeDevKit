@@ -108,6 +108,13 @@ failing hook never blocks a message. The rule the user sees:
 
 The hook adds no `retro: N items due` line for the lead any more: the retro asks the owner nothing.
 
+## Lead mail inject (dev-kit, UserPromptSubmit)
+
+`plugins/dev-kit/hooks/lead-mail-inject.py` runs at each prompt of a lead session (transcript title starts with a
+lead prefix of `session_titles.py`) and adds the letters waiting in its mailbox, whole (`session_mailbox.full_block`),
+to the turn's context. It marks nothing read: the Lead still runs `dev-kit-sessions mail read`, and an unread letter
+stays for the Watcher's delivery. Any error is ignored. Why: `plans/lead-mail-inject.md`.
+
 ## Retro (rules-kit, SessionStart and SessionEnd)
 
 `plugins/rules-kit/hooks/retro-start.py` and `retro-end.py` call `retro.hook_main("start")` and

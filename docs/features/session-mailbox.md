@@ -68,9 +68,9 @@ Lead transcripts and the watcher log of 2026-12-08 to 12-10, all leads:
 
 ## Built in
 - `plugins/dev-kit/scripts/session_mailbox.py`, `plugins/dev-kit/scripts/message_kinds.py`, `plugins/dev-kit/scripts/sessions.py` (`mail`, `unchanged`, `answers`)
-- `plugins/dev-kit/hooks/message-form.py`, `plugins/dev-kit/hooks/lead-reply-form.py`
+- `plugins/dev-kit/hooks/message-form.py`, `plugins/dev-kit/hooks/lead-reply-form.py`, `plugins/dev-kit/hooks/lead-mail-inject.py` (shows the Lead its waiting letters, unread, at each owner message)
 - `plugins/dev-kit/messages.md`, `plugins/dev-kit/skills/project-lead/SKILL.md`, `plugins/dev-kit/skills/manager/SKILL.md`
 - `plugins/dev-kit/scripts/unchanged_line.py`
 - `plugins/pc-kit/scripts/watch-servers.ps1`
 - `plugins/rules-kit/scripts/retro.py`, `plugins/rules-kit/agents/message-reader.md`, `plugins/dev-kit/scripts/records/transcripts.py`
-- Tests: `tools/tests/test_mailbox.py`, `test_message_form.py`, `test_lead_reply_form.py`, `test_watch_servers_wake.py`, `test_retro_messages.py`, `test_records_transcripts.py`, `test_sessions.py`
+- Tests: `tools/tests/test_mailbox.py`, `test_message_form.py`, `test_lead_reply_form.py`, `test_lead_mail_inject.py`, `test_watch_servers_wake.py`, `test_retro_messages.py`, `test_records_transcripts.py`, `test_sessions.py`
