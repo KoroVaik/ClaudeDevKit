@@ -42,9 +42,19 @@ Agreed 2026-12-13 in this talk (each point's owner words: «Talk notes» above).
 4. **The Manager's closing line names a time.** In `plugins/dev-kit/skills/manager/SKILL.md` («A task from the project lead», lines 20-23) the line «Готово, Lead зіллє роботу й закриє цю сесію» becomes «Готово, Lead зіллє роботу до HH:MM і закриє цю сесію.», HH:MM = the time the ГОТОВО is sent plus 5 minutes (local time, from the send result or the clock, never guessed).
 5. **5 minutes after a ГОТОВО with the branch not merged, the Manager writes the reason in its own chat.** The watcher, for each ГОТОВО letter whose sender Manager is still registered and not ended 5 minutes after the send, sends that Manager one message with the reason it knows; the Manager answers it with exactly one line in its chat and nothing else. Reasons and their lines (form shown to the owner):
    - the letter is not yet read because the Lead is busy: «Ще не злито: Лід зайнятий іншою роботою з HH:MM. Новий строк - HH:MM.» (new deadline = now + 5 min);
+   - the Lead's running turn answers the owner: «Ще не злито: Лід відповідає тобі з HH:MM. Новий строк - HH:MM.»;
    - the Lead could not be woken (a failed wake send): «Ще не злито: Лід не відповідає з HH:MM, PC Service пробує ще.»;
    - the Lead read it and does not merge: the reason the Lead gave (point 3), e.g. «Ще не злито: Лід не зливає, бо в головній копії твої незбережені зміни. Чекає на тебе.»; to have it, the Lead, whenever it reads a ГОТОВО and does not merge at once, records the reason for the watcher (or sends it to the Manager as a `ВКАЗІВКА`, which the Manager shows as that line); a send-back keeps its current `ВКАЗІВКА`;
    - no known reason: «Ще не злито: лист у Ліда з HH:MM, причина невідома.»
+   All five lines approved 2026-12-13, owner «Так» to «Погоджуєш ці п'ять рядків причин для чату менеджера?» (shown in full).
    A new line comes only when the reason changes (the watcher keeps the last reason sent per Manager); the same reason gives no new line, also after the new deadline. Once merged, the Manager is closed as now and nothing more is written.
+
+Build details settled by the session after the closing check (method, not new owner decisions):
+- A wake that carries a ГОТОВО skips the 120 s wake cooldown (`$WakeCooldownSec`, `watch-servers.ps1:406`, `:2560`); other letters keep it. Otherwise point 1 and the success criterion fail when the Lead was woken shortly before.
+- "Busy" in point 5 means the Lead's turn is running (its `claude agents --json` state, as the watcher already reads it); "talking with the owner" means that running turn answers an owner message (the transcript's last owner entry has no final reply yet).
+- The Lead's reason for not merging reaches the Manager as a `ВКАЗІВКА` («Не зливаю: <причина>»); the Manager shows it as the reason line. A send-back keeps its current `ВКАЗІВКА`.
+- `plugins/dev-kit/skills/manager/SKILL.md` (lines 20-23): the «Готово...» turn is no longer always the last one; after it the Manager answers only the watcher's reason messages and the Lead's `ВКАЗІВКА`, each with exactly one line, and still asks the owner nothing.
+- The failed wakes («No agent named ... is reachable», BACKLOG) are not fixed here; the reason line «Лід не відповідає» makes them visible.
+- Does the faster delivery break anything (owner's question): the 5-second look already runs, the added folder listing is cheap; the cooldown skip covers only ГОТОВО, which is rare; the 20 s window may let a session question reach the Lead while the owner types a long answer (flagged, accepted).
 
 Success criterion (whole): in a live run, a Manager's ГОТОВО sent while the owner talks with the Lead is merged within about a minute with one «Злито: ...» line in the Lead's chat; the Manager's chat shows «до HH:MM»; a ГОТОВО held 5 minutes gives one reason line in the Manager's chat; no «Mailbox»/«Без змін» lines are added to the Lead's chat by these steps.
