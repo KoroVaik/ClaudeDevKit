@@ -33,9 +33,9 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-13 · «Discuss: Чому сесії чекають у скриньці»: points agreed ([plan](plans/discuss-mailbox-wait.md), «Owner's approval»: mailbox looked at every 5 s, 20 s talk window, ГОТОВО merged mid-talk with one line, Manager's line «до HH:MM» and a reason line after 5 min); next: closing check, short plan, then a new build session started by the Lead.
+- 2026-12-13 · «M: Скринька без затримок»: builds plans/discuss-mailbox-wait.md, «Owner's approval» (mailbox looked at every 5 s, 20 s talk window, ГОТОВО merged mid-talk with one line, Manager's line «до HH:MM» and a reason line after 5 min); talk closed with the owner's «так» 2026-12-13.
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.
 
 ## Open questions
 
-- 2026-12-13 · «Lead»: Запустити обговорення «Discuss: Чому сесії чекають у скриньці»? (розберемо, чому головна сесія (Lead) мовчить, коли робота вже готова) Рекомендую: так - ти сам просив це обговорити. (From L: Zhratva ДОРУЧЕННЯ: ГОТОВО of a Manager at 12:08 waited in the mailbox while the owner wrote to the Lead at 12:07.)
+none
