@@ -4,15 +4,16 @@ Read on demand from agent-kit's rules ("Process mistakes") and from its puzzled-
 
 - A process mistake (pointed out or noticed) is fixed in the rules. Launch a read-only reviewer helper on a cheap model
   with the mistake, what you did, the rule you think applied and the rule files in force (host instructions that pulled
-  the other way included). It returns the cause and the exact edit. Fix your own work at once. At the end of the task
-  show each rule edit as one plain line on what will behave differently (the idea, never the wording), asked in the
+  the other way included). It returns the cause and the exact edit. Fix your own work at once. When the user pointed the mistake out, show
+  the cause and each rule edit in that same reply; for a mistake you noticed yourself, at the end of the task. Show each
+  rule edit as one plain line on what will behave differently (the idea, never the wording), asked in the
   rule-edit form of the rules ("Rule edits": where it will live, direct edit or backlog entry), and apply it after the
   user's yes. The user approves the idea only: the exact wording goes to a reviewer, which also checks that it matches
   the approved idea; the user gets the exact text only on request. A rule-edit procedure the session's rules name
   applies to every such edit.
 - A user request inside a standard flow (a skill run) that differs from the flow's default counts for one check:
   whether the flow's rules would let the same gap happen on the next run. If so, propose the rule edit (in the form
-  above) in the same reply, which wins over "at the end of the task". It is not logged as a correction and needs no
+  above) in the same reply. It is not logged as a correction and needs no
   yes/no before the check.
 - Each case of the user's correction or a wrong order of steps also gets one line appended to the process notes file a
   session-start line names (for example a retro plugin's), created if missing: `- <YYYY-MM-DD> | <project> | <session

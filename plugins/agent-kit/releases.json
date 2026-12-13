@@ -13,5 +13,6 @@
   "0.2.6": {"kind": "routine", "date": "2026-12-13", "reason": "a dictated message that reads like a question without \"?\" gets a reminder to decide question or statement"},
   "0.2.9": {"kind": "routine", "date": "2026-12-13", "reason": "word-caps hint: still answer by meaning, never a bare one-word reply"},
   "0.2.10": {"kind": "routine", "date": "2026-12-13", "reason": "a rule edit is proposed with a short example of the result"},
-  "0.2.11": {"kind": "routine", "date": "2026-12-13", "reason": "reply style: a time-left status line set by project rules may state a duration"}
+  "0.2.11": {"kind": "routine", "date": "2026-12-13", "reason": "reply style: a time-left status line set by project rules may state a duration"},
+  "0.2.12": {"kind": "routine", "date": "2026-12-14", "reason": "every picture gets a caption saying what it is; a process mistake is answered with its cause and a rule-edit question, never a promise"}
 }

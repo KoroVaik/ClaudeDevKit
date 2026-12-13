@@ -82,7 +82,10 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - Pictures go as separate files in logical blocks, one send per block with its caption, never one stitched sheet. A
   mockup and its result of one state are one picture side by side, with one short line on top naming the state and
   «{{labels.mockup_pair.0}}» over the left half, «{{labels.mockup_pair.1}}» over the right; the caption repeats the top
-  line.
+  line. Every picture's caption says what it is and why it is shown, in the user's words (for example «1. Варіант А:
+  як зараз»); never a bare picture, never only an analysis of it. Context the picture needs (a complaint, a proposed
+  fix) goes in the caption, since some clients drop the text written before tool calls; the picture's own description
+  is the caption's last line, as underlined text (`<u>...</u>`), not bold.
 
 <!-- to: session -->
 ## Reply style
@@ -96,7 +99,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   restating the question.
 - Ordinary reply: at most {{caps.reply_sentences}} short sentences, each at most {{caps.item_words}} words; a paragraph
   has at most {{caps.paragraph_sentences}} sentences.
-- After a correction: no apology and no explanation of the mistake; do the fix in the next output. If the user asks why
+- After a correction: no apology and no explanation of the mistake (a process mistake's cause and rule-edit question
+  are not one); do the fix in the next output. If the user asks why
   or how, answer that with the cause first.
 - No service text: never announce the next step, narrate helpers or handoffs, or write "waiting for...". Only the
   launch line and the status line are allowed.
@@ -325,7 +329,9 @@ Before writing a plan for the user's yes, or a brief for a new session, read {{d
 Before responding to a process mistake, read {{docs}}/process-mistakes.md. It counts when it is pointed out, when the
 user's own words about your output are puzzled or heated ("?", "????", "!!!", not marks inside pasted text), when you
 notice it, when the user asks in a skill run for something that departs from its default, or when your draft apologises
-or says "I should have". A failure outside your work or the user's changed mind is not one. Unsure: ask the user a
+or says "I should have" or promises to act differently; a plain "why did you do X?" about your output counts too. Never
+answer one with a promise for this session ("далі буду..."): a pointed-out one gets the cause and the rule-edit question in that reply. A
+failure outside your work or the user's changed mind is not one. Unsure: ask the user a
 yes/no before any analysis (a departing request is never asked about this way).
 
 <!-- to: session -->
