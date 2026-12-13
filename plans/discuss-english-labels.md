@@ -31,3 +31,18 @@ Goal of the talk: agree with the owner how the labels of English replies should 
    wants no text on such a turn, but its words cover the end of the turn, and `lead-reply-form.py` checks only the
    turn's final text; a line written before a tool call is neither named nor checked. A hook cannot hide a line
    already shown; it can only remind the session before (with the event message) or nudge it after.
+
+3. 2026-12-13, owner: «Ну окей, давай спробуємо. Але хай ретро слідкує за тим, як буде поводитися ця
+   функціональність.» Agreed build, Lead sessions only, turns woken by an event (not by the owner):
+   a. Prevention: every event message the Watcher delivers to a Lead (the `[EVT-...] Watcher:` text built in pc-kit)
+      carries one short reminder line: on this turn write no text except the final message the Lead's rules allow
+      («Без змін ...», the waiting line, or the template blocks); no line before or between tool calls, in any
+      language; launch lines stay allowed.
+   b. `dev-kit:project-lead`, «Forced output»: name in words that the no-text rule covers the whole turn, also lines
+      before a tool call, not only its end.
+   c. `lead-reply-form.py` checks every text block of the event turn, not only the final one, with the same
+      exceptions it has now (launch lines, the forced line, the template blocks, a real message written before a
+      later tool call). A miss stays the same soft nudge (no new text for the owner, never blocks twice).
+   d. The retro watches it: a check item for the retro that, over the next runs, looks at Lead transcripts for
+      (1) mid-turn lines still shown on event turns and (2) nudges on proper messages (false catches), and reports or
+      fixes per its own flow. Owner's point: the hook may flag a proper answer; the cost is only a silent extra step.
