@@ -84,3 +84,9 @@ Cheapest test: replay that turn and check the reply starts with an answer.
 What: in project-lead «Forced output», the host reminder «The user hasn't heard from you in a while - say in a few words what you're doing, then continue» (fires mid-turn while the Lead works) does not count as the host demanding output; the Lead keeps working and writes nothing, and also never writes step notes between tool calls.
 Why: owner, 2026-12-13 (L: Zhratva, approved with «Так»): he showed a phone screenshot of the Lead chat full of «Працює: ...» lines and English step notes («Close the talk session, then start the build Manager.», «Now the worktree and task file.») and called it junk; the current rule names exactly this reminder as one that allows the forced-output state.
 Cheapest test: a Lead turn with that reminder mid-turn ends with only the final template message.
+
+## A console step for the user: the agent also closes the window the script left open
+
+What: in agent-kit `rules.md`, "Questions to the user", rule «A console step for the user» (the script ends with `pause` and is deleted after the user confirms): after the user's «Готово» the agent also closes the console window that script left open (stops the cmd.exe whose command line names the script), not only deletes the file.
+Why: owner, 2026-12-13 (L: Zhratva, approved with «Так»): the Lead deleted the script after «Готово» but its window stayed open on «Press any key»; the owner asked «Ти закрив за собою консольку?».
+Cheapest test: run a script with `pause`, answer «Готово», and check that no cmd.exe naming that script's path remains.

@@ -6,7 +6,8 @@ logic, with the time passed in.
 Storage: `<project state folder>/mail/<receiver session id>/<letter id>.json`, one file per letter, so two senders
 never clash. Letter id `<UTC yyyymmddHHMMSS>-<4 hex>`. Fields: id, sent (ISO local time with offset), from, from_id,
 to, to_id, kind, text, wait_min (null: until the talk ends), why. A read or delivered letter moves to
-`mail/<id>/done/` with a `done` time and is deleted KEEP_DAYS after it."""
+`mail/<id>/done/` with a `done` time and is deleted KEEP_DAYS after it. `<project state folder>/mail-late.json` keeps
+the reason last shown to each sender whose ГОТОВО is not merged (`mail late`)."""
 import json
 import os
 import re
@@ -24,7 +25,12 @@ KEEP_DAYS = 14  # a done letter is kept this long, so readers (the retro, the an
 SIZE_CAP = 1400  # characters of the delivery text; above it the letters are listed and read with `mail read`
 SHORT_WAIT = 3  # minutes: a letter that can wait no longer goes during a talk too
 TALK_OWNER_MINUTES = 30  # an owner message older than this, with no reply after it, is no talk any more
-TALK_AFTER_REPLY = 120  # seconds a talk stays on after the session's reply to the owner
+TALK_AFTER_REPLY = 20  # seconds a talk stays on after the session's reply to the owner
+READY = "ГОТОВО"  # a finished-work letter: never held by a talk
+LATE_MIN = 5  # minutes after a ГОТОВО with its sender still active before the watcher tells the sender why
+LATE = "mail-late.json"  # {sender session id: "<letter id>|<reason key>"} of the reason last shown (`mail late`)
+LATE_HEAD = "PC Service, причина затримки злиття - покажи власнику один рядок: "
+NOT_MERGING = re.compile(r"^\s*ВКАЗІВКА\b")  # the Lead's answer to a ГОТОВО it does not merge (or a send-back)
 PREVIEW = 80  # characters of a letter in the list form
 LETTER_ID = re.compile(r"^\d{14}-[0-9a-f]{4}$")
 FOLDER_ID = re.compile(r"^[0-9A-Za-z-]+$")
@@ -288,11 +294,11 @@ def _entries(source, limit):
         yield entry
 
 
-def talk(source, at, limit=2000):
-    """Whether the session is in a talk with the owner: the owner's last message is younger than TALK_OWNER_MINUTES and
-    has no final reply after it, or the first final reply after it is younger than TALK_AFTER_REPLY seconds. A final
-    reply is an assistant text entry not followed by a tool call or a tool result (the end of a turn). `source` is a
-    transcript path or its entries newest first."""
+def owner_last(source, limit=2000):
+    """(sent, first_final) of the owner's last message: its epoch and the epoch of the first final reply after it (None
+    when the turn answering it has not ended); (None, None) when no owner message is found. A final reply is an
+    assistant text entry not followed by a tool call or a tool result (the end of a turn). `source` is a transcript
+    path or its entries newest first."""
     first_final = None  # epoch of the oldest final reply seen after the owner's message (the walk goes back in time)
     later = None  # the entry that comes after the current one in time
     for entry in _entries(source, limit):
@@ -303,34 +309,164 @@ def talk(source, at, limit=2000):
             if ends_turn and _reply_text(entry) and not _has(entry, "tool_use"):
                 first_final = epoch(entry.get("timestamp"))
         elif _owner_text(entry):
-            sent = epoch(entry.get("timestamp"))
-            if sent is None or at - sent >= TALK_OWNER_MINUTES * 60:
-                return False
-            if first_final is None:
-                return True
-            return at - first_final < TALK_AFTER_REPLY
+            return epoch(entry.get("timestamp")), first_final
         later = entry
+    return None, None
+
+
+def talk_end(source, at, limit=2000):
+    """When the talk with the owner ends (epoch, later than `at`), else None (no talk): the owner's last message is
+    younger than TALK_OWNER_MINUTES and has no final reply after it (ends TALK_OWNER_MINUTES after it, unless the reply
+    comes first), or the first final reply after it is younger than TALK_AFTER_REPLY seconds."""
+    sent, first_final = owner_last(source, limit)
+    if sent is None or at - sent >= TALK_OWNER_MINUTES * 60:
+        return None
+    end = sent + TALK_OWNER_MINUTES * 60 if first_final is None else first_final + TALK_AFTER_REPLY
+    return end if end > at else None
+
+
+def talk(source, at, limit=2000):
+    """Whether the session is in a talk with the owner (see talk_end)."""
+    return talk_end(source, at, limit) is not None
+
+
+def answering_owner(source, at, limit=2000):
+    """The epoch of the owner's last message when the turn answering it still runs (no final reply after it yet) and it
+    is younger than TALK_OWNER_MINUTES, else None."""
+    sent, first_final = owner_last(source, limit)
+    if sent is None or first_final is not None or at - sent >= TALK_OWNER_MINUTES * 60:
+        return None
+    return sent
+
+
+def turn_start(source, limit=2000):
+    """The epoch of the message that started the session's current turn: its last user entry that is no tool result
+    (an owner or a peer message), else None."""
+    for entry in _entries(source, limit):
+        if entry.get("isSidechain"):
+            continue
+        if entry.get("type") == "user" and not _has(entry, "tool_result"):
+            return epoch(entry.get("timestamp"))
+        if entry.get("type") == "attachment" and _owner_text(entry):
+            return epoch(entry.get("timestamp"))
+    return None
+
+
+def answered(source, names, after, limit=2000):
+    """Whether the session sent a `ВКАЗІВКА` to one of `names` (session names or ids) after epoch `after`: a SendMessage
+    call, or a Bash/PowerShell call whose command holds `mail send` and one of the names. The Lead's «Не зливаю: ...»
+    or a send-back; the Manager shows it itself."""
+    names = {name for name in names if name}
+    for entry in _entries(source, limit):
+        stamp = epoch(entry.get("timestamp"))
+        if stamp is not None and stamp < after:
+            return False
+        if entry.get("type") != "assistant" or entry.get("isSidechain"):
+            continue
+        content = (entry.get("message") or {}).get("content")
+        for part in content if isinstance(content, list) else []:
+            if not isinstance(part, dict) or part.get("type") != "tool_use":
+                continue
+            given = part.get("input") or {}
+            if part.get("name") == "SendMessage":
+                if str(given.get("to") or "").strip() in names and NOT_MERGING.match(str(given.get("message") or "")):
+                    return True
+            elif part.get("name") in ("Bash", "PowerShell"):
+                command = str(given.get("command") or "")
+                if "mail send" in command and "ВКАЗІВКА" in command and any(name in command for name in names):
+                    return True
     return False
 
 
 def due_ids(letters, in_talk, at):
-    """The ids of a receiver's letters (oldest first) to deliver now: all when no talk goes on; during a talk only the
-    oldest letter whose wait is SHORT_WAIT minutes or less or has run out, alone."""
+    """The ids of a receiver's letters (oldest first) to deliver now: all when no talk goes on; during a talk every
+    ГОТОВО letter and the oldest other letter whose wait is SHORT_WAIT minutes or less or has run out."""
     if not in_talk:
         return [letter["id"] for letter in letters]
+    short = None
     for letter in letters:
         wait = letter.get("wait_min")
-        if wait is None:
+        if letter.get("kind") == READY or wait is None:
             continue
         sent = epoch(letter.get("sent"))
         if wait <= SHORT_WAIT or sent is None or at - sent >= wait * 60:
-            return [letter["id"]]
-    return []
+            short = letter["id"]
+            break
+    return [letter["id"] for letter in letters if letter.get("kind") == READY or letter["id"] == short]
+
+
+def next_due(letters, due, end, at):
+    """The earliest epoch at which a letter of `letters` not in `due` becomes due: its wait runs out, or the talk ends
+    (`end`, from talk_end); when the talk waits on an owner message with no reply yet, a look TALK_AFTER_REPLY seconds
+    from `at` (the reply may come any time). None when nothing is held."""
+    held = [letter for letter in letters if letter["id"] not in due]
+    if not held:
+        return None
+    times = [] if end is None else [min(end, at + TALK_AFTER_REPLY)]
+    for letter in held:
+        sent, wait = epoch(letter.get("sent")), letter.get("wait_min")
+        if sent is not None and wait is not None:
+            times.append(sent + wait * 60)
+    return min(times) if times else None
+
+
+def ready_letters(state_dir):
+    """The newest ГОТОВО letter of each sender id, waiting or done: {sender id: (letter, waiting)}."""
+    found = {}
+    root = mail_dir(state_dir)
+    if not root.is_dir():
+        return found
+    for folder in root.iterdir():
+        if not folder.is_dir() or not FOLDER_ID.match(folder.name):
+            continue
+        for waiting, sub in ((True, folder), (False, folder / DONE)):
+            for path in sub.glob("*.json"):
+                letter = _read(path)
+                sender = letter and letter.get("from_id")
+                if not sender or letter.get("kind") != READY:
+                    continue
+                if sender not in found or found[sender][0]["id"] < letter["id"]:
+                    found[sender] = (letter, waiting)
+    return found
+
+
+def clock(at):
+    return datetime.fromtimestamp(at).strftime("%H:%M")
+
+
+def late_reason(letter, waiting, at, busy, owner_since=None, busy_since=None, answered_it=False, down_since=None):
+    """(key, line) of a ГОТОВО not merged LATE_MIN minutes after it was sent; line None: nothing to show. `waiting`: the
+    letter is not read yet; `busy`: the Lead's turn runs; `owner_since`: that turn answers an owner message sent then;
+    `busy_since`: when the turn began; `answered_it`: the Lead sent the sender a ВКАЗІВКА after the letter; `down_since`:
+    the last wake send to the Lead failed, failing since then."""
+    sent = epoch(letter.get("sent")) or at
+    deadline = clock(at + LATE_MIN * 60)
+    if answered_it:
+        return "answered", None
+    if down_since is not None:
+        return "down", f"Ще не злито: Лід не відповідає з {clock(down_since)}, PC Service пробує ще."
+    if busy and owner_since is not None:
+        return "owner", f"Ще не злито: Лід відповідає тобі з {clock(owner_since)}. Новий строк - {deadline}."
+    if busy and waiting:
+        return "busy", f"Ще не злито: Лід зайнятий іншою роботою з {clock(busy_since or sent)}. Новий строк - {deadline}."
+    return "unknown", f"Ще не злито: лист у Ліда з {clock(sent)}, причина невідома."
+
+
+def late_state(state_dir):
+    try:
+        data = json.loads((Path(state_dir) / LATE).read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def save_late_state(state_dir, data):
+    _write(Path(state_dir) / LATE, data)
 
 
 def _hhmm(letter):
     sent = epoch(letter.get("sent"))
-    return datetime.fromtimestamp(sent).strftime("%H:%M") if sent is not None else "?"
+    return clock(sent) if sent is not None else "?"
 
 
 def body(letter):

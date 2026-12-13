@@ -217,7 +217,18 @@
 #     ids, else it is dropped (MAIL-READ <target> <id>: the receiver read them itself); a message whose receiver now has
 #     another session id is dropped too (MAIL-MOVED; the letters come again under the new id). A mail message not taken
 #     is dropped, never pushed to the phone: its letters stay in the mailbox and come with the next `mail due`. A failing
-#     call is logged once as a WARN. The talk rule of the letters is applied by dev-kit itself.
+#     call is logged once as a WARN. The talk rule of the letters is applied by dev-kit itself. A `next-due <epoch>` line
+#     of `mail due` (a held letter's wait runs out or the talk ends then) and a letter file written since the round began
+#     (`<DevKitStateDir>\*\mail\<id>\*.json`, a file listing) start the next round early: both are looked at every
+#     $GoPollSec s between rounds (Wait-NextRound, Test-MailWake; no python call). A mail message holding a ГОТОВО
+#     letter (a line `ГОТОВО from «`) skips $WakeCooldownSec; other messages keep it.
+#   - Late merge reasons (docs/features/session-mailbox.md): after the mail due call, one `sessions.py --project <Path>
+#     mail late` call per project (`--wake-failed <epoch>` when the last wake send to its lead failed, kept in memory
+#     from the first failure until a send succeeds). Each JSON line {to, to_id, key, text} becomes one message (cause
+#     late, kind task) for the live registry session to_id, the text as given, logged LATE <target> <key>; after
+#     delivery a mark runs `mail late-mark --id <to_id> --key <key>`. A key already queued is not queued again; an
+#     unsent message with another key for the same session is replaced. Not taken: dropped like a mail message (the
+#     next `mail late` lists it again).
 #   - Talk gate (point 5): before the first send of an event message to a lead whose kinds are only finished, limited,
 #     fill, limitnote or retrodue, `sessions.py --project <Path> mail talk --id <lead session id>` (at most once per lead
 #     per round); `talk` holds it (kept, sent once the answer is free; other messages of that lead may go meanwhile).
@@ -1543,6 +1554,11 @@ function Invoke-WakeMarks($Item) {
             if ($r.Code -ne 0) { Write-Log ("WARN mail done {0} failed (exit {1}): {2}" -f $mk.Id, $r.Code, ($r.Out -replace '\s+', ' ')) }
             continue
         }
+        if ($mk.Tool -ceq 'late') {  # a late reason (Invoke-MailLate): shown, so the same reason is not sent again
+            $r = Invoke-Sessions @('--project', $mk.Project, 'mail', 'late-mark', '--id', $mk.Id, '--key', $mk.Key)
+            if ($r.Code -ne 0) { Write-Log ("WARN mail late-mark {0} failed (exit {1}): {2}" -f $mk.Id, $r.Code, ($r.Out -replace '\s+', ' ')) }
+            continue
+        }
         $words = @('--project', $mk.Project, 'mark', '--kind', $mk.Kind)
         if ($mk.Id) { $words += @('--id', $mk.Id) }
         $r = Invoke-Sessions ($words + @('--key', $mk.Key))
@@ -1585,7 +1601,11 @@ function Send-WakeItem($Item, $T) {
         if ($WakeUnreachableRetrySec -gt 0) { Start-Sleep -Seconds $WakeUnreachableRetrySec }
         $r = Send-Wake $T.Name (Get-WakeText $Item) $Item.Mode $Item.SessionId
     }
-    if (-not $r.Ok) { Write-Log "WAKE-FAILED $($Item.Target) $($Item.Id) $($r.Reason)$(Get-IdSuffix $Item.SessionId)"; return }
+    if (-not $r.Ok) {
+        if (-not $wakeFailedSince[$Item.Target]) { $wakeFailedSince[$Item.Target] = $Item.Sent }
+        Write-Log "WAKE-FAILED $($Item.Target) $($Item.Id) $($r.Reason)$(Get-IdSuffix $Item.SessionId)"; return
+    }
+    $wakeFailedSince.Remove($Item.Target)
     Write-Log "WAKE-SENT $($Item.Target) $($Item.Id) (try $($Item.Tries), mode $($Item.Mode))$(Get-IdSuffix $Item.SessionId)"
     $null = Test-WakeTaken $Item  # usually already in the transcript; else looked for in the next rounds
 }
@@ -2301,6 +2321,11 @@ function Invoke-MailDue($Targets, $Projects, [string]$AgentsFile) {
         if ($r.Code -ne 0) { $mailDueFailed[$path] = $true; Write-WarnOnce "mail $path" ("mail due of {0} failed (exit {1}): {2}" -f $path, $r.Code, ($r.Out -replace '\s+', ' ')); continue }
         $warnedOnce.Remove("mail $path")
         foreach ($line in ($r.Out -split "`r?`n")) {
+            if ($line.Trim() -match '^next-due (\d+(\.\d+)?)$') {
+                $at = [double]::Parse($Matches[1], [Globalization.CultureInfo]::InvariantCulture)
+                if (-not $script:mailNextDue -or $at -lt $script:mailNextDue) { $script:mailNextDue = $at }
+                continue
+            }
             if (-not $line.Trim().StartsWith('{')) { continue }
             try { $d = ConvertFrom-Json -InputObject $line } catch { continue }
             $ids = @(@($d.ids) | Where-Object { $_ } | ForEach-Object { [string]$_ })
@@ -2328,6 +2353,43 @@ function Invoke-MailDue($Targets, $Projects, [string]$AgentsFile) {
             $item.SessionId = $toId
             $item.Marks = @(@{ Project = $path; Kind = 'mail'; Id = ($ids -join ','); Key = ''; Tool = 'mail' })
             Add-PendingItem $item
+            $script:wakeDirty = $true
+        }
+    }
+}
+
+# A ГОТОВО not merged 5 minutes after it was sent (see the header): one `mail late` call per project of $Projects (with
+# --wake-failed when the last wake send to its lead failed); each JSON line {to, to_id, key, text} becomes one message
+# (cause late) for the live registry session to_id, with a mark that runs `mail late-mark` after delivery. A key
+# already queued is not queued again; an unsent message of an older key for the same session is replaced.
+function Invoke-MailLate($Targets, $Projects, [string]$AgentsFile) {
+    foreach ($path in $Projects) {
+        $words = @('--project', $path, 'mail', 'late')
+        $lead = @($servers | Where-Object { $_.Lead -and $_.Path -ceq $path } | ForEach-Object { $_.Session }) | Select-Object -First 1
+        if ($lead -and $wakeFailedSince[$lead]) {
+            $words += @('--wake-failed', ([double]$wakeFailedSince[$lead]).ToString([Globalization.CultureInfo]::InvariantCulture))
+        }
+        $r = Invoke-Sessions $words $AgentsFile
+        if ($r.Code -ne 0) { Write-WarnOnce "late $path" ("mail late of {0} failed (exit {1}): {2}" -f $path, $r.Code, ($r.Out -replace '\s+', ' ')); continue }
+        $warnedOnce.Remove("late $path")
+        foreach ($line in ($r.Out -split "`r?`n")) {
+            if (-not $line.Trim().StartsWith('{')) { continue }
+            try { $d = ConvertFrom-Json -InputObject $line } catch { continue }
+            $toId = [string]$d.to_id; $lk = [string]$d.key
+            if (-not $toId -or -not $lk) { continue }
+            $key = @($Targets.Keys | Where-Object { $Targets[$_].Kind -eq 'task' -and $Targets[$_].Live -and
+                [string]$Targets[$_].SessionId -ceq $toId }) | Select-Object -First 1
+            if (-not $key) { Write-Decision ([string]$d.to) 'late_queue' 'no_target' $toId -Gap $DecisionGapSec; continue }
+            $ek = "late|$toId|$lk"
+            $old = @($wakePending | Where-Object { $_.Cause -eq 'late' -and $_.SessionId -ceq $toId })
+            if (@($old | Where-Object { $_.EventKeys -ccontains $ek }).Count) { continue }
+            foreach ($o in @($old | Where-Object { -not $_.Tries })) { Remove-WakeItem $o 'reason changed' }
+            $item = New-WakeItem $key 'task' 'late'
+            $item.Lines = @(([string]$d.text) -split "`r?`n"); $item.Kinds = @('late'); $item.EventKeys = @($ek)
+            $item.SessionId = $toId
+            $item.Marks = @(@{ Project = $path; Kind = 'late'; Id = $toId; Key = $lk; Tool = 'late' })
+            Add-PendingItem $item
+            Write-Log "LATE $key $lk$(Get-IdSuffix $toId)"
             $script:wakeDirty = $true
         }
     }
@@ -2402,7 +2464,7 @@ function Invoke-WakePass {
         try { Invoke-SizeCheck $targets } catch { Write-Log "WARN size check failed: $_" }
         $agentsFile = $null
         $mailProjects = @()
-        $mailDueNow.Clear(); $mailDueFailed.Clear()
+        $mailDueNow.Clear(); $mailDueFailed.Clear(); $script:mailNextDue = 0.0
         foreach ($s in $servers) {
             if (-not $s.Lead -or -not $s.Path -or -not (Test-Path -LiteralPath $s.Path)) { continue }
             $name = $s.Session
@@ -2496,6 +2558,7 @@ function Invoke-WakePass {
         try { Invoke-TaskMoveAsks $targets } catch { Write-Log "WARN move asks failed: $_" }
         # After the move asks: they add the registry sessions to the targets.
         try { Invoke-MailDue $targets $mailProjects $agentsFile } catch { Write-Log "WARN mail delivery failed: $_" }
+        try { Invoke-MailLate $targets $mailProjects $agentsFile } catch { Write-Log "WARN mail late failed: $_" }
         if ($targets['PC Service'].Live -and -not $wakeState.ServiceNote) {
             $item = New-WakeItem 'PC Service' 'service' 'note'
             $item.Lines = @($NoteLine); $item.Kinds = @('note')
@@ -2557,7 +2620,9 @@ function Invoke-WakePass {
                 continue
             }
             if ($item.DownSince) { $item.DownSince = 0.0; $script:wakeDirty = $true }
-            if ((Get-Age ([double]$wakeState.LastWake[$item.Target])) -lt $WakeCooldownSec) { Write-Decision $item.Target 'send' 'cooldown' $isid -Extra $sx -Gap $DecisionGapSec; continue }
+            # A mail message that carries a ГОТОВО skips the cooldown (the Lead merges it at once, even just after a wake).
+            $ready = $item.Cause -eq 'mail' -and @($item.Lines | Where-Object { ([string]$_).StartsWith("$ReadyKind from «", [StringComparison]::Ordinal) }).Count
+            if (-not $ready -and (Get-Age ([double]$wakeState.LastWake[$item.Target])) -lt $WakeCooldownSec) { Write-Decision $item.Target 'send' 'cooldown' $isid -Extra $sx -Gap $DecisionGapSec; continue }
             # A lead that marked itself ready is about to be restarted with -Ready, which would cut the turn handling
             # this message: it waits until after the restart (the restart clears the mark).
             if ($item.Kind -eq 'lead' -and $t.Row.Path -and (Invoke-LeadRestartFile $t.Row.Path @('status')) -match '^ready ') { Write-Decision $item.Target 'send' 'lead_ready' $isid -Extra $sx -Gap $DecisionGapSec; continue }
@@ -3008,14 +3073,43 @@ function Test-GoMarkerPending {
     return $false
 }
 
+# The newest write time (UTC ticks) of a waiting letter file (`<state folder>\mail\<receiver id>\*.json`, not done/)
+# of any project, 0 when none. A file listing, no python call.
+function Get-MailNewest {
+    $newest = [int64]0
+    if (-not $DevKitStateDir -or -not (Test-Path -LiteralPath $DevKitStateDir)) { return $newest }
+    foreach ($dir in Get-ChildItem -LiteralPath $DevKitStateDir -Directory -ErrorAction SilentlyContinue) {
+        $mail = Join-Path $dir.FullName 'mail'
+        if (-not (Test-Path -LiteralPath $mail)) { continue }
+        foreach ($box in Get-ChildItem -LiteralPath $mail -Directory -ErrorAction SilentlyContinue) {
+            foreach ($f in Get-ChildItem -LiteralPath $box.FullName -Filter '*.json' -File -ErrorAction SilentlyContinue) {
+                if ($f.Name -notlike '*.json') { continue }
+                if ($f.LastWriteTimeUtc.Ticks -gt $newest) { $newest = $f.LastWriteTimeUtc.Ticks }
+            }
+        }
+    }
+    return $newest
+}
+
+# Whether the mailbox needs a round now: a held letter became due (`next-due` of this round's `mail due`) or a letter
+# file was written since the round began.
+function Test-MailWake {
+    if ($mailNextDue -gt 0 -and (Get-Now) -ge $mailNextDue) { return 'due' }
+    if ((Get-MailNewest) -gt $mailSeen) { return 'new' }
+    return ''
+}
+
 # The wait between two rounds: $IntervalSec s, but $GoPollSec s while a go marker exists, and cut short when one appears
-# (checked every $GoPollSec s), so an owner-asked compact is seen within seconds, not up to a minute later.
+# or the mailbox needs a round (Test-MailWake; both checked every $GoPollSec s), so an owner-asked compact or a letter
+# is seen within seconds, not up to a minute later.
 function Wait-NextRound {
     $until = (Get-Date).AddSeconds($IntervalSec)
     do {
         $step = [Math]::Min($GoPollSec, [Math]::Max(0, ($until - (Get-Date)).TotalSeconds))
         if ($step -gt 0) { Start-Sleep -Milliseconds ([int]($step * 1000)) }
         if (Test-GoMarkerPending) { return }
+        $why = Test-MailWake
+        if ($why) { Write-Decision 'watcher' 'round' "mail_$why" -Gap $DecisionGapSec; return }
     } while ((Get-Date) -lt $until)
 }
 
@@ -3145,6 +3239,10 @@ $taskMoveTried = @{}  # task session registry id -> "<id>|<file>" of the marker 
 $taskMoveWaited = @{} # task session registry id -> "<id>|<file>" of the marker HANDOFF-WAIT was logged for
 $mailDueNow = @{}      # this round's `mail due`: "<project>|<to_id>" -> letter ids (Invoke-MailDue)
 $mailDueFailed = @{}   # projects whose `mail due` failed this round
+$ReadyKind = 'ГОТОВО'  # the letter kind of finished work (dev-kit messages.md): its mail message skips the cooldown
+$mailNextDue = 0.0    # epoch a held letter becomes due (the smallest `next-due` of this round's `mail due`), 0: none
+$mailSeen = [int64]0   # Get-MailNewest at the start of the round
+$wakeFailedSince = @{} # target -> epoch of the first failed wake send in a row (Send-WakeItem), for `mail late`
 $taskMoveSkipped = @{} # task session registry id -> the name MOVE-SKIPPED was logged for
 $moveFailedTold = @{}  # task session registry id -> "<id>|<file>" of the marker its `move failed:` line was queued for
 $moveFailedEvents = New-Object System.Collections.ArrayList  # @{ Lead; Text; Key } of this round, for the wake pass (Write-MoveFailed)
@@ -3230,6 +3328,7 @@ $wakeFlatPrev = Get-WakeFlat  # the state at start is the first baseline of the 
 
 while ($true) {
     $round++
+    $mailSeen = Get-MailNewest  # a letter written after this starts the next round early (Wait-NextRound)
     $procs = @(Get-CimInstance Win32_Process -Filter "Name='claude.exe' OR Name='node.exe'" |
         Where-Object { $_.CommandLine -match '\sremote-control\s' })
     $agents = Get-Agents -All  # also ended and closed sessions; the lead check below needs a pid, so it is unchanged

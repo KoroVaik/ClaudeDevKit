@@ -72,18 +72,29 @@ its Lead lands in the folder the watcher reads for that Lead's project.
   `no letters` when none.
 - `mail talk --id <session id>`: `talk` or `free`. Talk: the owner's last message (not peer, not meta; one queued
   mid-turn counts) is younger than 30 min and has no final reply after it, or the first final reply after it is
-  younger than 120 s.
+  younger than 20 s.
 - `mail due` (env DEV_KIT_AGENTS_JSON as for `check`): one JSON line per receiver due now, `{"to", "to_id", "ids",
-  "text"}`. Due: talk free, or a letter's wait is 3 min or less, or its wait ran out (that letter alone then). Skips a
+  "text"}`, and one line `next-due <epoch seconds>` when a letter is still held (the earliest moment a held letter's
+  wait runs out or the talk ends). Due: talk free; during a talk every `ГОТОВО`, plus the oldest letter whose wait is
+  3 min or less or ran out. Skips a
   receiver that is not live or has a saved or go handoff marker. A folder whose id is no longer live, while its
   letters name a receiver live under a new id, moves to the new id first (a `/clear` move gives a new id).
 - Delivery text: `Mailbox: N letter(s) (read them like messages from those sessions).`, then per letter `<KIND> from
   «<name>» (<HH:MM local>): <text>`; over 1400 characters, per letter `<KIND> from «<name>»: <first 80 chars>... (wait
   <min> min | no wait)` and a last line `Read them whole: dev-kit-sessions mail read`.
+- `mail late [--wake-failed <epoch>] [--now <ISO>]`: one JSON line `{"to","to_id","key","text"}` per active registry
+  sender whose newest `ГОТОВО` is 5 min old or more and whose reason key changed since `mail-late.json` of the state
+  folder. Keys in order: `answered` (the Lead sent it any `ВКАЗІВКА` after the letter; recorded, nothing printed),
+  `down` (`--wake-failed`), `owner` (the Lead's running turn answers the owner), `busy` (its turn runs, letter unread),
+  `unknown`. `text` is «PC Service, причина затримки злиття - покажи власнику один рядок: » plus the reason line of
+  `docs/features/session-mailbox.md`. `mail late-mark --id <sender id> --key <key>` records the key after delivery.
 - `mail ids`: every letter id still waiting in the project; `mail done --ids <id,id>`: moves those letters to done.
 - The watcher queues one wake item per `mail due` line (Cause `mail`, EventKeys `mail|<letter id>`), runs `mail done`
   on WAKE-TAKEN, sends a queued batch only while this round's `mail due` still lists it, and drops an unsent item
-  whose ids `mail ids` no longer lists. While `mail talk` says `talk` it also holds its own non-urgent events (finished,
+  whose ids `mail ids` no longer lists. Between rounds its 5-second look (`Wait-NextRound`) lists the `mail/<id>/`
+  folders (no Python) and starts the round at once when the stored `next-due` passed or a letter file is newer than
+  the round's start. A batch with a `ГОТОВО` skips the 120 s wake cooldown. Each round it runs `mail late` per lead
+  project and sends each line to that Manager as a wake item (cause `late`), then `mail late-mark`. While `mail talk` says `talk` it also holds its own non-urgent events (finished,
   limited, fill, limit notices, retro due); gone, stale, restart, handoff, move and size go at once.
 - Readers: the retro (`named_send`, `count_messages`), the `answers` relay and `records/transcripts.py` take a
   Bash/PowerShell call holding `mail send` with its echo line as a sent message.

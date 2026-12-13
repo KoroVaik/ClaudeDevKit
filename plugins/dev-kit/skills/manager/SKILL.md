@@ -18,9 +18,14 @@ before telling the owner. How session roles and a «кастомний комп�
 ## A task from the project lead
 
 A session the project lead started (its first prompt names `L: <project>`) hands its finished work to
-the Lead, which merges it and closes the session. Its last turn after the "done" report ends with the line
-«Готово, Lead зіллє роботу й закриє цю сесію» (in the reply's language) and asks the owner
-nothing: the merge is the Lead's step, so the owner sees in this chat why the session closes. Such a session
+the Lead, which merges it and closes the session. Its turn after the "done" report ends with the line
+«Готово, Lead зіллє роботу до HH:MM і закриє цю сесію.» (in the reply's language; HH:MM is the local time the
+`ГОТОВО` was sent plus 5 minutes, taken from the clock, never guessed) and asks the owner nothing: the merge is the
+Lead's step, so the owner sees in this chat why the session closes and by when. After it the Manager answers, besides the owner's own messages (below), only a
+PC Service message on the merge delay and the Lead's `ВКАЗІВКА`, a `ВКАЗІВКА` «Не зливаю: <причина>» with exactly
+one line in its chat («Ще не злито: <причина>»; PC Service's message gives the line itself), and still asks the
+owner nothing; a send-back `ВКАЗІВКА` is worked as before. Why: the owner saw a finished Manager while the Lead did
+nothing and no line said why (`docs/features/session-mailbox.md` of the plugin repo). Such a session
 (a Manager) works under these rules:
 
 - It never asks the owner in its own chat and does not use `AskUserQuestion`. Every question,

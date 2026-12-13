@@ -42,7 +42,7 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   Claude writes to a lead only with `dev-kit-sessions mail send`: SendMessage does not reach background leads from it
   (both SendMessage and send_message failed to reach a Lead from one); its direct kinds (a `ДОРУЧЕННЯ` included), owner's asks and
   «терміново» letters go the same way with `--at-once`, which takes them and brings them at once. The watcher brings a session its letters as one
-  message when the owner is not talking with it, a letter whose wait is short or ran out at once
+  message when the owner is not talking with it, a letter whose wait is short or ran out and a `ГОТОВО` at once
   (`docs/features/session-mailbox.md` of the plugin repo); a session may read its own mailbox at any time with
   `dev-kit-sessions mail read`. The hook `hooks/message-form.py` refuses a SendMessage of a mailbox kind to a session the
   watcher can wake, unless it is marked «терміново», and names the command. Why: direct messages at busy moments kept

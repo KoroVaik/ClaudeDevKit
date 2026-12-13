@@ -26,6 +26,7 @@ full their context is.
     dev-kit-sessions quiet --id <session id> [--minutes 5]
     dev-kit-sessions mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--self <id>]
     dev-kit-sessions mail read [--self <id>] | due | ids | done --ids <id,id> | talk --id <session id>
+    dev-kit-sessions mail late [--wake-failed <epoch>] [--now <ISO time>] | late-mark --id <sender id> --key <key>
     dev-kit-sessions schedule due [--now <ISO time>] [--state <json file>] | word --file <transcript> --word <text> --after <ISO time>
 
 The registry is `sessions.json` in the project state folder (see dev_kit_state.py; the same folder for all worktrees
@@ -279,8 +280,17 @@ and the text. The sender is `--self`, else env CLAUDE_CODE_SESSION_ID, named fro
 caller's letters whole and moves them to done (`no letters` when none). `due` first moves the letters of a receiver id
 that is no longer live to the one live lead or registry session of the same name, then prints one JSON line
 `{"to", "to_id", "ids", "text"}` per live receiver with no saved handoff marker whose letters are due (no talk, or a
-short or expired wait). `ids` prints every waiting letter id; `done --ids` moves letters to done; `talk --id` prints
-`talk` or `free`. Exit 0 unless named above.
+short or expired wait, or a ГОТОВО, which a talk never holds), then, when a letter is still held, one line
+`next-due <epoch seconds>`: the earliest time a held letter's wait runs out or the talk ends (a talk on an owner
+message with no reply yet: TALK_AFTER_REPLY seconds from now), for the watcher's 5-second look. `ids` prints every
+waiting letter id; `done --ids` moves letters to done; `talk --id` prints `talk` or `free`. `late` looks at the newest
+ГОТОВО letter (waiting or done) of each active registry session sent at least LATE_MIN (5) minutes ago and prints one
+JSON line `{"to", "to_id", "key", "text"}` per sender whose reason key `<letter id>|<reason>` differs from the one
+`mail-late.json` keeps; text = LATE_HEAD + the reason line (session_mailbox.late_reason: `down` when `--wake-failed`
+is given, `owner` when the Lead's running turn answers an owner message, `busy` when it runs and the letter is unread,
+else `unknown`); `answered` (the Lead sent that sender a ВКАЗІВКА after the letter) prints nothing and is recorded at
+once. Senders no longer active are dropped from the file. `late-mark` records a key after the watcher delivered its
+line. Exit 0 unless named above.
 
 `schedule` is the scheduled wakes (scheduled_wakes.py; docs/features/scheduled-wakes.md), needs no registry. `due` reads the
 `## schedule` section of `<--project>/.claude/dev-kit.md` and prints one line per due item: `wake | <session> | <slot> | <wake
@@ -2423,6 +2433,7 @@ def mail_due(args, state_dir, at):
                  if mailbox.is_lead(agent.get("name")) or mailbox.registry_session(agent.get("name"), records)]
     for old, new in mailbox.rekeys(mailbox.folders(state_dir), receivers).items():
         mailbox.rekey(state_dir, old, new)
+    soonest = None
     for receiver_id, letters in mailbox.folders(state_dir).items():
         entry = next((agent for agent in live if str(agent["sessionId"]) == receiver_id), None)
         if entry is None:
@@ -2433,14 +2444,77 @@ def mail_due(args, state_dir, at):
             continue
         transcript = find_transcript(receiver_id)
         try:
-            in_talk = mailbox.talk(tail_entries(transcript, attachments=True), at, ANSWER_ENTRIES) if transcript else False
+            end = mailbox.talk_end(tail_entries(transcript, attachments=True), at, ANSWER_ENTRIES) if transcript else None
         except OSError:
-            in_talk = False
-        ids = mailbox.due_ids(letters, in_talk, at)
+            end = None
+        ids = mailbox.due_ids(letters, end is not None, at)
         if ids:
             chosen = [letter for letter in letters if letter["id"] in ids]
             print(json.dumps({"to": name, "to_id": receiver_id, "ids": ids, "text": mailbox.delivery_text(chosen)},
                              ensure_ascii=False))
+        held = mailbox.next_due(letters, ids, end, at)
+        if held is not None and (soonest is None or held < soonest):
+            soonest = held
+    if soonest is not None:
+        print(f"next-due {int(soonest) + 1}")
+    return 0
+
+
+def mail_late(args, state_dir, at):
+    try:
+        agents = agents_list()
+    except RuntimeError as exc:
+        print(f"dev-kit-sessions: the session list could not be read: {exc}", file=sys.stderr)
+        return 3
+    try:
+        records = mailbox.registry(state_dir)
+    except (OSError, ValueError) as exc:
+        print(f"dev-kit-sessions: the registry is unreadable: {exc}", file=sys.stderr)
+        return 2
+    active_ids = {str(record.get("id")): record for record in records if record.get("status") == "active"}
+    shown = mailbox.late_state(state_dir)
+    kept = {sender: key for sender, key in shown.items() if sender in active_ids}
+    for sender, (letter, waiting) in sorted(mailbox.ready_letters(state_dir).items()):
+        sent = mailbox.epoch(letter.get("sent"))
+        if sender not in active_ids or sent is None or at - sent < mailbox.LATE_MIN * 60:
+            continue
+        lead_id, lead_name = str(letter.get("to_id") or ""), str(letter.get("to") or "")
+        entries = [agent for agent in agents if agent.get("pid") and (str(agent.get("sessionId")) == lead_id
+                                                                      or agent.get("name") == lead_name)]
+        busy = any("busy" in (agent.get("status"), agent.get("state")) or agent.get("state") == "working"
+                   for agent in entries)
+        lead_sid = next((str(agent["sessionId"]) for agent in entries if agent.get("sessionId")), lead_id)
+        transcript = find_transcript(lead_sid)
+        owner_since = busy_since = None
+        answered_it = False
+        if transcript:
+            try:
+                names = [str(active_ids[sender].get("name") or ""), sender, str(letter.get("from") or "")]
+                answered_it = mailbox.answered(tail_entries(transcript, attachments=True), names, sent, ANSWER_ENTRIES)
+                owner_since = mailbox.answering_owner(tail_entries(transcript, attachments=True), at, ANSWER_ENTRIES)
+                busy_since = mailbox.turn_start(tail_entries(transcript, attachments=True), ANSWER_ENTRIES)
+            except OSError:
+                pass
+        key, line = mailbox.late_reason(letter, waiting, at, busy, owner_since, busy_since, answered_it,
+                                        args.wake_failed)
+        key = f"{letter['id']}|{key}"
+        if kept.get(sender) == key:
+            continue
+        if line is None:  # nothing to show: recorded now, so a later reason is a change
+            kept[sender] = key
+            continue
+        sender_name = str(active_ids[sender].get("name") or letter.get("from") or "")
+        print(json.dumps({"to": sender_name, "to_id": sender, "key": key, "text": mailbox.LATE_HEAD + line},
+                         ensure_ascii=False))
+    if kept != shown:
+        mailbox.save_late_state(state_dir, kept)
+    return 0
+
+
+def mail_late_mark(args, state_dir):
+    shown = mailbox.late_state(state_dir)
+    shown[args.id] = args.key
+    mailbox.save_late_state(state_dir, shown)
     return 0
 
 
@@ -2475,6 +2549,15 @@ def cmd_mail(args, path, records):
     if args.mail_action == "done":
         mailbox.done(state_dir, [item.strip() for item in args.ids.split(",") if item.strip()], at)
         return 0
+    if args.mail_action == "late":
+        if args.now:
+            at = mailbox.epoch(args.now)
+            if at is None:
+                print(f"dev-kit-sessions: --now is not an ISO time: {args.now}", file=sys.stderr)
+                return 2
+        return mail_late(args, state_dir, at)
+    if args.mail_action == "late-mark":
+        return mail_late_mark(args, state_dir)
     transcript = find_transcript(args.id)
     try:
         print("talk" if transcript and mailbox.talk(tail_entries(transcript, attachments=True), at, ANSWER_ENTRIES) else "free")
@@ -2704,6 +2787,13 @@ def main(argv=None):
     mail_sub.add_parser("ids")
     mail_sub.add_parser("done").add_argument("--ids", required=True, help="letter ids, comma separated")
     mail_sub.add_parser("talk").add_argument("--id", required=True, help="the full session id")
+    mail_late_parser = mail_sub.add_parser("late", help="the reason lines for senders whose ГОТОВО is not merged in 5 min")
+    mail_late_parser.add_argument("--wake-failed", type=float, default=None,
+                                  help="the last wake send to the Lead failed, failing since this epoch time")
+    mail_late_parser.add_argument("--now", default="", help="the time to use (ISO; default: now), for tests")
+    mail_late_mark_parser = mail_sub.add_parser("late-mark", help="record the reason shown to a sender")
+    mail_late_mark_parser.add_argument("--id", required=True, help="the sender's session id")
+    mail_late_mark_parser.add_argument("--key", required=True, help="the key of the `mail late` line delivered")
     schedule = sub.add_parser("schedule", help="the scheduled wakes of the project profile: what is due, the code-word check")
     schedule_sub = schedule.add_subparsers(dest="schedule_action", required=True)
     schedule_due = schedule_sub.add_parser("due")
