@@ -39,4 +39,3 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## Open questions
 
 - 2026-12-13 · Lead · ❗: Викинути незбережені зміни у файлі зі списком ідей у головній копії? (без цього готову роботу не вдасться перенести в головну копію) Рекомендую: так - ця правка додає ідею, яку вже зроблено. (blocks the merge of «M: Правила з ідей Zhratva»: main checkout's uncommitted IDEAS.md adds the dictated-question entry, built in agent-kit 0.2.6)
-- 2026-12-13 · Lead: Зробити так, щоб написи в англійських відповідях (поради, кнопки) були однакові щоразу? (зараз їх щоразу придумують заново) Рекомендую: так - правка мала, у твоїх загальних правилах. (rules-checker 2026-12-13: global CLAUDE.md «Reply language» names English forms that agent-kit.json overrides with Ukrainian ones)
