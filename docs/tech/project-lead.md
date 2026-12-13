@@ -4,7 +4,9 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
 `plugins/dev-kit/scripts/docs_weekly.py`, `plugins/dev-kit/bin`, `plugins/dev-kit/skills/project-lead`. The rules the owner sees:
 [Hand work to the project lead](../features/hand-work-to-the-project-lead.md) and
 [Take over a session I started](../features/take-over-a-session-i-started.md); the rules for the Lead itself are in
-`plugins/dev-kit/skills/project-lead/SKILL.md`.
+`plugins/dev-kit/skills/project-lead/SKILL.md`, which holds the rules used on most turns and points to the
+other files of its folder for the rare steps (restarts, «Discuss:» and «Interaction:» sessions, pushes, limits,
+hard bans, takeovers and others): each is read only when its pointer says, so every Lead message carries less text.
 
 ## Sessions: `dev-kit-sessions`
 
@@ -24,8 +26,9 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
   keeps the lead's handoff marker that the watcher acts on (`request` is the watcher's ask that reaches the lead
   as `handoff requested: <file>`). `restart request --version V --clean` asks for a move to a clean context (a release marked
   `"clean": true`; the event line ends with ` clean`), and `release` prints a second line `clean` for such a range.
-- `unchanged` prints the lead's forced-output line with the local time of its last real message (`unchanged_line.py`,
-  shared with the Stop hook `lead-reply-form.py`, which checks the time the lead wrote).
+- `unchanged` prints the lead's forced-output line: the waiting line with N and the time of the question window shown
+  last, else the no-change line with the local time of its last real message (`unchanged_line.py`, shared with the Stop
+  hook `lead-reply-form.py`, which checks the line the lead wrote).
 - `fill --over-only` prints only the sessions past the fill limit; `size --id ...` prints a session's
   conversation size and window (the watcher's 0.7 push and its size log).
 - `state` prints each registered session as working, waiting, limited, finished, closed (no process yet, the watcher may respawn it) or gone with the gist of its last reply.

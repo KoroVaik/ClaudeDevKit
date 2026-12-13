@@ -1,0 +1,38 @@
+# Usage limit lines
+
+Part of the `dev-kit:project-lead` skill, read when its pointer in `SKILL.md` says. `${CLAUDE_PLUGIN_ROOT}` is
+the dev-kit plugin folder, two folders above this file. A section named in quotes is in this file or in the
+skill's `SKILL.md`.
+
+## `limited:` and `ЛІМІТ:` lines
+
+- `limited: <name> | <id> | resets <time>`: that Manager stopped on the usage limit and did not go on after the
+  reset. The Watcher sends each limited lead and Manager it watches a «go on» message after the reset and
+  passes this line only when it could not get the session going (the Watcher's own docs, LIMIT-RESUME). Write its `стоїть, скінчився ліміт (до <time>)` line at once, and never `end` or stop that Manager. Each stop is reported once.
+- `ЛІМІТ: <тижневий | 5-годинний> <N>%, оновиться <time>`: the weekly limit reached 90%, 95% or 98%, or the 5-hour
+  one 90% (each once per window). The Lead decides for each of its Manager sessions itself; nothing stops sessions centrally.
+  Exception, the reserve: at the weekly 98% notice, when its reset time is more than 6 hours after the current
+  time (`date`), the Lead stops every Manager it runs with the stop below, signs or not, and the Lead itself stays up for the
+  owner's urgent requests; with 6 hours or less to the reset the default below holds. Why: keep a share of the week for random urgent requests.
+  By default a Manager keeps working until the limit runs out: the importance of its task is no reason to stop it.
+  The Lead stops a Manager only on a sign it sees in the Manager's transcript tail or task file: helpers (subagents) are running,
+  or a large change is half done. A paid API run alone is not a sign (a background script keeps running at the
+  limit; one a helper drives falls under helpers). A project adds its own signs or rules in its
+  `.claude/dev-kit.md`, section `## project-lead`. The stop is a `ВКАЗІВКА`: start no new step, bring the
+  current one to a safe point, stop the helpers, write in the task file where it stopped and the steps to
+  resume, save the work in a WIP commit, then send `ЧЕКАЮ` with the limit and the reset time as the reason
+  (this `ЧЕКАЮ` is ordered, though it waits on no other session). The task file's status line then names the
+  limit stop, so the Lead finds its paused Manager sessions there after a «Restart the Lead». A paused Manager shows as `чекає`; a notice
+  that stops no Manager gives the owner no text.
+  From the weekly 90% notice until its reset notice (`ЛІМІТ: тижневий ліміт оновився`; unsure after a restart:
+  the store's `limits` view shows the week's percent, `${CLAUDE_PLUGIN_ROOT}/records.md`), before the Lead starts long work (a Manager with several steps or
+  helpers, or a retro run), it asks the owner through the queue: «Запустити «<name>» зараз? (ліміт <N>%, може
+  зупинитись посередині)» with its `Рекомендую:` line, and starts it on «так» or after the reset. Small work, work the
+  owner just told the Lead to start («роби», «запускай»), and a refresh or restart of a Manager already running start
+  without asking. This does not change which running sessions stop. Why: long work started near the limit may stop
+  halfway.
+- `ЛІМІТ: <тижневий | 5-годинний> ліміт оновився, ...`: the limit the Lead got a notice for has reset. The Lead sends each
+  Manager it paused for that limit (its task file names the stop) a `ВКАЗІВКА` to go on from the resume steps in its task file; the Manager answers
+  `ПРОДОВЖУЮ`. A Manager cut by the limit itself is woken by the watcher, as for `limited` above.
+  Why: owner, 2026-11-24/25 (`docs/features/wind-down-at-weekly-limit.md` of the plugin repo): sessions were cut mid-step at
+  the weekly limit; the last share of the limit must not be left unused out of caution.

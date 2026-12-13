@@ -3,7 +3,8 @@
 Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a lead session (its title starts with «L: », see `scripts/session_titles.py`), only a
 turn not woken by the owner (a session's message, a PC Service event, a subagent notice, a timer), and only the turn's
 final text. That text must be empty, one of the named short exceptions of `dev-kit:project-lead` (the forced line
-«Без змін з HH:MM...» must name the time `unchanged_line` gives, as `dev-kit-sessions unchanged` does, when it gives one), or the bold
+«Без змін з HH:MM...», or «Чекаю на твою відповідь на N питання (з HH:MM).» while a question window waits, must be the
+line `unchanged_line` gives, as `dev-kit-sessions unchanged` prints it, when the transcript dates one), or the bold
 blocks of "Message templates" (the first title carries the message's time, «**Статуси сесій** (14:05)», within
 a few minutes before the message's timestamp) with no free text before, between or after them (the question window's closing
 question, or its one item with its `Рекомендую:` line, may end the message). The launch lines the owner's global
@@ -20,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import base_rules  # noqa: E402  the user's values: `lead.titles`, `lead.prose_titles`, `lead.advice`, `texts.lead_nudge`
 import session_titles  # noqa: E402  the new and the old lead and discussion prefixes
-import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...» and its time
+import unchanged_line  # noqa: E402  the forced line (no change, or waiting on the owner's answer) and its time
 
 
 def configure():
@@ -163,15 +164,16 @@ def time_problem(given, moment):
 
 
 def form_problem(text, expected="", moment=None):
-    """None when the text keeps the form, else a short reason in Ukrainian. `expected` is the HH:MM the forced line
-    must name (unchanged_line.expected_time), '' when the transcript gives none: then any time, or none, passes.
-    `moment` is the message's own local time; the first block title must carry a time near it (any time when None)."""
+    """None when the text keeps the form, else a short reason in Ukrainian. `expected` is the forced line the
+    transcript gives (unchanged_line.line), '' or an undated line when it dates none: then any forced line
+    passes. `moment` is the message's own local time; the first block title must carry a time near it (any time when
+    None)."""
     configure()
     text = LAUNCH_RE.sub("", text).strip()
-    given = unchanged_line.given_time(text)
-    if given is not None:  # forced output with nothing changed: only this text, nothing after it
-        if expected and given != expected:
-            return f"час у «Без змін» не той: має бути «з {expected}» з команди dev-kit-sessions unchanged"
+    if unchanged_line.is_forced(text):  # forced output with nothing changed: only this line, nothing after it
+        if expected and unchanged_line.given_time(expected) and text != expected:
+            shown = expected.replace("\n", " / ")
+            return f"рядок без змін не той: має бути «{shown}» з команди dev-kit-sessions unchanged"
         return None
     if not text or text.startswith(ONE_LINERS):
         return None
@@ -221,7 +223,7 @@ def check(call):
     start = turn_start(entries)
     if start is None or woken_by_owner(entries[start]) or owner_still_waits(entries, start):
         return None
-    problem = form_problem(final_text(entries, start), unchanged_line.expected_time(entries),
+    problem = form_problem(final_text(entries, start), unchanged_line.line(entries),
                            final_moment(entries, start))
     if problem is None:
         return None

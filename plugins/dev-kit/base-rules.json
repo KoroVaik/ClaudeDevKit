@@ -6,7 +6,7 @@
     "advice": ["Recommend", "no recommendation"]
   },
   "texts": {
-    "lead_nudge": "Lead message form hook: the last reply to an event does not keep the «Message templates» form (dev-kit:project-lead): {why}. The user already saw it: do not send it again or fix it in a separate message. End this step with no text and no empty commands (no «:», true or echo; if the host demands output, only the «no change» line of dev-kit-sessions unchanged): no line about waiting or state, and write the next message in the form: empty or only bold blocks, with no free text around them.",
+    "lead_nudge": "Lead message form hook: the last reply to an event does not keep the «Message templates» form (dev-kit:project-lead): {why}. The user already saw it: do not send it again or fix it in a separate message. End this step with no text and no empty commands (no «:», true or echo; if the host demands output, only the line dev-kit-sessions unchanged prints): no other line about waiting or state, and write the next message in the form: empty or only bold blocks, with no free text around them.",
     "owner_session_note": "The user opened this session and the project's Lead now runs it: it reads your state and last reply and sends no messages. When the task is fully done, write «Work finished» on its own line in your last reply; while a question to the user is open, do not write that line.",
     "owner_session_commit_note": " Commit your work to main after each finished step: the Lead does not merge it."
   },

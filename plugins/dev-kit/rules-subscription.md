@@ -18,6 +18,10 @@ that enforce them. The retro slot's plugin reads this file and holds its format.
 | skills/project-lead/SKILL.md | talk | skill dev-kit:project-lead | Owner queue and critical items |
 | skills/project-lead/SKILL.md | talk | skill dev-kit:project-lead | Push test with the owner |
 | skills/project-lead/SKILL.md | process | skill dev-kit:project-lead | |
+| skills/project-lead/pushes.md | talk | skill dev-kit:project-lead | |
+| skills/project-lead/push-test.md | talk | skill dev-kit:project-lead | |
+| skills/project-lead/interaction.md | talk | skill dev-kit:project-lead | A hand step in the Lead's chat |
+| skills/project-lead/*.md | process | skill dev-kit:project-lead | |
 | skills/manager/SKILL.md | talk | skill dev-kit:manager | Stating the cost of work |
 | skills/manager/SKILL.md | talk | skill dev-kit:manager | Quiet about background work |
 | skills/manager/SKILL.md | process | skill dev-kit:manager | |

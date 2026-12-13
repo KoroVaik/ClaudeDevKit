@@ -24,5 +24,5 @@ You get each «сесія чекає» push once, at a moment that fits how urge
 
 Details: [plans/discuss-when-push.md](../../plans/discuss-when-push.md), «Owner's approval».
 
-Rules for the agents: `plugins/dev-kit/skills/project-lead/SKILL.md`, "Reminder push" and "Start a «Discuss:» session";
+Rules for the agents: `plugins/dev-kit/skills/project-lead/pushes.md`, "Reminder push", and `plugins/dev-kit/skills/project-lead/discuss.md`, "Start a «Discuss:» session";
 the `ПУШ` kind in `plugins/dev-kit/messages.md`.

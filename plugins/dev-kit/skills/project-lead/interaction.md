@@ -1,0 +1,73 @@
+# «Interaction:» sessions
+
+Part of the `dev-kit:project-lead` skill, read when its pointer in `SKILL.md` says. `${CLAUDE_PLUGIN_ROOT}` is
+the dev-kit plugin folder, two folders above this file. A section named in quotes is in this file or in the
+skill's `SKILL.md`.
+
+## Start an «Interaction:» session
+
+Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap check, worktree, registration, no
+`--remote-control`, the self-push) with these differences. None of that section's talk rules apply: no
+`dev-kit:discovery-round`, no «Approved design» or «Owner's approval», no short plan, no `ЗАКРИТО`.
+
+- Name `Interaction: <що робимо>`. Model by how hard the steps are: `--model sonnet` for simple mechanical steps (even
+  many), `--model opus --effort low` for ordinary ones, `--model opus --effort medium` for hard ones. A named exception
+  to the owner's global rule that a session he talks with runs on Opus with medium reasoning.
+- First prompt: the steps and what to look for; the test's acceptance criterion (what result means the test is done); the task's Manager name, if any, with «May message: <Manager>»; the
+  PROGRESS.md "In flight" line, if any; the answers the owner already gave; the self-push of "Start a «Discuss:»
+  session"; and these rules: "Run each step in the format of `dev-kit:project-lead`, «Push test with the owner»: one step
+  per message, readiness «+», one result question «+ або -»; plain text for a notification test, the owner's
+  request-to-act form for other hand steps. In a test of the push itself, you send the push. Never ask the Lead for
+  help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions
+  (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the heading «### Критерії приймання не виконані» and a list of
+  what did not work and why; then the heading «### Критерії виконані» and a list; the last line «Закриваємо?» alone,
+  with no «Рекомендую» line. With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more
+  steps. After his «так», send the Lead `ГОТОВО` with the result." Example of the last message:
+
+  ```
+  ### Критерії приймання не виконані
+  - другий пуш не злився з першим: прийшов лише один
+  ### Критерії виконані
+  - пуш прийшов на телефон
+  - текст пуша починається з «Тест»
+  Закриваємо?
+  ```
+- With a task's Manager, the Lead also sends that Manager a `ВКАЗІВКА` «May message: <the Interaction session's name>»,
+  as in "Build a designed screen", step 2: the Manager follows its steps and replies to it (`dev-kit:manager`, "A task
+  from the project lead"). The Lead answers the Manager's `ПИТАННЯ` with a `ВІДПОВІДЬ` that it opened that session, whose
+  steps and result the Manager now waits for, and marks the session critical with that Manager as who waits ("Reminder push"). The Lead relays nothing between them. A `ДО ВІДОМА` letter it reads and
+  answers nothing; it notes it in PROGRESS.md only when it changes a status.
+- The self-push text starts with `чекаю`, never «Тест», so it is not taken for a test push;
+  a `[SELF-PUSH]` that comes while a push-test step waits on the owner is answered with no push.
+- After the launch the Lead writes the line `Відкрий сесію «Interaction: <що робимо>» - там пройдемо <що>.`;
+  when a question is open, the «Питання:» block of the window follows in the same message (as in "Start a
+  «Discuss:» session"); with none open, the line stands alone. No push.
+- «Закриваємо?» alone, with no «Рекомендую» line, is a named exception to the owner's global question form, like the
+  «Discuss:» closing question, and so are the two headed blocks of criteria that come before it in the same message
+  (an exception to the global «no headings» ban too). No short plan: it
+  builds nothing. Why: a test session asked to close with no reason; the criteria lists tell the owner why.
+- On its `ГОТОВО` the Lead passes nothing on (the Manager already has the result) and closes it as in "Acceptance and
+  merge"; with no commit on its branch it only removes the worktree and the session.
+
+Why: a separate session pays off only for long or hard work, and its failures must not clutter the Lead's chat
+(`plans/owner-tests-talk.md`).
+
+## Before acting on a Manager's `ГОТОВО`
+
+Before acting on a Manager's `ГОТОВО`, the Lead checks that no «Interaction:» session it started with «May message: <that Manager>» is still
+listed in `claude agents --json`; while one is, it merges and closes nothing, and acts on the Manager's `ГОТОВО` only after that session's own
+`ГОТОВО` closes it ("Start an «Interaction:» session"). Why: a Lead closed a Manager while its «Interaction:» session
+was still open, and that session asked the owner to forward its result by hand.
+
+## A hand step in the Lead's chat
+
+A step the owner must do by hand is a question too: «Зробиш <what,
+where>?» (hand work an agent can do aside, see "Owner queue and critical items"), when it is short; a long or hard one goes to
+an «Interaction:» session instead (the short/long test: "Start an «Interaction:» session"). The owner's «так» answers it: the item leaves the queue and
+the window at once; the Lead tracks the pending step in PROGRESS.md "In flight" (with its time, if any) and,
+for a timed step, sets a one-shot CronCreate reminder at that time (for a long step it opens the «Interaction:» session
+then, in place of the chat line); after a Lead restart the Lead first checks CronList and
+re-creates it only if it is gone (a job can outlive the restart: `plugins/dev-kit/claude-facts.md`, "A CronCreate job can outlive a lead restart") that sends one push and one chat line; this is the one timer exception to "Wake-up". The Lead
+never asks it again; it comes back only if the owner says the step did not work. The Lead removes the "In
+flight" line when the owner reports the step done. Why: a Lead kept an answered hand step in the queue and showed
+it again.
