@@ -63,3 +63,15 @@ Goal of the talk: agree with the owner how the labels of English replies should 
    - 3d: add a retro check item with both signs through `rules-kit add` (check its fields and that the item lives over
      several runs), besides the automatic item per rule commit.
    - Keep the reminder short (Watcher message cap about 1500 characters).
+
+## Build (Manager, 2026-12-13)
+
+- 3a: `Get-WakeText` adds one quiet line to a Lead's `event` and `mail` wakes; `late` wakes reach only task sessions
+  (`Invoke-MailLate`, Kind `task`), so they get none. Push-relay text unchanged.
+- 3b: `dev-kit:project-lead`, «Forced output»: the rule covers the whole turn; a launch line and the restart line pass.
+- 3c: `lead-reply-form.py` flags any text block before the turn's last message (launch lines and the named one-liners,
+  the restart line among them, pass: the reviewer found the restart handshake writes its line before `handoff go`).
+- 3d: `rules-kit change` made the post-change check items (dev-kit and pc-kit, commit 1181e9e); `rules-kit add` put a
+  watch finding with both signs into the dev-kit set, to keep to 2026-12-27.
+- Releases: dev-kit 0.1.255, pc-kit 0.1.78, routine, no clean.
+- Spend: ~1% of the weekly limit, estimate; API: 0 USD
