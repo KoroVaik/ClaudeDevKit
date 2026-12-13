@@ -11,3 +11,13 @@ Success criterion: the cause is found and fixed with a test, or, if it cannot be
 ## Spend
 
 (Manager keeps the spend line here.)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+## Result
+
+Cause (confirmed from records): the watcher's idle clock was min(since last wake, since transcript LastWriteTime). On
+2026-12-05 the last turn ended 15:48:33 UTC, the file's write time moved to ~16:16 with no new dated row, so the ask
+went at 17:06 (78 min idle, cache miss logged). What touched the file is unknown (Claude Code most likely, assumed).
+Fix: `Get-IdleInfo` takes the last row's `timestamp` from the transcript tail (`Get-LastRowTime`), the write time only
+when no row has one; an `idle_info` decision logs wake/turn/write minutes. Test:
+`test_idle_time_counts_from_the_last_turn_not_a_later_touch_of_the_transcript`. pc-kit 0.1.75.

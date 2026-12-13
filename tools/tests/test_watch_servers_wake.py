@@ -553,6 +553,23 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(1, len(self.wakes()), "no second ask within 50 minutes of the last wake")
 
     # protects: Rule
+    def test_idle_time_counts_from_the_last_turn_not_a_later_touch_of_the_transcript(self):
+        # L: Prishch, 2026-12-05: the transcript was touched 28 min after the last turn with no new row; the ask came
+        # 78 min idle, after the cache expired. The last row's timestamp, not the write time, is the idle clock.
+        from datetime import datetime, timedelta, timezone
+        self.agents(lead="idle", task="idle")
+        self.registry_task()
+        turn = (datetime.now(timezone.utc) - timedelta(minutes=51)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        self.lead_transcript.write_text(json.dumps({"type": "assistant", "timestamp": turn,
+                                                    "message": {"role": "assistant", "content": "x"}}) + "\n"
+                                        + json.dumps({"type": "last-prompt"}) + "\n", encoding="utf-8")
+        self.age_transcript(20)  # the touch after the turn
+        log = self.run_watch(1)
+        asked = self.move_asked(log)
+        self.assertEqual(1, len(asked), log)
+        self.assertRegex(asked[0], rf"^MOVE-ASKED {LEAD} 11111111 idle 5[12] min$")
+
+    # protects: Rule
     def test_lead_asked_to_move_in_an_idle_period_is_not_asked_again_in_it(self):
         # A move ask the lead did not take (dropped after its tries) must not come back every round: the ask time is
         # kept in wake-state.json (Test-MoveAskDue).

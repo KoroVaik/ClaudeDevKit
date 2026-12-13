@@ -2172,8 +2172,28 @@ function Get-IdleInfo([string]$Key, [string]$SessionId) {
     }
     $tr = Find-Transcript $SessionId
     if (-not $tr) { Write-Decision $Key 'idle_info' 'no_transcript' $SessionId -Gap $DecisionGapSec; return $null }
-    $sinceWrite = ([datetime]::UtcNow - $tr.LastWriteTimeUtc).TotalMinutes
-    return @{ Minutes = [Math]::Min($sinceWake, $sinceWrite); Written = ([DateTimeOffset]$tr.LastWriteTimeUtc).ToUnixTimeSeconds() }
+    # The cache counts from the last turn, not the file's write time: Claude Code may touch the file with no new
+    # row (L: Prishch, 2026-12-05: the write time moved 28 min past the last turn and the ask came 78 min idle).
+    $last = Get-LastRowTime $tr
+    if (-not $last) { $last = $tr.LastWriteTimeUtc }
+    $sinceWrite = ([datetime]::UtcNow - $last).TotalMinutes
+    Write-Decision $Key 'idle_info' ('wake={0:N0} turn={1:N0} write={2:N0}' -f $sinceWake, $sinceWrite,
+        ([datetime]::UtcNow - $tr.LastWriteTimeUtc).TotalMinutes) $SessionId -Gap $DecisionGapSec
+    return @{ Minutes = [Math]::Min($sinceWake, $sinceWrite); Written = ([DateTimeOffset]$last).ToUnixTimeSeconds() }
+}
+
+# The UTC time of the last transcript row that carries a "timestamp" (read from the file's last 256 KB), or $null.
+function Get-LastRowTime([System.IO.FileInfo]$File) {
+    try {
+        $fs = [System.IO.File]::Open($File.FullName, 'Open', 'Read', 'ReadWrite')
+        try {
+            $n = [Math]::Min($fs.Length, 262144); [void]$fs.Seek(-$n, 'End')
+            $buf = New-Object byte[] $n; [void]$fs.Read($buf, 0, $n)
+        } finally { $fs.Dispose() }
+        $ms = [regex]::Matches([Text.Encoding]::UTF8.GetString($buf), '"timestamp"\s*:\s*"([^"]+)"')
+        if ($ms.Count -eq 0) { return $null }
+        return ([DateTimeOffset]::Parse($ms[$ms.Count - 1].Groups[1].Value, [Globalization.CultureInfo]::InvariantCulture)).UtcDateTime
+    } catch { return $null }
 }
 
 # The live task sessions of the dev-kit registries (the set Invoke-TaskHeal walks, only the live ones): active records
