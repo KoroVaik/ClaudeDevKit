@@ -39,8 +39,9 @@ change lands in it: a plugin folder, the owner's global folder, a project. Each 
 Ownership: every file belongs to the one set whose root is the deepest folder that holds it, and only when that set
 lists the file in Files (an unlisted file belongs to no set: code, data, a log). A path inside a project's worktree
 (`<project>/.claude/worktrees/<name>/...`) counts as the same path in the project. A project's root is its repository;
-its own set is the default (`CLAUDE.md`, `.claude/**/*.md`, type process) when it has a dev-kit profile and no file
-`.claude/rules-subscription.md`.
+its own set is the default (`CLAUDE.md` and every folder's `CLAUDE.md`, `.claude/**/*.md`, `docs/standards/**/*.md`,
+type process; the retro may change a word or a sentence of the `CLAUDE.md` files and the standards itself) when it has
+a dev-kit profile and no file `.claude/rules-subscription.md`.
 
 Discovery (`discover`): the plugin folders next to this plugin (`<plugins>/*/rules-subscription.md`; env
 RULES_KIT_PLUGINS_DIR replaces `<plugins>`), the owner's global folder (`rules-subscription.md` in env
@@ -69,7 +70,11 @@ SEPARATOR = re.compile(r"^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$")
 WORKTREE = re.compile(r"/\.claude/worktrees/[^/]+", re.IGNORECASE)
 HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 EXPRESSION = re.compile(r"«(.*?)»", re.DOTALL)
-DEFAULT_FILES = (("CLAUDE.md", "process"), (".claude/**/*.md", "process"))
+DEFAULT_FILES = (("CLAUDE.md", "process"), ("**/CLAUDE.md", "process"), (".claude/**/*.md", "process"),
+                 ("docs/standards/**/*.md", "process"))
+# rule text the retro fixes itself in a project with no subscription file (plans/discuss-retro-docs.md)
+DEFAULT_MAY_CHANGE = (("CLAUDE.md", "word, sentence"), ("**/CLAUDE.md", "word, sentence"),
+                      ("docs/standards/**/*.md", "word, sentence"))
 GIT_TIMEOUT_S = 30
 SET_ALIASES = {"pult": "pc-kit"}  # an old set or plugin name, still in stored lines and transcripts -> its name now
 
@@ -441,7 +446,7 @@ def default_project(root):
     folder = Path(root).name
     name = re.sub(r"[^A-Za-z0-9._-]", "-", folder).lstrip(".-_") or "project"  # the name is a folder name too
     files = [Rule(pattern, kind, (), None) for pattern, kind in DEFAULT_FILES]
-    return Subscription(name, folder, "the project's lead merge", "", root, files)
+    return Subscription(name, folder, "the project's lead merge", "", root, files, may_change=DEFAULT_MAY_CHANGE)
 
 
 def plugins_dir():

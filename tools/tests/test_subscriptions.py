@@ -247,6 +247,14 @@ class OwnershipTestCase(unittest.TestCase):
         self.assertIsNone(sub.type_of("/work/My App/src/a.md"))
         self.assertIsNone(sub.type_of("/work/My App/.claude/settings.json"))
 
+    def test_the_default_project_set_holds_folder_claude_md_and_the_standards_and_may_change_them(self):
+        sub = subscriptions.default_project("/work/My App")
+        for path in ("backend/CLAUDE.md", "tools/a/CLAUDE.md", "docs/standards/ui.md", "CLAUDE.md"):
+            self.assertEqual(sub.type_of("/work/My App/" + path), "process", path)
+            self.assertTrue(sub.may_change_path(Path("/work/My App/" + path)), path)
+        self.assertEqual(sub.may_change_path(Path("/work/My App/.claude/dev-kit.md")), [])
+        self.assertIsNone(sub.type_of("/work/My App/docs/features/a.md"))
+
 
 class DiscoveryTestCase(unittest.TestCase):
     def setUp(self):

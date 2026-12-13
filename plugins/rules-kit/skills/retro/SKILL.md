@@ -175,6 +175,10 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
 ## 3. Decide each item
 
 - Noise or already fixed: no item. `code bug` and `other set`: as "Scope" says.
+- An item of kind `docs run` (a rule-text finding of the weekly docs run, `rules-kit docs-finding`; `items` lists them
+  first): fix it in this run through step 4 with no repeat needed and outside the weekly cap; its reviewer line only
+  confirms the passage still reads so. Why: the problem is plain in the text (`plans/discuss-retro-docs.md` of the
+  plugin repo).
 - `one-off`, or a first sighting that is not urgent: `status: waiting`; it expires by itself after 14 days.
 - Seen in a second session or on a second day, or urgent: fix it now (step 4), while `items` shows fewer than 5
   landed fixes for its set this week; an urgent one also over the cap. Take them in the order `items` lists them:
@@ -229,7 +233,8 @@ Each fix, one at a time:
 3. Replay: `rules-kit replay --item <key> --file <each edited file>`; one `rules-kit:replayer` (model sonnet) per
    printed packet gets the old and the new rule text, the packet path and its role. It lands only when every problem
    part answers `covers` and no good part `breaks`; no problem part found, or any other answer -> undo and mark
-   `rejected` as above.
+   `rejected` as above. A `docs run` item has no problem part (`docs run: good parts only`): it lands when no good
+   part `breaks`.
 4. Commit it alone (`retro-fix: <set> <key>`), so a revert is one `git revert`; in the global folder `rules-kit global
    commit --file <each file> --message "retro-fix: global <key>"` (it commits only those files and prints the hash);
    then `rules-kit fixed --item <key> --commit <hash> --what "<what it removed or merged>" --change "<what changed>"
@@ -277,6 +282,15 @@ Why: the retro fixes each project's problems in its own context, only causes tha
 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo). The owner's yes would be given unread, so the
 retro asks the owner nothing; an approver on another model, a replay on past sessions and a revert of what did not work replace
 his yes, and everything it did is a passive list (`rules-kit list`) the Lead shows on the owner's ask.
+
+## Findings from the docs run
+
+The weekly docs run hands each finding that would change rule text here, with `rules-kit docs-finding --project
+<root> --file <file> --passage "<short passage>" --change "<proposed change>" --key <its own item key>`: `docs item:`
+or `known:` means the retro has it; `no set:` or exit 2 (no retro in the project) means the run keeps its own docs
+item. Once, at the build of this rule, each open docs item about rule text moved here with `rules-kit docs-finding
+--project <root> --from-item <docs item path>`; on `moved:` the docs item is set `rejected` with the note «moved to
+retro <set>/<key>».
 
 ## The Lead's part
 
