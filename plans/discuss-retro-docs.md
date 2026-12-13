@@ -83,3 +83,17 @@ Settled after the final closing check (2026-12-13):
 - Re-raising: the weekly run lists old unclosed items in its ГОТОВО; the Lead re-raises them (as written in "Point 7, settled"). The owner was told "the cleaner re-raises"; corrected in chat.
 
 Owner's summary of the split (2026-12-13), matching point 6: three layers. (1) The retro: the quality of the static part - rules, agents, skills. (2) The docs cleanup: each project's own docs, their values and paths that lead somewhere (links, paths, placeholders), incl. a broken link or path inside a rule file. (3) The project's logic - code, files, data, and comments inside code - belongs to the project's own sessions; the cleanup never edits code, a docs-vs-code mismatch becomes an item for a Manager. Write this three-layer split into both feature files as the accepted rule of point 1/6.
+
+## Build (in «M: retro build», with plans/discuss-retro-review.md, 2026-12-13)
+
+Built: `rules-kit docs-finding` (and `--from-item`); docs-run items come first, need no repeat, never expire, stay out
+of the weekly cap, replay on good parts only; a project's default rule set holds folder `CLAUDE.md` files and
+`docs/standards/` with «May change itself» word/sentence rows (no project had its own subscription file, so no other
+repository was edited); the docs run hands rule text to the `retro` slot; `waiting:` lines, `old` marks and a free-text
+status flagged by `dev-kit-docs items`; `dev-kit-docs items --task` is the Lead's merge check for `M: Docs`; the
+judgment checks of (d) in the skill and the mechanical ones in `check_docs.py` (all warnings); old profile options
+ignored silently; the profile scans `plugins/agent-kit/docs`.
+Move of open docs items about rule text: none of the 4 open items (Job 2, Prishch 2) is rule text, all kept; the Zhratva
+item with a free-text status set to `open` with a `waiting:` line.
+Open: `messages.md` and `claude-facts.md` are not scanned by the docs check (a `scan` row names only a folder, and
+`plugins/dev-kit` would read every skill with false hits); needs a single-file `scan` row.
