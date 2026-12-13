@@ -72,3 +72,15 @@ Verdict: owner approved the idea (2026-12-13, same talk, «Ок»); start a Mana
 What: the Lead's close step `dev-kit-app stop --project <Manager worktree>` (project-lead SKILL.md, «Acceptance and merge») acts only on processes that belong to that worktree: the profile setup step never copies another checkout's process records (`.agent-env/` App.json, Vite.json, ComfyUI.json, Urls.json) into a fresh worktree, and `dev-kit-app stop` refuses a PID or port not started from that worktree.
 Why: Zhratva, 2026-12-13 (owner approved the idea in L: Zhratva): that stop killed the main checkout's Vite and ComfyUI, and the owner's phone copy of the app stopped opening; a worktree whose Manager started its own app (own Urls.json) was safe the same day. Likely cause, not checked in code: the setup step copies `.agent-env/` from main, so the worktree holds main's records.
 Cheapest test: copy `.agent-env` with main's App.json into a worktree, run `dev-kit-app stop --project` on it, and check that main's Vite still listens.
+
+## Lead answers an owner complaint or question in words before the template
+
+What: in dev-kit project-lead «Message templates», when the owner's message is a complaint or a question (not a bare answer to the window), the Lead's reply opens with a direct answer in plain words (the cause, what changes), then the usual blocks.
+Why: owner, 2026-12-13 (L: Zhratva, approved with «Так»): he wrote «Дивись скіки ти смітника мені пишеш, який мені не цікавий»; the Lead only fixed its output silently (agent-kit «after a correction: no apology, do the fix» plus the template's «nothing else» rule), and the owner asked «Я тобі писав про проблему, чому ти мене проігнорував».
+Cheapest test: replay that turn and check the reply starts with an answer.
+
+## Lead writes no text on the host's «say what you are doing» nudge when nothing changed for the owner
+
+What: in project-lead «Forced output», the host reminder «The user hasn't heard from you in a while - say in a few words what you're doing, then continue» (fires mid-turn while the Lead works) does not count as the host demanding output; the Lead keeps working and writes nothing, and also never writes step notes between tool calls.
+Why: owner, 2026-12-13 (L: Zhratva, approved with «Так»): he showed a phone screenshot of the Lead chat full of «Працює: ...» lines and English step notes («Close the talk session, then start the build Manager.», «Now the worktree and task file.») and called it junk; the current rule names exactly this reminder as one that allows the forced-output state.
+Cheapest test: a Lead turn with that reminder mid-turn ends with only the final template message.
