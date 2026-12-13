@@ -39,3 +39,9 @@ Task (Lead, 2026-12-13): find a route that really clears PC Service's context an
 found, stop PC Service's idle move (a stopgap, named so) and record the fact in claude-facts through the facts-keeper.
 Also: this ДОРУЧЕННЯ is the first real relay from PC Service to a Lead (BACKLOG «Check a real relay from PC Service to
 a Lead»): it arrived and the Lead acted on it.
+
+## Route search (2026-12-13, Manager)
+
+- Phone-typed `/clear` runs as a command (2026-12-11); `send_later` text comes as a routine trigger, not a command (live test above).
+- The only other route seen: post the user event through the cloud API as the phone does (Claude Code's `sendEventToRemoteSession`, `POST .../events`). Its code says a session bound to this machine refuses an unsigned event and the sender "resends signed". Making the watcher sign and post owner-like messages means working around that guard; not tried.
+- No local way: the session's input is only the cloud stream (Findings above).
