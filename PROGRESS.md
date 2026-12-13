@@ -40,4 +40,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-13 · Lead: Зробиш крок у десктопному застосунку Claude: відкриєш сесію «Factorio сервер з'єднання» і напишеш у ній будь-що? (тоді вона, ймовірно, знову з'явиться на телефоні) Рекомендую: так - лише цій сесії бракує зв'язку з телефоном. (investigator 2026-12-13: account serve on; MyPC folder has no Remote Control environment; session flag remoteControlAwaitsSignIn since 14:01; step not tested)
+none
