@@ -21,8 +21,9 @@ or the finding's label; check it against the text or the transcript.
   from a base plugin (or the owner's global rules) to an add-on (`rules-kit:edit-rules`, step 2 "Readers"), and
   wording that says more, less or other than the approved idea.
 - For a retro finding: read the session transcript lines it names (`~/.claude/projects/<project folder>/<id>.jsonl`,
-  subagent files in `<id>/subagents/`), not only the scan line; counts and other sessions with the same problem come
-  from the store (`records.md` of the dev-kit plugin; `dev-kit-records sql` imports only into its own store, which is
+  subagent files in `<id>/subagents/`), not only the scan line, with `rules-kit lines --transcript <path or id>
+  --lines <120-140,201> [--full]` (Bash); the raw JSON only for a line it shows as "nothing to show"; counts and
+  other sessions with the same problem come from the store (`records.md` of the dev-kit plugin; `dev-kit-records sql` imports only into its own store, which is
   allowed). Decide: noise (by design, an expected failure, an
   owner who was away), already fixed (with the `file:line` of the fix), or real; the cause kind (no rule, ignored
   rule with its `file:line`, one-off, code bug, rule of another set); and whether the proposed fix is the smallest

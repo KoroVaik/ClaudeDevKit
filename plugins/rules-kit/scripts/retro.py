@@ -26,6 +26,12 @@ default one when it has no file, is reviewed by that project).
                                                   `claude app` or `owner check`: FACTS_SET), else to its own set; with
                                                   --packet (the part reader's answer on that packet) also a `sign-gap`
                                                   line when none of the set's own signs fired for the part
+    rules-kit lines --transcript PATH|ID --lines SPEC [--full]
+                                                  print the chosen lines of a transcript the way a packet shows them
+                                                  (owner, agent text, calls, results, hooks), `L<n> ...`; SPEC: line
+                                                  numbers and ranges, e.g. `120-140,201`; ID: a session id (or its
+                                                  start) under the projects folder; --full: no cut per line; a line
+                                                  that shows nothing prints its entry type
     rules-kit parts [--project DIR] [--session ID] [--since DATE] [--limit N]
                                                   split the transcripts into parts and write a packet per part with a
                                                   sign for the part reader (see "Parts"); --project: only the
@@ -4756,6 +4762,10 @@ def main(argv=None):
     command.add_argument("--item", required=True, help="the item's cause key")
     command.add_argument("--set", dest="set_name", help="the set of the item (when the key is in several)")
     command.add_argument("--file", action="append", required=True, dest="files", help="a file the fix will edit")
+    command = sub.add_parser("lines")
+    command.add_argument("--transcript", required=True, help="a transcript path, or a session id or its start")
+    command.add_argument("--lines", required=True, dest="spec", help="line numbers and ranges, e.g. 120-140,201")
+    command.add_argument("--full", action="store_true", help="do not cut long lines")
     command = sub.add_parser("parts")
     command.add_argument("--project", help="only the sessions of this project (default: every project's)")
     command.add_argument("--session", help="the start of a session id")
@@ -4874,6 +4884,8 @@ def main(argv=None):
                    critical=args.critical, owner_pointed=args.owner_pointed)
     if args.command == "parts":
         return parts_command(args.session, args.since, args.limit, directory=args.project)
+    if args.command == "lines":
+        return lines_command(args.transcript, args.spec, args.full)
     if args.command == "sets":
         return list_sets()
     if args.command == "messages":
@@ -4891,6 +4903,58 @@ def main(argv=None):
     if args.command == "spend-table":
         return spend_table_command(args.project, args.days)
     return done(args.project, branch=args.branch)
+
+
+def parse_line_spec(spec):
+    """The sorted line numbers of `120-140,201`; ValueError on a bad part."""
+    numbers = set()
+    for piece in spec.split(","):
+        piece = piece.strip()
+        if not piece:
+            continue
+        low, _, high = piece.partition("-")
+        first, last = int(low), int(high or low)
+        if first < 1 or last < first:
+            raise ValueError(piece)
+        numbers.update(range(first, last + 1))
+    if not numbers:
+        raise ValueError(spec)
+    return sorted(numbers)
+
+
+def find_transcript(name):
+    """The transcript path of a path or a session id (or its start) under the projects folder; None if not one."""
+    path = Path(name)
+    if path.is_file():
+        return path
+    root = projects_dir()
+    found = sorted(root.glob(f"*/{name}*.jsonl")) if root.is_dir() and name else []
+    found += sorted(root.glob(f"*/*/subagents/{name}*.jsonl")) if root.is_dir() and name else []
+    return found[0] if len(found) == 1 else None
+
+
+def lines_command(name, spec, full=False, out=None):
+    """Print the chosen lines of a transcript as a packet renders them (module doc, `lines`)."""
+    out = out or sys.stdout
+    try:
+        wanted = parse_line_spec(spec)
+    except ValueError:
+        print(f"--lines needs numbers and ranges like 120-140,201, not {spec}", file=sys.stderr)
+        return 2
+    path = find_transcript(name)
+    if not path:
+        print(f"no single transcript found for {name}", file=sys.stderr)
+        return 2
+    entries = dict(parts.read_file(path))
+    print(f"# {path}", file=out)
+    for number in wanted:
+        entry = entries.get(number)
+        if entry is None:
+            print(f"L{number} (no entry)", file=out)
+            continue
+        text = packets.render(number, entry, width=None if full else packets.LINE_CHARS)
+        print(text or f"L{number} ({entry.get('type') or 'entry'}, nothing to show)", file=out)
+    return 0
 
 
 def list_sets(out=None):

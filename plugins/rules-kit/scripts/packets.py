@@ -277,8 +277,9 @@ def mark(entries, found, registry=None, own=None, skip_first=False):
     return marked
 
 
-def render(number, entry):
-    """One line of an excerpt, or None for a line that shows nothing to the reader."""
+def render(number, entry, width=LINE_CHARS):
+    """One line of an excerpt, or None for a line that shows nothing to the reader; `width`: the characters kept of
+    each text (None: all)."""
     kind = entry.get("type")
     content = (entry.get("message") or {}).get("content")
     out = []
@@ -305,7 +306,7 @@ def render(number, entry):
         out.append(f"hook {attachment.get('hookName') or attachment.get('type')}: {attachment.get('content')}")
     if not out:
         return None
-    return "\n".join(f"L{number} " + " ".join(text.split())[:LINE_CHARS] for text in out)
+    return "\n".join(f"L{number} " + " ".join(text.split())[:width] for text in out)
 
 
 def excerpt(entries, part, lines):
