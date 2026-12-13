@@ -40,4 +40,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-13 · Lead: Увійдеш знову у віддалений доступ (Remote Control) в десктопному застосунку Claude? (тоді «Factorio сервер з'єднання» буде на телефоні) Рекомендую: так - застосунок чекає входу з 14:01, сам він не увійде. (from PC Service via «M: Самоочищення PC Service не спрацювало»: remoteControlAwaitsSignIn since 14:01; whether the sign-in clears it is not checked)
