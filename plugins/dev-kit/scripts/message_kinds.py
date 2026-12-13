@@ -10,15 +10,37 @@ MESSAGES = Path(__file__).resolve().parents[1] / 'messages.md'
 
 # Used only when messages.md cannot be read or holds no kind table.
 FALLBACK_KINDS = ('ГОТОВО', 'ЗАКРИТО', 'ПИТАННЯ', 'ЗАСТРЯГ', 'ЧЕКАЮ', 'ПРОДОВЖУЮ', 'ПУШ', 'ВЛАСНИК ВІДПОВІВ', 'ДОРУЧЕННЯ',
-                  'ВІДПОВІДЬ', 'ВКАЗІВКА', 'ДО ВІДОМА')
+                  'ВІДПОВІДЬ', 'ВКАЗІВКА', 'ДО ВІДОМА', 'ПРОГРЕС')
 
 # The bare acks the hook refuses (docs/tech/hooks.md, "Message form"); case and closing punctuation ignored.
 ACKS = ('ок', 'ok', 'прийняв', 'прийнято', 'зрозумів', 'дякую', '+')
 
 # Kinds that always go through the mailbox (no wait), and kinds that go there with the sender's wait and reason.
-MAILBOX_KINDS = ('ГОТОВО', 'ЧЕКАЮ', 'ПРОДОВЖУЮ', 'ДО ВІДОМА')  # ДО ВІДОМА: a letter that needs no answer
+MAILBOX_KINDS = ('ГОТОВО', 'ЧЕКАЮ', 'ПРОДОВЖУЮ', 'ДО ВІДОМА', 'ПРОГРЕС')  # ДО ВІДОМА: a letter that needs no answer
 WAIT_KINDS = ('ПИТАННЯ', 'ЗАСТРЯГ')
 URGENT = ' терміново - '  # `<KIND> терміново - ...`: a wait kind that cannot wait at all goes direct
+
+# A Manager's progress report (`ПРОГРЕС - лишилось ~N хв: <що роблю>`; on a big growth `...; виросло: <чому>`): its time
+# left feeds the report clock of `dev-kit-sessions mail send` (plans/discuss-task-time.md, "Build design").
+PROGRESS = 'ПРОГРЕС'
+PROGRESS_LEFT = re.compile(r'лишилось\s*~?\s*(\d+(?:[.,]\d+)?)\s*(хв|год)', re.IGNORECASE)
+GROWTH_WORD = re.compile(r'виросло\s*:', re.IGNORECASE)
+
+
+def progress_left(message):
+    """Minutes left of a ПРОГРЕС text (`лишилось ~N хв` or `~N год`), else None."""
+    found = PROGRESS_LEFT.search(message or '')
+    if not found:
+        return None
+    number = float(found.group(1).replace(',', '.'))
+    return number * 60 if found.group(2).lower() == 'год' else number
+
+
+def growth_reason(message):
+    """The words after «виросло:» of a ПРОГРЕС text (up to its line end), '' when the word stands with none, else None."""
+    found = GROWTH_WORD.search(message or '')
+    return message[found.end():].splitlines()[0].strip() if found and message[found.end():].strip() else (
+        '' if found else None)
 
 SUBAGENT_ID = re.compile(r'^[0-9a-f]{8,}$')
 NOTICE_ID = re.compile(r'<tool-use-id>\s*([A-Za-z0-9_-]{1,100})\s*</tool-use-id>')

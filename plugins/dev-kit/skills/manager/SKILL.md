@@ -67,7 +67,7 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   (`dev-kit:project-lead`, "Build a designed screen", "Start an «Interaction:» session"); while an «Interaction:» test
   runs, it sends the Lead no `ГОТОВО`.
 - Every message to the Lead starts with its kind word (`ГОТОВО`, `ПИТАННЯ`, `ЗАСТРЯГ`, `ЧЕКАЮ`, `ПРОДОВЖУЮ`,
-  `ВІДПОВІДЬ`, `ВЛАСНИК ВІДПОВІВ`), as `${CLAUDE_PLUGIN_ROOT}/messages.md` sets; the hook `hooks/message-form.py`
+  `ПРОГРЕС`, `ВІДПОВІДЬ`, `ВЛАСНИК ВІДПОВІВ`), as `${CLAUDE_PLUGIN_ROOT}/messages.md` sets; the hook `hooks/message-form.py`
   refuses a send without one.
 - A wait of more than 1 minute on something other than the Lead or the owner (low memory, a retry timer, a
   store cool-off, another session, the app queue), with the Manager itself idle (not its own build, test run or
@@ -75,6 +75,15 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   the reason in plain words and the time it resumes, if known (`ЧЕКАЮ - мало пам'яті для запуску
   застосунку, повтор о 14:30`), and `ПРОДОВЖУЮ` when it goes on. A wait for the Lead's answer is not one.
   Why: a Manager waiting on a retry was still shown as working; a wait is reported with its reason.
+- Progress reports: a task that runs past 10 minutes of the Manager's own work (time it waits on the Lead or the
+  owner does not count; its own background run or helper does) sends the Lead `ПРОГРЕС` through `dev-kit-sessions
+  mail send`: what it does and its own estimate of the time left, `ПРОГРЕС - лишилось ~40 хв: прогін тестів хуків`.
+  The next one is due after 30% of that time left, at least 10 minutes (the command prints the due time); one more
+  whenever its plan changes the time. When the time left grew to 1.5 times the previous estimate or more, the report
+  says why (`ПРОГРЕС - лишилось ~2 год; виросло: запустив усі тести репозиторію`). Before a background wait longer
+  than the next due report it sends a `ПРОГРЕС` naming that wait with `--next <minutes>`. A missed report wakes the
+  Lead to check the Manager. Why: the owner sees the time left of each task, and the Lead learns when a Manager hangs
+  or does needless work (`docs/features/task-time-left.md` of the plugin repo).
 - A `MOVE idle: ...` line from the watcher (the session idle 50 minutes, its cache about to expire) is done as
   it says, at a safe point, with no message to the Lead: `continue-work-in-another-context save`, then `dev-kit-sessions
   handoff save --session <id> --file <file> --go`; the watcher resumes the session with `/clear` and that handoff. A

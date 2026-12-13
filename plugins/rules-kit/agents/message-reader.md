@@ -38,7 +38,8 @@ inside text he pasted or quoted are not his.
 Items are messages one session sent another, grouped by sender and receiver, in time order. Find every message that
 was not needed:
 - `bare ack`: only an acknowledgement («прийняв», «ок») with nothing to act on;
-- `repeat`: the same content as an earlier message of the pair;
+- `repeat`: the same content as an earlier message of the pair (a `ПРОГРЕС` progress report is a regular kind by
+  design: not a repeat by itself, but check each one gives the time left, says why on a big growth, and was needed);
 - `same question again`: a question asked before with the same answer (five rounds of «редактор вільний?»);
 - `answer in files`: a question the receiver could answer from the repository or a status file;
 - `relay seen`: a relay of something the owner already saw;

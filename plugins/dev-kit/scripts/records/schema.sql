@@ -167,6 +167,11 @@ CREATE TABLE IF NOT EXISTS refusals (         -- a refused move to a fresh conte
 CREATE TABLE IF NOT EXISTS task_outcomes (    -- the Lead's record when it closes a Manager's task
   id INTEGER PRIMARY KEY, ts TEXT, project TEXT, session_id TEXT, name TEXT, task_id TEXT,
   outcome TEXT CHECK (outcome IN ('accepted', 'redone', 'cancelled')), reason TEXT, live_id INTEGER UNIQUE);
+CREATE TABLE IF NOT EXISTS task_estimates (   -- each estimate of a task's time: the Lead's first one, each Manager ПРОГРЕС
+  id INTEGER PRIMARY KEY, ts TEXT, project TEXT, session_id TEXT, name TEXT,
+  source TEXT CHECK (source IN ('lead', 'manager')), minutes REAL CHECK (minutes > 0), -- lead: the whole task; manager: the time left
+  reason TEXT, live_id INTEGER UNIQUE);       -- reason: why a Manager's estimate grew (its words after «виросло:»)
+CREATE INDEX IF NOT EXISTS task_estimates_session ON task_estimates(session_id, ts);
 
 CREATE TABLE IF NOT EXISTS problems (         -- one format for every sign of a problem
   id INTEGER PRIMARY KEY, key TEXT NOT NULL UNIQUE, -- key: the same sign found twice is one row

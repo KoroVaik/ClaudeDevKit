@@ -85,6 +85,8 @@ class MailboxRouteTests(unittest.TestCase):
         why = self.deny_reason(run({"to": "L: ClaudeDevKit", "message": "ГОТОВО - зроблено"}))
         self.assertIn('Цей лист іде через скриньку: dev-kit-sessions mail send --to "L: ClaudeDevKit" --text-file', why)
         self.assertNotIn("--wait", why)
+        why = self.deny_reason(run({"to": "L: ClaudeDevKit", "message": "ПРОГРЕС - лишилось ~15 хв: тести"}))
+        self.assertIn("dev-kit-sessions mail send", why)  # a progress report sets the report clock: mailbox only
         why = self.deny_reason(run({"to": "L: ClaudeDevKit", "message": "ПИТАННЯ - зливати гілку?"}))
         self.assertIn('--wait <хв> --why "<чому>"', why)
 

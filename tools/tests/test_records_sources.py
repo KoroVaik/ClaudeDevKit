@@ -360,6 +360,28 @@ class LiveTests(SourcesFixture):
         self.assertEqual(self.all("SELECT key, kind, project, agent_id, place, reason, cause, fix, status FROM problems"),
                          [("k1", "task_redone", "Alpha", "ag", "a.py", "r", "c", None, "fixed")])
 
+    def test_estimates_reach_their_table_and_the_view_flags_a_2x_miss(self):
+        # Rule: owner, 2026-12-13 (plans/discuss-task-time.md, point 11): each estimate is kept beside the real active
+        # time, and a miss of about 2 times or more is found.
+        import records as records_cli
+        self.registry({"id": A, "name": "M: x"})
+        at = {"session": A, "kind": "estimate", "name": "M: x"}
+        self.lines(self.records / db.LIVE_NAME,
+                   {**at, "ts": "2026-11-20T10:00:00.000Z", "source": "lead", "minutes": 20},
+                   {**at, "ts": "2026-11-20T10:30:00.500Z", "source": "manager", "minutes": 60, "reason": "усі тести"},
+                   {**at, "ts": "2026-11-20T10:31:00.000Z", "source": "someone", "minutes": 5})
+        self.run_import()
+        self.assertEqual(self.all("SELECT project, source, minutes, reason FROM task_estimates ORDER BY ts"),
+                         [("Alpha", "lead", 20, None), ("Alpha", "manager", 60, "усі тести")])
+        # The turn at 10:30:00Z ends before the report at 10:30:00.500Z, though it sorts after it as text.
+        turns = (("2026-11-20T10:20:00Z", 15), ("2026-11-20T10:30:00Z", 1), ("2026-11-20T11:40:00Z", 45))
+        for number, (ts, minutes) in enumerate(turns):
+            self.conn.execute("INSERT INTO system_records(file_id, uuid, session_id, kind, ts, duration_ms) VALUES(1,?,?,?,?,?)",
+                              (f"u{number}", A, "turn_duration", ts, minutes * 60000))
+        records_cli.make_views(self.conn)
+        self.assertEqual(self.all("SELECT source, minutes, real_min, miss_2x, closed FROM estimate_misses ORDER BY ts"),
+                         [("lead", 20, 61, 1, 0), ("manager", 60, 45, 0, 0)])
+
 
     def test_a_problem_of_an_unlisted_kind_is_no_row_and_one_import_line(self):  # Rule: the kinds are a fixed list
         at = {"ts": "2026-11-20T10:00:00.500Z", "kind": "problem", "source": "lead", "key": "k9"}

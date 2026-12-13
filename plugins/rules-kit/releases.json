@@ -123,5 +123,6 @@
   "0.1.26": {"kind": "routine", "date": "2026-12-11", "reason": "talk check also finds its rule lines in agent-kit's rule files"},
   "0.1.31": {"kind": "routine", "date": "2026-12-13", "reason": "rules-kit lines prints chosen transcript lines for the rule reviewer"},
   "0.1.32": {"kind": "routine", "date": "2026-12-13", "reason": "edit-rules step 3 shows the example of the result"},
-  "0.1.33": {"kind": "routine", "date": "2026-12-13", "reason": "talk check: an event wake ends the owner turn; «якому» is a question word"}
+  "0.1.33": {"kind": "routine", "date": "2026-12-13", "reason": "talk check: an event wake ends the owner turn; «якому» is a question word"},
+  "0.1.34": {"kind": "routine", "date": "2026-12-13", "reason": "retro checks every token-spending interaction and task estimate misses"}
 }

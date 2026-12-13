@@ -91,7 +91,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
 - Messages. The Lead writes to the chat only when something waits on the owner or there is a result he sees:
   a new question (the counter changes), a merge, a session's work finished (`готово`), a failure or a stuck
   session (`стоїть`, `чекає`, `чекає на тебе`). A Manager's progress, a step done or any other status
-  change sends no message: it goes into «Статуси сесій» of the next message that is sent, with what
+  change sends no message (exceptions: a `ПРОГРЕС` whose time left grew, "States", `працює`, and a `missed` line
+  that found a hung Manager or needless work, "Wake-up"): it goes into «Статуси сесій» of the next message that is sent, with what
   changed since the Lead's previous message and the «ще працюють» line ("Which sessions a message lists").
   A message that is sent goes at once; the Lead never holds it until the owner answers or writes. The
   owner can ask «що працює?» at any time. A wake-up that changes nothing gets no text.
@@ -285,7 +286,13 @@ only names it where the Lead already lists it (a taken-over session). PC Service
 the Lead manages: the Lead never lists it, not even after restarting it for the owner, and never in «ще працюють».
 Why: a Lead listed it in many status messages after restarting it. States:
 
-- `працює` - the session works;
+- `працює` - the session works; with the time left of its latest estimate (the Lead's first one, then each
+  `ПРОГРЕС`) in brackets: `- працює - «M: Тести rules-kit» (лишилось ~15 хв)`. A `ПРОГРЕС` whose time left grew to
+  1.5 times the previous estimate or more adds its reason and is sent to the owner at once, not held for the next
+  message: `- працює - «M: Тести rules-kit» (лишилось ~2 год: запустив усі тести репозиторію)`. The time counts only
+  the Manager's own work; while it waits on the owner the line is `чекає на тебе`, with no time. Why: the owner sees
+  how long each task still runs and judges himself whether a grown task is needed
+  (`docs/features/task-time-left.md` of the plugin repo);
 - `чекає на тебе` - always with the reason in the owner's words in brackets after the name:
   `- чекає на тебе - «M: Чистка гілок» (дозвіл видалити гілки)`;
 - `чекає` - a Manager sent `ЧЕКАЮ` (it waits more than 1 minute on something other than the Lead or the owner); the
@@ -310,8 +317,10 @@ Which sessions a message lists:
   manages (registry and taken-over).
 - Every other message lists the sessions whose state changed since the Lead's previous message, plus every
   `готово` session until the owner next writes to the Lead (any message); the Lead's reply to that owner message
-  already leaves it out. The message's last status line is `- ще працюють: «<name>», «<name>»` with every other
-  session the Lead manages that still works, unchanged since the Lead's previous message; with none, the line is left out.
+  already leaves it out. A new time left counts as a change only when it grew to 1.5 times or more (above); every
+  `працює` line that is shown carries the latest time left. The message's last status line is `- ще працюють:
+  «<name>» (~15 хв), «<name>» (~1 год)` with every other session the Lead manages that still works, each with its
+  latest time left when it has one, unchanged since the Lead's previous message; with none, the line is left out.
   An unchanged `чекає` session keeps its own `чекає` line, right before «ще працюють», until its `ПРОДОВЖУЮ`.
   Why: after a merge the Lead listed only the finished session, and the owner took working ones for gone;
   one line keeps the picture full without repeating each unchanged session.
@@ -464,6 +473,10 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   for a session made to talk with the owner; `Interaction:` for a test or hand steps with the owner ("Start an
   «Interaction:» session"). The launch, the
   registry and every message use the same name.
+- Estimate the task's time of active work in minutes before the launch: start from
+  `dev-kit-sessions estimate-basis --project <project>` (the median of the project's past Manager tasks) and adjust
+  for the task's size. Pass it as `--estimate <min>` to the registry `add`; it is the first `лишилось ~N` of the
+  `працює` line, and the Manager reports from minute 10 of work (`dev-kit:manager`, "Progress reports").
 - Make the worktree yourself from the local main, then start the Manager inside it:
   `git worktree add .claude/worktrees/<slug> -b c/<slug> main`, then in one PowerShell call
   `Push-Location <worktree>; claude --bg --name "M: <feature>" --permission-mode bypassPermissions --model <model> --effort <level> -- "<first prompt>"; Pop-Location`.
@@ -523,10 +536,10 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
 - First prompt: the owner's words verbatim; the task file path (and the feature file, if an
   «Discuss:» session wrote its «Approved design»; see "Build a designed screen"); the main checkout
   path; "run the dev-kit manager skill; the Lead ran the overlap check"; the report rule (the Manager messages the Lead only
-  on done, decision needed, stuck, a wait over 1 minute and its end - 3 lines: state, result, what is
-  needed; details in the task file; and at once when the owner wrote in its chat, with his words verbatim;
-  each message starts with its kind word `ГОТОВО`, `ПИТАННЯ`,
-  `ЗАСТРЯГ`, `ЧЕКАЮ`, `ПРОДОВЖУЮ`, `ВІДПОВІДЬ` or `ВЛАСНИК ВІДПОВІВ`, see
+  on done, decision needed, stuck, a wait over 1 minute, a progress report of a task past 10 minutes and its end - 3
+  lines: state, result, what is needed; details in the task file; and at once when the owner wrote in its chat, with
+  his words verbatim; each message starts with its kind word `ГОТОВО`, `ПИТАННЯ`,
+  `ЗАСТРЯГ`, `ЧЕКАЮ`, `ПРОДОВЖУЮ`, `ПРОГРЕС`, `ВІДПОВІДЬ` or `ВЛАСНИК ВІДПОВІВ`, see
   `${CLAUDE_PLUGIN_ROOT}/messages.md`); "before handing in, pull main and resolve conflicts yourself". The report rule names the
   channel: "send each report to `<the Lead's own session name>` as `${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is
   sent», says (most through `dev-kit-sessions mail send`, a question with `--wait <minutes> --why "<reason>"`; the rest
@@ -549,7 +562,7 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
     question (`dev-kit:manager`, "A task from the project lead").
 - Register every Manager at once (the Watcher watches the registry's active sessions, see "Wake-up"). Take its full `sessionId` from `claude agents --json` (match by `name` or
   `cwd`; the transcript needs the full id, not the 8-hex short id), then
-  `dev-kit-sessions add --id <sessionId> --name "M: <feature>" --worktree <path> --task <file> --task-id <plan file or BACKLOG title> --reason new [--parent <the Lead's own session id, if known>]`
+  `dev-kit-sessions add --id <sessionId> --name "M: <feature>" --worktree <path> --task <file> --task-id <plan file or BACKLOG title> --reason new --estimate <min> [--parent <the Lead's own session id, if known>]`
   (`--reason fresh` for a fresh Manager of the same task, `owner` for a taken-over session).
   The registry, not the session list, is the Lead's source for which Manager it owns; the session list only adds state.
   Only `dev-kit-sessions` changes the registry, never a script or hand edit of `sessions.json` (it skips the tool's
@@ -658,6 +671,13 @@ Event lines:
 - `stale: <name> | <id> | waiting <N> min` (one line per due push of a wait): if the session waits on the
   owner and is not a «Discuss:» or «Interaction:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
   No text. Each push is reported once.
+- `missed: <name> | <id> | <detail>`: a Manager's `ПРОГРЕС` is overdue by its work time (night included; each due
+  time is reported once). Read that Manager's transcript tail and task file: hung, or work the task does not need?
+  Hung (no tool call or helper progress for the whole overdue time): a `ВКАЗІВКА` asking for its `ПРОГРЕС` at once;
+  no answer by the next `missed` line: stop it and start a fresh Manager from its task file, as
+  [restarts.md](restarts.md), "Refresh an overfull Manager", steps 2-3, say, and tell the owner at once in a status line. Needless work: a
+  `ВКАЗІВКА` with what to drop, and at once a `працює` line with the reason for the owner. Working as planned: nothing,
+  no text.
 - `fill: <name> | <id> | <percent> of <window>`: that Manager passed the fill limit below; refresh it ("Refresh an
   overfull Manager"). Each Manager is reported once.
 - `restart requested: <version>`: the handshake of "Restart for a plugin update"; with a trailing ` clean`, its

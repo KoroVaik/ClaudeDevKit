@@ -592,5 +592,6 @@
   "0.1.249": {"kind": "routine", "date": "2026-12-13", "reason": "mail send --at-once: a scheduled session's ДОРУЧЕННЯ reaches the Lead"},
   "0.1.251": {"kind": "routine", "date": "2026-12-13", "reason": "new helper dev-kit:second-opinion on the owner's «Друга думка»"},
   "0.1.252": {"kind": "routine", "date": "2026-12-13", "reason": "ГОТОВО is not held by the owner's talk, 20 s talk window, the Manager's closing line names a time and shows the merge delay reason", "clean": true},
-  "0.1.255": {"kind": "routine", "date": "2026-12-13", "reason": "a Lead's event turn: no text before or between tool calls; lead-reply-form nudges on such a line"}
+  "0.1.255": {"kind": "routine", "date": "2026-12-13", "reason": "a Lead's event turn: no text before or between tool calls; lead-reply-form nudges on such a line"},
+  "0.1.257": {"kind": "routine", "date": "2026-12-13", "reason": "progress reports with time left, missed-report wake, task estimates", "clean": true}
 }

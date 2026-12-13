@@ -1579,6 +1579,143 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual("quiet\n", self.run_main("quiet", "--id", "lead-1", "--minutes", "1")[1])
         self.assertEqual("active no transcript\n", self.run_main("quiet", "--id", "missing")[1])
 
+    # ---- the report clock (plans/discuss-task-time.md, "Build design") ----
+
+    def clock_file(self):
+        return dev_kit_state.project_state_dir(self.project) / sessions.report_clock.FILE
+
+    def clock(self):
+        return json.loads(self.clock_file().read_text(encoding="utf-8"))
+
+    def back_date(self, session_id, seconds):
+        """Move the clock's last update `seconds` back, as if that much time passed since the last check."""
+        data = self.clock()
+        data[session_id]["at"] -= seconds
+        self.clock_file().write_text(json.dumps(data), encoding="utf-8")
+
+    def missed_lines(self):
+        code, out = self.run_main("check")
+        self.assertEqual(0, code, out)
+        return [line for line in out.splitlines() if line.startswith("missed | ")]
+
+    # protects: Rule
+    def test_a_missed_report_counts_only_work_time_and_is_reported_once_per_due(self):
+        # Owner, 2026-12-13, points 3, 6 and 12: the first report is due at minute 10 of work; waiting is not work.
+        self.add("m1-session", name="M: task", estimate="20")
+        self.assertEqual(20, self.clock()["m1-session"]["estimate_min"])
+        self.listing([{"sessionId": "m1-session", "pid": 5, "status": "idle", "state": "idle"}])
+        self.transcript("m1-session", [self.human("go"), self.reply("Question?")])
+        for _ in range(4):  # 20 idle minutes: the clock stands
+            self.back_date("m1-session", 300)
+            self.assertEqual([], self.missed_lines())
+        self.assertEqual(600, self.clock()["m1-session"]["left_s"])
+        self.listing([{"sessionId": "m1-session", "pid": 5, "status": "busy"}])
+        self.back_date("m1-session", 3600)  # a long gap counts as MAX_STEP_S only
+        self.assertEqual([], self.missed_lines())
+        self.back_date("m1-session", 300)
+        (line,) = self.missed_lines()
+        key = self.clock()["m1-session"]["due_key"]
+        self.assertEqual(f"missed | M: task | m1-session | no report for 10 min of work (last estimate ~20 min) | {key}", line)
+        self.assertTrue(key.startswith("start:"))
+        self.assertEqual([line], self.missed_lines(), "not marked: shown again")
+        self.assertEqual(0, self.run_main("mark", "--kind", "missed", "--id", "m1-session", "--key", key)[0])
+        self.assertEqual([], self.missed_lines(), "marked: armed again for the next interval")
+        self.assertEqual(f"{key}#m2", self.clock()["m1-session"]["due_key"])
+        for _ in range(2):
+            self.back_date("m1-session", 300)
+            found = self.missed_lines()
+        self.assertEqual([f"missed | M: task | m1-session | no report for 20 min of work (last estimate ~20 min) | {key}#m2"],
+                         found)
+
+    # protects: Bug
+    def test_a_report_stored_while_check_runs_is_not_overwritten(self):
+        # Reviewer, 2026-12-13: check read the clock, looked at the sessions, then wrote its old copy over a ПРОГРЕС sent
+        # meanwhile, so a fresh report was lost and a false `missed` came.
+        self.add("m1-session", name="M: task", estimate="20")
+        self.listing([{"sessionId": "m1-session", "pid": 5, "status": "busy"}])
+        self.back_date("m1-session", 300)
+        real = sessions.session_works
+
+        def report_meanwhile(*args):
+            data = sessions.report_clock.read(self.clock_file())
+            sessions.report_clock.report(data, "m1-session", 90, time.time(), "letter-1")
+            sessions.report_clock.write(self.clock_file(), data)
+            return real(*args)
+
+        with mock.patch.object(sessions, "session_works", side_effect=report_meanwhile):
+            self.assertEqual([], self.missed_lines())
+        entry = self.clock()["m1-session"]
+        self.assertEqual(("letter-1", 90, 1620), (entry["due_key"], entry["estimate_min"], entry["left_s"]))
+
+    # protects: Edge
+    def test_an_idle_manager_works_while_its_own_background_run_goes_but_not_after_zastriah(self):
+        # Settled by the closing check, 2026-12-13: a background run the Manager waits on counts as work.
+        self.add("m1-session", name="M: task", estimate="30")
+        self.listing([{"sessionId": "m1-session", "pid": 5, "status": "idle"}])
+        run = [{"type": "assistant", "message": {"role": "assistant", "content": [
+                   {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "npm test", "run_in_background": True}}]}},
+               {"type": "user", "message": {"role": "user", "content": [
+                   {"type": "tool_result", "tool_use_id": "t1", "content": "Command running in background with ID: b1"}]}}]
+        self.transcript("m1-session", run)
+        agents = sessions.agents_list(True)
+        folder = dev_kit_state.project_state_dir(self.project)
+        self.assertTrue(sessions.session_works(agents, "m1-session", "M: task", folder))
+        stuck = {"type": "assistant", "message": {"role": "assistant", "content": [
+            {"type": "tool_use", "id": "t2", "name": "SendMessage", "input": {"to": "L: P", "message": "ЗАСТРЯГ - впав git"}}]}}
+        self.transcript("m1-session", run + [stuck])
+        self.assertFalse(sessions.session_works(agents, "m1-session", "M: task", folder))
+        self.transcript("m1-session", run)
+        (folder / "handoff-m1-session.json").write_text(json.dumps({"file": "h.md"}), encoding="utf-8")
+        self.assertFalse(sessions.session_works(agents, "m1-session", "M: task", folder))
+
+    def send_progress(self, text, *extra):
+        self.listing([{"sessionId": "m1-session", "pid": 5, "status": "busy", "name": "M: task"},
+                      {"sessionId": "lead-1", "pid": 6, "status": "idle", "name": "L: Proj"}])
+        with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": "m1-session"}):
+            return self.run_main("mail", "send", "--to", "L: Proj", "--text", text, *extra)
+
+    # protects: Rule
+    def test_a_progress_report_sets_the_next_due_and_a_big_growth_comes_at_once(self):
+        # Owner, 2026-12-13, points 4, 5 and 8: next report after 30% of the time left, never under 10 minutes; a
+        # growth of about half again or more reaches the owner at once (wait 0: a talk does not hold it).
+        self.add("m1-session", name="M: task", estimate="20")
+        code, out = self.send_progress("ПРОГРЕС - лишилось ~15 хв: пишу тести")
+        self.assertEqual(0, code, out)
+        self.assertIn("kind=ПРОГРЕС | wait=-", out.splitlines()[0])
+        self.assertEqual("next report due after ~10 min of work", out.splitlines()[-1])
+        self.assertEqual((15, 600), (self.clock()["m1-session"]["estimate_min"], self.clock()["m1-session"]["left_s"]))
+        code, out = self.send_progress("ПРОГРЕС - лишилось ~2 год: усі тести; виросло: тести всього репозиторію")
+        self.assertEqual(0, code, out)
+        self.assertIn("wait=0", out.splitlines()[0])
+        self.assertEqual("next report due after ~36 min of work", out.splitlines()[-1])
+        code, out = self.send_progress("ПРОГРЕС - лишилось ~100 хв: далі", "--next", "50")
+        self.assertIn("wait=-", out.splitlines()[0], "100 is under 1.5 times 120: no growth")
+        self.assertEqual("next report due after ~50 min of work", out.splitlines()[-1])
+        estimates = [json.loads(line) for line in (self.tmp / "records" / "live.jsonl").read_text(encoding="utf-8").splitlines()
+                     if json.loads(line)["kind"] == "estimate"]
+        self.assertEqual([("lead", 20, None), ("manager", 15, None), ("manager", 120, "тести всього репозиторію"),
+                          ("manager", 100, None)],
+                         [(row["source"], row["minutes"], row.get("reason")) for row in estimates])
+        self.assertEqual(2, self.send_progress("ПРОГРЕС - пишу тести")[0], "no time left given")
+        self.assertEqual(2, self.send_progress("ПРОГРЕС - лишилось ~30 хв: x", "--next", "5")[0])
+
+    # protects: Flow
+    def test_estimate_basis_gives_the_median_active_minutes_of_past_managers(self):
+        code, out = self.run_main("estimate-basis", "--project", "Alpha")
+        self.assertEqual((0, "estimate basis Alpha: no data (no past Manager task of this project in the records store)\n"),
+                         (code, out))
+        conn = sessions.records_db().connect()
+        rows = [("s1", "M: a", "Alpha", 300000), ("s1", "M: a", "Alpha", 240000), ("s2", "C: b", "Alpha", 1200000),
+                ("s3", "M: c", "Alpha", 60000), ("s4", "L: Alpha", "Alpha", 9000000), ("s5", "M: d", "Beta", 9000000)]
+        for number, (sid, name, project, ms) in enumerate(rows):
+            conn.execute("INSERT OR IGNORE INTO sessions(session_id, project, name) VALUES(?,?,?)", (sid, project, name))
+            conn.execute("INSERT INTO system_records(file_id, uuid, session_id, project, kind, duration_ms) VALUES(1,?,?,?,?,?)",
+                         (f"u{number}", sid, project, "turn_duration", ms))
+        conn.commit()
+        conn.close()
+        self.assertEqual((0, "estimate basis Alpha: median ~9 min of active work over 3 past Manager tasks\n"),
+                         self.run_main("estimate-basis", "--project", "Alpha"))
+
 
 def datetime_local(*parts):
     """An ISO time with the local offset: its local date is the given one in any time zone."""

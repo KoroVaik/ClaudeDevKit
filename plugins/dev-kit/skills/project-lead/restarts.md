@@ -122,7 +122,7 @@ Manager" step 2, with no owner ask.
    permission mode, with the command of "Start a Manager"; first prompt: `/continue-work-in-another-context load <file>`, then "once loaded,
    send the Lead «ВІДПОВІДЬ - picked up» by SendMessage".
 3. Only after the new Manager's «picked up» reaches the Lead, register it with `dev-kit-sessions add ...
-   --predecessor <old id> --reason fresh` (this ends the old record as `replaced`), then run `claude stop <old id>` and
+   --predecessor <old id> --reason fresh --estimate <the time left of its last ПРОГРЕС, else a new estimate>` (this ends the old record as `replaced`), then run `claude stop <old id>` and
    retire it ("Acceptance and merge", the paragraph «A Manager replaced by a fresh one»).
 
 The handoff of a fresh bg Manager in an existing worktree goes in its first prompt

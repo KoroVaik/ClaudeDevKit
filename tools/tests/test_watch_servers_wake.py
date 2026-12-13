@@ -1328,6 +1328,21 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(1, len(self.wakes()), log)
         self.assertEqual([], self.sessions_calls("talk"), "an urgent event needs no talk check")
 
+    # protects: Rule
+    def test_missed_report_goes_to_the_lead_at_once_during_a_talk_and_is_marked(self):
+        # Owner, 2026-12-13 (plans/discuss-task-time.md, points 6 and 13): a missed progress report wakes the Lead to
+        # check its Manager, with no hold.
+        line = f"missed | C: task | {TASK} | no report for 10 min of work (last estimate ~20 min) | start:x#m2"
+        (self.bin / "check.txt").write_text(line + "\n", encoding="utf-8")
+        (self.bin / "talk.txt").write_text("talk\n", encoding="utf-8")
+        log = self.run_watch(2)
+        wakes = self.wakes()
+        self.assertEqual(1, len(wakes), log)
+        self.assertEqual(f"missed: C: task | {TASK} | no report for 10 min of work (last estimate ~20 min)",
+                         self.message(wakes[0]).split("\n")[1])
+        self.assertEqual([], self.sessions_calls("talk"))
+        self.assertEqual([f"missed|{TASK}|start:x#m2"], self.marks())
+
     def records(self, kind=None):
         f = self.tmp / "records" / "live.jsonl"
         rows = [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines()] if f.exists() else []

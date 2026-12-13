@@ -59,7 +59,7 @@ from agent-kit the same way. The rule the user sees:
 not a bare hex subagent id and not a `uds:` pipe) whose text does not start with a kind word of the table in
 `plugins/dev-kit/messages.md`, or whose whole text after the kind word is a bare ack (`ACKS` in the hook). The kinds
 are read from that table (`plugins/dev-kit/scripts/message_kinds.py`, shared with `dev-kit-sessions mail send`), so a
-new kind needs no hook change. It also denies a mailbox kind (ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ, and ПИТАННЯ or ЗАСТРЯГ not
+new kind needs no hook change. It also denies a mailbox kind (ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ, ПРОГРЕС, and ПИТАННЯ or ЗАСТРЯГ not
 marked «терміново») to a session the watcher can wake (a lead title or an active non-owner record of the
 registry of the call's cwd) and names the `mail send` command ([Messages between sessions through a mailbox](../features/session-mailbox.md)). A
 mailbox kind whose text passes the owner's ask (`owner_ask` in `message_kinds.py`) is denied to any receiver, with a

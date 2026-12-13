@@ -7,7 +7,7 @@ started in its transcript with no finish notice yet. A plain timer (a lone `slee
 outside wait and does not count. Why: retro, 2026-12-04 (`docs/tech/hooks.md`, "Message form"): Managers sent `ЧЕКАЮ` while
 waiting on their own runs, though dev-kit:manager and messages.md say not to.
 
-A message of a mailbox kind (ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ, ДО ВІДОМА; ПИТАННЯ and ЗАСТРЯГ unless the text starts
+A message of a mailbox kind (ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ, ДО ВІДОМА, ПРОГРЕС; ПИТАННЯ and ЗАСТРЯГ unless the text starts
 `<KIND> терміново - `) to a receiver the watcher can wake (`mailbox.wakeable`, in the state folder of the call's
 `cwd`) is refused with the mailbox send command. Any error in that lookup lets the message through. Why: owner,
 2026-12-04 (`docs/features/session-mailbox.md`, "Every session has a mailbox").

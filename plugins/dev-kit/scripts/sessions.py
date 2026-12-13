@@ -2,7 +2,7 @@
 full their context is.
 
     dev-kit-sessions add --id <id> --name <name> --worktree <path> --task <file or text> [--parent <id>] [--predecessor <id>] [--owner]
-                         [--task-id <plan file or BACKLOG id>] [--reason new|fresh|retro|docs|owner|other]
+                         [--task-id <plan file or BACKLOG id>] [--reason new|fresh|retro|docs|owner|other] [--estimate <min>]
     dev-kit-sessions end --id <id or 8+ char short id> [--status done|replaced|stopped] [--outcome accepted|redone|cancelled [--task-id <id>]]
     dev-kit-sessions archive --id <id or 8+ char short id> | --bridge <Remote Control id>
     dev-kit-sessions list
@@ -12,7 +12,8 @@ full their context is.
     dev-kit-sessions answers [--id <id> ...]
     dev-kit-sessions watch [--id <id> ...] [--interval 60] [--max-minutes 120] [--stale-minutes 40]
     dev-kit-sessions check [--id <id> ...] [--stale-minutes 40] [--fill-limit 0.33]
-    dev-kit-sessions mark --kind gone|finished|limited|stale|fill|restart|handoff [--id <id>] --key <key>
+    dev-kit-sessions mark --kind gone|finished|limited|stale|fill|restart|handoff|missed [--id <id>] --key <key>
+    dev-kit-sessions estimate-basis [--project <folder or name>]
     dev-kit-sessions size --id <id> [--id <id> ...] [--wakes <state file>]
     dev-kit-sessions limited --id <id> [--id <id> ...]
     dev-kit-sessions restart request --version <V> [--clean] | ready [--version <V>] | status | clear
@@ -24,7 +25,7 @@ full their context is.
     dev-kit-sessions fill --self [<id>] [--limit 0.33] [--window N] [--over-only]
     dev-kit-sessions release --from <V|older> --to <V> [--started <ISO time>] [--file <releases.json>]  (prints a `clean` line too)
     dev-kit-sessions quiet --id <session id> [--minutes 5]
-    dev-kit-sessions mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--self <id>]
+    dev-kit-sessions mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--next <min>] [--self <id>]
     dev-kit-sessions mail read [--self <id>] | due | ids | done --ids <id,id> | talk --id <session id>
     dev-kit-sessions mail late [--wake-failed <epoch>] [--now <ISO time>] | late-mark --id <sender id> --key <key>
     dev-kit-sessions schedule due [--now <ISO time>] [--state <json file>] | word --file <transcript> --word <text> --after <ISO time>
@@ -37,15 +38,23 @@ hooks/owner-session-note.py reads it). `add --task-id` (the plan file or BACKLOG
 new, fresh, retro, docs, owner, other; anything else exits 2) are stored in the record as `task_id` and `reason`; `--task`
 stays free text. `end --outcome accepted|redone|cancelled` also appends the Lead's live `outcome` record (and, when not
 accepted, the `problem` record `task_<outcome>`, as `dev-kit-records outcome`; the task id is `--task-id`, else the one
-`add` stored).
+`add` stored). `add --estimate <min>` (the Lead's estimate of the task's work minutes) starts the session's report clock
+(report_clock.py, `report-clock.json` next to the registry: the first ПРОГРЕС is due after 10 minutes of work) and
+appends a live `estimate` record (source `lead`).
+
+`estimate-basis` prints `estimate basis <project>: median ~N min of active work over K past Manager tasks`, or
+`estimate basis <project>: no data (...)`: the median of the summed `turn_duration` rows (the session's own, helpers left
+out) of the project's sessions titled `M:` (or the old `C:`) in the records store; the seed of the Lead's first estimate.
+`--project` here may follow the action; a folder counts as its main repository's name, anything else as a name. Exit 0.
 
 Live records: the facts no file keeps are appended as one JSON line each to `live.jsonl` of the records store
 (scripts/records/events.py; folder env RECORDS_DIR, else ~/.claude/records; nothing in a throwaway run: env
 DEV_KIT_STATE_DIR set and no RECORDS_DIR). Kinds written here, source `sessions`: `registry` (every status change of
 sessions.json: `add` with the `replaced` predecessor, the predecessor's own change to `replaced`, `end`, `rekey` with
 `old_session`), `handoff` and `restart` (`save`, `go`, `request`, `ready`, `clear` of a marker that existed), `size_state`
-(`size --wakes`: the offset before and after, tokens, the turn starts and units, per session). No message text, no full
-command. A write that fails is ignored.
+(`size --wakes`: the offset before and after, tokens, the turn starts and units, per session); and `estimate` with
+source `lead` (`add --estimate`) or `manager` (a ПРОГРЕС letter): session, name, minutes, reason (the words after
+«виросло:»). No message text, no full command. A write that fails is ignored.
 
 A session's transcript, wherever one is read by id: the `linkScanPath`
 file of its background job (`<jobs>/*/state.json` whose `sessionId` or `resumeSessionId` is the id; jobs folder = env
@@ -141,12 +150,18 @@ key; delivered when LIMITS holds it); `stale` (detail `waiting <N> min`; key = w
 it); `fill` (an active registry record that is not an owner session and whose context reaches `--fill-limit` of its
 window; detail like `65% of 1000000`; key `fill`, so once per id); `restart` (an open, not ready, not notified
 request of `restart.json`: `restart | - | - | <version> | <version>`; the detail reads `<version> clean` for a clean request); `handoff` (a saved handoff that was asked for
-with `handoff request`, is not `go` and not notified: `handoff | - | - | <file> | <file>`). `check` never writes LIMITS,
+with `handoff request`, is not `go` and not notified: `handoff | - | - | <file> | <file>`); `missed` (an active
+non-owner record whose report clock ran out: `missed | <name> | <id> | no report for N min of work (last estimate ~M min)
+| <due key>`; key = `start:<add time>` or the id of the last ПРОГРЕС letter, `#m<n>` added for the n-th miss of the same
+silence; delivered when `delivered.json` holds it). For `missed`, `check` runs each clock down by the time its session
+worked since the last call (session_works: a busy turn, or idle on its own background run or helper with no ПИТАННЯ,
+ЗАСТРЯГ or ЧЕКАЮ sent last; not while gone, finished, limited or with a saved handoff marker), arms a marked clock again
+and drops the clocks of records no longer active: so it writes `report-clock.json`. `check` never writes LIMITS,
 STALE, the delivered marks, the restart file or the handoff file. `mark --kind K [--id X] --key KEY` records the
 delivery after the caller got the message: limited writes LIMITS and stale writes STALE (the same files `watch` keeps),
 restart sets `notified` on the open request when its version is KEY (else prints `not marked restart - ...`, exit 0),
 handoff sets `notified` on the saved handoff when its file is KEY (else `not marked handoff - ...`, exit 0), gone,
-finished and fill write `delivered.json` next to the registry (`{id: {kind: key}}`; ids of ended records are dropped);
+finished, fill and missed write `delivered.json` next to the registry (`{id: {kind: key}}`; ids of ended records are dropped);
 it prints `marked <kind> <id>` (`marked restart -`, `marked handoff -`). `check` leaves out what is marked.
 
 `size --id <full session id> ...` prints `<id> | <tokens> | <window> | <model>` for each id that has a transcript (the
@@ -278,7 +293,13 @@ registry that cannot be read), then exits 3 with «send this with SendMessage: <
 not an active non-owner registry record); with `--at-once` (a sender whose SendMessage cannot reach the receiver, such as
 a scheduled task session; no `--wait`/`--why` with it) only the last of these is refused and the letter is stored with
 wait 0, so it comes at once; else it stores the letter and prints `mail sent | to=<name> | id=<letter id> | kind=<KIND> | wait=<min or ->`
-and the text. The sender is `--self`, else env CLAUDE_CODE_SESSION_ID, named from the session list. `read` prints the
+and the text. The sender is `--self`, else env CLAUDE_CODE_SESSION_ID, named from the session list. A `ПРОГРЕС` letter
+must give its time left (`лишилось ~N хв` or `~N год`, else exit 2); `--next <min>` (at least 10, ПРОГРЕС only) stretches
+the next due over a long background wait. It sets the sender's report clock (its active registry record: by id, else by
+name) to max(10 min, 30% of the time left, `--next`) of work and prints `next report due after ~N min of work` after the
+text (or `no report clock: ...` for a sender outside the registry); a time left of 1.5 times the previous estimate or
+more, or a text with «виросло:», stores the letter with wait 0 (`wait=0`), so a talk does not hold it. Each one appends a
+live `estimate` record (source `manager`, minutes, reason = the words after «виросло:»). `read` prints the
 caller's letters whole and moves them to done (`no letters` when none). `due` first moves the letters of a receiver id
 that is no longer live to the one live lead or registry session of the same name, then prints one JSON line
 `{"to", "to_id", "ids", "text"}` per live receiver with no saved handoff marker whose letters are due (no talk, or a
@@ -324,6 +345,7 @@ import message_kinds  # noqa: E402  the message form shared with hooks/message-f
 import rules_kit_client  # noqa: E402
 import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
 import push_schedule  # noqa: E402  when a waiting session is pushed
+import report_clock  # noqa: E402  the due time of a Manager's next progress report
 import session_titles  # noqa: E402  the new and the old session title prefixes
 import spend_client  # noqa: E402
 import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...» or «Чекаю на твою відповідь ...»
@@ -362,7 +384,8 @@ STALE_KEEP_DAYS = 7
 CLOSED = "check-closed.json"  # id -> epoch when `check` first saw the session closed (the grace spans calls)
 DELIVERED = "delivered.json"  # id -> {kind: key} of the gone, finished and fill events already delivered
 FILL_LIMIT = 0.33  # a third of the window: past it a long session costs more than a fresh one (owner, 2026-11-23)
-MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff")
+MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff", "missed")
+NOT_WORKING_KINDS = ("ПИТАННЯ", "ЗАСТРЯГ", "ЧЕКАЮ")  # the last message sent was one of these: an idle wait is not work
 CLOSED_GRACE = 300  # seconds a session with no pid stays unreported: the watcher may bring it back meanwhile
 # A reply line (trimmed, emphasis marks and trailing punctuation removed, case ignored) that says the session is done.
 FINISHED_MARKERS = ("Роботу завершено", "Work finished")
@@ -410,7 +433,7 @@ def records_events():
     return _EVENTS[0]
 
 
-def live(kind, project=None, **fields):
+def live(kind, project=None, source="sessions", **fields):
     """Append one live record (source `sessions`) to the store's live.jsonl; `project` is a path of the repository (the
     record gets the main repository's folder name). Never raises, and does nothing in a throwaway run (events.live_path)."""
     try:
@@ -418,7 +441,7 @@ def live(kind, project=None, **fields):
         if events is None or events.live_path() is None:
             return
         main = dev_kit_state.main_checkout(project) if project else None
-        events.append(kind, source="sessions", project=main.name if main else None, **fields)
+        events.append(kind, source=source, project=main.name if main else None, **fields)
     except Exception:
         pass
 
@@ -575,6 +598,17 @@ def last_usage(path):
             window *= 4
 
 
+def positive_minutes(value):
+    """An argparse type: a whole number of minutes, 1 or more."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a whole number of minutes: {value!r}")
+    if number < 1:
+        raise argparse.ArgumentTypeError("minutes must be 1 or more")
+    return number
+
+
 def cmd_add(args, path, records):
     if find(records, args.id):
         print(f"dev-kit-sessions: id {args.id} is already registered", file=sys.stderr)
@@ -594,6 +628,14 @@ def cmd_add(args, path, records):
                     **({"job": job} if job else {})})
     remember_bridge(records[-1], find_bridge(args.id))
     save(path, records)
+    if args.estimate is not None:
+        clock = report_clock.read(path.with_name(report_clock.FILE))
+        report_clock.start(clock, args.id, args.estimate, time.time(), f"start:{records[-1]['started']}")
+        try:
+            report_clock.write(path.with_name(report_clock.FILE), clock)
+        except OSError as exc:  # the record is saved: the add stands
+            print(f"warning: the report clock could not be written ({exc})")
+        live("estimate", args.project, session=args.id, name=args.name, source="lead", minutes=args.estimate)
     if args.predecessor:
         live("registry", args.project, action="status", session=old["id"], name=old.get("name"), status="replaced",
              replaced_by=args.id)
@@ -877,7 +919,7 @@ def follow_jobs(project, path, records, agents):
 def carry_keys(path, old, new):
     """Move a session's event marks (delivered, limit, stale wait) and its closed clock from its old id to the new one,
     so a moved session neither repeats an event already delivered nor restarts its grace."""
-    for name in (DELIVERED, LIMITS, STALE, CLOSED):
+    for name in (DELIVERED, LIMITS, STALE, CLOSED, report_clock.FILE):
         data = read_map(path.with_name(name))
         if old in data and new not in data:
             data[new] = data.pop(old)
@@ -1982,6 +2024,100 @@ def last_reply_timestamp(path):
     return None
 
 
+def last_sent_kind(path, words):
+    """The kind word of the last message the session sent another session (a SendMessage to a peer, or a Bash or
+    PowerShell call whose command holds `mail send` and a kind word), else None. A letter given by --text-file shows
+    no kind and is passed over."""
+    try:
+        for count, entry in enumerate(tail_entries(path)):
+            if count >= ANSWER_ENTRIES:
+                return None
+            content = (entry.get("message") or {}).get("content")
+            if entry.get("type") != "assistant" or entry.get("isSidechain") or not isinstance(content, list):
+                continue
+            for part in reversed(content):
+                if not isinstance(part, dict) or part.get("type") != "tool_use":
+                    continue
+                given = part.get("input") or {}
+                if part.get("name") == "SendMessage" and not SUBAGENT_ID.match(str(given.get("to") or "").strip()):
+                    kind = message_kinds.kind_of(str(given.get("message") or ""), words)
+                    if kind:
+                        return kind
+                command = str(given.get("command") or "")
+                if part.get("name") in message_kinds.SHELLS and "mail send" in command:
+                    found = sorted((command.find(word), word) for word in words if word in command)
+                    if found:
+                        return found[0][1]
+    except OSError:
+        return None
+    return None
+
+
+def session_works(agents, wanted, name, state_dir):
+    """Whether a registry session works now, for the report clock: it is live, not stopped on the usage limit, has no
+    saved handoff marker, and its turn runs (busy in the session list) or, idle, it waits on a background shell run or
+    helper of its own (message_kinds.own_runs) and its last message sent is not a ПИТАННЯ, ЗАСТРЯГ or ЧЕКАЮ. Waiting
+    idle, on the owner or on an answer, stuck, out of limit or moving to a fresh context is not work."""
+    entries = agent_entries(agents, wanted)
+    if not any(agent.get("pid") for agent in entries):
+        return False
+    session_id = next((str(agent["sessionId"]) for agent in entries if agent.get("sessionId")), wanted)
+    transcript = find_transcript(session_id)
+    if transcript and usage_limit(transcript):
+        return False
+    if mailbox.handoff_saved(state_dir, name or "", [wanted, session_id]):
+        return False
+    if any("busy" in (agent.get("status"), agent.get("state")) or agent.get("state") == "working" for agent in entries):
+        return True
+    if not transcript:
+        return False
+    try:
+        with open(transcript, encoding="utf-8", errors="replace") as handle:
+            runs = message_kinds.own_runs(handle)
+    except OSError:
+        return False
+    return bool(runs) and last_sent_kind(transcript, message_kinds.kinds()) not in NOT_WORKING_KINDS
+
+
+def missed_reports(records, agents, path, watched_ids, only_ids, ended, at):
+    """(name, id, detail, key) of each active non-owner record whose report clock ran out (report_clock.py). Runs every
+    clock down by the time the session worked since the last call, arms again a clock whose `missed` was marked
+    delivered, drops the clocks of records no longer active, and writes the clock file when anything changed."""
+    target = path.with_name(report_clock.FILE)
+    clock = report_clock.read(target)
+    if not clock:
+        return []
+    before = json.dumps(clock, sort_keys=True)
+    read_before = json.loads(before)
+    live_ids = {str(record.get("id")) for record in active(records)}
+    clock = {key: value for key, value in clock.items() if key in live_ids}
+    delivered = read_map(path.with_name(DELIVERED))
+    found = []
+    for record in active(records):
+        wanted = str(record.get("id"))
+        entry = clock.get(wanted)
+        if entry is None or record.get("owner") is True or (only_ids and wanted not in watched_ids):
+            continue
+        name = record.get("name")
+        working = wanted not in ended and session_works(agents, wanted, name, path.parent)
+        report_clock.run_down(entry, at, working)
+        if not report_clock.overdue(entry):
+            continue
+        marks = delivered.get(wanted)
+        if isinstance(marks, dict) and marks.get("missed") == entry.get("due_key"):
+            report_clock.rearm(entry)
+            continue
+        found.append((name, wanted, report_clock.missed_detail(entry), str(entry.get("due_key"))))
+    if json.dumps(clock, sort_keys=True) != before:
+        merged = report_clock.merge(read_before, clock, report_clock.read(target))  # a report sent meanwhile wins
+        found = [item for item in found if merged.get(item[1]) is clock.get(item[1])]
+        try:
+            report_clock.write(target, merged)
+        except OSError as exc:
+            print(f"dev-kit-sessions: the report clock could not be written: {exc}", file=sys.stderr)
+    return found
+
+
 def event_line(kind, name, wanted, detail, key):
     return f"{kind} | {name or '(no name)'} | {wanted} | {detail} | {key}"
 
@@ -2050,6 +2186,8 @@ def cmd_check(args, path, records):
     for name, wanted, key, waited in stale_sessions(watched, agents, args.stale_minutes, at):
         if wanted not in ended and waits.get(wanted) != key:
             lines.append(event_line("stale", name, wanted, f"waiting {waited} min", key))
+    for name, wanted, detail, key in missed_reports(records, agents, path, watched_ids, bool(args.id), ended, at):
+        lines.append(event_line("missed", name, wanted, detail, key))
     for record in active(records):
         wanted = str(record.get("id"))
         if (args.id and wanted not in watched_ids) or record.get("owner") is True:
@@ -2390,6 +2528,16 @@ def mail_send(args, state_dir, at):
         return bad(f"{kind} takes no --wait or --why: it waits until the talk ends")
     if waits and args.wait < 1:
         return bad(f"--wait must be at least 1 minute; a letter that cannot wait starts «{kind} терміново - »")
+    progress = kind == message_kinds.PROGRESS
+    next_min = getattr(args, "next", None)
+    if next_min is not None and not progress:
+        return bad(f"--next is for a {message_kinds.PROGRESS} letter only")
+    if next_min is not None and next_min < report_clock.MIN_NEXT:
+        return bad(f"--next must be at least {report_clock.MIN_NEXT} minutes")
+    left = message_kinds.progress_left(text) if progress else None
+    if progress and left is None:
+        return bad(f"a {message_kinds.PROGRESS} letter gives the time left: «{message_kinds.PROGRESS} - лишилось ~N хв: "
+                   "<що роблю>» (or «~N год»)")
     try:
         agents = agents_list()
     except RuntimeError as exc:
@@ -2408,14 +2556,37 @@ def mail_send(args, state_dir, at):
                   targets[0])
     sender = next((str(agent.get("name") or "") for agent in agents if me and str(agent.get("sessionId")) == me), "")
     sender = sender or next((str(r.get("name") or "") for r in records if me and r.get("id") == me), "") or "?"
-    letter = mailbox.new_letter(at, sender, me or None, args.to, str(target["sessionId"]), kind, text.strip(),
-                                0 if args.at_once else args.wait if waits else None,
+    clock_file = Path(state_dir) / report_clock.FILE
+    clock = report_clock.read(clock_file) if progress else {}
+    own = None
+    if progress:
+        own = next((r for r in records if me and str(r.get("id")) == me and r.get("status") == "active"), None)
+        own = own or mailbox.registry_session(sender, records)
+    own_id = str(own["id"]) if own else None
+    reason = message_kinds.growth_reason(text) if progress else None
+    grown = progress and not args.at_once and (reason is not None or (own_id and report_clock.grew(clock, own_id, left)))
+    wait = 0 if args.at_once or grown else args.wait if waits else None
+    letter = mailbox.new_letter(at, sender, me or None, args.to, str(target["sessionId"]), kind, text.strip(), wait,
                                 "sent at once by a session whose SendMessage cannot reach the receiver" if args.at_once
+                                else "the estimate grew: the owner sees the new time left at once" if grown
                                 else args.why.strip() if waits else None)
     mailbox.store(state_dir, letter)
-    print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={0 if args.at_once else args.wait if waits else '-'}")
+    print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={'-' if wait is None else wait}")
     for line in letter["text"].splitlines():
         print(line)
+    if progress:
+        live("estimate", getattr(args, "project", None), session=own_id or me or None, name=sender, source="manager", minutes=left,
+             reason=reason or None)
+        if own_id:
+            clock = report_clock.read(clock_file)  # the newest copy: a check may have written it meanwhile
+            seconds = report_clock.report(clock, own_id, left, at, letter["id"], next_min)
+            try:
+                report_clock.write(clock_file, clock)
+                print(f"next report due after ~{round(seconds / 60)} min of work")
+            except OSError as exc:  # the letter is stored: a lost clock update must not fail the send
+                print(f"warning: the report clock could not be written ({exc}); the letter is sent")
+        else:
+            print("no report clock: the sender is not an active session of this project's registry")
     return 0
 
 
@@ -2568,6 +2739,58 @@ def cmd_mail(args, path, records):
     return 0
 
 
+BASIS_SQL = ("SELECT s.session_id, SUM(r.duration_ms) AS ms FROM sessions s JOIN system_records r"
+             " ON r.session_id = s.session_id AND r.kind = 'turn_duration' AND r.dup = 0 AND r.agent_id = ''"
+             " WHERE s.project = ? AND ({names}) GROUP BY s.session_id HAVING SUM(r.duration_ms) > 0")
+
+
+def records_db():
+    """records/db.py of this plugin loaded by its file path (as records_events), or None."""
+    try:
+        spec = importlib.util.spec_from_file_location("dev_kit_records_db", Path(__file__).resolve().parent / "records" / "db.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    except Exception:
+        return None
+
+
+def median(values):
+    ordered = sorted(values)
+    middle = len(ordered) // 2
+    return ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
+
+
+def cmd_estimate_basis(args):
+    """The seed of the Lead's first estimate: the median active minutes (the sum of a session's own `turn_duration`
+    rows; helpers' rows left out) of the project's past Manager sessions (title `M:` or the old `C:`) in the records
+    store. One line; exit 0, also with no store or no data."""
+    given = str(args.project)
+    main = dev_kit_state.main_checkout(given) if Path(given).is_dir() else None
+    project = main.name if main else Path(given).name if Path(given).is_dir() else given
+    names = " OR ".join("s.name LIKE ?" for _ in session_titles.MANAGER_PREFIXES)
+    db = records_db()
+    rows = []
+    if db is not None:
+        import sqlite3
+        try:
+            conn = db.connect_read()
+            try:
+                rows = conn.execute(BASIS_SQL.format(names=names),
+                                    [project, *(f"{prefix}%" for prefix in session_titles.MANAGER_PREFIXES)]).fetchall()
+            finally:
+                conn.close()
+        except sqlite3.Error:
+            rows = []
+    minutes = [row[1] / 60000 for row in rows]
+    if not minutes:
+        print(f"estimate basis {project}: no data (no past Manager task of this project in the records store)")
+        return 0
+    print(f"estimate basis {project}: median ~{max(1, round(median(minutes)))} min of active work over {len(minutes)} past "
+          f"Manager tasks")
+    return 0
+
+
 def cmd_schedule(args, path, records):
     if args.schedule_action == "word":
         try:
@@ -2693,6 +2916,8 @@ def main(argv=None):
     add.add_argument("--owner", action="store_true", help="a session the owner started and the lead took over")
     add.add_argument("--task-id", help="the plan file or BACKLOG id of the task (--task stays free text)")
     add.add_argument("--reason", choices=START_REASONS, help="why the session was started")
+    add.add_argument("--estimate", type=positive_minutes,
+                     help="the Lead's estimate of the task's work minutes: starts the report clock (first report after 10 min of work)")
     end = sub.add_parser("end")
     end.add_argument("--id", required=True)
     end.add_argument("--status", choices=["done", "replaced", "stopped"], default="done")
@@ -2783,6 +3008,9 @@ def main(argv=None):
     mail_send_parser.add_argument("--at-once", action="store_true",
                                   help="a sender whose SendMessage cannot reach the receiver (a scheduled task session): "
                                        "any kind, owner's asks and «терміново» included, stored to come at once")
+    mail_send_parser.add_argument("--next", type=int,
+                                  help="ПРОГРЕС only: minutes of work to the next report (at least 10), for a background "
+                                       "wait longer than the next due report")
     mail_send_parser.add_argument("--self", default="", help="the sender's session id (default: env CLAUDE_CODE_SESSION_ID)")
     mail_sub.add_parser("read").add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
     mail_sub.add_parser("due")
@@ -2796,6 +3024,8 @@ def main(argv=None):
     mail_late_mark_parser = mail_sub.add_parser("late-mark", help="record the reason shown to a sender")
     mail_late_mark_parser.add_argument("--id", required=True, help="the sender's session id")
     mail_late_mark_parser.add_argument("--key", required=True, help="the key of the `mail late` line delivered")
+    basis = sub.add_parser("estimate-basis", help="median active minutes of the project's past Manager tasks (records store)")
+    basis.add_argument("--project", default=argparse.SUPPRESS, help="the project folder (or its name in the records store)")
     schedule = sub.add_parser("schedule", help="the scheduled wakes of the project profile: what is due, the code-word check")
     schedule_sub = schedule.add_subparsers(dest="schedule_action", required=True)
     schedule_due = schedule_sub.add_parser("due")
@@ -2813,6 +3043,8 @@ def main(argv=None):
         elif isinstance(value, list):
             setattr(args, key, [item.strip() for item in value])
     try:
+        if args.action == "estimate-basis":
+            return cmd_estimate_basis(args)
         stateless = args.action in ("limited", "size", "release", "quiet", "unchanged", "now", "schedule")  # no project state: transcripts or a file
         path = registry_path(args.project, create=not stateless)
         no_rows = args.action in ("restart", "handoff", "mail") or (args.action == "fill" and args.self is not None)

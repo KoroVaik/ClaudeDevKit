@@ -89,3 +89,30 @@ Builders' notes (from the talk's check of the code, not owner decisions): today 
 (project-lead «Wake-up»), its status lines have no time field, there is no progress message kind, and agent-kit
 «Reply style» bans stating a duration of agent work: these need the named exceptions and the new kind. Past session
 run times are in the dev-kit records store (`session_overview`), a basis for the Lead's first estimate.
+
+## Build design (Manager, 2026-12-13)
+
+Spend: ~3% of the weekly limit, estimate; API: 0 USD.
+
+- New kind `ПРОГРЕС` (Manager -> Lead), a mailbox kind: `ПРОГРЕС - лишилось ~N хв: <що роблю>`; on a big growth
+  `...; виросло: <чому>`. Time as `~N хв` or `~N год`. Sent only by `dev-kit-sessions mail send`; optional
+  `--next <min>` (at least 10) when a background wait runs longer than the next due report.
+- `mail send` of a `ПРОГРЕС` parses the time left, stores it in the report clock and sets the next due to
+  max(10 min, 30% of the left, `--next`) of work time. When the left grew to 1.5x the previous estimate or more
+  (or the text has «виросло:»), the letter is delivered at once (wait 0), not held by a talk.
+- `dev-kit-sessions add ... --estimate <min>`: the Lead's first estimate; the report clock starts at 10 min of work.
+- Report clock file `report-clock.json` next to the registry: `{id: {left_s, at, estimate_min, due_key}}`. `check`
+  runs it down only while the session works (a busy turn or a background run/helper of its own); waiting, waiting on
+  the owner, a question, stuck, out of limit, a handoff stop it. At 0: event `missed | name | id | no report for
+  N min of work (last estimate ~M min) | key`, once per due (the generic `mark` path). The Watcher passes `missed`
+  at once, night included.
+- Every estimate is a live event `estimate` (project, session, name, source lead|manager, minutes, reason) imported
+  into records table `task_estimates`; view `estimate_misses` puts each task's estimates beside its real active time
+  (sum of `turn_duration`) and flags a 2x miss. `dev-kit-sessions estimate-basis --project <p>`: median active
+  minutes of the project's past Manager tasks, the Lead's seed for its first estimate.
+- Rules: messages.md kind row; manager SKILL (when to send ПРОГРЕС); project-lead SKILL (estimate before start, status
+  line `(лишилось ~N хв)` / `чекає на тебе`, growth sends the owner a status line at once with the reason, `missed`
+  in Wake-up); agent-kit «Reply style» named exception; rules-kit retro scope (every token-spending interaction) and
+  an estimate-miss query; message-reader «by design» note.
+- Doers: code by `dev-kit:coder` (opus); rule text by the Manager through `rules-kit:edit-rules`; review by
+  `dev-kit:reviewer` and the edit-rules rule reviewer.

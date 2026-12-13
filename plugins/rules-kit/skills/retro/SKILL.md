@@ -35,7 +35,10 @@ process-mistakes rule). The retro reads it together with the scan's findings (`s
 
 ## Scope
 
-The retro catches every problem of agent work in this project, and only that. The findings of «Retro:» and «Docs:»
+The retro catches every problem of agent work in this project, and only that. It checks every interaction that spends
+tokens, with no exceptions: messages between sessions, progress reports and the wakes they cause included. Estimates
+of task time count too: `estimate_misses` of the records store (dev-kit `records.md`) lists each task whose estimate
+missed its real active time by 2 times or more; such a miss is a finding on the estimate rules. The findings of «Retro:» and «Docs:»
 sessions go to the rules-kit and dev-kit sets (reviewed by ClaudeDevKit), read by the next run, never by their own:
 - A cause in the files of a rule set this project reviews (`rules-kit items` lists them) is fixed here.
 - A bug in the project's code (a flaky test, a crash) is recorded as a defect where the project's

@@ -127,7 +127,8 @@
 #   - Lead events: for each lead of the list with a Path that is live and whose process started on dev-kit
 #     $WakeMinDevKit or later (lead-versions.json; "older" counts as below), `sessions.py --project <Path> check`
 #     (the round's session list passed in env DEV_KIT_AGENTS_JSON) prints the events not delivered yet (gone,
-#     finished, limited, stale, fill, restart, handoff); each becomes a line for that lead (as the old watcher printed
+#     finished, limited, stale, fill, restart, handoff, missed: a Manager's progress report overdue by its work time,
+#     plans/discuss-task-time.md); each becomes a line for that lead (as the old watcher printed
 #     it, `<kind>: <name> | <id> | <detail>`, or `restart requested: <V>` (`<V> clean` for a clean request), or
 #     `handoff requested: <file>`) with a
 #     `sessions.py mark` call run after delivery. A lead below that version keeps its own watcher and is skipped.
@@ -233,7 +234,8 @@
 #   - Talk gate (point 5): before the first send of an event message to a lead whose kinds are only finished, limited,
 #     fill, limitnote or retrodue, `sessions.py --project <Path> mail talk --id <lead session id>` (at most once per lead
 #     per round); `talk` holds it (kept, sent once the answer is free; other messages of that lead may go meanwhile).
-#     Any other kind (gone, stale, restart, handoff, movefailed) goes at once; a failing call counts as free.
+#     Any other kind (gone, stale, restart, handoff, movefailed, missed) goes at once; a failing call counts as free.
+#     No lead event waits for the night: a `missed` report at 03:00 wakes the lead too (owner, 2026-12-13, point 13).
 #   The lines of one target are merged into one message (`[EVT-<id>] Watcher:`, the lines, one fixed
 #   instruction line; control characters removed, each line cut at 300 characters, at most about 1500 per
 #   message, more lines wait for the next one), kept in <StateDir>\wake-pending.json until delivered. At most
@@ -2498,7 +2500,7 @@ function Invoke-WakePass {
             $warnedOnce.Remove("check $name")
             foreach ($line in ($r.Out -split "`r?`n")) {
                 $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
-                if ($p.Count -lt 5 -or $p[0] -cnotin @('gone', 'finished', 'limited', 'stale', 'fill', 'restart', 'handoff')) { continue }
+                if ($p.Count -lt 5 -or $p[0] -cnotin @('gone', 'finished', 'limited', 'stale', 'fill', 'restart', 'handoff', 'missed')) { continue }
                 $kind = $p[0]; $key = $p[$p.Count - 1]; $detail = $p[3..($p.Count - 2)] -join ' | '
                 if ($kind -eq 'limited' -and (Test-LimitResuming $p[2])) {  # the watcher wakes it (see the header)
                     Write-Decision $name 'limited_event' 'watcher_resumes' $p[2] -MemoKey "$name|limited_event|$key"

@@ -58,7 +58,7 @@ its Lead lands in the folder the watcher reads for that Lead's project.
   moves to `mail/<id>/done/`; done letters older than 14 days are deleted by any `mail` call.
 - `mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--self <id>]`.
   Sender: `--self` or env CLAUDE_CODE_SESSION_ID, name from `agents_list`. The kind check is shared with the hook
-  `message-form.py` (`message_kinds.py`). Mailbox kinds: ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ (no wait), ПИТАННЯ and ЗАСТРЯГ
+  `message-form.py` (`message_kinds.py`). Mailbox kinds: ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ, ПРОГРЕС (no wait; a grown ПРОГРЕС comes at once, [Time left on each running task](../features/task-time-left.md)), ПИТАННЯ and ЗАСТРЯГ
   (`--wait` and `--why` required). Exit 0 with the echo `mail sent | to=<name> | id=<letter id> | kind=<KIND> |
   wait=<min or ->` then a line per text line (the readers parse it); exit 2 bad form or receiver not live; exit 3
   «send this with SendMessage: <why>» for a direct kind (ВЛАСНИК ВІДПОВІВ, ДОРУЧЕННЯ, ЗАКРИТО, ВІДПОВІДЬ, ВКАЗІВКА), a

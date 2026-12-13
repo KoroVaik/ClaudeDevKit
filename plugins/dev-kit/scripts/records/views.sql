@@ -297,6 +297,22 @@ SELECT o.ts, o.project, o.session_id, o.name, o.task_id, o.outcome, o.reason,
        (SELECT SUM(c.usd) FROM message_units c WHERE c.session_id = o.session_id) AS usd
 FROM task_outcomes o;
 
+-- VIEW estimate_misses: each estimate of a task's time beside the real active time after it, with a flag when it missed by 2 times or more
+-- example: SELECT project, name, source, minutes, real_min, miss_2x FROM estimate_misses WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-14 day') ORDER BY ts DESC LIMIT 20
+-- real_min: the session's own `turn_duration` rows (helpers left out) that end after the estimate, in minutes: the whole
+-- task for the Lead's first estimate, the time left for a Manager's report. miss_2x: 1 when real_min is 2 times the
+-- estimate or more, or half of it or less; NULL while the session has no turn after the estimate. closed: 1 when the
+-- Lead recorded the task's outcome (only then is real_min final).
+CREATE VIEW estimate_misses AS
+SELECT e.ts, e.project, e.session_id, e.name, e.source, e.minutes, e.reason, r.real_min,
+       CASE WHEN r.real_min IS NULL THEN NULL WHEN r.real_min >= 2 * e.minutes OR r.real_min * 2 <= e.minutes THEN 1 ELSE 0 END AS miss_2x,
+       EXISTS (SELECT 1 FROM task_outcomes o WHERE o.session_id = e.session_id) AS closed
+FROM task_estimates e
+LEFT JOIN (SELECT q.id, ROUND(SUM(s.duration_ms) / 60000.0, 1) AS real_min FROM task_estimates q
+           JOIN system_records s ON s.session_id = q.session_id AND s.kind = 'turn_duration' AND s.dup = 0
+                AND s.agent_id = '' AND julianday(s.ts) > julianday(q.ts)  -- as times: '10:00:00Z' sorts after '10:00:00.5Z' as text
+           GROUP BY q.id) r ON r.id = e.id;
+
 -- VIEW helper_runs: every helper run with the call that launched it, its cost, the model asked and the model used
 -- example: SELECT type, COUNT(*) AS runs, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd, SUM(model_asked <> model_used) AS other_model FROM helper_runs WHERE first_ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') GROUP BY type ORDER BY units DESC LIMIT 20
 -- launch_*: the Agent call in the parent session that started it. model_asked / effort_asked: the call's own choice (the

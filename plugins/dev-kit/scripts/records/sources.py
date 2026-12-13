@@ -352,6 +352,9 @@ def live_row(conn, record, ts, live_id, at):
         if kind == "outcome":
             return add(conn, "task_outcomes", ts=ts, project=project, session_id=session, name=record.get("name"),
                        task_id=record.get("task_id"), outcome=record.get("outcome"), reason=record.get("reason"), live_id=live_id)
+        if kind == "estimate":
+            return add(conn, "task_estimates", ts=ts, project=project, session_id=session, name=record.get("name"),
+                       source=record.get("source"), minutes=record.get("minutes"), reason=record.get("reason"), live_id=live_id)
         if kind == "problem":
             if record.get("problem_kind") not in PROBLEM_KINDS:  # a word nobody lists: one import problem line, no row
                 notes.append(f"live.jsonl: problem {str(record.get('key'))[:60]!r} has a kind that is not in the list: "

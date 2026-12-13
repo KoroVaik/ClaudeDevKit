@@ -12,5 +12,6 @@
   "0.2.5": {"kind": "routine", "date": "2026-12-13", "reason": "a plugin bin command inside bash -c from PowerShell is refused: PowerShell may run WSL bash, which fails silently"},
   "0.2.6": {"kind": "routine", "date": "2026-12-13", "reason": "a dictated message that reads like a question without \"?\" gets a reminder to decide question or statement"},
   "0.2.9": {"kind": "routine", "date": "2026-12-13", "reason": "word-caps hint: still answer by meaning, never a bare one-word reply"},
-  "0.2.10": {"kind": "routine", "date": "2026-12-13", "reason": "a rule edit is proposed with a short example of the result"}
+  "0.2.10": {"kind": "routine", "date": "2026-12-13", "reason": "a rule edit is proposed with a short example of the result"},
+  "0.2.11": {"kind": "routine", "date": "2026-12-13", "reason": "reply style: a time-left status line set by project rules may state a duration"}
 }
