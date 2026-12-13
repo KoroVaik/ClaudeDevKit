@@ -86,7 +86,7 @@ process rules and their hooks, so the global rules keep only how to talk with th
   direct edit or a backlog entry, in a neutral form. Why: owner, 2026-12-11: «якраз про це і говорив, що усі такі
   зручні штуки... синтаксичний сахар, є сенс винести в плагін».
 - The scripts folder: a step the user does in a console is a ready script file put in a folder on the desktop,
-  deleted after the user confirms it is done (the Done label follows the user's language); the folder path is a setting, default `Desktop/Claude`; the script type follows the
+  deleted, and its console window closed, after the user confirms it is done (the Done label follows the user's language); the folder path is a setting, default `Desktop/Claude`; the script type follows the
   system (`.cmd` on Windows). The hook now in pc-kit moves here.
   Why: owner, 2026-12-11: «Хай буде папка [Claude] ... також в плагіні... але, звісно, варто зробити це, щоб можна
   було налаштовувати на майбутнє», then «Так».

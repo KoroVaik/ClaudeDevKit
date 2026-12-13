@@ -59,7 +59,7 @@ def line(settings, event, windows):
         parts = [setup_part()]
     if windows and settings.get("scripts_folder"):
         folder = agent_kit_settings.expand(settings["scripts_folder"]).as_posix()
-        parts.append(f"console steps for the user go as script files in {folder}, deleted after the user confirms")
+        parts.append(f"console steps for the user go as script files in {folder}, deleted and their window closed after the user confirms")
     return "agent-kit: " + "; ".join(parts) + "." if parts else ""
 
 

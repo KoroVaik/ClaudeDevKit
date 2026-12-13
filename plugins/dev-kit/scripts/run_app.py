@@ -16,7 +16,7 @@ profile has run-app rows keeps a lock file `app.lock` (worktree, start time, pid
 takes the lock, or waits while another worktree holds it (poll every few seconds, up to env DEV_KIT_QUEUE_WAIT seconds,
 default 900, then exit 3 naming the holder); a lock older than env DEV_KIT_LOCK_TTL seconds (default 7200) is taken
 over; the same worktree starts again at once. A failed `start` releases the lock. `stop` releases it; a worktree that
-does not hold the lock stops nothing. Run `start` in the background: it may wait.
+does not hold the lock stops nothing, and a linked worktree stops nothing while no one holds it. Run `start` in the background: it may wait.
 """
 import argparse
 import json
@@ -284,6 +284,11 @@ def stop(text, root):
         held = lock_info(lock_path(root))
         if held is not None and held.get("worktree") != norm(root):
             print(f"the app is held by {held.get('worktree', 'an unknown worktree')}, not stopped", flush=True)
+            return 0
+        if held is None and os.path.isfile(os.path.join(root, ".git")):
+            # A linked worktree that holds no lock started nothing: its process records may be copies of the
+            # main checkout's, and its stop-app commands would kill the owner's app there.
+            print("this worktree did not start the app (it holds no app lock), not stopped", flush=True)
             return 0
     if not steps:
         print(f"{STOP}: the profile fills no {STOP}; nothing was stopped.", flush=True)

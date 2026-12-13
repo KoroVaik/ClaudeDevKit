@@ -64,7 +64,10 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   section ("Project push kinds and status sections") goes as list items inside «Статуси сесій». The second: the turn
   that finishes or fails a request the owner gave in the Lead's chat opens with one first line: «**Готово:**
   <result, link>» (agent-kit's done line) or «**Не вийшло:** <why>», an empty line, then the blocks; that result is not repeated as a
-  `- зроблено:` line. Why: a result told only as a status line beside an urgent question was missed. A block with nothing to show is left
+  `- зроблено:` line. Why: a result told only as a status line beside an urgent question was missed. The third: a
+  reply to an owner's complaint or question (not a bare answer to the window) opens with «**Відповідь:** <the answer in
+  plain words: the cause, what changes>», an empty line, then the blocks; this wins over agent-kit's «after a correction:
+  no explanation». Why: a complaint fixed only silently read as ignored. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time in brackets,
   «**Статуси сесій** (14:05)»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
@@ -97,7 +100,9 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   a subagent finished, a merge clean-up, a restart handshake, an internal step).
   A background-task or subagent notification, an event message or a finished tool call is NOT the
   host demanding visible output. The Lead sends the forced-output state only when the host's own reminder
-  explicitly asks the Lead to tell the user something (for example «The user hasn't heard from you...»).
+  explicitly asks the Lead to tell the user something at the end of a turn. The mid-turn reminder «The user hasn't
+  heard from you in a while - say in a few words what you're doing, then continue» is not such a demand: the Lead
+  keeps working and writes nothing; it never writes step notes between tool calls (a launch line is not one).
   When nothing changed since the Lead's previous message (an owner's answer that emptied or changed the window, or any
   other queue change, is a change: send the current state below, not the no-change line), the forced-output state is,
   with nothing else, exactly what `dev-kit-sessions unchanged` prints, never guessed: no question open - «Без змін з
@@ -486,9 +491,10 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   `--add-dir=<main>/<path>` to the Manager's `claude` command, always with `=`: the flag takes several values,
   so `--add-dir <path> -- "<prompt>"` swallows the prompt as a path (`plugins/dev-kit/claude-facts.md`,
   "`--add-dir <path> -- "<prompt>"` swallows the prompt as a path"). The Manager must never need the owner's permission for a path the Lead set up. Prefer `copy` where the Manager writes and the result need
-  not reach the main checkout. Without that table, copy what the project needs (for example `.env*`, `.agent-env/`,
+  not reach the main checkout. Without that table, copy what the project needs (for example `.env*`,
   `.claude/settings.local.json`, `local.properties`), never build output or dependencies (the Manager installs
-  those); `git status --ignored --short` in the main checkout lists the candidates. The first prompt
+  those), and never records of running processes (such as `.agent-env/`: copies would point the worktree's stop at
+  the main checkout's app); `git status --ignored --short` in the main checkout lists the candidates. The first prompt
   names the main checkout path, so the Manager can copy what the Lead missed.
 - Start it with the PowerShell tool (`plugins/dev-kit/claude-facts.md`, "Git Bash rewrites a prompt that starts
   with `/` and `C:/` paths"). The command prints only the 8-hex short id (`plugins/dev-kit/claude-facts.md`,

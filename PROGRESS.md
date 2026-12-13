@@ -40,4 +40,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-13 · Lead · ❗: Викинути незбережені зміни у файлі зі списком ідей у головній копії? (без цього готову роботу не вдасться перенести в головну копію) Рекомендую: так - ця правка додає ідею, яку вже зроблено. (blocks the merge of «M: Правила з ідей Zhratva»: main checkout's uncommitted IDEAS.md adds the dictated-question entry, built in agent-kit 0.2.6)
+none

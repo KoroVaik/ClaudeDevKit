@@ -52,8 +52,9 @@ The next-task proposal is an ordinary queue item, not a closing line of its own:
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
 one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the merge note «Злито: <name>» during your talk) or only the blocks.
-The one text allowed above the blocks: when the Lead finishes or fails something you asked for in its chat, the reply
-opens with «**Готово:** <result>» or «**Не вийшло:** <why>», so the result is not lost among the status lines.
+The text allowed above the blocks: when the Lead finishes or fails something you asked for in its chat, the reply
+opens with «**Готово:** <result>» or «**Не вийшло:** <why>», so the result is not lost among the status lines; when you
+complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent.
 A launch line («помічник: ...» / «сесія: ...»), which your global rules demand, is not counted as free text. On free
 text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.

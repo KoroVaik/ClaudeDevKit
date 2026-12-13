@@ -274,6 +274,21 @@ class QueueTestCase(unittest.TestCase):
         self.assertEqual(["run"], self.log())
         self.assertEqual(run_app.norm(self.main), self.holder())
 
+    def test_worktree_with_copied_records_leaves_main_app_running(self):
+        # The main checkout's app runs with no lock (started by hand); the worktree holds copies of its
+        # process records. Stop in the worktree must not run stop-app, so the main app stays up.
+        self.both(self.rows())
+        records = self.main / ".agent-env"
+        records.mkdir()
+        (records / "App.json").write_text('{"pid": 4242}', encoding="utf-8")
+        shutil.copytree(records, self.other / ".agent-env")
+        code, output = self.run_main(self.other, "stop")
+        self.assertEqual(0, code)
+        self.assertIn("did not start the app", output)
+        self.assertEqual([], self.log())
+        self.assertEqual(0, self.run_main(self.main, "stop")[0])
+        self.assertEqual(["stop"], self.log())
+
     def test_failed_stop_still_releases(self):
         self.both([("run-app", shared_step(self.logfile, "run")), ("stop-app", shared_step(self.logfile, "stop", 1))])
         self.run_main(self.main, "start")
