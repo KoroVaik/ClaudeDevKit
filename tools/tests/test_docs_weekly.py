@@ -52,7 +52,7 @@ class DocsWeeklyTestCase(unittest.TestCase):
         self.name = dev_kit_state.folder_name(self.repo)
         self.docs = self.state / self.name  # the docs folder of the project
         patcher = mock.patch.dict(os.environ, {dev_kit_state.STATE_ENV: str(self.state),
-                                               docs_weekly.RULES_KIT_ENV: str(self.rules),
+                                               docs_weekly.RETRO_DATA_ENV: str(self.rules),
                                                docs_weekly.NO_START_ENV: "1",
                                                "RECORDS_DIR": str(tmp / "records")})  # never the real store
         patcher.start()

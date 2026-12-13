@@ -1,33 +1,34 @@
 """Prices, unit weights (`model_weights`) and the local use behind each limit reading (`usage_readings`).
 
-The price file is spend-kit's `api-prices.json`, read by path (the plugin folder next to this one, or the newest cached
-version); the cost rule is in the docstring of `plugins/spend-kit/scripts/api_client.py`. With no price file there are no USD
-figures and nothing fails."""
+The price file is `api-prices.json` of the paid-api slot's plugin, read by path (slot_plugin.folder("paid-api")); the
+cost rule is in that plugin's API client docstring. With no price file there are no USD figures and nothing fails."""
 import datetime as dt
 import json
+import sys
 from pathlib import Path
 
 import db
 
+SCRIPTS = str(Path(__file__).resolve().parents[1])  # dev-kit's scripts folder: slot_plugin.py
+if SCRIPTS not in sys.path:
+    sys.path.append(SCRIPTS)
+import slot_plugin  # noqa: E402  the plugins that fill the paid-api, retro and watcher slots
+
 TOKEN_FIELDS = ("input", "output", "cache_write_5m", "cache_write_1h", "cache_read")
-# spend-kit's unit weights (spend.py WEIGHTS, MODEL_WEIGHTS); a test compares them
+# the paid-api slot's unit weights (its WEIGHTS, MODEL_WEIGHTS); a test compares them
 UNIT_WEIGHTS = {"input": 1, "output": 5, "cache_read": 0.1, "cache_write_5m": 1.25, "cache_write_1h": 2}
 MODEL_WEIGHTS = {"opus": 1.5, "sonnet": 1, "haiku": 1 / 3}
 USD_PER_POINT = 11  # list-price USD of local use per weekly 1%, measured (see fill_usage)
 RUN_HOURS = 2
 MIN_EXCESS = 1.5
-SAME_WEEK_S = 3600  # reset times under this far apart are one week (as in spend-kit's statusline.py)
+SAME_WEEK_S = 3600  # reset times under this far apart are one week (as in the paid-api slot's status line)
 PROBLEM = "unexplained_limit_rise"
 
 
 def price_file():
-    plugin = Path(__file__).resolve().parents[2]
-    direct = plugin.parent / "spend-kit" / "api-prices.json"
-    if direct.is_file():
-        return direct
-    cached = plugin.parent.parent / "spend-kit"  # cache layout: <marketplace>/<plugin>/<version>
-    files = [p / "api-prices.json" for p in cached.iterdir()] if cached.is_dir() else []
-    return max((p for p in files if p.is_file()), key=lambda p: p.stat().st_mtime, default=None)
+    plugin = slot_plugin.folder("paid-api")
+    path = plugin / "api-prices.json" if plugin else None
+    return path if path and path.is_file() else None
 
 
 def load_prices():

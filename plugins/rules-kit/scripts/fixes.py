@@ -66,8 +66,8 @@ A new line goes after the last `- ` line of the head (the lines before the first
   one of ACTIONS; `text` one Ukrainian line. The action `out-of-turn retro` was written by older versions of
   `retro.py` (a critical finding started a retro out of turn; its text `Позачергове ретро <project>: ...`); it is no
   longer written, its old lines still show in `rules-kit list` (the Lead shows it on the owner's ask).
-- Spend cap (`budget`): `spend-kit session --id ID` (a process) prints `~X% of the weekly limit`; over BUDGET_PCT is
-  `over`; no share (spend-kit missing or failing) is `unknown`. The command exits 0 for `under` and 1 for `over` and
+- Spend cap (`budget`): the paid-api slot's command `session --id ID` (a process, `slot_plugin.run`) prints
+  `~X% of the weekly limit`; over BUDGET_PCT is `over`; no share (that plugin missing or failing) is `unknown`. The command exits 0 for `under` and 1 for `over` and
   `unknown`: it fails closed, an unknown spend stops the run like an over one.
 - `mark --status parked --note <reason>`: the note is the reason the done list shows; `revert` parks an item itself
   only after the second failed try.
@@ -97,7 +97,7 @@ from pathlib import Path
 import packets
 import parts
 import session_titles
-import spend_client
+import slot_plugin
 
 EXPIRE_DAYS = 14
 FIXES_PER_WEEK = 5
@@ -1110,10 +1110,10 @@ def remove_request(data_dir, set_name, key):
 
 
 def budget(session_id, limit=BUDGET_PCT):
-    """`(word, share or None, text)`: `under`, `over` or `unknown` (spend-kit missing or silent)."""
-    done = spend_client.run(["session", "--id", session_id], SPEND_TIMEOUT_S)
+    """`(word, share or None, text)`: `under`, `over` or `unknown` (the paid-api slot's plugin missing or silent)."""
+    done = slot_plugin.run("paid-api", ["session", "--id", session_id], SPEND_TIMEOUT_S)
     match = SHARE.search(done.stdout) if done is not None and done.returncode == 0 else None
     if not match:
-        return "unknown", None, "spend-kit gave no share for this session"
+        return "unknown", None, "the paid-api slot's plugin gave no share for this session"
     share = float(match.group(1))
     return ("over" if share >= limit else "under"), share, f"{share:g}% of the weekly limit, cap {limit:g}%"

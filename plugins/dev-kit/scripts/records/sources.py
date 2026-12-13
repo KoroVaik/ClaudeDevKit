@@ -18,6 +18,7 @@ import events
 import serverlog
 import usage
 from kinds import PROBLEM_KINDS
+from usage import slot_plugin  # dev-kit's scripts/slot_plugin.py (usage.py puts its folder on the path)
 
 TRACKER_ENV = "RECORDS_TOKENTRACKER_DIR"
 FLAG_CHARS = 200  # a longer job flag is a text (a prompt), not a setting
@@ -124,7 +125,7 @@ def refusals(conn, path):
     return each_line(conn, path, "refusals", handle, project)
 
 
-# ---------------------------------------------------------------- spend-kit and rules-kit
+# ---------------------------------------------------------------- the paid-api and retro slots' plugins
 
 def usage_log(conn, path):
     return each_line(conn, path, "usage-log", lambda record, at: reading(conn, record, "log", at))
@@ -381,46 +382,57 @@ def live_row(conn, record, ts, live_id, at):
 
 # ---------------------------------------------------------------- the import
 
-def pc_kit_path(root, rel):
-    """`rel` in the pc-kit state folder under `root`: `pc-kit/<rel>`, or the old `pult/<rel>` while only that one exists
-    (the pc-kit scripts move the folder; a reader never does; checked per path, since a hook may make `pc-kit` before the
-    move). A log moved with it imports no row twice: a line's hash is its file's first line and its offset."""
-    new, old = root / "pc-kit" / rel, root / "pult" / rel
+def watcher_path(root, rel):
+    """`rel` in the watcher slot's data folder under `root`, or the old `pult/<rel>` while only that one exists (the
+    watcher's scripts move the folder; a reader never does; checked per path, since a hook may make the new folder before
+    the move). A log moved with it imports no row twice: a line's hash is its file's first line and its offset. None
+    when no plugin fills the watcher slot."""
+    name = slot_plugin.data_name("watcher")
+    if not name:
+        return None
+    new, old = root / name / rel, root / "pult" / rel
     return old if not new.exists() and old.exists() else new
 
 
 def steps(conn, prices):
-    """(path, import function) of every source, in order: the registry first, the logs and live lines read it."""
+    """(path, import function) of every source, in order: the registry first, the logs and live lines read it. The
+    sources of a slot no plugin fills are left out."""
     root = db.claude_dir()
-    spend, logs = root / "spend-kit", pc_kit_path(root, "logs")
-    server_log, rotated = logs / "servers.log", logs / "servers.log.old"
-
-    def rotated_log(conn, path):
-        db.note_rotation(conn, server_log, path, "servers.log")
-        return serverlog.import_log(conn, path)
-
+    spend_name, retro_name = slot_plugin.data_name("paid-api"), slot_plugin.data_name("retro")
+    spend, logs = root / spend_name if spend_name else None, watcher_path(root, "logs")
     for path in sorted(root.glob("dev-kit/*/sessions.json")):
         yield path, registry
     for path in sorted(root.glob("dev-kit/*/refusals.jsonl")):
         yield path, refusals
-    yield logs / "servers.old-repo.log", serverlog.import_log
-    yield rotated, rotated_log
-    yield server_log, serverlog.import_log
-    yield spend / "usage-log.jsonl", usage_log
-    yield spend / "weekly.jsonl", weekly
-    yield spend / "experiments.jsonl", experiments
-    for folder in ("spend-kit", "dev-kit"):
-        yield root / folder / "api-calls.jsonl", lambda conn, path: api_calls(conn, path, prices)
-    yield spend / "credits.md", credits
-    for path in sorted(spend.glob("sessions/*.json")):
-        yield path, spend_session
-    yield spend / "state.json", daily
+    if logs:
+        server_log, rotated = logs / "servers.log", logs / "servers.log.old"
+
+        def rotated_log(conn, path):
+            db.note_rotation(conn, server_log, path, "servers.log")
+            return serverlog.import_log(conn, path)
+
+        yield logs / "servers.old-repo.log", serverlog.import_log
+        yield rotated, rotated_log
+        yield server_log, serverlog.import_log
+    if spend:
+        yield spend / "usage-log.jsonl", usage_log
+        yield spend / "weekly.jsonl", weekly
+        yield spend / "experiments.jsonl", experiments
+    for folder in (spend, root / "dev-kit"):
+        if folder:
+            yield folder / "api-calls.jsonl", lambda conn, path: api_calls(conn, path, prices)
+    if spend:
+        yield spend / "credits.md", credits
+        for path in sorted(spend.glob("sessions/*.json")):
+            yield path, spend_session
+        yield spend / "state.json", daily
     for path in sorted(root.glob("jobs/*/state.json")):
         yield path, job_state
     for path in sorted(root.glob("jobs/*/timeline.jsonl")):
         yield path, job_timeline
     yield root / "daemon.log", daemon_log
-    yield root / "rules-kit" / "done.jsonl", retro_done
+    if retro_name:
+        yield root / retro_name / "done.jsonl", retro_done
     for name in ("queue.jsonl", "project.queue.jsonl"):
         yield tracker_dir() / name, usage_history
     yield db.data_dir() / db.LIVE_NAME, live

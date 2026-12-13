@@ -5,7 +5,7 @@
                             ~/.claude/plugins/installed_plugins.json; None when neither has `scripts/agent_kit_values.py`
     load(relative, name)    the module at `<root>/<relative>`, or None when agent-kit is missing
 
-rules-kit keeps its own copy of this lookup (plugins/rules-kit/scripts/user_values.py). Nothing runs on import."""
+An add-on that needs the same values keeps its own copy of this lookup. Nothing runs on import."""
 import importlib.util
 import json
 from pathlib import Path

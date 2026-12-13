@@ -169,7 +169,7 @@ tokens as `fill`; 0 and the default window when it has no usage), no registry an
 <state file>` (json id -> byte offset in the transcript) it reads each transcript from the stored offset and appends
 ` | owner=N peer=N notify=N | units=U`: the turn starts since (owner: a user entry with text and no `origin`, or a
 human one; peer: `origin.kind` peer; notify: any other user entry with text, a task notification or a meta note) and the
-units (`spend-kit units`, run as a command, each message id once; 0 when spend-kit is missing) of the new assistant entries; the offsets are saved to the file, and the
+units (the paid-api slot's command `units`, run as a process, each message id once; 0 when no plugin fills it) of the new assistant entries; the offsets are saved to the file, and the
 first call for an id stores the end and counts nothing.
 
 `limited` prints `<id> | <resets> | <key>` for each `--id` (a full session id) whose transcript ends with the
@@ -216,8 +216,8 @@ watcher reads the marker under the registry id and under the id its session list
 `handoff refuse --reason "<text>" [--session <id>]` is a session's refusal to move: only for a move that would lose work or
 a decision the handoff cannot carry. It appends `{"time", "session", "name", "reason"}` to `refusals.jsonl` in the state
 folder (name: the registry record of `--session`, else `L: <repository folder name>` for a lead) and reports it as
-critical to the retro by running rules-kit as a process (rules_kit_client.py: `rules-kit add --set pc-kit --critical --from
-<name> --text "move refusal | <name>: <reason>"`); a failure of that report prints a warning on stderr and never fails the
+critical to the retro by running the retro slot's command as a process (slot_plugin.py: `add --set <the watcher slot's
+plugin> --critical --from <name> --text "move refusal | <name>: <reason>"`); a failure of that report prints a warning on stderr and never fails the
 command. When `refusals.jsonl` already holds a refusal of the same session (and name) from the last REFUSAL_REPEAT_HOURS
 (12) hours, the line is still appended but the retro is not told again. An empty reason is refused (exit 2). The reason
 is one line (white space folded).
@@ -261,7 +261,7 @@ reported gone, and the watcher can still respawn a closed one (see `follow_jobs`
 
 `release` tells the watcher whether a lead that runs an older plugin must restart the same day. The release
 marks are `releases.json` in the dev-kit plugin folder; `--file` names another plugin's own file (the watcher asks
-once per changed plugin: dev-kit, rules-kit, spend-kit, web-kit, unity-kit): a JSON object, version -> `{"kind":
+once per changed plugin the lead loads): a JSON object, version -> `{"kind":
 "critical"|"routine", "date": "YYYY-MM-DD" (local date of the release), "reason": one line}`; the agent that bumps the
 version adds its entry in the same commit. It prints `critical <version>: <reason>` for the newest critical entry
 with `--from` < version <= `--to` (versions compared as dotted numbers), else `routine`. `--from older` (or any
@@ -342,12 +342,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dev_kit_state  # noqa: E402
 import session_mailbox as mailbox  # noqa: E402  the session mailbox (`mail`)
 import message_kinds  # noqa: E402  the message form shared with hooks/message-form.py
-import rules_kit_client  # noqa: E402
+import slot_plugin  # noqa: E402  the plugins that fill the retro, paid-api and watcher slots
 import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
 import push_schedule  # noqa: E402  when a waiting session is pushed
 import report_clock  # noqa: E402  the due time of a Manager's next progress report
 import session_titles  # noqa: E402  the new and the old session title prefixes
-import spend_client  # noqa: E402
 import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...» or «Чекаю на твою відповідь ...»
 
 REGISTRY = "sessions.json"
@@ -359,7 +358,7 @@ HANDOFF_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\.md")  # a bare file name
 SESSION_ID = re.compile(r"[0-9A-Za-z-]+")  # a session id: part of a marker file name and of a command line
 SHORT_ID = re.compile(r"[0-9a-f]{8}")  # the short id `claude --bg` prints
 REFUSALS = "refusals.jsonl"  # the move refusals of the state folder (`handoff refuse`)
-RULES_KIT_TIMEOUT = 60  # seconds the report of a refusal to rules-kit may take
+RETRO_TIMEOUT = 60  # seconds the report of a refusal to the retro slot's command may take
 REFUSAL_REPEAT_HOURS = 12  # a session refusing again within this is logged but not reported to the retro again
 PROJECTS_ENV = "DEV_KIT_PROJECTS_DIR"
 JOBS_ENV = "DEV_KIT_JOBS_DIR"
@@ -368,8 +367,8 @@ NATIVE_1M_WINDOW = 1000000
 USAGE_FIELDS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
 CHUNK = 256 * 1024
 AGENTS_ENV = "DEV_KIT_AGENTS_JSON"
-# Sessions no owner started, so `others` leaves them out: the lead, the background retro session the rules-kit
-# SessionStart hook starts (rules-kit:retro) and the weekly docs session the dev-kit SessionStart hook starts
+# Sessions no owner started, so `others` leaves them out: the lead, the background retro session the retro slot's
+# plugin starts from its SessionStart hook and the weekly docs session the dev-kit SessionStart hook starts
 # (dev-kit:maintain-project-docs); each with its old prefix too.
 SKIPPED_PREFIXES = session_titles.LEAD_PREFIXES + session_titles.RETRO_PREFIXES + session_titles.DOCS_PREFIXES
 TASK_MESSAGES = 2
@@ -1879,10 +1878,11 @@ def cmd_refuse(args, path):
     if repeated:  # the retro has this session's refusal already: a session asked again and refusing again is not a new finding
         print(f"refusal logged: {name} (reported to the retro within the last {REFUSAL_REPEAT_HOURS} hours)")
         return 0
-    done = rules_kit_client.run(["add", "--set", "pc-kit", "--critical", "--from", name, "--text",
-                                 f"move refusal | {name}: {reason}"], RULES_KIT_TIMEOUT)
+    rule_set = slot_plugin.name("watcher") or "dev-kit"  # the watcher's rule set: it asked for the move
+    done = slot_plugin.run("retro", ["add", "--set", rule_set, "--critical", "--from", name, "--text",
+                                     f"move refusal | {name}: {reason}"], RETRO_TIMEOUT)
     if done is None or done.returncode != 0:
-        said = " ".join(((done.stdout + done.stderr) if done else "rules-kit was not found or did not answer").split())
+        said = " ".join(((done.stdout + done.stderr) if done else "the retro command was not found or did not answer").split())
         print(f"dev-kit-sessions: warning: the refusal was logged but not reported to the retro: {said}", file=sys.stderr)
     print(f"refusal logged: {name}")
     return 0
@@ -2293,11 +2293,11 @@ def read_new_lines(path, offset):
 
 def spend_units(path, start, end):
     """The units of the assistant messages on the transcript lines in the byte range [start, end), counted by the
-    command `spend-kit units` (a process: dev-kit holds no copy of its weights and imports none of its code). 0 when
-    spend-kit is not installed or fails."""
+    command `units` of the paid-api slot's plugin (a process: dev-kit holds no copy of its weights and imports none of
+    its code). 0 when no plugin fills the slot or the command fails."""
     if end <= start:
         return 0.0
-    done = spend_client.run(["units", "--path", str(path), "--from", str(start), "--to", str(end)], 10)
+    done = slot_plugin.run("paid-api", ["units", "--path", str(path), "--from", str(start), "--to", str(end)], 10)
     try:
         return float(done.stdout.strip()) if done and done.returncode == 0 else 0.0
     except ValueError:
@@ -2306,7 +2306,7 @@ def spend_units(path, start, end):
 
 def count_wakes(path, offset):
     """(counts, units, new offset) of the transcript lines after `offset`: turn starts by kind (see turn_kind) and the
-    units (`spend-kit units`) of the assistant messages, each message id once."""
+    units (the paid-api slot's command `units`) of the assistant messages, each message id once."""
     lines, end = read_new_lines(path, offset)
     counts = {"owner": 0, "peer": 0, "notify": 0}
     for raw in lines:

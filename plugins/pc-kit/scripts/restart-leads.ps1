@@ -15,8 +15,8 @@
 # busy: it is asked with `restart request --version V --clean` and `Asked: <name>` is printed. It answers with a
 # handoff, which the watcher moves to a fresh context; the watcher's clean fallbacks apply (a ready mark is honoured).
 # A lead that cannot get event messages (it started on dev-kit before 0.1.78) is handled plainly, as without the mark.
-# -Ask also counts the other plugins a lead loads (rules-kit, spend-kit and the ones its project enables: web-kit,
-# unity-kit; see plugin-versions.ps1): a lead
+# -Ask also counts the other plugins a lead loads (the user-scope ones and the plugins its project enables; see
+# plugin-versions.ps1): a lead
 # stale only in an extension is restarted now when idle, and a busy one is asked like a dev-kit change (the request
 # carries the installed dev-kit version, which the lead echoes, as the watcher does for a critical extension release).
 # A lead whose project has no hard-ban lines on main is not stopped: `NO-BANS <name> (<reason>): not restarted`

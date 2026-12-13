@@ -55,6 +55,17 @@ class HookTestCase(ExperimentFixture):
         self.assertEqual(signals.read_experiments(self.data), {"tu1", "tu2", "tu3"})  # the mismatch check skips them
 
     # protects: Rule
+    def test_the_types_come_from_each_plugins_own_experiments_json(self):
+        # The types moved from this file into the plugins' own `experiments.json`; the set must stay the same.
+        self.assertEqual(set(experiments.EXPERIMENTS),
+                         {"dev-kit:coder", "dev-kit:reviewer", "rules-kit:rule-reviewer", "manager"})
+        self.assertEqual(experiments.EXPERIMENTS["manager"],
+                         {"old": "opus-medium", "variants": {"opus-medium": ("opus", "medium"), "opus-low": ("opus", "low")}})
+        self.assertEqual(set(experiments.CONTEXT_HEAVY), {"dev-kit:mechanical-editor", "dev-kit:overlap-checker",
+                                                          "dev-kit:question-reader", "rules-kit:part-reader",
+                                                          "rules-kit:replayer"})
+
+    # protects: Rule
     def test_a_callers_own_model_for_the_coder_is_left_alone_and_not_logged(self):
         self.coder_file()
         self.assertIsNone(self.call("dev-kit:coder", model="opus"))

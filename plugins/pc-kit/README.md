@@ -63,7 +63,7 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   (HOLD-STALE). A leftover `restart.json` of a lead already on the new version
   is cleared (RESTART-CLEARED). The versions the lead processes started on (by pid and start time) are kept
   in `~/.claude/pc-kit/lead-versions.json` (log LEAD-VERSION). Updates of the extension plugins a
-  project enables in its `.claude/settings.json` (web-kit, unity-kit) restart the lead under the same routine
+  project enables in its `.claude/settings.json` restart the lead under the same routine
   and critical release rules as dev-kit, by the marks in the plugin's own `releases.json` (the log line names
   the changed plugins). The watcher also takes its own new code: when `watch-servers.ps1`, a script it loads
   or the list `servers.psd1` changed on disk and stayed the same for two checks, it checks that the new file parses (the list: loads) and starts a fresh

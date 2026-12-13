@@ -1,8 +1,8 @@
 # Rules subscription: pc-kit
 
 PC Service for the owner's phone: its rules (added to the home folder by the SessionStart hook) and the
-scripts that start, watch and restart the servers and the leads. `rules-kit` (the retro) reads this file; format:
-`plugins/rules-kit/scripts/subscriptions.py`.
+scripts that start, watch and restart the servers and the leads. The retro slot's plugin reads this file; format:
+its `scripts/subscriptions.py`.
 
 | Setting | Value |
 |---|---|

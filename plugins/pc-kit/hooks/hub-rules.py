@@ -6,8 +6,8 @@ session's cwd is exactly the home folder (a project folder under home gets nothi
 `{PLUGIN}` in them is replaced with this plugin's folder, `{VERSION}` with its version (`.claude-plugin/plugin.json`,
 `unknown` when unreadable), `{DEVKIT}` with the dev-kit plugin's folder (a sibling
 of this plugin; in the plugin cache the newest version folder that holds `bin/dev-kit-sessions`), `{SPENDKIT}` with
-the spend-kit plugin's folder (found the same way by `bin/spend-kit`) and `{RULESKIT}` with the rules-kit plugin's
-folder (by `bin/rules-kit`).
+the folder of the plugin that fills the paid-api slot and `{RULESKIT}` with the one that fills the retro slot
+(`scripts/slot_plugin.py`; NOT_FOUND when none does).
 PC Service runs as a `claude remote-control --spawn same-dir` server in the home folder, so a session opened with «+» on
 the phone also starts in the home folder. Only the server's own session gets the rules: the hook walks up its process
 tree to the session process (`--session-id cse_<id>`); when that process's parent is the PC Service server, the
@@ -28,6 +28,9 @@ from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parents[1]
 RULES = PLUGIN / "rules" / "hub.md"
+NOT_FOUND = "(no plugin installed)"
+sys.path.insert(0, str(PLUGIN / "scripts"))
+import slot_plugin  # noqa: E402  the folder of the plugin that fills a slot
 
 
 def norm(path):
@@ -50,12 +53,10 @@ def dev_kit_folder():
     return sibling_plugin_folder("dev-kit", "dev-kit-sessions")
 
 
-def spend_kit_folder():
-    return sibling_plugin_folder("spend-kit", "spend-kit")
-
-
-def rules_kit_folder():
-    return sibling_plugin_folder("rules-kit", "rules-kit")
+def slot_folder(slot):
+    """The posix path of the plugin folder that fills `slot`, or NOT_FOUND."""
+    found = slot_plugin.folder(slot)
+    return found.resolve().as_posix() if found else NOT_FOUND
 
 
 def plugin_version():
@@ -148,8 +149,7 @@ def main():
         text = RULES.read_text(encoding="utf-8")
         text = text.replace("{VERSION}", plugin_version())
         text = text.replace("{PLUGIN}", PLUGIN.as_posix()).replace("{DEVKIT}", dev_kit_folder().resolve().as_posix())
-        text = text.replace("{SPENDKIT}", spend_kit_folder().resolve().as_posix())
-        text = text.replace("{RULESKIT}", rules_kit_folder().resolve().as_posix())
+        text = text.replace("{SPENDKIT}", slot_folder("paid-api")).replace("{RULESKIT}", slot_folder("retro"))
         sys.stdout.reconfigure(encoding="utf-8")
         json.dump({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}, sys.stdout)
     except Exception:

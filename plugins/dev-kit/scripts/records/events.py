@@ -51,8 +51,8 @@ def live_path():
 def write_line(path, data):
     """Append `data` (bytes) to `path` in one write. POSIX: O_APPEND. Windows: the C runtime's O_APPEND seeks to the end and
     then writes (two steps, so two processes can mix their lines), so the file is opened with CreateFileW for FILE_APPEND_DATA
-    only: every WriteFile then lands at the end of the file in one step. Kept equal in spend-kit's and rules-kit's
-    record_events.py."""
+    only: every WriteFile then lands at the end of the file in one step. Kept equal in the
+    record_events.py of the add-ons that write records."""
     if os.name != "nt":
         handle = os.open(path, os.O_APPEND | os.O_CREAT | os.O_WRONLY)
         try:

@@ -13,8 +13,9 @@ helper's file the same way. `analyse_session` turns the trace of a main file and
 
 (a `reask` also has `line`, the file line of the owner's message.) `key` is stable between two reads of a growing file, so a caller that keeps the keys it has taken counts an event once.
 
-Copies: the owner-message test is `parts.prompt_kind` of rules-kit, `cleaned` is `talk.cleaned`, REASK_STRONG is
-`packets.CORRECTION`'s pattern and REASK_SHORT is the same string rules-kit uses; keep equal (a test compares them)."""
+Copies: the retro slot's plugin keeps the same patterns: the owner-message test is its `parts.prompt_kind`, `cleaned`
+is its `talk.cleaned`, REASK_STRONG is its `packets.CORRECTION`'s pattern and REASK_SHORT the same string it uses; keep
+equal (a test compares them)."""
 import datetime
 import json
 import os
@@ -22,11 +23,11 @@ import re
 from collections import Counter, namedtuple
 from pathlib import Path
 
-# Copy of rules-kit `packets.CORRECTION` (the pattern string); keep equal.
+# The retro slot's plugin keeps the same pattern (`packets.CORRECTION`, the pattern string); keep equal.
 REASK_STRONG = (r"не так|я ж (казав|просив|писав)|не зрозумів|я заплутався|вгадуєш|навіщо ти|чому ти|"
                 r"\?\?|!!!|that's wrong|i said")
 # A bare «?», «що?», «ще раз ...»; matched with `.match` on the cleaned, stripped text (IGNORECASE | DOTALL). Same
-# string as rules-kit's copy; keep equal.
+# string as the retro slot's plugin keeps; keep equal.
 REASK_SHORT = r"^\s*(?:\?+|(?:що|шо|what)\s*[?!]*|(?:ще раз|again)\b.*)\s*$"
 REASK_FLAGS = re.IGNORECASE | re.DOTALL
 REPEAT_MIN_WORDS = 3  # a repeated question has at least this many words ...
@@ -48,7 +49,7 @@ RULE_FILES = ("claude.md", "skill.md", "rules-subscription.md", "claude-facts.md
 CHEAP_MODELS = ("haiku", "sonnet")
 CHEAP_EFFORT = "low"
 
-# Copies of rules-kit `talk.py` (FENCE, COMMENT, INLINE_CODE, QUOTED); keep equal.
+# The retro slot's plugin keeps the same patterns (`talk.py`: FENCE, COMMENT, INLINE_CODE, QUOTED); keep equal.
 COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 FENCE = re.compile(r"```.*?(```|\Z)", re.DOTALL)
 INLINE_CODE = re.compile(r"`[^`\n]*`")
@@ -70,7 +71,8 @@ def parse_stamp(value):
 
 
 def text_of(content):
-    """The text of a message's content: a string, or the text blocks of a list (copy of rules-kit `parts.text_of`)."""
+    """The text of a message's content: a string, or the text blocks of a list (the retro slot's plugin keeps the same
+    `parts.text_of`)."""
     if isinstance(content, str):
         return content
     if isinstance(content, list):
@@ -144,7 +146,7 @@ def cleaned(text):
 def repeated_question(text, previous_texts):
     """True when `text` is a question (it has a `?`) of at least REPEAT_MIN_WORDS words whose word set has a Jaccard of
     REPEAT_JACCARD or more with one of the last REPEAT_LOOKBACK of `previous_texts` (the owner's earlier messages) that
-    also has at least REPEAT_MIN_WORDS words (rules-kit's copy does the same; keep equal)."""
+    also has at least REPEAT_MIN_WORDS words (the retro slot's plugin does the same; keep equal)."""
     mine = words(text)
     if "?" not in text or len(mine) < REPEAT_MIN_WORDS:
         return False

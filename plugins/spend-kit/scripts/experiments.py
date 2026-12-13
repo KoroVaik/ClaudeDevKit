@@ -3,9 +3,15 @@ kind, picked by turns, each run logged with its variant, and the rules that read
 picks for helpers is `hooks/experiment.py`; the daily count that joins the log to the transcripts and writes the
 findings is `spend.py` (`experiment_entries`); this file holds the state, the pick log and the pure rules.
 
-Types (EXPERIMENTS): `dev-kit:coder`, `dev-kit:reviewer`, `rules-kit:rule-reviewer`: `sonnet-high` (the old one,
-model `sonnet`, effort `high`) against `opus-low`; `manager` (a Manager session, picked per task at its start):
-`opus-medium` (the old one) against `opus-low`.
+Types (EXPERIMENTS): each plugin declares its own in `experiments.json` at its root, read here from every sibling
+plugin folder (`slot_plugin.candidates()`, the repository and the cache layout) when this module loads:
+
+    {"experiments": {"<type>": {"old": "<variant>", "variants": {"<variant>": ["<model>", "<effort>"], ...}}, ...},
+     "context_heavy": ["<agent type>", ...]}
+
+Today: dev-kit's `dev-kit:coder`, `dev-kit:reviewer` and the retro slot's plugin's rule reviewer: `sonnet-high` (the
+old one, model `sonnet`, effort `high`) against `opus-low`; `manager` (a Manager session, picked per task at its
+start, dev-kit's): `opus-medium` (the old one) against `opus-low`. CONTEXT_HEAVY joins the `context_heavy` lists.
 
 State `<data folder>/experiments-state.json`, read and written under `experiments.lock` (a lock like the others):
 
@@ -31,18 +37,36 @@ import json
 from pathlib import Path
 
 import signals
+import slot_plugin
 import spend_dir
 
-EXPERIMENTS = {
-    "dev-kit:coder": {"old": "sonnet-high", "variants": {"sonnet-high": ("sonnet", "high"), "opus-low": ("opus", "low")}},
-    "dev-kit:reviewer": {"old": "sonnet-high",
-                         "variants": {"sonnet-high": ("sonnet", "high"), "opus-low": ("opus", "low")}},
-    "rules-kit:rule-reviewer": {"old": "sonnet-high",
-                                "variants": {"sonnet-high": ("sonnet", "high"), "opus-low": ("opus", "low")}},
-    "manager": {"old": "opus-medium", "variants": {"opus-medium": ("opus", "medium"), "opus-low": ("opus", "low")}},
-}
-CONTEXT_HEAVY = ("dev-kit:mechanical-editor", "dev-kit:overlap-checker", "dev-kit:question-reader",
-                 "rules-kit:part-reader", "rules-kit:replayer")  # helpers that fill a big context with easy work
+DECLARED_NAME = "experiments.json"  # at a plugin's root: its own experiment types and context-heavy helpers
+
+
+def declared(folders):
+    """`(experiments, context_heavy)` joined from the `experiments.json` of `folders` in their order (module doc); a
+    missing or broken file adds nothing, the first plugin to name a type keeps it."""
+    experiments, heavy = {}, []
+    for folder in folders:
+        try:
+            data = json.loads((Path(folder) / DECLARED_NAME).read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict) or not isinstance(data.get("experiments", {}), dict):
+            continue
+        for kind, spec in data.get("experiments", {}).items():
+            try:
+                experiments.setdefault(kind, {"old": spec["old"], "variants": {
+                    variant: (pair[0], pair[1]) for variant, pair in spec["variants"].items()}})
+            except (KeyError, TypeError, IndexError, AttributeError):
+                continue
+        names = data.get("context_heavy")
+        heavy += [name for name in names if isinstance(name, str) and name not in heavy] if isinstance(names, list) else []
+    return experiments, tuple(heavy)
+
+
+# CONTEXT_HEAVY: the helpers that fill a big context with easy work.
+EXPERIMENTS, CONTEXT_HEAVY = declared(slot_plugin.candidates())
 EXPENSIVE = ("opus", "fable")  # a caller's choice of these for a CONTEXT_HEAVY helper is reset to the file's model
 STATE_NAME = "experiments-state.json"
 LOCK_NAME = "experiments.lock"

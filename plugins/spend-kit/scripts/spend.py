@@ -102,7 +102,7 @@ re-ask, the count in `stats`. The cause shares in `stats` sum every event.
 Problem records (docs/features/ask-one-store-of-records.md; `record_events.py`): the scan also appends to the store's live file
 one `problem` line per new signal event (below the noise floor too), long session, opus coder run, finished day with a
 token spend or waste problem, and experiment alarm. Keys: `<project folder>/<session>|<event key>` (a re-ask:
-`reask|<session>|<line of the owner's message>`, the key the rules-kit scan gives to the same message),
+`reask|<session>|<line of the owner's message>`, the key the retro slot's plugin gives to the same message),
 `...|long_session`, `...|opus_coder|<helper file>`, `...|token_spend|<date>`, `...|token_waste|<date>`,
 `experiment_alarm|<type>|<variant>`.
 
@@ -756,7 +756,7 @@ def record_problem(kind, session_key, tail, **fields):
 
 
 def record_signal(session_key, event):
-    """The problem line of a new signal event. A re-ask's key is the one the rules-kit scan gives to the same message."""
+    """The problem line of a new signal event. A re-ask's key is the one the retro slot's plugin gives to the same message."""
     kind, detail = event["kind"], event["detail"]
     fields = {"ts": event["stamp"], "cost_units": round(event["units"]), "detail": detail}
     if kind == "reask":

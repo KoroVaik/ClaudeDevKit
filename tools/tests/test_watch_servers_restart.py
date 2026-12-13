@@ -103,6 +103,11 @@ class WatcherEnv:
         self.project = self.tmp / "project"
         (self.project / ".claude").mkdir(parents=True)
         self.enable("web-kit@korov-dev", "dev-kit@korov-dev", "pc-kit@korov-dev")
+        # The user-scope plugins every lead loads (plugin-versions.ps1 reads them from the user settings' enabledPlugins).
+        self.user_settings = self.tmp / "user-settings.json"
+        self.user_settings.write_text(json.dumps({"enabledPlugins": {
+            "rules-kit@korov-dev": True, "spend-kit@korov-dev": True, "pc-kit@korov-dev": True,
+            "agent-kit@korov-dev": True, "other@elsewhere": True}}), encoding="utf-8")
         self.state = self.tmp / "devkit-state"
         self.state.mkdir()
         self.projects = self.tmp / "projects"
@@ -155,6 +160,7 @@ class WatcherEnv:
         return dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
                     DEV_KIT_PROJECTS_DIR=str(self.projects), DEV_KIT_STATE_DIR=str(self.state),
                     DEV_KIT_JOBS_DIR=str(self.tmp / "jobs"), DEV_KIT_USAGE_LOG=str(self.tmp / "usage"),
+                    PC_KIT_USER_SETTINGS=str(self.user_settings),
                     TEST_COUNT_FILE=str(self.bin / "count"), TEST_CALLS_FILE=str(self.calls),
                     TEST_LOG_FILE=str(self.tmp / "pult" / "logs" / "servers.log"),
                     TEST_STARTS_FILE=str(self.tmp / "starts.txt"),

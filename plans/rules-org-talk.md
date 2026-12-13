@@ -154,7 +154,7 @@ pointers inside claude-facts.md entries (facts-keeper's file).
 
 ## Leftovers (M: rules-org-leftovers)
 
-Spend: ~1% of the weekly limit, estimate; API: 0 USD
+Spend: ~3% of the weekly limit, estimate; API: 0 USD
 
 Scope found 2026-12-13: dev-kit code names add-ons in 15 files (live calls: sessions.py runs `rules-kit add`
 and `spend-kit units`; records/ reads spend-kit prices, pc-kit logs, rules-kit done.jsonl); rules-kit uses
@@ -165,3 +165,9 @@ Proposed mechanism (asked the Lead): each add-on's slots.md gains a `Command` co
 command or data folder by slot name (retro, paid-api, a new `watcher` slot), never by plugin name; comments
 become neutral; add-on-to-add-on calls go through those slots; kept-equal copies point one way only.
 Size: large, ~3 h of work, not ~40 min.
+Result (2026-12-13): built on branch c/rules-org-leftovers (spec: plans/rules-org-leftovers-spec.md). Plugins find each
+other by slot: add-on slots.md tables carry Command and Data; dev-kit's scripts/slot_plugin.py (copies in rules-kit,
+spend-kit, pc-kit, a test keeps them equal) replaces the per-plugin clients; pc-kit fills a new `watcher` slot; spend-kit
+reads each plugin's own experiments.json; pc-kit reads user-scope plugins from settings. Names left on purpose: the
+old env names in slot_plugin's OLD_ENV, watcher parameters -SpendKitDir/-RulesKitDir, THROWAWAY env lists, release
+history. Full suite OK, lint 0 errors, reviewer finding fixed. dev-kit, rules-kit, spend-kit and pc-kit release together.

@@ -2,7 +2,7 @@
 
 The spend plugin: the weekly-limit status line, the per-session spend files, the Claude API client and its price
 table. It has no rule text of its own, only code and data, so the retro never edits it itself: a finding goes to a
-session as a code change. Format: `plugins/rules-kit/scripts/subscriptions.py`.
+session as a code change. Format: `scripts/subscriptions.py` of the retro slot's plugin.
 
 | Setting | Value |
 |---|---|

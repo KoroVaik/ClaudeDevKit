@@ -5,7 +5,7 @@ Records only, never a fix.
     weak_spots(root, now, days)     the files a bug-fix commit touched at least WEAK_MIN times in the last `days` days
     weak_line(project, spot, days)  the finding line of one such file
     spend_lines(project, stats, days)
-                                    the `spend sign` lines from the `spend-kit stats --days N --project NAME --compare
+                                    the `spend sign` lines from the paid-api slot's `stats --days N --project NAME --compare
                                     --json` object
 
 Weak code spot (owner, 2026-11-29, docs/features/fix-agent-problems-in-the-retro.md): a bug-fix commit is a non-merge commit whose

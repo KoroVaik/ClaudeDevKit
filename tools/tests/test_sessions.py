@@ -1285,12 +1285,12 @@ class SessionsTestCase(unittest.TestCase):
             self.assertEqual((0, "handoff saved: a.md\n"), self.run_main("handoff", "save", "--file", "a.md"))
 
     def stub_rules_kit(self, exit_code=0):
-        """A rules-kit that records its arguments (env RULES_KIT_BIN); the file of the calls."""
+        """A retro command that records its arguments (env DEV_KIT_SLOT_RETRO_BIN); the file of the calls."""
         calls = self.tmp / "rules-kit-calls.jsonl"
         stub = self.tmp / "stub_rules_kit.py"
         stub.write_text("import json, sys\nopen(%r, 'a', encoding='utf-8').write(json.dumps(sys.argv[1:]) + '\\n')\n"
                         "print('added to x')\nsys.exit(%d)\n" % (str(calls), exit_code), encoding="utf-8")
-        env = mock.patch.dict(os.environ, {"RULES_KIT_BIN": str(stub)})
+        env = mock.patch.dict(os.environ, {"DEV_KIT_SLOT_RETRO_BIN": str(stub)})
         env.start()
         self.addCleanup(env.stop)
         return calls
@@ -1349,8 +1349,8 @@ class SessionsTestCase(unittest.TestCase):
         log = dev_kit_state.project_state_dir(self.project) / "refusals.jsonl"
         self.assertEqual(1, len(log.read_text().splitlines()))
         log.unlink()  # (a second refusal within 12 hours is not reported at all)
-        with mock.patch.dict(os.environ, {"RULES_KIT_BIN": str(self.tmp / "missing.py"), "PATH": ""}), \
-                mock.patch.object(sessions.rules_kit_client, "sibling_script", return_value=None):
+        with mock.patch.dict(os.environ, {"DEV_KIT_SLOT_RETRO_BIN": str(self.tmp / "missing.py")}), \
+                mock.patch.object(sessions.slot_plugin, "lookup", return_value=None):
             code, out = self.run_main("handoff", "refuse", "--reason", "again")
         self.assertEqual(0, code)
         self.assertIn("not reported to the retro", out)

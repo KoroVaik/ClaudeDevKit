@@ -1,6 +1,6 @@
 """The scheduled wakes of a project (docs/features/scheduled-wakes.md): the `## schedule` section of its profile
 `.claude/dev-kit.md`, which wakes are due and which code-word checks are due, and the code-word check itself.
-No model call and no state of its own: the caller (the watcher of pc-kit) passes what it already did.
+No model call and no state of its own: the caller (the watcher, the watcher slot's plugin) passes what it already did.
 
 A line of the section: `- <session name> | daily HH:MM | word <text, {date} = YYYY-MM-DD> | check after <N> min | <wake text>`.
 The slot of a day is its HH:MM in local time; its key is `YYYY-MM-DDTHH:MM`. State (a json file): {"<session>|<slot>":

@@ -400,7 +400,7 @@ class FixLoopTestCase(RetroFixture):
     # protects: Rule
     def test_the_spend_cap_is_two_percent_of_the_weekly_limit(self):
         def run(stdout, code=0):
-            return mock.patch.object(fixes.spend_client, "run", return_value=None if stdout is None else
+            return mock.patch.object(fixes.slot_plugin, "run", return_value=None if stdout is None else
                                      subprocess.CompletedProcess([], code, stdout, ""))
         for stdout, word in (("~2.3% of the weekly limit, estimate\nmain 1%", "over"),
                              ("~1.9% of the weekly limit, estimate", "under"), (None, "unknown")):
@@ -488,7 +488,7 @@ class FixLoopTestCase(RetroFixture):
     # protects: Rule
     def test_an_unknown_spend_stops_the_run_like_an_over_one(self):
         def run(stdout):
-            return mock.patch.object(fixes.spend_client, "run", return_value=None if stdout is None else
+            return mock.patch.object(fixes.slot_plugin, "run", return_value=None if stdout is None else
                                      subprocess.CompletedProcess([], 0, stdout, ""))
         for stdout, code in (("~1.9% of the weekly limit, estimate", 0), ("~2.3% of the weekly limit, estimate", 1),
                              (None, 1)):

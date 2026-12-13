@@ -17,6 +17,12 @@ tables, never skill descriptions, to find who does a step.
 | edit-rules | Edit rule text (a `CLAUDE.md`, `.claude/` rules, the profile, a skill, an agent file, `slots.md`, a rule doc, the user's global rules) with one home per rule, no clash, and its review |
 | retro | Review the problems logged from a project's sessions and fix the rules behind them; take reports of Claude app quirks and the rule-text findings of the weekly docs run (its section «Findings from the docs run») |
 | paid-api | Make every paid Claude API call through one logged command, tell the credit left, and state a session's share of the weekly limit |
+| watcher | Keep the owner's sessions and servers running: start and restart leads, wake sessions, log the servers |
+
+An extension's table may carry two more columns, `| Slot | Skill | Command | Data |`: the plugin-relative script that
+runs its command for that slot in backticks, and the folder name of its state under `~/.claude/`, each `-` when none
+(a row may then have Skill `-`). dev-kit's scripts find the plugin, its command and its data by slot through
+`scripts/slot_plugin.py`.
 
 `run-app` and `stop-app` may each hold several rows in the profile, one command in backticks per row, both written
 in start order. `dev-kit-app start` runs the run-app rows in order and stops at the first failure; `dev-kit-app stop`

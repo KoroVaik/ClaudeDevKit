@@ -1,0 +1,8 @@
+{
+  "experiments": {
+    "dev-kit:coder": {"old": "sonnet-high", "variants": {"sonnet-high": ["sonnet", "high"], "opus-low": ["opus", "low"]}},
+    "dev-kit:reviewer": {"old": "sonnet-high", "variants": {"sonnet-high": ["sonnet", "high"], "opus-low": ["opus", "low"]}},
+    "manager": {"old": "opus-medium", "variants": {"opus-medium": ["opus", "medium"], "opus-low": ["opus", "low"]}}
+  },
+  "context_heavy": ["dev-kit:mechanical-editor", "dev-kit:overlap-checker", "dev-kit:question-reader"]
+}

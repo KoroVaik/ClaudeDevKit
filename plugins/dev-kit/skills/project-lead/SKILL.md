@@ -287,9 +287,9 @@ the Lead manages: the Lead never lists it, not even after restarting it for the 
 Why: a Lead listed it in many status messages after restarting it. States:
 
 - `працює` - the session works; with the time left of its latest estimate (the Lead's first one, then each
-  `ПРОГРЕС`) in brackets: `- працює - «M: Тести rules-kit» (лишилось ~15 хв)`. A `ПРОГРЕС` whose time left grew to
+  `ПРОГРЕС`) in brackets: `- працює - «M: Тести хуків» (лишилось ~15 хв)`. A `ПРОГРЕС` whose time left grew to
   1.5 times the previous estimate or more adds its reason and is sent to the owner at once, not held for the next
-  message: `- працює - «M: Тести rules-kit» (лишилось ~2 год: запустив усі тести репозиторію)`. The time counts only
+  message: `- працює - «M: Тести хуків» (лишилось ~2 год: запустив усі тести репозиторію)`. The time counts only
   the Manager's own work; while it waits on the owner the line is `чекає на тебе`, with no time. Why: the owner sees
   how long each task still runs and judges himself whether a grown task is needed
   (`docs/features/task-time-left.md` of the plugin repo);

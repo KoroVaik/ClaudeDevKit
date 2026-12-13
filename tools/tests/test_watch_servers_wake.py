@@ -150,6 +150,7 @@ class WatchServersWakeTest(unittest.TestCase):
                         ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(PLUGINS / "spend-kit" / "scripts", self.plugins / "spend-kit" / "scripts",
                         ignore=shutil.ignore_patterns("__pycache__"))  # the limit notices run its limit_notices.py
+        shutil.copy(PLUGINS / "spend-kit" / "slots.md", self.plugins / "spend-kit" / "slots.md")  # found by its slot
         self.scripts = self.plugins / "pc-kit" / "scripts"
         (self.scripts / "restart-leads.ps1").write_text(STUB_RESTART, encoding="ascii")
         self.set_version("pc-kit", "1.0.0")

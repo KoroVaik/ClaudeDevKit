@@ -93,8 +93,8 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   in `~/.claude/daemon.log`) for two checks in a row: `claude respawn <id>`, log HEAL-TASK
   (HEAL-TASK-FAILED when respawn fails, HEAL-TASK-TIMEOUT when it hung past the same 5 minutes); GIVEUP-TASK when it gives up; held by the hold file too. Why: Claude Code
   closes idle background sessions on low memory (`{DEVKIT}/claude-facts.md`, "A low-memory spell closes idle background sessions").
-- A lead that runs an older version than `plugin.json` of the main checkout of dev-kit, rules-kit or spend-kit, or of
-  web-kit or unity-kit when its project enables them (log LEAD-VERSION when it sees a lead's process first): the
+- A lead that runs an older version than `plugin.json` of the main checkout of dev-kit, of a plugin enabled at user
+  scope, or of a plugin its project enables (log LEAD-VERSION when it sees a lead's process first): the
   release's mark in that plugin's own `releases.json` (`plugins/<plugin>/releases.json`) decides when
   (dev-kit project-lead skill, "Restart for a plugin update"). A routine release waits for a later day and a
   quiet moment of the lead (RESTART-DEFERRED on the first day); a critical one restarts a quiet lead at once
@@ -102,8 +102,8 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   message (RESTART-ASKED, dev-kit 0.1.78 or later). An asked lead writes a 30-second warning and marks
   itself ready (`dev-kit-sessions restart ready`); the Watcher restarts it 30 seconds after that mark (a
   mark older than 10 minutes is dropped, READY-EXPIRED, and for the current version the lead is asked once
-  more as with `-Ask`). A lead counts as not quiet while one of its task sessions works. The same rules hold for every plugin the lead loads (rules-kit, spend-kit, and web-kit, unity-kit
-  when its project enables them), each by its own `releases.json`: a routine release waits, a critical one restarts a quiet lead and asks the others.
+  more as with `-Ask`). A lead counts as not quiet while one of its task sessions works. The same rules hold for every plugin the lead loads (the ones enabled at user scope, and the
+  plugins its project enables), each by its own `releases.json`: a routine release waits, a critical one restarts a quiet lead and asks the others.
   A release marked `"clean": true` is never restarted directly: when due by its kind, the lead is asked, quiet or not,
   and moved to a clean context (dev-kit project-lead skill, "Restart for a plugin update", "Clean release"; CLEAN-FALLBACK
   when that fails and the plain restart follows). One try per lead per version;

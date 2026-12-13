@@ -14,7 +14,7 @@ The hook `hooks/self-push.py` arms and clears the wait, so the session makes no 
   self-push wake itself are not the owner's and leave it as it is.
 - The waiter (`self_push.py wait --session <id>`) sleeps until the next push moment, reads the record again and, when
   a push is due that was not sent, records it and sends the session one message by a one-shot `claude -p` (the
-  sender of pc-kit's `Send-Wake`): the session then calls PushNotification once. A cleared wait or pushes turned
+  sender of the watcher's `Send-Wake`): the session then calls PushNotification once. A cleared wait or pushes turned
   off end the waiter, and so does a failed send (the session is gone; its next Stop starts a new waiter).
 
 Commands: `wait --session <id>` (the waiter); `mark (--session <id> | --name <title>) --critical on|off [--by <who
@@ -248,7 +248,7 @@ def wake_text(name, body="чекаю 40 хв"):
 
 
 def send(name, text, folder):
-    """Send `text` to the session `name` by a one-shot `claude -p` (as pc-kit's Send-Wake). Returns True when sent."""
+    """Send `text` to the session `name` by a one-shot `claude -p` (as the watcher's Send-Wake). Returns True when sent."""
     exe = shutil.which("claude")
     if not exe:
         return False

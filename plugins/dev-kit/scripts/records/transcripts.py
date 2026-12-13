@@ -10,13 +10,14 @@ background shell call keep a 2-3 word label of their description (`waits.make_la
 and status of its finish notice (`<task-notification>` with its `<tool-use-id>`), so the store knows how long each kind of
 wait took.
 
-The rules that keep the numbers equal to spend-kit's readers (`plugins/spend-kit/scripts/spend.py`):
+The rules that keep the numbers equal to the readers of the paid-api slot's plugin (its spend command):
 - A message is the rows with one `message.id` in one file. Its usage columns are the first row WITH usage (`usage_message`,
   `analyse`: a message id counts once, the first row wins), `*_last` is the last row's. Rows with no id never share a key.
 - A copy of a message in another file (a resumed session copies rows) is its own row with `dup` = 1; the copy in the first
-  file by sorted path (spend-kit scans in that order) keeps `dup` = 0. `WHERE dup = 0` equals "a message id once".
-- A file belongs to the folder and session spend-kit labels it with (`session_label`): the project folder is the first part
-  of the path, a helper's session is the folder above `subagents`. `files.repo` is spend-kit's `repo_name` of the folder;
+  file by sorted path (the paid-api slot's plugin scans in that order) keeps `dup` = 0. `WHERE dup = 0` equals "a message id once".
+- A file belongs to the folder and session that plugin labels it with (`session_label`): the project folder is the first
+  part of the path, a helper's session is the folder above `subagents`. `files.repo` is that plugin's `repo_name` of the
+  folder;
   `project` of a row is the main repository of the row's cwd.
 - Rows arrive in rounds (a file grows). A message's rows may be split between rounds: messages, tool calls and results are
   upserts, the counters add a row only when its offset is past the last one counted (so a repeat adds nothing): the result
@@ -38,6 +39,7 @@ from urllib.parse import urlsplit
 
 import db
 import waits
+from usage import slot_plugin  # dev-kit's scripts/slot_plugin.py (usage.py puts its folder on the path)
 
 COMMIT_ROWS = 40000  # rows after which a batch of files is committed
 COMMIT_FILES = 50
@@ -51,7 +53,7 @@ SYSTEM_SKIP_KEYS = {"parentUuid", "logicalParentUuid", "uuid", "timestamp", "ses
                     "userType", "entrypoint", "type", "subtype", "slug", "content", "message", "formatted", "error", "commandRun"}
 NAME_VALUE = re.compile(r"[A-Za-z0-9_.:/-]{1,60}\Z")
 TS = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d\d\d)?Z\Z")
-COMMAND_NAME = re.compile(r"<command-name>/?([^<\s]+)</command-name>")  # as spend-kit's COMMAND_NAME
+COMMAND_NAME = re.compile(r"<command-name>/?([^<\s]+)</command-name>")  # as the paid-api slot's plugin's COMMAND_NAME
 CROSS = re.compile(r'<cross-session-message\b[^>]*?\bfrom-name="([^"]*)"[^>]*>\s*([^\n]{0,40})')
 KINDS_FALLBACK = {"ГОТОВО", "ЗАКРИТО", "ПИТАННЯ", "ВІДПОВІДЬ", "ЗАСТРЯГ"}
 ENV = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=(?:\"[^\"]*\"|'[^']*'|\S*)\s+")
@@ -65,7 +67,20 @@ QUOTED_PROGRAMS = (".exe", ".ps1", ".cmd", ".bat", ".py", ".sh")  # a quoted fir
 PROGRAM_CHARS = 24
 DIGITS = re.compile(r"\d{6,}")
 SUB_PROGRAMS = {"git", "gh", "npm", "npx", "dotnet", "claude"}
-SUB_PREFIXES = ("dev-kit-", "spend-kit", "rules-kit")
+SUB_SLOTS = ("paid-api", "retro")  # the commands of these slots' plugins keep their subcommand word, as dev-kit's own
+
+
+def sub_prefixes():
+    """`dev-kit-` and the `bin` file names of the plugins that fill SUB_SLOTS."""
+    names = set()
+    for slot in SUB_SLOTS:
+        plugin = slot_plugin.folder(slot)
+        if plugin and (plugin / "bin").is_dir():
+            names.update(path.name for path in (plugin / "bin").iterdir() if path.is_file())
+    return ("dev-kit-", *sorted(names))
+
+
+SUB_PREFIXES = sub_prefixes()
 PYTHONS = {"python", "python3", "py"}
 FILE_TOOLS = {"Read", "Edit", "Write", "NotebookEdit", "MultiEdit"}
 SHELLS = {"Bash", "PowerShell"}
@@ -92,7 +107,7 @@ NO_KEY = ((), 0, "")
 
 
 def sort_key(path):
-    """The order spend-kit scans files in: a path's parts, case ignored (Windows). The renamed row of a rewritten file
+    """The order the paid-api slot's plugin scans files in: a path's parts, case ignored (Windows). The renamed row of a rewritten file
     sorts just before the live file, so the older rows keep `dup` = 0."""
     text = str(path)
     tag = REHOMED.search(text)
@@ -102,7 +117,7 @@ def sort_key(path):
 
 
 def repo_name(folder):
-    """spend-kit's `repo_name`: a worktree counts to its repository, Claude's job folders to `claude-jobs`, home to `~`."""
+    """The paid-api slot's plugin's `repo_name`: a worktree counts to its repository, Claude's job folders to `claude-jobs`, home to `~`."""
     if "--claude-jobs-" in folder:
         return "claude-jobs"
     if re.fullmatch(r"[A-Za-z]--Users-[^-]+", folder):
@@ -111,7 +126,7 @@ def repo_name(folder):
 
 
 def label(path, root):
-    """(project folder, session, agent id, kind) of a transcript, as spend-kit's `session_label` reads the path."""
+    """(project folder, session, agent id, kind) of a transcript, as the paid-api slot's plugin's `session_label` reads the path."""
     rel = path.relative_to(root).parts
     folder = rel[0] if len(rel) > 1 else ""
     if "subagents" in rel:
@@ -130,7 +145,7 @@ def ts_text(value):
 
 
 def text_of(content):
-    """The text blocks of a tool result joined by newline (spend-kit's `signals.text_of`)."""
+    """The text blocks of a tool result joined by newline (the paid-api slot's plugin's `signals.text_of`)."""
     if isinstance(content, str):
         return content
     if isinstance(content, list):

@@ -1,0 +1,6 @@
+{
+  "experiments": {
+    "rules-kit:rule-reviewer": {"old": "sonnet-high", "variants": {"sonnet-high": ["sonnet", "high"], "opus-low": ["opus", "low"]}}
+  },
+  "context_heavy": ["rules-kit:part-reader", "rules-kit:replayer"]
+}

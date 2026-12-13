@@ -44,9 +44,9 @@ the retro's `retro_branch` is merged into the main checkout's HEAD (or gone) or 
 DOCS_MERGE_WAIT_HOURS. So the docs session runs on the rules the week's retro just fixed, or on its own in a week with
 no retro. It stamps `docs_started`.
 
-The retro's run file is read as a file, never through an import of rules-kit: `<rules-kit folder>/runs/<project folder
-name>.json` (rules-kit folder: env RULES_KIT_DIR, else `~/.claude/rules-kit`; the writer and the keys: the module doc of
-`plugins/rules-kit/scripts/retro.py`, "Run file"). A missing or unreadable file means no retro ran: nothing to wait for.
+The retro's run file is read as a file, never through an import of the retro slot's plugin: `<its data folder>/runs/
+<project folder name>.json` (the data folder: slot_plugin.data_dir("retro"); the writer and the keys: the module doc of
+that plugin's retro command, "Run file"). A missing or unreadable file means no retro ran: nothing to wait for.
 """
 import argparse
 import contextlib
@@ -62,8 +62,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the launcher runs this file with runpy, which adds nothing
 import dev_kit_state  # noqa: E402  the project's folder name, state folder and main checkout
 import session_titles  # noqa: E402  the new and the old retro and docs title prefixes
+import slot_plugin  # noqa: E402  the retro slot's data folder
 
-RULES_KIT_ENV = "RULES_KIT_DIR"
+RETRO_DATA_ENV = slot_plugin.env_name("retro", "DATA")
 OLD_RETRO_ENV = "DEV_KIT_OLD_RETRO_DIR"
 NO_START_ENV = "DEV_KIT_DOCS_NO_START"  # 1: the SessionStart hook does not start the docs session (tests)
 PROFILE_LINE = "## project-lead"  # the line of `.claude/dev-kit.md` that makes a project a project with a lead
@@ -216,8 +217,8 @@ def docs_folder(root, folder_name):
 
 def retro_run(folder_name):
     """The retro's run file of the project as a dict (see the module doc); {} when there is none."""
-    base = Path(os.environ[RULES_KIT_ENV]) if os.environ.get(RULES_KIT_ENV) else Path.home() / ".claude" / "rules-kit"
-    return read_json(base / "runs" / f"{folder_name}.json")
+    base = slot_plugin.data_dir("retro")
+    return read_json(base / "runs" / f"{folder_name}.json") if base else {}
 
 
 def git_ok(root, *args):

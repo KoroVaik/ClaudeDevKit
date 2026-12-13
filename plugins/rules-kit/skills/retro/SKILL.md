@@ -17,7 +17,7 @@ This session is a helper session the owner is not in, so `rules-kit start` start
 Opus, another model than the one that wrote the fix.
 
 Spend cap: before step 1 and before each fix run `rules-kit budget --session-id <this session's id>` (env
-`CLAUDE_CODE_SESSION_ID`); on `over` or `unknown` (spend-kit missing or failing: the command fails closed and exits 1
+`CLAUDE_CODE_SESSION_ID`); on `over` or `unknown` (the paid-api slot's plugin missing or failing: the command fails closed and exits 1
 for both) go to step 6 at once and leave the rest for the next run.
 
 Worktree: at the start of any run that has a fix, a revert or a revert request (`items` lists them), call
@@ -56,20 +56,20 @@ Other record kinds:
 - `owner correction`, `needless message` and `session without result` are ordinary items. A `needless message` the
   receiver could have got from a script or a flag (a mechanical ping) is fixed by a `task:` line, like `ignored rule`.
 - `spend sign`: find one concrete saving on the biggest consumer it names and test it with the existing two-variant
-  experiments (spend-kit `experiment`), never by a plain rule edit.
+  experiments (`<spend> experiment`, below), never by a plain rule edit.
 - `weak code spot`: no rule fix; a `task:` line for the closing `ГОТОВО` (the Lead starts a Manager for it), then
   `rules-kit mark --item <key> --status handed --note "<task>"`.
 Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
 There are no out-of-turn runs: a critical line is the Lead's (`rules-kit due`: `critical`). A critical line this run
 finds still waiting (`experiment alarm`, `move refusal`, or a token line marked critical) is done first, then the rest
-as usual:
-- `experiment alarm`: one `spend-kit:run-reader` (model haiku) gets the packet path the line names as its whole brief.
-  `obvious: <why>` -> `spend-kit experiment stop --type <type> --variant <variant> --reason "<why>"` the same day, then an
+as usual (`<spend>` is the name of the plugin that fills the paid-api slot: its agents' prefix and its command):
+- `experiment alarm`: one `<spend>:run-reader` (model haiku) gets the packet path the line names as its whole brief.
+  `obvious: <why>` -> `<spend> experiment stop --type <type> --variant <variant> --reason "<why>"` the same day, then an
   item `experiment-<type>-<variant>` marked `rules-kit mark --item <key> --status no-fix --note "Експеримент: <variant>
   зупинено, <why>"`; `unclear` -> no item, the count goes on to 10 runs per variant.
 - `experiment result` (10 runs per variant): the variant with fewer units per run wins unless its signs per run are
-  higher; `spend-kit experiment decide --type <type> --variant <winner> --reason "<numbers>"`, then the agent file's
+  higher; `<spend> experiment decide --type <type> --variant <winner> --reason "<numbers>"`, then the agent file's
   `model:` / `effort:` lines get the winner as a fix through step 4 (a Manager variant: the Lead's start command).
 - `move refusal`: the reviewer of step 1 says whether the reason was critical (work or a decision the handoff could not
   carry); a reason that was not is an item for the rule that let the session refuse.

@@ -359,6 +359,24 @@ class SlotTests(LintTestCase):
         write(self.root / "plugins" / "web-kit" / "slots.md", EXTENSION_SLOTS.replace("Skill", "Command"))
         self.assertErrorContains(self.run_lint(), "table with header '| Slot | Skill |'")
 
+    # protects: Rule
+    def test_extension_table_with_command_and_data_passes(self):
+        # slot_plugin.py finds a plugin's command and data folder by these columns; a slot may have no skill.
+        write(self.root / "plugins" / "dev-kit" / "slots.md", CORE_SLOTS + "| watcher | Keep sessions running |\n")
+        write(self.root / "plugins" / "web-kit" / "scripts" / "run.py", "")
+        write(self.root / "plugins" / "web-kit" / "slots.md", "| Slot | Skill | Command | Data |\n|---|---|---|---|\n"
+              "| check-ui | `web-kit:e2e-check` | `scripts/run.py` | web-kit |\n| watcher | - | - | web-kit |\n")
+        self.assertClean(self.run_lint())
+
+    # protects: Rule
+    def test_extension_command_data_must_be_valid(self):
+        write(self.root / "plugins" / "web-kit" / "slots.md", "| Slot | Skill | Command | Data |\n|---|---|---|---|\n"
+              "| check-ui | `web-kit:e2e-check` | `scripts/ghost.py` | Web Kit |\n| run-tests | - | - | - |\n")
+        findings = self.run_lint()
+        self.assertErrorContains(findings, "command 'scripts/ghost.py' must be `-` or a file of the plugin")
+        self.assertErrorContains(findings, "data 'Web Kit' must be `-` or a kebab-case folder name")
+        self.assertErrorContains(findings, "a row with skill `-` needs a command or data")
+
     def test_empty_extension_table_is_fine(self):
         write(self.root / "plugins" / "web-kit" / "slots.md", "| Slot | Skill |\n|---|---|\n")
         self.assertClean(self.run_lint())

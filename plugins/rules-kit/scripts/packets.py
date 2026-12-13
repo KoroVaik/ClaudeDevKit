@@ -5,7 +5,7 @@ Signs are counted for body parts (`parts.body`: the session, a skill part, a sub
 call inside one counts for it, and their sets join its candidates. A part has a sign when
 - a general sign fires (GENERAL, the same for every set): `owner correction` (a re-ask: an owner message with a strong
   word of REASK_STRONG, a bare «?», «що?» or «ще раз» of REASK_SHORT, or a question that repeats one of his last
-  REPEAT_LOOKBACK messages, `repeated_question`; the three are a copy of spend-kit's `signals.py`, kept equal by a test),
+  REPEAT_LOOKBACK messages, `repeated_question`; the three are copied by the paid-api slot's plugin, kept equal by a test),
   `failed calls` (ERRORS_MIN error results in a main session; in a subagent's file one error repeated ERRORS_MIN
   times, `failed_calls`), `repeated call` (one tool with one input REPEAT_MIN times; background
   calls and the plugins' own commands left out, as in the scan), `hook refusal` (REFUSALS_MIN hook refusals),
@@ -33,6 +33,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import parts
+import slot_plugin
 import talk
 
 REPEAT_MIN = 3  # the same as retro.py
@@ -42,9 +43,10 @@ REFUSALS_MIN = 2
 SLOW_CALL_MIN = 10
 MANY_CALLS = 150
 WAITING_TOOLS = {"AskUserQuestion"}
-OWN_COMMAND = ("dev-kit-", "rules-kit", "spend-kit")
+# The plugins' own commands: dev-kit's, this plugin's and the paid-api slot's plugin's (its `bin` command is its name).
+OWN_COMMAND = ("dev-kit-", "rules-kit", *filter(None, [slot_plugin.name("paid-api")]))
 GENERAL = ("owner correction", "failed calls", "repeated call", "hook refusal", "slow call", "many calls")
-# The re-ask check (the sign `owner correction`): a copy of spend-kit signals.py, keep equal
+# The re-ask check (the sign `owner correction`): the paid-api slot's plugin keeps the same pattern, keep equal
 # (tools/tests/test_parts.py compares them). The owner re-asks when he repeats himself, which means the reply before
 # was built badly.
 REASK_STRONG = (r"не так|я ж (казав|просив|писав)|не зрозумів|я заплутався|вгадуєш|навіщо ти|чому ти|"
@@ -176,8 +178,8 @@ def reask_words(text):
 def repeated_question(text, previous_texts):
     """Whether `text` (cleaned) is a question the owner asked again: it has a `?`, at least REPEAT_MIN_WORDS words of 3 or
     more letters, and one of the last REPEAT_LOOKBACK of `previous_texts` (his earlier messages, oldest first, each with
-    that many words too) has a Jaccard share of the same words of REPEAT_JACCARD or more. Copy of spend-kit signals.py,
-    keep equal."""
+    that many words too) has a Jaccard share of the same words of REPEAT_JACCARD or more. The paid-api slot's
+    plugin keeps the same check, keep equal."""
     words = reask_words(text)
     if "?" not in text or len(words) < REPEAT_MIN_WORDS:
         return False

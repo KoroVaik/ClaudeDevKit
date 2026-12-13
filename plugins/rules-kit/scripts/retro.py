@@ -131,10 +131,10 @@ The fix loop's rules (expiry, the weekly cap, replay, the post-change check, rev
 `done.jsonl`, the spend cap) are in `scripts/fixes.py`. These commands exit 2 for an unknown item or set and 1 when
 git fails.
 
-Token spend (units, the weekly limit, `critical`, per-session spend) is not counted here: it belongs to the spend-kit
-plugin (`spend-kit session | critical | calibrate`, plugins/spend-kit/scripts/spend.py). The scan runs the command
-`spend-kit findings` (a process, no import) and takes its token findings and `## Spend` table; with spend-kit not
-installed there are none. The weekly docs session (`Docs:`) is dev-kit's (`plugins/dev-kit/scripts/docs_weekly.py`);
+Token spend (units, the weekly limit, `critical`, per-session spend) is not counted here: it belongs to the plugin
+that fills the paid-api slot (below "the spend plugin"; its commands `session | critical | calibrate`), found by
+`slot_plugin.py`. The scan runs its command `findings` (a process, no import) and takes its token findings and
+`## Spend` table; with no spend plugin installed there are none. The weekly docs session (`Docs:`) is dev-kit's (`plugins/dev-kit/scripts/docs_weekly.py`);
 this plugin only writes the run file it waits for (see "Run file").
 
 `--project DIR` is any folder of the project (a worktree too; default the current folder), or a bare repository folder
@@ -168,7 +168,7 @@ with a line `## project-lead`, or its own `.claude/rules-subscription.md`. A tra
 `cwd` of its lines (git, cached per cwd; when git fails, a deleted worktree, the path is cut at `/.claude/worktrees/`
 and the part before it is the checkout). Only the findings of retro projects are routed to the project's own set: the
 findings of other projects (the home folder, PC Service, a project with no lead) that no part lays to a plugin or the global
-set stay in `scan-<date>.md` only. A token finding from spend-kit names the `cwd` of
+set stay in `scan-<date>.md` only. A token finding from the spend plugin names the `cwd` of
 its session and is routed by it the same way. One exception: the `claude app` findings (see Kinds) of every transcript,
 a project with no lead, PC Service and the home folder included, go to the set FACTS_SET (`dev-kit`, the owner of the Claude
 app facts) when it is known, else to the own set of the retro project named `ClaudeDevKit` (found by its repository
@@ -186,7 +186,7 @@ used `~/.claude/dev-kit/retro` before, which `scripts/rules_dir.py` copies here 
 is). It holds the global `state.json` (byte offsets, `claude_version`: the
 highest Claude Code version seen in the transcripts, a string like `2.1.330`; `facts_recheck`: the day of the
 last weekly facts re-check line; the keys an older version kept there, `weekly_started` of the removed weekly session,
-the token keys `daily`, `fit` and the like, are left alone: spend-kit copied them once), `scan.lock`, the human
+the token keys `daily`, `fit` and the like, are left alone: the spend plugin copied them once), `scan.lock`, the human
 log `scan-<date>.md` (all findings of a full scan and the `## Spend` tables) and the owner's `notes.md`. Each rule set
 has `<retro folder>/sets/<set name>/` with:
 - `new/`: findings no review has seen, one file per writer and run, never shared: `scan-<date>-<HHMMSS>.md` (full
@@ -240,7 +240,7 @@ project; `--project`: only that one) it prints one line per reason (`--json`: a 
   DUE_DAYS days back; when the project state stays locked, the count waits for the next `due`), so a `due` reads only
   the new bytes; `done` sets every count to 0 and keeps the offsets;
 - `critical`: a critical line (`is_critical`: `| experiment alarm |`, `| move refusal |`, or a `| token spend |` /
-  `| token waste |` line whose detail has spend-kit's `critical`; and every line of a file `add --critical` wrote,
+  `| token waste |` line whose detail has the spend plugin's `critical`; and every line of a file `add --critical` wrote,
   `add-...-critical.md`) waits in `new/` of a set the project reviews and its mark `<set>/<file>#<line>` is not in the
   state's `critical_announced`; detail `<N> new; first: <kind>: <session>`. No retro starts out of turn any more: the
   Lead hands the item to a helper. `--mark critical` puts the marks of all critical lines waiting now there;
@@ -280,7 +280,7 @@ numbers). On the first full scan (no full scan yet) a file last changed before `
 days ago (default 1) that has no offset is skipped and its offset set to its size, so it does not read the whole
 history. A full scan writes `scan-<YYYY-MM-DD>.md` (local date; a second scan the same day with `--force` appends to
 it), one line per finding, and each line also goes to the `new/` of the own set of its project (token lines from
-spend-kit too):
+the spend plugin too):
 
     - <project folder> | <session title (first 8 of its id)> or <session id>[ / subagent <type>] | <kind> | <detail>
 
@@ -291,7 +291,7 @@ the `new/` of the own set of the retro project whose repository folder name equa
 case; other lines are dropped. `script candidate` lines go to the own set of the project when all their sessions are of
 one project, else to the own set of the project of the repository that holds this plugin (when it is a retro project).
 `scan --transcript PATH` is for the SessionEnd hook: only that transcript and its `<id>/subagents/*.jsonl`, the same
-per-transcript kinds (and spend-kit's token findings of that transcript), no cross-transcript kinds, no
+per-transcript kinds (and the spend plugin's token findings of that transcript), no cross-transcript kinds, no
 priority lines, no notes; its findings go to one `new/<date>-<id8>-<HHMMSS>.md` and are appended to `scan-<date>.md`;
 nothing found, no file.
 
@@ -302,7 +302,7 @@ time of last_review, or never>`; `claude code: <claude_version>` when the global
 file of a recent fix ends `| possible breakage: <key>`, `fixes.breakage`); the revert requests of those sets
 (`## Revert requests`, `<set> | <key>`); for each set under `### <set> (<its items folder>)` one line per `items/*.md`
 file `<cause-key> | <status> | <kind> | sightings <N> | cost <X.Y>%` (N = the lines starting `- seen:`; cost = the sum of
-the numbers `<X>% of the weekly limit` in those lines, which spend-kit's findings carry, `cost 0%` for none), the
+the numbers `<X>% of the weekly limit` in those lines, which the spend plugin's findings carry, `cost 0%` for none), the
 docs-run items first (kind `docs run`, see "Docs finding"), then the costliest, then the most seen, then by key (the
 retro fixes in that order); and per set `landed fixes in the last 7 days (<set>): <N> of FIXES_PER_WEEK`
 (`fixes.landed`, docs-run fixes left out). It records the `new/` file names it
@@ -368,8 +368,8 @@ the thresholds; written to `new/signals-<date>-<HHMMSS>.md` of the project's own
 - `weak code spot`: a file that bug-fix commits touched 3 or more times in the last 30 days of the project's git history
   (a bug fix: the subject names a fix; no `retro-fix:` commit, no release bump, no docs, plans, tests or sweeps), one
   line per file, `<file>: x<N> bug-fix commits in 30 days, maybe weak code structure here; <hash7> <subject>; ...`;
-- `spend sign`, from `spend-kit stats --days N --project NAME --compare --json` (a spend-kit that is missing or fails:
-  none): the project's share of the weekly limit when it rose against the N days before, each helper whose cost per run
+- `spend sign`, from the spend plugin's `stats --days N --project NAME --compare --json` (a spend plugin that is
+  missing or fails: none): the project's share of the weekly limit when it rose against the N days before, each helper whose cost per run
   grew (3 or more runs in both periods), and always the biggest consumer with `look for one saving here, test with a
   two-variant experiment`. A record is made once: the project state key `signals_seen` (mark -> day) keeps the mark of a
   weak code spot as `weak:<file>@<hash7 of its newest fix commit>` (a new fix makes a new record) and of the spend lines of
@@ -381,11 +381,12 @@ and across transcripts:
 The plugin's own commands (containing OWN_COMMAND) count for neither repeats nor script candidates: rules run them.
 
 Token findings (owner, 2026-11-20, docs/features/fix-agent-problems-in-the-retro.md): `long session`, `opus coder`,
-`token spend` and `token waste` come from spend-kit (`spend-kit findings`, its module doc, "Findings", holds the
+`token spend` and `token waste` come from the spend plugin (its `findings`, its module doc, "Findings", holds the
 units, the waste kinds, the thresholds and the line formats). Each line is routed like the other findings (a
 `Retro:` or `Docs:` session's lines are dropped, the old titles too); `token ...` lines are the "Priority" part of `items`. The
-scan file also gets spend-kit's `## Spend` section of `| `-table lines (not findings; they stay in the scan files
-only). Spend-kit's lines of the kinds `experiment alarm` and `experiment result` go to the set SPEND_SET (`spend-kit`)
+scan file also gets the spend plugin's `## Spend` section of `| `-table lines (not findings; they stay in the scan
+files only). Its lines of the kinds `experiment alarm` and `experiment result` go to the spend plugin's own set
+(`spend_set()`, the set named as that plugin)
 whatever their `cwd` (the experiments belong to the plugins); a critical token line (below) also gets a copy in that
 set besides the own set of its project. Its other kinds (`rework`, `model mismatch`, `duplicate work`) are routed by
 the `cwd` like the first four.
@@ -408,7 +409,7 @@ one small hidden change with no saving. The file, plain Ukrainian:
 - `Ще N дрібних змін, разом ~X% ліміту.` for the rest (no `разом` part when they save nothing); `Змін немає.` with no
   change at all;
 - an empty line, then `Ціна ретро: ~X% ліміту.`: the share of the weekly limit spent by the project's `Retro: <repo
-  folder>` sessions (the old title too) started in the window, each by `spend-kit session --id` (as `fixes.budget`),
+  folder>` sessions (the old title too) started in the window, each by the spend plugin's `session --id` (as `fixes.budget`),
   summed; `Ціна ретро: невідомо.` when one is unknown.
 Offer: `Ретро <repo folder> за тиждень: N змін, ~X% ліміту на тиждень менше. Показати?` (N the interesting changes, X
 their summed saving), `... за тиждень: N змін у роботі сесій. Показати?` when they save nothing, `none` with no
@@ -417,10 +418,10 @@ interesting change. `report` exits 2 with no `--out`, `--days` not above 0, or n
 Problem records (docs/features/ask-one-store-of-records.md; `record_events.py`): what the scan, `parts`, `signals` and `add` find
 is also appended, one `problem` line each, to the store's live file, with names and numbers only. Keys: scan findings
 `<session or subagent file>|<kind>|<line>` (many calls: no line; a talk check adds its name), an owner correction
-`reask|<session>|<line>` (spend-kit gives the same message the same key), `script_candidate|<hash>`, `no_result|<mark>`,
+`reask|<session>|<line>` (the spend plugin gives the same message the same key), `script_candidate|<hash>`, `no_result|<mark>`,
 `<project>|<mark>` of `signals` (a spend sign adds what it is about), `<session or subagent file>|packet|<part start>`,
 `agent_report|<day>|<hash of the text>`, a find of `message-finds` `<session>|message|<line>|<find kind, `_` for
-spaces>` (problem kind `owner_correction` or `needless_message`, detail the find kind). The lines of spend-kit are not
+spaces>` (problem kind `owner_correction` or `needless_message`, detail the find kind). The spend plugin's lines are not
 written here: its own scan writes them.
 
 Messages (owner, 2026-12-04, docs/features/fix-agent-problems-in-the-retro.md: «важливіше нічого не пропустить»): a model
@@ -545,7 +546,7 @@ when `last_review` changed since the last `pick` (DEEP_RUN); a run that is not d
 `rules-kit deep-cost` prints per the last DEEP_COST_RUNS pick runs `deep run | <date> | tokens N | packets: ...`, then
 `deep findings | F | landed L | rejected R` (the items of the reviewed sets with a `seen:` line carrying `| deep: `;
 landed: status `fixed` or `worked`), the limit used, and `deep-cost: ~X% of the weekly limit over N runs, F findings, L
-landed; every K runs`. X: the packets' tokens over WEEKLY_LIMIT_UNITS (spend-kit's seed, a token as one unit: a floor,
+landed; every K runs`. X: the packets' tokens over WEEKLY_LIMIT_UNITS (the spend plugin's seed, a token as one unit: a floor,
 the reader's own output and prompt not counted). `--every N --why TEXT [--saves PCT]` sets DEEP_EVERY and adds a
 `change:` line (source `retro`, «Глибокий розбір сесій тепер раз на N ретро») to the item DEEP_ITEM of RETRO_SET,
 made with status `worked` when missing.
@@ -553,11 +554,11 @@ made with status `worked` when missing.
 Spend table (point 8): `rules-kit spend-table` prints `spend-table | <project> | since <date> | ...`, then one row
 `<source> | <tokens> | <share of the weekly limit> | <USD> | <note>` per source, the largest share first, unknown ones
 last, then `top | <source> | ~<share>`. Window: `--days`, else since the last review (none: DUE_DAYS days). Sources:
-wakes (`claude -p` runs and watcher resumes: spend-kit does not separate them, one row «пробудження: невідомо»); hook
+wakes (`claude -p` runs and watcher resumes: the spend plugin does not separate them, one row «пробудження: невідомо»); hook
 context (per hook-added context attachment of the project's transcripts its chars times the assistant messages after
 it, / CHARS_PER_TOKEN); custom compact and context moves (a session whose first prompt is a slash command and that is
 no real work, `fixes.real_work`: the prompt tokens of its first message); the project's «Retro:» and «Docs:» sessions
-(their spend-kit session shares, as `retro_cost`); paid API calls (spend-kit's API log files read as files, USD of the
+(their spend plugin session shares, as `retro_cost`); paid API calls (the spend plugin's API log files read as files, USD of the
 project's lines, `невідомо` when none is priced). Tokens become a share over WEEKLY_LIMIT_UNITS. An unknown figure is
 «невідомо», never 0.
 
@@ -588,8 +589,8 @@ import parts  # noqa: E402  a transcript split into parts by the skill, agent or
 import rules_dir  # noqa: E402  the data folder and the one-time copy from dev-kit's retro folder
 import session_titles  # noqa: E402  the new and the old session title prefixes
 import record_events  # noqa: E402  the problem lines for the store of records
-import record_signs  # noqa: E402  the weak code spot and spend sign records of `rules-kit signals` (not spend-kit's `signals`)
-import spend_client  # noqa: E402  runs the `spend-kit` command (token spend), no import of its code
+import record_signs  # noqa: E402  the weak code spot and spend sign records of `rules-kit signals` (not the spend plugin's)
+import slot_plugin  # noqa: E402  runs the paid-api slot's command (token spend), no import of its code
 import subscriptions  # noqa: E402  the rule sets, their subscription files and who owns a file
 import talk  # noqa: E402  the talk rules checked on every reply to the owner
 
@@ -624,8 +625,7 @@ SIGNALS_RUN = "signals_run"  # project state: when `rules-kit signals` last ran 
 CRITICAL_FILE_END = "-critical.md"  # an `add --critical` file: every line in it is critical
 CRITICAL_LABEL_CHARS = 100  # the first critical line's kind and title in the `critical` detail
 REPORT_WEEK_DAYS = 7  # the report's window with no offer yet, and how old the last offer must be for `due` `report`
-SPEND_SET = "spend-kit"  # the set that gets the experiment lines and a copy of every critical token line
-SPEND_SET_KINDS = ("experiment alarm", "experiment result")  # spend-kit's kinds that go to SPEND_SET whatever their cwd
+SPEND_SET_KINDS = ("experiment alarm", "experiment result")  # the spend plugin's kinds for `spend_set()` whatever cwd
 CRITICAL_KINDS = ("experiment alarm", "move refusal")  # a finding of these kinds is critical (`due`: `critical`)
 REPORT_RETRO_STATUSES = ("fixed", "worked")  # a `retro` change counts in the report while its item has one of these
 SEEN_DAYS = 30  # `done` deletes what is older in `seen/`
@@ -649,8 +649,8 @@ CREATE_BREAKAWAY_FROM_JOB = 0x01000000
 HEAD_LINES = 200  # the lines of a transcript's start searched for its `cwd`
 WORKTREES = re.compile(r"[\\/]\.claude[\\/]worktrees[\\/]", re.IGNORECASE)
 URGENT_LINE = re.compile(r" \| token (spend|waste) \| ")
-CRITICAL_TOKEN = re.compile(r" \| token (?:spend|waste) \| .*critical")  # spend-kit: `critical`
-WEEKLY_SHARE = re.compile(r"([\d.]+)% of the weekly limit")  # the cost spend-kit puts into a finding's detail
+CRITICAL_TOKEN = re.compile(r" \| token (?:spend|waste) \| .*critical")  # the spend plugin: `critical`
+WEEKLY_SHARE = re.compile(r"([\d.]+)% of the weekly limit")  # the cost the spend plugin puts into a finding's detail
 Project = namedtuple("Project", "root name folder")  # main checkout, its folder name, the retro folder name
 # One finding of a window: `lines` lay it to a part; `at` (its line, or None), `place` (a tool or hook event, or None) and
 # `note` (names and numbers only) are for the store of records, `detail` is for the retro's own files.
@@ -712,9 +712,9 @@ NO_RESULT_SEEN ="no_result_seen"  # the project state key: the `stopped:<id>` an
 SIGNALS_SEEN = "signals_seen"  # the project state key: mark -> day of each `rules-kit signals` record already made
 SIGNALS_DAYS = 3  # the default spend window of `signals`, and how often the watcher runs it
 SIGNALS_KEEP_DAYS = 60  # a mark older than this is dropped (a weak code spot looks back only 30 days)
-SPEND_STATS_TIMEOUT_S = 120  # the `spend-kit stats` call of `signals`
+SPEND_STATS_TIMEOUT_S = 120  # the spend plugin's `stats` call of `signals`
 WAITING_TOOLS = {"AskUserQuestion"}
-OWN_COMMAND = ("dev-kit-", "rules-kit", "spend-kit")  # the plugins' own commands, run by rules at fixed moments (the Lead's checks)
+OWN_COMMAND = packets.OWN_COMMAND  # the plugins' own commands, run by rules at fixed moments (the Lead's checks)
 SCRIPT_MIN_CHARS = 30  # shorter Bash commands (git status, ls) are not worth a script
 DETAIL_CHARS = 160
 CLAUDE_APP_KIND = "claude app"  # a finding about the Claude app itself, not about the session: routed to DEVKIT_NAME
@@ -731,7 +731,7 @@ APP_SKIP = re.compile(r"Re-send with the ref|needs a one-time confirm|hook error
 APP_IDS = ((re.compile(r"\b(cse|local)_[\w-]+"), r"\1_<id>"), (re.compile(r"cc-msg-\w+"), "cc-msg-<id>"),
            (re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.IGNORECASE), "<id>"))
 # ids and hashes of a failure text, replaced so that the same failure of two sessions or two calls is one line
-SPEND_TIMEOUT_FULL_S = 300  # the `spend-kit findings` call of a full scan (it may read a week of transcripts)
+SPEND_TIMEOUT_FULL_S = 300  # the spend plugin's `findings` call of a full scan (it may read a week of transcripts)
 SPEND_TIMEOUT_TRANSCRIPT_S = 60  # the same for the one-transcript scan of the SessionEnd hook
 
 
@@ -1270,7 +1270,7 @@ def version_of(value):
 def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
     """Counters of one transcript window: calls, repeats, errors, slow calls, pauses, Bash commands, title,
     app failures (`app`) and the highest Claude Code version of its lines (`version`). Token units are not counted
-    here (spend-kit reads the transcripts for them); lines dated before `since` are not counted. Also the window's
+    here (the spend plugin reads the transcripts for them); lines dated before `since` are not counted. Also the window's
     parts (`parts.split`, the lines numbered from `first_line`), the lines of its errors, of each repeated call's first
     use and of its hook refusals, and its talk hits (`talk.check_entries`; `at_start`: the window starts the file)."""
     calls = {}
@@ -1525,10 +1525,10 @@ def record_no_result(project, found):
 
 
 def spend_stats(project, days):
-    """The object of `spend-kit stats --days N --project NAME --compare --json` (a process, never an import), or None
-    when spend-kit is not installed, fails or prints no object."""
-    done = spend_client.run(["stats", "--days", f"{days:g}", "--project", project.name, "--compare", "--json"],
-                            SPEND_STATS_TIMEOUT_S)
+    """The object of the spend plugin's `stats --days N --project NAME --compare --json` (a process, never an import),
+    or None when no spend plugin is installed, it fails or prints no object."""
+    done = slot_plugin.run("paid-api", ["stats", "--days", f"{days:g}", "--project", project.name, "--compare", "--json"],
+                           SPEND_STATS_TIMEOUT_S)
     if not done or done.returncode != 0:
         return None
     try:
@@ -1545,7 +1545,7 @@ def signal_records(project, days):
              for spot in record_signs.weak_spots(project.root, now_utc())]
     stats = spend_stats(project, days)
     if stats is None:
-        print("spend-kit gave no stats: no spend signs this time", file=sys.stderr)
+        print("the paid-api slot's plugin gave no stats: no spend signs this time", file=sys.stderr)
     else:
         lines = record_signs.spend_lines(project.name, stats, days)
         if lines:
@@ -1649,7 +1649,7 @@ def record_finding(found, project, session, agent, times):
 
 
 def record_corrections(found, project, session, times):
-    """One problem line per re-ask, with the key spend-kit's scan gives to the same message."""
+    """One problem line per re-ask, with the key the spend plugin's scan gives to the same message."""
     for number, _ in found:
         record_events.problem("reask", f"reask|{session}|{number}", RECORD_SOURCE, ts=times.get(number),
                               project=project, session=session)
@@ -1697,12 +1697,18 @@ def text_hash(text):
     return hashlib.sha1(text.encode("utf-8", "replace")).hexdigest()[:12]
 
 
-def spend_kit_findings(transcript=None):
-    """`(findings, table lines)` from the command `spend-kit findings` (a process, never an import): the token findings
-    no scan has taken yet, each `{"session", "title", "cwd", "line"}`, and the `## Spend` table of a full scan. Both
-    empty when spend-kit is not installed or its command fails (the retro then has no token findings)."""
+def spend_set():
+    """The set that gets the experiment lines and a copy of every critical token line: the name of the plugin that
+    fills the paid-api slot (its rule set has its name), or None when there is none."""
+    return slot_plugin.name("paid-api")
+
+
+def spend_plugin_findings(transcript=None):
+    """`(findings, table lines)` from the spend plugin's command `findings` (a process, never an import): the token
+    findings no scan has taken yet, each `{"session", "title", "cwd", "line"}`, and the `## Spend` table of a full scan.
+    Both empty when no spend plugin is installed or its command fails (the retro then has no token findings)."""
     args = ["findings"] + (["--transcript", transcript] if transcript else [])
-    done = spend_client.run(args, SPEND_TIMEOUT_TRANSCRIPT_S if transcript else SPEND_TIMEOUT_FULL_S)
+    done = slot_plugin.run("paid-api", args, SPEND_TIMEOUT_TRANSCRIPT_S if transcript else SPEND_TIMEOUT_FULL_S)
     if not done or done.returncode != 0:
         return [], []
     try:
@@ -1724,7 +1730,7 @@ def finding_kind(line):
 
 def is_critical(line):
     """Whether a finding line is critical (module doc, "Due"): an experiment alarm, a refusal to move to a
-    fresh context, or a token line spend-kit marked `critical`."""
+    fresh context, or a token line the spend plugin marked `critical`."""
     return any(f" | {kind} | " in line for kind in CRITICAL_KINDS) or bool(CRITICAL_TOKEN.search(line))
 
 
@@ -1965,8 +1971,9 @@ def scan_locked(folder, days, force, out, transcript):
                 what, _, ended = mark.partition(":")
                 record_events.problem("no_result", f"no_result|{mark}", RECORD_SOURCE, project=home.name, session=ended,
                                       detail=what)
-    spend_lines, table = spend_kit_findings(transcript)
-    for entry in spend_lines:  # the token findings (long session, opus coder, token spend and waste), see spend-kit
+    spend_lines, table = spend_plugin_findings(transcript)
+    spend_target = spend_set()
+    for entry in spend_lines:  # the token findings (long session, opus coder, token spend and waste), see the spend plugin
         target = background_set(entry.get("title"))
         if target:
             if target in registry.sets:
@@ -1974,15 +1981,15 @@ def scan_locked(folder, days, force, out, transcript):
                 routed[target].append(entry["line"])
             continue
         out_lines.append(entry["line"])
-        if finding_kind(entry["line"]) in SPEND_SET_KINDS and SPEND_SET in registry.sets:
-            routed[SPEND_SET].append(entry["line"])  # the experiments belong to the plugins, not to the session's project
+        if finding_kind(entry["line"]) in SPEND_SET_KINDS and spend_target in registry.sets:
+            routed[spend_target].append(entry["line"])  # the experiments belong to the plugins, not to the session's project
             continue
         owner = mapper.project_of_cwd(entry.get("cwd"))
         if owner:
             routed[own_set(owner)].append(entry["line"])
-        if CRITICAL_TOKEN.search(entry["line"]) and SPEND_SET in registry.sets and not (
-                owner and own_set(owner) == SPEND_SET):
-            routed[SPEND_SET].append(entry["line"])  # a critical token problem is also spend-kit's to look at
+        if CRITICAL_TOKEN.search(entry["line"]) and spend_target in registry.sets and not (
+                owner and own_set(owner) == spend_target):
+            routed[spend_target].append(entry["line"])  # a critical token problem is also the spend plugin's to look at
     if not transcript:
         newest = max(filter(None, (result["version"] for result in windows.values())), default=None)
         if newest:
@@ -2176,7 +2183,7 @@ def state_busy():
 
 
 def seen_cost(line):
-    """The share of the weekly limit (in percent) that a `- seen:` line names (`spend-kit` writes it into the detail of
+    """The share of the weekly limit (in percent) that a `- seen:` line names (the spend plugin writes it into the detail of
     its rework, model and waste findings as `X% of the weekly limit`); 0 for none."""
     total = 0.0
     for number in WEEKLY_SHARE.findall(line):
@@ -3430,7 +3437,7 @@ DEEP_RUNS = "deep-runs.jsonl"  # in the project's retro folder: one line per `pi
 DEEP_COST_RUNS = 5  # `deep-cost` reads the last this many pick runs
 DEEP_ITEM = "deep-analysis-cost"  # the standing item of RETRO_SET on the deep analysis' frequency
 DEEP_ITEM_TITLE = "Глибокий розбір сесій: як часто"
-WEEKLY_LIMIT_UNITS = 690e6  # the seed of spend-kit's weekly limit (docs/findings/token-weights-and-weekly-limit.md);
+WEEKLY_LIMIT_UNITS = 690e6  # the seed of the spend plugin's weekly limit (docs/findings/token-weights-and-weekly-limit.md);
 # a packet token counts as one unit (a fresh Sonnet input token), so a share here is a floor estimate
 MISREAD_SIGNS = re.compile(r"^[\s?.!]*\?[\s?.!]*$|не зрозумів|не так|я ж казав|(?:^|\s)що\?|чому ти|^\s*ні,",
                            re.IGNORECASE)  # an owner message puzzled by or correcting the agent (kind `misread`)
@@ -3731,7 +3738,7 @@ def deep_cost_command(directory=None, every=None, why="", saves=None, out=None):
         rejected += item.status.lower() == "rejected"
     share = tokens / WEEKLY_LIMIT_UNITS * 100
     print(f"deep findings | {found} | landed {landed} | rejected {rejected}", file=out)
-    print(f"limit | {WEEKLY_LIMIT_UNITS / 1e6:g}M units (spend-kit seed); a packet token counts as one unit", file=out)
+    print(f"limit | {WEEKLY_LIMIT_UNITS / 1e6:g}M units (spend plugin seed); a packet token counts as one unit", file=out)
     state = load_project(folder)
     current = state.get(DEEP_EVERY) if isinstance(state.get(DEEP_EVERY), int) and state.get(DEEP_EVERY) > 0 else 1
     print(f"deep-cost: ~{share:.2g}% of the weekly limit over {len(runs)} runs, {found} findings, {landed} landed; "
@@ -3746,12 +3753,14 @@ UNKNOWN = "невідомо"
 
 
 def api_log_paths():
-    """spend-kit's API spend logs, read as files (its `api_client.py` module doc): env DEV_KIT_API_LOG alone, else the
-    one in its data folder and the old one in `~/.claude/dev-kit/`."""
+    """The spend plugin's API spend logs, read as files (its `api_client.py` module doc): env DEV_KIT_API_LOG alone, else
+    the one in its data folder (the paid-api slot's Data folder, `slot_plugin.data_dir`) and the old one in
+    `~/.claude/dev-kit/`."""
     if os.environ.get("DEV_KIT_API_LOG"):
         return [Path(os.environ["DEV_KIT_API_LOG"])]
-    data = Path(os.environ.get("SPEND_KIT_DIR") or Path.home() / ".claude" / "spend-kit")
-    return [data / "api-calls.jsonl", Path.home() / ".claude" / "dev-kit" / "api-calls.jsonl"]
+    found = slot_plugin.data_dir("paid-api")
+    old = Path.home() / ".claude" / "dev-kit" / "api-calls.jsonl"
+    return [Path(found) / "api-calls.jsonl", old] if found else [old]
 
 
 def api_usd(project, since):
@@ -3834,11 +3843,11 @@ def spend_table_command(directory=None, days=None, out=None):
         return tokens / WEEKLY_LIMIT_UNITS * 100
 
     # (source, tokens text, share or None, USD text, note); a share None with no other figure is «невідомо»
-    rows = [(f"пробудження: {UNKNOWN}", UNKNOWN, None, "-", "spend-kit does not separate `claude -p` runs and watcher "
+    rows = [(f"пробудження: {UNKNOWN}", UNKNOWN, None, "-", "the spend plugin does not separate `claude -p` runs and watcher "
                                                             "resumes"),
             ("контекст хуків", str(hooks), share_of(hooks), "-", "chars per turn x turns / 4"),
             ("кастомний компакт, переїзди", str(moves), share_of(moves), "-", "first-turn input of resumed sessions"),
-            ("сесії Retro: і Docs:", "-", background if background_known else None, "-", "spend-kit session share"),
+            ("сесії Retro: і Docs:", "-", background if background_known else None, "-", "spend plugin session share"),
             ("платні виклики API", "-", None, UNKNOWN if usd is None else f"{usd:.2f}", "USD, not in the limit")]
     rows.sort(key=lambda row: (row[2] is None, -(row[2] or 0)))
     print(f"spend-table | {project.name} | since {since.astimezone().date().isoformat()} | source | tokens | share of "
@@ -4371,7 +4380,7 @@ def change_text(change):
 
 def retro_cost(project, since):
     """The share of the weekly limit the project's «Retro: <project>» sessions (the old title too) started on or after
-    `since` (the report window's start) spent (`spend-kit session --id`, as `fixes.budget`); 0 for none, None when one
+    `since` (the report window's start) spent (the spend plugin's `session --id`, as `fixes.budget`); 0 for none, None when one
     is unknown."""
     start = since
     names = {f"{prefix} {project.name}".lower() for prefix in session_titles.RETRO_PREFIXES}

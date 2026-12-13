@@ -1,8 +1,8 @@
 """The title prefixes of the sessions dev-kit makes or tells apart (docs/features/hand-work-to-the-project-lead.md, "Roles"): one place for the hook
 `lead-reply-form.py`, `docs_weekly.py` and `sessions.py`. A script that makes a title uses the new prefix; a script that
 matches a title uses the `*_PREFIXES` tuple, which holds the new prefix and the old one, so a session that runs under an
-old title keeps working until it ends. Drop the old prefixes once no such session is left. rules-kit keeps a copy of
-these constants in its own `scripts/session_titles.py` (no plugin imports another's code); change both together."""
+old title keeps working until it ends. Drop the old prefixes once no such session is left. The retro slot's plugin keeps
+a copy of these constants in its own `scripts/session_titles.py` (no plugin imports another's code); change both together."""
 
 LEAD = "L:"  # the project lead, `L: <project>`
 MANAGER = "M:"  # a task session, `M: <task>`

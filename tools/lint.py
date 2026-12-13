@@ -21,6 +21,10 @@ BLOCK_SCALARS = {">", "|", ">-", "|-"}
 PROFILE_SECTIONS_SKIPPED = {"All agents", "Slots", "long commands", "schedule"}
 CORE_HEADER = ["Slot", "What it must do"]
 EXTENSION_HEADER = ["Slot", "Skill"]
+# The long form: also the plugin-relative script of the slot's command and the data folder under ~/.claude/ (or `-`),
+# which dev-kit's scripts/slot_plugin.py reads.
+EXTENSION_HEADER_FULL = ["Slot", "Skill", "Command", "Data"]
+NONE = "-"
 PROFILE_HEADER = ["Slot", "Skill or command"]
 # Slots a profile may fill with several rows: commands that dev-kit-app runs in order (stop-app in reverse).
 LIST_SLOTS = (run_app.START, run_app.STOP)
@@ -410,18 +414,44 @@ def check_extension_slots(root, plugins, core_slots, findings):
         if plugin_dir.name == CORE_PLUGIN or not path.is_file():
             continue
         where = rel(root, path)
-        for row in read_slot_table(root, path, EXTENSION_HEADER, findings) or []:
+        text = read_text(root, path, findings)
+        if text is None:
+            continue
+        table = parse_table(text)
+        if table is None or table[0] not in (EXTENSION_HEADER, EXTENSION_HEADER_FULL):
+            findings.error(where, "table with header '| Slot | Skill |' (or '| Slot | Skill | Command | Data |') and a "
+                                  "|---| separator not found")
+            continue
+        for row in table[1]:
+            row = row + [NONE] * (4 - len(row)) if table[0] == EXTENSION_HEADER_FULL else row
             slot, skill_ref = row[0], row[1] if len(row) > 1 else ""
             if slot not in core_slots:
                 findings.error(where, f"slot '{slot}' is not in the core list")
+            if table[0] == EXTENSION_HEADER_FULL:
+                check_slot_command_data(plugin_dir, where, slot, skill_ref, row[2], row[3], findings)
             reference = REFERENCE.match(skill_ref)
-            if not reference or reference.group(1) not in plugins:
+            if skill_ref == NONE and table[0] == EXTENSION_HEADER_FULL:
+                pass  # a slot filled by a command or data only
+            elif not reference or reference.group(1) not in plugins:
                 findings.error(where, f"skill '{skill_ref}' must be <plugin>:<skill> of a marketplace plugin")
             elif reference.group(2) not in skill_names(root, reference.group(1)):
                 findings.error(where, f"skill '{skill_ref}' does not exist")
             if slot in filled and filled[slot] != plugin_dir.name:
                 findings.warning(where, f"slot '{slot}' is also filled by {filled[slot]}")
             filled.setdefault(slot, plugin_dir.name)
+
+
+def check_slot_command_data(plugin_dir, where, slot, skill_ref, command, data, findings):
+    """The Command cell is `-` or a plugin-relative file that exists; Data is `-` or a kebab-case folder
+    name; a row whose Skill is `-` needs a Command or a Data."""
+    if command != NONE:
+        script = command.strip("`")  # table_cells already drops the backticks of a cell
+        if not script or not (plugin_dir / script).is_file():
+            findings.error(where, f"slot '{slot}': command '{command}' must be `-` or a file of the plugin")
+    if data != NONE and not KEBAB.match(data):
+        findings.error(where, f"slot '{slot}': data '{data}' must be `-` or a kebab-case folder name")
+    if skill_ref == NONE and command == NONE and data == NONE:
+        findings.error(where, f"slot '{slot}': a row with skill `-` needs a command or data")
 
 
 def role_exists(root, plugins, name):

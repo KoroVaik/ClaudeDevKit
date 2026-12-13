@@ -56,9 +56,9 @@
 # - A dev-kit lock file whose owner is gone is removed: UNLOCK (see Clear-StaleLocks).
 # - A lead that runs on an older dev-kit version than the one installed (<DevKitDir>\.claude-plugin\plugin.json)
 #   is restarted so it loads the new skills. The same for the other plugins the lead loads (plugin-versions.ps1: the
-#   user-scope plugins rules-kit and spend-kit, and the <name>@korov-dev keys, except dev-kit, pc-kit and pult, that are true
-#   in <project Path>\.claude\settings.json enabledPlugins; version from plugins\<name>\.claude-plugin\plugin.json
-#   next to dev-kit): web-kit, unity-kit. Below "extension" means any of them. The versions each lead process
+#   <name>@korov-dev keys, except dev-kit, pc-kit, pult and agent-kit, that are true in the enabledPlugins of
+#   ~\.claude\settings.json (user scope) or <project Path>\.claude\settings.json; version from plugins\<name>\.claude-plugin\plugin.json
+#   next to dev-kit): the plugins the project enables. Below "extension" means any of them. The versions each lead process
 #   started on are kept by pid and
 #   process start time in <StateDir>\lead-versions.json: "version" is the dev-kit one, "ext" holds name ->
 #   version of the extensions (LEAD-VERSION on a new entry; a process that started after a plugin.json was
@@ -76,7 +76,7 @@
 #   plugin's own releases.json (<DevKitDir>\releases.json, plugins\<name>\releases.json; the agent that bumps the
 #   version adds it; missing counts as routine). Per lead, pid and installed versions the watcher asks, for each
 #   changed plugin, `sessions.py release --from <started version> --to <installed> --file <its releases.json>
-#   --started <process start>` once (RELEASE-KIND <name> (dev-kit X -> V; web-kit X -> Y): critical <version>:
+#   --started <process start>` once (RELEASE-KIND <name> (dev-kit X -> V; <plugin> X -> Y): critical <version>:
 #   <reason> | routine, with `, clean` after it for a clean one, below); one critical mark makes the change critical,
 #   and one `"clean": true` mark (the `clean` line of the answer) makes it clean. The entry keeps
 #   "staleSince", the local date this watcher first saw that pid stale in any plugin (a new pid starts fresh).
@@ -96,7 +96,7 @@
 #     wakes then reaches it): it finishes its step, writes the 30-second warning into its chat and marks itself
 #     ready, which the ready mark above handles. An older lead (below $WakeMinDevKit; its own session watcher
 #     exits 7 on a request of -Ask) is restarted only when quiet.
-#   - A critical release of any plugin (rules-kit, spend-kit, web-kit, unity-kit too) is asked of a lead that is not
+#   - A critical release of any plugin (the user-scope ones and the plugins the project enables too) is asked of a lead that is not
 #     quiet the same way; any restart takes the pending versions of every plugin with it.
 #   - Clean (owner's rule, docs/features/lead-keeps-running.md): a pending release of any plugin marked `"clean": true` in its
 #     releases.json (it renames or changes something a running lead holds in its context) makes the change clean.
@@ -173,7 +173,7 @@
 #     PUSH-SIZE; all the sessions that pass it in one round share one push. Every $SizeLogMin minutes the call takes `--wakes <StateDir>\size-state.json` and each session
 #     is logged: SIZE <name> <session id> <tokens> owner=N peer=N notify=N units=U.
 #   - Limit notices (docs/features/wind-down-at-weekly-limit.md): when the usage log of the
-#     status line (usage-log.jsonl in the folder of env DEV_KIT_USAGE_LOG, else ~\.claude\spend-kit) changed since the
+#     status line (usage-log.jsonl in the folder of env DEV_KIT_USAGE_LOG, else ~\.claude\<Data of the paid-api slot>) changed since the
 #     last look, or $LimitNoticeSec s passed since the last call (the `back` lines are time based), one
 #     `<SpendKitDir>\scripts\limit_notices.py notices --mark <StateDir>\limit-notices.json --log <usage log>` call
 #     (the thresholds and the once-per-window marks are its own). Each `notice | <week|five> | <threshold> | <pct> |
@@ -406,10 +406,10 @@
 # may take (default 60; both for tests).
 # -DevKitDir: the dev-kit plugin folder (default: ..\..\dev-kit next to this plugin); it holds
 # .claude-plugin\plugin.json (the installed version), scripts\sessions.py and scripts\records\records.py.
-# -SpendKitDir: the spend-kit plugin folder (default: ..\..\spend-kit next to this plugin); it holds
-# scripts\limit_notices.py, which the limit notices run.
-# -RulesKitDir: the rules-kit plugin folder (default: ..\..\rules-kit); it holds scripts\retro.py (`rules-kit`), which the
-# retro due check runs. -RetroDueSec: the time between those checks (default 900); -RetroDueWaitSec: the longest one may take
+# -SpendKitDir: the folder of the plugin that fills the paid-api slot (default: Get-SlotPlugin in plugin-versions.ps1);
+# it holds scripts\limit_notices.py, which the limit notices run.
+# -RulesKitDir: the folder of the plugin that fills the retro slot (default: Get-SlotPlugin); it holds scripts\retro.py
+# (its command; its plugin name is the Tool of a retro mark), which the retro due check runs. -RetroDueSec: the time between those checks (default 900); -RetroDueWaitSec: the longest one may take
 # (default 120; both for tests). -ScheduleSec: the time between the scheduled-wake calls per project (default 60; for tests).
 # Keep this file saved as UTF-8 with BOM (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 misreads
 # Cyrillic in a script saved without a BOM").
@@ -438,10 +438,15 @@ $CodeFiles = @($PSCommandPath, (Join-Path $PSScriptRoot 'plugin-versions.ps1'), 
 if (-not $DaemonLog) { $DaemonLog = Join-Path $env:USERPROFILE '.claude\daemon.log' }
 if (-not $DevKitDir) { $DevKitDir = Join-Path $PSScriptRoot '..\..\dev-kit' }
 $DevKitDir = [IO.Path]::GetFullPath($DevKitDir)
-if (-not $SpendKitDir) { $SpendKitDir = Join-Path $PSScriptRoot '..\..\spend-kit' }
+$SpendSlot = Get-SlotPlugin 'paid-api'  # the plugin that fills the paid-api slot (plugin-versions.ps1), or $null
+if (-not $SpendKitDir) { $SpendKitDir = if ($SpendSlot) { $SpendSlot.Dir } else { Join-Path $PSScriptRoot '..\..\paid-api-none' } }
 $SpendKitDir = [IO.Path]::GetFullPath($SpendKitDir)
-if (-not $RulesKitDir) { $RulesKitDir = Join-Path $PSScriptRoot '..\..\rules-kit' }
+if (-not $RulesKitDir) {
+    $retroSlot = Get-SlotPlugin 'retro'
+    $RulesKitDir = if ($retroSlot) { $retroSlot.Dir } else { Join-Path $PSScriptRoot '..\..\retro-none' }
+}
 $RulesKitDir = [IO.Path]::GetFullPath($RulesKitDir)
+$RetroTool = Get-PluginName $RulesKitDir  # the Tool of a retro due mark (Invoke-RetroDue, Invoke-WakeMarks)
 if (-not $SessionsPy) { $SessionsPy = Join-Path $DevKitDir 'scripts\sessions.py' }
 if (-not $WakeExe) {  # an Application: claude.exe or claude.cmd, never the npm claude.ps1 that Start-Process cannot run
     $WakeExe = [string](Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
@@ -465,7 +470,7 @@ $HandoffWakeQuietSec = 120 # a lead that saved a handoff (not go) is moved only 
 $SizePushShare = 0.7       # a conversation at this share of its window gets one phone push
 $SizeLogMin = 10           # minutes between the SIZE lines
 $LimitNoticeSec = 300      # the limit notices script is called at least this often (its `back` lines are time based)
-$RetroMarkWaitSec = 60     # the longest one `rules-kit due --mark` call may take
+$RetroMarkWaitSec = 60     # the longest one `retro.py due --mark` call may take
 $DecisionGapSec = 600      # a wait that flips with every turn (Write-Decision -Gap) is written at most this often per target
 $RecordsLogShare = 0.9     # the import runs every round while servers.log is at this share of its rotation size or more
 # A session idle this long is asked to move to a fresh context before its one-hour prompt cache expires (plugins/dev-kit/
@@ -1554,7 +1559,7 @@ function Get-WakeText($Item) {
 
 function Invoke-WakeMarks($Item) {
     foreach ($mk in $Item.Marks) {
-        if ($mk.Tool -ceq 'rules-kit') {  # a retro due line: `rules-kit due --project <root> --mark <reason>` (Invoke-RetroDue)
+        if ($mk.Tool -ceq $RetroTool) {  # a retro due line: `<retro plugin> due --project <root> --mark <reason>` (Invoke-RetroDue)
             $r = Invoke-RulesKit @('due', '--project', $mk.Project, '--mark', $mk.Kind) $RetroMarkWaitSec
             if ($r.Code -ne 0) { Write-Log ("WARN retro mark {0} {1} failed (exit {2}): {3}" -f $mk.Project, $mk.Kind, $r.Code, ($r.Out -replace '\s+', ' ')) }
             continue
@@ -1806,7 +1811,9 @@ function Get-NoticeLeads($Targets) {
 # (Invoke-LimitCatchUp sends both).
 function Invoke-LimitNotices($Targets) {
     $usageLog = if ($env:DEV_KIT_USAGE_LOG) { Join-Path $env:DEV_KIT_USAGE_LOG 'usage-log.jsonl' }
-        else { Join-Path $env:USERPROFILE '.claude\spend-kit\usage-log.jsonl' }
+        elseif ($SpendSlot -and $SpendSlot.Data -cne '-') { Join-Path $env:USERPROFILE ('.claude\' + $SpendSlot.Data + '\usage-log.jsonl') }
+        else { $null }
+    if (-not $usageLog) { return }
     $f = Get-Item -LiteralPath $usageLog -ErrorAction SilentlyContinue
     if (-not $f) { return }
     $written = [string]$f.LastWriteTimeUtc.Ticks
@@ -1910,7 +1917,7 @@ function Invoke-LimitCatchUp($Targets) {
     if ($changed) { Save-WakeState }
 }
 
-# Runs rules-kit's retro.py (-RulesKitDir) with $Words and waits up to $WaitSec s (Invoke-Bounded): @{ Code; Out; TimedOut }.
+# Runs the retro slot plugin's retro.py (-RulesKitDir) with $Words and waits up to $WaitSec s (Invoke-Bounded): @{ Code; Out; TimedOut }.
 # Env DEV_KIT_STATE_DIR = the dev-kit state folder of this watcher; the output is read as UTF-8 (see Invoke-Python).
 function Invoke-RulesKit([string[]]$Words, [int]$WaitSec) {
     $oldState = $env:DEV_KIT_STATE_DIR; $oldIo = $env:PYTHONIOENCODING; $oldEnc = $null
@@ -1924,16 +1931,16 @@ function Invoke-RulesKit([string[]]$Words, [int]$WaitSec) {
     }
 }
 
-# The retro due check (see the header): every $RetroDueSec s one `rules-kit due --run-signals` call (at most
+# The retro due check (see the header): every $RetroDueSec s one `retro.py due --run-signals` call (at most
 # $RetroDueWaitSec s) while a lead of the list is live. Each `due | <folder> | <root> | <reason> | <detail>` line whose
 # root is the Path of a live lead (Get-NoticeLeads) becomes an event line `retro due: <reason> - <detail>` (kind retrodue)
 # for that lead, once per project, reason and day (wake-state.json RetroDue; keys older than 3 days are dropped). For
-# critical, report and question the message carries a mark: once the lead took it, `rules-kit due --project <root>
+# critical, report and question the message carries a mark: once the lead took it, `retro.py due --project <root>
 # --mark <reason>` stamps it as announced. A project with no live lead is skipped (the lead reads its flag file at start).
-# Without rules-kit's retro.py in -RulesKitDir the check is skipped silently (PC Service can run without rules-kit).
+# Without retro.py in -RulesKitDir the check is skipped silently (PC Service can run without a retro plugin).
 function Invoke-RetroDue($Targets) {
     if ((Get-Age $script:lastRetroCall) -lt $RetroDueSec) { return }
-    if (-not (Test-Path -LiteralPath (Join-Path $RulesKitDir 'scripts\retro.py'))) { return }  # no rules-kit next to this plugin: nothing to check
+    if (-not (Test-Path -LiteralPath (Join-Path $RulesKitDir 'scripts\retro.py'))) { return }  # no retro plugin next to this plugin: nothing to check
     $leads = @(Get-NoticeLeads $Targets)
     if (-not $leads.Count) { return }
     $script:lastRetroCall = Get-Now
@@ -1957,7 +1964,7 @@ function Invoke-RetroDue($Targets) {
         $reason = $p[3]
         $key = "retrodue|$($p[1])|$reason|$day"
         if ($wakeState.RetroDue.ContainsKey($key)) { continue }
-        $mark = if ($reason -ceq 'retro') { $null } else { @{ Project = $p[2]; Kind = $reason; Id = ''; Key = $key; Tool = 'rules-kit' } }
+        $mark = if ($reason -ceq 'retro') { $null } else { @{ Project = $p[2]; Kind = $reason; Id = ''; Key = $key; Tool = $RetroTool } }
         Add-WakeLine $name 'lead' ("retro due: $reason - " + ($p[4..($p.Count - 1)] -join ' | ')) 'retrodue' $key $mark
         $wakeState.RetroDue[$key] = Get-Now
         $changed = $true

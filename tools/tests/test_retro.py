@@ -318,7 +318,7 @@ class RetroTestCase(RetroFixture):
     def test_a_scan_without_spend_kit_still_finds_the_rest(self):
         self.write("proj/abcdef1234.jsonl", self.session())
         with mock.patch.dict(os.environ, {"SPEND_KIT_BIN": str(self.tmp / "none")}):  # a path that is no file
-            self.assertIsNone(retro.spend_client.command())
+            self.assertIsNone(retro.slot_plugin.command("paid-api"))
             self.assertIn("scanned 1 transcript(s)", self.run_cmd("scan"))
         self.assertEqual(sum(len(retro.read_lines(path)) for path in self.new_files()), 4)
 
@@ -1605,7 +1605,7 @@ class SignalsTestCase(RetroFixture):
     def signals(self, stats=None):
         """Run `signals`; `stats`: the object the stubbed `spend-kit stats` prints (None: spend-kit is not found)."""
         done = mock.Mock(returncode=0, stdout=json.dumps(stats)) if stats is not None else None
-        with mock.patch.object(retro.spend_client, "run", return_value=done) as stub:
+        with mock.patch.object(retro.slot_plugin, "run", return_value=done) as stub:
             text = self.project_cmd("signals")
         return text, stub
 
@@ -1662,8 +1662,8 @@ class SignalsTestCase(RetroFixture):
     # protects: Flow
     def test_spend_signs_name_the_share_the_costlier_helper_and_the_biggest_consumer(self):
         text, stub = self.signals(self.STATS)
-        self.assertEqual(stub.call_args.args[0], ["stats", "--days", "3", "--project", "repo", "--compare", "--json"])
-        lines = [line for line in self.new_text().splitlines() if "spend sign" in line]
+        self.assertEqual(stub.call_args.args[:2], ("paid-api", ["stats", "--days", "3", "--project", "repo", "--compare", "--json"]))
+        lines =[line for line in self.new_text().splitlines() if "spend sign" in line]
         self.assertEqual(lines, [
             "- repo | - | spend sign | share rose: 12.0% of the weekly limit in the last 3 days, before 6.0%",
             "- repo | - | spend sign | helper coder · Opus costs more per run: 1.00% -> 2.00% of the weekly limit per "

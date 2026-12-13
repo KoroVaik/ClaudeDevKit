@@ -1,6 +1,6 @@
 """Live records for the store of records (docs/features/ask-one-store-of-records.md): one JSON line each, appended to its
-`live.jsonl`. A copy of dev-kit's `scripts/records/events.py` (no plugin imports another's code); spend-kit and rules-kit
-hold the same file, keep equal (tools/tests/test_records_problems.py compares them).
+`live.jsonl`. A copy of dev-kit's `scripts/records/events.py` (no plugin imports another's code); the retro and paid-api
+slots' plugins hold the same file, keep equal (tools/tests/test_records_problems.py compares them).
 
     append(kind, **fields)                          {"ts", "kind", ...fields}; a field that is None is left out
     problem(problem_kind, key, source, **fields)    a line of kind `problem`: project, session, place_kind (file, rule,
