@@ -11,7 +11,7 @@ Fallback if no way to type into the session is found: PC Service asks the owner 
 
 ## Spend
 
-Spend: ~2% of the weekly limit, estimate; API: 0 USD
+Spend: ~2.3% of the weekly limit, estimate (this fix ~0.3%); API: 0 USD
 
 ## Findings (2026-12-13, Manager)
 
