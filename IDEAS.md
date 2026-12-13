@@ -54,3 +54,10 @@ Why: owner, 2026-12-13, L: Zhratva: he asked the Lead to start the local test co
 Cheapest test: a Lead turn that finishes an owner request while an urgent question is open; the reply opens with «**Готово:**» and the hook passes it.
 Verdict: owner said yes (2026-12-13, L: Zhratva) to «результат твого прохання Lead пише першим рядком «Готово:», над статусами»; start a Manager.
 
+## Show an example of the result before proposing a rule edit
+
+What: before any rule edit is proposed to the owner (the «Записати: ...?» question in agent-kit "Rule edits", and `rules-kit:edit-rules` step 3), show a short example of how the result will look in practice (e.g. a sample of the output the new rule produces), so he decides seeing the result. The plugin repo session decides where it lives: agent-kit "Rule edits" or the owner's global rules.
+Why: owner, 2026-12-13, session «Discuss: Технічна співбесіда Google» (project Job): «Перед тим, як ти кожен раз хочеш записувати якусь зміну, покажи приклад, як це буде виглядати.» He said yes to recording it as a rule.
+Cheapest test: the next rule edit proposed to the owner carries a sample of the new rule's output next to the «Записати: ...?» question; check he answers without asking what it will look like.
+Verdict: owner said yes to recording it as a rule (2026-12-13); the plugin repo session picks where.
+
