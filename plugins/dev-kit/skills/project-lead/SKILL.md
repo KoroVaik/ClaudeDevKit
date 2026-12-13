@@ -486,9 +486,10 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   `--add-dir=<main>/<path>` to the Manager's `claude` command, always with `=`: the flag takes several values,
   so `--add-dir <path> -- "<prompt>"` swallows the prompt as a path (`plugins/dev-kit/claude-facts.md`,
   "`--add-dir <path> -- "<prompt>"` swallows the prompt as a path"). The Manager must never need the owner's permission for a path the Lead set up. Prefer `copy` where the Manager writes and the result need
-  not reach the main checkout. Without that table, copy what the project needs (for example `.env*`, `.agent-env/`,
+  not reach the main checkout. Without that table, copy what the project needs (for example `.env*`,
   `.claude/settings.local.json`, `local.properties`), never build output or dependencies (the Manager installs
-  those); `git status --ignored --short` in the main checkout lists the candidates. The first prompt
+  those), and never records of running processes (such as `.agent-env/`: copies would point the worktree's stop at
+  the main checkout's app); `git status --ignored --short` in the main checkout lists the candidates. The first prompt
   names the main checkout path, so the Manager can copy what the Lead missed.
 - Start it with the PowerShell tool (`plugins/dev-kit/claude-facts.md`, "Git Bash rewrites a prompt that starts
   with `/` and `C:/` paths"). The command prints only the 8-hex short id (`plugins/dev-kit/claude-facts.md`,

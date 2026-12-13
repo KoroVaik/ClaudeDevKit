@@ -13,4 +13,7 @@ Success: a test that copies main's process records into a worktree, runs `dev-ki
 and shows main's processes untouched; the entry leaves IDEAS.md; version bumped and `releases.json` marked as the
 repo's `.claude/dev-kit.md` says.
 
-Spend line: (the Manager keeps it here)
+Cause (checked): `stop()` ran stop-app when no lock was held, and project-lead SKILL.md told the Lead to copy `.agent-env/`.
+Fix: a linked worktree with no lock stops nothing; the setup step never copies process records. Test: `test_worktree_with_copied_records_leaves_main_app_running`.
+
+Spend: ~1% of the weekly limit, estimate; API: 0 USD

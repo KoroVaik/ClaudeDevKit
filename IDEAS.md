@@ -67,12 +67,6 @@ Why: owner, 2026-12-13 («Discuss: Відгуки 2026-12-13», Zhratva): after 
 Cheapest test: load a handoff whose «Дослівно» has an open question; the first reply is one «Питання:» block with the quote and the picture.
 Verdict: owner approved the idea (2026-12-13, same talk, «Ок»); start a Manager.
 
-## dev-kit-app stop in a worktree must not stop the main checkout's app
-
-What: the Lead's close step `dev-kit-app stop --project <Manager worktree>` (project-lead SKILL.md, «Acceptance and merge») acts only on processes that belong to that worktree: the profile setup step never copies another checkout's process records (`.agent-env/` App.json, Vite.json, ComfyUI.json, Urls.json) into a fresh worktree, and `dev-kit-app stop` refuses a PID or port not started from that worktree.
-Why: Zhratva, 2026-12-13 (owner approved the idea in L: Zhratva): that stop killed the main checkout's Vite and ComfyUI, and the owner's phone copy of the app stopped opening; a worktree whose Manager started its own app (own Urls.json) was safe the same day. Likely cause, not checked in code: the setup step copies `.agent-env/` from main, so the worktree holds main's records.
-Cheapest test: copy `.agent-env` with main's App.json into a worktree, run `dev-kit-app stop --project` on it, and check that main's Vite still listens.
-
 ## Lead answers an owner complaint or question in words before the template
 
 What: in dev-kit project-lead «Message templates», when the owner's message is a complaint or a question (not a bare answer to the window), the Lead's reply opens with a direct answer in plain words (the cause, what changes), then the usual blocks.
