@@ -27,10 +27,19 @@ post-change check goes by its date and `revert` says there is nothing to revert.
 
 A new line goes after the last `- ` line of the head (the lines before the first blank line or text line).
 
+- Docs-run items (plans/discuss-retro-docs.md, «Owner's approval» 3-4; `docs_finding`, run by `rules-kit
+  docs-finding`): a rule-text finding of the weekly docs run (`Docs: <project>`), head lines `- kind: docs run`,
+  `- from: <project>` and `- seen: <YYYY-MM-DD> | docs run | <file> | <passage>` (`|` in the passage made `/`), a body
+  line `Пропозиція: <change>`. A new key: status `waiting`. A known key: one more `seen:` line; an item `fixed`,
+  `worked` or `rejected` is reopened to `waiting` (with a `mark:` line) only when the passage differs from its last
+  docs-run `seen:` line, else nothing changes (`known`). They never expire, their fixes do not count to the cap (the
+  done-list `fixed` line carries `"kind": "docs run"`), and replay writes good parts only. That they need no repeat
+  sighting is the retro skill's rule: no code decides "fix now".
 - Expiry (`expire`, run by `items`): an item with status `waiting`, exactly one `seen:` line and that sighting
-  EXPIRE_DAYS or more days old gets `status: expired` and a done-list line. Urgent items never wait, so never expire.
+  EXPIRE_DAYS or more days old gets `status: expired` and a done-list line. Urgent items never wait, so never expire;
+  docs-run items never expire.
 - Cap (`landed`): the `fixed` and `sign added` lines of the done list for a set in the last 7 days, today included
-  (only fixes `fixed` recorded with a commit); FIXES_PER_WEEK per set. Urgent
+  (only fixes `fixed` recorded with a commit), docs-run fixes left out; FIXES_PER_WEEK per set. Urgent
   fixes land over the cap (the skill says when).
 - Possible breakage (`breakage`): a new finding line that names a file of a `fix:` line of an item with status
   `fixed` dated in the last BREAKAGE_DAYS days.
@@ -38,7 +47,8 @@ A new line goes after the last `- ` line of the head (the lines before the first
   id8, a `subagent <type>`, a part label `skill|agent|hook <name>` and `lines <a>-<b>` when the line has them), and of
   up to GOOD_MAX good parts: parts of the same skill or agent (or of the part kinds of the files `--file` names) in the
   sessions of the last GOOD_DAYS days, with no sign (`packets.mark` finds none), one per session, the problem sessions
-  and «Retro:» / «Docs:» sessions (the old titles too) left out. Written to `<data>/packets/replay-<key>/`.
+  and «Retro:» / «Docs:» sessions (the old titles too) left out. Written to `<data>/packets/replay-<key>/`. A
+  docs-run item has no problem part: only good parts are written.
 - Post-change check (`check`): per item with status `fixed`, whether its last fix commit is in the set's main
   branch (`main`, else the current branch: the owner's global folder) and since when (the oldest entry of the
   branch's reflog that holds it; no reflog: the commit's time), then the sessions started after that moment, newest
@@ -51,7 +61,8 @@ A new line goes after the last `- ` line of the head (the lines before the first
   asks the owner: `ask(item, why)` (from `retro.py`: a question record in the state of each project that reviews the
   set, shown by `rules-kit due` as `question`), `why` = `question_why(item)`, one Ukrainian line.
 - Revert request (`request`): `<data>/requests/<set>--<key>.json`; `items` of the reviewing project lists them.
-- Done list: `<data>/done.jsonl`, one JSON object per action: `{"date", "set", "key", "action", "text"}`; `action`
+- Done list: `<data>/done.jsonl`, one JSON object per action: `{"date", "set", "key", "action", "text"}` (and
+  `"kind": "docs run"` on a docs-run item's fix); `action`
   one of ACTIONS; `text` one Ukrainian line. The action `out-of-turn retro` was written by older versions of
   `retro.py` (a critical finding started a retro out of turn; its text `Позачергове ретро <project>: ...`); it is no
   longer written, its old lines still show in `rules-kit list` (the Lead shows it on the owner's ask).
@@ -116,6 +127,8 @@ SELF_FIX_DAYS = 7
 OTHERS_PREFIXES = ("edit-", "check-")  # items of edits other sessions made (`change`, `sweep`, old hand-written ones)
 OWNER_POINTED = "owner-pointed: yes"
 OTHERS_FIX_ENDS = ("session edit", "handed edit", "sweep edit")  # the last field of `edit_item`'s `fix:` line
+DOCS_KIND = "docs run"  # the `kind:` of a docs-run item and the `kind` of its done-list fix line
+REOPEN_STATUSES = ("fixed", "worked", "rejected")  # a docs-run item reopens from these only on a changed passage
 MARK_ACTIONS = {"worked": "worked", "second-try": "second try handed", "parked": "parked",
                 "handed": "handed"}  # the marks that go to the done list
 MARK_WORDS = {"worked": "Перевірено, зміна спрацювала", "second try handed": "Друга спроба передана Lead як задача",
@@ -274,6 +287,11 @@ class Item:
         return any(line.strip() == f"- {OWNER_POINTED}" or (line.startswith("- seen:") and OWNER_POINTED in line)
                    for line in self.lines)
 
+    @property
+    def docs_run(self):
+        """Whether the item came from the weekly docs run (module doc, "Docs-run items"): a `- kind: docs run` line."""
+        return any(line.strip() == f"- kind: {DOCS_KIND}" for line in self.lines)
+
     def fix_dates(self):
         return [day(match.group(1)) for match in map(FIX_ANY.match, self.lines) if match]
 
@@ -329,10 +347,12 @@ def items_of(sets_root, names):
 # The done list
 
 
-def record(data_dir, set_name, key, action, text, when=None):
-    """Append one action to the done list (module doc)."""
+def record(data_dir, set_name, key, action, text, when=None, kind=None):
+    """Append one action to the done list (module doc); `kind`: `docs run` for a docs-run item's fix."""
     entry = {"date": (when or datetime.date.today()).isoformat(), "set": set_name, "key": key, "action": action,
              "text": " ".join(str(text).split())}
+    if kind:
+        entry["kind"] = kind
     with open(Path(data_dir) / DONE_FILE, "a", encoding="utf-8") as handle:
         handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
@@ -371,7 +391,7 @@ def expire(data_dir, sets_root, names, today=None):
     done = []
     for item in items_of(sets_root, names):
         seen = item.seen()
-        if item.status.lower() != "waiting" or len(seen) != 1 or not seen[0][0]:
+        if item.status.lower() != "waiting" or len(seen) != 1 or not seen[0][0] or item.docs_run:
             continue
         if (today - seen[0][0]).days < EXPIRE_DAYS:
             continue
@@ -387,9 +407,11 @@ def expire(data_dir, sets_root, names, today=None):
 def landed(data_dir, name, today=None):
     """The fixes the retro landed for the set in the last 7 days, today included (the weekly cap counts them): the
     `fixed` and `sign added` lines of the done list, which `fixed` writes with the commit it recorded. The hand-written
-    `fix:` lines of `check-<slug>` items (other sessions' plugin commits) are not the retro's fixes and do not count."""
+    `fix:` lines of `check-<slug>` items (other sessions' plugin commits) are not the retro's fixes and do not count,
+    nor do the fixes of docs-run items (`"kind": "docs run"`)."""
     return sum(1 for entry in read_done(data_dir, 7, today)
-               if entry.get("set") == name and entry.get("action") in ("fixed", "sign added"))
+               if entry.get("set") == name and entry.get("action") in ("fixed", "sign added")
+               and entry.get("kind") != DOCS_KIND)
 
 
 def recent_fixes(sets_root, names, today=None):
@@ -606,7 +628,7 @@ def replay(item, registry, projects_root, data_dir, project_of=None, files=(), t
     written = []
     problem_sessions = set()
     kinds = set(file_kinds(registry, files))
-    for _, text in item.seen():
+    for _, text in [] if item.docs_run else item.seen():  # a docs-run item has no problem part: good parts only
         id8, agent, kind_name, lines = seen_place(text)
         if not id8:
             continue
@@ -809,7 +831,49 @@ def fixed(item, data_dir, set_name, commit, files, what="", sign=False, today=No
     action = "sign added" if sign else "fixed"
     text = (f"Додано ознаку в підписку {set_name}: {item.title}" if sign else
             f"Виправлено правило ({', '.join(files) or set_name}): {item.title}")
-    record(data_dir, set_name, item.key, action, text, today)
+    record(data_dir, set_name, item.key, action, text, today, kind=DOCS_KIND if item.docs_run else None)
+
+
+def docs_passage(text):
+    """A passage or file as one `seen:` field: one line, `|` made `/`."""
+    return " ".join(str(text or "").replace("|", "/").split())
+
+
+def last_docs_passage(item):
+    """The passage of the item's last docs-run `seen:` line (`<date> | docs run | <file> | <passage>`), or None."""
+    found = None
+    for _, rest in item.seen():
+        fields = [part.strip() for part in rest.split("|")]
+        if len(fields) >= 3 and fields[0] == DOCS_KIND:
+            found = " | ".join(fields[2:])
+    return found
+
+
+def docs_finding(sets_root, set_name, key, title, file, passage, change, project, today=None):
+    """Write or update a docs-run item (module doc, "Docs-run items"); returns `new`, `seen`, `reopened` or `known`."""
+    today = today or datetime.date.today()
+    passage = docs_passage(passage)
+    seen_line = f"- seen: {today.isoformat()} | {DOCS_KIND} | {docs_passage(file)} | {passage}"
+    proposal = f"Пропозиція: {' '.join(str(change or '').split())}"
+    path = Path(sets_root) / set_name / "items" / f"{key}.md"
+    if not path.is_file():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"# {field(title) or key}\n- status: waiting\n- kind: {DOCS_KIND}\n- from: {field(project)}\n"
+                        f"{seen_line}\n\n{proposal}\n", encoding="utf-8")
+        return "new"
+    item = Item(path, set_name)
+    result = "seen"
+    if item.status.lower() in REOPEN_STATUSES:
+        if last_docs_passage(item) == passage:
+            return "known"
+        item.set_status("waiting")
+        item.add(f"- mark: {stamp_text(today)} | waiting | the docs run saw a changed passage")
+        result = "reopened"
+    item.add(seen_line)
+    if proposal not in item.lines:
+        item.lines += ["", proposal] if item.lines and item.lines[-1].strip() else [proposal]
+    item.write()
+    return result
 
 
 def own_rel(set_name, name):

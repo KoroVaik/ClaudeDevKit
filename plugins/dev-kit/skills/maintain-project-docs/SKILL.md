@@ -59,6 +59,16 @@ root. For each point below list the exact file and passage.
   repo that the work no longer needs; an `ideas-evidence/` file an entry still links is needed (`git status`, bounded folder listings). Durable data is never
   listed for deletion without saying so.
 
+- **The other kinds of the standard** ("Kinds of content" of the `dev-kit:documentation` skill; step 1 already checks
+  their form): an `IDEAS.md` entry's content; a finding's claim and consequence; a plan step that is done but not
+  marked done; a feature's `State:` against the code; a folder `CLAUDE.md` that holds a contents list instead of
+  pointing to the reverse index; a folder `README.md` with a user-visible rule and no link to its feature; names not
+  by action; layout or language rules outside the UI standard, platform rules outside the engineering standard; a
+  dated log or a closed or archived state in any doc; a deliberate choice with no `Why:`; tech files that do not follow
+  the code (a shared tech file for shared code, one per part); check results, hypotheses or declined checks in any
+  doc; a plugin change or defect recorded in a project's docs; `docs/standards/` no longer current. Docs outside
+  `docs/` count too (plugin docs and `messages.md`, the root `README.md`) for two homes.
+
 Sampling that needs reading many files goes to `dev-kit:reviewer` subagents (model opus), one
 bounded set of files per call, each with the standard and the question to check; read the places they
 name before putting a finding in the list. Subagents do not edit.

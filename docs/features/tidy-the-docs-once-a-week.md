@@ -17,22 +17,35 @@ Why: owner, 2026-11-22: run the docs upkeep after the retro, so it uses the upda
 
 ### It ends and does not stay open
 The session fixes trivial problems in a worktree, writes every other problem as an item file (local, in the
-project's retro folder, one file per item with a status line) and ends with one report to the Lead. Trivial means a docs
-edit with no change of meaning; a change of a rule is never trivial there, so it bumps no plugin version. A run
+project's docs folder, one file per item with a status line) and ends with one report to the Lead. Trivial means a docs
+edit with no change of meaning; a change of rule wording is never trivial there, so it bumps no plugin version, but a
+broken link, path or anchor in a rule file that only needs its target corrected is. An item that waits on you or on an
+outside event says what it waits for, and the report lists the items left open for over a week, so the Lead raises
+them again; whoever finishes an item's work closes its file in the same step. A run
 that ended without recording itself is tried again once a day.
 Why: owner, 2026-11-22: the session finishes and leaves the items open, to be fixed separately, so no session
 stays open.
 
+### Rule text goes to the retro
+A finding that would change rule text (a rule in two homes, a clash, a stale rule, a rule that disagrees with the code,
+a term to avoid in a skill or agent) is not a docs item: it goes to the retro, which fixes it in its next run
+([Fix agent problems in the retro](fix-agent-problems-in-the-retro.md), «Three layers»). A project with no retro keeps
+it as a docs item. The audit checks every kind of content the documentation standard names.
+Why: owner, 2026-12-13 («Discuss: Ретро і прибирання документів», `plans/discuss-retro-docs.md`): the retro owns all
+rule text, the cleanup the rest of the docs.
+
 ### Only the important items reach you
-An item that changes a rule or the product description waits for your answer: the Lead asks it after the docs session
-reports. The other items the Lead hands to one task session then. An item
+An item that changes the product description (`docs/product.md`, an epic, a feature's rules) waits for your answer:
+the Lead asks it after the docs session reports. The other items the Lead hands to one task session then. An item
 already fixed or rejected is not reopened unless its passage changed.
 Why: owner, 2026-11-22: only truly important items are brought up.
 
 ## Acceptance criteria
 - A project with a lead has had a retro that is merged: within a day a «Docs:» session starts, fixes a wrong link and ends.
 - A week passes with no retro: the docs session starts on its own.
-- The session finds a rule that contradicts another: it writes an item for you and does not edit the rule.
+- The session finds a rule that contradicts another: it hands it to the retro and does not edit the rule.
+- An item left open for over a week shows in the session's report, with what it waits for.
+- A task session fixed a docs item but left its file open: the Lead does not merge it.
 - After the docs session reports, the Lead asks you only its important items.
 
 ## Built in

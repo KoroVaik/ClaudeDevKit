@@ -185,6 +185,64 @@ class FixLoopTestCase(RetroFixture):
         self.assertEqual(len(item.fixes()), 4)
 
     # protects: Flow
+    def test_a_docs_run_finding_becomes_a_waiting_retro_item_and_reopens_only_on_a_changed_passage(self):
+        args = ("docs-finding", "--file", "CLAUDE.md", "--change", "Злити два рядки")
+        out = self.project_cmd(*args, "--passage", "Rule A | twice", "--key", "rule-a")
+        self.assertIn("docs item: repo/rule-a", out)
+        item = fixes.Item(self.set_folder("repo") / "items" / "rule-a.md", "repo")
+        self.assertEqual(item.status, "waiting")
+        self.assertTrue(item.docs_run)
+        self.assertIn(f"- seen: {TODAY} | docs run | CLAUDE.md | Rule A / twice", item.lines)
+        self.assertIn(f"- from: {self.repo.name}", item.lines)
+        self.assertIn("Пропозиція: Злити два рядки", item.lines)
+        self.project_cmd(*args, "--passage", "Rule A | twice", "--key", "rule-a")  # a known key: one more sighting
+        self.assertEqual(len(fixes.Item(item.path, "repo").seen()), 2)
+        self.run_cmd("mark", "--item", "rule-a", "--status", "rejected")
+        self.assertIn("known: repo/rule-a", self.project_cmd(*args, "--passage", "Rule A | twice", "--key", "rule-a"))
+        self.assertEqual(self.status("rule-a"), "rejected")
+        self.project_cmd(*args, "--passage", "Rule A changed", "--key", "rule-a")
+        self.assertEqual(self.status("rule-a"), "waiting")
+        self.assertIn("no set: notes.txt", self.project_cmd("docs-finding", "--file", "notes.txt", "--passage", "x",
+                                                            "--change", "y"))
+        self.assertIn("docs item: repo/docs-claude-the-lead-asks-first",
+                      self.project_cmd("docs-finding", "--file", "CLAUDE.md", "--passage", "The lead asks first, then",
+                                       "--change", "y"))
+
+    # protects: Rule
+    def test_a_docs_run_item_never_expires_lists_first_and_its_fix_is_left_out_of_the_weekly_cap(self):
+        self.item("docs-old", f"# Д\n- status: waiting\n- kind: docs run\n- seen: {days_ago(30)} | docs run | CLAUDE.md | x\n")
+        self.item("costly", f"# К\n- status: waiting\n- seen: {days_ago(1)} | S | ~5% of the weekly limit\n")
+        out = self.project_cmd("items")
+        self.assertNotIn("expired: repo/docs-old", out)
+        self.assertEqual(self.status("docs-old"), "waiting")
+        rows = out.split("## Items", 1)[1]
+        self.assertLess(rows.index("docs-old | waiting | docs run"), rows.index("costly |"))
+        work = self.enter_worktree()
+        commit = self.commit("CLAUDE.md", "rule\n", repo=work)
+        self.assertIn("landed in the last 7 days: 0 of 5", self.run_cmd("fixed", "--item", "docs-old", "--commit", commit))
+        self.assertEqual(self.done_list()[-1]["kind"], "docs run")
+
+    # protects: Flow
+    def test_from_item_moves_an_open_docs_item_on_rule_text_and_keeps_closed_or_unowned_ones(self):
+        docs = self.tmp / "docs-items"
+        docs.mkdir()
+        open_item = docs / "two-homes.md"
+        open_item.write_text("# Правило у двох місцях\n- status: owner\n- seen: 2026-12-06 | CLAUDE.md:3-5; notes.txt\n"
+                             "Було: Правило двічі.\nЦе проблема, бо: дубль.\nВиправлення: Лишити одне.\n"
+                             "Стане: Одне правило.\n", encoding="utf-8")
+        (docs / "closed.md").write_text("# З\n- status: fixed\n- seen: 2026-12-06 | CLAUDE.md:1\n", encoding="utf-8")
+        (docs / "other.md").write_text("# І\n- status: open\n- seen: 2026-12-06 | notes.txt:1\n", encoding="utf-8")
+        out = self.project_cmd("docs-finding", "--from-item", str(open_item))
+        self.assertIn(f"moved: {open_item} -> repo/two-homes", out)
+        item = fixes.Item(self.set_folder("repo") / "items" / "two-homes.md", "repo")
+        self.assertEqual((item.title, item.status, item.docs_run), ("Правило у двох місцях", "waiting", True))
+        self.assertIn(f"- seen: {TODAY} | docs run | CLAUDE.md | Правило двічі.", item.lines)
+        self.assertIn("Пропозиція: Лишити одне.; стане: Одне правило.", item.lines)
+        self.assertIn("- status: owner", open_item.read_text(encoding="utf-8"))  # the caller closes it
+        self.assertIn("kept: ", self.project_cmd("docs-finding", "--from-item", str(docs / "closed.md")))
+        self.assertIn("(no set owns", self.project_cmd("docs-finding", "--from-item", str(docs / "other.md")))
+
+    # protects: Flow
     def test_a_sessions_rule_edit_in_a_worktree_becomes_a_check_item_that_does_not_count_to_the_cap(self):
         work = self.enter_worktree()
         commit = self.commit("CLAUDE.md", "rule\n", repo=work)
@@ -474,6 +532,19 @@ class ReplayTestCase(RetroFixture):
         packet = Path(lines[0].split(" | ")[1])
         self.assertEqual(packet.parent.name, "replay-lead-order")
         self.assertIn("я ж казав не так", packet.read_text(encoding="utf-8"))
+
+    # protects: Rule
+    def test_replay_of_a_docs_run_item_writes_good_parts_only_and_says_so(self):
+        title = {"type": "custom-title", "customTitle": "S"}
+        self.write("proj/abcdef12-0000.jsonl", [command("demo:lead"), owner("Збери."), said("Зібрав."), title])
+        item = self.set_folder("demo") / "items" / "docs-lead.md"
+        item.parent.mkdir(parents=True)
+        item.write_text("# Д\n- status: waiting\n- kind: docs run\n"
+                        "- seen: 2026-12-13 | docs run | skills/lead/SKILL.md | abcdef12 skill demo:lead\n",
+                        encoding="utf-8")
+        out = self.run_cmd("replay", "--item", "docs-lead")
+        self.assertIn("docs run: good parts only", out)
+        self.assertIn("problem parts 0, good parts 1", out)
 
 
 if __name__ == "__main__":

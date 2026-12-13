@@ -77,6 +77,13 @@ default one when it has no file, is reviewed by that project).
                                                   `edit-<date>-<hash7>` status `fixed` with a `fix:` line and a
                                                   `change:` line, source `session`; --item: that retro item gets them,
                                                   source `handed`; a file of no set: `no set: <file>` (see "Sweep")
+    rules-kit docs-finding [--project DIR] --file F --passage TEXT --change TEXT [--key KEY]
+                                                  the weekly docs run's rule-text finding as a retro item of the set
+                                                  owning F (see "Docs finding"); `docs item: <set>/<key>`, `known:
+                                                  <set>/<key>`, or `no set: <file>` (exit 0)
+    rules-kit docs-finding [--project DIR] --from-item PATH
+                                                  move an open docs item (`docs-items/<key>.md`) to the retro:
+                                                  `moved: <path> -> <set>/<key>` or `kept: <path> (<why>)`
     rules-kit sweep [--project DIR]               an item `check-<hash7>` per commit since the last review that
                                                   touched a file of a set the project reviews (see "Sweep")
     rules-kit check [--project DIR]               the post-change check of the fixed items of the sets the project
@@ -290,8 +297,9 @@ file of a recent fix ends `| possible breakage: <key>`, `fixes.breakage`); the r
 (`## Revert requests`, `<set> | <key>`); for each set under `### <set> (<its items folder>)` one line per `items/*.md`
 file `<cause-key> | <status> | <kind> | sightings <N> | cost <X.Y>%` (N = the lines starting `- seen:`; cost = the sum of
 the numbers `<X>% of the weekly limit` in those lines, which spend-kit's findings carry, `cost 0%` for none), the
-costliest first, then the most seen, then by key (the retro fixes in that order); and per set `landed fixes in
-the last 7 days (<set>): <N> of FIXES_PER_WEEK` (`fixes.landed`). It records the `new/` file names it
+docs-run items first (kind `docs run`, see "Docs finding"), then the costliest, then the most seen, then by key (the
+retro fixes in that order); and per set `landed fixes in the last 7 days (<set>): <N> of FIXES_PER_WEEK`
+(`fixes.landed`, docs-run fixes left out). It records the `new/` file names it
 showed (`<set>/<file>`); `done` moves exactly those to `seen/` of their set, sets `last_review`, records `retro_branch`
 (`--branch`, else none) and deletes what is older than SEEN_DAYS in `seen/`. Findings that came after `items` stay
 new. `items`, `add` and `done` print the work of the first run (the migration) on stderr.
@@ -486,6 +494,19 @@ repository: one date-only item per listed file changed after the last review, `c
 same for one edit, at once (`fixes.edit_item`). These items are checked like any fixed item (`check`; a plugin or
 global set's item in every project's sessions) and never count to the weekly cap.
 
+Docs finding (plans/discuss-retro-docs.md, «Owner's approval» 3-4): the weekly docs run (`Docs: <project>`) hands a
+finding that would change rule text to the retro. `rules-kit docs-finding --file F --passage TEXT --change TEXT` finds
+the set owning F (`file_owner`; a relative F is taken from the project's main checkout) and writes item KEY there
+(default `docs-<file stem>-<first DOCS_KEY_WORDS words of the passage>`, kebab-case) with `fixes.docs_finding`
+(`scripts/fixes.py`, "Docs-run items": kind `docs run`, `from: <repo folder>`, the `seen:` line `<date> | docs run |
+<file> | <passage>`). Printed `docs item: <set>/<key>`, `known: <set>/<key>` for a closed item whose passage did not
+change, or `no set: <file>` (exit 0: the docs run keeps its own item). `--from-item PATH` reads a docs item of the
+weekly run (`# <title>`, `- status:`, `- seen: <date> | <file and passage>`, body lines `Було:`, `Це проблема, бо:`,
+`Виправлення:`, `Стане:`): status `owner` or `open` and a path in its `seen:` text owned by a set (the first such
+path) make the item KEY = the docs item's file name, passage `Було:` (else the `seen:` text), change `Виправлення:`
+plus `Стане:`; printed `moved: <path> -> <set>/<key>`, else `kept: <path> (<why>)`. The docs item is not changed: the
+caller closes it.
+
 Pick (points 4, 6 and 8 of plans/discuss-retro-review.md, «Owner's approval»): `rules-kit pick` picks the sessions a
 `rules-kit:talk-reader` reads whole, by counts with no model. Window: the one of `messages` (`message_since`).
 Candidates: the project's main transcripts changed in it with PICK_MIN_OWNER or more owner messages (as `messages`
@@ -574,6 +595,9 @@ STATE_ENV = "DEV_KIT_STATE_DIR"  # dev-kit's state root (the same env as its `de
 RUNS_FOLDER = "runs"  # in the retro folder: the run file of each project (see the module doc)
 PROFILE_LINE = "## project-lead"  # the line of `.claude/dev-kit.md` that makes a project a retro project
 FIXES_PER_WEEK = fixes.FIXES_PER_WEEK  # the cap of landed fixes per set per week, shown by `items`
+DOCS_KEY_WORDS = 4  # words of the passage in a docs-run item's default key
+DOCS_OPEN = ("owner", "open")  # the docs items `docs-finding --from-item` moves
+DOCS_PATH = re.compile(r"[\w./-]+\.[A-Za-z]\w*")  # a file path in a docs item's `seen:` text
 REVIEW_HOURS = 20  # no retro is due while the last review is younger
 START_GRACE_MINUTES = 10  # a retro stamped this recently blocks a start even before its session shows in the list
 AGENTS_ENV = "RULES_KIT_AGENTS_JSON"  # a file standing in for `claude agents --json` (tests)
@@ -2215,9 +2239,9 @@ def items(directory=None, out=None):
         folder_items = set_dir(name) / "items"
         for path in sorted(folder_items.glob("*.md")) if folder_items.is_dir() else []:
             status, kind, sightings, cost = read_item(path)
-            found.append((-cost, -sightings, path.stem, f"{path.stem} | {status} | {kind} | sightings {sightings} | "
-                                                       f"cost {cost_text(cost)}"))
-        rows = [row for _, _, _, row in sorted(found)]  # the costliest first, then the most seen, then by key
+            found.append((kind != fixes.DOCS_KIND, -cost, -sightings, path.stem,
+                          f"{path.stem} | {status} | {kind} | sightings {sightings} | cost {cost_text(cost)}"))
+        rows = [row for *_, row in sorted(found)]  # docs-run items, then the costliest, the most seen, by key
         print(f"### {name} ({folder_items})", file=out)
         print("\n".join(rows) or "(none)", file=out)
         counts.append(f"landed fixes in the last 7 days ({name}): "
@@ -3777,6 +3801,8 @@ def replay_command(key, set_name=None, files=(), out=None):
     for role, path, label in written:
         print(f"{role} | {path} | {label}", file=out)
     problem = sum(role == "problem" for role, _, _ in written)
+    if item.docs_run:
+        print("docs run: good parts only", file=out)
     print(f"replay {item.set}/{item.key}: problem parts {problem}, good parts {len(written) - problem}", file=out)
     return 0
 
@@ -3908,6 +3934,84 @@ def change_command(directory, files, commit, change, key=None, set_name=None, ou
         fixes.edit_item(sets_root, name, item_key, change.get("change"), commit or None, rels, today_date, "session",
                         change)
         print(f"edit item: {name}/{item_key} | {', '.join(rels)}", file=out)
+    return 0
+
+
+def kebab(text):
+    return re.sub(r"[^a-z0-9]+", "-", str(text).lower()).strip("-")
+
+
+def docs_key(file, passage):
+    """The default key of a docs-run item (module doc, "Docs finding")."""
+    words = kebab(passage).split("-")[:DOCS_KEY_WORDS]
+    return "-".join(part for part in ["docs", kebab(Path(file).stem)] + words if part)
+
+
+def docs_owner(registry, project, name):
+    """`(set, rel)` of a file the docs run names: as given when absolute, else from the project's main checkout."""
+    path = Path(name)
+    return file_owner(registry, str(path if path.is_absolute() else Path(project.root) / path))
+
+
+def read_docs_item(path):
+    """`(title, status, seen text, {body label: text})` of a docs item of the weekly run (module doc, "Docs finding")."""
+    title, status, seen, body = "", "", "", {}
+    try:
+        lines = Path(path).read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        text = line.strip()
+        if text.startswith("# ") and not title:
+            title = text[2:].strip()
+        elif text.startswith("- status:"):
+            status = text[len("- status:"):].strip().split()[0].lower() if text[len("- status:"):].strip() else ""
+        elif text.startswith("- seen:") and not seen:
+            seen = text.split("|", 1)[1].strip() if "|" in text else ""
+        else:
+            for label in ("Було", "Це проблема, бо", "Виправлення", "Стане"):
+                if text.startswith(label + ":"):
+                    body[label] = text[len(label) + 1:].strip()
+    return title, status, seen, body
+
+
+def docs_finding_command(directory, file=None, passage="", change="", key=None, from_item=None, out=None):
+    """`rules-kit docs-finding` (module doc, "Docs finding")."""
+    out = out or sys.stdout
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    registry = prepare(roots=[project.root], out=sys.stderr)
+    sets_root = retro_dir() / SETS_FOLDER
+    origin = Path(project.root).name
+    if from_item:
+        title, status, seen, body = read_docs_item(from_item)
+        if status not in DOCS_OPEN:
+            print(f"kept: {from_item} (status {status or 'none'})", file=out)
+            return 0
+        owned = next(((found, rel) for found, rel in (docs_owner(registry, project, name)
+                                                       for name in DOCS_PATH.findall(seen)) if found), None)
+        if not owned:
+            print(f"kept: {from_item} (no set owns a file of: {seen or 'no seen line'})", file=out)
+            return 0
+        found, rel = owned
+        key = Path(from_item).stem
+        change = "; ".join(part for part in (body.get("Виправлення"), body.get("Стане") and
+                                             f"стане: {body['Стане']}") if part)
+        result = fixes.docs_finding(sets_root, found.name, key, title, rel, body.get("Було") or seen, change, origin)
+        print(f"moved: {from_item} -> {found.name}/{key}" + (" (known)" if result == "known" else ""), file=out)
+        return 0
+    if not (file and passage and change):
+        print("--file, --passage and --change are needed (or --from-item)", file=sys.stderr)
+        return 2
+    found, rel = docs_owner(registry, project, file)
+    if found is None:
+        print(f"no set: {file}", file=out)
+        return 0
+    key = kebab(key) if key else docs_key(rel, passage)
+    result = fixes.docs_finding(sets_root, found.name, key, f"{rel}: {fixes.docs_passage(passage)}"[:120], rel,
+                                passage, change, origin)
+    print(f"{'known' if result == 'known' else 'docs item'}: {found.name}/{key}", file=out)
     return 0
 
 
@@ -4567,6 +4671,13 @@ def main(argv=None):
     command.add_argument("--item", help="the retro item whose handed finding this edit builds")
     command.add_argument("--set", dest="set_name", help="the set of --item (when the key is in several)")
     change_arguments(command, required=True)
+    command = sub.add_parser("docs-finding")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--file", help="the rule file of the finding")
+    command.add_argument("--passage", default="", help="the passage, short")
+    command.add_argument("--change", default="", help="the proposed change, plain")
+    command.add_argument("--key", help="the item key (default: from the file and the passage)")
+    command.add_argument("--from-item", dest="from_item", help="a docs item of the weekly run to move")
     command = sub.add_parser("sweep")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command = sub.add_parser("self-check")
@@ -4666,6 +4777,8 @@ def main(argv=None):
         return change_command(args.project, args.files, args.commit, change_of(args), args.item, args.set_name)
     if args.command == "sweep":
         return sweep_command(args.project)
+    if args.command == "docs-finding":
+        return docs_finding_command(args.project, args.file, args.passage, args.change, args.key, args.from_item)
     if args.command == "self-check":
         return self_check_command(args.item, args.files, args.set_name)
     if args.command == "mark":

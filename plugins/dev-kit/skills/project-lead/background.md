@@ -7,7 +7,7 @@ skill's `SKILL.md`.
 ## `ГОТОВО` from `Docs: <project>`
 
 - `ГОТОВО` from `Docs: <project>` (the weekly docs session, `dev-kit:maintain-project-docs`, "Weekly
-  background run"): the Lead merges and closes it the same way. When its run wrote `open` docs items, the Lead starts one Manager
+  background run"): the Lead merges its branch as in "Acceptance and merge" (with no «Approved design» check) and closes it. When its run wrote `open` docs items, the Lead starts one Manager
   `M: Docs <YYYY-MM-DD>` whose task file lists those item files; that Manager fixes them and sets each one's
   `status:` to `fixed`. Its items with `status: owner` (`dev-kit-docs items`) the Lead asks then as normal Lead questions of
   "Message templates"; on the answer it sets `fixed` or `rejected`.
