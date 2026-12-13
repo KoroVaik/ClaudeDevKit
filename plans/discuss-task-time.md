@@ -56,6 +56,19 @@ change; the owner thought it hung, the Lead did not know).
 13. At night too (23:00-08:00) a missed report wakes the Lead to check the Manager: a task hung at 03:00 must not
     stand till morning. (Pushes to the owner keep their night rule.)
 
+Settled by the closing check from the owner's words (2026-12-13):
+- Every clock counts the Manager's work time only, waits on the owner taken out (from point 12): minute 10 (point 3),
+  the 30% interval (point 4), the due time of a report (point 6), the Lead's first estimate (point 1) and the
+  comparison with the real time (point 11). A background run or helper the Manager waits on counts as work, so a
+  stuck long wait still makes a report overdue.
+- Point 4: 30% of the time left in the Manager's latest report (owner's example: «приблизно 2 години» left, next
+  report in about half an hour).
+- Point 8's «about half again or more» and point 10's list of what the reader checks per report are build choices,
+  not owner decisions; builders may tune them.
+- Point 11 starts from data, not zero (owner: «вже є купа даних ... можна вже сформувати початкові дані»): the first
+  estimate basis is seeded from past Manager runs per project, active time (analysis 2026-12-13 over 240 tasks:
+  medians ClaudeDevKit 9 min, Zhratva 5, Job 2, Prishch 18; name words predicted little).
+
 Builders' notes from the reviewer (2026-12-13; build decisions, not owner points):
 - A missed report counts only while the Manager is working: not in «чекає», «чекає на тебе», an open question or
   «застряг», out of limit, or moving to a fresh context (`dev-kit-sessions check` already knows these states).
