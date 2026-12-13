@@ -35,8 +35,8 @@ process-mistakes rule). The retro reads it together with the scan's findings (`s
 
 ## Scope
 
-The retro catches every problem of agent work in this project, and only that (the scan already drops the findings
-of «Retro:» and «Docs:» sessions):
+The retro catches every problem of agent work in this project, and only that. The findings of «Retro:» and «Docs:»
+sessions go to the rules-kit and dev-kit sets (reviewed by ClaudeDevKit), read by the next run, never by their own:
 - A cause in the files of a rule set this project reviews (`rules-kit items` lists them) is fixed here.
 - A bug in the project's code (a flaky test, a crash) is recorded as a defect where the project's
   `dev-kit:documentation` says ("Where things go"); the item gets `status: handed`.
@@ -105,10 +105,26 @@ retro improves what exists, with no invented improvements where nothing was lost
 plugin repo). Why: the owner's own messages show most problems, sessions write to each other more than needed,
 and missing nothing matters more (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
+Whole-session analysis: `rules-kit pick --project .` picks 2 sessions for each of four kinds by a cheap count (`ask`:
+needless questions or decisions taken alone; `write`: too much text, or a table, list or picture would read better;
+`misread`: misread the owner or a fact stated unchecked; `work`: a helper or session where a script would do), plus
+every part where a rule was edited in its own session, under a token cap it keeps itself. For each packet it prints,
+one `rules-kit:talk-reader` (model sonnet) gets that path as its whole brief; its lines are recorded as above, always
+with `--packet <that packet>`, and go the usual way (item, a fix through the gates of step 4). On `pick: not this
+run` there is nothing to read. Then `rules-kit deep-cost --project .`: the standing check whether this analysis pays
+off against its cost. When its findings that landed do not justify the cost over the last runs, run it rarer with
+`rules-kit deep-cost --project . --every <N> --why "<the numbers in plain words>" --saves <pct>`; that line is a
+change of the report; run it more often again the same way when a rarer run misses what pays.
+
+Spend no session reads as talk (wakes, hooks' per-turn context, context moves, «Retro:» and «Docs:» sessions, paid
+API calls): `rules-kit spend-table --project .`. Only its `top` consumer goes to the reviewer below, which looks for one
+saving there; it becomes an item like a `spend sign`.
+
 Run `rules-kit parts --project .`. For each packet path it prints, and each one `message-finds` printed, one `rules-kit:part-reader` (model haiku) gets that path as
 its whole brief. An answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
 reader: <file>:<line> | <why> | <session and part from the printed line>" --packet <packet path>`; `not a rule` is
-dropped. Then run `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`)
+dropped. Then run `rules-kit sweep --project .` (a check item for each rule commit made since the last review
+that has none, step 3), `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`)
 and `rules-kit check` (the fixed items, whether each reached main, and the sessions started after that).
 
 One `rules-kit:rule-reviewer` (model sonnet) checks the new findings and the `check` output (in ClaudeDevKit not the
@@ -172,8 +188,8 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   reviewer lays to that fix -> step 5; `not met yet` changes nothing.
 - A revert request `items` lists -> step 5 at once, with no check.
 - Every rule edit is checked, not only the retro's own: a session's edit already has an `edit-<date>-<hash>` item
-  (`rules-kit:edit-rules` writes it); `rules-kit sweep --project .`, run before `check`, gives each other commit to
-  this project's sets since the last review a `check-<hash>` item. The check reads later sessions for them the same
+  (`rules-kit:edit-rules` writes it); `rules-kit sweep` of step 1 gives each other commit to this project's sets
+  since the last review a `check-<hash>` item. The check reads later sessions for them the same
   way (an edit of the global or a plugin set in every project's sessions); their `did not work` becomes a new finding,
   never a revert of another session's work. They do not count to the weekly cap of landed fixes.
 - `needless` (the edit's situation never met in a month, or it repeats another rule): `rules-kit mark --item <key>

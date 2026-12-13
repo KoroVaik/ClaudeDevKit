@@ -54,19 +54,12 @@ A critical finding (an experiment variant with an obvious problem, a critical to
 custom compact) is told once to the Lead of the project that reviews its rules (`rules-kit due`: `critical`); a
 helper takes it first. No retro starts out of turn (owner, 2026-11-29).
 
-### Retro report every 3 days
-Every 3 days the Lead offers the project's report
-(`rules-kit report --project <root> --days 3`) with a question that names its share of the weekly limit and how many
-interesting cases its summary holds («Показати звіт ретро? 20% ліміту, 2 цікаві випадки»); with no case it is not
-offered. The report: a two-line title (the share of the limit, the 3 days before in brackets), a short summary (the two
-costliest rows, then the cases: helpers whose run got pricier, the problem seen most, fixes not yet checked), then two
-tables: «Проблеми» (plain titles, times seen in the window, share, «виправлено, не перевірено» or «ще не виправлено»)
-and «Куди пішов ліміт» (helpers and session instructions, then «Решта роботи», so the rows add up to the title). On the
-owner's ask a Lead may run `rules-kit report --all` for all projects (the same shape, with the experiments).
-Why the new shape: owner, 2026-12-05/06 («Discuss: Звіт ретро», `plans/retro-report-talk.md`): «там якась каша,
-непонятно з чого»; «коротке самері по самом цікавом і важливом. І далі деталі без купи лишнього тексту».
-Why its form: owner, 2026-11-29: «придумай таблицю або декілька таблиць щоб було не так розмито і спочатку основна і
-цікава інф а далі деталі менш мажливі окремим блоком»; «Не требп пояснення, текст і так розтягнутий».
+### Retro report: what changed, weekly
+The retro report lists only changes made: what changed, why (what broke or what was eating the limit) and the
+effect, as the limit it may save (an estimate) or the mechanic it fixes; [Fix agent problems in the
+retro](fix-agent-problems-in-the-retro.md), «What you see», has the rules.
+Why: owner, 2026-12-12 («Discuss: Ретро і його сповіщення», `plans/discuss-retro-review.md`): the old report of
+problems and limit tables meant nothing out of context, «не треба перечисляти весь смітник».
 
 ### Moving by a custom compact
 Sessions move by a custom compact through the handoff route at a safe point (no helper, background job or build
@@ -85,8 +78,6 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - Two helpers of one session reading the same files show as a duplicated-work finding.
 - A `dev-kit:coder` launch runs on Opus with low reasoning, its agent file's model (the experiment is decided).
 - An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
-- The 3-day report of a project opens with a two-line title (its share of the limit, the period before in brackets) and a short summary of cases, then the tables «Проблеми» (each with its state, not yet fixed or fixed and not yet checked) and «Куди пішов ліміт», whose rows add up to the title's share.
-- The Lead's offer of the report names its share and number of cases, and a report with no case is not offered.
 - An idle session that grew 50 thousand tokens since its start or last move is moved by a custom compact before its cache expires, or its refusal is logged with the reason.
 - A session just moved by a custom compact that stays idle is not asked to move again.
 

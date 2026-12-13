@@ -173,3 +173,22 @@ dev-kit Lead:
    to these limits. Owner-pointed means the finding comes from an owner message that `rules-kit:message-reader` or
    `rules-kit:talk-reader` marked as a correction or puzzlement, or from the corrections log; every other finding is the
    retro's own.
+
+## Build (M: retro build, 2026-12-13)
+
+Spend: ~0% of the weekly limit, estimate; API: 0 USD.
+
+Order (smallest first where independent):
+1. Point 7: script faults (has_new_sessions, parts project filter, talk-scores `.json`), skill text: no question in own chat.
+2. Points 1-3: `fixed` keeps what/why/effect/interesting; `report` lists changes; weekly offer only with an interesting change.
+3. Point 5: check item per rule edit (edit-rules writes it; sweep catches the rest), verdict `needless` («зайва»).
+4. Point 9: self-fix limits (script-enforced); retro may fix its own skill and readers (asked the Lead: loosens the
+   «gates cannot edit themselves» guard; approver and replayer stay out).
+5. Points 4, 8: `collect`/`pick` (4 kinds, 2 sessions each, in-session rule-edit parts, token cap), talk-reader takes
+   the kind in its brief, «Retro:»/«Docs:» sessions read by the next ClaudeDevKit run, spend token table.
+6. Point 6: standing cost item of the deep analysis.
+7. Docs: feature, tech, PROGRESS.
+
+Lead, 2026-12-13 (ВІДПОВІДЬ «так»): the retro may edit its own skill and readers, at most one self-fix a week, each
+through the approver and shown in the report; the approver and replayer stay off limits; the point 9 exemption for
+owner-pointed problems holds.

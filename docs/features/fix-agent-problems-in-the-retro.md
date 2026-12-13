@@ -18,7 +18,8 @@ plugin's rules (dev-kit, web-kit, unity-kit, pc-kit, rules-kit, spend-kit) or in
 fix the same thing. Projects with no lead (PC Service, KnowledgeBase, a design sandbox) have no retro of their own, but
 their sessions are still read for the plugin and global sets: the talk, part and spend findings of every
 transcript go to those sets, and their Claude app errors go to ClaudeDevKit ([Keep Claude app
-facts](keep-claude-app-facts.md)).
+facts](keep-claude-app-facts.md)). The retro's own «Retro:» sessions and the weekly «Docs:» sessions are read too, by
+the next ClaudeDevKit run (never by their own run), for the rules-kit and dev-kit rules.
 Why: owner, 2026-11-21 and 2026-11-22: the retro fixes the problems of the projects, not only of the plugin, and
 stayed in dev-kit (no separate plugin); it did not run on sessions with no dev-kit, since they would give little (the
 scans of 2026-11-19..21 named only dev-kit projects). Owner, 2026-11-24: it is now its own plugin, `rules-kit` (the
@@ -86,16 +87,37 @@ commit. Why: owner, 2026-11-24 («Мінімізуй мою участь, я в�
 sessions talk to you shows only in chat.
 
 ### Every change is checked by later sessions and reverted when it failed
-Each fix, and each plugin change that alters agent behaviour, is checked by reading the sessions started after it
-reached main: worked, did not work or not met yet. A fix that did not work is reverted by the retro itself and gets
-one second try by other means; after a second failure it is parked. A new problem in a file a recent fix touched is
-linked to that fix as a possible breakage.
+Every rule edit, not only the retro's own fixes, is checked by reading the sessions started after it reached main:
+an edit of a project's rules in that project's sessions, an edit of a plugin or your global rules in the sessions of
+every project (and whether it clashes with that project's own rules). The session that edits a rule records it; the
+retro finds rule commits made without that record itself. Verdicts: worked, did not work, not met yet, or needless
+(its situation never met in a month, or it repeats another rule), which the retro removes. A retro fix that did not
+work is reverted by the retro itself and gets one second try by other means; after a second failure it is parked;
+another session's edit that did not work becomes a new finding instead. A new problem in a file a recent fix touched
+is linked to that fix as a possible breakage.
+Why: owner, 2026-12-13 («Discuss: Ретро і його сповіщення»): every rule fix, «абсолютно всі», becomes a check item,
+global rules included.
+
+### The retro fixes itself only within limits
+The retro may fix its own skill and readers, never its approver or replay, and each such fix passes the approver and
+shows in the report. A fix of its own files on its own finding: at most one a week, the next only after the last one's
+verdict; a new problem its own earlier fix caused is not fixed by it but asked you through the Lead. A problem you
+pointed at in any chat, plainly or by a hint, is fixed the usual way and does not count to these limits.
+Why: owner, 2026-12-13: no endless cascade of the retro fixing itself, but no real problem held back.
 
 ### What you see
-Nothing is asked. On your ask the Lead shows what the retros did in the last 7 days (fixed, reverted, parked, expired) as
-a passive list. Your «поверни ...» to PC Service or a lead reverts that change at the next retro run. Each run stops at
+Nothing is asked. At most once a week, and only when an interesting change landed since the last offer, the project's
+Lead offers its retro report («Ретро Zhratva за тиждень: 3 зміни, ~2% ліміту на тиждень менше. Показати?»). Each
+project has its own report; there is no joint one. The report lists only changes: what changed, why (what broke or
+what was eating the limit) and the effect (the limit it may save, an estimate, or the mechanic it fixes), including
+the edits other sessions made from the retro's findings or by themselves, once checked. Interesting means it changes
+what you see or do, or saves at least 3% of the weekly limit; the rest is one line at the end («Ще 10 дрібних змін,
+разом ~5% ліміту»), and the report ends with what the retro itself cost. On your ask the Lead shows what the retros
+did in the last 7 days (fixed, reverted, parked, expired) as a passive list. Your «поверни ...» to PC Service or a lead reverts that change at the next retro run. Each run stops at
 2% of the weekly limit and leaves the rest for the next one. Why: owner, 2026-11-24 («Мінімізуй мою участь, я всеодно буду бездумно апрувать»):
-this replaces the weekly «розібрати N пунктів?» question of 2026-11-22.
+this replaces the weekly «розібрати N пунктів?» question of 2026-11-22. Why the report of changes: owner, 2026-12-12/13:
+the report of problems meant nothing out of context, «не треба перечисляти весь смітник»; offered weekly, only with
+an interesting change.
 
 ### Token spend is counted in units and shown as ordinary items
 The scan counts spend in units, not dollars (weights and the weekly limit: [token units and the weekly
@@ -120,6 +142,20 @@ conversation; hint is the one improvement sign today, kept in one list for new o
 Why: owner, 2026-12-06 and 2026-12-07 (`plans/retro-talk.md`): «Чи наше ретро покриває флоу в перевірки повної
 сесії»; «не лікувати проблему, а покращувати існуюче», with no invented improvements.
 
+### Whole sessions are read for what could be better
+Each run also reads whole sessions for four kinds of improvement, not only for explicit problems: asked you or decided
+alone (a needless question, or a decision that was yours); how it is written (too much text, or a table, list or
+picture would read better); misread you, or stated a fact with no check; needless work (a helper or session where a
+script would do). Each kind takes its own 2 sessions by a cheap count with no model (most questions, longest replies,
+your «?» and «не зрозумів», most launches), and every part where a rule was changed in its own session is read too,
+since there you pointed at a problem. A token cap per run bounds the reading. Its finds become fixes the usual way, so
+the retro itself may, for example, shorten replies. The retro keeps a standing check whether this reading pays off
+against its cost and runs it rarer when it does not. The spend no session reads as talk (wakes, hooks' context,
+context moves, the retro's own sessions, paid API calls) is one token table, and a model looks only at its biggest
+consumer.
+Why: owner, 2026-12-13: «абсолютно все, що витрачає токени» is reviewed; the four kinds and the sample by counts are
+his picks.
+
 ## Acceptance criteria
 - A session of a project with a lead ends: its problems reach that project's own rule set folder; one of another folder does not.
 - A cause seen in one session waits; seen in a second session, a fix that the approver and the replay pass lands and shows in the Lead's retro list.
@@ -135,6 +171,12 @@ Why: owner, 2026-12-06 and 2026-12-07 (`plans/retro-talk.md`): «Чи наше �
 - Five rounds of the same question between two sessions: the next retro run has them as a record.
 - 100 new messages since the last retro: the Lead is told a retro is due.
 - A session sends another a bare «ок»: the send is refused.
+- A week with one fix that changes what you see: the Lead offers the report once, naming the change count and effect; a
+  week with only wording tweaks: no offer.
+- A session edits a rule through the rule-edit skill: the next retro run lists it as a check item and gives a verdict.
+- A rule edited in a session right after your correction: the next run reads that part whole.
+- The retro's second fix of its own files in one week, on its own finding: refused.
+- A retro run ends: its last message is its report to the Lead, never a question in its own chat.
 
 ## Built in
 - `plugins/rules-kit/scripts/retro.py`

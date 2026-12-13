@@ -98,7 +98,8 @@ script and for token spend (too-long sessions, Opus coder subagents), and sort t
 local item folder. When a retro is due (`rules-kit due`, which the watcher runs and sends to the Lead), the
 project's Lead launches a background «Retro: <project>» session with `rules-kit start` and closes it on its `ГОТОВО` (`rules-kit:retro`): it reviews them with the project's rules in view, fixes recurring gaps
 through an approver agent and a replay on past sessions, reverts fixes that did not work, asks the owner nothing and
-lists what it did (`rules-kit list`, shown by the Lead on the owner's ask). Once a
+lists what it did (`rules-kit list`, shown by the Lead on the owner's ask). Its report (`rules-kit report`) lists only
+the changes made, offered by the Lead at most weekly and only with an interesting change. Once a
 week, after the retro's branch is merged (or on its own in a week with no retro), a dev-kit hook (`dev-kit-docs`,
 `docs_weekly.py`) launches a background
 «Docs: <project>» session (`dev-kit:maintain-project-docs`, "Weekly background run"): it fixes trivial docs

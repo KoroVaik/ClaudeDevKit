@@ -404,9 +404,10 @@ class RealFilesTestCase(unittest.TestCase):
     def test_the_retro_gates_are_not_among_the_files_the_retro_may_change_itself(self):
         folder = PLUGINS / "rules-kit"
         sub = subscriptions.load(folder / subscriptions.FILE_NAME, folder)
-        for gate in ("agents/approver.md", "agents/replayer.md", "skills/retro/SKILL.md"):
+        for gate in ("agents/approver.md", "agents/replayer.md"):
             self.assertEqual(sub.may_change_path(folder / gate), [], gate)  # a fix there goes to the Lead as a task
-        for free in ("agents/rule-reviewer.md", "agents/part-reader.md", "skills/edit-rules/SKILL.md"):
+        for free in ("agents/rule-reviewer.md", "agents/part-reader.md", "skills/edit-rules/SKILL.md",
+                     "skills/retro/SKILL.md", "agents/talk-reader.md", "agents/message-reader.md"):  # self-fix limits
             self.assertTrue(sub.may_change_path(folder / free), free)
 
 
