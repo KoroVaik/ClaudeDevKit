@@ -176,7 +176,7 @@ dev-kit Lead:
 
 ## Build (M: retro build, 2026-12-13)
 
-Spend: ~2% of the weekly limit, estimate; API: 0 USD.
+Spend: ~3% of the weekly limit, estimate; API: 0 USD.
 
 Order (smallest first where independent):
 1. Point 7: script faults (has_new_sessions, parts project filter, talk-scores `.json`), skill text: no question in own chat.
