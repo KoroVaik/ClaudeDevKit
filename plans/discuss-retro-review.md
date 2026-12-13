@@ -176,7 +176,7 @@ dev-kit Lead:
 
 ## Build (M: retro build, 2026-12-13)
 
-Spend: ~0% of the weekly limit, estimate; API: 0 USD.
+Spend: ~2% of the weekly limit, estimate; API: 0 USD.
 
 Order (smallest first where independent):
 1. Point 7: script faults (has_new_sessions, parts project filter, talk-scores `.json`), skill text: no question in own chat.
@@ -192,3 +192,9 @@ Order (smallest first where independent):
 Lead, 2026-12-13 (ВІДПОВІДЬ «так»): the retro may edit its own skill and readers, at most one self-fix a week, each
 through the approver and shown in the report; the approver and replayer stay off limits; the point 9 exemption for
 owner-pointed problems holds.
+
+Built (all 9 points): rules-kit 0.1.29, dev-kit 0.1.245. Independent rule and code reviews done; their confident
+findings fixed (self-fix limits on worktree paths, needless revert restores only rule files, report counts a session
+change by its worked verdict, edit items do not make the retro due). Dry run on a copy of the real retro data:
+`pick` 7 packets, ~23k tokens in 2 s; `sweep`, `report`, `spend-table`, `deep-cost` ran in 0-2 s.
+Open: the first real runs of `pick` and `sweep` show whether the counts pick the right sessions.
