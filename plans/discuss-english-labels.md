@@ -49,3 +49,17 @@ Goal of the talk: agree with the owner how the labels of English replies should 
 
 4. 2026-12-13, owner «Так» to «Закрити початкове питання ліда про однакові англійські написи без змін?»: the fixed
    English labels (agent-kit.json overrides) stay as they are; nothing to build for them.
+
+5. Closing check (reviewer, 2026-12-13), settled from the owner's words, for the builders:
+   - The reminder (3a) goes into every Watcher text that wakes a Lead: the `event` branch and the mail branches
+     (`mail`, `late`; text from `sessions.py mail due/late`), since the owner's example was a mail letter
+     (`watch-servers.ps1`, `Get-WakeText`). Not into the push-relay text, which already says «write nothing else».
+     A helper's result wakes the Lead with no Watcher text, so there only the check (3c) works; this is accepted
+     («давай спробуємо»).
+   - 3c has no «real message before a later tool call» exception: every non-allowed text block of an event turn is a
+     miss; a false catch costs only a silent extra step (owner accepted). Which turns count as event turns stays as
+     `lead-reply-form.py` decides now (`woken_by_owner`, `owner_still_waits`); a turn where the owner still waits for an
+     answer is not checked.
+   - 3d: add a retro check item with both signs through `rules-kit add` (check its fields and that the item lives over
+     several runs), besides the automatic item per rule commit.
+   - Keep the reminder short (Watcher message cap about 1500 characters).
