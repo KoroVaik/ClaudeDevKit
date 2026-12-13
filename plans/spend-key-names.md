@@ -13,3 +13,12 @@ Success criterion: reconcile matches a Console key whose name gained a suffix su
 ## Spend
 
 (Manager keeps the spend line here.)
+
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+## Result
+
+- Zhratva: fixed in `reconcile` (status suffix stripped), test `test_reconcile_status_suffix`; item ticked.
+- Factorio: no repository calls the API with that key; the only match is the Factorio mod ai-player-v3
+  (anthropic provider via an outside bridge, likely on the TEXAS server; не перевірено). Item left open with the
+  checked fact; the owner decides whether to revoke the key.

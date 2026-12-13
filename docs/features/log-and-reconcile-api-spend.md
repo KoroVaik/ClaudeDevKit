@@ -52,7 +52,8 @@ The project lead of the plugin repo has a helper read the Console's spend per ke
 script, read only; a sign-in page keeps its tab open and asks the owner once) and runs
 `spend-kit-api reconcile`; a key whose Console sum and log sum differ by more than 0.50 USD and 10%, a key with
 spend and no lines, or lines under a key the Console does not list, is named to the owner as spend the log
-missed (rule: `spend-kit:spend`, "API credit check").
+missed (rule: `spend-kit:spend`, "API credit check"). A Console key name that ends in a status word the Console
+adds ("Expired", "Disabled") is matched to the log's name without it.
 Why: owner, 2026-11-29, after the Lead ran the check itself: «Чому ти закривав сторінку після того як побачив
 незалогінену сторінку? Також чому лід сам збирає інфу а не помічник якись? І чому кліки нативні а не все скриптами?».
 
@@ -70,6 +71,7 @@ Why: owner, 2026-12-03: «має буть один централізовани�
 - A call that fails with a 400 writes no line; a 529 is retried and writes one line.
 - A line with `cost_usd: null` from another program is counted in `spend-kit-api report` at its table price.
 - `spend-kit-api reconcile --console "Zhratva test=5"` with no Zhratva lines marks the key `not logged` and exits 1.
+- `reconcile` matches the Console's «Zhratva test Expired» to the log's «Zhratva test» (`tools/tests/test_api_client.py`).
 - A model missing from the price table is named by `report` and `reconcile`.
 
 ## Built in

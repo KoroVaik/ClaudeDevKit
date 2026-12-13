@@ -360,8 +360,27 @@ def parse_console(items):
     return result
 
 
+# The Console appends a key's status to its name (e.g. "Zhratva test Expired"); the log keeps the bare name.
+KEY_STATUS_SUFFIXES = ("Expired", "Disabled", "Inactive", "Archived", "Revoked")
+
+
+def console_key_name(name, logged):
+    """The log's name for a Console key whose name gained a status suffix, else the name as is."""
+    if name in logged:
+        return name
+    head, _, last = name.rpartition(" ")
+    if head and last.lower() in {s.lower() for s in KEY_STATUS_SUFFIXES}:
+        return head.strip()
+    return name
+
+
 def reconcile(console, logged, unpriced=None):
     """Rows (key, console, log, verdict) and whether any key has a gap."""
+    merged = {}
+    for name, usd in console.items():
+        key = console_key_name(name, logged)
+        merged[key] = merged.get(key, 0.0) + usd
+    console = merged
     rows, gap = [], False
     for key in sorted(set(console) | set(logged)):
         c, lg = console.get(key), logged.get(key)

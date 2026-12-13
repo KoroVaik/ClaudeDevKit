@@ -27,8 +27,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   live). [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check the credit helper's sign-in cycle and resuming a finished helper by `SendMessage` (not tested live).
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
-- [ ] Defect: the Console names the Zhratva key «Zhratva test Expired» while the log names it «Zhratva test», so reconcile shows «not logged» and «not in Console» for one key (30d to 2026-12-06: Console $95.08, log $64.14, about $31 not logged); `plugins/spend-kit/scripts/api_client.py` reconcile and the key name the Zhratva client logs.
+- [x] Defect: the Console names the Zhratva key «Zhratva test Expired» while the log names it «Zhratva test», so reconcile shows «not logged» and «not in Console» for one key (30d to 2026-12-06: Console $95.08, log $64.14, about $31 not logged); `plugins/spend-kit/scripts/api_client.py` reconcile and the key name the Zhratva client logs.
 - [ ] Defect: the Console key «Factorio» spent $0.95 in 30d to 2026-12-12 with no line in the spend log; find which project calls the API with it around the logging client (`plugins/spend-kit/scripts/api_client.py`).
+  Checked 2026-12-13: no repository on this PC uses the key; the only match is the Factorio mod ai-player-v3 (installed 2026-12-08 for the TEXAS multiplayer server), whose settings offer an `anthropic` provider through an outside bridge program. Its local settings hold no Anthropic key and no bridge runs here, so the bridge is likely on the TEXAS server or set up by the session «Factorio сервер з'єднання» (не перевірено). It is not a project's code, so it cannot log; open: the owner decides whether to revoke or keep the key.
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
 - [ ] Zhratva lists its whole-store court commands in its profile's `## long commands`; needs the owner's yes to a migration entry or a Zhratva task.
   [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)

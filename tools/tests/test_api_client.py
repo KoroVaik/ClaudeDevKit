@@ -195,6 +195,14 @@ class ReportTest(LogTestCase):
         rows, gap = api_client.reconcile({"A": 10.0}, {"A": 9.1})
         self.assertEqual((rows[0][3], gap), ("ok", False))
 
+    def test_reconcile_status_suffix(self):
+        # The Console names an expired key "<name> Expired"; the log keeps "<name>".
+        rows, gap = api_client.reconcile({"Zhratva test Expired": 95.08}, {"Zhratva test": 95.0})
+        self.assertEqual(rows, [("Zhratva test", 95.08, 95.0, "ok")])
+        self.assertFalse(gap)
+        rows, _ = api_client.reconcile({"Zhratva test Expired": 95.08}, {"Zhratva test": 64.14})
+        self.assertEqual(rows[0][3], "gap")
+
     def test_bad_console_arg(self):
         with redirect_stderr(io.StringIO()):
             self.assertEqual(api_client.main(["reconcile", "--console", "A"], out=io.StringIO()), 2)
