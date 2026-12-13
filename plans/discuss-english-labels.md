@@ -14,3 +14,13 @@ Goal of the talk: agree with the owner how the labels of English replies should 
 ## Owner's approval
 
 (written by the talk session)
+
+1. 2026-12-13, owner confirmed the real problem: not the fixed labels, but short English lines a session writes in
+   the chat between tool calls, which the owner sees. Example from the Zhratva Lead, 2026-12-12 00:17 Kyiv time, right
+   after a mailbox letter from another session: «Within the defect scope; I answer it myself.», then the Ukrainian
+   «Без змін з 22:58. Приймаєш мої поради до обох?». Owner: «Англійський рядок, вірно, здається.» The scan of 11 Zhratva
+   transcripts (2026-12-08..13) found about 26 such lines in 8 files, mostly after tool results, some after a helper
+   result or another session's message. The owner does not see incoming cross-session messages (the `[EVT-...]
+   Watcher: Mailbox...` text); only the session's own text.
+   Fact: agent-kit «Reply style» already bans service text (narrating the next step); `word-caps.py` checks only the
+   turn's final text, so mid-turn lines are not checked by any hook.
