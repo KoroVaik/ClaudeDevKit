@@ -6,7 +6,7 @@ Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 At busy times about three sessions write to the Lead at once, every message starts a Lead turn and a reply, and
 the chat keeps changing while the owner types; on quiet nights the hourly keep-warm ping filled the chat with
 «Без змін...». Now a message that can wait lies in the receiver's mailbox until the receiver is free, the Lead
-writes the owner one message per batch with only what needs him, and a quiet Lead is compacted once instead of
+writes the owner one message per batch with only what needs him, and a quiet Lead moves by a custom compact once instead of
 woken every hour.
 
 ## Rules

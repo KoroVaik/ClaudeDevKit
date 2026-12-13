@@ -1,6 +1,6 @@
 """The self-push of a «Discuss:» or «Interaction:» session: pushes to the owner while he does not answer.
 
-When (plans/discuss-when-push.md, «Owner's approval», owner 2026-12-11; the moments: `push_schedule.py`):
+When (docs/features/fewer-pushes.md, owner 2026-12-11; the moments: `push_schedule.py`):
 - a quiet talk (the default): 5 hours after its last activity, then about daily, until the owner writes, the talk
   ends, or he says plainly he wants no pushes for it (`off`);
 - a critical talk (the Lead marks it with `mark --critical on`: another session or project stands until its result):

@@ -10,7 +10,7 @@ Phone push: a critical item of the kinds in "Owner queue and critical items" als
 PushNotification tool; the one exception is the Lead's urgent question for a blocked merge, whose critical-item
 push (its session's `чекає на тебе` included) is not sent (the owner approved only its display); the
 reminder push below stays as it is (a «Discuss:» session with a blocked merge pushes itself, the Lead only on its `ПУШ`). Every critical item pushes once, when it appears,
-even while the owner has not answered earlier ones (`plans/discuss-when-push.md` of the plugin repo; pushes stack per
+even while the owner has not answered earlier ones (`docs/features/fewer-pushes.md` of the plugin repo; pushes stack per
 sending session on the phone), and a status line alone (`готово`, a
 usage-limit stop) never pushes, nor does anything else, save the exceptions below, project push kinds included (progress, merges, event lines that need
 nothing) (the owner's view: the feature «Hand work to the project lead», section
@@ -45,8 +45,8 @@ critical); a critical talk pushes after 40 minutes, then 5 hours after, then dai
 is sent once; a push the tool skips while the owner is at the screen still counts. When a reply must follow a
 push turn ("Forced output"), a sent push makes it «Надіслано пуш (<HH:MM>)» in place of the no-change line; a «Not
 sent ...» answer leaves the no-change line as it is. Why: the Lead is responsible for its Manager sessions' pushes,
-and a talk the owner returns to on his own is not worth a push every 40 minutes (`plans/discuss-when-push.md` of the
-plugin repo; `docs/features/fewer-pushes.md`).
+and a talk the owner returns to on his own is not worth a push every 40 minutes (`docs/features/fewer-pushes.md` of the
+plugin repo).
 
 "No text" for `stale` means no news about the event (seen in L: Zhratva, 2026-11-15:
 text on watcher exits confused the owner); the Lead sends the forced-output state of "Message templates"

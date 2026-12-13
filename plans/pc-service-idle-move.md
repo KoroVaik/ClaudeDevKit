@@ -2,7 +2,7 @@
 
 Owner's words (2026-12-13, «так» to the Lead's proposal): «Запустити нову сесію «M: Самоочищення PC Service»? (PC Service сам очищатиме свою розмову, коли простоює, як інші сесії)».
 
-Links: BACKLOG.md item «PC Service's idle move»; [Catch wasted work](../docs/features/catch-wasted-work.md); the earlier check [plans/pc-service-compact.md](pc-service-compact.md) (result 2026-12-11: `/clear` then the handoff load line, typed in the Remote Control server session, keep the phone entry and clear the context; the watcher's `--bg --resume` move cannot do it).
+Links: BACKLOG.md item «PC Service's idle move»; [Catch wasted work](../docs/features/catch-wasted-work.md); the earlier check (result 2026-12-11: `/clear` then the handoff load line, typed in the Remote Control server session, keep the phone entry and clear the context; the watcher's `--bg --resume` move cannot do it).
 
 Problem: the watcher has no way to type `/clear` into the PC Service server session, so PC Service never gets the idle move other sessions get.
 

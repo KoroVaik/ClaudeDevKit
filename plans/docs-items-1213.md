@@ -14,4 +14,6 @@ Fix the open docs items of the weekly run (C:/Users/korov/.claude/dev-kit/claude
 
 Notes: idea-agreed-show-example is being built by «M: Приклад перед правкою правила» (leave it to that session, set rejected only if it is gone from IDEAS.md after its merge). claude-facts.md is written only by the facts-keeper helper. Merge check: `dev-kit-docs items --task plans/docs-items-1213.md` must exit 0.
 
-Spend line: (the Manager keeps it here)
+Spend: ~3% of the weekly limit, estimate; API: 0 USD
+
+Open: idea-agreed-show-example waits for «M: Приклад перед правкою правила» merge (IDEAS.md entry still there on main). Kept for a later pass: lead-compact-exp (unbuilt proposals, Lead to move to IDEAS or drop) and 7 plans still linked from code/features (discuss-retro-docs, retro-talk, owner-tests-talk, watcher-dies-silently, lead-wake-fail, discuss-rules-plugin, pc-service-title).
