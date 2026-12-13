@@ -1472,11 +1472,20 @@ class LimitSpendTestCase(RetroFixture):
         printed, text = self.report("--project", str(self.repo))
         self.assertEqual(printed[1], "offer: none")  # only a small change counts so far
         self.assertEqual(text, "# Ретро repo за тиждень\n\nЩе 1 дрібна зміна, разом ~1% ліміту.\n\nЦіна ретро: 0% ліміту.\n")
-        self.change_item("theirs", "worked", (1, "session", "Правка сесії", "x", "", None, True))
+        offered = retro.now_utc() - datetime.timedelta(minutes=2)  # lines carry minutes: a verdict a minute later is after it
+        retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: offered.isoformat()})
+        self.assertEqual(self.report("--project", str(self.repo))[0][1], "offer: none")  # changes of yesterday
+        # Bug - a session's change whose `worked` verdict came after the offer was never listed
+        self.run_cmd("mark", "--item", "theirs", "--status", "worked")
         self.assertEqual(self.report("--project", str(self.repo))[0][1],
                          "offer: Ретро repo за тиждень: 1 зміна у роботі сесій. Показати?")
-        retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: retro.now_utc().isoformat()})
-        self.assertEqual(self.report("--project", str(self.repo))[0][1], "offer: none")  # offered today, change of yesterday
+        # Bug - a change made earlier on the offer's day was listed again after the offer
+        earlier = (datetime.datetime.now() - datetime.timedelta(minutes=1)).strftime("%Y-%m-%d %H:%M")
+        path = self.set_folder("repo") / "items" / "early.md"
+        path.write_text(f"# early\n- status: fixed\n- change: {earlier} | retro | yes | 5 | Рання | x | -\n", encoding="utf-8")
+        later = retro.now_utc() + datetime.timedelta(seconds=1)
+        retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: later.isoformat()})
+        self.assertEqual(self.report("--project", str(self.repo))[0][1], "offer: none")
         self.assertEqual(self.exit_code("report", "--project", str(self.repo), "--out", "x.md", "--days", "0"), 2)
         self.assertEqual(self.exit_code("report", "--project", str(self.tmp), "--out", "x.md"), 2)  # no retro project
 
@@ -1773,6 +1782,20 @@ class DeepTestCase(RetroFixture):
         total = int(re.search(r"pick total \| (\d+) of 500", text).group(1))
         self.assertLessEqual(total, 500)
         self.assertIn("(over the cap, not written)", text)
+
+    # protects: Bug - a session kept out by the cap still took the kind's place, so the kind got fewer sessions
+    def test_a_session_the_cap_keeps_out_leaves_its_place_to_the_next_one(self):
+        self.talk("bbbbbbbb1", ["one", "two", "three"], reply="a long reply " * 40)
+        self.talk("cccccccc1", ["one", "two", "three"], reply="a long reply " * 20)
+        real = retro.pick_packet
+
+        def fake(folder, path, *args):
+            return None if path.stem.startswith("bbbbbbbb") else real(folder, path, *args)
+
+        with mock.patch.object(retro, "PICK_PER_KIND", 1), mock.patch.object(retro, "pick_packet", fake):
+            rows = self.picks(self.project_cmd("pick"))
+        written = [row[2] for row in rows if row[1] == "write" and "over the cap" not in row[-1]]
+        self.assertEqual(written, ["Work cccccccc1 (cccccccc)"])
 
     # protects: Rule
     def test_pick_runs_every_n_retro_runs_and_writes_nothing_between(self):

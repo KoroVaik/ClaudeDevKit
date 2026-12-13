@@ -10,8 +10,8 @@ Item file (`<sets folder>/<set>/items/<key>.md`, written by the retro session, `
     - seen: <YYYY-MM-DD> | <session title (id8)>[ / subagent <type>] | <the finding line>
     - fix: <YYYY-MM-DD> | <set> | <commit hash> | <files, relative to the set root, `, `> | <what it removed or merged>
     - revert: <YYYY-MM-DD> | <revert commit hash> | <fix hash>
-    - mark: <YYYY-MM-DD> | <status> | <note>
-    - change: <YYYY-MM-DD> | <source> | <interesting yes|no> | <saves or -> | <change> | <why> | <effect or ->
+    - mark: <YYYY-MM-DD[ HH:MM]> | <status> | <note>
+    - change: <YYYY-MM-DD[ HH:MM]> | <source> | <interesting yes|no> | <saves or -> | <change> | <why> | <effect or ->
 
 A `change:` line is one change for the retro report (`retro.py`, "Report"; plans/discuss-retro-review.md, «Owner's
 approval» 1-2): `source` `retro` (`fixed --change`), `session` or `sweep` (an edit another session made, later
@@ -115,6 +115,7 @@ SELF_SET = "rules-kit"
 SELF_FIX_DAYS = 7
 OTHERS_PREFIXES = ("edit-", "check-")  # items of edits other sessions made (`change`, `sweep`, old hand-written ones)
 OWNER_POINTED = "owner-pointed: yes"
+OTHERS_FIX_ENDS = ("session edit", "handed edit", "sweep edit")  # the last field of `edit_item`'s `fix:` line
 MARK_ACTIONS = {"worked": "worked", "second-try": "second try handed", "parked": "parked",
                 "handed": "handed"}  # the marks that go to the done list
 MARK_WORDS = {"worked": "Перевірено, зміна спрацювала", "second try handed": "Друга спроба передана Lead як задача",
@@ -134,9 +135,33 @@ PART_LABEL = re.compile(r"\b(skill|agent) ([\w.-]+:[\w.-]+)")
 LINES = re.compile(r"\blines (\d+)-(\d+)")
 REFLOG_TIME = re.compile(r"@\{(\d+)\}")
 SHARE = re.compile(r"~?([\d.]+)% of the weekly limit")
-CHANGE = re.compile(r"^- change:\s*(\d{4}-\d\d-\d\d)\s*\|(.*)$")
+CHANGE = re.compile(r"^- change:\s*(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?\s*\|(.*)$")
+MARK = re.compile(r"^- mark:\s*(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?\s*\|\s*([^|]*?)\s*(?:\|.*)?$")
 INTERESTING_SAVES = 3.0  # a hidden change saving this share of the weekly limit per week or more is interesting
-Change = namedtuple("Change", "date source interesting saves change why effect")  # saves: float or None; effect "" for none
+# saves: float or None; effect "" for none; at: the local moment (a line with no time: the start of its day)
+Change = namedtuple("Change", "date source interesting saves change why effect at")
+
+
+def moment(date_text, time_text=None):
+    """A local aware datetime of a line's `YYYY-MM-DD[ HH:MM]` (no time: the start of the day), or None."""
+    when = day(date_text)
+    if when is None:
+        return None
+    clock = datetime.time()
+    if time_text:
+        try:
+            clock = datetime.time.fromisoformat(time_text)
+        except ValueError:
+            pass
+    return datetime.datetime.combine(when, clock).astimezone()
+
+
+def stamp_text(when):
+    """`YYYY-MM-DD HH:MM` for today (the time of writing, so a report can tell a change from an offer made the same
+    day), `YYYY-MM-DD` for another day (a back-dated line)."""
+    if when == datetime.date.today():
+        return f"{when.isoformat()} {datetime.datetime.now():%H:%M}"
+    return when.isoformat()
 
 
 def day(value):
@@ -213,7 +238,7 @@ class Item:
         for match in map(CHANGE.match, self.lines):
             if not match:
                 continue
-            fields = [field.strip() for field in match.group(2).split("|")]
+            fields = [field.strip() for field in match.group(3).split("|")]
             if len(fields) < 6:
                 continue
             try:
@@ -222,7 +247,24 @@ class Item:
                 saves = None
             effect = fields[5] if len(fields) > 5 else ""
             found.append(Change(day(match.group(1)), fields[0], fields[1].lower() == "yes", saves, fields[3], fields[4],
-                                "" if effect == "-" else effect))
+                                "" if effect == "-" else effect, moment(match.group(1), match.group(2))))
+        return found
+
+    @property
+    def others_edit(self):
+        """Whether the item records an edit another session made (`edit_item`): a key of OTHERS_PREFIXES, or a last
+        `fix:` line ending `session edit`, `handed edit` or `sweep edit`."""
+        if self.key.startswith(OTHERS_PREFIXES):
+            return True
+        last = [line for line in self.lines if FIX_ANY.match(line)]
+        return bool(last) and last[-1].rstrip().endswith(OTHERS_FIX_ENDS)
+
+    def worked_at(self):
+        """The moment of the last `mark:` line with status `worked` (when the check confirmed the change), or None."""
+        found = None
+        for match in map(MARK.match, self.lines):
+            if match and match.group(3).lower() == "worked":
+                found = moment(match.group(1), match.group(2))
         return found
 
     @property
@@ -749,7 +791,7 @@ def field(text):
 
 def change_line(when, source, change, why, effect="", saves=None, visible=False):
     """The `change:` line of one change (module doc)."""
-    return (f"- change: {when.isoformat()} | {source} | {'yes' if interesting(visible, saves) else 'no'} | "
+    return (f"- change: {stamp_text(when)} | {source} | {'yes' if interesting(visible, saves) else 'no'} | "
             f"{'-' if saves is None else f'{saves:g}'} | {field(change)} | {field(why) or '-'} | {field(effect) or '-'}")
 
 
@@ -772,12 +814,14 @@ def fixed(item, data_dir, set_name, commit, files, what="", sign=False, today=No
 
 def own_rel(set_name, name):
     """A fix's file relative to the rules-kit plugin folder (module doc, "Self-fix"), or None for a file of another
-    set: relative to the set root in the rules-kit set, else after `plugins/rules-kit/` of a repository path."""
+    set: after `plugins/rules-kit/` of a repository path whatever the set (`changed_files` gives that path when the
+    commit is made in a ClaudeDevKit worktree, outside the set's root), else relative to the set root in the rules-kit
+    set."""
     text = str(name).replace("\\", "/").lstrip("./")
-    if set_name == SELF_SET:
-        return text
     match = re.search(r"(?:^|/)plugins/rules-kit/(.+)$", text)
-    return match.group(1) if match else None
+    if match:
+        return match.group(1)
+    return text if set_name == SELF_SET else None
 
 
 def self_files(set_name, files, which=SELF_FILES):
@@ -796,7 +840,7 @@ def self_fix_refusal(item, set_name, files, sets_root, today=None):
     root = Path(sets_root)
     names = sorted(path.name for path in root.iterdir() if path.is_dir()) if root.is_dir() else []
     for other in items_of(root, names):
-        if other.path == item.path or other.key.startswith(OTHERS_PREFIXES) or other.owner_pointed:
+        if other.path == item.path or other.others_edit or other.owner_pointed:
             continue
         status = other.status.lower()
         for when, fix_set, _, fix_files in other.fixes():
@@ -855,10 +899,53 @@ def question_why(item):
     return f"Зміна «{item.title}» двічі не спрацювала і відкладена: вирішити, що з нею робити"
 
 
-def revert(item, data_dir, repo, today=None, ask=None, change=None):
+def edit_paths(repo, commit, files):
+    """The paths in `repo` of an item's files that `commit` changed: a file as recorded (relative to its set root) is
+    matched to the commit's path equal to it or ending `/<file>` (a plugin set's file in the plugin repo)."""
+    code, out = git(repo, "show", "--name-only", "--format=", commit)
+    if code != 0:
+        return []
+    names = [line.strip() for line in out.splitlines() if line.strip()]
+    found = []
+    for rel in files:
+        rel = rel.replace("\\", "/")
+        hit = next((name for name in names if name == rel or name.endswith("/" + rel)), None)
+        if hit and hit not in found:
+            found.append(hit)
+    return found
+
+
+def restore_before(repo, commit, paths, message):
+    """Put `paths` back to their state before `commit` (a file the commit added is removed) and commit only them;
+    `(True, hash)` or `(False, error)`. Refused when one of them has uncommitted changes (the owner's own edit)."""
+    dirty = uncommitted(repo, paths)
+    if dirty is None or dirty:
+        return False, f"uncommitted changes in {repo}, not touched: {', '.join(dirty or paths)}"
+    kept = []
+    for path in paths:
+        if git(repo, "cat-file", "-e", f"{commit}^:{path}")[0] == 0:
+            code, out = git(repo, "checkout", f"{commit}^", "--", path)
+            kept.append(path)
+        else:
+            code, out = git(repo, "rm", "-q", "--", path)
+        if code != 0:
+            git(repo, "checkout", "HEAD", "--", *paths)
+            return False, f"restore of {path} failed in {repo}: {out}"
+    if kept:
+        git(repo, "add", "--", *kept)
+    code, out = git(repo, "commit", "-q", "-m", message, "--", *paths)
+    if code != 0:
+        git(repo, "checkout", "HEAD", "--", *paths)
+        return False, f"git commit failed in {repo}: {out}"
+    return True, git(repo, "rev-parse", "HEAD")[1]
+
+
+def revert(item, data_dir, repo, today=None, ask=None, change=None, dry_run=False):
     """Revert the item's last fix commit in `repo` (module doc); `(ok, text)`. `ask(item, why)`: called when the item
     is parked (the second failed try), to leave the owner a question. An item with status `needless` keeps it, gets a
-    `needless` done-list line and, with `change` (as `fixed`), a `change:` line with source `retro`."""
+    `needless` done-list line and, with `change` (as `fixed`), a `change:` line with source `retro`; when it records
+    another session's edit (`others_edit`) only its own files go back (`restore_before`, commit `retro-revert: <set>
+    <key>`), never the whole commit. `dry_run`: change nothing, return the diff the revert would make."""
     today = today or datetime.date.today()
     fixes = item.fixes()
     if not fixes:
@@ -867,10 +954,25 @@ def revert(item, data_dir, repo, today=None, ask=None, change=None):
     if commit is None:
         return False, (f"item {item.key}: its last fix is a date-only record of the old retro (no commit), so there is "
                        f"nothing to revert; mark it by hand (`rules-kit mark`)")
-    code, out = git(repo, "revert", "--no-edit", commit)
-    if code != 0:
-        git(repo, "revert", "--abort")
-        return False, f"git revert {commit[:8]} failed in {repo}: {out}"
+    partial = item.status.lower() == NEEDLESS and item.others_edit
+    if partial:  # another session's commit may hold code, docs or a version bump: only the item's rule files go back
+        paths = edit_paths(repo, commit, fixes[-1][3])
+        if not paths:
+            return False, f"item {item.key}: none of its files ({', '.join(fixes[-1][3])}) is in commit {commit[:8]}"
+        if dry_run:
+            code, out = git(repo, "diff", "HEAD", f"{commit}^", "--", *paths)
+            return code == 0, out if code == 0 else f"git diff failed in {repo}: {out}"
+        ok, out = restore_before(repo, commit, paths, f"retro-revert: {item.set} {item.key}")
+        if not ok:
+            return False, out
+    elif dry_run:
+        code, out = git(repo, "diff", commit, f"{commit}^")
+        return code == 0, out if code == 0 else f"git diff failed in {repo}: {out}"
+    else:
+        code, out = git(repo, "revert", "--no-edit", commit)
+        if code != 0:
+            git(repo, "revert", "--abort")
+            return False, f"git revert {commit[:8]} failed in {repo}: {out}"
     code, head = git(repo, "rev-parse", "HEAD")
     second = item.reverted_before()
     item.add(f"- revert: {today.isoformat()} | {head if code == 0 else '?'} | {commit}")
@@ -881,7 +983,8 @@ def revert(item, data_dir, repo, today=None, ask=None, change=None):
         item.write()
         record(data_dir, item.set, item.key, "needless", f"Прибрано зайве правило: {item.title}", today)
         remove_request(data_dir, item.set, item.key)
-        return True, f"reverted {commit[:8]} in {repo}; status {NEEDLESS} (needless edit removed)"
+        how = f"restored {', '.join(paths)} to before {commit[:8]}" if partial else f"reverted {commit[:8]}"
+        return True, f"{how} in {repo}; status {NEEDLESS} (needless edit removed)"
     item.set_status("parked" if second else "reverted")
     item.write()
     record(data_dir, item.set, item.key, "reverted", f"Повернуто зміну, бо не спрацювала: {item.title}", today)
@@ -897,7 +1000,7 @@ def mark(item, data_dir, status, note="", today=None):
     """Set a status by hand with a `mark:` line; the statuses of MARK_ACTIONS also go to the done list."""
     today = today or datetime.date.today()
     item.set_status(status)
-    item.add(f"- mark: {today.isoformat()} | {status} | {' '.join(note.split()) or '-'}")
+    item.add(f"- mark: {stamp_text(today)} | {status} | {' '.join(note.split()) or '-'}")
     item.write()
     action = MARK_ACTIONS.get(status)
     if action:

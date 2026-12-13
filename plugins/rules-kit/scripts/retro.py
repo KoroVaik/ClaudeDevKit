@@ -64,8 +64,14 @@ default one when it has no file, is reviewed by that project).
                                                   report: PCT the estimated share of the weekly limit saved per week,
                                                   --visible: it changes what the owner sees or does; exit 3 with the
                                                   reason for a refused self-fix (`scripts/fixes.py`, "Self-fix")
-    rules-kit change [--project DIR] --file F [--file F ...] --commit HASH --change TEXT --why TEXT [--effect TEXT]
+    rules-kit self-check --item KEY [--set S] --file F [--file F ...]
+                                                  before a fix is made: the self-fix rules of `fixed`
+                                                  (`scripts/fixes.py`, "Self-fix"); prints `ok` (exit 0) or the
+                                                  refusal (exit 3)
+    rules-kit change [--project DIR] --file F [--file F ...] [--commit HASH] --change TEXT --why TEXT [--effect TEXT]
                      [--saves PCT] [--visible] [--item KEY [--set S]]
+                                                  (--commit is needed unless the files are in no git repo: exit 2;
+                                                  without it the key ends a short hash of the file paths)
                                                   any session after a rule edit: per set owning a file (the file, its
                                                   main-checkout path, or `plugins/<plugin>/...`), item
                                                   `edit-<date>-<hash7>` status `fixed` with a `fix:` line and a
@@ -75,11 +81,14 @@ default one when it has no file, is reviewed by that project).
                                                   touched a file of a set the project reviews (see "Sweep")
     rules-kit check [--project DIR]               the post-change check of the fixed items of the sets the project
                                                   reviews: in main since when, and the sessions started after that
-    rules-kit revert --item KEY [--set S] [--change TEXT --why TEXT ...]
+    rules-kit revert --item KEY [--set S] [--dry-run] [--change TEXT --why TEXT ...]
                                                   `git revert --no-edit` of the item's last fix in the current folder
                                                   (the global set: its folder); status `reverted`, `parked` the second
                                                   time; an item marked `needless` keeps that status (the change flags
-                                                  as `fixed`: the removal is a retro change)
+                                                  as `fixed`: the removal is a retro change), and when it records
+                                                  another session's edit only its rule files go back to before that
+                                                  commit (commit `retro-revert: <set> <key>`); --dry-run prints the
+                                                  diff it would make and changes nothing
     rules-kit mark --item KEY --status S [--set S] [--note TEXT]
                                                   set a status by hand (`worked`, `second-try`, `parked`, `rejected`...)
     rules-kit revert-request KEY [--set S] [--from NAME]
@@ -193,7 +202,7 @@ Run file: `<retro folder>/runs/<project folder name>.json`, written (atomically,
 "last_review": <ISO time or null>, "retro_branch": <branch the retro left for its lead to merge or null>, "retro_due":
 <true when the last review is REVIEW_HOURS old or missing and, in the sets the project reviews, RETRO_ENOUGH or more
 finding lines wait in `new/`, or a revert request waits, or an item is `reverted` (its second try waits), or a `fixed`
-item has sessions started since its fix and the last review that its check has not read; or, with no REVIEW_HOURS
+item of the retro's own fixes (no `edit-`/`check-` item or other session's edit) has sessions started since its fix and the last review that its check has not read; or, with no REVIEW_HOURS
 wait, a messages detail of "Due": `retro_due`>}`. dev-kit's
 weekly docs session start reads it as a file (never an import) to wait for the retro and for the merge of its branch;
 whether the branch is merged it asks git itself. The other way, `start` and `due` read dev-kit's `<state root>/<project
@@ -372,12 +381,12 @@ A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11
 Report (owner, 2026-12-13, plans/discuss-retro-review.md, «Owner's approval» 1-3: changes only, interesting ones by
 name, one project, at most weekly): `rules-kit report --out PATH [--project DIR] [--days N]` writes a Markdown file and
 prints its absolute path, then the line `offer: <question>` or `offer: none`. There is no report across projects.
-Window: from the day of the project's last offer (`report_offered`, stamped by `due --mark report`; that day included,
-so a change of the offer's day may show twice rather than never), else the last REPORT_WEEK_DAYS days; `--days N`:
-the last N days. Changes: the `change:` lines (`scripts/fixes.py`) of the items of the sets the project reviews dated
-in the window; one with source `retro` counts while its item is `fixed`, `worked` or `needless` (the removal of a
-needless edit, `revert --change`), one of any other source (`session`, `handed`, `sweep`) only once
-its item is `worked` (checked); a `fixed` or `worked` item with a `fix:` line in the window and no `change:` line is
+Window: from the moment of the project's last offer (`report_offered`, stamped by `due --mark report`), else the last
+REPORT_WEEK_DAYS days; `--days N`: the last N days. Changes: the `change:` lines (`scripts/fixes.py`; written with the
+time of day, a line with none counts from the start of its day) of the items of the sets the project reviews; one with
+source `retro` counts by its own moment while its item is `fixed`, `worked` or `needless` (the removal of a needless
+edit, `revert --change`), one of any other source (`session`, `handed`, `sweep`) only once its item is `worked`, by the
+moment of that verdict (its `mark:` line), so a verdict after the next offer still shows; a `fixed` or `worked` item with a `fix:` line in the window and no `change:` line is
 one small hidden change with no saving. The file, plain Ukrainian:
 - `# Ретро <repo folder> за тиждень` (`за N днів` for `--days` other than 7), an empty line;
 - the interesting changes numbered: `<n>. <change>. Навіщо: <why>. Ефект: ~X% ліміту на тиждень менше. Лагодить:
@@ -494,7 +503,8 @@ First the `rule-edit` parts of every candidate with owner talk: per Edit / Write
 file `file_owner` gives a set for, or a `rules-kit change` command, a part from the PICK_EDIT_BEFORE-th owner message
 before it through it (edits with no owner message between them: one part; none before it: no part). Then per kind in
 PICK_KINDS order the PICK_PER_KIND sessions with the highest count above 0 not yet taken by an earlier kind, ties to the
-later start; a kind's packet is the whole session. A packet (`<retro folder>/packets/picks/`, or `--out`) has the
+later start (a session whose packet the cap kept out is not taken and does not count: the next one is tried); a kind's
+packet is the whole session. A packet (`<retro folder>/packets/picks/`, or `--out`) has the
 header line `Kind: <kind>`, the owner messages, agent texts and the asks, launches and rule edits, and the rule lines
 of its candidate sets as a talk packet has; its `.json` beside it is what `packets.load` reads plus DEEP_KEY, so `add
 --packet` takes it and ends the finding `| deep: <kind>`. Cap: tokens = chars / CHARS_PER_TOKEN over the run's packets
@@ -2303,7 +2313,9 @@ def new_record_count(names):
 def retro_reasons(names, state, registry=None):
     """Why a retro is due, one short English text per reason (empty: not due): the last review is at least
     REVIEW_HOURS old (or none) and, in the sets (`names`) the project reviews, RETRO_ENOUGH or more finding lines wait
-    in `new/`, or a revert request waits, or a `reverted` item waits for its second try, or a `fixed` item has sessions
+    in `new/`, or a revert request waits, or a `reverted` item waits for its second try, or a `fixed` item of the
+    retro's own fixes (not `Item.others_edit`: those are checked whenever the retro runs, and reading every project's
+    sessions for each of them made `due` slow) has sessions
     started since its fix and the last review that its check has not read yet (`registry`: to place the fix in its
     repository; without it that last case is skipped). The messages details (`<N> new messages`, `3 days since
     review`, module doc "Due") need no REVIEW_HOURS wait."""
@@ -2326,7 +2338,7 @@ def retro_reasons(names, state, registry=None):
         subscription = registry.sets.get(item.set) if registry else None
         if status == "reverted":
             found.append(f"second try waits {item.set}/{item.key}")
-        elif status == "fixed" and fixes.has_new_sessions(item, subscription, projects_dir(), since,
+        elif status == "fixed" and not item.others_edit and fixes.has_new_sessions(item, subscription, projects_dir(), since,
                                                           sessions_of_set(subscription, mapper)):
             found.append(f"check waits {item.set}/{item.key}")
     return found
@@ -3558,10 +3570,14 @@ def pick_command(directory=None, cap=PICK_CAP, out_dir=None, out=None):
         rows = [row for row in candidates if str(row["path"]) not in taken and row["counts"][kind] > 0
                 and (not row["background"] or kind == "work")]
         rows.sort(key=lambda row: (-row["counts"][kind], -row["start"]))
-        for row in rows[:PICK_PER_KIND]:
-            taken.add(str(row["path"]))
+        written = 0
+        for row in rows:  # a row whose packet the cap kept out is not taken: the next one may still fit
+            if written >= PICK_PER_KIND:
+                break
             last = max((number for number, _ in row["entries"]), default=1)
-            emit(row, kind, row["counts"][kind], (1, last))
+            if emit(row, kind, row["counts"][kind], (1, last)):
+                taken.add(str(row["path"]))
+                written += 1
     print(f"pick total | {total} of {cap}", file=out)
     with (folder / DEEP_RUNS).open("a", encoding="utf-8") as stream:
         stream.write(json.dumps({"date": today(), "run": now_utc().isoformat(), "packets": dict(per_kind),
@@ -3788,6 +3804,18 @@ def fixed_command(key, commit, set_name=None, what="", sign=False, out=None, cha
     return 0
 
 
+def self_check_command(key, files, set_name=None, out=None):
+    """`rules-kit self-check`: the self-fix rules of `fixed` (`fixes.self_fix_refusal`) before any edit is made;
+    `ok` (exit 0) or the refusal (exit 3). Files: relative to the set root or to the repository
+    (`plugins/rules-kit/...`), as `fixed` sees them."""
+    item, _ = item_or_error(key, set_name)
+    if not item:
+        return 2
+    refusal = fixes.self_fix_refusal(item, item.set, [str(name) for name in files], retro_dir() / SETS_FOLDER)
+    print(refusal or "ok", file=out or sys.stdout)
+    return 3 if refusal else 0
+
+
 def check_command(directory=None, out=None):
     out = out or sys.stdout
     project = project_for(directory)
@@ -3841,11 +3869,19 @@ def file_owner(registry, name):
 def change_command(directory, files, commit, change, key=None, set_name=None, out=None):
     """`rules-kit change`: a session's rule edit becomes a check item per set (module doc, "Edits of other sessions";
     `fixes.edit_item`); with `key`, the retro item whose handed finding the edit builds gets the lines (source
-    `handed`). A file no set owns: `no set: <file>`, skipped."""
+    `handed`). A file no set owns: `no set: <file>`, skipped. `commit` is needed (exit 2 without) unless every file is
+    in no git repository: then the item key ends a short hash of the file paths and the fix is date-only."""
     out = out or sys.stdout
     project = project_for(directory)
     if not project:
         return no_project(directory)
+    commit = (commit or "").strip()
+    if not commit:
+        absolute = [Path(name) if Path(name).is_absolute() else Path.cwd() / name for name in files]
+        if any(fixes.git(path.parent if path.parent.is_dir() else Path.cwd(), "rev-parse", "--git-dir")[0] == 0
+               for path in absolute):
+            print("--commit names the commit of the edit (the files are in a git repository)", file=sys.stderr)
+            return 2
     registry = prepare(roots=[project.root], out=sys.stderr)
     today_date = datetime.date.today()
     by_set = {}
@@ -3862,17 +3898,21 @@ def change_command(directory, files, commit, change, key=None, set_name=None, ou
             print(error, file=sys.stderr)
             return 2
         named = [rel for rels in by_set.values() for rel in rels] or list(files)
-        fixes.edit_item(sets_root, item.set, item.key, item.title, commit, named, today_date, "handed", change, item)
+        fixes.edit_item(sets_root, item.set, item.key, item.title, commit or None, named, today_date, "handed", change,
+                        item)
         print(f"handed item fixed: {item.set}/{item.key}", file=out)
         return 0
-    item_key = f"edit-{today_date.isoformat()}-{commit[:7]}"
+    short = commit[:7] or hashlib.sha1("\n".join(sorted(map(str, files))).encode("utf-8")).hexdigest()[:7]
+    item_key = f"edit-{today_date.isoformat()}-{short}"
     for name, rels in by_set.items():
-        fixes.edit_item(sets_root, name, item_key, change.get("change"), commit, rels, today_date, "session", change)
+        fixes.edit_item(sets_root, name, item_key, change.get("change"), commit or None, rels, today_date, "session",
+                        change)
         print(f"edit item: {name}/{item_key} | {', '.join(rels)}", file=out)
     return 0
 
 
-SWEEP_SKIP = ("retro-fix", 'Revert "retro-fix')  # the retro's own commits and its `git revert --no-edit` of them
+# The retro's own commits: its fixes, their `git revert --no-edit` and the restore of a needless edit's files.
+SWEEP_SKIP = ("retro-fix", 'Revert "retro-fix', "retro-revert")
 
 
 def sweep_root(subscription, project):
@@ -3964,21 +4004,23 @@ def sweep_dates(subscription, since, sets_root, out):
     return made
 
 
-def revert_command(key, set_name=None, out=None, change=None):
+def revert_command(key, set_name=None, out=None, change=None, dry_run=False):
     """`rules-kit revert`: `fixes.revert` in the set's folder; `change`: as `fixed_command` (used for a `needless`
-    item, whose removal is a change of the retro)."""
+    item, whose removal is a change of the retro); `dry_run`: print the diff the revert would make, change nothing
+    (the retro's approver reads it first)."""
     out = out or sys.stdout
     item, registry = item_or_error(key, set_name)
     if not item:
         return 2
     repo = fixes.set_repo(registry.sets.get(item.set), subscriptions.global_dir())
     recorded = item.fixes()
-    refusal = None if recorded and recorded[-1][2] is None else fixes.revert_refusal(repo, subscriptions.global_dir())
+    refusal = None if dry_run or (recorded and recorded[-1][2] is None) else \
+        fixes.revert_refusal(repo, subscriptions.global_dir())
     if refusal:  # (a date-only fix has nothing to revert: `fixes.revert` says so)
         print(refusal, file=sys.stderr)
         return 1
     ok, text = fixes.revert(item, retro_dir(), repo, ask=lambda parked, why: ask_owner(registry, parked, why),
-                            change=change)
+                            change=change, dry_run=dry_run)
     print(text, file=out if ok else sys.stderr)
     return 0 if ok else 1
 
@@ -4088,30 +4130,38 @@ def days_word(days):
 
 
 def report_since(state, days=None):
-    """The first day of the report's window (module doc, "Report"): `days` days back with `days`, else the day of the
-    last offer (`report_offered`), else REPORT_WEEK_DAYS days back."""
+    """The start of the report's window, a local aware datetime (module doc, "Report"): `days` days back with `days`,
+    else the moment of the last offer (`report_offered`), else REPORT_WEEK_DAYS days back."""
     now = now_utc()
     stamp = None if days else parse_time(state.get(REPORT_OFFERED, ""))
-    return (stamp or now - datetime.timedelta(days=days or REPORT_WEEK_DAYS)).astimezone().date()
+    return (stamp or now - datetime.timedelta(days=days or REPORT_WEEK_DAYS)).astimezone()
 
 
 def report_changes(names, since):
-    """The changes of the report (module doc, "Report"): `[fixes.Change]` of the items of the sets `names` dated on or
-    after the day `since`, oldest first. A `retro` change counts while its item is `fixed`, `worked` or `needless`, a change of any
-    other source only once its item is `worked`. A fixed item with a `fix:` line in the window and no `change:` line
-    (a fix recorded without `--change`) is one small hidden change with no saving."""
+    """The changes of the report (module doc, "Report"): `[fixes.Change]` of the items of the sets `names` in the
+    window that starts at `since` (a local aware datetime), oldest first. A `retro` change counts while its item is
+    `fixed`, `worked` or `needless`, by the moment of its line. A change of any other source counts once its item is
+    `worked`, by the moment of that verdict (its `mark:` line; none: the change's own moment), so a verdict that comes
+    after the next offer still shows. A line with no time counts from the start of its day. A fixed item with a `fix:`
+    line in the window and no `change:` line (a fix recorded without `--change`) is one small hidden change."""
     found = []
     for item in fixes.items_of(retro_dir(create=False) / SETS_FOLDER, names):
         status = item.status.lower()
         changes = item.changes()
+        worked = item.worked_at() if status == "worked" else None
         for change in changes:
-            if change.date and change.date >= since and (
-                    status == "worked" or (change.source == "retro" and status in ("fixed", fixes.NEEDLESS))):
+            if change.at is None:
+                continue
+            if change.source == "retro":
+                if status in ("fixed", "worked", fixes.NEEDLESS) and change.at >= since:
+                    found.append(change)
+            elif status == "worked" and (worked or change.at) >= since:
                 found.append(change)
-        dates = [when for when in item.fix_dates() if when and when >= since]
+        dates = [when for when in item.fix_dates() if when and fixes.moment(when.isoformat()) >= since]
         if not changes and dates and status in REPORT_RETRO_STATUSES:
-            found.append(fixes.Change(max(dates), "retro", False, None, item.title, "", ""))
-    return sorted(found, key=lambda change: change.date)
+            found.append(fixes.Change(max(dates), "retro", False, None, item.title, "", "",
+                                      fixes.moment(max(dates).isoformat())))
+    return sorted(found, key=lambda change: change.at)
 
 
 def report_period(days):
@@ -4139,8 +4189,9 @@ def change_text(change):
 
 def retro_cost(project, since):
     """The share of the weekly limit the project's «Retro: <project>» sessions (the old title too) started on or after
-    the day `since` spent (`spend-kit session --id`, as `fixes.budget`); 0 for none, None when one is unknown."""
-    start = datetime.datetime.combine(since, datetime.time()).astimezone()
+    `since` (the report window's start) spent (`spend-kit session --id`, as `fixes.budget`); 0 for none, None when one
+    is unknown."""
+    start = since
     names = {f"{prefix} {project.name}".lower() for prefix in session_titles.RETRO_PREFIXES}
     total = 0.0
     for _, main in fixes.main_transcripts(projects_dir(), start.timestamp()):
@@ -4512,12 +4563,16 @@ def main(argv=None):
     command = sub.add_parser("change")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--file", action="append", required=True, dest="files", help="a rule file the edit changed")
-    command.add_argument("--commit", required=True)
+    command.add_argument("--commit", default="", help="the edit's commit (needed unless the files are in no git repo)")
     command.add_argument("--item", help="the retro item whose handed finding this edit builds")
     command.add_argument("--set", dest="set_name", help="the set of --item (when the key is in several)")
     change_arguments(command, required=True)
     command = sub.add_parser("sweep")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command = sub.add_parser("self-check")
+    command.add_argument("--item", required=True, help="the item's cause key")
+    command.add_argument("--set", dest="set_name", help="the set of the item (when the key is in several)")
+    command.add_argument("--file", action="append", required=True, dest="files", help="a file the fix will edit")
     command = sub.add_parser("parts")
     command.add_argument("--project", help="only the sessions of this project (default: every project's)")
     command.add_argument("--session", help="the start of a session id")
@@ -4560,6 +4615,9 @@ def main(argv=None):
             command.add_argument("--sign", action="store_true", help="the fix adds a sign to the subscription")
         if name in ("fixed", "revert"):
             change_arguments(command)
+        if name == "revert":
+            command.add_argument("--dry-run", action="store_true", dest="dry_run",
+                                 help="print the diff the revert would make; change nothing")
         if name == "mark":
             command.add_argument("--status", required=True)
             command.add_argument("--note", default="")
@@ -4603,11 +4661,13 @@ def main(argv=None):
         return fixed_command(args.item, args.commit, args.set_name, args.what, args.sign,
                              change=change_of(args))
     if args.command == "revert":
-        return revert_command(args.item, args.set_name, change=change_of(args))
+        return revert_command(args.item, args.set_name, change=change_of(args), dry_run=args.dry_run)
     if args.command == "change":
         return change_command(args.project, args.files, args.commit, change_of(args), args.item, args.set_name)
     if args.command == "sweep":
         return sweep_command(args.project)
+    if args.command == "self-check":
+        return self_check_command(args.item, args.files, args.set_name)
     if args.command == "mark":
         return mark_command(args.item, args.status, args.set_name, args.note)
     if args.command == "revert-request":

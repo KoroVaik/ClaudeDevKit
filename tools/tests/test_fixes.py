@@ -2,6 +2,7 @@ import datetime
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import unittest
@@ -174,8 +175,9 @@ class FixLoopTestCase(RetroFixture):
         self.run_cmd("fixed", "--item", "coder", "--commit", commit, "--change", "Крапка", "--why", "-", "--saves", "0.5")
         self.run_cmd("fixed", "--item", "coder", "--commit", commit)  # no --change: no change line
         item = fixes.Item(self.set_folder("repo") / "items" / "coder.md", "repo")
-        self.assertIn(f"- change: {TODAY} | retro | yes | 3 | Кодер тепер на Sonnet / не Opus | коштував утричі дорожче | -",
-                      item.lines)
+        line = re.compile(rf"- change: {TODAY} \d\d:\d\d \| retro \| yes \| 3 \| Кодер тепер на Sonnet / не Opus \| "
+                          r"коштував утричі дорожче \| -$")  # today's line carries the time of day
+        self.assertTrue(any(line.match(text) for text in item.lines), item.lines)
         self.assertEqual([(change.interesting, change.saves, change.change, change.effect) for change in item.changes()],
                          [(True, 3.0, "Кодер тепер на Sonnet / не Opus", ""),
                           (True, None, "Без перепитування", "розмову з Lead"),
@@ -203,6 +205,26 @@ class FixLoopTestCase(RetroFixture):
         handed = fixes.Item(self.set_folder("repo") / "items" / "handed-one.md", "repo")
         self.assertEqual([change.source for change in handed.changes()], ["handed"])
 
+    # protects: Bug - every session edit made `due` read every project's sessions for its item, and `due` got slow
+    def test_only_the_retros_own_fixes_make_a_check_due_other_sessions_edits_wait_for_the_run(self):
+        self.item("late", "# Пізно\n- status: fixed\n")
+        self.run_cmd("fixed", "--item", "late", "--commit", self.commit("CLAUDE.md", "rule\n"))
+        edit = self.commit("CLAUDE.md", "rule 2\n", message="session edit")
+        self.project_cmd("change", "--file", "CLAUDE.md", "--commit", edit, "--change", "Правка", "--why", "x")
+        self.item("handed-one", f"# Передане\n- status: fixed\n- fix: {TODAY} | repo | {edit} | CLAUDE.md | handed edit\n")
+        retro.save_project(self.pfolder, {"root": str(self.repo)})
+        after = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)).isoformat()
+        self.write("proj/cccc3333-0.jsonl", [{"type": "user", "timestamp": after, "origin": {"kind": "human"},
+                                             "message": {"content": "do it"}}])
+        due = self.project_cmd("due")
+        self.assertIn("check waits repo/late", due)
+        self.assertNotIn("check waits repo/edit-", due)
+        self.assertNotIn("check waits repo/handed-one", due)
+        self.assertIn(f"repo | edit-{TODAY}-{edit[:7]} |", self.project_cmd("check"))  # the run still checks it
+        # Edge - no --commit for a file in git would make the key `edit-<date>-`
+        self.assertEqual(self.code("change", "--project", str(self.repo), "--file", "CLAUDE.md", "--change", "x",
+                                   "--why", "y")[0], 2)
+
     # protects: Rule
     def test_the_sweep_makes_one_item_per_new_rule_commit_and_skips_the_retros_own_and_known_ones(self):
         mine = self.commit("CLAUDE.md", "a\n", message="dev-kit: shorter replies")
@@ -221,13 +243,24 @@ class FixLoopTestCase(RetroFixture):
     # protects: Flow
     def test_a_needless_edit_is_reverted_and_stays_needless_with_its_own_done_line(self):
         work = self.enter_worktree()
-        commit = self.commit("CLAUDE.md", "rule\n", repo=work)
+        (work / "app.py").write_text("code = 1\n", encoding="utf-8")
+        git(work, "add", "app.py")
+        commit = self.commit("CLAUDE.md", "rule\n", repo=work)  # one commit: the rule and some code
         self.project_cmd("change", "--file", "CLAUDE.md", "--commit", commit, "--change", "Нове правило", "--why", "x")
         key = f"edit-{TODAY}-{commit[:7]}"
         self.run_cmd("mark", "--item", key, "--status", "needless", "--note", "never met in a month")
+        diff = self.run_cmd("revert", "--item", key, "--dry-run")  # what the approver reads; nothing changes
+        self.assertIn("CLAUDE.md", diff)
+        self.assertNotIn("app.py", diff)
+        self.assertTrue((work / "CLAUDE.md").exists())
+        self.assertEqual(self.status(key), "needless")
         out = self.run_cmd("revert", "--item", key, "--change", "Прибрано зайве правило", "--why", "повторювало інше")
         self.assertIn("status needless", out)
         self.assertFalse((work / "CLAUDE.md").exists())
+        # Bug - `git revert` of the whole commit also took away the code the session committed with the rule
+        self.assertTrue((work / "app.py").exists())
+        subject = subprocess.run(["git", "log", "-1", "--format=%s"], cwd=work, capture_output=True, text=True).stdout
+        self.assertTrue(subject.startswith("retro-revert: repo "), subject)
         self.assertEqual(self.status(key), "needless")  # not `reverted`: no second try
         self.assertEqual([entry["action"] for entry in self.done_list()], ["needless"])
         self.assertIn("Прибрано зайве правило: Нове правило", self.done_list()[0]["text"])
@@ -256,9 +289,29 @@ class FixLoopTestCase(RetroFixture):
         code, _, text = self.code("fixed", "--item", "e", "--commit", self.commit(skill, "3\n"))
         self.assertEqual(code, 3)  # a week passed, but a's fix of the same file has no verdict yet
         self.assertIn("repo/a of skills/retro/SKILL.md has no check verdict", text)
+        self.assertEqual(self.code("self-check", "--item", "e", "--file", skill)[0], 3)  # the same rule, before the edit
+        self.assertEqual(self.code("self-check", "--item", "e", "--file", "CLAUDE.md")[:2], (0, "ok\n"))
         self.run_cmd("mark", "--item", "a", "--status", "worked")
+        self.assertEqual(self.code("self-check", "--item", "e", "--file", skill)[:2], (0, "ok\n"))
+        self.assertEqual(self.code("self-check", "--item", "d", "--file", "plugins/rules-kit/agents/replayer.md")[0], 3)
         self.assertEqual(self.code("fixed", "--item", "e", "--commit", self.commit(skill, "4\n"))[0], 0)
         self.assertEqual(self.status("b"), "waiting")  # a refused fix records nothing
+
+    # protects: Bug - in a ClaudeDevKit worktree `changed_files` gives repository paths for the set `rules-kit`, and
+    # the limits never fired
+    def test_a_self_fix_of_the_rules_kit_set_made_in_a_worktree_is_still_limited(self):
+        worktree_path = "plugins/rules-kit/skills/retro/SKILL.md"
+        self.assertEqual(fixes.self_files("rules-kit", [worktree_path, "skills/retro/SKILL.md"]), ["skills/retro/SKILL.md"])
+        self.assertEqual(fixes.self_files("rules-kit", ["plugins/rules-kit/agents/approver.md"], fixes.GATE_FILES),
+                         ["agents/approver.md"])
+        for key in ("a", "b"):
+            self.item(key, f"# {key}\n- status: waiting\n", set_name="rules-kit")
+        first = fixes.Item(self.set_folder("rules-kit") / "items" / "a.md", "rules-kit")
+        fixes.fixed(first, self.retro, "rules-kit", "abcdef12", [worktree_path])
+        second = fixes.Item(self.set_folder("rules-kit") / "items" / "b.md", "rules-kit")
+        refusal = fixes.self_fix_refusal(second, "rules-kit", ["plugins/rules-kit/agents/part-reader.md"],
+                                         self.retro / retro.SETS_FOLDER)
+        self.assertIn("another self-fix (rules-kit/a)", refusal)
 
     # protects: Edge
     def test_the_check_reads_a_master_repo_from_its_master_branch_not_the_current_work_branch(self):
