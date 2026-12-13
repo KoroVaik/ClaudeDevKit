@@ -37,4 +37,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-13 · «Lead»: Запустити обговорення «Discuss: Чому сесії чекають у скриньці»? (розберемо, чому головна сесія (Lead) мовчить, коли робота вже готова) Рекомендую: так - ти сам просив це обговорити. (From L: Zhratva ДОРУЧЕННЯ: ГОТОВО of a Manager at 12:08 waited in the mailbox while the owner wrote to the Lead at 12:07.)
