@@ -21,7 +21,7 @@
   when agents cannot cope without it: messages lost, sessions stuck or looping, a Lead or Manager cannot do its job,
   harm to data; everything else is routine (a missing mark counts as routine). The watcher restarts the
   leads for a routine release on a later day at a quiet moment, for a critical one the same day
-  (`plugins/dev-kit/skills/project-lead/SKILL.md`, "Restart for a plugin update"). A number another branch took first is renumbered at merge by `tools/release-number.py`. One bump, so one mark, for
+  (`plugins/dev-kit/skills/project-lead/restarts.md`, "Restart for a plugin update"). A number another branch took first is renumbered at merge by `tools/release-number.py`. One bump, so one mark, for
   the whole merged result. Why: owner, 2026-11-23 (`docs/features/start-leads-at-logon-and-heal-them.md`): a restart per bump cut into
   talks with the owner several times an hour.
   The mark also gets `"clean": true` when the release renames or changes something a running Lead holds in its
@@ -36,7 +36,7 @@
   hook paths"); the stub goes in a later release, only once `claude agents --json` lists no session started before
   the release that added the stub (a `clean` mark does not help: `/clear` is not shown to reload hook paths). The reviewer checks every path
   in the old `hooks/hooks.json` and `bin` against the branch tree and reports a missing one as critical; the Lead checks
-  it again before the merge (`plugins/dev-kit/skills/project-lead/SKILL.md`, "Acceptance and merge"). Why: the merge that moved `plugins/pult` to `plugins/pc-kit` blocked every Bash, PowerShell and Write
+  it again before the merge (`plugins/dev-kit/skills/project-lead/merge-checks.md`, "Deleted or renamed files"). Why: the merge that moved `plugins/pult` to `plugins/pc-kit` blocked every Bash, PowerShell and Write
   call in every session.
 
 ## documentation

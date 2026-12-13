@@ -4,7 +4,9 @@ Code: `plugins/dev-kit/scripts/sessions.py`, `plugins/dev-kit/scripts/migrations
 `plugins/dev-kit/scripts/docs_weekly.py`, `plugins/dev-kit/bin`, `plugins/dev-kit/skills/project-lead`. The rules the owner sees:
 [Hand work to the project lead](../features/hand-work-to-the-project-lead.md) and
 [Take over a session I started](../features/take-over-a-session-i-started.md); the rules for the Lead itself are in
-`plugins/dev-kit/skills/project-lead/SKILL.md`.
+`plugins/dev-kit/skills/project-lead/SKILL.md`, which holds the rules used on most turns and points to the
+other files of its folder for the rare steps (restarts, «Discuss:» and «Interaction:» sessions, pushes, limits,
+hard bans, takeovers and others): each is read only when its pointer says, so every Lead message carries less text.
 
 ## Sessions: `dev-kit-sessions`
 

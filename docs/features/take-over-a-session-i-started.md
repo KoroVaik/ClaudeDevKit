@@ -32,5 +32,5 @@ Known limits: the note comes only with your next message, so a session already i
 ## Built in
 - `plugins/dev-kit/hooks/owner-session-note.py`
 - `plugins/dev-kit/scripts/sessions.py`
-- `plugins/dev-kit/skills/project-lead/SKILL.md`
+- `plugins/dev-kit/skills/project-lead/SKILL.md`, `plugins/dev-kit/skills/project-lead/takeover.md`
 - `tools/tests/test_owner_session_note.py`

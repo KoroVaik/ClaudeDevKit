@@ -41,6 +41,6 @@ Why: owner, 2026-11-22: only truly important items are brought up.
 - `plugins/dev-kit/scripts/docs_weekly.py`
 - `plugins/dev-kit/bin/dev-kit-docs`
 - `plugins/rules-kit/scripts/retro.py`
-- `plugins/dev-kit/skills/project-lead/SKILL.md`
+- `plugins/dev-kit/skills/project-lead/SKILL.md`, `plugins/dev-kit/skills/project-lead/background.md`
 - `tools/tests/test_docs_weekly.py`
 - `tools/tests/test_retro.py`
