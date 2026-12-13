@@ -18,6 +18,7 @@ Entry = namedtuple("Entry", "session hour minute word check text")
 DAILY = re.compile(r"^daily\s+(\d{1,2}):(\d{2})$")
 WORD = re.compile(r"^word\s+(\S.*)$")
 CHECK = re.compile(r"^check after\s+(\d+)\s*min$")
+MOVE_BEFORE_MIN = 30  # no idle move this close to a slot: the move must end before the wake
 
 
 def section_lines(text):
@@ -132,6 +133,21 @@ def due(entries, state, now):
         if aware(now) >= woke + timedelta(minutes=entry.check):
             out.append(("check", session, key, word_for(entry, key), woke.isoformat()))
     return out
+
+
+def movable(entries, state, now, before=MOVE_BEFORE_MIN):
+    """Whether each scheduled session may get the watcher's idle move now: [(session, "yes" | "no")], one per session.
+    "no" while any of its slots is at work or close: the newest slot not woken or not checked yet (its wake is due, or
+    its work runs until the code-word check), or its next slot starts within `before` minutes."""
+    here = local(now)
+    ok = {}
+    for entry in entries:
+        slot = newest_slot(entry, here)
+        record = state.get(f"{entry.session}|{slot_key(slot)}") or {}
+        done = bool(record.get("woke")) and bool(record.get("checked"))
+        soon = slot + timedelta(days=1) - here <= timedelta(minutes=before)
+        ok[entry.session] = ok.get(entry.session, True) and done and not soon
+    return [(session, "yes" if fine else "no") for session, fine in ok.items()]
 
 
 def assistant_text(entry):

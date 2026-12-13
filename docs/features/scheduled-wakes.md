@@ -40,6 +40,11 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
 - A slot never woken (the session down or busy all along) gives the Lead `schedule missed: <session> <date> - не
   розбуджено` once, after the check delay from the slot time (or from when the watcher first saw it due, if later).
 
+### The idle move
+- A scheduled session gets the watcher's idle move like a Manager ([catch wasted work](catch-wasted-work.md), "Moving by
+  a custom compact"), but only after its newest slot was woken and checked and not within 30 minutes of its next slot.
+  Why: owner, 2026-12-13 (L: Job): «Scheduled: Вакансії» grew idle to about 260k tokens with nothing to move it.
+
 ### Known limits
 - The watcher reads `claude agents --json` as UTF-8: its hidden console read it as IBM437, so a Cyrillic session
   name matched nothing and the 2026-12-11 and 12-12 wakes of «Scheduled: Вакансії» (L: Job) were missed (pc-kit 0.1.72).

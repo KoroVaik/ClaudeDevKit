@@ -319,7 +319,8 @@ line. Exit 0 unless named above.
 `## schedule` section of `<--project>/.claude/dev-kit.md` and prints one line per due item: `wake | <session> | <slot> | <wake
 text>` (the newest slot never woken, also one missed while the PC was off) and `check | <session> | <slot> | <word> | <wake
 time>` (a woken slot whose check delay passed) and `unwoken | <session> | <slot>` (a slot of the state never woken whose
-check delay passed from the slot time or its `created`). `--state` is the json file {"<session>|<slot>": {"woke": ISO,
+check delay passed from the slot time or its `created`), then one `move | <session> | yes|no` per session (yes: the
+watcher may send it the idle move; no while a slot of it is not woken or checked yet, or starts within 30 min). `--state` is the json file {"<session>|<slot>": {"woke": ISO,
 "checked": bool, "created": ISO}} the caller keeps; `--now` is for tests. A bad line is reported on stderr and skipped. `word` prints `found` (exit 0) or
 `missing` (exit 1): the assistant wrote the word in the transcript at or after the wake time (no model call).
 
@@ -385,6 +386,7 @@ DELIVERED = "delivered.json"  # id -> {kind: key} of the gone, finished and fill
 FILL_LIMIT = 0.33  # a third of the window: past it a long session costs more than a fresh one (owner, 2026-11-23)
 MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff", "missed")
 NOT_WORKING_KINDS = ("ПИТАННЯ", "ЗАСТРЯГ", "ЧЕКАЮ")  # the last message sent was one of these: an idle wait is not work
+NEW_GRACE = 120  # seconds a just-registered session missing from the list stays unreported: the list may predate it
 CLOSED_GRACE = 300  # seconds a session with no pid stays unreported: the watcher may bring it back meanwhile
 # A reply line (trimmed, emphasis marks and trailing punctuation removed, case ignored) that says the session is done.
 FINISHED_MARKERS = ("Роботу завершено", "Work finished")
@@ -1689,6 +1691,14 @@ def gone_sessions(watched, agents):
     return gone
 
 
+def not_new(gone, agents, records, at):
+    """The gone items minus a session missing from the list whose record started under NEW_GRACE seconds before
+    `at` (epoch): the watcher reads the list before the registry, so a session registered in between looks gone."""
+    started = {str(record.get("id")): parse_time(record.get("started")) for record in records}
+    return [item for item in gone
+            if agent_entries(agents, item[1]) or started.get(item[1]) is None or at - started[item[1]] >= NEW_GRACE]
+
+
 def is_closed(agents, wanted):
     """Whether a watched session is in the list with no `pid`, whatever its state: Claude Code may have closed it
     (low memory, idle retire) and the state does not tell (done, stopped and blocked all occur)."""
@@ -2159,7 +2169,7 @@ def cmd_check(args, path, records):
         lines.append(f"handoff | - | - | {handoff['file']} | {handoff['file']}")
     finished = finished_sessions(watched, agents, records)
     done = {wanted for _, wanted in finished}
-    gone = [item for item in gone_sessions(watched, agents) if item[1] not in done]
+    gone = not_new([item for item in gone_sessions(watched, agents) if item[1] not in done], agents, records, at)
     closed = read_map(path.with_name(CLOSED))
     mine = {wanted: since for wanted, since in closed.items() if wanted in watched_ids}
     gone = after_grace(gone, agents, mine, at)  # forgets the ids that are not closed any more
@@ -2811,6 +2821,8 @@ def cmd_schedule(args, path, records):
         print(f"dev-kit-sessions: schedule: bad line skipped: {line}", file=sys.stderr)
     for item in scheduled_wakes.due(entries, state, now):
         print(" | ".join(item))
+    for item in scheduled_wakes.movable(entries, state, now):
+        print(" | ".join(("move",) + item))
     return 0
 
 
@@ -2869,6 +2881,7 @@ def cmd_watch(args, path, records):
             gone = [item for item in gone_sessions(watched, agents) if item[1] not in done] if agents is not None else []
             limited, stale = [], []
             if agents is not None:
+                gone = not_new(gone, agents, records, time.time())
                 gone = after_grace(gone, agents, closed_since, time.monotonic())
                 ended = done | {item[1] for item in gone}
                 limited = new_limits([item for item in limited_sessions(watched, agents) if item[1] not in ended],

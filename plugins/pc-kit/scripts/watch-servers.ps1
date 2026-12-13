@@ -1743,6 +1743,7 @@ function Invoke-SizeCheck($Targets) {
     foreach ($id in $liveSessions.Keys) { $ids[$id] = $liveSessions[$id] }
     $service = $Targets['PC Service']
     if ($service -and $service.Live -and $service.SessionId) { $ids[$service.SessionId] = 'PC Service' }
+    foreach ($x in @(Get-ScheduleSessions @())) { if (-not $ids.Contains($x.Id)) { $ids[$x.Id] = $x.Name } }  # for Test-MoveGrown
     if (-not $ids.Count) { return }
     $logNow = (Get-Age $lastSizeLog) -ge $SizeLogMin * 60
     $words = @('size') + @($ids.Keys | ForEach-Object { '--id', $_ })
@@ -1751,7 +1752,10 @@ function Invoke-SizeCheck($Targets) {
     if ($r.Code -ne 0) { Write-WarnOnce 'size' ("size check failed (exit {0}): {1}" -f $r.Code, ($r.Out -replace '\s+', ' ')); return }
     $warnedOnce.Remove('size')
     if ($logNow) { $script:lastSizeLog = Get-Now }
-    $gone = @($wakeState.MoveBase.Keys | Where-Object { -not $ids.Contains($_) })  # no longer live (a move gives a new id)
+    # No longer live (a move gives a new id). A live one not in $ids stays: a scheduled session is known only after the
+    # first `schedule due` of a watcher run, and its baseline must outlive that start.
+    $liveSids = @($agents | Where-Object { $_ -and $_.pid } | ForEach-Object { [string]$_.sessionId })
+    $gone = @($wakeState.MoveBase.Keys | Where-Object { -not $ids.Contains($_) -and $liveSids -cnotcontains $_ })
     if ($gone.Count) { foreach ($old in $gone) { $wakeState.MoveBase.Remove($old) }; Save-WakeState }
     $gone = @($wakeState.FillAsked.Keys | Where-Object { -not $ids.Contains($_) })
     if ($gone.Count) { foreach ($old in $gone) { $wakeState.FillAsked.Remove($old) }; Save-WakeState }
@@ -2011,7 +2015,7 @@ function Get-ScheduleRecord([string]$Key) {
 # `unwoken` line (never woken by the check delay): once the lead line `schedule missed: <session> <date> - не розбуджено`.
 # Lead lines are kept in the record (Out) and queued with Add-WakeLine (kind schedule, key per line) only while the
 # lead of that project is live (Get-NoticeLeads), every round, so a lead that is down gets them when it is back. Records
-# older than 3 days are dropped.
+# older than 3 days are dropped. `move` line: kept in $scheduleMove for the idle move of that session (Get-ScheduleSessions).
 function Invoke-Schedule($Targets) {
     $leadsLive = @(Get-NoticeLeads $Targets)
     $done = @{}
@@ -2109,6 +2113,8 @@ function Invoke-Schedule($Targets) {
                 $rec.Checked = Get-Now; $changed = $true
                 $rec.Out = @($rec.Out) + @("schedule missed: $session $($slot.Substring(0, 10)) - не розбуджено")
                 Write-Log "SCHEDULE-MISSED-UNWOKEN $session ($slot)"
+            } elseif ($p[0] -ceq 'move' -and $p.Count -ge 3) {
+                $scheduleMove[$p[1]] = @{ Project = [string]$s.Path; Ok = ($p[2] -ceq 'yes'); At = Get-Now }
             }
         }
     }
@@ -2266,6 +2272,33 @@ function Get-RegistrySessions {
     return $found
 }
 
+# The live sessions of `## schedule` slots (Invoke-Schedule's `move` lines, $scheduleMove) that are not registry sessions,
+# shaped as Get-RegistrySessions items so the idle move ask and the move itself treat them as task sessions: Id is the
+# live session id (no registry record: a move rekeys nothing), Dir the project's registry folder (the marker's home),
+# Record.worktree the project. Scheduled = $true; MoveOk = its last `move` line said yes and is at most
+# 5 x $ScheduleSec + 120 s old (not near or during a slot's work, scheduled_wakes.movable).
+function Get-ScheduleSessions($Registry) {
+    $found = @()
+    if ($null -eq $agents) { return $found }
+    $taken = @($Registry | ForEach-Object { [string]$_.Entry.sessionId })
+    foreach ($name in @($scheduleMove.Keys)) {
+        $m = $scheduleMove[$name]
+        $entry = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $name -and $_.pid -and $_.sessionId }) | Select-Object -First 1
+        if (-not $entry -or $taken -ccontains [string]$entry.sessionId) { continue }
+        $dir = Get-RegistryDir $m.Project
+        if (-not $dir) { continue }
+        $found += @{ Record = [pscustomobject]@{ worktree = $m.Project; name = $name }; Dir = $dir; Id = [string]$entry.sessionId
+            Entry = $entry; Name = $name; Scheduled = $true; MoveOk = ($m.Ok -and (Get-Age $m.At) -le 5 * $ScheduleSec + 120) }
+    }
+    return $found
+}
+
+# The sessions the idle move ask and the task move walk: the registry sessions and the scheduled ones.
+function Get-MoveSessions {
+    $registry = @(Get-RegistrySessions)
+    return @($registry) + @(Get-ScheduleSessions $registry)
+}
+
 # The handoff marker of a task session ($X: an item of Get-RegistrySessions), under its registry id or the sessionId its
 # list entry shows (`handoff-<id>.json` of the registry's folder, sessions.py `handoff --session`): @{ Id (the one it
 # is kept under); Kind (saved | go); File; Age; Project }, or $null when there is none. The marker file is looked for
@@ -2291,8 +2324,9 @@ function Get-TaskMarker($X) {
 # idle, silent for $MoveQuietMin minutes (Get-IdleInfo), has nothing pending, no handoff marker and was not asked in
 # this idle period (wake-state.json MoveAsked, keyed by the registry id). The ask is a wake item (cause move) that the
 # send loop of Invoke-WakePass delivers; one not taken after the usual tries is dropped, never pushed to the phone.
+# The sessions of `## schedule` slots (Get-ScheduleSessions) go the same way, and only while their slot allows (MoveOk).
 function Invoke-TaskMoveAsks($Targets) {
-    foreach ($x in @(Get-RegistrySessions)) {
+    foreach ($x in @(Get-MoveSessions)) {
         $same = @($agents | Where-Object { $_.pid -and $_.kind -eq 'background' -and [string]$_.name -ceq $x.Name }).Count
         if ($same -gt 1) {
             if ($taskMoveSkipped[$x.Id] -cne $x.Name) {
@@ -2308,6 +2342,7 @@ function Invoke-TaskMoveAsks($Targets) {
         $tx = @{ registry_id = $x.Id }
         if ($x.Entry.status -ne 'idle') { Write-Decision $x.Name 'move_ask' 'not_idle' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
         if ($wakePending | Where-Object { $_.Target -ceq $x.Name -or $_.From -ceq $x.Name }) { Write-Decision $x.Name 'move_ask' 'message_pending' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
+        if ($x.Scheduled -and -not $x.MoveOk) { Write-Decision $x.Name 'move_ask' 'schedule_slot' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
         $idle = Get-IdleInfo $x.Name $tsid
         if (-not $idle) { continue }  # Get-IdleInfo recorded why
         if ($idle.Minutes -lt $MoveQuietMin) { Write-Decision $x.Name 'move_ask' 'idle_short' $tsid -Extra ($tx + @{ minutes = [int]$idle.Minutes }) -Gap $DecisionGapSec; continue }
@@ -3026,7 +3061,7 @@ function Invoke-TaskMove($X, $Mk) {
             elseif (-not $back) { Write-MoveFailed $X $file 'the session did not come back after the load resume' }
             else {
                 $newSid = [string]$back.sessionId
-                if ($newSid -and $newSid -cne $X.Id) {
+                if ($newSid -and $newSid -cne $X.Id -and -not $X.Scheduled) {  # a scheduled session has no registry record
                     $rk = Invoke-Sessions @('--project', $Mk.Project, 'rekey', '--old', $X.Id, '--new', $newSid)
                     if ($rk.Code -ne 0) { Write-Log "WARN rekey of $name failed: $($rk.Out -replace '\s+', ' ')" }
                 }
@@ -3060,7 +3095,7 @@ function Invoke-TaskMoveCheck {
         Write-Decision 'watcher' 'task_move' $(if ($starting) { 'not_looked_starting' } else { 'not_looked_hold' })
         return
     }
-    foreach ($x in @(Get-RegistrySessions)) {
+    foreach ($x in @(Get-MoveSessions)) {
         $mk = Get-TaskMarker $x
         if (-not $mk) { $taskMoveTried.Remove($x.Id); $taskMoveWaited.Remove($x.Id); $decisionMemo.Remove("$($x.Name)|task_move"); continue }
         $xsid = [string]$x.Entry.sessionId
@@ -3299,6 +3334,7 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # FillAsked: lead session id -> epoch its $FillLine was queued (once per id)
 $wakeState = @{ ServiceNote = $false; ServiceBaseDropAt = 0.0; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; Schedule = @{} }
 $scheduleLast = @{}       # project folder key -> epoch of its last `schedule due` call (Invoke-Schedule)
+$scheduleMove = @{}       # scheduled session name -> @{ Project; Ok (its `move` line said yes); At } (Get-ScheduleSessions)
 $sessionTokens = @{}  # session id -> its context tokens at the last size check (Invoke-SizeCheck), for Test-MoveGrown
 $decisionMemo = @{}   # "<target>|<decision>" -> @{ Reason; At }: the last reason Write-Decision wrote for it
 $agentsPrev = $null   # job short id -> the last session list's entry, for the agent_state records (Write-AgentRecords)
