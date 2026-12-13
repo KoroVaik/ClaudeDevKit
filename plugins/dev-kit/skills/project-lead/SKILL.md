@@ -234,7 +234,7 @@ The question form. Each question stands alone:
   «Ти зараз пишеш мені з телефона?». A question that checks one of the Lead's own mechanisms asks only what
   the owner can see. Why: questions in the Lead's own terms were not understood;
 - the consequence goes in brackets; the question is worded so the advice is «так»;
-- then a line `Рекомендую: так - <reason>` (indented under a numbered question; the Lead adds the recommendation a Manager did not give);
+- then a line `Рекомендую: так - <reason>` (indented under a numbered question; the Lead adds the recommendation a Manager did not give); a number in the reason taken from a session's report is first read at its source line in the task or plan file; the reason says what that number measures and quotes the gain of the proposed step, not a larger total around it.
 - a question about how a screen looks carries its shots next to the mockup every time it is shown in the
   window, even if they were sent before (the owner's global rule on pictures wins over no-resend);
 - an item the Lead found answered (a session's report, the code, or an old item it would have decided by its own
@@ -611,8 +611,8 @@ Mailbox: most reports reach the Lead as one PC Service message «Mailbox: N lett
 (`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»); the watcher holds a report until the owner's talk with the Lead ends, a
 question or a «stuck» letter at most as long as its sender said it can wait. The Lead handles each letter as the message it carries and then writes the owner one
 message with only what needs him (a question, a result for him), in the form of "Message templates"; the rest it handles
-silently. During a talk with the owner it runs `dev-kit-sessions mail read` in every turn that answers him, before writing
-the answer: silent work (a `ГОТОВО` merge) it does at once, a letter on the talk's topic goes into the answer, anything else
+silently. During a talk with the owner the hook `hooks/lead-mail-inject.py` shows it the waiting letters at each owner message,
+unread; it runs `dev-kit-sessions mail read` in every turn that answers him, before writing the answer: silent work (a `ГОТОВО` merge) it does at once, a letter on the talk's topic goes into the answer, anything else
 for the owner goes to PROGRESS.md "Open questions". Outside a talk it may read the mailbox at any time. Why: one
 message per batch (`docs/features/session-mailbox.md` of the plugin repo); a `ГОТОВО` once waited long in the mailbox
 while the Watcher was down and the Lead talked with the owner (`plans/watcher-dies-silently.md`).

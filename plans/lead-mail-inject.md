@@ -19,4 +19,6 @@ In plugins/dev-kit/skills/project-lead/SKILL.md, «The question form», after «
 
 ## Spend
 
-(Manager keeps the spend line here.)
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD
+
+Done: hook `plugins/dev-kit/hooks/lead-mail-inject.py` + `tools/tests/test_lead_mail_inject.py`; SKILL.md both edits; docs/tech/hooks.md, docs/features/session-mailbox.md; dev-kit 0.1.247 (routine). Letters are shown unread, so the Watcher still delivers any the Lead does not read. Lint and full tests pass; rule reviewer found only the two doc pointers, fixed.
