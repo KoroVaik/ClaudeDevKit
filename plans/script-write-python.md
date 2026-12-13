@@ -9,4 +9,11 @@ form; reading or deleting such a file still passes.
 
 ## Spend
 
-(Manager keeps the spend line here.)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+## Done
+
+The hook `plugins/agent-kit/hooks/owner-scripts.py` now also refuses a shell command that runs a script language
+(python, node, perl, ruby, php, deno, bun) with a write, copy or move call and a desktop `.cmd`/`.bat` path. Tests
+cover python -c, a Path write_text, node -e, a heredoc to `python -`, shutil.copy; a python read and a python delete
+still pass. agent-kit 0.2.3.

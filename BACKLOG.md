@@ -15,7 +15,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] PC Service's idle move: the watcher has no way to type `/clear` into the server session; find one (or ask PC Service to have the owner type the two lines) before PC Service gets the idle move. [Catch wasted work](docs/features/catch-wasted-work.md)
 - [x] Check that the idle move's handoff turn ends before the cache expires at 60 minutes: all 6 real idle moves in servers.log ended 52-57 min after the last turn (plans/idle-move-timing.md).
   [Catch wasted work](docs/features/catch-wasted-work.md)
-- [ ] A script language writing the file (`python -c "open(...)"`) is not refused, and such a file is not recorded.
+- [x] A script language writing the file (`python -c "open(...)"`) is not refused, and such a file is not recorded: now refused like a shell write (plans/script-write-python.md).
   [Clean up scripts made for the owner](docs/features/clean-up-scripts-made-for-the-owner.md)
 - [ ] Check the built-screen review by replaying the Prishch review prompt (needs a Unity run there; not tested live).
   [Design a screen](docs/features/design-a-screen.md)

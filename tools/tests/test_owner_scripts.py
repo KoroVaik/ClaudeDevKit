@@ -117,7 +117,13 @@ class OwnerScriptsTests(unittest.TestCase):
                 ("Bash", "printf '@echo off' >> /c/Users/x/Desktop/x.bat"),
                 ("Bash", "cp build.cmd ~/Desktop/Claude/build.cmd"),
                 ("PowerShell", "Set-Content -Path \"$env:USERPROFILE\\Desktop\\Claude\\run.cmd\" -Value '@echo off'"),
-                ("PowerShell", "'@echo off' | Out-File C:\\Users\\x\\OneDrive\\Desktop\\run.CMD")):
+                ("PowerShell", "'@echo off' | Out-File C:\\Users\\x\\OneDrive\\Desktop\\run.CMD"),
+                ("Bash", "python -c \"open('C:/Users/x/Desktop/Claude/run.cmd', 'w').write('@echo off')\""),
+                ("PowerShell",
+                 "python -c \"from pathlib import Path; Path(r'C:\\Users\\x\\Desktop\\run.cmd').write_text('x')\""),
+                ("Bash", "node -e \"require('fs').writeFileSync('C:/Users/x/Desktop/Claude/run.cmd', 'x')\""),
+                ("Bash", "python - <<'EOF'\nopen(r'C:/Users/x/Desktop/Claude/run.cmd', mode='w').write('x')\nEOF"),
+                ("Bash", "python3 -c \"import shutil; shutil.copy('a.cmd', '/c/Users/x/Desktop/a.cmd')\"")):
             decision = json.loads(self.shell(tool, command))["hookSpecificOutput"]
             self.assertEqual("deny", decision["permissionDecision"], command)
             self.assertIn("Write tool", decision["permissionDecisionReason"])
@@ -127,6 +133,8 @@ class OwnerScriptsTests(unittest.TestCase):
                 ("Bash", "rm \"C:/Users/x/Desktop/Claude/allow push.cmd\""),
                 ("PowerShell", "Remove-Item \"$env:USERPROFILE\\Desktop\\Claude\\run.cmd\" 2>&1"),
                 ("Bash", "cat ~/Desktop/Claude/run.cmd"),
+                ("Bash", "python -c \"print(open('C:/Users/x/Desktop/Claude/run.cmd').read())\""),
+                ("Bash", "python -c \"import os; os.remove('C:/Users/x/Desktop/Claude/run.cmd')\""),
                 ("Bash", "echo hi > ~/Desktop/Claude/notes.txt"),
                 ("Bash", "cp build.cmd dist/build.cmd"),
                 ("Bash", "git status")):

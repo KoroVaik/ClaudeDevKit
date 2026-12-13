@@ -17,7 +17,8 @@ days; the owner: «там тіки старий файл який ти н при
 
 ### Only the Write tool
 A Bash or PowerShell command that writes, copies or moves a `.cmd` or `.bat` file anywhere on the desktop, the folder
-`Claude` included, is refused, and the reason points to the Write tool. Deleting or reading such a file passes. Why:
+`Claude` included, is refused, and the reason points to the Write tool. A script language run from the shell
+(`python -c`, `node -e`, a heredoc piped to an interpreter) that writes, copies or moves such a file counts too. Deleting or reading such a file passes. Why:
 only a Write is recorded, so a file made by a shell command would never be cleaned up (L: ClaudeDevKit, 2026-12-03).
 
 ### A left file goes after a day
