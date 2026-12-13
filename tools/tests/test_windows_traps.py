@@ -151,6 +151,14 @@ class PowerShellBinTests(unittest.TestCase):
         self.assertBlocked("$out = dev-kit-app status 2>&1", "dev-kit-app")
         self.assertPasses("$name = 'dev-kit-app'")
 
+    def test_plugin_bin_command_wrapped_in_bash_c_is_blocked(self):
+        for command, name in (("Invoke-Expression 'bash -c \"dev-kit-sessions archive --id ab\"'", "dev-kit-sessions"),
+                              ("bash -c 'cd /c/repo && rules-kit parts x'", "rules-kit"),
+                              ("& 'C:/Program Files/Git/usr/bin/bash.exe' -c \"dev-kit-app stop\"", "dev-kit-app")):
+            self.assertEqual(wt.BASH_C_FIX.format(name=name), wt.powershell_trap(command))
+        self.assertPasses("bash -c 'git status'")
+        self.assertPasses("bash -c 'cat plugins/dev-kit/bin/dev-kit-app'")
+
     def test_every_plugin_bin_file_is_covered(self):
         bins = [p.name for p in (SCRIPT.parents[2]).glob("*/bin/*") if p.is_file() and not p.suffix]
         self.assertTrue(bins)

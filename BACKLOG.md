@@ -49,7 +49,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)
 - [x] Defect: the `timeout` ban also refuses the word inside a quoted string (Job a102517b); `plugins/agent-kit/hooks/windows-traps.py` (`powershell_trap`).
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
-- [ ] Defect: the PowerShell hook refuses a plugin bin command but passes the same command wrapped in `bash -c` (L: Zhratva bd877e7f L205-L206).
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Defect: the retro scan reads a sent mail as empty (`retro.py:2489`), counts `update_plan` advance calls as repeats (`retro.py:1459`) and flags questions with a question word inside as yes/no (`talk.py:154`); all under `plugins/rules-kit/scripts/`.
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)

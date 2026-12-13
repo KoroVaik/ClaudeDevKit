@@ -70,6 +70,11 @@ PS_BIN = re.compile(
     r'(?:^|[;|&({=\n])[ \t]*(?:&[ \t]*)?[\'"]?(?:[^\s\'";|&]*[/\\])?'
     r'((?:dev-kit|spend-kit|rules-kit|web-kit|unity-kit)(?:-[a-z]+)*)(?=[\'"]?(?:[ \t;|&)}\n]|$))',
     re.IGNORECASE)
+# A bash -c (or sh -c) call with its quoted script, anywhere in the raw PowerShell text, so one nested inside
+# Invoke-Expression '...' counts too. PowerShell may find WSL's bash.exe first, which fails without a word
+# (L: Zhratva bd877e7f, 2026-12: Invoke-Expression 'bash -c "dev-kit-sessions archive ..."' printed a WSL error).
+PS_BASH_C = re.compile(r'(?:^|[\s;|&({=\'"])(?:\S*[/\\])?(?:ba)?sh(?:\.exe)?[\'"]?[ \t]+-c[ \t]+([\'"])(.*?)\1',
+                       re.IGNORECASE | re.DOTALL)
 # PowerShell quoted text: a here-string @'...'@ or @"..."@ (its closing line starts with '@ or "@), then '...' ('' inside)
 # and "..." (` escapes).
 PS_HERE = re.compile(r"@(['\"])[ \t]*\r?\n.*?\r?\n\1@", re.DOTALL)
@@ -80,6 +85,8 @@ HEREDOC_FIX = ('write the file with the Write tool, then run it: a heredoc this 
                '"unexpected EOF while looking for matching quote"')
 BIN_FIX = ('run {name} in the Bash tool, not PowerShell: plugin bin files have no extension, so Windows opens '
            'the "Pick an app" window instead of running them')
+BASH_C_FIX = ('run {name} in the Bash tool, not through bash -c from PowerShell: PowerShell may find WSL bash '
+              'instead of Git Bash, and the command then fails without running')
 TIMEOUT_FIX = ('do not run the timeout utility: give the {tool} tool its own timeout parameter (milliseconds) instead, '
                'or run a long command in the background{wait}. On Windows its expiry may kill the Claude background '
                'service and every session')
@@ -192,6 +199,10 @@ def powershell_trap(command):
     """The fix line if the PowerShell command runs the timeout utility or a plugin bin command, or None. Quoted text is
     blanked unless the call operator & stands before it (& 'C:/x/timeout.exe'): PowerShell runs a quoted name only
     through &, and elsewhere it is a value, so a word in a message or a bare "TIMEOUT" output line is not a launch."""
+    for wrapped in PS_BASH_C.finditer(command):
+        found = PS_BIN.search(wrapped.group(2))
+        if found:
+            return BASH_C_FIX.format(name=found.group(1))
     text = PS_HERE.sub("''", command)
 
     def blank(match):

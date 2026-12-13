@@ -8,4 +8,6 @@ Success criterion: the item is closed one way or the other with the checked fact
 
 ## Spend
 
-(Manager keeps the spend line here.)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+Result: defect confirmed. In L: Zhratva bd877e7f L205 `Invoke-Expression 'bash -c "dev-kit-sessions archive ..."'` ran WSL bash (`execvpe(/bin/bash) failed`) and archived nothing, with no visible error to the agent. On this PC Git Bash comes first, so it worked here; PATH order varies. The hook now refuses a plugin bin command inside `bash -c` (agent-kit 0.2.5), with tests.
