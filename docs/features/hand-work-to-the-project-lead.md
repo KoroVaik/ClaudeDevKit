@@ -70,6 +70,11 @@ Then the Lead starts a Manager that builds the screen and checks its look agains
 first, and a new «Discuss:» session shows you its shots (and a clip of each moving state) next to the
 mockup and passes your remarks to that Manager.
 Each question there names the screen it is about in its own words, with no block of facts before it.
+When the agreed work is small (no screen, at most two helper briefs, no paid call, nothing hard to undo, this
+repository only), the «Discuss:» session builds it itself through helpers after your «так», and the plan says so in
+one point; the helpers work only from the written approval, never from the talk. Its last line is then «Обговорення
+закрите, будую сама, вливає Lead.», and the Lead merges its branch. Your words (2026-12-13): «сесія ... цілком може
+виконати якусь невеликий скоп роботи без шкоди для якості, і тим більше це зекономить токени».
 
 ### A project edits its own kit plugin
 A session of a project that uses web-kit or unity-kit changes that plugin itself and releases the new version,

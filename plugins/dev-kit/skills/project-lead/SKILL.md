@@ -420,7 +420,8 @@ The Lead sorts each task before starting it and says the branch in one line (the
 4. More than 3 questions, any question about how a screen looks, or any doubt from the owner on a
    question of branch 3: the Lead proposes a «Discuss:» session through the queue, not a talk in the Lead's
    chat, and opens it (see "Start a «Discuss:» session") only after the owner's «так». After
-   the owner's yes there, the Lead starts a Manager from that feature file.
+   the owner's yes there, the Lead starts a Manager from that feature file, unless the session builds it itself or
+   hands it to a running Manager ([discuss.md](discuss.md), "A «Discuss:» session builds small work itself").
 
 In any branch, a "how will it work" question (the owner's or a Manager's) whose answer needs reading code
 or docs is never put back to the owner: the Lead launches a read-only research subagent (sonnet or haiku)
@@ -696,7 +697,7 @@ In ClaudeDevKit, before main is merged into a branch, read [merge-checks.md](mer
 
 Before every merge the Lead lists the files the branch deletes or renames (`D` and `R` lines of
 `git diff --name-status -M main...c/<slug>`); with any, it reads [merge-checks.md](merge-checks.md), "Deleted or renamed files".
-A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). An `M: Docs <date>`
+A «Discuss:» session that built its work itself is merged like a Manager's branch, on its `ЗАКРИТО` ([discuss.md](discuss.md)). A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). An `M: Docs <date>`
 Manager is merged only after the check in [background.md](background.md), «`ГОТОВО` from `Docs: <project>`». If the merge
 refuses because main moved since the Manager pulled it and no new main commit touches a file the branch changes
 (files of `git log c/<slug>..main --name-only` against `git diff --name-only main...c/<slug>`; this covers the Lead's

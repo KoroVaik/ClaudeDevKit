@@ -31,3 +31,9 @@ Goal: a «Discuss:» session builds a small agreed scope itself, so no new sessi
 10. **A running Manager.** When the work belongs to a Manager already running in the same area, the Lead may still hand it there, as on 2026-12-13; the talk session marks it in the plan point instead of building («Віддаю в «M: <назва>»»).
 
 Where to write: plugins/dev-kit/skills/project-lead/discuss.md (the first prompt, "Short plan" with its last line, the line «Then the Lead starts a Manager» in the end rule, "Before the merge of a «Discuss:» session"), plugins/dev-kit/messages.md (`ЗАКРИТО`: built or handed; `ДО ВІДОМА` and `ЗАСТРЯГ`: a «Discuss:» session that builds as a sender), plugins/dev-kit/skills/project-lead/SKILL.md "Acceptance and merge" (a built «Discuss:» branch is merged like a Manager's), and docs/features/hand-work-to-the-project-lead.md section "A discussion ends in the feature file" as an accepted rule with the owner's words.
+
+## Build
+
+Built points 1-10 (dev-kit 0.1.248): discuss.md new section "A «Discuss:» session builds small work itself", messages.md rows, project-lead SKILL.md triage and merge lines, manager SKILL.md, feature doc. Rule reviewer findings fixed (one left: plugin-backlog.md ДО ВІДОМА letters are scoped to other projects, so no change).
+
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
