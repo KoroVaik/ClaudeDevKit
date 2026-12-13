@@ -24,3 +24,10 @@ Goal of the talk: agree with the owner how the labels of English replies should 
    Watcher: Mailbox...` text); only the session's own text.
    Fact: agent-kit «Reply style» already bans service text (narrating the next step); `word-caps.py` checks only the
    turn's final text, so mid-turn lines are not checked by any hook.
+
+2. 2026-12-13, owner: the language is not the point. On a turn woken by an event (a helper result, another session's
+   message) with nothing for him, the session writes only «Без змін ...» and no other text at all, in any language:
+   «той текст мені не цікавий, щоб він мене не відволікав». Fact: `dev-kit:project-lead` («Forced output») already
+   wants no text on such a turn, but its words cover the end of the turn, and `lead-reply-form.py` checks only the
+   turn's final text; a line written before a tool call is neither named nor checked. A hook cannot hide a line
+   already shown; it can only remind the session before (with the event message) or nudge it after.
