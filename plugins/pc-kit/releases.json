@@ -218,5 +218,6 @@
     "date": "2026-12-13",
     "reason": "PC Service idle move off as a stopgap: its send_later /clear runs as plain text"
   },
-  "0.1.80": {"kind": "routine", "date": "2026-12-13", "reason": "watcher passes the missed progress report line to the Lead"}
+  "0.1.80": {"kind": "routine", "date": "2026-12-13", "reason": "watcher passes the missed progress report line to the Lead"},
+  "0.1.82": {"kind": "routine", "date": "2026-12-14", "reason": "the watcher gives scheduled sessions the idle move (custom compact)"}
 }

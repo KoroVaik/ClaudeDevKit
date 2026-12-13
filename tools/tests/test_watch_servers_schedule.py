@@ -231,6 +231,40 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.assertEqual([f"schedule missed: {SCHED} {self.today} - немає слова done-{self.today}"], self.to_lead())
         self.assertEqual(1, len(self.to_session()))
 
+    def idle_after_slot(self, slot):
+        """The scheduled session idle for 51 min, grown past its move baseline, its slot `slot` (local) woken and checked."""
+        (self.project / ".claude" / "dev-kit.md").write_text(
+            f"## schedule\n\n- {SCHED} | daily {slot:%H:%M} | word done-{{date}} | check after 5 min | {WAKE_TEXT}\n",
+            encoding="utf-8")
+        key = f"{str(self.project).lower()}|{SCHED}|{slot:%Y-%m-%dT%H:%M}"
+        done = slot.timestamp() + 60
+        (self.pult / "wake-state.json").write_text(json.dumps({"ServiceNote": True, "MoveBase": {SCHED_SID: -1e6},
+            "Schedule": {key: {"Woke": done, "Checked": done, "Told": False, "Out": [], "Created": done}}}), encoding="utf-8")
+        (self.bin / "size.txt").write_text(f"{SCHED_SID} | 200000 | 1000000 | m\n", encoding="utf-8")
+        when = datetime.now(timezone.utc) - timedelta(minutes=51)
+        self.sched_transcript.write_text(json.dumps({"type": "assistant", "timestamp": when.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+                                                     "message": {"role": "assistant", "content": "x"}}) + "\n", encoding="utf-8")
+        os.utime(self.sched_transcript, (when.timestamp(), when.timestamp()))
+
+    # protects: Flow
+    def test_idle_scheduled_session_gets_the_idle_move_after_its_slot(self):
+        # Owner, 2026-12-13 (Job): «Scheduled: Вакансії» grew idle to about 260k tokens; nothing sent it the idle move.
+        self.idle_after_slot((datetime.now() - timedelta(hours=2)).replace(second=0, microsecond=0))
+        log = self.run_watch(3)
+        moves = [t for t in self.to_session() if "MOVE idle:" in t]
+        self.assertEqual(1, len(moves), log)
+        self.assertIn(f"handoff save --session {SCHED_SID} --file <its file name> --go", moves[0])
+        self.assertTrue(any(line.startswith(f"MOVE-ASKED {SCHED} ") for line in log), log)
+
+    # protects: Rule
+    def test_no_idle_move_shortly_before_the_next_slot(self):
+        # The slot is 10 min away: a move now could still run at the wake.
+        slot = (datetime.now() + timedelta(minutes=10) - timedelta(days=1)).replace(second=0, microsecond=0)
+        self.idle_after_slot(slot)
+        log = self.run_watch(3)
+        self.assertEqual([], [t for t in self.to_session() if "MOVE idle:" in t], log)
+        self.assertFalse([line for line in log if line.startswith("MOVE-ASKED ")], log)
+
     # protects: Rule
     def test_old_records_are_dropped(self):
         key = f"{str(self.project).lower()}|{SCHED}|2000-01-01T00:00"

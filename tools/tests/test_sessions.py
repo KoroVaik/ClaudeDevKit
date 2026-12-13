@@ -37,6 +37,9 @@ class SessionsTestCase(unittest.TestCase):
                                            sessions.NIGHT_ENV: "0-0"})  # the live records: never the real store
         env.start()
         self.addCleanup(env.stop)
+        grace = mock.patch.object(sessions, "NEW_GRACE", 0)  # most tests register a session just now
+        grace.start()
+        self.addCleanup(grace.stop)
 
     def run_main(self, *argv):
         out, err = io.StringIO(), io.StringIO()
@@ -1721,6 +1724,18 @@ def datetime_local(*parts):
     """An ISO time with the local offset: its local date is the given one in any time zone."""
     from datetime import datetime
     return datetime(*parts).astimezone().isoformat()
+
+
+class NewSessionGraceTest(unittest.TestCase):
+    def test_a_session_registered_after_the_list_was_read_is_not_gone(self):  # Rule: no false gone for a new Manager
+        at = 1_800_000_000
+        fresh = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at - 30))
+        old = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(at - 600))
+        records = [{"id": "new", "started": fresh}, {"id": "old", "started": old}, {"id": "listed", "started": fresh}]
+        gone = [("N", "new", "not in the session list"), ("O", "old", "not in the session list"),
+                ("L", "listed", "done")]
+        agents = [{"sessionId": "listed", "state": "done"}]
+        self.assertEqual([item[1] for item in sessions.not_new(gone, agents, records, at)], ["old", "listed"])
 
 
 class ReleaseMarksRepoTest(unittest.TestCase):

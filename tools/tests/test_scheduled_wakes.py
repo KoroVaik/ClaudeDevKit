@@ -98,6 +98,22 @@ class DueTest(unittest.TestCase):
         self.assertEqual([("check", "S", "2026-12-10T08:00", "a-2026-12-10")], [g[:4] for g in got])
 
 
+class MovableTest(unittest.TestCase):
+    def setUp(self):
+        self.entries, _ = sw.parse(PROFILE)
+
+    # protects: Rule
+    def test_idle_move_only_after_the_slot_was_checked_and_not_close_to_the_next(self):
+        done = {"Scheduled: Jobs|2026-12-10T09:00": {"woke": "2026-12-10T09:01:00", "checked": True}}
+        woke = {"Scheduled: Jobs|2026-12-10T09:00": {"woke": "2026-12-10T09:01:00"}}
+        for case, state, now, want in (("checked, next slot far", done, "2026-12-10T15:00", "yes"),
+                                       ("woken, work not checked yet", woke, "2026-12-10T10:00", "no"),
+                                       ("wake not sent yet", {}, "2026-12-10T09:05", "no"),
+                                       ("next slot in 20 min", done, "2026-12-11T08:40", "no")):
+            with self.subTest(case):
+                self.assertEqual([("Scheduled: Jobs", want)], sw.movable(self.entries, state, at(now)))
+
+
 class WordTest(unittest.TestCase):
     def transcript(self, *entries):
         f = Path(tempfile.mkdtemp()) / "t.jsonl"
@@ -135,8 +151,9 @@ class WordTest(unittest.TestCase):
         with redirect_stdout(out):
             code = sessions.main(["--project", str(project), "schedule", "due", "--now", "2026-12-10T09:05:00+00:00"])
         self.assertEqual(0, code)
-        self.assertEqual(1, len(out.getvalue().splitlines()))
+        self.assertEqual(2, len(out.getvalue().splitlines()))
         self.assertTrue(out.getvalue().startswith("wake | Scheduled: Jobs | "), out.getvalue())
+        self.assertEqual("move | Scheduled: Jobs | no", out.getvalue().splitlines()[1])
         f = self.transcript(self.assistant("2026-12-10T09:30:00.000Z", "done-2026-12-10"))
         with redirect_stdout(io.StringIO()):
             self.assertEqual(0, sessions.main(["schedule", "word", "--file", str(f), "--word", "done-2026-12-10",
