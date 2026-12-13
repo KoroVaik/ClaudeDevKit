@@ -8,4 +8,4 @@ Success: a test where an owner question is followed by an event wake (isMeta) an
 the check pairs the question with the agent's reply to the owner, not the event reply; «якому» is caught; the BACKLOG
 item is closed; version bumped as the repo's `.claude/dev-kit.md` says.
 
-Spend line: (the Manager keeps it here)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD

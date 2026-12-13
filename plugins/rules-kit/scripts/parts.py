@@ -26,7 +26,7 @@ then those of its parents, then the owner's global set and the session's project
 
 An owner message (`prompt_kind` "owner") is a `user` line with `origin.kind: "human"` that is no slash command, tool
 result or loaded skill text (`isMeta`); a message of another session (`origin.kind: "peer"`), a background task
-(`task-notification`) or a coordinator is "other"."""
+(`task-notification`) or a coordinator is "other", also when the line is `isMeta` (an event wake opens its own turn)."""
 import json
 import re
 from pathlib import Path
@@ -155,8 +155,13 @@ def slash_command(text):
 def prompt_kind(entry):
     """For a `user` line: "owner", "command" (a slash command), "other" (another session, a background task, a
     coordinator); None for a line that opens no turn (a tool result, a loaded skill text, other meta lines)."""
-    if entry.get("type") != "user" or entry.get("isMeta"):
+    if entry.get("type") != "user":
         return None
+    origin = entry.get("origin")
+    if entry.get("isMeta"):
+        # An event wake (another session's message, a task notice, a timer) is meta yet opens a turn of its own.
+        event = (origin.get("kind") if isinstance(origin, dict) else None) or entry.get("turnOrigin")
+        return "other" if event and event != "human" else None
     content = (entry.get("message") or {}).get("content")
     if isinstance(content, list) and any(isinstance(block, dict) and block.get("type") == "tool_result"
                                          for block in content):
@@ -166,7 +171,6 @@ def prompt_kind(entry):
         return "command"
     if "<local-command-" in text:
         return None
-    origin = entry.get("origin")
     return "owner" if isinstance(origin, dict) and origin.get("kind") == "human" else "other"
 
 
