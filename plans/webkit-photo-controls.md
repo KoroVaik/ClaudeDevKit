@@ -9,4 +9,6 @@ Do: apply the patch, check it builds a mockup that uses blur/close/over and one 
 old specs), bump web-kit's version and releases.json as `.claude/dev-kit.md` says, delete the .patch file, commit.
 Success: the old specs render as before; the new fields render; lint and web-kit tests pass.
 
-Spend line: (the Manager keeps it here)
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
+
+Done: Zhratva specs rebuilt with old and new script; only the spec using blur/close/over changed; web-kit 0.4.19.

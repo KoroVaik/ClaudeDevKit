@@ -96,6 +96,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: open a PNG with `Read` in a session the owner watches on the phone | owner-only
 - Status: doubtful
 
+### Text written between tool calls does not show in the phone app chat of a Remote Control session
+- What happens: In the phone app chat of a background session over Remote Control, the text a session writes before or between tool calls does not reach the owner. Only file cards (`SendUserFile`) with their captions and the turn's final text show. Related, other app: the desktop app folds a turn's tool calls into one line (see "The desktop app folds a turn's tool calls into one line").
+- Workaround: put what the owner must read into a file caption or into the turn's final text.
+- App: phone app, Remote Control, background sessions | Claude Code: unknown
+- Seen: 2026-12-13/14 | owner's report from his phone, not a controlled test | Zhratva, «Discuss: Відгуки 2026-12-13-2»
+- Re-check: in a Remote Control session the owner watches on the phone, write a line, make a tool call, write a second line, end the turn; ask which lines showed | owner-only
+- Status: doubtful
+
 ### A push from a fresh session is refused
 - What happens: A `PushNotification` from a fresh session (a `-p` one-shot, a background session, one with Remote Control) was refused with "Not sent - this terminal is active" on 2026-11-20. A push from a session the owner is attached to (PC Service, a live lead) goes through. One observation, 2026-11-24 (2.1.330): a push from the discussion session the owner was talking in (a background `cli` session with Remote Control) arrived; whether it counts as fresh is not known.
 - Workaround: a session the owner is attached to (PC Service, a live lead) calls `PushNotification`; the watcher asks a live lead by message first, PC Service only when no lead is live (see `hub.md` of the watcher (the watcher slot's plugin), "Phone push").

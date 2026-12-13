@@ -98,8 +98,28 @@ function photoHtml(b, file, inner = '') {
   const label = b.label ?? '';
   need(file, typeof label === 'string', 'photo label must be a string');
   const badge = b.badge ? `<span class="badge">${esc(b.badge)}</span>` : '';
-  const extra = inner ? ' with-reject' : '';
-  return `<div class="photo${b.big ? ' big' : ''}${extra}">${inner ? '' : esc(label)}${badge}${inner}</div>`;
+  need(file, b.blur === undefined || typeof b.blur === 'boolean', 'photo blur must be true or false');
+  need(file, b.close === undefined || typeof b.close === 'boolean' || typeof b.close === 'string', 'photo close must be true, false or the cross\'s accessible label');
+  const extra = (inner ? ' with-reject' : '') + (b.blur ? ' blur' : '');
+  const text = inner ? '' : b.blur ? `<span class="photo-label">${esc(label)}</span>` : esc(label);
+  const over = b.over === undefined ? '' : `<div class="photo-over">${buttonsHtml(b.over, file)}</div>`;
+  const closeLabel = typeof b.close === 'string' ? ` title="${esc(b.close)}" aria-label="${esc(b.close)}"` : '';
+  const close = b.close ? `<span class="photo-close" role="button"${closeLabel}>✕</span>` : '';
+  return `<div class="photo${b.big ? ' big' : ''}${extra}">${text}${badge}${inner}${over}${close}</div>`;
+}
+
+function buttonsHtml(list, file) {
+  need(file, Array.isArray(list) && list.length > 0, 'buttons needs a non-empty "items" array');
+  const items = list.map((it) => {
+    const btn = typeof it === 'string' ? { text: it } : it;
+    need(file, isText(btn.text), 'every button needs "text"');
+    const kind = btn.kind ?? 'plain';
+    need(file, BUTTON_KINDS.includes(kind), `button kind must be one of ${BUTTON_KINDS.join(', ')}`);
+    need(file, btn.disabled === undefined || typeof btn.disabled === 'boolean', 'button "disabled" must be true or false');
+    const html = `<div class="btn${kind === 'plain' ? '' : ' ' + kind}${btn.disabled ? ' disabled' : ''}">${esc(btn.text)}</div>`;
+    return btn.caption ? `<div class="btn-cell">${html}<div class="btn-caption">${esc(btn.caption)}</div></div>` : html;
+  });
+  return items.length > 1 ? `<div class="row">${items.join('')}</div>` : items[0];
 }
 
 function chipsHtml(items, file) {
@@ -170,7 +190,7 @@ const blocks = {
     need(file, b.tone === undefined || TONES.includes(b.tone), `dish tone must be one of ${TONES.join(', ')}`);
     const sub = b.sub ? `<div class="sub${b.tone ? ' ' + b.tone : ''}">${esc(b.sub)}</div>` : '';
     const reject = b.reject === undefined ? '' : rejectHtml(b.reject, file);
-    return `<div class="dish${b.peek ? ' peek' : ''}">${photoHtml({ label: b.photo, badge: b.badge, big: b.big }, file, reject)}<div class="name">${esc(b.name)}</div>${sub}</div>`;
+    return `<div class="dish${b.peek ? ' peek' : ''}">${photoHtml({ label: b.photo, badge: b.badge, big: b.big, blur: b.blur, close: b.close, over: b.over }, file, reject)}<div class="name">${esc(b.name)}</div>${sub}</div>`;
   },
   photo: photoHtml,
   name(b, file) {
@@ -219,17 +239,7 @@ const blocks = {
     return '<div class="spacer"></div>';
   },
   buttons(b, file) {
-    need(file, Array.isArray(b.items) && b.items.length > 0, 'buttons needs a non-empty "items" array');
-    const items = b.items.map((it) => {
-      const btn = typeof it === 'string' ? { text: it } : it;
-      need(file, isText(btn.text), 'every button needs "text"');
-      const kind = btn.kind ?? 'plain';
-      need(file, BUTTON_KINDS.includes(kind), `button kind must be one of ${BUTTON_KINDS.join(', ')}`);
-      need(file, btn.disabled === undefined || typeof btn.disabled === 'boolean', 'button "disabled" must be true or false');
-      const html = `<div class="btn${kind === 'plain' ? '' : ' ' + kind}${btn.disabled ? ' disabled' : ''}">${esc(btn.text)}</div>`;
-      return btn.caption ? `<div class="btn-cell">${html}<div class="btn-caption">${esc(btn.caption)}</div></div>` : html;
-    });
-    return items.length > 1 ? `<div class="row">${items.join('')}</div>` : items[0];
+    return buttonsHtml(b.items, file);
   },
   chips(b, file) {
     return chipsHtml(b.items, file);
