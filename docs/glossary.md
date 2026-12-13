@@ -30,7 +30,7 @@ approved by the owner on 2026-11-19.
 | State cost as a share of the weekly limit | Feature: agents state the cost of subscription work as a share of the weekly limit, never in dollars. | - |
 | Tidy the docs once a week | Feature: a background session audits a project's docs weekly, fixes the trivial and leaves the rest as items. | - |
 | Ask one store of records | Feature: one store on the PC holds the records of all projects (sessions, wakes and moves, limits, spend, tool calls), so a question gets its answer from one place. | - |
-| Catch wasted work | Feature: signals catch wasted work (re-asks, a wrong model or reasoning level, duplicated reads), the retro fixes the costliest first and the Lead offers a report every 3 days. | - |
+| Catch wasted work | Feature: signals catch wasted work (re-asks, a wrong model or reasoning level, duplicated reads), the retro fixes the costliest first and the Lead offers a report of changes at most weekly, only with an interesting change. | - |
 | Check the look by references | Feature: the helpers that judge a look judge it against references and the data a block shows, not by their own taste. | - |
 | Clean up scripts made for the owner | Feature: the `.cmd` files agents write for the owner land in one folder and vanish by themselves a day later. | - |
 | Keep Claude app facts | Feature: one file keeps what agents learned about how the Claude apps behave, so every session reads it before it relies on an app. | - |

@@ -440,7 +440,7 @@ One more item always enters the queue: «Взяти «<name>» під керув
 started that the Lead has not offered yet (see "Take over a session the owner started"). It is a normal
 item, never critical.
 
-A retro question (`retro due: question`, "Background sessions and add-on duties") enters the queue with «Ретро» as who asks, in
+A retro question (`retro due: question` or a `question:` line of the retro's `ГОТОВО`, "Background sessions and add-on duties") enters the queue with «Ретро» as who asks, in
 its own subsection «Питання від ретро» of PROGRESS.md "Open questions"; the window shows it like any item, never
 critical. Why: retro questions stay apart (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 

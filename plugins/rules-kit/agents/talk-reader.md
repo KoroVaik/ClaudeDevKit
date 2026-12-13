@@ -46,5 +46,6 @@ Return one line per find and nothing else:
     <missed | improve> | <set> | <file>:<line> | <ref of the owner message> | <why, one sentence; quote the owner's words>
     <fix held | fix broken> | <item key> | <ref of the owner message> | <why, one sentence>
 
-The ref is the owner message's heading copied exactly (`<title> (<id8>) L<n>`); the item key is copied from
+In a packet with no owner messages (a `work` packet of a «Retro:» or «Docs:» session) the ref is the packet's
+session heading. The ref is the owner message's heading copied exactly (`<title> (<id8>) L<n>`); the item key is copied from
 `## Earlier fixes`. When nothing shows a loss tied to a rule or a tested fix, return only `nothing`.

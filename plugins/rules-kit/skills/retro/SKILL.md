@@ -193,8 +193,11 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   way (an edit of the global or a plugin set in every project's sessions); their `did not work` becomes a new finding,
   never a revert of another session's work. They do not count to the weekly cap of landed fixes.
 - `needless` (the edit's situation never met in a month, or it repeats another rule): `rules-kit mark --item <key>
-  --status needless --note "<why>"`, then through steps 4.2-4.3 `rules-kit revert --item <key> --change "Прибрано
-  зайве правило: <що>" --why "<why>"`; the item keeps `needless`, with no second try.
+  --status needless --note "<why>"`; one `rules-kit:approver` (model opus) gets the item, that reason and the diff
+  `rules-kit revert --item <key> --dry-run` prints (no replay: a rule never met has no problem part). `reject: <why>`
+  -> `rules-kit mark --item <key> --status worked --note "<why>"`. On approve, in the worktree (the global set: in
+  its folder) `rules-kit revert --item <key> --change "Прибрано зайве правило: <що>" --why "<why>"`; it restores only
+  that edit's rule files, and the item keeps `needless`, with no second try.
 
 ## 4. Fix through the gates
 
@@ -206,12 +209,14 @@ say it in the closing `ГОТОВО` (`global file <file> has uncommitted change
 listed: the gates cannot edit themselves) write a `task:` line for the closing `ГОТОВО` and
 `rules-kit mark --item <key> --status handed --note "<task>"`.
 
-Self-fix limits: a fix of the retro's own skill or reader agents is a self-fix. `rules-kit fixed` refuses it (exit 3)
-when another self-fix landed in the last 7 days or an earlier one on the same file has no verdict yet: undo the edit,
-leave the item `waiting` and name the reason in the closing `ГОТОВО`. A new problem of the retro that a reviewer lays to
+Self-fix limits: a fix of the retro's own skill or its reader and reviewer agents is a self-fix. Before its edit run
+`rules-kit self-check --item <key> --file <each file>`: exit 3 (another self-fix landed in the last 7 days, an earlier
+one on the same file has no verdict yet, or a gate file) means no edit; leave the item `waiting` and name the reason in
+the closing `ГОТОВО`. `rules-kit fixed` refuses the same (exit 3) as a backstop: then drop that commit (`git reset
+--hard HEAD~1` in the worktree) and do the same. A new problem of the retro that a reviewer lays to
 its own earlier self-fix is not fixed: it is a `question:` line of the closing `ГОТОВО`. Exempt: an owner-pointed item
-(its finding came from an owner message a message or talk reader marked a correction or puzzlement, or from the
-corrections log); write `- owner-pointed: yes` under its `kind:` line (`add --owner-pointed` marks the finding line).
+(its finding came from an owner message of level `high` or `medium` in a message reader's answer, a talk reader's
+line on such a message, or the corrections log); write `- owner-pointed: yes` under its `kind:` line (`add --owner-pointed` marks the finding line).
 Why: no cascade of the retro fixing itself (`plans/discuss-retro-review.md` of the plugin repo).
 
 Each fix, one at a time:
