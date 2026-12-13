@@ -100,12 +100,22 @@ yes" and "proposed" in them becomes an item below, never a wait. Step 3 becomes:
 
 - **Trivial**, fixed now: a docs edit that changes no meaning (a broken link, path or anchor, a stale "Built in"
   path, a typo, a backlog item whose work the code plainly has, an idea entry's format). Before the first edit call
-  `EnterWorktree` (name `docs-<YYYY-MM-DD>`): writes into the main checkout are blocked. Rule text (`CLAUDE.md`,
-  `.claude/`, skills, agents, plugin files), a deleted file and text moved between files are never trivial.
-- **Owner** item (`status: owner`): the change alters what a rule says (agent rules, a standard) or what the product
-  description says (`docs/product.md`, an epic, a feature's rules). Only these reach the owner, so keep the bar high:
-  a duplicate turned into a link or a fact moved to its home changes no rule.
-- **Open** item (`status: open`): everything else; the Lead has it fixed later with no owner.
+  `EnterWorktree` (name `docs-<YYYY-MM-DD>`): writes into the main checkout are blocked. A change of rule wording, a
+  deleted file and text moved between files are never trivial; a broken link, path or anchor in a rule file that
+  only needs its target corrected is. Rule text: `CLAUDE.md` files, `.claude/` rules, skills, agents, a plugin's rule
+  files and rule docs (`slots.md`, `messages.md`, `docs/`), `docs/standards/`, the owner's global rules.
+- **Rule text**, handed to the retro: a finding that would change rule wording (two homes, a clash, a stale rule, a
+  rule that disagrees with the code, a "Do not say" term in a skill or agent) goes to the `retro` slot's skill,
+  section «Findings from the docs run», which gives the command; with no `retro` slot, or when it says the file has
+  no rule set, it is an owner item as below. `claude-facts.md` is not rule text: a finding there is an open item the
+  Manager hands to its single writer.
+- **Owner** item (`status: owner`): the change alters what the product description says (`docs/product.md`, an
+  epic, a feature's rules). Only these reach the owner, so keep the bar high: a duplicate turned into a link or a fact
+  moved to its home changes no rule.
+- **Open** item (`status: open`): everything else; the Lead has it fixed later with no owner. A passage in a file the
+  run may not touch (another repository, a file outside the docs) that is not rule text is an open item whose
+  `waiting:` line names who owns that file.
+- Code is never edited: a docs-vs-code mismatch is an open item for a task session.
 
 Each item is one file `docs-items/<key>.md` in the project's docs folder (the folder path is the first line of
 `dev-kit-docs items`; its "Docs items" part lists the keys already there; a problem with an existing key updates
@@ -115,11 +125,16 @@ since, so the owner is never asked the same thing twice. The key is a short keba
     # <plain name of the problem, at most 6 words>
     - status: owner | open | fixed | rejected
     - seen: <YYYY-MM-DD> | <file and passage>
+    - waiting: <YYYY-MM-DD> | <what: an owner question in PROGRESS.md, an outside event, another plan> (optional)
     <Було / Це проблема, бо / Виправлення / Стане, one line each, in Ukrainian: the text the Lead shows the owner>
 
+No other status is used. Whoever parks an item on the owner or an outside event writes its `waiting:` line and removes
+it when the item moves.
+
 Then commit the trivial fixes in the worktree, run `dev-kit-docs done`, and send the Lead one `ГОТОВО` in 3 lines:
-state, result (trivial fixes made, open and owner items written), what is needed (merge branch `<branch>`, or
-nothing to merge). The session then waits; the Lead closes it.
+state, result (trivial fixes made, open and owner items written, rule findings handed to the retro), what is needed
+(merge branch `<branch>`, or nothing to merge, and the items `dev-kit-docs items` marks `old`, each with its
+`waiting:` reason, for the Lead to raise again). The session then waits; the Lead closes it.
 
 Why: owner, 2026-11-22 (`docs/features/tidy-the-docs-once-a-week.md` in the plugin repo): docs upkeep runs by itself once a week on the
 rules the retro just fixed, ends instead of staying open, and brings the owner only the truly important items.

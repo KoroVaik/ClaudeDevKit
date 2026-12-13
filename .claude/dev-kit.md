@@ -46,5 +46,5 @@
 | code-root | plugins 3 |
 | code-root | tools 1 |
 | scan | .claude: .md |
+| scan | plugins/agent-kit/docs: .md |
 | skills-lock | none |
-| file-ext | .py .ps1 .psd1 .mjs .cs .json .css .md .sh .yml .html |
