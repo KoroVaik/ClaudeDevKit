@@ -28,6 +28,10 @@ finished session, a failure or a stuck session. A session's progress or a step d
 one last status line «ще працюють: «A», «B»». When Claude Code demands a reply where the Lead has nothing new, the Lead
 shows the current state in this form (or the no-change lines below), never a filler phrase; with nothing running and nothing waiting, it is one line
 saying so.
+On a turn you did not start (a session's message, a helper's result, a Watcher event) the Lead writes no line
+before or between its steps, in any language; only its final message, a launch line or the restart line. The
+Watcher's message reminds it, and a check nudges it after such a line (owner, 2026-12-13: «той текст мені не
+цікавий, щоб він мене не відволікав»); the retro watches for lines still shown and for wrong nudges.
 When no session works any more (for example after the last one is merged), the message adds a block
 «Стан проєкту» between the statuses and the question: 2-4 plain sentences on what was just finished, what the project
 waits on and what is blocked. A defect that is not large or a small follow-up of an agreed feature the Lead starts itself, and you see it as `працює` in
@@ -173,6 +177,7 @@ message of only such lines has no closing question.
 - You answer a session's question inside that session: the Lead never asks you the same thing in its own chat.
 - A session's message wakes the Lead and the Lead writes a note beside the blocks: the Lead gets a reminder of the form and you do not get the message twice; the Lead's answer to your own question is not checked.
 - The Lead is told to end a step with no text: it ends the turn without any call too; a command that does nothing (`:`, `true`, a bare `echo`) is refused at once.
+- On a turn the owner did not start, no line before or between the Lead's steps reaches the chat.
 
 ## Built in
 - `plugins/dev-kit/skills/project-lead/SKILL.md`

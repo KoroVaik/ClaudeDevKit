@@ -210,5 +210,6 @@
     "kind": "critical",
     "date": "2026-12-12",
     "reason": "the scheduled wake reaches a session with a Cyrillic name and respawns a scheduled session Claude closed"
-  }
+  },
+  "0.1.78": {"kind": "routine", "date": "2026-12-13", "reason": "the Watcher's event and mail wakes of a Lead carry the no-step-notes reminder"}
 }

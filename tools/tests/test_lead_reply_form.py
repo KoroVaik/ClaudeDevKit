@@ -232,6 +232,29 @@ class LeadReplyFormTests(unittest.TestCase):
         out = self.run_hook("L: Zhratva", PEER, "**Готово:** копія\n\nЩе текст.\n\n" + blocks)
         self.assertEqual(out["decision"], "block")
 
+    # protects: Flow
+    def test_a_step_note_before_a_tool_call_is_flagged(self):
+        """Owner, 2026-12-13: on an event turn no line before or between tool calls, in any language."""
+        def run(early):
+            path = self.tmp / "early.jsonl"
+            note = {"type": "assistant", "message": {"id": "e1", "role": "assistant", "content": [
+                {"type": "text", "text": early}, {"type": "tool_use", "id": "t1", "name": "Bash", "input": {}}]}}
+            result = {"type": "user", "message": {"role": "user", "content": [
+                {"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]}}
+            entries = [{"type": "custom-title", "customTitle": "L: Zhratva"}, OWNER, assistant("old", "m0"), PEER,
+                       note, result, assistant("Без змін з 12:05...")]
+            path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
+            call = json.dumps({"session_id": "s", "transcript_path": str(path), "hook_event_name": "Stop"})
+            done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT)], input=call.encode("utf-8"),
+                                  capture_output=True, timeout=30)
+            out = done.stdout.decode("utf-8").strip()
+            return json.loads(out) if out else None
+        for early in ("Within the defect scope; I answer it myself.", "Перевіряю стан сесії."):
+            with self.subTest(early=early):
+                self.assertEqual("block", run(early)["decision"])
+        self.assertIsNone(run("⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (оновлення)"))
+        self.assertIsNone(run("помічник: dev-kit:investigator · модель: haiku · reasoning: low · скіл: немає"))
+
     def test_owner_turn_is_not_checked(self):
         self.assertIsNone(self.run_hook("L: Zhratva", OWNER, BAD[0]))
 

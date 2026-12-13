@@ -1529,6 +1529,7 @@ function Add-WakeLine([string]$Target, [string]$Kind, [string]$Line, [string]$Ev
 
 # The message of an item: the event id, its lines and, for events, the instruction for the target. A phone item
 # asks its relay session to push its text (a fresh session's PushNotification is refused, see the header).
+$LeadQuietLine = 'This turn: no text before or between tool calls, in any language; only the final message your rules allow (a launch line or the restart line is fine).'
 function Get-WakeText($Item) {
     if ($Item.Kind -eq 'phone') {
         return "[EVT-$($Item.Id)] Watcher: phone push request.`n" +
@@ -1538,6 +1539,9 @@ function Get-WakeText($Item) {
     if ($Item.Cause -eq 'event') {
         $out += $(if ($Item.Kind -eq 'lead') { 'Act on these lines per your project-lead skill.' }
             else { 'Act on these lines per your hub rules, section "Phone push".' })
+    }
+    if ($Item.Kind -eq 'lead' -and ($Item.Cause -eq 'event' -or $Item.Cause -eq 'mail')) {  # a Lead's event turn: no step notes (project-lead "Forced output")
+        $out += $LeadQuietLine
     }
     return $out -join "`n"
 }
