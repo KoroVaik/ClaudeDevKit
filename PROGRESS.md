@@ -33,7 +33,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-13 · «M: Самоочищення PC Service»: PC Service gets the idle move like other sessions (BACKLOG item «PC Service's idle move»); owner said «так» 2026-12-13.
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.
 
 ## Open questions
