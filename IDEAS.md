@@ -59,3 +59,10 @@ Verdict: owner said yes (2026-12-13, L: Zhratva) to «результат тво�
 - What: `messages.md` rows for a «Discuss:» talk that asks its Lead to start builds of the owner's picks (now sent as `ДОРУЧЕННЯ` with a profile note), sends `ВКАЗІВКА` to build Managers before a build (now only a review session after one), and gets their how-questions inside `ВІДПОВІДЬ`.
 - Why: Zhratva, 2026-12-13, the `feedback-run` skill (talk «Discuss: Відгуки <date>»); the reviewer found these uses outside the kinds table.
 - Cheapest test: the next Zhratva feedback run's talk and Managers exchange these messages with no hook refusal and no Lead triage line.
+
+## An open question is re-asked in full after a session move
+
+What: after a session move (a handoff load by the owner's skill `continue-work-in-another-context`, or a custom compact), an open question to the owner is re-asked once in full question form with its context (the owner's own quote, the screenshot), never as prose or a "waiting" status. Places: `plugins/agent-kit/rules.md`, "Questions to the user" (near line 183, "While a question to the user is open and unanswered, a later reply asks nothing and never repeats that question") gets this as a named exception; the owner's global skill `C:/Users/korov/.claude/skills/continue-work-in-another-context/SKILL.md`, Load steps 2 and 6 ("an unanswered «Дослівно» item is answered first") is reworded: an owner message is answered first; an open question to the owner is re-asked as agent-kit says.
+Why: owner, 2026-12-13 («Discuss: Відгуки 2026-12-13», Zhratva): after a handoff load the agent retold the open question as a 9-sentence «Чекаю на тебе» paragraph with no question block; the owner: «Можеш нормально питання написать, а не цей спам», then «А контекст до питання де?», then asked for the screenshot and his own quote.
+Cheapest test: load a handoff whose «Дослівно» has an open question; the first reply is one «Питання:» block with the quote and the picture.
+Verdict: owner approved the idea (2026-12-13, same talk, «Ок»); start a Manager.
