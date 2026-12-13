@@ -29,6 +29,8 @@
 - Agreed 2026-12-11: a new user-scope plugin `agent-kit` takes the talk style and common process rules with their hooks (from dev-kit and pc-kit); the global rules become the owner's settings; cleanup of repeats and dated quotes. Next: a Manager builds it from [plans/discuss-rules-plugin.md](plans/discuss-rules-plugin.md), «Owner's approval», first checking that a line given at session start reaches helpers and survives compaction.
 - Done 2026-12-08: rules organisation built (dev-kit 0.1.206): global rules name no plugin, base rules and message templates in dev-kit, add-on slots, install check; leftovers in BACKLOG.md.
 
+- Agreed 2026-12-13, «Discuss: Написи в англійських відповідях»: on a turn woken by an event a Lead writes no text but the allowed final message (no mid-turn lines, in any language): a reminder line in each Watcher event message, the «Forced output» words cover the whole turn, `lead-reply-form.py` checks every text block, the retro watches misses and false catches. The original question on fixed English labels closed with no change. Next: build from [plans/discuss-english-labels.md](plans/discuss-english-labels.md), «Owner's approval».
+
 Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
@@ -39,4 +41,3 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## Open questions
 
 - 2026-12-13 · Lead · ❗: Викинути незбережені зміни у файлі зі списком ідей у головній копії? (без цього готову роботу не вдасться перенести в головну копію) Рекомендую: так - ця правка додає ідею, яку вже зроблено. (blocks the merge of «M: Правила з ідей Zhratva»: main checkout's uncommitted IDEAS.md adds the dictated-question entry, built in agent-kit 0.2.6)
-- 2026-12-13 · Lead: Зробити так, щоб написи в англійських відповідях (поради, кнопки) були однакові щоразу? (зараз їх щоразу придумують заново) Рекомендую: так - правка мала, у твоїх загальних правилах. (rules-checker 2026-12-13: global CLAUDE.md «Reply language» names English forms that agent-kit.json overrides with Ukrainian ones)

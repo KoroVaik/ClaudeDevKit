@@ -46,3 +46,6 @@ Goal of the talk: agree with the owner how the labels of English replies should 
    d. The retro watches it: a check item for the retro that, over the next runs, looks at Lead transcripts for
       (1) mid-turn lines still shown on event turns and (2) nudges on proper messages (false catches), and reports or
       fixes per its own flow. Owner's point: the hook may flag a proper answer; the cost is only a silent extra step.
+
+4. 2026-12-13, owner «Так» to «Закрити початкове питання ліда про однакові англійські написи без змін?»: the fixed
+   English labels (agent-kit.json overrides) stay as they are; nothing to build for them.
