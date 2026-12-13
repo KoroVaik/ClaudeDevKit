@@ -51,6 +51,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [x] Defect: the `timeout` ban also refuses the word inside a quoted string (Job a102517b); `plugins/agent-kit/hooks/windows-traps.py` (`powershell_trap`).
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
+- [ ] Defect: the retro's talk check pairs an owner question with a later event reply (a wake marked `isMeta` opens no turn, `parts.py:158`) and misses «якому» in `talk.py:97`; under `plugins/rules-kit/scripts/`.
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [x] Defect: the retro scan reads a sent mail as empty (`retro.py:2489`), counts `update_plan` advance calls as repeats (`retro.py:1459`) and flags questions with a question word inside as yes/no (`talk.py:154`); all under `plugins/rules-kit/scripts/`.
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [x] Defect: a scheduled session is sent to the mailbox, which refuses its `ДОРУЧЕННЯ`; `plugins/dev-kit/messages.md:38`, `plugins/dev-kit/scripts/sessions.py:2204`.
