@@ -86,6 +86,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: send a small HTML file with `display: render` to the desktop app and the phone | owner-only
 - Status: doubtful
 
+### A desktop session can keep waiting for sign-in for Remote Control after the account is signed in
+- What happens: A session's `local_*.json` (see "Desktop app data layout") can keep `remoteControlAwaitsSignIn` after the account is signed in (`remote-control-state.json` shows serve on). The session's Remote Control toggle then shows off, and the phone says the computer is unavailable. Seen once: flag set 14:01, cleared 18:41 by the owner's toggle.
+- Workaround: turn the session's Remote Control toggle on in the desktop app; it clears the flag.
+- App: desktop app, phone app, Remote Control | Claude Code: unknown
+- Seen: 2026-12-13 | seen directly (the session's files, the toggle, the phone) | ClaudeDevKit, session «Factorio сервер з'єднання»
+- Re-check: when a session's toggle shows off with the account signed in, look for `remoteControlAwaitsSignIn` in its `local_*.json` | owner-only
+- Status: checked (2026-12-13)
+
 ## Phone app
 
 ### Every image the main session opens shows in the owner's phone chat
@@ -495,6 +503,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: `grep -c "isolated its changes yet" <claude.exe>` | safe
 - Status: checked
 - History: until 2026-11-28 the source of the guard was unknown (status doubtful).
+
+### An owner message to a background session can get only a synthetic "No response requested."
+- What happens: An owner message to a background session got no model answer, only an assistant entry with model `<synthetic>` and the text "No response requested.", 3.6 min after the message. Between the two the session's folder had changed (a data folder of the repo, then a worktree). Cause not checked; a host restart or a move of the session is assumed. The owner's next message got a normal turn, and the edit from the unanswered one was acted on there. Compare "The host forces a visible reply on some wake-ups, and an empty turn is not accepted", where the same words came from the lead on a forced wake-up.
+- Workaround: the owner writes again.
+- App: background sessions | Claude Code: 2.1.346
+- Seen: 2026-12-13 | transcript read, lines 181-219 | Zhratva, session be7f85e4
+- Re-check: none cheap | owner-only
+- Status: checked (2026-12-13)
 
 ## Messages between sessions
 
