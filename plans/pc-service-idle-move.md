@@ -11,7 +11,7 @@ Fallback if no way to type into the session is found: PC Service asks the owner 
 
 ## Spend
 
-Spend: ~2.8% of the weekly limit, estimate (2026-12-14 try ~0.5%); API: 0 USD
+Spend: ~3% of the weekly limit, estimate (2026-12-14 try ~0.7%); API: 0 USD
 
 ## Findings (2026-12-13, Manager)
 
@@ -76,3 +76,11 @@ Owner «так» (2026-12-14) to: «Запустити нову сесію «M: 
 - Found: Claude Code has a built-in idle compaction (settings `idleCompaction`, "turn off with \"idleCompaction\": false in settings.json"; env `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS`, `CLAUDE_CODE_IDLE_THRESHOLD_MINUTES`, `CLAUDE_CODE_IDLE_TOKEN_THRESHOLD`; events `tengu_idle_compact_fired`, reasons `idle_compaction_off`, `not_one_hour`). It compacts a conversation after its prompt cache expired, inside the same session, so no input is typed and the phone link stays. Strings only; exact conditions not read (minified code).
 - The owner's `~/.claude/settings.json` sets `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS=500000` (origin: no record in this repo). No transcript under `~/.claude/projects` has a compact other than manual, auto or refusal, so it never fired (PC Service transcripts: no compact at all).
 - Proposed route: let PC Service use the built-in idle compaction (a lower min-token gate for the PC Service server only, e.g. by env in `start-servers.ps1`, if a process env is not overridden by settings env - to check), plus a live check on one idle period. It is the built-in compact, not the custom handoff: the summary is Claude Code's own. Waits for the Lead's yes.
+
+### Live test of the built-in idle compaction (2026-12-14, Manager; Lead's yes "built-in, PC Service only")
+
+- `--settings <file>` with `env` wins over the user settings' env in a `claude --bg` session (the session's Bash printed `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS=1000`, user value 500000). The PC Service server's child gets no `--settings` (its command line read), so reaching it this way is not shown.
+- Test 1 (haiku, `--bg`, no Remote Control, min tokens 1000, threshold 2 min): no compact after 2 h 24 min idle, nor on a new message after it (a resumed copy; `compact_boundary` count 0).
+- Test 2 (same plus `idleCompaction: true`, `precomputeCompactionEnabled: true`, `precomputeArmTokens: 1000`): no compact after 75 min idle.
+- Verdict: the built-in idle compaction does not fire in a CLI session here; its strings name a host verdict (`no_host_verdict`) and a host that sends `/compact`, so it is likely driven by a host app (not checked). Route dropped. Test sessions stopped and removed.
+- Left: the fallback of the success criterion (PC Service asks the owner to type the two lines). Waits for the Lead.
