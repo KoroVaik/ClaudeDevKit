@@ -61,3 +61,4 @@ Cheapest test: replay that turn with the sharpened rule and see that the commit 
 - What: the project-lead rules on the shared app (`dev-kit-app`) let the Lead run the project's owner start/stop at once when the owner asks in chat («підніми» / «зупини»), his request being the yes; the project's own command keeps the chosen state.
 - Why: Zhratva, 2026-12-14, the owner wants the shortcuts and the chat to be two ways with the same result (Zhratva `plans/app-desired-state.md`).
 - Cheapest test: in a Zhratva Lead, the owner writes «зупини застосунок»; the Lead runs `tools/app.ps1 stop -By owner` with no question.
+Verdict: 2026-12-15 Lead - do (small rule edit: project-lead «Shared app» + the no-task-work exception; needs a profile line in Zhratva naming its start/stop command); asked the owner.
