@@ -65,3 +65,7 @@ Task: find the rule lines behind each problem; fix them through rules-kit:edit-r
 - «Нахріна ти вийшов із застосунку»: PC Service did not sign out; its ask to sign in read as if it had. Model wording, no rule change.
 - Sign-in: only the Factorio session has remoteControlAwaitsSignIn (since 14:01), and remote-control-state.json has authStaleNotified. Not checked: whether signing in by hand clears it; no record of a try.
 - Not changed: prompt mode of the handoff skill has no sort step; a "continue the talk" next step still needs the user's approval mark to start without asking.
+
+## New try (2026-12-14, Lead)
+
+Owner «так» (2026-12-14) to: «Запустити нову сесію «M: Кастомний компакт PC Service»? (PC Service знову сам стискатиме довгу розмову, щоб вона не обривалася, і не втрачатиме зв'язку з телефоном)». The send_later /clear arrived as plain text, so the idle move is off as a stopgap. Find another way that keeps the phone entry (BACKLOG top item); the success criterion and the fallback above still hold.
