@@ -25,6 +25,14 @@ class PuzzledMarksTests(unittest.TestCase):
                        "<pasted_content>????"):
             self.assertFalse(pm.has_marks(prompt), prompt)
 
+    def test_reports_and_letters_ignored(self):
+        # Rule: marks inside a helper report or another session's letter are not the user's own words.
+        for prompt in ("<task-notification><result>Failed!!! ????</result></task-notification>",
+                       '<cross-session-message from="uds:x" from-name="L">чому????</cross-session-message>',
+                       "<task-notification>???"):
+            self.assertFalse(pm.has_marks(prompt), prompt)
+        self.assertTrue(pm.has_marks("<task-notification>ok</task-notification> що це!!!"))
+
     def run_hook(self, home, prompt):
         env = {k: v for k, v in os.environ.items() if k != "CLAUDE_PROJECT_DIR"}
         env.update({"USERPROFILE": str(home), "HOME": str(home)})
