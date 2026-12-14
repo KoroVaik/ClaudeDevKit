@@ -149,7 +149,7 @@ steps came wrapped in status blocks and twice, he was asked at 19:47 about a pus
 came while he was writing; «ти спамиш якусь фігню постійно».
 
 Known limits:
-- The reader check covers only the Lead's questions, its own and those it relays from sessions, each once when first written in full; sessions that talk with you directly are not checked, and developer words (a branch name like «main») count as unclear, which fits a non-developer reader.
+- The reader check covers the Lead's questions, its own and those it relays from sessions, and the new questions of a «Discuss:» session, each once when first written in full; other sessions that talk with you directly are not checked, and developer words (a branch name like «main») count as unclear, which fits a non-developer reader.
 - A wait whose question is not yet in your queue when the watcher's message arrives gets no reminder.
 - Your global rules keep five lines that Lead messages override (no headings or bold labels, deferring a result mid-discussion, no relay of a started session, every question written out, the closing next-step question); they still guard ordinary sessions, so a one-line exception names the Lead's format, and those rules change only through `rules-kit:edit-rules` outside this repo.
 

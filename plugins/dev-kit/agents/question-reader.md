@@ -1,6 +1,6 @@
 ---
 name: question-reader
-description: Use before the project lead shows the owner a new question - its own or one relayed from a session - to check each question reads in the owner's own words, with no agent terms or internal names, and to get a plain rewrite when it does not. Reads only the question text and the owner's list of terms he is still learning. Does not decide, edit or ask anything.
+description: Use before the project lead or a «Discuss:» session shows the owner a new question - its own or one relayed from a session - to check each question reads in the owner's own words, with no agent terms or internal names, and to get a plain rewrite when it does not. Reads only the question text and the owner's list of terms he is still learning. Does not decide, edit or ask anything.
 tools: Read
 model: haiku
 effort: low
