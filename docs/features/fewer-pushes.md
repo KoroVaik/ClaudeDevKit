@@ -27,6 +27,8 @@ A Manager waiting on you never pushes itself; the Lead pushes for it after 40 mi
 
 ### Night
 Night 23:00-08:00: a 40-minute or 5-hour push moves to the morning; a daily one comes earlier, about 22:00.
+The wait clock runs through the night, so the moved push comes in the morning: the owner sees which sessions wait
+on him after the night (owner, 2026-12-14: «зранку непогано нехай показує ... що там за ніч трапилось»).
 
 ### Every critical item gets its own push
 Every critical item (a crash, an urgent question, a risk to data or money) gets its own Lead push, even before you
