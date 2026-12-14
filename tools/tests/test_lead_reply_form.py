@@ -116,6 +116,7 @@ EXCEPTIONS = [
     WINDOW.replace("**Питання:**", "**Відкриті питання**"),  # Edge: an old transcript's title still parses
     LAUNCH,  # Edge: the transcript does not hold the turn's last message yet
     LAUNCH + "\n\n" + WINDOW,
+    "Помічник: dev-kit:reviewer · Модель: sonnet · reasoning: стандартний · скіл: немає\n\n" + WINDOW,  # Edge: a capitalized launch line
     "сесія: M: Пошук · модель: opus · reasoning: medium · скіл: dev-kit:manager\n" + SINGLE,
     WINDOW_STATUS + "\n\nГлянь у сповіщення Claude на телефоні: є пуш о 17:27? + або -",
 ]
