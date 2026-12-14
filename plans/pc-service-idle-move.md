@@ -11,7 +11,7 @@ Fallback if no way to type into the session is found: PC Service asks the owner 
 
 ## Spend
 
-Spend: ~2.3% of the weekly limit, estimate (this fix ~0.3%); API: 0 USD
+Spend: ~2.8% of the weekly limit, estimate (2026-12-14 try ~0.5%); API: 0 USD
 
 ## Findings (2026-12-13, Manager)
 
@@ -69,3 +69,10 @@ Task: find the rule lines behind each problem; fix them through rules-kit:edit-r
 ## New try (2026-12-14, Lead)
 
 Owner «так» (2026-12-14) to: «Запустити нову сесію «M: Кастомний компакт PC Service»? (PC Service знову сам стискатиме довгу розмову, щоб вона не обривалася, і не втрачатиме зв'язку з телефоном)». The send_later /clear arrived as plain text, so the idle move is off as a stopgap. Find another way that keeps the phone entry (BACKLOG top item); the success criterion and the fallback above still hold.
+
+## Route search 2 (2026-12-14, Manager)
+
+- Typed input: still none. A phone-like event needs the client event signer (Claude Code 2.1.346 strings: "Refused unsigned by a session bound to this machine; resending signed", `clientEventSigner`); forging it means working around a safety guard - not done, needs the Lead's yes and is not recommended.
+- Found: Claude Code has a built-in idle compaction (settings `idleCompaction`, "turn off with \"idleCompaction\": false in settings.json"; env `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS`, `CLAUDE_CODE_IDLE_THRESHOLD_MINUTES`, `CLAUDE_CODE_IDLE_TOKEN_THRESHOLD`; events `tengu_idle_compact_fired`, reasons `idle_compaction_off`, `not_one_hour`). It compacts a conversation after its prompt cache expired, inside the same session, so no input is typed and the phone link stays. Strings only; exact conditions not read (minified code).
+- The owner's `~/.claude/settings.json` sets `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS=500000` (origin: no record in this repo). No transcript under `~/.claude/projects` has a compact other than manual, auto or refusal, so it never fired (PC Service transcripts: no compact at all).
+- Proposed route: let PC Service use the built-in idle compaction (a lower min-token gate for the PC Service server only, e.g. by env in `start-servers.ps1`, if a process env is not overridden by settings env - to check), plus a live check on one idle period. It is the built-in compact, not the custom handoff: the summary is Claude Code's own. Waits for the Lead's yes.
