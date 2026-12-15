@@ -62,3 +62,15 @@ Cheapest test: replay that turn with the sharpened rule and see that the commit 
 - Why: Zhratva, 2026-12-14, the owner wants the shortcuts and the chat to be two ways with the same result (Zhratva `plans/app-desired-state.md`).
 - Cheapest test: in a Zhratva Lead, the owner writes «зупини застосунок»; the Lead runs `tools/app.ps1 stop -By owner` with no question.
 Verdict: 2026-12-15 Lead - do (small rule edit: project-lead «Shared app» + the no-task-work exception; needs a profile line in Zhratva naming its start/stop command); asked the owner.
+
+## agent-kit: console scripts for the user show non-English text correctly
+
+What: a `.cmd` with any non-ASCII text starts with `chcp 65001 >nul` right after `@echo off` (or keeps its messages ASCII); and when the owner sends a screenshot of a script's result, the agent reads the shown text and says when it is garbled. Place: agent-kit rules, the console-step bullet of «Questions to the user» (or `plugins/agent-kit/docs/windows-tools.md`).
+Why: owner of project Job, 2026-12-15, «Job» chat, «Так» to the proposal. agent-kit's console-step rule (a ready `.cmd` script ending with `pause` in the user's scripts folder) says nothing about encoding. A `.cmd` written by the Write tool as UTF-8 with Ukrainian echo text ran in cmd.exe on the default OEM code page and printed garbage instead of «Теку ShieldPro видалено». The Lead also did not read the text on the owner's screenshot.
+Cheapest test: write a `.cmd` with a Ukrainian echo line with and without `chcp 65001 >nul`, and have the owner run both once.
+
+## dev-kit `discovery-round`: the first reply of a «Discuss:» talk about a screen's look comes with a picture
+
+What: in `plugins/dev-kit/skills/discovery-round/SKILL.md`, step 4 «Reply»: when the first reply of a «Discuss:» session (the guess to confirm) is about how a screen looks or should change, it comes with a picture: a screenshot of the screen as it is now and, when the task already holds a clear proposal, a mockup of that proposal drawn with the `show-idea` slot. Today the picture rule covers only numbered questions, so the guess goes as text only.
+Why: Zhratva, talk «Discuss: Картка нового типу страви», 2026-12-15. The owner got a text-only guess about an admin card and could not recall the card: «Я по тексту навряд чи вспомню», «То може ти скрін якийсь покаш!???». He approved this rule idea and added: «І з прикладом мокапа як ти пропонуєш, якщо є чітка пропозиція».
+Cheapest test: start a «Discuss:» session on a look change of an existing screen; its first reply must hold the current-screen picture and, with a clear proposal in the task file, a proposal mockup.
