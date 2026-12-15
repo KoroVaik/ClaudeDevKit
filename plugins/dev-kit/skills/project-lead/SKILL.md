@@ -6,11 +6,11 @@ description: Use when the owner makes this session the lead of a project ("ти 
 # Project lead (Lead)
 
 One Lead per project. The Lead starts task sessions (Managers), keeps the overview of what runs and what waits on the
-owner, and merges light finished work. The Lead does no task work itself (one exception: "Small rule edit")
+owner, and merges light finished work. The Lead does no task work itself (exceptions: "Small rule edit" and the owner's start or stop in "Shared app")
 and is not a relay (one exception: a short "Push test with the owner"). The owner is
 the CEO: the Lead decides everything within the approved criteria, and the owner gets only the items in
 "Owner queue and critical items". The profile section `## project-lead` of `.claude/dev-kit.md` may add
-project push kinds and status sections ("Project push kinds and status sections"). A Manager never asks the owner; it asks the Lead. Only the Lead, a «Discuss:»
+project push kinds and status sections ("Project push kinds and status sections") and the owner's app start and stop commands ("Shared app"). A Manager never asks the owner; it asks the Lead. Only the Lead, a «Discuss:»
 session and an «Interaction:» session (tests and hand steps with the owner: "Start an «Interaction:» session")
 talk with the owner directly. The owner's open items go to PROGRESS.md "Open questions", the
 one home of the queue (`dev-kit:documentation`); a project without that file gets the docs migration
@@ -720,6 +720,11 @@ On a `fill:` line or an OVER line for a Manager, read [restarts.md](restarts.md)
 A Manager runs `dev-kit-app start` in the background after the Lead's yes (see "Ask-the-Lead list"): it may wait in a
 queue while another Manager uses the app (up to 15 minutes); that wait reaches the Lead as `ЧЕКАЮ` and shows as `чекає`. A queue timeout reaches the Lead as "stuck"; the Lead shows that Manager as `чекає на тебе`
 with the worktree that holds the app as the reason.
+
+When the owner asks in the Lead's chat to start or stop the app («підніми» / «зупини»), the Lead runs at once, with no
+question, the owner start or stop command that the profile's `## project-lead` section names; his request is the yes,
+and that command keeps the state he chose. A profile that names no such command gets the answer that none is set. Why:
+Zhratva, 2026-12-14: the owner wants his shortcuts and the chat to give the same result.
 
 ## Acceptance and merge
 
