@@ -258,8 +258,9 @@ The question form. Each question stands alone:
   the mark spares the owner reading what is settled (`docs/features/lead-messages-to-the-owner.md` of the plugin repo).
 
 The reader check. Before a question is first shown in the window (shown again, or a «✅ Вирішено: ...» line: no check), the Lead sends all the
-questions that enter the window for the first time, numbered, in one call to a `dev-kit:question-reader` subagent (model haiku), with no other
-context. It shows each `plain` rewrite in place of its question (or the original on `ok`; on `unclear`
+questions that enter the window for the first time, numbered, in one call to a `dev-kit:question-reader` subagent (model haiku), with the approved goal (the settled
+decisions of the talk or task) and no other context. A question it answers `вже вирішено` is dropped from the
+window and the queue, not shown. It shows each `plain` rewrite in place of its question (or the original on `ok`; on `unclear`
 the Lead adds the missing fact in plain words) and overwrites the queue item in PROGRESS.md with the shown
 text before sending, so later windows reuse it unchecked. The reader is not mentioned in the message. If the Lead's session lacks
 that agent type, follow `dev-kit:manager`, "Which subagent type", for the stand-in. Why: the plain-words rule

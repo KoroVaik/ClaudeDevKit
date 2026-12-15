@@ -51,3 +51,14 @@ Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
 What: on 2026-12-14 about 00:37 a Zhratva Manager («M: Знімок і назва сторінки у відгуку», effort low) ended with «Готово, Lead зіллє роботу до 15:00 і закриє цю сесію.» though dev-kit:manager, "A task from the project lead", says HH:MM is the clock time of the ГОТОВО plus 5 minutes, never guessed; the Lead merged within minutes. The owner read it as nonsense («Це ж якийсь бред»).
 Why: a wrong time in the owner's chat makes him think the Lead will wait half a day.
 Cheapest test: have `dev-kit-sessions mail send` print the ready closing line with the computed time when it sends a ГОТОВО, so the Manager copies it instead of writing the time itself.
+
+## agent-kit "Answering": no side work after the final message of a turn.
+What: sharpen the "Answering" rule ("Run the turn's tool calls first, then write the answer once."): side work of a turn (edits, commits, records, helper launches) is done before the message the user must read, never after it; text written before a tool call may be collapsed or hidden by the phone app, so the message the user needs is always the turn's last text. Also a `dev-kit:facts-keeper` entry in `plugins/dev-kit/claude-facts.md`: the phone app shows text written before tool calls as a collapsed summary (observed once, screenshot by the owner).
+Why: owner, 2026-12-14, Job project, session «Discuss: Технічна співбесіда Google», phone app. The agent wrote the full lesson message, then ran an Edit and a git commit in the same turn, then one more short line. The phone app collapsed the text before those tool calls into a short auto-generated summary line, so the owner saw only that summary plus a bare question and asked what it was about. Owner: «надсилання повідомлень фінальних має бути в кінці, а не перед тим, як ти службове надішлеш»; «Так.» (yes to the fix).
+Cheapest test: replay that turn with the sharpened rule and see that the commit and the edit come before the lesson message, so the lesson is the last text.
+
+## Lead: start or stop the shared app on the owner's chat request
+- What: the project-lead rules on the shared app (`dev-kit-app`) let the Lead run the project's owner start/stop at once when the owner asks in chat («підніми» / «зупини»), his request being the yes; the project's own command keeps the chosen state.
+- Why: Zhratva, 2026-12-14, the owner wants the shortcuts and the chat to be two ways with the same result (Zhratva `plans/app-desired-state.md`).
+- Cheapest test: in a Zhratva Lead, the owner writes «зупини застосунок»; the Lead runs `tools/app.ps1 stop -By owner` with no question.
+Verdict: 2026-12-15 Lead - do (small rule edit: project-lead «Shared app» + the no-task-work exception; needs a profile line in Zhratva naming its start/stop command); asked the owner.

@@ -27,6 +27,7 @@ serve them. It subscribes itself, reviewed by ClaudeDevKit. Format:
 | hooks/hooks.json | technical | hook rules-kit | |
 | hooks/*.py | technical | hook rules-kit | |
 | scripts/retro.py | technical | skill rules-kit:retro, hook rules-kit | |
+| scripts/retro_*.py | technical | skill rules-kit:retro, hook rules-kit | |
 | scripts/subscriptions.py | technical | skill rules-kit:retro, hook rules-kit | |
 | scripts/*.py | technical | | |
 | bin/* | technical | | |
