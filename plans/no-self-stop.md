@@ -30,3 +30,5 @@ start (check: `tools/proc-env.ps1`).
 Lead may restart the servers itself once it checked it is safe (no other session busy, its own handoff saved), only
 through the detached `-Restart` runner (fix B), which finishes the start after the Lead is stopped; the plain
 in-session stop of the caller stays refused (fix A).
+
+Owner «так» 2026-12-15 to: «Записати: Lead сам перезапускає сервери окремим процесом, коли жодна сесія не зайнята? (pc-kit і dev-kit, пряма правка)». Success: fix A and the detached restart (fix B) with tests; the rule says when the Lead may run it (no other session busy, its handoff saved) and that it tells the owner after; then one real restart by the Lead brings every lead back and PC Service shows CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000 (tools/proc-env.ps1). The live restart is the Lead's step after the merge.
