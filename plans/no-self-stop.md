@@ -23,3 +23,10 @@ Optional: a detached `-Restart` switch (stop then start in a runner not tied to 
 
 Still open: PC Service (pid 17804 at 15:30) has not picked up `CLAUDE_CODE_AUTO_COMPACT_WINDOW`; it does at its next
 start (check: `tools/proc-env.ps1`).
+
+## Owner, 2026-12-15
+
+«лід повинен мати змогу зам робити перезапуск, коли удостовіриться в безпечності цьой дії». So the fix becomes: the
+Lead may restart the servers itself once it checked it is safe (no other session busy, its own handoff saved), only
+through the detached `-Restart` runner (fix B), which finishes the start after the Lead is stopped; the plain
+in-session stop of the caller stays refused (fix A).
