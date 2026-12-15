@@ -93,13 +93,40 @@ Agreed:
 1. No owner action at all. The manual fallback (PC Service writes a line, the owner types `/clear` and the load line) is dropped; nothing of it is built.
 2. PC Service is kept short by Claude Code's built-in auto compact (the one that runs when a conversation passes its compact window), not by the custom handoff compact and not by the idle compaction (that one never fired, «Live test» above). The summary is Claude Code's own; the phone entry «RosPC korov» stays, since the compact runs inside the same process and nothing is typed.
 3. How: `start-servers.ps1` sets the env `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000` for the PC Service (hub) server process only (`$p.Hub`), e.g. in the `powershell -Command` string before `claude remote-control` (`$env:CLAUDE_CODE_AUTO_COMPACT_WINDOW='100000'; claude remote-control ...`). Leads and other servers keep their window. 100000 is the talk's pick (the custom compact moves at 50k growth; PC Service talks are short); a builder may change it with a stated reason.
-4. PC Service's idle move stays off (the stopgap becomes the design); its hub.md "Idle move" text, the Watcher's `$ServiceMoveLine` ask, if still present, and any doc line calling it a stopgap are brought in line.
+4. PC Service's idle move is removed, not kept as a stopgap: delete the Watcher's PC Service move branch in `plugins/pc-kit/scripts/watch-servers.ps1` (`$ServiceMoveLine`, its use, the `$ServiceMoveOn` switch and the move state it alone uses, such as `MoveAsked` and `ServiceBaseDropAt` for PC Service) and its test; rewrite `plugins/pc-kit/rules/hub.md` "Idle move" to one short rule: PC Service is never moved; Claude Code's auto compact keeps it short. Any doc line calling it a stopgap is brought in line.
 5. Docs: `docs/features/catch-wasted-work.md` «Moving by a custom compact» states that PC Service is kept short by the built-in auto compact with the lower window, why (no way to type `/clear` into it; the idle compaction does not fire in a CLI session), and its accepted rule line; BACKLOG item «PC Service's idle move» closed. Facts for `plugins/dev-kit/claude-facts.md` through `dev-kit:facts-keeper` (checked facts below).
-6. Done when: after a server restart, PC Service's process has the env (read its environment as below) and the full test suite passes. The first real compact of PC Service is watched in its transcript (`compact_boundary` with `"trigger":"auto"`) as a post-release note, not a build gate.
+6. Done when: the hub's `$cmd` in `start-servers.ps1` sets the env and no other server's does; after a server restart, the PC Service child process (`claude.exe --print --sdk-url`, child of the `remote-control --name "PC Service"` process) has `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000`, read with the script below (run `powershell -File <copy>.ps1 <pid>`; it prints the variable names; print values too for this check); the full test suite passes. The first real compact of PC Service is watched in its transcript (`compact_boundary` with `"trigger":"auto"`) as a post-release note, not a build gate.
+
+Process env reader used in the talk (not in the repo; the builder copies it to a temp file):
+
+```powershell
+param([int]$ProcId)
+Add-Type -TypeDefinition @"
+using System; using System.Runtime.InteropServices; using System.Text;
+public static class PEnv {
+  [DllImport("ntdll.dll")] static extern int NtQueryInformationProcess(IntPtr h, int c, byte[] b, int l, out int r);
+  [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(int a, bool i, int p);
+  [DllImport("kernel32.dll")] static extern bool ReadProcessMemory(IntPtr h, IntPtr a, byte[] b, IntPtr s, out IntPtr r);
+  static IntPtr RP(IntPtr h, long a){ var b=new byte[8]; IntPtr r; ReadProcessMemory(h,(IntPtr)a,b,(IntPtr)8,out r); return (IntPtr)BitConverter.ToInt64(b,0); }
+  public static string Get(int pid){
+    IntPtr h=OpenProcess(0x0410,false,pid); var pbi=new byte[48]; int rl;
+    NtQueryInformationProcess(h,0,pbi,48,out rl);
+    long peb=BitConverter.ToInt64(pbi,8);
+    IntPtr pp=RP(h,peb+0x20);
+    IntPtr env=RP(h,(long)pp+0x80);
+    var sz=new byte[8]; IntPtr r; ReadProcessMemory(h,(IntPtr)((long)pp+0x3F0),sz,(IntPtr)8,out r);
+    long n=BitConverter.ToInt64(sz,0); if(n<=0||n>1000000) n=65536;
+    var buf=new byte[n]; ReadProcessMemory(h,env,buf,(IntPtr)n,out r);
+    return Encoding.Unicode.GetString(buf);
+  }
+}
+"@
+([PEnv]::Get($ProcId)) -split "`0" | Where-Object { $_ -ne '' } | ForEach-Object { ($_ -split '=',2)[0] } | Sort-Object
+```
 
 Checked in this talk (2026-12-14/15):
 - `CLAUDE_CODE_AUTO_COMPACT_WINDOW=40000` in a throwaway `claude -p --model haiku` session (Claude Code at the owner's install) made the auto compact fire twice by itself in one turn (`compact_boundary` ×2, `"trigger":"auto"`, preTokens 152141 and 78228), although the owner's `~/.claude/settings.json` sets `modelSettings.<model>.autoCompactWindow: 1000000` for every model: the env wins over that setting.
-- The PC Service child (`claude --print --sdk-url ...`, pid 17804) inherits its `claude remote-control` server's (pid 19900) environment: every parent variable is in the child except three session ids (`CLAUDE_CODE_BRIDGE_SESSION_ID`, `CLAUDE_CODE_SESSION_ATTENDED`, `CLAUDE_CODE_SESSION_ID`). Read with a PEB reader script (NtQueryInformationProcess + ReadProcessMemory, ProcessParameters+0x80 / +0x3F0); a copy is in this talk's job tmp, not in the repo.
+- The PC Service child (`claude --print --sdk-url ...`, pid 17804) inherits its `claude remote-control` server's (pid 19900) environment: every parent variable is in the child except three session ids (`CLAUDE_CODE_BRIDGE_SESSION_ID`, `CLAUDE_CODE_SESSION_ATTENDED`, `CLAUDE_CODE_SESSION_ID`). Read with a PEB reader script (NtQueryInformationProcess + ReadProcessMemory, ProcessParameters+0x80 / +0x3F0); the script is in point 6.
 - `~/.claude/settings.json` env has no `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (only `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS`), so the process env is not overridden.
 - Not checked: an auto compact in a `--sdk-url` (Remote Control) session itself; the test was `claude -p`. Same print-mode engine; watched on the first real compact (point 6).
 
