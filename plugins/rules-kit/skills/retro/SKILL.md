@@ -123,8 +123,8 @@ Spend no session reads as talk (wakes, hooks' per-turn context, context moves, Â
 API calls): `rules-kit spend-table --project .`. Only its `top` consumer goes to the reviewer below, which looks for one
 saving there; it becomes an item like a `spend sign`.
 
-Run `rules-kit parts --project .`. For each packet path it prints, and each one `message-finds` printed, one `rules-kit:part-reader` (model haiku) gets that path as
-its whole brief. An answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
+Run `rules-kit parts --project .`. One `rules-kit:part-reader` (model haiku) gets up to 5 of the packet paths that it
+and `message-finds` printed, one per line, as its whole brief. Each answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
 reader: <file>:<line> | <why> | <session and part from the printed line>" --packet <packet path>`; `not a rule` is
 dropped. Then run `rules-kit sweep --project .` (a check item for each rule commit made since the last review
 that has none, step 3), `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`)

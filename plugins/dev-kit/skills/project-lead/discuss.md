@@ -24,7 +24,7 @@ setup, registration) with these differences:
 - The owner talks with it directly. One session plays analyst and mockup designer. First prompt: the
   owner's words, the task file path, a feature file path, "run `dev-kit:discovery-round` for the
   meaning and the show-idea slot for the look; before a question is first shown to the owner (not the fixed topic,
-  plan or closing questions), send it alone to a `dev-kit:question-reader` subagent (model haiku) and act on its
+  plan or closing questions), send it to a `dev-kit:question-reader` subagent (model haiku) with only the points the owner already decided in the talk, and act on its
   answer as the Lead does (`dev-kit:project-lead`, "The reader check"); why: the plain-words rule alone left
   owners not understanding a talk's questions; on the owner's «так» to the mockup, in the same turn,
   write the «Approved design» section in the feature file (`dev-kit:documentation`, "Feature file"),
