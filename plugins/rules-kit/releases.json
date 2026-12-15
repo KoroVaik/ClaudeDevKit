@@ -125,5 +125,6 @@
   "0.1.31": {"kind": "routine", "date": "2026-12-13", "reason": "rules-kit lines prints chosen transcript lines for the rule reviewer"},
   "0.1.32": {"kind": "routine", "date": "2026-12-13", "reason": "edit-rules step 3 shows the example of the result"},
   "0.1.33": {"kind": "routine", "date": "2026-12-13", "reason": "talk check: an event wake ends the owner turn; «якому» is a question word"},
-  "0.1.34": {"kind": "routine", "date": "2026-12-13", "reason": "retro checks every token-spending interaction and task estimate misses"}
+  "0.1.34": {"kind": "routine", "date": "2026-12-13", "reason": "retro checks every token-spending interaction and task estimate misses"},
+  "0.1.36": {"kind": "routine", "date": "2026-12-15", "reason": "retro gives one part reader up to 5 packets"}
 }
