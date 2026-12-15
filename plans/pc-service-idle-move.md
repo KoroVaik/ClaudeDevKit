@@ -11,7 +11,7 @@ Fallback if no way to type into the session is found: PC Service asks the owner 
 
 ## Spend
 
-Spend: ~2.3% of the weekly limit, estimate (this fix ~0.3%); API: 0 USD
+Spend: ~3% of the weekly limit, estimate (2026-12-14 try ~0.7%); API: 0 USD
 
 ## Findings (2026-12-13, Manager)
 
@@ -65,3 +65,42 @@ Task: find the rule lines behind each problem; fix them through rules-kit:edit-r
 - «Нахріна ти вийшов із застосунку»: PC Service did not sign out; its ask to sign in read as if it had. Model wording, no rule change.
 - Sign-in: only the Factorio session has remoteControlAwaitsSignIn (since 14:01), and remote-control-state.json has authStaleNotified. Not checked: whether signing in by hand clears it; no record of a try.
 - Not changed: prompt mode of the handoff skill has no sort step; a "continue the talk" next step still needs the user's approval mark to start without asking.
+
+## New try (2026-12-14, Lead)
+
+Owner «так» (2026-12-14) to: «Запустити нову сесію «M: Кастомний компакт PC Service»? (PC Service знову сам стискатиме довгу розмову, щоб вона не обривалася, і не втрачатиме зв'язку з телефоном)». The send_later /clear arrived as plain text, so the idle move is off as a stopgap. Find another way that keeps the phone entry (BACKLOG top item); the success criterion and the fallback above still hold.
+
+## Route search 2 (2026-12-14, Manager)
+
+- Typed input: still none. A phone-like event needs the client event signer (Claude Code 2.1.346 strings: "Refused unsigned by a session bound to this machine; resending signed", `clientEventSigner`); forging it means working around a safety guard - not done, needs the Lead's yes and is not recommended.
+- Found: Claude Code has a built-in idle compaction (settings `idleCompaction`, "turn off with \"idleCompaction\": false in settings.json"; env `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS`, `CLAUDE_CODE_IDLE_THRESHOLD_MINUTES`, `CLAUDE_CODE_IDLE_TOKEN_THRESHOLD`; events `tengu_idle_compact_fired`, reasons `idle_compaction_off`, `not_one_hour`). It compacts a conversation after its prompt cache expired, inside the same session, so no input is typed and the phone link stays. Strings only; exact conditions not read (minified code).
+- The owner's `~/.claude/settings.json` sets `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS=500000` (origin: no record in this repo). No transcript under `~/.claude/projects` has a compact other than manual, auto or refusal, so it never fired (PC Service transcripts: no compact at all).
+- Proposed route: let PC Service use the built-in idle compaction (a lower min-token gate for the PC Service server only, e.g. by env in `start-servers.ps1`, if a process env is not overridden by settings env - to check), plus a live check on one idle period. It is the built-in compact, not the custom handoff: the summary is Claude Code's own. Waits for the Lead's yes.
+
+### Live test of the built-in idle compaction (2026-12-14, Manager; Lead's yes "built-in, PC Service only")
+
+- `--settings <file>` with `env` wins over the user settings' env in a `claude --bg` session (the session's Bash printed `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS=1000`, user value 500000). The PC Service server's child gets no `--settings` (its command line read), so reaching it this way is not shown.
+- Test 1 (haiku, `--bg`, no Remote Control, min tokens 1000, threshold 2 min): no compact after 2 h 24 min idle, nor on a new message after it (a resumed copy; `compact_boundary` count 0).
+- Test 2 (same plus `idleCompaction: true`, `precomputeCompactionEnabled: true`, `precomputeArmTokens: 1000`): no compact after 75 min idle.
+- Verdict: the built-in idle compaction does not fire in a CLI session here; its strings name a host verdict (`no_host_verdict`) and a host that sends `/compact`, so it is likely driven by a host app (not checked). Route dropped. Test sessions stopped and removed.
+- Left: the fallback of the success criterion (PC Service asks the owner to type the two lines). Waits for the Lead.
+
+## Owner's approval (2026-12-15, «Discuss: Стискання розмови PC Service»)
+
+Owner's words: to the fallback «Хай PC Service після простою пише тобі рядок, як почати чисту розмову?» - «я не хочу щоб мені треба було думати про те, як воно там чиститься, все має бути автоматично»; then «Так» to «Хай PC Service сам скорочує розмову, коли вона стає задовгою? (тобі нічого робити не треба)».
+
+Agreed:
+1. No owner action at all. The manual fallback (PC Service writes a line, the owner types `/clear` and the load line) is dropped; nothing of it is built.
+2. PC Service is kept short by Claude Code's built-in auto compact (the one that runs when a conversation passes its compact window), not by the custom handoff compact and not by the idle compaction (that one never fired, «Live test» above). The summary is Claude Code's own; the phone entry «RosPC korov» stays, since the compact runs inside the same process and nothing is typed.
+3. How: `start-servers.ps1` sets the env `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000` for the PC Service (hub) server process only (`$p.Hub`), e.g. in the `powershell -Command` string before `claude remote-control` (`$env:CLAUDE_CODE_AUTO_COMPACT_WINDOW='100000'; claude remote-control ...`). Leads and other servers keep their window. 100000 is the talk's pick (the custom compact moves at 50k growth; PC Service talks are short); a builder may change it with a stated reason.
+4. PC Service's idle move stays off (the stopgap becomes the design); its hub.md "Idle move" text, the Watcher's `$ServiceMoveLine` ask, if still present, and any doc line calling it a stopgap are brought in line.
+5. Docs: `docs/features/catch-wasted-work.md` «Moving by a custom compact» states that PC Service is kept short by the built-in auto compact with the lower window, why (no way to type `/clear` into it; the idle compaction does not fire in a CLI session), and its accepted rule line; BACKLOG item «PC Service's idle move» closed. Facts for `plugins/dev-kit/claude-facts.md` through `dev-kit:facts-keeper` (checked facts below).
+6. Done when: after a server restart, PC Service's process has the env (read its environment as below) and the full test suite passes. The first real compact of PC Service is watched in its transcript (`compact_boundary` with `"trigger":"auto"`) as a post-release note, not a build gate.
+
+Checked in this talk (2026-12-14/15):
+- `CLAUDE_CODE_AUTO_COMPACT_WINDOW=40000` in a throwaway `claude -p --model haiku` session (Claude Code at the owner's install) made the auto compact fire twice by itself in one turn (`compact_boundary` ×2, `"trigger":"auto"`, preTokens 152141 and 78228), although the owner's `~/.claude/settings.json` sets `modelSettings.<model>.autoCompactWindow: 1000000` for every model: the env wins over that setting.
+- The PC Service child (`claude --print --sdk-url ...`, pid 17804) inherits its `claude remote-control` server's (pid 19900) environment: every parent variable is in the child except three session ids (`CLAUDE_CODE_BRIDGE_SESSION_ID`, `CLAUDE_CODE_SESSION_ATTENDED`, `CLAUDE_CODE_SESSION_ID`). Read with a PEB reader script (NtQueryInformationProcess + ReadProcessMemory, ProcessParameters+0x80 / +0x3F0); a copy is in this talk's job tmp, not in the repo.
+- `~/.claude/settings.json` env has no `CLAUDE_CODE_AUTO_COMPACT_WINDOW` (only `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS`), so the process env is not overridden.
+- Not checked: an auto compact in a `--sdk-url` (Remote Control) session itself; the test was `claude -p`. Same print-mode engine; watched on the first real compact (point 6).
+
+Builder: «M: Кастомний компакт PC Service».

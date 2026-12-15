@@ -28,8 +28,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 - 2026-12-13 · Task time in the Lead's statuses agreed ([plans/discuss-task-time.md](plans/discuss-task-time.md), «Owner's approval»): next: build it (Manager progress reports, Watcher check of a missed report, time left in status lines).
 - 2026-12-13 · Mailbox without waits built (dev-kit 0.1.252, pc-kit 0.1.77; plans/discuss-mailbox-wait.md): ГОТОВО is no longer held by a talk, 20 s talk window, 5 s look; next: live check of its criterion («Build» in the plan).
+- 2026-12-15 · PC Service is kept short by the built-in auto compact (lower window for its server only), owner «Так»; next: «M: Кастомний компакт PC Service» builds it from «Owner's approval» in [plans/pc-service-idle-move.md](plans/pc-service-idle-move.md).
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.
 
 ## Open questions
 
-- 2026-12-14 · «M: Кастомний компакт PC Service» · ❗: Хай PC Service після простою пише тобі рядок, як почати чисту розмову? (ти надсилаєш дві команди, коли повернешся) Рекомендую: так - сам він очиститись не може, зв'язок з телефоном лишиться.
