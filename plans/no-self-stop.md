@@ -32,3 +32,16 @@ through the detached `-Restart` runner (fix B), which finishes the start after t
 in-session stop of the caller stays refused (fix A).
 
 Owner «так» 2026-12-15 to: «Записати: Lead сам перезапускає сервери окремим процесом, коли жодна сесія не зайнята? (pc-kit і dev-kit, пряма правка)». Success: fix A and the detached restart (fix B) with tests; the rule says when the Lead may run it (no other session busy, its handoff saved) and that it tells the owner after; then one real restart by the Lead brings every lead back and PC Service shows CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000 (tools/proc-env.ps1). The live restart is the Lead's step after the merge.
+
+## Built (Manager, 2026-12-15)
+
+- Fix A: `plugins/pc-kit/scripts/stop-servers.ps1` + `self-stop-lib.ps1`: refuses, `-Force` included, when a background
+  session or a `remote-control` server is in the caller's process chain.
+- Fix B: `stop-servers.ps1 -Restart`: busy check (refuses `-Force`), then a runner started through WMI (outside the
+  caller's tree) stops (`-Force`) and runs `start-servers.ps1`; log `~/.claude/pc-kit/logs/restart.log`.
+- Rule: `plugins/pc-kit/rules/hub.md` (Servers) and `plugins/dev-kit/skills/project-lead/restarts.md`, "Restart the
+  servers" (pointer in SKILL.md). pc-kit 0.1.84, dev-kit 0.1.260.
+- Tests: `tools/tests/test_no_self_stop.py` (fake claude, temp USERPROFILE). Not tested: the real detached runner
+  (Lead's live step after merge).
+- Spend: no paid API calls (0 USD).
+- Live check: in a real background session the guard finds the session itself. Open for the live run: the WMI-started runner's Ctrl-C helper and server windows (reviewer doubt); check restart.log.

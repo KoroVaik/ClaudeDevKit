@@ -46,6 +46,20 @@ Why: leads often missed the moment their own context grew; a bloated lead re-rea
 (`docs/features/lead-keeps-running.md`, "The Lead moves itself to a fresh session"). The move works like a
 release restart, with no question and no push; a resume of the same session with `/clear` keeps the phone link.
 
+## Restart the servers
+
+The Lead never runs a plain stop and start of the machine's servers in one go: the stop ends the Lead before the start
+runs. It may restart them itself (for example to load a new plugin version into the server sessions), with no
+question, only when all hold:
+
+1. `claude agents --json` (no `--cwd`) shows no other session busy;
+2. its own handoff is saved (step 1 of "Restart the Lead");
+3. it uses the detached restart, `stop-servers.ps1 -Restart` of the PC plugin's scripts (never with `-Force`): it
+   refuses while a session is busy and finishes the start after the Lead is stopped.
+
+After it comes back the Lead checks every lead is back and tells the owner in one status line what it restarted and why.
+Why: a Lead's in-session stop once kept every lead down for 1.5 hours.
+
 ## Restart for a plugin update
 
 The Watcher restarts the leads after a version bump of dev-kit, or of another plugin the Lead loads (the

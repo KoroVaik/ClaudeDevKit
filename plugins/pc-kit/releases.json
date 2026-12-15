@@ -1,4 +1,5 @@
 {
+  "0.1.84": {"kind": "routine", "date": "2026-12-15", "reason": "stop-servers.ps1 never stops the session that runs it; -Restart restarts the servers from a runner outside the caller"},
   "0.1.81": {"kind": "routine", "date": "2026-12-13", "reason": "plugins find each other by slot (slots.md Command and Data columns), not by name"},
   "0.1.77": {"kind": "routine", "date": "2026-12-13", "reason": "the watcher looks at the mailboxes every 5 s and tells a Manager why its ГОТОВО is not merged after 5 min", "clean": true},
   "0.1.76": {"kind": "routine", "date": "2026-12-13", "reason": "PC Service gets the idle move: it schedules its own /clear and handoff load"},

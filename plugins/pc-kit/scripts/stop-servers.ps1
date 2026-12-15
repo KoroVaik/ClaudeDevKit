@@ -5,8 +5,14 @@
 # -Force stops anyway, -CheckOnly only lists busy sessions. It leaves a hold file
 # (~\.claude\pc-kit\hold) so the watcher does not restart them; start-servers.ps1 removes it. -TargetPid is internal (the helper
 # that types Ctrl-C).
+# It always refuses, -Force included, when the caller is a session the stop would end (a background session or a
+# Remote Control server in its process chain; self-stop-lib.ps1): such a stop ended a Lead before its start ran and kept
+# the leads down (plans/no-self-stop.md). -Restart is the safe way for such a session: after the busy check (no -Force)
+# it starts a runner outside the caller's process tree that stops the servers and then runs start-servers.ps1, logging
+# to ~\.claude\pc-kit\logs\restart.log. -RestartRunner and -RestartLog are internal (that runner).
 
-param([int]$TargetPid = 0, [switch]$Force, [switch]$CheckOnly)
+param([int]$TargetPid = 0, [switch]$Force, [switch]$CheckOnly, [switch]$Restart, [switch]$RestartRunner,
+    [string]$RestartLog = '')
 
 if ($TargetPid -ne 0) {
     # Helper mode: attach to the server's console and type Ctrl-C into it.
@@ -42,6 +48,34 @@ public static class ConCtrlC {
     if ([ConCtrlC]::Send([uint32]$TargetPid)) { exit 0 } else { exit 1 }
 }
 
+. (Join-Path $PSScriptRoot 'self-stop-lib.ps1')
+
+if ($RestartRunner) {
+    # Detached runner: give the caller a moment to end its turn, then stop (busy check already done) and start.
+    Start-Sleep -Seconds 5
+    New-Item -ItemType Directory -Force (Split-Path $RestartLog) | Out-Null
+    Add-Content -LiteralPath $RestartLog -Encoding UTF8 -Value "RESTART-BEGIN $(Get-Date -Format s) pid $PID"
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath -Force *>> $RestartLog
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'start-servers.ps1') *>> $RestartLog
+    Add-Content -LiteralPath $RestartLog -Encoding UTF8 -Value "RESTART-END $(Get-Date -Format s) exit $LASTEXITCODE"
+    exit 0
+}
+if ($Restart -and $Force) { Write-Output '-Restart never skips the busy check: run it without -Force.'; exit 1 }
+
+# Self-stop guard: never end the session (or server) that runs this script, -Force included.
+$chain = Get-CallerChain
+if (-not $CheckOnly) {
+    try { $allSessions = @(claude agents --json | Out-String | ConvertFrom-Json) | ForEach-Object { $_ } }
+    catch { Write-Output "Could not list sessions, nothing stopped: $_"; exit 1 }
+    $hits = @(Get-SelfStopHits $chain $allSessions)
+    if ($hits -and -not $Restart) {
+        Write-Output 'Refused: this would stop the session that runs it, so the start would never run:'
+        $hits | ForEach-Object { Write-Output "  $_" }
+        Write-Output 'Use -Restart (a runner outside this session stops and starts the servers), or ask the owner.'
+        exit 1
+    }
+}
+
 # Busy check: a session working right now under a server's folder would lose its turn.
 # The session that runs this script (an ancestor process) is not counted.
 if (-not $Force) {
@@ -51,12 +85,7 @@ if (-not $Force) {
     $roots = @($entries | Where-Object { -not $_.Hub } |
         ForEach-Object { [IO.Path]::GetFullPath($_.Path).TrimEnd('\') + '\' })
     $hasHub = [bool]($entries | Where-Object { $_.Hub })
-    $ancestors = @()
-    $p = Get-CimInstance Win32_Process -Filter "ProcessId=$PID"
-    for ($i = 0; $p -and $i -lt 30; $i++) {
-        $ancestors += $p.ProcessId
-        $p = Get-CimInstance Win32_Process -Filter "ProcessId=$($p.ParentProcessId)"
-    }
+    $ancestors = @($chain | ForEach-Object { $_.ProcessId })
     try {
         $sessions = @(claude agents --json | Out-String | ConvertFrom-Json) | ForEach-Object { $_ }
     } catch { Write-Output "Could not list sessions, nothing stopped (use -Force): $_"; exit 1 }
@@ -72,6 +101,15 @@ if (-not $Force) {
         exit 1
     }
     if ($CheckOnly) { Write-Output 'No busy sessions.'; exit 0 }
+}
+
+if ($Restart) {
+    . (Join-Path $PSScriptRoot 'state-lib.ps1')
+    $log = Join-Path (Get-PcKitStateDir) 'logs\restart.log'
+    $runner = Start-DetachedRestart $PSCommandPath $log
+    if (-not $runner) { Write-Output 'Could not start the restart runner, nothing stopped.'; exit 1 }
+    Write-Output "Restart runner started (pid $runner): it stops and starts the servers in about 5 s. Log: $log"
+    exit 0
 }
 
 # Hold the watcher (watch-servers.ps1) so it does not bring back what is stopped on purpose; the next

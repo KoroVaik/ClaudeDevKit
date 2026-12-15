@@ -45,7 +45,11 @@ The pc-kit plugin owns the start of the Remote Control servers and project leads
 (run at Windows logon by the Startup folder shortcut "pc-kit - project servers") and
 `{PLUGIN}/scripts/stop-servers.ps1` (graceful stop; never kill these processes: `{DEVKIT}/claude-facts.md`, "Stopping a Remote Control server: Ctrl-C is graceful, a kill can lock the folder"; it refuses while a session under a server's folder is busy, `-Force` overrides, `-CheckOnly` only lists). The list of servers is
 `{PLUGIN}/scripts/servers.psd1`. Windows runs them; a PC Service session runs them only after the owner's
-explicit yes. A lead is resumed, not started fresh: `start-servers.ps1` takes the newest background
+explicit yes. `stop-servers.ps1` refuses, `-Force` included, to stop the session that runs it (a background session or
+a server in its process chain), since its start would then never run; such a session restarts the servers only with
+`-Restart`: after the busy check (no `-Force`) a runner outside the caller stops and then starts them (log
+`~/.claude/pc-kit/logs/restart.log`). A Lead may run `-Restart` itself on the rule of `dev-kit:project-lead`, "Restart
+the servers"; any other session than PC Service and the Lead never runs these scripts and asks the owner. A lead is resumed, not started fresh: `start-servers.ps1` takes the newest background
 session with the lead's name and folder (`claude agents --json --all`) and runs
 `claude --bg --resume <sessionId> -- '/dev-kit:project-lead'` (helpers in `{PLUGIN}/scripts/resume-lib.ps1`;
 the log gets RESUMED instead of STARTED). No other flag may be added to that command (`{DEVKIT}/claude-facts.md`, "`claude --bg --resume <id>` with any other

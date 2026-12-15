@@ -790,6 +790,7 @@ also has the «Стан проєкту» block.
 Before any step of the Lead's own move to a fresh context (a `FILL self:` or `handoff requested:` line, an OVER
 line from `fill --self`, the owner's «перезапускай», a first prompt with `handoff:`, a `handoff status` other
 than `none` at a start), read [restarts.md](restarts.md), "Restart the Lead".
+Before restarting the machine's servers, read [restarts.md](restarts.md), "Restart the servers".
 
 ## Restart for a plugin update
 
