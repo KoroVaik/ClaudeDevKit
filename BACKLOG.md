@@ -5,7 +5,7 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
-- [ ] Find a way for PC Service to move by a custom compact without losing the phone link: a `send_later` `/clear` arrived as plain text on 2026-12-13, so its idle move is off as a stopgap (plans/pc-service-idle-move.md).
+- [ ] Watch PC Service's first built-in auto compact (`compact_boundary` with `"trigger":"auto"` in its transcript) and that the phone entry stays; its idle move is removed (plans/pc-service-idle-move.md).
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check the built-screen review by replaying the Prishch review prompt (needs a Unity run there; not tested live).
   [Design a screen](docs/features/design-a-screen.md)

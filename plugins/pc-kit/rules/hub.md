@@ -213,10 +213,9 @@ is not checked. Why: every session type must be able to pass the owner's ask to 
 
 ## Idle move
 
-Off for now (a stopgap): the Watcher sends PC Service no `MOVE idle` line. PC Service never schedules `/clear`
-by `send_later`: such a line arrives as plain text and clears nothing. Why: live test 2026-12-13
-(`plans/pc-service-idle-move.md` of the plugin repo); the only other route seen goes around the cloud's
-signature check.
+PC Service is never moved by a custom compact. Claude Code's own auto compact keeps it short: its server starts with
+a small compact window. Why: nothing can type `/clear` into its session; a `send_later` `/clear` arrives as plain
+text (`plans/pc-service-idle-move.md` of the plugin repo).
 
 ## Limits
 

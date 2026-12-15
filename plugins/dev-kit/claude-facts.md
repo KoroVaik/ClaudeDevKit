@@ -284,10 +284,19 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A message a Remote Control server session schedules into itself with `send_later` arrives as plain text, not as a command
 - What happens: In a Remote Control server session (PC Service, the child of `claude remote-control`), a message the session schedules into itself with the tool `mcp__claude-code-remote__send_later` arrives as a plain message from the routine (trigger), not as a typed command. `/clear` sent this way at 12:20 and `/continue-work-in-another-context load <file>` at 12:21 did not run: the context was not cleared and the skill did not run. The same two lines typed from the phone do run as commands (`plans/pc-service-idle-move.md`, 2026-12-11). Not tested, from Claude Code's binary strings only: sending a user event to a session through the cloud API (`sendEventToRemoteSession`, POST .../events) is refused unsigned by a session bound to this machine ("Refused unsigned by a session bound to this machine; resending signed").
-- Workaround: none found; PC Service's idle move is off (the watcher's release 0.1.78).
+- Workaround: none found for the command; PC Service is not moved: its server starts with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000`, so Claude Code's built-in auto compact keeps it short (pc-kit 0.1.83; see "`CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the environment wins over `modelSettings.<model>.autoCompactWindow`").
 - App: Remote Control | Claude Code: 2.1.346 (the version on 2026-12-13, when this entry was written; not read inside the failed session)
 - Seen: 2026-12-13 | live test (the two lines did not run); the `sendEventToRemoteSession` text from the binary, not tested | ClaudeDevKit, `plans/pc-service-idle-move.md` "Live test failed"
 - Re-check: in a throwaway Remote Control server, `send_later` "/clear" in 1 min, then ask for a word said before (starts a server and a session) | owner-only
+- Status: checked
+- History: until 2026-12-14 the Workaround read "PC Service's idle move is off (the watcher's release 0.1.78)"; the stopgap was 0.1.79.
+
+### A Remote Control server's spawned session inherits the server's environment, with three exceptions
+- What happens: The session a `claude remote-control` server spawns (`claude --print --sdk-url ...`) inherits the environment of the server process, except `CLAUDE_CODE_BRIDGE_SESSION_ID`, `CLAUDE_CODE_SESSION_ATTENDED` and `CLAUDE_CODE_SESSION_ID` (read from the process environment block, the PEB). Its command line has no `--settings`.
+- Workaround: set an env variable for the server's session in the server's own environment (`start-servers.ps1` does so for `CLAUDE_CODE_AUTO_COMPACT_WINDOW`); `--settings` cannot be passed to it.
+- App: Remote Control | Claude Code: 2.1.346
+- Seen: 2026-12-14 | live test, the spawned process's environment and command line read | ClaudeDevKit, `plans/pc-service-idle-move.md` "Route search 2"
+- Re-check: start a throwaway server with a marked env variable, read its spawned child's environment (starts a server and a session) | owner-only
 - Status: checked
 
 ## Background sessions
@@ -505,6 +514,22 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 - History: until 2026-11-28 the source of the guard was unknown (status doubtful).
 
+### `env` in a `--settings <file>` wins over `env` in the user `settings.json` for a `claude --bg` session
+- What happens: For a `claude --bg` session, a variable set in `env` of a file passed with `--settings <file>` wins over the same variable in `env` of the user `~/.claude/settings.json`.
+- Workaround: none needed; to give one background session its own env value, put it in its `--settings` file.
+- App: background sessions, `claude` CLI | Claude Code: 2.1.346
+- Seen: 2026-12-14 | live test | ClaudeDevKit, `plans/pc-service-idle-move.md` "Route search 2"
+- Re-check: start a throwaway `claude --bg` session with `--settings` holding a different `env` value than the user settings, ask it to print the variable (starts a session) | owner-only
+- Status: checked
+
+### Claude Code's built-in idle compaction did not fire in a `--bg` session
+- What happens: The built-in idle compaction (settings `idleCompaction`, env `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` and others) did not fire in a CLI `--bg` session in two live tests: 75 min and 2 h 24 min idle, min tokens 1000, the second also with `precomputeCompactionEnabled`. Its strings in claude.exe name a host verdict, so it is likely driven by a host app (the desktop app); not checked.
+- Workaround: none; PC Service uses the built-in auto compact by window instead (see "`CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the environment wins over `modelSettings.<model>.autoCompactWindow`").
+- App: background sessions, `claude` CLI | Claude Code: 2.1.346
+- Seen: 2026-12-14 | live tests, no compaction after the idle time | ClaudeDevKit, `plans/pc-service-idle-move.md` "Live test of the built-in idle compaction"
+- Re-check: none cheap (hours of idle) | owner-only
+- Status: doubtful
+
 ### An owner message to a background session can get only a synthetic "No response requested."
 - What happens: An owner message to a background session got no model answer, only an assistant entry with model `<synthetic>` and the text "No response requested.", 3.6 min after the message. Between the two the session's folder had changed (a data folder of the repo, then a worktree). Cause not checked; a host restart or a move of the session is assumed. The owner's next message got a normal turn, and the edit from the unanswered one was acted on there. Compare "The host forces a visible reply on some wake-ups, and an empty turn is not accepted", where the same words came from the lead on a forced wake-up.
 - Workaround: the owner writes again.
@@ -626,6 +651,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ## Headless claude -p
+
+### `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the environment wins over `modelSettings.<model>.autoCompactWindow`
+- What happens: The env variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` wins over `modelSettings.<model>.autoCompactWindow` in `settings.json`. With 40000 a `claude -p --model haiku` run auto-compacted twice in one turn (trigger `auto`). Not checked inside a `--sdk-url` Remote Control session.
+- Workaround: none needed; set the env variable to cap a session's context (PC Service's server does, see "A message a Remote Control server session schedules into itself with `send_later` arrives as plain text, not as a command").
+- App: headless `claude -p`, `claude` CLI | Claude Code: 2.1.346
+- Seen: 2026-12-14 | live test, two auto compactions in one turn | ClaudeDevKit, `plans/pc-service-idle-move.md` "Route search 2"
+- Re-check: `CLAUDE_CODE_AUTO_COMPACT_WINDOW=40000 claude -p --model haiku` with a long task, read the transcript for compact entries with trigger `auto` (starts a session) | owner-only
+- Status: checked
 
 ### A one-shot `claude -p` delivers a message into a running session
 - What happens: `claude -p --no-session-persistence --model haiku --safe-mode ... --tools SendMessage` delivers a message into a running session in 1-3 s, costs about 0.0008 USD (about 0.016 USD with plugins loaded), needs no approval, delivers to a busy target (absorbed into its running turn, see "A message to a busy session is absorbed..."), and answers `failed: ...` with exit 0 when the target is missing.

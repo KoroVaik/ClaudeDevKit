@@ -580,26 +580,19 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(1, len(self.wakes()), "no second ask within 50 minutes of the last wake")
 
     # protects: Flow
-    def test_idle_pc_service_is_not_asked_to_move_while_its_move_is_off(self):
-        # Lead, 2026-12-13 (plans/pc-service-idle-move.md): its send_later /clear ran as plain text, so the move is a
-        # stopgap off; an idle, grown PC Service gets no move ask. A drop mark left from before is still cleared.
+    def test_idle_pc_service_is_never_asked_to_move(self):
+        # Owner, 2026-12-15 (plans/pc-service-idle-move.md): built-in auto compact keeps PC Service short, so an idle,
+        # grown PC Service gets no move ask. The state file of an older watcher (ServiceBaseDropAt) still loads.
         self.agents(lead="busy", pult=True)
-        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: -1e6, TASK: -1e6, PULT_SID: -1e6})
+        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: -1e6, TASK: -1e6, PULT_SID: -1e6},
+                        ServiceBaseDropAt=time.time() - 1)
         self.sizes(PULT_SID, 1000)
         when = time.time() - 60 * 60
         os.utime(self.pult_transcript, (when, when))
         log = self.run_watch(1)
         self.assertEqual([], [w for w in self.wakes() if self.to(w) == HUB], log)
         self.assertEqual([], [e for e in self.move_asked(log) if e.startswith("MOVE-ASKED PC Service")], log)
-        # The drop time passed (pre-seeded mark; the transcript is fresh again, so no new ask).
-        self.pult_transcript.touch()
-        self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: -1e6, TASK: -1e6, PULT_SID: -1e6},
-                        ServiceBaseDropAt=time.time() - 1)
-        log = self.run_watch(1)
-        state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
-        self.assertNotIn(PULT_SID, state["MoveBase"], log)
-        self.assertFalse(state["ServiceBaseDropAt"])
-        self.assertIn(f"MOVE-BASE-DROP PC Service {PULT_SID}", [entry.split(" [")[0] for entry in log], log)
+        self.assertFalse([e for e in log if "WARN" in e and "wake-state" in e], log)
 
     # protects: Rule
     def test_idle_time_counts_from_the_last_turn_not_a_later_touch_of_the_transcript(self):

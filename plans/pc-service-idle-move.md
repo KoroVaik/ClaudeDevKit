@@ -11,7 +11,7 @@ Fallback if no way to type into the session is found: PC Service asks the owner 
 
 ## Spend
 
-Spend: ~3% of the weekly limit, estimate (2026-12-14 try ~0.7%); API: 0 USD
+Spend: ~3.5% of the weekly limit, estimate (2026-12-14/15 try ~1.2%); API: 0 USD
 
 ## Findings (2026-12-13, Manager)
 
@@ -131,3 +131,11 @@ Checked in this talk (2026-12-14/15):
 - Not checked: an auto compact in a `--sdk-url` (Remote Control) session itself; the test was `claude -p`. Same print-mode engine; watched on the first real compact (point 6).
 
 Builder: «M: Кастомний компакт PC Service».
+
+## Build result (2026-12-15, Manager)
+
+- Built (pc-kit 0.1.83): `start-servers.ps1` prefixes only the hub server's command with `$env:CLAUDE_CODE_AUTO_COMPACT_WINDOW='100000'` (`$HubCompactWindow`); the Watcher's PC Service move is removed (`$ServiceMoveLine`, `$ServiceMoveOn`, `$ServiceBaseDropSec`, `ServiceBaseDropAt`; an old wake-state file still loads); hub.md "Idle move" is one rule; feature doc, BACKLOG and claude-facts (facts-keeper) updated. Rule reviewer: two stale lines, fixed.
+- Checked: new tests (hub-only env line; idle PC Service gets no move ask), the full suite, lint.
+- Not checked: the env in the live PC Service process - needs a server restart (the Lead does it after the merge).
+- Check after the restart (one command, read-only): `powershell -ExecutionPolicy Bypass -File tools/proc-env.ps1` from the repo root. Pass: it prints `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000` under the PC Service session's pid. Before the restart it printed only the pid (read 2026-12-15, pid 17804).
+- Post-release: the first real auto compact of PC Service (BACKLOG item).

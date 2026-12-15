@@ -135,7 +135,7 @@
 #   - PC Service events: each GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED line also goes to PC Service (the session list entry
 #     named exactly PC Service, kind interactive). Once ever (wake-state.json), when PC Service is live, it is told that its
 #     log watcher (watch-log.py) is retired and must not be armed again.
-#   - Move ask (docs/features/catch-wasted-work.md): every live session the watcher knows (PC Service: off now, see below) is asked to move to a fresh context when it has been idle
+#   - Move ask (docs/features/catch-wasted-work.md): every live session the watcher knows (not PC Service, see below) is asked to move to a fresh context when it has been idle
 #     $MoveQuietMin (50) minutes, before its one-hour prompt cache expires. Targets: (a) a lead (version as above) that is
 #     live and idle, also while a task session of its registry works, and (b) a live registry session (an active record that is not a lead and not
 #     an owner session, as HEAL-TASK walks them; a Manager, a `Discuss:` session) that the list shows idle. Both: the
@@ -160,14 +160,7 @@
 #     round is 60 s plus its work, so the ask goes out at 50-51 minutes idle and the session's handoff turn must start
 #     before the cache expires at about 60; lower $MoveQuietMin if real moves do not start their handoff turn before
 #     60 minutes (not measured yet).
-#     PC Service: OFF now ($ServiceMoveOn, a stopgap: its send_later /clear runs as plain text). When on, PC Service
-#     (a Remote Control server session, not a `--bg` job: the watcher cannot restart it) gets the same gates
-#     as a lead except the handoff marker, and `$ServiceMoveLine`: it saves a handoff and moves itself by `send_later`
-#     (`/clear`, then `/continue-work-in-another-context load <file>`), as its hub rules say ("Idle move"); no go
-#     marker, no watcher-side move. Its /clear may keep the session id, so the ask sets wake-state.json
-#     ServiceBaseDropAt (now + $ServiceBaseDropSec, 300 s, past its move); the first round after that removes MoveBase
-#     for its current session id (logged MOVE-BASE-DROP PC Service <id>) and the next idle size check takes a new
-#     baseline. Dropping it at the ask would let a size check in the minute before its /clear keep the old size.
+#     PC Service is never asked to move: Claude Code's built-in auto compact keeps it short.
 #   - Size: each round one `sessions.py size` call for the live leads, live task sessions and PC Service. A session at
 #     $SizePushShare of its window or more gets one phone push (once per session id, wake-state.json):
 #     PUSH-SIZE; all the sessions that pass it in one round share one push. Every $SizeLogMin minutes the call takes `--wakes <StateDir>\size-state.json` and each session
@@ -487,12 +480,6 @@ $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a 
 $MoveGrowTokens = 50000
 $MoveGoAnswerSec = 900  # a go within this long after a move ask of the watcher answers that ask (Test-WatcherAskedGo)
 $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
-# The move ask of PC Service: it moves itself (send_later), so no `handoff save --go`.
-$ServiceBaseDropSec = 300  # after its ask, its MoveBase is dropped this late: past the /clear and load it schedules at 1 and 2 min
-# Stopgap (2026-12-13, plans/pc-service-idle-move.md): PC Service's idle move is off. Its send_later /clear arrived as
-# plain text, so the move cleared nothing; no other route clears it without going around the cloud's signature check.
-$ServiceMoveOn = $false
-$ServiceMoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then move yourself as your hub rules say, section "Idle move". Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions handoff refuse --session <your session id> --reason "<that reason>".'
 # A lead whose context reaches this share of its window is told once per session id to save a handoff ($FillLine,
 # Invoke-SizeCheck), so its move no longer waits for the lead's own `dev-kit-sessions fill --self` (owner, 2026-11-23:
 # past a third a long session costs more than a fresh one). {0}: percent, {1}: window, {P}: as in $MoveLine.
@@ -2575,39 +2562,6 @@ function Invoke-WakePass {
             Add-PendingItem $item
             $script:wakeDirty = $true
         }
-        # PC Service: the same gates as a lead, no handoff marker check (it moves itself, see the header).
-        $t = $targets['PC Service']
-        if ($wakeState.ServiceBaseDropAt -and (Get-Now) -ge $wakeState.ServiceBaseDropAt) {
-            # Past its move (about 2 min of send_later): its /clear may keep the id, so the next idle size check takes a new baseline.
-            $sid = $(if ($t) { [string]$t.SessionId } else { '' })
-            if ($sid) { $wakeState.MoveBase.Remove($sid) }
-            $wakeState.ServiceBaseDropAt = 0.0
-            Save-WakeState
-            Write-Log "MOVE-BASE-DROP PC Service $sid"
-        }
-        if ($t -and $t.Live -and $t.SessionId) {
-            $name = 'PC Service'
-            $idle = $null
-            if (-not $ServiceMoveOn) { Write-Decision $name 'move_ask' 'service_move_off' $t.SessionId -Gap $DecisionGapSec }
-            elseif (-not $t.Idle) { Write-Decision $name 'move_ask' 'not_idle' $t.SessionId -Gap $DecisionGapSec }
-            elseif ($wakePending | Where-Object { $_.Target -ceq $name -or $_.From -ceq $name }) { Write-Decision $name 'move_ask' 'message_pending' $t.SessionId -Gap $DecisionGapSec }
-            elseif (-not ($idle = Get-IdleInfo $name $t.SessionId)) { }  # Get-IdleInfo recorded why
-            elseif ($idle.Minutes -lt $MoveQuietMin) { Write-Decision $name 'move_ask' 'idle_short' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes } -Gap $DecisionGapSec }
-            elseif (-not (Test-MoveAskDue $name $idle)) { Write-Decision $name 'move_ask' 'ask_not_due' $t.SessionId -Gap $DecisionGapSec }
-            elseif (-not (Test-MoveGrown $t.SessionId)) {
-                Write-Decision $name 'move_ask' 'not_grown' $t.SessionId -Extra @{ tokens = [int64]$sessionTokens[$t.SessionId]; baseline = [int64]$wakeState.MoveBase[$t.SessionId] } -Gap $DecisionGapSec
-            } else {
-                $item = New-WakeItem $name 'service' 'move'
-                $item.Lines = @($ServiceMoveLine); $item.Kinds = @('move')
-                $wakeState.MoveAsked[$name] = Get-Now
-                $wakeState.ServiceBaseDropAt = (Get-Now) + $ServiceBaseDropSec  # its baseline goes after its move, not now
-                Save-WakeState
-                Write-Decision $name 'move_ask' 'asked' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes }
-                Write-Log ("MOVE-ASKED {0} {1} idle {2:N0} min" -f $name, ([string]$t.Agent.id), $idle.Minutes)
-                Add-PendingItem $item
-                $script:wakeDirty = $true
-            }
-        }
         try { Invoke-TaskMoveAsks $targets } catch { Write-Log "WARN move asks failed: $_" }
         # After the move asks: they add the registry sessions to the targets.
         try { Invoke-MailDue $targets $mailProjects $agentsFile } catch { Write-Log "WARN mail delivery failed: $_" }
@@ -3332,7 +3286,7 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # MoveAsked: lead name or task session registry id -> epoch of the transcript's last write when its move ask was queued;
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
 # FillAsked: lead session id -> epoch its $FillLine was queued (once per id)
-$wakeState = @{ ServiceNote = $false; ServiceBaseDropAt = 0.0; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; Schedule = @{} }
+$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; Schedule = @{} }
 $scheduleLast = @{}       # project folder key -> epoch of its last `schedule due` call (Invoke-Schedule)
 $scheduleMove = @{}       # scheduled session name -> @{ Project; Ok (its `move` line said yes); At } (Get-ScheduleSessions)
 $sessionTokens = @{}  # session id -> its context tokens at the last size check (Invoke-SizeCheck), for Test-MoveGrown
@@ -3352,7 +3306,6 @@ try {
         # PultNote and the LastWake key 'Pult': the state of a watcher from before the session was renamed PC Service,
         # read once and saved under the new names (old form, remove after 2026-12-19).
         $wakeState.ServiceNote = [bool]$saved.ServiceNote -or [bool]$saved.PultNote
-        if ($saved.ServiceBaseDropAt) { $wakeState.ServiceBaseDropAt = [double]$saved.ServiceBaseDropAt }
         foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked') {
             if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$(if ($q.Name -ceq 'Pult') { 'PC Service' } else { $q.Name })] = [double]$q.Value } }
         }

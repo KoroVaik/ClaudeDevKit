@@ -71,6 +71,7 @@ if ($HandoffSessionId) {
 }
 $projects = (Import-PowerShellDataFile $ConfigFile).Servers
 foreach ($p in $projects) { if ($p.Hub) { $p.Path = $env:USERPROFILE } }  # the hub server runs in the home folder
+$HubCompactWindow = 100000  # PC Service's auto compact window, in tokens: its talks are short
 if ($Only) { $projects = @($projects | Where-Object { $Only -ccontains $_.Session }) }
 $logDir = Join-Path $StateDir 'logs'
 New-Item -ItemType Directory -Force $logDir | Out-Null
@@ -346,6 +347,10 @@ foreach ($p in $projects) {
     if ($spawn -cnotin @('same-dir', 'worktree')) { Write-Output "Bad Spawn, skipped: $sessionName"; continue }
     $cap = if ($p.Capacity) { [int]$p.Capacity } else { 4 }
     $cmd = "claude remote-control $base --spawn $spawn --capacity $cap"
+    # PC Service (the hub) is kept short by Claude Code's built-in auto compact: nothing can type /clear into its
+    # session, so it is never moved by a custom compact. Its sessions inherit this env from the server process; the
+    # owner's settings.json sets no such env, so it is not overridden (plans/pc-service-idle-move.md, "Owner's approval").
+    if ($p.Hub) { $cmd = "`$env:CLAUDE_CODE_AUTO_COMPACT_WINDOW='$HubCompactWindow'; " + $cmd }
     # When the server process ends, its window writes the exit time and code to the log.
     $cmd += "; Add-Content -LiteralPath '$log' -Encoding UTF8 -Value ((Get-Date -Format s) + ' EXIT $sessionName code ' + `$LASTEXITCODE)"
     Start-Process powershell.exe -WindowStyle Hidden -WorkingDirectory $p.Path `

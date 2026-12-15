@@ -67,8 +67,11 @@ running; the work's state written into the handoff). A live session idle about 5
 is moved, but only when its conversation grew at least 50 thousand tokens since it started or last moved: one move per
 growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. A session of a
 `## schedule` slot is moved the same way, outside its slot's work ([schedule wakes](scheduled-wakes.md)). PC Service
-is not moved for now (a stopgap): the Watcher cannot type into its session, and `/clear` it schedules into itself
-(`send_later`) arrives as plain text, so it clears nothing (live test 2026-12-13); typed from the phone it works.
+is never moved: Claude Code's built-in auto compact keeps it short instead, since its server starts with
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000` (only that server; its sessions inherit it). Why: nothing can type `/clear`
+into its session (`/clear` it schedules into itself by `send_later` arrives as plain text, live test 2026-12-13), and
+Claude Code's idle compaction never fired in a CLI session (two live tests, 2026-12-14). Owner, 2026-12-15: «я не хочу
+щоб мені треба було думати про те, як воно там чиститься, все має бути автоматично».
 Checked 2026-12-10 in the Watcher's `servers.log`: all 6 real idle moves ended 52-57 minutes after the session's last
 turn, before the cache expired. The idle clock counts from the last transcript row's time, not the file's write time,
 which may move later with no new turn (pc-kit 0.1.75).
@@ -86,6 +89,7 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
 - An idle session that grew 50 thousand tokens since its start or last move is moved by a custom compact before its cache expires, or its refusal is logged with the reason.
 - A session just moved by a custom compact that stays idle is not asked to move again.
+- PC Service is never asked to move; its server process runs with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000`, and no other server or lead does.
 
 ## Built in
 - `plugins/spend-kit/scripts/signals.py`, `spend.py` (scan, `findings`, `stats` block «Куди пішли токени», weekly `causes`)
