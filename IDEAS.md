@@ -57,12 +57,6 @@ What: sharpen the "Answering" rule ("Run the turn's tool calls first, then write
 Why: owner, 2026-12-14, Job project, session «Discuss: Технічна співбесіда Google», phone app. The agent wrote the full lesson message, then ran an Edit and a git commit in the same turn, then one more short line. The phone app collapsed the text before those tool calls into a short auto-generated summary line, so the owner saw only that summary plus a bare question and asked what it was about. Owner: «надсилання повідомлень фінальних має бути в кінці, а не перед тим, як ти службове надішлеш»; «Так.» (yes to the fix).
 Cheapest test: replay that turn with the sharpened rule and see that the commit and the edit come before the lesson message, so the lesson is the last text.
 
-## Lead: start or stop the shared app on the owner's chat request
-- What: the project-lead rules on the shared app (`dev-kit-app`) let the Lead run the project's owner start/stop at once when the owner asks in chat («підніми» / «зупини»), his request being the yes; the project's own command keeps the chosen state.
-- Why: Zhratva, 2026-12-14, the owner wants the shortcuts and the chat to be two ways with the same result (Zhratva `plans/app-desired-state.md`).
-- Cheapest test: in a Zhratva Lead, the owner writes «зупини застосунок»; the Lead runs `tools/app.ps1 stop -By owner` with no question.
-Verdict: 2026-12-15 Lead - do (small rule edit: project-lead «Shared app» + the no-task-work exception; needs a profile line in Zhratva naming its start/stop command); asked the owner.
-
 ## agent-kit: console scripts for the user show non-English text correctly
 
 What: a `.cmd` with any non-ASCII text starts with `chcp 65001 >nul` right after `@echo off` (or keeps its messages ASCII); and when the owner sends a screenshot of a script's result, the agent reads the shown text and says when it is garbled. Place: agent-kit rules, the console-step bullet of «Questions to the user» (or `plugins/agent-kit/docs/windows-tools.md`).

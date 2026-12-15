@@ -1,4 +1,5 @@
 {
+  "0.1.260": {"kind": "routine", "date": "2026-12-15", "reason": "Lead starts or stops the project app at once when the owner asks in chat, with the profile's owner command"},
   "0.1.258": {"kind": "routine", "date": "2026-12-13", "reason": "plugins find each other by slot (slots.md Command and Data columns), not by name"},
   "0.1.256": {"kind": "routine", "date": "2026-12-13", "clean": true, "reason": "Lead no-change line: a Готово message ends the wait; the question window is shown again in full once 4 messages stand after it"},
   "0.1.254": {"kind": "routine", "date": "2026-12-13", "reason": "dev-kit-app stop in a linked worktree with no app lock stops nothing; the Lead no longer copies .agent-env/"},
