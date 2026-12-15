@@ -1,0 +1,25 @@
+# A session never stops the servers that run it
+
+Process mistake, 2026-12-15 13:55 (ДОРУЧЕННЯ from PC Service, owner: «це критична проблема»): L: ClaudeDevKit ran
+`stop-servers.ps1` then `start-servers.ps1` in one call to load pc-kit 0.1.83 into PC Service. The stop ended the Lead
+itself, so the start never ran; the hold file kept L: ClaudeDevKit, L: Prishch and L: Zhratva down about 1.5 h, and the
+owner was not told. PC Service ran `start-servers.ps1` at about 15:30 with the owner's yes.
+
+## Cause (reviewer, checked in code)
+
+- `stop-servers.ps1:54-64` leaves the caller's process chain out of the busy check on purpose, so `-CheckOnly` said
+  «No busy sessions»; lines 88-90 then `claude stop` every lead session, the caller included.
+- `rules/hub.md:47` binds only PC Service to the owner's yes; no rule stops a Lead from running these scripts. The Lead
+  also decided a restart of every project's servers alone.
+
+## Fix waiting for the owner's yes (queue item in PROGRESS.md)
+
+A. `stop-servers.ps1`: refuse, even with `-Force`, when the caller is a session it would stop (a background session or
+   a `remote-control` server in the caller's process chain); message: ask the owner. Test: a fake caller chain is
+   refused.
+B. `rules/hub.md:47` (or the project-lead skill): any session other than PC Service never runs these scripts; it asks
+   the owner.
+Optional: a detached `-Restart` switch (stop then start in a runner not tied to the caller), still behind the owner's yes.
+
+Still open: PC Service (pid 17804 at 15:30) has not picked up `CLAUDE_CODE_AUTO_COMPACT_WINDOW`; it does at its next
+start (check: `tools/proc-env.ps1`).
