@@ -98,3 +98,9 @@ Cheapest test: replay that turn with the extended check; the screenshot is not o
 What: an entry for `dev-kit:facts-keeper` (only it edits that file), in the "Desktop app" section: computer use cannot capture or control the Claude desktop app window (`request_access` for "Claude" is refused). Workaround, checked 2026-12-15 on Windows 11: a screen capture from PowerShell works - call user32 `SetProcessDPIAware`, then System.Drawing `Graphics.CopyFromScreen` over `SystemInformation.VirtualScreen`, save a PNG and read it; without the DPI call the capture is cut to the scaled size. Re-check: `request_access` for "Claude" (safe).
 Why: MyPC, 2026-12-15, the same case as the entry above: the agent did not know the refusal and offered a screenshot it could not take. The owner approved with «так».
 Cheapest test: in a session, call `request_access` for "Claude" (refused), then run the PowerShell capture and read the PNG.
+
+## A move ask lapses when the owner returns to the session
+
+What: the watcher's idle move (MOVE-ASKED after 50 min idle) stays pending after the owner writes in that session again, and the session is later moved mid-talk. The ask should lapse (or be re-checked against the owner's last message and the session's own active work) once the owner writes after it.
+Why: Zhratva, 2026-12-15: «Discuss: Картка нового типу страви» was asked to move at 13:38 UTC (idle 50 min); the owner wrote again 13:40-14:15 UTC and the session was running helpers for him; the move ran at 14:26 UTC (HANDOFF-WAIT busy at 14:26:03, MOVE at 14:26:18 in the watcher log / dev-kit-records moves view). Owner: «я в тій сесії працював, вона не стояла». The owner said yes to record this (2026-12-15, «так»).
+Cheapest test: a fake session idle 50 min gets MOVE-ASKED, then an owner message lands; the watcher must not move it until a new idle period passes.
