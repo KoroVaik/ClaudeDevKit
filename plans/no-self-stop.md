@@ -40,7 +40,7 @@ Owner «так» 2026-12-15 to: «Записати: Lead сам перезапу
 - Fix B: `stop-servers.ps1 -Restart`: busy check (refuses `-Force`), then a runner started through WMI (outside the
   caller's tree) stops (`-Force`) and runs `start-servers.ps1`; log `~/.claude/pc-kit/logs/restart.log`.
 - Rule: `plugins/pc-kit/rules/hub.md` (Servers) and `plugins/dev-kit/skills/project-lead/restarts.md`, "Restart the
-  servers" (pointer in SKILL.md). pc-kit 0.1.84, dev-kit 0.1.260.
+  servers" (pointer in SKILL.md). pc-kit 0.1.84, dev-kit 0.1.261.
 - Tests: `tools/tests/test_no_self_stop.py` (fake claude, temp USERPROFILE). Not tested: the real detached runner
   (Lead's live step after merge).
 - Spend: no paid API calls (0 USD).
