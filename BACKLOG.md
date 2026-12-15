@@ -37,3 +37,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
 - [ ] Not checked: over-cap replies of «Discuss:» sessions (60f646c0 L247) may get no word-caps hint (`plugins/agent-kit/hooks/word-caps.py`).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: the talk scan counts bold or italic title lines (`**Питання:** (14:18)`, `*Lead*`) as sentences, so a 4-sentence reply reads as 6 (`plugins/rules-kit/scripts/talk.py:151-154`; `agent-kit/hooks/word-caps.py:30` already skips them).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
