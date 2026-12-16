@@ -35,7 +35,13 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [plans/rules-org-talk.md](plans/rules-org-talk.md)
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
   the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
-- [ ] Not checked: over-cap replies of «Discuss:» sessions (60f646c0 L247) may get no word-caps hint (`plugins/agent-kit/hooks/word-caps.py`).
+- [ ] Defect: the over-cap hint often never reaches the session; likely cause, not verified: `plugins/agent-kit/hooks/word-caps.py:283` reads the transcript at Stop before the last reply is written (`mistake-form.py` takes `last_assistant_message`).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Defect: the talk scan counts bold or italic title lines (`**Питання:** (14:18)`, `*Lead*`) as sentences, so a 4-sentence reply reads as 6 (`plugins/rules-kit/scripts/talk.py:151-154`; `agent-kit/hooks/word-caps.py:30` already skips them).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: the talk yes-no check flags good replies: the «Відповідь:» label hides the yes or no, «яких», «скіки» and «як же» are not read as questions (`plugins/rules-kit/scripts/talk.py:96-100,200`).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: duplicate work counts daily runs and reads of shared rule docs as repeats (`plugins/spend-kit/scripts/signals.py:483-489`).
+  [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Defect: the retro check output lists the same sessions under every item, about 2000 lines for 48 sessions (`plugins/rules-kit/scripts/retro_items.py:476`).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
