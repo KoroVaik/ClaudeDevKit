@@ -59,3 +59,13 @@ Base-plugin rule: agent-kit's `rules.md` names no dev-kit file; state facts inli
 
 Settled by the talk session (not owner points): web-kit's "one message per item" stays (the stamped caption covers
 the phone); a mockup pair's drawn title may repeat in the strip, acceptable.
+
+## Build result (2026-12-16)
+
+- E1-E12 and the readers built; reviewer findings fixed (captions list keeps no cap; one call per picture in the
+  per-item delivery; `rule_how` is the example; the two-section form wins over the batch limit).
+- Real-session check: the hook loaded from this worktree's local settings refused a send with no caption and
+  delivered the stamped copy of a captioned one. Not checked on the phone (needs the owner).
+- The owner's `agent-kit.json` got the five Ukrainian templates; that file is ignored by his `.claude` git, so it
+  has no commit.
+- Spend: ~0.3% of the weekly limit, estimate; API: 0 USD.
