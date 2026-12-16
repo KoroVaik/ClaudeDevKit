@@ -65,7 +65,8 @@ problems and limit tables meant nothing out of context, «не треба пер
 Sessions move by a custom compact through the handoff route at a safe point (no helper, background job or build
 running; the work's state written into the handoff). A live session idle about 50 minutes, before its cache expires,
 is moved, but only when its conversation grew at least 50 thousand tokens since it started or last moved: one move per
-growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. A session of a
+growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. An ask
+not yet delivered is dropped once the session works again (the owner talks with it), so it is never moved mid-talk. A session of a
 `## schedule` slot is moved the same way, outside its slot's work ([schedule wakes](scheduled-wakes.md)). PC Service
 is never moved: Claude Code's built-in auto compact keeps it short instead, since its server starts with
 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000` (only that server; its sessions inherit it). Why: nothing can type `/clear`
@@ -89,6 +90,7 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
 - An idle session that grew 50 thousand tokens since its start or last move is moved by a custom compact before its cache expires, or its refusal is logged with the reason.
 - A session just moved by a custom compact that stays idle is not asked to move again.
+- A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
 - PC Service is never asked to move; its server process runs with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000`, and no other server or lead does.
 
 ## Built in

@@ -721,6 +721,22 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(1, len(self.wakes()), "not asked again in the same idle period")
 
     # protects: Bug
+    def test_unsent_move_ask_lapses_when_the_session_works_after_it(self):
+        # Bug: Zhratva «Discuss: Картка нового типу страви», 2026-12-15: an ask queued 13:38 UTC waited unsent while
+        # the owner talked with the session (13:40-14:15) and went out at 14:25, so the session moved mid-talk.
+        self.agents(lead="busy", task="idle")
+        self.registry_task()
+        self.task_chat(2)  # the owner's talk, after the ask
+        (self.pult / "wake-pending.json").write_text(json.dumps([{
+            "Id": "ask-1", "Target": "C: task", "Kind": "task", "Cause": "move", "Lines": ["MOVE idle: x"],
+            "Kinds": ["move"], "Tries": 0, "Created": time.time() - 10 * 60}]), encoding="utf-8")
+        log = self.run_watch(1)
+        self.assertEqual([], [w for w in self.wakes() if self.to(w) == "C: task"], log)
+        self.assertTrue(any(e.startswith("MOVE-LAPSED C: task ask-1") for e in log), log)
+        self.assertEqual([], [p for p in json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8"))
+                              if p["Cause"] == "move"])
+
+    # protects: Bug
     def test_session_is_asked_to_move_only_after_its_context_grew_50k_over_its_baseline(self):
         # L: Prishch, 2026-11-30: a fresh lead (about 120k tokens) was asked to move every 2 hours with nothing new in its
         # context. The baseline is the first size seen idle after a start or move; the ask needs 50k tokens over it.

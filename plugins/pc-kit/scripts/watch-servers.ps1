@@ -157,7 +157,8 @@
 #     (sessions.py logs the refusal in refusals.jsonl and reports it as critical to the retro; the watcher does nothing
 #     for a refusal). Logged: MOVE-ASKED <name> <short id> idle <N> min, then WAKE ... cause=move kinds=move and the
 #     usual WAKE-SENT / WAKE-TAKEN. A session whose name more than one live session has is not asked (a message names
-#     the session): MOVE-SKIPPED <name> <id> once. An ask not taken after $WakeMaxTries sends is dropped, never pushed to
+#     the session): MOVE-SKIPPED <name> <id> once. An unsent ask lapses when the session's transcript gets a row after
+#     it (the owner talked with it meanwhile; Test-MoveAskStillDue): MOVE-LAPSED <name> <id>. An ask not taken after $WakeMaxTries sends is dropped, never pushed to
 #     the phone (as the PC Service note). A lead answers with `handoff save --go` and the lead move below runs unchanged. TIMING: the
 #     round is 60 s plus its work, so the ask goes out at 50-51 minutes idle and the session's handoff turn must start
 #     before the cache expires at about 60; lower $MoveQuietMin if real moves do not start their handoff turn before
@@ -2502,6 +2503,21 @@ function Test-MailStillDue($Item, $T, $Cache) {
     return $false
 }
 
+# Whether the unsent move ask $Item may still go: its target's transcript got no new row since the ask was queued. A
+# turn after the ask (the owner talked with the session, Zhratva 2026-12-15: an ask held 47 min went out mid-talk and
+# moved it) refreshed the cache the ask was about, so the ask lapses: MOVE-LAPSED <target> <id>. MoveAsked keeps its
+# time, so Test-MoveAskDue asks again only after that work and a new idle period.
+function Test-MoveAskStillDue($Item, $T) {
+    $tr = Find-Transcript ([string]$T.SessionId)
+    if (-not $tr) { return $true }
+    $last = Get-LastRowTime $tr
+    if (-not $last) { $last = $tr.LastWriteTimeUtc }
+    if (([DateTimeOffset]$last).ToUnixTimeSeconds() -le [double]$Item.Created) { return $true }
+    Write-Log "MOVE-LAPSED $($Item.Target) $($Item.Id) (the session worked after the ask)$(Get-IdSuffix $T.SessionId)"
+    Remove-WakeItem $Item 'session worked after the ask'
+    return $false
+}
+
 # The wake pass of a round (see the header).
 function Invoke-WakePass {
     $script:wakeDirty = $false
@@ -2670,6 +2686,7 @@ function Invoke-WakePass {
             # this message: it waits until after the restart (the restart clears the mark).
             if ($item.Kind -eq 'lead' -and $t.Row.Path -and (Invoke-LeadRestartFile $t.Row.Path @('status')) -match '^ready ') { Write-Decision $item.Target 'send' 'lead_ready' $isid -Extra $sx -Gap $DecisionGapSec; continue }
             if ($item.Cause -eq 'mail' -and -not $item.Tries -and -not (Test-MailStillDue $item $t $mailIds)) { continue }
+            if ($item.Cause -eq 'move' -and -not $item.Tries -and -not (Test-MoveAskStillDue $item $t)) { continue }
             Write-Decision $item.Target 'send' 'sending' $isid -Extra $sx
             Send-WakeItem $item $t
         }
