@@ -32,7 +32,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.
 
 - 2026-12-16 · owner «так»: start «M: Ретро бачить повторну роботу» (IDEAS «Retro sees work rebuilt from scratch across sessions») on the weekly limit reset notice (16:00).
+- 2026-12-16 · owner «Так»: start «Retro: ClaudeDevKit» (`rules-kit start`) on the same reset notice.
 
 ## Open questions
 
-- 2026-12-16 · Lead: Запустити «Retro: ClaudeDevKit» після оновлення ліміту о 16:00? (зараз використано 95%) Рекомендую: так - чекати лише 4 год, ретро не термінове.
+none
