@@ -1,4 +1,5 @@
 {
+  "0.2.15": {"kind": "routine", "date": "2026-12-16", "reason": "word caps hook reads the final reply the host passes at Stop, so the over-cap hint is not lost"},
   "0.2.14": {"kind": "routine", "date": "2026-12-16", "reason": "replies: side work before the final message, no text between tool calls, one example means one, tool check before offering, console scripts in UTF-8"},
   "0.2.8": {"kind": "routine", "date": "2026-12-13", "reason": "an open question is re-asked in full after a session move; a console step closes its window"},
   "0.1.0": {"kind": "routine", "date": "2026-12-11", "reason": "new plugin: session-start settings line; hooks moved from dev-kit and pc-kit"},

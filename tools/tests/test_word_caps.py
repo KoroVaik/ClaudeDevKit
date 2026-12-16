@@ -156,6 +156,12 @@ class HookTest(unittest.TestCase):
                 self.assertIsNone(hook(call, tmp))
             self.assertIsNone(hook({"hook_event_name": "UserPromptSubmit", "session_id": "s-1"}, tmp))
 
+    def test_last_reply_not_yet_in_transcript_gets_hint(self):
+        self.assertIn("16 слів", hint([title("M: Хук"), OWNER], {"last_assistant_message": LONG_ITEM}))
+
+    def test_host_last_message_wins_over_older_transcript_reply(self):
+        self.assertIsNone(hint([title("M: Хук"), OWNER, reply(LONG_ITEM)], {"last_assistant_message": GOOD_REPORT}))
+
     def test_good_reply_passes(self):
         self.assertIsNone(hint([title("M: Хук"), OWNER, reply(GOOD_REPORT)]))
 

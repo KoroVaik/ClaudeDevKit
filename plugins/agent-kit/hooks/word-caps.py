@@ -277,10 +277,14 @@ def check(call):
     prefixes = tuple(agent_kit_settings.load(call.get("cwd"))["skip_title_prefixes"])
     if prefixes and session_title(entries).startswith(prefixes):
         return SKIPPED
-    start = turn_start(entries)
-    if start is None:
-        return None
-    return hint_for(final_text(entries, start), call.get("cwd"))
+    text = call.get("last_assistant_message")
+    if not isinstance(text, str) or not text:
+        # the host may write the last reply to the transcript after Stop runs; its own copy comes first
+        start = turn_start(entries)
+        if start is None:
+            return None
+        text = final_text(entries, start)
+    return hint_for(text, call.get("cwd"))
 
 
 def save(session_id, hint):
