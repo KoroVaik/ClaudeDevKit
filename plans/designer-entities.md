@@ -21,3 +21,4 @@ Spend: ~2% of the weekly limit, estimate; API: 0 USD
   board on the undivided «Деталі».
 - Rule reviewer: findings fixed (section moved after slot mechanics, scope narrowed to steps that judge a look,
   supplement stays inside its component, design-screen question reconciled).
+- Tests: all green except test_watch_servers_heal under the parallel run; alone it passes (65 s).
