@@ -88,6 +88,36 @@ def version_of(value):
         return None
 
 
+WRITE_SHAPE_CHARS = 24  # the opening of a written file that marks its kind once spaces go and digits fold
+WRITE_SKIP_EXT = {".md", ".txt", ".log"}  # reports and notes are a helper's expected product, not rebuilt tooling
+
+
+HEREDOC_WRITE = r"cat\s*>\s*(\S+)\s*<<-?\s*['\"]?(\w+)['\"]?[^\n]*\n(.*?)\n\2"  # compiled on use: `re` is bound by retro.py
+
+
+def write_shapes(name, tool_input):
+    """(extension, opening shape) of each whole file a call creates: a Write call's file or a Bash `cat > f <<E`
+    heredoc. The shape is the first `WRITE_SHAPE_CHARS` characters with spaces and quotes removed and digits folded
+    to 0, so the same scenario written again with other ports, sizes or paths matches (`rebuilt artifact`)."""
+    if not isinstance(tool_input, dict):
+        return []
+    if name == "Write":
+        files = [(str(tool_input.get("file_path") or ""), tool_input.get("content"))]
+    elif name == "Bash":
+        files = [(found.group(1), found.group(3)) for found in re.finditer(HEREDOC_WRITE, str(tool_input.get("command") or ""), re.S)]
+    else:
+        return []
+    shapes = []
+    for path, content in files:
+        ext = os.path.splitext(path.strip("'\""))[1].lower()
+        if not ext or ext in WRITE_SKIP_EXT or not isinstance(content, str):
+            continue
+        opening = re.sub(r"\d+", "0", re.sub(r"[\s'\"`]", "", content))[:WRITE_SHAPE_CHARS]
+        if len(opening) == WRITE_SHAPE_CHARS:
+            shapes.append((ext, opening))
+    return shapes
+
+
 def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
     """Counters of one transcript window: calls, repeats, errors, slow calls, pauses, Bash commands, title,
     app failures (`app`) and the highest Claude Code version of its lines (`version`). Token units are not counted
@@ -107,6 +137,7 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
     pauses = []
     pause_lines = []  # the line of the reply after each pause
     bash = set()
+    writes = set()  # (extension, opening shape) of each file written whole, for the `rebuilt artifact` check
     app = Counter()  # (tool, failure text) -> times
     app_lines = {}  # the same key -> the line of the first such failure
     times = {}  # line -> its timestamp text
@@ -170,6 +201,7 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
                     command = " ".join(str(tool_input["command"]).split())
                     if len(command) >= SCRIPT_MIN_CHARS:
                         bash.add(command)
+                writes.update(write_shapes(name, tool_input))
         else:
             got_result = False
             for block in content:
@@ -202,7 +234,7 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
     return {
         "title": title, "calls": len(calls), "repeats": repeats, "first_input": first_input, "errors": errors,
         "error_tools": error_tools, "slow": slow, "pauses": pauses, "bash": bash, "app": app, "version": version,
-        "first_line_of": first_line_of, "error_lines": error_lines, "refusals": refusals,
+        "writes": writes, "first_line_of": first_line_of, "error_lines": error_lines, "refusals": refusals,
         "parts": parts.split(entries, hooks=hooks), "talk": talk.check_entries(entries, at_start),
         "owner": owner, "at_start": at_start,
         "slow_lines": slow_lines, "pause_lines": pause_lines, "app_lines": app_lines, "times": times,
@@ -216,6 +248,7 @@ def merge(a, b):
         "first_input": {**b["first_input"], **a["first_input"]}, "errors": a["errors"] + b["errors"],
         "error_tools": a["error_tools"] + b["error_tools"], "slow": a["slow"] + b["slow"],
         "pauses": a["pauses"] + b["pauses"], "bash": a["bash"] | b["bash"],
+        "writes": a.get("writes", set()) | b.get("writes", set()),
         "app": a["app"] + b["app"], "version": max(filter(None, (a["version"], b["version"])), default=None),
         "first_line_of": {**b["first_line_of"], **a["first_line_of"]}, "error_lines": a["error_lines"] + b["error_lines"],
         "refusals": a["refusals"] + b["refusals"], "parts": a["parts"] + b["parts"], "talk": a["talk"] + b["talk"],
