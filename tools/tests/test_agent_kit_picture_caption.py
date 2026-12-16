@@ -1,0 +1,81 @@
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from PIL import Image
+
+SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "agent-kit" / "hooks" / "picture-caption.py"
+SPEC = importlib.util.spec_from_file_location("picture_caption", SCRIPT)
+pc = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(pc)
+
+
+def run(tool_input, tool_name="SendUserFile"):
+    proc = subprocess.run([sys.executable, "-I", "-X", "utf8", str(SCRIPT)],
+                          input=json.dumps({"tool_name": tool_name, "tool_input": tool_input}).encode("utf-8"),
+                          capture_output=True, timeout=60)
+    out = proc.stdout.decode("utf-8")
+    return json.loads(out)["hookSpecificOutput"] if out.strip() else None
+
+
+class PictureCaptionTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir, True)
+
+    def picture(self, name="shot.png", size=(600, 400)):
+        path = str(Path(self.dir) / name)
+        Image.new("RGB", size, (0, 120, 200)).save(path)
+        return path
+
+    def test_non_picture_file_passes_silently(self):
+        """Rule: only pictures need a caption."""
+        self.assertIsNone(run({"files": [str(Path(self.dir) / "report.pdf")]}))
+
+    def test_picture_without_caption_is_refused(self):
+        """Rule: a picture send with no caption is refused (owner's point 2a)."""
+        for caption in (None, "", "  ", "<u></u>"):
+            ti = {"files": [self.picture()]}
+            if caption is not None:
+                ti["caption"] = caption
+            out = run(ti)
+            self.assertEqual("deny", out["permissionDecision"], caption)
+            self.assertIn("caption", out["permissionDecisionReason"])
+
+    def test_caption_is_drawn_on_a_copy(self):
+        """Flow: the caption is printed in a strip on top; the rest of the input is kept."""
+        src = self.picture()
+        out = run({"files": [src], "caption": "1. Головна сторінка\n<u>друга</u> лінія", "x": 1}, "mcp__a__SendUserFile")
+        new = out["updatedInput"]
+        self.assertNotIn("permissionDecision", out)
+        self.assertEqual(1, new["x"])
+        path = new["files"][0]
+        self.assertNotEqual(src, path)
+        self.assertEqual("shot.png", Path(path).name)
+        self.addCleanup(shutil.rmtree, str(Path(path).parent), True)
+        with Image.open(path) as im:
+            self.assertEqual("PNG", im.format)
+            self.assertEqual(600, im.width)
+            self.assertGreater(im.height, 400)
+
+    def test_underline_marks_and_emoji_are_dropped(self):
+        """Edge: emoji and <u> marks render as boxes or raw tags on the picture."""
+        self.assertEqual(["1. Готово", "next line"],
+                         pc.caption_lines("1. <u>Готово</u> ✅️ \U0001F600\n\n next ‍line "))
+
+    def test_two_pictures_pass_unchanged(self):
+        """Rule: one caption per call, so several pictures are left as they are."""
+        self.assertIsNone(run({"files": [self.picture("a.png"), self.picture("b.jpg")], "caption": "1. x"}))
+
+    def test_missing_file_passes_unchanged(self):
+        """Edge: a drawing failure never breaks the send."""
+        self.assertIsNone(run({"files": [str(Path(self.dir) / "gone.png")], "caption": "1. x"}))
+
+
+if __name__ == "__main__":
+    unittest.main()
