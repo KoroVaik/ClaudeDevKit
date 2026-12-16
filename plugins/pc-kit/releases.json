@@ -1,4 +1,5 @@
 {
+  "0.1.87": {"kind": "routine", "date": "2026-12-16", "reason": "the watcher counts only its own start-servers.ps1 as a full start, not a test copy elsewhere"},
   "0.1.86": {"kind": "routine", "date": "2026-12-16", "reason": "a move ask lapses once the session worked after it, so a talk with the owner is not moved mid-way"},
   "0.1.85": {"kind": "routine", "date": "2026-12-16", "reason": "the watcher pins live task sessions so Claude does not retire them idle, keeps the heal count over a hold and reports RETIRED-IDLE"},
   "0.1.84": {"kind": "routine", "date": "2026-12-15", "reason": "stop-servers.ps1 never stops the session that runs it; -Restart restarts the servers from a runner outside the caller"},
