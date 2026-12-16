@@ -33,6 +33,8 @@
 #   without Remote Control": a plain `claude stop` writes no retire line, so it is left alone). Two rounds in a row:
 #   HEAL-TASK (the same hold file pauses it; HEAL-TASK-FAILED when the command exits with an error). At
 #   most $MaxHeals respawns per hour per session, then GIVEUP-TASK (once, until it is seen alive again).
+#   A hold keeps the closed count. Every live such session is pinned (~\.claude\jobs\pins.json, -PinFile; PINNED), and one
+#   still closed $RetiredTellMin minutes after a `bg retire` gets RETIRED-IDLE (once, a PC Service event).
 #   The lead's own watcher (dev-kit-sessions watch) waits 300 s before it calls such a session gone,
 #   so this watcher gets its chance first.
 # - A live lead of the list or active task session that stopped on the usage limit (5-hour or weekly) keeps
@@ -132,7 +134,7 @@
 #     it, `<kind>: <name> | <id> | <detail>`, or `restart requested: <V>` (`<V> clean` for a clean request), or
 #     `handoff requested: <file>`) with a
 #     `sessions.py mark` call run after delivery. A lead below that version keeps its own watcher and is skipped.
-#   - PC Service events: each GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED line also goes to PC Service (the session list entry
+#   - PC Service events: each GIVEUP, GIVEUP-TASK, RETIRED-IDLE, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED line also goes to PC Service (the session list entry
 #     named exactly PC Service, kind interactive). Once ever (wake-state.json), when PC Service is live, it is told that its
 #     log watcher (watch-log.py) is retired and must not be armed again.
 #   - Move ask (docs/features/catch-wasted-work.md): every live session the watcher knows (not PC Service, see below) is asked to move to a fresh context when it has been idle
@@ -413,7 +415,7 @@ param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 
     [int]$WakeConfirmSec = 120, [int]$WakeUnreachableRetrySec = 30, [int]$WakeCooldownSec = 120, [int]$WakeDownSec = 600, [int]$HandoffStopWaitSec = 60,
     [int]$ReadyWarnSec = 30, [int]$HandoffClearWaitSec = 120, [int]$HealWaitSec = 300, [int]$LeadRestartWaitSec = 600,
     [int]$HandoffMoveWaitSec = 600, [int]$LimitGraceSec = 180, [int]$LimitRetrySec = 900, [int]$CleanWaitSec = 600,
-    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60, [int]$GoPollSec = 5)
+    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60, [int]$GoPollSec = 5, [string]$PinFile, [int]$RetiredTellMin = 30)
 
 # A run with its own state folder is a test: its live records go nowhere unless env RECORDS_DIR says (records-lib.ps1).
 $RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.ContainsKey('DevKitStateDir')
@@ -490,6 +492,7 @@ $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive
 if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
 $CodeFiles += $ConfigFile  # a new list restarts the watcher as new code does
 if (-not $StateDir) { $StateDir = Get-PcKitStateDir }  # outside the plugin folder
+$ownRegistry = [bool]$DevKitStateDir -or [bool]$env:DEV_KIT_STATE_DIR  # a test's own registry: no real pins (Add-TaskPins)
 if (-not $DevKitStateDir) {
     $DevKitStateDir = if ($env:DEV_KIT_STATE_DIR) { $env:DEV_KIT_STATE_DIR } else { Join-Path $env:USERPROFILE '.claude\dev-kit' }
 }
@@ -611,7 +614,7 @@ function Invoke-RecordsImport {
     $warnedOnce.Remove('records import')
 }
 
-# Logs a critical line (GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED); the wake pass of the round sends it to PC Service.
+# Logs a critical line (GIVEUP, GIVEUP-TASK, RETIRED-IDLE, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED); the wake pass of the round sends it to PC Service.
 function Write-Critical([string]$Msg) {
     Write-Log $Msg
     [void]$serviceEvents.Add($Msg)
@@ -806,6 +809,7 @@ function Invoke-TaskHeal {
         } catch { Write-Log "WARN cannot read $DaemonLog : $_" }
     }
     $seen = @{}
+    $pinIds = @()  # short ids of the live active task sessions: pinned below, so Claude does not retire them when idle
     foreach ($dir in Get-ChildItem -LiteralPath $DevKitStateDir -Directory -ErrorAction SilentlyContinue) {
         $f = Join-Path $dir.FullName 'sessions.json'
         if (-not (Test-Path -LiteralPath $f)) { continue }
@@ -821,7 +825,8 @@ function Invoke-TaskHeal {
             $live = $entries | Where-Object { $_.pid -and $_.sessionId } | Select-Object -First 1
             if ($live) { $liveSessions[[string]$live.sessionId] = [string]$r.name }
             if ($entries | Where-Object { $_.pid }) {  # alive
-                $taskClosed.Remove($wid); $taskGaveUp.Remove($wid); $decisionMemo.Remove("$($r.name)|heal_task|$wid"); continue
+                $pinIds += @($entries | Where-Object { $_.pid -and $_.id } | ForEach-Object { [string]$_.id })
+                $taskClosed.Remove($wid); $taskRetiredTold.Remove($wid); $taskGaveUp.Remove($wid); $decisionMemo.Remove("$($r.name)|heal_task|$wid"); continue
             }
             $hk = "$($r.name)|heal_task|$wid"
             $shortId = ($entries | Where-Object { $_.id } | Select-Object -First 1).id
@@ -833,7 +838,17 @@ function Invoke-TaskHeal {
                 Write-Decision $r.name 'heal_task' $(if ($entries.Count -eq 0) { 'not_listed' } else { 'stopped_on_purpose' }) $wid -MemoKey $hk -Gap $DecisionGapSec
                 $taskClosed.Remove($wid); continue  # not in the list, or stopped on purpose: not ours to bring back
             }
-            if ($onHold -or $Once) { if (-not $Once) { Write-Decision $r.name 'heal_task' 'hold' $wid -MemoKey $hk }; $taskClosed[$wid] = 0; continue }
+            # Retired by Claude and still closed $RetiredTellMin minutes later (a hold, failed respawns): the owner is
+            # told once (PC Service), so he can resume it himself; the app's stopped list does not show a retired job.
+            if ($retiredByClaude) {
+                if (-not $taskRetiredSeen[$wid]) { $taskRetiredSeen[$wid] = Get-Date }
+                if (-not $taskRetiredTold[$wid] -and ((Get-Date) - $taskRetiredSeen[$wid]).TotalMinutes -ge $RetiredTellMin) {
+                    Write-Critical "RETIRED-IDLE $($r.name) $shortId (Claude closed it after idle hours and it is still closed; resume it: claude respawn $shortId)"
+                    $taskRetiredTold[$wid] = $true
+                }
+            }
+            # A hold keeps the closed-round count: zeroing it left a session retired during a hold closed for good (2026-12-15).
+            if ($onHold -or $Once) { if (-not $Once) { Write-Decision $r.name 'heal_task' 'hold' $wid -MemoKey $hk }; continue }
             $taskClosed[$wid] = [int]$taskClosed[$wid] + 1
             if ($taskClosed[$wid] -lt 2 -or $taskGaveUp[$wid]) {
                 Write-Decision $r.name 'heal_task' $(if ($taskGaveUp[$wid]) { 'gave_up' } else { 'waiting_second_round' }) $wid -MemoKey $hk -Extra @{ rounds = $taskClosed[$wid] }
@@ -860,6 +875,27 @@ function Invoke-TaskHeal {
         }
     }
     foreach ($k in @($taskClosed.Keys)) { if (-not $seen[$k]) { $taskClosed.Remove($k) } }  # no longer active
+    foreach ($k in @($taskRetiredSeen.Keys)) { if (-not $seen[$k] -or -not $taskClosed.ContainsKey($k)) { $taskRetiredSeen.Remove($k) } }
+    if (-not $Once) { Add-TaskPins $pinIds }
+}
+
+# Adds the short ids to ~/.claude/jobs/pins.json (the list start-servers.ps1 pins the leads in; plugins/dev-kit/claude-facts.md,
+# "Pinned sessions are not closed when idle"), so a task session waiting on the owner is not retired after 8 h. Only live
+# active records come here: a session its Lead ended or removed is never pinned. Pins of gone sessions are left: harmless.
+function Add-TaskPins([string[]]$Ids) {
+    $Ids = @($Ids | Where-Object { $_ } | Select-Object -Unique)
+    if (-not $Ids) { return }
+    # A run with its own registry folder is a test: it pins only in -PinFile, never in the real list.
+    $pinFile = if ($PinFile) { $PinFile } elseif ($ownRegistry) { return } else { Join-Path $env:USERPROFILE '.claude\jobs\pins.json' }
+    try {
+        $pins = @()
+        if (Test-Path -LiteralPath $pinFile) { $pins = @(Get-Content -Raw -LiteralPath $pinFile | ConvertFrom-Json) | Where-Object { $_ } }
+        $new = @($Ids | Where-Object { $pins -notcontains $_ })
+        if (-not $new) { return }
+        $json = '[' + ((@($pins) + $new | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']'
+        [IO.File]::WriteAllText($pinFile, $json, (New-Object System.Text.UTF8Encoding $false))
+        Write-Log "PINNED $($new -join ', ')"
+    } catch { Write-Log "WARN cannot pin task sessions: $_" }
 }
 
 # Logs the live sessions in $liveSessions (session id -> name: the leads and task sessions of this round) that
@@ -3265,6 +3301,8 @@ $gaveUp = @{}       # name -> $true after GIVEUP, until seen up
 $taskClosed = @{}   # task session id -> rounds in a row seen closed
 $taskHeals = @{}    # task session id -> times of HEAL-TASK tries in the last hour
 $taskGaveUp = @{}   # task session id -> $true after GIVEUP-TASK, until seen alive
+$taskRetiredSeen = @{}  # task session id -> when the watcher first saw it retired by Claude and closed
+$taskRetiredTold = @{}  # task session id -> $true once RETIRED-IDLE was sent, until seen alive
 $limitSeen = @{}    # session id -> key of the usage-limit stop already logged (LIMIT)
 $limitResume = @{}  # session id -> resume state of that stop (Invoke-LimitResume)
 $holdLogged = $false

@@ -97,6 +97,10 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   in `~/.claude/daemon.log`) for two checks in a row: `claude respawn <id>`, log HEAL-TASK
   (HEAL-TASK-FAILED when respawn fails, HEAL-TASK-TIMEOUT when it hung past the same 5 minutes); GIVEUP-TASK when it gives up; held by the hold file too. Why: Claude Code
   closes idle background sessions on low memory (`{DEVKIT}/claude-facts.md`, "A low-memory spell closes idle background sessions").
+  A hold keeps the count of closed checks. Each check also pins every live such session in `~/.claude/jobs/pins.json`
+  (log PINNED), so Claude does not close it after 8 h of waiting; one still closed 30 minutes after a `bg retire` gets
+  RETIRED-IDLE, a problem PC Service tells the owner with its `claude respawn <id>` (the app's stopped list does not
+  show such a session). Why: a «Discuss:» session retired during a hold stayed closed and nobody knew (2026-12-15).
 - A lead that runs an older version than `plugin.json` of the main checkout of dev-kit, of a plugin enabled at user
   scope, or of a plugin its project enables (log LEAD-VERSION when it sees a lead's process first): the
   release's mark in that plugin's own `releases.json` (`plugins/<plugin>/releases.json`) decides when
@@ -120,7 +124,7 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   so a merged change never ran before.
 - A dev-kit lock file whose owner is gone (`~/.claude/dev-kit/*/watch.lock`, `app.lock` of a removed
   worktree, leftover `app.lock.takeover` and `*.tmp`): removed, log UNLOCK.
-Everything else (GIVEUP, GIVEUP-TASK, HEAL-FAILED, HEAL-TIMEOUT, HEAL-TASK-FAILED, HEAL-TASK-TIMEOUT, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED, START-FAILED, WATCH-RESTART-SKIPPED, a lead that comes back and falls again) stays a problem PC Service
+Everything else (GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-FAILED, HEAL-TIMEOUT, HEAL-TASK-FAILED, HEAL-TASK-TIMEOUT, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED, START-FAILED, WATCH-RESTART-SKIPPED, a lead that comes back and falls again) stays a problem PC Service
 shows when it reaches PC Service (a push it relays, the owner's ask) and proposes a fix for. A project with no hard-ban lines (NO-BANS) is shown too, as blocked, with the question of "Missing hard bans". A stop with only `claude stop` is undone by the Watcher; to retire one entry,
 remove its row from `servers.psd1` (the Watcher takes the changed list by itself, as above).
 
@@ -160,7 +164,7 @@ in the desktop app, so the owner cannot type a `!` command in its chat"); an age
 ## Phone push
 
 The Watcher asks a live Lead to push first; PC Service pushes only when no Lead is live or the Lead's send failed
-(`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK,
+(`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK, RETIRED-IDLE,
 RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT or MOVE-FAILED line (see "Servers"; a failed HEAL try ends in GIVEUP, so it is not pushed on its
 own), and the one-time NO-BANS line of a blocked lead («L: X не стартує - немає жорстких заборон, відкрий PC Service»),
 after which PC Service writes the question of "Missing hard bans". A session that came back by itself, a usage-limit stop and a lead restart that worked push

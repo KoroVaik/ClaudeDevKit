@@ -11,3 +11,19 @@ Problems:
 2. A session Claude retired this way does not show in the Claude app's list of stopped sessions, so the owner cannot resume it himself.
 
 Success criterion: find the cause of both from records (daemon.log, the watcher's logs and code, claude-facts.md); a session retired for idleness is either kept, brought back, or at least shown to the owner (stopped list or a line from its Lead) so he can resume it; the fix is checked on a real or test retire where it can be.
+
+## Diagnosis (2026-12-16, task session)
+
+- Bring-back is pc-kit's watcher: `Invoke-TaskHeal` (`plugins/pc-kit/scripts/watch-servers.ps1`) runs `claude respawn` after 2 rounds closed (servers.log HEAL-TASK 12-14 16:16 and 12-15 06:34 local).
+- Third retire (13:35Z) fell inside a stop-servers hold (HOLD on 13:55 local ... off 15:25); records show heal_task `hold`, then `waiting_second_round`, then nothing. During a hold the round count is zeroed; after the hold restart-leads ran and no heal row appears again. Why no later round reached it: not checked.
+- Leads never retire because start-servers pins them in `~/.claude/jobs/pins.json` (claude-facts: pinned sessions are not retired except in a low-memory spell). Task sessions (Discuss:, Interaction:, Manager) are not pinned.
+- Stopped list: a retired job ends in state `done`, not `stopped` (daemon `bg settled ... (done)`); how the app builds its stopped list: not checked. Not fixable from the kit; avoided by not retiring.
+
+## Plan
+1. Watcher: each round pin the short id of every live active task session in sessions.json (same pins.json as leads). Root fix: Claude no longer retires them for idleness.
+2. Watcher: a hold no longer zeroes the closed-round count, so a retire during a hold is healed soon after.
+3. Check: run the watcher's tests; on the live PC confirm pins.json gains the live task ids after one round.
+Spend: subscription only, API 0 USD.
+
+## Outcome (2026-12-16)
+Fixed in pc-kit 0.1.85 (`watch-servers.ps1` Invoke-TaskHeal, Add-TaskPins; `rules/hub.md`): live active task sessions are pinned each round (a session its Lead ended is not active, so never pinned); a hold keeps the closed count; a session still closed 30 min after a `bg retire` gets RETIRED-IDLE, a PC Service event to the owner with `claude respawn <id>`. Tests: `tools/tests/test_watch_servers_heal.py` (2 new Bug tests, 17 pass). Not checked: a real retire on the live PC (needs 8 h idle); pins.json gaining task ids after the watcher takes the new code; how the app builds its stopped list (not in the kit's reach).

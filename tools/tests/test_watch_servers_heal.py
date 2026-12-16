@@ -176,6 +176,32 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.assertEqual(1, len([l for l in log if " HEAL-TASK " in l]), log)
         self.assertFalse([l for l in log if "HEAL-TASK-TIMEOUT" in l or "HEAL-TASK-FAILED" in l], log)
 
+    # protects: Bug
+    def test_live_task_session_is_pinned_so_claude_does_not_retire_it(self):
+        # Discuss: session of Job, 2026-12-15: an unpinned task session waiting on the owner was retired after 8 h.
+        self.task_closed()
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        listed[1].update(pid=os.getpid(), state="blocked")
+        (self.bin / "agents.json").write_text(json.dumps(listed), encoding="utf-8")
+        pins = self.tmp / "pins.json"
+        pins.write_text('["11111111"]', encoding="utf-8")
+        self.run_watch(1, "-PinFile", str(pins))
+        self.assertEqual(["11111111", "22222222"], json.loads(pins.read_text(encoding="utf-8")))
+
+    # protects: Bug
+    def test_task_retired_during_a_hold_is_told_and_healed_after_it(self):
+        # Discuss: session of Job, 2026-12-15: retired during a stop-servers hold, never brought back, nobody told.
+        self.task_closed()
+        (self.tmp / "daemon.log").write_text("2026-12-15T13:35:01Z [bg] bg retire 22222222: settled, idle 8h\n",
+                                             encoding="utf-8")
+        self.write_hold("stop-servers.ps1 2000-01-01T00:00:00")
+        log = self.run_watch(1, "-RetiredTellMin", "0")
+        self.assertFalse([l for l in log if " HEAL-TASK " in l], log)
+        self.assertEqual(1, len([l for l in log if " RETIRED-IDLE " in l and "22222222" in l]), log)
+        self.hold().unlink()
+        log, _ = self.run_rounds(2)
+        self.assertEqual(1, len([l for l in log if " HEAL-TASK " in l]), log)
+
     def test_hold_of_a_crashed_restart_leads_run_is_removed(self):
         text = f"restart-leads.ps1 {datetime.now():%Y-%m-%dT%H:%M:%S} pid {dead_pid()}"
         self.write_hold(text)
