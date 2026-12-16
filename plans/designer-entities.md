@@ -10,3 +10,14 @@ Scope: every component, not only cards: every agent and skill that designs or re
 
 Success criterion: the rule lives in one home with pointers in each design and review step; replaying the designer on the Zhratva card mockup flags the undivided «Деталі»; versions bumped with release marks; lint and tests green.
 Spend: ~2% of the weekly limit, estimate; API: 0 USD
+
+## Done (2026-12-16)
+
+- Home: `plugins/dev-kit/slots.md`, section "Screen parts by rank". Pointers: web-kit `agents/designer.md` check 2a,
+  `catalogue/README.md` (progressive disclosure), `skills/design-screen/stage1-mockup.md` step 3 and `SKILL.md`
+  (folded-by-default no longer asked), unity-kit `skills/scene-sketch/SKILL.md`.
+- Replay: the approved board with the divider removed by CSS, narrow brief "tones and buttons". First run passed it
+  (took the fold line as separation); after the rule said a fold line alone is no mark, the second run failed the
+  board on the undivided «Деталі».
+- Rule reviewer: findings fixed (section moved after slot mechanics, scope narrowed to steps that judge a look,
+  supplement stays inside its component, design-screen question reconciled).

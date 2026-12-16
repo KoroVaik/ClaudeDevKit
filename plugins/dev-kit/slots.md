@@ -37,7 +37,8 @@ Only one worktree at a time runs the app: `dev-kit-app start` waits in a queue (
 Every show-idea or check-look step that draws or judges a look, whatever its brief narrows, first names the parts
 of each screen and of each component on it (a card, a list item, a dialog, a form). It ranks them: main, secondary,
 supplement. A supplement (a detail, a source quote, a note needed only sometimes) stays inside its component, never
-outside it. Inside, it is set visibly apart from the main part by its own section, a divider or a clear gap. It is
+outside it. Inside, it is set visibly apart from the main part by its own section, a divider or a clear gap;
+its own fold line or caption alone is no such mark. It is
 folded by default when it is needed only sometimes. A check names as a defect a supplement drawn flush with the main
 part, or open by default with no reason. Why: a fact card showed its folded details right under the main statement
 with nothing between them, and the designer missed it in several runs.
