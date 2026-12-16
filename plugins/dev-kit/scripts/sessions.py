@@ -2584,6 +2584,9 @@ def mail_send(args, state_dir, at):
     print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={'-' if wait is None else wait}")
     for line in letter["text"].splitlines():
         print(line)
+    if kind == "ГОТОВО":  # the Manager copies this line instead of writing the time itself
+        merge_by = time.strftime("%H:%M", time.localtime(at + 300))
+        print(f"closing line: «Готово, Lead зіллє роботу до {merge_by} і закриє цю сесію.»")
     if progress:
         live("estimate", getattr(args, "project", None), session=own_id or me or None, name=sender, source="manager", minutes=left,
              reason=reason or None)

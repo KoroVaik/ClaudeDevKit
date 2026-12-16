@@ -45,3 +45,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Defect: the retro check output lists the same sessions under every item, about 2000 lines for 48 sessions (`plugins/rules-kit/scripts/retro_items.py:476`).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: a watcher move ask stays pending after the owner writes in that session again, so the session is moved mid-talk (Zhratva, «Discuss: Картка нового типу страви», 2026-12-15: asked 13:38 UTC, owner wrote 13:40-14:15, moved 14:26). The ask must lapse once the owner writes after it (`plugins/pc-kit/scripts/watch-servers.ps1`, MoveAsked, `Test-MoveAskDue` ~2169).
+  [Catch wasted work](docs/features/catch-wasted-work.md)

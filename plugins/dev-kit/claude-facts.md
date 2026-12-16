@@ -94,6 +94,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: when a session's toggle shows off with the account signed in, look for `remoteControlAwaitsSignIn` in its `local_*.json` | owner-only
 - Status: checked (2026-12-13)
 
+### Computer use cannot capture or control the Claude desktop app window
+- What happens: Computer use cannot capture or control the window of the Claude desktop app: `request_access` for "Claude" is refused.
+- Workaround: a PowerShell screen capture: call user32 `SetProcessDPIAware`, then System.Drawing `Graphics.CopyFromScreen` over `SystemInformation.VirtualScreen`, save a PNG and read it. Without the DPI call the capture is cut to the scaled size.
+- App: desktop app, computer use, Windows 11 | Claude Code: unknown
+- Seen: 2026-12-15 | workaround checked live on Windows 11; the refusal as reported, not re-run by the keeper | project not stated
+- Re-check: `request_access` for "Claude" | safe
+- Status: checked (2026-12-15)
+
 ## Phone app
 
 ### Every image the main session opens shows in the owner's phone chat
@@ -110,6 +118,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: phone app, Remote Control, background sessions | Claude Code: unknown
 - Seen: 2026-12-13/14 | owner's report from his phone, not a controlled test | Zhratva, «Discuss: Відгуки 2026-12-13-2»
 - Re-check: in a Remote Control session the owner watches on the phone, write a line, make a tool call, write a second line, end the turn; ask which lines showed | owner-only
+- Status: doubtful
+
+### Text before a tool call may show on the phone as one short auto-generated summary line
+- What happens: In the phone app the text a session writes before a tool call in a turn may show collapsed into a short auto-generated summary line; only the turn's last text shows in full. Seen once. Related: the entry above says such text did not show at all in a Remote Control background session; whether it is the same behaviour seen differently is not known.
+- Workaround: put what the owner must read into the turn's last text.
+- App: phone app | Claude Code: unknown
+- Seen: 2026-12-14 | owner's screenshot, one sighting | Job, «Discuss: Технічна співбесіда Google»
+- Re-check: in a turn write a text, make a tool call, then write a short line; the owner looks at it on the phone | owner-only
 - Status: doubtful
 
 ### A push from a fresh session is refused

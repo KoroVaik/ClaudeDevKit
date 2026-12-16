@@ -87,6 +87,8 @@ it with one yes/no question («Правильно розумію, що ...?») a
 quick «так». It never asks him to restate what his words already say (goal, reason, example). Only when those
 sources do not say what he wants does it ask one open question on what is still unknown instead; that question
 asks his view, not a decision, so it has no «Рекомендую» either.
+When the guess is about how a screen looks or should change, it comes with a picture: a screenshot of the screen
+as it is now and, when the task already holds a clear proposal, a mockup of it drawn with the `show-idea` slot.
 The first reply never holds a numbered question. Questions with recommendations start once the direction is
 confirmed, or when he asks for them; until then each reply is one plain sentence on what he said plus one more
 guess or open question of the same kind. Why: talks that opened with a flood of numbered questions, or
@@ -106,6 +108,13 @@ above it as its picture, as many as the session finds best; the bracket keeps on
 shown, even if it was sent before; that skill's show rules decide the form of such a question. With no skill filling
 `show-idea`, draw a short ASCII sketch in the message (as `dev-kit:new-feature`, step 2). No long
 explanations unless asked.
+
+Every idea of the owner and every point from the Lead's topic (a wording, a label, a layout point, a ready
+solution) gets the session's own view in the same reply, as an ordinary user of the screen would judge it (where the
+eyes go, where the hand clicks): one line on why it may be weak, if it is, and the session's better option worded or
+drawn beside the given one, with the recommendation resting on that user view. Silence or a bare swap is a miss. This
+applies agent-kit's "Check before you act or agree" to look and wording talks; in the first reply it stays one
+sentence beside the guess, with no «Рекомендую».
 
 Each question stands alone: it names the screen or thing it is about in its own words, so the owner need
 not recall an earlier screen or message, and no paragraph of facts or numbers comes before the questions.

@@ -155,7 +155,8 @@ Known limits:
 
 Why the reader check: owner, 2026-11-22: the rule «every question in your words» alone did not stop «USD-еквівалент за цінами
 API» in a question; a separate cheap reader checks them (agent `question-reader`, model haiku, sees only the
-question text and your list of terms in learning).
+question text, the picture names next to it and your list of terms in learning; a question that would change a
+screen and has no picture comes back to be drawn first).
 
 ## Acceptance criteria
 - A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and «і ще N питань» for the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).

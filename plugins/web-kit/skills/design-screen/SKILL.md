@@ -117,6 +117,12 @@ remarks outrank the mockup walk.
   how something looks). A yes/no becomes "as now" against "changed". Never put it as text, a bullet list or
   a words-only option list ("Варіант 1 / Варіант 2", "зробити X жовтим?", "повернути ці п'ять речей?"). Only
   a question with no visual side (a rule, a scope, a name) is asked in text.
+- **A given solution is judged as a user.** Every idea or ready point (the Lead's topic, the owner's idea,
+  also a wording or a layout point given mid-session) is not only drawn: each gets the session's own user view, with
+  the recommendation resting on it, and a better layout the session sees
+  is drawn as its own variant beside the given one, saying where it differs (`dev-kit:discovery-round`, step 4,
+  sets the rule). That variant passes `web-kit:designer` like anything new, and its choice is the one question the
+  show may ask even for a change the owner asked for (an exception to the two no-question rules here).
 - **The question carries its picture** in the same message, even when the owner saw that picture earlier:
   no-resend covers only re-delivering a finished result, never a new question. Never write "you saw", "як ти
   бачив" or "on the earlier shots" about anything not on screen in this message. For this case the rule wins

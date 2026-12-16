@@ -24,7 +24,7 @@ setup, registration) with these differences:
 - The owner talks with it directly. One session plays analyst and mockup designer. First prompt: the
   owner's words, the task file path, a feature file path, "run `dev-kit:discovery-round` for the
   meaning and the show-idea slot for the look; before a question is first shown to the owner (not the fixed topic,
-  plan or closing questions), send it to a `dev-kit:question-reader` subagent (model haiku) with only the points the owner already decided in the talk, and act on its
+  plan or closing questions), send it to a `dev-kit:question-reader` subagent (model haiku) with only the points the owner already decided in the talk and the picture file or link each question carries, and act on its
   answer as the Lead does (`dev-kit:project-lead`, "The reader check"); why: the plain-words rule alone left
   owners not understanding a talk's questions; on the owner's «так» to the mockup, in the same turn,
   write the «Approved design» section in the feature file (`dev-kit:documentation`, "Feature file"),
@@ -55,7 +55,10 @@ setup, registration) with these differences:
 Short plan: the discussion session's last message before the done report, in the owner's chat. It is
 shown only when the owner says in his own words that the talk is done, or answers «так» to the topic question.
 Once every agreed point is decided and nothing waits on a build or a decision outside the talk (for
-example another project's agent that must be built first) or on the owner's «почекаєм», «поки ...», the
+example another project's agent that must be built first), on a result the owner said he will look at before
+going on («почекаєм», «поки ...», «потім подивимося», «спершу запустимо ... і подивимось»), or on an agreed new piece
+of work not yet discussed in this talk (writing it as "later", "through the Lead" or "a separate step" does not settle
+it: the session discusses it now or the talk waits), the
 session first runs the closing check below and settles what it finds; only when it finds nothing does the
 session ask, with no «Рекомендую», «Це все, що хотів обговорити?»: a question about
 topics, not about closing. On «ні» it asks what else he wants to discuss and never picks a topic itself. The
