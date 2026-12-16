@@ -31,7 +31,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 - 2026-12-15 · PC Service is kept short by the built-in auto compact (lower window for its server only), owner «Так»; next: «M: Кастомний компакт PC Service» builds it from «Owner's approval» in [plans/pc-service-idle-move.md](plans/pc-service-idle-move.md).
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.
 
+- 2026-12-16 · owner «так»: start «M: Ретро бачить повторну роботу» (IDEAS «Retro sees work rebuilt from scratch across sessions») on the weekly limit reset notice (16:00).
+
 ## Open questions
 
 - 2026-12-16 · Lead: Запустити «Retro: ClaudeDevKit» після оновлення ліміту о 16:00? (зараз використано 95%) Рекомендую: так - чекати лише 4 год, ретро не термінове.
-- 2026-12-16 · Lead: Запустити нову сесію «M: Ретро бачить повторну роботу» після оновлення ліміту? (ретро помітить, коли помічник щоразу робить те саме з нуля) Рекомендую: так - зараз ретро таке не бачить зовсім. Details: IDEAS.md «Retro sees work rebuilt from scratch across sessions».
