@@ -33,7 +33,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 - 2026-12-16 · owner «так»: start «M: Ретро бачить повторну роботу» (IDEAS «Retro sees work rebuilt from scratch across sessions») on the weekly limit reset notice (16:00).
 - 2026-12-16 · owner «Так»: start «Retro: ClaudeDevKit» (`rules-kit start`) on the same reset notice.
-- 2026-12-16 · defect from L: Job (owner's ask «нехай дев кіт розбереться з цими відключеннями сесій, бо набридло»): a waiting background session is retired after 8 h idle (daemon.log «bg retire e4c20c1f: idle-prompt / settled, idle 8h», 2026-12-14/15), was revived twice, the third time not; its Lead learned only at start. Lead starts «M: Сесії, що зникають без дій» (fix-bug) on the same reset notice.
+- 2026-12-16 · defect from L: Job (owner's ask «нехай дев кіт розбереться з цими відключеннями сесій, бо набридло»): a waiting background session is retired after 8 h idle (daemon.log «bg retire e4c20c1f: idle-prompt / settled, idle 8h», 2026-12-14/15), was revived twice, the third time not; its Lead learned only at start. Lead starts «M: Сесії, що зникають без дій» (fix-bug) on the same reset notice. Addition (L: Job, owner «НЕ потрапляють», «я на проблему вказав!!!!»): a session Claude retired after 8 h idle does not show in the Claude app list of stopped sessions, it just vanishes, so the owner cannot resume it himself; L: Job archived the old a12ce66f itself after starting b34b4dea, so what the list showed before is not checked.
 - 2026-12-16 · 14 IDEAS entries without a Verdict: one Manager reviews the batch (plugin-backlog.md) on the same reset notice.
 
 ## Open questions
