@@ -1,4 +1,5 @@
 {
+  "0.1.267": {"kind": "routine", "date": "2026-12-16", "reason": "records-reader helper (haiku) answers spend questions from the store; the cost of a proposed step comes from past records"},
   "0.1.265": {"kind": "routine", "date": "2026-12-16", "reason": "registry add of a Manager takes the project median as its time estimate when none is given; retro flags work rebuilt from scratch"},
   "0.1.264": {"kind": "routine", "date": "2026-12-16", "reason": "closing line printed by mail send; Discuss talks show the screen and give their own view; question reader flags a screen question with no picture; closing question waits on results"},
   "0.1.263": {"kind": "routine", "date": "2026-12-16", "reason": "Lead holds long work near the weekly limit until the reset, no question to the owner"},

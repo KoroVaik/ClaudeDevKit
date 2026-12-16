@@ -40,6 +40,7 @@ that enforce them. The retro slot's plugin reads this file and holds its format.
 | skills/showcase/SKILL.md | process | skill dev-kit:showcase | |
 | skills/test-change/SKILL.md | process | skill dev-kit:test-change | |
 | agents/question-reader.md | talk | agent dev-kit:question-reader | |
+| agents/records-reader.md | talk | agent dev-kit:records-reader | |
 | agents/coder.md | process | agent dev-kit:coder | |
 | agents/core-engineer.md | process | agent dev-kit:core-engineer | |
 | agents/facts-keeper.md | process | agent dev-kit:facts-keeper | |

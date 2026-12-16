@@ -9,3 +9,11 @@ Context (L: Job): asked «перевідкриття зїдає багато т�
 Approved idea (the Lead's proposal, owner «Ок»): a cheap helper (agent) that answers spend questions from the records store (dev-kit-records) in a few lines; a rule: on «how much will a step cost» a session takes the figure from past records of the same step through this helper, and «не виміряно» stays only for time with no records.
 
 Success criterion: the helper agent exists (cheap model), answers the L: Job question (cost of a session start) in a few lines from the store; the rule lives in one home with pointers (rules-kit:edit-rules); versions bumped; tests green.
+
+## Done (2026-12-16)
+
+- `dev-kit:records-reader` (haiku) answers spend questions from the store in a few lines; test run on the L: Job question: a start of «Discuss: Технічна співбесіда Google» costs ~0.07% of the weekly limit (0.04-0.11%, 9 starts), from the store.
+- Rule home: `plugins/dev-kit/records.md`, "The cost of a proposed step"; pointers in manager and project-lead "A question about records", the manager's helper table, `rules-subscription.md`; agent-kit rules: the not-measured mark is for time only; brainstorm: only costs not from records are unmeasured.
+- Review by rules-kit:rule-reviewer: 2 findings fixed. Lint clean. Full tests: 80/82; `test_watch_servers_retro` and `_heal` failed in the parallel run, untouched by this change (markdown only); run alone, heal passes and retro fails the same way on main (import of test_watch_servers_restart).
+- dev-kit 0.1.267, agent-kit 0.2.16.
+- Spend: ~1% of the weekly limit, estimate; API: 0 USD.

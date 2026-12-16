@@ -19,6 +19,14 @@ Use a view when one fits (each has its example), else SQL over the tables; any f
 conversation finds the place in the store (`files.path` with `pos`) and reads only those lines. What runs right now is
 live state, not the store's: `claude agents --json`, `dev-kit-sessions`.
 
+## The cost of a proposed step
+
+A question on what a step will cost (a session start, a helper run, a task of one kind) is answered from past records
+of the same step, as a share of the weekly limit marked as an estimate, never as not measured or a guess. A search over
+the store that needs more than one ready view query goes to a `dev-kit:records-reader` helper (haiku), which returns
+the figure in a few lines. A step with no past records is said to have none. Why: a lead once called a session
+start's cost not measured, then read the whole schema and wrote the queries itself.
+
 ## A gap
 
 The store cannot answer: the same turn add one entry to the plugin repo's `IDEAS.md` (`dev-kit:manager`, "A change to the

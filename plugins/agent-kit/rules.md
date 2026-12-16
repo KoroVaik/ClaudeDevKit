@@ -141,6 +141,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - Explaining code: show the whole method once when you reach it, then only the fragment discussed.
 - Never state a duration for work an agent will do: say the size (small, medium, large) and what the user must do.
   Give a time only when asked, marked «{{labels.unmeasured}}». A helper's estimate is not repeated as a fact.
+  That mark is for time only: a cost comes from past records where the project keeps them.
   Exceptions: a wait the user sits through (a run, a build, a download) always gets its estimate; a status line of
   running work whose time-left field the project's own rules set states it in that form.
 - A choice: say which option to take, then one line per option (lasting or stopgap).

@@ -76,4 +76,4 @@ The project's rules are in its `CLAUDE.md`. Read the profile section `## brainst
 
 A working file, if the talk needs one, goes in the session scratchpad and is deleted once the talk is
 recorded. Records are in the project's documentation language; keep the owner's own words in quotes where
-they matter. Mark numbers and costs as unmeasured.
+they matter. Mark numbers and costs not taken from records as unmeasured.

@@ -819,8 +819,8 @@ Before the Lead's own small rule edit (one place in one skill, agent or doc, no 
 
 ## A question about records
 
-A question about sessions, wakes, spend, limits or problems (the owner's or the Lead's own) is answered from the store of
-records first, and a gap is recorded at once: `${CLAUDE_PLUGIN_ROOT}/records.md`.
+A question about sessions, wakes, spend, limits or problems (the owner's or the Lead's own), the cost of a proposed step
+included, is answered from the store of records first, and a gap is recorded at once: `${CLAUDE_PLUGIN_ROOT}/records.md`.
 
 ## Background sessions and add-on duties
 

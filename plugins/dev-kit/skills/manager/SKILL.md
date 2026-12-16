@@ -214,6 +214,7 @@ Why: the Zhratva lead could not launch `dev-kit:overlap-checker` on 2026-11-15 a
 | `dev-kit:second-opinion` | opus (reasoning low, from its file) | the owner writes «Друга думка» (one run) or «Друга думка хN» (N runs in parallel): brief it with the current question and the files it touches, and the path of a scratch file holding the session's proposal, never the proposal itself; the session merges the ideas it takes into its answer and says in one line which | its own answer, then the ideas worth taking with evidence, or `nothing to add` |
 | `dev-kit:overlap-checker` | haiku | at task start, when `dev-kit-sessions others` lists sessions (see "Overlap check at task start") | "no overlap" or the overlapping sessions with the reason |
 | `dev-kit:question-reader` | haiku | the project lead or a «Discuss:» session, before it first writes new questions to the owner in full (`dev-kit:project-lead`, "The reader check") | per question `ok`, the flagged words and a plain rewrite, or `без картинки` |
+| `dev-kit:records-reader` | haiku | a question about past spend or the cost of a proposed step needs more than one ready view query of the store (`records.md`, "The cost of a proposed step") | the figure with its past cases and query, in a few lines |
 | `dev-kit:mechanical-editor` | haiku | a fully specified edit across named files (rename, replace references, move a block) | files and edit counts, skipped places, a Grep proving nothing is left |
 | `dev-kit:core-engineer` | fable (in its file) | only in a project whose profile has a `## core-engineer` section, and only after the owner's yes for that launch (see "A core engineer and its helpers") | the change or an approach described without code, its rationale, risks, checks to run, helper questions |
 
@@ -437,8 +438,8 @@ holds. Why: one central balance check replaces asking before every paid run.
 
 ## A question about records
 
-A question about sessions, wakes, spend, limits or problems (the owner's, the Lead's or your own) is answered from the store
-of records first, and a gap is recorded at once: `${CLAUDE_PLUGIN_ROOT}/records.md`.
+A question about sessions, wakes, spend, limits or problems (the owner's, the Lead's or your own), the cost of a proposed step
+included, is answered from the store of records first, and a gap is recorded at once: `${CLAUDE_PLUGIN_ROOT}/records.md`.
 
 ## Stating the cost of work
 
