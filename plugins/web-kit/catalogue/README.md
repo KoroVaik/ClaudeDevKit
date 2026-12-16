@@ -43,7 +43,8 @@ One JSON file per entry, `<slug>.json`, in this folder.
   [Atlassian inline message](https://atlassian.design/components/inline-message),
   [Atlassian banner](https://atlassian.design/components/banner),
   [Material dialogs](https://m3.material.io/components/dialogs/overview).
-- Progressive disclosure. Show what most users need. Put the rest behind a "show more" or a details control.
+- Progressive disclosure. Show what most users need. Put the rest behind a "show more" or a details control. How
+  parts are ranked and a supplement set apart is set in dev-kit `slots.md`, section "Screen parts by rank".
   Sources: [GOV.UK details](https://design-system.service.gov.uk/components/details/),
   [Material lists](https://m3.material.io/components/lists/overview).
 - Status with color also carries a word. Color alone is not enough. Sources:

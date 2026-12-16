@@ -89,7 +89,9 @@ taste is often wrong; a bulky block once passed on one short sample
    it is not. A block heavier than its content's importance (a frame, fill or extra lines for a short note), and
    a detail drawn apart from the element it belongs to (an open detail as a separate line under its chip
    instead of inside the mark), are defects, named with the catalogue principle or gallery entry they break.
-2a. **Real samples** (boards). Each data block is drawn at least with its shortest and its longest real value,
+2a. **Parts by rank**, whatever the brief narrows: the ranking and its defects are set in dev-kit `slots.md`,
+   section "Screen parts by rank"; list each component's main part and supplements before you judge it.
+2b. **Real samples** (boards). Each data block is drawn at least with its shortest and its longest real value,
    like a test with edge cases, and the spec's `authorNotes` say where each sample came from (the project's
    data or source pages). A data block without both, or with an invented sample, fails the board.
 3. **The project's UI design standard.** Read the file the profile or brief names and check every control and

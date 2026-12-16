@@ -20,6 +20,7 @@ use and the caption language, and overrides the defaults here.
   The screenshot is a read under the `unity-kit:unity-editor` permissions (no yes needed); never change
   the Game view, the scene or an asset for it.
 - One light palette, fixed in the page; no theme switching. Text stays readable at half size.
+- A screen or panel in a frame ranks its parts as dev-kit `slots.md`, section "Screen parts by rank", sets.
 - Captions: what the player does and sees, in the profile's caption language. Mark guesses as guesses.
 
 ## Hand over

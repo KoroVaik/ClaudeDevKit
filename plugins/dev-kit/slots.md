@@ -19,6 +19,15 @@ tables, never skill descriptions, to find who does a step.
 | paid-api | Make every paid Claude API call through one logged command, tell the credit left, and state a session's share of the weekly limit |
 | watcher | Keep the owner's sessions and servers running: start and restart leads, wake sessions, log the servers |
 
+## Screen parts by rank
+
+Every show-idea and check-look step, whatever the brief narrows, first names the parts of each screen and of each
+component on it (a card, a list item, a dialog, a form) and ranks them: main, secondary, supplement. A supplement (a
+detail, a source quote, a note needed only sometimes) stays inside its component but is set visibly apart from the main part, by its own section, a
+divider or a clear gap, and is folded by default when it is needed only sometimes. A check names a supplement drawn
+flush with the main part, or open by default with no reason, as a defect. Why: a fact card showed its folded details
+right under the main statement with nothing between them, and the designer missed it in several runs.
+
 An extension's table may carry two more columns, `| Slot | Skill | Command | Data |`: the plugin-relative script that
 runs its command for that slot in backticks, and the folder name of its state under `~/.claude/`, each `-` when none
 (a row may then have Skill `-`). dev-kit's scripts find the plugin, its command and its data by slot through

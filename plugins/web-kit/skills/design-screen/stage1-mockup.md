@@ -27,7 +27,8 @@ numbered block.
    specs). Happy path in layout row 1, branches (rejection, errors, empty states) in the rows below.
 2. Check `<mockups folder>/src/` first: extend an existing spec instead of duplicating a flow. Set `group`
    so the index stays organized (reuse an existing group name when one fits).
-3. Write `<mockups folder>/src/<name>.json` using only the block types in the spec format. The name and the
+3. Before drawing, rank the parts of each screen and component (dev-kit `slots.md`, section "Screen parts by
+   rank"). Write `<mockups folder>/src/<name>.json` using only the block types in the spec format. The name and the
    `title` are the feature's name; with several screens, the feature's name plus the screen (rule:
    `dev-kit:documentation`, "Kinds of content"). Screen text is the UI copy from the
    feature file, in the UI language the profile names; everything else is in the docs language. Photos and
