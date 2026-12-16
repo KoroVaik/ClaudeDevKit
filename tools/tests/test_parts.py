@@ -265,6 +265,8 @@ class TalkTestCase(unittest.TestCase):
                    "**Питання:**\n\n1. Робимо один рядок замість великого блоку? (варіант 2)\n"
                    "   Рекомендую: так - коротше і не схоже на поле завантаження.")
         self.assertEqual(self.hits("А нащо варіант без знімка? Про що ти?", why_bad), ["why no cause"])
+        topic_bad = why_bad.replace("**Питання:**", "**Тема: Порожній блок**")  # the topic title beside a rule proposal
+        self.assertEqual(self.hits("А нащо варіант без знімка? Про що ти?", topic_bad), ["why no cause"])
         why_good = ("Список склеївся через мою помилку в розмітці.\n\n**Питання:**\n\n"
                     "1. Одне оновлення щодня о 9:00? (як у файлі)\n   Рекомендую: так - одне пробудження на день.")
         self.assertEqual(self.hits("Чому нема переходу на наступний рядок для не IT?", why_good), [])

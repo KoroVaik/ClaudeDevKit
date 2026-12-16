@@ -106,6 +106,21 @@ class CapsTest(unittest.TestCase):
         self.assertIsNone(caps.caps_problem("Раз.\n\n**Відкриті питання**\n\n" + batch))  # the old title still parses
         self.assertIsNone(caps.caps_problem("Раз.\n\n**Питання:**\n\n" + batch))  # Rule: the new title opens the block
 
+    def test_topic_title_opens_the_questions(self):
+        # Rule: a reply with a rule-edit proposal puts its questions under the topic title, not the questions title.
+        batch = "\n".join(f"{n}. Лишаємо {n}?\n   Рекомендую: так - добре." for n in range(1, 8))
+        self.assertIsNone(caps.caps_problem("Раз.\n\n**Тема: Підписи картинок**\n\n" + batch))
+        self.assertIn("7 пунктів", caps.caps_problem("Раз.\n\n**Інше: Підписи**\n\n" + batch))
+
+    def test_picture_captions_list_outside_the_caps(self):
+        # Rule: the final text repeats the turn's picture captions; that list keeps no item or word cap.
+        captions = [f"{n}. Екран {n}\n<u>" + " ".join(["слово"] * 16) + "</u>" for n in range(1, 8)]
+        listed = "\n".join(f"{n}. Екран {n} - " + " ".join(["слово"] * 16) for n in range(1, 8))
+        self.assertIsNone(caps.caps_problem("Готово.\n\n" + listed, captions=captions))
+        self.assertIsNotNone(caps.caps_problem("Готово.\n\n" + listed))
+        self.assertIn("6 пунктів", caps.caps_problem(
+            "\n".join(f"- Пункт {n}." for n in range(6)) + "\n\n1. Екран 1", captions=captions[:1]) or "")
+
     def test_paragraph_above_questions_and_heading_in_code_counted(self):
         text = "Раз. Два. Три.\n\nЧотири. Пять. Шість.\n**Відкриті питання**\n\n1. Так?\n   Рекомендую: так - добре."
         self.assertIn("6 речень", caps.caps_problem(text))
@@ -161,6 +176,15 @@ class HookTest(unittest.TestCase):
 
     def test_host_last_message_wins_over_older_transcript_reply(self):
         self.assertIsNone(hint([title("M: Хук"), OWNER, reply(LONG_ITEM)], {"last_assistant_message": GOOD_REPORT}))
+
+    def test_captions_read_from_the_turns_picture_sends(self):
+        # Flow: the captions come from the turn's SendUserFile calls in the transcript.
+        sends = [{"type": "assistant", "message": {"id": f"p{n}", "role": "assistant", "content": [
+            {"type": "tool_use", "name": "SendUserFile", "input": {"files": [f"{n}.png"], "caption": f"{n}. Екран {n}"}}]}}
+            for n in range(1, 8)]
+        listed = "\n".join(f"{n}. Екран {n}" for n in range(1, 8))
+        self.assertIsNone(hint([title("M: Хук"), OWNER, *sends, reply(listed)]))
+        self.assertIn("7 пунктів", hint([title("M: Хук"), OWNER, reply(listed)]))
 
     def test_good_reply_passes(self):
         self.assertIsNone(hint([title("M: Хук"), OWNER, reply(GOOD_REPORT)]))

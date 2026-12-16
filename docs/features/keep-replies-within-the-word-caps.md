@@ -13,8 +13,10 @@ Only the turn's final reply. A list item has at most 15 words; a question in «�
 at most 6 words; a «Рекомендую:» line has at most 12 words after the label. A paragraph has at most 5 sentences, each
 at most 15 words. The whole reply has at most 5 list items and at most 5 sentences outside a list; with
 `### ` blocks (one per question you asked) these caps count per block, and «Питання:» is not counted in
-them. A name or path is one word. Code blocks, quotes, tables, headings, bold titles and launch lines are
-not counted.
+them; nor are the questions under «Тема: ...», the title that stands for «Питання:» in a reply that also proposes a
+rule edit. A name or path is one word. Code blocks, quotes, tables, headings, bold titles and launch lines are
+not counted, nor is the numbered list of the turn's picture captions (an item that repeats the caption of a picture
+the agent sent you in that turn).
 
 Why of the whole-reply caps: Zhratva retro, 2026-12-06: «Discuss:» replies of 100-160 words passed the check,
 since each line kept its cap.

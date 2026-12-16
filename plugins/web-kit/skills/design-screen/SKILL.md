@@ -30,7 +30,7 @@ loads this skill before its first shot, and its other questions go one at a time
 
 The main session (the one the owner talks with) decides, writes briefs, makes small spec edits, commits and
 writes the message to the owner. It never opens a PNG itself: every image it reads shows in
-the owner's chat (`plugins/dev-kit/claude-facts.md`, "Every image the main session opens shows in the owner's phone chat"). The evidence is the designer's verdict and the size `web-kit-shot`
+the owner's chat (`plugins/dev-kit/claude-facts.md`, "An image the main session opens with `Read` shows in the owner's phone chat; one a subagent opens does not"). The evidence is the designer's verdict and the size `web-kit-shot`
 prints; a shot that may be cut off, empty or illegible goes to `web-kit:shot-taker`, which opens it and reports.
 Why: owner, Zhratva, 2026-11-20: a spot-check picture reached the chat beside a numbered set of two. Agents
 run one after another, with the full brief each time (they remember nothing).
@@ -134,10 +134,10 @@ remarks outrank the mockup walk.
   the mockups folder as it is. Do not open the browser pane yourself. Shots go **one `SendUserFile` call
   per image**, each with its own numbered caption naming what differs on screen; never one call or one
   shared caption over several images (close-ups and whole-page shots too). The one exception: a mockup and
-  its built result of one state are one picture (`web-kit-pair`) with its title and half labels drawn on it, and such
-  pictures go one call per block. Sending, blocks and numbering follow browser-checks.md,
+  its built result of one state are one picture (`web-kit-pair`) with its title and half labels drawn on it, also
+  one call per picture. Sending, blocks and numbering follow browser-checks.md,
   "Screenshots go to the owner".
-- **The text** is exactly one line per variant or change, one recommendation line (within the question form of the user's rules) with
+- **The text** is exactly one line per variant or change (the turn's list of picture captions), one recommendation line (within the question form of the user's rules) with
   its reason, and one question. Weak spots of the recommendation go into that line; a note that the pick
   changes a feature rule goes into the question's brackets. This is stricter than the global report list
   and wins over it: no other items, notes or arguments, no process words (built, sent, committed).

@@ -57,5 +57,6 @@ a helper only the sections marked for all agents, and Windows-only sections are 
 
 - After each reply the word caps hook counts the words, list items and sentences against `values.caps`; on a miss
   the next prompt gets one short hint. It never blocks a turn.
+- A picture sent with `SendUserFile` gets the call's caption printed on it; a picture with no caption is refused.
 - A foreground command that waits 60 s or more, or matches `long_commands` (or a row of dev-kit's profile section
   `## long commands`), is refused with a hint to run it in the background.

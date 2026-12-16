@@ -51,7 +51,12 @@
     "news_problem": "<helper type>: <task> - problem found: <what, a few words>",
     "scheduled_question": "❓❓❓ <question> ❓❓❓",
     "scheduled_answer": "YES   /   NO",
-    "no_change": "No change."
+    "no_change": "No change.",
+    "topic": "**Topic: <the topic in a few words>**",
+    "rule_title": "**New rule**",
+    "rule_why": "Why: <why the rule is needed>",
+    "rule_how": "How it will be: <one example of the result>",
+    "accept_both": "**Do you accept my advice on both?**"
   },
   "texts": {
     "word_caps_hint": "Word caps hook: your previous reply went over the reply caps of the user's rules: {why}. The user already saw it: do not repeat or fix it separately, keep this reply within the caps. Still answer the user's last message by its meaning; never a bare one-word reply («Ok.», «Got it.»). If that reply was an exception the rules allow (a deliverable with its own rules, a draft a skill says to show verbatim), do nothing.",

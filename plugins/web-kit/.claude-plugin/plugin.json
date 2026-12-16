@@ -1,6 +1,6 @@
 {
   "name": "web-kit",
-  "version": "0.4.21",
+  "version": "0.4.22",
   "description": "Web extension: browser scenarios, layout checks and mockups",
   "author": { "name": "KoroVaik" }
 }

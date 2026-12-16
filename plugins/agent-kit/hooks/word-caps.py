@@ -7,7 +7,9 @@ under a questions title may add a bracket of at most `bracket_words`; an advice 
 label), and each prose paragraph (at most `paragraph_sentences` sentences, each at most `item_words`). The whole reply,
 or each `### ` block of it, has at most `list_items` list items and at most `reply_sentences` prose sentences outside
 the questions: a reply of many short lines keeps no cap otherwise (talk replies of 100-160 words passed). A word is any whitespace-separated piece with a letter or digit, so a name or path is one
-word. Left out before the count: code blocks, quoted lines, tables, headings, bold title lines and the launch lines.
+word. Left out before the count: code blocks, quoted lines, tables, headings, bold title lines and the launch lines,
+and the turn's picture-captions list (a numbered item that repeats a caption of the turn's `SendUserFile` calls in the
+transcript). The topic title (`templates.topic` up to its "<") opens the questions like a questions title.
 Not checked at all: a session whose title starts with one of the setting `skip_title_prefixes` (agent-kit.json; a
 plugin with its own form for a session kind checks that kind itself, as dev-kit does for its leads), and a text after
 the `stop_hook_active` retry; a skipped session's pending hint is left alone. A miss never blocks the turn: a block
@@ -68,8 +70,12 @@ def configure(cwd=None):
     SENTENCES_CAP, ITEMS_CAP, REPLY_SENTENCES_CAP = caps["paragraph_sentences"], caps["list_items"], caps["reply_sentences"]
     labels = values["labels"]
     ADVICE_RE = re.compile(r"^\s*(" + "|".join(map(re.escape, labels["advice"])) + r")\s*(.*)$")
-    QUESTIONS_RE = re.compile(r"^\s*\*\*(" + "|".join(map(re.escape, labels["questions_titles"]))
-                              + r")\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$")
+    titles = r"^\s*\*\*(" + "|".join(map(re.escape, labels["questions_titles"])) + r")\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$"
+    topic = (values.get("templates") or {}).get("topic")
+    prefix = topic.split("<")[0].strip() if isinstance(topic, str) else ""
+    if prefix:  # the topic title of a reply that also proposes a rule edit opens the questions too
+        titles += r"|^\s*" + re.escape(prefix) + r".*$"
+    QUESTIONS_RE = re.compile(titles)
     HINT, REASONS = values["texts"]["word_caps_hint"], values["texts"]["word_caps_reasons"]
 
 
@@ -144,6 +150,42 @@ def final_text(entries, start):
     return "\n".join(parts).strip()
 
 
+def turn_captions(entries, start):
+    """The captions of the turn's `SendUserFile` calls, as in the transcript."""
+    captions = []
+    for entry in entries[start + 1:]:
+        if entry.get("type") != "assistant":
+            continue
+        for part in (entry.get("message") or {}).get("content") or []:
+            if isinstance(part, dict) and part.get("type") == "tool_use" and part.get("name") == "SendUserFile":
+                caption = (part.get("input") or {}).get("caption")
+                if isinstance(caption, str) and caption.strip():
+                    captions.append(caption)
+    return captions
+
+
+def caption_key(text):
+    """Text reduced for comparing a list item with a caption: no marks, no leading number, lower case."""
+    text = re.sub(r"</?u>|[*_`]", "", text)
+    text = re.sub(r"^\s*\d+[.)]?\s*", "", text)
+    return " ".join(text.split()).lower()
+
+
+def is_caption_item(body, captions):
+    """A list item that repeats a caption of the turn's pictures (whole, one of its lines, or its lines joined)."""
+    key = caption_key(body)
+    if not key:
+        return False
+    for caption in captions:
+        lines = [caption_key(line) for line in caption.splitlines()]
+        lines = [line for line in lines if line]
+        joined = " ".join(lines)
+        if key == joined or key in lines or (len(key) >= 3 and (key in joined or any(line in key for line in lines
+                                                                                     if len(line) >= 3))):
+            return True
+    return False
+
+
 def words(text):
     return [piece for piece in text.split() if WORD_RE.search(piece)]
 
@@ -188,8 +230,9 @@ def item_problem(body, in_questions):
     return None
 
 
-def caps_problem(text, cwd=None):
-    """None when the text keeps the caps, else the first miss as a short reason (`texts.word_caps_reasons`)."""
+def caps_problem(text, cwd=None, captions=()):
+    """None when the text keeps the caps, else the first miss as a short reason (`texts.word_caps_reasons`).
+    `captions`: the turn's picture captions; a numbered item that repeats one is left out of every cap."""
     configure(cwd)
     in_questions = False
     paragraph = []
@@ -224,7 +267,8 @@ def caps_problem(text, cwd=None):
         advice = ADVICE_RE.match(line)
         if match or advice:
             flush_paragraph()
-            item = [match.group(1) if match else line.strip(), in_questions]
+            item = [match.group(1) if match else line.strip(), in_questions,
+                    bool(match and captions and re.match(r"^\s*\d", line))]
             blocks.append(("item", item, section))
         elif item is not None and line.startswith((" ", "\t")):
             item[0] += " " + line.strip()
@@ -236,6 +280,8 @@ def caps_problem(text, cwd=None):
     items, prose = {}, {}  # per section, outside the questions
     for kind, value, flag in blocks:
         if kind == "item":
+            if value[2] and is_caption_item(value[0], captions):
+                continue  # the turn's picture-captions list keeps no cap
             problem = item_problem(value[0], value[1])
             if problem:
                 return problem
@@ -260,9 +306,9 @@ def caps_problem(text, cwd=None):
     return None
 
 
-def hint_for(text, cwd=None):
+def hint_for(text, cwd=None, captions=()):
     """The hint for a reply text, or None when it keeps the caps."""
-    problem = caps_problem(text, cwd)
+    problem = caps_problem(text, cwd, captions)
     return None if problem is None else HINT.format(why=problem)
 
 
@@ -277,14 +323,15 @@ def check(call):
     prefixes = tuple(agent_kit_settings.load(call.get("cwd"))["skip_title_prefixes"])
     if prefixes and session_title(entries).startswith(prefixes):
         return SKIPPED
+    start = turn_start(entries)
+    captions = turn_captions(entries, start) if start is not None else []
     text = call.get("last_assistant_message")
     if not isinstance(text, str) or not text:
         # the host may write the last reply to the transcript after Stop runs; its own copy comes first
-        start = turn_start(entries)
         if start is None:
             return None
         text = final_text(entries, start)
-    return hint_for(text, call.get("cwd"))
+    return hint_for(text, call.get("cwd"), captions)
 
 
 def save(session_id, hint):

@@ -1,4 +1,5 @@
 {
+  "0.4.22": {"kind": "routine", "date": "2026-12-16", "reason": "screenshots: one picture per SendUserFile call; the per-variant lines are the captions list"},
   "0.4.21": {"kind": "routine", "date": "2026-12-16", "reason": "designers rank a screen's parts and set a supplement apart, folded by default"},
   "0.4.20": {"kind": "routine", "date": "2026-12-16", "reason": "design talks judge given points as a user and may draw their own variant"},
   "0.4.19": {"kind": "routine", "date": "2026-12-14", "reason": "mockup photo controls: blur, a close cross and buttons over a photo"},
