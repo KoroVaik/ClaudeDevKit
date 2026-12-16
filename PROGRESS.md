@@ -33,4 +33,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-16 · Lead: Запустити «Retro: ClaudeDevKit» зараз? (ліміт 90%, може зупинитись посередині) Рекомендую: так - нічого більше не працює, до оновлення ліміту ще 14 год.
