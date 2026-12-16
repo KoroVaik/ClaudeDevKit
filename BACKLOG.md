@@ -40,3 +40,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Defect: the talk scan counts bold or italic title lines (`**Питання:** (14:18)`, `*Lead*`) as sentences, so a 4-sentence reply reads as 6 (`plugins/rules-kit/scripts/talk.py:151-154`; `agent-kit/hooks/word-caps.py:30` already skips them).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Fix the Stop hook `plugins/agent-kit/hooks/mistake-form.py` (and the agent-kit "Process mistakes" rule): it says "Write the reply again", so the agent re-sent the whole reply and the owner got the same text twice (owner, 2026-12-16, Job project, session «Discuss: Технічна співбесіда Google»: «Нащо ти наспамив мені з тексту одно і то ж?»; his yes: «Давай все прав.»). Wanted: on the hook's demand the agent sends only what is missing (the «**Помилка:**» line and the cause, and the rule-edit question if missing), never a repeat of the rest of the reply; the hook text and the rule say so.
+  [Hooks](docs/tech/hooks.md)
