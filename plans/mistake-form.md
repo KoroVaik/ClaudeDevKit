@@ -23,3 +23,15 @@ Owner, 2026-12-16, in the Lead's chat, after he had to ask twice «Помилк�
 
 Success: the hook catches the 12:05 example and passes a reply in the standard form; rules through the edit-rules
 slot; versions bumped; full tests and lint green.
+
+## Done
+
+- agent-kit 0.2.13: «Process mistakes» sets the form (mistake line, cause, rule-edit question; after a role's own
+  first line); «Message forms» row `templates.mistake`; «After a correction» exempts the form; Stop hook
+  `hooks/mistake-form.py` blocks once (tests `tools/tests/test_mistake_form.py`, the 12:05 example caught). The
+  owner's `~/.claude/agent-kit.json` got `templates.mistake` «**Помилка:** <що сталося>» (local).
+- dev-kit 0.1.262: project-lead «The question form»: clock times only; a rule-edit question for a pointed-out mistake
+  takes place 1.
+- Rule reviewer (sonnet): cause check, Lead first line, «no apology» clash, block rationale - fixed.
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD

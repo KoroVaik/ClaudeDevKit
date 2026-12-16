@@ -99,8 +99,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   restating the question.
 - Ordinary reply: at most {{caps.reply_sentences}} short sentences, each at most {{caps.item_words}} words; a paragraph
   has at most {{caps.paragraph_sentences}} sentences.
-- After a correction: no apology and no explanation of the mistake (a process mistake's cause and rule-edit question
-  are not one); do the fix in the next output. If the user asks why
+- After a correction: no apology and no explanation of the mistake (the mistake form of "Process mistakes" is not
+  one); do the fix in the next output. If the user asks why
   or how, answer that with the cause first.
 - No service text: never announce the next step, narrate helpers or handoffs, or write "waiting for...". Only the
   launch line and the status line are allowed.
@@ -331,7 +331,10 @@ user's own words about your output are puzzled or heated ("?", "????", "!!!", no
 notice it, when the user asks in a skill run for something that departs from its default, or when your draft apologises
 or says "I should have" or promises to act differently; a plain "why did you do X?" about your output counts too. Never
 answer one with a promise for this session ("далі буду..."): a pointed-out one gets the cause and the rule-edit question in that reply. A
-failure outside your work or the user's changed mind is not one. Unsure: ask the user a
+failure outside your work or the user's changed mind is not one. Every
+reply that admits a mistake (any session, any wording: "my mistake", "you're right", "I missed") takes one form: it
+opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes), then the cause in one sentence, then the rule-edit question («Rule edits»); never
+an admission without cause and fix. The hook `hooks/mistake-form.py` sends back a reply that misses it. Unsure: ask the user a
 yes/no before any analysis (a departing request is never asked about this way).
 
 <!-- to: session -->
@@ -361,6 +364,7 @@ talk between them. Every session kind (a lead, a task session, a talk or test se
 | waiting on the user | {{templates.waiting}} |
 | status while work runs | {{templates.status}} |
 | request to act | {{templates.request}} |
+| mistake admitted | {{templates.mistake}} |
 | closing | {{templates.closing}} |
 | phone push | {{templates.push}} |
 

@@ -53,6 +53,15 @@ prefixes belong in `skip_title_prefixes`. dev-kit's `base_rules.py` and rules-ki
 from agent-kit the same way. The rule the user sees:
 [Keep replies within the word caps](../features/keep-replies-within-the-word-caps.md).
 
+## Mistake form (agent-kit, Stop)
+
+`plugins/agent-kit/hooks/mistake-form.py` reads the turn's final reply (`last_assistant_message`, else the transcript)
+and, when it admits a mistake (the label of `templates.mistake` or a first-person admission phrase in Ukrainian or
+English, outside code and quotes) but lacks that label line, the cause after it or the rule-edit question (label of
+`templates.rule_edit`), blocks the stop once with the form to use; after the `stop_hook_active` retry it passes. It blocks, unlike word caps:
+a hint on the next turn comes after the owner already had to ask whether the mistake repeats. The
+rule: agent-kit's `rules.md`, "Process mistakes".
+
 ## Message form (dev-kit, PreToolUse on the `SendMessage` tool)
 
 `plugins/dev-kit/hooks/message-form.py` runs before each SendMessage and denies one to a session (a `to` that is

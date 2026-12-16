@@ -246,6 +246,10 @@ The question form. Each question stands alone:
   «Ти зараз пишеш мені з телефона?». A question that checks one of the Lead's own mechanisms asks only what
   the owner can see. Why: questions in the Lead's own terms were not understood;
 - the consequence goes in brackets; the question is worded so the advice is «так»;
+- a time in a question or its reason is a clock time («о 16:00»), never a relative one («через 2 год», «ще 2 год»).
+  Why: a queued question is shown unchanged for hours, so a relative time goes stale;
+- a rule-edit question about a mistake the owner pointed out takes the window's place 1 in the same reply, ahead of
+  the others (the admission's form: agent-kit's rules, "Process mistakes");
 - then a line `Рекомендую: так - <reason>` (indented under a numbered question; the Lead adds the recommendation a Manager did not give); a number in the reason taken from a session's report is first read at its source line in the task or plan file; the reason says what that number measures and quotes the gain of the proposed step, not a larger total around it.
 - a question about how a screen looks carries its shots next to the mockup every time it is shown in the
   window, even if they were sent before (the owner's global rule on pictures wins over no-resend);

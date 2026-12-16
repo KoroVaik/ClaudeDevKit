@@ -597,5 +597,6 @@
   "0.1.252": {"kind": "routine", "date": "2026-12-13", "reason": "ГОТОВО is not held by the owner's talk, 20 s talk window, the Manager's closing line names a time and shows the merge delay reason", "clean": true},
   "0.1.255": {"kind": "routine", "date": "2026-12-13", "reason": "a Lead's event turn: no text before or between tool calls; lead-reply-form nudges on such a line"},
   "0.1.257": {"kind": "routine", "date": "2026-12-13", "reason": "progress reports with time left, missed-report wake, task estimates", "clean": true},
-  "0.1.259": {"kind": "routine", "date": "2026-12-14", "reason": "no false gone for a session registered after the watcher read the list; schedule due prints a move line per scheduled session"}
+  "0.1.259": {"kind": "routine", "date": "2026-12-14", "reason": "no false gone for a session registered after the watcher read the list; schedule due prints a move line per scheduled session"},
+  "0.1.262": {"kind": "routine", "date": "2026-12-16", "reason": "a time in a Lead question is a clock time; a rule-edit question for a pointed-out mistake goes first"}
 }

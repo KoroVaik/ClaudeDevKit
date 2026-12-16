@@ -1,0 +1,146 @@
+"""Stop hook: a reply that admits a mistake keeps the standard form, so the user never has to ask whether it will repeat.
+
+The form (agent-kit's rules, "Process mistakes" and "Message forms"): a first line of the label of `templates.mistake`
+(«**Mistake:** <what happened>»), then the cause, then the rule-edit question whose label opens `templates.rule_edit`
+(«Write this down: ...?»). The labels come from `agent_kit_values.load()` merged with the plugin's own defaults, so
+both the user's labels and the English ones count. A reply admits a mistake when it has the mistake label or one of
+the admission phrases below (Ukrainian and English), outside code blocks and quoted lines. Such a reply that lacks the
+mistake label line, a cause line after it (not the rule-edit question, a title or an advice line) or the
+rule-edit question is sent back once (`decision: block`) with
+the form to use; a text after the `stop_hook_active` retry passes, so the hook never loops. Subagents are not checked
+(no SubagentStop entry). Unlike the word-caps hook it blocks: a hint for the next turn would come after the user
+already had to ask whether the mistake repeats; the agent rewrites its reply instead of a no-op. Any error ends it with exit code 0 and no output."""
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import agent_kit_values  # noqa: E402
+
+# First-person admissions only: «пропустив тест» in a report is not one, «я пропустив» is.
+PHRASES = [
+    r"моя помилка", r"мо[яї] провина", r"я помили?вс[яь]", r"я помилився", r"я помилилась", r"помилився я",
+    r"ти правий", r"ти прав\b", r"маєш рацію", r"ви праві", r"(?:я )?не помітив", r"я пропустив", r"я забув",
+    r"забув (?:я|оновити|перевірити|додати|написати)", r"вибач(?:те)?\b", r"перепрошую", r"даруй",
+    r"my mistake", r"my bad", r"my fault", r"i was wrong", r"i made a mistake", r"you'?re right", r"you are right",
+    r"i missed", r"i forgot", r"i overlooked", r"i should have", r"\bsorry\b", r"i apologi[sz]e",
+]
+PHRASE_RE = re.compile(r"(?<!\w)(?:" + "|".join(PHRASES) + r")", re.IGNORECASE)
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+HINT = ("Mistake form hook: your reply admits a mistake ({found}) but is not in the standard form of agent-kit's "
+        "rules (\"Process mistakes\"): {missing}. Write the reply again: the first line «{mistake}», then the cause "
+        "in one sentence, then the rule-edit question «{rule_edit}». If the reply admits no mistake of yours (a "
+        "quote, someone else's words), end the turn with no text: the user already saw it.")
+
+
+def labels():
+    """(mistake labels, rule-edit labels, the user's mistake template, the user's rule-edit template)."""
+    sources = [agent_kit_values.load(), agent_kit_values.read_object(agent_kit_values.DEFAULTS_PATH) or {}]
+    mistakes, edits = [], []
+    for values in sources:
+        templates = values.get("templates") or {}
+        mistake = str(templates.get("mistake") or "")
+        if ":" in mistake:
+            mistakes.append(mistake.split(":")[0].strip(" *"))
+        edit = str(templates.get("rule_edit") or "")
+        if ":" in edit:
+            edits.append(edit.split(":")[0].strip(" *"))
+    user = sources[0].get("templates") or {}
+    return [m for m in mistakes if m], [e for e in edits if e], str(user.get("mistake") or ""), \
+        str(user.get("rule_edit") or "")
+
+
+def prose(text):
+    """The text with code blocks and quoted lines left out."""
+    lines, fenced = [], False
+    for line in text.splitlines():
+        if FENCE_RE.match(line):
+            fenced = not fenced
+            continue
+        if fenced or line.lstrip().startswith(">"):
+            continue
+        lines.append(line)
+    return lines
+
+
+def is_cause(line, edits):
+    """A line after the mistake line that is not the rule-edit question, a title or an advice line."""
+    bare = re.sub(r"[*_`]", "", line).strip()
+    bare = re.sub(r"^\d+[.)]\s*", "", bare)
+    if not re.search(r"\w", bare) or bare.endswith(":") and len(bare.split()) <= 2:
+        return False
+    if any(re.match(re.escape(label) + r":", bare) for label in edits):
+        return False
+    return not re.match(r"(Рекомендую|Recommend|немає рекомендації|no recommendation)\b", bare, re.IGNORECASE)
+
+
+def check(text, mistakes, edits):
+    """None when the reply passes, else (what admits, what is missing)."""
+    lines = prose(text)
+    body = "\n".join(lines)
+    plain = re.sub(r"[*_`]", "", body)
+    label_at = None
+    for index, line in enumerate(lines):
+        bare = re.sub(r"[*_`]", "", line).strip()
+        if any(bare.startswith(label + ":") for label in mistakes):
+            label_at = index
+            break
+    phrase = PHRASE_RE.search(plain)
+    if label_at is None and not phrase:
+        return None
+    found = phrase.group(0) if phrase else "the mistake label"
+    missing = []
+    if label_at is None:
+        missing.append("no mistake line")
+    elif not any(is_cause(line, edits) for line in lines[label_at + 1:]):
+        missing.append("no cause")
+    if not any(re.search(r"(?<!\w)" + re.escape(label) + r":", plain) for label in edits):
+        missing.append("no rule-edit question")
+    return (found, ", ".join(missing)) if missing else None
+
+
+def final_text(path):
+    """Text of the transcript's last assistant message after the last real user message."""
+    word_caps_path = Path(__file__).resolve().parent / "word-caps.py"
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("agent_kit_word_caps_for_mistakes", word_caps_path)
+    word_caps = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(word_caps)
+    entries = word_caps.read_entries(path)
+    start = word_caps.turn_start(entries)
+    return "" if start is None else word_caps.final_text(entries, start)
+
+
+def on_stop(call):
+    if call.get("stop_hook_active"):
+        return None
+    text = call.get("last_assistant_message")
+    if not isinstance(text, str) or not text:
+        path = call.get("transcript_path")
+        if not path or not Path(path).is_file():
+            return None
+        text = final_text(path)
+    mistakes, edits, mistake_form, edit_form = labels()
+    miss = check(text, mistakes, edits)
+    if not miss:
+        return None
+    reason = HINT.format(found=miss[0], missing=miss[1], mistake=mistake_form or "**Mistake:** <what happened>",
+                         rule_edit=edit_form or "Write this down: <idea>?")
+    return {"decision": "block", "reason": reason}
+
+
+def main():
+    try:
+        call = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+        out = on_stop(call)
+    except Exception:
+        return
+    if out:
+        sys.stdout.reconfigure(encoding="utf-8")
+        json.dump(out, sys.stdout, ensure_ascii=False)
+
+
+if __name__ == "__main__":
+    main()
+    sys.exit(0)
