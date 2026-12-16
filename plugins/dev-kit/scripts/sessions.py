@@ -40,7 +40,8 @@ stays free text. `end --outcome accepted|redone|cancelled` also appends the Lead
 accepted, the `problem` record `task_<outcome>`, as `dev-kit-records outcome`; the task id is `--task-id`, else the one
 `add` stored). `add --estimate <min>` (the Lead's estimate of the task's work minutes) starts the session's report clock
 (report_clock.py, `report-clock.json` next to the registry: the first ПРОГРЕС is due after 10 minutes of work) and
-appends a live `estimate` record (source `lead`).
+appends a live `estimate` record (source `lead`). With no `--estimate`, a Manager session (`M:`) takes the project's
+`estimate-basis` median as its estimate (no data: no estimate, as before).
 
 `estimate-basis` prints `estimate basis <project>: median ~N min of active work over K past Manager tasks`, or
 `estimate basis <project>: no data (...)`: the median of the summed `turn_duration` rows (the session's own, helpers left
@@ -629,6 +630,10 @@ def cmd_add(args, path, records):
                     **({"job": job} if job else {})})
     remember_bridge(records[-1], find_bridge(args.id))
     save(path, records)
+    if args.estimate is None and args.name.startswith(session_titles.MANAGER_PREFIXES):
+        _, args.estimate, _ = estimate_basis(args.project)
+        if args.estimate is not None:
+            print(f"estimate: the project median ~{args.estimate} min (no --estimate given)")
     if args.estimate is not None:
         clock = report_clock.read(path.with_name(report_clock.FILE))
         report_clock.start(clock, args.id, args.estimate, time.time(), f"start:{records[-1]['started']}")
@@ -2774,11 +2779,11 @@ def median(values):
     return ordered[middle] if len(ordered) % 2 else (ordered[middle - 1] + ordered[middle]) / 2
 
 
-def cmd_estimate_basis(args):
-    """The seed of the Lead's first estimate: the median active minutes (the sum of a session's own `turn_duration`
-    rows; helpers' rows left out) of the project's past Manager sessions (title `M:` or the old `C:`) in the records
-    store. One line; exit 0, also with no store or no data."""
-    given = str(args.project)
+def estimate_basis(given):
+    """(project name, median whole minutes or None, task count): the median active minutes (the sum of a session's
+    own `turn_duration` rows; helpers' rows left out) of the project's past Manager sessions (title `M:` or the old
+    `C:`) in the records store."""
+    given = str(given)
     main = dev_kit_state.main_checkout(given) if Path(given).is_dir() else None
     project = main.name if main else Path(given).name if Path(given).is_dir() else given
     names = " OR ".join("s.name LIKE ?" for _ in session_titles.MANAGER_PREFIXES)
@@ -2796,11 +2801,16 @@ def cmd_estimate_basis(args):
         except sqlite3.Error:
             rows = []
     minutes = [row[1] / 60000 for row in rows]
-    if not minutes:
+    return project, (max(1, round(median(minutes))) if minutes else None), len(minutes)
+
+
+def cmd_estimate_basis(args):
+    """The seed of the Lead's first estimate. One line; exit 0, also with no store or no data."""
+    project, mid, count = estimate_basis(args.project)
+    if mid is None:
         print(f"estimate basis {project}: no data (no past Manager task of this project in the records store)")
         return 0
-    print(f"estimate basis {project}: median ~{max(1, round(median(minutes)))} min of active work over {len(minutes)} past "
-          f"Manager tasks")
+    print(f"estimate basis {project}: median ~{mid} min of active work over {count} past Manager tasks")
     return 0
 
 

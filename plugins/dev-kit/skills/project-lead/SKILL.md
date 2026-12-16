@@ -479,9 +479,9 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   for a session made to talk with the owner; `Interaction:` for a test or hand steps with the owner ("Start an
   «Interaction:» session"). The launch, the
   registry and every message use the same name.
-- Estimate the task's time of active work in minutes before the launch: start from
-  `dev-kit-sessions estimate-basis --project <project>` (the median of the project's past Manager tasks) and adjust
-  for the task's size. Pass it as `--estimate <min>` to the registry `add`; it is the first `лишилось ~N` of the
+- The task's estimate of active work: the registry `add` of an `M:` session takes the project's median of past
+  Manager tasks (`dev-kit-sessions estimate-basis`) by itself; pass `--estimate <min>` only when the task is clearly
+  far from that median. It is the first `лишилось ~N` of the
   `працює` line, and the Manager reports from minute 10 of work (`dev-kit:manager`, "Progress reports").
 - Make the worktree yourself from the local main, then start the Manager inside it:
   `git worktree add .claude/worktrees/<slug> -b c/<slug> main`, then in one PowerShell call

@@ -1703,6 +1703,16 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual(2, self.send_progress("ПРОГРЕС - лишилось ~30 хв: x", "--next", "5")[0])
 
     # protects: Flow
+    # protects: Rule
+    def test_add_of_a_manager_with_no_estimate_takes_the_project_median(self):
+        # Retro 2026-12-16 (estimates-far-over-real): the Lead's estimates ran over twice too long; the median is the default.
+        from unittest import mock
+        with mock.patch.object(sessions, "estimate_basis", return_value=("Alpha", 9, 3)):
+            self.add("m1-session", name="M: task")
+            self.add("d1-session", name="Discuss: talk")
+        self.assertEqual(9, self.clock()["m1-session"]["estimate_min"])
+        self.assertNotIn("d1-session", self.clock())
+
     def test_estimate_basis_gives_the_median_active_minutes_of_past_managers(self):
         code, out = self.run_main("estimate-basis", "--project", "Alpha")
         self.assertEqual((0, "estimate basis Alpha: no data (no past Manager task of this project in the records store)\n"),
