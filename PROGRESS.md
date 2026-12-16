@@ -34,3 +34,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 ## Open questions
 
 - 2026-12-16 · Lead: Запустити «Retro: ClaudeDevKit» зараз? (ліміт 90%, може зупинитись посередині) Рекомендую: так - нічого більше не працює, до оновлення ліміту ще 14 год.
+- 2026-12-16 · Lead: Запустити нову сесію «M: Ретро бачить повторну роботу» після оновлення ліміту? (ретро помітить, коли помічник щоразу робить те саме з нуля) Рекомендую: так - зараз ретро таке не бачить зовсім. Details: IDEAS.md «Retro sees work rebuilt from scratch across sessions».
