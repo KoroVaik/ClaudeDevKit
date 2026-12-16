@@ -111,7 +111,8 @@ remarks outrank the mockup walk.
   temporary mockup is not a code or doc edit, so the global "yes before edit" does not apply to drawing it:
   when the owner proposes a visual change, draw it at once, never ask "redraw?". A change the owner himself
   asked for is shown with no «робимо?»: his reaction to the picture is the answer; ask only about a detail the
-  mockup leaves open (whether folded parts start open), and with none left the show asks nothing.
+  mockup leaves open (a wording the spec leaves open; whether a part starts folded follows dev-kit `slots.md`, section "Screen parts by
+  rank"), and with none left the show asks nothing.
 - **Every visual proposal or choice is drawn**, whoever raises it: the agent's own idea, a point of the
   loop, a piece to restore, a choice between options (save flow, button tone, marker colour, a yes/no on
   how something looks). A yes/no becomes "as now" against "changed". Never put it as text, a bullet list or

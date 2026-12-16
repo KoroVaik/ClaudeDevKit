@@ -19,15 +19,6 @@ tables, never skill descriptions, to find who does a step.
 | paid-api | Make every paid Claude API call through one logged command, tell the credit left, and state a session's share of the weekly limit |
 | watcher | Keep the owner's sessions and servers running: start and restart leads, wake sessions, log the servers |
 
-## Screen parts by rank
-
-Every show-idea and check-look step, whatever the brief narrows, first names the parts of each screen and of each
-component on it (a card, a list item, a dialog, a form) and ranks them: main, secondary, supplement. A supplement (a
-detail, a source quote, a note needed only sometimes) stays inside its component but is set visibly apart from the main part, by its own section, a
-divider or a clear gap, and is folded by default when it is needed only sometimes. A check names a supplement drawn
-flush with the main part, or open by default with no reason, as a defect. Why: a fact card showed its folded details
-right under the main statement with nothing between them, and the designer missed it in several runs.
-
 An extension's table may carry two more columns, `| Slot | Skill | Command | Data |`: the plugin-relative script that
 runs its command for that slot in backticks, and the folder name of its state under `~/.claude/`, each `-` when none
 (a row may then have Skill `-`). dev-kit's scripts find the plugin, its command and its data by slot through
@@ -40,3 +31,13 @@ run-app with a skill or prose follows it by hand, and its teardown too. What a c
 processes, a service another launcher started - is decided by the project's helpers, never by the plugin. Every
 skill that ran run-app runs stop-app when the owner says the work is done, or before a handoff or the end of the session, so the next session can start.
 Only one worktree at a time runs the app: `dev-kit-app start` waits in a queue (up to 15 minutes) while another worktree holds it, so run it in the background (it costs nothing while waiting and avoids the shell tool's 2-minute limit); on a queue timeout (exit 3) report yourself stuck, naming the holder. `dev-kit-app stop` from a worktree that does not hold the app stops nothing, and a linked worktree stops nothing while no worktree holds it. While the owner's work on the change continues, the app and its test data keep running between replies and checks, a failed check included; the end of a reply or of one check is not "done".
+
+## Screen parts by rank
+
+Every show-idea or check-look step that draws or judges a look, whatever its brief narrows, first names the parts
+of each screen and of each component on it (a card, a list item, a dialog, a form). It ranks them: main, secondary,
+supplement. A supplement (a detail, a source quote, a note needed only sometimes) stays inside its component, never
+outside it. Inside, it is set visibly apart from the main part by its own section, a divider or a clear gap. It is
+folded by default when it is needed only sometimes. A check names as a defect a supplement drawn flush with the main
+part, or open by default with no reason. Why: a fact card showed its folded details right under the main statement
+with nothing between them, and the designer missed it in several runs.

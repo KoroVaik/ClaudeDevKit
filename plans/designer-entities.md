@@ -9,3 +9,4 @@ What happened (that session): on the mockup of the «Перевірки» card e
 Scope: every component, not only cards: every agent and skill that designs or reviews a screen (web-kit designer and design-screen, unity-kit counterparts if any, dev-kit show-idea and design standards) gets one shared rule (rules-kit:edit-rules: one home, pointers): first name the entities of the screen or component and rank them (main, secondary, supplement); a supplement is visually set apart from the main part (a section, a divider, a gap) and hidden by default when it is needed only sometimes; the review checks it.
 
 Success criterion: the rule lives in one home with pointers in each design and review step; replaying the designer on the Zhratva card mockup flags the undivided «Деталі»; versions bumped with release marks; lint and tests green.
+Spend: ~2% of the weekly limit, estimate; API: 0 USD
