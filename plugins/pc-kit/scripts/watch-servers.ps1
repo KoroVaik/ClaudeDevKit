@@ -3388,6 +3388,8 @@ try {
 } catch { Write-Log "WARN cannot read $wakeStateFile : $_" }
 $wakeFlatPrev = Get-WakeFlat  # the state at start is the first baseline of the wake_state records
 
+# The command line of a run of this folder's start-servers.ps1 (any case, / or \), for $starting below.
+$ownStartPattern = '*' + [Management.Automation.WildcardPattern]::Escape((Join-Path $PSScriptRoot 'start-servers.ps1')) + '*'
 while ($true) {
     $round++
     $mailSeen = Get-MailNewest  # a letter written after this starts the next round early (Wait-NextRound)
@@ -3395,9 +3397,10 @@ while ($true) {
         Where-Object { $_.CommandLine -match '\sremote-control\s' })
     $agents = Get-Agents -All  # also ended and closed sessions; the lead check below needs a pid, so it is unchanged
     Write-AgentRecords $agents
-    # A full start-servers.ps1 run (logon, restart-leads.ps1) starts the leads itself: no restarts meanwhile.
+    # A full start-servers.ps1 run (logon, restart-leads.ps1) starts the leads itself: no restarts meanwhile. Only a
+    # run of this folder's start-servers.ps1 counts: one of another copy (a test's temp folder) is not this pult's.
     $starting = [bool](Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
-        Where-Object { $_.CommandLine -like '*start-servers.ps1*' -and $_.CommandLine -notlike '*-Only*' })
+        Where-Object { ([string]$_.CommandLine).Replace('/', '\') -like $ownStartPattern -and $_.CommandLine -notlike '*-Only*' })
     if (-not $Once -and -not $starting) { try { Clear-StaleHold } catch { Write-Log "WARN stale hold check failed: $_" } }
     $onHold = Test-Path -LiteralPath $hold
     if ($onHold -and -not $holdLogged) {

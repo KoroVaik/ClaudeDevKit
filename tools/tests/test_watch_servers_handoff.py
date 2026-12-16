@@ -206,8 +206,8 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
     def test_go_handoff_moves_a_lead_in_a_talk_once_the_warning_time_passed(self):
         self.owner_wrote(1)
         self.handoff("save", "--file", FILE)
+        started = time.time()  # before "go": the warning time counts from it, and a slow "go" eats into it
         self.handoff("go")
-        started = time.time()
         log = self.run_watch(1, "-ReadyWarnSec", "3")
         self.assertGreaterEqual(time.time() - started, 3, "the rest of the warning time is waited out")
         self.assertEqual(["11111111"], self.stops())

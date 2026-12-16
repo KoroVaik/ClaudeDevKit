@@ -206,14 +206,14 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         text = f"restart-leads.ps1 {datetime.now():%Y-%m-%dT%H:%M:%S} pid {dead_pid()}"
         self.write_hold(text)
         log, _ = self.run_rounds(1)
-        self.assertFalse(self.hold().exists())
+        self.assertFalse(self.hold().exists(), log)
         self.assertEqual(1, len([l for l in log if f"HOLD-STALE ({text})" in l]), log)
         self.assertFalse([l for l in log if "HOLD on" in l], log)
 
     def test_hold_whose_pid_is_now_another_process_is_removed(self):
         self.write_hold(f"restart-leads.ps1 2000-01-01T00:00:00 pid {os.getpid()}")
         log, _ = self.run_rounds(1)
-        self.assertFalse(self.hold().exists())
+        self.assertFalse(self.hold().exists(), log)
         self.assertTrue([l for l in log if "HOLD-STALE" in l], log)
 
     def test_hold_of_a_running_restart_leads_run_stays(self):
