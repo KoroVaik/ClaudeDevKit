@@ -104,21 +104,34 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ## Phone app
 
-### Every image the main session opens shows in the owner's phone chat
-- What happens: In the phone app every image the session opens (a `Read` of a PNG) shows in the owner's chat, unnumbered, next to the set being sent.
+### An image the main session opens with `Read` shows in the owner's phone chat; one a subagent opens does not
+- What happens: In the phone app a PNG the session opens with its own `Read` shows in the owner's chat as a picture, unnumbered, next to the set being sent (seen twice on 2026-12-16: once from `Read`, once from `SendUserFile`). A PNG opened with `Read` by a subagent does not show on the phone (tested twice).
 - Workaround: a subagent opens the image and reports (see `browser-checks.md` of a design plugin (the show-idea slot's), "Roles").
-- App: phone app | Claude Code: unknown
-- Seen: 2026-11-20 | owner's report, not re-seen | Zhratva
-- Re-check: open a PNG with `Read` in a session the owner watches on the phone | owner-only
-- Status: doubtful
+- App: phone app, Android, Remote Control | Claude Code: unknown
+- Seen: 2026-12-16 | controlled live test, the owner answered after each step | ClaudeDevKit, «Discuss: Підписи до картинок»
+- Re-check: open a PNG with `Read` in the main session, then in a subagent, in a session the owner watches on the phone | owner-only
+- Status: checked (2026-12-16)
+- History: 2026-11-20, owner's report, not re-seen (Zhratva): the main session's `Read` of a PNG shows in the phone chat; status `doubtful`. The subagent part is new.
 
 ### Text written between tool calls does not show in the phone app chat of a Remote Control session
-- What happens: In the phone app chat of a background session over Remote Control, the text a session writes before or between tool calls does not reach the owner. Only file cards (`SendUserFile`) with their captions and the turn's final text show. Related, other app: the desktop app folds a turn's tool calls into one line (see "The desktop app folds a turn's tool calls into one line").
-- Workaround: put what the owner must read into a file caption or into the turn's final text.
-- App: phone app, Remote Control, background sessions | Claude Code: unknown
+- What happens: In the phone app chat of a background session over Remote Control, the text a session writes before or between tool calls does not reach the owner. Only file cards (`SendUserFile`) and the turn's final text show; the captions of the cards do not show (see "A `SendUserFile` caption never shows in the phone app"). A picture sent with `SendUserFile` also replaces the text the session wrote right before it in the same turn: the owner saw the text appear, then vanish when the picture came. Blank lines or a line with a non-breaking space between the text and the picture did not help. Only the turn's final text (after the last tool call) stays. Related, other app: the desktop app folds a turn's tool calls into one line (see "The desktop app folds a turn's tool calls into one line").
+- Workaround: put what the owner must read into the turn's final text, after the last tool call (a file caption is not safe).
+- App: phone app, Android, Remote Control, background sessions | Claude Code: unknown
+- Seen: 2026-12-16 | controlled live test, the owner answered after each step | ClaudeDevKit, «Discuss: Підписи до картинок»
 - Seen: 2026-12-13/14 | owner's report from his phone, not a controlled test | Zhratva, «Discuss: Відгуки 2026-12-13-2»
 - Re-check: in a Remote Control session the owner watches on the phone, write a line, make a tool call, write a second line, end the turn; ask which lines showed | owner-only
-- Status: doubtful
+- Status: checked (2026-12-16)
+- History: until 2026-12-16 the entry said file cards show with their captions, and its status was `doubtful` (owner's report only).
+
+### A `SendUserFile` caption never shows in the phone app
+- What happens: In the phone app the caption of a `SendUserFile` card does not show at all. Tested on 2026-12-16, one PNG each time: a plain caption with no `display`; `display: render`; `display: attach`; `status: proactive`; two sent in parallel; a caption with `<u>` markup. None showed a caption. So the cause is not parallel calls, `display: render` or `<u>`. Earlier sighting the same day (Zhratva): five PNGs sent in parallel, each with `display: "render"`, `status: "normal"` and a two-line caption, showed as large thumbnails with no caption text.
+- Workaround: put the meaning of each image into the turn's final text (see "Text written between tool calls does not show in the phone app chat of a Remote Control session"), or print the caption into the picture itself (a white strip on top): it shows in every app. The second is planned as a PreToolUse hook on `SendUserFile` that rewrites `files` through `updatedInput`; not built yet, not tested.
+- App: phone app, Android, Remote Control, background sessions | Claude Code: unknown
+- Seen: 2026-12-16 | controlled live test, the owner answered after each step | ClaudeDevKit, «Discuss: Підписи до картинок»
+- Seen: 2026-12-16 | owner's screenshot and report, not a controlled test | Zhratva, «Discuss: Картка нового типу страви»
+- Re-check: send one PNG with a plain caption with `SendUserFile` to a session the owner watches on the phone; ask whether the caption showed | owner-only
+- Status: checked (2026-12-16)
+- History: the Zhratva sighting first read "Captions of several images sent in parallel with `SendUserFile` did not show on the phone" with cause unknown (`display: render`, parallel calls or `<u>`), status `doubtful`; the controlled test settled it: captions do not show at all.
 
 ### Text before a tool call may show on the phone as one short auto-generated summary line
 - What happens: In the phone app the text a session writes before a tool call in a turn may show collapsed into a short auto-generated summary line; only the turn's last text shows in full. Seen once. Related: the entry above says such text did not show at all in a Remote Control background session; whether it is the same behaviour seen differently is not known.
