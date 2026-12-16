@@ -602,5 +602,6 @@
   "0.1.257": {"kind": "routine", "date": "2026-12-13", "reason": "progress reports with time left, missed-report wake, task estimates", "clean": true},
   "0.1.259": {"kind": "routine", "date": "2026-12-14", "reason": "no false gone for a session registered after the watcher read the list; schedule due prints a move line per scheduled session"},
   "0.1.262": {"kind": "routine", "date": "2026-12-16", "reason": "a time in a Lead question is a clock time; a rule-edit question for a pointed-out mistake goes first"},
-  "0.1.264": {"kind": "routine", "date": "2026-12-16", "reason": "records accept the retro problem kind rebuilt_artifact"}
+  "0.1.264": {"kind": "routine", "date": "2026-12-16", "reason": "records accept the retro problem kind rebuilt_artifact"},
+  "0.1.266": {"kind": "routine", "date": "2026-12-16", "reason": "full test run goes through tools/run-tests.py: parallel, with a time limit per file"}
 }

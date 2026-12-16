@@ -38,9 +38,13 @@ Most of the repo is Markdown prompts; the code that runs as a program is listed 
 [the map](docs/tech/map.md). The tests are in `tools/tests/`. Run them and the lint with:
 
 ```bash
-python -X utf8 -m unittest discover tools/tests
+python -I -X utf8 tools/run-tests.py
 python -X utf8 tools/lint.py
 ```
+
+`tools/run-tests.py` runs each test file in its own process, several at once, with a time limit per file
+(10 min): a file past it is stopped with its process tree and named. One file alone: `tools/run-tests.py wake`.
+The whole run takes about 7 min; run one after another (`unittest discover`), it takes over 20 min.
 
 CI (`.github/workflows/ci.yml`) runs both on every push to `main` and on pull requests, with Python 3.13
 and Node 22. The lint, the pre-commit hook and the docs check: [repo checks](docs/tech/repo-checks.md).

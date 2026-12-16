@@ -392,8 +392,8 @@ subagent, no new session for this edit).
    (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to the main checkout from another worktree").
 2. Read ClaudeDevKit's `CLAUDE.md` and `.claude/dev-kit.md` first. Edit rule text through the `edit-rules` slot; a
    script change goes to a `dev-kit:coder` (opus), its brief naming the worktree's path.
-3. Run the repo checks there: `python -I -X utf8 tools/lint.py` and `python -I -X utf8 -m unittest discover tools/tests`
-   (that repo's `README.md`, "Develop").
+3. Run the repo checks there: `python -I -X utf8 tools/lint.py` and `python -I -X utf8 tools/run-tests.py`
+   (in the background, ~7 min; that repo's `README.md`, "Develop").
 4. The rule reviewer of the `edit-rules` slot's skill (sonnet) reviews the diff (its steps 5-6); its confident problems
    are fixed before the merge.
 5. Bump `plugins/<kit>/.claude-plugin/plugin.json` and add the release mark to `plugins/<kit>/releases.json`, as that
