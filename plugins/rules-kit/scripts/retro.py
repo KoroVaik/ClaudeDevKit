@@ -1533,6 +1533,7 @@ def scan_locked(folder, days, force, out, transcript):
     out_lines = []
     routed = defaultdict(list)  # set name -> its finding lines
     commands = defaultdict(set)
+    rebuilt = defaultdict(set)  # (helper type, extension, opening shape) -> the sessions whose helper wrote it whole
     registry = prepare(mapper, out)
 
     def own_set(project):
@@ -1620,6 +1621,9 @@ def scan_locked(folder, days, force, out, transcript):
                     record_talk(found, ref, name, session, result["times"])
         for command in result["bash"]:
             commands[command].add((project, session))
+        if sub:
+            for ext, opening in result.get("writes", ()):
+                rebuilt[(sub[len("subagent"):].strip() or "subagent", ext, opening)].add((project, session))
     if not transcript:  # the same command in several sessions needs the sessions of all transcripts
         plugin = plugin_project(mapper)
         for command, sessions in sorted(commands.items()):
@@ -1633,6 +1637,20 @@ def scan_locked(folder, days, force, out, transcript):
                     routed[next(iter(owners))].append(line)
                 elif plugin and owners:  # spread over several projects, one of them a retro project
                     routed[own_set(plugin)].append(line)
+        for (agent, ext, opening), sessions in sorted(rebuilt.items()):
+            if len(sessions) >= SCRIPT_SESSIONS:  # the same helper builds the same kind of file again in each session
+                line = (f"- {len({p for p, _ in sessions})} project(s) | {len(sessions)} sessions | rebuilt artifact | "
+                        f"{agent} writes {ext} from scratch: {short(opening)}")
+                out_lines.append(line)
+                record_events.problem("rebuilt_artifact", f"rebuilt_artifact|{agent}|{ext}|{text_hash(opening)}",
+                                      RECORD_SOURCE, place_kind="helper", place=agent,
+                                      detail=f"{len(sessions)} sessions, {ext}")
+                owners = {own_set(homes[pair]) for pair in sessions if homes[pair]}
+                target = parts.plugin_of(agent)
+                if target and target in registry.sets:  # a plugin's helper: its plugin's set fixes it
+                    routed[target].append(line)
+                elif len(owners) == 1 and all(homes[pair] for pair in sessions):
+                    routed[next(iter(owners))].append(line)
     checked = {home.folder: home for home in homes.values() if home}  # the Managers of these projects (module doc)
     if not transcript:
         for path in known_root_paths():

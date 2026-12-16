@@ -205,6 +205,29 @@ class RetroTestCase(RetroFixture):
         self.run_cmd("scan")
         self.assertIn("3 sessions | script candidate | npm run build -- --mode production", self.project_cmd("items"))
 
+    # protects: Flow
+    def test_a_helper_writing_the_same_kind_of_file_in_three_sessions_is_a_rebuilt_artifact(self):
+        # Zhratva, 2026-12: the screenshot helper wrote a scenario from scratch in every session (Write or heredoc).
+        stamp = "2026-11-19T10:00:00Z"
+        specs = [call("w", "Write", {"file_path": "C:/work/a/spec.json",
+                                     "content": '{\n  "size": "375x812",\n  "scale": 3,\n  "setup": []}'}, stamp),
+                 call("w", "Write", {"file_path": "C:/work/b/shots.json",
+                                     "content": '{"size":"2194x1234","scale":2,"setup":[{"goto":"x"}]}'}, stamp),
+                 call("w", "Bash", {"command": "D=work/c; cat > $D/probe.json <<'E'\n{\"size\":\"1100x700\","
+                                               "\"scale\":1,\n\"setup\":[]}\nE\nweb-kit-shot --spec $D/probe.json"},
+                      stamp)]
+        for n, entry in enumerate(specs):
+            self.write(f"proj/s{n}/subagents/agent-0.jsonl", [entry])
+            (self.projects / f"proj/s{n}/subagents/agent-0.meta.json").write_text('{"agentType": "shot-taker"}')
+        self.write("proj/s9/subagents/agent-0.jsonl", [call("w", "Write", {"file_path": "C:/work/r.md",
+                                                                           "content": "# Report " * 9}, stamp)])
+        (self.projects / "proj/s9/subagents/agent-0.meta.json").write_text('{"agentType": "shot-taker"}')
+        self.run_cmd("scan")
+        listing = self.project_cmd("items")
+        self.assertIn("3 sessions | rebuilt artifact | shot-taker writes .json from scratch: {size:0x0,scale:0,setup:",
+                      listing)
+        self.assertNotIn(".md from scratch", listing)
+
     # protects: Bug
     # Broke: the scan summed all runs of one subagent type, so short runs read as one repeated call or one huge run
     def test_two_runs_of_one_subagent_type_count_as_two_not_as_one_summed_run(self):
