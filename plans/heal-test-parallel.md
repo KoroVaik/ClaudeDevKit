@@ -12,6 +12,6 @@ Caught (run 5 of 6, 2026-12-16): `test_hold_whose_pid_is_now_another_process_is_
 
 Cause (checked): watch-servers.ps1 set `$starting` when any powershell.exe on the PC ran `start-servers.ps1` without `-Only`. Another test's temp copy (test_start_servers_handoff and others) made the heal test's watcher think a full start runs: it reset the down count (no second heal) and skipped Clear-StaleHold. Fix: only a run of the watcher's own folder's start-servers.ps1 counts (every real launch - the Startup shortcut, restart-leads.ps1, stop-servers.ps1 - names that full path). The handoff test started its clock after `handoff go`, so a slow `go` ate into the warning time: the clock now starts before it.
 
-Check: the three-file run green after the fix; ten full parallel runs - see below.
+Check: the three-file run green after the fix; three full parallel runs green (the Lead cut ten to three).
 
 Spend: subscription only, no API calls.
