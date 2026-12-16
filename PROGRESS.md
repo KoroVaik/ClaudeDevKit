@@ -36,4 +36,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-16 · Lead: Запустити сесію «M: Помічник для пошуку витрат» о 16:00? (сесії відповідатимуть про ціну кроку коротко, цифрою з минулих записів) Рекомендую: так - зараз сесії пишуть «не виміряно» або довго шукають самі. (Request from L: Job on the owner's ask, 2026-12-16: a cheap helper for spend-record searches and a rule: the cost of a proposed step comes from past records of the same step; «не виміряно» only for time with no records.)
