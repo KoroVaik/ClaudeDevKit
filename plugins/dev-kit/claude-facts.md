@@ -106,7 +106,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### An image the main session opens with `Read` shows in the owner's phone chat; one a subagent opens does not
 - What happens: In the phone app a PNG the session opens with its own `Read` shows in the owner's chat as a picture, unnumbered, next to the set being sent (seen twice on 2026-12-16: once from `Read`, once from `SendUserFile`). A PNG opened with `Read` by a subagent does not show on the phone (tested twice).
-- Workaround: a subagent opens the image and reports (see `browser-checks.md` of a design plugin (the show-idea slot's), "Roles").
+- Workaround: a subagent opens the image and reports (see the `design-screen` skill of a design plugin (the show-idea slot's), "Roles").
 - App: phone app, Android, Remote Control | Claude Code: unknown
 - Seen: 2026-12-16 | controlled live test, the owner answered after each step | ClaudeDevKit, «Discuss: Підписи до картинок»
 - Re-check: open a PNG with `Read` in the main session, then in a subagent, in a session the owner watches on the phone | owner-only
@@ -125,7 +125,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A `SendUserFile` caption never shows in the phone app
 - What happens: In the phone app the caption of a `SendUserFile` card does not show at all. Tested on 2026-12-16, one PNG each time: a plain caption with no `display`; `display: render`; `display: attach`; `status: proactive`; two sent in parallel; a caption with `<u>` markup. None showed a caption. So the cause is not parallel calls, `display: render` or `<u>`. Earlier sighting the same day (Zhratva): five PNGs sent in parallel, each with `display: "render"`, `status: "normal"` and a two-line caption, showed as large thumbnails with no caption text.
-- Workaround: put the meaning of each image into the turn's final text (see "Text written between tool calls does not show in the phone app chat of a Remote Control session"), or print the caption into the picture itself (a white strip on top): it shows in every app. The second is planned as a PreToolUse hook on `SendUserFile` that rewrites `files` through `updatedInput`; not built yet, not tested.
+- Workaround: put the meaning of each image into the turn's final text (see "Text written between tool calls does not show in the phone app chat of a Remote Control session"), or print the caption into the picture itself (a white strip on top): it shows in every app. The second is done by `plugins/agent-kit/hooks/picture-caption.py` (a PreToolUse hook on `SendUserFile` that swaps `files` for a stamped temp copy and refuses a picture with no caption; see "A PreToolUse hook's `updatedInput` also swaps the `files` of a `SendUserFile` call"). How the stamped picture looks on the phone: untested (the owner was not asked).
 - App: phone app, Android, Remote Control, background sessions | Claude Code: unknown
 - Seen: 2026-12-16 | controlled live test, the owner answered after each step | ClaudeDevKit, «Discuss: Підписи до картинок»
 - Seen: 2026-12-16 | owner's screenshot and report, not a controlled test | Zhratva, «Discuss: Картка нового типу страви»
@@ -834,6 +834,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-03 | live test: `claude -p --model haiku --permission-mode default --settings <file>`, a test PreToolUse hook on matcher `Bash|PowerShell` rewriting `MARKAAA` to `MARKBBB` | ClaudeDevKit, python-utf8-auto
 - Re-check: the same probe (`claude -p` on the subscription, starts a session) | owner-only
 - Status: checked
+
+### A PreToolUse hook's `updatedInput` also swaps the `files` of a `SendUserFile` call
+- What happens: In a real background session with the hook `plugins/agent-kit/hooks/picture-caption.py` loaded from project-local settings (PreToolUse on `SendUserFile`), a send with no caption was refused with the hook's own reason; a send with a caption delivered the hook's stamped temp copy (the delivered path was the hook's temp file, the image had a white strip on top). How it shows on the phone: untested.
+- Workaround: none needed; to change what `SendUserFile` sends, return `updatedInput` with the new `files`.
+- App: hooks, `SendUserFile` tool, background sessions | Claude Code: unknown
+- Seen: 2026-12-16 | live test in a real background session, tool result and delivered path read | ClaudeDevKit, task session for picture captions
+- Re-check: send one captioned PNG through the hook and read the delivered path in the tool result (starts no session of its own, but needs a session with the hook loaded) | owner-only
+- Status: checked (2026-12-16)
 
 ### A hook's `SessionStart` `additionalContext` over about 10,000 characters is replaced by a preview
 - What happens: A `SessionStart` hook's `additionalContext` of 9,000 characters reaches the model whole. One of 10,500 or 30,000 characters is replaced by a preview of about 2 KB, and the full text is saved to a file that the model must read with a tool. Three separate hook commands of one event, each of 9,000 characters, all arrive whole: the limit is per hook command.

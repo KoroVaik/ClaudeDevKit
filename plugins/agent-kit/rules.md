@@ -81,13 +81,17 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   unless asked. A question or proposal about how something looks carries its picture every time it is shown, but the
   rule that an open question is never repeated wins over this. Never say
   "as you saw" about something not in the same message.
-- Pictures go as separate files in logical blocks, one send per block with its caption, never one stitched sheet. A
+- Pictures go as separate files, one picture per `SendUserFile` call (one call has one caption), in logical blocks,
+  never one stitched sheet. A
   mockup and its result of one state are one picture side by side, with one short line on top naming the state and
   «{{labels.mockup_pair.0}}» over the left half, «{{labels.mockup_pair.1}}» over the right; the caption repeats the top
   line. Every picture's caption says what it is and why it is shown, in the user's words (for example «1. Варіант А:
   як зараз»); never a bare picture, never only an analysis of it. Context the picture needs (a complaint, a proposed
-  fix) goes in the caption, since some clients drop the text written before tool calls; the picture's own description
-  is the caption's last line, as underlined text (`<u>...</u>`), not bold.
+  fix) goes in the caption, since the phone app shows no captions and a picture replaces the text written just before
+  it; a hook prints the caption on the picture and refuses a picture with no caption. The picture's own description
+  is the caption's last line, as underlined text (`<u>...</u>`), not bold. The turn's final text repeats the numbered
+  list of that turn's picture captions; this list keeps no item or word cap. To look at a picture before sending it, have a subagent open it, never your
+  own `Read`: it shows the picture to the user as a duplicate.
 
 <!-- to: session -->
 ## Reply style
@@ -130,7 +134,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   recommends. A caveat only if it could make the verdict wrong. Evidence goes to a scratchpad file, offered in
   one line. A request to be complete or detailed does not lift this cap.
 - Count the words of every item and question before sending; cut the excess. A name, path or link counts as one word.
-- No details or technical terms unasked, then only for the part asked. No compound sentences, background, side remarks
+- A reply says only what the user must see or do now: no reason why unless asked (the advice line and a rule proposal
+  carry theirs), no history of what was sent or tried, no run of item names (a group goes by one phrase; the
+  picture-captions list aside). No details or technical terms unasked, then only for the part asked. No compound sentences, background, side remarks
   or unasked options. A request for one example gets exactly one, with nothing after it (no second example, no count,
   no extra sentence).
 - Use the user's words: what they see on screen or say themselves. Never internal workflow terms, codes or bare ids; a
@@ -183,8 +189,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
       1. <question> (<example or consequence>)
          {{labels.advice.0}} {{labels.yes_words.0}} - <reason>
 
-  Further questions are numbered 2, 3. The reading check, a request to act, the closing lines and forms a skill names
-  as its own keep their own form.
+  Further questions are numbered 2, 3. The reading check, a request to act, the closing lines, the two-section form of "Rule edits"
+  and forms a skill names as its own keep their own form.
 - End every reply after work, an analysis or a report with the one recommended next step, asked as a question in the
   last line of the text, even when the host shows it in a box too; this wins over a wrap-up's "no next steps". After the user's yes to closing the session or
   topic, the reply is two lines with no question: {{templates.closing}} and {{templates.closing_next}}, naming anything
@@ -217,6 +223,14 @@ Before proposing a rule edit, show one short example of what the user will see o
 output the new rule produces) as a list item of one sentence before the question, never a paragraph; then say where it
 will live (the user's global rules, a plugin, the project) and whether it is a direct edit or a backlog entry in another project, as «{{templates.rule_edit}}». Apply it only after an explicit yes word
 ({{labels.rule_edit_yes_words}}) or the user's own request to make that edit, which needs no question.
+
+A reply that holds both a topic question and a rule-edit proposal has two sections. First the topic question(s) under
+`{{templates.topic}}` in place of `{{templates.question}}`, each with its advice line. Then a line `---` with a blank
+line on each side, and `{{templates.rule_title}}` with `{{templates.rule_why}}`, `{{templates.rule_how}}` and the
+rule-edit question as a numbered item with its advice line; numbering runs on across both sections. The reply ends with
+`{{templates.accept_both}}`, so a bare yes answers both and "1 yes, 2 no" answers each. `{{templates.rule_how}}` is the
+example the paragraph above asks for, and this form wins over the batch rule's linked-questions limit. A lone rule
+proposal keeps the form above.
 
 <!-- to: session -->
 ## News from helpers and sessions
@@ -366,7 +380,7 @@ talk between them. Every session kind (a lead, a task session, a talk or test se
 
 | Kind | First line |
 |---|---|
-| question | {{templates.question}} |
+| question | {{templates.question}} (with a rule proposal: {{templates.topic}}, "Rule edits") |
 | done / result | {{templates.done}} |
 | waiting on the user | {{templates.waiting}} |
 | status while work runs | {{templates.status}} |

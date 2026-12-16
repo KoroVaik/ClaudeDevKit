@@ -100,6 +100,12 @@ bare `echo` or `Write-Output` with nothing or empty quotes, joined by `;`, `&&`,
 reply instead. Any other word lets the command run, and so does any error. The rule the user
 sees: [The Lead's messages to the owner](../features/lead-messages-to-the-owner.md).
 
+## Picture caption (agent-kit, PreToolUse on `SendUserFile`)
+
+`plugins/agent-kit/hooks/picture-caption.py` prints the call's caption in a white strip on top of a sent picture (one
+picture per call, through `updatedInput`) and denies a picture send with no caption; a drawing failure leaves the call
+unchanged.
+
 ## Push approval (dev-kit, PreToolUse on `Bash` and `PowerShell`)
 
 `plugins/dev-kit/hooks/push-approval.py` denies a `git push` that would update main in a project whose profile says
