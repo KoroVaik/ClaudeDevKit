@@ -38,9 +38,3 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Defect: the talk scan counts bold or italic title lines (`**Питання:** (14:18)`, `*Lead*`) as sentences, so a 4-sentence reply reads as 6 (`plugins/rules-kit/scripts/talk.py:151-154`; `agent-kit/hooks/word-caps.py:30` already skips them).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: the talk yes-no check flags good replies: the «Відповідь:» label hides the yes or no, «яких», «скіки» and «як же» are not read as questions (`plugins/rules-kit/scripts/talk.py:96-100,200`).
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: duplicate work counts daily runs and reads of shared rule docs as repeats (`plugins/spend-kit/scripts/signals.py:483-489`).
-  [Catch wasted work](docs/features/catch-wasted-work.md)
-- [ ] Defect: the retro check output lists the same sessions under every item, about 2000 lines for 48 sessions (`plugins/rules-kit/scripts/retro_items.py:476`).
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)

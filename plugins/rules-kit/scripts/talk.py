@@ -96,7 +96,7 @@ LEADING = {"а", "і", "й", "ну", "так", "and", "so", "but", "ok", "ок"}
 QUESTION_WORDS = {
     "що", "шо", "як", "яка", "яке", "які", "який", "якого", "якій", "якому", "яким", "якою", "яку", "чому", "навіщо", "нащо",
     "де", "куди", "звідки", "коли", "хто", "кого", "кому", "ким", "скільки", "котрий", "котра", "котре", "чий", "чия",
-    "чиє", "чиї", "чо", "нахера", "яком", "what", "why", "how", "where", "when", "who", "whom", "which", "whose",
+    "чиє", "чиї", "чо", "нахера", "яком", "яких", "скіки", "скіко", "what", "why", "how", "where", "when", "who", "whom", "which", "whose",
 }
 CONJUNCTIONS = {"що", "шо", "як"}  # inside a sentence mostly "that" / "as": no question word there
 Ref = namedtuple("Ref", "set path rel line section")
@@ -190,14 +190,19 @@ def is_yes_no(text):
     while words and (words[0] in LEADING or words[0].isdigit()) and len(words) > 1:
         words = words[1:]
     if not 2 <= len(words) <= QUESTION_WORDS_MAX or words[0] in QUESTION_WORDS or any(
-            word in QUESTION_WORDS and word not in CONJUNCTIONS for word in words[1:]):
+            word in QUESTION_WORDS and word not in CONJUNCTIONS for word in words[1:]) or any(
+            word in CONJUNCTIONS and after == "же" for word, after in zip(words, words[1:])):  # «як же» asks how
         return False
     return "чи" not in words[1:] and "or" not in words
 
 
+ANSWER_LABEL = re.compile(r"^(відповідь|answer)\s*[:\-]\s*[*_]*\s*", re.IGNORECASE)
+
+
 def reply_start(text):
-    """The first words of a reply with its Markdown marks taken off."""
-    return re.sub(r"^[\s#*_>`-]+", "", text or "")
+    """The first words of a reply with its Markdown marks and an «Відповідь:» label taken off."""
+    start = re.sub(r"^[\s#*_>`-]+", "", text or "")
+    return re.sub(r"^[\s*_]+", "", ANSWER_LABEL.sub("", start))
 
 
 def excerpt(text, index):

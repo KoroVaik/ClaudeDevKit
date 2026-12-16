@@ -466,6 +466,7 @@ def check_command(directory=None, out=None):
     registry = prepare(roots=[project.root], out=sys.stderr)
     names = reviewed_sets(registry, project)
     shown = 0
+    listed = {}  # a session list already printed -> the item it was printed under
     mapper = Mapper()
     for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
         if item.status.lower() != "fixed":
@@ -474,8 +475,12 @@ def check_command(directory=None, out=None):
         text, sessions = fixes.check(item, subscription, projects_dir(),
                                      wanted=sessions_of_set(subscription, mapper))
         print(f"{item.set} | {item.key} | {text} | sessions after: {len(sessions)}", file=out)
-        for line in sessions:
-            print(f"  {line}", file=out)
+        first = listed.setdefault(tuple(sessions), f"{item.set}/{item.key}")
+        if sessions and first != f"{item.set}/{item.key}":
+            print(f"  the same sessions as {first}", file=out)  # one list per distinct set, not one per item
+        else:
+            for line in sessions:
+                print(f"  {line}", file=out)
         shown += 1
     if not shown:
         print("no fixed items to check", file=out)

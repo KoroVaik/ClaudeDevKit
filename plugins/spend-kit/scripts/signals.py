@@ -34,6 +34,7 @@ REPEAT_MIN_WORDS = 3  # a repeated question has at least this many words ...
 REPEAT_JACCARD = 0.6  # ... and shares this share of its words with one of the last REPEAT_LOOKBACK owner messages
 REPEAT_LOOKBACK = 3
 SAME_TASK_JACCARD = 0.6  # two `Agent` descriptions this alike are the same task
+REPEAT_WINDOW = datetime.timedelta(hours=12)  # a launch this long after the earlier one is a new (daily) run, no repeat
 TASK_PREFIXES = ("M:", "C:", "Discuss:", "Обговорення:", "Interaction:")  # a session titled so starts with the task, not a reply
 AGENT_TOOLS = ("Agent", "Task")
 SHELL_TOOLS = ("Bash", "PowerShell")
@@ -471,7 +472,8 @@ def redone_events(trace, runs, reasks, calls, now):
         returned = (trace["results"].get(run["tool_use_id"]) or {}).get("stamp") or run["ended"]
         if not again:  # a launch counts only when it starts after the first run's tool result (not a parallel one)
             again = any(other["id"] != run["tool_use_id"] and other["type"] == kind and other["stamp"]
-                        and other["stamp"] > returned and (later is None or other["stamp"] < later["stamp"])
+                        and returned < other["stamp"] < returned + REPEAT_WINDOW
+                        and (later is None or other["stamp"] < later["stamp"])
                         and same_task(other["description"], task) for other in trace["agents"])
         if again:
             events.append({"kind": "redone", "key": f"redone|{run['id']}", "stamp": run["ended"],
@@ -482,10 +484,14 @@ def redone_events(trace, runs, reasks, calls, now):
 
 def is_rule_file(path):
     """True for a file every agent is told to read (a normalized path): CLAUDE.md, .claude/dev-kit.md, any SKILL.md,
-    agents/*.md, rules-subscription.md, claude-facts.md, messages.md. Reading these twice is not duplicated work."""
+    agents/*.md, rules-subscription.md, claude-facts.md, messages.md, and the shared rule docs a rule says to read
+    before an action (a `.md` in a `docs` folder of a plugin or of `.claude`). Reading these twice is not duplicated
+    work."""
     parts = str(path).split("/")
     name = parts[-1]
-    return (name in RULE_FILES or (name == "dev-kit.md" and parts[-2:-1] == [".claude"])
+    shared_doc = (name.endswith(".md") and parts[-2:-1] == ["docs"]
+                  and any(part in ("plugins", ".claude") for part in parts[:-2]))
+    return (name in RULE_FILES or shared_doc or (name == "dev-kit.md" and parts[-2:-1] == [".claude"])
             or (name.endswith(".md") and parts[-2:-1] == ["agents"]))
 
 
@@ -531,7 +537,7 @@ def duplicate_events(trace, runs, price, now):
             else:
                 returned = (trace["results"].get(earlier["id"]) or {}).get("stamp")
             if (earlier["type"] == call["type"] and returned and call["stamp"] and returned <= call["stamp"]
-                    and same_task(earlier["description"], call["description"])):
+                    and call["stamp"] - returned < REPEAT_WINDOW and same_task(earlier["description"], call["description"])):
                 again = by_call.get(call["id"])
                 events.append({"kind": "dup_launch", "key": f"launch|{call['id']}", "stamp": call["stamp"],
                                "units": again["units"] if again else 0.0, "count": 1, "detail": call["type"]})

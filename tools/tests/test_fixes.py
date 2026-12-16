@@ -141,6 +141,18 @@ class FixLoopTestCase(RetroFixture):
         self.assertIn("(bbbb2222)", out)
         self.assertNotIn("aaaa1111", out)
 
+    # protects: Bug - BACKLOG retro-noise: the check listed the same sessions under every item
+    def test_the_check_lists_one_session_list_once_and_points_later_items_at_it(self):
+        commit = self.commit("CLAUDE.md", "rule\n")
+        for key in ("one", "two"):
+            self.item(key, f"# {key}\n- status: fixed\n")
+            self.run_cmd("fixed", "--item", key, "--commit", commit)
+        after = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)).isoformat()
+        self.write("proj/bbbb2222-0.jsonl", [{"type": "user", "timestamp": after, "message": {"content": "y"}}])
+        out = self.project_cmd("check")
+        self.assertEqual(out.count("(bbbb2222)"), 1)
+        self.assertIn("the same sessions as repo/", out)
+
     # protects: Bug - BACKLOG retro defects: another project's sessions and a Lead made by a custom compact started
     # empty retros ("check waits") for a project's own set
     def test_the_check_of_a_projects_own_set_counts_only_its_real_work_sessions(self):

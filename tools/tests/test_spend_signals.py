@@ -332,6 +332,19 @@ class DuplicateTestCase(SignalsFixture):
         launches = self.events(main, "dup_launch")
         self.assertEqual([(event["key"], event["units"]) for event in launches], [("launch|tu2", 15000)])
 
+    # protects: Edge
+    def test_the_same_launch_a_day_later_and_a_shared_rule_doc_are_not_duplicate_work(self):
+        day = 24 * 60
+        main = self.write("proj/sess15.jsonl", [
+            owner(0, "start"), reply("m1", 1, ("Agent", "tu1", "x:reader", "daily docs check")), result(6, "tu1"),
+            reply("m2", day, ("Agent", "tu2", "x:reader", "daily docs check")), result(day + 6, "tu2"),
+            owner(day + 60, "thanks")])
+        self.helper("sess15", "agent-a", "x:reader", "tu1", [reply("a1", 5)])
+        self.helper("sess15", "agent-b", "x:reader", "tu2", [reply("b1", day + 5)])
+        self.assertEqual(self.events(main, "dup_launch"), [])
+        for name in ("plugins/agent-kit/docs/git.md", ".claude/docs/jargon.md"):
+            self.assertTrue(signals.is_rule_file(signals.norm_path(str(self.tmp / name))), name)
+
 
 class CausesTestCase(SignalsFixture):
     def setUp(self):

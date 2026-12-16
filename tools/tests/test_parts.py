@@ -221,6 +221,13 @@ class TalkTestCase(unittest.TestCase):
         self.assertFalse(talk.is_yes_no("А якому файлу це писати?"))
 
     # protects: Edge
+    def test_an_answer_label_and_question_words_like_yakykh_skiky_yak_zhe_raise_no_yes_no_hit(self):
+        self.assertEqual(self.hits("Тести зелені?", "**Відповідь:** Так, усі пройшли."), [])
+        self.assertEqual(self.hits("Тести зелені?", "Відповідь: ні, два падають."), [])
+        for question in ("Для яких файлів це треба?", "А скіки тестів падає?", "Це як же так вийшло?"):
+            self.assertFalse(talk.is_yes_no(question), question)
+
+    # protects: Edge
     def test_text_that_is_not_the_agents_own_prose_and_the_allowed_extras_raise_nothing(self):
         cases = [
             ("ok", "Code:\n```\na — b\n```\nQuote: «a — b». Also “c – d”."),  # code and quotes keep their dashes

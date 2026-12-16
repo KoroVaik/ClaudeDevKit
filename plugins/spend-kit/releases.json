@@ -1,4 +1,5 @@
 {
+  "0.1.22": {"kind": "routine", "date": "2026-12-16", "reason": "duplicate work skips a launch repeated after 12 hours (a daily run) and reads of shared rule docs"},
   "0.1.21": {"kind": "routine", "date": "2026-12-13", "reason": "plugins find each other by slot (slots.md Command and Data columns), not by name"},
   "0.1.20": {"kind": "routine", "date": "2026-12-13", "reason": "reconcile matches a Console key name with a status suffix such as Expired"},
   "0.1.19": {"kind": "routine", "date": "2026-12-12", "reason": "dated owner quotes leave the rules (history stays in git)"},
