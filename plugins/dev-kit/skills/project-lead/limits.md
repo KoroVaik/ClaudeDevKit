@@ -24,14 +24,17 @@ skill's `SKILL.md`.
   (this `ЧЕКАЮ` is ordered, though it waits on no other session). The task file's status line then names the
   limit stop, so the Lead finds its paused Manager sessions there after a «Restart the Lead». A paused Manager shows as `чекає`; a notice
   that stops no Manager gives the owner no text.
-  From the weekly 90% notice until its reset notice (`ЛІМІТ: тижневий ліміт оновився`; unsure after a restart:
-  the store's `limits` view shows the week's percent, `${CLAUDE_PLUGIN_ROOT}/records.md`), before the Lead starts long work (a Manager with several steps or
-  helpers, or a retro run), it asks the owner through the queue: «Запустити «<name>» зараз? (ліміт <N>%, може
-  зупинитись посередині)» with its `Рекомендую:` line, and starts it on «так» or after the reset. Small work, work the
-  owner just told the Lead to start («роби», «запускай»), and a refresh or restart of a Manager already running start
-  without asking. This does not change which running sessions stop. Why: long work started near the limit may stop
-  halfway.
-- `ЛІМІТ: <тижневий | 5-годинний> ліміт оновився, ...`: the limit the Lead got a notice for has reset. The Lead sends each
+  From a weekly notice of 95% or more until its reset notice (`ЛІМІТ: тижневий ліміт оновився`; unsure after a restart:
+  the store's `limits` view shows the week's percent, `${CLAUDE_PLUGIN_ROOT}/records.md`), the Lead holds long work (a
+  Manager with several steps or helpers, or a retro run) and asks the owner nothing: it writes each held start in
+  PROGRESS.md "In flight" (its name, and that it starts on the reset) so a restart keeps it, and starts it itself on
+  the reset notice. Below 95% it starts long work as usual (a Manager the limit cuts is woken by the watcher after the
+  reset). Small work, work the owner just told the Lead to start («роби», «запускай»; his «запускай» also releases a
+  held start at once), and a refresh or restart of a Manager already running start at once. This does not change which
+  running sessions stop. Why: long work started near the limit may stop halfway, and the owner wants this decided
+  without him.
+- `ЛІМІТ: <тижневий | 5-годинний> ліміт оновився, ...`: the limit the Lead got a notice for has reset. On the weekly
+  reset the Lead also starts the long work it held (above) and removes its PROGRESS.md line. The Lead sends each
   Manager it paused for that limit (its task file names the stop) a `ВКАЗІВКА` to go on from the resume steps in its task file; the Manager answers
   `ПРОДОВЖУЮ`. A Manager cut by the limit itself is woken by the watcher, as for `limited` above.
   Why: owner, 2026-11-24/25 (`docs/features/wind-down-at-weekly-limit.md` of the plugin repo): sessions were cut mid-step at

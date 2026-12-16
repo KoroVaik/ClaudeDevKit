@@ -31,12 +31,12 @@ half done. The importance of the task alone is not a sign. A paid run is not a s
 background script keeps running at the limit; a run driven by a helper is covered by the helpers sign.
 More signs may be added over time, to the base list or by a project.
 
-### Asking before long work
-Accepted product rule (owner «1 так», 2026-12-02): from the weekly 90% notice until the reset notice, before a lead
-starts long work (a Manager with several steps or helpers, or a retro run), it asks the owner, with its
-recommendation, and starts it on «так» or after the reset. Small work, work the owner just told the lead to start
-(«роби», «запускай»), and a refresh or restart of a Manager already running start without asking. This does not
-change which running sessions stop.
+### Long work is held near the limit
+Accepted product rule (owner, 2026-12-16; replaces the rule of 2026-12-02 that asked the owner): from a weekly notice of 95%
+or more until the reset notice, a lead holds long work (a Manager with several steps or helpers, or a retro run) and
+asks nothing. It notes the held start in PROGRESS.md and starts it by itself on the reset notice. Below 95% it starts
+long work as usual. Small work, work the owner just told the lead to start («роби», «запускай»), and a refresh or
+restart of a running Manager start at once. This does not change which running sessions stop.
 
 ### A reserve at 98% of the weekly limit
 Accepted product rule (owner «Так», 2026-11-25, «Давай всетаки на 98% старатись зупиняти всі сесії, якщо до
@@ -66,9 +66,9 @@ the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that 
   time; at 95% one more; at 98% one more (next item); never again in that week. A jump straight past a threshold gives one notice, for the highest.
 - At 98% of the weekly limit every live lead gets one more notice with the reset time; when the reset is more
   than 6 hours away, the lead stops all its sessions at safe points and stays up itself.
-- From the weekly 90% notice until the reset notice, a lead asks the owner before it starts long work (a Manager with
-  several steps or helpers, or a retro run) he did not just order; small work, work he just ordered, and a refresh or
-  restart of a running Manager start without asking.
+- From a weekly notice of 95% or more until the reset, a lead holds long work (a Manager with several steps or helpers,
+  or a retro run) with no question to the owner, keeps it in PROGRESS.md and starts it on the reset notice; below 95%
+  it starts as usual. Small work, work he just ordered, and a refresh or restart of a running Manager start at once.
 - When the 5-hour limit reaches 90%, every live lead gets one notice, once per 5-hour window.
 - A lead that is not live when a notice goes out gets the last notice of that limit once it is live, if the reset
   is still ahead; a lead that already had it (restarted under its name) is not told again. A lead that got a notice

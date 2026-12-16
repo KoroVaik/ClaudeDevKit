@@ -466,7 +466,7 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
 
 ## Start a Manager
 
-- Near the weekly limit long work is asked first: "Wake-up", the `ЛІМІТ` line.
+- Near the weekly limit (from 95%) long work is held until the reset, with no question: "Wake-up", the `ЛІМІТ` line.
 - Overlap check first, every time: the owner may have started a session on the same task without the Lead.
   Run `dev-kit-sessions others`. If it prints `no other sessions`, go on. Otherwise launch a
   `dev-kit:overlap-checker` subagent (model haiku) with the item's words, the files or area it will

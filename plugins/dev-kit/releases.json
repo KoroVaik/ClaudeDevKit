@@ -1,4 +1,5 @@
 {
+  "0.1.263": {"kind": "routine", "date": "2026-12-16", "reason": "Lead holds long work near the weekly limit until the reset, no question to the owner"},
   "0.1.261": {"kind": "routine", "date": "2026-12-15", "reason": "the Lead may restart the servers itself through the detached restart when no other session is busy and its handoff is saved"},
   "0.1.260": {"kind": "routine", "date": "2026-12-15", "reason": "Lead starts or stops the project app at once when the owner asks in chat, with the profile's owner command"},
   "0.1.258": {"kind": "routine", "date": "2026-12-13", "reason": "plugins find each other by slot (slots.md Command and Data columns), not by name"},
