@@ -66,7 +66,7 @@ class PictureCaptionTests(unittest.TestCase):
     def test_underline_marks_and_emoji_are_dropped(self):
         """Edge: emoji and <u> marks render as boxes or raw tags on the picture."""
         self.assertEqual(["1. Готово", "next line"],
-                         pc.caption_lines("1. <u>Готово</u> ✅️ \U0001F600\n\n next ‍line "))
+                         [t for t, _ in pc.caption_lines("1. <u>Готово</u> ✅️ \U0001F600\n\n next ‍line ")])
 
     def test_two_pictures_pass_unchanged(self):
         """Rule: one caption per call, so several pictures are left as they are."""
