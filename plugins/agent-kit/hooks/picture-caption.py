@@ -1,6 +1,8 @@
 """PreToolUse hook for SendUserFile: prints the call's caption in a white strip on top of the picture it sends, and
 refuses a picture send with no caption (plans/discuss-picture-captions.md, "Owner's approval", points 1, 2 and 2a;
-plans/discuss-readable-shots.md, "Owner's approval", point 1: centred rows, size matched to a web-kit pair's labels).
+plans/discuss-readable-shots.md, "Owner's approval", point 1: centred rows, size matched to a web-kit pair's labels;
+plans/caption-wrap.md: rows break between phrases, not mid-sentence, a narrow picture gets a wider strip, the <u>
+description line is italic and grey under a bold title).
 
 The stamped copy goes into a new temp folder per call and replaces the file in `updatedInput` with no permission
 decision. Only a call with exactly one picture file is stamped (one call has one caption). Any failure while drawing
@@ -20,21 +22,30 @@ DENY_REASON = 'Every picture sent to the owner needs a caption: add `caption` (i
 
 
 def caption_lines(caption):
-    """The caption's non-empty lines without <u> marks and emoji."""
+    """The caption's non-empty lines without emoji, as (text, is_description); a <u> line is the description."""
     lines = []
     for line in (caption or '').splitlines():
+        desc = bool(UNDERLINE.search(line))
         line = ' '.join(EMOJI.sub('', UNDERLINE.sub('', line)).split())
         if line:
-            lines.append(line)
+            lines.append((line, desc))
     return lines
 
 
-def load_font(size):
+FONT_FILES = {False: 'arialbd.ttf', True: 'ariali.ttf'}  # title bold, description italic (plans/caption-wrap.md)
+COLOURS = {False: (20, 20, 20), True: (70, 70, 70)}
+SENTENCE = re.compile(r'(?<=[.!?;:])\s+|(?<= [-–])\s+|\s+(?=\()')
+MIN_STRIP = 640  # a narrower picture gets a wider white strip before a sentence is cut
+
+
+def load_font(size, desc=False):
     from PIL import ImageFont
-    try:
-        return ImageFont.truetype('arial.ttf', size)
-    except OSError:
-        return ImageFont.load_default(size)
+    for name in (FONT_FILES[desc], 'arial.ttf'):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            pass
+    return ImageFont.load_default(size)
 
 
 def pair_label_px(info):
@@ -46,24 +57,42 @@ def pair_label_px(info):
     return v if v > 0 else None
 
 
-def balanced_rows(measure, lines, font, avail):
-    """Each line in one row when it fits, else split into rows of about equal width."""
-    rows = []
-    for line in lines:
-        full = measure.textlength(line, font=font)
-        n = max(1, -(-int(full) // max(1, int(avail))))
-        target = min(avail, full / n * 1.12) if n > 1 else avail
+def wrap_line(measure, line, font, avail):
+    """Rows of whole phrases (cut at sentence ends, dashes, brackets); returns (rows, cut) where cut means a phrase
+    itself had to break between words."""
+    rows, cur, cut = [], '', False
+    for part in SENTENCE.split(line):
+        t = (cur + ' ' + part).strip()
+        if measure.textlength(t, font=font) <= avail:
+            cur = t
+            continue
+        if cur:
+            rows.append(cur)
         cur = ''
-        for word in line.split():
+        if measure.textlength(part, font=font) <= avail:
+            cur = part
+            continue
+        cut = True
+        for word in part.split():
             t = (cur + ' ' + word).strip()
-            if measure.textlength(t, font=font) <= target or not cur:
+            if measure.textlength(t, font=font) <= avail or not cur:
                 cur = t
             else:
                 rows.append(cur)
                 cur = word
-        if cur:
-            rows.append(cur)
-    return rows
+    if cur:
+        rows.append(cur)
+    return rows, cut
+
+
+def layout(measure, lines, size, avail):
+    """[(row, desc)] for all lines at this size, and whether any phrase was cut mid-phrase."""
+    out, cut = [], False
+    for text, desc in lines:
+        rows, c = wrap_line(measure, text, load_font(size, desc), avail)
+        cut = cut or c
+        out += [(r, desc) for r in rows]
+    return out, cut
 
 
 def stamp(path, lines):
@@ -76,26 +105,47 @@ def stamp(path, lines):
     label = pair_label_px(info)
     measure = ImageDraw.Draw(im)
     if label:
-        # A web-kit pair (plans/discuss-readable-shots.md, "Owner's approval", point 1): each line sized to fill
-        # 96% of the width in one row, between the pair's label size and 1.25x it; balanced rows, centred.
-        avail = w * 0.96
-        probe = load_font(100)
-        longest = max(measure.textlength(l, font=probe) for l in lines) / 100
-        size = max(label, int(min(1.25 * label, avail / max(longest, 0.01))))
-        font = load_font(size)
-        rows = balanced_rows(measure, lines, font, avail)
-        lh, pad = int(size * 1.15), max(4, size // 6)
+        # A web-kit pair (plans/discuss-readable-shots.md, "Owner's approval", point 1): sized to fill 96% of the
+        # width in one row, between the pair's label size and 1.25x it.
+        probe = max(measure.textlength(t, font=load_font(100, d)) for t, d in lines) / 100
+        size = max(label, int(min(1.25 * label, w * 0.96 / max(probe, 0.01))))
+        floor = label
     else:
         size = max(14, w // 40, min(w, int(h * 1.4)) // 28)
-        font = load_font(size)
-        rows = balanced_rows(measure, lines, font, w * 0.96)
-        lh, pad = int(size * 1.15), max(4, size // 6)
+        floor = max(14, int(size * 0.8))
+    # Whole phrases first: shrink to the floor, then widen a narrow strip, before a phrase breaks between words.
+    width = w
+    rows, cut = layout(measure, lines, size, width * 0.96)
+    s = size
+    while cut and s > floor:
+        s -= 1
+        rows, cut = layout(measure, lines, s, width * 0.96)
+    if cut and w < MIN_STRIP:
+        width = MIN_STRIP
+        s = size
+        rows, cut = layout(measure, lines, s, width * 0.96)
+        while cut and s > floor:
+            s -= 1
+            rows, cut = layout(measure, lines, s, width * 0.96)
+    size = s
+    lh, pad = int(size * 1.15), max(4, size // 6)
+    gap = 0
     bar = pad * 2 + len(rows) * lh
-    res = Image.new('RGB', (w, h + bar), (255, 255, 255))
-    res.paste(im, (0, bar))
+    if any(d for _, d in rows) and not all(d for _, d in rows):
+        gap = max(3, size // 3)  # air between the title and the description
+        bar += gap
+    res = Image.new('RGB', (width, h + bar), (255, 255, 255))
+    res.paste(im, ((width - w) // 2, bar))
     draw = ImageDraw.Draw(res)
-    for i, row in enumerate(rows):
-        draw.text(((w - draw.textlength(row, font=font)) / 2, pad + i * lh), row, fill=(20, 20, 20), font=font)
+    y = pad
+    prev = None
+    for row, desc in rows:
+        if prev is False and desc:
+            y += gap
+        font = load_font(size, desc)
+        draw.text(((width - draw.textlength(row, font=font)) / 2, y), row, fill=COLOURS[desc], font=font)
+        y += lh
+        prev = desc
     out = os.path.join(tempfile.mkdtemp(prefix='caption-'), os.path.basename(path))
     res.save(out, format=fmt)
     return out
