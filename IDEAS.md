@@ -67,3 +67,9 @@ What: `plugins/agent-kit/hooks/mistake-form.py` (message at line ~32, "Write the
 Why: owner, 2026-12-16, Job project, session «Discuss: Технічна співбесіда Google»: the hook said "Write the reply again", the agent re-sent the whole reply and the owner got the same text twice («Нащо ти наспамив мені з тексту одно і то ж?»). His yes to the fix: «Давай все прав.»
 Cheapest test: replay the case: a reply that admits a mistake without the mistake line; the follow-up message holds only the missing lines.
 Verdict: done in agent-kit 0.2.21.
+
+## dev-kit-sessions check: no `missed` line for a Manager that is done and waits on a review
+
+What: the Watcher keeps sending `missed: <Manager> | no report for N min of work` to the Lead every ~11 min for a Manager whose task is built and sent as ГОТОВО, but whose merge waits on a «Discuss:» session's acceptance. Its state is `done` in `claude agents --json`. A ВКАЗІВКА asking it to send ЧЕКАЮ did not stop the lines. Idea: `dev-kit-sessions check` does not count work time after the Manager's ГОТОВО (or while its job state is `done`), or treats a Manager waiting on a review as `ЧЕКАЮ`.
+Why: Zhratva, 2026-12-17, «M: Вибір і вкладка Смаки»: 7 `missed` lines from 33 to 94 min. Each line wakes the Lead for nothing; the `missed` rule is for a Manager still working.
+Cheapest test: a registry entry with a ГОТОВО sent and state `done`; `check` emits no `missed` line.

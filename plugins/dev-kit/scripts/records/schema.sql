@@ -8,7 +8,7 @@ CREATE TABLE IF NOT EXISTS files (            -- every source file read, with ho
   pos INTEGER NOT NULL DEFAULT 0,             -- bytes imported (complete lines only)
   size INTEGER, mtime REAL, head TEXT,        -- head: hash of the first bytes, tells a rotated or rewritten file
   imported_at TEXT, error TEXT,               -- error: why the last import of this file failed
-  repo TEXT, cwd TEXT, agent_id TEXT,         -- transcripts: spend-kit's repo name of the folder, first cwd, helper's agent id
+  repo TEXT, cwd TEXT, agent_id TEXT,         -- transcripts: the paid-api plugin's repo name of the folder, first cwd, helper's agent id
   bad_lines INTEGER NOT NULL DEFAULT 0);      -- transcripts: lines that were no JSON object, skipped
 
 CREATE TABLE IF NOT EXISTS sessions (         -- one row per session seen in a transcript
@@ -24,9 +24,9 @@ CREATE TABLE IF NOT EXISTS registry (         -- dev-kit session registry (sessi
 
 -- messages, tool_calls, turns, system_records, context_loads: one row per (file_id, id). The same message id can stand in
 -- several files (a resumed session copies rows): `dup` = 1 on every copy but the one in the first file by sorted path, the
--- order spend-kit's readers use, so `WHERE dup = 0` counts a message once. Usage columns are the FIRST row's usage of the
--- message in that file (spend-kit's rule); `*_last` is the last row's. session_id is the file's session (a subagent's
--- parent session), as spend-kit labels it.
+-- order the paid-api plugin's readers use, so `WHERE dup = 0` counts a message once. Usage columns are the FIRST row's usage of the
+-- message in that file (that plugin's rule); `*_last` is the last row's. session_id is the file's session (a subagent's
+-- parent session), as that plugin labels it.
 CREATE TABLE IF NOT EXISTS messages (         -- one row per assistant message
   file_id INTEGER NOT NULL, message_id TEXT NOT NULL,  -- message_id: message.id, else '#<byte offset>' (never shared)
   session_id TEXT NOT NULL, agent_id TEXT NOT NULL DEFAULT '', -- agent_id '' = the main session
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS messages (         -- one row per assistant message
   cache_requested TEXT, cache_miss_reason TEXT, cache_missed INTEGER, input_transformations TEXT,
   is_error INTEGER, error_status TEXT, quota_limits TEXT,                    -- error_status: '<error> <http status>'
   n_text INTEGER, n_thinking INTEGER, n_tools INTEGER,                       -- blocks by kind
-  text_chars INTEGER,                         -- characters of the text blocks, each stripped (spend-kit's turn text)
+  text_chars INTEGER,                         -- characters of the text blocks, each stripped (that plugin's turn text)
   pos INTEGER, last_pos INTEGER,              -- byte offsets of the first and the last line of the message
   PRIMARY KEY (file_id, message_id)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS messages_ts ON messages(ts);
@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS model_weights (    -- cost of a message = (input*inpu
                                               -- usd: the longest model_match the model id starts with; usd_long: instead of
                                               -- usd when input + cache tokens exceed above_prompt_tokens
   above_prompt_tokens INTEGER, PRIMARY KEY (model_match, kind));
-CREATE TABLE IF NOT EXISTS weekly (           -- spend-kit weekly.jsonl
+CREATE TABLE IF NOT EXISTS weekly (           -- paid-api plugin's weekly.jsonl
   start TEXT PRIMARY KEY, end TEXT, pct REAL, units INTEGER, limit_units INTEGER, data TEXT, file_id INTEGER);
 CREATE TABLE IF NOT EXISTS experiments (
   ts TEXT, session_id TEXT, type TEXT, variant TEXT, model TEXT, effort TEXT, task TEXT, data TEXT, file_id INTEGER, pos INTEGER,
@@ -144,9 +144,9 @@ CREATE TABLE IF NOT EXISTS api_calls (        -- key-paid Claude API calls
   cache_write_1h INTEGER, cache_read INTEGER, cost_usd REAL, source TEXT, request_id TEXT, file_id INTEGER, pos INTEGER);
 CREATE TABLE IF NOT EXISTS credits (          -- credits.md, the weekly Console check
   date TEXT, data TEXT PRIMARY KEY, file_id INTEGER);
-CREATE TABLE IF NOT EXISTS spend_sessions (   -- spend-kit sessions/<id>.json
+CREATE TABLE IF NOT EXISTS spend_sessions (   -- paid-api plugin's sessions/<id>.json
   session_id TEXT PRIMARY KEY, project TEXT, units INTEGER, data TEXT, file_id INTEGER);
-CREATE TABLE IF NOT EXISTS daily_units (      -- spend-kit state.json `daily`
+CREATE TABLE IF NOT EXISTS daily_units (      -- paid-api plugin's state.json `daily`
   day TEXT, key TEXT, data TEXT, PRIMARY KEY (day, key));
 CREATE TABLE IF NOT EXISTS usage_history (    -- another tool's half-hour totals since 2026-09-05 (~/.tokentracker)
   key TEXT PRIMARY KEY, ts TEXT, project TEXT, model TEXT, data TEXT, file_id INTEGER);
@@ -159,7 +159,7 @@ CREATE TABLE IF NOT EXISTS job_timeline (
 CREATE TABLE IF NOT EXISTS daemon_events (    -- daemon.log: spawned, settled, killed
   ts TEXT, area TEXT, event TEXT, job_id TEXT, detail TEXT, line_hash TEXT UNIQUE, file_id INTEGER, pos INTEGER);
 
-CREATE TABLE IF NOT EXISTS retro_done (       -- rules-kit done.jsonl (no text)
+CREATE TABLE IF NOT EXISTS retro_done (       -- retro plugin's done.jsonl (no text)
   date TEXT, rule_set TEXT, key TEXT, action TEXT, file_id INTEGER, pos INTEGER, UNIQUE(file_id, pos));
 CREATE TABLE IF NOT EXISTS refusals (         -- a refused move to a fresh context
   ts TEXT, session_id TEXT, name TEXT, project TEXT, data TEXT, file_id INTEGER, pos INTEGER, UNIQUE(file_id, pos, data));
