@@ -127,7 +127,7 @@ Run `rules-kit parts --project .`. One `rules-kit:part-reader` (model haiku) get
 and `message-finds` printed, one per line, as its whole brief. Each answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
 reader: <file>:<line> | <why> | <session and part from the printed line>" --packet <packet path>`; `not a rule` is
 dropped. Then run `rules-kit sweep --project .` (a check item for each rule commit made since the last review
-that has none, step 3), `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`)
+that has none, step 3), `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`),
 `rules-kit link --project . --flag` (links each handed item to the commits on main whose `Retro-Item: <set>/<key>`
 trailer names it, and lists `stale handed` items with no build after 7 days, each once: they go into the closing
 `ГОТОВО` as `unbuilt: <set>/<key> | <task>` lines) and `rules-kit check` (the fixed items, whether each reached main, the sessions started
@@ -283,8 +283,9 @@ refused (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refu
 refuses). Status `reverted`:
 one second try by other means, through step 4 again when it is rule text; a hook, script or check becomes a `task:`
 line for the closing `ГОТОВО` and `rules-kit mark --item <key> --status second-try --note "<task>"`. A handed item
-(its fix was built by a Manager) is never reverted here: its revert is a `task: revert <commit> (item <set>/<key>)`
-line, with no owner ask. When the second
+(its fix was built by a Manager) is never reverted here: its revert is a `task: revert <commit> (revert of <set>/<key>)`
+line (no `(item ...)` tag, so the revert is never linked as a fix), with no owner ask, then `rules-kit mark --item <key>
+--status reverted --note "<task>"`; the second try and the park below go as for any reverted item. When the second
 try fails too, `revert` parks a rule-text item itself; a handed one gets `rules-kit mark --item <key> --status
 parked --note "<the actual reason>"`. A park after two failed tries leaves the Lead a question (`rules-kit due`:
 `question`), which it asks the owner; this session still asks nothing. Other parked items are shown by the Lead (`rules-kit list`) with their
@@ -338,7 +339,7 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   `rules-kit change --item` and as a `Retro-Item: <set>/<key>` trailer line in each of its commits, so `rules-kit
   link` ties the build to the item) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the
   `ЛІМІТ` line); so does each weak code spot it names. Each `unbuilt:` line (a handed task with no build after 7
-  days): when no session runs that task, it is started again as a Manager the same way, once. Each `question:` line goes into the queue under «Питання від
+  days): when no session in `dev-kit-sessions list` runs that task, it is started again as a Manager the same way, once. Each `question:` line goes into the queue under «Питання від
   ретро», as for `retro due: question` below. The Lead shows the owner nothing else about the retro unless he asks
   (on his ask, `rules-kit list` shows what it did).
 - `retro due: critical`: a `dev-kit:coder` (opus) takes the critical item first, with the same approver, replay and

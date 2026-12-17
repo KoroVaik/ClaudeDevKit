@@ -133,5 +133,6 @@
   "0.1.36": {"kind": "routine", "date": "2026-12-15", "reason": "retro gives one part reader up to 5 packets"},
   "0.1.37": {"kind": "routine", "date": "2026-12-15", "reason": "retro script split into stage modules, same behaviour"},
   "0.1.38": {"kind": "routine", "date": "2026-12-16", "reason": "retro flags a helper that writes the same kind of file from scratch in 3 or more sessions"},
-  "0.1.43": {"kind": "routine", "date": "2026-12-17", "reason": "daily check of official Claude news feeds the facts file"}
+  "0.1.43": {"kind": "routine", "date": "2026-12-17", "reason": "daily check of official Claude news feeds the facts file"},
+  "0.1.44": {"kind": "routine", "date": "2026-12-17", "reason": "retro links handed builds, counts returns and judges each fix by a before/after figure"}
 }

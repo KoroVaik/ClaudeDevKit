@@ -76,4 +76,12 @@ Stays uncovered after steps 1-5 (told to the owner 2026-12-17; step 6 narrows ea
 
 ## Step 1 build (session «retro-fix-impact», started 2026-12-17)
 
-Spend: ~0% of the weekly limit so far, estimate; API: 0 USD.
+Spend: ~2% of the weekly limit, estimate; API: 0 USD.
+
+Done: `rules-kit link` (trailer `Retro-Item: <set>/<key>` on a Manager's commits ties a handed build to its item;
+handed tasks with no build after 7 days are listed once as `unbuilt:` lines, the Lead restarts them); `rules-kit check`
+adds `returns:` and `figure:` (problems and `session_overview.units` per session, before vs after, verdict from 10
+sessions); `not better` goes to step 5; a handed item's revert is a `task: revert ...` line. Tests: `test_fix_impact`,
+full suite and lint pass. First live run: 0 links (no trailers yet), 8 stale handed tasks. Step 2 starts once a few
+`figure:` lines leave `not met yet`.
+Known limits: a key shared by two sets matches both; `check` reads more transcripts to find the "before" sessions.
