@@ -58,7 +58,7 @@ from agent-kit the same way. The rule the user sees:
 `plugins/agent-kit/hooks/mistake-form.py` reads the turn's final reply (`last_assistant_message`, else the transcript)
 and, when it admits a mistake (the label of `templates.mistake` or a first-person admission phrase in Ukrainian or
 English, outside code and quotes) but lacks that label line, the cause after it or the rule-edit question (label of
-`templates.rule_edit`), blocks the stop once with the form to use; after the `stop_hook_active` retry it passes. It blocks, unlike word caps:
+`templates.rule_edit`), blocks the stop once with the form to use, asking for only the missing lines, not the reply again; after the `stop_hook_active` retry it passes. It blocks, unlike word caps:
 a hint on the next turn comes after the owner already had to ask whether the mistake repeats. The
 rule: agent-kit's `rules.md`, "Process mistakes".
 

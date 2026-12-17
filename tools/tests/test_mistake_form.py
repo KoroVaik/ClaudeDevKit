@@ -73,6 +73,8 @@ class MistakeFormTests(unittest.TestCase):
             out = self.run_hook({"last_assistant_message": REAL}, home)
             self.assertEqual(out["decision"], "block")
             self.assertIn("**Mistake:** <what happened>", out["reason"])
+            self.assertIn("Send only the missing lines", out["reason"])
+            self.assertNotIn("Write the reply again", out["reason"])
             self.assertIsNone(self.run_hook({"last_assistant_message": REAL, "stop_hook_active": True}, home))
             self.assertIsNone(self.run_hook({"last_assistant_message": STANDARD}, home))
             (home / ".claude").mkdir()

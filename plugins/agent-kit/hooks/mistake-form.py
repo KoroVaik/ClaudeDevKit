@@ -9,7 +9,7 @@ mistake label line, a cause line after it (not the rule-edit question, a title o
 rule-edit question is sent back once (`decision: block`) with
 the form to use; a text after the `stop_hook_active` retry passes, so the hook never loops. Subagents are not checked
 (no SubagentStop entry). Unlike the word-caps hook it blocks: a hint for the next turn would come after the user
-already had to ask whether the mistake repeats; the agent rewrites its reply instead of a no-op. Any error ends it with exit code 0 and no output."""
+already had to ask whether the mistake repeats; the agent sends only the missing lines, not the reply again. Any error ends it with exit code 0 and no output."""
 import json
 import re
 import sys
@@ -29,8 +29,9 @@ PHRASES = [
 PHRASE_RE = re.compile(r"(?<!\w)(?:" + "|".join(PHRASES) + r")", re.IGNORECASE)
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 HINT = ("Mistake form hook: your reply admits a mistake ({found}) but is not in the standard form of agent-kit's "
-        "rules (\"Process mistakes\"): {missing}. Write the reply again: the first line «{mistake}», then the cause "
-        "in one sentence, then the rule-edit question «{rule_edit}». If the reply admits no mistake of yours (a "
+        "rules (\"Process mistakes\"): {missing}. Send only the missing lines, never the rest of the reply again: "
+        "the user already saw it. The form: the first line «{mistake}», then the cause in one sentence, then the "
+        "rule-edit question «{rule_edit}». If the reply admits no mistake of yours (a "
         "quote, someone else's words), end the turn with no text: the user already saw it.")
 
 

@@ -361,7 +361,8 @@ answer one with a promise for this session ("далі буду..."): a pointed-o
 failure outside your work or the user's changed mind is not one. Every
 reply that admits a mistake (any session, any wording: "my mistake", "you're right", "I missed") takes one form: it
 opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes), then the cause in one sentence, then the rule-edit question («Rule edits»); never
-an admission without cause and fix. The hook `hooks/mistake-form.py` sends back a reply that misses it. Unsure: ask the user a
+an admission without cause and fix. The hook `hooks/mistake-form.py` sends back a reply that misses it; then send only the missing lines (the
+mistake line, the cause, the rule-edit question), never the rest of the reply again. Unsure: ask the user a
 yes/no before any analysis (a departing request is never asked about this way).
 
 <!-- to: session -->

@@ -1,4 +1,5 @@
 {
+  "0.2.21": {"kind": "routine", "date": "2026-12-17", "reason": "mistake-form hook asks for only the missing lines, not the whole reply again"},
   "0.2.20": {"kind": "routine", "date": "2026-12-17", "reason": "picture caption: rows break between phrases, not mid-sentence; a narrow picture gets a wider strip; the description is italic and grey under a bold title"},
   "0.2.19": {"kind": "routine", "date": "2026-12-17", "reason": "a bold label over every block of free text in a reply; re-sent pictures of an open question carry the full question"},
   "0.2.18": {"kind": "routine", "date": "2026-12-17", "reason": "pictures: caption centred and sized to the pair labels; no repeated caption list; a helper checks mockups for cut text; both section titles of a topic-and-rule reply start with the question label"},

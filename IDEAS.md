@@ -59,9 +59,11 @@ Verdict (2026-12-16): do, but in Zhratva: it enables web-kit, so its own session
 What: `plugins/dev-kit/skills/discovery-round/SKILL.md` (step 4, ~lines 112-117, "Every idea of the owner ... gets the session's own view") is worded only for screens and wording ("as an ordinary user of the screen would judge it"). Extend it to an owner's idea about how a mechanism works (a script, a flow, a restart): the session first reads how it really works now in the code and scripts, then replies with the weak spots found there and its own better design; never with the idea repeated as a list and a question to record it.
 Why: Zhratva, 2026-12-16 («Discuss: Перезапуски застосунку»): the session repeated the owner's restart-script idea as bullets and asked to record it; owner: «Не біси мене своєю наївністю, що я все правильно сказав. Я дав тобі ідею, а ти давай думай, як зробити це правильно і краще.» The real design (build before swap, keeper notices stale code, worker separate) came only after. Owner approved this entry on 2026-12-16.
 Cheapest test: in a Discuss talk, give an idea for a mechanism and see whether the first reply names a checked weak spot and a better variant.
+Verdict: done in dev-kit 0.1.270.
 
 ## agent-kit: the mistake-form hook asks for only the missing lines, not a resend of the reply
 
 What: `plugins/agent-kit/hooks/mistake-form.py` (message at line ~32, "Write the reply again: the first line ...") and the agent-kit rule "Process mistakes" (`plugins/agent-kit/rules.md`) say that on the hook's demand the agent sends only what is missing (the «**Помилка:**» line and the cause, and the rule-edit question if missing), never a repeat of the rest of the reply. The hook text is reworded to ask for exactly that.
 Why: owner, 2026-12-16, Job project, session «Discuss: Технічна співбесіда Google»: the hook said "Write the reply again", the agent re-sent the whole reply and the owner got the same text twice («Нащо ти наспамив мені з тексту одно і то ж?»). His yes to the fix: «Давай все прав.»
 Cheapest test: replay the case: a reply that admits a mistake without the mistake line; the follow-up message holds only the missing lines.
+Verdict: done in agent-kit 0.2.21.

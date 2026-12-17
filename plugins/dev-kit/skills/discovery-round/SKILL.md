@@ -115,6 +115,9 @@ eyes go, where the hand clicks): one line on why it may be weak, if it is, and t
 drawn beside the given one, with the recommendation resting on that user view. Silence or a bare swap is a miss. This
 applies agent-kit's "Check before you act or agree" to look and wording talks; in the first reply it stays one
 sentence beside the guess, with no «Рекомендую».
+An idea about how a mechanism works (a script, a flow, a restart) gets the same: the session first reads how it
+works now in the code and scripts, then replies with the weak spots found there and its own better design; never
+the idea repeated as a list with a question to record it.
 
 Each question stands alone: it names the screen or thing it is about in its own words, so the owner need
 not recall an earlier screen or message, and no paragraph of facts or numbers comes before the questions.
