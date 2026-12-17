@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__plugin_web-kit_headless__browser_take_screenshot",
+        "hooks": [
+          {"type": "command", "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/no-named-shot.py\"", "timeout": 10}
+        ]
+      }
+    ]
+  }
+}
