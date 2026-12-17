@@ -128,7 +128,11 @@ and `message-finds` printed, one per line, as its whole brief. Each answer `<set
 reader: <file>:<line> | <why> | <session and part from the printed line>" --packet <packet path>`; `not a rule` is
 dropped. Then run `rules-kit sweep --project .` (a check item for each rule commit made since the last review
 that has none, step 3), `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`)
-and `rules-kit check` (the fixed items, whether each reached main, and the sessions started after that).
+`rules-kit link --project . --flag` (links each handed item to the commits on main whose `Retro-Item: <set>/<key>`
+trailer names it, and lists `stale handed` items with no build after 7 days, each once: they go into the closing
+`ГОТОВО` as `unbuilt: <set>/<key> | <task>` lines) and `rules-kit check` (the fixed items, whether each reached main, the sessions started
+after that, and per item `returns:`, the problems of its kind and place after the fix, and `figure:`, problems and
+cost per session before and after the fix, judged from 10 sessions).
 
 One `rules-kit:rule-reviewer` (model sonnet) checks the new findings and the `check` output (in ClaudeDevKit not the
 `claude app` and `owner check` lines: step 4 hands them to the facts keeper); brief it to stop and report after 30
@@ -191,8 +195,10 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   <set>/<key>)` line for
   the closing `ГОТОВО`, then `rules-kit mark --item <key> --status handed --note "<task>"`.
 - `sign-gap`: the fix is a new row in that set's Signs table, through step 4 like any fix (`fixed --sign`).
-- `check` verdicts: `worked` -> `rules-kit mark --item <key> --status worked`; `did not work`, or a breakage the
-  reviewer lays to that fix -> step 5; `not met yet` changes nothing.
+- `check` verdicts: `worked` -> `rules-kit mark --item <key> --status worked`; `did not work`, a breakage the
+  reviewer lays to that fix, or a `figure:` line `not better` -> step 5; `not met yet` changes nothing. `worked`
+  needs the item's `figure:` `better` once it has one (not `not met yet`); returns after the fix count against it.
+  Why: the retro could not tell whether its changes helped (`docs/features/retro-finds-patterns.md`).
 - A revert request `items` lists -> step 5 at once, with no check.
 - Every rule edit is checked, not only the retro's own: a session's edit already has an `edit-<date>-<hash>` item
   (`rules-kit:edit-rules` writes it); `rules-kit sweep` of step 1 gives each other commit to this project's sets
@@ -276,7 +282,9 @@ refused (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refu
 `rules-kit revert --item <key>` in the worktree (for the global set it reverts in that folder; in a main checkout it
 refuses). Status `reverted`:
 one second try by other means, through step 4 again when it is rule text; a hook, script or check becomes a `task:`
-line for the closing `ГОТОВО` and `rules-kit mark --item <key> --status second-try --note "<task>"`. When the second
+line for the closing `ГОТОВО` and `rules-kit mark --item <key> --status second-try --note "<task>"`. A handed item
+(its fix was built by a Manager) is never reverted here: its revert is a `task: revert <commit> (item <set>/<key>)`
+line, with no owner ask. When the second
 try fails too, `revert` parks a rule-text item itself; a handed one gets `rules-kit mark --item <key> --status
 parked --note "<the actual reason>"`. A park after two failed tries leaves the Lead a question (`rules-kit due`:
 `question`), which it asks the owner; this session still asks nothing. Other parked items are shown by the Lead (`rules-kit list`) with their
@@ -286,7 +294,7 @@ reason and never asked.
 
 Run `rules-kit done --branch <branch>` (plain `rules-kit done` when nothing was committed): the weekly docs session
 waits for that branch's merge. Then send the Lead one `ГОТОВО` in 3 lines: state, result (fixes landed, reverted, parked),
-what is needed (merge branch `<branch>`, the `task:` lines, `question:` lines, or nothing); the result line also
+what is needed (merge branch `<branch>`, the `task:` lines, `unbuilt:` lines, `question:` lines, or nothing); the result line also
 carries the count line `messages` printed. A decision the run needs (whether to start or merge something included) is
 a `question: <yes/no question> Рекомендую: <так/ні - reason>` line there, never a question in its own chat: its last
 turn is that `ГОТОВО`. The session then waits; the Lead closes it
@@ -327,8 +335,10 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   with no «Approved design» check, then closes the session with `claude stop <id>` (its id from `claude agents --json`
   by its name); with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the
   retro does not build itself; it ends with `(item <set>/<key>)`, which the Manager's first prompt passes on for
-  `rules-kit change --item`) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the
-  `ЛІМІТ` line); so does each weak code spot it names. Each `question:` line goes into the queue under «Питання від
+  `rules-kit change --item` and as a `Retro-Item: <set>/<key>` trailer line in each of its commits, so `rules-kit
+  link` ties the build to the item) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the
+  `ЛІМІТ` line); so does each weak code spot it names. Each `unbuilt:` line (a handed task with no build after 7
+  days): when no session runs that task, it is started again as a Manager the same way, once. Each `question:` line goes into the queue under «Питання від
   ретро», as for `retro due: question` below. The Lead shows the owner nothing else about the retro unless he asks
   (on his ask, `rules-kit list` shows what it did).
 - `retro due: critical`: a `dev-kit:coder` (opus) takes the critical item first, with the same approver, replay and

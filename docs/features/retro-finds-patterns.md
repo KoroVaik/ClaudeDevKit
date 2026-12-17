@@ -38,6 +38,10 @@ change gets a before/after figure (cost of that kind of work and its quality sig
 it. Every other point of this feature rests on it.
 Why: owner, 2026-12-17: «Треба спершу пофіксити саме фіксання проблем і перевірку, що проблема дійсно пофіксилась».
 Checked the same day: of 109 tasks the retro handed on, only 2 could be traced to what was built.
+Built (step 1): a Manager's commits for a handed item carry `Retro-Item: <set>/<key>`; `rules-kit link` ties them to
+the item and lists handed tasks with no build after 7 days once (the Lead restarts them); `rules-kit check` prints the
+problems of the item's kind and place after the fix and a before/after figure (problems and cost per session, judged
+from 10 sessions); `not better` is reverted like `did not work` (a built item by a revert `task:` line).
 
 ### Accepted product rule: every kind of work is judged for cost and quality together
 Every kind of token-spending work (owner talks, Lead and Manager turns, turns where an agent wakes by itself,

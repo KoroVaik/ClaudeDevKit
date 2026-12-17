@@ -56,6 +56,20 @@ A new line goes after the last `- ` line of the head (the lines before the first
   first, CHECK_SESSIONS at most, those with the item's part kinds at work when it has any. Counted only: sessions
   `wanted` takes (the caller passes the projects whose sessions can show the set's problem, `retro.sessions_of_set`)
   that are real work (`real_work`); `has_new_sessions` counts the same sessions.
+- Fix impact (`impact_lines`, printed by `check` under each item; the store opened read only, `open_store`): the
+  item's linked problems are the store rows whose `item` column names it (`names_item`), their places the
+  (kind, place_kind, place) triples. `returns: <n> problems after the fix` counts other rows of those places created
+  after the fix moment. `figure: before <problems>/<sessions> (<cost>), after ...; <verdict>`: after = the check's
+  sessions, before = as many matching sessions started right before the moment; problems = rows of those sessions in
+  the linked places (no linked rows: all their rows); cost = the mean `units` of the store view `session_overview`.
+  Verdict: `not met yet (<n>/FIGURE_MIN)` below FIGURE_MIN sessions after, `better` when problems per session dropped
+  and the cost per session did not rise over COST_RISE (an unknown cost is not counted as a rise), else `not better`.
+- Handed links (`trailer_commits`, run by `rules-kit link`): a main-branch commit of the last LINK_DAYS days with a
+  line `Retro-Item: <set>/<key>` gives that item a `fix:` and `change:` line (source `handed`, `edit_item`) and status
+  `fixed`, once per commit (`has_fix`).
+- Stale handed (`stale_handed`, also `rules-kit link`): an item with status `handed`, no `fix:` line, its last
+  `mark:`, `change:` (none: `seen:`) line more than STALE_DAYS days old and no `mark:` with STALE_NOTE; `--flag` adds
+  that mark (`flag_stale`, status kept) so each one is listed once.
 - Revert (`revert`): `git revert --no-edit <last fix hash>` in the current folder (the global set: its folder);
   success adds a `revert:` line and sets `reverted`, or `parked` when the item was reverted before (the second try
   failed too); a failed revert is aborted, nothing recorded. A revert request of the item is removed. A park also
@@ -91,12 +105,14 @@ import datetime
 import json
 import os
 import re
+import sqlite3
 import subprocess
 from collections import namedtuple
 from pathlib import Path
 
 import packets
 import parts
+import record_events
 import session_titles
 import slot_plugin
 
@@ -107,6 +123,13 @@ GOOD_MAX = 5
 GOOD_DAYS = 14
 GOOD_FILES = 80  # main transcripts read at most for good parts (newest first)
 CHECK_SESSIONS = 20
+FIGURE_MIN = 10  # sessions after the fix before the figure gives a verdict
+COST_RISE = 0.10  # a cost per session up by more than this share is not better
+STORE_FILE = "records.sqlite"
+LINK_DAYS = 60
+STALE_DAYS = 7
+STALE_NOTE = "stale-flagged"
+TRAILER = re.compile(r"^Retro-Item:\s*([^\s/]+)/([^\s/]+)\s*$", re.M)
 BUDGET_PCT = 2.0
 GIT_TIMEOUT_S = 60
 SPEND_TIMEOUT_S = 120
@@ -734,14 +757,24 @@ def counted(entries):
 def check(item, subscription, projects_root, today=None, wanted=None):
     """The post-change check of one fixed item (module doc): `(text, [session lines])`. `wanted(transcript path)`: the
     sessions that can show the item's problem (None: all)."""
+    text, found, _ = check_detail(item, subscription, projects_root, wanted)
+    return text, [session_line(begin, title, main) for begin, title, main in found]
+
+
+def session_line(begin, title, main):
+    return f"{begin.astimezone().strftime('%Y-%m-%d %H:%M')} | {title or '-'} ({main.stem[:8]}) | {main}"
+
+
+def check_detail(item, subscription, projects_root, wanted=None):
+    """`check` with its parts: `(text, [(start, title, transcript)], fix moment or None)`."""
     fixes = item.fixes()
     if not fixes:
-        return "no fix commit recorded", []
+        return "no fix commit recorded", [], None
     commit = fixes[-1][2]
     if commit is None:  # a fix of the old retro with no commit: the check goes by the date of the fix
         stamp = fixes[-1][0]
         if stamp is None:
-            return "date-only fix with no readable date", []
+            return "date-only fix with no readable date", [], None
         moment = datetime.datetime.combine(stamp, datetime.time()).astimezone()
         label = f"date-only fix (no commit) of {stamp.isoformat()}, no revert possible"
         branch = None
@@ -749,12 +782,22 @@ def check(item, subscription, projects_root, today=None, wanted=None):
         label = commit[:8]
         repo = subscription.root if subscription is not None else None
         if repo is None:
-            return f"{label}: the set {item.set} is not known, its repository cannot be read", []
+            return f"{label}: the set {item.set} is not known, its repository cannot be read", [], None
         branch, moment = reached(repo, commit)
         if branch is None:
-            return f"{label}: no git repository or branch at {repo}", []
+            return f"{label}: no git repository or branch at {repo}", [], None
         if moment is None:
-            return f"{label}: not in {branch} yet", []
+            return f"{label}: not in {branch} yet", [], None
+    sessions = matching_sessions(item, projects_root, moment, wanted, CHECK_SESSIONS)
+    where = f"in {branch} since" if branch else "after"
+    return f"{label}: {where} {moment.astimezone().strftime('%Y-%m-%d %H:%M')}", sessions, moment
+
+
+def matching_sessions(item, projects_root, moment, wanted, limit, before=False):
+    """`[(start, title, transcript)]` of the counted sessions with the item's part kinds at work (module doc,
+    "Post-change check"), newest first, `limit` at most: those started at or after `moment`, or with `before` those
+    started before it, the latest starts (transcripts read newest changed first, until no older one can start later:
+    a transcript changes after its start)."""
     kinds = set()
     for _, text in item.seen():
         kind_name = seen_place(text)[2]
@@ -762,24 +805,194 @@ def check(item, subscription, projects_root, today=None, wanted=None):
             kinds.add(kind_name)
     hooks = parts.HookIndex()
     sessions = []
-    for _, main in main_transcripts(projects_root, moment.timestamp()):
-        if len(sessions) >= CHECK_SESSIONS:
+    for mtime, main in main_transcripts(projects_root, None if before else moment.timestamp()):
+        if not before and len(sessions) >= limit:
+            break
+        if before and len(sessions) >= limit and \
+                mtime < sorted(found[0] for found in sessions)[-limit].timestamp():
             break
         if wanted is not None and not wanted(main):
             continue
         entries = parts.read_file(main)
         begin = started(entries)
         title = parts.title_of(entries).strip()
-        if not begin or begin < moment or not counted(entries):
+        if not begin or (begin >= moment if before else begin < moment) or not counted(entries):
             continue
         if kinds:
             at_work = kinds_at_work(parts.split(entries, "session", "", hooks))
             at_work |= {("agent", parts.agent_type(path)) for path in subagent_files(main)}
             if not at_work & kinds:
                 continue
-        sessions.append(f"{begin.astimezone().strftime('%Y-%m-%d %H:%M')} | {title or '-'} ({main.stem[:8]}) | {main}")
-    where = f"in {branch} since" if branch else "after"
-    return f"{label}: {where} {moment.astimezone().strftime('%Y-%m-%d %H:%M')}", sessions
+        sessions.append((begin, title, main))
+    return sorted(sessions, key=lambda found: found[0], reverse=True)[:limit]
+
+
+# Fix impact: the store's problems and cost before and after a fix (`rules-kit check`), read only
+
+
+def store_path():
+    """The store file (dev-kit's `records/db.py`: env RECORDS_DIR, else `<RECORDS_CLAUDE_DIR or ~/.claude>/records`), or
+    None in a throwaway run (`record_events.THROWAWAY` set with no RECORDS_DIR: a test never reads the real store)."""
+    folder = os.environ.get(record_events.DIR_ENV)
+    if folder:
+        return Path(folder) / STORE_FILE
+    if any(os.environ.get(name) for name in record_events.THROWAWAY):
+        return None
+    claude = os.environ.get("RECORDS_CLAUDE_DIR")
+    return (Path(claude) if claude else Path.home() / ".claude") / "records" / STORE_FILE
+
+
+def open_store():
+    """A read-only connection to the store, or None when it is missing or cannot be opened."""
+    path = store_path()
+    if path is None or not path.is_file():
+        return None
+    try:
+        conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=5)
+        conn.execute("PRAGMA query_only=1")
+        conn.execute("SELECT 1 FROM problems LIMIT 1").fetchall()
+        return conn
+    except sqlite3.Error:
+        return None
+
+
+def store_time(moment):
+    """A moment as the store's UTC text (`YYYY-MM-DDTHH:MM:SS`), comparable with its `ts` columns."""
+    return moment.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def names_item(value, item):
+    """Whether a problem's `item` column (`problem-update --item <item file>`: a path, `<set>/<key>` or the key, with or
+    without `.md`) names this item."""
+    text = str(value or "").replace("\\", "/").strip()
+    text = text[:-3] if text.endswith(".md") else text
+    return text == item.key or text.endswith("/" + item.key)
+
+
+def linked_problems(conn, item):
+    """`({key}, {(kind, place_kind, place)})` of the store's problems linked to the item."""
+    rows = conn.execute("SELECT key, kind, place_kind, place, item FROM problems WHERE item LIKE ?",
+                        (f"%{item.key}%",)).fetchall()
+    found = [row for row in rows if names_item(row[4], item)]
+    return {row[0] for row in found}, {(row[1], row[2], row[3]) for row in found}
+
+
+def returns(conn, item, moment):
+    """`returns: ...` of one fixed item: the problems with the place of its linked ones created after the fix."""
+    keys, places = linked_problems(conn, item)
+    if not places:
+        return "returns: no linked problems"
+    count = 0
+    for kind, place_kind, place in places:
+        rows = conn.execute("SELECT key FROM problems WHERE kind = ? AND place_kind IS ? AND place IS ? AND ts > ?",
+                            (kind, place_kind, place, store_time(moment))).fetchall()
+        count += sum(row[0] not in keys for row in rows)
+    return f"returns: {count} problems after the fix"
+
+
+def side(conn, session_ids, places):
+    """`(problems, sessions, mean cost)` of a list of sessions: the store's problems in them with one of `places`
+    (none given: all their problems) and the mean of `session_overview.units` (None when the store has none)."""
+    if not session_ids:
+        return 0, 0, None
+    marks = ",".join("?" * len(session_ids))
+    rows = conn.execute(f"SELECT kind, place_kind, place FROM problems WHERE session_id IN ({marks})",
+                        list(session_ids)).fetchall()
+    problems = sum(not places or (row[0], row[1], row[2]) in places for row in rows)
+    costs = [row[0] for row in conn.execute(f"SELECT units FROM session_overview WHERE session_id IN ({marks})",
+                                            list(session_ids)).fetchall() if row[0] is not None]
+    return problems, len(session_ids), (sum(costs) / len(costs) if costs else None)
+
+
+def verdict(before, after):
+    """The figure's verdict (module doc, "Fix impact") from two `side` results."""
+    if after[1] < FIGURE_MIN:
+        return f"not met yet ({after[1]}/{FIGURE_MIN})"
+    if not before[1] or after[0] / after[1] >= before[0] / before[1]:
+        return "not better"
+    if before[2] is not None and after[2] is not None and after[2] > before[2] * (1 + COST_RISE):
+        return "not better"
+    return "better"
+
+
+def cost_text(cost):
+    return "-" if cost is None else f"{cost / 1e6:.2f}M units"
+
+
+def figure(conn, item, after_ids, before_ids):
+    """`figure: before ..., after ...; <verdict>` of one fixed item (module doc, "Fix impact")."""
+    _, places = linked_problems(conn, item)
+    before, after = side(conn, before_ids, places), side(conn, after_ids, places)
+    return (f"figure: before {before[0]}/{before[1]} ({cost_text(before[2])}), "
+            f"after {after[0]}/{after[1]} ({cost_text(after[2])}); {verdict(before, after)}")
+
+
+def impact_lines(conn, item, projects_root, moment, after, wanted=None):
+    """The `returns:` and `figure:` lines of one fixed item; `after`: the sessions `check_detail` found. Fails soft:
+    a store that cannot be read gives `figure: store unreadable`."""
+    if conn is None:
+        return ["figure: store unreadable"]
+    before = matching_sessions(item, projects_root, moment, wanted, len(after), before=True) if after else []
+    try:
+        return [returns(conn, item, moment),
+                figure(conn, item, [main.stem for _, _, main in after], [main.stem for _, _, main in before])]
+    except sqlite3.Error:
+        return ["figure: store unreadable"]
+
+
+# Handed items: builds linked by their commit trailer, and those left with no build
+
+
+def trailer_commits(folder, since):
+    """`[(hash, YYYY-MM-DD, subject, [(set, key)])]` of the commits of the main branch (else HEAD) since `since` whose
+    message has `Retro-Item: <set>/<key>` lines."""
+    ref = "main" if git(folder, "rev-parse", "--verify", "--quiet", "main")[0] == 0 else "HEAD"
+    code, log = git(folder, "log", ref, f"--since={since.isoformat()}", "--format=%x1e%H%x1f%cs%x1f%s%x1f%B")
+    found = []
+    for block in (log.split("\x1e") if code == 0 else []):
+        fields = block.strip("\n").split("\x1f", 3)
+        if len(fields) != 4:
+            continue
+        named = TRAILER.findall(fields[3])
+        if named:
+            found.append((fields[0], fields[1], fields[2], named))
+    return found
+
+
+def has_fix(item, commit):
+    """Whether one of the item's `fix:` lines names `commit` (a short or a full hash)."""
+    commit = commit.lower()
+    return any(fix[2] and (commit.startswith(fix[2].lower()) or fix[2].lower().startswith(commit))
+               for fix in item.fixes())
+
+
+def stale_handed(sets_root, names, today=None):
+    """`[(Item, days, task note)]` of the handed items with no build (module doc, "Stale handed")."""
+    today = today or datetime.date.today()
+    found = []
+    for item in items_of(sets_root, names):
+        if item.status.lower() != "handed" or any(FIX_ANY.match(line) for line in item.lines):
+            continue
+        marks = [line for line in item.lines if MARK.match(line)]
+        if any(STALE_NOTE in line for line in marks):
+            continue
+        dates = [day(MARK.match(line).group(1)) for line in marks]
+        dates += [day(match.group(1)) for match in map(CHANGE.match, item.lines) if match]
+        dates = [when for when in dates if when] or [when for when, _ in item.seen() if when]
+        if not dates or (today - max(dates)).days <= STALE_DAYS:
+            continue
+        note = "-"
+        for line in marks:
+            if MARK.match(line).group(3).lower() == "handed":
+                note = "|".join(line.split("|")[2:]).strip() or "-"
+        found.append((item, (today - max(dates)).days, note))
+    return found
+
+
+def flag_stale(item, days, today=None):
+    """The `mark:` note that keeps a stale handed item from being listed again; the status stays `handed`."""
+    item.add(f"- mark: {stamp_text(today or datetime.date.today())} | handed | {STALE_NOTE}: no build after {days} days")
+    item.write()
 
 
 def has_new_sessions(item, subscription, projects_root, since=None, wanted=None):

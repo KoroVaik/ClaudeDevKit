@@ -1,5 +1,5 @@
 """The retro's review stage: `items`, `done`, the due reasons and the run file, `add`, and the item commands of the fix
-loop (`replay`, `fixed`, `self-check`, `check`, `change`, `docs-finding`, `sweep`, `revert`, `global`, `mark`,
+loop (`replay`, `fixed`, `self-check`, `check`, `change`, `docs-finding`, `sweep`, `link`, `revert`, `global`, `mark`,
 `request`, `list`). A stage of `retro.py`: it binds these functions to its own names (the stage loop there), so the
 shared helpers and constants come from `retro.py`."""
 
@@ -468,12 +468,14 @@ def check_command(directory=None, out=None):
     shown = 0
     listed = {}  # a session list already printed -> the item it was printed under
     mapper = Mapper()
+    store = fixes.open_store()  # read only; None: every figure says the store is unreadable
     for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
         if item.status.lower() != "fixed":
             continue
         subscription = registry.sets.get(item.set)
-        text, sessions = fixes.check(item, subscription, projects_dir(),
-                                     wanted=sessions_of_set(subscription, mapper))
+        wanted = sessions_of_set(subscription, mapper)
+        text, found, moment = fixes.check_detail(item, subscription, projects_dir(), wanted)
+        sessions = [fixes.session_line(*row) for row in found]
         print(f"{item.set} | {item.key} | {text} | sessions after: {len(sessions)}", file=out)
         first = listed.setdefault(tuple(sessions), f"{item.set}/{item.key}")
         if sessions and first != f"{item.set}/{item.key}":
@@ -481,7 +483,12 @@ def check_command(directory=None, out=None):
         else:
             for line in sessions:
                 print(f"  {line}", file=out)
+        if moment is not None:
+            for line in fixes.impact_lines(store, item, projects_dir(), moment, found, wanted):
+                print(f"  {line}", file=out)
         shown += 1
+    if store is not None:
+        store.close()
     if not shown:
         print("no fixed items to check", file=out)
     return 0
@@ -698,6 +705,51 @@ def sweep_command(directory=None, out=None):
             made += 1
             print(f"sweep item: {name}/{key} | {subject}", file=out)
     print(f"sweep: {made} new item(s) since {since.astimezone():%Y-%m-%d %H:%M}", file=out)
+    return 0
+
+
+def link_command(directory=None, flag=False, out=None):
+    """`rules-kit link`: link handed items to the main-branch commits whose message names them (`Retro-Item:
+    <set>/<key>`), then list the handed items left with no build (`fixes` module doc, "Handed links", "Stale
+    handed"); `flag`: mark each listed one so it is listed once."""
+    out = out or sys.stdout
+    project = project_for(directory)
+    if not project:
+        return no_project(directory)
+    registry = prepare(roots=[project.root], out=sys.stderr)
+    names = reviewed_sets(registry, project)
+    sets_root = retro_dir() / SETS_FOLDER
+    since = now_utc() - datetime.timedelta(days=fixes.LINK_DAYS)
+    made = 0
+    read = set()  # repositories already read: several plugin sets share one
+    for name in names:
+        found = registry.sets.get(name)
+        folder, top = sweep_root(found, project) if found is not None else (None, None)
+        if folder is None or subscriptions.fold(subscriptions.canon(top)) in read:
+            continue
+        read.add(subscriptions.fold(subscriptions.canon(top)))
+        for commit, when, subject, named in fixes.trailer_commits(folder, since):
+            for set_name, key in named:
+                set_name = subscriptions.set_alias(set_name)
+                if set_name not in names:
+                    continue
+                item, error = fixes.find_item(sets_root, key, set_name)
+                if error:
+                    print(f"no item: {set_name}/{key} ({commit[:8]})", file=out)
+                    continue
+                if fixes.has_fix(item, commit):
+                    continue
+                files = fixes.changed_files(folder, commit, registry.sets.get(set_name)) or []
+                fixes.edit_item(sets_root, item.set, item.key, item.title, commit, files,
+                                fixes.day(when) or datetime.date.today(), "handed", {"change": subject, "why": "-"},
+                                item)
+                made += 1
+                print(f"linked: {item.set}/{item.key} | {commit[:8]} | {subject}", file=out)
+    print(f"link: {made} new link(s)", file=out)
+    for item, days, note in fixes.stale_handed(sets_root, names):
+        print(f"stale handed: {item.set}/{item.key} | {days} | {note}", file=out)
+        if flag:
+            fixes.flag_stale(item, days)
     return 0
 
 
