@@ -28,3 +28,9 @@ Owner's «Так», 2026-12-17, to the talk's result. To build:
 3. agent-kit rules, «Answering» on pictures: the reply no longer repeats the numbered list of picture captions.
 4. agent-kit rules: a mockup or sample picture is checked by a helper for cut or clipped text before it is shown to the owner.
 5. agent-kit rules, «Rule edits»: in the two-section reply both section titles start with «Питання:» - «**Питання: <тема кількома словами>**» and «**Питання: Нове правило**».
+
+Settled by the talk session after the closing check (builder details from the owner's words, not asked):
+
+- This approval supersedes, in `plans/discuss-picture-captions.md` «Owner's approval», item 3 (the repeated caption list is gone) and, for all pictures, item 2's left alignment and padding: captions are centred, padding `max(4, size // 6)` above and below, line height 1.15 of the size, text width up to 96% of the picture (round 5, approved samples 2 and 5; `caption3` in `plans/discuss-readable-shots-proto/gen.py`).
+- How the hook knows the label size: `pair.mjs` writes it into the PNG (a text chunk, e.g. `pair-label-px`); the hook reads it and applies item 1 above. A picture without it (not a pair) keeps the old size formula of `discuss-picture-captions.md` item 2, since only pairs carry labels to match.
+- Item 4's check covers mockups, sample sets and «Мокап/Зроблено» pairs shown to the owner: a cheap read-only helper looks at each picture for cut, clipped or overlapping text before it is sent.
