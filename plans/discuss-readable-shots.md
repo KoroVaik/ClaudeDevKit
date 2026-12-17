@@ -34,3 +34,9 @@ Settled by the talk session after the closing check (builder details from the ow
 - This approval supersedes, in `plans/discuss-picture-captions.md` «Owner's approval», item 3 (the repeated caption list is gone) and, for all pictures, item 2's left alignment and padding: captions are centred, padding `max(4, size // 6)` above and below, line height 1.15 of the size, text width up to 96% of the picture (round 5, approved samples 2 and 5; `caption3` in `plans/discuss-readable-shots-proto/gen.py`).
 - How the hook knows the label size: `pair.mjs` writes it into the PNG (a text chunk, e.g. `pair-label-px`); the hook reads it and applies item 1 above. A picture without it (not a pair) keeps the old size formula of `discuss-picture-captions.md` item 2, since only pairs carry labels to match.
 - Item 4's check covers mockups, sample sets and «Мокап/Зроблено» pairs shown to the owner: a cheap read-only helper looks at each picture for cut, clipped or overlapping text before it is sent.
+
+## Build (2026-12-17)
+
+Built on branch `c/readable-shots-build`: agent-kit 0.2.18 (caption hook sizes to a pair's `pair-label-px`, centred balanced rows for all pictures; rules: no repeated caption list, a helper checks mockups for cut text; topic and rule titles start with «Питання:», in `values.json` and the owner's `agent-kit.json`), web-kit 0.4.23 (`pair.mjs`: no title line, `--title` ignored, bold centred labels at least width/60, label size written as a PNG text chunk). Tested: a sample pair stamped by the hook reads `pair-label-px` and centres the caption. Left as is: word-caps.py still exempts a repeated caption list (harmless now).
+
+Spend: subscription only, API 0 USD.

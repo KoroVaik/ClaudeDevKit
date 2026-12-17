@@ -135,16 +135,16 @@ uses the board only to say where each fix belongs.
     of a check-look report). Every image goes in its own `SendUserFile` call (one call has one caption, which a
     hook prints on the picture), each caption naming its variant, state or scenario step ("Variant A: component on
     a second line under the ingredient"), never one shared caption over several images; a close-up also names
-    what it zooms on and its variant. The chat reply's line per variant or scenario is the turn's list of picture
-    captions; the screenshots carry the detail.
+    what it zooms on and its variant. The chat reply does not repeat the captions; the screenshots carry the
+    detail.
   - **Mockup and result: one picture.** A mockup shot and the app's shot of the same state go as one image,
-    made with `web-kit-pair --left <mockup.png> --right <app.png> --title "<what the frame shows>" --out
-    <file.png>` (equal height, each half one whole window, a title line of at most 60 characters drawn on
-    top and under it «Мокап» over the left half, «Зроблено» over the right; format at the top of
-    `scripts/pair.mjs`). The title says the state in the owner's words, never "mockup" or "built" (the
-    half labels say that); the chat caption repeats the title. Shoot the built half at the mockup's frame
-    extent, never cropped to one block (a lone block reads as an empty screen). Pictures that carry such a
-    title go one `SendUserFile` call per picture, its caption the title. Never write a one-off image
+    made with `web-kit-pair --left <mockup.png> --right <app.png> --out <file.png>`
+    (equal height, each half one whole window, «Мокап» bold and centred over the left half, «Зроблено» over
+    the right, no title line; format at the top of `scripts/pair.mjs`). The `SendUserFile` caption, which
+    the agent-kit hook prints on top at the labels' size, says the state in the owner's words, never
+    "mockup" or "built" (the half labels say that). Shoot the built half at the mockup's frame
+    extent, never cropped to one block (a lone block reads as an empty screen). Pairs go one `SendUserFile`
+    call per picture. Never write a one-off image
     script for this.
   - **More than two items: one message per item.** When a result has more than two separate items with
     screenshots (branches of a board, variants, defects, scenarios), each item is its own message: a

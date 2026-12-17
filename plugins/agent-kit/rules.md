@@ -83,14 +83,15 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   "as you saw" about something not in the same message.
 - Pictures go as separate files, one picture per `SendUserFile` call (one call has one caption), in logical blocks,
   never one stitched sheet. A
-  mockup and its result of one state are one picture side by side, with one short line on top naming the state and
-  «{{labels.mockup_pair.0}}» over the left half, «{{labels.mockup_pair.1}}» over the right; the caption repeats the top
-  line. Every picture's caption says what it is and why it is shown, in the user's words (for example «1. Варіант А:
+  mockup and its result of one state are one picture side by side, with «{{labels.mockup_pair.0}}» bold and centred
+  over the left half, «{{labels.mockup_pair.1}}» over the right; the caption, which the hook prints on top, names the
+  state. Every picture's caption says what it is and why it is shown, in the user's words (for example «1. Варіант А:
   як зараз»); never a bare picture, never only an analysis of it. Context the picture needs (a complaint, a proposed
   fix) goes in the caption, since the phone app shows no captions and a picture replaces the text written just before
   it; a hook prints the caption on the picture and refuses a picture with no caption. The picture's own description
-  is the caption's last line, as underlined text (`<u>...</u>`), not bold. The turn's final text repeats the numbered
-  list of that turn's picture captions; this list keeps no item or word cap. To look at a picture before sending it, have a subagent open it, never your
+  is the caption's last line, as underlined text (`<u>...</u>`), not bold. The final text does not repeat the
+  captions. Before a mockup, a set of samples or a mockup-and-result pair goes to the user, a cheap read-only helper
+  looks at each picture for cut, clipped or overlapping text; fix it before sending. To look at a picture before sending it, have a subagent open it, never your
   own `Read`: it shows the picture to the user as a duplicate.
 
 <!-- to: session -->
@@ -135,8 +136,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   one line. A request to be complete or detailed does not lift this cap.
 - Count the words of every item and question before sending; cut the excess. A name, path or link counts as one word.
 - A reply says only what the user must see or do now: no reason why unless asked (the advice line and a rule proposal
-  carry theirs), no history of what was sent or tried, no run of item names (a group goes by one phrase; the
-  picture-captions list aside). No details or technical terms unasked, then only for the part asked. No compound sentences, background, side remarks
+  carry theirs), no history of what was sent or tried, no run of item names (a group goes by one phrase). No details or technical terms unasked, then only for the part asked. No compound sentences, background, side remarks
   or unasked options. A request for one example gets exactly one, with nothing after it (no second example, no count,
   no extra sentence).
 - Use the user's words: what they see on screen or say themselves. Never internal workflow terms, codes or bare ids; a

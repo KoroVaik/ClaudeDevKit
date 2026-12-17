@@ -1,4 +1,5 @@
 {
+  "0.2.18": {"kind": "routine", "date": "2026-12-17", "reason": "pictures: caption centred and sized to the pair labels; no repeated caption list; a helper checks mockups for cut text; both section titles of a topic-and-rule reply start with the question label"},
   "0.2.17": {"kind": "routine", "date": "2026-12-16", "reason": "pictures: a hook prints the caption on a sent picture and refuses one with no caption; one picture per call; two-section reply for a topic question with a rule proposal"},
   "0.2.16": {"kind": "routine", "date": "2026-12-16", "reason": "the not-measured mark is for time only; a cost comes from past records"},
   "0.2.15": {"kind": "routine", "date": "2026-12-16", "reason": "word caps hook reads the final reply the host passes at Stop, so the over-cap hint is not lost"},

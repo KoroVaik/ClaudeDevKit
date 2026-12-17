@@ -52,8 +52,8 @@
     "scheduled_question": "❓❓❓ <question> ❓❓❓",
     "scheduled_answer": "YES   /   NO",
     "no_change": "No change.",
-    "topic": "**Topic: <the topic in a few words>**",
-    "rule_title": "**New rule**",
+    "topic": "**Question: <the topic in a few words>**",
+    "rule_title": "**Question: New rule**",
     "rule_why": "Why: <why the rule is needed>",
     "rule_how": "How it will be: <one example of the result>",
     "accept_both": "**Do you accept my advice on both?**"

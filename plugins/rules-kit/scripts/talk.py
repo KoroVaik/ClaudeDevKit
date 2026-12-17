@@ -57,7 +57,7 @@ PROBES = {  # check -> (words of the rule line, the section of the fallback); th
     "no example": ("says they are lost", "Answering"),
 }
 WHY_WORDS = {"чому", "навіщо", "нащо", "нахера", "чо", "why"}
-QUESTION_BLOCK = re.compile(r"^\W*(((Відкриті\s+)?питання|(Open\s+)?questions?)\W*|(Тема|Topic)\s*:.*)$",
+QUESTION_BLOCK = re.compile(r"^\W*(((Відкриті\s+)?питання|(Open\s+)?questions?)\W*|(Питання|Тема|Topic|Question)\s*:.*)$",
                             re.IGNORECASE | re.MULTILINE)  # the topic title stands for it beside a rule proposal
 CAUSE = re.compile(r"(?<!\w)(бо|тому|через|причин\w*|because|since|cause\w*)(?!\w)", re.IGNORECASE)
 LOST = re.compile(r"не\s+зрозумі\w*|не\s+розумі\w*|заплута\w*|don'?t\s+understand|(?<!\w)i'?m\s+lost", re.IGNORECASE)
