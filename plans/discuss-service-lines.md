@@ -37,3 +37,5 @@ Feature file: write `docs/features/one-look-for-service-lines.md` once the talk 
 - Helpers: coder on hooks and scripts (with tests), coder on dev-kit skill and doc texts.
 - Owner's global CLAUDE.md (English fixed lines): asked the Lead for the owner's «так».
 - Spend: estimate at the end; API: 0 USD.
+- Done: built on branch c/service-lines-build; full tests pass, rule review fixed. Open: owner's global CLAUDE.md English lines (waiting for his «так» via the Lead).
+- Spend: ~4% of the weekly limit, estimate; API: 0 USD.
