@@ -7,3 +7,6 @@ Entries in IDEAS.md (what, why with the owner's words, cheapest test): the two w
 Build both through rules-kit:edit-rules (one home, no clash with «Screen parts by rank» added 2026-12-16, plans/designer-entities.md); bump web-kit with its release mark; remove the entries from IDEAS.md; record each with `rules-kit change`.
 
 Success criterion: both rules in web-kit with no clash; lint and tests green (tools/run-tests.py).
+
+Done 2026-12-17: web-kit 0.4.24, both entries built and removed from IDEAS.md; lint and tests green; review fixed.
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
