@@ -33,8 +33,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Stop an rm the safety check holds](docs/features/stop-an-rm-the-safety-check-holds.md)
 - [ ] Run a 20-call batch of the catalogue judge in Zhratva with the hook on and count the failed shell calls, the live half of the check that the refusals cut the failures; needs a Zhratva run.
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
-- [ ] Rules organisation leftovers (code, not rule text): dev-kit scripts still call rules-kit, spend-kit and pc-kit by name (`sessions.py`, `records/`); add-on to add-on links (rules-kit <-> spend-kit, pc-kit -> web-kit/unity-kit); the web-kit entry of `migrations.md`; add-on pointers inside `claude-facts.md` entries.
-  [plans/rules-org-talk.md](plans/rules-org-talk.md)
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
   the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)

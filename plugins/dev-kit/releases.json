@@ -607,5 +607,6 @@
   "0.1.262": {"kind": "routine", "date": "2026-12-16", "reason": "a time in a Lead question is a clock time; a rule-edit question for a pointed-out mistake goes first"},
   "0.1.264": {"kind": "routine", "date": "2026-12-16", "reason": "records accept the retro problem kind rebuilt_artifact"},
   "0.1.266": {"kind": "routine", "date": "2026-12-16", "reason": "full test run goes through tools/run-tests.py: parallel, with a time limit per file"},
-  "0.1.270": {"kind": "routine", "date": "2026-12-17", "reason": "discovery-round: an owner idea about how a mechanism works gets checked weak spots and a better design, not a repeat"}
+  "0.1.270": {"kind": "routine", "date": "2026-12-17", "reason": "discovery-round: an owner idea about how a mechanism works gets checked weak spots and a better design, not a repeat"},
+  "0.1.271": {"kind": "routine", "date": "2026-12-17", "reason": "records comments and a Claude fact name no add-on plugin"}
 }

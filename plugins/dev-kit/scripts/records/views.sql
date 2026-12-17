@@ -7,15 +7,15 @@
 -- views (spend_daily, spend_by_*) have a row per day, project, session and key, so any filter combination is a WHERE and a
 -- total is a SUM ... GROUP BY.
 --
--- Units are spend-kit's weighted tokens (input 1, output 5, cache read 0.1, 5-minute write 1.25, 1-hour write 2, times
--- 1.5 for Opus, 1/3 for Haiku). usd is the LIST price by plugins/spend-kit/api-prices.json: NULL for a model the file does
+-- Units are the paid-api slot plugin's weighted tokens (input 1, output 5, cache read 0.1, 5-minute write 1.25, 1-hour write 2, times
+-- 1.5 for Opus, 1/3 for Haiku). usd is the LIST price by that plugin's api-prices.json: NULL for a model the file does
 -- not list, so a SUM of usd leaves such a model out (`priced` tells). A subscription is not billed that way: usd shows the
 -- weight of use, not an invoice.
 --
 -- Two columns name a project. `project` is the main repository of the message's working folder (the same name the log and
--- the registry use). `repo` is spend-kit's name of the transcript folder (files.repo): the one `spend-kit stats` and
+-- the registry use). `repo` is the paid-api plugin's name of the transcript folder (files.repo): the one its `stats` command and
 -- `spend.collect` group by; a worktree counts to its repository in both, a folder outside ~/MyRepositories keeps the
--- folder-like name. Compare to spend-kit by `repo`.
+-- folder-like name. Compare to that plugin by `repo`.
 --
 -- A helper's messages carry the parent session's id (session_id) and agent_id <> ''; a Lead's wake or a turn cost includes them.
 --
@@ -26,10 +26,10 @@
 
 -- VIEW message_units: message_cost without the names (no repo, name, task): the same units and usd, cheaper to add up over a long time
 -- example: SELECT day, model, COUNT(*) AS messages, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd FROM message_units WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') GROUP BY day, model ORDER BY day DESC, units DESC LIMIT 20
--- The usage columns are the FIRST row's usage of the message (spend-kit's rule). A message streamed in several rows (a
+-- The usage columns are the FIRST row's usage of the message (the paid-api plugin's rule). A message streamed in several rows (a
 -- helper's output grows with each row) is undercounted that way; `output_last`, `units_last`, `usd_last` use the LAST
 -- row's input, output and cache numbers (the cache split between 5 minutes and 1 hour taken from the first row): use them
--- beside `units` to see the gap, not instead (only `units` equals spend-kit).
+-- beside `units` to see the gap, not instead (only `units` equals the paid-api plugin).
 CREATE VIEW message_units AS
 SELECT x.file_id, x.message_id, x.ts, substr(x.ts, 1, 10) AS day, x.project, x.session_id, x.agent_id,
        x.helper, x.skill, x.model, x.model_asked, x.effort, x.priced,
@@ -68,7 +68,7 @@ FROM (SELECT m.file_id, m.message_id, m.ts, m.project, m.session_id, m.agent_id,
 
 -- VIEW message_cost: one row per message (a message id once, no '<synthetic>') with its tokens, units, list-price usd, and the session's repo, name and task
 -- example: SELECT day, project, model, COUNT(*) AS messages, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd FROM message_cost WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') GROUP BY day, project, model ORDER BY day DESC, units DESC LIMIT 20
--- message_units plus: repo (spend-kit's project name), name (the session's last title, else its registry name), task
+-- message_units plus: repo (the paid-api plugin's project name), name (the session's last title, else its registry name), task
 -- (the registry's plan path, else its task id, else the session's registry name). Over the whole history prefer message_units or the spend_* views.
 CREATE VIEW message_cost AS
 SELECT u.file_id, u.message_id, u.ts, u.day, u.project, f.repo, u.session_id, COALESCE(s.name, g.name) AS name, g.task, u.agent_id,
@@ -94,9 +94,9 @@ LEFT JOIN (SELECT session_id, MAX(name) AS name, MAX(COALESCE(NULLIF(task, ''), 
            FROM registry GROUP BY session_id) g ON g.session_id = a.session_id
 GROUP BY a.day, a.project, f.repo, a.session_id, COALESCE(s.name, g.name), g.task, a.helper, a.model;
 
--- VIEW spend_by_project: spend per day, project and repo (spend-kit's project name)
+-- VIEW spend_by_project: spend per day, project and repo (the paid-api plugin's project name)
 -- example: SELECT repo, SUM(tokens) AS tokens, SUM(units) AS units, ROUND(SUM(usd), 2) AS usd FROM spend_by_project WHERE day >= date('now', '-7 day') GROUP BY repo ORDER BY units DESC
--- Use `repo` to compare with `spend-kit stats` / `spend.collect`. Adds the sessions up: no session, name or task filter.
+-- Use `repo` to compare with the paid-api plugin's `stats`. Adds the sessions up: no session, name or task filter.
 CREATE VIEW spend_by_project AS
 SELECT a.day, a.project, f.repo, SUM(a.messages) AS messages, SUM(a.tokens) AS tokens, SUM(a.units) AS units, SUM(a.usd) AS usd
 FROM spend_rollup a

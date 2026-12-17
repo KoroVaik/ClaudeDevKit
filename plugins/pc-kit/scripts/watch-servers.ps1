@@ -1849,6 +1849,7 @@ function Invoke-LimitNotices($Targets) {
     $script:lastNoticeWrite = $written
     $script:lastNoticeCall = Get-Now
     $py = Join-Path $SpendKitDir 'scripts\limit_notices.py'
+    if (-not (Test-Path -LiteralPath $py)) { return }  # no paid-api plugin next to this plugin: no notices, no warning
     $r = Invoke-Python @($py, 'notices', '--mark', (Join-Path $StateDir 'limit-notices.json'), '--log', $usageLog) -NoStderr
     if ($r.Code -ne 0) { Write-WarnOnce 'notices' ("limit notices failed (exit {0}): {1}" -f $r.Code, ($r.Out -replace '\s+', ' ')); return }
     $warnedOnce.Remove('notices')
