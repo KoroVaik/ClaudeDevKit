@@ -3,6 +3,8 @@ user can still talk to the session while it runs (docs/features/run-long-command
 
 A command passes when the call sets run_in_background. Known long commands:
 - a wait of 60 s or more: sleep, Start-Sleep, timeout /t (the waits in one command are added up);
+- a wait of any length together with a read of a background task's output file (tasks/<id>.output): a poll in short
+  pauses, which the host's notification on the task's end makes needless;
 - an entry of the setting `long_commands` (agent-kit.json, a list of {"pattern": <regex>, "why": <text>});
 - a line of dev-kit's project profile, section "## long commands": `| `<regex>` | <why> |` (read as before the move
   from dev-kit, so a profile needs no change).
@@ -32,6 +34,10 @@ START_SLEEP = re.compile(
     r'(?:[ \t]+-(?P<unit2>Seconds|Milliseconds|s|ms)\b)?',
     re.IGNORECASE)
 TIMEOUT_T = re.compile(START + r'timeout(?:\.exe)?[ \t]+/t[ \t]+(\d+)', re.IGNORECASE)
+# A background task's output file, as the host names it: .../tasks/<id>.output (either slash).
+TASK_OUTPUT = re.compile(r'tasks[\\/][\w.-]+\.output\b', re.IGNORECASE)
+POLL_FIX = ('do not poll a background task in short pauses: end the turn and wait for its notification, or watch a '
+            'condition with Monitor and an until-loop')
 PROFILE_ROW = re.compile(r'^\|\s*`([^`]+)`\s*\|\s*(.*?)\s*\|\s*$')
 
 FIX = ('run it with run_in_background: true, so the user can talk to the session while it runs; keep its time limit '
@@ -106,6 +112,8 @@ def reason(command, patterns):
     """Why the command is long, or None."""
     command = strip_heredocs(command)
     seconds = wait_seconds(command)
+    if seconds and TASK_OUTPUT.search(command):
+        return 'poll'
     if seconds >= LIMIT_SECONDS:
         return 'it waits %d s' % seconds
     for pattern, why in patterns:
@@ -132,7 +140,12 @@ def main():
     except Exception:
         patterns = []
     why = reason(command, patterns + profile_patterns(project_dir))
-    if why:
+    if why == 'poll':
+        json.dump({'hookSpecificOutput': {
+            'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+            'permissionDecisionReason': 'A wait with a read of a background task\'s output: %s.' % POLL_FIX}},
+            sys.stdout)
+    elif why:
         json.dump({'hookSpecificOutput': {
             'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
             'permissionDecisionReason': 'Long command in the foreground (%s): %s.' % (why, FIX)}}, sys.stdout)

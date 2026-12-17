@@ -58,6 +58,12 @@ class WaitTests(unittest.TestCase):
         self.assertShort("git commit -F - <<'EOF'\nsleep 120\nEOF")
         self.assertShort("ls sleep-120.log")
 
+    def test_short_poll_of_a_task_output_is_refused(self):
+        self.assertEqual("poll", lc.reason("sleep 20; tail -5 C:/Users/x/AppData/Local/Temp/claude/tasks/b1x.output", []))
+        self.assertEqual("poll", lc.reason("Start-Sleep 15; Get-Content $env:TEMP\\claude\\tasks\\a9.output", []))
+        self.assertShort("tail -5 x/claude/tasks/b1x.output")
+        self.assertShort("sleep 5; tail log.output")
+
 
 class ProfileTests(unittest.TestCase):
     def setUp(self):
