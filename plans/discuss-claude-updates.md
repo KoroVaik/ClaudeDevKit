@@ -66,3 +66,13 @@ Agreed with the owner (2026-12-17); the detail is in `docs/features/claude-updat
   owner only in real doubt. No new links between files.
 
 Feature file: write `docs/features/claude-updates-news.md` once the talk settles what the owner gets.
+
+## Build (2026-12-17)
+
+Built on branch `c/claude-updates-news`: `plugins/rules-kit/scripts/claude_news.py` (run by the daily full scan),
+`rules-kit news-copies`, copies in `docs/claude-news/` (kept out of the plugins: the changelog is 1.7 MB), the retro's
+facts-keeper step takes news, changed titles become retro findings, a big update goes as `ПУШ` to the Lead (a
+background retro cannot push itself). Live run against every source worked; tests pass (all 84 files).
+Not checked live: a whole retro run on real news (first one comes the day after the merge; day one only stores copies).
+
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
