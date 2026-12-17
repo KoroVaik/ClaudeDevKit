@@ -72,4 +72,4 @@ its numbers. Facts and file:line behind each step: [retro-coverage-design.md](re
 Not done: `wake_failed` storms (one day, small cost); more whole-transcript reading on Opus; an LLM grade of every
 helper answer.
 
-Stays uncovered after all five steps (told to the owner 2026-12-17): work judged only by eye (Job texts and daily runs, the look and feel of Prishch) has no automatic quality signal beyond the owner's reaction; whether a helper's answer was right is known only for reviewers (after the trial) or when its mistake later shows as a problem; bad work the owner silently redoes by hand, with no complaint and no fix commit, leaves no trace.
+Stays uncovered after steps 1-5 (told to the owner 2026-12-17; step 6 narrows each of these): work judged only by eye (Job texts and daily runs, the look and feel of Prishch) has no automatic quality signal beyond the owner's reaction; whether a helper's answer was right is known only for reviewers (after the trial) or when its mistake later shows as a problem; bad work the owner silently redoes by hand, with no complaint and no fix commit, leaves no trace.
