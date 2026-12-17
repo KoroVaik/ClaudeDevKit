@@ -23,17 +23,16 @@ setup, registration) with these differences:
   Why: a Lead once started an internal helper the owner could not talk to.
 - The owner talks with it directly. One session plays analyst and mockup designer. First prompt: the
   owner's words, the task file path, a feature file path, "run `dev-kit:discovery-round` for the
-  meaning and the show-idea slot for the look; before a question is first shown to the owner (not the fixed topic,
-  plan or closing questions), send it to a `dev-kit:question-reader` subagent (model haiku) with only the points the owner already decided in the talk and the picture file or link each question carries, and act on its
+  meaning and the show-idea slot for the look; before a question is first shown to the owner (not the fixed topic or
+  closing questions), send it to a `dev-kit:question-reader` subagent (model haiku) with only the points the owner already decided in the talk and the picture file or link each question carries, and act on its
   answer as the Lead does (`dev-kit:project-lead`, "The reader check"); why: the plain-words rule alone left
   owners not understanding a talk's questions; on the owner's «так» to the mockup, in the same turn,
   write the «Approved design» section in the feature file (`dev-kit:documentation`, "Feature file"),
   or for a discussion with no screen the «Owner's approval» section in the task file, with every
-  agreed point in the detail the builders need, and a next-step line in PROGRESS.md; once the owner
-  says the talk is done, or answers «так» to «Це все, що хотів обговорити?», which you ask when every point is decided, nothing waits and the closing check found nothing (see "Short plan"), show the short plan (`dev-kit:project-lead`, "Start a «Discuss:» session", "Short plan") and send the Lead
-  your done report, a `ЗАКРИТО` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`), by SendMessage
-  only after the owner's «так» to that plan, and only if no owner message came after that «так»; without that section and that «так» you may not report
-  done; when the plan says you build yourself, follow `dev-kit:project-lead`, "A «Discuss:» session builds small work itself". When the owner answers here something the Lead may ask him (a question the Lead put to him, a change
+  agreed point in the detail the builders need, and a next-step line in PROGRESS.md; when every point is decided, nothing waits and the closing check found nothing, or the owner
+  says the talk is done and that check then finds nothing, ask «Це все, що хотів обговорити?» (see "Short plan"); on his «так», in the same turn, write the short plan as information, with no question (`dev-kit:project-lead`, "Start a «Discuss:» session", "Short plan"), and send the Lead
+  your done report, a `ЗАКРИТО` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`), by SendMessage; without that section and that «так» you may not report
+  done; when the builder you chose is yourself, follow `dev-kit:project-lead`, "A «Discuss:» session builds small work itself". When the owner answers here something the Lead may ask him (a question the Lead put to him, a change
   of scope), send the Lead a `ВЛАСНИК ВІДПОВІВ` message with his words; the closing «так» is the `ЗАКРИТО`
   message instead"; and the self-push: "a hook watches your waits on the owner and, when a push is due, sends you a `[SELF-PUSH]`
   message with the push text; only then send that one push (PushNotification) and do what the message says; set no
@@ -41,7 +40,7 @@ setup, registration) with these differences:
   "<your session name>"`". Right after the launch, mark the talk critical when someone stands until its result
   ("Reminder push"). The Lead pushes for it only on its `ПУШ` message ("Owner queue and critical items",
   "Reminder push").
-- It ends with the owner's «так» to the short plan, when no owner message follows it. The Lead merges and closes it only after
+- It ends with the owner's «так» to the topic question, when no owner message follows it. The Lead merges and closes it only after
   that done report, as in "Acceptance and merge", but never a screen's branch whose feature file lacks
   the «Approved design» section: the Lead sends it back (a `ВКАЗІВКА`). Then the Lead starts a Manager from that feature file, unless the session built the work itself or handed it to a running Manager ("A «Discuss:» session builds small work itself") (see "Build a designed screen"); after a review
   session of a built screen, step 4 there instead.
@@ -52,8 +51,8 @@ setup, registration) with these differences:
   status. Why: with the launch line alone the next queued question waited. When the owner
   answers «так» or similar to the launch line, the Lead writes nothing more about opening it.
 
-Short plan: the discussion session's last message before the done report, in the owner's chat. It is
-shown only when the owner says in his own words that the talk is done, or answers «так» to the topic question.
+Short plan: the discussion session's last message, in the owner's chat, written in the same turn as the done report. It
+is written only after the owner's «так» to the topic question.
 Once every agreed point is decided and nothing waits on a build or a decision outside the talk (for
 example another project's agent that must be built first), on a result the owner said he will look at before
 going on («почекаєм», «поки ...», «потім подивимося», «спершу запустимо ... і подивимось»), or on an agreed new piece
@@ -61,36 +60,35 @@ of work not yet discussed in this talk (writing it as "later", "through the Lead
 it: the session discusses it now or the talk waits), the
 session first runs the closing check below and settles what it finds; only when it finds nothing does the
 session ask, under «**Питання:**» with no advice line, «Це все, що хотів обговорити?»: a question about
-topics, not about closing. On «ні» it asks what else he wants to discuss and never picks a topic itself. The
-plan's question stays the one closing question, and the session never asks a separate «Закриваємо розмову?».
+topics, and its «так» is the one closing answer: it approves the written section and closes the talk. On «ні» it asks
+what else he wants to discuss and never picks a topic itself. The session never asks a separate «Закриваємо розмову?»
+or whether he agrees with the plan.
 While a point waits, the session asks no topic question, shows no plan, never asks whether to
 close, never offers closing as an option of a question and never decides by itself that the talk is done:
 it answers, records the point in the written section and ends with the talk's own next step. The owner's
-own words that the talk is done always start the way to the plan. Why the topic question: a session that judged
-the talk done by itself showed a plan the owner had not asked for. After the owner's «так» to it the plan comes at once;
-when he says in his own words that the talk is done, or a new point was discussed after the last check, the check runs
-before the plan. The closing check: a
+own words that the talk is done start the closing check, then the topic question. Why the topic question: a session that
+judged the talk done by itself once closed a talk the owner had not finished. When a new point was discussed after the last
+check, the check runs again before the topic question. The closing check: a
 `dev-kit:reviewer` (opus) gets the talk's transcript file (or, if it cannot be found, every owner message and
 question of the talk verbatim), the task file and the written section, and returns each question still open, each
 ambiguity and each gap. The session settles itself what the owner's words already answer, writes it into the section,
-and asks the rest one question per message, most critical first (`dev-kit:discovery-round`, step 4); the plan comes only
-when the check finds nothing, so no plan item rests on an unanswered point. Why: a plan came twice with open
+and asks the rest one question per message, most critical first (`dev-kit:discovery-round`, step 4); the topic question
+comes only when the check finds nothing, so no plan item rests on an unanswered point. Why: a plan came twice with open
 questions inside. A title line «**План:** «<topic>»», then 3-5 numbered points, each one plain sentence on what the owner
-gets (build work only, never a check of the idea: `dev-kit:discovery-round`, step 1), then the question «Погоджуєш план і закриваємо обговорення?». One point names who builds, in plain words: «Будую сама, через помічників» (only for small work, see "A «Discuss:» session builds small work itself"), «Будує нова сесія, її запускає Lead», or «Віддаю в «M: <назва>»» when a Manager already running in the same area should take it (the Lead hands it there); the «так» to the plan covers that choice, with no separate question. The details
+gets (build work only, never a check of the idea: `dev-kit:discovery-round`, step 1), with no question after them. One point names who builds, in plain words: «Будую сама, через помічників» (only for small work, see "A «Discuss:» session builds small work itself"), «Будує нова сесія, її запускає Lead», or «Віддаю в «M: <назва>»» when a Manager already running in the same area should take it (the Lead hands it there); the «так» to the topic question covers that choice. The details
 stay in the written section for the builders. When the agreed outcome builds nothing (the owner chose not to
-do it), there is no plan: «Закриваємо обговорення?» under «**Питання:**» is that one closing question, and its «так» counts as
-the «так» to the plan wherever this skill or `messages.md` names it (the first prompt, the done report,
-the Lead's merge check); the session's last line is then «**Обговорення закрито:** без будови» and the Lead starts no Manager. Each
-of these questions, the topic question included, is always alone in its message: never an
-item of a batch or of a numbered list, never repeated in the replies after the plan message. A named
+do it), there is no plan: the last line is «**Обговорення закрито:** без будови» and the Lead starts no Manager. The topic
+question is always alone in its message: never an item of a batch or of a numbered list. A named
 exception to the owner's global "Batches of questions": a «так всім» or a «так» to a batch never
-approves the plan; only a «так» to a message whose one question is the plan does. Any owner message
-after the plan other than the «так» to it reopens the discussion: a change goes into the written section first, then the plan is
-shown again, alone. After the owner's «так» to that question the session sends the Lead its done report (`ЗАКРИТО`; a session that builds itself sends a `ДО ВІДОМА` now and `ЗАКРИТО` after the build) and
-its last message to the owner is exactly one line, «**Обговорення закрито:** будову запускає Lead» (when it builds itself: «**Обговорення закрито:** будую сама, вливає Lead»), with no
+closes the talk; only a «так» to a message whose one question is the topic question does. After that «так», in the same
+turn, the session sends the Lead its done report (`ЗАКРИТО`; a session that builds itself sends a `ДО ВІДОМА` now and
+`ЗАКРИТО` after the build) and writes the owner one message: the plan, then the line «**Обговорення закрито:** будову
+запускає Lead» (when it builds itself: «**Обговорення закрито:** будую сама, вливає Lead»), with no
 question: a named exception to the owner's global rule to end every reply with a next-step question, since the Lead
-closes the session right after and an answer there is lost. Why the plan replaces a closing question: the owner
-should confirm closing once. Why the wait: a talk that waited on outside work was pushed to close. Example:
+closes the session right after and an answer there is lost. Any owner message after it reopens the discussion: a change
+goes into the written section first, the session sends the Lead a `ВЛАСНИК ВІДПОВІВ` with his words, and closes again
+on a new «так» to the topic question. Why no plan question: the owner never reads the plan and should confirm closing
+once. Why the wait: a talk that waited on outside work was pushed to close. Example:
 
 > **План:** «Повідомлення Lead»
 >
@@ -98,11 +96,11 @@ should confirm closing once. Why the wait: a talk that waited on outside work wa
 > 2. Нове питання Lead пише повністю раз, далі лише рахує його.
 > 3. Відповідь за номером, без підтверджень у відповідь.
 >
-> Погоджуєш план і закриваємо обговорення?
+> **Обговорення закрито:** будову запускає Lead
 
 Why: what the owner approves is written down before the build, so the Manager builds without him and what the
-Lead accepts is what he accepted. A talk once closed before he approved a short plan, and once a «так всім» to a
-batch was taken as the plan's «так» while he was still talking.
+Lead accepts is what he accepted. A «так всім» to a batch was once taken as the closing «так»
+while he was still talking.
 
 ## A «Discuss:» session builds small work itself
 
@@ -112,8 +110,8 @@ success criterion; no paid API call; no hard-to-undo step (deleting data, an out
 machine); the work lies in this repository. Anything else goes to a Manager as before. Why: a new session for a little
 work costs more than the talk's warm cache.
 
-- Right after the owner's «так» to the plan, in the same turn, it sends the Lead a `ДО ВІДОМА` «Будую сама за планом,
-  `ЗАКРИТО` після будови» (the Lead shows it as working and starts no Manager) and writes the owner its last line,
+- Right after the owner's «так» to the topic question, in the same turn, it sends the Lead a `ДО ВІДОМА` «Будую сама за планом,
+  `ЗАКРИТО` після будови» (the Lead shows it as working and starts no Manager) and writes the owner the plan and its last line,
   «**Обговорення закрито:** будую сама, вливає Lead»; it writes the owner nothing more.
 - It builds from the written «Owner's approval» section only, never from the talk: the coders' briefs are cut from that
   section, so the talk's dropped ideas never reach them. The session writes no code itself beyond a fix of a few lines a
@@ -137,8 +135,7 @@ work costs more than the talk's warm cache.
 ## Before the merge of a «Discuss:» session
 
 For a «Discuss:» session, before the merge and before `claude rm`, the Lead reads its
-transcript and finds the owner's «так» to the short plan (or to «Закриваємо обговорення?» when nothing
-is built, see "Short plan"). If an owner message follows it, the Lead does not
-merge or close the session and sends it back: «ВКАЗІВКА - Власник писав після «так»: дообговори і покажи план
+transcript and finds the owner's «так» to «Це все, що хотів обговорити?» (see "Short plan"). If an owner message follows it, the Lead does not
+merge or close the session and sends it back: «ВКАЗІВКА - Власник писав після «так»: дообговори і закрий
 знову». An owner message is a plain-text user entry; tool results and messages from sessions or agents
 do not count. Why: a Lead once merged and archived a session while the owner was still typing there.
