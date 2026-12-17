@@ -260,6 +260,16 @@ one commit and alone need no bump. The owner-only questions it returns are not a
 `items/claude-facts-owner-check.md`, then `rules-kit mark --item claude-facts-owner-check --status parked --note
 "owner-only questions of the facts keeper"` (the note is the reason the done list shows).
 
+A `claude app | news <source>: <N> new line(s) in <file>` line (the scan's daily check of the official Claude news
+sources, `scripts/claude_news.py`) gives the facts keeper that file, never the whole page, as news candidates. Before
+the facts commit, `rules-kit news-copies --into <worktree>` and `git add plugins/dev-kit/claude-news`; the commit
+message names each source page (the `Source:` line of each news file). For each entry the keeper returns as changed,
+Grep its title over the plugins and the repositories of the projects this retro serves; each place found is added
+with `rules-kit add --set <its set> --text "facts changed: <title>: <file:line>"` and worked like any finding: this
+session decides alone whether the rule needs a change. When the keeper returns `big update: <line>` (a new model, or a
+feature that changes how the owner or the agents work), this session calls PushNotification once per big update with
+that line in plain Ukrainian, under 200 characters (the named exception to its never talking with the owner).
+
 ## 5. Revert and the second try
 
 `rules-kit revert --item <key>` in the worktree (for the global set it reverts in that folder; in a main checkout it

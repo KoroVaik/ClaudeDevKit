@@ -59,3 +59,10 @@ Why: owner, 2026-12-17: «нехай шлеться... Якщо їх буде з
 - A source page rewritten: its saved copy is overwritten and the old text is in git history.
 
 ## Built in
+- `plugins/rules-kit/scripts/claude_news.py`: the daily check of the sources with no model, run by the full
+  `rules-kit scan` when ClaudeDevKit is a known project; text copies and the added lines in the retro's local folder,
+  `rules-kit news-copies` puts the copies into `plugins/dev-kit/claude-news/`. Known defects: open bug issues with
+  50 or more reactions, and those labelled `oncall` (taken by Anthropic staff). Tests: `tools/tests/test_claude_news.py`.
+- `plugins/rules-kit/skills/retro/SKILL.md` (step 4, the facts keeper): news to the facts keeper, the copies and
+  the source in the commit, the title search into retro findings, the phone push for a big update.
+- `plugins/dev-kit/agents/facts-keeper.md` and the "How to use" of `plugins/dev-kit/claude-facts.md`: news candidates.

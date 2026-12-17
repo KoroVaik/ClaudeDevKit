@@ -90,6 +90,8 @@ default one when it has no file, is reviewed by that project).
     rules-kit docs-finding [--project DIR] --from-item PATH
                                                   move an open docs item (`docs-items/<key>.md`) to the retro:
                                                   `moved: <path> -> <set>/<key>` or `kept: <path> (<why>)`
+    rules-kit news-copies --into CHECKOUT         copy the saved Claude news copies into
+                                                  `plugins/dev-kit/claude-news/` of CHECKOUT (`claude_news.py`)
     rules-kit sweep [--project DIR]               an item `check-<hash7>` per commit since the last review that
                                                   touched a file of a set the project reviews (see "Sweep")
     rules-kit check [--project DIR]               the post-change check of the fixed items of the sets the project
@@ -340,6 +342,9 @@ of its type; thresholds below):
   `- ClaudeDevKit | - | claude app | updated <old> -> <new>` (the first run stores it with no line);
   once in 7 days (global state `facts_recheck`, the day of the last one) it also adds
   `- ClaudeDevKit | - | claude app | weekly re-check due`, so the ClaudeDevKit retro starts and re-checks the facts;
+  once a day, when ClaudeDevKit is known, it also runs the check of the official Claude news sources
+  (`scripts/claude_news.py`): a `- ClaudeDevKit | - | claude app | news <source>: <N> new line(s) in <file>` per
+  changed source;
 - `hook refusal`: one hook's reason HOOK_REFUSALS_MIN or more times (an error result `<Event>:<Tool> hook error:
   <reason>`), detail `<event> x<N> (<plugin>): <reason>`;
 - `talk <check>` (not for a subagent's file; `scripts/talk.py`): the replies to the owner that break a talk rule, one
@@ -582,6 +587,7 @@ from collections import Counter, defaultdict, namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the launcher runs this file with runpy, which adds nothing
+import claude_news  # noqa: E402  the daily check of the official Claude news sources, no model
 import claude_path  # noqa: E402  the `claude` command (a copy of dev-kit's, no plugin imports another's code)
 import fixes  # noqa: E402  the fix loop on the item files: expiry, cap, replay, check, revert, done list
 import folder_naming  # noqa: E402  the project's folder name and main checkout (a copy of dev-kit's `dev_kit_state`)
@@ -1697,6 +1703,12 @@ def scan_locked(folder, days, force, out, transcript):
         if devkit and (not last or (datetime.date.fromisoformat(day) - datetime.date.fromisoformat(last)).days >= 7):
             state["facts_recheck"] = day
             route_app(f"- ClaudeDevKit | - | {CLAUDE_APP_KIND} | weekly re-check due")
+        if devkit:  # the daily check of the official Claude news sources (claude_news.py): its changes, for the facts
+            try:
+                for line in claude_news.check(folder, day=day, out=out):
+                    route_app(line)
+            except Exception as error:  # never let the news check break the scan
+                print(f"news check failed: {str(error)[:160]}", file=out)
         sort_notes(state, folder, registry, mapper, plugin, routed)
     for owner in {owner.folder: owner for owner in mapper.projects.values() if owner}.values():
         remember_root(owner)  # also without findings: the notes are sorted by the repository name of these roots
@@ -2275,6 +2287,8 @@ def main(argv=None):
     command.add_argument("--change", default="", help="the proposed change, plain")
     command.add_argument("--key", help="the item key (default: from the file and the passage)")
     command.add_argument("--from-item", dest="from_item", help="a docs item of the weekly run to move")
+    command = sub.add_parser("news-copies")
+    command.add_argument("--into", required=True)
     command = sub.add_parser("sweep")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command = sub.add_parser("self-check")
@@ -2376,6 +2390,8 @@ def main(argv=None):
         return revert_command(args.item, args.set_name, change=change_of(args), dry_run=args.dry_run)
     if args.command == "change":
         return change_command(args.project, args.files, args.commit, change_of(args), args.item, args.set_name)
+    if args.command == "news-copies":
+        return claude_news.copy_into(retro_dir(), args.into)
     if args.command == "sweep":
         return sweep_command(args.project)
     if args.command == "docs-finding":

@@ -3,7 +3,7 @@
 Before relying on how a Claude app behaves (sessions, Remote Control, background runs, hooks, the desktop or phone
 app), read the matching section of this file.
 
-How the Claude apps behave in practice, where official docs say little: the desktop and phone apps, claude.ai,
+How the Claude apps, models and API behave in practice, from official news and from what sessions met: the desktop and phone apps, claude.ai,
 Remote Control, background sessions, headless `claude -p`, plugins and hooks, subagents, the shell under Claude
 Code. Facts only, no rules: a rule that relies on a fact keeps what to do and links here.
 
@@ -18,7 +18,9 @@ Last re-check: 2026-12-17 | Claude Code: 2.1.351
   happened>; workaround: <what you did>`.
   Errors of tools (a failed send, a refused launch) are collected by the daily scan by themselves.
 - Only the `dev-kit:facts-keeper` agent edits this file. The ClaudeDevKit retro hands it new findings and has it
-  re-check the facts weekly and after a Claude Code update.
+  re-check the facts weekly and after a Claude Code update. It also hands it the daily new lines of the official
+  Claude news sources; a text copy of each source page is in `claude-news/` next to this file, and an entry from
+  news names its source page and copy file in `Seen:`.
 
 Why: owner, 2026-11-23 (`docs/features/keep-claude-app-facts.md`): official docs say almost nothing about these app
 behaviours, they were scattered over skills, scripts and notes, and one fact had two contradicting wordings.

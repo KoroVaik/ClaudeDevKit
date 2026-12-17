@@ -1,0 +1,138 @@
+"""The daily check of the official Claude news sources (`plugins/rules-kit/scripts/claude_news.py`) and its place in
+`rules-kit scan` (docs/features/claude-updates-news.md). No network: every page comes from a fixture folder."""
+
+import io
+import os
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_retro import RetroFixture  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "plugins" / "rules-kit" / "scripts"))
+import claude_news  # noqa: E402
+import retro  # noqa: E402
+
+RSS = """<?xml version="1.0"?><rss><channel>{}</channel></rss>"""
+ITEM = "<item><title>{0}</title><pubDate>Wed, 16 Dec 2026</pubDate><link>https://claude.com/changelog/{0}</link>" \
+       "<description>&lt;p&gt;About {0}.&lt;/p&gt;</description></item>"
+ISSUES = '{{"items": [{}]}}'
+ISSUE = '{{"number": {0}, "title": "Bug {0}", "labels": [{{"name": "bug"}}], ' \
+        '"html_url": "https://github.com/anthropics/claude-code/issues/{0}"}}'
+INDEX = '<html><body><nav><a href="/news/announcements">All</a></nav>{}</body></html>'
+
+
+class NewsCheck(RetroFixture):
+    """A fixture folder with every source; `pages(...)` rewrites it for the next day."""
+
+    def setUp(self):
+        super().setUp()
+        self.pages_dir = self.tmp / "pages"
+        self.pages_dir.mkdir()
+        os.environ[claude_news.NEWS_ENV] = str(self.pages_dir)  # restored by the fixture's env patch
+
+    def pages(self, changelog="# Changelog\n## 2.1.1\n- Fixed a", posts=("old-post",), items=("a",), issues=(1,)):
+        for name, (_, kind) in claude_news.SOURCES.items():
+            text = {"text": f"# {name}\nline one", "rss": RSS.format("".join(ITEM.format(i) for i in items)),
+                    "issues": ISSUES.format(", ".join(ISSUE.format(n) for n in issues)),
+                    "news": INDEX.format("".join(f'<a href="/news/{p}">{p}</a>' for p in posts))}[kind]
+            (self.pages_dir / f"{name}.txt").write_text(text, encoding="utf-8")
+        (self.pages_dir / "claude-code-changelog.txt").write_text(changelog, encoding="utf-8")
+        for post in posts:
+            (self.pages_dir / f"news-{post}.txt").write_text(
+                f"<html><script>x()</script><h1>{post}</h1><p>A new model, Claude Test.</p></html>", encoding="utf-8")
+
+    def check(self, day):
+        return claude_news.check(self.retro, day=day, out=io.StringIO())
+
+    # protects: Flow
+    def test_the_first_day_stores_copies_and_reports_nothing(self):
+        self.pages()
+        self.assertEqual(self.check("2099-01-01"), [])
+        copies = self.retro / "news" / "copies"
+        self.assertEqual(len(list(copies.glob("*.md"))), len(claude_news.SOURCES))
+
+    # protects: Flow
+    def test_a_day_with_no_change_gives_no_line(self):
+        self.pages()
+        self.check("2099-01-01")
+        self.assertEqual(self.check("2099-01-02"), [])
+
+    # protects: Flow
+    def test_only_the_added_lines_reach_the_added_file_and_the_copy_is_overwritten(self):
+        self.pages()
+        self.check("2099-01-01")
+        self.pages(changelog="# Changelog\n## 2.1.2\n- Added b\n## 2.1.1\n- Fixed a")
+        lines = self.check("2099-01-02")
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith("- ClaudeDevKit | - | claude app | news claude-code-changelog: 2 new"))
+        added = (self.retro / "news" / "added" / "2099-01-02-claude-code-changelog.md").read_text(encoding="utf-8")
+        self.assertIn("- Added b", added)
+        self.assertNotIn("- Fixed a", added)
+        self.assertIn("Source: https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md", added)
+        copy = (self.retro / "news" / "copies" / "claude-code-changelog.md").read_text(encoding="utf-8")
+        self.assertIn("2.1.2", copy)
+
+    # protects: Flow
+    def test_a_new_news_post_gets_its_own_copy_with_its_whole_text(self):
+        self.pages()
+        self.check("2099-01-01")
+        self.pages(posts=("new-model", "old-post"))
+        lines = self.check("2099-01-02")
+        self.assertTrue(any("news news-new-model:" in line for line in lines))
+        copy = (self.retro / "news" / "copies" / "news-new-model.md").read_text(encoding="utf-8")
+        self.assertIn("A new model, Claude Test.", copy)
+        self.assertNotIn("x()", copy)  # no scripts
+        self.assertFalse((self.retro / "news" / "copies" / "news-announcements.md").exists())  # a category
+
+    # protects: Flow
+    def test_rss_and_issues_are_one_line_set_each(self):
+        self.pages()
+        self.check("2099-01-01")
+        self.pages(items=("b", "a"), issues=(1, 2))
+        text = "\n".join(self.check("2099-01-02"))
+        self.assertIn("news apps-changelog:", text)
+        self.assertIn("news claude-code-known-bugs: 1 new", text)
+
+    # protects: Bug
+    def test_a_failed_source_is_skipped_and_the_others_go_on(self):
+        self.pages()
+        self.check("2099-01-01")
+        (self.pages_dir / "models-overview.txt").unlink()
+        self.pages_dir.joinpath("claude-code-changelog.txt").write_text("# Changelog\n- New", encoding="utf-8")
+        out = io.StringIO()
+        lines = claude_news.check(self.retro, day="2099-01-02", out=out)
+        self.assertIn("news models-overview: fetch failed", out.getvalue())
+        self.assertEqual(len(lines), 1)
+
+    # protects: Bug
+    def test_a_throwaway_retro_folder_never_reaches_the_network(self):
+        os.environ.pop(claude_news.NEWS_ENV)
+        with mock.patch.object(claude_news, "fetch_url", side_effect=AssertionError("network")):
+            self.assertEqual(claude_news.check(self.retro, day="2099-01-01"), [])
+
+    # protects: Flow
+    def test_the_scan_routes_a_news_line_to_claudedevkit(self):
+        _, devkit = self.devkit_project()
+        self.write("proj/s1.jsonl", [{"type": "system", "version": "2.1.330"}])
+        self.pages()
+        with mock.patch.object(retro, "today", return_value="2099-01-01"):
+            self.run_cmd("scan", "--force")
+        self.pages(changelog="# Changelog\n- Added c")
+        with mock.patch.object(retro, "today", return_value="2099-01-02"):
+            self.run_cmd("scan", "--force")
+        self.assertIn("- ClaudeDevKit | - | claude app | news claude-code-changelog: 1 new", self.new_text(devkit))
+
+    # protects: Flow
+    def test_news_copies_puts_the_copies_into_the_checkout(self):
+        self.pages()
+        self.check("2099-01-01")
+        checkout = self.tmp / "checkout"
+        self.assertIn(f"{len(claude_news.SOURCES)} changed", self.run_cmd("news-copies", "--into", str(checkout)))
+        self.assertTrue((checkout / "plugins" / "dev-kit" / "claude-news" / "models-overview.md").exists())
+        self.assertIn("0 changed", self.run_cmd("news-copies", "--into", str(checkout)))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -132,5 +132,6 @@
   "0.1.34": {"kind": "routine", "date": "2026-12-13", "reason": "retro checks every token-spending interaction and task estimate misses"},
   "0.1.36": {"kind": "routine", "date": "2026-12-15", "reason": "retro gives one part reader up to 5 packets"},
   "0.1.37": {"kind": "routine", "date": "2026-12-15", "reason": "retro script split into stage modules, same behaviour"},
-  "0.1.38": {"kind": "routine", "date": "2026-12-16", "reason": "retro flags a helper that writes the same kind of file from scratch in 3 or more sessions"}
+  "0.1.38": {"kind": "routine", "date": "2026-12-16", "reason": "retro flags a helper that writes the same kind of file from scratch in 3 or more sessions"},
+  "0.1.43": {"kind": "routine", "date": "2026-12-17", "reason": "daily check of official Claude news feeds the facts file"}
 }
