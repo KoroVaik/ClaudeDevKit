@@ -65,15 +65,3 @@ Cheapest test: in a Discuss talk, give an idea for a mechanism and see whether t
 What: `plugins/agent-kit/hooks/mistake-form.py` (message at line ~32, "Write the reply again: the first line ...") and the agent-kit rule "Process mistakes" (`plugins/agent-kit/rules.md`) say that on the hook's demand the agent sends only what is missing (the «**Помилка:**» line and the cause, and the rule-edit question if missing), never a repeat of the rest of the reply. The hook text is reworded to ask for exactly that.
 Why: owner, 2026-12-16, Job project, session «Discuss: Технічна співбесіда Google»: the hook said "Write the reply again", the agent re-sent the whole reply and the owner got the same text twice («Нащо ти наспамив мені з тексту одно і то ж?»). His yes to the fix: «Давай все прав.»
 Cheapest test: replay the case: a reply that admits a mistake without the mistake line; the follow-up message holds only the missing lines.
-
-## agent-kit: a bold label over every block of free text in a chat reply
-
-What: agent-kit "Reply style" (`plugins/agent-kit/rules.md`) gains one rule: a chat reply that has more than one block of free text splits it into logical blocks, and each block opens with a short bold label of what it is (e.g. «**Де ми:**», «**Що далі:**»), so the owner can skip a block he does not need. The fixed lines of "Message forms" and the question block keep their own form. Check for overlap with "Several questions from the user ... `### ` heading" and with the handoff-load opening of `continue-work-in-another-context`.
-Why: owner, 2026-12-17 (Job, «Discuss: Технічна співбесіда Google»), after a handoff-load reply opened with an unlabelled 3-line recap: «Хочу щоб було глобальне правило яке зобовязує розділяти по логічним блокам і підписувати вільний текст. Тут наприклад верхня частина явно нецікава для мене, бо це підсумок метаданних по суті». He approved the idea («Ок») after this example: «**Де ми:** Тема 7, тестові задачі 1-3 пройдені з підказками.» / «**Що далі:** Тестова задача 4 без підказок.» / then the «**Питання:**» block.
-Cheapest test: apply it in one session for a day and see whether he still complains about blocks he does not need.
-
-## agent-kit: re-sent pictures of an open question carry the full question
-
-What: in `plugins/agent-kit/rules.md`, when a session re-sends pictures that belong to a still-open question (for example after the owner asks to regenerate them), it re-asks that question in full in the same message, with the pictures. The rule "while a question is open, a later reply never repeats it" names this as an exception (today only a session move is one), next to the rule "a question about how something looks carries its picture every time".
-Why: Zhratva, «Discuss: Три картки в Перевірці», 2026-12-17: the session re-sent the screenshots of open question 1/7 without the question; the owner had to demand the full question («хулі ти мені кидаєш куски»). The two rules pull different ways. Owner approved this entry on 2026-12-17 («Так»).
-Cheapest test: replay that session part; with the edit the reply that re-sends the pictures carries the full question block.

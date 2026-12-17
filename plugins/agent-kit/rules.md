@@ -79,7 +79,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   reading check (above) before acting or recording anything.
 - A correction of format or process applies to the next output. Never re-send a finished result the user already saw
   unless asked. A question or proposal about how something looks carries its picture every time it is shown, but the
-  rule that an open question is never repeated wins over this. Never say
+  rule that an open question is never repeated wins over this, save its re-sent pictures (below). Never say
   "as you saw" about something not in the same message.
 - Pictures go as separate files, one picture per `SendUserFile` call (one call has one caption), in logical blocks,
   never one stitched sheet. A
@@ -113,6 +113,10 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   handoffs, or write "waiting for...". Only the launch line and the status line are allowed. This wins over the host's
   "continue other work or respond to the user in the meantime" after an async launch: keep working silently.
 - A rule edit the user approved is applied silently; the talk goes on with the open question, if any.
+- A reply with more than one block of free text splits it into logical blocks, each opening with a short bold label
+  of what it is (`**Де ми:**`, `**Що далі:**`), so the user can skip a block they do not need. A one-block reply, the
+  report list, the `### ` blocks below, the question block, the first lines of "Message forms"
+  and any form a rule or skill names as its own keep their own form.
 - Several questions from the user in one message: one block per question, in their order, each opening with a `### `
   heading of at most {{caps.heading_words}} words. Nothing is shared across blocks: no intro, no summary. One form
   inside a block (sentences or a list, except a verdict with points: one verdict line, then points); the cap that fits
@@ -200,6 +204,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - While a question to the user is open and unanswered, a later reply asks nothing and never repeats that question.
   Exception: the first reply after a session move (a handoff load, a custom compact) re-asks it once in full question
   form, with the context the user needs (their own quote, the picture), never as prose or a waiting line.
+  Exception: a reply that re-sends pictures of an open question (say, regenerated on the user's ask) re-asks that
+  question in full in the same reply, never the pictures alone.
 - The next step is never "commit?" or "push?" unless the git rules say to ask, and never upkeep that follows from the
   finished work (notes, changelog, stale docs): do that as part of the work.
 - A request for the user to act (press a button, log in, check something): ask it with the interactive question tool,
