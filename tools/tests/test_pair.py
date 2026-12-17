@@ -25,16 +25,16 @@ class PairArgsTests(unittest.TestCase):
     def run_pair(self, *args):
         return subprocess.run(["node", str(SCRIPT), *args], capture_output=True, text=True, encoding="utf-8")
 
-    def test_missing_title_prints_usage(self):
-        r = self.run_pair("--left", str(self.png), "--right", str(self.png), "--out", str(self.dir / "o.png"))
+    def test_missing_out_prints_usage(self):
+        # The pair has no title line any more (plans/discuss-readable-shots.md, point 2): --out is required.
+        r = self.run_pair("--left", str(self.png), "--right", str(self.png))
         self.assertEqual(r.returncode, 2)
         self.assertIn("Usage: web-kit-pair", r.stderr)
 
-    def test_long_title_is_refused(self):
-        r = self.run_pair("--left", str(self.png), "--right", str(self.png), "--title", "x" * 61,
-                          "--out", str(self.dir / "o.png"))
+    def test_missing_right_prints_usage(self):
+        r = self.run_pair("--left", str(self.png), "--title", "ignored", "--out", str(self.dir / "o.png"))
         self.assertEqual(r.returncode, 2)
-        self.assertIn("keep it to 60", r.stderr)
+        self.assertIn("Usage: web-kit-pair", r.stderr)
 
     def test_long_label_is_refused(self):
         r = self.run_pair("--left", str(self.png), "--right", str(self.png), "--title", "Empty list",
