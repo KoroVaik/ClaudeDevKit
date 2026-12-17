@@ -1,6 +1,6 @@
 # Discuss: how the retro looks at the plugin architecture itself
 
-Status: talk started 2026-12-17 by the Lead on the owner ask.
+Status: talk closed 2026-12-17; the owner approved the short plan («Добре, затверджую»). Next: a new build session started by the Lead, from «Owner's approval» steps 1-6 in order.
 
 Owner words (2026-12-17, verbatim): «Запусти обговорення того, як ретро аналізує архітектуру самого плагіна. Тобто, чи шукаються якісь паттерни поведінки, які повторюються, які можна автоматизувати або винести окремо в дешевші сабагенти і так далі.»
 
