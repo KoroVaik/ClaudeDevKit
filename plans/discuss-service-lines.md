@@ -29,3 +29,4 @@ Feature file: write `docs/features/one-look-for-service-lines.md` once the talk 
 - 2026-12-17: one 🚨 at the line start of a must-not-miss alert, no repeats, no ALL CAPS (owner's «так»).
 - 2026-12-17: the helper line does not show the starting skill (owner's «так»). Session launch label: owner unsure about «Сесія:» next to «Чекає на тебе:»; asking «Запущено:».
 - 2026-12-17: a session launch is «**Запущено:** «Discuss: Меню» · opus - обговорення меню» (owner's «так»).
+- 2026-12-17: after the plan's «так» the owner asked to tell L: Job to restart «Discuss: Технічна співбесіда Google» so it picks up the new rules, and to do everything in Job for the new formats; ДОРУЧЕННЯ sent to L: Job (after the plugin update lands).
