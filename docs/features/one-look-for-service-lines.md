@@ -1,0 +1,97 @@
+# One look for service lines
+
+Epic: [Run a task](../epics/run-a-task.md)
+
+## Purpose
+Every fixed line an agent writes into the chat (launch, status, result, wait, closing, questions, pushes) follows one
+template, so the owner reads any of them at a glance, in any session.
+Why: owner, 2026-12-17: «зараз каша із форматування тексту і цих системних повідомлень ... ми дійдемо до якогось
+одного вигляду».
+
+## Rules
+
+### Samples are shown rendered
+A sample of formatted chat text is shown inside a blockquote, never a code block (agent-kit rules, "Answering").
+Built 2026-12-17.
+
+The rules below are the approved design, not built yet (see "Approved design").
+
+## Acceptance criteria
+- The owner sees a helper launch as one line «**Помічник:** coder · opus - виправляє варіанти (~15 хв)»; no separate
+  launch and status lines.
+- A helper with reasoning above medium shows «reasoning **high**»; at medium or below the word is absent.
+- The Lead's session list, results, waits, «no change», closing and merge lines all start with a bold label and
+  follow «who - what (time)».
+- A yes/no batch with advice comes under «**Раджу погодитись:**», each reason in brackets on the next line; an open
+  question comes under «**Питання:**».
+- No service line uses 👆, ✅, ⚠ or ALL CAPS; a phone push follows the template without bold.
+
+## Approved design
+Approved by the owner in the talk «Discuss: Один вигляд службових рядків», 2026-12-17, point by point («так» /
+«okay» to each mockup shown in chat as rendered samples).
+User situation: the owner glances at a chat or a phone push and must tell at once what kind of line it is, who it is
+about, what happens and how long it takes; today the same kind is written several ways.
+State: approved, not built
+
+### Template
+`**<Мітка>:** <хто> - <що> (<час>)`: a bold Ukrainian label with the colon inside the bold, then who, a spaced
+hyphen, what, and time in brackets when there is one. Parts that do not apply are left out. Small variations are
+allowed as long as they keep this order and look.
+
+### Helper launch and status merge
+The launch line and the «Працює:» status line become one line:
+«**Помічник:** coder · opus - виправляє варіанти (~15 хв)». Helper type short (no plugin prefix), model short.
+The skill is not shown. Reasoning appears only when above medium, as «reasoning **high**» (value bold, no colon),
+between the model and the hyphen: «**Помічник:** reviewer · sonnet · reasoning **high** - перевіряє план (~5 хв)».
+A session launch: «**Сесія:** «M: Кошик» · opus - <що> (~N хв)».
+
+### Lines mapped to the template
+| Now | Becomes |
+|---|---|
+| `**Працює:** прогін тестів (~12 хв)` | `**Працює:** <хто> - прогін тестів (~12 хв)` |
+| Lead list `- працює - «M: Тести» (лишилось ~15 хв)` | `**Працює:** «M: Тести» - прогін тестів (~15 хв)` |
+| Lead list `- чекає на тебе - «M: Імпорт» (...)` | `**Чекає на тебе:** «M: Імпорт» - питання про видалення` |
+| news `reviewer: перевірка плану - завершено` | `**Готово:** reviewer - перевірка плану` |
+| news `coder: правка хука - знайдено проблему: тест падає` | `**Проблема:** coder - правка хука, тест падає` |
+| `Злито: M: Кошик` | `**Злито:** «M: Кошик» - меню в main` |
+| `✅ Вирішено: запис у main дозволено` | `**Вирішено:** запис у main - дозволено` |
+| `👆 Увійди в Console у вкладці Chrome` | `**Зроби:** вхід у Console - вкладка Chrome` |
+| `⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (КАСТОМНИЙ КОМПАКТ)` | `**Перезапуск:** кастомний компакт - через 30 сек` |
+| `Без змін.` / `Без змін з 14:05...` | `**Без змін:** з 14:05` (no time when none) |
+| `Зараз нічого не працює і нічого не чекає на тебе.` | `**Без змін:** нічого не працює і не чекає на тебе` |
+| `Надіслано пуш (14:05)` | `**Пуш:** надіслано (14:05)` |
+| `**Сесію закрито.**` + `Далі можна: <крок>` | `**Сесію закрито:** далі можна <крок>` |
+| `Обговорення закрите, будову запускає Lead.` | `**Обговорення закрито:** будову запускає Lead` |
+| `**Готово:**`, `**Чекаю на тебе:**`, `**Помилка:**` | keep their label, follow the template after it |
+
+No emoji and no ALL CAPS in any service line.
+
+### Questions
+Two labels replace the question block with its «Рекомендую:» line:
+- «**Раджу погодитись:**» when every item is a yes/no question whose advice is «так». Each item is the question in
+  plain text; its reason goes in brackets on the next line, starting «бо»:
+
+  > **Раджу погодитись:**
+  >
+  > 1. Прибрати значки 👆, ✅, ⚠ і великі літери?
+  >    (бо жирна мітка вже каже, що це за рядок)
+
+- «**Питання:**» when something must be learned from the owner and there is no advice. In a mixed list the label is
+  «Питання:»; an item with advice has «(раджу так, бо ...)» on the next line, one without advice is the bare question.
+- The labels «Чому:», «Як буде:» of a rule proposal are bold. A question in a timer-started session uses the same
+  blocks, then the line «ТАК / НІ»; the ❓❓❓ frame goes.
+
+### Phone push
+The same template without bold (the phone does not render it):
+«Чекає на тебе: «M: Каталог» - питання про видалення (10 хв)».
+
+### Out of scope
+Session-to-session messages (`ГОТОВО - ...`, `ПРОГРЕС - ...`) and watcher lines: the owner does not read them.
+
+## Built in
+- `plugins/agent-kit/rules.md` ("Answering": samples in a blockquote).
+- To build: `plugins/agent-kit/rules.md` (Launch line, Message forms, Waits, Questions to the user, Rule edits, News,
+  Scheduled runs), `plugins/agent-kit/values.json` and the owner's `agent-kit.json` templates, dev-kit Lead forms
+  (`plugins/dev-kit/skills/project-lead/` SKILL.md, pushes.md, restarts.md, discuss.md, interaction.md),
+  `plugins/dev-kit/scripts/unchanged_line.py`, `self_push.py`, `sessions.py` (printed lines), hooks that check
+  these forms (`mistake-form.py`, `lead-reply-form.py`, word-caps), and `docs/features/fewer-pushes.md` ("One format").

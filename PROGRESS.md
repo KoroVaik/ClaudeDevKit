@@ -26,6 +26,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
+- 2026-12-17 · One look for service lines agreed ([plans/discuss-service-lines.md](plans/discuss-service-lines.md); [docs/features/one-look-for-service-lines.md](docs/features/one-look-for-service-lines.md), «Approved design»): next: the owner's «так» to the short plan, then a Manager builds it.
+
 - 2026-12-17 · Claude updates news agreed ([plans/discuss-claude-updates.md](plans/discuss-claude-updates.md), «Owner's approval»; [docs/features/claude-updates-news.md](docs/features/claude-updates-news.md)): next: the owner's «так» to the short plan, then a Manager builds it.
 
 - 2026-12-16 · Picture captions agreed ([plans/discuss-picture-captions.md](plans/discuss-picture-captions.md), «Owner's approval»): next: the talk session builds it (caption hook on pictures, rule edits in agent-kit).

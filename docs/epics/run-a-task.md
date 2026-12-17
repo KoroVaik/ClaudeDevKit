@@ -33,6 +33,7 @@ tables, not skill descriptions. A project may override a slot in its profile
 - [Clean up scripts made for the owner](../features/clean-up-scripts-made-for-the-owner.md)
 - [Keep replies within the word caps](../features/keep-replies-within-the-word-caps.md)
 - [Keep common agent rules in agent-kit](../features/global-rules-plugin.md)
+- [One look for service lines](../features/one-look-for-service-lines.md)
 
 ## Not written yet
 
