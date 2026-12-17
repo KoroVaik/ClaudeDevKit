@@ -9,4 +9,4 @@ Success criterion: each part does what its source says; tests green; touched plu
 
 Spend: ~3% of the weekly limit, estimate; API: 0 USD
 
-Built: dev-kit 0.1.275 (session kind «Design:», design.md, sandbox slots), web-kit 0.4.28, rules-kit 0.1.46, spend-kit 0.1.25.
+Built: dev-kit 0.1.276 (session kind «Design:», design.md, sandbox slots), web-kit 0.4.28, rules-kit 0.1.46, spend-kit 0.1.25.

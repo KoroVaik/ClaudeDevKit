@@ -73,6 +73,7 @@ Verdict: done in agent-kit 0.2.21.
 What: the Watcher keeps sending `missed: <Manager> | no report for N min of work` to the Lead every ~11 min for a Manager whose task is built and sent as ГОТОВО, but whose merge waits on a «Discuss:» session's acceptance. Its state is `done` in `claude agents --json`. A ВКАЗІВКА asking it to send ЧЕКАЮ did not stop the lines. Idea: `dev-kit-sessions check` does not count work time after the Manager's ГОТОВО (or while its job state is `done`), or treats a Manager waiting on a review as `ЧЕКАЮ`.
 Why: Zhratva, 2026-12-17, «M: Вибір і вкладка Смаки»: 7 `missed` lines from 33 to 94 min. Each line wakes the Lead for nothing; the `missed` rule is for a Manager still working.
 Cheapest test: a registry entry with a ГОТОВО sent and state `done`; `check` emits no `missed` line.
+Verdict: done 2026-12-17 (dev-kit 0.1.275): the report clock no longer counts an idle Manager whose last letter is ГОТОВО as working, even with a background run of its own left open.
 
 ## web-kit design-screen: in a picture show the question comes first and «Рекомендую» stands under it
 
@@ -101,3 +102,9 @@ What: `web-kit:designer` demands a text label on icon-only buttons. In Zhratva (
 Why: the over-applied rule makes boards heavier and keeps reopening a settled look; the approved gallery entry `list-removed-by-cross-icon` already shows an icon button is fine.
 Cheapest test: rerun the designer on Zhratva's board `docs/mockups/mobile/src/design-tweak-panel.json` (round 🛠 button) and check it no longer asks for a text label.
 Verdict: done in web-kit 0.4.28 (designer.md after check 4; gallery note on `hint-icon-says-nothing`).
+
+## agent-kit: sessions delete files with a form Claude Code does not flag, never `rm` with a glob or a variable path
+
+What: sessions must not delete files with `rm` plus a glob or a variable path (for example `cd <dir> && ... rm -f shots/*`); they use a way Claude Code does not flag (for example `find <absolute dir> -maxdepth 1 -name '*.png' -delete`, or Python with an absolute path). Where: agent-kit's rules (`docs/windows-tools.md`, or a short line in the shell section), maybe also a PreToolUse hook that nudges on such an `rm`.
+Why: Claude Code never auto-approves a recognized dangerous `rm`, even in bypassPermissions (`plugins/dev-kit/claude-facts.md`, "An rm with a variable path asks for permission even in bypassPermissions"). On 2026-12-17 the Zhratva Manager «M: Сповіщення над списком страв» (transcript 35e41996) ran `sed -i ... && cd <job tmp> && python ... ; rm -f shots/*; web-kit-shot ...` and the owner got a permission prompt on his phone mid-work and had to approve it. Owner: yes (2026-12-17, in L: Zhratva).
+Cheapest test: a background bypassPermissions session runs the recommended delete form on a glob of files in its job tmp folder and gets no prompt.

@@ -1,5 +1,6 @@
 {
-  "0.1.275": {"kind": "routine", "date": "2026-12-17", "clean": true, "reason": "new session kind «Design:» for live front-end work with the owner, and four design sandbox slots"},
+  "0.1.276": {"kind": "routine", "date": "2026-12-17", "clean": true, "reason": "new session kind «Design:» for live front-end work with the owner, and four design sandbox slots"},
+  "0.1.275": {"kind": "routine", "date": "2026-12-17", "reason": "no missed-report line for a Manager that sent ГОТОВО and waits on a merge or review"},
   "0.1.269": {"kind": "routine", "date": "2026-12-16", "reason": "Claude facts: picture captions on the phone, SendUserFile takes a hook updatedInput"},
   "0.1.268": {"kind": "routine", "date": "2026-12-16", "reason": "designers rank a screen's parts and set a supplement apart, folded by default"},
   "0.1.267": {"kind": "routine", "date": "2026-12-16", "reason": "records-reader helper (haiku) answers spend questions from the store; the cost of a proposed step comes from past records"},
