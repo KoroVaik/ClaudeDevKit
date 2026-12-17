@@ -28,7 +28,8 @@ The rules below are the approved design, not built yet (see "Approved design").
 
 ## Approved design
 Approved by the owner in the talk «Discuss: Один вигляд службових рядків», 2026-12-17, point by point («так» /
-«okay» to each mockup shown in chat as rendered samples).
+«okay» to each mockup shown in chat as rendered samples). Rows marked «derived» follow from the template and were
+shown, not asked one by one.
 User situation: the owner glances at a chat or a phone push and must tell at once what kind of line it is, who it is
 about, what happens and how long it takes; today the same kind is written several ways.
 State: approved, not built
@@ -41,9 +42,9 @@ allowed as long as they keep this order and look.
 ### Helper launch and status merge
 The launch line and the «Працює:» status line become one line:
 «**Помічник:** coder · opus - виправляє варіанти (~15 хв)». Helper type short (no plugin prefix), model short.
-The skill is not shown. Reasoning appears only when above medium, as «reasoning **high**» (value bold, no colon),
+The skill is not shown (open: to ask the owner). Reasoning appears only when above medium, as «reasoning **high**» (value bold, no colon),
 between the model and the hyphen: «**Помічник:** reviewer · sonnet · reasoning **high** - перевіряє план (~5 хв)».
-A session launch: «**Сесія:** «M: Кошик» · opus - <що> (~N хв)».
+A session launch (open: to ask the owner): «**Сесія:** «M: Кошик» · opus - <що> (~N хв)».
 
 ### Lines mapped to the template
 | Now | Becomes |
@@ -63,21 +64,23 @@ A session launch: «**Сесія:** «M: Кошик» · opus - <що> (~N хв)
 | `**Сесію закрито.**` + `Далі можна: <крок>` | `**Сесію закрито:** далі можна <крок>` |
 | `Обговорення закрите, будову запускає Lead.` | `**Обговорення закрито:** будову запускає Lead` |
 | `**Готово:**`, `**Чекаю на тебе:**`, `**Помилка:**` | keep their label, follow the template after it |
-| Lead title `**Статуси сесій** (14:05)`, `**Стан проєкту**` | `**Статуси сесій:** на 14:05`, `**Стан проєкту:**` |
-| `Чекаю на твою відповідь на 2 питання (з 14:05).` | `**Чекаю на тебе:** відповідь на 2 питання (з 14:05)` |
-| Manager `Готово, Lead зіллє роботу до 14:30 і закриє цю сесію.` | `**Готово:** Lead - зіллє роботу і закриє сесію (до 14:30)` |
-| `Ще не злито: <причина>` | `**Не злито:** <причина>` |
-| `Роботу завершено` | `**Готово:** роботу завершено` |
-| `Відкрий сесію «Discuss: Меню» - там обговориш усе по задачі.` | `**Відкрий:** «Discuss: Меню» - там обговориш усе по задачі` |
-| `Від PC Service: <запит>` | `**Від PC Service:** <запит>` |
-| cost `~2% тижневого ліміту, оцінка` | `**Вартість:** ~2% тижневого ліміту (оцінка)` |
-| Discuss `План «<тема>»:` | `**План:** «<тема>»` |
-| Interaction `### Критерії виконані` / `### Критерії приймання не виконані` | `**Критерії виконані:**` / `**Критерії не виконані:**` |
-| push test `Тест пушу: напиши + ...` | `**Тест пушу:** напиши + ...` |
+| derived: Lead title `**Статуси сесій** (14:05)`, `**Стан проєкту**` | `**Статуси сесій:** на 14:05`, `**Стан проєкту:**` |
+| derived: `Чекаю на твою відповідь на 2 питання (з 14:05).` | `**Чекаю на тебе:** відповідь на 2 питання (з 14:05)` |
+| derived: Manager `Готово, Lead зіллє роботу до 14:30 і закриє цю сесію.` | `**Готово:** Lead - зіллє роботу і закриє сесію (до 14:30)` |
+| derived: `Ще не злито: <причина>` | `**Не злито:** <причина>` |
+| derived: `Роботу завершено` | `**Готово:** роботу завершено` |
+| derived: `Відкрий сесію «Discuss: Меню» - там обговориш усе по задачі.` | `**Відкрий:** «Discuss: Меню» - там обговориш усе по задачі` |
+| derived: `Від PC Service: <запит>` | `**Від PC Service:** <запит>` |
+| derived: cost `~2% тижневого ліміту, оцінка` | `**Вартість:** ~2% тижневого ліміту (оцінка)` |
+| derived: Discuss `План «<тема>»:` | `**План:** «<тема>»` |
+| derived: Interaction `### Критерії виконані` / `### Критерії приймання не виконані` | `**Критерії виконані:**` / `**Критерії не виконані:**` |
+| derived: push test `Тест пушу: напиши + ...` | `**Тест пушу:** напиши + ...` |
 | fixed questions without advice (`Це все, що хотів обговорити?`, `Закриваємо?`, `Ти мав на увазі <X>?`) | under `**Питання:**` |
 | block labels `**Де ми:**`, `**Що далі:**` | unchanged (already a bold label) |
 
-No emoji and no ALL CAPS in any service line.
+No emoji and no ALL CAPS in any service line. Two waiting labels stay on purpose: «Чекає на тебе:» in the Lead's
+list (a session waits) and «Чекаю на тебе:» from the session itself. Time left drops the word «лишилось»: «(~15 хв)»,
+a grown estimate «(~2 год: <чому>)».
 
 ### Questions
 Two labels replace the question block with its «Рекомендую:» line:
@@ -91,8 +94,9 @@ Two labels replace the question block with its «Рекомендую:» line:
 
 - «**Питання:**» when something must be learned from the owner and there is no advice. In a mixed list the label is
   «Питання:»; an item with advice has «(раджу так, бо ...)» on the next line, one without advice is the bare question.
+- Advice «ні» is not written: the item is reworded so that «так» is the advice (as the rules already ask).
 - The labels «Чому:», «Як буде:» of a rule proposal are bold. A question in a timer-started session uses the same
-  blocks, then the line «ТАК / НІ»; the ❓❓❓ frame goes.
+  blocks, then the line «так / ні» (lowercase, no ALL CAPS); the ❓❓❓ frame goes.
 
 ### Phone push
 The same template without bold (the phone does not render it):
@@ -108,4 +112,8 @@ Picture captions keep their own form (agent-kit rules, "Answering").
   Scheduled runs), `plugins/agent-kit/values.json` and the owner's `agent-kit.json` templates, dev-kit Lead forms
   (`plugins/dev-kit/skills/project-lead/` SKILL.md, pushes.md, restarts.md, discuss.md, interaction.md),
   `plugins/dev-kit/scripts/unchanged_line.py`, `self_push.py`, `sessions.py` (printed lines), hooks that check
-  these forms (`mistake-form.py`, `lead-reply-form.py`, word-caps), and `docs/features/fewer-pushes.md` ("One format").
+  these forms (`mistake-form.py`, `lead-reply-form.py`, word-caps; the builder greps every hook and script for the old
+  labels), `plugins/rules-kit/scripts/talk.py` (reads «Рекомендую» / «немає рекомендації»), the owner's global
+  `C:/Users/korov/.claude/CLAUDE.md` (English fixed lines; through `rules-kit:edit-rules` with his yes), and the
+  features that fix the old forms: `docs/features/fewer-pushes.md` ("One format"), `task-time-left.md`,
+  `lead-messages-to-the-owner.md`.
