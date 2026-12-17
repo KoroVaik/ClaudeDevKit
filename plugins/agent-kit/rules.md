@@ -81,6 +81,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   unless asked. A question or proposal about how something looks carries its picture every time it is shown, but the
   rule that an open question is never repeated wins over this, save its re-sent pictures (below). Never say
   "as you saw" about something not in the same message.
+- A sample of formatted chat text (a reply line, a launch or status line, a message form, the `{{templates.rule_how}}`
+  example) is shown rendered inside a Markdown blockquote (`> ` before each line), so the user sees it as it will
+  look; a code block only when the raw characters themselves are the point.
 - Pictures go as separate files, one picture per `SendUserFile` call (one call has one caption), in logical blocks,
   never one stitched sheet. A
   mockup and its result of one state are one picture side by side, with «{{labels.mockup_pair.0}}» bold and centred

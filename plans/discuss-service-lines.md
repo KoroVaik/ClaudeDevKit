@@ -9,3 +9,8 @@ Context from that session: today the status line «**Працює:** ...» and t
 The talk first shows the owner every kind of service line the plugins make today (agent-kit «Launch line», «Message forms», «Waits», news line; dev-kit Lead lines such as «Злито:», «Без змін з ...», the restart line), with a real example of each, then reaches one look.
 
 Feature file: write `docs/features/one-look-for-service-lines.md` once the talk settles what the owner gets.
+
+## Decisions in the talk
+
+- 2026-12-17: one common look for all service lines in chat, not only the helper line (owner's «так» to the opening guess).
+- 2026-12-17: samples of formatted chat text are shown rendered in a blockquote, never in a code block (owner's «так»; added to agent-kit rules, "Answering").
