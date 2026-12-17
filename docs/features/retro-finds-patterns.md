@@ -44,3 +44,13 @@ Every kind of token-spending work (owner talks, Lead and Manager turns, turns wh
 helpers of every type, background sessions, the retro itself) gets both a cost figure and quality signals, and the
 retro weighs them together.
 Why: owner, 2026-12-17: «має бути і якісно, і кількісно ... треба йти до хорошої якості за менших витрат».
+
+### Accepted product rule: built in order, exact figures before savings
+After the foundation the work goes in this order: quality signals that are produced today but thrown away (test
+results, a bug found after a task was accepted, then owner message levels, reviewer verdicts and each project's own
+source) are kept; then the retro's own cost is judged like any other work; then the largest measured costs are cut
+(cold cache, the Zhratva catalogue work, turns where an agent wakes by itself and does nothing). Repeats across
+sessions and one view per kind of work come after. The steps and their facts: «Owner's approval» in the
+[discussion](../../plans/discuss-retro-architecture.md).
+Why: owner, 2026-12-17, «Окей» to this order; the details are left to the building sessions: «Зараз ти фактично сам
+вирішуєш, як це буде відбуватися».
