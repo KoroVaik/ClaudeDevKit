@@ -76,6 +76,7 @@ SKIP_LINE = re.compile(r"^\W*(Рекомендую|Recommend|немає реко
                        r"Better:|помічник:|helper:|сесія:|session:|агент:|agent:|👆|Чекаю на підтвердження|Waiting for confirmation)", re.IGNORECASE)
 RECOMMEND = re.compile(r"\b(Рекомендую|Recommend|немає рекомендації|no recommendation)\b", re.IGNORECASE)
 BRACKET = re.compile(r"\([^()]*\)")
+TITLE_LINE = re.compile(r"^\s*(\*\*[^*]+\*\*(?:\s*\(\d{2}:\d{2}\))?|\*[^*]+\*)\s*$")  # a bold or italic title line
 
 
 def configure():
@@ -149,7 +150,7 @@ def layout(lines):
         if not line.strip():
             end_prose()
             continue
-        if HEADING.match(line) or SKIP_LINE.match(line):
+        if HEADING.match(line) or SKIP_LINE.match(line) or TITLE_LINE.match(line):
             end_prose()
             items = None
             continue
@@ -257,6 +258,13 @@ def check_reply(owner_text, reply):
     return [hit for hit in hits if not (hit[0] in seen or seen.add(hit[0]))]
 
 
+def queued_notice(entry):
+    """Whether a line is a host notice queued into a running turn (a task notification as a `queued_command`)."""
+    attachment = entry.get("attachment") if entry.get("type") == "attachment" else None
+    return isinstance(attachment, dict) and attachment.get("type") == "queued_command" and bool(
+        ECHO.search(str(attachment.get("prompt") or "")))
+
+
 def owner_turns(entries, at_start=True):
     """`(prompt line, owner text, reply line, reply text, first_prompt)` of each turn the owner opened that got a reply;
     `first_prompt`: the first owner message of the file (only when the entries start the file, `at_start`)."""
@@ -277,6 +285,10 @@ def owner_turns(entries, at_start=True):
                 current = {"line": number, "text": parts.text_of((entry.get("message") or {}).get("content")),
                            "reply": None, "reply_line": None, "first": not seen_owner}
                 seen_owner = True
+            continue
+        if current is not None and queued_notice(entry):
+            close()  # a task notice queued mid-turn: what follows answers it, not the owner
+            current = None
             continue
         if current is None or entry.get("type") != "assistant":
             continue

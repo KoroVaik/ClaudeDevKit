@@ -38,9 +38,3 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
   the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: the talk scan counts bold or italic title lines (`**Питання:** (14:18)`, `*Lead*`) as sentences, so a 4-sentence reply reads as 6 (`plugins/rules-kit/scripts/talk.py:151-154`; `agent-kit/hooks/word-caps.py:30` already skips them).
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: the retro's replay writes a problem packet from an empty first part when a `seen:` line names no lines or agent (`plugins/rules-kit/scripts/fixes.py`, the root fallback), so a fix that covers the real part cannot land.
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: the retro's talk scan takes a status line at a task notification as the agent's reply (`plugins/rules-kit/scripts/talk.py`, where it closes the owner's turn).
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)

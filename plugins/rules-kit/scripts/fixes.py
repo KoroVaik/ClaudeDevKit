@@ -44,7 +44,8 @@ A new line goes after the last `- ` line of the head (the lines before the first
 - Possible breakage (`breakage`): a new finding line that names a file of a `fix:` line of an item with status
   `fixed` dated in the last BREAKAGE_DAYS days.
 - Replay (`replay`): packets (`packets.write`) of the item's problem parts, found from its `seen:` lines (the session
-  id8, a `subagent <type>`, a part label `skill|agent|hook <name>` and `lines <a>-<b>` when the line has them), and of
+  id8, a `subagent <type>`, a part label `skill|agent|hook <name>`, `lines <a>-<b>` or one `L<n>` when the line has
+  them, else a skill or agent whose short name the line holds, else a marked part; never the bare session root), and of
   up to GOOD_MAX good parts: parts of the same skill or agent (or of the part kinds of the files `--file` names) in the
   sessions of the last GOOD_DAYS days, with no sign (`packets.mark` finds none), one per session, the problem sessions
   and «Retro:» / «Docs:» sessions (the old titles too) left out. Written to `<data>/packets/replay-<key>/`. A
@@ -146,6 +147,7 @@ ID8 = re.compile(r"\(([0-9a-f]{8})[0-9a-f-]*\)")
 SUBAGENT = re.compile(r"/ subagent ([\w:.-]+)")
 PART_LABEL = re.compile(r"\b(skill|agent) ([\w.-]+:[\w.-]+)")
 LINES = re.compile(r"\blines (\d+)-(\d+)")
+LINE_REF = re.compile(r"(?<![\w-])L(\d+)\b")  # a finding's own `L265`: one line
 REFLOG_TIME = re.compile(r"@\{(\d+)\}")
 SHARE = re.compile(r"~?([\d.]+)% of the weekly limit")
 CHANGE = re.compile(r"^- change:\s*(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?\s*\|(.*)$")
@@ -584,13 +586,17 @@ def seen_place(text):
     agent = SUBAGENT.search(text)
     label = PART_LABEL.search(text.split("| part:", 1)[-1] if "| part:" in text else text)
     lines = LINES.search(text)
+    line = None if lines else LINE_REF.search(text)
     return (id8.group(1) if id8 else None, agent.group(1) if agent else None,
             (label.group(1), label.group(2)) if label else None,
-            (int(lines.group(1)), int(lines.group(2))) if lines else None)
+            (int(lines.group(1)), int(lines.group(2))) if lines else
+            (int(line.group(1)), int(line.group(1))) if line else None)
 
 
-def pick_part(found, entries, registry, own, kind_name, lines):
-    """The part a sighting names: by its first line, else its label, else the first marked body part, else the root."""
+def pick_part(found, entries, registry, own, kind_name, lines, text=""):
+    """The part a sighting names: by its first line, else its label, else a skill or agent whose short name the
+    finding's text holds, else the first marked body part; None when nothing names one. Never the bare root: its
+    excerpt is the session's start (hook lines), so a replayer could only answer `misses` on it."""
     if lines:
         hit = [part for part in found if part.start == lines[0]] or [
             part for part in found if part.start <= lines[0] <= part.end]
@@ -600,10 +606,15 @@ def pick_part(found, entries, registry, own, kind_name, lines):
         hit = [part for part in found if (part.kind, part.name) == kind_name]
         if hit:
             return hit[0], None
+    words = set(re.findall(r"[\w.-]+", text.lower()))
+    hit = [part for part in found if part.kind in ("skill", "agent") and part.name
+           and part.name.rpartition(":")[2].lower() in words]
+    if hit:
+        return hit[0], None
     marked = packets.mark(entries, found, registry, own)
     if marked:
         return marked[0].part, marked[0]
-    return (found[0] if found else None), None
+    return None, None
 
 
 def file_kinds(registry, files):
@@ -645,7 +656,7 @@ def replay(item, registry, projects_root, data_dir, project_of=None, files=(), t
             for path, root_kind, name in paths[:3]:
                 entries = parts.read_file(path)
                 found = parts.split(entries, root_kind, name, hooks)
-                part, marks = pick_part(found, entries, registry, own, kind_name, lines)
+                part, marks = pick_part(found, entries, registry, own, kind_name, lines, text)
                 if part is None:
                     continue
                 if part.kind in ("skill", "agent") and part.name:

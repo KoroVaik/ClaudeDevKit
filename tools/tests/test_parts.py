@@ -221,6 +221,19 @@ class TalkTestCase(unittest.TestCase):
         self.assertFalse(talk.is_yes_no("А якому файлу це писати?"))
 
     # protects: Edge
+    def test_bold_or_italic_title_lines_are_not_counted_as_sentences(self):
+        reply = "**Питання:** (14:18)\n\n*Lead*\n\nOne. Two. Three. Four. Five."
+        self.assertEqual(self.hits("ok", reply), [])
+
+    # protects: Edge
+    def test_a_task_notice_queued_mid_turn_ends_the_owner_turn(self):
+        notice = {"type": "attachment", "attachment": {"type": "queued_command",
+                                                       "prompt": "<task-notification>\n<status>completed</status>"}}
+        entries = numbered([owner("Тести зелені?"), said("Так, усі пройшли."), notice, said("**Працює:** збірка (~2 хв)")])
+        self.assertEqual([(turn[1], turn[3]) for turn in talk.owner_turns(entries)],
+                         [("Тести зелені?", "Так, усі пройшли.")])
+
+    # protects: Edge
     def test_an_answer_label_and_question_words_like_yakykh_skiky_yak_zhe_raise_no_yes_no_hit(self):
         self.assertEqual(self.hits("Тести зелені?", "**Відповідь:** Так, усі пройшли."), [])
         self.assertEqual(self.hits("Тести зелені?", "Відповідь: ні, два падають."), [])

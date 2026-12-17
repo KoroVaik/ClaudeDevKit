@@ -545,6 +545,21 @@ class ReplayTestCase(RetroFixture):
         self.assertEqual(packet.parent.name, "replay-lead-order")
         self.assertIn("я ж казав не так", packet.read_text(encoding="utf-8"))
 
+    # protects: Edge
+    def test_replay_takes_no_bare_root_and_finds_the_part_by_its_line_or_short_name(self):
+        title = {"type": "custom-title", "customTitle": "S"}
+        self.write("proj/abcdef12-0000.jsonl", [owner("Привіт."), said("Привіт."), command("demo:lead"),
+                                                owner("Збери."), said("Зібрав."), title])
+        item = self.set_folder("demo") / "items" / "lead-name.md"
+        item.parent.mkdir(parents=True)
+        for seen in ("lead found only by the general sign", "owner: «x», L4"):
+            item.write_text(f"# Н\n- status: waiting\n- seen: 2026-11-20 | S (abcdef12) | {seen}\n", encoding="utf-8")
+            out = self.run_cmd("replay", "--item", "lead-name")
+            self.assertIn("problem parts 1,", out)
+            self.assertIn("(abcdef12) | skill demo:lead lines 3-", out.splitlines()[0], out)
+        item.write_text("# Н\n- status: waiting\n- seen: 2026-11-20 | S (abcdef12) | nothing named\n", encoding="utf-8")
+        self.assertIn("problem parts 0,", self.run_cmd("replay", "--item", "lead-name"))
+
     # protects: Rule
     def test_replay_of_a_docs_run_item_writes_good_parts_only_and_says_so(self):
         title = {"type": "custom-title", "customTitle": "S"}
