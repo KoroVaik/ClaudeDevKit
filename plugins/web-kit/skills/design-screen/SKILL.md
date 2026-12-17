@@ -90,7 +90,8 @@ Before the owner sees a board or a set of variants:
 4. At most **2 iterations** of steps 1-3. What remains on a passed look ("owner's call" points, user
    questions without a fix) goes to the owner with the show, each by the show rules below. A board or variant the
    designer still fails after the second iteration is not shown: the owner gets its open defects in words and one
-   question (a stage 2 variant is dropped with the one line of `stage2-sandbox.md`, steps 4-5).
+   question (a stage 2 variant is dropped with the one line of `stage2-sandbox.md`, steps 4-5). Exception: a
+  variant that draws the owner's own idea is shown even when the designer fails it (see "Show to the owner").
 
 A point that comes back from a second fresh run is never closed with "the docs require it": before the next
 round find in the code or data what the thing does and who uses it (for a field: where its value goes), and
@@ -155,5 +156,9 @@ remarks outrank the mockup walk.
   words why, as `gallery/README.md` of the web-kit plugin says. It is written in the plugin repo, never in the
   installed copy, by the route of `dev-kit:manager`, "Exception: a project's own kit plugin". Why: owner, 2026-12-03 (same feature file): rejections are added by the sessions themselves.
 - Take no variant to the owner that the designer did not pass. The designer filters; it does not choose,
-  and neither does the session: the recommendation is a reasoned line, the owner picks.
+  and neither does the session: the recommendation is a reasoned line, the owner picks. Exception: a variant
+  that draws the owner's own idea (one he proposed in his words) is always shown, even when the designer fails
+  it; its caption names it as his idea and names its defect in plain words (e.g. «3. Варіант В (твоя ідея):
+  мінус - назва страви обрізається»). Why: owner, 2026-12-17: he asked to see his ideas drawn; the session
+  dropped them after the designer failed them, and he asked where they were.
 - The reply follows the project's chat rules (language, length).
