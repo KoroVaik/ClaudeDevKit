@@ -111,6 +111,9 @@ Screen text is the least that keeps the screen clear; explanations go in the boa
   (a spec cannot set a phone's `width` or `scale`: do it in the project's `mockups.css`, e.g. `zoom`, on the rule `.phone[data-screen="<screen id>"]` for that screen only);
   never change only one side of the frame. The default frame stays as `mockups.css` sets it.
   Why: a frame cut to 390x470 to drop an empty bottom reached the owner as a square phone.
+  A screen drawn at a real phone size takes its text sizes from the app's own size tokens (the project's design
+  standard or the app CSS), never from the board frame, whose sizes are drawn for the smaller frame. Why: a notice
+  drawn at 12 px at 390 px was built that way and was smaller than the app's smallest text (14 px).
 - The board reads as a story: caption above each frame, an arrow to the next screen labelled with the
   action. Number screens with `step`.
 - The caption says where the user is ("Picks an item", "A request came from A"), not what changed in the
