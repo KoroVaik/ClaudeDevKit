@@ -42,7 +42,17 @@ class VariableRmTests(unittest.TestCase):
         self.assertRefused('sudo -u u rm -rf $X')
         self.assertRefused('rm -rf -- "$X"')
 
+    def test_glob_targets_are_refused(self):
+        # Bug: a Zhratva Manager (2026-12-17) got a permission prompt in bypassPermissions for this.
+        self.assertRefused('cd C:/x && python a.py; rm -f shots/*')
+        self.assertRefused('rm C:/x/*.png')
+        self.assertRefused('rm -f a.[ch]')
+
     def test_safe_or_unrelated_commands_pass(self):
+        self.assertPasses("find C:/x -maxdepth 1 -name '*.png' -delete")
+        self.assertPasses('git commit -m "rm stale *.png"')
+        self.assertPasses("echo 'rm tmp/*'")
+        self.assertPasses('ls *.png')
         self.assertPasses('rm -rf /c/Users/korov/.claude/jobs/abc/tmp/boards/x')
         self.assertPasses('rm -rf build dist')
         self.assertPasses('rm -f "$tmpfile"')
