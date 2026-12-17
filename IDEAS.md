@@ -79,3 +79,9 @@ Cheapest test: a registry entry with a ГОТОВО sent and state `done`; `chec
 What: `plugins/web-kit/skills/design-screen/SKILL.md`, "Show to the owner", bullet "The text" (~line 143: "it is one recommendation line ... and one question"): word it so the question comes first and the «Рекомендую» line stands under it, in the same questions block form as every other question (agent-kit "Questions to the user").
 Why: Zhratva, «Discuss: Вигляд сповіщень», 2026-12-17: a session put «Рекомендую» above the question in a picture show; owner: «Чому ти рекомендацію дав ... перед питанням?». He approved this entry («Так»).
 Cheapest test: the next picture show in any session puts «Рекомендую» under the numbered question.
+
+## web-kit design-screen: a board that still fails after two designer rounds is shown as a drawn fix, never as words only
+
+What: `plugins/web-kit/skills/design-screen/SKILL.md`, "The loop before each show", step 4 (~line 92): a board or variant the designer still fails after the second iteration is not shown, and the owner gets its open defects in words and one question. Change it: the session draws the fix of the remaining defects (a fresh designer run passes it) and shows that picture with its question; a look question never goes to the owner in words only. The caption says what changed, not that the designer rejected the earlier look.
+Why: owner, Zhratva «Discuss: Вигляд сповіщень», 2026-12-17: a session followed step 4 and asked a look question with no picture; owner: «Звідки я знаю? Я не знаю, як це виглядає.» He approved this entry («Так»). He also said the designer's rejection itself is not needed once the fix is drawn.
+Cheapest test: the next board that fails two designer rounds reaches the owner as a drawn fix with a picture, never as a text list of defects.
