@@ -92,6 +92,12 @@ taste is often wrong; a bulky block once passed on one short sample
    instead of inside the mark), are defects, named with the catalogue principle or gallery entry they break.
 2a. **Parts by rank**, whatever the brief narrows: the ranking and its defects are set in dev-kit `slots.md`,
    section "Screen parts by rank"; list each component's main part and supplements before you judge it.
+2c. **Space**, whatever the brief narrows: judge how the space of the screen is shared. Empty space is right
+   where it groups or separates (a gap between groups, room around the main action) and wrong where it is
+   waste: a card or block taller than its content, an empty area inside a fixed-height block, a block that
+   pushes the working area down or covers it beyond its rank. Each wasted area is a defect with where it is
+   and roughly how big. Why: a notice card twice the height of its text passed because the brief asked only
+   about the text.
 2b. **Real samples** (boards). Each data block is drawn at least with its shortest and its longest real value,
    like a test with edge cases, and the spec's `authorNotes` say where each sample came from (the project's
    data or source pages). A data block without both, or with an invented sample, fails the board.
