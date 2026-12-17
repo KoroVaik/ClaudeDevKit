@@ -17,7 +17,10 @@ Slots: the host replaces one hook's text over 10,000 chars with a short preview,
 per event with the argument 0..4 (none means 0). Each run builds the same text (the line first), packs it into chunks
 of at most 9,000 chars at section boundaries (a longer section at paragraphs) and prints only its own chunk, nothing
 when there is none. Past 5 chunks the last one ends with a line naming rules.md to read. Never fails: any error ends with exit code 0, and a failure in
-the rules part still gives the line."""
+the rules part still gives the line.
+
+Experiment (plans/agent-start-rules-weight.md, scripts/rules_experiment.py): a narrow helper type gets, by its agent id,
+either the line and rules (`full`) or the line only (`line`); slot 0 logs the pick."""
 import json
 import re
 import sys
@@ -27,6 +30,7 @@ PLUGIN = Path(__file__).resolve().parent.parent
 try:
     sys.path.insert(0, str(PLUGIN / "scripts"))
     import agent_kit_settings  # noqa: E402
+    import rules_experiment  # noqa: E402
 except Exception:
     sys.exit(0)
 
@@ -172,7 +176,14 @@ def main():
         text = line(settings, event, windows)
         if settings.get("rules", True):
             rules = rules_text(call.get("cwd"), event == "SubagentStart", windows)
-            text = "\n\n".join(part for part in (text, rules) if part)
+            picked = None
+            if event == "SubagentStart" and settings.get("rules_experiment", True):
+                picked = rules_experiment.variant(call.get("agent_type"), call.get("agent_id"))
+                if picked and slot == 0:
+                    rules_experiment.log(call.get("agent_type"), call.get("agent_id"), picked,
+                                         len(rules) if picked == "line" else 0)
+            if picked != "line":
+                text = "\n\n".join(part for part in (text, rules) if part)
         parts = chunks(text) if text else []
         if slot >= len(parts):
             return

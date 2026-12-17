@@ -13,6 +13,8 @@ Keys:
     dated_quotes_check    true: the quotes hook refuses a dated owner quote added to a rule file; default false
     rules                 false: the session line gives only the settings, not rules.md (for users who keep their own
                           rules); default true
+    rules_experiment      false: narrow helpers get the full rules, not the agent-start-rules-weight experiment's
+                          variants (scripts/rules_experiment.py); default true
     values               the reply values, read by agent_kit_values.py, not here
 """
 import json
@@ -22,7 +24,8 @@ from pathlib import Path
 FILE_NAME = "agent-kit.json"
 CHOICES = ("self", "ask", "rules")
 DEFAULTS = {"commit": None, "push": None, "scripts_folder": "~/Desktop/Claude", "process_mistakes_doc": None,
-            "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True}
+            "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True,
+            "rules_experiment": True}
 
 
 def user_file():
@@ -54,7 +57,7 @@ def read_file(path):
     for key in ("scripts_folder", "process_mistakes_doc"):
         if isinstance(data.get(key), str) and data[key].strip():
             found[key] = data[key].strip()
-    for key in ("dated_quotes_check", "rules"):
+    for key in ("dated_quotes_check", "rules", "rules_experiment"):
         if isinstance(data.get(key), bool):
             found[key] = data[key]
     prefixes = data.get("skip_title_prefixes")

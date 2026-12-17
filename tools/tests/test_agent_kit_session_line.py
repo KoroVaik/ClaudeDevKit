@@ -36,8 +36,8 @@ class AgentKitTests(unittest.TestCase):
             self.assertLessEqual(len(text), 9500)
         return "\n\n".join(text for text in texts if text)
 
-    def run_slot(self, event, source=None, slot=0):
-        call = {"hook_event_name": event, "cwd": str(self.project)}
+    def run_slot(self, event, source=None, slot=0, **extra):
+        call = {"hook_event_name": event, "cwd": str(self.project), **extra}
         if source:
             call["source"] = source
         result = subprocess.run([sys.executable, str(SCRIPT), str(slot)], input=json.dumps(call).encode("utf-8"),
@@ -61,7 +61,8 @@ class AgentKitTests(unittest.TestCase):
         self.write(self.home, {"commit": "ask", "push": "ask", "scripts_folder": "~/Run"})
         self.write(self.project, {"commit": "self"})
         self.assertEqual({"commit": "self", "push": "ask", "scripts_folder": "~/Run", "process_mistakes_doc": None,
-                          "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True},
+                          "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True,
+                          "rules_experiment": True},
                          self.load())
 
     def values(self):
@@ -214,6 +215,36 @@ class AgentKitTests(unittest.TestCase):
         if len(used) > 1:
             for number, text in enumerate(used, 1):
                 self.assertIn(f"part {number} of {len(used)}", text.splitlines()[0])
+
+    def narrow_ids(self):
+        """One agent id of each experiment variant."""
+        spec = importlib.util.spec_from_file_location("rules_experiment", PLUGIN / "scripts" / "rules_experiment.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        ids = {}
+        for n in range(50):
+            ids.setdefault(module.variant("rules-kit:part-reader", f"a{n}"), f"a{n}")
+        return ids
+
+    def test_narrow_helper_line_variant_gets_only_the_line_and_is_logged(self):  # Flow
+        self.write(self.home, {"commit": "self", "push": "self"})
+        ids = self.narrow_ids()
+        texts = {v: "\n\n".join(self.run_slot("SubagentStart", None, s, agent_type="rules-kit:part-reader",
+                                                agent_id=i) for s in range(5)) for v, i in ids.items()}
+        self.assertTrue(texts["line"].startswith("agent-kit: commit by yourself"))
+        self.assertNotIn("## ", texts["line"])
+        self.assertIn("## ", texts["full"])
+        rows = [json.loads(r) for r in (self.home / ".claude" / "agent-kit" / "rules-experiment.jsonl")
+                .read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(sorted(["full", "line"]), sorted(r["variant"] for r in rows))
+
+    def test_other_helpers_and_switched_off_experiment_get_the_rules(self):  # Rule
+        self.write(self.home, {"commit": "self", "push": "self"})
+        line_id = self.narrow_ids()["line"]
+        self.assertIn("## ", self.run_slot("SubagentStart", agent_type="dev-kit:coder", agent_id=line_id))
+        self.write(self.project, {"rules_experiment": False})
+        self.assertIn("## ", self.run_slot("SubagentStart", agent_type="rules-kit:part-reader", agent_id=line_id))
+        self.assertFalse((self.home / ".claude" / "agent-kit" / "rules-experiment.jsonl").exists())
 
     def test_broken_input_is_silent(self):  # Edge
         result = subprocess.run([sys.executable, str(SCRIPT)], input=b"not json", capture_output=True, timeout=30,

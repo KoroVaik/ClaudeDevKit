@@ -1,4 +1,5 @@
 {
+  "0.2.23": {"kind": "routine", "date": "2026-12-17", "reason": "experiment: narrow helpers get only the settings line on start for half their launches; rules_experiment.py report compares the variants"},
   "0.2.22": {"kind": "routine", "date": "2026-12-17", "reason": "long-commands hook refuses a short sleep that polls a background task's output file"},
   "0.2.21": {"kind": "routine", "date": "2026-12-17", "reason": "mistake-form hook asks for only the missing lines, not the whole reply again"},
   "0.2.20": {"kind": "routine", "date": "2026-12-17", "reason": "picture caption: rows break between phrases, not mid-sentence; a narrow picture gets a wider strip; the description is italic and grey under a bold title"},
