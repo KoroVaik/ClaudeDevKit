@@ -42,9 +42,9 @@ allowed as long as they keep this order and look.
 ### Helper launch and status merge
 The launch line and the «Працює:» status line become one line:
 «**Помічник:** coder · opus - виправляє варіанти (~15 хв)». Helper type short (no plugin prefix), model short.
-The skill is not shown (open: to ask the owner). Reasoning appears only when above medium, as «reasoning **high**» (value bold, no colon),
+The skill is not shown (owner's «так»). Reasoning appears only when above medium, as «reasoning **high**» (value bold, no colon),
 between the model and the hyphen: «**Помічник:** reviewer · sonnet · reasoning **high** - перевіряє план (~5 хв)».
-A session launch (open: to ask the owner): «**Сесія:** «M: Кошик» · opus - <що> (~N хв)».
+A session launch: «**Запущено:** «Discuss: Меню» · opus - обговорення меню» (owner's «так»: the label says what happened; the session name shows it is a session, not a helper).
 
 ### Lines mapped to the template
 | Now | Becomes |
@@ -78,7 +78,8 @@ A session launch (open: to ask the owner): «**Сесія:** «M: Кошик» �
 | fixed questions without advice (`Це все, що хотів обговорити?`, `Закриваємо?`, `Ти мав на увазі <X>?`) | under `**Питання:**` |
 | block labels `**Де ми:**`, `**Що далі:**` | unchanged (already a bold label) |
 
-No emoji and no ALL CAPS in any service line. Two waiting labels stay on purpose: «Чекає на тебе:» in the Lead's
+No emoji and no ALL CAPS in any service line, except one 🚨 at the start of an alert the owner must not miss (a
+job-interview invitation in Job). Two waiting labels stay on purpose: «Чекає на тебе:» in the Lead's
 list (a session waits) and «Чекаю на тебе:» from the session itself. Time left drops the word «лишилось»: «(~15 хв)»,
 a grown estimate «(~2 год: <чому>)».
 
@@ -104,11 +105,13 @@ The same template without bold (the phone does not render it):
 
 ### Other projects: Job
 Reviewed 2026-12-17 on the owner's ask (full survey kept by the talk). Job takes launch, status, wait and closing lines
-from agent-kit, so those follow at once. Job edits its own files after the agent-kit change lands:
-1. Alert block (`job-search` skill): no 🚨 and no ALL CAPS: «**Запрошення на співбесіду:** SimCorp (73) - 19.12 о
-   14:00» with «(треба підтвердити час)» on the next line; same for test task and job offer.
-2. Alert push and status (`scripts/reviews.py`, `.claude/dev-kit.md`): push «SimCorp - новий лист (<що зробити>)»,
-   repeat «Повтор: SimCorp - досі не прочитано (з 14:05)»; no 🚨/🔁.
+from agent-kit, so those follow at once. Job's own session edits Job's files after the agent-kit change lands, from this
+list (owner's «так», 2026-12-17):
+1. Alert block (`job-search` skill): one 🚨 at the line start, no repeats, no ALL CAPS (owner's «так»: the alarm must
+   not be missed; the one emoji exception): «🚨 **Запрошення на співбесіду:** SimCorp (73) - 19.12 о 14:00» with
+   «(треба підтвердити час)» on the next line; same for test task and job offer.
+2. Alert push and status (`scripts/reviews.py`, `.claude/dev-kit.md`): push «🚨 SimCorp - новий лист (підтвердити
+   час)», repeat «🚨 Повтор: SimCorp - досі не прочитано (з 14:05)»; no 🔁.
 3. Shortlist closing: «**Раджу погодитись:**» with «Беремо SimCorp, Ciklum?» and the reason on the next line.
 4. Lesson and other named exceptions name the new labels («Питання:», «Раджу погодитись:», «**Помічник:**»).
 5. Lesson labels bold (derived): «**Терміни:**», «**Абревіатури:**», «**Припустимо:**», «**Неправильно:**»,
