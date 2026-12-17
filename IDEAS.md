@@ -73,6 +73,7 @@ Verdict: done in agent-kit 0.2.21.
 What: the Watcher keeps sending `missed: <Manager> | no report for N min of work` to the Lead every ~11 min for a Manager whose task is built and sent as ГОТОВО, but whose merge waits on a «Discuss:» session's acceptance. Its state is `done` in `claude agents --json`. A ВКАЗІВКА asking it to send ЧЕКАЮ did not stop the lines. Idea: `dev-kit-sessions check` does not count work time after the Manager's ГОТОВО (or while its job state is `done`), or treats a Manager waiting on a review as `ЧЕКАЮ`.
 Why: Zhratva, 2026-12-17, «M: Вибір і вкладка Смаки»: 7 `missed` lines from 33 to 94 min. Each line wakes the Lead for nothing; the `missed` rule is for a Manager still working.
 Cheapest test: a registry entry with a ГОТОВО sent and state `done`; `check` emits no `missed` line.
+Verdict: done 2026-12-17 (dev-kit 0.1.275): the report clock no longer counts an idle Manager whose last letter is ГОТОВО as working, even with a background run of its own left open.
 
 ## web-kit design-screen: in a picture show the question comes first and «Рекомендую» stands under it
 

@@ -386,7 +386,8 @@ CLOSED = "check-closed.json"  # id -> epoch when `check` first saw the session c
 DELIVERED = "delivered.json"  # id -> {kind: key} of the gone, finished and fill events already delivered
 FILL_LIMIT = 0.33  # a third of the window: past it a long session costs more than a fresh one (owner, 2026-11-23)
 MARK_KINDS = ("gone", "finished", "limited", "stale", "fill", "restart", "handoff", "missed")
-NOT_WORKING_KINDS = ("ПИТАННЯ", "ЗАСТРЯГ", "ЧЕКАЮ")  # the last message sent was one of these: an idle wait is not work
+NOT_WORKING_KINDS = ("ПИТАННЯ", "ЗАСТРЯГ", "ЧЕКАЮ", "ГОТОВО")  # the last message sent was one of these: an idle wait is
+# not work (after ГОТОВО the Manager waits on the merge or a review, IDEAS.md «no `missed` line for a done Manager»)
 NEW_GRACE = 120  # seconds a just-registered session missing from the list stays unreported: the list may predate it
 CLOSED_GRACE = 300  # seconds a session with no pid stays unreported: the watcher may bring it back meanwhile
 # A reply line (trimmed, emphasis marks and trailing punctuation removed, case ignored) that says the session is done.
@@ -2074,8 +2075,8 @@ def last_sent_kind(path, words):
 def session_works(agents, wanted, name, state_dir):
     """Whether a registry session works now, for the report clock: it is live, not stopped on the usage limit, has no
     saved handoff marker, and its turn runs (busy in the session list) or, idle, it waits on a background shell run or
-    helper of its own (message_kinds.own_runs) and its last message sent is not a ПИТАННЯ, ЗАСТРЯГ or ЧЕКАЮ. Waiting
-    idle, on the owner or on an answer, stuck, out of limit or moving to a fresh context is not work."""
+    helper of its own (message_kinds.own_runs) and its last message sent is not a ПИТАННЯ, ЗАСТРЯГ, ЧЕКАЮ or ГОТОВО. Waiting
+    idle, on the owner, an answer, a merge or a review, stuck, out of limit or moving to a fresh context is not work."""
     entries = agent_entries(agents, wanted)
     if not any(agent.get("pid") for agent in entries):
         return False

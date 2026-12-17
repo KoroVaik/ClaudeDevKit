@@ -1672,6 +1672,11 @@ class SessionsTestCase(unittest.TestCase):
             {"type": "tool_use", "id": "t2", "name": "SendMessage", "input": {"to": "L: P", "message": "ЗАСТРЯГ - впав git"}}]}}
         self.transcript("m1-session", run + [stuck])
         self.assertFalse(sessions.session_works(agents, "m1-session", "M: task", folder))
+        done = {"type": "assistant", "message": {"role": "assistant", "content": [
+            {"type": "tool_use", "id": "t3", "name": "Bash", "input": {"command": "dev-kit-sessions mail send --to 'L: P' --text 'ГОТОВО - зроблено'"}}]}}
+        self.transcript("m1-session", run + [done])
+        self.assertFalse(sessions.session_works(agents, "m1-session", "M: task", folder),
+                         "Zhratva, 2026-12-17: a Manager done and waiting on a review is not working")
         self.transcript("m1-session", run)
         (folder / "handoff-m1-session.json").write_text(json.dumps({"file": "h.md"}), encoding="utf-8")
         self.assertFalse(sessions.session_works(agents, "m1-session", "M: task", folder))
