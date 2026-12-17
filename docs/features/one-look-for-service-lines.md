@@ -102,6 +102,20 @@ Two labels replace the question block with its «Рекомендую:» line:
 The same template without bold (the phone does not render it):
 «Чекає на тебе: «M: Каталог» - питання про видалення (10 хв)».
 
+### Other projects: Job
+Reviewed 2026-12-17 on the owner's ask (full survey kept by the talk). Job takes launch, status, wait and closing lines
+from agent-kit, so those follow at once. Job edits its own files after the agent-kit change lands:
+1. Alert block (`job-search` skill): no 🚨 and no ALL CAPS: «**Запрошення на співбесіду:** SimCorp (73) - 19.12 о
+   14:00» with «(треба підтвердити час)» on the next line; same for test task and job offer.
+2. Alert push and status (`scripts/reviews.py`, `.claude/dev-kit.md`): push «SimCorp - новий лист (<що зробити>)»,
+   repeat «Повтор: SimCorp - досі не прочитано (з 14:05)»; no 🚨/🔁.
+3. Shortlist closing: «**Раджу погодитись:**» with «Беремо SimCorp, Ciklum?» and the reason on the next line.
+4. Lesson and other named exceptions name the new labels («Питання:», «Раджу погодитись:», «**Помічник:**»).
+5. Lesson labels bold (derived): «**Терміни:**», «**Абревіатури:**», «**Припустимо:**», «**Неправильно:**»,
+   «**Майже правильно:**», «**Правильно:**»; the verdict's reason in brackets on the next line. Lesson content itself
+   (console blocks, column notes, schemes, the 3-line lesson plan) stays Job's own form.
+6. Merge the newer `learning` skill of Job's worktree `google-tech-interview` into Job's main before editing it.
+
 ### Out of scope
 Session-to-session messages (`ГОТОВО - ...`, `ПРОГРЕС - ...`) and watcher lines: the owner does not read them.
 Picture captions keep their own form (agent-kit rules, "Answering").
