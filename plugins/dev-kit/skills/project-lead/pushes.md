@@ -15,10 +15,10 @@ sending session on the phone), and a status line alone (`готово`, a
 usage-limit stop) never pushes, nor does anything else, save the exceptions below, project push kinds included (progress, merges, event lines that need
 nothing) (the owner's view: the feature «Hand work to the project lead», section
 «Critical items reach your phone», in the plugin repo's `docs/features/`). The message is one line under 200
-characters in the one push format `<who> <what> <how long> · <what is needed>` (the part after « · » only when
-something is needed): the session it is about in «» and « - » after it, never the Lead's own name, since the phone titles
-each push with the sender's name: `«M: Кошик» - впала 2 хв тому`, `«M: Каталог» - чекає 10 хв · питання: видаляти
-старі записи?`, `«M: Оплата» - зупинилась 5 хв тому · ризик: міграція зітре замовлення`. No «відкрий Lead» tail: tapping
+characters in agent-kit's line template without bold (`docs/features/fewer-pushes.md`, "One format", of the plugin repo): the
+session it is about in «» and « - » after it, never the Lead's own name, since the phone titles
+each push with the sender's name: `Впала: «M: Кошик» (2 хв тому)`, `Чекає на тебе: «M: Каталог» - питання про
+видалення старих записів (10 хв)`, `Зупинилась: «M: Оплата» - ризик: міграція зітре замовлення (5 хв тому)`. No «відкрий Lead» tail: tapping
 the push opens the Lead. A skipped push is expected (`plugins/dev-kit/claude-facts.md`, "The push tool skips a push while the owner is at the screen"). Why: only urgent events reach the
 phone, so he need not open chats to check. The exceptions to both limits are the reminder push below and
 a push request of the Watcher ("Wake-up"), and the project's own push kinds below.
@@ -29,14 +29,14 @@ Reminder push: a second, time-based case. When an event message has a `stale:` l
 and a push of its wait is due: the watcher sends one 40 minutes after the session's last reply, one 5 hours after
 that, then one about every 24 hours, and moves one that would fall at night (23:00-08:00) to the morning or, for a
 daily one, to about 22:00 before (the moments: `scripts/push_schedule.py`). For each, the Lead pushes one line under
-200 characters in the push format above, `«<session name>» - чекає <N хв | N год | N днів>` (N from the `stale:` line),
+200 characters in the push format above, `Чекає на тебе: «<session name>» (<N хв | N год | N днів>)` (N from the `stale:` line),
 for every wait on the owner, urgent or not. A Manager never pushes itself; the Lead is responsible for its pushes.
 Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner
 when a question from it stands in the owner queue (a taken-over owner session in `чекає на тебе` counts); a Manager
 that waits on the Lead pushes nothing. A «Discuss:» or «Interaction:» session gets no reminder push on a `stale:`
 line: it pushes itself (its first prompt: "Start a «Discuss:» session"), and only when that push call returns an
 error does it send the Lead a `ПУШ` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the Lead then pushes once,
-`«<session name>» - <the push text from the message>`, several such messages in one wake-up making one push that
+the push text with the session name after its label (`Чекаю на тебе: відповідь (40 хв)` becomes `Чекає на тебе: «<session name>» - відповідь (40 хв)`), several such messages in one wake-up making one push that
 names the first and adds «і ще <N>». A `ПУШ` from a «Retro:» session (a big Claude update) is pushed once as its
 text alone, `Оновлення Claude: <the push text>`. Its own pushes: a talk is quiet by default and pushes 5 hours after its last
 activity, then about daily; the Lead marks it critical when another session or another project's Lead stands until
@@ -44,7 +44,7 @@ its result, and may set or take off the mark at any point, with `dev-kit-self-pu
 --critical on --by "<who waits>"` (`--critical off` to take it off; «A build starts after the talk» does not make it
 critical); a critical talk pushes after 40 minutes, then 5 hours after, then daily (`scripts/self_push.py`). Each push
 is sent once; a push the tool skips while the owner is at the screen still counts. When a reply must follow a
-push turn ("Forced output"), a sent push makes it «Надіслано пуш (<HH:MM>)» in place of the no-change line; a «Not
+push turn ("Forced output"), a sent push makes it «**Пуш:** надіслано (<HH:MM>)» in place of the no-change line; a «Not
 sent ...» answer leaves the no-change line as it is. Why: the Lead is responsible for its Manager sessions' pushes,
 and a talk the owner returns to on his own is not worth a push every 40 minutes (`docs/features/fewer-pushes.md` of the
 plugin repo).
@@ -68,5 +68,5 @@ Project push kinds and status sections: the profile section `## project-lead` of
 characters in the push template of agent-kit's `plugins/agent-kit/rules.md`, with no own session name in the body, a named exception to "only urgent events reach the phone" above) and (b) its own status sections,
 each a name and a project command whose output fills it. A status section is no new bold title: its lines go as
 list items inside «Статуси сесій», after the session lines, each opening with the section's name («- Гідні
-вакансії: ...»); a forced «Без змін…» reply does not show it. The Lead reads that section again at each status and each mailbox letter, so a change there holds at
+вакансії: ...»); a forced «**Без змін:** ...» reply does not show it. The Lead reads that section again at each status and each mailbox letter, so a change there holds at
 once. Why: a project may need its own pushes and status lines that the plugin does not know.

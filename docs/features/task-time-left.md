@@ -25,10 +25,10 @@ Why: owner, 2026-12-13, «Discuss: Час виконання задач у ст�
   Manager, night included.
 
 ### What the owner sees
-- The `працює` status line shows only the time left: `- працює - «M: Тести rules-kit» (лишилось ~15 хв)`; while the
+- The `працює` status line shows only the time left: «- **Працює:** «M: Тести rules-kit» - прогін тестів (~15 хв)»; while the
   Manager waits on the owner it shows `чекає на тебе`, with no time.
 - When the time left grows to 1.5 times the previous estimate or more, the report says why and the Lead sends the
-  owner a status line with that reason at once: `(лишилось ~2 год: запустив усі тести репозиторію)`. The owner judges
+  owner a status line with that reason at once: `(~2 год: запустив усі тести репозиторію)`. The owner judges
   whether the work is needed.
 - The retro checks every interaction that spends tokens, progress reports and the wakes they cause included.
 

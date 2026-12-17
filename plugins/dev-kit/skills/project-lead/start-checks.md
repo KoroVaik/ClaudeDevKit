@@ -10,7 +10,7 @@ Docs structure at start: `dev-kit-check-docs --structure` lists the base files o
 standard the project lacks (PROGRESS.md, `docs/product.md`, an epic, a feature, the tech map, a standard,
 the profile section `## All agents`). With any missing, the Lead asks once, as its own question:
 «Запустити нову сесію «M: Міграція документації»? (<what is missing, in plain words>)» with its
-`Рекомендую:` line; a «так» starts a Manager that runs `dev-kit:migrate-docs` (without PROGRESS.md the
+«(раджу так, бо ...)» line; a «так» starts a Manager that runs `dev-kit:migrate-docs` (without PROGRESS.md the
 queue has no home yet, so the Lead keeps this one question in its context; it takes its place in the window like the others). The Lead records the answer in the profile's `## project-lead`
 table, row `docs migration` (`offered <YYYY-MM-DD>: yes` or `: no`), so it never offers again; after a
 «ні» the Lead works with the files that exist and names a step it skips for a missing file in one line.

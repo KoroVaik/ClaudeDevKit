@@ -27,7 +27,7 @@ handoff prompt of step 4; if any of that fails it starts a fresh Lead with the s
 3. The Lead not quiet for another reason than a running turn: the watcher sends the event line `handoff
    requested: <file>` once ("Wake-up"). The Lead does the handshake of "Restart for a plugin update" (no new step,
    the running one brought to a safe point, a new handoff saved if the state changed), then writes exactly
-   the line «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (КАСТОМНИЙ КОМПАКТ)» as its message, runs `dev-kit-sessions
+   the line «**Перезапуск:** кастомний компакт - через 30 сек» as its message, runs `dev-kit-sessions
    handoff go` right after it and ends the turn with no more text; the watcher moves the Lead 30 seconds after
    `go`, once the Lead is idle. While the owner keeps writing, the Lead's turns keep running and the move waits. The
    owner's «перезапускай» at any time does the same (with no saved handoff, the Lead first does step 1 without
@@ -82,7 +82,7 @@ repo): a restart per bump cut into talks with the owner several times an hour.
   starts no new step (no new Manager, no merge, no new subagent). A step already running is brought
   to a point where a stop breaks nothing: a merge and its clean-up are finished, an edit the Lead began is
   committed, a running subagent is waited for. Manager sessions keep working on their own. Then the Lead writes
-  exactly the line «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (ОНОВЛЕННЯ ІНСТРУМЕНТІВ)» as its message, runs
+  exactly the line «**Перезапуск:** оновлення інструментів - через 30 сек» as its message, runs
   `dev-kit-sessions restart ready --version <the new version>` right after it and ends the turn with no
   more text; the watcher restarts the Lead 30 seconds after `ready`. An owner message that arrives before the restart is answered after it (`plugins/dev-kit/claude-facts.md`, "The owner's message in a lead's chat during a restart is not lost"). The hold ends by itself 10 minutes after `ready` with no restart
   (the Watcher drops an older `ready` too); the Lead then works as usual and says nothing about it.
@@ -91,8 +91,8 @@ repo): a restart per bump cut into talks with the owner several times an hour.
   clean context, so the Lead forgets the old names. When it is due by its kind, the watcher sends the line
   `restart requested: <version> clean`, also to a quiet Lead. The Lead does the handshake above, but in place of
   `restart ready` it does step 1 of "Restart the Lead" at once (`continue-work-in-another-context save`, then
-  `dev-kit-sessions handoff save --file <the file name it printed>`), writes exactly the line «⚠ ЧЕРЕЗ 30 СЕК БУДЕ
-  ПЕРЕЗАВАНТАЖЕННЯ (ОНОВЛЕННЯ ІНСТРУМЕНТІВ)», runs `dev-kit-sessions handoff go` right after it and ends the turn
+  `dev-kit-sessions handoff save --file <the file name it printed>`), writes exactly the line «**Перезапуск:**
+  оновлення інструментів - через 30 сек», runs `dev-kit-sessions handoff go` right after it and ends the turn
   with no more text. The watcher moves it 30 seconds later as in step 3 of "Restart the Lead"; after the move
   step 4 there applies. A failed move falls back as step 5 there, and the watcher then restarts the Lead the plain
   way above. Why: owner, 2026-11-26 (`docs/features/lead-keeps-running.md` of the plugin repo): a resumed Lead kept the

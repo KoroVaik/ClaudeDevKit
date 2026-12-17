@@ -37,26 +37,49 @@ TRAILING_BRACKET_RE = re.compile(r"\(([^()]*)\)\s*$")
 SKIPPED = object()  # check(): the session is not checked, its pending hint stays
 
 
+BOLD_LABEL_RE = re.compile(r"^\s*(\*\*[^*]+:\*\*)")
+
+
 def launch_pattern(sources):
-    """A launch line: `<lead label>: ... · <model label>: ...`, the labels taken from `templates.launch` and
-    `templates.launch_session_prefix` of each values source (the user's and the plugin's defaults)."""
-    leads, models = set(), set()
+    """A launch line, from `templates.launch` and `templates.launch_session` of each values source (the user's and the
+    plugin's defaults): `**<label>:** <type> · <model> - ...` with the template's bold label. Values still in the old
+    form (`<lead label>: ... · <model label>: ...` and `templates.launch_session_prefix`) give the old line."""
+    bold, leads, models = set(), set(), set()
     for values in sources:
         templates = values.get("templates") or {}
-        launch = templates.get("launch")
-        if isinstance(launch, str) and "·" in launch:
-            parts = [part.strip() for part in launch.split("·")]
-            leads.add(parts[0].split(":")[0].strip())
-            models.add(parts[1].split(":")[0].strip())
+        for key in ("launch", "launch_session"):
+            launch = templates.get(key)
+            if not isinstance(launch, str) or "·" not in launch:
+                continue
+            label = BOLD_LABEL_RE.match(launch)
+            if label:
+                bold.add(label.group(1))
+            elif key == "launch":
+                parts = [part.strip() for part in launch.split("·")]
+                leads.add(parts[0].split(":")[0].strip())
+                models.add(parts[1].split(":")[0].strip())
         prefix = templates.get("launch_session_prefix")
         if isinstance(prefix, str) and prefix.strip():
             leads.add(prefix.strip().rstrip(":"))
     leads.discard("")
     models.discard("")
-    if not leads or not models:
-        return re.compile(r"(?!x)x")
-    return re.compile(r"^\s*(" + "|".join(map(re.escape, sorted(leads))) + r"): .+ · ("
-                      + "|".join(map(re.escape, sorted(models))) + r"): .*$\n?", re.MULTILINE)
+    forms = []
+    if bold:
+        forms.append(r"^\s*(?:" + "|".join(map(re.escape, sorted(bold))) + r")\s.+ · .*$\n?")
+    if leads and models:
+        forms.append(r"^\s*(?:" + "|".join(map(re.escape, sorted(leads))) + r"): .+ · (?:"
+                     + "|".join(map(re.escape, sorted(models))) + r"): .*$\n?")
+    return re.compile("|".join(forms) if forms else r"(?!x)x", re.MULTILINE)
+
+
+def advice_pattern(labels):
+    """An advice line: `(<opener> <reason>)` on the line after the question, the openers from `labels.advice`
+    («бо», «раджу так, бо»); a label that ends with a colon (the old «Рекомендую:») also opens a line with no
+    brackets. Group 1 is the opener, group 2 the reason."""
+    labels = sorted((label for label in labels if label), key=len, reverse=True)
+    openers = "|".join(map(re.escape, labels)) or r"(?!x)x"
+    old = "|".join(map(re.escape, (label for label in labels if label.endswith(":")))) or r"(?!x)x"
+    return re.compile(r"^\s*(?:\((" + openers + r")(?!\w)\s*(.*?)\)?|(" + old + r")\s*(.*))\s*$")
 
 
 def configure(cwd=None):
@@ -69,7 +92,7 @@ def configure(cwd=None):
     ITEM_CAP, BRACKET_CAP, ADVICE_CAP = caps["item_words"], caps["bracket_words"], caps["advice_words"]
     SENTENCES_CAP, ITEMS_CAP, REPLY_SENTENCES_CAP = caps["paragraph_sentences"], caps["list_items"], caps["reply_sentences"]
     labels = values["labels"]
-    ADVICE_RE = re.compile(r"^\s*(" + "|".join(map(re.escape, labels["advice"])) + r")\s*(.*)$")
+    ADVICE_RE = advice_pattern(labels["advice"])
     titles = r"^\s*\*\*(" + "|".join(map(re.escape, labels["questions_titles"])) + r")\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$"
     topic = (values.get("templates") or {}).get("topic")
     prefix = topic.split("<")[0].strip() if isinstance(topic, str) else ""
@@ -213,8 +236,9 @@ def content_lines(text):
 def item_problem(body, in_questions):
     advice = ADVICE_RE.match(body)
     if advice:
-        count = len(words(plain(advice.group(2))))
-        return REASONS["advice"].format(label=advice.group(1), count=count, cap=ADVICE_CAP) \
+        label, reason = (advice.group(1), advice.group(2)) if advice.group(1) else (advice.group(3), advice.group(4))
+        count = len(words(plain(reason)))
+        return REASONS["advice"].format(label=label, count=count, cap=ADVICE_CAP) \
             if count > ADVICE_CAP else None
     body = plain(body)
     bracket = TRAILING_BRACKET_RE.search(body) if in_questions else None

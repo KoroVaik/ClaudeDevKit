@@ -95,5 +95,6 @@
     "reason": "Rules organisation: global rules name no plugin, base rules and templates, add-on slots, install check",
     "clean": true
   },
-  "0.1.23": {"kind": "routine", "date": "2026-12-17", "reason": "limit notices doc names the watcher by slot, not by plugin"}
+  "0.1.23": {"kind": "routine", "date": "2026-12-17", "reason": "limit notices doc names the watcher by slot, not by plugin"},
+  "0.1.24": {"kind": "routine", "date": "2026-12-17", "reason": "one look for service lines: every fixed chat line is a bold label, who - what (time)", "clean": true}
 }

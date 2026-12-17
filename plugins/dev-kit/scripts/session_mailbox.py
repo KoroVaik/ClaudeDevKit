@@ -444,12 +444,12 @@ def late_reason(letter, waiting, at, busy, owner_since=None, busy_since=None, an
     if answered_it:
         return "answered", None
     if down_since is not None:
-        return "down", f"Ще не злито: Лід не відповідає з {clock(down_since)}, PC Service пробує ще."
+        return "down", f"**Не злито:** Лід - не відповідає, PC Service пробує ще (з {clock(down_since)})"
     if busy and owner_since is not None:
-        return "owner", f"Ще не злито: Лід відповідає тобі з {clock(owner_since)}. Новий строк - {deadline}."
+        return "owner", f"**Не злито:** Лід - відповідає тобі з {clock(owner_since)} (новий строк {deadline})"
     if busy and waiting:
-        return "busy", f"Ще не злито: Лід зайнятий іншою роботою з {clock(busy_since or sent)}. Новий строк - {deadline}."
-    return "unknown", f"Ще не злито: лист у Ліда з {clock(sent)}, причина невідома."
+        return "busy", f"**Не злито:** Лід - зайнятий іншою роботою з {clock(busy_since or sent)} (новий строк {deadline})"
+    return "unknown", f"**Не злито:** Лід - лист у нього, причина невідома (з {clock(sent)})"
 
 
 def late_state(state_dir):

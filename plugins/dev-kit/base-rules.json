@@ -1,13 +1,13 @@
 {
   "_about": "Neutral defaults of dev-kit for any user; the prose is base-rules.md. The reply values and message forms (language, caps, labels, templates, texts.word_caps_*) live in agent-kit (plugins/agent-kit/values.json, prose plugins/agent-kit/rules.md, the user sets them under `values` in ~/.claude/agent-kit.json); these are the lead-only keys. Hooks read them through scripts/base_rules.py: agent-kit values < this file < the user's optional ~/.claude/dev-kit/overrides.json or the file named by env DEV_KIT_OVERRIDES (deep merge: an object merges key by key, any other value replaces).",
   "lead": {
-    "titles": ["Questions:", "Session statuses", "Project state"],
-    "prose_titles": ["Project state"],
-    "advice": ["Recommend", "no recommendation"]
+    "titles": ["Questions:", "Recommend agreeing:", "Session statuses:", "Project state:"],
+    "prose_titles": ["Project state:"],
+    "advice": ["because", "I advise yes, because"]
   },
   "texts": {
     "lead_nudge": "Lead message form hook: the last reply to an event does not keep the «Message templates» form (dev-kit:project-lead): {why}. The user already saw it: do not send it again or fix it in a separate message. End this step with no text and no empty commands (no «:», true or echo; if the host demands output, only the line dev-kit-sessions unchanged prints): no other line about waiting or state, and write the next message in the form: empty or only bold blocks, with no free text around them.",
-    "owner_session_note": "The user opened this session and the project's Lead now runs it: it reads your state and last reply and sends no messages. When the task is fully done, write «Work finished» on its own line in your last reply; while a question to the user is open, do not write that line.",
+    "owner_session_note": "The user opened this session and the project's Lead now runs it: it reads your state and last reply and sends no messages. When the task is fully done, write «**Done:** work finished» on its own line in your last reply; while a question to the user is open, do not write that line.",
     "owner_session_commit_note": " Commit your work to main after each finished step: the Lead does not merge it."
   },
   "user_agents": [],

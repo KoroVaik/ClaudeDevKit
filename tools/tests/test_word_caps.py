@@ -28,7 +28,7 @@ GOOD_REPORT = """- Хук тепер рахує слова в пунктах і 
 QUESTIONS = """**Відкриті питання**
 
 1. Лишаємо хук м'яким, без повтору відповіді? (власник не бачить дублів)
-   Рекомендую: так - так само працює хук форми Lead."""
+   (раджу так, бо так само працює хук форми Lead)"""
 
 
 def hook(call, state, script=SCRIPT, skip=SKIP):
@@ -87,7 +87,13 @@ class CapsTest(unittest.TestCase):
     def test_long_bracket_and_advice(self):
         self.assertIn("дужки", caps.caps_problem("**Відкриті питання**\n\n1. Робимо? (" + "а " * 7 + ")"))
         self.assertIn("дужки", caps.caps_problem("**Питання:** (14:05)\n\n1. Робимо? (" + "а " * 7 + ")"))
-        self.assertIn("Рекомендую", caps.caps_problem("1. Робимо?\n   Рекомендую: так - " + "б " * 13))
+        # Rule: the bracketed advice line counts its reason against advice_words, under either title.
+        self.assertIn("«бо» має 13", caps.caps_problem("**Раджу погодитись:**\n\n1. Робимо?\n   (бо " + "б " * 13 + ")"))
+        self.assertIn("«раджу так, бо» має 13",
+                      caps.caps_problem("**Питання:**\n\n1. Робимо?\n   (раджу так, бо " + "б " * 13 + ")"))
+        self.assertIsNone(caps.caps_problem("**Раджу погодитись:**\n\n1. Робимо?\n   (бо " + "б " * 12 + ")"))
+        # Edge: a prose line that only starts with the word «бо» is no advice line.
+        self.assertIsNone(caps.caps_problem("бо так простіше."))
 
     def test_long_sentence_and_many_sentences(self):
         self.assertIn("речення", caps.caps_problem(" ".join(["слово"] * 16) + "."))
@@ -102,13 +108,13 @@ class CapsTest(unittest.TestCase):
     def test_whole_reply_caps_per_block_and_not_in_questions(self):
         block = "Раз. Два. Три.\n" + "\n".join(f"- Пункт {n}." for n in range(4))
         self.assertIsNone(caps.caps_problem("### Перше\n\n" + block + "\n\n### Друге\n\n" + block))
-        batch = "\n".join(f"{n}. Лишаємо {n}?\n   Рекомендую: так - добре." for n in range(1, 8))
+        batch = "\n".join(f"{n}. Лишаємо {n}?\n   (бо добре)" for n in range(1, 8))
         self.assertIsNone(caps.caps_problem("Раз.\n\n**Відкриті питання**\n\n" + batch))  # the old title still parses
         self.assertIsNone(caps.caps_problem("Раз.\n\n**Питання:**\n\n" + batch))  # Rule: the new title opens the block
 
     def test_topic_title_opens_the_questions(self):
         # Rule: a reply with a rule-edit proposal puts its questions under the topic title, not the questions title.
-        batch = "\n".join(f"{n}. Лишаємо {n}?\n   Рекомендую: так - добре." for n in range(1, 8))
+        batch = "\n".join(f"{n}. Лишаємо {n}?\n   (бо добре)" for n in range(1, 8))
         self.assertIsNone(caps.caps_problem("Раз.\n\n**Тема: Підписи картинок**\n\n" + batch))
         self.assertIn("7 пунктів", caps.caps_problem("Раз.\n\n**Інше: Підписи**\n\n" + batch))
 
@@ -122,7 +128,7 @@ class CapsTest(unittest.TestCase):
             "\n".join(f"- Пункт {n}." for n in range(6)) + "\n\n1. Екран 1", captions=captions[:1]) or "")
 
     def test_paragraph_above_questions_and_heading_in_code_counted(self):
-        text = "Раз. Два. Три.\n\nЧотири. Пять. Шість.\n**Відкриті питання**\n\n1. Так?\n   Рекомендую: так - добре."
+        text = "Раз. Два. Три.\n\nЧотири. Пять. Шість.\n**Відкриті питання**\n\n1. Так?\n   (бо добре)"
         self.assertIn("6 речень", caps.caps_problem(text))
         self.assertIn("6 речень", caps.caps_problem("Раз. Два. Три.\n\n```\n### x\n```\n\nЧотири. Пять. Шість."))
 
@@ -131,8 +137,17 @@ class CapsTest(unittest.TestCase):
 
     def test_code_quote_table_launch_skipped(self):
         text = ("```\n" + LONG_ITEM + "\n```\n\n> " + "x " * 30 + "\n\n| " + "y " * 30 + "|\n\n"
-                "помічник: dev-kit:coder · модель: opus · reasoning: low · скіл: немає")
+                "**Помічник:** coder · opus - виправляє варіанти (~15 хв)")
         self.assertIsNone(caps.caps_problem(text))
+
+    def test_new_launch_lines_skipped(self):
+        # Rule: the helper and session launch lines (templates launch, launch_session) are not counted.
+        tail = " ".join(["слово"] * 20)
+        for line in ("**Помічник:** reviewer · sonnet · reasoning **high** - " + tail + " (~5 хв)",
+                     "**Запущено:** «Discuss: Меню» · opus - " + tail):
+            self.assertIsNone(caps.caps_problem("Раз.\n\n" + line), line)
+        # Edge: the old launch form is prose now that the values hold the new templates.
+        self.assertIsNotNone(caps.caps_problem("помічник: coder · модель: opus · скіл: " + tail))
 
 
 class NeutralTest(unittest.TestCase):
@@ -141,9 +156,10 @@ class NeutralTest(unittest.TestCase):
 
     def test_launch_line_labels_come_from_the_values(self):
         # Rule: the hook is neutral: the English launch line is skipped by default, the user's labels only with values.
-        long_tail = " · reasoning: low · skill: " + "word " * 30
-        self.assertIsNone(caps.caps_problem("helper: dev-kit:coder · model: opus" + long_tail))
-        self.assertIsNotNone(caps.caps_problem("помічник: dev-kit:coder · модель: opus" + long_tail))
+        long_tail = " - " + "word " * 30
+        self.assertIsNone(caps.caps_problem("**Helper:** coder · opus" + long_tail))
+        self.assertIsNone(caps.caps_problem("**Launched:** «M: X» · opus" + long_tail))
+        self.assertIsNotNone(caps.caps_problem("**Помічник:** coder · opus" + long_tail))
 
     def test_neutral_caps_and_english_hint_without_overrides(self):
         # Rule: a user with no overrides gets the base caps and English texts, not the owner's 15 words and Ukrainian.
@@ -214,8 +230,11 @@ class HookTest(unittest.TestCase):
             self.assertIn("16 слів", out["hookSpecificOutput"]["additionalContext"])
 
     def test_lead_template_skipped(self):
-        status = "**Статуси сесій** (14:05)\n\n- ще працюють: " + ", ".join(f"«M: Сесія {n}»" for n in range(9))
+        status = "**Статуси сесій:** на 14:05\n\n- ще працюють: " + ", ".join(f"«M: Сесія {n}»" for n in range(9))
         self.assertIsNone(hint([title("L: Kit"), OWNER, reply(status)]))
+        # Edge: the old title form is no longer the template, so its long line is counted.
+        old = status.replace("**Статуси сесій:** на 14:05", "**Статуси сесій** (14:05)")
+        self.assertIsNotNone(hint([title("L: Kit"), OWNER, reply(old)]))
 
 
 if __name__ == "__main__":

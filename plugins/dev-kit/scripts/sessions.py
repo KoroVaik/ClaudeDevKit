@@ -224,14 +224,14 @@ command. When `refusals.jsonl` already holds a refusal of the same session (and 
 is one line (white space folded).
 
 `now` prints the owner's local time HH:MM, the time a Lead writes in brackets after its message's first title
-(«**Статуси сесій** (14:05)»); `unchanged` later names that same time (unchanged_line.py).
+(«**Статуси сесій:** на 14:05»); `unchanged` later names that same time (unchanged_line.py).
 `unchanged [--self <id>]` prints the Lead's forced-output line (the owner's local time; unchanged_line.py): while the
-question window the Lead showed last waits, «Чекаю на твою відповідь на N питання (з HH:MM).» (N the window's items,
-the time that message's; with two items «Приймаєш мої поради до обох?» on a second line); else «Без змін з HH:MM...»
-with the time of its last real message, or «Без змін...» when the transcript holds no real message yet. A message
+question window the Lead showed last waits, «**Чекаю на тебе:** відповідь на N питання (з HH:MM)» (N the window's items,
+the time that message's; with two items «Приймаєш мої поради до обох?» on a second line); else «**Без змін:** з HH:MM»
+with the time of its last real message, or «**Без змін:**» when the transcript holds no real message yet. A message
 opening with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» with no window ends the wait; with 4 or more messages
 after the window's message it prints that window again in full, its title time now.
-The id defaults to env CLAUDE_CODE_SESSION_ID (none: stderr, exit 1); no transcript: «Без змін...». The Lead writes
+The id defaults to env CLAUDE_CODE_SESSION_ID (none: stderr, exit 1); no transcript: «**Без змін:**». The Lead writes
 exactly what it prints (dev-kit:project-lead, "Message templates"). The registry is not read.
 
 `add`, `check` (for each active record without one) and `end` store the session's Remote Control session id (`bridge`:
@@ -281,8 +281,8 @@ the owner's own last message (a user entry with text, no `origin` or a human one
 result or peer message) is less than `--minutes` old (default QUIET_MINUTES); `active open question` when the
 session's last main-chain assistant text came after the owner's last message and asks a question: its last non-empty
 line, with trailing emphasis marks and spaces removed, ends with `?` or with `?` and one bracketed part (the
-example of the owner's question form); trailing recommendation lines (RECOMMENDATION_LINE: `Рекомендую:`,
-`Recommend:`, `немає рекомендації`, `no recommendation`, list marks allowed) are skipped first, since a question
+example of the owner's question form); trailing recommendation lines (RECOMMENDATION_LINE: `(бо ...)`,
+`(раджу так, бо ...)`, the old `Рекомендую:`, `Recommend:`, `немає рекомендації`, `no recommendation`, list marks allowed) are skipped first, since a question
 always ends with one; else `quiet`. At most ANSWER_ENTRIES entries are read back from the end. Exit 0.
 
 `mail` is the session mailbox (session_mailbox.py; docs/tech/project-lead.md, "Mailbox"): letters live in `mail/<receiver
@@ -349,7 +349,7 @@ import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
 import push_schedule  # noqa: E402  when a waiting session is pushed
 import report_clock  # noqa: E402  the due time of a Manager's next progress report
 import session_titles  # noqa: E402  the new and the old session title prefixes
-import unchanged_line  # noqa: E402  the forced line «Без змін з HH:MM...» or «Чекаю на твою відповідь ...»
+import unchanged_line  # noqa: E402  the forced line «**Без змін:** з HH:MM» or «**Чекаю на тебе:** ...»
 
 REGISTRY = "sessions.json"
 START_REASONS = ("new", "fresh", "retro", "docs", "owner", "other")  # why `add` started a session (the reason code)
@@ -390,7 +390,9 @@ NOT_WORKING_KINDS = ("ПИТАННЯ", "ЗАСТРЯГ", "ЧЕКАЮ")  # the la
 NEW_GRACE = 120  # seconds a just-registered session missing from the list stays unreported: the list may predate it
 CLOSED_GRACE = 300  # seconds a session with no pid stays unreported: the watcher may bring it back meanwhile
 # A reply line (trimmed, emphasis marks and trailing punctuation removed, case ignored) that says the session is done.
-FINISHED_MARKERS = ("Роботу завершено", "Work finished")
+# The new line in the one template of service lines «**Готово:** роботу завершено» (bold marks dropped before the
+# compare), and the old bare «Роботу завершено» of earlier transcripts.
+FINISHED_MARKERS = ("Готово: роботу завершено", "Done: work finished", "Роботу завершено", "Work finished")
 GIST_CHARS = 120
 ANSWER_CHARS = 400  # an owner message in `answers` is cut to this
 ANSWER_FALLBACK = 3  # owner messages `answers` shows for a session that never sent a SendMessage
@@ -401,8 +403,9 @@ RELEASES = Path(__file__).resolve().parents[1] / "releases.json"  # the dev-kit 
 RELEASE_KINDS = ("critical", "routine")
 QUIET_MINUTES = 5  # the owner wrote to the lead less than this ago: not quiet (owner's rule, 2026-11-23)
 # A line that follows the owner's question in the reply format (the question's recommendation), list marks allowed.
-RECOMMENDATION_LINE = re.compile(r"^[-*>\s]*[*_]*(Рекомендую|Recommend|немає рекомендації|no recommendation)\b",
-                                 re.I)
+# An advice line: the new «(бо ...)», «(раджу так, бо ...)» under a question, or the old «Рекомендую: ...».
+RECOMMENDATION_LINE = re.compile(r"^[-*>\s]*[*_]*(\((бо|раджу так, бо|because|I advise yes, because)(?!\w)"
+                                 r"|(Рекомендую|Recommend|немає рекомендації|no recommendation)\b)", re.I)
 QUESTION_END = re.compile(r"\?\s*(\([^()]*\))?$")  # `?`, or `?` and the bracketed example of the question form
 
 class Unreadable(Exception):
@@ -1360,7 +1363,7 @@ def reset_text(resets_at):
 
 
 def is_marker_line(line):
-    line = line.strip().strip("*_`#> «»\"'").rstrip(".,;:!?…»\"'*_` ")
+    line = re.sub(r"[*_`]", "", line).strip().strip("#> «»\"'").rstrip(".,;:!?…»\"' ")
     return line.casefold() in {marker.casefold() for marker in FINISHED_MARKERS}
 
 
@@ -2591,7 +2594,7 @@ def mail_send(args, state_dir, at):
         print(line)
     if kind == "ГОТОВО":  # the Manager copies this line instead of writing the time itself
         merge_by = time.strftime("%H:%M", time.localtime(at + 300))
-        print(f"closing line: «Готово, Lead зіллє роботу до {merge_by} і закриє цю сесію.»")
+        print(f"closing line: «**Готово:** Lead - зіллє роботу і закриє сесію (до {merge_by})»")
     if progress:
         live("estimate", getattr(args, "project", None), session=own_id or me or None, name=sender, source="manager", minutes=left,
              reason=reason or None)
@@ -3015,7 +3018,7 @@ def main(argv=None):
     release.add_argument("--to", required=True, help="the installed version of the plugin")
     release.add_argument("--started", default="", help="the start time of the lead process (ISO), for --from older")
     release.add_argument("--file", default="", help="the release marks file (default: releases.json of dev-kit)")
-    unchanged = sub.add_parser("unchanged", help="the Lead's forced line: «Без змін з HH:MM...», or «Чекаю на твою відповідь на N питання (з HH:MM).» while a window waits, or the window again in full once it is 4 messages up")
+    unchanged = sub.add_parser("unchanged", help="the Lead's forced line: «**Без змін:** з HH:MM», or «**Чекаю на тебе:** відповідь на N питання (з HH:MM)» while a window waits, or the window again in full once it is 4 messages up")
     sub.add_parser("now", help="the local time HH:MM for the first title of a Lead message")
     unchanged.add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
     quiet = sub.add_parser("quiet", help="whether a lead's chat is quiet: no recent owner message, no open question")

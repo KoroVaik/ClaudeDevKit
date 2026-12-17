@@ -597,6 +597,8 @@ class SessionsTestCase(unittest.TestCase):
         self.listing([{"sessionId": "s1", "pid": 1, "status": "idle"}])
         cases = {"Роботу завершено": True, "  **Роботу завершено**!  ": True, "«Роботу завершено»": True,
                  "Work finished.": True, "роботу завершено": True,
+                 "**Готово:** роботу завершено": True,  # Rule: the line in the one template of service lines
+                 "**Готово:** роботу завершено частково": False,
                  "Я напишу «Роботу завершено», коли закінчу": False, "Роботу завершено частково": False}
         for text, finished in cases.items():
             self.transcript("s1", [self.reply(f"Result line\n{text}\n")])
@@ -1563,7 +1565,10 @@ class SessionsTestCase(unittest.TestCase):
         peer = {"type": "user", "timestamp": self.ago(1), "isMeta": True, "origin": {"kind": "peer", "body": "C: done"},
                 "message": {"role": "user", "content": "C: done"}}
         question = "Звіт.\n\nЛишаємо X? (бо так простіше)\n   Рекомендую: так - це дешевше.\n"
-        cases = (("owner wrote 2 min ago", [self.owner("go on", 2), self.reply("Done.")], "active owner "),
+        new_question = "Звіт.\n\n**Раджу погодитись:**\n\n1. Лишаємо X?\n   (бо це дешевше)\n"
+        cases = (("question with the new bracketed advice line", [self.owner("go", 10), self.reply(new_question)],
+                  "active open question"),
+                 ("owner wrote 2 min ago", [self.owner("go on", 2), self.reply("Done.")], "active owner "),
                  ("question with its recommendation", [self.owner("go", 10), self.reply(question)], "active open question"),
                  ("bold question", [self.owner("go", 10), self.reply("Merge it?**  ")], "active open question"),
                  ("answered long ago", [self.reply(question), self.owner("так", 10), self.reply("Merged.")], "quiet"),

@@ -12,9 +12,10 @@ Checks, each the finding kind `talk <check>`:
 - `dash`: an em dash or an en dash;
 - `long reply`: a block (the reply, or one `### ` block of a reply to several questions) with more than MAX_SENTENCES
   sentences of prose; list items, headings, the closing question and the recommendation, hint and launch lines
-  (SKIP_LINE: «помічник:», «сесія:», their English forms and the old «агент:») are not counted;
+  (SKIP_LINE: «**Помічник:**», «**Запущено:**», «**Зроби:**», the advice line «(бо ...)» or «(раджу так, бо ...)»,
+  their English forms, and the old «Рекомендую:», «помічник:», «сесія:», «агент:», «👆») are not counted;
 - `long list`: a list of more than MAX_ITEMS items; `long item`: an item over MAX_ITEM_WORDS words (a name or path is
-  one word; a batch item's «Рекомендую» part is not counted; nested items are left out);
+  one word; a batch item's advice part, new or old, is not counted; nested items are left out);
 - `not ukrainian`: only when the user's values force Ukrainian (`language.force` "uk", `user_values.py`): the owner's
   message is mostly Cyrillic and a prose paragraph of more than `force_when_paragraph_sentences_over` sentences is not;
 The caps (MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS) come from the user's values too (`configure`);
@@ -73,8 +74,13 @@ ITEM = re.compile(r"^(\s*)([-*+•]|\d+[.)])\s+(.*)$")
 HEADING = re.compile(r"^\s*#{1,6}\s")
 BLOCK_HEADING = re.compile(r"^\s*###\s")
 SKIP_LINE = re.compile(r"^\W*(Рекомендую|Recommend|немає рекомендації|no recommendation|In English:|I read it as:|"
-                       r"Better:|помічник:|helper:|сесія:|session:|агент:|agent:|👆|Чекаю на підтвердження|Waiting for confirmation)", re.IGNORECASE)
-RECOMMEND = re.compile(r"\b(Рекомендую|Recommend|немає рекомендації|no recommendation)\b", re.IGNORECASE)
+                       r"Better:|помічник:|helper:|сесія:|session:|агент:|agent:|👆|Чекаю на підтвердження|Waiting for confirmation|"
+                       # the one template of service lines (docs/features/one-look-for-service-lines.md)
+                       r"(?:Помічник|Запущено|Helper|Launched|Зроби|Do):\*\*)"
+                       r"|^\s*\((?:бо|раджу так, бо|because|I advise yes, because)(?!\w)", re.IGNORECASE)
+# The advice part of a question: the old «Рекомендую: ...» or the bracketed «(бо ...)», «(раджу так, бо ...)».
+RECOMMEND = re.compile(r"\b(?:Рекомендую|Recommend|немає рекомендації|no recommendation)\b"
+                       r"|\((?:бо|раджу так, бо|because|I advise yes, because)(?!\w)", re.IGNORECASE)
 BRACKET = re.compile(r"\([^()]*\)")
 TITLE_LINE = re.compile(r"^\s*(\*\*[^*]+\*\*(?:\s*\(\d{2}:\d{2}\))?|\*[^*]+\*)\s*$")  # a bold or italic title line
 

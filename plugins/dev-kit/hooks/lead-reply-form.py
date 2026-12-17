@@ -5,13 +5,16 @@ turn not woken by the owner (a session's message, a PC Service event, a subagent
 the turn's last message (a step note before or between tool calls; launch lines and the named one-liners, such as the restart line, left
 out) is a miss, in any language.
 The turn's final text must be empty, one of the named short exceptions of `dev-kit:project-lead` (the forced line
-«Без змін з HH:MM...», or «Чекаю на твою відповідь на N питання (з HH:MM).» while a question window waits, must be the
+«**Без змін:** з HH:MM», or «**Чекаю на тебе:** відповідь на N питання (з HH:MM)» while a question window waits, must be the
 line `unchanged_line` gives, as `dev-kit-sessions unchanged` prints it, when the transcript dates one; a forced line
-where that command gives the window again in full is a miss), or the bold
-blocks of "Message templates" (the first title carries the message's time, «**Статуси сесій** (14:05)», within
-a few minutes before the message's timestamp) with no free text before, between or after them (a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
-the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, may open the reply or be all of it; the question window's closing question, or its one item with its `Рекомендую:` line, may end the message). The launch lines the owner's global
-rules demand («помічник: ...», «сесія: ...») are left out before the check: the Lead writes one before the tool call,
+where that command gives the window again in full, or one in the old form «Без змін з HH:MM...», is a miss), or the bold
+blocks of "Message templates" (the first title carries the message's time, «**Статуси сесій:** на 14:05», within
+a few minutes before the message's timestamp; a title in the old form «**Статуси сесій** (14:05)» is a miss) with no
+free text before, between or after them (block lines are bold-label lines in the one template of service lines,
+docs/features/one-look-for-service-lines.md: «**Працює:** «M: X» - що (~15 хв)»; the old list line «- працює - ...»,
+«✅ Вирішено: ...» or a time left with «лишилось» is a miss; a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
+the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, may open the reply or be all of it; the question window's closing question, or its one item with its «(бо ...)» line, may end the message). The launch lines the owner's global
+rules demand («**Помічник:** ...», «**Запущено:** ...») are left out before the check: the Lead writes one before the tool call,
 and the transcript may not hold the turn's last message yet when the hook reads it. A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
 (`stop_hook_active`) and any error ends it with exit code 0 and no output."""
@@ -32,26 +35,32 @@ def configure():
     global TITLES, PROSE_TITLES, CLOSING_RE, NUDGE
     values = base_rules.load()
     lead = values["lead"]
-    TITLES, PROSE_TITLES = tuple(lead["titles"]), tuple(lead["prose_titles"])  # prose: body is sentences, not a list
-    advice = "|".join(map(re.escape, lead["advice"]))
-    CLOSING_RE = re.compile(r"(\?\s*(\([^()]*\))?\s*$)|(\+ або -\s*$)|(^(" + advice + r")\b)")
+    TITLES = tuple(title.rstrip(":") for title in lead["titles"])  # compared without the colon: «Стан проєкту:»
+    PROSE_TITLES = tuple(title.rstrip(":") for title in lead["prose_titles"])  # prose: body is sentences, not a list
+    advice = "|".join(map(re.escape, lead["advice"]))  # the closing advice line «(бо ...)», «(раджу так, бо ...)»
+    CLOSING_RE = re.compile(r"(\?\s*(\([^()]*\))?\s*$)|(\+ або -\s*$)|(^\((" + advice + r")(?!\w))")
     NUDGE = values["texts"]["lead_nudge"]
 
 
+# The one-line messages, in the one template of service lines (docs/features/one-look-for-service-lines.md).
 ONE_LINERS = (
-    "Зараз нічого не працює і нічого не чекає на тебе.",  # forced output with nothing running
-    *(f"Відкрий сесію «{prefix}" for prefix in session_titles.TALK_PREFIXES),  # the one line after starting a discussion or an interaction
-    "Тест пушу:",  # push test readiness step
+    "**Без змін:** нічого не працює і не чекає на тебе",  # forced output with nothing running
+    "**Відкрий:** «",  # the one line after starting a discussion or an interaction
+    "**Тест пушу:**",  # push test readiness step
     "Пуш «Тест",  # push test result question
-    "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ",  # restart lines
-    "Обговорення закрите",
-    "Злито: ",  # the one-line merge note of a ГОТОВО during the owner's talk (project-lead "Wake-up")
+    "**Перезапуск:**",  # restart lines
+    "**Обговорення закрито:**",
+    "**Злито:** ",  # the one-line merge note of a ГОТОВО during the owner's talk (project-lead "Wake-up")
 )
 RESULT_LINES = ("**Готово:**", "**Не вийшло:**", "**Відповідь:**")  # first line: an owner request's result, or the answer to his complaint or question
-TITLE_RE = re.compile(r"^\*\*(.+?)\*\*(?:\s*\((\d{2}:\d{2})\))?\s*$")  # a block title; the first one has the time
 LATE_MINUTES = 3  # the title's time may be this many minutes before the message's own timestamp (writing takes time)
-LIST_LINE_RE = re.compile(r"^(\s+\S|-\s|\d+\.\s|і ще \d+ питан|✅ Вирішено: |\*[^*]+\*\s*$)")  # the counter line; a resolved line; a sub-section line
-LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE | re.IGNORECASE)  # a launch line
+# A block line: a bold-label line («**Працює:** «M: X» - що (~15 хв)», «**Чекає на тебе:** ...», «**Вирішено:** ...»),
+# an indented or list line, a numbered item, the counter line, a sub-section line.
+LIST_LINE_RE = re.compile(r"^(\*\*[^*]+:\*\*\s+\S|\s+\S|-\s|\d+\.\s|і ще \d+ питан|\*[^*]+\*\s*$)")
+# Lines of the old form, refused: the Lead list line «- працює - «M: X» (лишилось ~15 хв)», «✅ Вирішено: ...», and
+# the word «лишилось» in a time left.
+OLD_LINE_RE = re.compile(r"^(-\s+(працює|чекає на тебе|стоїть[^-]*|зроблено)\s+-\s|✅)|\(лишилось ~")
+LAUNCH_RE = unchanged_line.LAUNCH_RE  # a launch line, the new and the old form
 configure()
 
 
@@ -178,13 +187,13 @@ def final_moment(entries, start):
 def time_problem(given, moment):
     """None when the title's HH:MM is the message's time (up to LATE_MINUTES before it), else a reason."""
     if not given:
-        return "у першому заголовку немає часу: допиши «(HH:MM)» з команди dev-kit-sessions now"
+        return "у першому заголовку немає часу: допиши «на HH:MM» з команди dev-kit-sessions now"
     if moment is None:
         return None
     hours, minutes = map(int, given.split(":"))
     late = (moment.hour * 60 + moment.minute - hours * 60 - minutes) % (24 * 60)
     if late > LATE_MINUTES:
-        return f"час у першому заголовку не той: має бути «({moment.strftime('%H:%M')})» з команди dev-kit-sessions now"
+        return f"час у першому заголовку не той: має бути «на {moment.strftime('%H:%M')}» з команди dev-kit-sessions now"
     return None
 
 
@@ -195,6 +204,9 @@ def form_problem(text, expected="", moment=None):
     None)."""
     configure()
     text = LAUNCH_RE.sub("", text).strip()
+    if unchanged_line.is_old_forced(text):
+        shown = (expected or "**Без змін:** з HH:MM").replace("\n", " / ")
+        return f"рядок без змін у старій формі: має бути «{shown}» з команди dev-kit-sessions unchanged"
     if unchanged_line.is_forced(text):  # forced output with nothing changed: only this line, nothing after it
         if expected and not unchanged_line.is_forced(expected):  # the window is due again (unchanged_line.repeat)
             return "вікно питань уже далеко в чаті: покажи його знову повністю, як дає команда dev-kit-sessions unchanged"
@@ -209,23 +221,30 @@ def form_problem(text, expected="", moment=None):
         paragraphs = paragraphs[1:]
         if not paragraphs:
             return None
-    first = TITLE_RE.match(paragraphs[0].splitlines()[0].strip())
-    if not first or first.group(1) not in TITLES:
+    first = unchanged_line.parse_title(paragraphs[0].splitlines()[0])
+    if not first or first[0] not in TITLES:
         return "текст перед блоками або замість них"
-    problem = time_problem(first.group(2), moment)
-    if problem:
-        return problem
     blocks = []  # [title, [paragraphs]]
     for paragraph in paragraphs:
         lines = paragraph.splitlines()
-        title = TITLE_RE.match(lines[0].strip())
-        if title and title.group(1) in TITLES:
-            blocks.append([title.group(1), []])
+        title = unchanged_line.parse_title(lines[0])
+        if title and (title[0] in TITLES or title[0] in unchanged_line.BLOCK_TITLES):
+            if title[2] or title[0] not in TITLES:
+                return f"заголовок «{title[0]}» у старій формі: пиши «**{title[0]}:**», час - «на HH:MM» після нього"
+            blocks.append([title[0], []])
             rest = "\n".join(lines[1:]).strip("\n")
             if rest:
                 blocks[-1][1].append(rest)
         else:
             blocks[-1][1].append(paragraph)
+    problem = time_problem(first[1], moment)
+    if problem:
+        return problem
+    for title, body in blocks:
+        for line in "\n".join(body).splitlines():
+            if OLD_LINE_RE.search(line.strip()):
+                return (f"рядок у старій формі в блоці «{title}»: пиши «**Працює:** «M: X» - що (~15 хв)», "
+                        "«**Чекає на тебе:** «M: X» - що», «**Вирішено:** що - як», час без «лишилось»")
     for number, (title, body) in enumerate(blocks):
         if title in PROSE_TITLES:
             continue

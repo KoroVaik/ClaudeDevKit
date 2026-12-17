@@ -18,7 +18,7 @@ REAL = "Так, моя помилка: цифру «14 год» я написа�
 STANDARD = ("**Помилка:** у питанні стояло «через 14 год», написане о 01:45.\n\n"
             "Причина: правило питань не вимагало часу годинником.\n\n**Питання:**\n\n"
             "1. Записати: у питаннях Lead час лише годинником? (плагін dev-kit, пряма правка)\n"
-            "   Рекомендую: так - черговий час не застаріває")
+            "   (раджу так, бо черговий час не застаріває)")
 
 
 class MistakeFormTests(unittest.TestCase):
@@ -46,8 +46,11 @@ class MistakeFormTests(unittest.TestCase):
 
     def test_label_and_question_without_cause_caught(self):
         # Rule: the rule-edit question right after the mistake line is not a cause.
-        text = "**Помилка:** не оновив час.\n\n**Питання:**\n\n1. Записати: час годинником? (dev-kit)\n   Рекомендую: так - x"
-        self.assertIn("no cause", mf.check(text, MISTAKES, EDITS)[1])
+        # Rule: the bracketed advice line of the new question form is not a cause either; the old line still parses.
+        for title, advice in (("**Раджу погодитись:**", "(бо x)"), ("**Питання:**", "(раджу так, бо x)"),
+                              ("**Питання:**", "Рекомендую: так - x")):
+            text = f"**Помилка:** не оновив час.\n\n{title}\n\n1. Записати: час годинником? (dev-kit)\n   {advice}"
+            self.assertIn("no cause", mf.check(text, MISTAKES, EDITS)[1], advice)
 
     def test_lead_first_line_then_mistake_passes(self):
         # Rule: a role's own first line may come before the mistake line.

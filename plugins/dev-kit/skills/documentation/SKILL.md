@@ -103,7 +103,7 @@ is recorded where its code lives.
 - **Open question:** a question that waits for the owner goes to "Open questions" in `PROGRESS.md` with
   the date it was added and links its feature. Before recording it, read that feature and the plan it links: a question they
   already answer is not recorded. It is closed when the owner's answer settles it; the project
-  lead never closes an open one itself; a stale one it shows once as «✅ Вирішено: ...» and then removes
+  lead never closes an open one itself; a stale one it shows once as «**Вирішено:** ...» and then removes
   (`dev-kit:project-lead`, "Owner queue and critical items").
 - **Backlog item:** agreed work not started goes to `BACKLOG.md`, the one queue of agreed tasks and
   defects, as `- [ ] <task>`, linking its feature or tech file when it has one. Feature, tech, epic and

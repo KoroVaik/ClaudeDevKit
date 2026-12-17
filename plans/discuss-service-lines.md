@@ -30,3 +30,10 @@ Feature file: write `docs/features/one-look-for-service-lines.md` once the talk 
 - 2026-12-17: the helper line does not show the starting skill (owner's «так»). Session launch label: owner unsure about «Сесія:» next to «Чекає на тебе:»; asking «Запущено:».
 - 2026-12-17: a session launch is «**Запущено:** «Discuss: Меню» · opus - обговорення меню» (owner's «так»).
 - 2026-12-17: after the plan's «так» the owner asked to tell L: Job to restart «Discuss: Технічна співбесіда Google» so it picks up the new rules, and to do everything in Job for the new formats; ДОРУЧЕННЯ sent to L: Job (after the plugin update lands).
+
+## Build (Manager «service-lines-build», 2026-12-17)
+
+- agent-kit rules.md and values.json, owner's agent-kit.json: new templates (line, agree, launch, launch_session, status, news, no_change, closing, request, scheduled_answer).
+- Helpers: coder on hooks and scripts (with tests), coder on dev-kit skill and doc texts.
+- Owner's global CLAUDE.md (English fixed lines): asked the Lead for the owner's «так».
+- Spend: estimate at the end; API: 0 USD.

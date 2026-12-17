@@ -8,7 +8,7 @@ skill's `SKILL.md`.
 
 Offer: at every message to the owner (on start, on "what runs now?", after a wake-up), not only at
 start, the Lead runs `dev-kit-sessions others`. Each session `started by owner` that the Lead has not yet offered
-becomes one owner-queue item `Взяти «<name>» під керування?` with its `Рекомендую:` line. The Lead offers each
+becomes one owner-queue item `Взяти «<name>» під керування?` with its «(раджу так, бо ...)» line. The Lead offers each
 session once: the answer, a "no" included, is written into the item's record in the queue
 (PROGRESS.md "Open questions"), so a session the owner declined is never offered again. The Lead does not list it.
 
@@ -23,11 +23,11 @@ On yes: `dev-kit-sessions add --id <sessionId> --name "<its name>" --worktree <p
 for a session on main; `--task` holds the session's first owner message in short).
 The Lead sends the session no message, unless the owner asks for one (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the
 owner's ask"): a message to a session in another permission mode may be held for the owner's approval (`plugins/dev-kit/claude-facts.md`, "A message between sessions in different permission modes may be held"). The session goes into «Статуси сесій» at once. The plugin itself
-adds a note at each owner message to it: it is watched, it ends with the line «Роботу завершено» when
+adds a note at each owner message to it: it is watched, it ends with the line «**Готово:** роботу завершено» when
 fully done, and on main it commits its own work to main after each finished step, so the Lead does not merge
 it. Known limit (`plugins/dev-kit/claude-facts.md`, "A `UserPromptSubmit` hook note reaches a session only at the
 owner's next message"): a session already idle at takeover may never write
-«Роботу завершено»; the Lead then shows it as `чекає на тебе`.
+«**Готово:** роботу завершено»; the Lead then shows it as `чекає на тебе`.
 
 Watching: at every message to the owner the Lead runs `dev-kit-sessions state` for these sessions (it reads
 the state and the last reply without messaging) and shows its state in «Статуси сесій» with the

@@ -20,12 +20,12 @@ that has text repeats the same window (the no-change lines below and one-line st
 with one question open, that question itself is the last thing. A bare «так» or «ні» answers the shown questions; «1 так»
 or «2 ні» answers only that one and says nothing about the other (the next oldest then takes its place). The Lead never
 asks back which one you meant. A question the Lead finds already answered (in a session or in the code) is not dropped unseen:
-it shows once as one line «✅ Вирішено: <що саме>», with no reason and no advice, above the window's questions and not
+it shows once as one line «**Вирішено:** <що> - <як>», with no reason and no advice, above the window's questions and not
 counted by its closing line; the Lead then drops it. If you say it is not resolved, it comes back in full.
 The Lead writes to the chat only when something waits on you or there is a result you see: a new question, a merge, a
 finished session, a failure or a stuck session. A session's progress or a step done sends no message; it appears in
 «Статуси сесій» of the next message, and you can ask «що працює?» at any time. The other sessions still at work share
-one last status line «ще працюють: «A», «B»». When Claude Code demands a reply where the Lead has nothing new, the Lead
+one last status line «- **Ще працюють:** «A», «B»». When Claude Code demands a reply where the Lead has nothing new, the Lead
 shows the current state in this form (or the no-change lines below), never a filler phrase; with nothing running and nothing waiting, it is one line
 saying so.
 On a turn you did not start (a session's message, a helper's result, a Watcher event) the Lead writes no line
@@ -33,10 +33,10 @@ before or between its steps, in any language; only its final message, a launch l
 Watcher's message reminds it, and a check nudges it after such a line (owner, 2026-12-13: «той текст мені не
 цікавий, щоб він мене не відволікав»); the retro watches for lines still shown and for wrong nudges.
 When no session works any more (for example after the last one is merged), the message adds a block
-«Стан проєкту» between the statuses and the question: 2-4 plain sentences on what was just finished, what the project
+«**Стан проєкту:**» between the statuses and the question: 2-4 plain sentences on what was just finished, what the project
 waits on and what is blocked. A defect that is not large or a small follow-up of an agreed feature the Lead starts itself, and you see it as `працює` in
 the next message. For any other next task the Lead's proposal («Запустити нову сесію «M: ...»?» with its
-`Рекомендую:` line) is an ordinary open question that takes its turn in the window; you usually start a discussion
+«(раджу так, бо ...)» line) is an ordinary open question that takes its turn in the window; you usually start a discussion
 yourself. The Lead writes the block again only when the state changed. While a session works, the message has neither.
 Why: owner, 2026-11-26: a later Lead message ended with a different
 question and his «так» went to the wrong one («Я написав так на попереднє повідомлення. Тут вже хаос якийсь»); a question
@@ -55,20 +55,20 @@ The next-task proposal is an ordinary queue item, not a closing line of its own:
 прощу почати обговорення».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
-one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the merge note «Злито: <name>» during your talk) or only the blocks.
+one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the merge note «**Злито:** «<name>» - <що> в main» during your talk) or only the blocks.
 The text allowed above the blocks: when the Lead finishes or fails something you asked for in its chat, the reply
 opens with «**Готово:** <result>» or «**Не вийшло:** <why>», so the result is not lost among the status lines; when you
 complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent.
-A launch line («помічник: ...» / «сесія: ...»), which your global rules demand, is not counted as free text. On free
+A launch line («**Помічник:** ...» / «**Запущено:** ...»), which your global rules demand, is not counted as free text. On free
 text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
 Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks; owner, 2026-11-25, after
 events were answered in free English text: «Чому на англ? Чому не показуєш статистику а пишеш цей текст?». When Claude Code forces a
-reply and nothing changed since the Lead's last message, the reply is only «Без змін з 14:05...» (the time of the Lead's
-last real message, from a command, never guessed; it is the time that message shows in brackets after its first
-title, «**Статуси сесій** (14:05)», so you can find it: owner, 2026-12-05, L: ClaudeDevKit: «Давай дописувати до
+reply and nothing changed since the Lead's last message, the reply is only «**Без змін:** з 14:05» (the time of the Lead's
+last real message, from a command, never guessed; it is the time that message shows after its first
+title, «**Статуси сесій:** на 14:05», so you can find it: owner, 2026-12-05, L: ClaudeDevKit: «Давай дописувати до
 Статуси сесій ще й час в дужках, щоб я міг знайти референс до цього вказаного часу», «Час має дописуваться до
-найвищого тайтла по ідеї»), or with a question open «Чекаю на твою відповідь на 2 питання (з 14:05).», under it
+найвищого тайтла по ідеї»), or with a question open «**Чекаю на тебе:** відповідь на 2 питання (з 14:05)», under it
 «Приймаєш мої поради до обох?»: the number is the questions shown in the last window (1 or 2, never all waiting in the
 queue), the time is that message's, and with one question the line stands alone, as that window has no closing line;
 your bare «так» answers the window shown last (owner, 2026-12-13, L: ClaudeDevKit: «Давай, коли ти пишеш без змін, а
@@ -95,17 +95,18 @@ the Lead never asks «Яку задачу запустити?»). A
 question stands alone: the questions stand under sub-sections named by the asking session in italics (the Lead's own under
 «*Lead*»; empty ones are not shown; numbers continue through the block), with no «питає:» prefix; it is in your words (what you
 see or do on your side, never the Lead's own mechanisms), with the consequence in brackets, worded so the advice is
-«так», then an indented `Рекомендую: так - <reason>` (the Lead adds one a session did not give). A question about
+«так», then an indented `(раджу так, бо <reason>)` (the Lead adds one a session did not give). A question about
 how a screen looks carries its shots next to the mockup every time it is shown in the window. An answered
 question just leaves the window, with no confirmation line.
 
-Each line of «Статуси сесій» is the state first, then the session name exactly as the app shows it, in «», written as its link (`[«M: Назва»](<link>)`, never the bare address beside it):
-`працює`, `чекає на тебе` (with the reason in brackets), `чекає` (a session waits more than a minute on
+Each line of «Статуси сесій» is the state first as a bold label in a list item («- **Працює:** «M: Тести» - прогін тестів (~15 хв)»,
+«- **Чекає на тебе:** «M: Імпорт» - питання про видалення»), then the session name exactly as the app shows it, in «», written as its link (`[«M: Назва»](<link>)`, never the bare address beside it):
+`працює`, `чекає на тебе` (with the reason after the name), `чекає` (a session waits more than a minute on
 something other than you, such as low memory or a retry timer; with the reason and the resume time), `стоїть, скінчився ліміт` (with the reset time),
 `стоїть, сесія впала`, `готово` (the work is finished and merged, or had nothing to merge). The start status and your «що працює?» list every session; any other
 message lists the sessions whose state changed, plus each `готово` one until you next write to the Lead.
 A finished session whose merge the Lead could not do because it waits on you (for example you must tidy the main
-checkout first) is not `готово`: it shows as `чекає на тебе` with the gist of that question in brackets, and the
+checkout first) is not `готово`: it shows as `чекає на тебе` with the gist of that question, and the
 Lead's question about the merge is urgent (❗), so it comes first in the window. The question leaves the
 queue and the window on your answer; the status stays `чекає на тебе` until then, and after your «так» the session
 shows as `працює` until the merge, then `готово`. Phone push: "Critical items reach your phone" below. Accepted
@@ -127,8 +128,8 @@ pushes once, when it appears, even before you answered the earlier ones ([Push f
 line alone (`готово`, a usage-limit stop) never pushes, and nothing else does: no progress, merges or
 event lines that need nothing. The exception: a project may name its own push kinds and its own status
 sections in its profile; a section's lines come inside «Статуси сесій», after the session lines, each
-opening with the section's name. A push is one line under 200 characters in one format, `«M: Кошик» - впала 2 хв тому` or
-`«M: Каталог» - чекає 10 хв · питання: видаляти старі записи?`; it is skipped while you look at the screen.
+opening with the section's name. A push is one line under 200 characters in agent-kit's line template without bold, `Стоїть: «M: Кошик» - сесія впала (2 хв тому)` or
+`Чекає на тебе: «M: Каталог» - питання про видалення старих записів (10 хв)`; it is skipped while you look at the screen.
 
 A reminder push is the one time-based push. A session that waits on you (a question from it in the Lead's queue,
 or a taken-over session of yours that shows `чекає на тебе`) gets one after 40 minutes, one 5 hours later, then
@@ -139,9 +140,9 @@ that waits on the Lead pushes nothing, and sessions outside the Lead's registry 
 the Lead pushes for it only when that push failed ([Push fewer times](fewer-pushes.md)).
 
 ### A push test asks you twice at most
-When a check needs a push on your phone, the Lead (or, for a longer test, an «Interaction:» session) writes one line: «Тест пушу: напиши + і одразу закрий застосунок.
+When a check needs a push on your phone, the Lead (or, for a longer test, an «Interaction:» session) writes one line: «**Тест пушу:** напиши + і одразу закрий застосунок.
 Через 5 секунд прийде пуш «Тест N · HH:MM».». Your «+» there means "ready". Five seconds later one push comes,
-its text starting with «Тест», and the Lead asks once: «Пуш «Тест N» надіслано. Прийшов? + або -». Nothing else stops
+its text starting with «Тест», and the Lead asks once: «**Тест пушу:** «Тест N» надіслано - прийшов? + або -». Nothing else stops
 during a test. With no answer in 10 minutes nobody asks about that push again; if the check is still needed, it
 starts over with a new push. Several pushes in one test come at least 3 seconds apart.
 Why: owner «так», 2026-11-24 («Discuss:» on push tests): on 2026-11-23 a readiness «+ або -» read as a result,
@@ -162,9 +163,9 @@ screen and has no picture comes back to be drawn first).
 - A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and «і ще N питань» for the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).
 - You answer a Lead message with a bare «так»: the Lead takes it as the answer to the questions shown in the window, whatever it wrote since, and acts, never asking «1 чи 2?». «1 так» answers only the first.
 - Several Lead messages come one after another (a merge, a finished session): each repeats the same two questions, so your «так» is never taken for another line.
-- Claude Code forces a reply and nothing changed: with no open question you get only «Без змін з 14:05...», 14:05 being the time of the Lead's last real message; with a question open, «Чекаю на твою відповідь на 2 питання (з 14:05).», 2 being the questions shown in the last window and 14:05 its time, and under it the question whether you accept the Lead's advice when two are shown (with one shown, «... на 1 питання ...» alone). A later message that opens with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» and shows no question ends that wait. Once 4 or more messages (yours and the Lead's) stand after the window, the Lead shows the window again in full, with the time now, so you never scroll up for it.
+- Claude Code forces a reply and nothing changed: with no open question you get only «**Без змін:** з 14:05», 14:05 being the time of the Lead's last real message; with a question open, «**Чекаю на тебе:** відповідь на 2 питання (з 14:05)», 2 being the questions shown in the last window and 14:05 its time, and under it the question whether you accept the Lead's advice when two are shown (with one shown, «... на 1 питання ...» alone). A later message that opens with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» and shows no question ends that wait. Once 4 or more messages (yours and the Lead's) stand after the window, the Lead shows the window again in full, with the time now, so you never scroll up for it.
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
-- The Lead finds a question already answered: it shows once as one line «✅ Вирішено: <що саме>» and is gone from the next message with no «так»; a
+- The Lead finds a question already answered: it shows once as one line «**Вирішено:** <що> - <як>» and is gone from the next message with no «так»; a
 message of only such lines has no closing question.
 - A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?».
 - A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово» once its work is merged (or had nothing to merge).

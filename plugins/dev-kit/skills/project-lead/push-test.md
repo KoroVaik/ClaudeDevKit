@@ -17,10 +17,10 @@ at once and not inside the blocks of "Message templates". It is not an owner-que
 no hand-step reminder and no reminder push ("Owner queue and critical items"), and the test push is
 not a critical-item push.
 
-1. One readiness step: «Тест пушу: напиши + і одразу закрий застосунок. Через 5 секунд прийде пуш «Тест
+1. One readiness step: «**Тест пушу:** напиши + і одразу закрий застосунок. Через 5 секунд прийде пуш «Тест
    N · HH:MM».». It does not end with «+ або -»: this «+» means ready. On it the sender waits 5 seconds
-   (a short `sleep 5` is fine) and sends exactly one push, then one line: «Пуш «Тест N» надіслано.
-   Прийшов? + або -». This result question is asked once: never again, never by a second relay.
+   (a short `sleep 5` is fine) and sends exactly one push, then one line: «**Тест пушу:** «Тест N» надіслано -
+   прийшов? + або -». This result question is asked once: never again, never by a second relay.
 2. Every test push text starts with «Тест», with its number and time («Тест 3 · 21:40»). Nothing else
    is held during a test: other messages and real pushes go as usual.
 3. No answer to the result question within 10 minutes: the test counts as not done. Nobody asks about

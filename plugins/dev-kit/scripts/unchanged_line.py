@@ -1,19 +1,22 @@
-"""The Lead's forced-output line and the time in it: «Без змін з HH:MM...» with no question open, «Чекаю на твою
-відповідь на N питання (з HH:MM).» while the question window the Lead showed last waits on the owner.
+"""The Lead's forced-output line and the time in it: «**Без змін:** з HH:MM» with no question open, «**Чекаю на
+тебе:** відповідь на N питання (з HH:MM)» while the question window the Lead showed last waits on the owner (the one
+template of service lines, docs/features/one-look-for-service-lines.md; the old forms «Без змін з HH:MM...» and
+«Чекаю на твою відповідь на N питання (з HH:MM).» still read as forced lines in old transcripts).
 
 A reply the host forces with nothing new names the time of the Lead's last real message: the owner's local time of
 the last assistant text in the transcript that is not itself a forced line (launch lines left out). The Lead gets the
 line from `dev-kit-sessions unchanged`, never by guessing; the Stop hook `hooks/lead-reply-form.py` checks the time
 with the same function (docs/features/session-mailbox.md, «What the owner sees»). No real message in the transcript
-(a fresh context after a move): the old line with no time, «Без змін...».
+(a fresh context after a move): the line with no time, «**Без змін:**».
 
-The first bold title of a Lead message carries the message's time, «**Статуси сесій** (14:05)», taken from
+The first bold title of a Lead message carries the message's time, «**Статуси сесій:** на 14:05» (the old
+«**Статуси сесій** (14:05)» still reads), taken from
 `dev-kit-sessions now`. When the last real message has such a time, that time is the one the forced line names, so
 the owner finds the message by it (docs/features/lead-messages-to-the-owner.md); else the message's own timestamp.
 
 The waiting form: the last real Lead message in the block form (its first line a block title, or the «**Готово:**»,
 «**Не вийшло:**» or «**Відповідь:**» line that opens a message before its blocks) decides. When it ends
-with a question window (a «Питання:» or «Відкриті питання» block with open items), N is the number of items in that
+with a question window (a «Питання:», «Раджу погодитись:» or old «Відкриті питання» block with open items), N is the number of items in that
 window (the numbered ones, or 1 for a single unnumbered item), never the queue size, and the time is that message's
 time; with two items the closing question «Приймаєш мої поради до обох?» stays under the line, so a bare «так» still
 answers the window. Owner, 2026-12-13 (docs/features/lead-messages-to-the-owner.md).
@@ -28,18 +31,56 @@ from datetime import datetime
 
 QUESTION = "Приймаєш мої поради до обох?"  # under the waiting line when the window shown last has two items; one item: the line alone
 _CLOSING = r"(?:\n" + re.escape(QUESTION) + r")?"
-# The old one-dot «Без змін з HH:MM.» (a question open, before 2026-12-13) still counts as forced, so the time search skips it.
-FORCED_RE = re.compile(r"^(?:Без змін(?: з (\d{2}:\d{2}))?(?:\.\.\.|\." + _CLOSING + r")"
-                       r"|Чекаю на твою відповідь на \d+ питання(?: \(з (\d{2}:\d{2})\))?\." + _CLOSING + r")$")
-TITLE_TIME_RE = re.compile(r"^\*\*(?:Статуси сесій|Стан проєкту|Питання:|Відкриті питання)\*\* \((\d{2}:\d{2})\)\s*$")
-BLOCK_TITLE_RE = re.compile(r"^\*\*(Статуси сесій|Стан проєкту|Питання:|Відкриті питання)\*\*(?: \(\d{2}:\d{2}\))?\s*$")
+# The forced lines in the one template of service lines (docs/features/one-look-for-service-lines.md):
+# «**Без змін:** з 14:05», «**Без змін:**», «**Чекаю на тебе:** відповідь на 2 питання (з 14:05)».
+NEW_FORCED_RE = re.compile(r"^(?:\*\*Без змін:\*\*(?: з (\d{2}:\d{2}))?"
+                           r"|\*\*Чекаю на тебе:\*\* відповідь на \d+ питання(?: \(з (\d{2}:\d{2})\))?" + _CLOSING + r")$")
+# The old forms («Без змін з HH:MM...», the one-dot «Без змін з HH:MM.», «Чекаю на твою відповідь на N питання (з
+# HH:MM).») stay forced, so the time search skips them in old transcripts; the Stop hook refuses them in a new reply.
+OLD_FORCED_RE = re.compile(r"^(?:Без змін(?: з (\d{2}:\d{2}))?(?:\.\.\.|\." + _CLOSING + r")"
+                           r"|Чекаю на твою відповідь на \d+ питання(?: \(з (\d{2}:\d{2})\))?\." + _CLOSING + r")$")
+# A block title: «**Статуси сесій:** на 14:05», «**Стан проєкту:**»; the old «**Статуси сесій** (14:05)» still reads.
+TITLE_LINE_RE = re.compile(r"^\*\*(?P<name>[^*]+?)(?P<colon>:)?\*\*"
+                           r"(?:\s+(?:на (?P<new>\d{2}:\d{2})|\((?P<old>\d{2}:\d{2})\)))?\s*$")
+BLOCK_TITLES = ("Статуси сесій", "Стан проєкту", "Питання", "Відкриті питання", "Раджу погодитись")
 # The allowed first lines of a Lead message before its blocks (project-lead «Message templates»): such a message is in the
 # block form too, so a later «**Готово:** ...» with no window ends the wait on an earlier window (plans/unchanged-after-done.md).
 LEAD_LINE_RE = re.compile(r"^\*\*(?:Готово|Не вийшло|Відповідь):\*\*")
-WINDOW_TITLES = ("Питання:", "Відкриті питання")
+WINDOW_TITLES = ("Питання", "Відкриті питання", "Раджу погодитись")
 ITEM_RE = re.compile(r"^\d+\.\s")  # a numbered window item
-ADVICE_RE = re.compile(r"^\s*(Рекомендую:|немає рекомендації:|Recommend:|no recommendation:)")  # an item's advice line
-LAUNCH_RE = re.compile(r"^\s*(помічник|сесія|helper|session): .+ · (модель|model): .*$\n?", re.MULTILINE)  # a launch line
+# An item's advice line: «(бо ...)», «(раджу так, бо ...)», or the old «Рекомендую: ...».
+ADVICE_RE = re.compile(r"^\s*(\((бо|раджу так, бо|because|I advise yes, because)(?!\w)"
+                       r"|Рекомендую:|немає рекомендації:|Recommend:|no recommendation:)")
+# A launch line: «**Помічник:** coder · opus - ...», «**Запущено:** «M: X» · opus - ...», or the old «помічник: ... · модель: ...».
+LAUNCH_RE = re.compile(r"^\s*(?:\*\*(?:Помічник|Запущено|Helper|Launched):\*\* .+ · .*"
+                       r"|(помічник|сесія|helper|session): .+ · (модель|model): .*)$\n?", re.MULTILINE)
+
+
+def parse_title(line):
+    """(name without the colon, HH:MM or '', whether the line is in the old form) of a bold title line, else None.
+    Old: no colon inside the bold, or the time in brackets."""
+    match = TITLE_LINE_RE.match(line.strip())
+    if not match:
+        return None
+    name = match.group("name").strip()
+    old = not match.group("colon") or bool(match.group("old"))
+    return name, match.group("new") or match.group("old") or "", old
+
+
+def block_title(line):
+    """The name of a Lead block title (BLOCK_TITLES) in the line, or None."""
+    title = parse_title(line)
+    return title[0] if title and title[0] in BLOCK_TITLES else None
+
+
+def _forced(text):
+    return NEW_FORCED_RE.match(text) or OLD_FORCED_RE.match(text)
+
+
+def is_old_forced(text):
+    """Whether the text (launch lines left out) is a forced line in the old form."""
+    text = LAUNCH_RE.sub("", text).strip()
+    return bool(OLD_FORCED_RE.match(text)) and not NEW_FORCED_RE.match(text)
 
 
 REPEAT_AFTER = 4  # messages after the window's message from which the window is shown again in full
@@ -47,12 +88,12 @@ REPEAT_AFTER = 4  # messages after the window's message from which the window is
 
 def is_forced(text):
     """Whether the text (launch lines left out) is a forced-output line, with or without a time."""
-    return bool(FORCED_RE.match(LAUNCH_RE.sub("", text).strip()))
+    return bool(_forced(LAUNCH_RE.sub("", text).strip()))
 
 
 def given_time(text):
     """The HH:MM of a forced line, '' when it has none, None when the text is not a forced line."""
-    match = FORCED_RE.match(LAUNCH_RE.sub("", text).strip())
+    match = _forced(LAUNCH_RE.sub("", text).strip())
     return None if match is None else (match.group(1) or match.group(2) or "")
 
 
@@ -60,9 +101,9 @@ def window_size(text):
     """The number of open items in the question window of a block message, 0 when it has none."""
     titles = []  # [title, [lines]]
     for raw in LAUNCH_RE.sub("", text).strip().splitlines():
-        title = BLOCK_TITLE_RE.match(raw.strip())
+        title = block_title(raw)
         if title:
-            titles.append([title.group(1), []])
+            titles.append([title, []])
         elif titles:
             titles[-1][1].append(raw)
     for title, lines in reversed(titles):
@@ -77,8 +118,8 @@ def title_time(text):
     lines = [raw for raw in LAUNCH_RE.sub("", text).strip().splitlines() if raw.strip()]
     if lines and LEAD_LINE_RE.match(lines[0].strip()):  # «**Готово:** ...» opens the message; the first title follows
         lines = lines[1:]
-    match = TITLE_TIME_RE.match(lines[0].strip()) if lines else None
-    return match.group(1) if match else None
+    title = parse_title(lines[0]) if lines else None
+    return title[1] if title and title[0] in BLOCK_TITLES and title[1] else None
 
 
 def now():
@@ -97,7 +138,7 @@ def _text(entry):
 
 def _is_block(text):
     lines = text.splitlines()
-    return bool(lines) and bool(BLOCK_TITLE_RE.match(lines[0].strip()) or LEAD_LINE_RE.match(lines[0].strip()))
+    return bool(lines) and bool(block_title(lines[0]) or LEAD_LINE_RE.match(lines[0].strip()))
 
 
 def _last_real(entries, end=None, blocks_only=False, with_index=False):
@@ -148,7 +189,7 @@ def messages_after(entries, index, end=None):
 def window_block(text):
     """The «Питання:» or «Відкриті питання» block of a message, from its title to the end, or ''."""
     lines = LAUNCH_RE.sub("", text).strip().splitlines()
-    starts = [i for i, raw in enumerate(lines) if (m := BLOCK_TITLE_RE.match(raw.strip())) and m.group(1) in WINDOW_TITLES]
+    starts = [i for i, raw in enumerate(lines) if block_title(raw) in WINDOW_TITLES]
     return "\n".join(lines[starts[-1]:]).strip() if starts else ""
 
 
@@ -159,8 +200,7 @@ def repeat(entries, end=None, hhmm=None):
         return ""
     block = window_block(text)
     first, _, rest = block.partition("\n")
-    title = BLOCK_TITLE_RE.match(first.strip()).group(1)
-    return f"**{title}** ({hhmm or now()})" + ("\n" + rest if rest else "")
+    return f"**{block_title(first)}:** на {hhmm or now()}" + ("\n" + rest if rest else "")
 
 
 def last_change(entries, end=None):
@@ -186,15 +226,15 @@ def waiting(entries, end=None):
 
 
 def line(entries, end=None):
-    """The forced line, as `dev-kit-sessions unchanged` prints it: «Чекаю на твою відповідь на N питання (з HH:MM).»
-    (with the closing question under it when N is 2) while a window waits, else «Без змін з HH:MM...», or «Без змін...»
-    with no real message to date it; the window itself in full when it is due again (`repeat`)."""
+    """The forced line, as `dev-kit-sessions unchanged` prints it: «**Чекаю на тебе:** відповідь на N питання (з
+    HH:MM)» (with the closing question under it when N is 2) while a window waits, else «**Без змін:** з HH:MM», or
+    «**Без змін:**» with no real message to date it; the window itself in full when it is due again (`repeat`)."""
     again = repeat(entries, end)
     if again:
         return again
     count, hhmm = waiting(entries, end)
     if count:
-        text = f"Чекаю на твою відповідь на {count} питання" + (f" (з {hhmm})." if hhmm else ".")
+        text = f"**Чекаю на тебе:** відповідь на {count} питання" + (f" (з {hhmm})" if hhmm else "")
         return text + ("\n" + QUESTION if count >= 2 else "")
     hhmm = expected_time(entries, end)
-    return f"Без змін з {hhmm}..." if hhmm else "Без змін..."
+    return f"**Без змін:** з {hhmm}" if hhmm else "**Без змін:**"

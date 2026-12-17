@@ -19,12 +19,12 @@ before telling the owner. How session roles and a «кастомний комп�
 
 A session the project lead started (its first prompt names `L: <project>`) hands its finished work to
 the Lead, which merges it and closes the session. Its turn after the "done" report ends with the line
-«Готово, Lead зіллє роботу до HH:MM і закриє цю сесію.» (in the reply's language; HH:MM is the local time the
+«**Готово:** Lead - зіллє роботу і закриє сесію (до HH:MM)» (in the reply's language; HH:MM is the local time the
 `ГОТОВО` was sent plus 5 minutes, taken from the clock, never guessed: `dev-kit-sessions mail send` prints the ready
 line after a `ГОТОВО`, copied as is in a Ukrainian reply, its HH:MM kept in another language) and asks the owner nothing: the merge is the
 Lead's step, so the owner sees in this chat why the session closes and by when. After it the Manager answers, besides the owner's own messages (below), only a
 PC Service message on the merge delay and the Lead's `ВКАЗІВКА`, a `ВКАЗІВКА` «Не зливаю: <причина>» with exactly
-one line in its chat («Ще не злито: <причина>»; PC Service's message gives the line itself), and still asks the
+one line in its chat («**Не злито:** <причина>»; PC Service's message gives the line itself), and still asks the
 owner nothing; a send-back `ВКАЗІВКА` is worked as before. Why: the owner saw a finished Manager while the Lead did
 nothing and no line said why (`docs/features/session-mailbox.md` of the plugin repo). Such a session
 (a Manager) works under these rules:
@@ -117,7 +117,7 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
 
 A session the owner started that the Lead took over (after the owner's yes) is not a Manager: it keeps talking with
 the owner, the Lead sends it nothing unless the owner asks (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"), and the Lead watches it by reading its state. A plugin hook tells it at each
-owner message that it is watched and ends with the separate line «Роботу завершено» when fully done. A
+owner message that it is watched and ends with the separate line «**Готово:** роботу завершено» when fully done. A
 session on main (not in a worktree) commits its own work to main after each finished step. The Lead does not
 merge it.
 
@@ -445,12 +445,12 @@ included, is answered from the store of records first, and a gap is recorded at 
 
 Work on the owner's subscription (sessions, subagents, `claude -p` on the subscription login) is not billed
 in money: a report or plan states its cost as a share of the owner's weekly subscription limit, marked as an
-estimate, never in USD: «~2% тижневого ліміту, оцінка» (in English «~2% of the weekly limit, estimate»). The
+estimate, never in USD: «**Вартість:** ~2% тижневого ліміту (оцінка)» (in English «**Cost:** ~2% of the weekly limit (estimate)»). The
 figure comes from the `paid-api` slot's session-share command (the session that runs it and its subagents; `--id` or `--path` for
 another). Its uncertainty, about a third, is carried by the word «оцінка», not by a number. Claude Code's own
 USD figure (`/cost`, `costUSD` in session records) is never quoted, labelled or
-not (`plugins/dev-kit/claude-facts.md`, "Claude Code's own USD figure prices tokens at API rates"). Real money, calls through the `paid-api` slot, stays in USD; a report with both writes them apart: «~1%
-тижневого ліміту, оцінка; API: 0.40 USD». A task file's spend line takes the same form: `Spend: ~N% of the
+not (`plugins/dev-kit/claude-facts.md`, "Claude Code's own USD figure prices tokens at API rates"). Real money, calls through the `paid-api` slot, stays in USD; a report with both writes them apart: «**Вартість:** ~1%
+тижневого ліміту (оцінка); API: 0.40 USD». A task file's spend line takes the same form: `Spend: ~N% of the
 weekly limit, estimate; API: N USD`. Finished plans keep their old lines.
 
 Why: owner, 2026-11-21 (`docs/features/state-cost-as-a-share-of-the-weekly-limit.md` in the plugin repo): the retro counts tokens closely enough to state cost as a

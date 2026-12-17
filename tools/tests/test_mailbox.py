@@ -96,7 +96,7 @@ class MailboxTestCase(unittest.TestCase):
         match = ECHO.match(lines[0])
         self.assertEqual(("L: Proj", "ГОТОВО", "-"), (match.group(1), match.group(3), match.group(4)), lines[0])
         self.assertEqual(["ГОТОВО - зроблено", "деталі"], lines[1:3])
-        self.assertRegex(lines[3], r"^closing line: «Готово, Lead зіллє роботу до \d\d:\d\d і закриє цю сесію\.»$")
+        self.assertRegex(lines[3], r"^closing line: «\*\*Готово:\*\* Lead - зіллє роботу і закриє сесію \(до \d\d:\d\d\)»$")
         letter = json.loads((self.state / "mail" / "lead-1" / f"{match.group(2)}.json").read_text(encoding="utf-8"))
         self.assertEqual(("M: a", "m-1", "lead-1", None), (letter["from"], letter["from_id"], letter["to_id"],
                                                           letter["wait_min"]))
@@ -282,13 +282,13 @@ class MailboxTestCase(unittest.TestCase):
     def test_late_unknown_reason_once_until_it_changes(self):  # Rule: one line per reason, a new one on a change
         letter = self.late_setup()
         rows = self.late()
-        line = f"Ще не злито: лист у Ліда з {self.hhmm(400)}, причина невідома."
+        line = f"**Не злито:** Лід - лист у нього, причина невідома (з {self.hhmm(400)})"
         self.assertEqual([{"to": "M: a", "to_id": "m-1", "key": f"{letter}|unknown", "text": mailbox.LATE_HEAD + line}], rows)
         self.assertEqual(1, len(self.late()), "not delivered yet: listed again")
         self.assertEqual(0, self.run_main("mail", "late-mark", "--id", "m-1", "--key", f"{letter}|unknown")[0])
         self.assertEqual([], self.late(), "the same reason after the new deadline sends nothing")
         rows = self.late("--wake-failed", str(time.time() - 120))
-        self.assertEqual([(f"{letter}|down", mailbox.LATE_HEAD + f"Ще не злито: Лід не відповідає з {self.hhmm(120)}, PC Service пробує ще.")],
+        self.assertEqual([(f"{letter}|down", mailbox.LATE_HEAD + f"**Не злито:** Лід - не відповідає, PC Service пробує ще (з {self.hhmm(120)})")],
                          [(r["key"], r["text"]) for r in rows])
 
     def test_late_busy_and_owner_reasons(self):  # Rule: the Lead's running turn, on other work or answering the owner
@@ -296,10 +296,10 @@ class MailboxTestCase(unittest.TestCase):
         peer = {"type": "user", "timestamp": stamp(200), "isMeta": True, "origin": {"kind": "peer"}, "message": {"content": "x"}}
         self.transcript("lead-1", [owner(3600), reply(3500), peer, tool_use(100)])
         deadline = self.hhmm(-300)
-        self.assertEqual([f"Ще не злито: Лід зайнятий іншою роботою з {self.hhmm(200)}. Новий строк - {deadline}."],
+        self.assertEqual([f"**Не злито:** Лід - зайнятий іншою роботою з {self.hhmm(200)} (новий строк {deadline})"],
                          [r["text"][len(mailbox.LATE_HEAD):] for r in self.late()])
         self.transcript("lead-1", [owner(3600), reply(3500), owner(90), tool_use(60)])
-        self.assertEqual([f"Ще не злито: Лід відповідає тобі з {self.hhmm(90)}. Новий строк - {deadline}."],
+        self.assertEqual([f"**Не злито:** Лід - відповідає тобі з {self.hhmm(90)} (новий строк {deadline})"],
                          [r["text"][len(mailbox.LATE_HEAD):] for r in self.late()])
 
     def test_late_nothing_when_answered_early_or_sender_ended(self):  # Rule: the Manager already shows the Lead's reason

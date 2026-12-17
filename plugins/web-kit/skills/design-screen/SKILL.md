@@ -131,7 +131,7 @@ remarks outrank the mockup walk.
 - **The question carries its picture** in the same message, even when the owner saw that picture earlier:
   no-resend covers only re-delivering a finished result, never a new question. Never write "you saw", "як ти
   бачив" or "on the earlier shots" about anything not on screen in this message. For this case the rule wins
-  over the global question format (no bracket example, no batch of text questions, no "Рекомендую" list) and
+  over the global question format (no bracket example, no batch of text questions, no "Раджу погодитись" list) and
   over every no-resend rule (the global "never re-send", "One set per answer" in browser-checks.md).
 - **Delivery.** A board goes as a file attachment (in Claude Code: `SendUserFile` with `display: render`; how it opens: `plugins/dev-kit/claude-facts.md`, "A board sent with
   `SendUserFile` and `display: render` may not show as a page"), and the page carries its styles inside, so send the file from

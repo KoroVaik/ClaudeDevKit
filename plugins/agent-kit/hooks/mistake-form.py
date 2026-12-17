@@ -28,6 +28,9 @@ PHRASES = [
 ]
 PHRASE_RE = re.compile(r"(?<!\w)(?:" + "|".join(PHRASES) + r")", re.IGNORECASE)
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
+# An advice line: the bracketed one under a question («(бо ...)», «(раджу так, бо ...)») or the old «Рекомендую: ...».
+ADVICE_LINE_RE = re.compile(r"\((?:бо|раджу так, бо|because|I advise yes, because)\b|"
+                            r"(?:Рекомендую|Recommend|немає рекомендації|no recommendation)\b", re.IGNORECASE)
 HINT = ("Mistake form hook: your reply admits a mistake ({found}) but is not in the standard form of agent-kit's "
         "rules (\"Process mistakes\"): {missing}. Send only the missing lines, never the rest of the reply again: "
         "the user already saw it. The form: the first line «{mistake}», then the cause in one sentence, then the "
@@ -73,7 +76,7 @@ def is_cause(line, edits):
         return False
     if any(re.match(re.escape(label) + r":", bare) for label in edits):
         return False
-    return not re.match(r"(Рекомендую|Recommend|немає рекомендації|no recommendation)\b", bare, re.IGNORECASE)
+    return not ADVICE_LINE_RE.match(bare)
 
 
 def check(text, mistakes, edits):

@@ -184,7 +184,7 @@ session). When PC Service is down or does not take a message either, the push is
 reaches the phone through a live lead). Why: only a
 session the owner is attached to can push (`{DEVKIT}/claude-facts.md`, "A push from a fresh session is refused").
 When the host still demands visible output after a "no text" message, PC Service gives one line: a problem from
-"Server history" with no UP after it, else «Зараз нічого не чекає на тебе.» Never a filler phrase («No
+"Server history" with no UP after it, else «**Без змін:** нічого не чекає на тебе» Never a filler phrase («No
 response requested.»). Why: Claude Code does not accept an empty turn (`{DEVKIT}/claude-facts.md`, "The host forces a visible reply on some wake-ups, and an empty turn is not accepted").
 Why: the owner decided on 2026-11-19 that only urgent events reach the phone (why PC Service keeps no watcher:
 "Servers").

@@ -77,7 +77,7 @@ class SelfPushTests(unittest.TestCase):
         record = self_push.load(self.folder, "abc-1")
         now = record["since"] + 41 * 60
         self.assertEqual(self_push.next_push(record, now)[:2], ("due", 1))
-        self.assertEqual(self_push.push_body(record, 1, now), "чекаю 41 хв · на мене чекає L: Job")
+        self.assertEqual(self_push.push_body(record, 1, now), "Чекаю на тебе: на мене чекає L: Job (41 хв)")
 
     def test_push_turn_does_not_rearm_and_owner_message_keeps_the_mark(self):
         # Bug: the push turn's own Stop must not restart the wait; the owner's message clears it but not the mark.
@@ -106,15 +106,16 @@ class SelfPushTests(unittest.TestCase):
         result = self_push.wait(self.folder, "abc-1", sleep=lambda s: None, clock=lambda: next(clock), sender=sender)
         self.assertEqual(result, "gone")
         self.assertEqual(len(sent), 1)
-        self.assertIn("`чекаю 6 год`", sent[0])
-        self.assertIn("Надіслано пуш", sent[0])
+        self.assertIn("`Чекаю на тебе: відповідь (6 год)`", sent[0])
+        self.assertIn("`**Пуш:** надіслано (<HH:MM>)`", sent[0])
+        self.assertIn("`**Без змін:**`", sent[0])
 
     def test_daily_push_asks_to_finish_and_off_stops_it(self):
         # Rule: the daily reminder asks to finish or turn pushes off; «off» ends the pushes for this talk.
         self.call("Stop")
         record = self_push.load(self.folder, "abc-1")
         self.assertEqual(self_push.push_body(record, 2, record["since"] + 4 * 86400),
-                         "чекаю 4 дні · закінчи або вимкни пуші")
+                         "Чекаю на тебе: закінчи або вимкни пуші (4 дні)")
         self.assertEqual(self_push.main(["off", "--name", "Discuss: Меню", "--folder", str(self.folder)]), 0)
         self.assertEqual(self_push.next_push(self_push.load(self.folder, "abc-1"), record["since"] + 86400)[0], "gone")
         self.assertEqual(self.call("Stop"), "armed")  # pushes off: no waiter is started

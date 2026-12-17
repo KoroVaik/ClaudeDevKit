@@ -14,7 +14,7 @@ Why: owner, 2026-12-17: «зараз каша із форматування те
 A sample of formatted chat text is shown inside a blockquote, never a code block (agent-kit rules, "Answering").
 Built 2026-12-17.
 
-The rules below are the approved design, not built yet (see "Approved design").
+The approved design below is built (2026-12-17), except the owner's global English fixed lines and Job's own files (Job's session).
 
 ## Acceptance criteria
 - The owner sees a helper launch as one line «**Помічник:** coder · opus - виправляє варіанти (~15 хв)»; no separate
@@ -33,7 +33,7 @@ Approved by the owner in the talk «Discuss: Один вигляд службо�
 shown, not asked one by one.
 User situation: the owner glances at a chat or a phone push and must tell at once what kind of line it is, who it is
 about, what happens and how long it takes; today the same kind is written several ways.
-State: approved, not built
+State: built 2026-12-17
 
 ### Template
 `**<Мітка>:** <хто> - <що> (<час>)`: a bold Ukrainian label with the colon inside the bold, then who, a spaced
@@ -127,7 +127,7 @@ Picture captions keep their own form (agent-kit rules, "Answering").
 
 ## Built in
 - `plugins/agent-kit/rules.md` ("Answering": samples in a blockquote).
-- To build: `plugins/agent-kit/rules.md` (Launch line, Message forms, Waits, Questions to the user, Rule edits, News,
+- `plugins/agent-kit/rules.md` (Launch line, Message forms, Waits, Questions to the user, Rule edits, News,
   Scheduled runs), `plugins/agent-kit/values.json` and the owner's `agent-kit.json` templates, dev-kit Lead forms
   (`plugins/dev-kit/skills/project-lead/` SKILL.md, pushes.md, restarts.md, discuss.md, interaction.md),
   `plugins/dev-kit/scripts/unchanged_line.py`, `self_push.py`, `sessions.py` (printed lines), hooks that check

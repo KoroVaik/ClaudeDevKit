@@ -265,6 +265,13 @@ class TalkTestCase(unittest.TestCase):
             ("ok", "One. Two. Three. Four. Five.\nсесія: Coder. Sonnet. Medium."),
             ("ok", "One. Two. Three. Four. Five.\nsession: Coder. Sonnet. Medium."),
             ("ok", "One. Two. Three. Four. Five.\nагент: Coder. Sonnet. Medium."),
+            # the one template of service lines: launch, request and the bracketed advice line are not prose
+            ("ok", "One. Two. Three. Four. Five.\n**Помічник:** coder · opus - Fixes. Tests. Lint. (~15 хв)"),
+            ("ok", "One. Two. Three. Four. Five.\n**Запущено:** «Discuss: Меню» · opus - Talk. Plan."),
+            ("ok", "One. Two. Three. Four. Five.\n**Зроби:** вхід. Console - вкладка Chrome."),
+            ("ok", "One. Two. Three. Four. Five.\n\n**Раджу погодитись:**\n\n1. Закриваємо?\n   (бо готово. Все зелене.)"),
+            ("ok", "1. Лишаємо всі шістнадцять правил як є, без змін у жодному файлі?\n"
+                   "   (раджу так, бо нічого не ламається і не треба переписувати нічого)"),  # a batch item
         ]
         for owner_text, reply in cases:
             with self.subTest(reply=reply):

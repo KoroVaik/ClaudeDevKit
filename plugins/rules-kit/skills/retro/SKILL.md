@@ -297,7 +297,7 @@ Run `rules-kit done --branch <branch>` (plain `rules-kit done` when nothing was 
 waits for that branch's merge. Then send the Lead one `ГОТОВО` in 3 lines: state, result (fixes landed, reverted, parked),
 what is needed (merge branch `<branch>`, the `task:` lines, `unbuilt:` lines, `question:` lines, or nothing); the result line also
 carries the count line `messages` printed. A decision the run needs (whether to start or merge something included) is
-a `question: <yes/no question> Рекомендую: <так/ні - reason>` line there, never a question in its own chat: its last
+a `question: <yes/no question> (раджу так, бо <reason>)` line there, never a question in its own chat: its last
 turn is that `ГОТОВО`. The session then waits; the Lead closes it
 (`claude stop`). Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): a retro session nobody closed hung.
 
@@ -347,11 +347,11 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   (more than one file, or needs a check in a live session) gets a full Manager instead. A critical cause in another
   project's rule set is not fixed here: the scan already routes it to that set's owner project.
 - `retro due: question`: a fix failed twice and was parked (step 5 above). The Lead reads the item and puts one yes/no
-  question with its `Рекомендую:` line into the queue under «Питання від ретро» (`dev-kit:project-lead`, "Owner queue
+  question with its «(раджу так, бо ...)» line into the queue under «Питання від ретро» (`dev-kit:project-lead`, "Owner queue
   and critical items"); the owner sees retro fixes nowhere else.
 - `retro due: report` (at most once a week, and only when an interesting change landed since the last offer): the Lead
   runs `rules-kit report --project <root> --out <file in a scratch folder>` in the background; its second line
-  `offer: ...` is the queue question, asked word for word with its `Рекомендую:` line («Ретро Zhratva за тиждень: 3
+  `offer: ...` is the queue question, asked word for word with its «(раджу так, бо ...)» line («Ретро Zhratva за тиждень: 3
   зміни, ~2% ліміту на тиждень менше. Показати?»). On `offer: none` it asks nothing. On «так» it sends that file with
   SendUserFile, with one plain line on what it holds. The owner's «покажи ретро» gets the report even with no
   interesting change. Each project keeps its own report; there is no joint one. Why: the owner wants only what was

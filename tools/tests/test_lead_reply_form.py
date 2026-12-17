@@ -22,23 +22,26 @@ TASK = {"type": "user", "turnOrigin": "task_notification", "origin": {"kind": "t
 TIMER = {"type": "user", "isMeta": True, "turnOrigin": "scheduled",
          "message": {"role": "user", "content": "Reminder for the owner: ..."}}
 
-WINDOW_STATUS = """**Статуси сесій** (14:05)
+# The Lead's list lines in the one template of service lines (docs/features/one-look-for-service-lines.md), with or
+# without the list mark.
+WINDOW_STATUS = """**Статуси сесій:** на 14:05
 
-- чекає на тебе - «M: Тести хуків» (дозвіл на запис у main)
-- ще працюють: «M: Пошук у журналі», «M: Нові іконки»"""
+- **Чекає на тебе:** «M: Тести хуків» - дозвіл на запис у main
+**Працює:** «M: Пошук у журналі» - пошук (~15 хв)
+- **Працює:** «M: Нові іконки» - іконки (~2 год: тести довші)"""
 
 WINDOW_ITEMS = """*M: Тести хуків*
 1. ❗ Дозволити запис у main? (інакше тести стоять)
-   Рекомендую: так - запис лише у тестову гілку.
+   (бо запис лише у тестову гілку)
 
 *M: Меню налаштувань*
 2. Запустити нову сесію «M: Меню налаштувань»? (з'явиться екран налаштувань)
-   Рекомендую: так - від тебе нічого не треба."""
+   (бо від тебе нічого не треба)"""
 
 # The question window: two items, the counter line, the closing question.
 WINDOW = f"""{WINDOW_STATUS}
 
-**Питання:**
+**Раджу погодитись:**
 
 {WINDOW_ITEMS}
 
@@ -46,119 +49,126 @@ WINDOW = f"""{WINDOW_STATUS}
 
 Приймаєш мої поради до обох?"""
 
-# Two sub-sections: the Lead's own question and a session's, numbered through the block.
-TWO_SUBSECTIONS = """**Питання:** (14:05)
+# Two sub-sections: the Lead's own question and a session's, numbered through the block; a mixed list.
+TWO_SUBSECTIONS = """**Питання:** на 14:05
 
 *Lead*
 1. Запустити нову сесію «M: Меню налаштувань»? (з'явиться екран налаштувань)
-   Рекомендую: так - від тебе нічого не треба.
+   (раджу так, бо від тебе нічого не треба)
 
 *M: Тести хуків*
-2. Дозволити запис у main? (інакше тести стоять)
-   Рекомендую: так - запис лише у тестову гілку.
+2. Яку гілку брати для тестів?
 
 Приймаєш мої поради до обох?"""
 
 # A window with one item: that item is the last thing, no closing line.
-SINGLE = """**Статуси сесій** (14:05)
+SINGLE = """**Статуси сесій:** на 14:05
 
-- чекає на тебе - «M: Тести хуків» (дозвіл на запис у main)
+**Чекає на тебе:** «M: Тести хуків» - дозвіл на запис у main
 
-**Відкриті питання**
+**Раджу погодитись:**
 
 *M: Тести хуків*
 Дозволити запис у main? (інакше тести стоять)
-Рекомендую: так - запис лише у тестову гілку."""
+(бо запис лише у тестову гілку)"""
 
-PROJECT_STATE = """**Статуси сесій** (14:05)
+PROJECT_STATE = """**Статуси сесій:** на 14:05
 
-- готово - «M: Відкриті пункти каталогу продуктів»
+**Готово:** «M: Відкриті пункти каталогу продуктів» - злито
 
-**Стан проєкту**
+**Стан проєкту:**
 
 Каталог продуктів закінчено: пошук і фільтри працюють. Далі за планом - кошик.
 
-**Відкриті питання**
+**Раджу погодитись:**
 
 *Lead*
 Запустити нову сесію «M: Кошик»? (з'явиться кошик у застосунку)
-Рекомендую: так - від тебе нічого не треба."""
+(бо від тебе нічого не треба)"""
 
-LAUNCH = "помічник: dev-kit:question-reader · модель: haiku · reasoning: стандартний · скіл: немає"
+LAUNCH = "**Помічник:** question-reader · haiku - читає питання (~2 хв)"
 
-# A window with only resolved items: one line each, no recommendation.
-RESOLVED = """**Питання:** (14:05)
+# A window with only resolved items: one line each, no advice.
+RESOLVED = """**Питання:** на 14:05
 
-✅ Вирішено: «Нові іконки» закрито.
-✅ Вирішено: гілки видалено."""
+**Вирішено:** «Нові іконки» - закрито
+**Вирішено:** гілки - видалено"""
 
 EXCEPTIONS = [
     "",
-    "Зараз нічого не працює і нічого не чекає на тебе.",
-    "Без змін...",
-    "Без змін.\nПриймаєш мої поради до обох?",
-    "Без змін.",  # one question open: the one-dot line alone
-    "Без змін з 14:05...",  # Edge: the transcript dates nothing, so any time passes
-    "Без змін з 14:05.\nПриймаєш мої поради до обох?",
-    "Без змін з 09:30.",
-    "Чекаю на твою відповідь на 1 питання (з 14:05).",  # Edge: the transcript dates nothing, so any waiting line passes
-    "Чекаю на твою відповідь на 2 питання (з 14:05).\nПриймаєш мої поради до обох?",
-    "Відкрий сесію «Discuss: Нова тема» і говори там.",
-    "Відкрий сесію «Обговорення: Нова тема» і говори там.",  # Edge: the old title, a lead that has not restarted yet
-    "Відкрий сесію «Interaction: Тест входу» - там пройдемо вхід.",  # Flow: the launch line of an owner-test session
-    "Тест пушу: напиши + і одразу закрий застосунок. Через 5 секунд прийде пуш «Тест 3 · 21:40».",
-    "Злито: M: Значок відгуку",  # Rule: the one-line merge note of a ГОТОВО during the owner's talk
+    "**Без змін:** нічого не працює і не чекає на тебе",
+    "**Без змін:**",
+    "**Без змін:** з 14:05",  # Edge: the transcript dates nothing, so any time passes
+    "**Чекаю на тебе:** відповідь на 1 питання (з 14:05)",  # Edge: the transcript dates nothing, so any waiting line passes
+    "**Чекаю на тебе:** відповідь на 2 питання (з 14:05)\nПриймаєш мої поради до обох?",
+    "**Відкрий:** «Discuss: Нова тема» - там обговориш усе по задачі",
+    "**Відкрий:** «Interaction: Тест входу» - там пройдемо вхід",  # Flow: the launch line of an owner-test session
+    "**Тест пушу:** напиши + і одразу закрий застосунок. Через 5 секунд прийде пуш «Тест 3 · 21:40».",
+    "**Злито:** «M: Значок відгуку» - значок у main",  # Rule: the one-line merge note of a ГОТОВО during the owner's talk
     "Пуш «Тест 3» надіслано. Прийшов? + або -",
-    "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (КАСТОМНИЙ КОМПАКТ)",
-    "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (ОНОВЛЕННЯ ІНСТРУМЕНТІВ)",
+    "**Перезапуск:** кастомний компакт - через 30 сек",
+    "**Перезапуск:** оновлення інструментів - через 30 сек",
+    "**Обговорення закрито:** будову запускає Lead",
     WINDOW, TWO_SUBSECTIONS, SINGLE, PROJECT_STATE, RESOLVED,
-    WINDOW.replace("*M: Тести хуків*", "✅ Вирішено: «Нові іконки» закрито.\n\n*M: Тести хуків*", 1),  # resolved lines above the sub-sections
-    WINDOW.replace("**Питання:**", "**Відкриті питання**"),  # Edge: an old transcript's title still parses
+    WINDOW.replace("*M: Тести хуків*", "**Вирішено:** «Нові іконки» - закрито\n\n*M: Тести хуків*", 1),  # resolved lines above the sub-sections
+    WINDOW.replace("**Раджу погодитись:**", "**Питання:**").replace("(бо ", "(раджу так, бо "),  # Rule: the mixed title
     LAUNCH,  # Edge: the transcript does not hold the turn's last message yet
     LAUNCH + "\n\n" + WINDOW,
-    "Помічник: dev-kit:reviewer · Модель: sonnet · reasoning: стандартний · скіл: немає\n\n" + WINDOW,  # Edge: a capitalized launch line
-    "сесія: M: Пошук · модель: opus · reasoning: medium · скіл: dev-kit:manager\n" + SINGLE,
+    "**Помічник:** reviewer · sonnet · reasoning **high** - перевіряє план (~5 хв)\n\n" + WINDOW,
+    "**Запущено:** «M: Пошук» · opus - пошук у журналі\n" + SINGLE,
+    "помічник: dev-kit:reviewer · модель: sonnet · reasoning: стандартний · скіл: немає\n\n" + WINDOW,  # Edge: an old launch line is still left out
     WINDOW_STATUS + "\n\nГлянь у сповіщення Claude на телефоні: є пуш о 17:27? + або -",
 ]
 
 BAD = [
     LAUNCH + "\n\nПеревіряю питання.",  # Edge: only the launch line is let through
-    "помічник: читає питання",  # Edge: not a launch line
-    "Без змін... Чекаю на «M: Пошук».",  # Edge: the no-change line takes nothing after it
-    "Без змін.\nПриймаєш мою пораду?",  # Edge: the one-item closing form is gone
-    "Без змін...\nПриймаєш мої поради до обох?",  # Edge: three dots take no question
-    "Без змін. Приймаєш мої поради до обох?",  # Edge: two lines, not one
-    "Без змін.\nЧекаю на «M: Пошук».\nПриймаєш мої поради до обох?",
-    "Без змін.\nПриймаєш мої поради до обох?\n\nЧекаю на «M: Пошук».",
-    "Сесія працює.\n\nБез змін.\nПриймаєш мої поради до обох?",
-    "Без змін.\nПриймаєш мої поради до обох?\n\n" + SINGLE,
-    "Без змін.\nВидалити гілки?",  # Edge: only the fixed closing questions
-    "Без змін",  # Edge: without the three dots it is free text
-    "Без змін з 14:05",  # Edge: the timed line needs its dots too
-    "Без змін з 14:05...\nПриймаєш мої поради до обох?",
-    "Без змін з 9:30...",  # Edge: two-digit hours only
-    "Чекаю на твою відповідь на 2 питання (з 14:05). Приймаєш мої поради до обох?",  # Edge: two lines, not one
-    "Чекаю на твою відповідь на 1 питання (з 14:05)",  # Edge: the line ends with a dot
-    "Чекаю на твою відповідь на 1 питання (з 14:05).\nЧекаю на «M: Пошук».",
+    "**Помічник:** читає питання",  # Edge: not a launch line
+    "**Без змін:** з 14:05 Чекаю на «M: Пошук».",  # Edge: the no-change line takes nothing after it
+    "**Без змін:**\nПриймаєш мої поради до обох?",  # Edge: only the waiting line takes the closing question
+    "**Без змін:** з 14:05\nПриймаєш мої поради до обох?",
+    "**Без змін:**\nЧекаю на «M: Пошук».",
+    "Сесія працює.\n\n**Без змін:**",
+    "**Без змін:** з 9:30",  # Edge: two-digit hours only
+    "**Чекаю на тебе:** відповідь на 2 питання (з 14:05) Приймаєш мої поради до обох?",  # Edge: two lines, not one
+    "**Чекаю на тебе:** відповідь на 1 питання (з 14:05)\nЧекаю на «M: Пошук».",
     "Прийняв. Чекаю на відповідь сесії.",
     "Прийняв.\n\n" + WINDOW,
     WINDOW + "\n\nПеревірю ще раз за 10 хвилин.",
     WINDOW.replace("Приймаєш мої поради до обох?", "Сесія «M: Пошук» застрягла, я її перезапущу.\n\nПриймаєш мої поради до обох?")
     .replace("\n\nПриймаєш", "\n\nЩе одна примітка.\n\nПриймаєш"),
-    """**Статуси сесій**
+    """**Статуси сесій:** на 14:05
 
-- ще працюють: «M: Нові іконки»
+**Працює:** «M: Нові іконки» - іконки (~10 хв)
 
 Злиття не вдалося через конфлікт, розберу сам.
 
-**Питання:**
+**Раджу погодитись:**
 
 *M: Тести хуків*
 Дозволити запис у main? (інакше тести стоять)
-Рекомендую: так - запис лише у тестову гілку.""",
-    # Edge: the old full-list titles no longer exist; a Lead that has not restarted gets the note.
-    "**Питання сесій**\n\n" + WINDOW_ITEMS,
-    "**Питання без відповіді**\n\n" + WINDOW_ITEMS,  # Edge: the window's old title is no longer a block title
+(бо запис лише у тестову гілку)""",
+    "**Питання сесій:**\n\n" + WINDOW_ITEMS,  # Edge: not a block title
+    # Edge: the old forms are refused now (docs/features/one-look-for-service-lines.md).
+    "Без змін...",
+    "Без змін з 14:05...",
+    "Чекаю на твою відповідь на 1 питання (з 14:05).",
+    "Зараз нічого не працює і нічого не чекає на тебе.",
+    "Відкрий сесію «Discuss: Нова тема» і говори там.",
+    "Тест пушу: напиши + і одразу закрий застосунок.",
+    "Злито: M: Значок відгуку",
+    "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (КАСТОМНИЙ КОМПАКТ)",
+    "Обговорення закрите, будову запускає Lead.",
+    SINGLE.replace("**Статуси сесій:** на 14:05", "**Статуси сесій** (14:05)"),  # old title and time
+    SINGLE.replace("**Статуси сесій:** на 14:05", "**Статуси сесій:** (14:05)"),  # old time in brackets
+    SINGLE.replace("**Раджу погодитись:**", "**Відкриті питання**"),  # old window title
+    SINGLE.replace("(бо запис лише у тестову гілку)", "Рекомендую: так - запис лише у тестову гілку."),  # old advice
+    SINGLE.replace("**Чекає на тебе:** «M: Тести хуків» - дозвіл на запис у main",
+                   "- чекає на тебе - «M: Тести хуків» (дозвіл на запис у main)"),  # old list line
+    SINGLE.replace("**Чекає на тебе:** «M: Тести хуків» - дозвіл на запис у main",
+                   "- працює - «M: Тести» (лишилось ~15 хв)"),
+    SINGLE.replace("**Чекає на тебе:** «M: Тести хуків» - дозвіл на запис у main",
+                   "**Працює:** «M: Тести» - тести (лишилось ~15 хв)"),  # Edge: time left without «лишилось»
+    RESOLVED.replace("**Вирішено:** гілки - видалено", "✅ Вирішено: гілки видалено."),
 ]
 
 
@@ -215,9 +225,9 @@ class LeadReplyFormTests(unittest.TestCase):
                 self.assertIn("не надсилай її знову", out["reason"])
 
     def test_relayed_request_line_passes_and_free_text_does_not(self):
-        relayed = ("**Статуси сесій** (14:05)\n\n- передано «M: Пошук»: кнопка експорту\n"
-                   "- ще працюють: «M: Нові іконки»")
-        done = "**Статуси сесій** (14:05)\n\n- зроблено: тема перемкнута на темну"
+        relayed = ("**Статуси сесій:** на 14:05\n\n- передано «M: Пошук»: кнопка експорту\n"
+                   "**Працює:** «M: Нові іконки» - іконки (~10 хв)")
+        done = "**Статуси сесій:** на 14:05\n\n**Готово:** тема - перемкнута на темну"
         for text in (relayed, done):
             with self.subTest(text=text[-30:]):
                 self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
@@ -225,7 +235,7 @@ class LeadReplyFormTests(unittest.TestCase):
         self.assertEqual(out["decision"], "block")
 
     def test_result_line_above_blocks_passes(self):
-        blocks = "**Статуси сесій** (14:05)\n\n- ще працюють: «M: Нові іконки»"
+        blocks = "**Статуси сесій:** на 14:05\n\n**Працює:** «M: Нові іконки» - іконки (~10 хв)"
         for text in ("**Готово:** тестова копія запущена, посилання: http://x\n\n" + blocks,
                      "**Не вийшло:** копія не стартує, мало пам'яті\n\n" + blocks,
                      "**Готово:** тестова копія запущена"):
@@ -244,18 +254,19 @@ class LeadReplyFormTests(unittest.TestCase):
             result = {"type": "user", "message": {"role": "user", "content": [
                 {"type": "tool_result", "tool_use_id": "t1", "content": "ok"}]}}
             entries = [{"type": "custom-title", "customTitle": "L: Zhratva"}, OWNER, assistant("old", "m0"), PEER,
-                       note, result, assistant("Без змін з 12:05...")]
+                       note, result, assistant("**Без змін:**")]
             path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
             call = json.dumps({"session_id": "s", "transcript_path": str(path), "hook_event_name": "Stop"})
             done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT)], input=call.encode("utf-8"),
                                   capture_output=True, timeout=30)
             out = done.stdout.decode("utf-8").strip()
             return json.loads(out) if out else None
-        for early in ("Within the defect scope; I answer it myself.", "Перевіряю стан сесії."):
+        for early in ("Within the defect scope; I answer it myself.", "Перевіряю стан сесії.",
+                      "⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (оновлення)"):  # Edge: the old restart line is a note now
             with self.subTest(early=early):
                 self.assertEqual("block", run(early)["decision"])
-        self.assertIsNone(run("⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (оновлення)"))
-        self.assertIsNone(run("помічник: dev-kit:investigator · модель: haiku · reasoning: low · скіл: немає"))
+        self.assertIsNone(run("**Перезапуск:** оновлення інструментів - через 30 сек"))
+        self.assertIsNone(run("**Помічник:** investigator · haiku - шукає причину (~5 хв)"))
 
     def test_owner_turn_is_not_checked(self):
         self.assertIsNone(self.run_hook("L: Zhratva", OWNER, BAD[0]))
@@ -268,8 +279,9 @@ class LeadReplyFormTests(unittest.TestCase):
     def test_no_second_block_in_a_row(self):
         self.assertIsNone(self.run_hook("L: Zhratva", PEER, BAD[0], active=True))
 
-    def run_timed(self, text, real_text="**Статуси сесій**\n\n- ще працюють: «M: Пошук»"):
-        """A transcript whose Lead texts carry timestamps: a real reply, then a forced line; the turn ends with text."""
+    def run_timed(self, text, real_text="**Статуси сесій:**\n\n**Працює:** «M: Пошук» - пошук (~5 хв)"):
+        """A transcript whose Lead texts carry timestamps: a real reply, then a forced line (the old form: an old
+        transcript still reads), then the turn ends with text."""
         path = self.tmp / "timed.jsonl"
         real = dict(assistant(real_text, "m0"), timestamp="2026-12-04T12:05:30Z")
         forced = dict(assistant("Без змін з 12:05...", "m0b"), timestamp="2026-12-04T13:00:00Z")
@@ -290,18 +302,18 @@ class LeadReplyFormTests(unittest.TestCase):
         import unchanged_line
         from datetime import datetime, timezone
         hhmm = datetime(2026, 12, 4, 12, 5, 30, tzinfo=timezone.utc).astimezone().strftime("%H:%M")
-        self.assertIsNone(self.run_timed(f"Без змін з {hhmm}..."))
+        self.assertIsNone(self.run_timed(f"**Без змін:** з {hhmm}"))
         other = "00:01" if hhmm != "00:01" else "00:02"
-        for text in (f"Без змін з {other}...", "Без змін...", "Без змін.", "Без змін.\nПриймаєш мої поради до обох?",
-                     f"Без змін з {hhmm}.",  # Edge: the old one-dot form is gone
-                     f"Чекаю на твою відповідь на 1 питання (з {hhmm})."):  # Edge: no window, nothing waits
+        for text in (f"**Без змін:** з {other}", "**Без змін:**",
+                     f"Без змін з {hhmm}...",  # Edge: the old form is refused even with the right time
+                     f"**Чекаю на тебе:** відповідь на 1 питання (з {hhmm})"):  # Edge: no window, nothing waits
             with self.subTest(text=text):
                 out = self.run_timed(text)
                 self.assertIsNotNone(out)
                 self.assertIn(hhmm, out["reason"])
         lines = [json.loads(line) for line in (self.tmp / "timed.jsonl").read_text(encoding="utf-8").splitlines()]
-        self.assertEqual(f"Без змін з {hhmm}...", unchanged_line.line(lines))
-        self.assertEqual("Без змін...", unchanged_line.line([OWNER, PEER]))  # Edge: nothing to date it
+        self.assertEqual(f"**Без змін:** з {hhmm}", unchanged_line.line(lines))
+        self.assertEqual("**Без змін:**", unchanged_line.line([OWNER, PEER]))  # Edge: nothing to date it
 
     def test_waiting_line_names_the_window_size_and_its_time(self):
         """A question window shown last: the forced line waits on its N items (1 or 2, never the queue size) from its
@@ -309,19 +321,20 @@ class LeadReplyFormTests(unittest.TestCase):
         sys.path.insert(0, str(PLUGIN / "scripts"))
         import unchanged_line
         two, one = WINDOW.replace("14:05", "12:04", 1), SINGLE.replace("14:05", "12:04", 1)
-        cases = [(two, "Чекаю на твою відповідь на 2 питання (з 12:04).\nПриймаєш мої поради до обох?"),
-                 (one, "Чекаю на твою відповідь на 1 питання (з 12:04)."),
-                 (RESOLVED.replace("14:05", "12:04"), "Без змін з 12:04...")]  # Edge: only resolved lines, nothing waits
+        cases = [(two, "**Чекаю на тебе:** відповідь на 2 питання (з 12:04)\nПриймаєш мої поради до обох?"),
+                 (one, "**Чекаю на тебе:** відповідь на 1 питання (з 12:04)"),
+                 (RESOLVED.replace("14:05", "12:04"), "**Без змін:** з 12:04")]  # Edge: only resolved lines, nothing waits
         for real_text, expected in cases:
             with self.subTest(expected=expected):
                 self.assertIsNone(self.run_timed(expected, real_text))
                 lines = [json.loads(line) for line in (self.tmp / "timed.jsonl").read_text(encoding="utf-8").splitlines()]
                 self.assertEqual(expected, unchanged_line.line(lines))
-        for text in ("Чекаю на твою відповідь на 1 питання (з 12:04).",  # Edge: N must be the window's 2
-                     "Чекаю на твою відповідь на 2 питання (з 12:04).",  # Edge: two items keep the closing question
-                     "Чекаю на твою відповідь на 2 питання (з 12:05).\nПриймаєш мої поради до обох?",
-                     "Чекаю на твою відповідь на 26 питання (з 12:04).\nПриймаєш мої поради до обох?",  # not the queue
-                     "Без змін з 12:04...", "Без змін з 12:04.\nПриймаєш мої поради до обох?"):
+        for text in ("**Чекаю на тебе:** відповідь на 1 питання (з 12:04)",  # Edge: N must be the window's 2
+                     "**Чекаю на тебе:** відповідь на 2 питання (з 12:04)",  # Edge: two items keep the closing question
+                     "**Чекаю на тебе:** відповідь на 2 питання (з 12:05)\nПриймаєш мої поради до обох?",
+                     "**Чекаю на тебе:** відповідь на 26 питання (з 12:04)\nПриймаєш мої поради до обох?",  # not the queue
+                     "**Без змін:** з 12:04",
+                     "Чекаю на твою відповідь на 2 питання (з 12:04).\nПриймаєш мої поради до обох?"):  # Edge: old form
             with self.subTest(text=text):
                 out = self.run_timed(text, two)
                 self.assertIsNotNone(out)
@@ -329,17 +342,21 @@ class LeadReplyFormTests(unittest.TestCase):
         # Edge: a later reply out of the block form (an answer to the owner) keeps the window and its time.
         real = dict(assistant(two, "m0"), timestamp="2026-12-04T12:05:30Z")
         reply = dict(assistant("### Чому\n\nТак задумано.", "m1"), timestamp="2026-12-04T12:30:00Z")
-        self.assertEqual("Чекаю на твою відповідь на 2 питання (з 12:04).\nПриймаєш мої поради до обох?",
+        self.assertEqual("**Чекаю на тебе:** відповідь на 2 питання (з 12:04)\nПриймаєш мої поради до обох?",
                          unchanged_line.line([OWNER, real, OWNER, reply, PEER]))
         # Edge: a later «**Готово:**» or «**Відповідь:**» message with no window ends the wait (plans/unchanged-after-done.md).
         for first in ("**Готово:** злито.", "**Не вийшло:** тест впав.", "**Відповідь:** так задумано."):
             with self.subTest(first=first):
-                done = dict(assistant(first + "\n\n**Статуси сесій**\n\n- нічого", "m2"), timestamp="2026-12-04T12:42:00Z")
+                done = dict(assistant(first + "\n\n**Статуси сесій:**\n\n- нічого", "m2"), timestamp="2026-12-04T12:42:00Z")
                 hhmm = datetime.fromisoformat("2026-12-04T12:42:00+00:00").astimezone().strftime("%H:%M")
-                self.assertEqual(f"Без змін з {hhmm}...", unchanged_line.line([OWNER, real, OWNER, done, PEER]))
+                self.assertEqual(f"**Без змін:** з {hhmm}", unchanged_line.line([OWNER, real, OWNER, done, PEER]))
         self.assertEqual("12:04", unchanged_line.title_time("**Готово:** злито.\n\n" + two))  # Edge: title after it
         self.assertEqual(2, unchanged_line.window_size(TWO_SUBSECTIONS))
+        self.assertEqual(1, unchanged_line.window_size(SINGLE))  # Rule: one unnumbered item with its «(бо ...)» line
         self.assertEqual(0, unchanged_line.window_size(WINDOW_STATUS))
+        # Edge: an old transcript's window («Відкриті питання», «Рекомендую:») still counts.
+        old = "**Відкриті питання**\n\nДозволити запис?\nРекомендую: так - x."
+        self.assertEqual(1, unchanged_line.window_size(old))
 
     def test_window_far_up_is_shown_again(self):
         """Four or more messages after the window's message: the forced output is the window again in full, with
@@ -350,21 +367,22 @@ class LeadReplyFormTests(unittest.TestCase):
         real = dict(assistant(two, "m0"), timestamp="2026-12-04T12:05:30Z")
         reply = lambda n: dict(assistant("### Чому\n\nТак задумано.", f"r{n}"), timestamp="2026-12-04T12:30:00Z")
         three = [OWNER, real, OWNER, reply(1), OWNER, PEER]  # Edge: three messages after it, peer notes not counted
-        self.assertTrue(unchanged_line.line(three).startswith("Чекаю на твою відповідь на 2 питання (з 12:04)."))
+        self.assertTrue(unchanged_line.line(three).startswith("**Чекаю на тебе:** відповідь на 2 питання (з 12:04)"))
         four = [OWNER, real, OWNER, reply(1), OWNER, reply(2), PEER]
         again = unchanged_line.repeat(four, hhmm="13:10")
-        self.assertTrue(again.startswith("**Питання:** (13:10)\n"), again)
+        self.assertTrue(again.startswith("**Раджу погодитись:** на 13:10\n"), again)
         self.assertIn(WINDOW_ITEMS, again)
         self.assertTrue(again.endswith("Приймаєш мої поради до обох?"))
         self.assertNotIn("Статуси сесій", again)
         self.assertEqual(unchanged_line.window_size(two), unchanged_line.window_size(again))
-        self.assertTrue(unchanged_line.line(four).startswith("**Питання:** ("))
+        self.assertTrue(unchanged_line.line(four).startswith("**Раджу погодитись:** на "))
         # Edge: the repeat sent is the window's message, so the count starts over.
         shown = dict(assistant(again, "m9"), timestamp="2026-12-04T13:10:00Z")
-        self.assertTrue(unchanged_line.line(four + [shown, PEER]).startswith("Чекаю на твою відповідь на 2 питання (з 13:10)."))
+        self.assertTrue(unchanged_line.line(four + [shown, PEER]).startswith(
+            "**Чекаю на тебе:** відповідь на 2 питання (з 13:10)"))
         path = self.tmp / "far.jsonl"
         entries = [{"type": "custom-title", "customTitle": "L: Zhratva"}] + four + [
-            assistant("Чекаю на твою відповідь на 2 питання (з 12:04).\nПриймаєш мої поради до обох?", "f1")]
+            assistant("**Чекаю на тебе:** відповідь на 2 питання (з 12:04)\nПриймаєш мої поради до обох?", "f1")]
         path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
         call = json.dumps({"session_id": "s", "transcript_path": str(path), "hook_event_name": "Stop"})
         done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT)], input=call.encode("utf-8"),
@@ -399,25 +417,30 @@ class LeadReplyFormTests(unittest.TestCase):
             with self.subTest(hhmm=hhmm):
                 out = self.run_stamped(SINGLE.replace("14:05", hhmm, 1), stamp)
                 self.assertIsNotNone(out)
-                self.assertIn(same, out["reason"])
-        out = self.run_stamped(SINGLE.replace(" (14:05)", "", 1), stamp)
+                self.assertIn("на " + same, out["reason"])
+        out = self.run_stamped(SINGLE.replace(" на 14:05", "", 1), stamp)
         self.assertIn("dev-kit-sessions now", out["reason"])
         midnight = "2026-12-04T00:01:00Z"  # Edge: written at 23:59 local-equivalent, stamped two minutes later
         self.assertIsNone(self.run_stamped(SINGLE.replace("14:05", local(2026, 12, 3, 23, 59), 1), midnight))
 
     def test_forced_line_names_the_title_time_of_the_last_real_message(self):
-        """«Без змін з HH:MM» names the time shown in the last real message's title, not its timestamp."""
+        """«**Без змін:** з HH:MM» names the time shown in the last real message's title, not its timestamp."""
         sys.path.insert(0, str(PLUGIN / "scripts"))
         import unchanged_line
         real = dict(assistant(SINGLE.replace("14:05", "12:04", 1), "m0"), timestamp="2026-12-04T12:05:30Z")
-        forced = dict(assistant("Чекаю на твою відповідь на 1 питання (з 12:04).", "m0b"), timestamp="2026-12-04T13:00:00Z")
-        self.assertEqual("Чекаю на твою відповідь на 1 питання (з 12:04).",
+        forced = dict(assistant("**Чекаю на тебе:** відповідь на 1 питання (з 12:04)", "m0b"),
+                      timestamp="2026-12-04T13:00:00Z")
+        self.assertEqual("**Чекаю на тебе:** відповідь на 1 питання (з 12:04)",
                          unchanged_line.line([OWNER, real, PEER, forced, PEER]))
-        plain = dict(assistant("**Статуси сесій** (12:04)\n\n- ще працюють: «M: Пошук»", "m0"), timestamp="2026-12-04T12:05:30Z")
-        self.assertEqual("Без змін з 12:04...", unchanged_line.line([OWNER, plain, PEER]))
-        self.assertEqual("12:04", unchanged_line.title_time("сесія: M: Х · модель: opus · reasoning: medium\n"
-                                                            + SINGLE.replace("14:05", "12:04", 1)))
-        self.assertIsNone(unchanged_line.title_time("**Статуси сесій**\n\n- x"))
+        plain = dict(assistant("**Статуси сесій:** на 12:04\n\n**Працює:** «M: Пошук» - пошук", "m0"),
+                     timestamp="2026-12-04T12:05:30Z")
+        self.assertEqual("**Без змін:** з 12:04", unchanged_line.line([OWNER, plain, PEER]))
+        # Edge: an old transcript's title «**Статуси сесій** (12:04)» still dates the forced line.
+        old = dict(assistant("**Статуси сесій** (12:04)\n\n- ще працюють: «M: Пошук»", "m0"), timestamp="2026-12-04T12:05:30Z")
+        self.assertEqual("**Без змін:** з 12:04", unchanged_line.line([OWNER, old, PEER]))
+        for launch in ("**Запущено:** «M: Х» · opus - пошук\n", "сесія: M: Х · модель: opus · reasoning: medium\n"):
+            self.assertEqual("12:04", unchanged_line.title_time(launch + SINGLE.replace("14:05", "12:04", 1)))
+        self.assertIsNone(unchanged_line.title_time("**Статуси сесій:**\n\n- x"))
         self.assertRegex(unchanged_line.now(), r"^\d{2}:\d{2}$")
 
     def test_broken_input_never_blocks(self):

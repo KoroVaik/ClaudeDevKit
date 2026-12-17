@@ -231,19 +231,19 @@ def next_push(record, now, seed=""):
 
 
 def push_body(record, number, now):
-    """The push text in the one format: «чекаю <how long>[ · <what is needed>]»."""
-    body = "чекаю " + push_schedule.waited_text(now - float(record.get("since") or now))
+    """The push text in agent-kit's line template without bold: «Чекаю на тебе: <what is needed> (<how long>)»."""
+    waited = push_schedule.waited_text(now - float(record.get("since") or now))
     if record.get("critical") and record.get("by"):
-        return body + f" · на мене чекає {record['by']}"
+        return f"Чекаю на тебе: на мене чекає {record['by']} ({waited})"
     if number >= (3 if record.get("critical") else 2):  # the daily ones
-        return body + " · закінчи або вимкни пуші"
-    return body
+        return f"Чекаю на тебе: закінчи або вимкни пуші ({waited})"
+    return f"Чекаю на тебе: відповідь ({waited})"
 
 
-def wake_text(name, body="чекаю 40 хв"):
+def wake_text(name, body="Чекаю на тебе: відповідь (40 хв)"):
     return (f"{MARKER} The owner has not answered. Call PushNotification once with exactly this text: `{body}`. "
-            "If it answers «Not sent ...», write only `Без змін.`; if it sent the push, write only `Надіслано пуш "
-            "(<HH:MM>)` with the local time now. Only if the call itself returns an error, send the Lead "
+            "If it answers «Not sent ...», write only `**Без змін:**`; if it sent the push, write only `**Пуш:** "
+            "надіслано (<HH:MM>)` with the local time now. Only if the call itself returns an error, send the Lead "
             f"`ПУШ - {name} {body}` (messages.md, «How it is sent»). Then end the turn.")
 
 

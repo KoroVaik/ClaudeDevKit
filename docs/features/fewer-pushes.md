@@ -36,11 +36,12 @@ answered the earlier one.
 Why: owner: «на кожну проблему свій пуш від ліда».
 
 ### One format
-«<who> <what> <how long> · <what is needed>»; a session about itself: `чекаю 5 год`; the Lead about another session:
-`«M: Каталог» - чекає 5 год`. No «відкрий Lead» tail: the push opens the sender.
+agent-kit's line template without bold (`plugins/agent-kit/rules.md`, "Message forms"); a session about itself:
+`Чекаю на тебе: питання про видалення (5 год)`; the Lead about another session:
+`Чекає на тебе: «M: Каталог» - питання про видалення (5 год)`. No «відкрий Lead» tail: the push opens the sender.
 
 ### What the chat says
-After a real push the chat says «Надіслано пуш (14:20)»; when the tool did not send it, the default «Без змін.».
+After a real push the chat says «**Пуш:** надіслано (14:20)»; when the tool did not send it, the default «**Без змін:**».
 
 ### A failed push
 If a session's own push call fails, the Lead pushes for it.
@@ -55,7 +56,7 @@ The watcher's pushes, projects' own push kinds, the shared minimum push format.
 - A talk the Lead marked critical pushes at 40 minutes of silence ("When a critical talk pushes").
 - A 40-minute push due at 01:00 comes in the morning ("Night").
 - Two critical items in a row give two pushes ("Every critical item gets its own push").
-- After a push the chat shows «Надіслано пуш (<time>)» ("What the chat says").
+- After a push the chat shows «**Пуш:** надіслано (<time>)» ("What the chat says").
 
 ## Built in
 - `plugins/dev-kit/scripts/push_schedule.py`

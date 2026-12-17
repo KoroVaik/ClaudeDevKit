@@ -141,12 +141,12 @@ class AgentKitTests(unittest.TestCase):
         self.assertIn("**Questions:**", text)
         self.assertNotIn("{{caps.", text)
         self.assertIn((PLUGIN / "docs").as_posix() + "/git.md", text)
-        self.write(self.home, {"values": {"caps": {"reply_sentences": 5}, "labels": {"advice": ["Рекомендую:", "x"]},
+        self.write(self.home, {"values": {"caps": {"reply_sentences": 5}, "labels": {"advice": ["бо", "раджу так, бо"]},
                                           "templates": {"question": "**Питання:**"}}})
         text = self.run_hook("SessionStart", "compact")
         self.assertIn("at most 5 short sentences", text)
         self.assertIn("**Питання:**", text)
-        self.assertIn("Рекомендую: yes - <reason>", text)
+        self.assertIn("(бо <reason>)", text)
 
     def test_helpers_get_only_the_sections_for_all(self):  # Rule
         self.write(self.project, {"commit": "self", "push": "self"})
