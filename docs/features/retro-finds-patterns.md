@@ -54,3 +54,10 @@ sessions and one view per kind of work come after. The steps and their facts: «
 [discussion](../../plans/discuss-retro-architecture.md).
 Why: owner, 2026-12-17, «Окей» to this order; the details are left to the building sessions: «Зараз ти фактично сам
 вирішуєш, як це буде відбуватися».
+
+### Accepted product rule: cheap checks narrow what no signal covers
+Last in the order, three cheap sample checks: a few results judged only by eye (texts, a game's look) compared each
+week with the owner's past edits; a few random helper answers re-checked each week by a second helper; file changes
+no agent made right after an agent's change, found as a sign of a silent fix by hand. The rest stays with the
+owner's own reaction.
+Why: owner, 2026-12-17, «Так» to adding them after the big costs.

@@ -61,6 +61,14 @@ its numbers. Facts and file:line behind each step: [retro-coverage-design.md](re
 5. **Then:** one view per kind of work (cost and quality together, untyped turns and scheduled runs included);
    repeats across sessions handed to scripts or cheaper helpers (agreed points 1-8 above); experiments that stop
    logging once decided and can show a quality gain, not only a loss.
+6. **Narrow what stays uncovered** (owner «Так», 2026-12-17), cheap checks only:
+   - work judged by eye (Job texts and daily runs, the look of Prishch): a cheap helper weekly compares a few results
+     with the owner's past edits of the same kind; Prishch look-check results go into the store (step 2);
+   - whether a helper's answer was right: weekly, a second helper re-checks a few random answers of each helper type
+     (a sample, never every answer);
+   - silent fixes by hand: find file changes no agent made (no matching Edit/Write in the store's tool calls) soon
+     after an agent changed the same file. The Claude trailer in commits cannot serve: in Zhratva 897 of 1207 commits
+     in 30 days have none. Whether the store sees every agent edit is not checked; check before building.
 Not done: `wake_failed` storms (one day, small cost); more whole-transcript reading on Opus; an LLM grade of every
 helper answer.
 
