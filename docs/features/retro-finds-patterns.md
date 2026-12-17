@@ -1,0 +1,46 @@
+# The retro finds repeated work across sessions
+
+Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
+
+## Purpose
+The retro already reads every session and every helper run, but each one alone: a step repeated inside one run is a
+finding, the same step done in a hundred different sessions is not. This feature lets the retro see how and why the
+agents work as they do across all sessions, and turn each step they repeat again and again into a script that runs by
+itself or into work for a cheaper helper. Discussion: [plans/discuss-retro-architecture.md](../../plans/discuss-retro-architecture.md).
+
+## Rules
+### Accepted product rule: the retro looks for repeats across all sessions
+Each retro run looks across all sessions since its last run for steps that repeat in many of them: the same tool call,
+the same helper brief, and reading or searching the main model does itself where the helpers rule gives it to a
+cheaper helper. For each repeat over a threshold it picks the cheapest fix: a script or hook that does the step by
+itself, or the step moved to a cheaper helper or model.
+Why: owner, 2026-12-17: «покриті всі взаємодії ... але немає покриття того, як і чому ці всі агенти так
+взаємодіють». Checked the same day: the store already holds the data; in 14 days one notes file was read 234 times in
+98 sessions.
+
+### Accepted product rule: a found repeat is built with no owner ask
+Each fix goes out as a `task:` line like the retro's other script tasks; the Lead starts a Manager for it with no
+owner ask. The fix is then checked by numbers through the retro's check of earlier fixes: it stays only when the
+repeat or its spend dropped and no quality sign got worse (more problems, rework); otherwise it is reverted the same
+way, with no owner ask. Repeats across projects are handled only by the ClaudeDevKit retro.
+Why: owner, 2026-12-17, «Все вірно» to building with no ask: the change is checked by numbers and he is not
+distracted; and «пробувати і якщо стало краще, залишати».
+
+### Accepted product rule: shown to the owner only on his ask
+Found repeats and what was done with them reach the owner only when he asks what the retro did, as the rest of its
+work does; no new message to him.
+Why: owner, 2026-12-17, «Так».
+
+### Accepted product rule: the retro first knows whether each of its changes helped
+Before any new search, the retro learns to tell whether each change it made helped: every item is linked to the
+rule edit or the build made for it, a problem that comes back after its fix is counted against that fix, and each
+change gets a before/after figure (cost of that kind of work and its quality signals) once enough sessions have met
+it. Every other point of this feature rests on it.
+Why: owner, 2026-12-17: «Треба спершу пофіксити саме фіксання проблем і перевірку, що проблема дійсно пофіксилась».
+Checked the same day: of 109 tasks the retro handed on, only 2 could be traced to what was built.
+
+### Accepted product rule: every kind of work is judged for cost and quality together
+Every kind of token-spending work (owner talks, Lead and Manager turns, turns where an agent wakes by itself,
+helpers of every type, background sessions, the retro itself) gets both a cost figure and quality signals, and the
+retro weighs them together.
+Why: owner, 2026-12-17: «має бути і якісно, і кількісно ... треба йти до хорошої якості за менших витрат».

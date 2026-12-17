@@ -26,6 +26,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
+- 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): next: build step 1 (link items to builds, count problems back after a fix, before/after figures)
 - 2026-12-16 · Picture captions agreed ([plans/discuss-picture-captions.md](plans/discuss-picture-captions.md), «Owner's approval»): next: the talk session builds it (caption hook on pictures, rule edits in agent-kit).
 - 2026-12-13 · Task time in the Lead's statuses agreed ([plans/discuss-task-time.md](plans/discuss-task-time.md), «Owner's approval»): next: build it (Manager progress reports, Watcher check of a missed report, time left in status lines).
 - 2026-12-13 · Mailbox without waits built (dev-kit 0.1.252, pc-kit 0.1.77; plans/discuss-mailbox-wait.md): ГОТОВО is no longer held by a talk, 20 s talk window, 5 s look; next: live check of its criterion («Build» in the plan).
