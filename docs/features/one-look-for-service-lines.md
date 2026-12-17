@@ -14,7 +14,7 @@ Why: owner, 2026-12-17: «зараз каша із форматування те
 A sample of formatted chat text is shown inside a blockquote, never a code block (agent-kit rules, "Answering").
 Built 2026-12-17.
 
-The approved design below is built (2026-12-17), except the owner's global English fixed lines and Job's own files (Job's session).
+The approved design below is built (2026-12-17), except Job's own files (Job's session); the owner's global English fixed lines followed the same day after his yes.
 
 ## Acceptance criteria
 - The owner sees a helper launch as one line «**Помічник:** coder · opus - виправляє варіанти (~15 хв)»; no separate
