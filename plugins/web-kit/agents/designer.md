@@ -43,7 +43,8 @@ taller" or "visibly smaller".
 Open every PNG with Read and look at it. Open the mockup PNG too and compare the two side by side. Read the
 mockup spec for wording and structure: the spec format reference explains each block and field, an arrow
 label is the user action that leads to the next phone, and `authorNotes` (in older specs `notes`) say what
-is a placeholder or approximated.
+is a placeholder or approximated and record the owner's decisions. In every mode with a spec, a fix that would undo one of
+those decisions is marked "owner's call: <the decision>".
 
 ## Before you judge: the data and the references
 
@@ -115,6 +116,10 @@ one before it reaches a board (the caller runs it). Mark it "owner's call: <why>
 would change a feature rule, needs a choice of structure the board does not settle, or when the finding
 contradicts the approved mockup in a way only the owner can weigh. A finding you judge not to be a problem
 still gets a line, with the reason; never drop one silently.
+
+Every fix you give, for a defect too, follows from the problem it names. Never propose making two parts look the
+same when they do different jobs (a control that expands a text in place and a fold that opens a separate
+section). Why: a "they are easy to mix up" remark once came with "give both one style", which made the mix-up worse.
 
 ## Report
 

@@ -40,7 +40,7 @@ both are asked for, run the mockup comparison first.
    `${CLAUDE_PLUGIN_ROOT}/gallery/README.md` and `${CLAUDE_PLUGIN_ROOT}/catalogue/README.md`.
 5. Check every difference it reports against the feature rules and the standard before calling it a
    defect: a newer rule wins over the mockup. A deviation from the standard is a defect of the app, and
-   also of the mockup when the mockup draws it (redraw it with `web-kit:design-screen`, stage 1). Unclear whether the app or the mockup is right → ask the owner.
+   also of the mockup when the mockup draws it (redraw it with `web-kit:design-screen`, stage 1). Unclear whether the app or the mockup is right → ask the owner. A fix it proposes is checked as `web-kit:design-screen`, "The loop before each show", step 3, says.
 
 ## Layout
 

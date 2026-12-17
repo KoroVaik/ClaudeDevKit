@@ -77,7 +77,10 @@ Before the owner sees a board or a set of variants:
    (`${CLAUDE_PLUGIN_ROOT}`). It returns the defects (standard, visible flaws, real samples, mismatches with the
    feature's rules), the closest gallery entries, and one concrete fix for each user finding and question, or
    "owner's call" with the reason.
-3. **Apply.** The session applies the fixes: a small change with Edit, a bigger one through a fresh
+3. **Apply.** Before applying a designer's fix or passing its remark to the owner, the session checks that the fix
+   follows from the problem it names and undoes no owner decision recorded in the spec's `authorNotes` or the
+   feature's «Approved design»; a fix that fails is dropped, or goes to the owner only as an "owner's call" naming
+   that decision. The session applies the fixes: a small change with Edit, a bigger one through a fresh
    `dev-kit:coder` (stage 1) or `sandbox-builder` mode `fix` (stage 2); a catalogue entry the designer
    recommended is drawn by copying its `blocks` and filling them with real data. Rebuild, shoot again. A fix the
    designer proposed (a new or changed block, tone or look) is then judged by a fresh `web-kit:designer` run
