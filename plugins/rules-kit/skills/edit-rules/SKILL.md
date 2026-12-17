@@ -104,7 +104,8 @@ Once the edit is committed (a plain project, a plugin branch or the global folde
 --project <the project root> --file <each edited file> --commit <hash> --change "<what changed, plain Ukrainian>"
 --why "<the problem it solves>"`, with `--effect "<which mechanic it fixes>"`, `--saves <estimated % of the weekly
 limit saved a week>` and `--visible` (it changes what the owner sees or does) where they fit, and `--item <key> --set
-<set>` (both from the task's `(item <set>/<key>)`) when the edit builds a finding the retro handed over. The retro then
+<set>` (both from the task's `(item <set>/<key>)`) when the edit builds a finding the retro handed over. Such a commit
+also carries the trailer line `Retro-Item: <set>/<key>` (`rules-kit link` ties it to the item). The retro then
 checks the edit in later sessions and lists it in its report once it worked. A «Retro:» fix skips this: `rules-kit
 fixed` records it. Why: every rule edit, not only the retro's, is checked (`plans/discuss-retro-review.md` of the
 plugin repo).

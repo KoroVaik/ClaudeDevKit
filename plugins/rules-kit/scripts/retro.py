@@ -94,8 +94,14 @@ default one when it has no file, is reviewed by that project).
                                                   `plugins/dev-kit/claude-news/` of CHECKOUT (`claude_news.py`)
     rules-kit sweep [--project DIR]               an item `check-<hash7>` per commit since the last review that
                                                   touched a file of a set the project reviews (see "Sweep")
+    rules-kit link [--project DIR] [--flag]       `linked: <set>/<key> | <hash8> | <subject>` per main-branch commit
+                                                  with a `Retro-Item: <set>/<key>` line (60 days) not yet in the
+                                                  item's `fix:` lines, then `link: <N> new link(s)`, then `stale
+                                                  handed: <set>/<key> | <days> | <task note>`; --flag marks those
+                                                  once (`fixes.py` module doc, "Handed links", "Stale handed")
     rules-kit check [--project DIR]               the post-change check of the fixed items of the sets the project
-                                                  reviews: in main since when, and the sessions started after that
+                                                  reviews: in main since when, and the sessions started after that;
+                                                  per item `returns:` and `figure:` lines (`fixes.py`, "Fix impact")
     rules-kit revert --item KEY [--set S] [--dry-run] [--change TEXT --why TEXT ...]
                                                   `git revert --no-edit` of the item's last fix in the current folder
                                                   (the global set: its folder); status `reverted`, `parked` the second
@@ -2291,6 +2297,9 @@ def main(argv=None):
     command.add_argument("--into", required=True)
     command = sub.add_parser("sweep")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command = sub.add_parser("link")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--flag", action="store_true", help="mark each stale handed item so it is listed once")
     command = sub.add_parser("self-check")
     command.add_argument("--item", required=True, help="the item's cause key")
     command.add_argument("--set", dest="set_name", help="the set of the item (when the key is in several)")
@@ -2394,6 +2403,8 @@ def main(argv=None):
         return claude_news.copy_into(retro_dir(), args.into)
     if args.command == "sweep":
         return sweep_command(args.project)
+    if args.command == "link":
+        return link_command(args.project, args.flag)
     if args.command == "docs-finding":
         return docs_finding_command(args.project, args.file, args.passage, args.change, args.key, args.from_item)
     if args.command == "self-check":

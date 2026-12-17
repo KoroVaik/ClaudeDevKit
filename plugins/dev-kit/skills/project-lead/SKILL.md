@@ -560,6 +560,8 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
   - "You never ask the owner, not in your own chat either. Send every question, and every consent a
     project rule names, to the Lead (a question with how long you can wait) and wait for the Lead's answer."
   - The ask-the-Lead list: actions the Manager does only after the Lead's yes (see "Ask-the-Lead list").
+  - For a task line that ends with `(item <set>/<key>)`: that tag, and "Add the trailer line `Retro-Item: <set>/<key>`
+    to each commit of this task." Why: the retro ties the build to its finding by that line.
   - "Keep the task's spend line in the task file (`dev-kit:manager`, «Stating the cost of work»); ask the Lead
     before a paid API call (the paid-api slot's command) that would take the task's API total past 1 USD, or when
     its balance check (10 USD) fails before a paid run. Subscription use and API spend below 1 USD are
