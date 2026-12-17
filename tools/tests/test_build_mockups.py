@@ -170,6 +170,34 @@ class BuildMockupsTests(unittest.TestCase):
         self.assertEqual(bad.returncode, 1)
         self.assertIn('a steps mark "kind" is soft or dotted', bad.stderr)
 
+    # Rule: a marked place on a screenshot is drawn as a ring at the given percent and bad marks fail with a message.
+    def test_mark_draws_a_ring_on_card_photo_and_thumbnail_and_is_validated(self):
+        def spec(*blocks):
+            return {**SPEC, "phones": {**SPEC["phones"], "done": {"caption": "Item picked", "blocks": list(blocks)}}}
+
+        self.write_spec("pick-item", spec(
+            {"type": "card", "mark": {"x": 30, "y": 62.5}, "blocks": [{"type": "text", "text": "shot"}]},
+            {"type": "photo", "label": "shot", "mark": {"x": 0, "y": 100}},
+            {"type": "list", "thumbs": True, "rows": [{"cells": ["a"], "mark": {"x": 50, "y": 50}}]},
+        ))
+        result = self.run_build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = self.page("pick-item.html")
+        self.assertIn('<div class="card" style="position:relative">', page)
+        self.assertIn('class="shot-mark" style="position:absolute;left:30%;top:62.5%;width:calc(22px * var(--mark-scale, 1))', page)
+        self.assertIn('left:0%;top:100%;width:calc(22px * var(--mark-scale, 1))', page)
+        self.assertIn('<i class="thumb" style="position:relative"><span class="shot-mark" style="position:absolute;left:50%;top:50%;width:calc(12px * var(--mark-scale, 1))', page)
+        self.assertIn('var(--mark-color, var(--danger, #e5484d))', page)
+        for block, message in [
+            ({"type": "photo", "mark": {"x": 101, "y": 5}}, 'photo mark "x" must be a number 0-100'),
+            ({"type": "card", "mark": {"x": 1, "y": 1, "r": 4}, "blocks": []}, 'card mark takes only "x" and "y"'),
+            ({"type": "list", "rows": [{"cells": ["a"], "mark": {"x": 1, "y": 1}}]}, 'a list row "mark" needs "thumbs"'),
+        ]:
+            self.write_spec("pick-item", spec(block))
+            bad = self.run_build()
+            self.assertEqual(bad.returncode, 1)
+            self.assertIn(message, bad.stderr)
+
     def test_unknown_block_is_a_spec_error_with_the_file_name(self):
         bad = json.loads(json.dumps(SPEC))
         bad["phones"]["done"]["blocks"] = [{"type": "carousel"}]

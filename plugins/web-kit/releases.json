@@ -82,5 +82,10 @@
     "date": "2026-12-08",
     "reason": "Rules organisation: global rules name no plugin, base rules and templates, add-on slots, install check",
     "clean": true
+  },
+  "0.4.25": {
+    "kind": "routine",
+    "date": "2026-12-17",
+    "reason": "mockup blocks card, photo, dish and list thumbnails take a mark ring"
   }
 }

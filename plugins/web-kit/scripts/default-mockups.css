@@ -324,6 +324,7 @@ a:hover { color: #d8e4ee; }
 .list-cols > .list-row > :nth-child(2) { justify-self: start; text-align: left; }
 .thumb { flex: none; width: 26px; height: 26px; border-radius: 6px; background: var(--card); border: 1px dashed var(--frame); }
 .thumb.l { width: 40px; height: 40px; }
+/* The generator styles the ring inline; a project restyles it with --mark-color, --mark-scale and --mark-stroke. */
 
 /* Overlays */
 .dim { position: absolute; inset: 0; background: rgba(8, 8, 12, 0.7); }

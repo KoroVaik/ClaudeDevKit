@@ -94,6 +94,25 @@ function isText(v) {
 
 // ---------- blocks ----------
 
+// A ring over a picture (a place someone marked on a screenshot). Styled inline, so a project's own mockups.css
+// needs no rule for it; a project restyles it by setting --mark-color, --mark-scale or --mark-stroke on a scope.
+// The parent gets position:relative inline for the same reason.
+const MARK_POS = 'position:relative';
+function markHtml(m, file, where, size) {
+  need(file, m !== null && typeof m === 'object' && !Array.isArray(m), `${where} mark must be { "x", "y" }`);
+  const extra = Object.keys(m).filter((k) => k !== 'x' && k !== 'y');
+  need(file, extra.length === 0, `${where} mark takes only "x" and "y" (got ${extra.join(', ')})`);
+  for (const k of ['x', 'y']) {
+    need(file, typeof m[k] === 'number' && m[k] >= 0 && m[k] <= 100, `${where} mark "${k}" must be a number 0-100 (percent)`);
+  }
+  const stroke = size > 16 ? 3 : 2;
+  const d = `calc(${size}px * var(--mark-scale, 1))`;
+  return `<span class="shot-mark" style="position:absolute;left:${m.x}%;top:${m.y}%;width:${d};height:${d};`
+    + `transform:translate(-50%,-50%);box-sizing:border-box;`
+    + `border:calc(${stroke}px * var(--mark-stroke, 1)) solid var(--mark-color, var(--danger, #e5484d));`
+    + `border-radius:50%;pointer-events:none;z-index:3"></span>`;
+}
+
 function photoHtml(b, file, inner = '') {
   const label = b.label ?? '';
   need(file, typeof label === 'string', 'photo label must be a string');
@@ -105,7 +124,9 @@ function photoHtml(b, file, inner = '') {
   const over = b.over === undefined ? '' : `<div class="photo-over">${buttonsHtml(b.over, file)}</div>`;
   const closeLabel = typeof b.close === 'string' ? ` title="${esc(b.close)}" aria-label="${esc(b.close)}"` : '';
   const close = b.close ? `<span class="photo-close" role="button"${closeLabel}>✕</span>` : '';
-  return `<div class="photo${b.big ? ' big' : ''}${extra}">${text}${badge}${inner}${over}${close}</div>`;
+  const mark = b.mark === undefined ? '' : markHtml(b.mark, file, 'photo', 22);
+  const pos = mark ? ` style="${MARK_POS}"` : '';
+  return `<div class="photo${b.big ? ' big' : ''}${extra}"${pos}>${text}${badge}${inner}${over}${close}${mark}</div>`;
 }
 
 function buttonsHtml(list, file) {
@@ -190,7 +211,7 @@ const blocks = {
     need(file, b.tone === undefined || TONES.includes(b.tone), `dish tone must be one of ${TONES.join(', ')}`);
     const sub = b.sub ? `<div class="sub${b.tone ? ' ' + b.tone : ''}">${esc(b.sub)}</div>` : '';
     const reject = b.reject === undefined ? '' : rejectHtml(b.reject, file);
-    return `<div class="dish${b.peek ? ' peek' : ''}">${photoHtml({ label: b.photo, badge: b.badge, big: b.big, blur: b.blur, close: b.close, over: b.over }, file, reject)}<div class="name">${esc(b.name)}</div>${sub}</div>`;
+    return `<div class="dish${b.peek ? ' peek' : ''}">${photoHtml({ label: b.photo, badge: b.badge, big: b.big, blur: b.blur, close: b.close, over: b.over, mark: b.mark }, file, reject)}<div class="name">${esc(b.name)}</div>${sub}</div>`;
   },
   photo: photoHtml,
   name(b, file) {
@@ -343,7 +364,10 @@ const blocks = {
         need(file, BUTTON_KINDS.includes(kind), `button kind must be one of ${BUTTON_KINDS.join(', ')}`);
         right = `<span class="row-end">${right}<span class="btn row-btn${kind === 'plain' ? '' : ' ' + kind}">${esc(act.text)}</span></span>`;
       }
-      const thumb = b.thumbs ? `<i class="thumb${b.thumbs === 'l' ? ' l' : ''}"></i>` : '';
+      const rowMark = Array.isArray(row) ? undefined : row.mark;
+      need(file, rowMark === undefined || b.thumbs, 'a list row "mark" needs "thumbs" on the list');
+      const thumbMark = rowMark === undefined ? '' : markHtml(rowMark, file, 'list row', b.thumbs === 'l' ? 16 : 12);
+      const thumb = b.thumbs ? `<i class="thumb${b.thumbs === 'l' ? ' l' : ''}"${thumbMark ? ` style="${MARK_POS}"` : ''}>${thumbMark}</i>` : '';
       const tone = Array.isArray(row) ? undefined : row.tone;
       need(file, tone === undefined || ['warn', 'danger'].includes(tone), 'a list row "tone" is warn or danger');
       return `<div class="list-row${muted ? ' muted' : ''}${tone ? ' ' + tone : ''}"><span>${thumb}${cell(r[0])}</span>${right}</div>`;
@@ -410,7 +434,9 @@ const blocks = {
     need(file, b.selected === undefined || typeof b.selected === 'boolean', 'card selected must be true or false');
     need(file, b.state === undefined || CARD_STATES.includes(b.state), `card state must be one of ${CARD_STATES.join(', ')}`);
     const state = b.state ? `<span class="card-state ${b.state}"></span>` : '';
-    return `<div class="card${b.tone ? ' ' + b.tone : ''}${b.selected ? ' is-selected' : ''}${b.state ? ' has-state' : ''}${b.muted ? ' muted' : ''}">${state}${head}${renderBlocks(b.blocks, file, 'card')}</div>`;
+    const mark = b.mark === undefined ? '' : markHtml(b.mark, file, 'card', 22);
+    const pos = mark ? ` style="${MARK_POS}"` : '';
+    return `<div class="card${b.tone ? ' ' + b.tone : ''}${b.selected ? ' is-selected' : ''}${b.state ? ' has-state' : ''}${b.muted ? ' muted' : ''}"${pos}>${state}${head}${renderBlocks(b.blocks, file, 'card')}${mark}</div>`;
   },
   // A labelled area of a page map (dashed outline); "on" highlights the area a flow is about.
   // Without "blocks" two faint bars under the title say the area has content.
