@@ -108,7 +108,7 @@ Screen text is the least that keeps the screen clear; explanations go in the boa
   not responsive.
 - A phone mockup keeps a real phone's shape. When a screen must be shown at another width (to show how text
   fits on a real phone), draw it at a real phone size (390x844 css px) and scale it down to the board frame
-  (a spec cannot set a phone's `width` or `scale`: do it in the project's `mockups.css`, e.g. `zoom`);
+  (a spec cannot set a phone's `width` or `scale`: do it in the project's `mockups.css`, e.g. `zoom`, on the rule `.phone[data-screen="<screen id>"]` for that screen only);
   never change only one side of the frame. The default frame stays as `mockups.css` sets it.
   Why: a frame cut to 390x470 to drop an empty bottom reached the owner as a square phone.
 - The board reads as a story: caption above each frame, an arrow to the next screen labelled with the
