@@ -79,21 +79,25 @@ Cheapest test: a registry entry with a ГОТОВО sent and state `done`; `chec
 What: `plugins/web-kit/skills/design-screen/SKILL.md`, "Show to the owner", bullet "The text" (~line 143: "it is one recommendation line ... and one question"): word it so the question comes first and the «Рекомендую» line stands under it, in the same questions block form as every other question (agent-kit "Questions to the user").
 Why: Zhratva, «Discuss: Вигляд сповіщень», 2026-12-17: a session put «Рекомендую» above the question in a picture show; owner: «Чому ти рекомендацію дав ... перед питанням?». He approved this entry («Так»).
 Cheapest test: the next picture show in any session puts «Рекомендую» under the numbered question.
+Verdict: done in web-kit 0.4.28 (design-screen, "Show to the owner": the question first, «(раджу так, бо ...)» under it).
 
 ## web-kit design-screen: a board that still fails after two designer rounds is shown as a drawn fix, never as words only
 
 What: `plugins/web-kit/skills/design-screen/SKILL.md`, "The loop before each show", step 4 (~line 92): a board or variant the designer still fails after the second iteration is not shown, and the owner gets its open defects in words and one question. Change it: the session draws the fix of the remaining defects (a fresh designer run passes it) and shows that picture with its question; a look question never goes to the owner in words only. The caption says what changed, not that the designer rejected the earlier look.
 Why: owner, Zhratva «Discuss: Вигляд сповіщень», 2026-12-17: a session followed step 4 and asked a look question with no picture; owner: «Звідки я знаю? Я не знаю, як це виглядає.» He approved this entry («Так»). He also said the designer's rejection itself is not needed once the fix is drawn.
 Cheapest test: the next board that fails two designer rounds reaches the owner as a drawn fix with a picture, never as a text list of defects.
+Verdict: done in web-kit 0.4.28 (design-screen, step 4 of the loop).
 
 ## web-kit designer: review how its work is organized, not only its checklist
 
 What: review how the web-kit designer's work is organized, not only its checklist: today each session writes its own narrow brief, and the designer checks mostly what the brief asks; it also states sizes from a shot it cannot measure (it said a card was 125 px when it was 72 css px at scale 1.75). Ideas to weigh: a fixed full pass the brief cannot narrow (look, space, rank, samples), measured sizes from the shot tool instead of eye estimates, and a pass/fail form that names each check done.
 Why: owner, Zhratva, 2026-12-17 («Discuss: Сповіщення над списком страв»): «Він надто часто тупить... підхід, можливо, в нього невірний. Підхід до його організації роботи.» In that talk the designer passed a notice card twice the height of its text, because the brief asked only about the text.
 Cheapest test: rerun the designer on the Zhratva shot `C:/Users/korov/.claude/jobs/2476533a/tmp/lt/nt-lt-f.png` with a narrow brief and check whether it now flags the empty space (rule 2c, `plugins/web-kit/agents/designer.md:95-100`).
+Verdict: done in web-kit 0.4.28 in part: every check runs whatever the brief narrows, no eye-guessed pixel sizes, a `Checks:` line in the report. Measured sizes from the shot tool are not built: `web-kit-shot` prints no element sizes yet; a separate entry if wanted.
 
 ## web-kit designer: an icon button does not need a text label
 
 What: `web-kit:designer` demands a text label on icon-only buttons. In Zhratva (2026-12-17) it failed a round icon button on a sandbox tool panel and cited the gallery entry `hint-icon-says-nothing`, which is about an icon used as a hint ("tap to choose"), not about a button. Owner: "icon is quite enough"; he does not want the designer pushing text onto icon buttons. Fix: in the designer agent (and the gallery README note for `hint-icon-says-nothing`) limit "say it in words" to hints and to icons whose meaning is not common; an icon button with a common or clearly chosen icon needs only an accessible name, never a visible text label, unless the owner asks.
 Why: the over-applied rule makes boards heavier and keeps reopening a settled look; the approved gallery entry `list-removed-by-cross-icon` already shows an icon button is fine.
 Cheapest test: rerun the designer on Zhratva's board `docs/mockups/mobile/src/design-tweak-panel.json` (round 🛠 button) and check it no longer asks for a text label.
+Verdict: done in web-kit 0.4.28 (designer.md after check 4; gallery note on `hint-icon-says-nothing`).

@@ -36,7 +36,8 @@ A board frame may be smaller than the app (phone boards): then compare shape and
 Without a board PNG, check 1 covers only what the spec states (structure, wording, kinds and tones of marks);
 say "check 1 partial". Optionally the caller passes sizes it measured on the page (heights, font sizes,
 colors): they are facts, use them as given. Never guess pixel values from an image beyond a rough "visibly
-taller" or "visibly smaller".
+taller" or "visibly smaller": a size you state is one the caller measured, or a share of the frame ("about a third of
+the screen"). Why: an eye estimate once gave a card as 125 px when it was 72 css px.
 
 ## Look
 
@@ -62,6 +63,9 @@ taste is often wrong; a bulky block once passed on one short sample
   disclosure; and the entries of the component types on screen.
 
 ## Checks, in this order
+
+Every check below runs in full on every subject it applies to, whatever the brief asks about: a brief's question is
+an extra point to answer, never the limit of the review.
 
 1. **The approved mockup** (variants and built). Compare what the board draws:
    - elements: every block of the phone is there, and nothing important is there that the mockup lacks (a
@@ -108,6 +112,10 @@ taste is often wrong; a bulky block once passed on one short sample
    (a field it requires is missing, a value shown that the rules say is hidden, an action in the wrong
    place for the flow) is a mismatch with the business, named with the rule.
 
+An icon button with a common or clearly chosen icon needs only an accessible name, never a visible text label, unless
+the owner asked for one; "say it in words" holds for hints and for icons whose meaning is not common. Why: an icon
+button was failed for lacking a label that the owner did not want.
+
 Be strict. When you are unsure whether a difference is real, list it marked "unsure". Only a certain defect
 makes FAIL; a variant with only "unsure" lines is PASS with those lines listed. Without a mockup, checks 2-4
 still apply; say that check 1 was skipped.
@@ -149,7 +157,8 @@ rejected entry in the way its why names is a FAIL line.
 
 A PASS has no lines except "unsure" ones and the references line. A FAIL has one line per defect: where, what differs, against which
 reference. Then the **fixes** for the user's findings, one line each: the finding, the fix or "owner's
-call". End with one line: which variants or boards may be shown to the owner.
+call". Then one line `Checks: 1 <done | partial | skipped>, 2, 2a, 2b, 2c, 3, 4 <done | skipped: why>` naming
+each check you ran. End with one line: which variants or boards may be shown to the owner.
 
 Do not write CSS or code, do not suggest new variants, do not rank the passed ones, do not decide which side
 is right when a newer rule and the mockup differ (the caller checks that). A clean result is a useful one.

@@ -1,4 +1,5 @@
 {
+  "0.4.28": {"kind": "routine", "date": "2026-12-17", "reason": "live design replaces stage 2; advice line under the question; a twice-failed board is shown as a drawn fix; designer runs every check, states no guessed pixels, names its checks, needs no label on icon buttons"},
   "0.4.24": {"kind": "routine", "date": "2026-12-17", "reason": "a designer's fix follows from its problem, never unifies parts with different jobs, and keeps the owner's decisions in the mockup notes"},
   "0.4.23": {"kind": "routine", "date": "2026-12-17", "reason": "mockup-and-result pair: no title line, bold centred labels at least width/60, label size stored in the PNG for the caption hook"},
   "0.4.22": {"kind": "routine", "date": "2026-12-16", "reason": "screenshots: one picture per SendUserFile call; the per-variant lines are the captions list"},

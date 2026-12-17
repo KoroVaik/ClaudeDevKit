@@ -40,7 +40,7 @@ One file per entry: `<slug>.json`, the slug in lowercase words joined by hyphens
 
 ### Inline messages and warnings
 - [photo-warning-bulky-framed-block](photo-warning-bulky-framed-block.json) - rejected: an always-open framed yellow block with chip, reason and hint under a photo.
-- [hint-icon-says-nothing](hint-icon-says-nothing.json) - rejected: a pointing-finger icon over two photos as the hint "tap to choose".
+- [hint-icon-says-nothing](hint-icon-says-nothing.json) - rejected: a pointing-finger icon over two photos as the hint "tap to choose" (about hints only: an icon button with a common icon needs no visible label).
 - [hint-text-once-replaces-icon](hint-text-once-replaces-icon.json) - approved: a one-time plain text line that says the action in words.
 
 ### Status chips and tags

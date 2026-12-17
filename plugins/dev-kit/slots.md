@@ -17,6 +17,10 @@ tables, never skill descriptions, to find who does a step.
 | edit-rules | Edit rule text (a `CLAUDE.md`, `.claude/` rules, the profile, a skill, an agent file, `slots.md`, a rule doc, the user's global rules) with one home per rule, no clash, and its review |
 | retro | Review the problems logged from a project's sessions and fix the rules behind them; take reports of Claude app quirks and the rule-text findings of the weekly docs run (its section «Findings from the docs run») |
 | paid-api | Make every paid Claude API call through one logged command, tell the credit left, and state a session's share of the weekly limit |
+| sandbox-start | Start the project's fixed design sandbox copy (its app on a copy of the owner's data) for a «Design:» session |
+| sandbox-stop | Stop what sandbox-start started, at the end of a «Design:» session or before its handoff |
+| sandbox-reset | Bring the sandbox copy up to main and give it a fresh copy of the owner's data, with the app states it needs |
+| sandbox-link | Print the one fixed link the owner opens the sandbox page with on his phone |
 | watcher | Keep the owner's sessions and servers running: start and restart leads, wake sessions, log the servers |
 
 An extension's table may carry two more columns, `| Slot | Skill | Command | Data |`: the plugin-relative script that

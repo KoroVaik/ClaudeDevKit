@@ -35,7 +35,7 @@ REPEAT_JACCARD = 0.6  # ... and shares this share of its words with one of the l
 REPEAT_LOOKBACK = 3
 SAME_TASK_JACCARD = 0.6  # two `Agent` descriptions this alike are the same task
 REPEAT_WINDOW = datetime.timedelta(hours=12)  # a launch this long after the earlier one is a new (daily) run, no repeat
-TASK_PREFIXES = ("M:", "C:", "Discuss:", "Обговорення:", "Interaction:")  # a session titled so starts with the task, not a reply
+TASK_PREFIXES = ("M:", "C:", "Discuss:", "Обговорення:", "Design:", "Interaction:")  # a session titled so starts with the task, not a reply
 AGENT_TOOLS = ("Agent", "Task")
 SHELL_TOOLS = ("Bash", "PowerShell")
 CHECK_COMMAND = re.compile(r"test|lint|check|pytest|unittest", re.IGNORECASE)  # a shell command that is a check
@@ -175,7 +175,7 @@ def reask_kind(text, previous_texts):
 
 
 def started_by_task(title):
-    """True for a session whose title says its first message is the task (`M:`, `C:`, `Discuss:`, `Обговорення:`, `Interaction:`)."""
+    """True for a session whose title says its first message is the task (`M:`, `C:`, `Discuss:`, `Обговорення:`, `Design:`, `Interaction:`)."""
     return str(title or "").strip().startswith(TASK_PREFIXES)
 
 

@@ -121,7 +121,7 @@ first. Lines and exit codes:
 LIMITS in the state folder keeps the stop already reported, so the re-armed watcher stays quiet until the session
 goes on and stops again) and `stale: <name> | <id> | waiting <N> min` (one per live session in `waiting` whose last
 assistant entry, see `wait_started`, began long enough ago that a push is due by `push_schedule.py`: for a
-Manager `--stale-minutes` (default 40), then 5 hours after, then about daily; for a `Discuss:` or `Interaction:`
+Manager `--stale-minutes` (default 40), then 5 hours after, then about daily; for a `Discuss:`, `Design:` or `Interaction:`
 session (which pushes itself) 5 hours, then daily; each push is reported once, key `<wait start>` for the first and
 `<wait start>#s<n>` for the n-th, for the lead to push; the schedule moves a push off the night hours (23:00-08:00
 local) by itself; each wait is reported once:
@@ -1623,7 +1623,7 @@ def wait_started(path):
 def stale_sessions(watched, agents, minutes, at):
     """(name, id, key, waited minutes) of each watched (name, id) that is live, not busy, not stopped on the usage
     limit and whose wait (see wait_started) has a push due at `at` (epoch seconds) by push_schedule: urgent (first after
-    `minutes`) for a Manager, quiet (first after 5 hours) for an owner-talk session (`Discuss:`, `Interaction:`)."""
+    `minutes`) for a Manager, quiet (first after 5 hours) for an owner-talk session (`Discuss:`, `Design:`, `Interaction:`)."""
     found = []
     for name, wanted in watched:
         entries = agent_entries(agents, wanted)

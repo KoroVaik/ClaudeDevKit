@@ -33,7 +33,7 @@ daily one, to about 22:00 before (the moments: `scripts/push_schedule.py`). For 
 for every wait on the owner, urgent or not. A Manager never pushes itself; the Lead is responsible for its pushes.
 Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner
 when a question from it stands in the owner queue (a taken-over owner session in `чекає на тебе` counts); a Manager
-that waits on the Lead pushes nothing. A «Discuss:» or «Interaction:» session gets no reminder push on a `stale:`
+that waits on the Lead pushes nothing. A «Discuss:», «Design:» or «Interaction:» session gets no reminder push on a `stale:`
 line: it pushes itself (its first prompt: "Start a «Discuss:» session"), and only when that push call returns an
 error does it send the Lead a `ПУШ` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the Lead then pushes once,
 the push text with the session name after its label (`Чекаю на тебе: відповідь (40 хв)` becomes `Чекає на тебе: «<session name>» - відповідь (40 хв)`), several such messages in one wake-up making one push that

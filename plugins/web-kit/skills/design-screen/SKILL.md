@@ -16,6 +16,10 @@ One loop for designing a screen with the owner, in two stages:
   structure question (another block, another order) stops stage 2: say it in one line and go back to
   stage 1.
 
+A «Design:» session (the owner's live work in the project's design sandbox, `dev-kit:project-lead`, "Start a
+«Design:» session") replaces stage 2 for that work: the session edits the code while he watches, and the loop below
+runs once on his «так» to a page, not before each show. Drawn mockup boards stay for talks outside a sandbox.
+
 Read only the side files of the stage that runs. Read the profile section `## design-screen` of
 `.claude/dev-kit.md` if it exists: the mockups folder (default `docs/mockups`), the reference spec, the
 design standard, the language of the screen text, the sandbox (URL, port, data sets, checks), the app frame
@@ -89,9 +93,13 @@ Before the owner sees a board or a set of variants:
    the bulky block under a photo was the designer's own fix and nobody checked it.
 4. At most **2 iterations** of steps 1-3. What remains on a passed look ("owner's call" points, user
    questions without a fix) goes to the owner with the show, each by the show rules below. A board or variant the
-   designer still fails after the second iteration is not shown: the owner gets its open defects in words and one
-   question (a stage 2 variant is dropped with the one line of `stage2-sandbox.md`, steps 4-5). Exception: a
-  variant that draws the owner's own idea is shown even when the designer fails it (see "Show to the owner").
+   designer still fails after the second iteration is not shown as it is: the session draws the fix of its remaining
+   defects, a fresh `web-kit:designer` judges it as a new look, and the owner gets that picture with its question; its
+   caption says what changed, never that the designer failed the earlier look. A fix that still fails is shown with
+   its defect named in plain words in the caption, a named exception to "Take no variant to the owner that the
+   designer did not pass", since a look question never goes to the owner in words only. A stage 2 variant is not a
+   board: one that fails twice is still dropped with the one line of `stage2-sandbox.md`, step 4. Another exception: a variant that draws the
+   owner's own idea is shown even when the designer fails it (see "Show to the owner").
 
 A point that comes back from a second fresh run is never closed with "the docs require it": before the next
 round find in the code or data what the thing does and who uses it (for a field: where its value goes), and
@@ -141,8 +149,9 @@ remarks outrank the mockup walk.
   its built result of one state are one picture (`web-kit-pair`) with its half labels drawn on it, also
   one call per picture. Sending, blocks and numbering follow browser-checks.md,
   "Screenshots go to the owner".
-- **The text** does not repeat the picture captions: it is one recommendation line (within the question form of the user's rules) with
-  its reason, and one question. Weak spots of the recommendation go into that line; a note that the pick
+- **The text** does not repeat the picture captions: it is one question, with the advice line «(раджу так, бо
+  <reason>)» under it in the question form of the user's rules; never a recommendation line above the question.
+  Weak spots of the recommendation go into that advice line; a note that the pick
   changes a feature rule goes into the question's brackets. This is stricter than the global report list
   and wins over it: no other items, notes or arguments, no process words (built, sent, committed).
   A show asks at most one question (none for a change the owner asked for and left nothing open in), with its own pictures, and opens with a counter «Питання N/M» (M may grow when
@@ -156,8 +165,8 @@ remarks outrank the mockup walk.
   words why, as `gallery/README.md` of the web-kit plugin says. It is written in the plugin repo, never in the
   installed copy, by the route of `dev-kit:manager`, "Exception: a project's own kit plugin". Why: owner, 2026-12-03 (same feature file): rejections are added by the sessions themselves.
 - Take no variant to the owner that the designer did not pass. The designer filters; it does not choose,
-  and neither does the session: the recommendation is a reasoned line, the owner picks. Exception: a variant
-  that draws the owner's own idea (one he proposed in his words) is always shown, even when the designer fails
+  and neither does the session: the recommendation is a reasoned line, the owner picks. Exceptions: the drawn fix of a board
+  that failed twice (step 4 of the loop), and a variant that draws the owner's own idea (one he proposed in his words), which is always shown, even when the designer fails
   it; its caption names it as his idea and names its defect in plain words (e.g. «3. Варіант В (твоя ідея):
   мінус - назва страви обрізається»). Why: owner, 2026-12-17: he asked to see his ideas drawn; the session
   dropped them after the designer failed them, and he asked where they were.

@@ -374,7 +374,7 @@ Phone push: a critical item of the kinds above also goes to the owner's phone. B
 Project push kinds and status sections: when the profile section `## project-lead` names any, read [pushes.md](pushes.md), "Project push kinds and status sections", at each
 status and each mailbox letter.
 
-Reminder push: on a `stale:` event line, or a `ПУШ` message from a «Discuss:», «Interaction:» or «Retro:» session, read [pushes.md](pushes.md), "Reminder push".
+Reminder push: on a `stale:` event line, or a `ПУШ` message from a «Discuss:», «Design:», «Interaction:» or «Retro:» session, read [pushes.md](pushes.md), "Reminder push".
 
 The Lead decides alone everything within the approved criteria (the owner's view: the feature, section «What the Lead
 decides alone»). An item enters the queue only when:
@@ -468,7 +468,8 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   follow `dev-kit:manager`, "Which subagent type", for the stand-in.
 - Name: in the owner's language, short, saying what the task is. Prefix by purpose, fixed at launch:
   `M:` for a session that works alone and reports to the Lead (the owner may open it and write to it, but is asked nothing there); `Discuss:`
-  for a session made to talk with the owner; `Interaction:` for a test or hand steps with the owner ("Start an
+  for a session made to talk with the owner; `Design:` for live front-end work with the owner in the design
+  sandbox ("Start a «Design:» session"); `Interaction:` for a test or hand steps with the owner ("Start an
   «Interaction:» session"). The launch, the
   registry and every message use the same name.
 - The task's estimate of active work: the registry `add` of an `M:` session takes the project's median of past
@@ -579,6 +580,11 @@ On any output other than `none`, read [start-checks.md](start-checks.md).
 
 Before proposing, starting, answering, merging or closing a «Discuss:» session, read [discuss.md](discuss.md).
 
+## Start a «Design:» session
+
+Before proposing, starting, answering or closing a «Design:» session (live front-end work with the owner in the
+project's design sandbox), read [design.md](design.md).
+
 ## Build a designed screen
 
 Before working on a feature whose file has an «Approved design» in state `approved, not built`, or acting on
@@ -669,7 +675,7 @@ Event lines:
   nothing), and write its `готово` line at once.
 - `limited: <name> | <id> | resets <time>` and `ЛІМІТ: ...` lines: read [limits.md](limits.md) and follow it.
 - `stale: <name> | <id> | waiting <N> min` (one line per due push of a wait): if the session waits on the
-  owner and is not a «Discuss:» or «Interaction:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
+  owner and is not a «Discuss:», «Design:» or «Interaction:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
   No text. Each push is reported once.
 - `missed: <name> | <id> | <detail>`: a Manager's `ПРОГРЕС` is overdue by its work time (night included; each due
   time is reported once). Read that Manager's transcript tail and task file: hung, or work the task does not need?
@@ -756,7 +762,8 @@ the main checkout from another worktree"). They are made in a throwaway worktree
 is ([small-rule-edit.md](small-rule-edit.md)); never a Python or shell script around the guard.
 
 Before acting on a Manager's `ГОТОВО` that an «Interaction:» session of the Lead names in «May message», read
-[interaction.md](interaction.md). Before merging or closing a «Discuss:» session, read [discuss.md](discuss.md).
+[interaction.md](interaction.md). Before merging or closing a «Discuss:» session, read [discuss.md](discuss.md); before closing a «Design:» session,
+read [design.md](design.md).
 
 After a merge, without asking the owner, run in the Bash tool (in PowerShell these extensionless plugin files open the
 Windows «Pick an app» window; `plugins/dev-kit/claude-facts.md`, "Plugin `bin` commands run only in the Bash tool")

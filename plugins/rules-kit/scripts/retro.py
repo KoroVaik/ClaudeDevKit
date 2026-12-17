@@ -481,7 +481,7 @@ owner-batch answers, every line `<ref> | <level>[ | <why>]` with a level of LEVE
 ignored; a ref twice keeps its last line). Per session (the ref's id8) the owner messages are the refs answered; under
 SCORE_MIN_MESSAGES it is not scored, else score = max(1, 10 - points * 10 / messages), one decimal, points high 3,
 medium 2, low 1, hint and none 0. The levels that are improvement signs are IMPROVEMENT_SIGNS, the one place to add a
-criterion. The kind comes from the title prefix (TALK_KINDS: `L:`, `M:`, `Discuss:`, `Interaction:`, `Retro:`,
+criterion. The kind comes from the title prefix (TALK_KINDS: `L:`, `M:`, `Discuss:`, `Design:`, `Interaction:`, `Retro:`,
 `Docs:`, the old prefixes mapped; else `other`, never picked). Every session gets a line in TALK_HISTORY of the
 project's folder in the retro folder (`{"session", "title", "kind", "date", "run", "score" (null: not scored),
 "messages", "levels": {level: count}}`). Per kind the lowest score under SCORE_MAX is picked (the first on a tie) and
@@ -710,7 +710,8 @@ OWNER_LEVELS = tuple(level for level in LEVEL_POINTS if level != "none")  # the 
 SCORE_MIN_MESSAGES = 5  # a conversation with fewer owner messages is not scored
 SCORE_MAX = 10  # a score of 10 is never picked
 TALK_KINDS = ((session_titles.LEAD_PREFIXES, "L:"), (session_titles.MANAGER_PREFIXES, "M:"),
-              (session_titles.DISCUSS_PREFIXES, "Discuss:"), (session_titles.INTERACTION_PREFIXES, "Interaction:"),
+              (session_titles.DISCUSS_PREFIXES, "Discuss:"), (session_titles.DESIGN_PREFIXES, "Design:"),
+              (session_titles.INTERACTION_PREFIXES, "Interaction:"),
               (session_titles.RETRO_PREFIXES, "Retro:"), (session_titles.DOCS_PREFIXES, "Docs:"))
 TALK_HISTORY = "talk-scores.jsonl"  # in the project's retro folder: one line per scored or counted conversation
 TALK_PACKETS = "talks"  # in the packets folder: the whole-conversation packets of `talk-scores`

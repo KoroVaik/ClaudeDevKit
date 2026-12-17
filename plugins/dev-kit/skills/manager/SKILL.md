@@ -106,7 +106,8 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   Why (`docs/features/lead-keeps-running.md` of the plugin repo): a warning before the restart
   misses the silent restart and costs every session a turn.
 - A session named «Discuss: ...» is the exception: it talks with the owner directly and writes
-  no product code itself (small agreed work goes through helpers); how it works and ends is in `dev-kit:project-lead`, "Start a «Discuss:» session". A session named
+  no product code itself (small agreed work goes through helpers); how it works and ends is in `dev-kit:project-lead`, "Start a «Discuss:» session". A session named «Design: ...» is one too: it edits the front end live with the owner and merges its own light
+  changes (`dev-kit:project-lead`, "Start a «Design:» session"). A session named
   «Interaction: ...» is one too: it runs tests and hand steps with the owner, on the model the Lead picks
   (`dev-kit:project-lead`, "Start an «Interaction:» session").
 - A background session named «Retro: <project>» is started and closed by its Lead, and follows the retro slot's

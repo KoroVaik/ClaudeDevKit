@@ -7,6 +7,7 @@ a copy of these constants in its own `scripts/session_titles.py` (no plugin impo
 LEAD = "L:"  # the project lead, `L: <project>`
 MANAGER = "M:"  # a task session, `M: <task>`
 DISCUSS = "Discuss:"  # a discussion session, `Discuss: <topic>`
+DESIGN = "Design:"  # a live design session the owner talks with, `Design: <topic>`
 INTERACTION = "Interaction:"  # a session the owner works through with the agent (a test, a walk-through), `Interaction: <what>`
 RETRO = "Retro:"  # the background retro session, `Retro: <project folder>`
 DOCS = "Docs:"  # the weekly docs session, `Docs: <project folder>`
@@ -20,7 +21,8 @@ LEGACY_DOCS = "Документація:"
 LEAD_PREFIXES = (LEAD, LEGACY_LEAD)
 MANAGER_PREFIXES = (MANAGER, LEGACY_MANAGER)
 DISCUSS_PREFIXES = (DISCUSS, LEGACY_DISCUSS)
+DESIGN_PREFIXES = (DESIGN,)
 INTERACTION_PREFIXES = (INTERACTION,)
-TALK_PREFIXES = DISCUSS_PREFIXES + INTERACTION_PREFIXES  # sessions where the owner talks; their waits are longer
+TALK_PREFIXES = DISCUSS_PREFIXES + DESIGN_PREFIXES + INTERACTION_PREFIXES  # sessions where the owner talks; their waits are longer
 RETRO_PREFIXES = (RETRO, LEGACY_RETRO)
 DOCS_PREFIXES = (DOCS, LEGACY_DOCS)

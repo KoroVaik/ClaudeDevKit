@@ -1,4 +1,4 @@
-"""The self-push of a «Discuss:» or «Interaction:» session: pushes to the owner while he does not answer.
+"""The self-push of a «Discuss:», «Design:» or «Interaction:» session: pushes to the owner while he does not answer.
 
 When (docs/features/fewer-pushes.md, owner 2026-12-11; the moments: `push_schedule.py`):
 - a quiet talk (the default): 5 hours after its last activity, then about daily, until the owner writes, the talk
