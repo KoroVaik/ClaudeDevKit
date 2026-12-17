@@ -87,5 +87,10 @@
     "kind": "routine",
     "date": "2026-12-17",
     "reason": "mockup blocks card, photo, dish and list thumbnails take a mark ring"
+  },
+  "0.4.26": {
+    "kind": "routine",
+    "date": "2026-12-17",
+    "reason": "a hook refuses a headless screenshot with a filename"
   }
 }

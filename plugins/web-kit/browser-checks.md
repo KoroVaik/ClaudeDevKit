@@ -60,7 +60,7 @@ uses the board only to say where each fix belongs.
     `filename`, even when your brief names a folder or file names: a named shot comes back without its
     picture, so you would have to Read the PNG, and every image you Read stays in your context for the rest
     of the run. Without it the picture shows in the result, and the
-    result's link gives the PNG's path under `%TEMP%/web-kit-headless`; never Read that PNG back (to look
+    result's link gives the PNG's path (the hook `hooks/no-named-shot.py` refuses a named shot) under `%TEMP%/web-kit-headless`; never Read that PNG back (to look
     again, take a new shot). Report phone shots under **Screenshots** with that absolute path and wide
     evidence in the Shots list, as your instructions say."
   - "These in-app lines do not apply: `scale` and `zoom`, the 800 px cap and the overview-then-zoom reading,
