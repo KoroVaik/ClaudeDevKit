@@ -107,6 +107,20 @@ class NewsCheck(RetroFixture):
         self.assertEqual(len(lines), 1)
 
     # protects: Bug
+    def test_a_post_that_fails_to_fetch_is_tried_again_next_day(self):
+        self.pages()
+        self.check("2099-01-01")
+        self.pages(posts=("late-post", "old-post"))
+        (self.pages_dir / "news-late-post.txt").unlink()
+        self.assertFalse(any("late-post" in line for line in self.check("2099-01-02")))
+        self.pages(posts=("late-post", "old-post"))
+        self.assertTrue(any("news news-late-post:" in line for line in self.check("2099-01-03")))
+
+    # protects: Bug
+    def test_a_repeated_line_in_a_new_entry_counts_as_added(self):
+        self.assertEqual(claude_news.added_lines("- Fixed x\n- Same", "- Same\n- Fixed x\n- Same"), ["- Same"])
+
+    # protects: Bug
     def test_a_throwaway_retro_folder_never_reaches_the_network(self):
         os.environ.pop(claude_news.NEWS_ENV)
         with mock.patch.object(claude_news, "fetch_url", side_effect=AssertionError("network")):
@@ -130,7 +144,7 @@ class NewsCheck(RetroFixture):
         self.check("2099-01-01")
         checkout = self.tmp / "checkout"
         self.assertIn(f"{len(claude_news.SOURCES)} changed", self.run_cmd("news-copies", "--into", str(checkout)))
-        self.assertTrue((checkout / "plugins" / "dev-kit" / "claude-news" / "models-overview.md").exists())
+        self.assertTrue((checkout / "docs" / "claude-news" / "models-overview.md").exists())
         self.assertIn("0 changed", self.run_cmd("news-copies", "--into", str(checkout)))
 
 

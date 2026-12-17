@@ -382,7 +382,7 @@ Phone push: a critical item of the kinds above also goes to the owner's phone. B
 Project push kinds and status sections: when the profile section `## project-lead` names any, read [pushes.md](pushes.md), "Project push kinds and status sections", at each
 status and each mailbox letter.
 
-Reminder push: on a `stale:` event line, or a `ПУШ` message from a «Discuss:» or «Interaction:» session, read [pushes.md](pushes.md), "Reminder push".
+Reminder push: on a `stale:` event line, or a `ПУШ` message from a «Discuss:», «Interaction:» or «Retro:» session, read [pushes.md](pushes.md), "Reminder push".
 
 The Lead decides alone everything within the approved criteria (the owner's view: the feature, section «What the Lead
 decides alone»). An item enters the queue only when:

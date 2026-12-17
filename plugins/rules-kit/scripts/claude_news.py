@@ -15,13 +15,14 @@ with ISSUE_VOTES or more reactions, and the confirmed ones (label `oncall`: Anth
 
 Folders (local, outside any repository): `<retro folder>/news/copies/<source>.md` (the copies), `.../news/added/
 <day>-<source>.md` (the added text). `rules-kit news-copies --into <checkout>` copies the copies into
-`plugins/dev-kit/claude-news/` of that checkout (the retro's worktree), so git keeps every past version and a facts
+`docs/claude-news/` of that checkout (the retro's worktree), so git keeps every past version and a facts
 entry can cite its copy file. Env RULES_KIT_NEWS: `off` skips the check; a folder path reads `<source>.txt` files
 from it instead of the network (tests). With RULES_KIT_DIR set (a throwaway retro folder, as `record_events.THROWAWAY`)
 and no RULES_KIT_NEWS, the check is skipped too, so no test reaches the network. No model call.
 """
 
 import datetime
+from collections import Counter
 import html.parser
 import json
 import os
@@ -33,7 +34,7 @@ import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
 NEWS_ENV = "RULES_KIT_NEWS"
-COPIES_INTO = Path("plugins") / "dev-kit" / "claude-news"  # where `news-copies` puts them in a checkout
+COPIES_INTO = Path("docs") / "claude-news"  # where `news-copies` puts them in a checkout (not in a plugin: the changelog alone is 1.7 MB)
 ISSUE_VOTES = 50  # the reactions an open claude-code bug issue needs to count as a known defect
 ADDED_MAX = 400  # the most added lines one source gives in a day (the rest is cut, with a note)
 TIMEOUT = 30
@@ -158,9 +159,16 @@ def to_text(kind, page):
 
 
 def added_lines(old, new):
-    """The lines of `new` that `old` does not have (blank lines left out), in the order of `new`."""
-    known = set(old.splitlines())
-    return [line for line in new.splitlines() if line.strip() and line not in known]
+    """The lines of `new` that `old` does not have (blank lines left out), in the order of `new`; a line `new` holds
+    more times than `old` counts as added (a repeated "- Improved performance" in a new changelog entry)."""
+    known = Counter(old.splitlines())
+    added = []
+    for line in new.splitlines():
+        if known[line] > 0:
+            known[line] -= 1
+        elif line.strip():
+            added.append(line)
+    return added
 
 
 def check(folder, day=None, fetch=None, out=None):
@@ -191,6 +199,11 @@ def check(folder, day=None, fetch=None, out=None):
         added_dir.mkdir(parents=True, exist_ok=True)
         path = added_dir / f"{day}-{name}.md"
         url = SOURCES[name][0] if name in SOURCES else f"{NEWS_SITE}/news/{name[len('news-'):]}"
+        if path.exists():  # a second run the same day: the earlier lines stay for the retro
+            with open(path, "a", encoding="utf-8") as handle:
+                handle.write("\n".join(body) + "\n")
+            lines.append(f"- ClaudeDevKit | - | claude app | news {name}: {len(new)} new line(s) in {path.as_posix()}")
+            return
         path.write_text(f"# {name}: new lines on {day}\n\nSource: {url}\nCopy: {COPIES_INTO.as_posix()}/{name}.md\n\n"
                         + "\n".join(body) + "\n", encoding="utf-8")
         lines.append(f"- ClaudeDevKit | - | claude app | news {name}: {len(new)} new line(s) in {path.as_posix()}")
@@ -211,8 +224,11 @@ def check(folder, day=None, fetch=None, out=None):
             slug = line.rsplit("/", 1)[-1]
             try:
                 post = html_text(fetch(f"{NEWS_SITE}/news/{slug}"))
-            except Exception as error:
+            except Exception as error:  # out of the index copy again, so tomorrow it is new once more
                 print(f"news news-{slug}: fetch failed: {str(error)[:120]}", file=out)
+                index = copies / f"{name}.md"
+                index.write_text("\n".join(kept for kept in index.read_text(encoding="utf-8").splitlines()
+                                           if kept != line), encoding="utf-8")
                 continue
             (copies / f"news-{slug}.md").touch()  # a first copy of a post is still news: start from an empty copy
             report(f"news-{slug}", compare(f"news-{slug}", post))

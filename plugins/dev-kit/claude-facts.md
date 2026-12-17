@@ -19,7 +19,7 @@ Last re-check: 2026-12-17 | Claude Code: 2.1.351
   Errors of tools (a failed send, a refused launch) are collected by the daily scan by themselves.
 - Only the `dev-kit:facts-keeper` agent edits this file. The ClaudeDevKit retro hands it new findings and has it
   re-check the facts weekly and after a Claude Code update. It also hands it the daily new lines of the official
-  Claude news sources; a text copy of each source page is in `claude-news/` next to this file, and an entry from
+  Claude news sources; a text copy of each source page is in `docs/claude-news/` of the plugin repo, and an entry from
   news names its source page and copy file in `Seen:`.
 
 Why: owner, 2026-11-23 (`docs/features/keep-claude-app-facts.md`): official docs say almost nothing about these app

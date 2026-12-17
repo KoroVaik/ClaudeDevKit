@@ -37,7 +37,8 @@ that waits on the Lead pushes nothing. A «Discuss:» or «Interaction:» sessio
 line: it pushes itself (its first prompt: "Start a «Discuss:» session"), and only when that push call returns an
 error does it send the Lead a `ПУШ` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the Lead then pushes once,
 `«<session name>» - <the push text from the message>`, several such messages in one wake-up making one push that
-names the first and adds «і ще <N>». Its own pushes: a talk is quiet by default and pushes 5 hours after its last
+names the first and adds «і ще <N>». A `ПУШ` from a «Retro:» session (a big Claude update) is pushed once as its
+text alone, `Оновлення Claude: <the push text>`. Its own pushes: a talk is quiet by default and pushes 5 hours after its last
 activity, then about daily; the Lead marks it critical when another session or another project's Lead stands until
 its result, and may set or take off the mark at any point, with `dev-kit-self-push mark --name "<session name>"
 --critical on --by "<who waits>"` (`--critical off` to take it off; «A build starts after the talk» does not make it
