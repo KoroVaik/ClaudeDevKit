@@ -1,5 +1,5 @@
 {
-  "0.1.297": {"kind": "routine", "date": "2026-12-18", "reason": "Lead rules: a never-woken scheduled session, the custom compact term, push timings live in the scripts"},
+  "0.1.300": {"kind": "routine", "date": "2026-12-18", "reason": "Lead rules: a never-woken scheduled session, the custom compact term, push timings live in the scripts"},
   "0.1.296": {"kind": "routine", "date": "2026-12-18", "reason": "a «Design:» session is reminded once to send «Беру айтем» at the first edit of an item"},
   "0.1.295": {"kind": "routine", "date": "2026-12-18", "reason": "a helper launch gets its usual wait time again: the hint and the store no longer need run_in_background on it"},
   "0.1.294": {"kind": "routine", "date": "2026-12-18", "reason": "Claude facts: which rm and Remove-Item forms Claude Code holds, and that a deny rule with a leading * blocks"},
