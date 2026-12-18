@@ -47,3 +47,10 @@ could not set its pushes. From «Discuss: Коли слати пуші», [Push 
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
+
+## agent-kit: at most one line about one short helper
+
+What: for one short helper (done in under about a minute) the user sees at most one line, the launch line. When the host refuses the empty turn that follows («[Your previous response had no visible output...]»), the session must not write a second line («Працює») about the same helper. The rule must say what the forced turn holds instead, or that the launch line itself is left for that forced turn. Places: `plugins/agent-kit/rules.md`, sections "Launch line" and "Waits" (its status line bullet), and "News from helpers and sessions" (its «Без змін:» case covers only a turn with an open question).
+Why: owner, 2026-12-19, Zhratva «Discuss: Що вважати обідом»: a question-reader run of 7 seconds gave him «Помічник: question-reader ...» and then «Працює: question-reader ...»; he asked why he has to read it twice. He said «Так» to the idea "про одного короткого помічника не більше одного рядка".
+Cheapest test: launch a question-reader in a talk session and count the lines the owner sees before the question.
+Owner: yes (2026-12-19, «Так»).
