@@ -31,3 +31,7 @@ The watcher itself, new tests, dropping or weakening a test.
 - `tools/tests/watch_servers_harness.py` holds the harness; the 70 tests live in `test_watch_servers_events.py`, `_pushes`,
   `_records`, `_move_ask`, `_limit_resume`, `_limit_notices`, `_idle_lead` and `_mail`. Names and bodies are equal to the
   old file's (compared as syntax trees).
+- Full run: 98 files in 336 s, all pass; the longest new file takes 88 s (`_limit_notices`). Lint: 0 errors. Not touched:
+  `test_watch_servers_restart.py` is now the longest file (206 s).
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
