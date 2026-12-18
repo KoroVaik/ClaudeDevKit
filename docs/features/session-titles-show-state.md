@@ -59,17 +59,22 @@ the number returns. With the Claude login broken no mark can be set.
 
 ### Your own sessions
 A session you started yourself (the desktop app, a terminal, the phone) gets `(M)` once and is then left alone: no number,
-no check, no archiving; a name you give it later stays. PC Service gets no mark. The desktop app's own list may keep its
+no check, no archiving; a name you give it later stays. While its name is still an automatic one, the mark waits up to 10
+minutes for the real name. PC Service and the sessions its server opens in the home folder get no mark. The desktop app's own list may keep its
 local title; the promise is the phone's list. The last line of a reply applies there too.
 Why: owner, 2026-12-18: «Якщо я сам стартонув сесію то вони уже не частина процесу того що веде лід, тому їй треьа
 позначить і ігнорувать».
 
 ### It changes by itself
 The mark lives only in the app's title: the session keeps its own name without it, also after a restart (a restarted session
-shows the bare name for about 20 seconds). A script on the PC sets the titles, compares them with the sessions every minute and repairs a wrong one; a failed change is tried
-again. With the PC off or offline the phone keeps the last title. No model call and no tokens; a title change raises no
-notification.
-Why: owner, 2026-12-18: «Подумай як зробити все надійно і щоб не витрачати лишні токени на цей механізм».
+shows the bare name for about 20 seconds). A script on the PC sets the titles, checks the sessions every minute and the title
+the app really shows every 10 minutes, and repairs a wrong one; a failed change is tried again. The phone's list shows a new
+title with no manual refresh, and a title change raises no notification. No model call and no tokens.
+Why: owner, 2026-12-18: «Подумай як зробити все надійно і щоб не витрачати лишні токени на цей механізм»; «щуб були
+актуальні числа завжди».
+
+Known limits: with the PC off or offline the phone keeps the last title; a background session in a project that does not
+enable dev-kit may take the marked title as its own name after a restart.
 
 ### A push does not repeat the count
 The phone titles a push with the session's title, mark included, so the push text names the question, not its number.

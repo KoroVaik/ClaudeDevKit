@@ -13,7 +13,7 @@ reminder push below stays as it is (a «Discuss:» session with a blocked merge 
 even while the owner has not answered earlier ones (`docs/features/fewer-pushes.md` of the plugin repo; pushes stack per
 sending session on the phone), and a status line alone (`готово`, a
 usage-limit stop) never pushes, nor does anything else, save the exceptions below, project push kinds included (progress, merges, event lines that need
-nothing) (the owner's view: the feature «Hand work to the project lead», section
+nothing) (the owner's view: the feature «The Lead's messages to the owner», section
 «Critical items reach your phone», in the plugin repo's `docs/features/`). The message is one line under 200
 characters in agent-kit's line template without bold (`docs/features/fewer-pushes.md`, "One format", of the plugin repo): the
 session it is about in «» and « - » after it, never the Lead's own name, since the phone titles

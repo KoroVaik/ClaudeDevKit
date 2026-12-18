@@ -24,8 +24,11 @@ it shows once as one line «**Вирішено:** <що> - <як>», with no rea
 counted by the last line; the Lead then drops it. If you say it is not resolved, it comes back in full.
 The Lead writes to the chat only when something waits on you or there is a result you see: a new question, a merge, a
 finished session, a failure or a stuck session. A session's progress or a step done sends no message; it appears in
-«Статуси сесій» of the next message, and you can ask «що працює?» at any time. The other sessions still at work share
-one last status line «- **Ще працюють:** «A», «B»». When Claude Code demands a reply where the Lead has nothing new, the Lead
+«Статуси сесій» of the next message, and you can ask «що працює?» at any time. Two kinds of progress come at once: a time
+left that grew to 1.5 times or more, with its reason («- **Працює:** «M: Тести» - прогін тестів (~2 год: запустив усі тести
+репозиторію)»), and a session whose progress report is overdue and which the Lead found hung or doing needless work
+([Time left on each running task](task-time-left.md)). The other sessions still at work share
+one last status line «- **Ще працюють:** «A» (~15 хв), «B» (~1 год)». When Claude Code demands a reply where the Lead has nothing new, the Lead
 shows the current state in this form (or the no-change lines below), never a filler phrase; with nothing running and nothing waiting, it is one line
 saying so.
 On a turn you did not start (a session's message, a helper's result, a Watcher event) the Lead writes no line
@@ -42,12 +45,8 @@ Why: owner, 2026-11-26: a later Lead message ended with a different
 question and his «так» went to the wrong one («Я написав так на попереднє повідомлення. Тут вже хаос якийсь»); a question
 the Lead showed only in chat was lost when the Lead restarted, so every question is written to the queue first. The
 window of 2 is his own proposal; it also answers owner, 2026-11-23, L: Zhratva, to a list of 4: «Щось ти багато написав,
-додай правило що коли більше 3 питань то ти задаєш по 2 питання за раз». It replaced the counts-only form (owner,
-2026-11-22: «Всі питання показуються тіки на початку, а в потоці сесії показується тіки кількість»), and the whole form
-replaced the earlier Status, Task done and owner-item templates (owner, 2026-11-19, discussions «Повідомлення
-керівника» and «Загальні правила і формат керівника»). A found answer: «краще нехай питання відкрите, а в пораді стосовно нього вказано що
-можна закрити по такій то причині», now replaced: owner, 2026-12-02, «якось так багато лишніх слів»; 2026-12-03, «Так
-прибирай після першого показу, бо який сенс його далі спамить»; the mark itself stays: «ті питання які закрились автоматично повинні мати лейбу щоб я не вчитувався в те що
+додай правило що коли більше 3 питань то ти задаєш по 2 питання за раз». A found answer is shown once: owner, 2026-12-03, «Так
+прибирай після першого показу, бо який сенс його далі спамить»; it carries a mark: «ті питання які закрились автоматично повинні мати лейбу щоб я не вчитувався в те що
 вже вирішено». Fewer messages: «так краще, бо статуси всерівно втрачаються в потоці спаму ліда». Urgent first: «так, критичні наверх». No question for a defect: owner, 2026-12-03 (the Lead asked «Запустити нову сесію «M: Збій переїзду Lead»?» for a
 defect): «Потрібно подумати над тим щоб лід сам хендлив такі питання. Бо тут блокером могоо буть тіки обмеження
 потоімітам», «Не все ж підряд без питань», «1. Але ще до уваги боать приблизний розмір задачі», «По новом функціоналу питає частіше аніж по дефектам».
@@ -61,7 +60,7 @@ opens with «**Готово:** <result>» or «**Не вийшло:** <why>», s
 complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent; when it needs you to act outside the
 chat (a sign-in), it opens with «**Зроби:** <what> - <where>», which you answer with «+» or «-», never through a window with buttons
 (a long hand step gets only the «**Відкрий:**» line instead).
-A launch line («**Помічник:** ...» / «**Запущено:** ...»), which your global rules demand, is not counted as free text. On free
+A launch line («**Помічник:** ...» / «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text. On free
 text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
 Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks; owner, 2026-11-25, after
@@ -71,7 +70,7 @@ last real message, from a command, never guessed; it is the time that message sh
 title, «**Статуси сесій:** на 14:05», so you can find it: owner, 2026-12-05, L: ClaudeDevKit: «Давай дописувати до
 Статуси сесій ще й час в дужках, щоб я міг знайти референс до цього вказаного часу», «Час має дописуваться до
 найвищого тайтла по ідеї»), or with a question open that window's last line with its time, «**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в
-черзі. (з 14:05)»: the number is every question that waits, as in the title (agreed 2026-12-18, in place of only the shown ones);
+черзі. (з 14:05)»: the number is every question that waits, as in the title;
 your bare «так» answers the window shown last (owner, 2026-12-13, L: ClaudeDevKit: «Давай, коли ти пишеш без змін, а
 зверху було питання, на яке я маю відповісти, ти також маєш вказати, що є якесь питання до мене»). Why: a turn Claude Code forces to answer with nothing got
 fillers from the Lead, so the owner decided on 2026-11-20 that the Lead shows the current state then; owner,
@@ -90,7 +89,7 @@ something other than the Lead or you shows as «чекає» with its reason and
 An urgent question is one where a session stands and cannot move without your answer; a session that asks and goes
 on, or a closed session with a leftover question, is not urgent. The window shows questions from sessions and the
 Lead's own the same way (the Lead's own: start a new task session, close a session, take one over, restart a crashed
-one, new plugin backlog entries (the retro asks nothing: it fixes by itself and keeps a passive list the owner gets from the Lead on ask);
+one, move the project's docs to the standard, new plugin ideas, a new current goal; the retro asks nothing: it fixes by itself and keeps a passive list you get from the Lead on ask;
 the Lead never asks «Яку задачу запустити?»). A
 question stands alone: the questions stand under sub-sections named by the asking session in italics (the Lead's own under
 «*Lead*»; empty ones are not shown; numbers continue through the block), with no «питає:» prefix; it is in your words (what you
@@ -101,9 +100,10 @@ question just leaves the window, with no confirmation line.
 
 Each line of «Статуси сесій» is the state first as a bold label in a list item («- **Працює:** «M: Тести» - прогін тестів (~15 хв)»,
 «- **Чекає на тебе:** «M: Імпорт» - питання про видалення»), then the session name exactly as the app shows it, in «», written as its link (`[«M: Назва»](<link>)`, never the bare address beside it):
-`працює`, `чекає на тебе` (with the reason after the name), `чекає` (a session waits more than a minute on
-something other than you, such as low memory or a retry timer; with the reason and the resume time), `стоїть, скінчився ліміт` (with the reset time),
-`стоїть, сесія впала`, `готово` (the work is finished and merged, or had nothing to merge). The start status and your «що працює?» list every session; any other
+`працює` (with the time left), `чекає на тебе` (with the reason after the name), `чекає` (a session waits more than a minute on
+something other than you, such as low memory or a retry timer; with the reason and the resume time: «- **Чекає:** «M: Імпорт меню» - не вистачило
+пам'яті для запуску (повтор о 14:30)»), `стоїть` («- **Стоїть:** «M: Кошик» - скінчився ліміт (до 14:00)» or «- **Стоїть:** «M: Кошик» -
+сесія впала»), `готово` (the work is finished and merged, or had nothing to merge). The start status and your «що працює?» list every session; any other
 message lists the sessions whose state changed, plus each `готово` one until you next write to the Lead.
 A finished session whose merge the Lead could not do because it waits on you (for example you must tidy the main
 checkout first) is not `готово`: it shows as `чекає на тебе` with the gist of that question, and the
@@ -126,16 +126,17 @@ A critical item (a session cannot go on without you, a session crashed, a risk t
 [Run all projects from the phone](../epics/run-all-projects-from-the-phone.md), step 7). Every critical item
 pushes once, when it appears, even before you answered the earlier ones ([Push fewer times](fewer-pushes.md)). A status
 line alone (`готово`, a usage-limit stop) never pushes, and nothing else does: no progress, merges or
-event lines that need nothing. The exception: a project may name its own push kinds and its own status
+event lines that need nothing. The exceptions: the reminder below, a big Claude update ([Claude updates news](claude-updates-news.md)),
+a push the watcher asks the Lead to send for it, and a project's own pushes: a project may name its own push kinds and its own status
 sections in its profile; a section's lines come inside «Статуси сесій», after the session lines, each
-opening with the section's name. A push is one line under 200 characters in agent-kit's line template without bold, `Стоїть: «M: Кошик» - сесія впала (2 хв тому)` or
+opening with the section's name. A push is one line under 200 characters in agent-kit's line template without bold, `Впала: «M: Кошик» (2 хв тому)` or
 `Чекає на тебе: «M: Каталог» - питання про видалення старих записів (10 хв)`; it is skipped while you look at the screen.
 
 A reminder push is the one time-based push. A session that waits on you (a question from it in the Lead's queue,
 or a taken-over session of yours that shows `чекає на тебе`) gets one after 40 minutes, one 5 hours later, then
 about one a day; one at night moves to the morning, a daily one to about 22:00 before. Several such sessions in one
 wake-up make one push that names the first and adds «і ще <N>». Each push goes once, also across restarts. A Manager
-that waits on the Lead pushes nothing, and sessions outside the Lead's registry are not covered. A «Discuss:» or
+that waits on the Lead pushes nothing, and sessions outside the Lead's registry are not covered. A «Discuss:», «Design:» or
 «Interaction:» session pushes you itself (a quiet talk after 5 hours, a talk someone stands on after 40 minutes);
 the Lead pushes for it only when that push failed ([Push fewer times](fewer-pushes.md)).
 
@@ -152,7 +153,7 @@ came while he was writing; «ти спамиш якусь фігню пості�
 Known limits:
 - The reader check covers the Lead's questions, its own and those it relays from sessions, and the new questions of a «Discuss:» session, each once when first written in full; other sessions that talk with you directly are not checked, and developer words (a branch name like «main») count as unclear, which fits a non-developer reader.
 - A wait whose question is not yet in your queue when the watcher's message arrives gets no reminder.
-- Your global rules keep five lines that Lead messages override (no headings or bold labels, deferring a result mid-discussion, no relay of a started session, every question written out, the closing next-step question); they still guard ordinary sessions, so a one-line exception names the Lead's format, and those rules change only through `rules-kit:edit-rules` outside this repo.
+- The Lead's status and question messages are a named exception to agent-kit's rules on reply length and on news from helpers and sessions; its other replies follow those rules.
 
 Why the reader check: owner, 2026-11-22: the rule «every question in your words» alone did not stop «USD-еквівалент за цінами
 API» in a question; a separate cheap reader checks them (agent `question-reader`, model haiku, sees only the
@@ -167,22 +168,24 @@ screen and has no picture comes back to be drawn first).
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it shows once as one line «**Вирішено:** <що> - <як>» and is gone from the next message with no «так»; a
 message of only such lines has no last line that counts questions.
-- A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?».
+- A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?». Its time left grew to 1.5 times or more: you get the status line with the reason at once.
 - A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово» once its work is merged (or had nothing to merge).
-- A session finishes but the Lead cannot merge it until you answer (for example the main checkout needs tidying): the session shows as «чекає на тебе» with the gist of the question in brackets, never «готово»; its question is marked ❗ and comes first in the window; no critical-item push; the question leaves the window on your answer, and after your «так» the session shows as «працює» until the merge, then as «готово».
+- A session finishes but the Lead cannot merge it until you answer (for example the main checkout needs tidying): the session shows as «чекає на тебе» with the gist of the question after its name, never «готово»; its question is marked ❗ and comes first in the window; no critical-item push; the question leaves the window on your answer, and after your «так» the session shows as «працює» until the merge, then as «готово».
 - The last working session finishes and the next task is not a defect that is not large or a small follow-up of an agreed feature: the Lead's message adds 2-4 sentences on the project's state and queues one proposal of the next task, which shows in the window in its turn; while a session still works, it has neither.
 - The last working session finishes and the next task is a defect that is not large or a small follow-up of an agreed feature: the Lead starts it with no question; the message lists it as `працює` and has no state block.
 - A task session crashes: you get it at once, also as a push to your phone.
-- A session waits on your answer for 40 minutes (a «Discuss:» or «Interaction:» session pushes itself, the Lead only if that push failed): you get a reminder push, another 5 hours later, then daily; a session waiting on the Lead pushes nothing.
+- A task session waits on your answer for 40 minutes: you get a reminder push from the Lead, another 5 hours later, then daily; a session waiting on the Lead pushes nothing. A «Discuss:», «Design:» or «Interaction:» session pushes itself, a quiet one first after 5 hours; the Lead pushes for it only if that push failed.
 - A second urgent question arrives while one already waits on you: it gets its own push.
-- A check needs a push on your phone: you get one ready line, one push starting «Тест» and one «Прийшов? + або -»; with no answer in 10 minutes nobody asks about it again.
+- A check needs a push on your phone: you get one ready line, one push starting «Тест» and one «**Тест пушу:** «Тест N» надіслано - прийшов? + або -»; with no answer in 10 minutes nobody asks about it again.
 - You answer a session's question inside that session: the Lead never asks you the same thing in its own chat.
 - A session's message wakes the Lead and the Lead writes a note beside the blocks: the Lead gets a reminder of the form and you do not get the message twice; the Lead's answer to your own question is not checked.
 - The Lead is told to end a step with no text: it ends the turn without any call too; a command that does nothing (`:`, `true`, a bare `echo`) is refused at once.
 - On a turn the owner did not start, no line before or between the Lead's steps reaches the chat.
 
 ## Built in
-- `plugins/dev-kit/skills/project-lead/SKILL.md`
+- `plugins/dev-kit/skills/project-lead/SKILL.md`, `plugins/dev-kit/skills/project-lead/pushes.md`,
+  `plugins/dev-kit/skills/project-lead/push-test.md`
+- `plugins/dev-kit/scripts/unchanged_line.py`
 - `plugins/dev-kit/agents/question-reader.md`
 - `plugins/dev-kit/messages.md`
 - `plugins/dev-kit/scripts/sessions.py`

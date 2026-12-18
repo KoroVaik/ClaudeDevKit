@@ -17,7 +17,7 @@ approved by the owner on 2026-11-19.
 | Hand work to the project lead | Feature: the owner gives work to the Lead, who starts task sessions and merges them. | - |
 | The Lead's messages to the owner | Feature: the Lead writes in one fixed form (session states, a window of the 2 oldest open questions) and pushes only critical items to the phone. | - |
 | The Lead keeps running | Feature: the Lead wakes only when needed, loses no report in a restart and moves itself by a custom compact. | - |
-| Take over a session I started | Feature: the lead watches a session the owner started on their own; it ends its work with "Роботу завершено". | - |
+| Take over a session I started | Feature: the lead watches a session the owner started on their own; it ends its work with «**Готово:** роботу завершено». | - |
 | Design a screen | Feature: a mockup the owner approves, then polish on real components in the design sandbox. | - |
 | Take a wide screenshot | Feature: a headless full-resolution screenshot of a wide screen. | - |
 | Show a GIF of play | Feature: a short GIF of a moment of play for the owner to judge. | - |
@@ -40,6 +40,11 @@ approved by the owner on 2026-11-19.
 | Push fewer times | Feature: each «сесія чекає» push comes once, at a moment that fits how urgent the wait is; a quiet talk pushes only after 5 hours. | Fewer pushes |
 | Schedule wakes for project sessions | Feature: a project's duty in its profile wakes the named session at a fixed time through the watcher, which checks the work was done. | Scheduled wakes for project sessions |
 | Push to main after the owner's yes | Feature: where main deploys, the Lead pushes to main only after the owner's «так», and a hook stops a push made by mistake. | - |
+| Claude updates news | Feature: the official Claude news is read every day, so agents work from current facts and the owner hears about the big updates. | - |
+| One look for service lines | Feature: every fixed line an agent writes into the chat follows one template, «**<Мітка>:** <хто> - <що> (<час>)». | - |
+| The retro finds repeated work across sessions | Feature: the retro tells whether each change it made helped; the search for steps agents repeat is agreed and not built. | The retro finds patterns |
+| Session titles show open questions | Feature: a mark at the start of a session's title in the Claude app shows how many questions wait on the owner and whether the session works, sleeps or broke. | Session titles show state |
+| Time left on each running task | Feature: the owner sees about how much time each running task still needs, and the Lead notices a session that hangs or does needless work. | - |
 | Keep common agent rules in agent-kit | Feature: one plugin enabled for every project carries the common agent rules and their hooks; the owner's global rules keep only his settings and personal points. | Global rules plugin |
 | agent-kit | The plugin of common agent rules for every project; it depends on no other plugin. | global rules plugin, rules plugin |
 | Solve a hard core problem | Feature: a strong engineer agent takes one hard subproblem of a project's core from the cause to the change, with helpers doing its side research. | - |

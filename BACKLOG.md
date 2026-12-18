@@ -39,7 +39,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live that a background session whose process died shows `(!?)` after 10 minutes, and its earlier mark again
   after it comes back. [Session titles show state](docs/features/session-titles-show-state.md)
 - [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
-  the answer, and how often the title shows `(?)` in real talks (about one free-text answer in four in the replay).
+  the answer.
   [Session titles show state](docs/features/session-titles-show-state.md)
 - [ ] From 2026-12-19: drop the old `pult` forms kept for old messages and logs. Marked places: grep «remove after
   2026-12-19» (`records/serverlog.py`, `watch-servers.ps1`, `test_records_sources.py`). Unmarked: the `pult` set alias

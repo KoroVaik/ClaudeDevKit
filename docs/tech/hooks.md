@@ -1,12 +1,19 @@
 # Hooks
 
-Code: `plugins/dev-kit/hooks`, `plugins/pc-kit/hooks`, `plugins/agent-kit/hooks`.
+<!-- size-ok: a lookup list, one short entry per hook -->
+
+Code: `plugins/agent-kit/hooks`, `plugins/dev-kit/hooks`, `plugins/pc-kit/hooks`, `plugins/rules-kit/hooks`,
+`plugins/spend-kit/hooks`, `plugins/web-kit/hooks`; each folder's `hooks.json` wires its scripts. A script there that no
+`hooks.json` names is an exit-0 stub at the old path of a moved hook, for sessions started before the move.
 
 ## Session line (agent-kit, SessionStart and SubagentStart)
 
 `plugins/agent-kit/hooks/session-line.py` runs on every SessionStart source (startup, resume, clear, compact) and on
 SubagentStart, and adds one line with the resolved agent-kit settings (`plugins/agent-kit/scripts/agent_kit_settings.py`:
-defaults, then `~/.claude/agent-kit.json`, then the project's `.claude/agent-kit.json`). While `commit` or `push` is
+defaults, then `~/.claude/agent-kit.json`, then the project's `.claude/agent-kit.json`), then the sections of agent-kit's
+`rules.md` meant for a session or a helper (some narrow helpers get the line only,
+`plugins/agent-kit/scripts/rules_experiment.py`). `hooks.json` runs it 5 times per event, each run printing one chunk of at
+most 9,000 characters, since the host cuts a longer hook text. While `commit` or `push` is
 unset, a session's line asks the agent to ask the user once and store the answers; a helper's line keeps only the
 resolved values. The scripts-folder part is on Windows only. On source `resume` a chunk the transcript already holds
 after its last compaction is not printed again. Any error ends it silently.
@@ -15,7 +22,22 @@ after its last compaction is not printed again. Any error ends it silently.
 
 `plugins/dev-kit/hooks/narrow-agents.py` runs before each launch of an agent and denies the launch unless
 it is allowed. The rule the user sees: [Launch only the project's own agents](../features/launch-only-the-projects-own-agents.md).
-A project that had its own copy of this hook removes it.
+
+## Helper experiments (spend-kit, PreToolUse on the `Agent` tool)
+
+`plugins/spend-kit/hooks/experiment.py` changes the model of a helper launch through `updatedInput`
+(`plugins/spend-kit/scripts/experiments.py`; each plugin names its types in its `experiments.json`). A type under experiment
+launched with no model, its own file's or a cheaper one gets the next variant's model and effort, logged in
+`experiments.jsonl`; with no variant left the file's model applies. A context-heavy type launched on Opus or Fable goes back to
+its file's model. A dearer model for an experiment type is the caller's choice and stays. Any error leaves the call
+unchanged. The rule the user sees: [Catch wasted work](../features/catch-wasted-work.md).
+
+## Wait hint (dev-kit, PreToolUse on `Agent`, `Bash` and `PowerShell`)
+
+`plugins/dev-kit/hooks/wait-hint.py` tells the session, before a launch with `run_in_background`, how long the same kind of
+wait took in this project, from the [store of records](record-store.md) (`plugins/dev-kit/scripts/records/waits.py`). It gives
+up after about 2 seconds, then starts a detached import so the next hint is fresh. It never denies a call; an error or no past
+run gives no output. The rule: agent-kit's `rules.md`, "Waits".
 
 ## Windows traps (agent-kit, PreToolUse on the `Bash` and `PowerShell` tools)
 
@@ -36,9 +58,8 @@ the shell. On other systems it does nothing. The rule the user sees:
 call sets `run_in_background`. It adds up the waits (`sleep`, `Start-Sleep`, `timeout /t`) in command position, reads
 the setting `long_commands` of agent-kit.json (a list of `{"pattern", "why"}`) and the rows of dev-kit's profile
 section `## long commands`. It cuts heredoc bodies out with its own copy of the windows-traps reader, so text in a file
-body or a commit message is not a command. Any error lets the command run. The old path
-`plugins/dev-kit/hooks/long-commands.py` is an exit-0 stub for sessions started before dev-kit 0.1.235. The rule the
-user sees: [Run long commands in the background](../features/run-long-commands-in-the-background.md).
+body or a commit message is not a command. Any error lets the command run. The rule the user sees:
+[Run long commands in the background](../features/run-long-commands-in-the-background.md).
 
 ## Word caps (agent-kit, Stop and UserPromptSubmit; dev-kit, Stop)
 
@@ -73,6 +94,43 @@ does not hold the heading «The count line» from a SessionStart text, that is o
 prompt run adds one note. An error lets the reply pass. The rule: agent-kit's `rules.md`, "The count line"; what the
 user sees: [Session titles show open questions](../features/session-titles-show-state.md).
 
+## Puzzled marks (agent-kit, UserPromptSubmit)
+
+`plugins/agent-kit/hooks/puzzled-marks.py` adds a note to a user message with «!!!», «????» or only question marks: look for
+a process mistake in the last output first. The note names the doc of the setting `process_mistakes_doc`, else agent-kit's own
+`plugins/agent-kit/docs/process-mistakes.md`. Marks in pasted text, helper reports and session letters do not count. Any error
+gives no note. The rule: agent-kit's `rules.md`, "Process mistakes".
+
+## Dictated question (agent-kit, UserPromptSubmit)
+
+`plugins/agent-kit/hooks/dictated-question.py` adds a note to a user message of 3 or more words with no «?» that opens with a
+question word or holds «чи»: judge whether it asks or states before acting. Pasted text and commands do not count. Any error
+gives no note. The rule: agent-kit's `rules.md`, "Answering".
+
+## Session titles (dev-kit, SessionStart, UserPromptSubmit, Stop, PreToolUse and PostToolUse on `AskUserQuestion`)
+
+`plugins/dev-kit/hooks/title-count.py` calls `plugins/dev-kit/scripts/title_count.py`: it stores the session's count of open
+questions and starts a detached sender that sets the mark in the app's title. On SessionStart with source `resume` it first
+sets the title to the bare name, since a waking session takes the app's title as its own name
+([Claude facts](../../plugins/dev-kit/claude-facts.md)). It prints only at a prompt of a session that did take a marked name:
+the bare name as `sessionTitle`. It never blocks; after an error the watcher's check each minute (`title_count.py sweep`)
+repairs the title. The rule the user sees: [Session titles show open questions](../features/session-titles-show-state.md).
+
+## Self-push (dev-kit, Stop and UserPromptSubmit)
+
+`plugins/dev-kit/hooks/self-push.py` runs only in a talk session («Discuss:», «Design:», «Interaction:»): Stop stores the wait
+with the reply's question and starts a detached waiter when none is alive (`plugins/dev-kit/scripts/self_push.py`); an owner
+message clears the wait. It prints nothing and never blocks. The rule the user sees:
+[Push fewer times](../features/fewer-pushes.md).
+
+## Lead reply form (dev-kit, Stop)
+
+`plugins/dev-kit/hooks/lead-reply-form.py` checks a lead session's turn that the owner did not start: no text before or
+between tool calls (launch lines and named one-liners aside), and a final text that is empty, a named short line or only the
+bold blocks; the forced line must be the one `plugins/dev-kit/scripts/unchanged_line.py` gives. On a miss it asks once
+(`stop_hook_active`) for a short step that sends no new text. An error lets the reply pass. The rule the user sees:
+[The Lead's messages to the owner](../features/lead-messages-to-the-owner.md).
+
 ## Design shots (dev-kit, Stop)
 
 `plugins/dev-kit/hooks/lead-reply-form.py` also checks a session titled `Design:` (`plugins/dev-kit/scripts/design_shots.py`):
@@ -96,7 +154,8 @@ user sees: [Fix agent problems in the retro](../features/fix-agent-problems-in-t
 ## Variable rm (agent-kit, PreToolUse on the `Bash` tool)
 
 `plugins/agent-kit/hooks/variable-rm.py` runs before each Bash command and denies a recursive `rm` (or any `rmdir`) whose
-target starts with `$` or a backtick, naming the working forms. It reads the whole text, quoted strings and heredoc
+target starts with `$` or a backtick (also after `./` or `~/`), and any `rm` or `rmdir` whose target holds a glob (`*`, `?`,
+`[`), naming the working forms; a glob `rm` right after a quote passes, since that is mostly prose. It reads the whole text, quoted strings and heredoc
 bodies included, because Claude Code's own check, which it stands in front of, reads it so. Any error lets the command
 run. The rule the user sees: [Stop an rm the safety check holds](../features/stop-an-rm-the-safety-check-holds.md).
 
@@ -122,7 +181,15 @@ sees: [The Lead's messages to the owner](../features/lead-messages-to-the-owner.
 
 `plugins/agent-kit/hooks/picture-caption.py` prints the call's caption in a white strip on top of a sent picture (one
 picture per call, through `updatedInput`) and denies a picture send with no caption; a drawing failure leaves the call
-unchanged.
+unchanged. The title is bold black, the `<u>` line italic grey, rows centred. Rows break between phrases: the text first
+shrinks, then a picture under 640 px gets a 640 px strip, and only then a phrase is cut. On a web-kit pair the text is
+1-1.25x the pair's label size, which `pair.mjs` writes into the PNG (`pair-label-px`).
+
+## Named headless shot (web-kit, PreToolUse on the headless `browser_take_screenshot`)
+
+`plugins/web-kit/hooks/no-named-shot.py` denies a headless screenshot with a `filename`: such a shot returns no picture, and
+reading the PNG back keeps the image in the agent's context. Any error lets the call run. The rule:
+`plugins/web-kit/browser-checks.md`, "Two browsers".
 
 ## Push approval (dev-kit, PreToolUse on `Bash` and `PowerShell`)
 
@@ -138,8 +205,6 @@ the user sees: [Push to main after the owner's yes](../features/push-to-main-aft
 session is registered with `--owner`; only then it adds the note. Any error in the hook is ignored, so a
 failing hook never blocks a message. The rule the user sees:
 [Take over a session I started](../features/take-over-a-session-i-started.md).
-
-The hook adds no `retro: N items due` line for the lead any more: the retro asks the owner nothing.
 
 ## Lead mail inject (dev-kit, UserPromptSubmit)
 
@@ -163,6 +228,19 @@ lead, print nothing and always exit 0, so a failure never blocks a session. Any 
   says a retro is due. The «Retro:» and «Docs:» sessions themselves do not trigger it.
 
 What retro finds and does with it: [project lead](project-lead.md), section "Retro".
+
+## Process notes line (rules-kit, SessionStart)
+
+`plugins/rules-kit/hooks/notes-line.py` adds one line with the path of `notes.md` in the rules-kit data folder, where a
+session writes its process notes and which the retro reads. Any error gives no line. The rule:
+`plugins/agent-kit/docs/process-mistakes.md`.
+
+## Install check (dev-kit, SessionStart)
+
+`plugins/dev-kit/scripts/install_check.py --hook` adds the pointer to `plugins/dev-kit/claude-facts.md` in every session, and
+a line only when needed: agent-kit is not enabled, a skill, agent or path cited in the user's global rules or dev-kit's files
+does not resolve, or a check by the `dev-kit:rules-checker` agent is due (dev-kit's version, the global rules or agent-kit's rules and values changed).
+Any error gives no output. Run by hand: `dev-kit-install-check`.
 
 ## Weekly docs session (dev-kit, SessionStart)
 
