@@ -62,5 +62,7 @@ it had when 100000 was chosen (2026-12-13).
 2. Owner «Так.», 2026-12-18: a session never writes a helper's report itself before it arrives (agent-kit `rules.md`, "News from
    helpers and sessions"). Built on this branch.
 
+Live since 2026-12-18: merged into main, PC Service's server restarted alone, the same session came back.
+
 Still to discuss: who notices such a stop and what happens by itself (any session); how a push PC Service took but could not
 send still reaches him.
