@@ -59,3 +59,10 @@ Cheapest test: one shot with the measured height of a half-empty card in the des
 What: `plugins/dev-kit/skills/project-lead/discuss.md`, the closing check: «The session settles itself what the owner's words already answer» gets a limit: a point that changes the rules or the owner's own work is always asked, never settled by the session.
 Why: a process mistake in «Discuss: Тести з тобою поза чатом Lead», 2026-12-07: a talk settled such a point itself. Proposed wording: «Обговорення не вирішуватиме саме питання, що міняють правила чи твою роботу, а питатиме тебе».
 Cheapest test: the next talk whose closing check finds an open point on the rules asks the owner about it.
+
+## web-kit designer: judges what a rebuild dropped
+
+What: in live work in the design sandbox (web-kit `design-screen` stage 2 and dev-kit «Design:» sessions) the designer also gets the shot of the look before the change and judges each part that vanished (an icon, a label, a count): better without it, or bring it back. The decision is the designer's, not a fixed "keep it" rule.
+Why: in Zhratva a product group card was rebuilt with a pick box and silently lost its picture; the designer reviewed only the new shots and could not notice; the owner asked why the picture was gone. The "Nothing lost" check exists only for drawn boards (web-kit `skills/design-screen/stage1-mockup.md`, item 9).
+Cheapest test: give the designer a before and an after shot with one icon removed and see that it names the icon and gives a verdict.
+Owner: yes (2026-12-18).
