@@ -60,7 +60,9 @@ A running session that should become a «Design:» one: [discuss.md](discuss.md)
   file (`dev-kit:documentation`, "Feature file").
 - **A change to an existing screen.** On a remark, or on the problem it started with, it puts on the tweak popup the
   sliders of exactly that place (its own guess of what is worth tuning) and the owner tunes them; it reads the chosen
-  values and writes them into code.
+  values and writes them into code. It rereads the popup's saved values (the project's state file) right after every
+  owner message, whatever it says, and again right before it writes values into code and before a merge; it never
+  works from values read earlier or from the defaults. Why: the owner moves a slider and answers about something else.
 - **One cause, every screen.** Before it fixes a remark about one screen, it looks whether the same cause shows on other
   screens, and fixes the cause on all of them in that step; the «**Пофіксив:**» line names the places where it is still missing:
   «**Пофіксив:** кнопка відгуку є на всіх екранах, крім входу, бо її мав лише один екран». Why: the owner met the same gap again on the next screen.

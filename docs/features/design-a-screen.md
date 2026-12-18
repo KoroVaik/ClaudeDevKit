@@ -46,6 +46,12 @@ link to open it. No report list, no checks, no lines about helpers unless someth
 Why: owner, 2026-12-18: «Тут купа лишнього тексту»; «пишеш там, типу, беру роботу айтем такий-то, фікситиму це і
 скріншот. Далі пишеш, пофіксив ось це, тому що то-то»; «Не просто беру, а беру айтем».
 
+### The values set on the screen are the ones that go into code
+In a «Design:» session the values set in the tweak popup when you write are the ones that go into code, whatever your
+message is about; values read earlier or the defaults never do.
+Why: owner, 2026-12-18: «ти маєш завжди брати актуальні значення, які встановлені. Бо я можу відповідати що завгодно і
+разом з цим поміняти значення.»
+
 ### Designer findings come with their shots
 When the designer's findings go to you, each shot that has a finding comes with them, its caption saying in plain words
 what is wrong on it; findings never come as text only.
@@ -56,6 +62,7 @@ Why: owner, 2026-12-17: «Коли дизайнер повертає свої в
 - The owner is shown a mockup of the screen before any build and approves it; the approval is in the feature file.
 - Then the owner is shown shots of the screen on real components from the design sandbox.
 - You name two things to fix in a «Design:» session: you get four messages, each with a picture, and no helper lines.
+- You move a slider in a «Design:» session and write about something else: the code gets the moved value.
 - A mockup page is built from a JSON spec with `web-kit-mockups`.
 - The designer's findings go to the owner: each shot with a finding is sent, its caption naming what is wrong on it.
 
