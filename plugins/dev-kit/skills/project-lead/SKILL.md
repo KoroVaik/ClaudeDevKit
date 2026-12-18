@@ -446,6 +446,9 @@ The Lead sorts each task before starting it and says the branch in one line (the
    the owner's yes there, the Lead starts a Manager from that feature file, unless the session builds it itself or
    hands it to a running Manager ([discuss.md](discuss.md), "A «Discuss:» session builds small work itself").
 
+Before the branches: when the owner's ask is fixing front-end things live with him and the project has a design sandbox,
+the Lead starts a «Design:» session ([design.md](design.md), "Start a «Design:» session").
+
 In any branch, a "how will it work" question (the owner's or a Manager's) whose answer needs reading code
 or docs is never put back to the owner: the Lead launches a read-only research subagent (sonnet or haiku)
 at once and answers from its result. The Lead never asks the owner whether to wait for a Manager's proposal.
@@ -471,7 +474,8 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   touch if known, and the project folder. On "no overlap" go on. On an overlap do not start: the Lead adds its own question whether to start
   anyway («<item>» overlaps «<session>»: <same task / same files>), with a recommendation. If the Lead's session lacks that agent type (it started before the plugin update),
   follow `dev-kit:manager`, "Which subagent type", for the stand-in.
-- Name: in the owner's language, short, saying what the task is. Prefix by purpose, fixed at launch:
+- Name: in the owner's language, short, saying what the task is. Prefix by purpose, fixed at launch (another kind is a new
+  session: [discuss.md](discuss.md), "Change a session's kind"):
   `M:` for a session that works alone and reports to the Lead (the owner may open it and write to it, but is asked nothing there); `Discuss:`
   for a session made to talk with the owner; `Design:` for live front-end work with the owner in the design
   sandbox ("Start a «Design:» session"); `Interaction:` for a test or hand steps with the owner ("Start an

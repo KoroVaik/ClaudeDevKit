@@ -6,6 +6,8 @@ skill's `SKILL.md`.
 
 ## A request passed by PC Service
 
+A `ДОРУЧЕННЯ` that opens with «зміна виду» is no new request: follow [discuss.md](discuss.md), "Change a session's kind".
+
 A `ДОРУЧЕННЯ` message (`plugins/dev-kit/messages.md`) carries, in «», the owner's words of a request he gave the PC Service
 for this project, or another session «На прохання власника» (its "On the owner's ask"; the line then names that
 session in place of PC Service). The Lead takes them as a new owner request: triage as in "Before a task: triage", and the one line that names the

@@ -11,7 +11,8 @@ many rounds for each small look change.
 
 ## Start a «Design:» session
 
-Only on the owner's ask, and only in a project whose profile fills the four sandbox slots (`${CLAUDE_PLUGIN_ROOT}/slots.md`:
+Only on the owner's ask: he names a design session, or what he asks for is fixing front-end things live with him (the
+Lead then starts this kind at once, not a «Discuss:» one or a Manager per fix, and asks nothing). Only in a project whose profile fills the four sandbox slots (`${CLAUDE_PLUGIN_ROOT}/slots.md`:
 `sandbox-start`, `sandbox-stop`, `sandbox-reset`, `sandbox-link`); with any of them empty the Lead tells the owner the
 project has no design sandbox yet and starts nothing. One at a time per project: while a «Design:» session of the
 project is registered, the Lead does not start a second one and tells the owner which one runs.
@@ -26,15 +27,28 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
   "follow `dev-kit:project-lead`, [design.md](design.md), "How a «Design:» session works"; the self-push and the
   `ВЛАСНИК ВІДПОВІВ` lines as for a «Discuss:» session".
 
+A running session that should become a «Design:» one: [discuss.md](discuss.md), "Change a session's kind".
+
 ## How a «Design:» session works
 
 - **Start and end of the sandbox.** At its start it runs the `sandbox-reset` and `sandbox-start` commands, then gives
   the owner the link the `sandbox-link` command prints, as one line «**Відкрий:** <link>». At its end, and before a
   handoff, it runs `sandbox-stop`; with no session the bookmark does not open.
-- **Small steps.** It edits front-end code itself (and light server code), one small step at a time; after each it
-  says in one line what changed on the screen. A step that changes a screen's look also carries one headless shot of that
-  screen and the sandbox link, with no ask from him. Nothing checks the page while the owner looks: the checks run after
-  his «так».
+- **Small steps.** It edits front-end code itself (and light server code), one item (one remark of his) at a time.
+  Nothing checks the page while the owner looks: the checks run after his «так».
+- **Two messages per item.** Each item gets two short messages, each with one shot of the screen, with no ask from him:
+  - at the start «**Беру айтем:** <що>. <що зроблю>», with the screen as it is now (his own screenshot of the item when
+    he sent one);
+  - after the fix «**Пофіксив:** <що змінилось>, бо <чому> ([відкрити](<sandbox link>))», with the screen as it is now.
+
+  Each line stands once. It is its shot's caption (without the bold marks and the link), since an app may collapse text
+  before a tool call; only the turn's last line is text instead, right after its shot, whose caption then just names the
+  screen. Nothing else: no report
+  list, no checks, no next-step question. With more items named, it takes the next one without waiting. Helpers are
+  launched together, once, after the fix, with no launch, status or news line; they are mentioned only when something
+  broke («**Проблема:** <що>»). A named exception to agent-kit's "Launch line", "Waits", "News from helpers and
+  sessions" and its report list and next-step question. A question to him keeps its usual form. Why: report lists and
+  helper lines buried the fix he was looking at.
 - **A new screen.** It is built at once as a real page on the owner's data, its layouts switched in the project's tweak
   popup. A page with no server part yet, whose content or entities are still to be thought out, starts as a live draft
   page on the sandbox's mock server (made-up data), not a picture. Small mock answer sets it writes itself; a larger
@@ -48,8 +62,8 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
   sliders of exactly that place (its own guess of what is worth tuning) and the owner tunes them; it reads the chosen
   values and writes them into code.
 - **One cause, every screen.** Before it fixes a remark about one screen, it looks whether the same cause shows on other
-  screens, and fixes the cause on all of them in that step; the reply names the places where it is still missing:
-  «**Готово:** кнопка відгуку є на всіх екранах, крім входу.» Why: the owner met the same gap again on the next screen.
+  screens, and fixes the cause on all of them in that step; the «**Пофіксив:**» line names the places where it is still missing:
+  «**Пофіксив:** кнопка відгуку є на всіх екранах, крім входу, бо її мав лише один екран». Why: the owner met the same gap again on the next screen.
 - **What it finishes itself.** A look-only change, or a light change: no change to the shape of stored data, no
   migration, no background job or worker change. Before the merge it runs the tests `dev-kit:test-change` picks (no
   separate ask) and a `dev-kit:reviewer` over the diff, a helper that did not write it; it fixes their confident
@@ -60,6 +74,8 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
   skeleton in code, server and front end on its branch, commits it, and sends the Lead `ДО ВІДОМА` «Передаю гілку
   <branch>: <що в ній і чого бракує>»; the Lead starts a Manager whose worktree takes that branch, and it polishes and checks it against the whole app
   before the merge.
+- **Another kind.** When he wants this session to become another kind («переробимо це в Discuss»), it follows
+  [discuss.md](discuss.md), "Change a session's kind", in place of "The end".
 - **The end.** When the owner says the work is done, it stops the sandbox and sends the Lead `ЗАКРИТО` naming what was
   merged and what was handed on; its last line to the owner is «**Дизайн закрито:** зупинила пісочницю», with no
   question. The Lead then closes it as after a merge ("Acceptance and merge": `end`, `claude rm`, `archive`) but
@@ -67,4 +83,4 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
   sandbox, and a Manager takes the branch.
 
 Questions to the owner follow the show rules of the show-idea slot's skill, with the live page and the step's
-shot ("Small steps") in place of a drawn picture: a look question names what to look at on the open page.
+shot ("Two messages per item") in place of a drawn picture: a look question names what to look at on the open page.

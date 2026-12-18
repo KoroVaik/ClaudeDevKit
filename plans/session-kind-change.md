@@ -12,6 +12,19 @@ its Lead; the Lead starts the new kind in the folder that kind needs, with `load
 `interaction.md` of `plugins/dev-kit/skills/project-lead/` (one home, the others point to it); no new command.
 Also: the Lead picks «Design:» at the start when the owner's ask is fixing front-end things live and the project has a sandbox.
 
+Added by the Lead, 2026-12-18 (the owner approved the entry the same day; IDEAS.md at commit dc39b8d5): a «Design:»
+session's short chat form, two messages per item, «**Беру айтем:** <що>. <що зроблю>» and «**Пофіксив:** <що змінилось>,
+бо <чому>», each with a shot; helpers launched together, once after the fix, with no launch or status line. Owner: «Тут
+купа лишнього тексту»; «пишеш там, типу, беру роботу айтем такий-то, фікситиму це і скріншот. Далі пишеш, пофіксив ось
+це, тому що то-то»; «подумай, як їх краще організувати, щоб воно не заважало»; «Не просто беру, а беру айтем». Cheapest
+test: the next «Design:» session handles two items; count its messages per item (two, both with a shot) and helper lines
+(none).
+
 Success criterion: a reader of the rules (a fresh helper given only them and the Zhratva case) names every step in order,
 for Discuss to Design and back; the feature file says what the owner sees; the entry leaves IDEAS.md; lint and the
 touched tests are green; dev-kit bumped once.
+
+## State
+
+Built 2026-12-18. A fresh reader given only the rules named every step in order, both ways; the rule review's two findings
+are fixed. Not tested live: a real change of kind and the first «Design:» session in the new form.

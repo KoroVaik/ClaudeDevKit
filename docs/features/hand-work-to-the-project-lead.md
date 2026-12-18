@@ -79,6 +79,19 @@ one point; the helpers work only from the written approval, never from the talk.
 закрите, будую сама, вливає Lead.», and the Lead merges its branch. Your words (2026-12-13): «сесія ... цілком може
 виконати якусь невеликий скоп роботи без шкоди для якості, і тим більше це зекономить токени».
 
+### A session changes its kind
+When a talk turns out to be another kind of work, you say so in its chat («давай переробимо це в Design») and nothing
+more is asked. The session saves the talk, the Lead opens a new chat of the right kind that picks it up, and the old
+chat's last line is the link to it: «**Відкрий:** «Design: <тема>» - там продовжимо». Then the old chat closes. The new
+one opens by saying what it continues, asks again a question you had not answered, and keeps the work done so far. It
+works between «Discuss:», «Design:» and «Interaction:», both ways. If the change is not possible (the project has no
+design sandbox, or another «Design:» session runs), the old chat says why and goes on. When what you ask the Lead for is
+fixing front-end things live and the project has a sandbox, the Lead opens a «Design:» session from the start.
+Why: owner, 2026-12-18: «Давай попросим ліда, щоб подумав як додати можливість перекваліфікувать сесію в іншу. Тобто цю
+сесію було б правельно переробить в Design. І тут все фіксить в сендбоксі а не передавать це ліду щоб він плодив сесії».
+Through a new chat, not in place: his «Добре» the same day; a change in place would return to the old folder after a
+restart.
+
 ### A project edits its own kit plugin
 A session of a project that uses web-kit or unity-kit changes that plugin itself and releases the new version,
 so a change you need during a talk there lands at once, with that talk's context; it no longer goes through the
@@ -140,10 +153,12 @@ session no longer hangs in the phone's session list. Why: owner, 2026-12-05, on 
 - A task is finished: the Lead merges it into main and tells you the result; you need not start or watch the Manager.
 - You write in a Manager's chat: it follows your words and the Lead is told at once; it asks you nothing there.
 - You ask PC Service for work in a project: the Lead gets your words verbatim and sorts the task, with no copying by hand; a «так» you give PC Service answers no Lead question.
+- You tell a «Discuss:» session to become a «Design:» one: its last line is a link to a new chat that continues the talk in the sandbox, and the old chat closes.
 - A second session already works on the same task: the Lead does not start another one.
 
 ## Built in
 - `plugins/dev-kit/skills/project-lead/SKILL.md`
+- `plugins/dev-kit/skills/project-lead/discuss.md`
 - `plugins/dev-kit/skills/manager/SKILL.md`
 - `plugins/dev-kit/agents/overlap-checker.md`
 - `plugins/dev-kit/messages.md`
