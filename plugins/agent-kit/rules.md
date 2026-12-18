@@ -73,7 +73,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - When the user's words can be read two ways, or the user says they are lost, do not act on a guess and never tell them
   to drop the point. Ask one reading check «{{templates.reading_check}}» with X as one short concrete example; on a no,
   ask the other reading. The point stays open until answered. Not asked when every reading gives the same answer.
-- A bare yes after several questions written out in full, or to the count line, is a yes to every one with advice. Otherwise a bare short answer (a yes
+- A bare yes after several questions written out in full (or to the count line) is a yes to every one with advice. Otherwise a bare short answer (a yes
   word, a no) answers the last open question, whatever news lines came after it. A message
   clearly not an answer is read by its meaning. A word that makes no sense in a dictated message is likely misheard:
   go by the meant word, and ask only when two readings change the outcome. A dictated message may also lose its
@@ -208,7 +208,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - End every reply after work, an analysis or a report with the one recommended next step, asked as a question that
   only the count line follows, even when the host shows it in a box too; this wins over a wrap-up's "no next steps". After the user's yes to closing the session or
   topic, the reply is one line with no question: `{{templates.closing}}`, naming anything
-  still waiting on the user; a skill's own closing line wins. A skill may name its own exception to the next-step
+  still waiting on the user, with the count line under it when a question still waits; a skill's own closing line wins. A skill may name its own exception to the next-step
   question. "Enough for now" is not a yes to closing. A bare "ok" after finished work gets one line
   plus the question. A status update while work runs ends with no question.
 - While a question to the user is open and unanswered, a later reply asks no next-step question and never repeats that
@@ -253,7 +253,7 @@ not count or ask it again, say in plain text how the user can return to it. Noth
 The line goes also under a reply that repeats no open question, under «{{templates.no_change}}», under a lone rule-edit
 question and under `{{templates.scheduled_answer}}`; it wins over the rules on those forms. A reply of only a launch, status or news line needs
 none. A question with buttons has none. A hook sends back a reply that asks something without the line, or counts
-fewer than it shows; then send only the line.
+fewer than it shows; then send only the line, or `{{templates.count_none}}` when it took a quote for a question.
 
 <!-- to: session -->
 ## Rule edits

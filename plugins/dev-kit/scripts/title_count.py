@@ -6,7 +6,7 @@ count line that ends a reply, «**Чекаю на тебе (2):** ...», or, in 
 read the session) and `!?` (the session broke). The number is computed from the end of the session's transcript plus the
 count stored before, by the same code in the hook and in the regular check.
 
-- `hooks/title-count.py` (Stop, UserPromptSubmit, PreToolUse and PostToolUse of AskUserQuestion) adds its own event to
+- `hooks/title-count.py` (SessionStart, see `on_start`; Stop, UserPromptSubmit, PreToolUse and PostToolUse of AskUserQuestion) adds its own event to
   what the transcript holds (the transcript may lag behind the hook), stores the count and, when the title differs from
   the last one set, starts a detached sender. A prompt starts a sender that sets `>` once the turn lasts WORK_SEC.
 - `send --bridge <id> [--turn <epoch>]`: the sender. It sets the title (PUT), reading the wanted mark and the login token
@@ -20,13 +20,14 @@ count stored before, by the same code in the hook and in the regular check.
   nothing when all is right. Exit 1 on a failure. One sweep at a time, ended by its own bound (HARD_SEC).
 
 Only a session whose job (`~/.claude/jobs/*/state.json`) has a `bridgeSessionId` has a counted mark. The name is the
-job's `name`, never the app's title, so a mark is never doubled.
+job's `name` without a mark (`bare`), never the app's title, so a mark is never doubled.
 State: `<root>/title-count/<bridge id>.json` = {"name", "job", "mark" (what stands in the brackets), "n", "urgent",
 "advice", "buttons" (see `fold`), "work", "broken", "lost" (`>`, `!?`, `?`), "turn" (when the running turn began),
 "error" (the Claude error the transcript ends with), "down" (since when no process of it was seen),
-"set" (the last title set, null when unknown), "event" (digest of the last event handled), "at" (its time, epoch s),
+"woken" (when the session last woke), "set" (the last title set, null when unknown), "event" (digest of the last event handled), "at" (its time, epoch s),
 "transcript", "seen" (the transcript's path, size and time at the last check), "checked" (the last GET), "tried"};
-`since` (when the check first ran), `own/marked.json` (the owner's sessions already titled). `<root>` is env
+`since` (when the check first ran), `own/marked.json` (the owner's sessions already titled), `own/awake.json`
+(`turned_on`), `own/gone.json` (`load_gone`). `<root>` is env
 DEV_KIT_STATE_DIR if set, else `~/.claude/dev-kit`.
 """
 import argparse
@@ -59,6 +60,8 @@ SOFT_SEC = 30  # no new API call starts after this many seconds of a sweep
 HARD_SEC = 43  # the sweep's process ends itself here, whatever hangs (the watcher allows 50)
 WORK_SEC = 10  # a turn this long shows `>`
 BROKEN_SEC = 600  # a crash or an error of Claude this long shows `!?`
+WAKE_SEC = 15  # no mark is set this long after a wake: the session takes over the title it finds
+AWAY_SEC = 300  # a pause this long between two checks: the PC was off
 OWN_NAME_SEC = 600  # how long a session of the owner may wait for its real name
 BUSY = ("busy", "shell")  # a process entry's status while the session, or its background command, works
 CRASHED = ("crashed", "failed")  # a job's state when its process ended by itself
@@ -72,6 +75,12 @@ def asked(message):
     """(what a reply asks the owner, one text per question; N of the old line «і ще N питань»). The reader of the push
     text (`self_push.question_of`) and of a reply with no count line."""
     return question_count.shown(message)
+
+
+def says_nothing(event, line):
+    """Whether a reply leaves the count as it is: it says nothing of questions, or it is the text after a hook's
+    send-back, which counts only with a question or a count line of its own («(0)» too)."""
+    return line is None or bool(event.get("again") and not line.n and not question_count.count_line(event["text"]))
 
 
 def verdict(reply, lead=False):
@@ -165,7 +174,7 @@ def fold(events, start=None, lead=False):
                 now["urgent"] = now["urgent"] and now["n"] > 0
         elif kind == "reply":
             line = verdict(event["text"], lead)
-            if line is None or (event.get("again") and not line.n):
+            if says_nothing(event, line):
                 continue
             now = dict(NOTHING, n=line.n, urgent=line.urgent, advice=line.advice)
     return now
@@ -180,6 +189,15 @@ def mark_of(record):
     count = count_of(record)
     number = f"{count['n']}{'!' if count['urgent'] else ''}" if count["n"] else ""
     return number + (">" if record.get("work") else "") or "Z"
+
+
+def bare(name):
+    """A session's name without marks: a session that wakes may have taken the app's title over as its own name
+    (plugins/dev-kit/claude-facts.md, "A woken session takes the app's title as its own name")."""
+    name = str(name or "").strip()
+    while MARK_RE.match(name):
+        name = MARK_RE.sub("", name).strip()
+    return name
 
 
 def title_of(record):
@@ -248,8 +266,7 @@ def read_events(path, lead=False, limit=READ_LIMIT):
     def finished():  # a reply is complete once an older entry of another message follows
         if sets_mark or not events or events[-1]["k"] != "reply":
             return sets_mark
-        line = verdict(events[-1]["text"], lead)
-        return line is not None and not (events[-1].get("again") and not line.n)
+        return not says_nothing(events[-1], verdict(events[-1]["text"], lead))
 
     for raw, first in _lines_back(path, limit):
         entry = None
@@ -469,9 +486,9 @@ def read_jobs():
         if not isinstance(data, dict):
             continue
         name, bridge = data.get("name"), data.get("bridgeSessionId")
-        if not (isinstance(name, str) and name.strip() and isinstance(bridge, str) and SAFE_ID.match(bridge)):
+        if not (isinstance(name, str) and bare(name) and isinstance(bridge, str) and SAFE_ID.match(bridge)):
             continue
-        job = {"job": path.parent.name, "name": name.strip(), "bridge": bridge, "transcript": data.get("linkScanPath"),
+        job = {"job": path.parent.name, "name": bare(name), "bridge": bridge, "transcript": data.get("linkScanPath"),
                "ids": [sid for sid in (data.get("resumeSessionId"), data.get("sessionId")) if sid],
                "updated": str(data.get("updatedAt") or ""), "created": _epoch(data.get("createdAt")),
                "state": data.get("state"), "tasks": _tasks(data)}
@@ -606,6 +623,8 @@ def put_title(folder, bridge, verify=False, wait=60.0, timeout=15):
             record = change(folder, bridge, set=old, checked=time.time())
             if record is None:
                 return None
+        if time.time() - (record.get("woken") or 0) < WAKE_SEC:
+            raise Busy("the session is just waking")
         new = title_of(record)
         if old == new:
             return None
@@ -676,6 +695,30 @@ def event_of(hook_call, now):
     return None
 
 
+def on_start(hook_call, folder=None, now=None):
+    """A session that wakes takes the app's title over as its own name, mark included, when it connects. So the title
+    is made bare here, before that; the mark returns after WAKE_SEC. Returns whether the title was set."""
+    session = str(hook_call.get("session_id") or "")
+    if hook_call.get("source") != "resume" or not SAFE_ID.match(session):
+        return False
+    jobs = [job for job in read_jobs()[0] if session in job["ids"]]
+    if not jobs:
+        return False
+    job = max(jobs, key=lambda found: found["updated"])
+    folder, bridge = folder or root(), job["bridge"]
+    if change(folder, bridge, woken=time.time() if now is None else now, set=None) is None:
+        return False  # it never had a mark
+    call("PUT", bridge, {"title": job["name"]}, timeout=5)
+    change(folder, bridge, set=job["name"])
+    return True
+
+
+def own_name(hook_call):
+    """The bare name for a session that did take a marked title over, for the hook of a prompt to set; else None."""
+    name = str(hook_call.get("session_title") or "").strip()
+    return bare(name) or None if MARK_RE.match(name) and not name.startswith("(M) ") else None
+
+
 def handle(hook_call, folder=None, start=start_sender, now=None):
     """Act on one hook call; returns what now stands in the brackets, or None when the call changes nothing."""
     session = str(hook_call.get("session_id") or "")
@@ -727,8 +770,9 @@ def handle(hook_call, folder=None, start=start_sender, now=None):
 
 # --- The regular check -------------------------------------------------------------------------------------------
 
-def is_broken(job, record, process, known, hold, now):
-    """Whether the session itself broke and cannot go on without the owner (the feature file, "When `(!?)` shows")."""
+def is_broken(job, record, process, known, hold, now, awake=0.0):
+    """Whether the session itself broke and cannot go on without the owner (the feature file, "When `(!?)` shows").
+    awake = when the checks last began again: the time the PC was off does not count."""
     if process:
         error = record.get("error") or {}
         return error.get("kind") == "safeguards" or (
@@ -736,9 +780,9 @@ def is_broken(job, record, process, known, hold, now):
     if hold or job["state"] == "stopped":
         return False
     if job["state"] in CRASHED:
-        return now - _epoch(job["updated"]) >= BROKEN_SEC
+        return now - max(_epoch(job["updated"]), awake) >= BROKEN_SEC
     # A registered session is brought back by itself; one still down after BROKEN_SEC was not.
-    return known and now - record["down"] >= BROKEN_SEC
+    return known and now - max(record["down"], awake) >= BROKEN_SEC
 
 
 def is_working(job, record, process, now):
@@ -750,7 +794,7 @@ def is_working(job, record, process, now):
     return process.get("status") in BUSY or job["tasks"] > 0
 
 
-def refresh(folder, job, now, process=None, known=False, hold=False):
+def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
     """Recompute one session's stored count from its transcript alone, and its signs of work or a breakage; returns the
     record, or None when it is busy. process = its entry of `live_sessions`, None when it does not run; known = an
     active session of a lead's registry; hold = the watcher brings no session back now."""
@@ -773,12 +817,12 @@ def refresh(folder, job, now, process=None, known=False, hold=False):
                           and at <= record.get("at", 0) and now - record.get("at", 0) < LAG_SEC)
             being_written = kind == "reply" and now - at < FRESH_SEC
             if not hook_ahead and not being_written:
-                record.update(result, seen=seen, transcript=path)
+                record.update(result, seen=None if result["lost"] else seen, transcript=path)  # lost: read again next time
         record.update(count_of(record), name=job["name"], job=job["job"])
         record.setdefault("set", None)
         record["down"] = None if process or hold else record.get("down") or now
         record["work"] = is_working(job, record, process, now)
-        record["broken"] = is_broken(job, record, process, known, hold, now)
+        record["broken"] = is_broken(job, record, process, known, hold, now, awake)
         record["mark"] = mark_of(record)
         if json.dumps(record, sort_keys=True) != before:
             save(folder, job["bridge"], record)
@@ -795,6 +839,30 @@ def installed(folder, now):
         return now
 
 
+def turned_on(folder, now):
+    """When the checks last began again after a pause longer than AWAY_SEC (the PC or the watcher was off)."""
+    path = Path(folder) / "own" / "awake.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        found = json.loads(path.read_text(encoding="utf-8"))
+        last, awake = float(found["last"]), float(found["awake"])
+    except (OSError, ValueError, KeyError, TypeError):
+        last, awake = now, 0.0
+    awake = now if now - last > AWAY_SEC else awake
+    save(path.parent, path.stem, {"last": now, "awake": awake})
+    return awake
+
+
+def load_gone(folder):
+    """{bridge id: its job's `updatedAt`} of the sessions the app has no longer or holds archived, so a crashed job
+    with no state file is not asked about at every check."""
+    try:
+        found = json.loads((Path(folder) / "own" / "gone.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return found if isinstance(found, dict) else {}
+
+
 def mark_own(folder, others, jobs, now, left, out):
     """Title the sessions the owner started himself «(M) <name>», once each; a failed call is tried again at the next
     check. After that nothing here touches them. Returns the exit code."""
@@ -805,7 +873,7 @@ def mark_own(folder, others, jobs, now, left, out):
         marked = {}
     taken = {job["bridge"].split("_")[-1] for job in jobs}
     for data in others:
-        bridge, name = str(data.get("bridgeSessionId") or ""), str(data.get("name") or "").strip()
+        bridge, name = str(data.get("bridgeSessionId") or ""), bare(data.get("name"))
         key = bridge.split("_")[-1]
         if not SAFE_ID.match(bridge) or not name or key in marked or key in taken or data.get("kind") == "bg":
             continue
@@ -819,7 +887,7 @@ def mark_own(folder, others, jobs, now, left, out):
         try:
             real = call("GET", bridge, timeout=min(10, max(left(), 1)))
             old = (real.get("response_shape") or real).get("title") or ""
-            new = "(M) " + (MARK_RE.sub("", old) or name)
+            new = "(M) " + (bare(old) or name)
             if new != old:
                 call("PUT", bridge, {"title": new}, timeout=min(10, max(left(), 1)))
                 out(f"TITLE {old or name} -> {new} {bridge}")
@@ -850,6 +918,7 @@ def sweep(folder=None, out=print):
             return 0
         now, code, due = time.time(), 0, []
         since, hold = installed(folder, now), os.environ.get("DEV_KIT_HOLD") == "1"
+        awake, gone = turned_on(folder, now), load_gone(folder)
         jobs, complete = read_jobs()
         live, others = live_sessions()
         known, names = registered(), {job["bridge"]: job["name"] for job in jobs}
@@ -858,8 +927,10 @@ def sweep(folder=None, out=print):
             stored = (folder / f"{bridge}.json").exists()
             if not process and not stored and not (job["state"] in CRASHED and _epoch(job["updated"]) >= since):
                 continue
+            if not stored and gone.get(bridge) == job["updated"]:  # nothing happened in it since the app lost it
+                continue
             try:
-                record = refresh(folder, job, now, process, any(sid in known for sid in job["ids"]), hold)
+                record = refresh(folder, job, now, process, any(sid in known for sid in job["ids"]), hold, awake)
             except OSError:  # a file that moved meanwhile: the next check
                 record = None
             if record is None:
@@ -890,6 +961,9 @@ def sweep(folder=None, out=print):
                     out(f"TITLE {done[0]} -> {done[1]} {bridge}")
             except Gone:
                 remove(folder, bridge)
+                updated = {job["bridge"]: job["updated"] for job in jobs}
+                gone = {key: at for key, at in {**gone, bridge: updated[bridge]}.items() if key in updated}
+                save(folder / "own", "gone", gone)
             except Busy:  # its sender sets the newest title itself
                 continue
             except Exception as exc:

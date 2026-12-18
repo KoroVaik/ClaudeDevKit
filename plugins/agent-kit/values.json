@@ -40,6 +40,7 @@
     "count_words": "**Waiting on you (2):** answer in words.",
     "count_yes_no": "**Waiting on you (1):** yes or no?",
     "count_request": "**Waiting on you (1):** confirmation \"+\"",
+    "count_none": "**Waiting on you (0):** nothing",
     "status": "**Working:** <who> - <what> (~N min)",
     "request": "**Do:** <action> - <where>",
     "closing": "**Session closed:** next you can <step>",

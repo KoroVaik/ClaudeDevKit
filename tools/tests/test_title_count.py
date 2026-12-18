@@ -302,6 +302,10 @@ class MarkTests(Base):
         self.assertEqual((self.record()["n"], self.from_transcript()), (2, "2"))
         self.hook("Stop", last_assistant_message="**Чекаю на тебе (3):** приймаєш мої 3 поради?", stop_hook_active=True)
         self.assertEqual(self.record()["n"], 3)
+        # Bug (review): a quote taken for a question left «(1)»; the line the hook then asks for says nothing waits.
+        self.hook("Stop", last_assistant_message="**Чекаю на тебе (0):** нічого", stop_hook_active=True)
+        self.says("**Чекаю на тебе (0):** нічого")
+        self.assertEqual((self.record()["n"], self.from_transcript()), (0, "Z"))
 
     def test_messages_of_others_are_not_the_owners(self):
         # Edge: host notices, other sessions and the self-push wake come as user messages; none answers a question.
@@ -423,10 +427,43 @@ class HookTests(Base):
                               capture_output=True, timeout=30)
         self.assertEqual((done.returncode, done.stdout, done.stderr), (0, b"", b""))
 
+    def test_waking_session_keeps_its_own_name(self):
+        # Bug (live test): a session woken under the title «(2) M: X» took it over as its name, so a lead or a manager was
+        # no longer known by its prefix and the next title held two marks.
+        def run(**call):
+            done = subprocess.run([sys.executable, "-I", str(PLUGIN / "hooks" / "title-count.py")], input=json.dumps(
+                {"session_id": "s-1", "transcript_path": str(self.transcript), **call}).encode(), capture_output=True,
+                timeout=30)
+            self.assertEqual((done.returncode, done.stderr), (0, b""))
+            return done.stdout.decode("utf-8")
+        wake = {"hook_event_name": "SessionStart", "source": "resume"}
+        self.assertEqual(run(**wake), "")
+        self.assertEqual(Api.calls, [])  # Edge: a session that never had a mark
+        self.says(TWO)
+        self.stop(TWO, write=False)
+        self.assertTrue(title_count.send(self.folder, BRIDGE))
+        run(**{**wake, "source": "compact"})  # Edge: the session runs on, its link stays
+        self.assertEqual(Api.titles[BRIDGE], "(2) Discuss: Меню")
+        run(**wake)
+        self.assertEqual(Api.titles[BRIDGE], "Discuss: Меню")
+        with self.assertRaises(title_count.Busy):  # no mark before the session has read its title
+            title_count.put_title(self.folder, BRIDGE)
+        title_count.change(self.folder, BRIDGE, woken=time.time() - title_count.WAKE_SEC - 1)
+        self.assertTrue(title_count.send(self.folder, BRIDGE))
+        self.assertEqual(Api.titles[BRIDGE], "(2) Discuss: Меню")
+        # A session that did take it over: the titles hold one mark, and the next prompt gives the name back.
+        self.job("(Z) (2) Discuss: Меню")
+        self.assertEqual(title_count.read_jobs()[0][0]["name"], "Discuss: Меню")
+        out = json.loads(run(hook_event_name="UserPromptSubmit", prompt="Далі", session_title="(2) Discuss: Меню"))
+        self.assertEqual(out["hookSpecificOutput"]["sessionTitle"], "Discuss: Меню")
+        for title in ("Discuss: Меню", "(M) Мій чат", "(чернетка) Меню", None):
+            self.assertEqual(run(hook_event_name="UserPromptSubmit", prompt="Далі", session_title=title), "", title)
+
     def test_hooks_are_registered(self):
         # Flow: an event missing from hooks.json leaves its change to the next check.
         hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
-        for event, matcher in (("Stop", None), ("UserPromptSubmit", None), ("PreToolUse", "AskUserQuestion"),
+        for event, matcher in (("Stop", None), ("UserPromptSubmit", None), ("SessionStart", None),
+                               ("PreToolUse", "AskUserQuestion"),
                                ("PostToolUse", "AskUserQuestion")):
             self.assertTrue(any(group.get("matcher") == matcher and "title-count.py" in hook["command"]
                                 for group in hooks[event] for hook in group["hooks"]), event)
@@ -565,6 +602,21 @@ class SweepTests(Base):
                 self.assertEqual(list(self.folder.glob(f"{BRIDGE}*")), [])
                 self.transcript.write_text("", encoding="utf-8")
 
+    def test_crashed_session_archived_in_the_app_is_asked_about_once(self):
+        # Bug (review): its state file was removed and made again at every check, one API call a minute with no end.
+        self.sweep()  # installed before the crash
+        self.says(ONE)
+        self.job(state="crashed", updatedAt=stamp(time.time() + 1))
+        Api.archived.add(BRIDGE)
+        for _ in range(3):
+            self.assertEqual(self.sweep(), (0, []))
+        self.assertEqual(Api.calls, [("GET", BRIDGE)])
+        Api.archived.clear()
+        self.job(state="working", updatedAt=stamp(time.time() + 5))  # it was brought back
+        self.process()
+        self.sweep()
+        self.assertEqual(Api.titles[BRIDGE], "(1) Discuss: Меню")
+
     def test_one_state_file_that_fails_does_not_stop_the_others(self):
         # Bug (review): a state file another program held open ended the whole check, so no title was repaired.
         self.job("M: Друга", bridge="cse_2", folder="job2", session="s-2")
@@ -658,6 +710,10 @@ class SweepTests(Base):
         self.assertEqual(self.mark(), "1")
         title_count.change(self.folder, BRIDGE, down=time.time() - title_count.BROKEN_SEC - 5)
         self.assertEqual(self.mark(), "!?")
+        # Edge: the PC was off since: the time off does not count, the session may still be brought back.
+        awake = self.folder / "own" / "awake.json"
+        awake.write_text(json.dumps({"last": time.time() - 3600, "awake": 0}), encoding="utf-8")
+        self.assertEqual(self.mark(), "1")
         title_count.remove(self.folder, BRIDGE)
         registry.unlink()
         for seconds, mark in ((60 * 60, None), (-5, "Z")):  # crashed before and after the first check, never titled

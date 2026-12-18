@@ -70,7 +70,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   plain words: the cause, what changes>», an empty line, then the blocks; this wins over agent-kit's «after a correction:
   no explanation». Why: a complaint fixed only silently read as ignored. The fourth: a request for the owner to act that a
   skill words as «**Зроби:** <what> - <where>» opens the message with that line,
-  an empty line, then the blocks (the window too when a question is open); it counts in the count line, which is «**Чекаю на тебе (1):** підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
+  an empty line, then the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
   queue question «Зробиш ...?» ("A hand step in the Lead's chat"). A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,
@@ -82,8 +82,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
   question form with its «(раджу так, бо ...)» line, numbered 1 and 2; the critical (urgent) ones sort before all
   others; a lone item is unnumbered. The last line is the count line (agent-kit's "The count line") with the whole queue in its number: «**Чекаю на
-  тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі.» (питання when the number ends in 1-4 but not 11-14, питань
-  otherwise); one item shown: «приймаєш мою пораду?»; nothing more in the queue: no second sentence. `!` stands when an
+  тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі.» (after «Ще N»: питання when N ends in 1-4 but not
+  11-14, питань otherwise); one item shown: «приймаєш мою пораду?»; nothing more in the queue: no second sentence. `!` stands when an
   urgent question is in the queue. A bare «так» to it answers the shown items (how the Lead reads it: "Reading the owner's
   answer" below). No open question: no block and no count line. The window is stable: it changes only after an owner answer, or when a
   `ВЛАСНИК ВІДПОВІВ` message or `dev-kit-sessions answers` finds a shown item answered
@@ -175,7 +175,7 @@ A window with the Lead's own question and a session's (two sub-sections, numbers
 > 2. Дозволити запис у main? (інакше тести стоять)
 >    (раджу так, бо запис лише у тестову гілку)
 >
-> **Чекаю на тебе (2!):** приймаєш мої 2 поради?
+> **Чекаю на тебе (2):** приймаєш мої 2 поради?
 
 A window with one item (unnumbered under its sub-section):
 
@@ -189,7 +189,7 @@ A window with one item (unnumbered under its sub-section):
 > Дозволити запис у main? (інакше тести стоять)
 > (раджу так, бо запис лише у тестову гілку)
 >
-> **Чекаю на тебе (1!):** приймаєш мою пораду?
+> **Чекаю на тебе (1):** приймаєш мою пораду?
 
 The Lead's own questions include its proposals: start a new Manager, close a task or session, take
 over a session, restart a crashed session, the docs migration offer, new plugin idea
@@ -339,8 +339,8 @@ A stuck or crashed Manager: its line is «- **Стоїть:** «<name>» - се�
 aside, or hand to another Manager. A step the owner must do by hand: before asking it, on its answer and at its reminder,
 read [interaction.md](interaction.md), "A hand step in the Lead's chat".
 
-In an English reply the same form uses English words («Unanswered questions», «Session states», «and N more
-questions», «Do you accept my advice on both?», «**Resolved:** ...»); the Ukrainian forms above are the ones the owner approved.
+In an English reply the same form uses English words («Unanswered questions», «Session states», «**Waiting on you (6!):**
+do you accept my 2 pieces of advice? 4 more questions in the queue.», «**Resolved:** ...»); the Ukrainian forms above are the ones the owner approved.
 
 ## Owner queue and critical items
 

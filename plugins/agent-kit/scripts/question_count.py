@@ -152,7 +152,9 @@ def ends_with_question(message):
     said = [line for line in said if re.search(r"\w|\?", line) and not ADVICE_RE.match(line)
             and not re.match(r"^\(.*\)$", line) and not COUNT_RE.match(line)
             and not MARKER_RE.match(line)]
-    return bool(said) and bool(QUESTION_END_RE.search(said[-1]) or ASKED_RE.search(said[-1]))
+    # A last line that ends inside a quote («...?») is a letter or a sample, not a question to the user.
+    return bool(said) and not re.search(r"[»\"”][\s*_.]*$", said[-1]) and bool(
+        QUESTION_END_RE.search(said[-1]) or ASKED_RE.search(said[-1]))
 
 
 def asks(message):

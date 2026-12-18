@@ -41,7 +41,7 @@ Why: owner, 2026-12-18: «чи погоджуєшся ти з моїми 3 ре�
 
 ### What changes the number
 The number is the one of the last line. If a reply has questions and no line, the script counts the questions it finds, at
-least 1. A bare «так» or «ні» takes off every question with advice at once; questions to answer in words stay. Any other
+least 1. A question quoted at the end of a reply (a letter, a sample) is not one to you. A bare «так» or «ні» takes off every question with advice at once; questions to answer in words stay. Any other
 answer, a partial one («1 так»), and every answer to a Lead leave the number until the next reply. A question you postpone
 («потім», «поки не біля пк») is no longer counted or asked; the session says how to return to it.
 A status, a helper's news or a no-change line changes nothing.
@@ -54,7 +54,7 @@ not.
 ### When `(!?)` shows
 In exactly these cases: the session crashed and did not come back in 10 minutes; Claude refused to go on with this talk
 (the safeguards stop); the session stands on an error of Claude for over 10 minutes. Not for the usage limit, nor for a
-session stopped on purpose, closed, finished, on hold or archived. It goes away when the session runs or replies again, and
+session stopped on purpose, closed, finished, on hold or archived; the time the PC was off does not count. It goes away when the session runs or replies again, and
 the number returns. With the Claude login broken no mark can be set.
 
 ### Your own sessions
@@ -65,7 +65,8 @@ Why: owner, 2026-12-18: «Якщо я сам стартонув сесію то 
 позначить і ігнорувать».
 
 ### It changes by itself
-A script on the PC sets the titles, compares them with the sessions every minute and repairs a wrong one; a failed change is tried
+The mark lives only in the app's title: the session keeps its own name without it, also after a restart (a restarted session
+shows the bare name for about 20 seconds). A script on the PC sets the titles, compares them with the sessions every minute and repairs a wrong one; a failed change is tried
 again. With the PC off or offline the phone keeps the last title. No model call and no tokens; a title change raises no
 notification.
 Why: owner, 2026-12-18: «Подумай як зробити все надійно і щоб не витрачати лишні токени на цей механізм».
@@ -85,6 +86,7 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
 - The owner writes «Поки не біля пк» and the reply asks nothing: the title starts with «(Z)» ("What changes the number").
 - Five questions, three with advice, and a bare «так»: the title starts with «(2)» ("What changes the number").
 - A session's process dies and does not come back: after 10 minutes its title starts with «(!?)» ("When `(!?)` shows").
+- A session titled «(2) M: Меню» is restarted: its own name is still «M: Меню» ("It changes by itself").
 - The owner opens a session in the desktop app: in the phone's list its title starts with «(M)» ("Your own sessions").
 - A push of a session with two open questions shows «(2)» once, in its title ("A push does not repeat the count").
 

@@ -217,7 +217,8 @@ Choices of the Manager:
 "count_mixed": "**Чекаю на тебе (5):** приймаєш мої 3 поради? На 2 інші питання відповідай словами.",
 "count_words": "**Чекаю на тебе (2):** відповідай словами.",
 "count_yes_no": "**Чекаю на тебе (1):** так чи ні?",
-"count_request": "**Чекаю на тебе (1):** підтвердження \"+\""
+"count_request": "**Чекаю на тебе (1):** підтвердження \"+\"",
+"count_none": "**Чекаю на тебе (0):** нічого"
 ```
 
 `C:/Users/korov/.claude/CLAUDE.md`, "Reply language", the last point: replace `"Waiting for confirmation"` with

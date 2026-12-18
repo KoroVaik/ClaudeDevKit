@@ -28,9 +28,9 @@ BARE = {"так", "ні", "ага", "угу", "да", "ок", "окей", "до�
 NOT_USER = ("<task-notification", "<system-reminder", "<agent-message", "<cross-session-message", "<local-command",
             "[SYSTEM NOTIFICATION", "[SELF-PUSH]", "Another Claude session sent a message", "Stop hook feedback", "/")
 HINT = ("Count line hook: {why} (agent-kit's rules, \"The count line\"). The user already saw the reply: do not repeat "
-        "it. Send only that last line and nothing else, its number being every question that still waits on the user, "
-        "those of earlier replies included, for example: {example}. If nothing waits on the user, end the turn "
-        "with no text.")
+        "it. Send only that last line (and what another hook asks for now), its number being every question that "
+        "still waits on the user, those of earlier replies included, for example: {example}. If nothing waits on "
+        "the user (the hook took a quote for a question), send only: {none}")
 NOTE = ("{count} question(s) to the user were open before this message: end your reply with the count line if any still "
         "is (agent-kit's rules, \"The count line\").")
 
@@ -65,8 +65,16 @@ def has_rule(transcript):
 
 def example(count):
     templates = agent_kit_values.load().get("templates") or {}
-    key = "count_one" if count == 1 else "count_line"
+    key = {0: "count_none", 1: "count_one"}.get(count, "count_line")
     return str(templates.get(key) or "**Waiting on you (<N>):** ...").replace("<N>", str(count))
+
+
+def is_script_run(call):
+    """Whether this is a `claude -p` run, whose last reply is a script's result: a send-back would replace it. PC
+    Service runs the same way, in the home folder, and talks with the user."""
+    home = os.path.normcase(str(Path.home()))
+    return (os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "sdk-cli"
+            and os.path.normcase(os.path.normpath(str(call.get("cwd") or ""))) != home)
 
 
 def on_stop(call):
@@ -81,11 +89,11 @@ def on_stop(call):
         save(session, asks, asks)
     if text.lstrip().startswith("**Тест пушу:**"):  # a push test step has its own form (dev-kit's push test)
         return None
-    if again or not asks or (line and line.n >= asks) or not has_rule(call["transcript_path"]):
+    if again or not asks or (line and line.n >= asks) or is_script_run(call) or not has_rule(call["transcript_path"]):
         return None
     why = (f"your reply shows {asks} question(s), and its last line counts {line.n}" if line
            else "your reply asks the user something and does not end with the count line")
-    return {"decision": "block", "reason": HINT.format(why=why, example=example(asks))}
+    return {"decision": "block", "reason": HINT.format(why=why, example=example(asks), none=example(0))}
 
 
 def on_prompt(call):

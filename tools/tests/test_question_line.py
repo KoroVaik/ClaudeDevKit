@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "agent-kit"
@@ -58,8 +59,15 @@ class QuestionLineTests(unittest.TestCase):
         for text in (TWO + LINE, TWO + LINE.replace("2", "7"), "Зробив.", "**Працює:** coder - меню (~5 хв)",
                      "Текст." + LINE, "**Без змін:**", TWO + LINE + "\n\n`оновлено-2026-12-18`", "> " + TWO.replace("\n", "\n> "),
                      "**Чекаю на тебе:** відповідь на 2 питання (з 14:05)\nПриймаєш мої поради до обох?",
-                     "**Тест пушу:** напиши + і одразу закрий застосунок."):
+                     "**Тест пушу:** напиши + і одразу закрий застосунок.",
+                     "Написав листа:\n\n«Чи зручно вам у вівторок?»", "**Чекаю на тебе (0):** нічого"):
             self.assertIsNone(self.stop(text), text)
+
+    def test_script_run_keeps_its_last_reply(self):
+        # Edge: the last reply of `claude -p` is a script's result; PC Service runs the same way in the home folder.
+        with unittest.mock.patch.dict(os.environ, {"CLAUDE_CODE_ENTRYPOINT": "sdk-cli"}):
+            self.assertIsNone(self.stop(TWO, cwd=str(self.tmp)))
+            self.assertEqual(self.stop(TWO, cwd=str(Path.home()))["decision"], "block")
 
     def test_session_on_old_rules_is_left_alone(self):
         # Rule: the hook reaches sessions that were never told of the line; talk about its heading is no such rule.
