@@ -29,7 +29,8 @@ shows 2 questions of a longer queue)? And what must he know about how to answer,
 
 ## Owner's approval
 
-State: agreed in the talk, 2026-12-18, not built; the owner's closing «так» is still to come.
+State: points 1, 2 and 4 agreed 2026-12-18; point 3 and the number's return when a session goes silent were told to him and
+wait for his closing «так». Not built.
 
 The owner's words: asked «після будь-якої твоєї відповіді число зникає одразу, а якщо щось лишилось відкритим, вернеться з
 відповіддю сесії ... без вимоги писати «так» чи «ні»?» he said «Так, хочеться. А може, якщо вона чекає, поки відпише, то чому
@@ -46,23 +47,40 @@ The owner's words: asked «після будь-якої твоєї відпов�
 
 ### Settled by the session (how)
 
-- Only his own message does this (`owner_text` in `title_count.py`): not a host notice, another session's letter or a
-  self-push wake. With no number in the title nothing changes: `>` still comes after about 10 seconds.
-- The script hides the number, it does not forget it. While the session works, `(>)` stays, also over a reply of only
-  service lines (a launch, a status). When the session stands and its reply said nothing of questions (only service lines),
-  the number returns, so no open question is lost. A plain yes still takes off the questions with advice in the stored
-  number, so what returns is the rest.
-- A session stopped by the usage limit or an error before it replied keeps the number hidden: his answer is given. The
-  other marks (`(!?)`, `(?)`) work as now.
-- The minute check must compute the same from the transcript, so it never puts the number back while the session works.
+- Only his own message does this (`owner_text` in `title_count.py`), also one typed in place of pressing a button of a
+  question: not a host notice, another session's letter or a self-push wake. With no number in the title nothing
+  changes: `>` still comes after about 10 seconds.
+- The number is hidden, not forgotten: a field of its own in the state file (carried by `count_of`, `FIELDS`, `NOTHING`,
+  `earlier`), set by each owner message while the stored number is above 0.
+- Hiding ends at the first of: a reply that speaks of questions (it sets a new number); the session stands without such
+  a reply (only service lines, an empty reply, a turn he interrupted, a stopped process): the stored number returns.
+  Stands = the turn ended and no helper or background command of it runs. A turn whose start is under 10 seconds old never
+  counts as standing, so the minute check cannot flash the number back.
+- After the number returned: his next message hides it again at once (the title changes now, not after 10 seconds);
+  a turn started by anything else shows `(2>)`, as now.
+- The state file remembers up to which owner message the hiding ended, so the minute check, which recomputes from the
+  transcript, does not hide the number again for an old message.
+- Stopped by the usage limit or an error of Claude before it replied: hidden stays, the title is `(Z)`, since his answer
+  is given. `(!?)` and `(?)` win as now; after `(!?)` goes away the title follows the rules above.
+- What returns: for an ordinary session a plain yes or no has taken off the questions with advice, as now; for a Lead
+  it takes off nothing (the `not lead` condition stays), so its whole queue returns.
 
 ### Places
 
-`plugins/dev-kit/scripts/title_count.py` (`fold`, `mark_of`, `handle`, `refresh`), its docstring, `tools/tests/test_title_count.py`; the
-feature file: "What changes the number", "`>` comes after about 10 seconds", the acceptance criterion «Five questions ...».
+`plugins/dev-kit/scripts/title_count.py` (`fold`, `count_of`, `FIELDS`, `NOTHING`, `mark_of`, `earlier`, `handle`, `refresh`) and
+its docstring, `docs/tech/hooks.md` (the title-count hook), `tools/tests/test_title_count.py`
+(`test_owner_message_and_reply_change_the_number` expects the old marks: change it); the feature file: "What changes the
+number", "`>` comes after about 10 seconds", the acceptance criterion «Five questions ...».
 
 ### Success criterion
 
-Tests: `(2)` + «1 так» -> `(>)` at once, then a reply with «Чекаю на тебе (1)» -> `(1)`; the same for a Lead; `(5)` with 3
-advice + «так» -> `(>)`; `(2)` + words + a reply of only a launch line -> `(>)` while the helper runs, `(2)` when the
-session stands; the minute check in the middle of the turn keeps `(>)`; a letter of another session keeps `(2)`.
+Tests, each by the hook and by the minute check where it applies:
+- `(2)` + «1 так» -> `(>)` at once; a reply with «Чекаю на тебе (1)» -> `(1)`; a reply with no question -> `(Z)`.
+- A Lead with `(6!)` + «так» -> `(>)`; it ends with only a service line and stands -> `(6!)`.
+- `(5)` with 3 advice + «так» -> `(>)`; the reply's line -> `(2)`; stands with no word of questions -> `(2)`.
+- `(2)` + words + a reply of only a launch line -> `(>)` while the helper runs, `(2)` when the session stands; his next
+  message -> `(>)` at once; another session's letter in place of it -> `(2>)`.
+- `(2)` + words + the usage limit -> `(Z)`; + a turn he interrupted -> `(2)`.
+- The minute check in the middle of the turn and in its first seconds keeps `(>)`.
+- Live, in a throwaway session: the title after an answer in words, and after a launch-line reply with a helper running
+  (the job file may lag at the Stop).
