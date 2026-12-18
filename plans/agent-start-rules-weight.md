@@ -69,3 +69,13 @@ Do:
 
 Success criterion: a test gives a winning type the line alone every time and any other helper the full text; no code of
 the random pick is left; agent-kit bumped with its release mark.
+
+### Result (2026-12-18, agent-kit 0.2.30)
+
+- Narrow helpers always get the settings line only; the random pick, its log, its script and its setting are gone.
+- `dev-kit:reviewer` was in the experiment on purpose (added in 0.2.26, item `reviewer-rules-weight`). Its findings
+  gave too little to tell, so it keeps the full text.
+- The table above counts a continued helper twice (264 log rows, 257 helpers). Counted once, the line still wins in every
+  type with runs of both; the numbers are in [model choice](../docs/findings/model-choice-experiments.md).
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD

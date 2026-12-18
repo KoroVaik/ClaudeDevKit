@@ -24,8 +24,8 @@ Resume: a resumed session still sends its old SessionStart text (checked on two 
 the resume held the old text), so on source `resume` a chunk that the transcript already holds after its last
 compaction is not printed again; a changed chunk is.
 
-Experiment (plans/agent-start-rules-weight.md, scripts/rules_experiment.py): a narrow helper type gets, by its agent id,
-either the line and rules (`full`) or the line only (`line`); slot 0 logs the pick."""
+Narrow helpers (NARROW and the setting `narrow_helpers`) get the line only: they work from their brief, and the rules
+cost input on every turn with no gain seen (docs/findings/model-choice-experiments.md, "Narrow helpers")."""
 import json
 import re
 import sys
@@ -35,7 +35,6 @@ PLUGIN = Path(__file__).resolve().parent.parent
 try:
     sys.path.insert(0, str(PLUGIN / "scripts"))
     import agent_kit_settings  # noqa: E402
-    import rules_experiment  # noqa: E402
 except Exception:
     sys.exit(0)
 
@@ -44,6 +43,11 @@ DOCS_PATH = PLUGIN / "docs"
 MARKER = re.compile(r"^<!--\s*to:\s*([^>]*?)\s*-->\s*$")
 PLACEHOLDER = re.compile(r"\{\{\s*([\w.]+)\s*\}\}")
 CHUNK = 9000  # the host cuts one hook's additionalContext over 10,000 chars to a preview; several hooks arrive whole
+NARROW = {  # helper types with a fixed output that never talk to the user
+    "dev-kit:overlap-checker", "dev-kit:question-reader", "dev-kit:records-reader", "dev-kit:mechanical-editor",
+    "rules-kit:part-reader", "rules-kit:message-reader", "rules-kit:replayer", "rules-kit:talk-reader",
+    "spend-kit:run-reader", "spend-kit:console-reader",
+}
 SLOTS = 5  # hooks.json runs this file once per slot 0..4 for each event
 OVERFLOW = "The rest of agent-kit's rules did not fit here: read {path} now (sections after this point)."
 
@@ -202,17 +206,12 @@ def main():
         settings = agent_kit_settings.load(call.get("cwd"))
         windows = sys.platform == "win32"
         text = line(settings, event, windows)
-        if settings.get("rules", True):
-            rules = rules_text(call.get("cwd"), event == "SubagentStart", windows)
-            picked = None
-            if event == "SubagentStart" and settings.get("rules_experiment", True):
-                picked = rules_experiment.variant(call.get("agent_type"), call.get("agent_id"),
-                                                  settings.get("narrow_helpers", ()))
-                if picked and slot == 0:
-                    rules_experiment.log(call.get("agent_type"), call.get("agent_id"), picked,
-                                         len(rules) if picked == "line" else 0)
-            if picked != "line":
-                text = "\n\n".join(part for part in (text, rules) if part)
+        helper = event == "SubagentStart"
+        kind = call.get("agent_type")
+        narrow = helper and (kind in NARROW or kind in settings["narrow_helpers"])
+        if settings.get("rules", True) and not narrow:
+            rules = rules_text(call.get("cwd"), helper, windows)
+            text = "\n\n".join(part for part in (text, rules) if part)
         parts = chunks(text) if text else []
         if slot >= len(parts):
             return

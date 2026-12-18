@@ -1,7 +1,7 @@
 # Model choice experiments
 
-Results that set a helper's model and reasoning level. The rules they set: [Catch wasted work](../features/catch-wasted-work.md),
-"Model choice without micromanagement".
+Results that set a helper's model, reasoning level and start text. The rules they set: [Catch wasted work](../features/catch-wasted-work.md),
+"Model choice without micromanagement"; [Global rules plugin](../features/global-rules-plugin.md), "One resolved line, no placeholders".
 
 ## Investigator: Opus low
 
@@ -24,3 +24,33 @@ Results that set a helper's model and reasoning level. The rules they set: [Catc
   weekly limit, each 2-3 times an Opus low coder there (retro, 2026-12-03).
 - Consequence: the `dev-kit:coder` experiment is decided; `plugins/dev-kit/agents/coder.md` sets Opus with low
   reasoning.
+
+## Narrow helpers: the settings line only
+
+Half of the runs of the helpers with a fixed output got agent-kit's settings line and its helper rules on start
+(`full`), half the line alone (`line`), 2026-12-17 to 2026-12-18. One count per helper; a continued one counts once.
+
+| Helper | Runs, full / line | Input tokens per run, full / line | Turns per run, full / line |
+|---|---|---|---|
+| `dev-kit:overlap-checker` | 3 / 3 | 29,141 / 24,552 | 2.0 / 2.0 |
+| `dev-kit:question-reader` | 57 / 43 | 24,352 / 21,012 | 1.9 / 1.9 |
+| `rules-kit:message-reader` | 25 / 26 | 30,507 / 26,059 | 2.0 / 2.0 |
+| `rules-kit:part-reader` | 11 / 15 | 71,726 / 69,011 | 2.0 / 2.0 |
+| `rules-kit:replayer` | 14 / 14 | 36,728 / 28,202 | 2.1 / 2.0 |
+| `rules-kit:talk-reader` | 4 / 6 | 52,862 / 40,771 | 2.0 / 2.0 |
+| a project's own scorer | 2 / 4 | 121,337 / 112,746 | 3.5 / 3.2 |
+| `dev-kit:reviewer` | 11 / 18 | 673,543 / 463,898 | 7.4 / 6.0 |
+
+- Claim: every type used fewer input tokens with the line alone, with no more turns. The types differ in size and
+  fell unevenly into the halves, so only the rows compare, not a total.
+- Claim: no quality loss was seen in the store of records. `rules-kit:replayer` had more `redone` signs with the line
+  (8 of 14 runs against 2 of 14), but they mark batches started again for the next rule text, with both variants in
+  the same batch and answers of the same form; they are not failed runs.
+- Claim: `dev-kit:reviewer` was added on purpose later (agent-kit 0.2.26, retro item `reviewer-rules-weight`), and its
+  result is open: its tokens follow the size of the diff, and of the findings checked in the code 5 of 6 (line) and 2 of 4
+  (full) were real, the rest not checked. Three line runs ran scripts or wrote outside the job's folder, no checked full run
+  did; the tasks differed, so the cause is not known.
+- Consequence: the narrow helpers (`NARROW` in `plugins/agent-kit/hooks/session-line.py`) and those a project names in
+  `narrow_helpers` always get the line alone. The types with no run in one half (`dev-kit:records-reader`,
+  `dev-kit:mechanical-editor`, `spend-kit:run-reader`, `spend-kit:console-reader`) follow the group.
+  `dev-kit:reviewer` works on judgment and keeps the full rules.

@@ -40,8 +40,7 @@ Optional JSON files, merged in this order (a later one wins): the defaults, `~/.
 | `skip_title_prefixes` | session title prefixes the word caps check leaves out | `[]` |
 | `long_commands` | extra long commands: `[{"pattern": "<regex>", "why": "<text>"}]` | `[]` |
 | `dated_quotes_check` | `true` refuses an edit that adds a dated owner quote (`Why: owner, <date>: «...»`) to a rule file | `false` |
-| `rules_experiment` | `false` gives narrow helpers (fixed output, no talk with the user) the full rules; `true`: about half of their runs get only the settings line, to measure what the rules cost (`scripts/rules_experiment.py report`) | `true` |
-| `narrow_helpers` | extra helper types that count as narrow in that experiment, such as a project's own helper: `["<type>"]` | `[]` |
+| `narrow_helpers` | extra helper types that get only the settings line on start, not the rules, such as a project's own helper with a fixed output: `["<type>"]`; the plugin's own list is `NARROW` in `hooks/session-line.py` | `[]` |
 | `values` | the reply values: `language`, `caps`, `labels`, `templates`, `texts.word_caps_hint`, `texts.word_caps_reasons` (see `values.json`; merged key by key); they also fill the placeholders of `rules.md` | `values.json` |
 
 A list replaces the list of an earlier file. While the user file has no `values`, the user's values come from

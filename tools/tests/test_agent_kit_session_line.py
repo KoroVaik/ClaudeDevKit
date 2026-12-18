@@ -62,7 +62,7 @@ class AgentKitTests(unittest.TestCase):
         self.write(self.project, {"commit": "self"})
         self.assertEqual({"commit": "self", "push": "ask", "scripts_folder": "~/Run", "process_mistakes_doc": None,
                           "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True,
-                          "rules_experiment": True, "narrow_helpers": []},
+                          "narrow_helpers": []},
                          self.load())
 
     def values(self):
@@ -241,51 +241,26 @@ class AgentKitTests(unittest.TestCase):
         self.assertEqual(texts, resumed(self.transcript(self.given(*used)), source="compact"))
         self.assertEqual(texts, resumed(str(self.home / "missing.jsonl")))
 
-    def narrow_ids(self):
-        """One agent id of each experiment variant."""
-        spec = importlib.util.spec_from_file_location("rules_experiment", PLUGIN / "scripts" / "rules_experiment.py")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        ids = {}
-        for n in range(50):
-            ids.setdefault(module.variant("rules-kit:part-reader", f"a{n}"), f"a{n}")
-        return ids
+    def start_text(self, kind, agent_id="a0"):
+        return "\n\n".join(filter(None, (self.run_slot("SubagentStart", None, slot, agent_type=kind, agent_id=agent_id)
+                                         for slot in range(5))))
 
-    def test_narrow_helper_line_variant_gets_only_the_line_and_is_logged(self):  # Flow
+    def test_narrow_helper_gets_only_the_line_and_any_other_the_rules(self):  # Rule
         self.write(self.home, {"commit": "self", "push": "self"})
-        ids = self.narrow_ids()
-        texts = {v: "\n\n".join(self.run_slot("SubagentStart", None, s, agent_type="rules-kit:part-reader",
-                                                agent_id=i) for s in range(5)) for v, i in ids.items()}
-        self.assertTrue(texts["line"].startswith("agent-kit: commit by yourself"))
-        self.assertNotIn("## ", texts["line"])
-        self.assertIn("## ", texts["full"])
-        rows = [json.loads(r) for r in (self.home / ".claude" / "agent-kit" / "rules-experiment.jsonl")
-                .read_text(encoding="utf-8").splitlines()]
-        self.assertEqual(sorted(["full", "line"]), sorted(r["variant"] for r in rows))
+        for n in range(8):  # every run, whatever its agent id
+            text = self.start_text("rules-kit:part-reader", f"a{n}")
+            self.assertTrue(text.startswith("agent-kit: commit by yourself"))
+            self.assertNotIn("## ", text)
+        for kind in ("dev-kit:coder", "dev-kit:reviewer", "own-helper"):
+            self.assertIn("## ", self.start_text(kind), kind)
 
-    def test_other_helpers_and_switched_off_experiment_get_the_rules(self):  # Rule
+    def test_a_project_names_its_own_narrow_helpers(self):  # Rule
         self.write(self.home, {"commit": "self", "push": "self"})
-        line_id = self.narrow_ids()["line"]
-        self.assertIn("## ", self.run_slot("SubagentStart", agent_type="dev-kit:coder", agent_id=line_id))
-        self.write(self.project, {"rules_experiment": False})
-        self.assertIn("## ", self.run_slot("SubagentStart", agent_type="rules-kit:part-reader", agent_id=line_id))
-        self.assertFalse((self.home / ".claude" / "agent-kit" / "rules-experiment.jsonl").exists())
-
-    def test_reviewer_and_the_projects_narrow_helpers_are_in_the_experiment(self):  # Rule
-        self.write(self.home, {"commit": "self", "push": "self"})
-        line_id = self.narrow_ids()["line"]
-
-        def gets_rules(kind):
-            text = self.run_slot("SubagentStart", agent_type=kind, agent_id=line_id)
-            self.assertIn("agent-kit: commit by yourself", text)
-            return "## " in text
-        self.assertFalse(gets_rules("dev-kit:reviewer"))
-        self.assertTrue(gets_rules("own-helper"))
         for value, rules in ((["own-helper"], False), ([5, None, "own-helper"], False), ("own-helper", True),
                              ({"own-helper": 1}, True), (5, True), ([["own-helper"]], True)):
             self.write(self.project, {"narrow_helpers": value})
-            self.assertEqual(rules, gets_rules("own-helper"), value)
-        self.assertFalse(gets_rules("dev-kit:reviewer"))
+            self.assertEqual(rules, "## " in self.start_text("own-helper"), value)
+        self.assertNotIn("## ", self.start_text("rules-kit:part-reader"))
 
     def test_broken_input_is_silent(self):  # Edge
         result = subprocess.run([sys.executable, str(SCRIPT)], input=b"not json", capture_output=True, timeout=30,

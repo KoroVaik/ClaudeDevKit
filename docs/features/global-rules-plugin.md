@@ -33,10 +33,10 @@ project's file in the project's `.claude/` folder; a later one wins and a file t
 ### One resolved line, no placeholders
 At every session start (startup, resume, clear, compact) and every helper start the agent gets one short line with
 the resolved settings, then the rules with the merged numbers and labels filled in. A helper gets only the sections
-marked for all agents; Windows-only sections are left out on other systems. While the rules-weight experiment runs
-(the setting `rules_experiment`), about half of the runs of the narrow helpers (fixed output, no talk with the user) get
-only the settings line. A user who keeps his own rules turns
-the rules text off and gets only the settings line.
+marked for all agents; Windows-only sections are left out on other systems. The narrow helpers (fixed output, no talk
+with the user), and those a project names in `narrow_helpers`, get only the settings line: the rules cost them input on
+every turn, and runs without them showed no loss ([measured](../findings/model-choice-experiments.md)). A user who
+keeps his own rules turns the rules text off and gets only the settings line.
 Why: a default and an override with explanations fill the context.
 
 ### Commits and pushes are asked once

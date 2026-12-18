@@ -73,6 +73,3 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Design a screen](docs/features/design-a-screen.md)
 - [ ] Check that dev-kit works with an add-on plugin's folder missing: no test does it, the code paths were only read.
   [Map](docs/tech/map.md)
-- [ ] Decide the rules-weight experiment: both variants passed about 100 launches (full 124, line 113 on 2026-12-18); in
-  every helper type with runs of both, the settings line alone is cheaper with no more turns. The result goes to
-  [model choice](docs/findings/model-choice-experiments.md) ([plan](plans/agent-start-rules-weight.md)).

@@ -11,8 +11,8 @@ Code: `plugins/agent-kit/hooks`, `plugins/dev-kit/hooks`, `plugins/pc-kit/hooks`
 `plugins/agent-kit/hooks/session-line.py` runs on every SessionStart source (startup, resume, clear, compact) and on
 SubagentStart, and adds one line with the resolved agent-kit settings (`plugins/agent-kit/scripts/agent_kit_settings.py`:
 defaults, then `~/.claude/agent-kit.json`, then the project's `.claude/agent-kit.json`), then the sections of agent-kit's
-`rules.md` meant for a session or a helper (some narrow helpers get the line only,
-`plugins/agent-kit/scripts/rules_experiment.py`). `hooks.json` runs it 5 times per event, each run printing one chunk of at
+`rules.md` meant for a session or a helper (narrow helpers, `NARROW` in the
+script and the setting `narrow_helpers`, get the line only). `hooks.json` runs it 5 times per event, each run printing one chunk of at
 most 9,000 characters, since the host cuts a longer hook text. While `commit` or `push` is
 unset, a session's line asks the agent to ask the user once and store the answers; a helper's line keeps only the
 resolved values. The scripts-folder part is on Windows only. On source `resume` a chunk the transcript already holds
