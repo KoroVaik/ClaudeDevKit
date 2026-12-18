@@ -58,3 +58,89 @@ transcript entry with a Claude error: `invalid_request` safeguards stop (never h
 after 10 min with the session idle. Not marked: the usage limit (the watcher wakes the session after the reset), long
 work (a hang has no sure sign), a session stopped or finished on purpose. With the login expired the title cannot change either.
 Checked live: a title PUT works after `claude stop` (the app session is then archived, so the sweep must not mark it).
+Crash checked live too: a killed process leaves the app session active and its title can be set.
+
+Owner's «Так», 2026-12-18: `(!?)` shows in exactly these three cases: crashed and not back in 10 min; Claude refused to go on with the talk; an error of Claude last for over 10 min.
+
+## Owner's approval
+
+Agreed in the talk of 2026-12-18; state: approved, not built. What the owner gets: a session's title says at a glance how
+many questions wait, whether one is urgent, whether the session works, sleeps or broke, and the same number stands in
+the last line of the session's reply.
+
+### The marks (agreed)
+
+| Title | Meaning |
+|---|---|
+| `(3) <name>` | three questions wait on him |
+| `(3!) <name>` | one of them is urgent |
+| `(3>) <name>`, `(3!>) <name>` | questions wait, the session works on |
+| `(>) <name>` | the session works, nothing waits on him |
+| `(Z) <name>` | it neither works nor waits on him («типу спить») |
+| `(?) <name>` | this title mechanism broke: the script cannot read the session |
+| `(!?) <name>` | the session itself broke and cannot go on without him |
+| `<name>` | the script does not follow this session |
+
+`(?)` and `(!?)` stand alone, without a number or `>`; `(!?)` wins over `(?)`.
+
+### The last line (agreed)
+
+1. The number comes only from the last line of a session's reply, which the session writes while any question is open:
+   - «**Чекаю на тебе (3):** приймаєш мої 3 поради?»; one: «**Чекаю на тебе (1):** приймаєш мою пораду?»
+   - mixed: «**Чекаю на тебе (5):** приймаєш мої 3 поради? На 2 інші питання відповідай словами.»
+   - none with advice: «**Чекаю на тебе (2):** відповідай словами.»
+   - urgent: «**Чекаю на тебе (3!):** приймаєш мої 3 поради?»
+   The line counts the questions of both sections, the topic and the rule edits. It replaces «Приймаєш мої поради до обох?».
+   A bare «так» to it accepts every advice; the questions answered in words stay open.
+2. No such line: nothing waits. A question the owner postponed («потім», «поки не біля пк») is not counted and not asked
+   again; the session says in plain text how he can return to it («Напиши «Joblog», коли будеш біля ПК»).
+3. While a question is still open, a reply that does not repeat it still ends with the line.
+4. Only the number and `!` are written by the session; the script sets `>`, `Z`, `?` and `!?`.
+5. Urgent = the work stands until he answers. A session that asks and works on writes no `!`.
+
+### When `(!?)` shows (agreed)
+
+Crashed and not back by itself in 10 minutes; Claude refused to go on with this talk (the safeguards stop); the session
+stands on an error of Claude for over 10 minutes. Not the usage limit. With the Claude login broken no mark can be set.
+
+### Settled by the session (follow from the points above; the Manager may improve the how)
+
+- Every question counts, the next-step and «Закриваємо?» ones too. A request to act («Зроби: ...») counts as one; its
+  last line is «**Чекаю на тебе (1):** підтвердження "+"» in place of «Чекаю на підтвердження "+"». A question with
+  buttons keeps its count from the tool call.
+- A Lead's number is its whole queue, its last line «**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в
+  черзі.», in place of «і ще N питань» and the closing question; its forced line «Чекаю на тебе: відповідь на N питання» takes the
+  same number form.
+- Forgetting is guarded twice. A Stop hook sends back a reply that holds a question (a question block or a last line that
+  ends in «?») and no last line, or a line whose number differs from the questions shown plus those still open; the session sends only the
+  missing line. When the owner writes while questions are open, a prompt hook adds one short note «N questions were open:
+  end with the line if any still is», so no second turn is needed.
+- If the line is still missing, the script counts the questions it recognises, at least 1 («одиничка більш інформативна»),
+  never `?`. A session on old rules is read the same way until it restarts.
+- A bare answer to advice questions clears them at once, as now; any other message leaves the number until the next reply.
+- `>` comes from the prompt and Stop hooks and is repaired each minute from `~/.claude/sessions/<pid>.json` `status`
+  (`busy` or `shell`) and the job's `inFlight` (its own helpers and background tasks); it is set only after about 10 s of work, so short turns do not flicker
+  and the API gets fewer calls.
+- `(!?)`: the signs are in "Breakages a script tells for sure" above. Never for a session stopped on purpose, closed,
+  finished, on hold or archived in the app.
+- Push texts keep naming the question, not the last line; a push title carries the marks. English forms go into agent-kit's
+  default values.
+
+### Places
+
+dev-kit: `scripts/title_count.py`, `self_push.py`, `unchanged_line.py`, `sessions.py` (`unchanged`), `hooks/title-count.py`,
+`hooks/lead-reply-form.py`, `skills/project-lead/SKILL.md` ("The question window"), `pushes.md`, `interaction.md`,
+`skills/discovery-round/SKILL.md`; agent-kit: `rules.md` ("Questions to the user", "Rule edits", "Message forms"),
+`values.json`, a hook; pc-kit: the watcher passes what it knows of a crash. Rule text goes through the `edit-rules` slot.
+Outside the repository: the owner's `~/.claude/agent-kit.json` (`accept_both`, `request_fallback`, `waiting`) and global
+`CLAUDE.md`: the Lead's step. Feature file: `docs/features/session-titles-show-state.md` is rewritten to these rules.
+
+### Success criterion
+
+- Joblog case replayed: «Поки не біля пк» and a reply with no question give `(Z)`.
+- The 7-day replay (`?` now after 27% of answers) gives no `?` for a readable transcript; a sample of 60 shows no reply
+  with a recognised question titled `(Z)`.
+- A throwaway session shows `(>)` while it works, `(1)` after a question, `(Z)` after the answer, and `(!?)` 10 minutes
+  after its process is killed with no restart.
+
+Who builds: a new Manager started by the Lead (three plugins and more than two briefs).
