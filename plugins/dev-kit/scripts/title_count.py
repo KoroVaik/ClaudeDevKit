@@ -1,27 +1,33 @@
-"""The count of open questions at the start of a session's title in the Claude app: «(2) L: ClaudeDevKit».
+"""The mark at the start of a session's title in the Claude app: «(2) L: ClaudeDevKit».
 
-What the owner gets: docs/features/session-titles-show-state.md. The mark of a session is `0` (bare name), a number, or
-`?` when the script cannot tell whether a question is still open (better unknown than wrong). It is computed from the
-end of the session's transcript plus the mark stored before, by the same code in the hook and in the regular check.
+What the owner gets and the table of the marks: docs/features/session-titles-show-state.md. The number comes from the
+count line that ends a reply, «**Чекаю на тебе (2):** ...», or, in a reply with none, from the questions it shows
+(agent-kit's `scripts/question_count.py`); this script adds `>` (works), `Z` (neither works nor waits), `?` (it cannot
+read the session) and `!?` (the session broke). The number is computed from the end of the session's transcript plus the
+count stored before, by the same code in the hook and in the regular check.
 
 - `hooks/title-count.py` (Stop, UserPromptSubmit, PreToolUse and PostToolUse of AskUserQuestion) adds its own event to
-  what the transcript holds (the transcript may lag behind the hook), stores the mark and, when the title differs from
-  the last one set, starts a detached sender.
-- `send --bridge <id>`: the sender. It sets the title (PUT), reading the wanted mark and the login token again before
-  each call, and retries with growing pauses.
-- `sweep`: the regular check, run by the watcher. It recomputes the mark of every job that has a state file or is live,
-  sets a title that differs, every CHECK_SEC reads the real title back and repairs it, and removes the state file of an
-  archived or gone session. Lines: `TITLE <old> -> <new> <bridge id>`, `TITLE-FAILED <name> <bridge id>: <reason>`;
+  what the transcript holds (the transcript may lag behind the hook), stores the count and, when the title differs from
+  the last one set, starts a detached sender. A prompt starts a sender that sets `>` once the turn lasts WORK_SEC.
+- `send --bridge <id> [--turn <epoch>]`: the sender. It sets the title (PUT), reading the wanted mark and the login token
+  again before each call, and retries with growing pauses.
+- `sweep`: the regular check, run by the watcher. It recomputes the mark of every job that has a state file, is live or
+  crashed, sets a title that differs, every CHECK_SEC reads the real title back and repairs it, and removes the state
+  file of an archived or gone session. `>` is repaired from the status of the session's process entry and its job's
+  running tasks. It also titles the sessions the owner started himself (a process entry with no job) «(M) <name>»,
+  once. Env DEV_KIT_HOLD=1 (the watcher's): no session is brought back now, so one that is down is not broken.
+  Lines: `TITLE <old> -> <new> <bridge id>`, `TITLE-FAILED <name> <bridge id>: <reason>`;
   nothing when all is right. Exit 1 on a failure. One sweep at a time, ended by its own bound (HARD_SEC).
 
-Only a session whose job (`~/.claude/jobs/*/state.json`) has a `bridgeSessionId` has a mark. The name is the job's
-`name`, never the app's title, so a count is never doubled.
-State: `<root>/title-count/<bridge id>.json` = {"name", "job", "mark", "pending" (the owner's unanswered message),
-"count" (the number asked last, kept under `?`),
+Only a session whose job (`~/.claude/jobs/*/state.json`) has a `bridgeSessionId` has a counted mark. The name is the
+job's `name`, never the app's title, so a mark is never doubled.
+State: `<root>/title-count/<bridge id>.json` = {"name", "job", "mark" (what stands in the brackets), "n", "urgent",
+"advice", "buttons" (see `fold`), "work", "broken", "lost" (`>`, `!?`, `?`), "turn" (when the running turn began),
+"error" (the Claude error the transcript ends with), "down" (since when no process of it was seen),
 "set" (the last title set, null when unknown), "event" (digest of the last event handled), "at" (its time, epoch s),
-"transcript", "seen" (the transcript's path, size and time at the last check), "checked" (the last GET), "tried"}.
-Env overrides: DEV_KIT_STATE_DIR, DEV_KIT_JOBS_DIR (the `sessions` folder is looked for beside it),
-DEV_KIT_PROJECTS_DIR, DEV_KIT_CREDENTIALS_FILE, DEV_KIT_SESSIONS_API. No model call.
+"transcript", "seen" (the transcript's path, size and time at the last check), "checked" (the last GET), "tried"};
+`since` (when the check first ran), `own/marked.json` (the owner's sessions already titled). `<root>` is env
+DEV_KIT_STATE_DIR if set, else `~/.claude/dev-kit`.
 """
 import argparse
 import contextlib
@@ -36,8 +42,13 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agent_kit_path  # noqa: E402
 import session_titles  # noqa: E402
 import unchanged_line  # noqa: E402
+
+question_count = agent_kit_path.load(Path("scripts") / "question_count.py", "question_count")  # the reader of replies
+if question_count is None:
+    raise ImportError("agent-kit is missing: dev-kit reads the questions of a reply with its scripts/question_count.py")
 
 READ_LIMIT = 8 * 1024 * 1024  # bytes read back from the end of a transcript at most
 CHUNK = 256 * 1024
@@ -46,118 +57,39 @@ FRESH_SEC = 5  # a reply this new may still be being written, and its own hook i
 CHECK_SEC = 600  # how often the sweep reads the real title back
 SOFT_SEC = 30  # no new API call starts after this many seconds of a sweep
 HARD_SEC = 43  # the sweep's process ends itself here, whatever hangs (the watcher allows 50)
+WORK_SEC = 10  # a turn this long shows `>`
+BROKEN_SEC = 600  # a crash or an error of Claude this long shows `!?`
+OWN_NAME_SEC = 600  # how long a session of the owner may wait for its real name
+BUSY = ("busy", "shell")  # a process entry's status while the session, or its background command, works
+CRASHED = ("crashed", "failed")  # a job's state when its process ended by itself
 PAUSES = (2, 5, 15, 45, 120)  # seconds between the sender's attempts
+MARK_RE = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # every mark; also in pc-kit/scripts/sync-app-titles.py
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 
 # --- What a reply asks -------------------------------------------------------------------------------------------
 
-_ASK = r"(?:Питання|Відкриті питання|Questions?|Open questions)"
-_TIME = r"(?:на \d{2}:\d{2}|\([^()]*\))"
-TITLE_RES = (
-    re.compile(rf"^\*\*{_ASK}(?: \d+/\d+)?:\*\*\s*(?:{_TIME}\s*$)?(?P<rest>.*)$"),  # the question may follow in the line
-    re.compile(rf"^\*\*{_ASK}(?: \d+/\d+)?\*\*\s*{_TIME}?:?$"),
-    re.compile(r"^\*\*(?:Питання|Questions?): [^*]+\*\*$"),  # the topic form
-    re.compile(rf"^\*\*(?:Раджу погодитись|Recommend agreeing)(?::\*\*|\*\*:?)\s*{_TIME}?:?$"),
-)
-ITEM_RE = re.compile(r"^ {0,2}(?:\*\*)?\d+[.)]\s+(.*)$")  # deeper ones are options inside an item
-# A bold title alone in its line; the labels of a rule proposal stand inside its question block.
-OTHER_TITLE_RE = re.compile(rf"^\*\*(?!Чому\b|Як буде\b|Why\b|How it will be\b)[^*?]+(?::\*\*|\*\*:)\s*{_TIME}?$")
-QUESTION_END_RE = re.compile(r"\?[\s*_»\"']*(?:\([^()]*\)[\s*_.]*)?$")  # «?», or «?» and an example in brackets
-MORE_RE = re.compile(r"^\**(?:і ще|and) (\d+) (?:питан|more)")  # the Lead's queue under its window
-ACT_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Зроби|Тест пушу|Waiting on you|Do):\*\*\s*(.+)$")
-NOTHING_RE = re.compile(r"^(?:нічого|немає|нема|nothing|none)\b[^?]*$", re.I)
-PUSH_RE = re.compile(r"^\*\*(?:Пуш|Push):\*\*")
-NEWS_RE = re.compile(  # a helper's or session's news: who it is stands before the hyphen, as a type or a «session»
-    r"^\*\*(?:Готово|Проблема|Done|Problem):\*\* (?:[a-z][a-z0-9:-]*(?: \([^()]*\))?|Lead|«[^»]+») - ")
-SETTLED_RE = re.compile(
-    r"^\*\*(?:Працює|Готово|(?:Сесію|Обговорення|Дизайн) закрито|Working|Done|Session closed)[:.]\*\*")
-
-
-def visible_lines(message):
-    """The lines of a message without Markdown quotes and code fences: those hold samples, not questions."""
-    lines, fence = [], ""
-    for raw in str(message or "").splitlines():
-        text = raw.strip()
-        if fence:
-            if text.startswith(fence):
-                fence = ""
-        elif text[:3] in ("```", "~~~"):
-            fence = text[:3]
-        elif text and not text.startswith(">"):
-            lines.append(raw.rstrip())
-    return lines
-
-
-def _block_start(line):
-    """None when the line opens no question block, else the question text that stands in the same line ('' for none)."""
-    for pattern in TITLE_RES:
-        match = pattern.match(line.strip())
-        if match:
-            return (match.groupdict().get("rest") or "").strip()
-    return None
-
-
 def asked(message):
-    """(what a reply asks the owner, one text per question; N of the line «і ще N питань»). The questions are the
-    numbered items of its question blocks, 1 for a block with text and no number, or for one question with numbered
-    options under it; with no block, the last request to act. The one reader of both the title's count and the push
-    text (`self_push.question_of`)."""
-    lines = visible_lines(message)
-    blocks, more = [], 0  # a block: [items, first other text, the question before the items]
-    current = None
-    for line in lines:
-        rest = _block_start(line)
-        if rest is not None:
-            current = [[], rest, rest if QUESTION_END_RE.search(rest) else ""]
-            blocks.append(current)
-            continue
-        # «Статуси сесій», «Що далі» and so on end the block; before its first text such a title is the block's own.
-        if unchanged_line.block_title(line) or (current and (current[0] or current[1]) and OTHER_TITLE_RE.match(line.strip())):
-            current = None
-        if current is None:
-            continue
-        queue, item = MORE_RE.match(line.strip()), ITEM_RE.match(line)
-        if queue:
-            more = int(queue.group(1))
-        elif item:
-            current[0].append(item.group(1))
-        elif re.search(r"\w", line):
-            current[1] = current[1] or line.strip()
-            if not current[0] and QUESTION_END_RE.search(line.strip()):
-                current[2] = line.strip()
-    found = []
-    for items, text, question in blocks:
-        if question and items and not any("?" in item for item in items):  # the numbers are its options
-            items = [question]
-        found += items or ([text] if text and not NOTHING_RE.match(text) else [])
-    if not found:
-        acts = [match.group(1) for match in (ACT_RE.match(line.strip()) for line in lines) if match]
-        found = [text for text in acts if not NOTHING_RE.match(text)][-1:]
-    return found, more
+    """(what a reply asks the owner, one text per question; N of the old line «і ще N питань»). The reader of the push
+    text (`self_push.question_of`) and of a reply with no count line."""
+    return question_count.shown(message)
 
 
 def verdict(reply, lead=False):
-    """What a reply does to the mark: a number of questions, 'open' (it ends with a question outside the question
-    forms, so how many wait is unknown), 'leave' (a service line: it changes nothing), 'settled' (no question, and work
-    started or the session closed) or 'none' (no question)."""
+    """What a reply does to the count: a `question_count.Line` (how many questions wait, urgent or not, how many a bare
+    yes answers), or None when it says nothing about them (no text, a forced line, only service lines).
+    The number is the one of its count line, its last line; with no such line, the questions it shows."""
     text = unchanged_line.LAUNCH_RE.sub("", str(reply or "")).strip()
-    if not text or unchanged_line.is_forced(text):
-        return "leave"
-    found, more = asked(text)
-    if found:
-        return len(found) + (more if lead else 0)
-    lines = [line.strip() for line in visible_lines(text)]
-    said = [line for line in lines if re.search(r"\w|\?", line) and not unchanged_line.ADVICE_RE.match(line)
-            and not re.match(r"^\(.*\)$", line)]
-    if said and QUESTION_END_RE.search(said[-1]):
-        return "open"
-    if lines and (PUSH_RE.match(lines[0]) or NEWS_RE.match(lines[0])):
-        return "leave"
-    if any(SETTLED_RE.match(line) and not NEWS_RE.match(line) for line in lines):
-        return "settled"
-    if any(ACT_RE.match(line) for line in lines):  # «Чекаю на тебе: нічого ...»
-        return "settled"
-    return "none"
+    if not text:
+        return None
+    line = question_count.count_line(text)
+    if line:
+        return line
+    if unchanged_line.is_forced(text) or question_count.is_service(text):
+        return None
+    count = question_count.asks(text)
+    if count and lead:
+        count += question_count.shown(text)[1]
+    return question_count.Line(count, False, count)
 
 
 # --- What the owner wrote ----------------------------------------------------------------------------------------
@@ -191,66 +123,67 @@ def own_words(text):
     return "\n".join(line for line in text.splitlines() if not line.strip().startswith(">")).strip()
 
 
-def ends_with_question(text):
-    return own_words(text).rstrip(" \t\r\n»\"')").endswith("?")
-
-
 def is_bare(text):
-    """Whether the message is only an answer: yes or no words, «+», «-», numbers."""
+    """Whether the message is only a yes or a no to everything: no numbers, which answer a part."""
     words = [word.lower() for word in TOKEN_RE.findall(own_words(text))]
     answers = [word for word in words if word not in JOINERS]
-    return bool(answers) and all(word.isdigit() or word in YES_NO or word in BARE_EXTRA for word in answers)
-
-
-def starts_with_yes_no(text):
-    words = TOKEN_RE.findall(own_words(text))
-    return bool(words) and (words[0].lower() in YES_NO or words[0] in "+-")
+    return bool(answers) and all(word in YES_NO or word in BARE_EXTRA for word in answers)
 
 
 # --- The mark ----------------------------------------------------------------------------------------------------
 
-def fold(events, mark="0", pending=None, lead=False, count=None):
-    """(mark, pending, count) after the events, oldest first. pending = the owner wrote while questions were open and
-    no reply settled it yet: {"old" the mark before, "yes" he began with yes or no, "asks" he only asked back}.
-    count = how many questions were asked last, kept while the mark is `?`; None when that was never known."""
+NOTHING = {"n": 0, "urgent": False, "advice": 0, "buttons": False}
+FIELDS = tuple(NOTHING)
+
+
+def count_of(record):
+    """The count fields of a stored record; one written before the count line held only "mark"."""
+    if "n" in record:
+        return {key: record.get(key, NOTHING[key]) for key in FIELDS}
+    mark = str(record.get("mark") or "0")
+    count = int(mark) if mark.isdigit() else 0
+    return dict(NOTHING, n=count, advice=count)
+
+
+def fold(events, start=None, lead=False):
+    """The count after the events, oldest first: n = the questions that wait, advice = how many of them a bare yes or no
+    answers, buttons = a question with buttons is open now."""
+    now = dict(NOTHING, **(start or {}))
     for event in events:
         kind = event["k"]
         if kind == "ask":
-            mark, pending, count = str(event["n"]), None, event["n"]
+            now = dict(NOTHING, n=event["n"], buttons=True)
         elif kind == "answered":
-            mark, pending, count = "0", None, None
+            now = dict(NOTHING)
         elif kind == "unanswered":
-            mark, pending = "?", None
-        elif kind == "owner" and mark != "0":
-            asks = ends_with_question(event["text"])
-            if not lead and not asks and is_bare(event["text"]):
-                mark, pending, count = "0", None, None
-                continue
-            pending = dict(pending or {"old": mark, "yes": False, "asks": True})
-            if not asks:
-                pending["asks"] = False
-                pending["yes"] = pending["yes"] or starts_with_yes_no(event["text"])
-                mark = "?"
+            now["buttons"] = False
+        elif kind == "owner":
+            now["buttons"] = False
+            # Any other words, and every answer to a Lead (its queue moves up), leave the number until the next reply.
+            if not lead and is_bare(event["text"]):
+                now.update(n=now["n"] - now["advice"], advice=0)
+                now["urgent"] = now["urgent"] and now["n"] > 0
         elif kind == "reply":
-            result = verdict(event["text"], lead)
-            if result == "leave":
+            line = verdict(event["text"], lead)
+            if line is None or (event.get("again") and not line.n):
                 continue
-            if isinstance(result, int):
-                mark, count = str(result), result
-            elif result == "open":
-                mark, count = "?", None
-            elif pending:
-                if result == "settled" or (count == 1 and pending["yes"]):
-                    mark, count = "0", None
-                else:
-                    mark = pending["old"] if pending["asks"] else "?"
-            pending = None
-    return mark, pending, count
+            now = dict(NOTHING, n=line.n, urgent=line.urgent, advice=line.advice)
+    return now
+
+
+def mark_of(record):
+    """What stands in the brackets (the table of the feature file)."""
+    if record.get("broken"):
+        return "!?"
+    if record.get("lost"):
+        return "?"
+    count = count_of(record)
+    number = f"{count['n']}{'!' if count['urgent'] else ''}" if count["n"] else ""
+    return number + (">" if record.get("work") else "") or "Z"
 
 
 def title_of(record):
-    mark = record.get("mark") or "0"
-    return record["name"] if mark == "0" else f"({mark}) {record['name']}"
+    return f"({mark_of(record)}) {record['name']}"
 
 
 # --- The transcript ----------------------------------------------------------------------------------------------
@@ -280,6 +213,12 @@ def result_kind(content):
     return "answered"
 
 
+def error_kind(entry, text):
+    if entry.get("error") == "rate_limit" and (entry.get("quotaLimits") or "hit your" in text):
+        return "limit"  # the watcher wakes the session after the reset
+    return "safeguards" if entry.get("error") == "invalid_request" and "safeguards" in text else "other"
+
+
 def _lines_back(path, limit):
     """(line, whether it is the file's first) of a file from its end, reading at most about `limit` bytes."""
     with open(path, "rb") as handle:
@@ -299,16 +238,18 @@ def _lines_back(path, limit):
 
 
 def read_events(path, lead=False, limit=READ_LIMIT):
-    """(events oldest first, whole): back to the last event that sets the mark whatever stood before it (a reply with
-    questions, an AskUserQuestion call). whole = such an event or the file's start was reached."""
+    """(events oldest first, decided, error, parsed): back to the last event that sets the count whatever stood before it
+    (a reply that says something about the questions, an AskUserQuestion call); decided = there is one. error = the
+    Claude error the transcript ends with, {"kind": "limit" | "safeguards" | "other", "at"}, or None. parsed = whether
+    any message was understood."""
     events, results, reply_id = [], {}, None  # newest first while reading
-    sets_mark = False
+    sets_mark, error, newest, parsed = False, None, True, False
 
     def finished():  # a reply is complete once an older entry of another message follows
         if sets_mark or not events or events[-1]["k"] != "reply":
             return sets_mark
-        result = verdict(events[-1]["text"], lead)
-        return isinstance(result, int) or result == "open"
+        line = verdict(events[-1]["text"], lead)
+        return line is not None and not (events[-1].get("again") and not line.n)
 
     for raw, first in _lines_back(path, limit):
         entry = None
@@ -321,6 +262,16 @@ def read_events(path, lead=False, limit=READ_LIMIT):
             message = entry.get("message") if isinstance(entry.get("message"), dict) else {}
             content, at = message.get("content"), _epoch(entry.get("timestamp"))
             kind = entry.get("type")
+            parsed = parsed or kind in ("user", "assistant")
+            if (newest and kind in ("user", "assistant") and not entry.get("isMeta")
+                    and not _texts(content).lstrip().startswith("<task-notification")):
+                newest = False  # the last message: after an error, any later one means the session went on
+                if entry.get("isApiErrorMessage"):
+                    error = {"kind": error_kind(entry, _texts(content)), "at": at}
+            if kind == "user" and entry.get("isMeta") and _texts(content).startswith("Stop hook feedback"):
+                if events and events[-1]["k"] == "reply":  # the reply after it is only what the hook asked for
+                    events[-1]["again"] = True
+                reply_id = None
             if kind == "assistant" and message.get("model") != "<synthetic>" and not entry.get("isApiErrorMessage"):
                 text = _texts(content).strip()
                 # A text before a tool call is a step note; only the text that ends a turn is the reply.
@@ -375,8 +326,8 @@ def read_events(path, lead=False, limit=READ_LIMIT):
         if sets_mark:
             break
         if first:
-            return events[::-1], True
-    return events[::-1], bool(finished())
+            break
+    return events[::-1], bool(finished()), error, parsed
 
 
 def _flat(event):
@@ -400,24 +351,18 @@ def add_event(events, extra):
 
 
 def compute(path, record, lead, extra=None):
-    """{"mark", "pending", "count", "event", "at"} of a session now. `record` is the state stored before ({} for none),
-    `extra` the event of the hook that calls."""
-    before = record.get("mark") or "0"
+    """{the count fields, "error", "lost", "event", "at"} of a session now. `record` is the state stored before ({} for
+    none), `extra` the event of the hook that calls. With no reply or question in the transcript the stored count
+    goes on (a move to a new transcript keeps its questions open)."""
     try:
-        events, whole = read_events(path, lead)
+        events, decided, error, parsed = read_events(path, lead)
+        lost = not parsed and os.path.getsize(path) > CHUNK  # full, and not one message understood: a new format
     except (OSError, TypeError):
-        events, whole = [], True
-    mark, pending = ("0" if before == "0" else "?"), None
-    if not whole:  # the last question is further back than we read: go on from the stored mark
-        if record.get("at") and record.get("transcript") == str(path):
-            events = [event for event in events if event["at"] > record["at"]]
-            mark, pending = before, record.get("pending")
-        else:
-            mark = "?"
+        events, decided, error, lost = [], False, None, True
     if extra:
         add_event(events, extra)
-    mark, pending, count = fold(events, mark, pending, lead, None if mark == "0" else record.get("count"))
-    out = {"mark": mark, "pending": pending, "count": count}
+        error = None
+    out = dict(fold(events, None if decided else count_of(record), lead), error=error, lost=lost)
     if events:
         out.update(event=digest(events[-1]), at=extra["at"] if extra else events[-1]["at"], kind=events[-1]["k"])
     return out
@@ -502,9 +447,16 @@ def remove(folder, bridge):
             pass
 
 
+def _tasks(data):
+    """How many helpers and background commands of a job run now."""
+    flying = data.get("inFlight")
+    tasks = flying.get("tasks") if isinstance(flying, dict) else 0
+    return tasks if isinstance(tasks, int) else 0
+
+
 def read_jobs():
     """(jobs with a bridge id, whether every job file could be read). A job: {"job", "name", "bridge", "ids",
-    "transcript", "updated"}; one per bridge id, the newest."""
+    "transcript", "updated", "created", "state", "tasks"}; one per bridge id, the newest."""
     jobs, complete = {}, jobs_dir().is_dir()
     for path in jobs_dir().glob("*/state.json"):
         try:
@@ -521,24 +473,43 @@ def read_jobs():
             continue
         job = {"job": path.parent.name, "name": name.strip(), "bridge": bridge, "transcript": data.get("linkScanPath"),
                "ids": [sid for sid in (data.get("resumeSessionId"), data.get("sessionId")) if sid],
-               "updated": str(data.get("updatedAt") or "")}
+               "updated": str(data.get("updatedAt") or ""), "created": _epoch(data.get("createdAt")),
+               "state": data.get("state"), "tasks": _tasks(data)}
         if bridge not in jobs or job["updated"] > jobs[bridge]["updated"]:
             jobs[bridge] = job
     return list(jobs.values()), complete
 
 
-def live_jobs():
-    """The job folder names of the sessions that run now (`~/.claude/sessions/<pid>.json`)."""
+def live_sessions():
+    """(job folder name -> its process entry, the entries of the sessions with no job): the sessions that run now
+    (`~/.claude/sessions/<pid>.json`)."""
     import self_push
-    live = set()
+    jobs, others = {}, []
     for path in (jobs_dir().parent / "sessions").glob("*.json"):
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if isinstance(data, dict) and data.get("jobId") and self_push.pid_alive(data.get("pid")):
-            live.add(str(data["jobId"]))
-    return live
+        if not isinstance(data, dict) or not self_push.pid_alive(data.get("pid")):
+            continue
+        if data.get("jobId"):
+            jobs[str(data["jobId"])] = data
+        else:
+            others.append(data)
+    return jobs, others
+
+
+def registered():
+    """The ids of the active sessions in the registries of the project leads (`sessions.py`)."""
+    ids = set()
+    for path in root().parent.glob("*/sessions.json"):
+        try:
+            records = json.loads(path.read_text(encoding="utf-8"))
+            ids |= {str(item["id"]).strip() for item in records
+                    if item.get("status") == "active" and item.get("id") and not item.get("owner")}
+        except (OSError, ValueError, TypeError, AttributeError):
+            continue
+    return ids
 
 
 def transcript_of(job, record):
@@ -558,7 +529,7 @@ def earlier(folder, job):
         old = load(folder, path.stem) or {}
         if path.stem != job["bridge"] and (old.get("job") == job["job"] or (
                 old.get("name") == job["name"] and not (jobs_dir() / str(old.get("job"))).exists())):
-            return {key: old[key] for key in ("mark", "pending", "count", "event", "at", "transcript") if key in old}
+            return {key: old[key] for key in (*FIELDS, "mark", "event", "at", "transcript") if key in old}
     return {}
 
 
@@ -662,10 +633,25 @@ def send(folder, bridge, sleep=time.sleep):
         sleep(pause)
 
 
-def start_sender(folder, bridge):
+def start_sender(folder, bridge, turn=None):
+    """Start the sender; with `turn`, the one that first waits whether that turn lasts (`mark_work`)."""
     import self_push
     self_push.detached([sys.executable, "-I", "-X", "utf8", str(Path(__file__).resolve()), "send", "--bridge", bridge,
-                        "--folder", str(folder)])
+                        "--folder", str(folder)] + ([] if turn is None else ["--turn", repr(turn)]))
+
+
+def mark_work(folder, bridge, turn, sleep=time.sleep):
+    """After WORK_SEC set `>` when the turn that began at `turn` still runs, so short turns change no title. Returns
+    whether there is a title to send."""
+    sleep(WORK_SEC)
+    with state_lock(folder, bridge) as taken:
+        record = load(folder, bridge) if taken else None
+        if record is None or record.get("turn") != turn:
+            return False
+        record["work"] = True
+        record["mark"] = mark_of(record)
+        save(folder, bridge, record)
+    return record.get("set") != title_of(record)
 
 
 # --- The hook ----------------------------------------------------------------------------------------------------
@@ -691,12 +677,13 @@ def event_of(hook_call, now):
 
 
 def handle(hook_call, folder=None, start=start_sender, now=None):
-    """Act on one hook call; returns the mark, or None when the call changes nothing."""
+    """Act on one hook call; returns what now stands in the brackets, or None when the call changes nothing."""
     session = str(hook_call.get("session_id") or "")
     if not SAFE_ID.match(session) or hook_call.get("agent_id"):  # a helper's own tool call
         return None
-    event = event_of(hook_call, time.time() if now is None else now)
-    if event is None:
+    now = time.time() if now is None else now
+    name, event = hook_call.get("hook_event_name"), event_of(hook_call, now)
+    if event is None and name not in ("UserPromptSubmit", "Stop"):
         return None
     jobs = [job for job in read_jobs()[0] if session in job["ids"]]
     if not jobs:
@@ -704,24 +691,69 @@ def handle(hook_call, folder=None, start=start_sender, now=None):
     job = max(jobs, key=lambda found: found["updated"])
     folder, bridge = folder or root(), job["bridge"]
     path = str(hook_call.get("transcript_path") or "") or transcript_of(job, {})
+    turn = None
     with state_lock(folder, bridge) as taken:
         if not taken:
             return None
         record = load(folder, bridge) or earlier(folder, job)
-        result = compute(path, record, is_lead(job["name"]), event)
-        result.pop("kind", None)
-        record.update(result, name=job["name"], job=job["job"], transcript=str(path), seen=None)
+        before = count_of(record)
+        if event:
+            if name == "Stop" and hook_call.get("stop_hook_active"):
+                event["again"] = True
+            result = compute(path, record, is_lead(job["name"]), event)
+            result.pop("kind", None)
+            if result["lost"]:  # a hook may run before the transcript exists: only the regular check sets this sign
+                result.pop("lost")
+            record.update(result, transcript=str(path), seen=None)
+        record.update(count_of(record), name=job["name"], job=job["job"])
+        changed = count_of(record) != before
+        if name == "UserPromptSubmit":  # any prompt, another session's letter too, starts a turn
+            record["turn"] = turn = now
+            if changed and not record["n"]:
+                record["work"], turn = True, None  # the title changes now anyway: one change, not two
+        elif name == "Stop":
+            record.update(turn=None, work=job["tasks"] > 0, broken=False)
+        else:  # a question with buttons: the session stands while it is open
+            record.update(turn=None, work=not record["buttons"])
+        record["mark"] = mark_of(record)
         record.setdefault("set", None)
         save(folder, bridge, record)
-    if record["set"] != title_of(record):
+    if record["set"] != title_of(record) and (name != "UserPromptSubmit" or changed):
         start(folder, bridge)
+    if turn is not None and not record.get("work"):
+        start(folder, bridge, turn)
     return record["mark"]
 
 
 # --- The regular check -------------------------------------------------------------------------------------------
 
-def refresh(folder, job, now):
-    """Recompute one session's stored mark from its transcript alone; returns the record, or None when it is busy."""
+def is_broken(job, record, process, known, hold, now):
+    """Whether the session itself broke and cannot go on without the owner (the feature file, "When `(!?)` shows")."""
+    if process:
+        error = record.get("error") or {}
+        return error.get("kind") == "safeguards" or (
+            error.get("kind") == "other" and process.get("status") not in BUSY and now - error["at"] >= BROKEN_SEC)
+    if hold or job["state"] == "stopped":
+        return False
+    if job["state"] in CRASHED:
+        return now - _epoch(job["updated"]) >= BROKEN_SEC
+    # A registered session is brought back by itself; one still down after BROKEN_SEC was not.
+    return known and now - record["down"] >= BROKEN_SEC
+
+
+def is_working(job, record, process, now):
+    if not process or record.get("buttons") or record.get("error"):
+        return False
+    since = now - (process.get("statusUpdatedAt") or 0) / 1000
+    if process.get("status") in BUSY and since < WORK_SEC:
+        return bool(record.get("work"))
+    return process.get("status") in BUSY or job["tasks"] > 0
+
+
+def refresh(folder, job, now, process=None, known=False, hold=False):
+    """Recompute one session's stored count from its transcript alone, and its signs of work or a breakage; returns the
+    record, or None when it is busy. process = its entry of `live_sessions`, None when it does not run; known = an
+    active session of a lead's registry; hold = the watcher brings no session back now."""
     with state_lock(folder, job["bridge"], 1.0) as taken:
         if not taken:
             return None
@@ -732,65 +764,128 @@ def refresh(folder, job, now):
             stat = os.stat(path)
             seen = [path, stat.st_size, stat.st_mtime]
         before = json.dumps(record, sort_keys=True)
-        if record.get("seen") != seen or "mark" not in record or not seen:
+        if not path:
+            record["lost"] = bool(process) and now - job["created"] >= LAG_SEC  # a new session has none yet
+        elif record.get("seen") != seen or "n" not in record:
             result = compute(path, record, is_lead(job["name"]))
             at, kind = result.get("at", 0.0), result.pop("kind", None)
             hook_ahead = (record.get("event") and record["event"] != result.get("event")
                           and at <= record.get("at", 0) and now - record.get("at", 0) < LAG_SEC)
             being_written = kind == "reply" and now - at < FRESH_SEC
             if not hook_ahead and not being_written:
-                record.update(result, seen=seen)
-                if path:
-                    record["transcript"] = path
-        record.setdefault("mark", "0")
+                record.update(result, seen=seen, transcript=path)
+        record.update(count_of(record), name=job["name"], job=job["job"])
         record.setdefault("set", None)
-        record.update(name=job["name"], job=job["job"])
+        record["down"] = None if process or hold else record.get("down") or now
+        record["work"] = is_working(job, record, process, now)
+        record["broken"] = is_broken(job, record, process, known, hold, now)
+        record["mark"] = mark_of(record)
         if json.dumps(record, sort_keys=True) != before:
             save(folder, job["bridge"], record)
         return record
+
+
+def installed(folder, now):
+    """When this check first ran here: a job that crashed before that is old news."""
+    path = Path(folder) / "since"
+    try:
+        return float(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        path.write_text(str(now), encoding="utf-8")
+        return now
+
+
+def mark_own(folder, others, jobs, now, left, out):
+    """Title the sessions the owner started himself «(M) <name>», once each; a failed call is tried again at the next
+    check. After that nothing here touches them. Returns the exit code."""
+    path, code = Path(folder) / "own" / "marked.json", 0
+    try:
+        marked = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        marked = {}
+    taken = {job["bridge"].split("_")[-1] for job in jobs}
+    for data in others:
+        bridge, name = str(data.get("bridgeSessionId") or ""), str(data.get("name") or "").strip()
+        key = bridge.split("_")[-1]
+        if not SAFE_ID.match(bridge) or not name or key in marked or key in taken or data.get("kind") == "bg":
+            continue
+        home = os.path.normcase(os.path.normpath(str(data.get("cwd") or ""))) == os.path.normcase(str(Path.home()))
+        if home and data.get("entrypoint") == "sdk-cli":  # PC Service and what its server opened
+            continue
+        if data.get("nameSource") == "derived" and now - (data.get("startedAt") or 0) / 1000 < OWN_NAME_SEC:
+            continue  # its real name may still come
+        if left() <= 0:
+            break
+        try:
+            real = call("GET", bridge, timeout=min(10, max(left(), 1)))
+            old = (real.get("response_shape") or real).get("title") or ""
+            new = "(M) " + (MARK_RE.sub("", old) or name)
+            if new != old:
+                call("PUT", bridge, {"title": new}, timeout=min(10, max(left(), 1)))
+                out(f"TITLE {old or name} -> {new} {bridge}")
+        except Gone:
+            pass
+        except Exception as exc:
+            code = 1
+            out(f"TITLE-FAILED {name} {bridge}: {type(exc).__name__}: {' '.join(str(exc).split())}")
+            if stops_all(exc):
+                break
+            continue
+        marked[key] = now
+        path.parent.mkdir(parents=True, exist_ok=True)
+        save(path.parent, path.stem, marked)
+    return code
 
 
 def sweep(folder=None, out=print):
     """The regular check (see the module doc). Returns the exit code."""
     started = time.monotonic()
     folder = Path(folder or root())
+
+    def left():
+        return SOFT_SEC - (time.monotonic() - started)
+
     with locked(folder, "sweep.lock") as taken:
         if not taken:
             return 0
         now, code, due = time.time(), 0, []
+        since, hold = installed(folder, now), os.environ.get("DEV_KIT_HOLD") == "1"
         jobs, complete = read_jobs()
-        live, names = live_jobs(), {job["bridge"]: job["name"] for job in jobs}
+        live, others = live_sessions()
+        known, names = registered(), {job["bridge"]: job["name"] for job in jobs}
         for job in jobs:
-            bridge = job["bridge"]
-            if job["job"] not in live and not (folder / f"{bridge}.json").exists():
+            bridge, process = job["bridge"], live.get(job["job"])
+            stored = (folder / f"{bridge}.json").exists()
+            if not process and not stored and not (job["state"] in CRASHED and _epoch(job["updated"]) >= since):
                 continue
             try:
-                record = refresh(folder, job, now)
+                record = refresh(folder, job, now, process, any(sid in known for sid in job["ids"]), hold)
             except OSError:  # a file that moved meanwhile: the next check
                 record = None
             if record is None:
                 continue
-            verify = record["set"] is None or now - (record.get("checked") or 0) >= CHECK_SEC
-            if verify or record["set"] != title_of(record):
-                due.append((record["set"] == title_of(record), record.get("tried") or 0, bridge, verify))
+            right = record["set"] == title_of(record)
+            # The title of an ended session is read first: an archived one must not be changed.
+            verify = record["set"] is None or now - (record.get("checked") or 0) >= CHECK_SEC or not (right or process)
+            if verify or not right:
+                due.append((right, record.get("tried") or 0, bridge, verify))
         if complete:
-            known = {job["bridge"] for job in jobs}
+            bridges = {job["bridge"] for job in jobs}
             for path in folder.glob("*.json"):
                 try:
                     fresh = now - path.stat().st_mtime < 60  # its job may be newer than the list read above
                 except OSError:
                     continue
-                if path.stem not in known and not fresh:
+                if path.stem not in bridges and not fresh:
                     remove(folder, path.stem)
         # Wrong titles first, then the one tried longest ago, so one that keeps failing does not hold up the others.
         for _right, _tried, bridge, verify in sorted(due):
-            left = SOFT_SEC - (time.monotonic() - started)
-            if left <= 0:
+            if left() <= 0:
                 break
             try:
                 if change(folder, bridge, tried=time.time()) is None:
                     continue
-                done = put_title(folder, bridge, verify, wait=0.5, timeout=min(10, max(left, 1)))
+                done = put_title(folder, bridge, verify, wait=0.5, timeout=min(10, max(left(), 1)))
                 if done:
                     out(f"TITLE {done[0]} -> {done[1]} {bridge}")
             except Gone:
@@ -801,7 +896,9 @@ def sweep(folder=None, out=print):
                 code = 1
                 out(f"TITLE-FAILED {names[bridge]} {bridge}: {type(exc).__name__}: {' '.join(str(exc).split())}")
                 if stops_all(exc):
-                    break
+                    return code
+        if complete:  # else a session that looks like the owner's own may have a job
+            code = mark_own(folder, others, jobs, now, left, out) or code
         return code
 
 
@@ -812,11 +909,15 @@ def main(argv=None):
     sender = sub.add_parser("send", help="set the wanted title of one session, with retries")
     sender.add_argument("--bridge", required=True)
     sender.add_argument("--folder", default=None)
+    sender.add_argument("--turn", type=float, default=None, help="first wait whether the turn that began then lasts")
     args = parser.parse_args(argv)
     if args.command == "send":
         if not SAFE_ID.match(args.bridge):
             return 2
-        return 0 if send(Path(args.folder) if args.folder else root(), args.bridge) else 1
+        folder = Path(args.folder) if args.folder else root()
+        if args.turn is not None and not mark_work(folder, args.bridge, args.turn):
+            return 0
+        return 0 if send(folder, args.bridge) else 1
 
     def stop():
         sys.stdout.flush()

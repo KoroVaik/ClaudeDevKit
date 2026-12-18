@@ -1,0 +1,117 @@
+"""Stop and UserPromptSubmit hook: a reply that asks the user something ends with the count line, so the number of open
+questions is never lost (agent-kit's rules, "The count line"; the reader: `scripts/question_count.py`).
+
+Stop: a reply that shows a question (a question block, a request to act, a last line that ends with «?») and has no
+count line as its last line, or one whose number is below the questions it shows, is sent back once (`decision:
+block`): the session sends only the missing line. Never a second time in a turn (`stop_hook_active`), never for a
+reply of service lines only, and only in a session that was given the rule: its transcript holds the heading of the
+rule, put there by `session-line.py`. So a session that still runs on older rules is left alone. The run also keeps
+the count of the session (`<state root>/question-line/<session id>.json`, the state root env AGENT_KIT_STATE_DIR, else
+~/.claude/agent-kit).
+UserPromptSubmit: when the user writes while questions are open, one short note reminds the session to end with the
+line if any still is; no note after a bare yes or no that answers them all.
+
+Any error ends it with exit code 0 and no output, so the reply passes."""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import agent_kit_values  # noqa: E402
+import question_count  # noqa: E402
+
+HEADING = "## The count line"  # the section of rules.md that a session on the new rules holds in its transcript
+SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
+BARE = {"так", "ні", "ага", "угу", "да", "ок", "окей", "добре", "yes", "yeah", "yep", "no", "nope", "ok", "okay", "+", "-"}
+NOT_USER = ("<task-notification", "<system-reminder", "<agent-message", "<cross-session-message", "<local-command",
+            "[SYSTEM NOTIFICATION", "[SELF-PUSH]", "Another Claude session sent a message", "Stop hook feedback", "/")
+HINT = ("Count line hook: {why} (agent-kit's rules, \"The count line\"). The user already saw the reply: do not repeat "
+        "it. Send only that last line and nothing else, its number being every question that still waits on the user, "
+        "those of earlier replies included, for example: {example}. If nothing waits on the user, end the turn "
+        "with no text.")
+NOTE = ("{count} question(s) to the user were open before this message: end your reply with the count line if any still "
+        "is (agent-kit's rules, \"The count line\").")
+
+
+def state_path(session):
+    root = Path(os.environ.get("AGENT_KIT_STATE_DIR") or Path.home() / ".claude" / "agent-kit")
+    return root / "question-line" / f"{session}.json"
+
+
+def load(session):
+    try:
+        found = json.loads(state_path(session).read_text(encoding="utf-8"))
+        return int(found["open"]), int(found["advice"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0, 0
+
+
+def save(session, count, advice):
+    path = state_path(session)
+    if not count:
+        path.unlink(missing_ok=True)
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"open": count, "advice": advice}), encoding="utf-8")
+
+
+def has_rule(transcript):
+    """Whether the session was given the rule of the count line: a session-start text that holds its heading."""
+    with open(transcript, encoding="utf-8", errors="replace") as rows:
+        return any(HEADING in row and '"hook_additional_context"' in row and '"SessionStart"' in row for row in rows)
+
+
+def example(count):
+    templates = agent_kit_values.load().get("templates") or {}
+    key = "count_one" if count == 1 else "count_line"
+    return str(templates.get(key) or "**Waiting on you (<N>):** ...").replace("<N>", str(count))
+
+
+def on_stop(call):
+    session, text = str(call.get("session_id") or ""), call.get("last_assistant_message")
+    if not SAFE_ID.match(session) or not isinstance(text, str) or question_count.is_service(text):
+        return None
+    line, asks = question_count.count_line(text), question_count.asks(text)
+    again = bool(call.get("stop_hook_active"))
+    if line:
+        save(session, line.n, line.advice)
+    elif asks or not again:  # the short text after a send-back says nothing about the questions before it
+        save(session, asks, asks)
+    if again or not asks or (line and line.n >= asks) or not has_rule(call["transcript_path"]):
+        return None
+    why = (f"your reply shows {asks} question(s), and its last line counts {line.n}" if line
+           else "your reply asks the user something and does not end with the count line")
+    return {"decision": "block", "reason": HINT.format(why=why, example=example(asks))}
+
+
+def on_prompt(call):
+    session, text = str(call.get("session_id") or ""), str(call.get("prompt") or "").strip()
+    if not SAFE_ID.match(session) or text.startswith(NOT_USER):
+        return None
+    count, advice = load(session)
+    own = "\n".join(row for row in re.sub(r"<!--.*?-->", "", text, flags=re.S).splitlines()
+                    if not row.strip().startswith(">"))
+    words = re.findall(r"\w+|[+-]", own.lower())
+    if words and all(word in BARE for word in words):
+        count -= advice
+    if count <= 0 or not has_rule(call["transcript_path"]):
+        return None
+    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": NOTE.format(count=count)}}
+
+
+def main():
+    try:
+        call = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
+        out = on_prompt(call) if call.get("hook_event_name") == "UserPromptSubmit" else on_stop(call)
+        if out:
+            sys.stdout.reconfigure(encoding="utf-8")
+            json.dump(out, sys.stdout, ensure_ascii=False)
+    except Exception:
+        return
+
+
+if __name__ == "__main__":
+    main()
+    sys.exit(0)
