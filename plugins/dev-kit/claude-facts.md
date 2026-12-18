@@ -82,12 +82,13 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### A board sent with `SendUserFile` and `display: render` may not show as a page
-- What happens: An HTML board sent with `SendUserFile` and `display: render` is said to open in one click in the built-in browser. Whether the desktop app and the phone app show an HTML file as a page was not tested.
+- What happens: An HTML board sent with `SendUserFile` and `display: render` is said to open in one click in the built-in browser. A self-contained HTML file (inline styles, `<details>` folds, no scripts) sent with `display: render`, `status: normal` from a background session opened as a page on the computer and on the phone (owner's answer in chat, 2026-12-18). Not stated: which app on the computer he used, and whether the folds were tapped on the phone.
 - Workaround: the `design-screen` skill of a design plugin (the show-idea slot's) sends the HTML board itself with `display: render` (the page carries its styles inside) and its screen shots as PNGs; the `scene-sketch` skill of a design plugin (the show-idea slot's) renders the page to a PNG and sends that, the page only on request.
 - App: desktop app, phone app | Claude Code: unknown
-- Seen: date not stated | check not stated | design-screen skill and scene-sketch skill of design plugins (the show-idea slot's)
-- Re-check: send a small HTML file with `display: render` to the desktop app and the phone | owner-only
-- Status: doubtful
+- Seen: 2026-12-18 | owner's report (yes to "did the sample report open as a page for you and on the phone?") | retro report form, background session; earlier: design-screen skill and scene-sketch skill of design plugins (the show-idea slot's), date and check not stated
+- Re-check: send a small HTML file with `display: render` to the desktop app and the phone, tap a `<details>` fold on the phone | owner-only
+- Status: checked
+- History: before 2026-12-18 `doubtful`: whether the desktop and phone apps show an HTML file as a page was not tested.
 
 ### A desktop session can keep waiting for sign-in for Remote Control after the account is signed in
 - What happens: A session's `local_*.json` (see "Desktop app data layout") can keep `remoteControlAwaitsSignIn` after the account is signed in (`remote-control-state.json` shows serve on). The session's Remote Control toggle then shows off, and the phone says the computer is unavailable. Seen once: flag set 14:01, cleared 18:41 by the owner's toggle.

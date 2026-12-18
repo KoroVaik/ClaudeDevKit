@@ -48,7 +48,7 @@ What he wants to change in the report beyond the cause and the solution: let him
   адекватно все форматувати ... дещо можна і в текстові файли, там, де немає сенсу від HTML, але краще в HTML».
 - The common rule «a file sent to the user to read is an HTML page» approved («Так, давай стандартизуємо, щоб усе, якщо
   треба файл звіта, то тільки HTML»): written in `plugins/agent-kit/rules.md`, "Reply style".
-- Open: his idea of a bracket after a change's title, not bold, with what was fixed («агент поправили, скіл якийсь
+- His idea of a bracket after a change's title, not bold, with what was fixed («агент поправили, скіл якийсь
   поправили, виклик команд ... не знаю, чи буде від цього толк»).
 - The bracket after a title names where the change shows (Lead, сесії «Discuss:», усі сесії); the skill, agent or command
   stands in the spoiler: «Окей, нехай так.»
@@ -72,7 +72,8 @@ and the «Що поправили» line added after it; where the sample and th
    - a closed spoiler «Детальніше» with `**Випадок:**` (the real case: date, session, the owner's words), `**Що
      змінилось:**` (the change in more detail), `**Що поправили:**` (скіл, агент, команда, хук and whose), `**Чи
      допомогло:**` (`так, перевірено 15 грудня` when the item is `worked`, by its verdict date; `ще
-     перевіряється` while it is `fixed`; no such line for a `needless` removal; with copies of one change on several
+     перевіряється` while it is `fixed`; no such line for a `needless` removal or a `worked`
+     item with no verdict date; with copies of one change on several
      items, `так` only when every copy is `worked`, with the latest date).
    «Навіщо» and «Лагодить» are gone from the page.
 3. The end as today: `Ще N дрібних змін, разом ~X% ліміту.` and `Ціна ретро: ~X% ліміту.`; a report with no changes says
