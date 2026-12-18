@@ -183,7 +183,8 @@ class FixLoopTestCase(RetroFixture):
         self.run_cmd("fixed", "--item", "coder", "--commit", commit, "--change", "Кодер тепер на Sonnet | не Opus",
                      "--why", "коштував утричі дорожче", "--saves", "3")
         self.run_cmd("fixed", "--item", "coder", "--commit", commit, "--change", "Без перепитування",
-                     "--why", "питала двічі", "--effect", "розмову з Lead", "--visible")
+                     "--why", "питала двічі", "--effect", "розмову з Lead", "--visible", "--title", "Зайві питання",
+                     "--where", "Lead", "--case", "a | b\nв\u2028г", "--details", "довше", "--what-fixed", "скіл")
         self.run_cmd("fixed", "--item", "coder", "--commit", commit, "--change", "Крапка", "--why", "-", "--saves", "0.5")
         self.run_cmd("fixed", "--item", "coder", "--commit", commit)  # no --change: no change line
         item = fixes.Item(self.set_folder("repo") / "items" / "coder.md", "repo")
@@ -194,7 +195,53 @@ class FixLoopTestCase(RetroFixture):
                          [(True, 3.0, "Кодер тепер на Sonnet / не Opus", ""),
                           (True, None, "Без перепитування", "розмову з Lead"),
                           (False, 0.5, "Крапка", "")])
+        # Edge - a `|` or a line break in a text must not split the line
+        self.assertEqual([[getattr(change, name) for name in fixes.TEXTS] for change in item.changes()],
+                         [[""] * 5, ["Зайві питання", "Lead", "a | b\nв\nг", "довше", "скіл"], [""] * 5])
         self.assertEqual(len(item.fixes()), 4)
+
+    # protects: Flow
+    def test_describe_fills_rewrites_and_clears_the_texts_of_an_old_change_and_keeps_the_rest_of_its_line(self):
+        path = self.item("old", "# Старе\n- status: worked\n- change: 2026-12-10 09:15 | retro | yes | 3 | Було | x | механіка\n"
+                                "- mark: 2026-12-11 | worked | -\n\nТекст\n")
+        self.assertIn("described: repo/old", self.run_cmd("describe", "--item", "old", "--title", "Заголовок", "--case", "a | b"))
+        self.run_cmd("describe", "--item", "old", "--change", "Стало", "--why", "причина", "--case", "", "--where", "Lead")
+        self.assertEqual(path.read_text(encoding="utf-8"), (
+            "# Старе\n- status: worked\n- change: 2026-12-10 09:15 | retro | yes | 3 | Стало | причина | механіка | "
+            '{"title": "Заголовок", "where": "Lead"}\n- mark: 2026-12-11 | worked | -\n\nТекст\n'))
+        for args in ((), ("--change", " "), ("--title", "x", "--at", "2026-12-12")):  # nothing, an empty change, no such line
+            self.assertEqual(self.code("describe", "--item", "old", *args)[0], 2)
+
+    # protects: Rule
+    def test_describe_rewrites_every_copy_of_a_change_in_the_other_sets_so_the_report_shows_it_once(self):
+        stamp = f"{days_ago(1)} 10:00"
+        line = f"- change: {stamp} | retro | yes | - | Спільна | x | -\n"
+        self.item("a", f"# А\n- status: fixed\n{line}")
+        copy = self.item("b", f"# Б\n- status: fixed\n{line.replace('Спільна', 'спільна.')}", "alpha")
+        other = self.item("c", f"# В\n- status: fixed\n{line.replace('10:00', '11:00')}", "alpha")  # another moment
+        untouched = other.read_text(encoding="utf-8")
+        out = self.run_cmd("describe", "--item", "a", "--change", "Нова", "--title", "Заголовок")
+        self.assertEqual(sorted(out.split()), ["alpha/b", "described:", "described:", "repo/a"])
+        self.assertIn('| Нова | x | - | {"title": "Заголовок"}', copy.read_text(encoding="utf-8"))
+        self.assertEqual(other.read_text(encoding="utf-8"), untouched)
+        since = datetime.datetime.now().astimezone() - datetime.timedelta(days=3)
+        found = retro.report_changes(["alpha", "repo"], (since, since + datetime.timedelta(days=3)))
+        self.assertEqual([change.change for change in found], ["Нова", "Спільна"])
+
+    # protects: Rule
+    def test_describe_needs_the_moment_when_the_item_holds_several_changes(self):
+        rows = (("09:00", "Перша"), ("10:00", "Друга"), ("10:00", "Третя"))  # `link` writes a few in one minute
+        path = self.item("many", "# Багато\n- status: fixed\n" + "".join(
+            f"- change: 2026-12-10 {clock} | handed | no | - | {text} | - | -\n" for clock, text in rows))
+        before = path.read_text(encoding="utf-8")
+        code, _, err = self.code("describe", "--item", "many", "--title", "x")
+        self.assertEqual(code, 2)
+        for shown in ("2026-12-10 09:00 | Перша", "2026-12-10 10:00 #1 | Друга", "2026-12-10 10:00 #2 | Третя"):
+            self.assertIn(shown, err)
+        self.assertEqual(path.read_text(encoding="utf-8"), before)
+        self.run_cmd("describe", "--item", "many", "--title", "один", "--at", "2026-12-10 09:00")
+        self.run_cmd("describe", "--item", "many", "--title", "три", "--at", "2026-12-10 10:00 #2")
+        self.assertEqual([change.title for change in fixes.Item(path, "repo").changes()], ["один", "", "три"])
 
     # protects: Flow
     def test_a_docs_run_finding_becomes_a_waiting_retro_item_and_reopens_only_on_a_changed_passage(self):
@@ -259,13 +306,14 @@ class FixLoopTestCase(RetroFixture):
         work = self.enter_worktree()
         commit = self.commit("CLAUDE.md", "rule\n", repo=work)
         out = self.project_cmd("change", "--file", "CLAUDE.md", "--file", "notes.txt", "--commit", commit,
-                               "--change", "Коротші відповіді", "--why", "забагато тексту")
+                               "--change", "Коротші відповіді", "--why", "забагато тексту", "--where", "усі сесії")
         key = f"edit-{TODAY}-{commit[:7]}"
         self.assertIn(f"edit item: repo/{key} | CLAUDE.md", out)
         self.assertIn("no set: notes.txt", out)
         item = fixes.Item(self.set_folder("repo") / "items" / f"{key}.md", "repo")
         self.assertEqual((item.status, item.fixes()[-1][2], item.fixes()[-1][3]), ("fixed", commit, ["CLAUDE.md"]))
-        self.assertEqual([(change.source, change.change) for change in item.changes()], [("session", "Коротші відповіді")])
+        self.assertEqual([(change.source, change.change, change.where) for change in item.changes()],
+                         [("session", "Коротші відповіді", "усі сесії")])
         self.assertEqual(fixes.landed(self.retro, "repo"), 0)
         self.assertIn(f"repo | {key} |", self.project_cmd("check"))  # checked like any fixed item
         self.item("handed-one", "# Передане\n- status: handed\n")

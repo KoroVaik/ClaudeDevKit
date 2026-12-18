@@ -463,9 +463,9 @@ def pick_command(directory=None, cap=PICK_CAP, out_dir=None, out=None):
     return 0
 
 
-def deep_cost_command(directory=None, every=None, why="", saves=None, out=None):
+def deep_cost_command(directory=None, every=None, why="", saves=None, out=None, texts=None):
     """`rules-kit deep-cost`: the cost check of the deep analysis, or with `every` its new frequency and a change line
-    on the standing item DEEP_ITEM of RETRO_SET (module doc, "Pick")."""
+    (`texts`: its `fixes.TEXTS`) on the standing item DEEP_ITEM of RETRO_SET (module doc, "Pick")."""
     out = out or sys.stdout
     project = project_for(directory)
     if not project:
@@ -487,7 +487,7 @@ def deep_cost_command(directory=None, every=None, why="", saves=None, out=None):
             path.write_text(f"# {DEEP_ITEM_TITLE}\n- status: worked\n", encoding="utf-8")
         item = fixes.Item(path, RETRO_SET)
         item.add(fixes.change_line(datetime.date.today(), "retro", f"Глибокий розбір сесій тепер раз на {every} ретро",
-                                   why, "", saves, False))
+                                   why, "", saves, False, texts))
         item.write()
         print(f"deep_every: {every}; change line on {RETRO_SET}/{DEEP_ITEM}", file=out)
         return 0

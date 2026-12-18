@@ -178,12 +178,19 @@ def mark_report(state):
     state[REPORT_OFFERED] = now_utc().isoformat()
 
 
+def filled(text):
+    """Whether a recorded text says something: an item line holds `-` for none."""
+    return plain(text) not in ("", "-")
+
+
 def same_change(first, second):
-    """One change recorded on two items: the first one, with the larger saving and the texts the first lacks."""
+    """One change recorded on two items: the first one, with the larger saving, the texts the first lacks and the
+    verdicts of both."""
+    texts = {name: getattr(first if filled(getattr(first, name)) else second, name)
+             for name in ("why", "effect", *fixes.TEXTS)}
     return first._replace(interesting=first.interesting or second.interesting,
                           saves=max((saves for saves in (first.saves, second.saves) if saves is not None), default=None),
-                          why=first.why if plain(first.why) else second.why,
-                          effect=first.effect if plain(first.effect) else second.effect)
+                          verdicts=first.verdicts + second.verdicts, **texts)
 
 
 def report_changes(names, window):
@@ -194,12 +201,14 @@ def report_changes(names, window):
     with no time counts from the start of its day. A fixed item with a `fix:` line in the window and no `change:` line
     (a fix recorded without `--change`) is one small hidden change.
     One change recorded on several items (same text and moment) counts once, when the first of them counts, so a later
-    verdict on another item does not show it again; the same text twice in one window is one change too."""
+    verdict on another item does not show it again; the same text twice in one window is one change too. Its `verdicts`
+    are of all the items that hold it, also of those where it does not count yet."""
     since, until = window
-    recorded = {}  # (text, the change's moment) -> (the moment it counts by, change)
+    recorded = {}  # `fixes.change_key` -> (the moment it counts by, change)
+    verdicts = defaultdict(tuple)  # `fixes.change_key` -> `Change.verdicts`
 
     def add(change, counts_at):
-        key = (plain(change.change).casefold(), change.at)
+        key = fixes.change_key(change)
         if key in recorded:
             first_at, first = recorded[key]
             counts_at, change = min(first_at, counts_at), same_change(first, change)
@@ -212,6 +221,8 @@ def report_changes(names, window):
         for change in changes:
             if change.at is None:
                 continue
+            checked = worked.date() if worked and worked.date() >= change.at.date() else None  # older: of another change
+            verdicts[fixes.change_key(change)] += ((status, checked),)
             if change.source == "retro":
                 if status in ("fixed", "worked", fixes.NEEDLESS):
                     add(change, change.at)
@@ -224,6 +235,7 @@ def report_changes(names, window):
     found = {}
     for counts_at, change in sorted(recorded.values(), key=lambda entry: entry[1].at):
         if since <= counts_at < until:
+            change = change._replace(verdicts=verdicts[fixes.change_key(change)])
             text = plain(change.change).casefold()
             found[text] = same_change(found[text], change) if text in found else change
     return list(found.values())
@@ -239,17 +251,31 @@ def plain(text):
     return " ".join(str(text).split()).rstrip(".")
 
 
-def change_text(change):
-    """One interesting change of the report: `<change>. Навіщо: <why>. Ефект: ~X% ліміту на тиждень менше.` and/or
-    `Лагодить: <effect>.`"""
-    words = [f"{plain(change.change)}."]
-    if plain(change.why):
-        words.append(f"Навіщо: {plain(change.why)}.")
-    if change.saves:
-        words.append(f"Ефект: ~{share_text(change.saves)} ліміту на тиждень менше.")
-    if plain(change.effect):
-        words.append(f"Лагодить: {plain(change.effect)}.")
-    return " ".join(words)
+MONTHS = ("січня", "лютого", "березня", "квітня", "травня", "червня", "липня", "серпня", "вересня", "жовтня", "листопада",
+          "грудня")
+
+
+def helped(verdicts):
+    """`Чи допомогло` of a change from its `verdicts`: `так` with the latest date when every item that holds it is
+    `worked`, `ще перевіряється` while one is `fixed`, else "" (no line)."""
+    statuses = {status for status, _ in verdicts}
+    dates = [when for _, when in verdicts if when]
+    if statuses == {"worked"} and dates:
+        return f"так, перевірено {max(dates).day} {MONTHS[max(dates).month - 1]}."
+    return "ще перевіряється." if "fixed" in statuses else ""
+
+
+def ended(text):
+    """A recorded text as the page shows it: with a closing mark; "" for none."""
+    text = str(text).strip()
+    return "" if not filled(text) else text if text.endswith((".", "!", "?", "…")) else f"{text}."
+
+
+def report_point(change):
+    """One interesting change as `report_page.page` takes it (module doc, "Report")."""
+    point = {name: ended(getattr(change, name)) for name in ("why", "change", "case", "details", "what_fixed")}
+    return {**point, "title": plain(change.title), "where": plain(change.where), "helped": helped(change.verdicts),
+            "saving": f"~{share_text(change.saves)} ліміту на тиждень." if change.saves else ""}
 
 
 def retro_cost(project, window):
@@ -280,21 +306,20 @@ def retro_cost(project, window):
     return total
 
 
-def report_lines(name, days, changes, cost):
-    """The report of `rules-kit report` as lines (module doc, "Report")."""
-    lines = [f"# Ретро {name} {report_period(days)}", ""]
-    shown = [change for change in changes if change.interesting]
+def report_html(name, days, changes, cost):
+    """The page of `rules-kit report` (module doc, "Report")."""
+    shown = [report_point(change) for change in changes if change.interesting]
     small = [change for change in changes if not change.interesting]
-    lines += [f"{number}. {change_text(change)}" for number, change in enumerate(shown, 1)]
+    lines = []
     if small:
         saved = sum(change.saves or 0 for change in small)
         lines.append(f"Ще {count_word(len(small), 'дрібна зміна', 'дрібні зміни', 'дрібних змін')}"
                      + (f", разом ~{share_text(saved)} ліміту." if saved > 0 else "."))
     if not changes:
         lines.append("Змін немає.")
-    lines += ["", "Ціна ретро: невідомо." if cost is None else
-              f"Ціна ретро: {'~' if cost > 0 else ''}{share_text(cost)} ліміту."]
-    return lines
+    lines.append("Ціна ретро: невідомо." if cost is None else
+                 f"Ціна ретро: {'~' if cost > 0 else ''}{share_text(cost)} ліміту.")
+    return report_page.page(f"Ретро {name} {report_period(days)}", shown, lines)
 
 
 def report_offer(name, days, changes):
@@ -310,14 +335,17 @@ def report_offer(name, days, changes):
 
 def report_command(directory=None, days=None, out_path=None, out=None):
     """`rules-kit report`: write the project's report of the changes in its window (or of the last `days` days)
-    to `out_path`, print that path and the line `offer: <the Lead's question or none>` (module doc, "Report"). Exit 2
-    for bad arguments or no retro project."""
+    as an HTML page to `out_path`, print that path and the line `offer: <the Lead's question or none>` (module doc,
+    "Report"). Exit 2 for bad arguments or no retro project."""
     out = out or sys.stdout
     if days is not None and days <= 0:
         print("--days needs a number above 0", file=sys.stderr)
         return 2
     if not out_path:
         print("--out names the report file", file=sys.stderr)
+        return 2
+    if Path(out_path).suffix.lower() != ".html":
+        print(f"--out must end in .html, the report is an HTML page: {out_path}", file=sys.stderr)
         return 2
     project = project_for(directory)
     if not project:
@@ -327,10 +355,10 @@ def report_command(directory=None, days=None, out_path=None, out=None):
     window = report_window(load_project(folder), days)
     changes = report_changes(reviewed_sets(registry, project), window)
     offer = report_offer(project.name, days, changes)
-    lines = report_lines(project.name, days, changes, retro_cost(project, window))
+    page = report_html(project.name, days, changes, retro_cost(project, window))
     path = Path(out_path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    path.write_text(page, encoding="utf-8")
     if not days and offer != "none":  # built before its mark: the mark ends the window here (`mark_report`)
         with project_lock(folder) as held:
             state = load_project(folder)

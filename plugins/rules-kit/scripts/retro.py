@@ -50,7 +50,7 @@ default one when it has no file, is reviewed by that project).
                                                   the whole-session sample of the deep analysis: 2 sessions per kind
                                                   (ask, write, misread, work) and the rule-edit parts, one packet each,
                                                   under a token cap (see "Pick"); one line per packet
-    rules-kit deep-cost [--project DIR] [--every N --why TEXT [--saves PCT]]
+    rules-kit deep-cost [--project DIR] [--every N --why TEXT [--saves PCT] [TEXTS]]
                                                   the cost check of the deep analysis over the last pick runs; with
                                                   --every: `pick` every N retro runs and a change line (see "Pick")
     rules-kit spend-table [--project DIR] [--days N]
@@ -63,19 +63,26 @@ default one when it has no file, is reviewed by that project).
                                                   write the replay packets of an item: its problem parts and up to 5
                                                   good parts (`scripts/fixes.py`, "Replay"); one line per packet
     rules-kit fixed --item KEY --commit HASH [--set S] [--what TEXT] [--sign]
-                    [--change TEXT --why TEXT [--effect TEXT] [--saves PCT] [--visible]]
+                    [--change TEXT --why TEXT [--saves PCT] [--visible] [TEXTS]]
                                                   record a landed fix: `fix:` line with the set, the hash and the
                                                   commit's files, status `fixed`, a done-list line; with --change also
                                                   a `change:` line, source `retro` (`scripts/fixes.py`), for the
-                                                  report: PCT the estimated share of the weekly limit saved per week,
-                                                  --visible: it changes what the owner sees or does; exit 3 with the
+                                                  report: --change the solution, --why the cause, PCT the estimated
+                                                  share of the weekly limit saved per week, --visible: it changes what
+                                                  the owner sees or does, TEXTS (here and below): [--title TEXT]
+                                                  [--where TEXT] [--case TEXT] [--details TEXT] [--what-fixed TEXT] (see
+                                                  "Report"; --effect is accepted, shown nowhere); exit 3 with the
                                                   reason for a refused self-fix (`scripts/fixes.py`, "Self-fix")
+    rules-kit describe --item KEY [--set S] [--at "YYYY-MM-DD HH:MM"] [--change TEXT] [--why TEXT] [TEXTS] [--project DIR]
+                                                  fill or rewrite the given texts of one recorded change, in every set
+                                                  that holds it (`scripts/fixes.py`); an empty text clears it; several
+                                                  changes on the item: exit 2 lists what --at takes
     rules-kit self-check --item KEY [--set S] --file F [--file F ...]
                                                   before a fix is made: the self-fix rules of `fixed`
                                                   (`scripts/fixes.py`, "Self-fix"); prints `ok` (exit 0) or the
                                                   refusal (exit 3)
-    rules-kit change [--project DIR] --file F [--file F ...] [--commit HASH] --change TEXT --why TEXT [--effect TEXT]
-                     [--saves PCT] [--visible] [--item KEY [--set S]]
+    rules-kit change [--project DIR] --file F [--file F ...] [--commit HASH] --change TEXT --why TEXT
+                     [--saves PCT] [--visible] [TEXTS] [--item KEY [--set S]]
                                                   (--commit is needed unless the files are in no git repo: exit 2;
                                                   without it the key ends a short hash of the file paths)
                                                   any session after a rule edit: per set owning a file (the file, its
@@ -128,9 +135,9 @@ default one when it has no file, is reviewed by that project).
     rules-kit due --project DIR --mark critical|report|question
                                                   the Lead told the owner: that reason is not repeated
     rules-kit start --project DIR                 the Lead starts its project's retro session now (see "Start")
-    rules-kit report --out PATH [--project DIR] [--days N]
+    rules-kit report --out PATH.html [--project DIR] [--days N]
                                                   the project's retro report of the changes since the last offer
-                                                  (none: the last 7 days; N: the last N days) as a Markdown file;
+                                                  (none: the last 7 days; N: the last N days) as an HTML page;
                                                   prints its path and `offer: <the Lead's question or none>` (see
                                                   "Report")
     rules-kit budget --session-id ID              the run's spend against the cap: `under`, `over` or `unknown`
@@ -410,7 +417,7 @@ the `cwd` like the first four.
 
 A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11-29): `due` tells the Lead.
 
-Report (docs/features/fix-agent-problems-in-the-retro.md, "What you see": changes only, interesting ones by name, one project, at most weekly): `rules-kit report --out PATH [--project DIR] [--days N]` writes a Markdown file and
+Report (docs/features/fix-agent-problems-in-the-retro.md, "What you see": changes only, interesting ones by name, one project, at most weekly): `rules-kit report --out PATH.html [--project DIR] [--days N]` writes one HTML page (`report_page.py`) and
 prints its absolute path, then the line `offer: <question>` or `offer: none`. There is no report across projects.
 Window: `due --mark report` stamps the offer (`report_offered`) and the window it covers (`report_from` to
 `report_to`). Within REPORT_WEEK_DAYS days of it the report shows that same window; later, the next one, from
@@ -423,18 +430,21 @@ time of day, a line with none counts from the start of its day) of the items of 
 source `retro` counts by its own moment while its item is `fixed`, `worked` or `needless` (the removal of a needless
 edit, `revert --change`), one of any other source (`session`, `handed`, `sweep`) only once its item is `worked`, by the
 moment of that verdict (its `mark:` line), so a verdict after the next offer still shows; a `fixed` or `worked` item with a `fix:` line in the window and no `change:` line is
-one small hidden change with no saving. The file, plain Ukrainian:
-- `# Ретро <repo folder> за тиждень` (`за N днів` for `--days` other than 7), an empty line;
-- the interesting changes numbered: `<n>. <change>. Навіщо: <why>. Ефект: ~X% ліміту на тиждень менше. Лагодить:
-  <effect>.` (`Навіщо` with a why, `Ефект` with a saving, `Лагодить` with an effect);
+one small hidden change with no saving. The page, plain Ukrainian, every recorded text escaped, a missing one left out:
+- the heading `Ретро <repo folder> за тиждень` (`за N днів` for `--days` other than 7);
+- each interesting change: the title line `<n>. <title>` bold and ` (<where>)` not bold (no title: `<n>.` before the
+  first label), `Причина: <why>`, `Рішення: <change>`, `Економія: ~X% ліміту на тиждень.` with a saving, and with a
+  case, details or what_fixed a closed «Детальніше»: `Випадок`, `Що змінилось`, `Що поправили` and `Чи допомогло`: `так,
+  перевірено 15 грудня` when every item with the change is `worked` (the latest verdict date; no date: no line), `ще
+  перевіряється` while one is `fixed`, else no line;
 - `Ще N дрібних змін, разом ~X% ліміту.` for the rest (no `разом` part when they save nothing); `Змін немає.` with no
   change at all;
-- an empty line, then `Ціна ретро: ~X% ліміту.`: the share of the weekly limit spent by the project's `Retro: <repo
+- `Ціна ретро: ~X% ліміту.`: the share of the weekly limit spent by the project's `Retro: <repo
   folder>` sessions (the old title too) started in the window, each by the spend plugin's `session --id` (as `fixes.budget`),
   summed; `Ціна ретро: невідомо.` when one is unknown.
 Offer: `Ретро <repo folder> за тиждень: N змін, ~X% ліміту на тиждень менше. Показати?` (N the interesting changes, X
 their summed saving), `... за тиждень: N змін у роботі сесій. Показати?` when they save nothing, `none` with no
-interesting change. `report` exits 2 with no `--out`, `--days` not above 0, or no retro project.
+interesting change. `report` exits 2 with no `--out` or one not ending in `.html`, `--days` not above 0, or no retro project.
 
 Problem records (docs/features/ask-one-store-of-records.md; `record_events.py`): what the scan, `parts`, `signals` and `add` find
 is also appended, one `problem` line each, to the store's live file, with names and numbers only. Keys: scan findings
@@ -570,7 +580,7 @@ when `last_review` changed since the last `pick` (DEEP_RUN); a run that is not d
 `deep findings | F | landed L | rejected R` (the items of the reviewed sets with a `seen:` line carrying `| deep: `;
 landed: status `fixed` or `worked`), the limit used, and `deep-cost: ~X% of the weekly limit over N runs, F findings, L
 landed; every K runs`. X: the packets' tokens over WEEKLY_LIMIT_UNITS (the spend plugin's seed, a token as one unit: a floor,
-the reader's own output and prompt not counted). `--every N --why TEXT [--saves PCT]` sets DEEP_EVERY and adds a
+the reader's own output and prompt not counted). `--every N --why TEXT [--saves PCT] [TEXTS]` sets DEEP_EVERY and adds a
 `change:` line (source `retro`, «Глибокий розбір сесій тепер раз на N ретро») to the item DEEP_ITEM of RETRO_SET,
 made with status `worked` when missing.
 
@@ -613,6 +623,7 @@ import packets  # noqa: E402  the parts with a sign and their packets for the pa
 import parts  # noqa: E402  a transcript split into parts by the skill, agent or hook at work
 import rules_dir  # noqa: E402  the data folder and the one-time copy from dev-kit's retro folder
 import session_titles  # noqa: E402  the new and the old session title prefixes
+import report_page  # noqa: E402  the HTML of the `report`
 import record_events  # noqa: E402  the problem lines for the store of records
 import record_signs  # noqa: E402  the weak code spot and spend sign records of `rules-kit signals` (not the spend plugin's)
 import slot_plugin  # noqa: E402  runs the paid-api slot's command (token spend), no import of its code
@@ -2261,20 +2272,6 @@ def hook_main(kind):
     return 0
 
 
-def change_arguments(command, required=False):
-    """The flags of a `change:` line (`fixed`, `revert`, `change`)."""
-    command.add_argument("--change", default="", required=required, help="what changed, plain Ukrainian, one line")
-    command.add_argument("--why", default="", required=required,
-                         help="the problem in plain words: what broke or ate the limit")
-    command.add_argument("--effect", default="", help="which mechanic of a session, helper or skill it fixes")
-    command.add_argument("--saves", type=float, help="estimated share of the weekly limit saved per week")
-    command.add_argument("--visible", action="store_true", help="it changes what the owner sees or does")
-
-
-def change_of(args):
-    return {"change": args.change, "why": args.why, "effect": args.effect, "saves": args.saves, "visible": args.visible}
-
-
 def main(argv=None):
     for stream in (sys.stdout, sys.stderr):  # transcripts hold any language; a Windows console code page cannot
         if hasattr(stream, "reconfigure"):
@@ -2352,6 +2349,8 @@ def main(argv=None):
     command.add_argument("--every", type=int, help="run `pick` every N retro runs from now on")
     command.add_argument("--why", default="", help="why the frequency changes (with --every)")
     command.add_argument("--saves", type=float, help="the share of the weekly limit saved per week (with --every)")
+    text_arguments(command)
+    describe_arguments(sub.add_parser("describe"))
     command = sub.add_parser("spend-table")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--days", type=float, help="the last N days (default: since the last review)")
@@ -2396,7 +2395,7 @@ def main(argv=None):
     command = sub.add_parser("report")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--days", type=float, help="the last N days (default: since the last offer, else 7 days)")
-    command.add_argument("--out", required=True, dest="out_path", help="the report file to write")
+    command.add_argument("--out", required=True, dest="out_path", help="the .html file to write")
     command = sub.add_parser("budget")
     command.add_argument("--session-id", required=True)
     sub.add_parser("hook-start")
@@ -2415,6 +2414,9 @@ def main(argv=None):
     if args.command == "fixed":
         return fixed_command(args.item, args.commit, args.set_name, args.what, args.sign,
                              change=change_of(args))
+    if args.command == "describe":
+        return describe_command(args.item, {"change": args.change, "why": args.why, **texts_of(args)}, args.set_name,
+                                args.at, args.project)
     if args.command == "revert":
         return revert_command(args.item, args.set_name, change=change_of(args), dry_run=args.dry_run)
     if args.command == "change":
@@ -2465,7 +2467,7 @@ def main(argv=None):
     if args.command == "pick":
         return pick_command(args.project, args.cap, args.out_dir)
     if args.command == "deep-cost":
-        return deep_cost_command(args.project, args.every, args.why, args.saves)
+        return deep_cost_command(args.project, args.every, args.why, args.saves, texts=texts_of(args))
     if args.command == "spend-table":
         return spend_table_command(args.project, args.days)
     return done(args.project, branch=args.branch)

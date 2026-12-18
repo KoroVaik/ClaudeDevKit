@@ -130,8 +130,11 @@ Why: owner, 2026-12-13: no endless cascade of the retro fixing itself, but no re
 Nothing is asked. At most once a week, and only when an interesting change landed since the last offer, the project's
 Lead offers its retro report («Ретро Zhratva за тиждень: 3 зміни, ~2% ліміту на тиждень менше. Показати?»). Each
 project has its own report; there is no joint one. Until the next offer the report stays the same, and a change shows
-in one report only, once, also when it was recorded for several plugins. The report lists only changes: what changed, why (what broke or
-what was eating the limit) and the effect (the limit it may save, an estimate, or the mechanic it fixes), including
+in one report only, once, also when it was recorded for several plugins. The report is an HTML page that lists only
+changes. Each has a short title with who works differently now in brackets, then «Причина» (what happened to you, in
+plain words), «Рішення» (what is different now) and, when it saves limit, «Економія». A closed «Детальніше» under it
+holds the real case, the change more fully, what was fixed (a skill, an agent, a command) and whether it helped. A change
+recorded with no such details shows without them; the retro fills the missing texts before the report. The list includes
 the edits other sessions made from the retro's findings or by themselves, once checked. Interesting means it changes
 what you see or do, or saves at least 3% of the weekly limit; the rest is one line at the end («Ще 10 дрібних змін,
 разом ~5% ліміту»), and the report ends with what the retro itself cost. On your ask the Lead shows what the retros
@@ -139,7 +142,8 @@ did in the last 7 days (fixed, reverted, parked, expired) as a passive list. You
 2% of the weekly limit and leaves the rest for the next one. Why: owner, 2026-11-24 («Мінімізуй мою участь, я всеодно буду бездумно апрувать»):
 this replaces the weekly «розібрати N пунктів?» question of 2026-11-22. Why the report of changes: owner, 2026-12-12/13:
 the report of problems meant nothing out of context, «не треба перечисляти весь смітник»; offered weekly, only with
-an interesting change.
+an interesting change. Why this form: owner, 2026-12-18 («Discuss: Шаблон звіту ретро»): «щоб я легенько прочитав,
+без отих всяких деталей», with the details in a fold under each change.
 
 ### Token spend is counted in units and shown as ordinary items
 The scan counts spend in units, not dollars (weights and the weekly limit: [token units and the weekly

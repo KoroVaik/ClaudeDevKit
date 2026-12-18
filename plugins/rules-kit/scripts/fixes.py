@@ -11,14 +11,18 @@ Item file (`<sets folder>/<set>/items/<key>.md`, written by the retro session, `
     - fix: <YYYY-MM-DD> | <set> | <commit hash> | <files, relative to the set root, `, `> | <what it removed or merged>
     - revert: <YYYY-MM-DD> | <revert commit hash> | <fix hash>
     - mark: <YYYY-MM-DD[ HH:MM]> | <status> | <note>
-    - change: <YYYY-MM-DD[ HH:MM]> | <source> | <interesting yes|no> | <saves or -> | <change> | <why> | <effect or ->
+    - change: <YYYY-MM-DD[ HH:MM]> | <source> | <interesting yes|no> | <saves or -> | <change> | <why> | <effect or ->[ | <texts>]
 
 A `change:` line is one change for the retro report (`retro.py`, "Report"; docs/features/fix-agent-problems-in-the-retro.md,
 "What you see"): `source` `retro` (`fixed --change`), `session` or `sweep` (an edit another session made, later
 `rules-kit change`); `saves` the estimated share of the weekly limit it saves per week (a number, `-` for none);
-`change`, `why` (the problem in plain words) and `effect` (the mechanic it fixes, `-` for none) one plain Ukrainian
-line each, `|` made `/`. Interesting (`yes`) = it changes what the owner sees or does, or saves INTERESTING_SAVES% or
-more (`interesting`). `Item.changes()` reads them.
+`change` (the solution), `why` (the cause: the problem in plain words) and `effect` (the mechanic it fixes, `-` for none;
+kept, shown nowhere) one plain Ukrainian line each, `|` made `/`. `texts`: the report's other texts, a JSON object on the
+same line with those of TEXTS that are filled: `title`, `where` (who sees the change), `case`, `details`, `what_fixed`;
+a `|` or a line break in them is a JSON escape, so neither splits the line; no field when none is filled (every line
+before 2026-12-18). Interesting (`yes`) = it changes what the owner sees or does, or saves INTERESTING_SAVES% or
+more (`interesting`). `Item.changes()` reads them; `describe` (`rules-kit describe`) rewrites the texts of one change in
+every item of every set that holds it (`change_key`: the same text and moment).
 
 Items of the old retro are read as the new ones: status `disputed` is `waiting` (the loop reviews it again), `trivial-fixed`
 is `fixed` (`status_word`; the migration rewrites the status line, `normalize_text`); an old `fix:` line
@@ -182,8 +186,11 @@ SHARE = re.compile(r"~?([\d.]+)% of the weekly limit")
 CHANGE = re.compile(r"^- change:\s*(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?\s*\|(.*)$")
 MARK = re.compile(r"^- mark:\s*(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?\s*\|\s*([^|]*?)\s*(?:\|.*)?$")
 INTERESTING_SAVES = 3.0  # a hidden change saving this share of the weekly limit per week or more is interesting
-# saves: float or None; effect "" for none; at: the local moment (a line with no time: the start of its day)
-Change = namedtuple("Change", "date source interesting saves change why effect at")
+TEXTS = ("title", "where", "case", "details", "what_fixed")  # the report's texts in the JSON field of a `change:` line
+# saves: float or None; effect "" for none; at: the local moment (a line with no time: the start of its day); verdicts:
+# `((status, verdict date or None), ...)` of the items that hold the change, filled by the report only
+Change = namedtuple("Change", ("date", "source", "interesting", "saves", "change", "why", "effect", "at", *TEXTS, "verdicts"),
+                    defaults=("",) * len(TEXTS) + ((),))
 
 
 def moment(date_text, time_text=None):
@@ -278,8 +285,12 @@ class Item:
 
     def changes(self):
         """`[Change]` of the `change:` lines (module doc), in file order; a line with fewer than 6 fields is skipped."""
+        return [change for _, change in self.change_lines()]
+
+    def change_lines(self):
+        """`[(index in self.lines, Change)]`, as `changes`."""
         found = []
-        for match in map(CHANGE.match, self.lines):
+        for index, match in enumerate(map(CHANGE.match, self.lines)):
             if not match:
                 continue
             fields = [field.strip() for field in match.group(3).split("|")]
@@ -289,9 +300,10 @@ class Item:
                 saves = None if fields[2] in ("", "-") else float(fields[2].lstrip("~").rstrip("%"))
             except ValueError:
                 saves = None
-            effect = fields[5] if len(fields) > 5 else ""
-            found.append(Change(day(match.group(1)), fields[0], fields[1].lower() == "yes", saves, fields[3], fields[4],
-                                "" if effect == "-" else effect, moment(match.group(1), match.group(2))))
+            effect = fields[5]
+            found.append((index, Change(day(match.group(1)), fields[0], fields[1].lower() == "yes", saves, fields[3],
+                                        fields[4], "" if effect == "-" else effect,
+                                        moment(match.group(1), match.group(2)), **(line_texts(fields) or {}))))
         return found
 
     @property
@@ -1153,21 +1165,98 @@ def field(text):
     return " ".join(str(text or "").replace("|", "/").split())
 
 
-def change_line(when, source, change, why, effect="", saves=None, visible=False):
-    """The `change:` line of one change (module doc)."""
-    return (f"- change: {stamp_text(when)} | {source} | {'yes' if interesting(visible, saves) else 'no'} | "
-            f"{'-' if saves is None else f'{saves:g}'} | {field(change)} | {field(why) or '-'} | {field(effect) or '-'}")
+def text_fields(texts):
+    """The last field of a `change:` line as a list: the JSON of the filled TEXTS of `texts` (module doc), empty for none."""
+    kept = {}
+    for name in TEXTS:
+        lines = [" ".join(line.split()) for line in str(texts.get(name) or "").splitlines()]
+        text = "\n".join(line for line in lines if line)
+        if text not in ("", "-"):
+            kept[name] = text
+    if not kept:
+        return []
+    return [json.dumps(kept, ensure_ascii=False).replace("|", "\\u007c")]  # (`splitlines` took every line break out)
+
+
+def line_texts(fields):
+    """The texts `text_fields` wrote, from the fields of a `change:` line after its date; None when it has none."""
+    if len(fields) < 7 or not fields[-1].startswith("{"):
+        return None
+    try:
+        data = json.loads(fields[-1])
+    except ValueError:
+        return None
+    return {name: str(data[name]) for name in TEXTS if data.get(name)}
+
+
+def change_line(when, source, change, why, effect="", saves=None, visible=False, texts=None):
+    """The `change:` line of one change (module doc); `texts`: a dict that may hold the TEXTS."""
+    return " | ".join([f"- change: {stamp_text(when)}", source, "yes" if interesting(visible, saves) else "no",
+                       "-" if saves is None else f"{saves:g}", field(change), field(why) or "-", field(effect) or "-",
+                       *text_fields(texts or {})])
+
+
+def line_of(when, source, change):
+    """`change_line` of a dict with its `change` and optionally `why`, `effect`, `saves`, `visible` and the TEXTS."""
+    return change_line(when, source, change["change"], change.get("why", ""), change.get("effect", ""),
+                       change.get("saves"), change.get("visible", False), change)
+
+
+def change_key(change):
+    """What makes two `change:` lines one change, on whatever items: the text (case and the closing dot aside) and the
+    moment."""
+    return " ".join(change.change.split()).rstrip(".").casefold(), change.at
+
+
+def recorded_changes(item):
+    """`[(label, Change)]` of the different changes of an item; the label is what `describe --at` takes: the line's
+    `YYYY-MM-DD[ HH:MM]`, with ` #<n>` when several changes have the same one (`link` writes a few in one minute)."""
+    rows = []
+    for index, change in item.change_lines():
+        if all(change_key(change) != change_key(other) for _, other in rows):
+            rows.append((" ".join(filter(None, CHANGE.match(item.lines[index]).groups()[:2])), change))
+    stamps = [stamp for stamp, _ in rows]
+    return [(f"{stamp} #{stamps[:index + 1].count(stamp)}" if stamps.count(stamp) > 1 else stamp, change)
+            for index, (stamp, change) in enumerate(rows)]
+
+
+def described_line(line, texts):
+    """A `change:` line with the texts of `texts` (`change`, `why`, the TEXTS) that are not None put in; the rest of the
+    line is kept."""
+    head, _, rest = line.partition("|")
+    fields = [part.strip() for part in rest.split("|")]
+    known = line_texts(fields)
+    if known is not None:
+        fields.pop()
+    given = {name: text for name, text in texts.items() if text is not None}
+    if "change" in given:
+        fields[3] = field(given["change"])
+    if "why" in given:
+        fields[4] = field(given["why"]) or "-"
+    return " | ".join([head.strip(), *fields, *text_fields({**(known or {}), **given})])
+
+
+def describe(sets_root, change, texts):
+    """Put `texts` (`described_line`) into every `change:` line of every set that records `change` (`change_key`); the
+    items written. All copies get the same new text, so the report still joins them."""
+    written = []
+    for item in items_of(sets_root, sorted(path.name for path in Path(sets_root).iterdir() if path.is_dir())):
+        hits = [index for index, found in item.change_lines() if change_key(found) == change_key(change)]
+        for index in hits:
+            item.lines[index] = described_line(item.lines[index], texts)
+        if hits:
+            item.write()
+            written.append(item)
+    return written
 
 
 def fixed(item, data_dir, set_name, commit, files, what="", sign=False, today=None, change=None):
-    """Record a landed fix (module doc): the `fix:` line, status `fixed`, a done-list line. `change`: a dict of
-    `change_line`'s `change`, `why`, `effect`, `saves`, `visible`; with one (and a `change` text) a `change:` line with
-    source `retro` is added too."""
+    """Record a landed fix (module doc): the `fix:` line, status `fixed`, a done-list line. `change`: the dict of
+    `line_of`; with one (and a `change` text) a `change:` line with source `retro` is added too."""
     today = today or datetime.date.today()
     item.add(f"- fix: {today.isoformat()} | {set_name} | {commit} | {', '.join(files)} | {' '.join(what.split()) or '-'}")
     if change and field(change.get("change")):
-        item.add(change_line(today, "retro", change["change"], change.get("why", ""), change.get("effect", ""),
-                             change.get("saves"), change.get("visible", False)))
+        item.add(line_of(today, "retro", change))
     item.set_status("fixed")
     item.write()
     action = "sign added" if sign else "fixed"
@@ -1265,7 +1354,7 @@ def self_fix_refusal(item, set_name, files, sets_root, today=None):
 def edit_item(sets_root, set_name, key, title, commit, files, when, source, change, item=None):
     """Write (or, for an existing key or `item`, update) the item of an edit another session made (module doc,
     "Edits of other sessions"): status `fixed`, a `fix:` line whose last field is `source` and a `change:` line.
-    `change`: the dict of `change_line`. Never a done-list line: these fixes do not count to the weekly cap."""
+    `change`: the dict of `line_of`. Never a done-list line: these fixes do not count to the weekly cap."""
     if item is None:
         path = Path(sets_root) / set_name / "items" / f"{key}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -1277,8 +1366,7 @@ def edit_item(sets_root, set_name, key, title, commit, files, when, source, chan
     else:  # no git: a date-only fix (module doc, the old retro's form), the check goes by its date
         item.add(f"- fix: {when.isoformat()} | {', '.join(files)} | {source} edit")
     if field(change.get("change")):
-        item.add(change_line(when, source, change["change"], change.get("why", ""), change.get("effect", ""),
-                             change.get("saves"), change.get("visible", False)))
+        item.add(line_of(when, source, change))
     item.set_status("fixed")
     item.write()
     return item
@@ -1384,8 +1472,7 @@ def revert(item, data_dir, repo, today=None, ask=None, change=None, dry_run=Fals
     item.add(f"- revert: {today.isoformat()} | {head if code == 0 else '?'} | {commit}")
     if item.status.lower() == NEEDLESS:  # the edit was needless: undone, never a second try
         if change and field(change.get("change")):
-            item.add(change_line(today, "retro", change["change"], change.get("why", ""), change.get("effect", ""),
-                                 change.get("saves"), change.get("visible", False)))
+            item.add(line_of(today, "retro", change))
         item.write()
         record(data_dir, item.set, item.key, "needless", f"Прибрано зайве правило: {item.title}", today)
         remove_request(data_dir, item.set, item.key)
