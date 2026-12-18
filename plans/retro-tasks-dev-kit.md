@@ -1,6 +1,6 @@
 # Retro tasks: dev-kit
 
-Status: started 2026-12-18 by the Lead from the task lines and the unbuilt lines of the retro (Retro: ClaudeDevKit, 2026-12-18); no owner ask.
+Status: done 2026-12-18 (dev-kit 0.1.279), awaits merge; started 2026-12-18 by the Lead from the task lines and the unbuilt lines of the retro (Retro: ClaudeDevKit, 2026-12-18); no owner ask.
 
 For each line: first check whether it is already built (the code, the plugin's releases.json, `rules-kit list`); if it is, only tie the item to the commit that built it, else build it with a test. Each line ends with its item key: pass it to `rules-kit change --item <key> --set <set>` and add the trailer line `Retro-Item: <set>/<key>` to each commit that builds it. An item that should not be built gets its reason here and in the final report.
 
@@ -18,3 +18,8 @@ Not built earlier (7+ days):
 - in a Discuss talk, after the owner says he does not understand, the next answer is one worked example (dev-kit/unexplained-term-in-discuss)
 
 Success criterion: every line above is built, tied to its commit, or has a reason not to; tests and lint green; each touched plugin bumped once with its release mark.
+
+Result:
+- Built: message-finds-kind-refused; handoff-save-dead-id (a cut id is refused too); docs-check-fresh-worktree (the item key found in `rules-kit list`); unexplained-term-in-discuss (`dev-kit:discovery-round`, step 4); sessions-py-weak-spot (readers moved unchanged to `session_transcripts.py` and `release_marks.py`).
+- Already built, tied with `rules-kit change`: lead-message-form f074a33, manager-wait-ping-own-test 1cda466, narrow-agents-blocks-web-fetch a888630, scheduled-session-cannot-mail-order 2e89bcf, self-push-timer-costs-calls 42bb740.
+- Checks: full test run before the review fixes, then the docs check, sessions and watcher move tests again after them; lint; a code and a rule review.
