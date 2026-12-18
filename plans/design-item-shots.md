@@ -20,3 +20,9 @@ Success criterion: replaying the two bad replies of that session (transcript
 C:/Users/korov/.claude/projects/C--Users-korov-MyRepositories-Zhratva-design-sandbox/f420e14a-e761-42d9-9772-6d11b51c7a87.jsonl,
 read only) the hook sends both back; its good replies with a shot, and replies of other session kinds, pass; tests for
 each case; lint green; the entry leaves IDEAS.md; dev-kit bumped once.
+
+Result (dev-kit 0.1.286): both parts built; the check is `plugins/dev-kit/scripts/design_shots.py`, run by the existing Stop
+hook `lead-reply-form.py`. Replay of the transcript: 30 replies, exactly the two bad ones sent back. Lint and all tests
+green; the rule review's findings fixed. Not tested: a live «Design:» session.
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
