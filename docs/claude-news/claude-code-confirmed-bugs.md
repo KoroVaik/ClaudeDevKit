@@ -1,0 +1,37 @@
+- #769 [BUG]  In-progress Call causes Screen Flickering [area:tools, area:tui, bug, oncall, platform:windows] https://github.com/anthropics/claude-code/issues/769
+- #826 [BUG] Console scrolling top of history when claude add text to the console [area:tui, bug, duplicate, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/826
+- #1421 Recurring crashes: JavaScript Heap Out of Memory while 'thinking' [area:core, bug, has repro, oncall, perf:memory, platform:linux, platform:macos] https://github.com/anthropics/claude-code/issues/1421
+- #1547 [BUG] IME input causes performance issues and duplicate conversion candidates [area:a11y, area:tui, bug, has repro, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/1547
+- #1669 [BUG] Claude Code frequently loses track of which directory it is in [area:core, bug, oncall] https://github.com/anthropics/claude-code/issues/1669
+- #1757 [BUG] Claude code requires users to constantly login [area:auth, area:core, bug, oncall] https://github.com/anthropics/claude-code/issues/1757
+- #3471 [BUG] Too many edit file errors [area:tools, bug, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/3471
+- #4297 [BUG] API Error (Connection error.) [area:api, bug, external, has repro, oncall, platform:windows] https://github.com/anthropics/claude-code/issues/4297
+- #4462 [BUG] Sub-agents claim successful file creation but files don't persist to filesystem [area:agents, area:core, area:tools, bug, has repro, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/4462
+- #4851 [BUG] Terminal Scrollback Buffer Rewind Lag in Claude Code + Tmux + Visual Studio Code After Extended Use [area:tui, bug, has repro, oncall, perf:cpu, perf:memory, platform:linux, platform:wsl] https://github.com/anthropics/claude-code/issues/4851
+- #4953 Claude Code Memory Leak - Process Grows to 120+ GB RAM and Gets OOM Killed [area:core, bug, has repro, oncall, perf:memory, platform:linux] https://github.com/anthropics/claude-code/issues/4953
+- #5088 Claude Account Disabled After Payment for Claude Code Max 5x Plan [area:auth, area:cost, bug, oncall] https://github.com/anthropics/claude-code/issues/5088
+- #5771 [BUG] Claude Code using 100% of cpu and Memory Resources [bug, oncall, perf:cpu, perf:memory, platform:windows] https://github.com/anthropics/claude-code/issues/5771
+- #5893 [BUG] In the middle of running I get `⎿ API Error: 401 {"type":"error","error":{"type":"authentication_error","message":"OAuth authentication is currently not supported."}}` [area:api, area:auth, bug, oncall] https://github.com/anthropics/claude-code/issues/5893
+- #6836 [Meta] tool_use/tool_result block mismatch causing bad conversation state (150+ reports) [area:core, area:tools, bug, has repro, oncall] https://github.com/anthropics/claude-code/issues/6836
+- #8092 [BUG] This error kills the active session: API Error: 413    {"error":{"type":"request_too_large","message":"Request exceeds the maximum size"}} [area:core, bug, oncall, platform:windows] https://github.com/anthropics/claude-code/issues/8092
+- #8327 [Bug/Documentation] 'Organization has been disabled' error when ANTHROPIC_API_KEY overrides Max/Pro subscription [area:auth, bug, enhancement, has repro, oncall, platform:windows] https://github.com/anthropics/claude-code/issues/8327
+- #9348 [BUG] "Allow all edits" setting not respected during session [area:core, area:permissions, area:tools, bug, has repro, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/9348
+- #9716 [BUG] Claude Code assistant not aware of available skills in .claude/skills/ directory [area:core, area:skills, bug, has repro, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/9716
+- #10199 [BUG] API Error 400 - Thinking Block Modification Error [area:api, area:core, bug, has repro, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/10199
+- #10794 [BUG] Critical: Terminal Flickering Causes Complete VSCode Crashes on macOS [area:ide, area:tui, bug, has repro, oncall, platform:macos, platform:vscode] https://github.com/anthropics/claude-code/issues/10794
+- #10835 [BUG]  "terminal scrolling infinite loop" or  "uninterruptible high speed scrolling bug" [area:tui, bug, has repro, oncall, platform:windows] https://github.com/anthropics/claude-code/issues/10835
+- #11018 [BUG] Claude code web hang and still consuming credit [area:claude-code-web, area:core, area:cost, bug, has repro, oncall, platform:web] https://github.com/anthropics/claude-code/issues/11018
+- #11139 [BUG] Claude Code Web Cannot Use gh CLI Commands (Permission Denied) [area:bash, area:claude-code-web, area:core, area:permissions, area:tools, bug, has repro, oncall, platform:linux] https://github.com/anthropics/claude-code/issues/11139
+- #11864 [BUG] claude starts and 3 seconds later exits. [area:core, bug, oncall, platform:linux] https://github.com/anthropics/claude-code/issues/11864
+- #16135 Background process termination crashes Claude Code in Docker containers [area:bash, area:tools, bug, has repro, oncall, platform:linux] https://github.com/anthropics/claude-code/issues/16135
+- #16157 [BUG] Instantly hitting usage limits with Max subscription [area:api, area:cost, bug, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/16157
+- #16270 [BUG] Usage limits bugged after double limits expired on new years. [area:api, area:cost, bug, oncall, platform:macos, regression] https://github.com/anthropics/claude-code/issues/16270
+- #16360 [BUG] C# LSP (csharp-ls) not working - missing workspace/configuration and other request handlers [area:lsp, area:tools, bug, has repro, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/16360
+- #16856 [Bug] Excessive token usage in Claude Code 2.1.1 - 4x+ faster rate consumption than previous versions [area:cost, bug, has repro, oncall, platform:linux, regression] https://github.com/anthropics/claude-code/issues/16856
+- #19673 You've hit your limit · While usage is still at 84% [area:api, area:cost, bug, has repro, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/19673
+- #20298 Claude in Chrome browser extension not connecting to Claude Code CLI [area:chrome, area:tools, bug, has repro, oncall, platform:macos] https://github.com/anthropics/claude-code/issues/20298
+- #20692 API Error 400: thinking blocks order error on first tool use after clean install [area:api, area:core, area:tools, bug, has repro, oncall, platform:linux, platform:wsl] https://github.com/anthropics/claude-code/issues/20692
+- #21875 Repeated Bun v1.3.5 segfaults -- 78 crashes, root cause identified (Windows + WSL) [area:core, area:packaging, bug, has repro, high-priority, oncall, platform:windows, platform:wsl] https://github.com/anthropics/claude-code/issues/21875
+- #22543 Cowork feature creates 10GB VM bundle that severely degrades performance [area:cowork, area:desktop, bug, high-priority, oncall, performance, platform:macos] https://github.com/anthropics/claude-code/issues/22543
+- #23377 [BUG]  Github Issue Prompt Too Long [area:core, area:ide, bug, has repro, oncall, platform:vscode, platform:windows] https://github.com/anthropics/claude-code/issues/23377
+- #24055 [BUG] API Error: Claude's response exceeded the 32000 output token maximum. [area:api, area:tui, bug, has repro, oncall] https://github.com/anthropics/claude-code/issues/24055
