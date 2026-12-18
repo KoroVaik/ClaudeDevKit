@@ -1,4 +1,7 @@
 {
+  "0.1.296": {"kind": "routine", "date": "2026-12-18", "reason": "a «Design:» session is reminded once to send «Беру айтем» at the first edit of an item"},
+  "0.1.295": {"kind": "routine", "date": "2026-12-18", "reason": "a helper launch gets its usual wait time again: the hint and the store no longer need run_in_background on it"},
+  "0.1.294": {"kind": "routine", "date": "2026-12-18", "reason": "Claude facts: which rm and Remove-Item forms Claude Code holds, and that a deny rule with a leading * blocks"},
   "0.1.293": {"kind": "routine", "date": "2026-12-18", "reason": "no false install warning at session start when the web design plugin is absent"},
   "0.1.292": {"kind": "routine", "date": "2026-12-18", "reason": "a scan row of the docs check can name one file, not only a folder"},
   "0.1.291": {"kind": "routine", "date": "2026-12-18", "reason": "a background run stopped with TaskStop no longer counts as running, so a ЧЕКАЮ after it is not refused"},
@@ -629,5 +632,6 @@
   "0.1.274": {"kind": "routine", "date": "2026-12-17", "reason": "one look for service lines: every fixed chat line is a bold label, who - what (time)", "clean": true},
   "0.1.282": {"kind": "routine", "date": "2026-12-18", "reason": "session titles in the Claude app show how many questions wait on the owner, (?) when unknown"},
   "0.1.284": {"kind": "routine", "date": "2026-12-18", "reason": "a session changes its kind through a fresh session from a handoff; a Design session writes two short messages per item"},
-  "0.1.287": {"kind": "routine", "date": "2026-12-18", "reason": "session titles show the number of the count line, work, sleep, a breakage and (M) for the owner's own; a woken session keeps its bare name", "clean": true}
+  "0.1.287": {"kind": "routine", "date": "2026-12-18", "reason": "session titles show the number of the count line, work, sleep, a breakage and (M) for the owner's own; a woken session keeps its bare name", "clean": true},
+  "0.1.297": {"kind": "routine", "date": "2026-12-18", "reason": "a Design session hides the controls of settled places when a new place gets its own; its look check gets the shot from before the change"}
 }

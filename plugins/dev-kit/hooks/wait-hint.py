@@ -1,7 +1,7 @@
 """PreToolUse hook for the Agent, Bash and PowerShell tools: before a background launch it tells the session how long the
 same kind of wait took in this project, so the time said to the owner is the measured one (plans/wait-estimates.md).
 
-Only a call with run_in_background true gets a hint. The kind is the helper type (or "shell"), matched by the words of the
+A shell call gets a hint only with run_in_background true, a helper launch unless it says false. The kind is the helper type (or "shell"), matched by the words of the
 call's description (waits.py). The hook reads the store as it is, never imports, and gives up after about 2 s; then it
 starts an import in a detached process, so the next hint is fresh. It never blocks or denies a call: any error, a slow store
 or no past run of the kind means no output.

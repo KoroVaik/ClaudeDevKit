@@ -372,12 +372,20 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### An rm with a variable path asks for permission even in bypassPermissions
-- What happens: Claude Code does not auto-approve a recognized rm/rmdir critical-path removal in any mode. Docs (https://code.claude.com/docs/en/permission-modes, "Actions no mode auto-approves"): "Claude Code doesn't auto-approve the following in any mode, including `bypassPermissions`": such removals, "which no allow rule or PreToolUse hook "allow" approves, and Bash commands flagged `Dangerous rm operation not ruled out`". Critical paths: root, a direct child of root, home, drive roots, the working directory and its parents; a target starting with a variable counts (an empty variable can make `$J/$b` a child of root). Deny rules and a PreToolUse hook deny still work in every mode. In a background session the prompt has no one to answer: the session shows waitingFor "permission prompt", and after about 2 minutes (16:08:43Z -> 16:10:44Z) the tool result is an error: "Permission for this command was denied by a built-in Claude Code safety check, not by the user... (the permission prompt timed out, or none was shown). The command was NOT run" ... "Dangerous rm operation detected". The same denial came for an rm text only inside a single-quoted `claude -p` prompt; the denial says such an rm "is parsed again before it runs (it is inside a quoted string or after eval), so a pasted guard's quotes would not protect it."
+- What happens: Claude Code does not auto-approve a recognized rm/rmdir critical-path removal in any mode. Which commands are held (live, 2026-12-18, 2.1.352, headless `-p` runs in `bypassPermissions`, one command per run):
+  Held, recursive or not, `rm` and `rmdir`: a target of two variables joined by a slash whose values the check cannot resolve (`b` a loop variable): `rm $J/$b`, `rm -f "$J/$b"`, `"${J}/${b}"`, `"$J"/"$b"`, `$J/$b.txt`, `$J/$b/$b`, `"$J/$(basename $b)"`, `rmdir $J/$b`, `rm -rf "$J/$b"`, `rm -f "$J//$b"`. Inside `bash -c '...'` it is held when the loop and the rm both stand inside the quotes; `export J=.. b=..; bash -c 'rm -f $J/$b'` and `eval 'rm -f $J/$b'` in a loop were not held, nor was `ssh <host> "rm -f $J/$b"`, nor `claude --version -p 'Run: ... rm -rf $J/$b ...'`.
+  Not held: the same `$J/$b` when both are assigned literals in the same command outside a loop; one variable alone, recursive or not (`rm "$f"`, `rm -rf "$f"`, `rmdir "$d"`, from env, a loop or mktemp); `"$J/x.txt"`, `$J/sub/$b`, `$J/x$b`, `$J$b`; `"$(pwd)/$b"`, `"${J%/}/$b"`, `"${J:-x}/$b"`; `"${J:?}"/"${b:?}"`, the form the error text itself names.
+  Glob: `rm -f shots/*` alone ran; after `cd <dir> && echo hi;` it was held ("can't follow the directory changes"); `cd shots && rm -rf ./*` was held (workspace directory); `rm $T/*.png` with `T` a literal in the same command ran. `rm -rf /<name>` (a child of root) was held.
+  Text only, not held: such an rm in a heredoc body written to a file (quoted or open delimiter) or fed to python, in a `grep` pattern, an `echo` string, an argument of `claude --version '...'`. A heredoc fed to `bash` is not held either, though it runs. (On 2.1.336 a quoted `claude -p` prompt was held; not re-run as a real `claude -p` prompt.)
+  Not checked in a background session (there the hold is a prompt; in `-p` it is an instant error).
+  Docs (https://code.claude.com/docs/en/permission-modes, "Actions no mode auto-approves"): "Claude Code doesn't auto-approve the following in any mode, including `bypassPermissions`": such removals, "which no allow rule or PreToolUse hook "allow" approves, and Bash commands flagged `Dangerous rm operation not ruled out`". Critical paths: root, a direct child of root, home, drive roots, the working directory and its parents; a target starting with a variable counts (an empty variable can make `$J/$b` a child of root). Deny rules and a PreToolUse hook deny still work in every mode. In a background session the prompt has no one to answer: the session shows waitingFor "permission prompt", and after about 2 minutes (16:08:43Z -> 16:10:44Z) the tool result is an error: "Permission for this command was denied by a built-in Claude Code safety check, not by the user... (the permission prompt timed out, or none was shown). The command was NOT run" ... "Dangerous rm operation detected". The same denial came for an rm text only inside a single-quoted `claude -p` prompt; the denial says such an rm "is parsed again before it runs (it is inside a quoted string or after eval), so a pasted guard's quotes would not protect it."
 - Workaround: write a literal absolute path, or delete in Python (`shutil.rmtree` on a checked path); the hook `plugins/agent-kit/hooks/variable-rm.py` (dev-kit 0.1.175, in agent-kit since 0.1.0) refuses such commands at once.
 - App: background sessions | Claude Code: 2.1.336
 - Seen: 2026-12-04 | live (error text, waitingFor state) | Zhratva, transcript f741c8aa (bg, bypassPermissions, `for b in ...; do rm -rf $J/$b; ...; done` with J a literal job tmp path); ClaudeDevKit, transcript 53b79ca6 (bg, bypassPermissions, rm text inside a quoted `claude -p` prompt)
-- Re-check: owner-only (it holds a session on a prompt); not to be re-run by a background session
-- Status: checked
+- Seen: 2026-12-18 (2.1.352) | live headless runs `claude -p --model haiku --setting-sources project --permission-mode bypassPermissions` in a throwaway folder, none of our hooks, one command per run, judged by the tool result and by which files were gone | ClaudeDevKit, task host-checks
+- Re-check: a headless `claude -p --model haiku --setting-sources project --permission-mode bypassPermissions` run in a throwaway folder with `rm $J/$b` in a loop shows the hold as an instant error | safe (not in a background session: there it holds a prompt)
+- Status: checked (2026-12-18)
+- History: until 2026-12-18 the What happens line said any "variable path" was held and the Re-check was owner-only; the 2026-12-18 runs show that one variable alone is not held, only two variables joined by a slash (and a glob after a `cd`).
 
 ### `--add-dir <path> -- "<prompt>"` swallows the prompt as a path
 - What happens: The `--add-dir` flag takes several values, so `--add-dir <path> -- "<prompt>"` reads the prompt as one more path, and the session starts idle with no prompt.
@@ -1015,6 +1023,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: `claude -p --plugin-dir <throwaway plugin>` with a `SessionStart` and a `SubagentStart` hook, each printing a marker, a subagent asked to repeat its context (starts a session and a subagent) | owner-only
 - Status: checked (2026-12-11)
 
+### A deny rule with a leading `*` blocks
+- What happens: A deny rule with a leading `*` blocks. `Bash(*example.com*)` refused `curl -sI https://example.com`, the same after `echo hi &&`, and with the URL in a variable set in the same command; `PowerShell(*example.com*)` refused `Invoke-WebRequest ... https://example.com`, also after `Write-Output hi;`. A middle `*` (`Bash(curl*example.com*)`) blocks too (Bash only tested). Controls: with the same rule example.org ran; with no rule example.com ran. Error: "Permission to use Bash with command ... has been denied."
+- Workaround: none needed.
+- App: Bash tool, PowerShell tool, permissions | Claude Code: 2.1.352
+- Seen: 2026-12-18 | live headless runs `claude -p --model haiku --setting-sources project --permission-mode bypassPermissions` in a throwaway folder, none of our hooks, one command per run, judged by the tool result | ClaudeDevKit, task host-checks
+- Re-check: the same run with a harmless host | safe
+- Status: checked (2026-12-18)
+
 ## Windows shell
 
 ### Windows PowerShell 5.1 cuts a prompt at the first double quote
@@ -1067,6 +1083,15 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: date not stated | not tested | project-lead skill
 - Re-check: make a junction to a throwaway folder in a throwaway directory and remove it each way (`Remove-Item` is PowerShell) | owner-only
 - Status: doubtful
+
+### PowerShell `Remove-Item` with a variable path is not held, but a glob or a root child is refused
+- What happens: PowerShell `Remove-Item` with a variable path is not held: `Remove-Item -Recurse $x`, `-Recurse -Force $env:X`, `"$J/$b"` in a foreach, `rm -r $x`, `(Join-Path $x 'd')` all ran (unlike Bash `rm`, see "An rm with a variable path asks for permission even in bypassPermissions"). A glob target (`shots/*`, `"$x/*"`, recursive or not) or a child of the drive root is refused at once, with no prompt: "Remove-Item on system path '...' is blocked. This path is protected from removal." Not checked in a background session.
+- Workaround: a literal path, or `Get-ChildItem <dir> -Filter <pattern> | Remove-Item` (this workaround is not tested).
+- App: PowerShell tool | Claude Code: 2.1.352
+- Seen: 2026-12-18 | live headless runs `claude -p --model haiku --setting-sources project --permission-mode bypassPermissions` in a throwaway folder, none of our hooks, one command per run, judged by the tool result and by which files were gone | ClaudeDevKit, task host-checks
+- Seen: 2.1.308 and 2.1.321 (dates not recorded) | the same error text, desktop sessions | not recorded
+- Re-check: a headless run as above with `Remove-Item -Recurse $x` and with `Remove-Item shots/*` in a throwaway folder | safe
+- Status: checked (2026-12-18)
 
 ### Python on Windows crashes printing Cyrillic, and `-I` ignores the UTF-8 variables
 - What happens: The Python console on Windows is cp1252, so printing Cyrillic crashes with `UnicodeEncodeError`. `-I` ignores `PYTHONIOENCODING` and `PYTHONUTF8`. About 130 encoding failures were in the hook data.

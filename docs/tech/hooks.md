@@ -34,8 +34,9 @@ unchanged. The rule the user sees: [Catch wasted work](../features/catch-wasted-
 
 ## Wait hint (dev-kit, PreToolUse on `Agent`, `Bash` and `PowerShell`)
 
-`plugins/dev-kit/hooks/wait-hint.py` tells the session, before a launch with `run_in_background`, how long the same kind of
-wait took in this project, from the [store of records](record-store.md) (`plugins/dev-kit/scripts/records/waits.py`). It gives
+`plugins/dev-kit/hooks/wait-hint.py` tells the session, before a background launch, how long the same kind of
+wait took in this project (a shell call with `run_in_background`; a helper unless it says false, since Claude Code runs
+helpers in the background without the field), from the [store of records](record-store.md) (`plugins/dev-kit/scripts/records/waits.py`). It gives
 up after about 2 seconds, then starts a detached import so the next hint is fresh. It never denies a call; an error or no past
 run gives no output. The rule: agent-kit's `rules.md`, "Waits".
 
@@ -45,7 +46,7 @@ run gives no output. The rule: agent-kit's `rules.md`, "Waits".
 trap, naming the working form in one line. A Python launch without UTF-8 mode is not denied: the hook returns the command
 with `-X utf8` added as `updatedInput` and no `permissionDecision`, so the session's permission check still applies
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). The insert offsets come from a copy of the command with heredoc
-bodies and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. It reads the shell text with heredoc bodies cut out, so a `python`
+bodies, their closing lines and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. It reads the shell text with heredoc bodies cut out, so a `python`
 written inside a file body is not a launch. A heredoc body or a `python -c` string counts only for the `/tmp`
 and size checks. The `timeout` utility in command position is denied in both tools, save a leading one in a foreground Bash call, which moves into the call's `timeout` through `updatedInput`. A PowerShell call gets otherwise only the plugin `bin` command check; both PowerShell checks read its text with here-strings and quoted strings
 blanked unless a quoted path stands in command position. Any error in the hook lets the command run (no `onFailure: block`), so a hook bug never stops
@@ -141,6 +142,14 @@ bold blocks; the forced line must be the one `plugins/dev-kit/scripts/unchanged_
 a turn with an item line («Беру айтем:», «Пофіксив:», «Наступний айтем:», «Скіпаю:») and no picture sent with SendUserFile
 in that turn is sent back, at most once (`stop_hook_active`). An error lets the reply pass.
 
+## Design start (dev-kit, PreToolUse on `Bash`, `PowerShell`, `Edit` and `Write`)
+
+`plugins/dev-kit/hooks/design-start.py` adds one reminder in a session titled `Design:` at the first front-end edit of an item
+with no «Беру айтем» sent (`start_missing` in `plugins/dev-kit/scripts/design_shots.py`). A shell command counts as an edit when
+it names a front-end file and writes, since these sessions edit mostly through scripts; an edit a helper makes does not.
+An owner message right after edits goes on with the same item, so it brings no second reminder. It never blocks; an
+error gives no reminder.
+
 ## Message form (dev-kit, PreToolUse on the `SendMessage` tool)
 
 `plugins/dev-kit/hooks/message-form.py` runs before each SendMessage and denies one to a session (a `to` that is
@@ -158,9 +167,10 @@ user sees: [Fix agent problems in the retro](../features/fix-agent-problems-in-t
 ## Variable rm (agent-kit, PreToolUse on the `Bash` tool)
 
 `plugins/agent-kit/hooks/variable-rm.py` runs before each Bash command and denies a recursive `rm` (or any `rmdir`) whose
-target starts with `$` or a backtick (also after `./` or `~/`), and any `rm` or `rmdir` whose target holds a glob (`*`, `?`,
-`[`), naming the working forms; a glob `rm` right after a quote passes, since that is mostly prose. It reads the whole text, quoted strings and heredoc
-bodies included, because Claude Code's own check, which it stands in front of, reads it so. Any error lets the command
+target starts with `$` or a backtick (also after `./` or `~/`), and any `rm` or `rmdir` whose target is two variables joined
+by a slash (`$J/$b`) or holds a glob (`*`, `?`, `[`), naming the working forms; these last two right after a quote pass, since that is mostly prose. It lets pass an `rmdir` of one
+variable alone, and a non-recursive `rm` whose every variable is `${X:?}`. It reads the whole text, quoted strings and
+heredoc bodies included, save the body of a heredoc that `cat` or `tee` only writes to a file, beside commands that run no file (`without_written_heredocs`). Any error lets the command
 run. The rule the user sees: [Stop an rm the safety check holds](../features/stop-an-rm-the-safety-check-holds.md).
 
 ## No dated quotes (agent-kit, PreToolUse on `Write` and `Edit`)

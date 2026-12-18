@@ -142,22 +142,69 @@ def days_word(days):
     return count_word(int(days), "день", "дні", "днів")
 
 
-def report_since(state, days=None):
-    """The start of the report's window, a local aware datetime (module doc, "Report"): `days` days back with `days`,
-    else the moment of the last offer (`report_offered`), else REPORT_WEEK_DAYS days back."""
+def whole_minute(stamp):
+    """`stamp` at the start of its minute: item lines carry minutes, so a window must not end inside one."""
+    return stamp.replace(second=0, microsecond=0)
+
+
+def report_window(state, days=None):
+    """`(since, until)` of the report, local aware datetimes, `since` in and `until` out (module doc, "Report")."""
     now = now_utc()
-    stamp = None if days else parse_time(state.get(REPORT_OFFERED, ""))
-    return (stamp or now - datetime.timedelta(days=days or REPORT_WEEK_DAYS)).astimezone()
+    week = datetime.timedelta(days=REPORT_WEEK_DAYS)
+    offered = parse_time(state.get(REPORT_OFFERED, ""))
+    start = parse_time(state.get(REPORT_FROM, ""))
+    if days:
+        since, until = now - datetime.timedelta(days=days), now
+    elif not offered:
+        since, until = start or now - week, whole_minute(now)
+    else:
+        last_end = parse_time(state.get(REPORT_TO, "")) or whole_minute(offered)
+        if older(state, REPORT_OFFERED, REPORT_WEEK_DAYS * 24):  # the next offer's window is open
+            since, until = last_end, whole_minute(now)
+        else:
+            since, until = start or last_end - week, last_end
+    return since.astimezone(), until.astimezone()
 
 
-def report_changes(names, since):
-    """The changes of the report (module doc, "Report"): `[fixes.Change]` of the items of the sets `names` in the
-    window that starts at `since` (a local aware datetime), oldest first. A `retro` change counts while its item is
-    `fixed`, `worked` or `needless`, by the moment of its line. A change of any other source counts once its item is
-    `worked`, by the moment of that verdict (its `mark:` line; none: the change's own moment), so a verdict that comes
-    after the next offer still shows. A line with no time counts from the start of its day. A fixed item with a `fix:`
-    line in the window and no `change:` line (a fix recorded without `--change`) is one small hidden change."""
-    found = []
+def mark_report(state):
+    """Stamp the offer (`due --mark report`): keep the window it covers, so a report built later shows it too. The
+    window ends where a report already built for this offer ended. A second mark within the week changes nothing."""
+    if not older(state, REPORT_OFFERED, REPORT_WEEK_DAYS * 24):
+        return
+    since, until = report_window(state)
+    built = parse_time(state.pop(REPORT_BUILT, ""))
+    state[REPORT_FROM] = since.isoformat()
+    state[REPORT_TO] = (built if built and built > since else until).isoformat()
+    state[REPORT_OFFERED] = now_utc().isoformat()
+
+
+def same_change(first, second):
+    """One change recorded on two items: the first one, with the larger saving and the texts the first lacks."""
+    return first._replace(interesting=first.interesting or second.interesting,
+                          saves=max((saves for saves in (first.saves, second.saves) if saves is not None), default=None),
+                          why=first.why if plain(first.why) else second.why,
+                          effect=first.effect if plain(first.effect) else second.effect)
+
+
+def report_changes(names, window):
+    """The changes of the report (module doc, "Report"): `[fixes.Change]` of the items of the sets `names` in `window`
+    (`report_window`), oldest first. A `retro` change counts while its item is `fixed`, `worked` or `needless`, by the
+    moment of its line. A change of any other source counts once its item is `worked`, by the moment of that verdict
+    (its `mark:` line; none: the change's own moment), so a verdict that comes after the next offer still shows. A line
+    with no time counts from the start of its day. A fixed item with a `fix:` line in the window and no `change:` line
+    (a fix recorded without `--change`) is one small hidden change.
+    One change recorded on several items (same text and moment) counts once, when the first of them counts, so a later
+    verdict on another item does not show it again; the same text twice in one window is one change too."""
+    since, until = window
+    recorded = {}  # (text, the change's moment) -> (the moment it counts by, change)
+
+    def add(change, counts_at):
+        key = (plain(change.change).casefold(), change.at)
+        if key in recorded:
+            first_at, first = recorded[key]
+            counts_at, change = min(first_at, counts_at), same_change(first, change)
+        recorded[key] = counts_at, change
+
     for item in fixes.items_of(retro_dir(create=False) / SETS_FOLDER, names):
         status = item.status.lower()
         changes = item.changes()
@@ -166,15 +213,20 @@ def report_changes(names, since):
             if change.at is None:
                 continue
             if change.source == "retro":
-                if status in ("fixed", "worked", fixes.NEEDLESS) and change.at >= since:
-                    found.append(change)
-            elif status == "worked" and (worked or change.at) >= since:
-                found.append(change)
-        dates = [when for when in item.fix_dates() if when and fixes.moment(when.isoformat()) >= since]
+                if status in ("fixed", "worked", fixes.NEEDLESS):
+                    add(change, change.at)
+            elif status == "worked":
+                add(change, worked or change.at)
+        dates = [when for when in item.fix_dates() if when and since <= fixes.moment(when.isoformat()) < until]
         if not changes and dates and status in REPORT_RETRO_STATUSES:
-            found.append(fixes.Change(max(dates), "retro", False, None, item.title, "", "",
-                                      fixes.moment(max(dates).isoformat())))
-    return sorted(found, key=lambda change: change.at)
+            at = fixes.moment(max(dates).isoformat())
+            add(fixes.Change(max(dates), "retro", False, None, item.title, "", "", at), at)
+    found = {}
+    for counts_at, change in sorted(recorded.values(), key=lambda entry: entry[1].at):
+        if since <= counts_at < until:
+            text = plain(change.change).casefold()
+            found[text] = same_change(found[text], change) if text in found else change
+    return list(found.values())
 
 
 def report_period(days):
@@ -200,11 +252,11 @@ def change_text(change):
     return " ".join(words)
 
 
-def retro_cost(project, since):
-    """The share of the weekly limit the project's «Retro: <project>» sessions (the old title too) started on or after
-    `since` (the report window's start) spent (the spend plugin's `session --id`, as `fixes.budget`); 0 for none, None when one
+def retro_cost(project, window):
+    """The share of the weekly limit the project's «Retro: <project>» sessions (the old title too) started in
+    `window` (`report_window`) spent (the spend plugin's `session --id`, as `fixes.budget`); 0 for none, None when one
     is unknown."""
-    start = since
+    start, until = window
     names = {f"{prefix} {project.name}".lower() for prefix in session_titles.RETRO_PREFIXES}
     total = 0.0
     for _, main in fixes.main_transcripts(projects_dir(), start.timestamp()):
@@ -219,7 +271,7 @@ def retro_cost(project, since):
         if parts.title_of(entries).strip().lower() not in names:
             continue
         begin = fixes.started(entries)
-        if begin and begin < start:
+        if begin and not start <= begin < until:
             continue
         _, share, _ = fixes.budget(main.stem)
         if share is None:
@@ -257,7 +309,7 @@ def report_offer(name, days, changes):
 
 
 def report_command(directory=None, days=None, out_path=None, out=None):
-    """`rules-kit report`: write the project's report of the changes since the last offer (or of the last `days` days)
+    """`rules-kit report`: write the project's report of the changes in its window (or of the last `days` days)
     to `out_path`, print that path and the line `offer: <the Lead's question or none>` (module doc, "Report"). Exit 2
     for bad arguments or no retro project."""
     out = out or sys.stdout
@@ -271,12 +323,20 @@ def report_command(directory=None, days=None, out_path=None, out=None):
     if not project:
         return no_project(directory)
     registry = prepare(roots=[project.root], out=sys.stderr)
-    since = report_since(load_project(project_folder(project)), days)
-    changes = report_changes(reviewed_sets(registry, project), since)
-    lines = report_lines(project.name, days, changes, retro_cost(project, since))
+    folder = project_folder(project)
+    window = report_window(load_project(folder), days)
+    changes = report_changes(reviewed_sets(registry, project), window)
+    offer = report_offer(project.name, days, changes)
+    lines = report_lines(project.name, days, changes, retro_cost(project, window))
     path = Path(out_path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if not days and offer != "none":  # built before its mark: the mark ends the window here (`mark_report`)
+        with project_lock(folder) as held:
+            state = load_project(folder)
+            if held and older(state, REPORT_OFFERED, REPORT_WEEK_DAYS * 24):
+                state[REPORT_BUILT] = window[1].isoformat()
+                save_project(folder, state)
     print(path, file=out)
-    print(f"offer: {report_offer(project.name, days, changes)}", file=out)
+    print(f"offer: {offer}", file=out)
     return 0

@@ -129,7 +129,8 @@ Why: owner, 2026-12-13: no endless cascade of the retro fixing itself, but no re
 ### What you see
 Nothing is asked. At most once a week, and only when an interesting change landed since the last offer, the project's
 Lead offers its retro report («Ретро Zhratva за тиждень: 3 зміни, ~2% ліміту на тиждень менше. Показати?»). Each
-project has its own report; there is no joint one. The report lists only changes: what changed, why (what broke or
+project has its own report; there is no joint one. Until the next offer the report stays the same, and a change shows
+in one report only, once, also when it was recorded for several plugins. The report lists only changes: what changed, why (what broke or
 what was eating the limit) and the effect (the limit it may save, an estimate, or the mechanic it fixes), including
 the edits other sessions made from the retro's findings or by themselves, once checked. Interesting means it changes
 what you see or do, or saves at least 3% of the weekly limit; the rest is one line at the end («Ще 10 дрібних змін,

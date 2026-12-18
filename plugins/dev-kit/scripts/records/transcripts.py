@@ -286,7 +286,9 @@ CALL_SQL = (
     "sub=excluded.sub, input_chars=excluded.input_chars, input_hash=excluded.input_hash, background=excluded.background, "
     "pos=excluded.pos, label=excluded.label")
 # The earliest finish notice wins (the queue entry comes before the row that delivers it); every copy of the call gets it.
-END_SQL = ("UPDATE tool_calls SET end_ts=?, end_status=? WHERE call_id=? AND background = 1 "
+# A helper call runs in the background without saying so; one that returned its own duration ran in the foreground.
+END_SQL = ("UPDATE tool_calls SET end_ts=?, end_status=? WHERE call_id=? "
+           "AND (background = 1 OR (tool IN ('Agent', 'Task') AND total_ms IS NULL)) "
            "AND (end_ts IS NULL OR julianday(end_ts) > julianday(?))")
 RESULT_SQL = ("UPDATE tool_calls SET result_ts=?, result_chars=?, is_error=?, denial=?, input_invalid=?, total_tokens=?, "
               "total_ms=?, total_calls=?, resolved_model=?, agent_child=?, result_pos=? WHERE file_id=? AND call_id=?")

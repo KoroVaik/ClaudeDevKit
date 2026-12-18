@@ -19,6 +19,9 @@ Why: retro of 2026-12-03 (item python-utf8-refusal): the refusal cost the agent 
 Claude Code 2.1.335 showed the changed command is run and the permission prompt is kept.
 Every launch without `-X utf8` is changed, not only the failing ones: that stops 129 of the 130 encoding failures of
 the 2026-11-20/21 sessions. This check is on Bash only: PowerShell had 0 encoding failures in 302 calls.
+Nothing inside a heredoc is changed, neither its body nor its closing line, whatever the delimiter (`<<'PY'`, `<<PY`,
+`<<-PY`, `<<\PY`); a launch before or after it in the same command is. Why: 2026-12-18, the closing line `PY` was taken
+for the `py` launcher and became `PY -X utf8`, so the heredoc never closed and the commands after it did not run.
 
 ### A large heredoc
 A heredoc body over 7000 characters is refused with "write the file with the Write tool" ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A large heredoc
@@ -65,6 +68,7 @@ How the hook works: [hooks](../tech/hooks.md).
 ## Acceptance criteria
 - `python x.py` in a Bash call on Windows: runs as `python -X utf8 x.py`, with no refusal and the usual permission prompt.
 - `py -3.13 x.py`: runs as `py -3.13 -X utf8 x.py`.
+- `cat > run.py <<'PY'` closed by a line `PY`, then `python run.py`: only the last line changes, to `python -X utf8 run.py`.
 - `python -I -X utf8 - <<'EOF'` with Cyrillic in a short body: runs.
 - A `cat > gen.py <<'EOF'` body over 7000 characters: refused, the reason names the Write tool.
 - `open('/tmp/x.json')` in a Python heredoc body: refused; `npm ci > /tmp/npm.log`: runs.

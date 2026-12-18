@@ -37,8 +37,9 @@ A running session that should become a «Design:» one: [discuss.md](discuss.md)
 - **Small steps.** It edits front-end code itself (and light server code), one item (one remark of his) at a time.
   Nothing checks the page while the owner looks: the checks run after his «так».
 - **Two messages per item.** Each item gets two short messages, each with one shot of the screen, with no ask from him:
-  - at the start «**Беру айтем:** <що>. <що зроблю>», with the screen as it is now (his own screenshot of the item when
-    he sent one);
+  - at the start, sent before the first edit for the item, «**Беру айтем:** <що>. <що зроблю>», with the screen as it is
+    now (his own screenshot of the item when he sent one). An item taken on his «так» to a question, or found by the
+    session itself, gets it too; tuning an item already taken does not. A hook reminds once at an item's first edit;
   - after the fix «**Пофіксив:** <що змінилось>, бо <чому> ([відкрити](<sandbox link>))», with the screen as it is now.
 
   An item it brings up without taking it opens with «**Наступний айтем:** <що за айтем>», with the item's shot. When it
@@ -69,10 +70,13 @@ A running session that should become a «Design:» one: [discuss.md](discuss.md)
   page in place of a picture below), fixes them live, and then saves the shots as the approved design in the feature
   file (`dev-kit:documentation`, "Feature file").
 - **A change to an existing screen.** On a remark, or on the problem it started with, it puts on the tweak popup the
-  sliders of exactly that place (its own guess of what is worth tuning) and the owner tunes them; it reads the chosen
-  values and writes them into code. It rereads the popup's saved values (the project's state file) right after every
-  owner message, whatever it says, and again right before it writes values into code and before a merge; it never
-  works from values read earlier or from the defaults. Why: the owner moves a slider and answers about something else.
+  sliders of exactly that place (its own guess of what is worth tuning) and the owner tunes them; in the same step it
+  adds the keys of every control of earlier, settled places to `hidden` in the project's state file, so the popup shows
+  only the place being tuned (a hidden control's value keeps working). It reads the chosen values and writes them into
+  code. It rereads the popup's saved values (the project's state file) right after every owner message, whatever it says,
+  and again right before it writes values into code and before a merge; it never works from values read earlier or from the defaults. Why: the owner moves a slider and answers about something else.
+  The look check on his «так» to the changed page (as for a new screen) also gets the shot from before the change (the
+  «Беру айтем» one), so it can judge what the change dropped.
 - **One cause, every screen.** Before it fixes a remark about one screen, it looks whether the same cause shows on other
   screens, and fixes the cause on all of them in that step; the «**Пофіксив:**» line names the places where it is still missing:
   «**Пофіксив:** кнопка відгуку є на всіх екранах, крім входу, бо її мав лише один екран». Why: the owner met the same gap again on the next screen.
