@@ -18,7 +18,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Zhratva lists its whole-store court commands in its profile's `## long commands`; needs the owner's yes to a migration entry or a Zhratva task.
   [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)
 - [ ] Check on the owner's phone how a picture stamped by the caption hook looks (the strip with its caption shows; not tested live).
-  [Captions of pictures](plans/discuss-picture-captions.md)
+  [Hooks](docs/tech/hooks.md#picture-caption-agent-kit-pretooluse-on-senduserfile)
 - [ ] Check a real PC reboot: the watcher brings the task sessions back (not tested live).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check a real limit stop: the stopped session goes on by itself after the reset (not tested live).
@@ -32,8 +32,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Run a 20-call batch of the catalogue judge in Zhratva with the hook on and count the failed shell calls, the live half of the check that the refusals cut the failures; needs a Zhratva run.
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
-  the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+  the owner's later messages verbatim (tested only by replay, 2026-12-10).
+  [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
   the answer, and how often the title shows `(?)` in real talks (about one free-text answer in four in the replay).
   [Session titles show state](docs/features/session-titles-show-state.md)
@@ -68,3 +68,16 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check that a deny rule with a leading `*` (`Bash(*api.anthropic.com*)`, the same for PowerShell) really blocks a
   call to the API host; the hard bans use a middle `*`.
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
+- [ ] The docs check reads `plugins/dev-kit/messages.md` and `plugins/dev-kit/claude-facts.md`: a `scan` row of the
+  profile can name one file, not only a folder.
+  [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
+- [ ] Check live that a session changes its kind (Discuss to Design or back): the new chat picks up the talk and the old
+  one ends with its link. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Check on a real «Design:» session that each item gives two messages, each with its picture, and that the hook
+  sends back no good reply (a session to read: Zhratva, transcript 235505e5).
+  [Design a screen](docs/features/design-a-screen.md)
+- [ ] Check that dev-kit works with an add-on plugin's folder missing: no test does it, the code paths were only read.
+  [Map](docs/tech/map.md)
+- [ ] Decide the rules-weight experiment: both variants passed about 100 launches (full 124, line 113 on 2026-12-18); in
+  every helper type with runs of both, the settings line alone is cheaper with no more turns. The result goes to
+  [model choice](docs/findings/model-choice-experiments.md) ([plan](plans/agent-start-rules-weight.md)).

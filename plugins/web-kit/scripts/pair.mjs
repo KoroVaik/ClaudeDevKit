@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // One owner-facing picture of one state: the mockup and the built screen side by side, at equal height,
 // with a bold label centred over each half («Мокап» over the left, «Зроблено» over the right). No title
-// line: the caption the agent-kit hook prints on top is the title (plans/discuss-readable-shots.md, point 2). No dependencies: it lays the two
+// line: the caption the agent-kit hook prints on top is the title (plugins/agent-kit/rules.md, "Answering"). No dependencies: it lays the two
 // PNGs out in a throwaway page and shoots it with capture.mjs (headless Edge or Chrome).
 //
 // Why it exists: the owner reads pictures on a phone. A contact sheet of many screens is unreadable there,

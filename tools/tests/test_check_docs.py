@@ -768,7 +768,7 @@ class OpenSectionTests(DocsTestCase):
 
 class ContentKindTests(DocsTestCase):
     """The content kinds of the documentation standard (dev-kit skill `documentation`); each finding is a warning,
-    so a project that does not follow a kind yet still commits (plans/discuss-retro-docs.md, point 7 (d))."""
+    so a project that does not follow a kind yet still commits (docs/tech/repo-checks.md)."""
 
     def flagged(self, rule):
         code, lines = self.check()

@@ -44,8 +44,9 @@ appends a live `estimate` record (source `lead`). With no `--estimate`, a Manage
 `estimate-basis` median as its estimate (no data: no estimate, as before).
 
 `estimate-basis` prints `estimate basis <project>: median ~N min of active work over K past Manager tasks`, or
-`estimate basis <project>: no data (...)`: the median of the summed `turn_duration` rows (the session's own, helpers left
-out) of the project's sessions titled `M:` (or the old `C:`) in the records store; the seed of the Lead's first estimate.
+`estimate basis <project>: no data (...)`: the median active time (own turns, helper runs and background runs, overlaps
+counted once: the view `active_spans`) of the project's sessions titled `M:` (or the old `C:`) in the records store; the
+seed of the Lead's first estimate.
 `--project` here may follow the action; a folder counts as its main repository's name, anything else as a name. Exit 0.
 
 Live records: the facts no file keeps are appended as one JSON line each to `live.jsonl` of the records store
@@ -2501,9 +2502,7 @@ def cmd_mail(args, path, records):
     return 0
 
 
-BASIS_SQL = ("SELECT s.session_id, SUM(r.duration_ms) AS ms FROM sessions s JOIN system_records r"
-             " ON r.session_id = s.session_id AND r.kind = 'turn_duration' AND r.dup = 0 AND r.agent_id = ''"
-             " WHERE s.project = ? AND ({names}) GROUP BY s.session_id HAVING SUM(r.duration_ms) > 0")
+BASIS_SQL = "SELECT session_id, SUM(minutes) FROM active_spans WHERE project = ? AND ({names}) GROUP BY session_id"
 
 
 def records_db():
@@ -2524,13 +2523,13 @@ def median(values):
 
 
 def estimate_basis(given):
-    """(project name, median whole minutes or None, task count): the median active minutes (the sum of a session's
-    own `turn_duration` rows; helpers' rows left out) of the project's past Manager sessions (title `M:` or the old
-    `C:`) in the records store."""
+    """(project name, median whole minutes or None, task count): the median active minutes (the view `active_spans`:
+    own turns, helper runs and background runs, overlaps once) of the project's past Manager sessions (title `M:` or the
+    old `C:`) in the records store. A store whose views were not rebuilt yet (no import since the update) gives no data."""
     given = str(given)
     main = dev_kit_state.main_checkout(given) if Path(given).is_dir() else None
     project = main.name if main else Path(given).name if Path(given).is_dir() else given
-    names = " OR ".join("s.name LIKE ?" for _ in session_titles.MANAGER_PREFIXES)
+    names = " OR ".join("name LIKE ?" for _ in session_titles.MANAGER_PREFIXES)
     db = records_db()
     rows = []
     if db is not None:
@@ -2544,7 +2543,7 @@ def estimate_basis(given):
                 conn.close()
         except sqlite3.Error:
             rows = []
-    minutes = [row[1] / 60000 for row in rows]
+    minutes = [row[1] for row in rows]
     return project, (max(1, round(median(minutes))) if minutes else None), len(minutes)
 
 

@@ -27,3 +27,6 @@ plugin installs a hook in other projects. Agents run it on demand, and the skill
 `maintain-project-docs` run `dev-kit-check-docs --pre-commit` before finishing (the flag adds the advisory
 lists for staged code files). The rules of the check are in the `dev-kit:documentation` skill. The check skips files that `.gitignore` ignores (all files are read outside a
 git repository), so local untracked drafts raise no errors. In a worktree a missing path that git ignores and the main checkout holds is no error.
+
+Findings of the content-kind checks (idea size, evidence, glossary and the like) are warnings, so they never block a commit
+in a project that does not follow a kind yet.

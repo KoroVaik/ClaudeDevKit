@@ -24,8 +24,8 @@ def talk_kind(title):
 
 
 def talk_score(levels):
-    """The score of one conversation from the levels of its owner messages (plans/retro-talk.md, «Owner's approval»
-    4): None under SCORE_MIN_MESSAGES messages, else 10 minus the points per 10 messages, at least 1, one decimal."""
+    """The score of one conversation from the levels of its owner messages (docs/features/fix-agent-problems-in-the-retro.md, "The worst
+    conversation of each kind is read whole"): None under SCORE_MIN_MESSAGES messages, else 10 minus the points per 10 messages, at least 1, one decimal."""
     if len(levels) < SCORE_MIN_MESSAGES:
         return None
     points = sum(LEVEL_POINTS[level] for level in levels)

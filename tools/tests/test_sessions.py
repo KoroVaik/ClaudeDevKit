@@ -1768,11 +1768,18 @@ class SessionsTestCase(unittest.TestCase):
                 ("s3", "M: c", "Alpha", 60000), ("s4", "L: Alpha", "Alpha", 9000000), ("s5", "M: d", "Beta", 9000000)]
         for number, (sid, name, project, ms) in enumerate(rows):
             conn.execute("INSERT OR IGNORE INTO sessions(session_id, project, name) VALUES(?,?,?)", (sid, project, name))
-            conn.execute("INSERT INTO system_records(file_id, uuid, session_id, project, kind, duration_ms) VALUES(1,?,?,?,?,?)",
-                         (f"u{number}", sid, project, "turn_duration", ms))
+            conn.execute("INSERT INTO system_records(file_id, uuid, session_id, project, kind, ts, duration_ms)"
+                         " VALUES(1,?,?,?,?,?,?)",
+                         (f"u{number}", sid, project, "turn_duration", f"2026-11-20T1{number}:00:00Z", ms))
+        # A helper launched in s1's last turn (10:56-11:00) and done 6 minutes after it: 5 + 4 + 6 minutes.
+        conn.execute("INSERT INTO tool_calls(file_id, call_id, session_id, tool, ts, background, end_ts)"
+                     " VALUES(1, 'c1', 's1', 'Agent', '2026-11-20T10:58:00Z', 1, '2026-11-20T11:06:00Z')")
         conn.commit()
+        # A store no import touched since the update has no `active_spans` yet: no data, no crash.
+        self.assertIn("no data", self.run_main("estimate-basis", "--project", "Alpha")[1])
+        conn.executescript((Path(sessions.__file__).parent / "records" / "views.sql").read_text(encoding="utf-8"))
         conn.close()
-        self.assertEqual((0, "estimate basis Alpha: median ~9 min of active work over 3 past Manager tasks\n"),
+        self.assertEqual((0, "estimate basis Alpha: median ~15 min of active work over 3 past Manager tasks\n"),
                          self.run_main("estimate-basis", "--project", "Alpha"))
 
 

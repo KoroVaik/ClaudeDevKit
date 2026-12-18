@@ -1,5 +1,5 @@
 # Keeps the Watcher (watch-servers.ps1) running, from outside it. Run every 5 minutes by the scheduled task
-# "pc-kit watcher guard" that start-servers.ps1 registers (plans/watcher-dies-silently.md: on 2026-12-11 the Watcher
+# "pc-kit watcher guard" that start-servers.ps1 registers (docs/features/start-leads-at-logon-and-heal-them.md: on 2026-12-11 the Watcher
 # died with no log line and nothing brought it back until logon).
 # - No powershell.exe whose command line names watch-servers.ps1 (a -Once or -Rounds test run does not count): one is
 #   started detached and hidden (proc-lib.ps1 Start-Detached, so it is in no job of the task) and servers.log gets

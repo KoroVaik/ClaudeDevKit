@@ -48,3 +48,11 @@ Measured 2026-11-15..20 from the session transcripts and `servers.log`. The desi
   and on the Zhratva lead.
 - Consequence: the thresholds stay as the owner set them; PC Service shows each problem once and again only after it
   grew 1.25 times.
+
+## A Lead's spend follows its messages
+
+- Claim: a Lead's daily spend follows the number of its messages, not the size of its context. Evidence (2026-12-10..12):
+  460 messages took 3.4% of the weekly limit, 87 took 0.9%, at a context of 205-242k tokens on average; cache reads are
+  70-75% of a busy day.
+- Consequence: fewer Lead turns (letters in batches) and a shorter project-lead skill save more than a lower fill limit;
+  a limit of 0.21 in place of 0.33 would save 10-15% (a model, not measured).

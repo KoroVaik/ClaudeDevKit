@@ -2,7 +2,7 @@
 # start-servers.ps1 and ensure-watcher.ps1).
 # - Stop-ProcessTree: stops a process and its true descendants. A Windows parent pid is only a number: once the parent
 #   exits, a later process may get the same pid, and every process that named the old one as parent would look like
-#   the new one's child. On 2026-12-11 the Watcher died with no log line (plans/watcher-dies-silently.md); the likely
+#   the new one's child. On 2026-12-11 the Watcher died with no log line (docs/features/start-leads-at-logon-and-heal-them.md); the likely
 #   cause: a bounded run that got the dead old watcher's pid timed out, and its tree stop took the watcher started by
 #   that old one along. So a child counts only when it was created no earlier than its parent, and the caller itself
 #   and its ancestors are never stopped.

@@ -34,7 +34,7 @@ it as a docs item. The three layers: the retro keeps the rules, the cleanup keep
 that points somewhere (a broken link or path in a rule file included), and the project's own sessions keep its
 logic: the cleanup never edits code, and a docs-vs-code mismatch becomes an item for a task session. The audit checks
 every kind of content the documentation standard names.
-Why: owner, 2026-12-13 («Discuss: Ретро і прибирання документів», `plans/discuss-retro-docs.md`): the retro owns all
+Why: owner, 2026-12-13 («Discuss: Ретро і прибирання документів»): the retro owns all
 rule text, the cleanup the rest of the docs.
 
 ### Only the important items reach you

@@ -1,4 +1,4 @@
-"""The report clock of a Manager's progress reports (plans/discuss-task-time.md, "Build design"): how much work time is
+"""The report clock of a Manager's progress reports (docs/features/task-time-left.md, "Progress reports"): how much work time is
 left before its next `ПРОГРЕС` letter is due. Pure logic with the time passed in; `dev-kit-sessions` reads and writes the
 file.
 

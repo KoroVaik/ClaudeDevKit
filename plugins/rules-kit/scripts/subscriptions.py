@@ -72,7 +72,7 @@ HEADING = re.compile(r"^(#{1,6})\s+(.*?)\s*$")
 EXPRESSION = re.compile(r"«(.*?)»", re.DOTALL)
 DEFAULT_FILES = (("CLAUDE.md", "process"), ("**/CLAUDE.md", "process"), (".claude/**/*.md", "process"),
                  ("docs/standards/**/*.md", "process"))
-# rule text the retro fixes itself in a project with no subscription file (plans/discuss-retro-docs.md)
+# rule text the retro fixes itself in a project with no subscription file (docs/features/fix-agent-problems-in-the-retro.md, "Three layers")
 DEFAULT_MAY_CHANGE = (("CLAUDE.md", "word, sentence"), ("**/CLAUDE.md", "word, sentence"),
                       ("docs/standards/**/*.md", "word, sentence"))
 GIT_TIMEOUT_S = 30

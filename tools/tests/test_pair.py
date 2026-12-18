@@ -26,7 +26,7 @@ class PairArgsTests(unittest.TestCase):
         return subprocess.run(["node", str(SCRIPT), *args], capture_output=True, text=True, encoding="utf-8")
 
     def test_missing_out_prints_usage(self):
-        # The pair has no title line any more (plans/discuss-readable-shots.md, point 2): --out is required.
+        # The pair has no title line any more (plugins/agent-kit/rules.md, "Answering"): --out is required.
         r = self.run_pair("--left", str(self.png), "--right", str(self.png))
         self.assertEqual(r.returncode, 2)
         self.assertIn("Usage: web-kit-pair", r.stderr)

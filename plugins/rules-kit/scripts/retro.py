@@ -479,7 +479,7 @@ the line), one part packet (`packets.write`, general sign = the finding kind, it
 `<retro folder>/packets/messages/` (older than SEEN_DAYS deleted), printed like the lines of `parts`, then `finds: <N>
 written, ...; packets: <P>`. The packets go to `rules-kit:part-reader` as the ones of `parts` do.
 
-Talk scores (plans/retro-talk.md, «Owner's approval» 4-6, 8): `rules-kit talk-scores --file ANSWERS` reads the same
+Talk scores (docs/features/fix-agent-problems-in-the-retro.md, "The worst conversation of each kind is read whole"): `rules-kit talk-scores --file ANSWERS` reads the same
 owner-batch answers, every line `<ref> | <level>[ | <why>]` with a level of LEVEL_POINTS (`none` included; other lines
 ignored; a ref twice keeps its last line). Per session (the ref's id8) the owner messages are the refs answered; under
 SCORE_MIN_MESSAGES it is not scored, else score = max(1, 10 - points * 10 / messages), one decimal, points high 3,
@@ -516,7 +516,7 @@ repository: one date-only item per listed file changed after the last review, `c
 same for one edit, at once (`fixes.edit_item`). These items are checked like any fixed item (`check`; a plugin or
 global set's item in every project's sessions) and never count to the weekly cap.
 
-Docs finding (plans/discuss-retro-docs.md, «Owner's approval» 3-4): the weekly docs run (`Docs: <project>`) hands a
+Docs finding (docs/features/fix-agent-problems-in-the-retro.md, "The docs cleanup's rule findings are fixed at once"): the weekly docs run (`Docs: <project>`) hands a
 finding that would change rule text to the retro. `rules-kit docs-finding --file F --passage TEXT --change TEXT` finds
 the set owning F (`file_owner`; a relative F is taken from the project's main checkout) and writes item KEY there
 (default `docs-<file stem>-<first DOCS_KEY_WORDS words of the passage>`, kebab-case) with `fixes.docs_finding`
@@ -705,7 +705,7 @@ NEEDLESS_KIND = "needless message"  # a message between sessions a model judged 
 # The find kinds of `rules-kit:message-reader` (module doc, "Messages"): an owner kind becomes REASK_SIGN, a send kind
 # NEEDLESS_KIND.
 OWNER_FINDS = ("owner re-asks", "owner says wrong", "session re-asks", "session misread")  # old kinds, still parsed
-# The level the reader gives every owner message (plans/retro-talk.md, «Owner's approval» 2) and its score points.
+# The level the reader gives every owner message (docs/features/fix-agent-problems-in-the-retro.md, "The worst conversation of each kind is read whole") and its score points.
 LEVEL_POINTS = {"high": 3, "medium": 2, "low": 1, "hint": 0, "none": 0}
 # The levels that are improvement signs (ibid. 8): the one place to add a new criterion; they cost no score points.
 IMPROVEMENT_SIGNS = ("hint",)

@@ -21,7 +21,7 @@ WAIT_KINDS = ('ПИТАННЯ', 'ЗАСТРЯГ')
 URGENT = ' терміново - '  # `<KIND> терміново - ...`: a wait kind that cannot wait at all goes direct
 
 # A Manager's progress report (`ПРОГРЕС - лишилось ~N хв: <що роблю>`; on a big growth `...; виросло: <чому>`): its time
-# left feeds the report clock of `dev-kit-sessions mail send` (plans/discuss-task-time.md, "Build design").
+# left feeds the report clock of `dev-kit-sessions mail send` (docs/features/task-time-left.md, "Progress reports").
 PROGRESS = 'ПРОГРЕС'
 PROGRESS_LEFT = re.compile(r'лишилось\s*~?\s*(\d+(?:[.,]\d+)?)\s*(хв|год)', re.IGNORECASE)
 GROWTH_WORD = re.compile(r'виросло\s*:', re.IGNORECASE)

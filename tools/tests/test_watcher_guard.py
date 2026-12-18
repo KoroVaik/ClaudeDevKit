@@ -1,4 +1,4 @@
-"""The Watcher's own safety (plans/watcher-dies-silently.md): the tree stop of a timed-out run (pc-kit proc-lib.ps1,
+"""The Watcher's own safety (docs/features/start-leads-at-logon-and-heal-them.md): the tree stop of a timed-out run (pc-kit proc-lib.ps1,
 Select-ProcessTreeIds) takes only true descendants, so a reused parent pid never takes the Watcher along, and the
 guard (ensure-watcher.ps1 -DryRun) decides start, ok and stale right. Fake process lists only: no real process is
 stopped or started."""

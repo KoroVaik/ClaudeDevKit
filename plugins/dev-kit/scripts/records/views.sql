@@ -297,20 +297,49 @@ SELECT o.ts, o.project, o.session_id, o.name, o.task_id, o.outcome, o.reason,
        (SELECT SUM(c.usd) FROM message_units c WHERE c.session_id = o.session_id) AS usd
 FROM task_outcomes o;
 
+-- VIEW active_spans: when each session worked: its own turns, helper runs and background shell runs joined into spans that never overlap
+-- example: SELECT name, COUNT(*) AS spans, ROUND(SUM(minutes), 1) AS active_min FROM active_spans WHERE project = 'ClaudeDevKit' AND ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') GROUP BY session_id ORDER BY active_min DESC LIMIT 20
+-- Time covered twice (a helper inside a turn, a `turn_duration` that covers the one before it) counts once, so SUM(minutes)
+-- is the active time. As in the live clock (sessions.py, session_works) a background run counts while it goes, a server too,
+-- and a plain sleep timer does not (here: every call whose program is a sleep). A run with no known end is left out. A
+-- helper's end: its finish notice, else the result's duration, else its last message when its meta says finished. The
+-- store does not know a wait on the owner, so a run that goes on during one counts. start_day, end_day: julian days.
+CREATE VIEW active_spans AS
+SELECT strftime('%Y-%m-%dT%H:%M:%fZ', m.start_day) AS ts, strftime('%Y-%m-%dT%H:%M:%fZ', m.end_day) AS end_ts, s.project,
+       m.session_id, s.name, (m.end_day - m.start_day) * 1440 AS minutes, m.start_day, m.end_day
+FROM (SELECT session_id, MIN(start_day) AS start_day, MAX(end_day) AS end_day
+      FROM (SELECT *, SUM(opens) OVER (PARTITION BY session_id ORDER BY start_day, end_day ROWS UNBOUNDED PRECEDING) AS span
+            FROM (SELECT *, start_day > COALESCE(MAX(end_day) OVER (PARTITION BY session_id ORDER BY start_day, end_day
+                                                 ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0) AS opens
+                  FROM (SELECT session_id, julianday(ts) - duration_ms / 86400000.0 AS start_day, julianday(ts) AS end_day
+                        FROM system_records WHERE kind = 'turn_duration' AND dup = 0 AND agent_id = ''
+                        UNION  -- not UNION ALL: equal rows would make the window order unsure
+                        SELECT session_id, julianday(ts), COALESCE(julianday(end_ts), julianday(ts) + total_ms / 86400000.0)
+                        FROM tool_calls WHERE dup = 0 AND agent_id = '' AND (tool IN ('Agent', 'Task') OR (background = 1
+                             AND tool IN ('Bash', 'PowerShell') AND lower(COALESCE(target, '')) NOT IN ('sleep', 'start-sleep', 'timeout')))
+                        UNION
+                        SELECT t.session_id, julianday(t.ts), julianday(h.last_ts)
+                        FROM helpers h CROSS JOIN tool_calls t ON t.call_id = h.call_id  -- CROSS: the other order scans helpers per call
+                        WHERE t.session_id = h.session_id AND h.finished = 1 AND t.dup = 0 AND t.agent_id = ''
+                              AND t.end_ts IS NULL AND t.total_ms IS NULL AND t.tool IN ('Agent', 'Task'))
+                  WHERE end_day > start_day))
+      GROUP BY session_id, span) m
+LEFT JOIN sessions s ON s.session_id = m.session_id;
+
 -- VIEW estimate_misses: each estimate of a task's time beside the real active time after it, with a flag when it missed by 2 times or more
 -- example: SELECT project, name, source, minutes, real_min, miss_2x FROM estimate_misses WHERE ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-14 day') ORDER BY ts DESC LIMIT 20
--- real_min: the session's own `turn_duration` rows (helpers left out) that end after the estimate, in minutes: the whole
--- task for the Lead's first estimate, the time left for a Manager's report. miss_2x: 1 when real_min is 2 times the
--- estimate or more, or half of it or less; NULL while the session has no turn after the estimate. closed: 1 when the
--- Lead recorded the task's outcome (only then is real_min final).
+-- real_min: the session's active time (`active_spans`) after the estimate, in minutes; a span that began before the
+-- estimate counts from the estimate on. It is the whole task for the Lead's first estimate, the time left for a Manager's
+-- report. miss_2x: 1 when real_min is 2 times the estimate or more, or half of it or less; NULL while the session has no
+-- active time after the estimate. closed: 1 when the Lead recorded the task's outcome (only then is real_min final).
 CREATE VIEW estimate_misses AS
 SELECT e.ts, e.project, e.session_id, e.name, e.source, e.minutes, e.reason, r.real_min,
        CASE WHEN r.real_min IS NULL THEN NULL WHEN r.real_min >= 2 * e.minutes OR r.real_min * 2 <= e.minutes THEN 1 ELSE 0 END AS miss_2x,
        EXISTS (SELECT 1 FROM task_outcomes o WHERE o.session_id = e.session_id) AS closed
 FROM task_estimates e
-LEFT JOIN (SELECT q.id, ROUND(SUM(s.duration_ms) / 60000.0, 1) AS real_min FROM task_estimates q
-           JOIN system_records s ON s.session_id = q.session_id AND s.kind = 'turn_duration' AND s.dup = 0
-                AND s.agent_id = '' AND julianday(s.ts) > julianday(q.ts)  -- as times: '10:00:00Z' sorts after '10:00:00.5Z' as text
+LEFT JOIN (SELECT q.id, ROUND(SUM(a.end_day - MAX(a.start_day, julianday(q.ts))) * 1440, 1) AS real_min FROM task_estimates q
+           JOIN active_spans a ON a.session_id = q.session_id
+                AND a.end_day > julianday(q.ts)  -- as times: '10:00:00Z' sorts after '10:00:00.5Z' as text
            GROUP BY q.id) r ON r.id = e.id;
 
 -- VIEW helper_runs: every helper run with the call that launched it, its cost, the model asked and the model used

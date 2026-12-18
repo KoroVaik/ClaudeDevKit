@@ -75,6 +75,8 @@ Claude Code's idle compaction never fired in a CLI session (two live tests, 2026
 щоб мені треба було думати про те, як воно там чиститься, все має бути автоматично».
 The idle clock counts from the last transcript row's time, not the file's write time, which may move later with no new
 turn.
+A move the owner asked for does not wait for an idle session: about 30 seconds after the go a busy session is stopped and
+moved, and the new one gets his later messages word for word.
 A session may refuse only with a written reason whose effect is critical (work or a decision the handoff
 cannot carry would be lost); a refusal is logged as a critical record for the Lead.
 Why: owner, 2026-11-27: «Але чистку треба зробить розумнішой, щоб відбувалась без втрати проміжних данних, якщо іде якась

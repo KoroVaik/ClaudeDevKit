@@ -55,7 +55,7 @@ List, with `file:line`:
   plugins a hint or link goes only from the add-on to the base it depends on; where a base needs an add-on's
   behaviour it uses a slot or a neutral wording that names no add-on. The owner's global rules are the base of
   all: they name no plugin, skill, agent or plugin file. Why: one change touched about a dozen files, and a
-  Manager lacked a rule kept only in the Lead's skill (`plans/rules-org-talk.md`).
+  Manager lacked a rule kept only in the Lead's skill.
 
 ## 3. Propose
 

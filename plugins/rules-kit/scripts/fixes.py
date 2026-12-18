@@ -27,7 +27,7 @@ post-change check goes by its date and `revert` says there is nothing to revert.
 
 A new line goes after the last `- ` line of the head (the lines before the first blank line or text line).
 
-- Docs-run items (plans/discuss-retro-docs.md, «Owner's approval» 3-4; `docs_finding`, run by `rules-kit
+- Docs-run items (docs/features/fix-agent-problems-in-the-retro.md, "The docs cleanup's rule findings are fixed at once"; `docs_finding`, run by `rules-kit
   docs-finding`): a rule-text finding of the weekly docs run (`Docs: <project>`), head lines `- kind: docs run`,
   `- from: <project>` and `- seen: <YYYY-MM-DD> | docs run | <file> | <passage>` (`|` in the passage made `/`), a body
   line `Пропозиція: <change>`. A new key: status `waiting`. A known key: one more `seen:` line; an item `fixed`,

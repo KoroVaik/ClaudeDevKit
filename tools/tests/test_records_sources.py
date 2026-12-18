@@ -392,6 +392,37 @@ class LiveTests(SourcesFixture):
         self.assertEqual(self.all("SELECT source, minutes, real_min, miss_2x, closed FROM estimate_misses ORDER BY ts"),
                          [("lead", 20, 61, 1, 0), ("manager", 60, 45, 0, 0)])
 
+    # protects: Rule
+    def test_active_time_counts_own_runs_once_and_an_estimate_counts_only_what_is_after_it(self):
+        # docs/features/task-time-left.md, "Every clock counts the Manager's own work only": its background run or helper
+        # is work, and time covered twice is counted once.
+        import records as records_cli
+
+        def day(clock):
+            return f"2026-11-20T{clock}:00Z"
+        for number, (end, minutes) in enumerate((("10:30", 30), ("10:31", 31))):  # the second turn row covers the first
+            self.conn.execute("INSERT INTO system_records(file_id, uuid, session_id, kind, ts, duration_ms) VALUES(1,?,?,?,?,?)",
+                              (f"u{number}", A, "turn_duration", day(end), minutes * 60000))
+        calls = (("in-turn", "Agent", "Explore", "10:05", None, None, 10 * 60000, ""),
+                 ("outside", "Bash", "python", "10:25", 1, "10:41", None, ""),  # 10 minutes past the turn
+                 ("async", "Agent", "coder", "11:00", None, None, None, ""),  # its end: the helper's last message, 11:05
+                 ("unfinished", "Agent", "coder", "12:00", 1, None, None, ""),
+                 ("no-end", "Bash", "npm", "12:00", 1, None, None, ""),
+                 ("timer", "Bash", "sleep", "12:00", 1, "12:30", None, ""),
+                 ("inner", "Bash", "python", "13:00", 1, "13:30", None, "ag1"))
+        for call, tool, target, start, background, end, total_ms, agent in calls:
+            self.conn.execute("INSERT INTO tool_calls(file_id, call_id, session_id, tool, target, ts, background, end_ts, total_ms,"
+                              " agent_id) VALUES(1,?,?,?,?,?,?,?,?,?)",
+                              (call, A, tool, target, day(start), background, end and day(end), total_ms, agent))
+        self.conn.executemany("INSERT INTO helpers(agent_id, session_id, call_id, last_ts, finished) VALUES(?,?,?,?,?)",
+                              [("ag1", A, "async", day("11:05"), 1), ("ag2", A, "unfinished", day("12:20"), None)])
+        self.conn.executemany("INSERT INTO task_estimates(ts, session_id, source, minutes) VALUES(?,?,?,?)",
+                              [(day("09:00"), A, "lead", 40), (day("10:21"), A, "manager", 10), (day("11:05"), A, "manager", 5)])
+        records_cli.make_views(self.conn)
+        self.assertEqual(self.all("SELECT substr(ts, 12, 5), substr(end_ts, 12, 5), ROUND(minutes, 1) FROM active_spans ORDER BY ts"),
+                         [("10:00", "10:41", 41), ("11:00", "11:05", 5)])
+        # The report at 10:21 falls inside a span, so it counts from 10:21 on; nothing follows the one at 11:05.
+        self.assertEqual(self.all("SELECT real_min, miss_2x FROM estimate_misses ORDER BY ts"), [(46, 0), (25, 1), (None, None)])
 
     def test_a_problem_of_an_unlisted_kind_is_no_row_and_one_import_line(self):  # Rule: the kinds are a fixed list
         at = {"ts": "2026-11-20T10:00:00.500Z", "kind": "problem", "source": "lead", "key": "k9"}

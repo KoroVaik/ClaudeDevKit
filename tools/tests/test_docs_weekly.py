@@ -185,7 +185,7 @@ class DocsWeeklyTestCase(unittest.TestCase):
 
     # protects: Rule
     def test_items_show_waiting_mark_old_unclosed_items_and_report_a_free_text_status(self):
-        # Rule: docs items waited weeks with nothing raising them again (plans/discuss-retro-docs.md, point 7 (a)):
+        # Rule: docs items waited weeks with nothing raising them again (docs/features/tidy-the-docs-once-a-week.md):
         # the weekly run's ГОТОВО lists unclosed items first seen over 7 days ago, with their `waiting:` reason.
         today = datetime.date.today()
         old, recent = (today - datetime.timedelta(days=8)).isoformat(), (today - datetime.timedelta(days=7)).isoformat()
@@ -208,7 +208,7 @@ class DocsWeeklyTestCase(unittest.TestCase):
     # protects: Rule
     def test_items_task_blocks_the_merge_while_a_listed_item_is_not_closed(self):
         # Rule: the Lead's merge check of `M: Docs <date>` refuses while an item its task file lists is still open
-        # (plans/discuss-retro-docs.md, "Point 7, settled": the Manager sets `status:` when done).
+        # (docs/features/tidy-the-docs-once-a-week.md: the Manager sets `status:` when done).
         self.item("a", "- status: fixed")
         self.item("b", "- status: open")
         self.item("c", "- status: rejected")

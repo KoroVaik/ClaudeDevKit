@@ -37,8 +37,9 @@ rules and agent-kit. The split: (1) the retro keeps the quality of the rules, ag
 cleanup keeps each project's own docs, their facts and everything that points somewhere (links, paths,
 placeholders), a broken link or path inside a rule file included; (3) the project's logic (code, files, data,
 comments in code) belongs to the project's own sessions: the cleanup never edits code, and a docs-vs-code mismatch
-becomes an item for a task session.
-Why: owner, 2026-12-13 («Discuss: Ретро і прибирання документів», `plans/discuss-retro-docs.md`): «Всі зміни в
+becomes an item for a task session. In a project with no rule subscription of its own the retro may itself change only
+words and sentences of its `CLAUDE.md` files and `docs/standards/`.
+Why: owner, 2026-12-13 («Discuss: Ретро і прибирання документів»): «Всі зміни в
 правила - це ретро-айтеми, без виключень».
 
 ### The docs cleanup's rule findings are fixed at once
@@ -159,7 +160,7 @@ score is kept, and the average per session kind shows whether things get better.
 conversation of each kind and finds losses the corrections missed, earlier fixes that held or broke, and where the
 flow could give more. Only a loss leads to a change, and only when the same rule line shows behind a loss in a second
 conversation; hint is the one improvement sign today, kept in one list for new ones.
-Why: owner, 2026-12-06 and 2026-12-07 (`plans/retro-talk.md`): «Чи наше ретро покриває флоу в перевірки повної
+Why: owner, 2026-12-06 and 2026-12-07: «Чи наше ретро покриває флоу в перевірки повної
 сесії»; «не лікувати проблему, а покращувати існуюче», with no invented improvements.
 
 ### Whole sessions are read for what could be better

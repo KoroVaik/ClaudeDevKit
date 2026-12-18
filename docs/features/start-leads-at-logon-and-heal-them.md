@@ -26,7 +26,7 @@ owner «Так», 2026-11-25: after a PC reboot a fresh Lead ended two task sess
 A watcher that is gone is started again within 5 minutes by a Windows scheduled task, with a line in the log
 (WATCH-REVIVED); one that runs but stopped writing its state for 10 minutes is logged once as silent, not stopped.
 A run the watcher cuts on its time limit takes only its own child processes with it, never the watcher.
-Why: 2026-12-11 (plans/watcher-dies-silently.md): the watcher died with no log line and a finished task waited
+Why: 2026-12-11: the watcher died with no log line and a finished task waited
 46 minutes for its Lead.
 
 ### A session stopped by the usage limit goes on after the reset
@@ -81,7 +81,7 @@ lead («P: X» became «L: X») shows the new name; a title that is already righ
 Service server's own session, which the server picks up again at each start and which kept its first name «Pult».
 Why: owner, 2026-11-26: «доречі назви лідів лишились старі досі»; the app keeps the title set at the first Remote
 Control connect, so a local rename does not reach it ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
-Owner, 2026-12-05: the phone still listed «Pult» after the rename to PC Service ([plan](../../plans/pc-service-title.md)).
+Owner, 2026-12-05: the phone still listed «Pult» after the rename to PC Service.
 
 ### pc-kit stays linked to dev-kit
 `pc-kit` is its own plugin, but the Watcher and PC Service's rules keep using dev-kit parts (the sessions registry, lead rules, events to
