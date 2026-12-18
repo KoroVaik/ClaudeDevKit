@@ -28,7 +28,7 @@ END = re.compile(r'[;&|\n)]')
 VARIABLE = re.compile(r'^(?:\./|~/)?[$`]')
 # Two variables joined by a slash, quotes taken out ($J/$b, ${J}/${b}.txt, $J/$(basename $b)): held without -r too,
 # since empty ones leave the root or its child. ${J:?} stops the shell instead, and Claude Code lets it run.
-TWO_VARIABLES = re.compile(r'^\$(?:\w+|\{\w+\})/[$`]')
+TWO_VARIABLES = re.compile(r'^\$(?:\w+|\{\w+\})/+[$`]')
 GLOB = re.compile(r'[*?\[]')
 # One variable and nothing else, quotes taken out.
 ONE_VARIABLE = re.compile(r'^\$(?:\w+|\{\w+\})$')
@@ -46,16 +46,27 @@ WRITES_FILE = re.compile(
     r'(?:cat[ \t]+>>?[ \t]*' + FILE % 1 + r'[ \t]+' + TAG % (1, 1)
     + r'|cat[ \t]+' + TAG % (2, 2) + r'[ \t]*>>?[ \t]*' + FILE % 2
     + r'|tee[ \t]+(?:-a[ \t]+)?' + FILE % 3 + r'[ \t]+' + TAG % (3, 3) + r'(?:[ \t]*>[ \t]*/dev/null)?)'
-    r'[ \t]*(?:(?:;|&&)(?!.*<<).*)?$')
-# Anything that may run the written text: a shell, ssh, eval, source or its dot.
-RUNS_TEXT = re.compile(
-    r'(?<![\w.-])(?:bash|sh|zsh|dash|ksh|fish|ssh|eval|source|exec|xargs|parallel|busybox|wsl|docker|cmd|powershell|pwsh)'
-    r'(?:\.exe)?(?![\w.-])|\$\{?(?:SHELL|BASH)\b|(?:^|[;&|({\s])\.[ \t]', re.MULTILINE)
+    r'[ \t]*(?P<after>(?:;|&&)(?!.*<<).*)?$')
+# The only commands allowed beside such a heredoc: none of them runs a file. A list of what may run one (a shell, make,
+# npm, a git hook, "$F") is never complete.
+HARMLESS = re.compile(
+    r'(?:(?:cd|echo|printf|ls|wc|cat|tee|head|tail|grep|mkdir|date|test|true)(?=\s|$)'
+    r'|git[ \t]+(?:status|add|diff|log|show|commit)(?=\s|$)|(?!PATH=)[A-Za-z_]\w*=\S*$).*$')
+GIT_HOOK = re.compile(r'hook|husky|pre-commit|\.git/', re.IGNORECASE)
+QUOTED = re.compile(r'"[^"]*"|\'[^\']*\'')
 
-FIX = ("Claude Code's own safety check holds an rm with a variable, $(...) or glob path in any permission mode, also "
-       "inside a quoted command; a background session then hangs on a permission prompt nobody sees. Write each target as a literal absolute path (one rm per path, no loop "
+FIX = ("Claude Code's own safety check may hold an rm with a variable, $(...) or glob path in any permission mode; "
+       "a background session then hangs on a permission prompt nobody sees. Write each target as a literal absolute path (one rm per path, no loop "
        "variable, no glob); for many files use find <absolute dir> -maxdepth 1 -name '<pattern>' -delete, or delete "
        "in Python: shutil.rmtree on a Path you first check is inside the expected folder")
+
+
+def only_harmless(shell):
+    """True when every command in the text is one that runs no file and no other command."""
+    if '\\' in shell or '$(' in shell or '`' in shell or '<(' in shell or '>(' in shell or '<<' in shell:
+        return False
+    shell = re.sub(r'\d?>&\d', '', QUOTED.sub('_', shell))
+    return all(HARMLESS.match(part.strip()) for part in re.split(r'[;&|\n]', shell) if part.strip())
 
 
 def without_written_heredocs(command):
@@ -79,13 +90,12 @@ def without_written_heredocs(command):
             continue
         body = '\n'.join(lines[i:close])
         earlier = '\n'.join(out[:-1] + [groups['before']])
-        rest = '\n'.join(lines[:i - 1] + [line.replace(groups['file' + n], '', 1)] + lines[close:])
+        beside = '\n'.join([earlier, groups['after'] or ''] + lines[close + 1:])
         # An open quote or an escaped one before it: this may be no heredoc at all.
         unsure = earlier.count('"') % 2 or earlier.count("'") % 2 or '\\' in earlier
         expands = not quoted_tag and ('$(' in body or '`' in body)
-        # The file named again (run, sourced, made executable) counts as run.
-        name = file.rsplit('/', 1)[-1]
-        if unsure or expands or not name or file.startswith('/dev/') or name in rest or RUNS_TEXT.search(rest):
+        if (unsure or expands or file.startswith(('/dev/', '/proc/')) or GIT_HOOK.search(file + '\n' + beside)
+                or not only_harmless(beside)):
             continue
         out += [''] * (close - i)
         i = close
@@ -95,11 +105,11 @@ def without_written_heredocs(command):
 def variable_rm(command):
     """The first `rm ...` text with a glob or $a/$b target, or recursive (or rmdir) with one that starts with $ or `; or
     None."""
-    command = without_written_heredocs(command)
+    command = without_written_heredocs(command).replace('\\\n', ' ')
     for match in RM.finditer(command):
         end = END.search(command, match.end())
         args = command[match.end():end.start() if end else len(command)].split()
-        recursive = match.group(1) == 'rmdir' or any(RECURSIVE.match(a) for a in args)
+        recursive = match.group(1) == 'rmdir' or any(RECURSIVE.match(a.strip('"\'')) for a in args)
         targets = [a.lstrip('"\'') for a in args if not a.startswith('-')]
         # A variable counts with a recursive flag (or rmdir); ./$x and ~/$x count too: an empty x leaves the working
         # folder or home. A glob or $a/$b counts with any flags, but not right
@@ -109,9 +119,10 @@ def variable_rm(command):
         if match.group(1) == 'rmdir' and not quoted and len(bare) == 1 and ONE_VARIABLE.match(bare[0]):
             continue  # rmdir "$d": it removes only an empty folder
         if not recursive:
-            # A target whose every variable is guarded is checked for a glob without the guards.
+            # When every variable of the call is guarded, the guards' ? is no glob.
             plain = [GUARDED.sub('x', t) for t in targets]
-            targets = [t if '$' in p or '`' in p else p for t, p in zip(targets, plain)]
+            if not any(c in p for p in plain for c in '$`\\'):
+                targets = plain
         if any((recursive and VARIABLE.match(t))
                or (not quoted and (GLOB.search(t) or TWO_VARIABLES.match(t.replace('"', '').replace("'", ''))))
                for t in targets):

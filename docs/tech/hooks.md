@@ -157,7 +157,7 @@ user sees: [Fix agent problems in the retro](../features/fix-agent-problems-in-t
 target starts with `$` or a backtick (also after `./` or `~/`), and any `rm` or `rmdir` whose target is two variables joined
 by a slash (`$J/$b`) or holds a glob (`*`, `?`, `[`), naming the working forms; these last two right after a quote pass, since that is mostly prose. It lets pass an `rmdir` of one
 variable alone, and a non-recursive `rm` whose every variable is `${X:?}`. It reads the whole text, quoted strings and
-heredoc bodies included, save the body of a heredoc that `cat` or `tee` only writes to a file (`without_written_heredocs`). Any error lets the command
+heredoc bodies included, save the body of a heredoc that `cat` or `tee` only writes to a file, beside commands that run no file (`without_written_heredocs`). Any error lets the command
 run. The rule the user sees: [Stop an rm the safety check holds](../features/stop-an-rm-the-safety-check-holds.md).
 
 ## No dated quotes (agent-kit, PreToolUse on `Write` and `Edit`)

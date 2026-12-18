@@ -3,8 +3,8 @@
 Epic: [Run a task through the process](../epics/run-a-task.md)
 
 ## Purpose
-Claude Code's own safety check never lets a recursive `rm` whose path starts with a shell variable, or an `rm` with a
-glob, run unasked, in any
+Claude Code's own safety check holds an `rm` whose path is two shell variables joined by a slash, and some with a
+glob, until a person agrees, in any
 permission mode, `bypassPermissions` included ([Claude facts](../../plugins/dev-kit/claude-facts.md), "An rm with a
 variable path asks for permission even in bypassPermissions"). A background session then shows a permission prompt
 nobody answers and stands still until it times out. Now such a command is refused before it runs, in a second, with the
@@ -46,9 +46,9 @@ Three forms Claude Code lets run, seen on 2.1.352, each only within its limits:
 
 - `rmdir "$d"`: one variable alone, with no flag. It removes only an empty folder.
 - `rm -f "${J:?}"/"${b:?}"`: not recursive, every variable with `:?`, which stops the shell when the variable is empty.
-- A heredoc body that `cat` or `tee` only writes to a file. Refused as before when the command also holds a shell, `ssh`,
-  `eval` or `source`, names the file again, or when the delimiter has no quotes and the body holds `$(...)` or a backtick,
-  which the shell runs.
+- A heredoc body that `cat` or `tee` only writes to a file. Beside it only commands that run no file may stand
+  (`cd`, `echo`, `ls`, `git add`, `git commit` and the like); with any other, or a path of a git hook, it is refused as
+  before. Refused too when the delimiter has no quotes and the body holds `$(...)` or a backtick, which the shell runs.
 
 PowerShell has no such hook: Claude Code lets `Remove-Item -Recurse $x` run, and refuses a glob or a child of a drive
 root at once with an error, so no session hangs ([Claude facts](../../plugins/dev-kit/claude-facts.md), "PowerShell

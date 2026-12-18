@@ -58,6 +58,7 @@ class VariableRmTests(unittest.TestCase):
         self.assertRefused('rm -f "${J}/${b}"')
         self.assertRefused('rm -f "$J"/"$b"')
         self.assertRefused('rm -f $J/$b.txt')
+        self.assertRefused('rm -f "$J//$b"')
         self.assertRefused('rm -f "$J/$(basename $b)"')
 
     def test_variables_claude_code_lets_run_without_a_recursive_flag_pass(self):
@@ -87,6 +88,9 @@ class VariableRmTests(unittest.TestCase):
         self.assertRefused('rm -rf "${J:?}"/"${b:?}"')
         self.assertRefused('rm -f "${J:?}"/*')
         self.assertRefused('rm -f "${J:?}"/a?')
+        self.assertRefused('rm "-rf" "${J:?}"/"${b:?}"')
+        self.assertRefused('rm -f "${J:?}"/"${b:?}" \\\n  -r')
+        self.assertRefused('rm $OPT "${J:?}/${b:?}"')
 
     BODY = 'rm -rf $J/$b\n'
 
@@ -109,6 +113,20 @@ class VariableRmTests(unittest.TestCase):
         self.assertRefused("cat > a.sh <<'EOF'\n" + self.BODY + 'EOF\n./a.sh')
         self.assertRefused("cat > a.sh <<'EOF'\n" + self.BODY + 'EOF\n. ./*.sh')
         self.assertRefused("cat > a.sh <<'EOF' && /bin/bash *.sh\n" + self.BODY + 'EOF')
+
+    def test_a_heredoc_beside_a_command_that_may_run_its_file_is_refused(self):
+        def written(file, then):
+            return "cat > %s <<'EOF'\n%sEOF\n%s" % (file, self.BODY, then)
+        self.assertPasses(written('msg.txt', 'git add -A && git commit -F msg.txt 2>&1 | tail -3'))
+        self.assertPasses('T=C:/x\n' + written('"$T/a.md"', 'echo "saved; $T"'))
+        self.assertRefused(written('Makefile', 'make clean'))
+        self.assertRefused(written('package.json', 'npm run clean'))
+        self.assertRefused(written('.git/hooks/pre-commit', 'git commit -m x'))
+        self.assertRefused('cd .husky && ' + written('x', 'git commit -m x'))
+        self.assertRefused('F=C:/x/a.sh\n' + written('"$F"', 'chmod +x "${F}" && "${F}"'))
+        self.assertRefused(written('t/a.sh', 'for s in t/*.sh; do "$s"; done'))
+        self.assertRefused(written('a.sh', 'echo $(./a*)'))
+        self.assertRefused(written('/proc/self/fd/1', ''))
 
     def test_an_open_heredoc_that_expands_the_rm_is_refused(self):
         self.assertRefused('cat > a.md <<EOF\n$(rm -rf $X)\nEOF')

@@ -30,3 +30,19 @@ Task «M: Що блокує Claude Code», 2026-12-18. Three items of [the backl
 ## Success criterion
 
 Each question has a yes or no seen in a run, and each changed hook rule has a test.
+
+## Result
+
+2026-12-18, Claude Code 2.1.352, 97 headless runs in a throwaway folder; details in the
+[Claude facts](../plugins/dev-kit/claude-facts.md).
+
+1. Yes: a deny rule with a leading `*` blocks, in Bash and PowerShell. The bans need no change.
+2. One variable alone passes, in Bash and PowerShell. Two variables joined by a slash are held in Bash without `-r` too:
+   added to the hook. PowerShell refuses only a glob or a root child, at once and with no prompt, so it gets no hook rule.
+3. No for `rmdir` of one variable and for text in a heredoc or a `grep` pattern. With the Lead's yes the hook now lets pass
+   `rmdir` of one variable, a heredoc only written to a file, and a non-recursive delete whose variables all have `:?`.
+
+Not checked: the same forms in a background session, where the hold is a prompt and not an error.
+Still refused though Claude Code lets it run: a recursive delete of one variable, and such text in quotes.
+
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
