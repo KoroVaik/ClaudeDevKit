@@ -144,3 +144,23 @@ Outside the repository: the owner's `~/.claude/agent-kit.json` (`accept_both`, `
   after its process is killed with no restart.
 
 Who builds: a new Manager started by the Lead (three plugins and more than two briefs).
+
+### Precise points from the closing check (win over the lines above)
+
+1. The fallback count applies only when that same reply holds a recognised question; no line and no question is `(Z)`.
+   Launch, status, news and no-change lines leave the number as it is, and the Stop hook skips them.
+2. The "crashed" case of `(!?)` covers only sessions with an active registry record (the Lead's and its own); for one the owner started
+   himself a crash cannot be told from a normal end. The test session of the success criterion is a registered one with its
+   restart blocked. `(!?)` clears on the next live process or normal reply, and the earlier number returns.
+3. The Stop hook sends a reply back only when the line is missing or its number is below the questions shown in that reply.
+4. A bare «так» to a mixed line takes off only the advice count: `(5)` becomes `(2)`. Partial answers («1 так») and every
+   answer to a Lead wait for the next reply.
+5. A yes/no question with no advice («Закриваємо?», «Це все, що хотів обговорити?», a reading check): «**Чекаю на тебе (1):** так чи ні?».
+6. The Lead's forced line: N is the whole queue, the time stays: «**Чекаю на тебе (6!):** ... (з 14:05)»; the sentence of
+   `SKILL.md` "Forced output" that says "never the queue size" is replaced.
+7. More places: `plugins/pc-kit/scripts/sync-app-titles.py` (it accepts only a number or `?` before a name),
+   `plugins/rules-kit/scripts/talk.py`, `docs/features/lead-messages-to-the-owner.md`, `one-look-for-service-lines.md`,
+   `fewer-pushes.md`, the tests of every changed script.
+8. The line is a named exception to these agent-kit rules: an open question is never repeated, «Без змін» as the whole
+   reply, the lone rule-edit form; in a scheduled run «так / ні» stands just above it.
+9. A session stopped by the usage limit, or waiting on a question with buttons, shows no `>`.
