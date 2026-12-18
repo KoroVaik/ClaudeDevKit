@@ -36,3 +36,16 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
   the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect, lost data: `message-finds` writes problem kinds `owner_correction` and `needless_message`
+  (rules-kit `scripts/retro_messages.py`, `record_events.problem`), which the store's `PROBLEM_KINDS`
+  (dev-kit `scripts/records/kinds.py`) refuses.
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect, lost work: `handoff save --session <full id> --go` accepts an id no live session has, and the custom
+  compact then never runs (dev-kit `scripts/sessions.py`, only a short id is checked; seen in Job 2026-12-17).
+  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Defect: the retro's `figure:` line of an item with no linked problems counts all problems of all sessions
+  (rules-kit `scripts/fixes.py`, `side`), so unrelated fixes read «not better» and would be reverted.
+  [Retro finds patterns](docs/features/retro-finds-patterns.md)
+- [ ] Defect: the docs check refuses a commit in a fresh worktree for missing gitignored paths (dev-kit
+  `scripts/check_docs.py`, a plain existence check; 9 paths in Zhratva 2026-12-17).
+  [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
