@@ -43,9 +43,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect, lost work: `handoff save --session <full id> --go` accepts an id no live session has, and the custom
   compact then never runs (dev-kit `scripts/sessions.py`, only a short id is checked; seen in Job 2026-12-17).
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
-- [ ] Defect: the retro's `figure:` line of an item with no linked problems counts all problems of all sessions
-  (rules-kit `scripts/fixes.py`, `side`), so unrelated fixes read «not better» and would be reverted.
-  [Retro finds patterns](docs/features/retro-finds-patterns.md)
 - [ ] Defect: the docs check refuses a commit in a fresh worktree for missing gitignored paths (dev-kit
   `scripts/check_docs.py`, a plain existence check; 9 paths in Zhratva 2026-12-17).
   [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)

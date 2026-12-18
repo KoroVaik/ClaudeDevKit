@@ -61,7 +61,8 @@ A new line goes after the last `- ` line of the head (the lines before the first
   (kind, place_kind, place) triples. `returns: <n> problems after the fix` counts other rows of those places created
   after the fix moment. `figure: before <problems>/<sessions> (<cost>), after ...; <verdict>`: after = the check's
   sessions, before = as many matching sessions started right before the moment; problems = rows of those sessions in
-  the linked places (no linked rows: all their rows); cost = the mean `units` of the store view `session_overview`.
+  the linked places (no linked problems: no `figure:` line, nothing to compare); cost = the mean `units` of
+  the store view `session_overview`.
   Verdict: `not met yet (<n>/FIGURE_MIN)` below FIGURE_MIN sessions after, `better` when problems per session dropped
   and the cost per session did not rise over COST_RISE (an unknown cost is not counted as a rise), else `not better`.
 - Handed links (`trailer_commits`, run by `rules-kit link`): a main-branch commit of the last LINK_DAYS days with a
@@ -892,13 +893,13 @@ def returns(conn, item, moment):
 
 def side(conn, session_ids, places):
     """`(problems, sessions, mean cost)` of a list of sessions: the store's problems in them with one of `places`
-    (none given: all their problems) and the mean of `session_overview.units` (None when the store has none)."""
+    and the mean of `session_overview.units` (None when the store has none)."""
     if not session_ids:
         return 0, 0, None
     marks = ",".join("?" * len(session_ids))
     rows = conn.execute(f"SELECT kind, place_kind, place FROM problems WHERE session_id IN ({marks})",
                         list(session_ids)).fetchall()
-    problems = sum(not places or (row[0], row[1], row[2]) in places for row in rows)
+    problems = sum((row[0], row[1], row[2]) in places for row in rows)
     costs = [row[0] for row in conn.execute(f"SELECT units FROM session_overview WHERE session_id IN ({marks})",
                                             list(session_ids)).fetchall() if row[0] is not None]
     return problems, len(session_ids), (sum(costs) / len(costs) if costs else None)
@@ -919,23 +920,26 @@ def cost_text(cost):
     return "-" if cost is None else f"{cost / 1e6:.2f}M units"
 
 
-def figure(conn, item, after_ids, before_ids):
-    """`figure: before ..., after ...; <verdict>` of one fixed item (module doc, "Fix impact")."""
-    _, places = linked_problems(conn, item)
+def figure(conn, places, after_ids, before_ids):
+    """`figure: before ..., after ...; <verdict>` of one fixed item's linked `places` (module doc, "Fix impact")."""
     before, after = side(conn, before_ids, places), side(conn, after_ids, places)
     return (f"figure: before {before[0]}/{before[1]} ({cost_text(before[2])}), "
             f"after {after[0]}/{after[1]} ({cost_text(after[2])}); {verdict(before, after)}")
 
 
 def impact_lines(conn, item, projects_root, moment, after, wanted=None):
-    """The `returns:` and `figure:` lines of one fixed item; `after`: the sessions `check_detail` found. Fails soft:
+    """The `returns:` and `figure:` lines of one fixed item (no linked problems: no `figure:`, unrelated
+    problems would judge the fix); `after`: the sessions `check_detail` found. Fails soft:
     a store that cannot be read gives `figure: store unreadable`."""
     if conn is None:
         return ["figure: store unreadable"]
-    before = matching_sessions(item, projects_root, moment, wanted, len(after), before=True) if after else []
     try:
-        return [returns(conn, item, moment),
-                figure(conn, item, [main.stem for _, _, main in after], [main.stem for _, _, main in before])]
+        lines = [returns(conn, item, moment)]
+        _, places = linked_problems(conn, item)
+        if places:
+            before = matching_sessions(item, projects_root, moment, wanted, len(after), before=True) if after else []
+            lines.append(figure(conn, places, [main.stem for _, _, main in after], [main.stem for _, _, main in before]))
+        return lines
     except sqlite3.Error:
         return ["figure: store unreadable"]
 
