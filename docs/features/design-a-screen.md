@@ -39,10 +39,17 @@ builds approved mockups, and a mockup helper's brief lists the only shell comman
 2026-12-04: «А чому менеджер взагалі мокапи малює? Це ж відповідальність обговорення»; helper shell commands raised
 permission prompts on his phone: «Якого хера воно вилазить мені тут!?!?!?!?!».
 
+### Designer findings come with their shots
+When the designer's findings go to you, each shot that has a finding comes with them, its caption saying in plain words
+what is wrong on it; findings never come as text only.
+Why: owner, 2026-12-17: «Коли дизайнер повертає свої висновки, нехай повертає і скріншоти, з якими він працював. Із
+підписами, що на кожному із них не так.» With text only he could not tell which place each finding was about.
+
 ## Acceptance criteria
 - The owner is shown a mockup of the screen before any build and approves it; the approval is in the feature file.
 - Then the owner is shown shots of the screen on real components from the design sandbox.
 - A mockup page is built from a JSON spec with `web-kit-mockups`.
+- The designer's findings go to the owner: each shot with a finding is sent, its caption naming what is wrong on it.
 
 ## Built in
 - `plugins/web-kit/skills/design-screen`

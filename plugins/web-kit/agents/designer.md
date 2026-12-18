@@ -143,7 +143,7 @@ Board or variants, one block per board or variant, in the caller's order:
 
 ```
 Variant <caption>: PASS | FAIL
-- <element>: <what differs> (<reference: mockup | standard, section | feature, rule | defect>)
+- <element>: <what differs> (<reference: mockup | standard, section | feature, rule | defect>) [<PNG path>]
 ```
 
 Built screen, per phone in the board's order: **matches**, **differs**, **unsure** (only unsure lines, so the
@@ -154,6 +154,9 @@ once in a separate list, not as defects.
 Each board or variant block also gets one line `References: nearer to <entry> than <entry>, because <why>`,
 naming the closest approved and rejected gallery entries; "no close entry" when none fits. A look nearer a
 rejected entry in the way its why names is a FAIL line.
+
+Every defect, "unsure" and fix line, in every mode, ends with the path of the PNG it shows on, as the brief gave it.
+Why: the caller sends the owner that shot with the finding.
 
 A PASS has no lines except "unsure" ones and the references line. A FAIL has one line per defect: where, what differs, against which
 reference. Then the **fixes** for the user's findings, one line each: the finding, the fix or "owner's
