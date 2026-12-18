@@ -60,7 +60,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Push fewer times](docs/features/fewer-pushes.md)
 - [ ] Check live that a session changes its kind (Discuss to Design or back): the new chat picks up the talk and the old
   one ends with its link. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
-- [ ] Defect: a «Design:» session often skips «Беру айтем» or sends it after the fix, together with «Пофіксив» (Zhratva,
-  2026-12-18, transcripts 235505e5, ec5f44b9, 8b2fe252: on time for 1 item of 5). The pictures came each time and the hook
-  sent back no good reply; it does not look for a missing start message.
-  [Design a screen](docs/features/design-a-screen.md)
+- [ ] Check live that «Беру айтем» comes before the fix in a «Design:» session started after dev-kit 0.1.296, and that the
+  reminder brings no extra message while an item is tuned. [Design a screen](docs/features/design-a-screen.md)

@@ -1,4 +1,5 @@
-"""The shot check of a «Design:» session's reply, run by the Stop hook `hooks/lead-reply-form.py`.
+"""Two checks of a «Design:» session: the shot of its reply, run by the Stop hook `hooks/lead-reply-form.py`, and the
+start message of an item (`start_missing`), run by the PreToolUse hook `hooks/design-start.py`.
 
 The rule: `skills/project-lead/design.md`, "Two messages per item". A turn whose text has an item line («Беру айтем:»,
 «Пофіксив:», «Наступний айтем:», «Скіпаю:» at the start of a line) must have sent a picture with SendUserFile; one
@@ -56,3 +57,66 @@ def problem(entries, last_message=""):
     if not labels or sent_picture(entries):
         return None
     return REASON.format(labels=", ".join(f"«{label}»" for label in labels))
+
+
+# The start message, checked by the PreToolUse hook `hooks/design-start.py`.
+CODE_RE = re.compile(r"[\w\])}-]\.(?:css|scss|less|tsx|jsx|ts|js|vue|svelte)\b(?!\.)")
+CODE_FILE_RE = re.compile(r"\.(?:css|scss|less|tsx|jsx|ts|js|vue|svelte|html)$", re.IGNORECASE)
+SED_RE = re.compile(r"""\bsed\s+(?:-\w+\s+)*-\w*i\S*((?:"[^"]*"|'[^']*'|[^\n;|&"'])*)""")  # its file, not one read beside it
+QUOTED_RE = re.compile(r"\"[^\"]*\"|'[^']*'")
+WRITE_RE = re.compile(r"\.write\(|\bwrite_(?:text|bytes)\(|\bwriteFile|\b(?:Set|Add)-Content\b|\bOut-File\b"
+                      r"|>\s*[\"']?[^\s\"'|&;<>]+\.(?:css|scss|less|tsx|jsx|ts|js|vue|svelte)\b")
+SCRATCH_RE = re.compile(r"[\\/]\.claude[\\/](?!worktrees[\\/])|[\\/]Temp[\\/]", re.IGNORECASE)
+START = "Беру айтем"
+REMINDER = ("Design start hook: this is the first front-end edit of an item, and no «Беру айтем» went out for it "
+            "(dev-kit:project-lead, design.md, \"Two messages per item\"). When the edit starts a new item, send "
+            "«Беру айтем: <що>. <що зроблю>» now with SendUserFile, before you go on: his own screenshot or the last shot from before the "
+            "edit. When it only goes on with an item already taken, send nothing and do not mention this note.")
+
+
+def is_front_edit(name, data):
+    """Whether a tool call changes front-end code. These sessions edit mostly through scripts, so a shell command or a
+    written script counts when it names a front-end file and writes."""
+    data = data if isinstance(data, dict) else {}
+    if name in ("Bash", "PowerShell"):
+        text = str(data.get("command") or "")
+    elif name in ("Edit", "Write"):
+        path = str(data.get("file_path") or "")
+        if CODE_FILE_RE.search(path):
+            return not SCRATCH_RE.search(path)
+        if name == "Edit" or not path.endswith((".py", ".ps1", ".sh", ".mjs")):
+            return False
+        text = str(data.get("content") or "")
+    else:
+        return False
+    if any(CODE_RE.search(QUOTED_RE.sub("", found, count=1)) for found in SED_RE.findall(text)):
+        return True
+    return bool(CODE_RE.search(text) and WRITE_RE.search(text))
+
+
+def start_missing(entries, call_id=None):
+    """The reminder at the first front-end edit of an item with no «Беру айтем», or None. An item is open from «Беру
+    айтем», else from its first edit, to the next other label. Without «Беру айтем» it also ends at an owner message
+    after a stretch with no edit; an owner message right after edits (he picks a variant, tunes it) goes on with it.
+    `call_id` is the call now asked about."""
+    taken = edited = recent = False  # recent: an edit since the owner's last message
+    for entry in entries:
+        if entry.get("isSidechain"):
+            continue
+        if entry.get("type") == "user" and (entry.get("origin") or {}).get("kind") == "human":
+            edited, recent = recent, False
+        if entry.get("type") != "assistant":
+            continue
+        for part in _parts(entry):
+            data = part.get("input") or {}
+            if part.get("type") == "tool_use":
+                if call_id and part.get("id") == call_id:
+                    continue
+                if is_front_edit(part.get("name"), data):
+                    edited = recent = True
+            text = part.get("text") if part.get("type") == "text" else (
+                data.get("caption") if part.get("name") == "SendUserFile" else None)
+            for label in ITEM_RE.findall(FENCE_RE.sub("", text or "")):
+                taken = label == START
+                edited = recent = False
+    return None if taken or edited else REMINDER

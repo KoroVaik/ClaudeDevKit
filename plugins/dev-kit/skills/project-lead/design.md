@@ -37,8 +37,9 @@ A running session that should become a «Design:» one: [discuss.md](discuss.md)
 - **Small steps.** It edits front-end code itself (and light server code), one item (one remark of his) at a time.
   Nothing checks the page while the owner looks: the checks run after his «так».
 - **Two messages per item.** Each item gets two short messages, each with one shot of the screen, with no ask from him:
-  - at the start «**Беру айтем:** <що>. <що зроблю>», with the screen as it is now (his own screenshot of the item when
-    he sent one);
+  - at the start, sent before the first edit for the item, «**Беру айтем:** <що>. <що зроблю>», with the screen as it is
+    now (his own screenshot of the item when he sent one). An item taken on his «так» to a question, or found by the
+    session itself, gets it too; tuning an item already taken does not. A hook reminds once at an item's first edit;
   - after the fix «**Пофіксив:** <що змінилось>, бо <чому> ([відкрити](<sandbox link>))», with the screen as it is now.
 
   An item it brings up without taking it opens with «**Наступний айтем:** <що за айтем>», with the item's shot. When it

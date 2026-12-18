@@ -47,6 +47,8 @@ link to open it. No report list, no checks, no lines about helpers unless someth
 A skipped item gets two parts: «**Наступний айтем:** <що за айтем>» and «**Скіпаю:** <чому>». Every mention of an item,
 a question about it too, comes with its picture and one plain sentence on what it is. A reply with one of these
 lines and no picture sent in that turn is sent back to the session by a hook.
+«Беру айтем» comes before the session starts changing the screen; a hook reminds the session once when it forgot. While
+you tune an item already taken, no new «Беру айтем» comes.
 Why: owner, 2026-12-18: «Тут купа лишнього тексту»; «пишеш там, типу, беру роботу айтем такий-то, фікситиму це і
 скріншот. Далі пишеш, пофіксив ось це, тому що то-то»; «Не просто беру, а беру айтем»; «має бути логічно окрема
 підсекція, чому ти скіпаєш цей айтем, щоб було зрозуміло, що ти його реально скіпаєш». The hook: the written rule alone

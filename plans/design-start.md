@@ -27,3 +27,16 @@ not for the item done right. Tests for both. With a rule-only fix: the reason wh
 ## Also
 
 Remove the defect from BACKLOG.md, or leave a live check there in its place.
+
+## Result (2026-12-18)
+
+- Cause: all three sessions had read the full rule before the edits (design.md in the tool results at 16:11, 17:15 and 19:00
+  local), so it was not a missing rule. The text did not say "before the first edit"; the skipped items were mostly
+  taken on the owner's «так» or «роби» to a question, the late ones batched with the fix at the end of the turn.
+- Change (dev-kit 0.1.296): the rule names the moment and those items; the hook `design-start.py` reminds once at an item's
+  first front-end edit and never blocks. Nearly all edits there run through shell scripts, so it reads commands too.
+- Replay (UTC): a reminder at 15:13 and 17:41 (late), 15:21, 16:59 and 18:04 (missing); none for the item done right (17:47)
+  and none in the variant tuning 17:11-17:32. Four more came for new remarks after a «Пофіксив» with no start message
+  (17:07, 18:13, 18:17, 18:26, all real misses the earlier count left out).
+- Limits: the reminder arrives with the first edit's result, so the shot is the last one from before it. If he moves to
+  another item while one is open, with no «Пофіксив» between, no reminder comes. Not tested in a live session.

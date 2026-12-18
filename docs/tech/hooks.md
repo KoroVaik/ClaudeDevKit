@@ -138,6 +138,14 @@ bold blocks; the forced line must be the one `plugins/dev-kit/scripts/unchanged_
 a turn with an item line («Беру айтем:», «Пофіксив:», «Наступний айтем:», «Скіпаю:») and no picture sent with SendUserFile
 in that turn is sent back, at most once (`stop_hook_active`). An error lets the reply pass.
 
+## Design start (dev-kit, PreToolUse on `Bash`, `PowerShell`, `Edit` and `Write`)
+
+`plugins/dev-kit/hooks/design-start.py` adds one reminder in a session titled `Design:` at the first front-end edit of an item
+with no «Беру айтем» sent (`start_missing` in `plugins/dev-kit/scripts/design_shots.py`). A shell command counts as an edit when
+it names a front-end file and writes, since these sessions edit mostly through scripts; an edit a helper makes does not.
+An owner message right after edits goes on with the same item, so it brings no second reminder. It never blocks; an
+error gives no reminder.
+
 ## Message form (dev-kit, PreToolUse on the `SendMessage` tool)
 
 `plugins/dev-kit/hooks/message-form.py` runs before each SendMessage and denies one to a session (a `to` that is
