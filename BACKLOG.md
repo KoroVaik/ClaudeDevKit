@@ -76,3 +76,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect: `dev-kit-self-push mark` with a Cyrillic session name ends with a UnicodeEncodeError after it set the mark
   (`plugins/dev-kit/scripts/self_push.py`, the print in `main`; the other commands of the plugin set UTF-8 output).
   [Push fewer times](docs/features/fewer-pushes.md)
+- [ ] Check live (dev-kit 0.1.303): a talk session that showed a result and asks nothing has «(1)» in its title; one that
+  waits for another session has «(Z)» and sends no reminder ([plans/discuss-verdict-mark.md](plans/discuss-verdict-mark.md)).
+  [Session titles show state](docs/features/session-titles-show-state.md)
