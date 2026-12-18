@@ -33,3 +33,4 @@ What the check counts or prints; other commands of the retro, unless they share 
 - Same output: all items in 8 parts, old against new. The fix moments matched on live data for every item the old code
   reached (one was cut by the time limit). The sessions and figures matched on one frozen list of transcripts, apart
   from 2 lines whose counts come from the live store, which grew between the runs.
+- Spend: ~0.1% of the weekly limit, estimate; API: 0 USD.
