@@ -61,7 +61,8 @@ Build (small, two coder briefs: 1-5 and 7 in dev-kit; 6 in pc-kit; 8 in both):
    - a reply with no owner message before it and no question: no change;
    - `AskUserQuestion` waits (a tool call with no result yet): the number of its questions; answered: 0;
    - a new transcript after a `/clear` resume, or an unreadable one: `?` if the mark was not 0, until a reply settles it.
-   Replay of the last 7 days: about one answer in ten ends as `?`.
+   - a reply with no block whose last line ends with «?»: `?`.
+   Replay of the last 7 days on the built code, before the line above: about one such answer in four ends as `?`.
    Not checked: that the two tool hooks run in a background session answered from the phone; checked live after the build.
 6. Regular check: `title_count.py sweep` recomputes the mark of every job with a bridge id that is in the state or live,
    and sets a title that differs; every 10 minutes it also reads the real title back (GET) and repairs it. An archived or

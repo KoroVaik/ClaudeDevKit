@@ -19,7 +19,7 @@ The count changes when a session's reply asks or closes a question. A bare answe
 After any other message it goes only on a clear answer or when work starts; in doubt the title shows «(?)» until the next
 question. A script on the PC compares the titles with the sessions every minute and repairs a wrong one.
 With the PC off or offline the phone keeps the last title.
-A question with buttons counts too. A failed title change is tried again by itself.
+A reply that ends with a plain question, outside a question block, shows «(?)» too. A question with buttons counts too. A failed title change is tried again by itself.
 For a Lead it is every question that waits on you, not only the ones it shows. A script does it, with no model call and no tokens.
 A title change raises no notification.
 Why: owner, 2026-12-18: «Подумай як зробити все надійно і щоб не витрачати лишні токени на цей механізм»; «краще
@@ -35,6 +35,6 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
 
 ## Acceptance criteria
 - A session asks two questions: its title in the phone list starts with «(2)» ("The count stands first").
-- The owner answers and the next reply asks nothing: the title is the bare name ("It changes by itself").
+- The owner answers «так» and the next reply asks nothing: the title is the bare name ("It changes by itself").
 - The owner writes a side remark and the reply asks nothing: the title starts with «(?)» ("It changes by itself").
 - A push of a session with two open questions shows «(2)» once, in its title ("A push does not repeat the count").

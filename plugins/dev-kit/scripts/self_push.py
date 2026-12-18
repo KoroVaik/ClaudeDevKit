@@ -45,15 +45,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import push_schedule  # noqa: E402
 import session_titles  # noqa: E402
-import unchanged_line  # noqa: E402
+import title_count  # noqa: E402
 
 RECHECK_SEC = 600  # the waiter reads the record at least this often (a mark may change the moments)
 MARKER = "[SELF-PUSH]"  # the start of the wake text; the clear hook leaves a prompt with it alone
 PEER_PREFIX = "Another Claude session sent a message"  # how a message of another session reaches a session
 SEND_WAIT_SEC = 60  # a sender still running after this is stopped
 QUESTION_CHARS = 110  # with the label and the time the push stays under 200 characters
-ACT_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Зроби|Тест пушу):\*\*\s*(.+)$")  # a request to act, with no question block
-TOPIC_TITLE_RE = re.compile(r"^\*\*Питання: [^*]+\*\*$")  # «**Питання: <topic>**», the form with a rule proposal
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 CREATE_NO_WINDOW = 0x08000000
 DETACHED_PROCESS = 0x00000008
@@ -193,19 +191,10 @@ def _plain(line):
 
 
 def question_of(message):
-    """What a reply asks the owner, as one short line: the first item of its question block («і ще N» for more), else
-    its last request to act; '' when it has neither."""
-    lines = [line.strip() for line in str(message or "").splitlines()]
-    lines = [line for line in lines if line and not line.startswith(">")]
-    starts = [i for i, line in enumerate(lines)
-              if unchanged_line.block_title(line) in unchanged_line.WINDOW_TITLES or TOPIC_TITLE_RE.match(line)]
-    if starts:
-        block = lines[starts[0] + 1:]
-        items = [line for line in block if unchanged_line.ITEM_RE.match(line)]
-        first = _plain((items or block or [""])[0])
-        return f"{first} і ще {len(items) - 1}" if first and len(items) > 1 else first
-    acts = [match.group(1) for match in map(ACT_RE.match, lines) if match]
-    return _plain(acts[-1]) if acts else ""
+    """What a reply asks the owner, as one short line: the first item of its question block, else its last request to
+    act; '' when it has neither. The number of questions stands in the push's title (`title_count.py`)."""
+    found, _more = title_count.asked(message)
+    return _plain(found[0]) if found else ""
 
 
 def arm(folder, session_id, name, now, alive=pid_alive, question=""):
@@ -313,19 +302,22 @@ def send(name, text, folder):
     return str(answer.get("result") or "").strip().lower().startswith("sent")
 
 
-def start_waiter(folder, session_id):
-    """Start `wait` for the session as a detached process (it outlives the hook) and record its pid."""
-    args = [sys.executable, "-I", "-X", "utf8", str(Path(__file__).resolve()), "wait", "--session", session_id,
-            "--folder", str(folder)]
+def detached(args):
+    """Start a process that outlives the hook; returns it. `title_count.py` starts its sender with it too."""
     common = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
-    if os.name == "nt":
-        flags = DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
-        try:
-            process = subprocess.Popen(args, creationflags=flags | CREATE_BREAKAWAY_FROM_JOB, **common)
-        except OSError:  # a job that forbids breakaway
-            process = subprocess.Popen(args, creationflags=flags, **common)
-    else:
-        process = subprocess.Popen(args, start_new_session=True, **common)
+    if os.name != "nt":
+        return subprocess.Popen(args, start_new_session=True, **common)
+    flags = DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    try:
+        return subprocess.Popen(args, creationflags=flags | CREATE_BREAKAWAY_FROM_JOB, **common)
+    except OSError:  # a job that forbids breakaway
+        return subprocess.Popen(args, creationflags=flags, **common)
+
+
+def start_waiter(folder, session_id):
+    """Start `wait` for the session as a detached process and record its pid."""
+    process = detached([sys.executable, "-I", "-X", "utf8", str(Path(__file__).resolve()), "wait", "--session",
+                        session_id, "--folder", str(folder)])
     set_waiter(folder, session_id, process.pid)
 
 

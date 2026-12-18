@@ -353,6 +353,12 @@
 #   -RecordsImportWaitSec s, 60): at most every -RecordsImportSec s (300), but every round while servers.log is within 10%
 #   of its 1 MB rotation, so a rotation loses no line. No script there, or a test run with no RECORDS_DIR: nothing. A
 #   failure is a WARN once and never breaks the round.
+# - Session titles (docs/features/session-titles-show-state.md): after the wake pass (not with -Once), at most every
+#   -TitleSweepSec s (60), `python -I -X utf8 <DevKitDir>\scripts\title_count.py sweep` (Invoke-Bounded, stopped after
+#   $TitleSweepWaitSec s; it bounds itself to 43 s) repairs the titles the Claude app shows. It wakes no session and calls
+#   no model. Its `TITLE <old> -> <new> <bridge id>` lines go to the log; `TITLE-FAILED <name> <bridge id>: <reason>` and a
+#   run that failed as a whole are a WARN once, until it succeeds again. No script there (an older dev-kit), or a test run
+#   with no DEV_KIT_SESSIONS_API: nothing. A failure never breaks the round.
 # - Its own code and its list: it takes a fingerprint (SHA-256) of this script, the scripts it dot-sources
 #   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1, state-lib.ps1, proc-lib.ps1) and -ConfigFile (servers.psd1) at start. When the fingerprint differs and was the same in the previous round
 #   (the file is stable, not in the middle of a git merge), the new files are parse-checked (the list
@@ -399,9 +405,9 @@
 # -TaskComeBackWaitSec: how long a task session resumed with its load prompt may take to show in the session list again
 # (default 30; both for tests).
 # -RecordsImportSec: the time between the imports of the records store (default 300); -RecordsImportWaitSec: the longest one
-# may take (default 60; both for tests).
+# may take (default 60; both for tests). -TitleSweepSec: the time between the session title sweeps (default 60; for tests).
 # -DevKitDir: the dev-kit plugin folder (default: ..\..\dev-kit next to this plugin); it holds
-# .claude-plugin\plugin.json (the installed version), scripts\sessions.py and scripts\records\records.py.
+# .claude-plugin\plugin.json (the installed version), scripts\sessions.py, scripts\title_count.py and scripts\records\records.py.
 # -SpendKitDir: the folder of the plugin that fills the paid-api slot (default: Get-SlotPlugin in plugin-versions.ps1);
 # it holds scripts\limit_notices.py, which the limit notices run.
 # -RulesKitDir: the folder of the plugin that fills the retro slot (default: Get-SlotPlugin); it holds scripts\retro.py
@@ -416,7 +422,7 @@ param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 
     [int]$WakeConfirmSec = 120, [int]$WakeUnreachableRetrySec = 30, [int]$WakeCooldownSec = 120, [int]$WakeDownSec = 600, [int]$HandoffStopWaitSec = 60,
     [int]$ReadyWarnSec = 30, [int]$HandoffClearWaitSec = 120, [int]$HealWaitSec = 300, [int]$LeadRestartWaitSec = 600,
     [int]$HandoffMoveWaitSec = 600, [int]$LimitGraceSec = 180, [int]$LimitRetrySec = 900, [int]$CleanWaitSec = 600,
-    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60, [int]$GoPollSec = 5, [string]$PinFile, [int]$RetiredTellMin = 30)
+    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60, [int]$TitleSweepSec = 60, [int]$GoPollSec = 5, [string]$PinFile, [int]$RetiredTellMin = 30)
 
 # A run with its own state folder is a test: its live records go nowhere unless env RECORDS_DIR says (records-lib.ps1).
 $RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.ContainsKey('DevKitStateDir')
@@ -468,7 +474,8 @@ $SizeLogMin = 10           # minutes between the SIZE lines
 $LimitNoticeSec = 300      # the limit notices script is called at least this often (its `back` lines are time based)
 $RetroMarkWaitSec = 60     # the longest one `retro.py due --mark` call may take
 $DecisionGapSec = 600      # a wait that flips with every turn (Write-Decision -Gap) is written at most this often per target
-$RecordsLogShare = 0.9     # the import runs every round while servers.log is at this share of its rotation size or more
+$TitleSweepWaitSec = 50    # the longest one title sweep may take (it stops itself after 43 s)
+$RecordsLogShare = 0.9    # the import runs every round while servers.log is at this share of its rotation size or more
 # A session idle this long is asked to move to a fresh context before its one-hour prompt cache expires (plugins/dev-kit/
 # claude-facts.md, "A main session's prompt cache lives about one hour"). The ask starts at 50-51 minutes (the round is
 # 60 s plus its work); the session's handoff turn must start before the 60. Lower this when real moves do not start
@@ -613,6 +620,50 @@ function Invoke-RecordsImport {
     if ($r.TimedOut) { Write-WarnOnce 'records import' "records import timed out after $RecordsImportWaitSec s, stopped"; return }
     if ($r.Code -ne 0) { Write-WarnOnce 'records import' ("records import failed (exit {0}): {1}" -f $r.Code, (Get-CleanLine $r.Out 300)); return }
     $warnedOnce.Remove('records import')
+}
+
+# WARN <text> once per $Key until Invoke-TitleSweep clears the key: the reason may differ each minute, so the text is
+# not compared (Write-WarnOnce would log every new reason).
+function Write-TitleWarn([string]$Key, [string]$Text) {
+    if (-not $warnedOnce.ContainsKey("title $Key")) { Write-WarnOnce "title $Key" $Text }
+}
+
+# The session title sweep (see the header). The keys of Write-TitleWarn: a bridge id, or `sweep` for the run as a whole;
+# a TITLE line clears its id, a run with exit 0 clears all. The caller catches everything else.
+function Invoke-TitleSweep {
+    $py = Join-Path $DevKitDir 'scripts\title_count.py'
+    if (-not (Test-Path -LiteralPath $py)) { return }
+    # A test run must never change the owner's real titles.
+    if ($RecordsOff -and -not $env:DEV_KIT_SESSIONS_API) { return }
+    if ((Get-Age $script:lastTitleSweep) -lt $TitleSweepSec) { return }
+    $script:lastTitleSweep = Get-Now
+    $oldState = $env:DEV_KIT_STATE_DIR; $oldEnc = $null
+    $env:DEV_KIT_STATE_DIR = $DevKitStateDir
+    try { $oldEnc = [Console]::OutputEncoding; [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
+    try { $r = Invoke-Bounded 'python' @('-I', '-X', 'utf8', $py, 'sweep') $TitleSweepWaitSec }
+    finally {
+        if ($oldEnc) { try { [Console]::OutputEncoding = $oldEnc } catch { } }
+        $env:DEV_KIT_STATE_DIR = $oldState
+    }
+    $named = $false
+    foreach ($line in @($r.Out -split '\r?\n')) {
+        if ($line -cmatch '^TITLE .* -> .* (\S+)\s*$') {
+            $id = $Matches[1]
+            Write-Log (Get-CleanLine $line 300)
+            $warnedOnce.Remove("title $id")
+        } elseif ($line -cmatch '^TITLE-FAILED ') {
+            $named = $true
+            # A name holds ": " itself ("L: X"), so the id is found by its prefix.
+            $id = if ($line -cmatch ' ((?:cse|session)_[^\s:]+): ') { $Matches[1] } else { 'sweep' }
+            Write-TitleWarn $id (Get-CleanLine $line 300)
+        }
+    }
+    if ($r.TimedOut) { Write-TitleWarn 'sweep' "title sweep timed out after $TitleSweepWaitSec s, stopped"; return }
+    if ($r.Code -ne 0) {
+        if (-not $named) { Write-TitleWarn 'sweep' ("title sweep failed (exit {0}): {1}" -f $r.Code, (Get-CleanLine $r.Out 300)) }
+        return
+    }
+    foreach ($k in @($warnedOnce.Keys | Where-Object { $_ -clike 'title *' })) { $warnedOnce.Remove($k) }
 }
 
 # Logs a critical line (GIVEUP, GIVEUP-TASK, RETIRED-IDLE, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED); the wake pass of the round sends it to PC Service.
@@ -3350,6 +3401,7 @@ $decisionMemo = @{}   # "<target>|<decision>" -> @{ Reason; At }: the last reaso
 $agentsPrev = $null   # job short id -> the last session list's entry, for the agent_state records (Write-AgentRecords)
 $wakeFlatPrev = $null # wake-state.json as last seen, flat (Get-WakeFlat), for the wake_state records
 $lastRecordsImport = 0.0  # epoch of the last records import (Invoke-RecordsImport)
+$lastTitleSweep = 0.0     # epoch of the last session title sweep (Invoke-TitleSweep)
 try {
     if (Test-Path -LiteralPath $wakePendingFile) {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakePendingFile -ErrorAction Stop | ConvertFrom-Json
@@ -3531,6 +3583,7 @@ while ($true) {
     # The wakes (see the header): after the heal work, so a message never holds up a heal.
     if (-not $Once) {
         try { Invoke-WakePass } catch { Write-Log "WARN wake pass failed: $_" }
+        try { Invoke-TitleSweep } catch { Write-TitleWarn 'sweep' "title sweep failed: $_" }
         # The records import runs last: a message or a heal is never held up by it (bounded, and a failure only warns).
         try { Invoke-RecordsImport } catch { Write-WarnOnce 'records import' "records import failed: $_" }
     }

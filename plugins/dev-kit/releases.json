@@ -617,5 +617,6 @@
   "0.1.271": {"kind": "routine", "date": "2026-12-17", "reason": "records comments and a Claude fact name no add-on plugin"},
   "0.1.272": {"kind": "routine", "date": "2026-12-17", "reason": "daily check of official Claude news feeds the facts file"},
   "0.1.273": {"kind": "routine", "date": "2026-12-17", "reason": "a Manager of a retro task tags its commits with the retro item"},
-  "0.1.274": {"kind": "routine", "date": "2026-12-17", "reason": "one look for service lines: every fixed chat line is a bold label, who - what (time)", "clean": true}
+  "0.1.274": {"kind": "routine", "date": "2026-12-17", "reason": "one look for service lines: every fixed chat line is a bold label, who - what (time)", "clean": true},
+  "0.1.282": {"kind": "routine", "date": "2026-12-18", "reason": "session titles in the Claude app show how many questions wait on the owner, (?) when unknown"}
 }

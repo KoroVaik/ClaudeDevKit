@@ -39,8 +39,9 @@ Why: owner: «на кожну проблему свій пуш від ліда»
 agent-kit's line template without bold (`plugins/agent-kit/rules.md`, "Message forms"); a session about itself:
 `Чекаю на тебе: питання про видалення (5 год)`; the Lead about another session:
 `Чекає на тебе: «M: Каталог» - питання про видалення (5 год)`. No «відкрий Lead» tail: the push opens the sender.
-A talk's own push names the question it waits on, taken by the script from the talk's last question, «і ще N» for more;
-with no question found it says «відповідь».
+A talk's own push names the question it waits on, taken by the script from the talk's last question; with
+no question found it says «відповідь». With several questions it names the first and no number: the count stands in the
+push's title ([Session titles show open questions](session-titles-show-state.md)).
 Why: owner, 2026-12-18: «Чому не пишеш що очікує?».
 
 ### What the chat says

@@ -127,7 +127,7 @@ class SelfPushTests(unittest.TestCase):
         self.call("Stop", reply="**Без змін:**")  # a reply with no question keeps the one that waits
         record = self_push.load(self.folder, "abc-1")
         self.assertEqual(self_push.push_body(record, 1, record["since"] + 5 * 3600),
-                         "Чекаю на тебе: Записати це правило? і ще 1 (5 год)")
+                         "Чекаю на тебе: Записати це правило? (5 год)")  # the count stands in the push's title
         long = dict(record, question=self_push.question_of("**Питання:**\n\n" + "слово " * 60 + "?"),
                     critical=True, by="L: " + "x" * 90)
         for number in (1, 3):
@@ -142,7 +142,7 @@ class SelfPushTests(unittest.TestCase):
         for reply, expected in (
                 ("**Питання:**\n\nЦе все, що хотів обговорити?", "Це все, що хотів обговорити?"),
                 ("**Питання: назва**\n\n1. Лишити дужки?\n\n---\n\n**Питання: Нове правило**\n\n2. Записати?",
-                 "Лишити дужки? і ще 1"),
+                 "Лишити дужки?"),
                 ("Крок 3.\n\n**Чекаю на тебе:** напиши «+», коли готовий", "напиши «+», коли готовий"),
                 ("> **Питання:**\n> 1. Приклад?\n\nОсь зразок.", "")):
             self.assertEqual(self_push.question_of(reply), expected)

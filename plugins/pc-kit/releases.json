@@ -226,5 +226,6 @@
   "0.1.82": {"kind": "routine", "date": "2026-12-14", "reason": "the watcher gives scheduled sessions the idle move (custom compact)"},
   "0.1.83": {"kind": "routine", "date": "2026-12-15", "reason": "PC Service is kept short by the built-in auto compact; its idle move is removed"},
   "0.1.88": {"kind": "routine", "date": "2026-12-17", "reason": "the watcher skips limit notices quietly when no paid-api plugin is installed"},
-  "0.1.89": {"kind": "routine", "date": "2026-12-17", "reason": "one look for service lines: every fixed chat line is a bold label, who - what (time)", "clean": true}
+  "0.1.89": {"kind": "routine", "date": "2026-12-17", "reason": "one look for service lines: every fixed chat line is a bold label, who - what (time)", "clean": true},
+  "0.1.90": {"kind": "routine", "date": "2026-12-18", "reason": "the watcher repairs session titles with a question count once a minute"}
 }

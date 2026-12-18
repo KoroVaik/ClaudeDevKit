@@ -15,13 +15,15 @@ session made at the server's first start, with that start's title (the server wa
 does not change it. In the output its <job> is the bridge id. Auth: the owner's Claude login
 (~/.claude/.credentials.json, claudeAiOauth.accessToken). Nothing is written locally.
 
-One line per name: `TITLE <old> -> <new> <job>` (changed), `TITLE-OK <name> <job>` (already right),
+One line per name: `TITLE <old> -> <new> <job>` (changed), `TITLE-OK <name> <job>` (already right,
+also when the title is the name after the open-questions mark `(<digits>) ` or `(?) ` that dev-kit's title_count.py sets),
 `TITLE-SKIP <name>: <reason>` (no job, no link) or `TITLE-FAILED <name> <job>: <reason>`. Exit code 0, or 1 when any
 call failed (an expired login token gives 401; the next run tries again).
 Env overrides (tests): DEV_KIT_JOBS_DIR, DEV_KIT_CREDENTIALS_FILE, DEV_KIT_SESSIONS_API (base URL).
 """
 import json
 import os
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -86,7 +88,7 @@ def main(argv):
         try:
             d = call("GET", bridge, token)
             old = (d.get("response_shape") or d).get("title")
-            if old == name:
+            if re.sub(r"^\(([0-9]+|\?)\) ", "", old or "") == name or old == name:
                 print(f"TITLE-OK {name} {job}")
                 continue
             call("PUT", bridge, token, {"title": name})

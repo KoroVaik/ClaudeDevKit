@@ -81,6 +81,19 @@ class SyncAppTitlesTest(unittest.TestCase):
         self.assertTrue(all(c[2] == "Bearer tok" for c in Api.calls if c[0] == "GET"))
 
     # protects: Rule
+    def test_open_questions_mark_before_the_name_is_kept(self):
+        # Without it every start of the leads would wipe the count off the phone's list.
+        for mark, right in (("(2) ", True), ("(13) ", True), ("(?) ", True), ("(x) ", False), ("(2)", False), ("(2) (3) ", False)):
+            with self.subTest(mark):
+                Api.titles, Api.calls = {"cse_x": mark + "L: X"}, []
+                code, lines = self.run_sync("--bridge", "cse_x", "L: X")
+                self.assertEqual(code, 0)
+                self.assertEqual(lines, ["TITLE-OK L: X cse_x" if right else f"TITLE {mark}L: X -> L: X cse_x"])
+                self.assertEqual([c[0] for c in Api.calls], ["GET"] if right else ["GET", "PUT"])
+        Api.titles, Api.calls = {"cse_x": "(2) P: X"}, []  # marked, but another name
+        self.assertEqual(self.run_sync("--bridge", "cse_x", "L: X")[1], ["TITLE (2) P: X -> L: X cse_x"])
+
+    # protects: Rule
     def test_hub_session_given_by_bridge_id_gets_its_title(self):
         # The PC Service server's --continue keeps the session first titled "Pult"; it has no job.
         self.job("lead1", "L: X", "cse_x", "2026-11-26T00:00:00Z")
