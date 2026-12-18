@@ -63,6 +63,37 @@ class LeadMailInjectTests(unittest.TestCase):
         self.title("L: Proj")
         self.assertEqual("", self.run_hook())
 
+    def held(self, *rows, sid=LEAD_ID):
+        (Path(self.state) / "limit-held.json").write_text(json.dumps({sid: list(rows)}), encoding="utf-8")
+
+    def shown(self):
+        return json.loads((Path(self.state) / "limit-shown.json").read_text(encoding="utf-8"))
+
+    # protects: Rule
+    def test_held_limit_line_is_shown_once_and_noted(self):
+        self.title("L: Proj")
+        row = {"id": "week|99|95", "text": "ЛІМІТ: тижневий 95%", "until": time.time() + 3600}
+        self.held(row)
+        text = json.loads(self.run_hook())["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("ЛІМІТ: тижневий 95%", text)
+        self.assertNotIn("mail read", text)  # no letters: no mailbox hint
+        self.assertEqual({LEAD_ID: ["week|99|95"]}, self.shown())
+        self.assertEqual("", self.run_hook())
+        self.held({"id": "week|99|back", "text": "ЛІМІТ: оновився", "until": 0})
+        self.assertIn("оновився", self.run_hook())
+        self.assertEqual({LEAD_ID: ["week|99|back"]}, self.shown())  # an id no longer held is dropped
+
+    # protects: Edge
+    def test_limit_line_past_its_reset_of_another_session_or_for_a_non_lead_is_not_shown(self):
+        self.title("L: Proj")
+        self.held({"id": "week|9|95", "text": "old", "until": time.time() - 5})
+        self.assertEqual("", self.run_hook())
+        self.held({"id": "week|9|back", "text": "x", "until": 0}, sid="other")
+        self.assertEqual("", self.run_hook())
+        self.held({"id": "week|9|back", "text": "x", "until": 0})
+        self.title("M: Task")
+        self.assertEqual("", self.run_hook())
+
     def test_bad_input_is_silent(self):
         result = subprocess.run([sys.executable, str(SCRIPT)], input=b"not json", capture_output=True, env=self.env)
         self.assertEqual((0, b""), (result.returncode, result.stdout))

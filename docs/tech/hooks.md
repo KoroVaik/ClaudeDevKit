@@ -229,6 +229,10 @@ stays for the Watcher's delivery. Any error is ignored. Why: on 2026-12-13 a Man
 `ГОТОВО` waited in the mailbox while the owner talked with the Lead, the Lead did not read its mail in that turn, and
 the merge was late.
 
+It also shows the usage limit lines the Watcher holds for an idle lead (`limit-held.json` in the project's state folder), each
+once, and notes them in `limit-shown.json`, which the Watcher reads as told. Rule:
+[An idle lead is not woken](../features/wind-down-at-weekly-limit.md).
+
 ## Retro (rules-kit, SessionStart and SessionEnd)
 
 `plugins/rules-kit/hooks/retro-start.py` and `retro-end.py` call `retro.hook_main("start")` and
