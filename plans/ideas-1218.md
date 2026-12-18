@@ -55,4 +55,4 @@ Items 1-5 are built. `title_count.py` needs no change: it already counts numbere
 a «Зроби:» line; "-" already reads as an answer.
 For the Lead, outside this repository: `labels.buttons` in the owner's `agent-kit.json` and the two mentions of the buttons
 in the owner's global `CLAUDE.md` ("Reply language") have no user left.
-Spend: ~1% of the weekly limit, estimate; API: 0 USD
+Spend: ~0.5% of the weekly limit, estimate; API: 0 USD

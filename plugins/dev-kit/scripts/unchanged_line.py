@@ -141,6 +141,8 @@ def _text(entry):
 
 def _is_block(text):
     lines = text.splitlines()
+    if lines and lines[0].strip().startswith("**Зроби:**"):  # a request to act alone answers no question: the wait goes on
+        return bool(window_size(text))
     return bool(lines) and bool(block_title(lines[0]) or LEAD_LINE_RE.match(lines[0].strip()))
 
 

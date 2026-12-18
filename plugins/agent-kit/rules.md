@@ -216,7 +216,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   Exception: a reply with a new question shows every open one with it, each written out in full, numbered through, the
   oldest first. When each has its advice line, the reply ends with `{{templates.accept_both}}` ("all" in place of "both"
   for three or more), so a bare yes answers them all. With a rule-edit proposal among them the form is the two sections
-  of "Rule edits". This wins over a skill's one question per message.
+  of "Rule edits". This wins over a skill's one question per message, save a
+  question the skill says stands alone (such as whether to close the talk): it waits until no other is open.
   Exception: the first reply after a session move (a handoff load, a custom compact) re-asks it once in full question
   form, with the context the user needs (their own quote, the picture), never as prose or a waiting line.
   Exception: a reply that re-sends pictures of an open question (say, regenerated on the user's ask) re-asks that

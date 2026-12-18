@@ -70,7 +70,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   plain words: the cause, what changes>», an empty line, then the blocks; this wins over agent-kit's «after a correction:
   no explanation». Why: a complaint fixed only silently read as ignored. The fourth: a request for the owner to act that a
   skill words as «**Зроби:** <what> - <where>» opens the message with that line and «Чекаю на підтвердження "+"» under it,
-  an empty line, then the blocks; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
+  an empty line, then the blocks (the window too when a question is open); «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
   queue question «Зробиш ...?» ("A hand step in the Lead's chat"). A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,

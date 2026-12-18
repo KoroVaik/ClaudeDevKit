@@ -365,6 +365,9 @@ class LeadReplyFormTests(unittest.TestCase):
         act = '**Зроби:** вхід - Chrome\nЧекаю на підтвердження "+"\n\n' + two  # Edge: a request to act above the window
         self.assertEqual("12:04", unchanged_line.title_time(act))
         self.assertEqual(2, unchanged_line.window_size(act))
+        alone = dict(assistant('**Зроби:** вхід - Chrome\nЧекаю на підтвердження "+"', "m3"), timestamp="2026-12-04T12:50:00Z")
+        self.assertEqual("**Чекаю на тебе:** відповідь на 2 питання (з 12:04)\nПриймаєш мої поради до обох?",
+                         unchanged_line.line([OWNER, real, PEER, alone, PEER]))  # Edge: alone it ends no wait
         self.assertEqual(2, unchanged_line.window_size(TWO_SUBSECTIONS))
         self.assertEqual(1, unchanged_line.window_size(SINGLE))  # Rule: one unnumbered item with its «(бо ...)» line
         self.assertEqual(0, unchanged_line.window_size(WINDOW_STATUS))
