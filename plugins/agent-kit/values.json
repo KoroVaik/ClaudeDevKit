@@ -28,7 +28,6 @@
     "standard_effort": "standard",
     "quote_why_words": ["Why"],
     "quote_person_words": ["owner"],
-    "buttons": ["Done", "Didn't work"],
     "mockup_pair": ["Mockup", "Result"]
   },
   "templates": {

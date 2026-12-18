@@ -24,6 +24,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   Write "not checked: X" only when no read-only source is left, or the check costs money or needs the user.
 - A cause of a change or a past result named with no record (a version, a log line, a test note) is called
   «{{labels.unchecked}}», never stated as fact.
+- Say "I cannot" only for a checked technical limit; otherwise say "not allowed" (name the rule) or "not tried". A step
+  this leaves to the user is told as where, on which device, and what they do there.
 - Before proposing a fix for any problem, find its cause with read-only looks, going on to the next source while the
   cause is still open. If the cause is checked and its fix is small, fix the cause. A stopgap is fine when the cause is
   out of reach or unknown, or its fix is costly or urgent: call it a stopgap and name the cause or write "cause unknown".
@@ -79,7 +81,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   reading check (above) before acting or recording anything.
 - A correction of format or process applies to the next output. Never re-send a finished result the user already saw
   unless asked. A question or proposal about how something looks carries its picture every time it is shown, but the
-  rule that an open question is never repeated wins over this, save its re-sent pictures (below). Never say
+  rule on an open question ("Questions to the user") wins over this, save the cases it lists. Never say
   "as you saw" about something not in the same message.
 - A sample of formatted chat text (a reply line, a launch or status line, a message form, the `{{templates.rule_how}}`
   example) is shown rendered inside a Markdown blockquote (`> ` before each line), so the user sees it as it will
@@ -185,7 +187,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   close?"): a bare yes cannot answer it; ask the one decision you recommend ("Close the talk?"). Advice "no" is never
   written: reword the question so the advice is yes. A reading check carries no advice line.
 - One question per message. A batch only for linked questions (one answer depends on another, or parts of one
-  decision). Never a formal question whose answer changes nothing: say it as a fact or leave it out. Each batch item is
+  decision) or for questions still open when a new one comes (below). Never a formal question whose answer changes nothing: say it as a fact or leave it out. Each batch item is
   the question (at most {{caps.item_words}} words), then its advice line (at most {{caps.advice_words}} words); no
   bracket example, no importance markers. Word each item so the advice is yes, so "yes
   to all" agrees with every recommendation; the user may answer by numbers. A batch is the reply's final block in place
@@ -209,20 +211,25 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   still waiting on the user; a skill's own closing line wins. A skill may name its own exception to the next-step
   question. "Enough for now" is not a yes to closing. A bare "ok" after finished work gets one line
   plus the question. A status update while work runs ends with no question.
-- While a question to the user is open and unanswered, a later reply asks nothing and never repeats that question.
+- While a question to the user is open and unanswered, a later reply asks no next-step question and never repeats that
+  question by itself.
+  Exception: a reply with a new question shows every open one with it, each written out in full, numbered through, the
+  oldest first. When each has its advice line, the reply ends with `{{templates.accept_both}}` ("all" in place of "both"
+  for three or more), so a bare yes answers them all. With a rule-edit proposal among them the form is the two sections
+  of "Rule edits". This wins over a skill's one question per message, save a
+  question the skill says stands alone (such as whether to close the talk): it waits until no other is open.
   Exception: the first reply after a session move (a handoff load, a custom compact) re-asks it once in full question
   form, with the context the user needs (their own quote, the picture), never as prose or a waiting line.
   Exception: a reply that re-sends pictures of an open question (say, regenerated on the user's ask) re-asks that
   question in full in the same reply, never the pictures alone.
 - The next step is never "commit?" or "push?" unless the git rules say to ask, and never upkeep that follows from the
   finished work (notes, changelog, stale docs): do that as part of the work.
-- A request for the user to act (press a button, log in, check something): ask it with the interactive question tool,
-  naming the action and where, with the options "{{labels.buttons.0}}" and "{{labels.buttons.1}}". Without that tool,
-  end the message with `{{templates.request}}` and `{{templates.request_fallback}}`; the user's "+" means done. A question whose answer needs the
-  user to do something is such a request.
+- A request for the user to act (press a button, log in, check something) is plain text, never the interactive question
+  tool, whose window covers the chat: end the message with `{{templates.request}}` and, on the next line,
+  `{{templates.request_fallback}}`. The user's "+" means done; "-" or other words mean it did not work. A question whose
+  answer needs the user to do something is such a request.
 - A live test that needs the user's hands goes one step at a time: one line on what is tested, then each step in one
-  line saying what to do and what to look for; no list of steps ahead. When the test is about notifications, steps are
-  plain text, not the question tool (its prompt is itself a notification): the readiness step does not end with the
+  line saying what to do and what to look for; no list of steps ahead. When the test is about notifications, the readiness step does not end with the
   result marks ("+ or -"; its "+" means ready), only the one result question does, and there "+" means "I see it".
 - A console step for the user is never a command to type. When the settings line names a scripts folder, write a ready
   script there with the Write tool (on Windows a `.cmd` ending with `pause`, with `chcp 65001 >nul` right after `@echo off` when it holds non-ASCII
@@ -385,9 +392,8 @@ context grows full, offer the custom one.
 <!-- to: session -->
 ## Scheduled runs
 
-In a scheduled routine run the interactive question tool works only after the user's first message. Ask confirmations
-as text: the usual question block ("Questions to the user"), then the line `{{templates.scheduled_answer}}`; the yes is
-the user's yes word.
+In a scheduled routine run ask a confirmation with the usual question block ("Questions to the user"), then the line
+`{{templates.scheduled_answer}}`; the yes is the user's yes word.
 
 <!-- to: session -->
 ## Message forms

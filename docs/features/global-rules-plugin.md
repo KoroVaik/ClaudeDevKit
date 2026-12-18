@@ -10,8 +10,8 @@ rules keep only what is personal to him: his language, his numbers and labels, h
 ## Rules
 
 ### The global rules are settings for the plugin
-The plugin holds the talk style and its forms (the questions block with a recommendation, yes/no questions, Done /
-Didn't work buttons, the launch line, the news line, «say where a rule edit goes»). The owner's global rules hold
+The plugin holds the talk style and its forms (the questions block with a recommendation, yes/no questions,
+every open question shown again when a new one comes, a plain-text request to act, the launch line, the news line, «say where a rule edit goes»). The owner's global rules hold
 his settings for it plus a few truly personal points; his numbers and labels live in his `agent-kit.json` and replace
 the plugin's softer defaults.
 Why: owner, 2026-12-11: «Що це просто налаштування до плагіна фактично».

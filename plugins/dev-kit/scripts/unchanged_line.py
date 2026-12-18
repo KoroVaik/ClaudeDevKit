@@ -15,7 +15,7 @@ The first bold title of a Lead message carries the message's time, «**Стат�
 the owner finds the message by it (docs/features/lead-messages-to-the-owner.md); else the message's own timestamp.
 
 The waiting form: the last real Lead message in the block form (its first line a block title, or the «**Готово:**»,
-«**Не вийшло:**» or «**Відповідь:**» line that opens a message before its blocks) decides. When it ends
+«**Не вийшло:**», «**Відповідь:**» or «**Зроби:**» line that opens a message before its blocks) decides. When it ends
 with a question window (a «Питання:», «Раджу погодитись:» or old «Відкриті питання» block with open items), N is the number of items in that
 window (the numbered ones, or 1 for a single unnumbered item), never the queue size, and the time is that message's
 time; with two items the closing question «Приймаєш мої поради до обох?» stays under the line, so a bare «так» still
@@ -45,7 +45,8 @@ TITLE_LINE_RE = re.compile(r"^\*\*(?P<name>[^*]+?)(?P<colon>:)?\*\*"
 BLOCK_TITLES = ("Статуси сесій", "Стан проєкту", "Питання", "Відкриті питання", "Раджу погодитись")
 # The allowed first lines of a Lead message before its blocks (project-lead «Message templates»): such a message is in the
 # block form too, so a later «**Готово:** ...» with no window ends the wait on an earlier window (plans/unchanged-after-done.md).
-LEAD_LINE_RE = re.compile(r"^\*\*(?:Готово|Не вийшло|Відповідь):\*\*")
+LEAD_LINE_RE = re.compile(r"^\*\*(?:Готово|Не вийшло|Відповідь|Зроби):\*\*")
+CONFIRM_RE = re.compile(r"^Чекаю на підтвердження\b")  # the line under «**Зроби:** ...»
 WINDOW_TITLES = ("Питання", "Відкриті питання", "Раджу погодитись")
 ITEM_RE = re.compile(r"^\d+\.\s")  # a numbered window item
 # An item's advice line: «(бо ...)», «(раджу так, бо ...)», or the old «Рекомендую: ...».
@@ -118,6 +119,8 @@ def title_time(text):
     lines = [raw for raw in LAUNCH_RE.sub("", text).strip().splitlines() if raw.strip()]
     if lines and LEAD_LINE_RE.match(lines[0].strip()):  # «**Готово:** ...» opens the message; the first title follows
         lines = lines[1:]
+        if lines and CONFIRM_RE.match(lines[0].strip()):
+            lines = lines[1:]
     title = parse_title(lines[0]) if lines else None
     return title[1] if title and title[0] in BLOCK_TITLES and title[1] else None
 
@@ -138,6 +141,8 @@ def _text(entry):
 
 def _is_block(text):
     lines = text.splitlines()
+    if lines and lines[0].strip().startswith("**Зроби:**"):  # a request to act alone answers no question: the wait goes on
+        return bool(window_size(text))
     return bool(lines) and bool(block_title(lines[0]) or LEAD_LINE_RE.match(lines[0].strip()))
 
 

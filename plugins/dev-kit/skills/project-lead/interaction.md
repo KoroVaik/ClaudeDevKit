@@ -17,8 +17,8 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   PROGRESS.md "In flight" line, if any; the answers the owner already gave; when his own question or trouble opened it,
   his words, what the Lead already knows, and "your first message answers him with the first step; on trouble, look for
   the cause first"; the self-push of "Start a «Discuss:» session"; and these rules: "Run each step in the format of
-  `dev-kit:project-lead`, «Push test with the owner»: one step per message, readiness «+», one result question «+ або -»; plain text for a notification test, the owner's
-  request-to-act form for other hand steps. In a test of the push itself, you send the push. Never ask the Lead for
+  `dev-kit:project-lead`, «Push test with the owner»: one step per message, readiness «+», one result question «+ або -»; a hand step outside a notification test
+  in agent-kit's request-to-act form. In a test of the push itself, you send the push. Never ask the Lead for
   help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the label «**Критерії не виконані:**» and a list of
   what did not work and why; then the label «**Критерії виконані:**» and a list; last «Закриваємо?» alone under

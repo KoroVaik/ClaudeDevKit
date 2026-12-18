@@ -1,4 +1,5 @@
 {
+  "0.2.27": {"kind": "routine", "date": "2026-12-18", "reason": "a new question comes with every open one and one joint yes; a request to act is plain text, never the question tool; 'I cannot' only for a checked technical limit"},
   "0.2.26": {"kind": "routine", "date": "2026-12-18", "reason": "a command that only waits is refused; a leading timeout moves into the Bash tool's own limit; a resume does not print the rules again; a helper with its own model gets none passed; reviewer and posting-scorer join the rules experiment"},
   "0.2.25": {"kind": "routine", "date": "2026-12-18", "reason": "a delete with a glob is refused like one with a variable path; the delete form with no prompt is in the Windows tools doc"},
   "0.2.23": {"kind": "routine", "date": "2026-12-17", "reason": "experiment: narrow helpers get only the settings line on start for half their launches; rules_experiment.py report compares the variants"},
