@@ -66,7 +66,9 @@ Agreed in this talk on 2026-12-18. Builder: this session, through helpers (no sc
      in this talk (the reply to him is then judged by point 2). A `ЧЕКАЮ` about a third session names it, and ends with that
      session's message or `ПРОДОВЖУЮ`. An unrelated message ends nothing.
    - A question to the owner that is still open wins: the number shows.
-   - Its own timer or monitor still ahead, with no question, is such a wait too.
+   - A timer the session set itself in the turn that just ended (ScheduleWakeup, CronCreate) is such a wait too. A monitor is
+     none: it may run for days, and a result shown meanwhile must give `(1)`.
+   - Known limit: the owner writes while another session's answer is still awaited, and the reply asks nothing: `(1)`.
 4. **A wait with no message.** A talk session that starts to wait for another session and has sent it nothing sends one
    `ЧЕКАЮ`, once for the whole wait, to the session it waits for (the Lead too). A usual reply to the owner needs nothing extra.
 5. **All other sessions** (a Lead, «M:», «Docs:», «Retro:») keep `(Z)` when they ask nothing. `(M)`, `(?)`, `(!?)`, `>` and the
@@ -81,8 +83,6 @@ Agreed in this talk on 2026-12-18. Builder: this session, through helpers (no sc
    ends with «**Чекаю на тебе (0):** нічого» (his «Добре», after «І який тоді буде статус у сесії?»). An explicit `(0)` is the
    state "needs nothing". Each later reply is judged by itself: no line and no question is `(1)` again. The line goes into
    agent-kit's "The count line" (today: "Nothing open: no line"), only for this case; the form is the existing `count_none`.
-   A talk session whose reply to the owner leaves it still waiting for another session also ends with this line; the wait
-   then stays "waits for something else" (an exception to "or with a message of the owner" in point 3).
 
 ### For the builder (found by the closing check)
 
@@ -92,7 +92,8 @@ Agreed in this talk on 2026-12-18. Builder: this session, through helpers (no sc
 - `self_push.arm` keeps the old `since` and question after a push: reset them when a wait for another session starts or ends.
 - The title hook and the reminder hook run on the same Stop in no set order: the shared check works from the transcript and the
   hook's own reply, never from the other script's file. A talk with no bridge id keeps its reminders as today.
-- `plugins/dev-kit/messages.md`: a talk session may send `ЧЕКАЮ` and `ПРОДОВЖУЮ` (today only a Manager may).
+- `plugins/dev-kit/messages.md`: a talk session may send `ЧЕКАЮ` and `ПРОДОВЖУЮ` (today only a Manager may), to
+  the session it waits for, the Lead too: change the "When" and "Receiver does" cells as well.
 - `docs/features/session-titles-show-state.md`: "The last line of a reply" ("No such line: nothing waits on you"), "What changes
   the number", the meaning of `(Z)` and the criterion «так», `(>)`, `(Z)` now hold only outside talk sessions;
   `docs/features/fewer-pushes.md` gets point 8. Tests that expect `(Z)` for a talk change too.
