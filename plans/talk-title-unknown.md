@@ -164,3 +164,13 @@ Who builds: a new Manager started by the Lead (three plugins and more than two b
 8. The line is a named exception to these agent-kit rules: an open question is never repeated, «Без змін» as the whole
    reply, the lone rule-edit form; in a scheduled run «так / ні» stands just above it.
 9. A session stopped by the usage limit, or waiting on a question with buttons, shows no `>`.
+
+Owner, 2026-12-18: the sessions he starts himself should have a status too («хоча я дуже рідко сам стартую їх»).
+Checked live: a background session killed in mid-work gets `state: crashed` in its job file whoever started it, and the
+host restarts it by itself in under 15 s. This replaces point 2's limit: the "crashed" case is `state` `crashed` or `failed` for over
+10 min in any session with a job file, plus the registry test for the Lead's and its own.
+A session started in the desktop app has no job file; its bridge id, name and `status` are in `~/.claude/sessions/<pid>.json`
+while it runs, and its title reads through the API. The script follows these too: number, `!`, `>`, `Z`, `?`. Once its process is gone
+the file is gone, so a crash there looks like a closed window: no `(!?)`, and the last mark is replaced by the bare name.
+Not checked: that a title set through the API stays in the desktop app for such a session; the Manager checks it first on
+a throwaway one. The script does it all, no Lead and no tokens.
