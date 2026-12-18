@@ -42,3 +42,7 @@ What he wants to change in the report beyond the cause and the solution: let him
   replaces the two-part report. He thought the report is HTML; today it is a `.md` file, so it must become an HTML file.
 - Checked: an item records only the change and one line of why, so a detailed text must be a new recorded field, written
   when the fix is made; older changes have none.
+- The HTML sample (3 real changes, spoiler «Детальніше» under each, title per change, small changes and the price at the
+  end): «Взагалі шикарно». Kept in `plans/retro-report-form-sample.html`.
+- A wider idea of his, not only for the retro: «краще запихати в HTML, і там можна із картинками різні звіти робити і,
+  адекватно все форматувати ... дещо можна і в текстові файли, там, де немає сенсу від HTML, але краще в HTML».
