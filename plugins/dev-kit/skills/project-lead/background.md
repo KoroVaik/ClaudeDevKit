@@ -23,5 +23,6 @@ Why: the weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-on
 - `schedule: <session> не запущена (<slot>)`: a session of the project's `## schedule` section is not running and its
   wake is waiting. Start or restart that session as for any background session; the Watcher sends the wake when it is up.
   Reported once per slot.
-- `schedule missed: <session> <date> - немає слова <word>`: the session was woken but wrote no code word. Send the owner one
+- `schedule missed: <session> <date> - немає слова <word>`: the session was woken but wrote no code word; `- не розбуджено` in
+  place of the last part: it was never woken. Send the owner one
   push per miss (the push of "Owner queue and critical items"), saying which duty and day; do not restart anything unasked.

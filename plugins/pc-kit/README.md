@@ -86,10 +86,10 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   only the SendMessage tool, `bypassPermissions`; `plugins/dev-kit/claude-facts.md`, "A one-shot `claude -p` delivers a message into a running session"). GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED go to
   your phone by a relay push (below). Every live session (a Manager, a
   `Discuss:` session, a lead, also while its task sessions work; not PC Service) idle 50 minutes, before its one-hour cache
-  expires, is asked to move to a fresh context (log MOVE-ASKED; it is a message and is dropped, not pushed, when not taken): at a safe point it saves a
+  expires, is asked for a custom compact (log MOVE-ASKED; it is a message and is dropped, not pushed, when not taken): at a safe point it saves a
   handoff and runs `dev-kit-sessions handoff save --go` (a task session with `--session <its id>`), or refuses with
   `dev-kit-sessions handoff refuse --reason "<critical reason>"`, which is logged and reported to the retro as critical. A lead past a third of its own context that saved a handoff
-  (`dev-kit-sessions handoff save`) is moved to a fresh context in the same session, by a resume with `/clear`
+  (`dev-kit-sessions handoff save`) is moved by a custom compact in the same session, a resume with `/clear`
   and then the handoff prompt, so no phone push; if that fails, a fresh session of the same name loads it (when:
   the feature above; HANDOFF-CLEAR, or HANDOFF-FALLBACK and HANDOFF, in the log; a move still running after 10
   minutes is stopped as HANDOFF-TIMEOUT and the old lead comes back by HEAL). A task session that saved a handoff
