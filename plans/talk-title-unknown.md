@@ -166,13 +166,16 @@ Who builds: a new Manager started by the Lead (three plugins and more than two b
    reply, the lone rule-edit form; in a scheduled run «так / ні» stands just above it.
 9. A session stopped by the usage limit, or waiting on a question with buttons, shows no `>`.
 
-Owner, 2026-12-18: the sessions he starts himself should have a status too («хоча я дуже рідко сам стартую їх»).
-Checked live: a background session killed in mid-work gets `state: crashed` in its job file whoever started it, and the
-host restarts it by itself in under 15 s. See point 2 above.
-A session started in the desktop app has no job file; its bridge id, name and `status` are in `~/.claude/sessions/<pid>.json`
-while it runs, and its title reads through the API. The script follows these too, with every mark; it stores the bridge id
-and name itself, and strips a mark already in the stored name. Once its process is gone the file is gone, so a crash there looks like a closed
-window: no `(!?)` for that one case. Then a number with its `!` stays, since the question still waits; any other mark becomes the bare name.
-Checked live with the owner's yes: the title set through the API on a running desktop-app session stayed for 45 s, and the
-session's stored name stayed bare. The promise is the phone's session list; the desktop app's own list may keep its local title.
-The script does it all, no Lead and no tokens.
+### The sessions the owner starts himself
+
+Owner, 2026-12-18: «Давай усім моїм сесія позначку М, тобто мануал, тобто це я запустив і більше не міняй. Такі сесії варто архівувати
+після роботи». Their title is `(M) <name>` and never changes: no number, `!`, `>`, `Z`, `?` or `!?`.
+- His = a running session with no job file (`~/.claude/sessions/<pid>.json` without `jobId`: the desktop app, a terminal, the phone),
+  save PC Service. A background session (a Lead's, a scheduled one such as «Scheduled: Вакансії», a retro, docs) keeps the marks of the table.
+- The file gives the bridge id and the name while the session runs. Checked live with his yes: a title set through the API on a
+  running desktop-app session stayed for 45 s and the stored name stayed bare. The promise is the phone's session list; the desktop app's own
+  list may keep its local title.
+- Archiving: the API call exists (`dev-kit-sessions archive --bridge <id>`).
+- Checked live: a background session killed in mid-work gets `state: crashed` in its job file whoever started it, and the host
+  restarts it by itself in under 15 s (point 2).
+- The script does it all, no Lead and no tokens.
