@@ -54,12 +54,6 @@ What: `web-kit-shot` prints the measured sizes of the elements on a shot, and `w
 Why: owner, Zhratva, 2026-12-17 («Discuss: Сповіщення над списком страв»): «Він надто часто тупить... підхід, можливо, в нього невірний»; the designer called a 72 px card 125 px and passed a card twice the height of its text.
 Cheapest test: one shot with the measured height of a half-empty card in the designer's brief: it flags the empty space (`plugins/web-kit/agents/designer.md`, rule 2c).
 
-## dev-kit project-lead design: a question about a screen opens with what happens on it and what changes
-
-What: `plugins/dev-kit/skills/project-lead/design.md`, "How a «Design:» session works": a question to the owner about a screen first says, in one or two short plain sentences in the message text itself (not only in the shot's caption), what is happening on that screen for the user and what changes; the recommendation comes after it. Example: «Ви вже обрали обід, а Оля пропонує інший. Її запит був унизу, тепер нагорі. Лишаємо?»
-Why: owner, 2026-12-18, Zhratva «Design: Виправлення перед пілотом»: «Ти даєш мені поради, але не даєш контексту. Який сенс?» The context was only in the shot captions and the questions stood bare with their advice lines. Owner's yes to this entry: «3 так», 2026-12-18.
-Cheapest test: the next «Design:» session's first question about a screen opens with the situation and the change, in the text.
-
 ## dev-kit discuss: a talk does not settle by itself a point that changes rules or the owner's work
 
 What: `plugins/dev-kit/skills/project-lead/discuss.md`, the closing check: «The session settles itself what the owner's words already answer» gets a limit: a point that changes the rules or the owner's own work is always asked, never settled by the session.

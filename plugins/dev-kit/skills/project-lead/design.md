@@ -57,8 +57,8 @@ A running session that should become a «Design:» one: [discuss.md](discuss.md)
   list, no checks, no next-step question. With more items named, it takes the next one without waiting. Helpers are
   launched together, once, after the fix, with no launch, status or news line; they are mentioned only when something
   broke («**Проблема:** <що>»). A named exception to agent-kit's "Launch line", "Waits", "News from helpers and
-  sessions" and its report list and next-step question. A question to him keeps its usual form. Why: report lists and
-  helper lines buried the fix he was looking at.
+  sessions" and its report list and next-step question. A question to him follows the last paragraph of this section.
+  Why: report lists and helper lines buried the fix he was looking at.
 - **A new screen.** It is built at once as a real page on the owner's data, its layouts switched in the project's tweak
   popup. A page with no server part yet, whose content or entities are still to be thought out, starts as a live draft
   page on the sandbox's mock server (made-up data), not a picture. Small mock answer sets it writes itself; a larger
@@ -96,3 +96,8 @@ A running session that should become a «Design:» one: [discuss.md](discuss.md)
 
 Questions to the owner follow the show rules of the show-idea slot's skill, with the live page and the step's
 shot ("Two messages per item") in place of a drawn picture: a look question names what to look at on the open page.
+A question about a screen opens, after its shot and any counter, above the question block, with one or two short plain
+sentences in the message text: what is happening there for the user and what changes («Ви вже обрали обід, а Оля
+пропонує інший. Її запит був унизу, тепер він нагорі.»). They stand there even when the caption says the same: a named
+exception to the show rules' text with only the question and to agent-kit's "The final text does not repeat the
+captions". Why: with the context only in the captions, the owner got advice he could not judge.
