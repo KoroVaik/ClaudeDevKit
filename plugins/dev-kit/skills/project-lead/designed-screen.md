@@ -42,7 +42,7 @@ run one after another; nothing unfinished is merged.
    (the show-idea slot's mockup stage, its designer pass and the owner's «так») and only then goes to the Manager,
    which builds approved mockups only; show the new shots the Manager sends back, and repeat until the
    owner's «так» to the result; then update the feature file's «Approved design» if a remark changed
-   it, show the short plan and send the Lead `ЗАКРИТО` after its «так»".
+   it, on the owner's «так» to «Це все, що хотів обговорити?» write the short plan and send the Lead `ЗАКРИТО`".
    Why of the stage 1 and load lines: a Manager builds, it does not draw mockups. Then the Lead sends the Manager a `ВКАЗІВКА`:
    «May message: <the review session's name>»; wait for fixes from that session.
 3. The Manager fixes each remark on its own branch, only to an approved mockup (the show-idea slot's polish stage), checks the look as in step 1 and replies to the review session

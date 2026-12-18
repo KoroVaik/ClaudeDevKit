@@ -9,3 +9,5 @@ Read on demand from agent-kit's rules ("Windows tools"). agent-kit's Windows hoo
 - Keep scratch files in the job's tmp folder (`$CLAUDE_JOB_DIR/tmp`) as a `C:/` path, never `/tmp`: Git Bash's `/tmp`
   and Python's `/tmp` are different folders.
 - Never use the `timeout` utility to limit a command; use the tool's own time limit.
+- Delete files by a literal absolute path, never with a glob or a variable path: Claude Code asks for permission for
+  such a delete even in bypassPermissions. For many files use `find <absolute dir> -maxdepth 1 -name '<pattern>' -delete`.
