@@ -24,8 +24,10 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
   ([plans/discuss-verdict-mark.md](plans/discuss-verdict-mark.md), «Owner's approval»); next: the closing check, then the build.
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
   ([the approved section](plans/talk-title-unknown.md)).
+- 2026-12-18 · The retro report becomes an HTML page: the cause, the solution and a spoiler with details per change ([plans/discuss-retro-report-form.md](plans/discuss-retro-report-form.md), «Owner's approval»): built 2026-12-18 (rules-kit 0.1.53); next: the Lead merges it, then the other Leads regenerate the reports they just made.
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked); next: steps 2-6 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md) once step 1 gives numbers.
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.
+- 2026-12-18 · The Lead, after the new retro report form is merged (branch `c/retro-report-form`): tell `L: Job` and `L: Zhratva` (both sent him a report that evening) to make their weekly report again in the new form and send it to him. Owner's words: «Скажи ліду, що він сказав іншим лідам, нехай перегенерують звіт, якщо вони його генерували тільки що.», «Тобто після оновлення шаблону.» `L: ClaudeDevKit` makes its own again too.
 
 ## Open questions
 

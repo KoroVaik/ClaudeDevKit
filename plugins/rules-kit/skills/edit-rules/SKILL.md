@@ -101,14 +101,25 @@ keeps only its short reason, step 4). Why: without that history nobody could say
 ## 7. Check item
 
 Once the edit is committed (a plain project, a plugin branch or the global folder), run in Bash `rules-kit change
---project <the project root> --file <each edited file> --commit <hash> --change "<what changed, plain Ukrainian>"
---why "<the problem it solves>"`, with `--effect "<which mechanic it fixes>"`, `--saves <estimated % of the weekly
-limit saved a week>` and `--visible` (it changes what the owner sees or does) where they fit, and `--item <key> --set
+--project <the project root> --file <each edited file> --commit <hash>` with the texts of the change (below), `--saves
+<estimated % of the weekly limit saved a week>` and `--visible` (it changes what the owner sees or does) where they fit,
+and `--item <key> --set
 <set>` (both from the task's `(item <set>/<key>)`) when the edit builds a finding the retro handed over. Such a commit
 also carries the trailer line `Retro-Item: <set>/<key>` (`rules-kit link` ties it to the item). The retro then
 checks the edit in later sessions and lists it in its report once it worked. A «Retro:» fix skips this: `rules-kit
 fixed` records it. Why: every rule edit, not only the retro's, is checked (`docs/features/fix-agent-problems-in-the-retro.md`
 of the plugin repo).
+
+The texts of a change are what the owner reads in the report, so they are in plain Ukrainian, with no file names, rule
+names or inner mechanism in the first four:
+- `--title`: 2-5 words naming the problem («Незрозумілі питання»);
+- `--where`: who works differently now («Lead», «сесії «Discuss:»», «усі сесії»);
+- `--why`, shown as «Причина»: what happened to the owner, one or two short sentences («сесії ставили тобі питання
+  складними словами, і ти відповідав «Не зрозумів»», never «правило про прості слова ігнорувалось»);
+- `--change`, shown as «Рішення»: what is different now, one short sentence;
+- for a change that is `--visible` or saves at least 3%, the folded details too: `--case` (the real case: date, session,
+  the owner's words; left out when not found, never invented), `--details` (the change more fully), `--what-fixed`
+  (which skill, agent, command or hook, and whose).
 
 Why: one commit once wrote a rule into several files although one shared file held it for all; the next
 rewording missed a copy, which then contradicted it.

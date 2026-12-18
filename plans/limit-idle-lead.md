@@ -24,3 +24,17 @@ part of the task (the watcher, or a check the Lead already runs).
 
 The watcher's tests show: an idle Lead with no working session gets nothing at a threshold and one line at its next wake;
 a Lead with a working session gets it at once; a Lead with held work gets the reset line. Old tests pass.
+
+## Result (2026-12-18)
+
+Done. A limit line is queued only for a lead that works; otherwise it is held and goes inside the next event or mail message,
+once the lead or its Manager works, or at the owner's message (hook `lead-mail-inject.py`, files `limit-held.json` and
+`limit-shown.json` in the project's state folder). Details: the "Held" paragraph in the header of `watch-servers.ps1`.
+
+- Added beyond the list above: a lead told of a limit with an open Manager also gets the reset line at once, at 90% and on
+  the 5-hour limit too, or a Manager it paused would never go on.
+- «Discuss:», «Design:», «Interaction:» and the owner's own sessions do not count as a working session: the lead cannot stop them.
+- Checked: all 91 test files pass; two independent reviews, their findings fixed. Not tried on live leads.
+- `test_watch_servers_wake.py` took 481 s in the full run, its limit is 600 s: split it before more tests go in.
+
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD

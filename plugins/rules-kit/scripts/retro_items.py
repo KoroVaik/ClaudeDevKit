@@ -1,6 +1,6 @@
 """The retro's review stage: `items`, `done`, the due reasons and the run file, `add`, and the item commands of the fix
-loop (`replay`, `fixed`, `self-check`, `check`, `change`, `docs-finding`, `sweep`, `link`, `revert`, `global`, `mark`,
-`request`, `list`). A stage of `retro.py`: it binds these functions to its own names (the stage loop there), so the
+loop (`replay`, `fixed`, `describe`, `self-check`, `check`, `change`, `docs-finding`, `sweep`, `link`, `revert`,
+`global`, `mark`, `request`, `list`). A stage of `retro.py`: it binds these functions to its own names (the stage loop there), so the
 shared helpers and constants come from `retro.py`."""
 
 
@@ -433,9 +433,80 @@ def replay_command(key, set_name=None, files=(), out=None):
     return 0
 
 
+def text_arguments(command, default=""):
+    """The flags of the report's texts of a change (`fixes.TEXTS`)."""
+    command.add_argument("--title", default=default, help="a short heading of the change, plain Ukrainian")
+    command.add_argument("--where", default=default, help="who sees the change: Lead, помічники, усі сесії, ...")
+    command.add_argument("--case", default=default, help="the real case: date, session, the owner's words")
+    command.add_argument("--details", default=default, help="what changed, in more detail")
+    command.add_argument("--what-fixed", default=default, help="the skill, agent, command or hook, and whose")
+
+
+def change_arguments(command, required=False):
+    """The flags of a `change:` line (`fixed`, `revert`, `change`)."""
+    command.add_argument("--change", default="", required=required,
+                         help="the solution: what is different now, plain Ukrainian, one line")
+    command.add_argument("--why", default="", required=required,
+                         help="the cause in plain words: what happened to the owner or ate the limit")
+    command.add_argument("--effect", default="", help="kept in the item, shown nowhere")
+    command.add_argument("--saves", type=float, help="estimated share of the weekly limit saved per week")
+    command.add_argument("--visible", action="store_true", help="it changes what the owner sees or does")
+    text_arguments(command)
+
+
+def describe_arguments(command):
+    command.add_argument("--item", required=True, help="the item's cause key")
+    command.add_argument("--set", dest="set_name", help="the set of the item (when the key is in several)")
+    command.add_argument("--at", help="which change, when the item holds several: the moment of its line")
+    command.add_argument("--project", help="any folder of the project (the item is found in every set without it)")
+    command.add_argument("--change", help="the solution, a new text of the change itself")
+    command.add_argument("--why", help="the cause")
+    text_arguments(command, default=None)
+
+
+def texts_of(args):
+    return {name: getattr(args, name) for name in fixes.TEXTS}
+
+
+def change_of(args):
+    return {"change": args.change, "why": args.why, "effect": args.effect, "saves": args.saves, "visible": args.visible,
+            **texts_of(args)}
+
+
+def describe_command(key, texts, set_name=None, at=None, directory=None, out=None):
+    """`rules-kit describe`: fill or rewrite the texts of one recorded change in every set that holds it
+    (`fixes.describe`); `texts`: `change`, `why` and the `fixes.TEXTS`, None for one left as it is. Exit 2 when the
+    item holds several changes and `at` names none of them (they are listed)."""
+    out = out or sys.stdout
+    if directory and not project_for(directory):
+        return no_project(directory)
+    if all(text is None for text in texts.values()):
+        print("nothing to write: give at least one text", file=sys.stderr)
+        return 2
+    if texts["change"] is not None and not filled(texts["change"]):
+        print("--change cannot be empty", file=sys.stderr)
+        return 2
+    item, _ = item_or_error(key, set_name)
+    if not item:
+        return 2
+    rows = fixes.recorded_changes(item)
+    if not rows:
+        print(f"{item.set}/{item.key} has no change line", file=sys.stderr)
+        return 2
+    wanted = " ".join(at.replace("T", " ").split()) if at else None
+    found = [change for label, change in rows if wanted in (None, label)]
+    if len(found) != 1:
+        print(f"{item.set}/{item.key}: " + (f"no change at {wanted}" if wanted else "several changes") + ", add --at:",
+              *(f"  {label} | {change.change}" for label, change in rows), sep="\n", file=sys.stderr)
+        return 2
+    for written in fixes.describe(retro_dir() / SETS_FOLDER, found[0], texts):
+        print(f"described: {written.set}/{written.key}", file=out)
+    return 0
+
+
 def fixed_command(key, commit, set_name=None, what="", sign=False, out=None, change=None):
-    """`rules-kit fixed`: record a landed fix (`fixes.fixed`); `change`: the dict of `--change`, `--why`, `--effect`,
-    `--saves`, `--visible` (a `change:` line with source `retro` when `--change` is given)."""
+    """`rules-kit fixed`: record a landed fix (`fixes.fixed`); `change`: the dict of the change flags (`change_of`; a
+    `change:` line with source `retro` when `--change` is given)."""
     out = out or sys.stdout
     item, registry = item_or_error(key, set_name)
     if not item:

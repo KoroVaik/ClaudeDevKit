@@ -974,6 +974,10 @@ class WatchServersWakeTest(unittest.TestCase):
             "        n.unlink()\n", encoding="utf-8")
         self.usage_log([(1, 10)])
 
+    def works(self):
+        """A Manager of the lead's registry is busy (agents() lists it so): the lead gets a limit line at once."""
+        self.registry_task()
+
     def notices(self, *lines):
         (self.bin / "notices.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -1013,6 +1017,7 @@ class WatchServersWakeTest(unittest.TestCase):
     # protects: Flow
     def test_limit_notice_goes_to_every_live_lead_and_back_only_to_those_told(self):
         self.stub_notices()
+        self.works()
         second = self.two_leads(second_live=False)
         resets = int(time.time()) + 3 * 24 * 3600
         self.notices(f"notice | week | 80 | 83 | {resets} | LIMITTEXT slow down | wind down")
@@ -1042,6 +1047,7 @@ class WatchServersWakeTest(unittest.TestCase):
     # protects: Bug (docs/features/wind-down-at-weekly-limit.md: a notice was lost for a lead not live at the threshold)
     def test_lead_that_starts_after_a_notice_gets_the_last_one_once(self):
         self.stub_notices()
+        self.works()
         second = self.two_leads(second_live=False)
         resets = int(time.time()) + 3 * 24 * 3600
         self.notices(f"notice | week | 90 | 91 | {resets} | LIMITTEXT week 90",
@@ -1066,6 +1072,7 @@ class WatchServersWakeTest(unittest.TestCase):
     # protects: Bug
     def test_lead_down_at_a_higher_threshold_gets_only_that_one_later(self):
         self.stub_notices()
+        self.works()
         second = self.two_leads(second_live=True)
         resets = int(time.time()) + 3 * 24 * 3600
         self.notices(f"notice | week | 90 | 91 | {resets} | LIMITTEXT week 90")
@@ -1083,6 +1090,7 @@ class WatchServersWakeTest(unittest.TestCase):
     # protects: Bug
     def test_lead_down_at_the_reset_gets_the_back_line_when_it_starts(self):
         self.stub_notices()
+        self.works()
         second = self.two_leads(second_live=True)
         resets = int(time.time()) + 3 * 24 * 3600
         self.notices(f"notice | five | 90 | 91 | {resets} | LIMITTEXT five-hour limit")
@@ -1115,12 +1123,155 @@ class WatchServersWakeTest(unittest.TestCase):
     # protects: Flow
     def test_limit_notice_reaches_all_live_leads(self):
         self.stub_notices()
+        self.works()
         second = self.two_leads(second_live=True)
         resets = int(time.time()) + 3 * 24 * 3600
         self.notices(f"notice | five | 90 | 91 | {resets} | LIMITTEXT five-hour limit")
         log = self.run_watch(2)
         self.assertEqual({LEAD: ["LIMITTEXT five-hour limit"], second: ["LIMITTEXT five-hour limit"]}, self.limit_texts(), log)
         self.assertIn(f"LIMIT-NOTICE five 90 91 leads={LEAD},{second}", log)
+
+    # ---- a lead that does nothing is not woken (docs/features/wind-down-at-weekly-limit.md, "An idle lead is not woken") ----
+
+    def week(self, *thresholds):
+        self.resets = getattr(self, "resets", int(time.time()) + 3 * 24 * 3600)  # one window per test
+        self.notices(*[f"notice | week | {n} | {n} | {self.resets} | LIMITTEXT week {n}" for n in thresholds])
+
+    def back(self):
+        self.notices(f"back | week | {self.resets} | LIMITTEXT limit is back")
+
+    def told(self, threshold):
+        """The idle lead as if it got the weekly notice of `threshold` earlier; no reset yet."""
+        self.resets = int(time.time()) + 3 * 24 * 3600
+        key = f"week|{self.resets}"
+        self.wake_state(ServiceNote=True, LimitNotified={key: [LEAD]}, LimitTold={f"{key}|{LEAD}": threshold},
+                        LimitLast={key: {"T": threshold, "Text": f"LIMITTEXT week {threshold}"}})
+
+    # protects: Rule
+    def test_idle_lead_gets_no_notice_then_only_the_latest_inside_its_next_event(self):
+        self.stub_notices()
+        self.agents(lead="idle", task="idle")
+        self.registry_task()
+        self.week(90)
+        log = self.run_watch(2)
+        self.week(95)
+        log = self.run_watch(2)
+        self.assertEqual([], self.wakes(), log)
+        self.assertTrue(any(re.match(rf"LIMIT-NOTICE week 95 95 leads=none held={LEAD}$", x) for x in log), log)
+        (self.bin / "check.txt").write_text(STALE_LINE + "\n", encoding="utf-8")
+        log = self.run_watch(3)
+        self.assertEqual(1, len(self.wakes()), log)
+        self.assertEqual({LEAD: ["LIMITTEXT week 95"]}, self.limit_texts(), log)
+        self.assertIn(f"LIMIT-NOTICE-LATE week 95 lead={LEAD}", log)
+
+    # protects: Rule
+    def test_held_notice_goes_inside_the_next_mail_message(self):
+        self.stub_notices()
+        self.agents(lead="idle", task="idle")
+        self.registry_task()
+        self.week(90)
+        self.run_watch(1)
+        self.mail_due((LEAD, LEAD_SID, ["m1"], "ПИТАННЯ from «M: x»"))
+        log = self.run_watch(3)
+        self.assertEqual(1, len(self.wakes()), log)
+        self.assertEqual({LEAD: ["LIMITTEXT week 90"]}, self.limit_texts(), log)
+        self.assertEqual(90, self.wake_saved()["LimitTold"][f"week|{self.resets}|{LEAD}"])
+
+    # protects: Bug (a line queued behind a letter woke the lead again after it had gone idle)
+    def test_notice_in_the_round_of_a_letter_goes_inside_it(self):
+        self.stub_notices()
+        self.agents(lead="busy", task="idle")
+        self.week(90)
+        self.mail_due((LEAD, LEAD_SID, ["m1"], "ПИТАННЯ from «M: x»"))
+        log = self.run_watch(3)
+        self.assertEqual(1, len(self.wakes()), log)
+        self.assertEqual({LEAD: ["LIMITTEXT week 90"]}, self.limit_texts(), log)
+
+    # protects: Rule
+    def test_held_notice_goes_once_a_manager_works_or_the_lead_is_busy(self):
+        for busy in ({"lead": "idle", "task": "busy"}, {"lead": "busy", "task": "idle"}):
+            with self.subTest(**busy):
+                self.reset_wakes()
+                self.stub_notices()
+                self.agents(lead="idle", task="idle")
+                self.registry_task()
+                self.week(90)
+                self.run_watch(1)
+                self.assertEqual([], self.wakes())
+                self.agents(**busy)
+                log = self.run_watch(2)
+                self.assertEqual({LEAD: ["LIMITTEXT week 90"]}, self.limit_texts(), log)
+
+    # protects: Rule
+    def test_an_owner_session_that_works_does_not_count_and_a_talk_queues_nothing(self):
+        self.stub_notices()
+        self.registry_task(owner=True)
+        self.week(90)
+        log = self.run_watch(2)
+        self.assertEqual([], self.wakes(), log)
+        self.agents(lead="busy", task="idle")  # the owner talks with the lead: a line queued now would wake it after the talk
+        (self.bin / "talk.txt").write_text("talk\n", encoding="utf-8")
+        self.run_watch(1)
+        (self.bin / "talk.txt").unlink()
+        self.agents(lead="idle", task="idle")
+        log = self.run_watch(2)
+        self.assertEqual([], self.wakes(), log)
+
+    # protects: Rule
+    def test_held_notice_is_dropped_at_the_reset(self):
+        self.stub_notices()
+        self.agents(lead="idle", task="idle")
+        self.week(95)
+        self.run_watch(1)
+        self.back()
+        self.run_watch(1)
+        self.agents(lead="busy", task="idle")
+        log = self.run_watch(2)
+        self.assertEqual([], self.wakes(), log)
+        self.assertEqual({}, self.wake_saved()["LimitBack"])
+
+    # protects: Rule
+    def test_idle_lead_told_of_95_gets_the_reset_line_at_once(self):
+        self.stub_notices()
+        self.agents(lead="idle", task="idle")
+        self.told(95)
+        self.back()
+        log = self.run_watch(2)
+        self.assertEqual({LEAD: ["LIMITTEXT limit is back"]}, self.limit_texts(), log)
+
+    # protects: Rule
+    def test_idle_lead_told_of_90_gets_the_reset_line_at_once_only_with_an_active_manager(self):
+        self.stub_notices()
+        self.agents(lead="idle", task="idle")
+        self.told(90)
+        self.back()
+        log = self.run_watch(2)
+        self.assertEqual([], self.wakes(), log)
+        self.registry_task()  # an idle Manager, maybe paused until the reset
+        log = self.run_watch(2)
+        self.assertEqual({LEAD: ["LIMITTEXT limit is back"]}, self.limit_texts(), log)
+
+    # protects: Flow
+    def test_notice_the_owner_message_showed_counts_as_told(self):
+        self.stub_notices()
+        self.agents(lead="idle", task="idle")
+        self.week(90)
+        self.run_watch(1)
+        held = self.registry / "limit-held.json"
+        rows = json.loads(held.read_text(encoding="utf-8"))[LEAD_SID]
+        self.assertEqual([(f"week|{self.resets}|90", "LIMITTEXT week 90", self.resets)],
+                         [(r["id"], r["text"], r["until"]) for r in rows])
+        job = self.tmp / "jobs" / LEAD_SID[:8]  # after a /clear the hook gets another id of the same job
+        job.mkdir(parents=True)
+        (job / "state.json").write_text(json.dumps({"sessionId": LEAD_SID, "resumeSessionId": "new-id"}), encoding="utf-8")
+        self.run_watch(1)
+        self.assertEqual(rows, json.loads(held.read_text(encoding="utf-8"))["new-id"])
+        (self.registry / "limit-shown.json").write_text(json.dumps({"new-id": [rows[0]["id"]]}), encoding="utf-8")
+        self.agents(lead="busy", task="idle")
+        log = self.run_watch(2)
+        self.assertEqual([], self.wakes(), log)
+        self.assertEqual({}, json.loads(held.read_text(encoding="utf-8")))
+        self.assertEqual([LEAD], self.wake_saved()["LimitNotified"][f"week|{self.resets}"])
 
     # protects: Edge
     def test_limit_notices_script_printing_nothing_sends_nothing(self):

@@ -1,4 +1,5 @@
 {
+  "0.1.53": {"kind": "routine", "date": "2026-12-18", "reason": "the retro report is an HTML page: cause, solution, saving and folded details per change; rules-kit describe fills the texts"},
   "0.1.51": {"kind": "routine", "date": "2026-12-18", "reason": "rules-kit check reads each repository and transcript once: about half a minute instead of over 10"},
   "0.1.50": {"kind": "routine", "date": "2026-12-18", "reason": "rules-kit check lists a worked item again when its problem came back after that verdict"},
   "0.1.49": {"kind": "routine", "date": "2026-12-18", "reason": "the retro reads the official Claude news copies and one news line makes a run due; pointers to finished plans go to features"},

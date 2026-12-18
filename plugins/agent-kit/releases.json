@@ -1,4 +1,6 @@
 {
+  "0.2.35": {"kind": "routine", "date": "2026-12-18", "reason": "the count line names in a few words what waits on the user"},
+  "0.2.34": {"kind": "routine", "date": "2026-12-18", "reason": "a file sent to the user to read is a self-contained HTML page, not a text file"},
   "0.2.33": {"kind": "routine", "date": "2026-12-18", "reason": "on Windows the session-start line also names two shell bans: no heredoc over 7000 characters, no /tmp path in Python code"},
   "0.2.32": {"kind": "routine", "date": "2026-12-18", "reason": "the Windows hook changes nothing inside a heredoc: a closing line PY no longer gets -X utf8"},
   "0.2.31": {"kind": "routine", "date": "2026-12-18", "reason": "the rm hook also refuses a non-recursive rm of two joined variables ($J/$b), which Claude Code holds on a prompt, and lets pass rmdir of one variable, rm of ${X:?} variables and rm text in a heredoc written to a file"},

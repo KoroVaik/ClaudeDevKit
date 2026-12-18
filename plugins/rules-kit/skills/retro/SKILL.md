@@ -115,8 +115,8 @@ one `rules-kit:talk-reader` (model sonnet) gets that path as its whole brief; it
 with `--packet <that packet>`, and go the usual way (item, a fix through the gates of step 4). On `pick: not this
 run` there is nothing to read. Then `rules-kit deep-cost --project .`: the standing check whether this analysis pays
 off against its cost. When its findings that landed do not justify the cost over the last runs, run it rarer with
-`rules-kit deep-cost --project . --every <N> --why "<the numbers in plain words>" --saves <pct>`; that line is a
-change of the report; run it more often again the same way when a rarer run misses what pays.
+`rules-kit deep-cost --project . --every <N> --why "<the numbers in plain words>" --saves <pct>` (and the other texts of a
+change, `rules-kit:edit-rules` step 7); that line is a change of the report; run it more often again the same way when a rarer run misses what pays.
 
 Spend no session reads as talk (wakes, hooks' per-turn context, context moves, «Retro:» and «Docs:» sessions, paid
 API calls): `rules-kit spend-table --project .`. Only its `top` consumer goes to the reviewer below, which looks for one
@@ -199,6 +199,12 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   reviewer lays to that fix, or a `figure:` line `not better` -> step 5; `not met yet` changes nothing. `worked`
   needs the item's `figure:` `better` once it has one (not `not met yet`); returns after the fix count against it.
   Why: the retro could not tell whether its changes helped (`docs/features/retro-finds-patterns.md`).
+- The report's texts, once the verdicts are marked: `rules-kit report --project . --days 8 --out <scratch file>.html`
+  (never without `--days`: that moves the window of the Lead's report) shows the changes the next report lists. Each
+  one with a missing text, or one that breaks "The texts of a change" in `rules-kit:edit-rules` step 7, is filled or
+  rewritten with `rules-kit describe --item <key> --set <set> [--at <its time>]` and the same options, from the item
+  (found by the change's text in the item files), its commit and the session of the case. Why: sessions write these
+  texts in inner words, and the owner could not tell what the problem was.
 - A revert request `items` lists -> step 5 at once, with no check.
 - Every rule edit is checked, not only the retro's own: a session's edit already has an `edit-<date>-<hash>` item
   (`rules-kit:edit-rules` writes it); `rules-kit sweep` of step 1 gives each other commit to this project's sets
@@ -209,7 +215,7 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   --status needless --note "<why>"`; one `rules-kit:approver` (model opus) gets the item, that reason and the diff
   `rules-kit revert --item <key> --dry-run` prints (no replay: a rule never met has no problem part). `reject: <why>`
   -> `rules-kit mark --item <key> --status worked --note "<why>"`. On approve, in the worktree (the global set: in
-  its folder) `rules-kit revert --item <key> --change "Прибрано зайве правило: <що>" --why "<why>"`; it restores only
+  its folder) `rules-kit revert --item <key> --change "Прибрано зайве правило: <що>" --why "<why>"` (and the other texts of `rules-kit:edit-rules` step 7); it restores only
   that edit's rule files, and the item keeps `needless`, with no second try.
 
 ## 4. Fix through the gates
@@ -246,11 +252,10 @@ Each fix, one at a time:
    part `breaks`.
 4. Commit it alone (`retro-fix: <set> <key>`), so a revert is one `git revert`; in the global folder `rules-kit global
    commit --file <each file> --message "retro-fix: global <key>"` (it commits only those files and prints the hash);
-   then `rules-kit fixed --item <key> --commit <hash> --what "<what it removed or merged>" --change "<what changed>"
-   --why "<the problem: what broke or what was eating the limit>"` with `--effect "<which mechanic of a session,
-   helper or skill it fixes>"` and/or `--saves <estimated % of the weekly limit saved a week, from the token counts
-   behind its sightings>`, and `--visible` when it changes what the owner sees or does (add `--sign` for a Signs row).
-   These are the report's lines, in plain Ukrainian with no file or tool names («Кодер тепер на Sonnet замість Opus»).
+   then `rules-kit fixed --item <key> --commit <hash> --what "<what it removed or merged>"`
+   with the texts of the change (`rules-kit:edit-rules` step 7), `--saves <estimated % of the weekly limit saved a week,
+   from the token counts behind its sightings>` when it saves, and `--visible` when it changes what the owner sees or
+   does (add `--sign` for a Signs row).
    A change is interesting, and alone is listed and offered, when it is `--visible` or saves at least 3%; a wording
    tweak gets neither.
 
@@ -350,10 +355,10 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   question with its «(раджу так, бо ...)» line into the queue under «Питання від ретро» (`dev-kit:project-lead`, "Owner queue
   and critical items"); the owner sees retro fixes nowhere else.
 - `retro due: report` (at most once a week, and only when an interesting change landed since the last offer): the Lead
-  runs `rules-kit report --project <root> --out <file in a scratch folder>` in the background; its second line
+  runs `rules-kit report --project <root> --out <file in a scratch folder>.html` in the background; its second line
   `offer: ...` is the queue question, asked word for word with its «(раджу так, бо ...)» line («Ретро Zhratva за тиждень: 3
   зміни, ~2% ліміту на тиждень менше. Показати?»). On `offer: none` it asks nothing. On «так» it sends that file with
-  SendUserFile, with one plain line on what it holds. The owner's «покажи ретро» gets the report even with no
+  `SendUserFile` and `display: render`, with one plain line on what it holds. The owner's «покажи ретро» gets the report even with no
   interesting change. Each project keeps its own report; there is no joint one. Why: the owner wants only what was
   improved, rarely (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 - The owner's «поверни <що>» about a retro change: the Lead finds its key in `rules-kit list` and runs `rules-kit

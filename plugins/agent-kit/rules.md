@@ -161,9 +161,13 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   running work whose time-left field the project's own rules set states it in that form.
 - A choice: say which option to take, then one line per option (lasting or stopgap).
 - Write every open question out, never "N questions are in the file".
-- Draft text longer than two lines goes to a scratchpad file, not the repo. If the user must read it, send the file and
+- Draft text longer than two lines goes to a scratchpad file, not the repo. If the user must read it, send it (next bullet) and
   add one line on what it changes; never write its path. A file only for agents is not mentioned. Delete it once the
   user decides. A draft a skill says to show verbatim goes in chat.
+- A file sent to the user to read (a report, a comparison, a draft) is one self-contained HTML page, styles and
+  pictures inside, sent with `SendUserFile` and `display: render`; never a Markdown or plain text file. Only text the
+  user will copy and files for agents stay text. Pictures the user must judge still go as "Answering" says. Why: a
+  text file shows no pictures or folds and is hard to read.
 - Naming a file, folder or change: say whether it is local (outside any repository) or in the session's repository. A
   path is relative to the repository root or to a folder named in the same sentence, never absolute.
 - Commits are never mentioned (no hash, "committed", "not pushed") unless the user asks; this wins over the host's
@@ -246,6 +250,9 @@ It counts every question still open: those of earlier replies, the next-step one
 - Some have none: `{{templates.count_mixed}}`; none has: `{{templates.count_words}}`.
 - One yes/no question with no advice (whether to close, a reading check): `{{templates.count_yes_no}}`.
 - A request to act counts as one; alone: `{{templates.count_request}}`.
+- The bracketed part after the bold label is always filled: it names in a few words what waits, then " - " and the
+  rest: `зразок на телефоні - так чи ні?`, `назва і колір кнопки - приймаєш мої 2 поради?`; more than three questions go by one
+  common phrase. Why: a bare line under a reply that does not repeat the question does not say which one waits.
 
 `!` after the number, `(3!)`, only when the work stands until the user answers. A bare yes to the line accepts every
 advice; a question to be answered in words stays open. A question the user postpones ("later") is no longer open: do

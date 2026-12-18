@@ -10,7 +10,8 @@ skill's `SKILL.md`.
   reset. The Watcher sends each limited lead and Manager it watches a «go on» message after the reset and
   passes this line only when it could not get the session going (the Watcher's own docs, LIMIT-RESUME). Write its `стоїть, скінчився ліміт (до <time>)` line at once, and never `end` or stop that Manager. Each stop is reported once.
 - `ЛІМІТ: <тижневий | 5-годинний> <N>%, оновиться <time>`: the weekly limit reached 90%, 95% or 98%, or the 5-hour
-  one 90% (each once per window). The Lead decides for each of its Manager sessions itself; nothing stops sessions centrally.
+  one 90% (each once per window). While the Lead is idle and no Manager of its works, the line is held: only the newest one comes,
+  inside the next Watcher message or with the owner's next message, and counts the same; one the limit outlived never comes. The Lead decides for each of its Manager sessions itself; nothing stops sessions centrally.
   Exception, the reserve: at the weekly 98% notice, when its reset time is more than 6 hours after the current
   time (`date`), the Lead stops every Manager it runs with the stop below, signs or not, and the Lead itself stays up for the
   owner's urgent requests; with 6 hours or less to the reset the default below holds. Why: keep a share of the week for random urgent requests.

@@ -1,19 +1,26 @@
-"""UserPromptSubmit hook: show a project lead the letters waiting in its mailbox at each owner message.
+"""UserPromptSubmit hook: show a project lead the letters waiting in its mailbox at each owner message, and the usage
+limit lines held back while it slept.
 
 Only a lead session (its title, the latest custom title or agent name of its transcript, starts with a lead prefix of
 `scripts/session_titles.py`). The hook adds the waiting letters, whole, to the turn's context and marks nothing read:
 the Lead still handles each letter and runs `dev-kit-sessions mail read`, which marks them done. A letter the Lead
 never reads stays in the mailbox and the Watcher delivers it as before, so nothing is lost. Why:
-`docs/tech/hooks.md` of the plugin repo (a `ГОТОВО` waited while the owner talked with the Lead). It never
-blocks: any error ends it with exit code 0 and no output."""
+`docs/tech/hooks.md` of the plugin repo (a `ГОТОВО` waited while the owner talked with the Lead).
+
+The limit lines: the Watcher does not wake an idle lead for a `ЛІМІТ:` line; it writes the held ones to `limit-held.json`
+of the project's state folder ({<session id>: [{"id", "text", "until"}]}; until: the reset time of a notice, 0 for a reset
+line). The hook shows each once and writes its id to `limit-shown.json` ({<session id>: [<id>]}), which the Watcher takes as
+told. It never blocks: any error ends it with exit code 0 and no output."""
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 HINT = "(Shown by the lead-mail-inject hook; still unread: handle each letter and run `dev-kit-sessions mail read`.)"
+LIMIT_HINT = "(Usage limit lines held while you were idle, shown once: act on them per your project-lead skill.)"
 
 
 def session_title(path):
@@ -43,6 +50,45 @@ def letters_text(cwd, session_id):
     return session_mailbox.full_block(letters) if letters else ""
 
 
+def read_json(path):
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def limit_text(cwd, session_id, now):
+    """The limit lines held for this session and not shown yet, or ""; notes them as shown."""
+    import dev_kit_state
+    folder = Path(dev_kit_state.project_state_dir(cwd, create=False))
+    held = read_json(folder / "limit-held.json")
+    rows = held.get(session_id) or []
+    if not rows:
+        return ""
+    shown_file = folder / "limit-shown.json"
+    shown = read_json(shown_file)
+    seen = shown.get(session_id) or []
+    new = [r for r in rows if r["id"] not in seen and (not r.get("until") or r["until"] > now)]
+    if not new:
+        return ""
+    # Only ids still held are kept: the Watcher drops a line from the held file once it took it as told.
+    keep = {sid: [i for i in ids if i in {r["id"] for r in held.get(sid) or []}] for sid, ids in shown.items()}
+    keep[session_id] = keep.get(session_id, []) + [r["id"] for r in new]
+    tmp = shown_file.with_name(f"{shown_file.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps({sid: ids for sid, ids in keep.items() if ids}), encoding="utf-8")
+    os.replace(tmp, shown_file)
+    return "\n".join([r["text"] for r in new] + [LIMIT_HINT])
+
+
+def part(read, *args):
+    """read(*args), or "" when it fails: a broken mailbox does not hide the limit lines, nor the other way round."""
+    try:
+        return read(*args)
+    except Exception:
+        return ""
+
+
 def main():
     try:
         call = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
@@ -54,12 +100,14 @@ def main():
         import session_titles
         if not session_title(transcript).startswith(session_titles.LEAD_PREFIXES):
             return
-        text = letters_text(cwd, session_id)
+        letters = part(letters_text, cwd, session_id)
+        limits = part(limit_text, cwd, session_id, time.time())
+        text = "\n\n".join(t for t in (letters and letters + "\n" + HINT, limits) if t)
         if not text:
             return
         sys.stdout.reconfigure(encoding="utf-8")
         json.dump({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
-                                          "additionalContext": text + "\n" + HINT}}, sys.stdout, ensure_ascii=False)
+                                          "additionalContext": text}}, sys.stdout, ensure_ascii=False)
     except Exception:
         return  # a broken mailbox never blocks a message
 

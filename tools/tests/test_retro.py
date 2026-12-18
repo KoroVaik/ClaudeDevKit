@@ -1447,15 +1447,14 @@ class LimitSpendTestCase(RetroFixture):
 
     def change_item(self, key, status, *changes, set_name="repo", fix_days_ago=None):
         """An item file of the set `set_name` with `change:` lines; a change is `(days ago, source, change, why,
-        effect, saves, visible)`; `fix_days_ago`: a `fix:` line that many days back too."""
+        effect, saves, visible[, texts])`; `fix_days_ago`: a `fix:` line that many days back too."""
         path = self.set_folder(set_name) / "items" / f"{key}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         today = datetime.date.today()
         lines = [f"# {key}", f"- status: {status}"]
         if fix_days_ago is not None:
             lines.append(f"- fix: {today - datetime.timedelta(days=fix_days_ago)} | {set_name} | abcdef12 | a.md | -")
-        lines += [retro.fixes.change_line(today - datetime.timedelta(days=ago), source, change, why, effect, saves,
-                                          visible) for ago, source, change, why, effect, saves, visible in changes]
+        lines += [retro.fixes.change_line(today - datetime.timedelta(days=ago), *rest) for ago, *rest in changes]
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     def retro_session(self, session_id, days_ago=1, name="Retro: repo"):
@@ -1465,9 +1464,13 @@ class LimitSpendTestCase(RetroFixture):
 
     def report(self, *args):
         """`rules-kit report --out <file> ARGS`: `(printed lines, the file's text)`."""
-        path = self.tmp / "out" / "report.md"
+        path = self.tmp / "out" / "report.html"
         printed = self.run_cmd("report", "--out", str(path), *args).strip().splitlines()
         return printed, path.read_text(encoding="utf-8")
+
+    def report_body(self):
+        """The page of the project's report after its heading."""
+        return self.report("--project", str(self.repo))[1].split("</h1>\n")[1].split("\n</main>")[0]
 
     # protects: Flow
     def test_the_report_lists_interesting_changes_sums_the_small_ones_and_ends_with_the_retros_cost(self):
@@ -1486,25 +1489,92 @@ class LimitSpendTestCase(RetroFixture):
         self.retro_session("cccc3333", name="Retro: other")
         self.fake(sessions={"aaaa1111": 0.2, "bbbb2222": 0.1, "cccc3333": 5.0})
         printed, text = self.report("--project", str(self.repo))
-        self.assertEqual(printed, [str((self.tmp / "out" / "report.md").resolve()),
+        self.assertEqual(printed, [str((self.tmp / "out" / "report.html").resolve()),
                                    "offer: Ретро repo за тиждень: 2 зміни, ~3% ліміту на тиждень менше. Показати?"])
-        self.assertEqual(text, "\n".join([
-            "# Ретро repo за тиждень", "",
-            "1. Кодер тепер на Sonnet замість Опус. Навіщо: коштував утричі дорожче. Ефект: ~3% ліміту на тиждень менше.",
-            "2. Сесія більше не перепитує після твого «так». Навіщо: питала двічі. Лагодить: розмову з Lead.",
-            "Ще 2 дрібні зміни, разом ~1.5% ліміту.", "",
-            "Ціна ретро: ~0.3% ліміту."]) + "\n")
-        self.assertTrue(self.report("--project", str(self.repo), "--days", "3")[1].startswith("# Ретро repo за 3 дні\n"))
+        self.assertTrue(text.startswith("<!DOCTYPE html>"))
+        self.assertIn("<h1>Ретро repo за тиждень</h1>", text)
+        self.assertEqual(self.report_body(), "\n".join([  # items with no new texts: no title, no spoiler, no effect
+            "<ol>",
+            "<li><p>1. <b>Причина:</b> коштував утричі дорожче.</p>",
+            "<p><b>Рішення:</b> Кодер тепер на Sonnet замість Опус.</p>",
+            "<p><b>Економія:</b> ~3% ліміту на тиждень.</p></li>",
+            "<li><p>2. <b>Причина:</b> питала двічі.</p>",
+            "<p><b>Рішення:</b> Сесія більше не перепитує після твого «так».</p></li>",
+            "</ol>",
+            "<footer>Ще 2 дрібні зміни, разом ~1.5% ліміту.<br>Ціна ретро: ~0.3% ліміту.</footer>"]))
+        self.assertIn("<h1>Ретро repo за 3 дні</h1>", self.report("--project", str(self.repo), "--days", "3")[1])
         self.fake()  # spend-kit gives no share for the retro sessions
-        self.assertTrue(self.report("--project", str(self.repo))[1].endswith("\nЦіна ретро: невідомо.\n"))
+        self.assertTrue(self.report_body().endswith("<br>Ціна ретро: невідомо.</footer>"))
+
+    # protects: Flow
+    def test_a_change_with_all_its_texts_shows_a_title_a_place_and_a_closed_spoiler_all_escaped(self):
+        texts = {"title": "Питання <b> & \"лапки\"", "where": "сесії «Discuss:»", "case": "13 грудня: a | b\nти: 'ні'!",
+                 "details": "довше", "what_fixed": "скіл dev-kit:manager"}
+        self.change_item("full", "fixed", (1, "retro", "x < y", "-", "механіка", None, True, texts))
+        self.assertEqual(self.report_body(), "\n".join([
+            "<ol>",
+            "<li><h2>1. Питання &lt;b&gt; &amp; &quot;лапки&quot; <span>(сесії «Discuss:»)</span></h2>",
+            "<p><b>Рішення:</b> x &lt; y.</p>",
+            "<details><summary>Детальніше</summary>",
+            "<p><b>Випадок:</b> 13 грудня: a | b<br>ти: &#x27;ні&#x27;!</p>",
+            "<p><b>Що змінилось:</b> довше.</p>",
+            "<p><b>Що поправили:</b> скіл dev-kit:manager.</p>",
+            "<p><b>Чи допомогло:</b> ще перевіряється.</p>",
+            "</details></li>",
+            "</ol>",
+            "<footer>Ціна ретро: 0% ліміту.</footer>"]))
+
+    # protects: Rule
+    def test_whether_a_change_helped_comes_from_the_verdicts_of_every_item_that_holds_it(self):
+        def date(day):
+            return datetime.date(2026, 12, day)
+
+        cases = (((("worked", date(15)),), "так, перевірено 15 грудня."), ((("fixed", None),), "ще перевіряється."),
+                 ((("needless", None),), ""), ((("worked", None),), ""),
+                 ((("worked", date(15)), ("worked", date(16))), "так, перевірено 16 грудня."),
+                 ((("worked", date(15)), ("fixed", None)), "ще перевіряється."),
+                 ((("worked", date(15)), ("reverted", None)), ""))
+        for verdicts, want in cases:
+            with self.subTest(verdicts=verdicts):
+                self.assertEqual(retro.helped(verdicts), want)
+        # a session's change counts only once worked, yet its copy still being checked holds the «так» back
+        same = (1, "session", "Спільна", "x", "", None, True, {"details": "довше"})
+        for key in ("a", "b"):
+            self.change_item(key, "fixed", same)
+        self.run_cmd("mark", "--item", "a", "--status", "worked")
+        with self.later(minutes=2):
+            self.assertIn("ще перевіряється.", self.report_body())
+            self.run_cmd("mark", "--item", "b", "--status", "worked")
+            today = datetime.date.today()
+            self.assertIn(f"так, перевірено {today.day} {retro.MONTHS[today.month - 1]}.", self.report_body())
+
+    # protects: Edge - the standing item of `deep-cost` is `worked` for good: an old verdict is not of a newer change
+    def test_a_verdict_older_than_the_change_does_not_say_it_helped(self):
+        self.change_item("standing", "worked", (1, "retro", "Нова", "x", "", None, True, {"details": "довше"}))
+        path = self.set_folder("repo") / "items" / "standing.md"
+        old = datetime.date.today() - datetime.timedelta(days=3)
+        path.write_text(path.read_text(encoding="utf-8") + f"- mark: {old} | worked | -\n", encoding="utf-8")
+        body = self.report_body()
+        self.assertIn("Що змінилось", body)
+        self.assertNotIn("Чи допомогло", body)
+
+    # protects: Edge
+    def test_a_report_with_no_change_says_so_and_a_name_that_is_not_html_is_refused(self):
+        self.assertEqual(self.report_body(), "<footer>Змін немає.<br>Ціна ретро: 0% ліміту.</footer>")
+        path = self.tmp / "report.md"
+        err = io.StringIO()
+        with mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", err):
+            self.assertEqual(retro.main(["report", "--project", str(self.repo), "--out", str(path)]), 2)
+        self.assertIn(".html", err.getvalue())
+        self.assertFalse(path.exists())
 
     # protects: Rule
     def test_a_change_of_another_session_shows_once_worked_and_the_window_starts_at_the_last_offer(self):
         self.change_item("theirs", "fixed", (1, "session", "Правка сесії", "x", "", None, True))
         self.change_item("small", "fixed", (1, "retro", "Слово в правилі", "x", "", 1.0, False))
-        printed, text = self.report("--project", str(self.repo))
-        self.assertEqual(printed[1], "offer: none")  # only a small change counts so far
-        self.assertEqual(text, "# Ретро repo за тиждень\n\nЩе 1 дрібна зміна, разом ~1% ліміту.\n\nЦіна ретро: 0% ліміту.\n")
+        self.assertEqual(self.report("--project", str(self.repo))[0][1], "offer: none")  # only a small change counts so far
+        self.assertEqual(self.report_body(),
+                         "<footer>Ще 1 дрібна зміна, разом ~1% ліміту.<br>Ціна ретро: 0% ліміту.</footer>")
         offered = retro.now_utc() - datetime.timedelta(minutes=2)  # lines carry minutes: a verdict a minute later is after it
         retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: offered.isoformat()})
         with self.later(days=8):
@@ -1523,8 +1593,8 @@ class LimitSpendTestCase(RetroFixture):
         (self.set_folder("repo") / "items" / "theirs.md").unlink()
         with self.later(days=8):
             self.assertEqual(self.report("--project", str(self.repo))[0][1], "offer: none")
-        self.assertEqual(self.exit_code("report", "--project", str(self.repo), "--out", "x.md", "--days", "0"), 2)
-        self.assertEqual(self.exit_code("report", "--project", str(self.tmp), "--out", "x.md"), 2)  # no retro project
+        self.assertEqual(self.exit_code("report", "--project", str(self.repo), "--out", "x.html", "--days", "0"), 2)
+        self.assertEqual(self.exit_code("report", "--project", str(self.tmp), "--out", "x.html"), 2)  # no retro project
 
     # protects: Rule
     def test_the_report_is_due_a_week_after_the_last_offer_and_only_with_an_interesting_change(self):
@@ -1594,7 +1664,7 @@ class LimitSpendTestCase(RetroFixture):
             self.assertEqual(self.report("--project", str(self.repo)), before)
         with self.later(days=8):
             text = self.report("--project", str(self.repo))[1]
-        self.assertIn("1. Між.", text)
+        self.assertIn("<li><p>1. <b>Причина:</b> x.</p>\n<p><b>Рішення:</b> Між.</p></li>", text)
         self.assertNotIn("Перша", text)
 
     # protects: Bug
@@ -1944,12 +2014,12 @@ class DeepTestCase(RetroFixture):
         (items / "x.md").write_text("# X\n- status: worked\n- seen: 2026-12-10 | a | deep: work\n", encoding="utf-8")
         last = self.project_cmd("deep-cost").strip().splitlines()[-1]
         self.assertRegex(last, r"^deep-cost: ~[\d.e-]+% of the weekly limit over 1 runs, 1 findings, 1 landed; every 1 runs$")
-        self.project_cmd("deep-cost", "--every", "3", "--why", "few findings")
+        self.project_cmd("deep-cost", "--every", "3", "--why", "few findings", "--title", "Рідший розбір")
         state = json.loads((self.pfolder / "state.json").read_text(encoding="utf-8"))
         self.assertEqual(state["deep_every"], 3)
         item = (self.set_folder("rules-kit") / "items" / f"{retro.DEEP_ITEM}.md").read_text(encoding="utf-8")
         self.assertIn("- status: worked", item)
-        self.assertIn("Глибокий розбір сесій тепер раз на 3 ретро | few findings", item)
+        self.assertIn('Глибокий розбір сесій тепер раз на 3 ретро | few findings | - | {"title": "Рідший розбір"}', item)
 
     # protects: Flow
     def test_spend_table_sorts_rows_by_share_and_shows_unknown_parts(self):
