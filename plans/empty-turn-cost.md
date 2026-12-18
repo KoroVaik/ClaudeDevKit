@@ -40,9 +40,10 @@ All projects' main transcripts:
 
 **When it is costly.** Only when the cache had expired before the wake. A warm retry reads the older entry and rewrites
 only the last message; a cold one has no older entry and writes nearly everything again. 48 cold cases in 32 sessions
-(2026-11-08 to 2026-12-18), 43 of them rewritten. So the retry does not always rewrite the whole cache.
+(2026-11-08 to 2026-12-18), 42 of them rewritten. So the retry does not always rewrite the whole cache.
 
-**Not settled.** Four cold text cases still read almost everything (9514dbd1 L986: 229989 / 405). That the newline is
+**Not settled.** Three cold text cases with the added newline still read almost everything (9514dbd1 L986: 229989 / 405)
+and one read part (8bba1c46 L53). Seven retries in chains of repeated nudges could not be compared and are not in the table. That the newline is
 the cause is inferred from the byte difference and the counts; no live test was run.
 
 **Rule change: none.** The host adds the newline, so nothing on our side stops the miss. Only visible text or a tool
