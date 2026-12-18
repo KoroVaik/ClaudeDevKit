@@ -32,7 +32,8 @@ def handle(call, folder=None, start=None):
         return "cleared" if self_push.clear(folder, session_id, name) else "skip"
     if not self_push.is_discussion(title):
         return "skip"
-    if self_push.arm(folder, session_id, title, time.time()):
+    question = self_push.question_of(call.get("last_assistant_message"))
+    if self_push.arm(folder, session_id, title, time.time(), question=question):
         start(folder, session_id)
         return "armed+waiter"
     return "armed"

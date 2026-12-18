@@ -1,4 +1,5 @@
 {
+  "0.1.278": {"kind": "routine", "date": "2026-12-18", "reason": "a talk's own push names the question it waits on; a check of any phone notification runs the push-test steps"},
   "0.1.277": {"kind": "routine", "date": "2026-12-17", "reason": "a «Discuss:» session closes on the owner's «так» to «Це все, що хотів обговорити?» and writes the short plan with no plan question"},
   "0.1.276": {"kind": "routine", "date": "2026-12-17", "clean": true, "reason": "new session kind «Design:» for live front-end work with the owner, and four design sandbox slots"},
   "0.1.275": {"kind": "routine", "date": "2026-12-17", "reason": "no missed-report line for a Manager that sent ГОТОВО and waits on a merge or review"},

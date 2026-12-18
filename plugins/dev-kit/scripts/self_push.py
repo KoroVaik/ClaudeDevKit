@@ -10,6 +10,8 @@ The hook `hooks/self-push.py` arms and clears the wait, so the session makes no 
 - Stop in a session whose title starts with a talk prefix (`session_titles.TALK_PREFIXES`) arms the wait (`since` =
   now), unless a push of this wait was already sent (the session's own reply to the wake is no activity) or its
   pushes are off. When no waiter process of the session is alive, the hook starts one, detached.
+- Stop also keeps the question the reply ends with (`question_of`), so the push names what waits; a later reply with no
+  question (a push line, a no-change line) keeps the earlier one, and the owner's message drops it.
 - UserPromptSubmit of an owner message clears the wait (the marks stay). A message of another session and the
   self-push wake itself are not the owner's and leave it as it is.
 - The waiter (`self_push.py wait --session <id>`) sleeps until the next push moment, reads the record again and, when
@@ -25,7 +27,8 @@ resume with `/clear` (the custom compact), and the hook may get either the old o
 over every record of the same title (its marks, «off» and wait) and deletes them, and an owner message clears the wait
 of every record of the session's title. Pushes reach the session by its name anyway, so one title is one talk.
 State: one json file per session, `<root>/self-push/<session id>.json` = {"name", "since" (epoch s or null), "sent"
-(pushes sent in this wait), "waiter" (pid), "critical" (bool), "by" (who waits, text), "off" (bool)}; `<root>` is env
+(pushes sent in this wait), "waiter" (pid), "critical" (bool), "by" (who waits, text), "off" (bool),
+"question" (text)}; `<root>` is env
 DEV_KIT_STATE_DIR if set, else `~/.claude/dev-kit`. No model call except the sender.
 """
 import argparse
@@ -42,11 +45,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import push_schedule  # noqa: E402
 import session_titles  # noqa: E402
+import unchanged_line  # noqa: E402
 
 RECHECK_SEC = 600  # the waiter reads the record at least this often (a mark may change the moments)
 MARKER = "[SELF-PUSH]"  # the start of the wake text; the clear hook leaves a prompt with it alone
 PEER_PREFIX = "Another Claude session sent a message"  # how a message of another session reaches a session
 SEND_WAIT_SEC = 60  # a sender still running after this is stopped
+QUESTION_CHARS = 110  # with the label and the time the push stays under 200 characters
+ACT_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Зроби|Тест пушу):\*\*\s*(.+)$")  # a request to act, with no question block
+TOPIC_TITLE_RE = re.compile(r"^\*\*Питання: [^*]+\*\*$")  # «**Питання: <topic>**», the form with a rule proposal
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 CREATE_NO_WINDOW = 0x08000000
 DETACHED_PROCESS = 0x00000008
@@ -174,7 +181,34 @@ def take_over(folder, session_id, name):
     return record
 
 
-def arm(folder, session_id, name, now, alive=pid_alive):
+def _plain(line):
+    """A chat line as push text: no list number, Markdown or closing bracket example; cut at a word when long."""
+    text = re.sub(r"^\d+\.\s+", "", line.strip())
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"\*\*|`|<[^>]*>", "", text)
+    text = re.sub(r"\?\s*\([^()]*\)$", "?", " ".join(text.split()))
+    if len(text) > QUESTION_CHARS:
+        text = text[:QUESTION_CHARS].rsplit(" ", 1)[0].rstrip(" ,;:-") + "..."
+    return text
+
+
+def question_of(message):
+    """What a reply asks the owner, as one short line: the first item of its question block («і ще N» for more), else
+    its last request to act; '' when it has neither."""
+    lines = [line.strip() for line in str(message or "").splitlines()]
+    lines = [line for line in lines if line and not line.startswith(">")]
+    starts = [i for i, line in enumerate(lines)
+              if unchanged_line.block_title(line) in unchanged_line.WINDOW_TITLES or TOPIC_TITLE_RE.match(line)]
+    if starts:
+        block = lines[starts[0] + 1:]
+        items = [line for line in block if unchanged_line.ITEM_RE.match(line)]
+        first = _plain((items or block or [""])[0])
+        return f"{first} і ще {len(items) - 1}" if first and len(items) > 1 else first
+    acts = [match.group(1) for match in map(ACT_RE.match, lines) if match]
+    return _plain(acts[-1]) if acts else ""
+
+
+def arm(folder, session_id, name, now, alive=pid_alive, question=""):
     """Arm the wait at `now`. Returns whether a waiter must be started (none alive); False when pushes are off."""
     record = load(folder, session_id)
     if record is None:  # the first reply, or a new id after a `/clear` resume: take over the records of this title
@@ -184,6 +218,8 @@ def arm(folder, session_id, name, now, alive=pid_alive):
     record["name"] = name
     if not (record.get("sent") and record.get("since")):
         record.update(since=now, sent=0)
+    if question:
+        record["question"] = question
     save(folder, session_id, record)
     return not alive(record.get("waiter"))
 
@@ -209,6 +245,7 @@ def clear(folder, session_id, name=""):
         if record is None:
             continue
         record.update(since=None, sent=0)
+        record.pop("question", None)
         save(folder, sid, record)
         cleared = True
     return cleared
@@ -231,13 +268,19 @@ def next_push(record, now, seed=""):
 
 
 def push_body(record, number, now):
-    """The push text in agent-kit's line template without bold: «Чекаю на тебе: <what is needed> (<how long>)»."""
+    """The push text in agent-kit's line template without bold: «Чекаю на тебе: <what is needed> (<how long>)».
+    What is needed is the session's own question when its reply had one."""
+    question = record.get("question")
     waited = push_schedule.waited_text(now - float(record.get("since") or now))
     if record.get("critical") and record.get("by"):
+        if question:
+            return f"Чекаю на тебе: {question} ({waited}, чекає {record['by'][:40]})"
         return f"Чекаю на тебе: на мене чекає {record['by']} ({waited})"
     if number >= (3 if record.get("critical") else 2):  # the daily ones
+        if question:
+            return f"Чекаю на тебе: {question} ({waited}, закінчи або вимкни пуші)"
         return f"Чекаю на тебе: закінчи або вимкни пуші ({waited})"
-    return f"Чекаю на тебе: відповідь ({waited})"
+    return f"Чекаю на тебе: {question or 'відповідь'} ({waited})"
 
 
 def wake_text(name, body="Чекаю на тебе: відповідь (40 хв)"):

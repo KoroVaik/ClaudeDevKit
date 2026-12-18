@@ -592,7 +592,7 @@ the review session of such a screen, read [designed-screen.md](designed-screen.m
 
 ## Push test with the owner
 
-Before a check that a push reaches the owner's phone (a Manager's `ПИТАННЯ` with a push text, or the Lead's own),
+Before a check that a push, or a notification raised by another action, reaches the owner's phone (a Manager's `ПИТАННЯ` with a push text, or the Lead's own),
 read [push-test.md](push-test.md).
 
 ## Start an «Interaction:» session

@@ -30,5 +30,9 @@ not a critical-item push.
    (`plugins/dev-kit/claude-facts.md`, "Pushes sent at the same moment collapse into the last one on the
    phone").
 
+A check whether something else (a changed session title) notifies the phone runs the same steps, with that action in
+place of the push and named in both lines: «**Тест пушу:** напиши + і одразу закрий застосунок. Через 5 секунд зміню
+назву сесії.», then «**Тест пушу:** назву змінено - сповіщення прийшло? + або -».
+
 Why: a readiness step once ended with «+ або -», result questions went twice and hours late, and a test push went
 while the owner was in the app (`docs/features/lead-messages-to-the-owner.md` of the plugin repo).

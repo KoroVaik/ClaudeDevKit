@@ -34,9 +34,9 @@ class SelfPushTests(unittest.TestCase):
         path.write_text(json.dumps({"type": "custom-title", "customTitle": title}) + "\n", encoding="utf-8")
         return str(path)
 
-    def call(self, event, title="Discuss: Меню", prompt="так", session="abc-1"):
+    def call(self, event, title="Discuss: Меню", prompt="так", session="abc-1", reply=""):
         payload = {"hook_event_name": event, "session_id": session, "transcript_path": self.transcript(title),
-                   "prompt": prompt}
+                   "prompt": prompt, "last_assistant_message": reply}
         return hook.handle(payload, self.folder, lambda folder, sid: self.started.append(sid))
 
     def test_stop_in_discussion_arms_and_starts_one_waiter(self):
@@ -119,6 +119,33 @@ class SelfPushTests(unittest.TestCase):
         self.assertEqual(self_push.main(["off", "--name", "Discuss: Меню", "--folder", str(self.folder)]), 0)
         self.assertEqual(self_push.next_push(self_push.load(self.folder, "abc-1"), record["since"] + 86400)[0], "gone")
         self.assertEqual(self.call("Stop"), "armed")  # pushes off: no waiter is started
+
+    def test_push_names_the_question_the_talk_waits_on(self):
+        # Bug (owner, 2026-12-18: «Чому не пишеш що очікує?»): the push said only «відповідь».
+        self.call("Stop", reply="**Раджу погодитись:**\n\n1. Записати **це** правило? (dev-kit, пряма правка)\n"
+                                "   (бо так ясніше)\n2. Друге?\n   (бо так)")
+        self.call("Stop", reply="**Без змін:**")  # a reply with no question keeps the one that waits
+        record = self_push.load(self.folder, "abc-1")
+        self.assertEqual(self_push.push_body(record, 1, record["since"] + 5 * 3600),
+                         "Чекаю на тебе: Записати це правило? і ще 1 (5 год)")
+        long = dict(record, question=self_push.question_of("**Питання:**\n\n" + "слово " * 60 + "?"),
+                    critical=True, by="L: " + "x" * 90)
+        for number in (1, 3):
+            self.assertLess(len(self_push.push_body(long, number, record["since"] + 4 * 86400)), 200)
+        self.call("UserPromptSubmit")
+        self.call("Stop", reply="Готово.")
+        record = self_push.load(self.folder, "abc-1")
+        self.assertEqual(self_push.push_body(record, 1, record["since"] + 5 * 3600), "Чекаю на тебе: відповідь (5 год)")
+
+    def test_question_is_read_from_every_form_of_asking(self):
+        # Flow: each form a talk asks in gives its text; a quoted sample is not a question.
+        for reply, expected in (
+                ("**Питання:**\n\nЦе все, що хотів обговорити?", "Це все, що хотів обговорити?"),
+                ("**Питання: назва**\n\n1. Лишити дужки?\n\n---\n\n**Питання: Нове правило**\n\n2. Записати?",
+                 "Лишити дужки? і ще 1"),
+                ("Крок 3.\n\n**Чекаю на тебе:** напиши «+», коли готовий", "напиши «+», коли готовий"),
+                ("> **Питання:**\n> 1. Приклад?\n\nОсь зразок.", "")):
+            self.assertEqual(self_push.question_of(reply), expected)
 
     def test_mark_by_name_before_first_reply_is_taken_over(self):
         # Flow: the Lead marks a talk at launch, before its first reply wrote a record.

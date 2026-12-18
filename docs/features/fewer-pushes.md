@@ -39,6 +39,9 @@ Why: owner: «на кожну проблему свій пуш від ліда»
 agent-kit's line template without bold (`plugins/agent-kit/rules.md`, "Message forms"); a session about itself:
 `Чекаю на тебе: питання про видалення (5 год)`; the Lead about another session:
 `Чекає на тебе: «M: Каталог» - питання про видалення (5 год)`. No «відкрий Lead» tail: the push opens the sender.
+A talk's own push names the question it waits on, taken by the script from the talk's last question, «і ще N» for more;
+with no question found it says «відповідь».
+Why: owner, 2026-12-18: «Чому не пишеш що очікує?».
 
 ### What the chat says
 After a real push the chat says «**Пуш:** надіслано (14:20)»; when the tool did not send it, the default «**Без змін:**».
@@ -53,6 +56,7 @@ The watcher's pushes, projects' own push kinds, the shared minimum push format.
 ## Acceptance criteria
 - A quiet talk idle for 1 hour sends no push; at 5 hours it sends one in the one format ("When a quiet talk pushes",
   "One format").
+- A talk that waits on a question pushes that question's text, not «відповідь» ("One format").
 - A talk the Lead marked critical pushes at 40 minutes of silence ("When a critical talk pushes").
 - A 40-minute push due at 01:00 comes in the morning ("Night").
 - Two critical items in a row give two pushes ("Every critical item gets its own push").
