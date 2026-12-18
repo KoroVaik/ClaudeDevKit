@@ -1557,7 +1557,8 @@ class LimitSpendTestCase(RetroFixture):
     def offer(self):
         return self.report("--project", str(self.repo))[0][1].removeprefix("offer: ")
 
-    # protects: Bug - the offer was stamped before the report was built, so the report came out empty
+    # protects: Bug
+    # Broke: the offer was stamped before the report was built, so the report came out empty
     def test_a_report_built_after_the_mark_shows_the_announced_changes_until_the_next_offer(self):
         week = "Ретро repo за тиждень: {} у роботі сесій. Показати?"
         self.change_item("one", "fixed", (2, "retro", "Перша", "x", "", None, True))
@@ -1580,7 +1581,8 @@ class LimitSpendTestCase(RetroFixture):
             self.project_cmd("due", "--mark", "report")
             self.assertEqual(self.offer(), week.format("1 зміна"))  # only what came after the last offer
 
-    # protects: Bug - a change that landed between the report and its mark was in no report
+    # protects: Bug
+    # Broke: a change that landed between the report and its mark was in no report
     def test_a_report_built_before_the_mark_ends_the_window_and_the_next_one_goes_on_from_there(self):
         self.change_item("one", "fixed", (1, "retro", "Перша", "x", "", None, True))
         before = self.report("--project", str(self.repo))
@@ -1595,14 +1597,16 @@ class LimitSpendTestCase(RetroFixture):
         self.assertIn("1. Між.", text)
         self.assertNotIn("Перша", text)
 
-    # protects: Bug - a state written before the window was kept must still give the offered week
+    # protects: Bug
+    # Broke: a state written before the window was kept must still give the offered week
     def test_an_old_state_with_only_the_offer_stamp_shows_the_week_before_it(self):
         self.change_item("one", "fixed", (2, "retro", "Перша", "x", "", None, True))
         offered = retro.now_utc() - datetime.timedelta(minutes=2)
         retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: offered.isoformat()})
         self.assertEqual(self.offer(), "Ретро repo за тиждень: 1 зміна у роботі сесій. Показати?")
 
-    # protects: Bug - one change recorded on two items was two points and counted twice
+    # protects: Bug
+    # Broke: one change recorded on two items was two points and counted twice
     def test_one_change_recorded_on_two_items_is_one_point_with_one_saving(self):
         same = (1, "retro", "Та сама", "x", "", 4.0, True)
         self.change_item("a", "fixed", same)
@@ -1615,7 +1619,8 @@ class LimitSpendTestCase(RetroFixture):
         self.assertIn("Ще 1 дрібна зміна, разом ~1% ліміту.", text)
         self.assertIn(("report", "1 interesting change(s); last offer never"), self.due())
 
-    # protects: Bug - the second item's later verdict would show the change again in the next report
+    # protects: Bug
+    # Broke: the second item's later verdict would show the change again in the next report
     def test_a_change_on_two_items_is_not_shown_again_when_the_second_one_is_confirmed_later(self):
         for key in ("a", "b"):
             self.change_item(key, "fixed", (2, "session", "Спільна", "x", "", None, True))
