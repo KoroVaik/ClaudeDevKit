@@ -46,7 +46,8 @@ class QuestionLineTests(unittest.TestCase):
     def test_reply_with_a_question_and_no_line_is_sent_back_once(self):
         # Flow: a forgotten line leaves the owner without the number; a second send-back would loop.
         for text in (TWO, "Зробив. Запустити тести?", "**Зроби:** вхід - Chrome", TWO + LINE.replace("2", "1"),
-                     TWO + LINE + "\n\nЩе текст."):
+                     TWO + LINE + "\n\nЩе текст.", "Пуш надіслано. Прийшов? + або -",
+                     "Увімкнути тести? Рекомендую: так - вони швидкі."):
             out = self.stop(text)
             self.assertEqual(out["decision"], "block", text)
             self.assertIsNone(self.stop(text, stop_hook_active=True))
@@ -55,7 +56,7 @@ class QuestionLineTests(unittest.TestCase):
     def test_right_replies_pass(self):
         # Edge: a higher number counts questions of earlier replies; service lines and push test steps have no line.
         for text in (TWO + LINE, TWO + LINE.replace("2", "7"), "Зробив.", "**Працює:** coder - меню (~5 хв)",
-                     "Текст." + LINE, "**Без змін:**", "> " + TWO.replace("\n", "\n> "),
+                     "Текст." + LINE, "**Без змін:**", TWO + LINE + "\n\n`оновлено-2026-12-18`", "> " + TWO.replace("\n", "\n> "),
                      "**Чекаю на тебе:** відповідь на 2 питання (з 14:05)\nПриймаєш мої поради до обох?",
                      "**Тест пушу:** напиши + і одразу закрий застосунок."):
             self.assertIsNone(self.stop(text), text)

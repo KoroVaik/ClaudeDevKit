@@ -252,6 +252,10 @@ def form_problem(text, expected="", moment=None):
             if OLD_LINE_RE.search(line.strip()):
                 return (f"рядок у старій формі в блоці «{title}»: пиши «**Працює:** «M: X» - що (~15 хв)», "
                         "«**Чекає на тебе:** «M: X» - що», «**Вирішено:** що - як», час без «лишилось»")
+    if blocks[-1][1]:  # the count line ends the message, under a window item written with no number too
+        lines = blocks[-1][1][-1].splitlines()
+        if unchanged_line.COUNT_LINE_RE.match(lines[-1]):
+            blocks[-1][1][-1:] = ["\n".join(lines[:-1])] if lines[:-1] else []
     for number, (title, body) in enumerate(blocks):
         if title in PROSE_TITLES:
             continue

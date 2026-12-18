@@ -29,6 +29,9 @@ ITEM_RE = re.compile(r"^ {0,2}(?:\*\*)?\d+[.)]\s+(.*)$")  # deeper ones are opti
 # A bold title alone in its line; the labels of a rule proposal stand inside its question block.
 OTHER_TITLE_RE = re.compile(rf"^\*\*(?!Чому\b|Як буде\b|Why\b|How it will be\b)[^*?]+(?::\*\*|\*\*:)\s*{_TIME}?$")
 QUESTION_END_RE = re.compile(r"\?[\s*_»\"']*(?:\([^()]*\)[\s*_.]*)?$")  # «?», or «?» and an example in brackets
+# A question with its advice (the old form) or the marks of an answer («+ або -») behind it in the same line.
+ASKED_RE = re.compile(r"\?\s*(?:(?:Рекомендую|Recommend):.*|.*\+ (?:або|or) -[\s.*_]*)$")
+MARKER_RE = re.compile(r"^`[^`]+`$")  # a lone code word under a reply, such as the one a scheduled run ends with
 MORE_RE = re.compile(r"^\**(?:і ще|and) (\d+) (?:питан|more)")  # the old line of a lead's queue under its window
 REQUEST_RE = re.compile(r"^\*\*(?:Зроби|Do):\*\*\s*(.+)$")
 ACT_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Зроби|Тест пушу|Waiting on you|Do):\*\*\s*(.+)$")
@@ -83,7 +86,7 @@ def parse_line(line):
 
 
 def count_line(message):
-    lines = visible_lines(message)
+    lines = [line for line in visible_lines(message) if not MARKER_RE.match(line.strip())]
     return parse_line(lines[-1]) if lines else None
 
 
@@ -143,12 +146,13 @@ def shown(message):
 
 
 def ends_with_question(message):
-    """Whether the last line that says something (an advice line, a lone bracket and the count line left out) is a
-    question."""
+    """Whether the last line that says something (an advice line, a lone bracket, a lone code word and the count line
+    left out) is a question."""
     said = [line.strip() for line in visible_lines(message)]
     said = [line for line in said if re.search(r"\w|\?", line) and not ADVICE_RE.match(line)
-            and not re.match(r"^\(.*\)$", line) and not COUNT_RE.match(line)]
-    return bool(said) and bool(QUESTION_END_RE.search(said[-1]))
+            and not re.match(r"^\(.*\)$", line) and not COUNT_RE.match(line)
+            and not MARKER_RE.match(line)]
+    return bool(said) and bool(QUESTION_END_RE.search(said[-1]) or ASKED_RE.search(said[-1]))
 
 
 def asks(message):
