@@ -47,8 +47,10 @@ it had when 100000 was chosen (2026-12-13).
 - Nothing arrived after the error (23:14:53), so whether it answers now is still not known. The process is up and idle.
 - The watcher logged the lost message as taken (WAKE-TAKEN): it checks delivery only, not that the session acted on it. It knows
   the usage-limit stop, not this one (`apiError: autocompact_thrashing`); no other session's transcript holds this error.
-- `stop-servers.ps1` stops only Remote Control servers (today only PC Service); the leads are background sessions and stay. The new
-  number must first be in the main checkout, since the start script runs from there.
+- `stop-servers.ps1` run whole also stops every lead. Only PC Service: `stop-servers.ps1 -TargetPid <pid of its server>` (a
+  graceful Ctrl-C), then `start-servers.ps1 -Only "PC Service"` from the main checkout, once the new number is in main.
+- In the last 30 days sessions stopped about 16 times on a Claude error other than the usage limit (sign-in expired 7, a broken
+  picture 6, connection lost 2, this one 1); the watcher notices only the usage limit.
 
 ## Owner's approval
 
