@@ -53,23 +53,11 @@ Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
 What: `web-kit-shot` prints the measured sizes of the elements on a shot, and `web-kit:designer` judges space and size from them. The rest of the owner's remark on how the designer works is built (web-kit 0.4.28: every check runs whatever the brief narrows, no sizes guessed by eye).
 Why: owner, Zhratva, 2026-12-17 («Discuss: Сповіщення над списком страв»): «Він надто часто тупить... підхід, можливо, в нього невірний»; the designer called a 72 px card 125 px and passed a card twice the height of its text.
 Cheapest test: one shot with the measured height of a half-empty card in the designer's brief: it flags the empty space (`plugins/web-kit/agents/designer.md`, rule 2c).
+Verdict (2026-12-18): drop. The cheapest test was run both ways on a notice card far taller than its one line of text: the designer failed the card for the empty space without sizes too (one run each), so the sizes only made the line more exact. Rule 2c is enough, a guessed pixel size is already banned, and a caller may still pass measured sizes. Waits for the owner.
 
 ## dev-kit discuss: a talk does not settle by itself a point that changes rules or the owner's work
 
 What: `plugins/dev-kit/skills/project-lead/discuss.md`, the closing check: «The session settles itself what the owner's words already answer» gets a limit: a point that changes the rules or the owner's own work is always asked, never settled by the session.
 Why: a process mistake in «Discuss: Тести з тобою поза чатом Lead», 2026-12-07: a talk settled such a point itself. Proposed wording: «Обговорення не вирішуватиме саме питання, що міняють правила чи твою роботу, а питатиме тебе».
 Cheapest test: the next talk whose closing check finds an open point on the rules asks the owner about it.
-
-## web-kit designer: judges what a rebuild dropped
-
-What: in live work in the design sandbox (web-kit `design-screen` stage 2 and dev-kit «Design:» sessions) the designer also gets the shot of the look before the change and judges each part that vanished (an icon, a label, a count): better without it, or bring it back. The decision is the designer's, not a fixed "keep it" rule.
-Why: in Zhratva a product group card was rebuilt with a pick box and silently lost its picture; the designer reviewed only the new shots and could not notice; the owner asked why the picture was gone. The "Nothing lost" check exists only for drawn boards (web-kit `skills/design-screen/stage1-mockup.md`, item 9).
-Cheapest test: give the designer a before and an after shot with one icon removed and see that it names the icon and gives a verdict.
-Owner: yes (2026-12-18).
-
-## design session: a new slider puts away the old ones
-
-What: in `plugins/dev-kit/skills/project-lead/design.md`, "A change to an existing screen", after "sliders of exactly that place ... and the owner tunes them;" say that in the same step the session adds the keys of every control of earlier, settled places to `hidden` in the project's state file, so the popup shows only the place being tuned; a hidden control's value keeps working.
-Why: in Zhratva's «Design:» session a slider for one gap was added next to five controls of settled items, and the owner asked why the others were not put away, since they confuse. The rule says what to put on the popup, never what to take off. Zhratva's own popup guide (`frontend/src/sandbox/tweak/README.md`, "The owner's values") already says it.
-Cheapest test: in the next «Design:» session, after a second place gets a slider, the state file's `hidden` holds the first place's keys.
-Owner: yes (2026-12-18).
+Verdict (2026-12-18): build, narrowed. The closing check still has no such limit; agent-kit's later rule ("Only an explicit yes word counts", 2026-12-12) covers rule wording, but not the owner's own work. Limit it to points with no explicit yes of his: "always asked" would clash with agent-kit's ban on asking a settled choice again. `dev-kit:discovery-round`, step 4, has the same "settle yourself" sentence and needs a pointer to the limit. Waits for the owner.

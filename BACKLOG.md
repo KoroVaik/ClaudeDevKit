@@ -62,3 +62,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   one ends with its link. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live that «Беру айтем» comes before the fix in a «Design:» session started after dev-kit 0.1.296, and that the
   reminder brings no extra message while an item is tuned. [Design a screen](docs/features/design-a-screen.md)
+- [ ] Check live in the next «Design:» session (dev-kit 0.1.297 or later): after a second place gets a slider, `hidden` in
+  the state file holds the first place's keys, the popup no longer shows them and their values still work.
+  [Design a screen](docs/features/design-a-screen.md)

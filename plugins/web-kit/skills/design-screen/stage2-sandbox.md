@@ -45,7 +45,8 @@ following the project's process rules. The session never writes the CSS: `web-ki
    that variant's shots; then `web-kit:designer` gets every variant shot and the board shot, the board spec,
    the standard, the deliberate differences (what the remark changes; fail any variant that differs from the
    board in a mark the remark does not name), what is out of scope and the user reports. Today's shot goes
-   only as a reference labelled "today, not a variant, do not judge"; the designer judges variants only. The
+   labelled "today, not a variant": the designer judges the variants, and uses that shot
+   only to judge what each one dropped. The
    shots of one variant are one block. A failed variant goes back to the builder, mode `fix`, with the
    designer's defect lines as they are; then shoot and review again. After two rounds drop the variant with
    one line. A line marked `board breaks it` is not a variant defect: tell the owner and redraw the board in

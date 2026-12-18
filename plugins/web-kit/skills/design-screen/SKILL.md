@@ -77,6 +77,8 @@ Before the owner sees a board or a set of variants:
    screen. Never pass captions, notes, decisions, file paths of specs or reasons.
 2. **Designer review.** `web-kit:designer` gets the same PNGs, the board spec (stage 2: the board region
    shot too), the design standard, the feature file, the deliberate differences and every user report.
+   In stage 2 and in a «Design:» session it also gets the shot of the look before the change, labelled "today, not a
+   variant", and judges each part that vanished (its check 1a).
    The brief also gives the paths of the plugin's `gallery/README.md` and `catalogue/README.md`
    (`${CLAUDE_PLUGIN_ROOT}`). It returns the defects (standard, visible flaws, real samples, mismatches with the
    feature's rules), the closest gallery entries, and one concrete fix for each user finding and question, or
