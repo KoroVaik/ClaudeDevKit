@@ -622,5 +622,6 @@
   "0.1.273": {"kind": "routine", "date": "2026-12-17", "reason": "a Manager of a retro task tags its commits with the retro item"},
   "0.1.274": {"kind": "routine", "date": "2026-12-17", "reason": "one look for service lines: every fixed chat line is a bold label, who - what (time)", "clean": true},
   "0.1.282": {"kind": "routine", "date": "2026-12-18", "reason": "session titles in the Claude app show how many questions wait on the owner, (?) when unknown"},
-  "0.1.284": {"kind": "routine", "date": "2026-12-18", "reason": "a session changes its kind through a fresh session from a handoff; a Design session writes two short messages per item"}
+  "0.1.284": {"kind": "routine", "date": "2026-12-18", "reason": "a session changes its kind through a fresh session from a handoff; a Design session writes two short messages per item"},
+  "0.1.287": {"kind": "routine", "date": "2026-12-18", "reason": "session titles show the number of the count line, work, sleep, a breakage and (M) for the owner's own; a woken session keeps its bare name", "clean": true}
 }
