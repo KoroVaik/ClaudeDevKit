@@ -127,3 +127,9 @@ Cheapest test: in a throwaway background session started in one worktree, run `g
 - What: in agent-kit's «Questions to the user»: when a new question comes while another is unanswered, the message lists every open question, numbered, and ends with the joint line («Приймаєш мої поради до обох?»); today the joint line is required only when both are in one reply, and an open question is never repeated.
 - Why: Zhratva, 2026-12-18: a rule question and a look question went in two messages with no joint line; the owner asked «Тут уже 2 питання?» and «Чому не спитав чи приймаю я поради до обох?», and said «Так» to this rule.
 - Cheapest test: with one question open, a second one arrives: the reply shows both and one «Так» closes both.
+
+## A «Design:» fix of one screen's remark fixes its cause on every screen
+
+- What: in dev-kit's `design.md` («Design:» sessions): when the owner's remark about one screen has a cause that applies to other screens, fix the cause everywhere at once, and name in the reply the places where it is still missing. Example of the result: «**Готово:** кнопка відгуку є на всіх екранах, крім входу.»
+- Why: Zhratva, 2026-12-18, the owner in the talk «Discuss: Виправлення перед пілотом»: the feedback button was added only on the list he named («Тут нема кнопки для додавання відгуку»), then he hit the same gap on the next screen («Тут нема кнопки. Чому така проблема всюди мати цю кнопку?»); he approved recording this rule on 2026-12-18.
+- Cheapest test: replay that remark on a past «Design:» session part with the new line and see whether the first fix covers every screen.
