@@ -209,7 +209,8 @@ The retro folder also holds `done.jsonl` (the done list) and `requests/` (revert
 Each retro project has `<retro folder>/<repo-folder-name>-<10 hex>/` (`folder_naming.folder_name`, the name of its
 state folder) with `state.json`: `root` (the main checkout), `last_review`, `retro_started`, `retro_branch`,
 `shown` (the `<set>/<file>` entries of `new/` the last `items` showed), and the keys of "Due" (`critical_announced`,
-`questions`, `report_offered`, `signals_run`, `message_count`), of "Messages" (`messages_cursor`, `messages_at`,
+`questions`, `report_offered`, `signals_run`, `message_count`), of "Report" (`report_from`, `report_to`,
+`report_built`), of "Messages" (`messages_cursor`, `messages_at`,
 `messages_pending`, `messages_pending_at`, `message_finds_seen`) and of the records (`no_result_seen`, `signals_seen`). Written
 atomically (temp file and replace). The state folders of older versions also hold `new/`, `seen/` and `items/` of the
 time before sets: on the first run the retro copies them into the set folders (`migrate_items`: an item goes to the set
@@ -260,7 +261,9 @@ project; `--project`: only that one) it prints one line per reason (`--json`: a 
   until `--mark question` empties the list;
 - `report`: the state's `report_offered` is REPORT_WEEK_DAYS days old or missing and at least one interesting change
   (as in "Report") is in the report's window (detail `<N> interesting change(s); last offer <date or never>`); the
-  Lead builds the report (`rules-kit report`), asks its `offer:` line unless it is `none`, and runs `--mark report`;
+  Lead builds the report (`rules-kit report`) and asks its `offer:` line unless it is `none`. `--mark report` (PC
+  Service runs it once the line is delivered, so mostly before the report is built) keeps the window ("Report"); a
+  second mark within REPORT_WEEK_DAYS days changes nothing;
 - `signals`: the state's `signals_run` (stamped by every `rules-kit signals` of the project) is DUE_DAYS days old or
   missing; with `--run-signals` `signals` runs now for the project (its output on stderr) and, when it succeeds, there
   is no line.
@@ -409,8 +412,13 @@ A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11
 
 Report (docs/features/fix-agent-problems-in-the-retro.md, "What you see": changes only, interesting ones by name, one project, at most weekly): `rules-kit report --out PATH [--project DIR] [--days N]` writes a Markdown file and
 prints its absolute path, then the line `offer: <question>` or `offer: none`. There is no report across projects.
-Window: from the moment of the project's last offer (`report_offered`, stamped by `due --mark report`), else the last
-REPORT_WEEK_DAYS days; `--days N`: the last N days. Changes: the `change:` lines (`scripts/fixes.py`; written with the
+Window: `due --mark report` stamps the offer (`report_offered`) and the window it covers (`report_from` to
+`report_to`). Within REPORT_WEEK_DAYS days of it the report shows that same window; later, the next one, from
+`report_to` to now. A report with an offer built before its mark leaves its end in `report_built` and the mark ends the
+window there, so what came in between waits for the next offer. Never offered: from `report_from`, set by the first
+`due` to REPORT_WEEK_DAYS days back. A state with only `report_offered` (before 2026-12-18): the REPORT_WEEK_DAYS days
+before it. Ends are whole minutes, as the item lines are. `--days N`: the last N days, nothing stamped. One change on
+several items (same text) shows and counts once. Changes: the `change:` lines (`scripts/fixes.py`; written with the
 time of day, a line with none counts from the start of its day) of the items of the sets the project reviews; one with
 source `retro` counts by its own moment while its item is `fixed`, `worked` or `needless` (the removal of a needless
 edit, `revert --change`), one of any other source (`session`, `handed`, `sweep`) only once its item is `worked`, by the
@@ -656,6 +664,9 @@ DUE_MARKS = ("critical", "report", "question")  # what `due --mark` stamps
 CRITICAL_SEEN = "critical_announced"  # project state: the `<set>/<file>#<line>` of the critical lines already announced
 QUESTIONS = "questions"  # project state: the owner questions of the retro (`fixes.revert` parks an item)
 REPORT_OFFERED = "report_offered"  # project state: when the Lead last offered the report (`due --mark report`)
+REPORT_FROM = "report_from"  # project state: the start of the last offer's window (never offered: of the first one)
+REPORT_TO = "report_to"  # project state: the end of the last offer's window, where the next one starts
+REPORT_BUILT = "report_built"  # project state: the end of a report built before its offer was marked
 SIGNALS_RUN = "signals_run"  # project state: when `rules-kit signals` last ran for the project
 CRITICAL_FILE_END = "-critical.md"  # an `add --critical` file: every line in it is critical
 CRITICAL_LABEL_CHARS = 100  # the first critical line's kind and title in the `critical` detail
@@ -2149,7 +2160,7 @@ def due_reasons(project, folder, state, registry):
         if isinstance(entry, dict):
             found.append(("question", f"{entry.get('item')}: {entry.get('why')}"))
     if older(state, REPORT_OFFERED, REPORT_WEEK_DAYS * 24):
-        shown = [change for change in report_changes(names, report_since(state)) if change.interesting]
+        shown = [change for change in report_changes(names, report_window(state)) if change.interesting]
         if shown:
             stamp = parse_time(state.get(REPORT_OFFERED, ""))
             found.append(("report", f"{len(shown)} interesting change(s); last offer "
@@ -2180,7 +2191,7 @@ def mark_due(project, folder, registry, reason, out):
         if reason == "critical":
             state[CRITICAL_SEEN] = [mark for mark, _ in critical_waiting(reviewed_sets(registry, project))]
         elif reason == "report":
-            state[REPORT_OFFERED] = now_utc().isoformat()
+            mark_report(state)
         else:
             state[QUESTIONS] = []
         save_project(folder, state)
@@ -2211,6 +2222,8 @@ def due_command(directory=None, as_json=False, mark=None, run_signals=False, out
     for project, folder in projects:
         with project_lock(folder) as held:
             state = update_message_count(project, load_project(folder), mapper)
+            if not state.get(REPORT_OFFERED) and not state.get(REPORT_FROM):  # the first window keeps its start
+                state[REPORT_FROM] = (now_utc() - datetime.timedelta(days=REPORT_WEEK_DAYS)).isoformat()
             if held:  # else the count waits for the next `due` (it reads the same bytes again)
                 save_project(folder, state)
         reasons = due_reasons(project, folder, state, registry)

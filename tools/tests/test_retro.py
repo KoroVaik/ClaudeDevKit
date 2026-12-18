@@ -1507,18 +1507,22 @@ class LimitSpendTestCase(RetroFixture):
         self.assertEqual(text, "# Ретро repo за тиждень\n\nЩе 1 дрібна зміна, разом ~1% ліміту.\n\nЦіна ретро: 0% ліміту.\n")
         offered = retro.now_utc() - datetime.timedelta(minutes=2)  # lines carry minutes: a verdict a minute later is after it
         retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: offered.isoformat()})
-        self.assertEqual(self.report("--project", str(self.repo))[0][1], "offer: none")  # changes of yesterday
+        with self.later(days=8):
+            self.assertEqual(self.report("--project", str(self.repo))[0][1], "offer: none")  # changes before the offer
         # Bug - a session's change whose `worked` verdict came after the offer was never listed
         self.run_cmd("mark", "--item", "theirs", "--status", "worked")
-        self.assertEqual(self.report("--project", str(self.repo))[0][1],
-                         "offer: Ретро repo за тиждень: 1 зміна у роботі сесій. Показати?")
+        with self.later(days=8):  # the next offer's window
+            self.assertEqual(self.report("--project", str(self.repo))[0][1],
+                             "offer: Ретро repo за тиждень: 1 зміна у роботі сесій. Показати?")
         # Bug - a change made earlier on the offer's day was listed again after the offer
         earlier = (datetime.datetime.now() - datetime.timedelta(minutes=1)).strftime("%Y-%m-%d %H:%M")
         path = self.set_folder("repo") / "items" / "early.md"
         path.write_text(f"# early\n- status: fixed\n- change: {earlier} | retro | yes | 5 | Рання | x | -\n", encoding="utf-8")
         later = retro.now_utc() + datetime.timedelta(seconds=1)
         retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: later.isoformat()})
-        self.assertEqual(self.report("--project", str(self.repo))[0][1], "offer: none")
+        (self.set_folder("repo") / "items" / "theirs.md").unlink()
+        with self.later(days=8):
+            self.assertEqual(self.report("--project", str(self.repo))[0][1], "offer: none")
         self.assertEqual(self.exit_code("report", "--project", str(self.repo), "--out", "x.md", "--days", "0"), 2)
         self.assertEqual(self.exit_code("report", "--project", str(self.tmp), "--out", "x.md"), 2)  # no retro project
 
@@ -1540,6 +1544,91 @@ class LimitSpendTestCase(RetroFixture):
         self.assertIn("report", due())  # a week passed and the change came after the offer
         self.change_item("big", "fixed", (9, "retro", "Кодер на Sonnet", "x", "", 4.0, False))
         self.assertNotIn("report", due())  # a week passed, but the interesting change is older than the offer
+
+    def later(self, **delta):
+        """The retro's clock moved forward by `delta`."""
+        now = retro.now_utc() + datetime.timedelta(**delta)
+        return mock.patch.object(retro, "now_utc", lambda: now)
+
+    def due(self):
+        """The `due` lines of the project as `(reason, detail)`."""
+        return [tuple(line.split(" | ")[3:5]) for line in self.run_cmd("due", "--project", str(self.repo)).splitlines()]
+
+    def offer(self):
+        return self.report("--project", str(self.repo))[0][1].removeprefix("offer: ")
+
+    # protects: Bug - the offer was stamped before the report was built, so the report came out empty
+    def test_a_report_built_after_the_mark_shows_the_announced_changes_until_the_next_offer(self):
+        week = "Ретро repo за тиждень: {} у роботі сесій. Показати?"
+        self.change_item("one", "fixed", (2, "retro", "Перша", "x", "", None, True))
+        self.change_item("two", "fixed", (1, "retro", "Друга", "x", "", None, True))
+        self.change_item("edge", "fixed", (6, "retro", "На краю", "x", "", None, True))
+        self.assertIn(("report", "3 interesting change(s); last offer never"), self.due())
+        with self.later(days=1, hours=12):  # marked late: the oldest announced change is over a week old by then
+            self.project_cmd("due", "--mark", "report")
+        with self.later(days=2):
+            self.assertEqual(self.offer(), week.format("3 зміни"))
+            self.change_item("new", "fixed", (-3, "retro", "Нова", "x", "", None, True))  # after the offer
+            self.project_cmd("due", "--mark", "report")  # a second mark moves nothing
+            first = self.report("--project", str(self.repo))
+        with self.later(days=5):
+            self.assertEqual(self.report("--project", str(self.repo)), first)
+            self.assertEqual(self.offer(), week.format("3 зміни"))
+            self.assertNotIn("report", [reason for reason, _ in self.due()])
+        with self.later(days=9):
+            self.assertEqual([row[1][:23] for row in self.due() if row[0] == "report"], ["1 interesting change(s)"])
+            self.project_cmd("due", "--mark", "report")
+            self.assertEqual(self.offer(), week.format("1 зміна"))  # only what came after the last offer
+
+    # protects: Bug - a change that landed between the report and its mark was in no report
+    def test_a_report_built_before_the_mark_ends_the_window_and_the_next_one_goes_on_from_there(self):
+        self.change_item("one", "fixed", (1, "retro", "Перша", "x", "", None, True))
+        before = self.report("--project", str(self.repo))
+        stamp = (datetime.datetime.now() + datetime.timedelta(minutes=5)).strftime("%Y-%m-%d %H:%M")
+        (self.set_folder("repo") / "items" / "between.md").write_text(
+            f"# between\n- status: fixed\n- change: {stamp} | retro | yes | - | Між | x | -\n", encoding="utf-8")
+        with self.later(minutes=10):
+            self.project_cmd("due", "--mark", "report")
+            self.assertEqual(self.report("--project", str(self.repo)), before)
+        with self.later(days=8):
+            text = self.report("--project", str(self.repo))[1]
+        self.assertIn("1. Між.", text)
+        self.assertNotIn("Перша", text)
+
+    # protects: Bug - a state written before the window was kept must still give the offered week
+    def test_an_old_state_with_only_the_offer_stamp_shows_the_week_before_it(self):
+        self.change_item("one", "fixed", (2, "retro", "Перша", "x", "", None, True))
+        offered = retro.now_utc() - datetime.timedelta(minutes=2)
+        retro.save_project(self.pfolder, {"root": str(self.repo), retro.REPORT_OFFERED: offered.isoformat()})
+        self.assertEqual(self.offer(), "Ретро repo за тиждень: 1 зміна у роботі сесій. Показати?")
+
+    # protects: Bug - one change recorded on two items was two points and counted twice
+    def test_one_change_recorded_on_two_items_is_one_point_with_one_saving(self):
+        same = (1, "retro", "Та сама", "x", "", 4.0, True)
+        self.change_item("a", "fixed", same)
+        self.change_item("b", "worked", same)
+        self.change_item("small-a", "fixed", (1, "retro", "Дрібна", "-", "", 1.0, False))
+        self.change_item("small-b", "fixed", (1, "retro", "Дрібна.", "-", "", 1.0, False))
+        printed, text = self.report("--project", str(self.repo))
+        self.assertEqual(printed[1], "offer: Ретро repo за тиждень: 1 зміна, ~4% ліміту на тиждень менше. Показати?")
+        self.assertEqual(text.count("Та сама"), 1)
+        self.assertIn("Ще 1 дрібна зміна, разом ~1% ліміту.", text)
+        self.assertIn(("report", "1 interesting change(s); last offer never"), self.due())
+
+    # protects: Bug - the second item's later verdict would show the change again in the next report
+    def test_a_change_on_two_items_is_not_shown_again_when_the_second_one_is_confirmed_later(self):
+        for key in ("a", "b"):
+            self.change_item(key, "fixed", (2, "session", "Спільна", "x", "", None, True))
+        self.run_cmd("mark", "--item", "a", "--status", "worked")
+        with self.later(minutes=2):
+            self.assertIn("1 зміна", self.offer())
+            self.project_cmd("due", "--mark", "report")
+        path = self.set_folder("repo") / "items" / "b.md"
+        stamp = (datetime.datetime.now() + datetime.timedelta(days=1)).strftime("%Y-%m-%d %H:%M")
+        path.write_text(path.read_text(encoding="utf-8").replace("status: fixed", "status: worked")
+                        + f"- mark: {stamp} | worked | -\n", encoding="utf-8")
+        with self.later(days=8):
+            self.assertEqual(self.offer(), "none")
 
     def exit_code(self, *args):
         with mock.patch("sys.stdout", io.StringIO()), mock.patch("sys.stderr", io.StringIO()):
