@@ -43,8 +43,13 @@ permission prompts on his phone: «Якого хера воно вилазить
 In a «Design:» session each thing you want fixed gets two short messages, each with a picture of the screen:
 «**Беру айтем:** <що>. <що зроблю>» at the start and «**Пофіксив:** <що змінилось>, бо <чому>» after the fix, with the
 link to open it. No report list, no checks, no lines about helpers unless something broke.
+A skipped item gets two parts: «**Наступний айтем:** <що за айтем>» and «**Скіпаю:** <чому>». Every mention of an item,
+a question about it too, comes with its picture and one plain sentence on what it is. A reply with one of these
+lines and no picture sent in that turn is sent back to the session by a hook.
 Why: owner, 2026-12-18: «Тут купа лишнього тексту»; «пишеш там, типу, беру роботу айтем такий-то, фікситиму це і
-скріншот. Далі пишеш, пофіксив ось це, тому що то-то»; «Не просто беру, а беру айтем».
+скріншот. Далі пишеш, пофіксив ось це, тому що то-то»; «Не просто беру, а беру айтем»; «має бути логічно окрема
+підсекція, чому ти скіпаєш цей айтем, щоб було зрозуміло, що ти його реально скіпаєш». The hook: the written rule alone
+did not hold, «Чому ти ігнориш правила?».
 
 ### The values set on the screen are the ones that go into code
 In a «Design:» session the values set in the tweak popup when you write are the ones that go into code, whatever your
@@ -62,6 +67,7 @@ Why: owner, 2026-12-17: «Коли дизайнер повертає свої в
 - The owner is shown a mockup of the screen before any build and approves it; the approval is in the feature file.
 - Then the owner is shown shots of the screen on real components from the design sandbox.
 - You name two things to fix in a «Design:» session: you get four messages, each with a picture, and no helper lines.
+- A «Design:» session skips an item: you see what the item is with its picture, and apart from it why it is skipped.
 - You move a slider in a «Design:» session and write about something else: the code gets the moved value.
 - A mockup page is built from a JSON spec with `web-kit-mockups`.
 - The designer's findings go to the owner: each shot with a finding is sent, its caption naming what is wrong on it.
@@ -69,6 +75,8 @@ Why: owner, 2026-12-17: «Коли дизайнер повертає свої в
 ## Built in
 - `plugins/web-kit/skills/design-screen`
 - `plugins/dev-kit/skills/project-lead/design.md`
+- `plugins/dev-kit/scripts/design_shots.py`
+- `tools/tests/test_design_shots.py`
 - `plugins/web-kit/scripts/build-mockups.mjs`
 - `plugins/web-kit/bin/web-kit-mockups`
 - `plugins/web-kit/agents/designer.md`

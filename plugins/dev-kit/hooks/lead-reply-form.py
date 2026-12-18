@@ -1,4 +1,5 @@
-"""Stop hook: a project lead's reply to an event keeps the message form.
+"""Stop hook: a project lead's reply to an event keeps the message form; a «Design:» session's reply that names an item
+carries its screenshot (`scripts/design_shots.py`, the whole check). The rest of this text is about the lead.
 
 Scope is narrow on purpose (docs/features/lead-messages-to-the-owner.md): only a lead session (its title starts with «L: », see `scripts/session_titles.py`), only a
 turn not woken by the owner (a session's message, a PC Service event, a subagent notice, a timer). Any text block before
@@ -27,6 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import base_rules  # noqa: E402  the user's values: `lead.titles`, `lead.prose_titles`, `lead.advice`, `texts.lead_nudge`
+import design_shots  # noqa: E402  the check of a «Design:» session's reply
 import session_titles  # noqa: E402  the new and the old lead and discussion prefixes
 import unchanged_line  # noqa: E402  the forced line (no change, or waiting on the owner's answer) and its time
 
@@ -273,7 +275,11 @@ def check(call):
     if not path:
         return None
     entries = read_entries(path)
-    if not session_title(entries).startswith(session_titles.LEAD):
+    title = session_title(entries)
+    if title.startswith(session_titles.DESIGN_PREFIXES):
+        reason = design_shots.problem(entries, call.get("last_assistant_message"))
+        return {"decision": "block", "reason": reason} if reason else None
+    if not title.startswith(session_titles.LEAD):
         return None
     start = turn_start(entries)
     if start is None or woken_by_owner(entries[start]) or owner_still_waits(entries, start):
