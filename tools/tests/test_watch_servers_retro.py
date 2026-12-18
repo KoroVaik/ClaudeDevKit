@@ -17,7 +17,7 @@ from unittest import mock
 
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
-from test_watch_servers_wake import (  # noqa: E402
+from watch_servers_harness import (  # noqa: E402
     FAKE_SESSIONS, FAKE_WAKE, LEAD, LEAD_SID, OLD_TIME, PLUGINS, POWERSHELL, STUB_RESTART, dev_kit_state)
 
 STUB_RETRO = r'''import json, os, sys

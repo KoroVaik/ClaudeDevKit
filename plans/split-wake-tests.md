@@ -23,3 +23,11 @@ than about 180 s in the full run; the full run passes; no change under `plugins/
 ## Out of scope
 
 The watcher itself, new tests, dropping or weakening a test.
+
+## Result
+
+- The full run starts each file in its own process, 6 at once, 600 s each. The seconds go to process starts (PowerShell,
+  Python, the fake sender) in nearly every test; no fixed wait was worth cutting.
+- `tools/tests/watch_servers_harness.py` holds the harness; the 70 tests live in `test_watch_servers_events.py`, `_pushes`,
+  `_records`, `_move_ask`, `_limit_resume`, `_limit_notices`, `_idle_lead` and `_mail`. Names and bodies are equal to the
+  old file's (compared as syntax trees).

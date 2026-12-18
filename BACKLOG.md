@@ -58,8 +58,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Design a screen](docs/features/design-a-screen.md)
 - [ ] Check live in the next «Discuss:» session (dev-kit 0.1.299 or later) whose closing check finds an open point on the
   rules or the owner's own work: the owner is asked about it. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
-- [ ] Split `tools/tests/test_watch_servers_wake.py`: it runs 481 s of the 600 s allowed (2026-12-18).
-  [Wind down work near a usage limit](docs/features/wind-down-at-weekly-limit.md)
 - [ ] Check live (dev-kit 0.1.303): a talk session that showed a result and asks nothing has «(1)» in its title; one that
   waits for another session has «(Z)» and sends no reminder ([plans/discuss-verdict-mark.md](plans/discuss-verdict-mark.md)).
   [Session titles show state](docs/features/session-titles-show-state.md)

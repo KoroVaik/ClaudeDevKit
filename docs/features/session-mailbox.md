@@ -87,4 +87,4 @@ minutes late.
 - `plugins/dev-kit/scripts/unchanged_line.py`
 - `plugins/pc-kit/scripts/watch-servers.ps1`
 - `plugins/rules-kit/scripts/retro.py`, `plugins/rules-kit/agents/message-reader.md`, `plugins/dev-kit/scripts/records/transcripts.py`
-- Tests: `tools/tests/test_mailbox.py`, `test_message_form.py`, `test_lead_reply_form.py`, `test_lead_mail_inject.py`, `test_watch_servers_wake.py`, `test_retro_messages.py`, `test_records_transcripts.py`, `test_sessions.py`
+- Tests: `tools/tests/test_mailbox.py`, `test_message_form.py`, `test_lead_reply_form.py`, `test_lead_mail_inject.py`, `test_watch_servers_mail.py`, `test_watch_servers_events.py`, `test_retro_messages.py`, `test_records_transcripts.py`, `test_sessions.py`
