@@ -50,3 +50,38 @@ What he wants to change in the report beyond the cause and the solution: let him
   треба файл звіта, то тільки HTML»): written in `plugins/agent-kit/rules.md`, "Reply style".
 - Open: his idea of a bracket after a change's title, not bold, with what was fixed («агент поправили, скіл якийсь
   поправили, виклик команд ... не знаю, чи буде від цього толк»).
+- The bracket after a title names where the change shows (Lead, сесії «Discuss:», усі сесії); the skill, agent or command
+  stands in the spoiler: «Окей, нехай так.»
+
+## Owner's approval
+
+Approved 2026-12-18 in this talk; the look is `plans/retro-report-form-sample.html` («Взагалі шикарно»), with the bracket
+and the «Що поправили» line added after it. The HTML file rule is done (agent-kit 0.2.34); the rest is to build.
+
+1. `rules-kit report --out <file>.html` writes one self-contained HTML page in the look of the sample (light and dark,
+   phone width), never Markdown. All recorded text is HTML-escaped.
+2. Each interesting change, in the order of today, numbered:
+   - title: `<n>. <короткий заголовок>` bold, then ` (<у кого змінилось>)` not bold: Lead, Manager, сесії «Discuss:»,
+     помічники, усі сесії;
+   - `**Причина:** <one or two short sentences>`: what happened to the owner, in plain words, no rule or inner mechanism;
+   - `**Рішення:** <one short sentence>`: what is different now;
+   - with a saving, `**Економія:** ~X% ліміту на тиждень.` (the figure of today's «Ефект»);
+   - a closed spoiler «Детальніше» with `**Випадок:**` (the real case: date, session, the owner's words), `**Що
+     змінилось:**` (the change in more detail), `**Що поправили:**` (скіл, агент, команда, хук and whose), `**Чи
+     допомогло:**` (`так, перевірено <date>` when the item is `worked`, else `ще перевіряється`).
+   «Навіщо» and «Лагодить» are gone from the page.
+3. The end as today: `Ще N дрібних змін, разом ~X% ліміту.` and `Ціна ретро: ~X% ліміту.`; a report with no changes says
+   `Змін немає.` The window, the offer line and what counts as interesting do not change.
+4. The item file records the new texts: title, where it shows, case, details, what was fixed. `rules-kit fixed`, `change` and
+   `revert` take them as options, and a new command fills or rewrites the texts of a recorded change. Old item files stay
+   readable. A missing text leaves its part out: no title gives the change text as the title and no separate solution
+   line, no bracket, and no spoiler when case, details and what was fixed are all missing.
+5. Who writes them: the session that records the change (`rules-kit:edit-rules` step 7, `rules-kit:retro` step 4). When the
+   retro gives a visible change the verdict `worked`, it checks the texts against point 2 and fills or rewrites them by
+   the new command, from the item, its commit and the session of the case; a case it cannot find is left out, never
+   invented. Why: the plain-words rule alone was ignored before, and a session's own edit enters the report only at that
+   verdict.
+6. The Lead sends the page with `SendUserFile`, `display: render` (`rules-kit:retro`, "The Lead's part").
+7. Docs: the docstring of `retro.py` ("Report"), "What you see" of the feature file, the tests of the report.
+
+Builder: this session itself, through helpers (two briefs: the script with its tests; the two skills and the docs).
