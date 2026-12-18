@@ -182,3 +182,6 @@ Owner, 2026-12-18: «Давай усім моїм сесія позначку М
 - Checked live: a background session killed in mid-work gets `state: crashed` in its job file whoever started it, and the host
   restarts it by itself in under 15 s (point 2).
 - The script does it all, no Lead and no tokens.
+- The script sets `(M)` once per session, tries again only while that call fails, then never reads or repairs it; a later rename by
+  him stands. `sync-app-titles.py` accepts `(M)` too. A background session keeps the marks of the table, even one he started.
+  A bare name is left to PC Service and to his session before its first mark.
