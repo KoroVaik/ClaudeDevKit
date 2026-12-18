@@ -68,7 +68,10 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   reply to an owner's complaint or question (not a bare answer to the window, nor one that opens an «Interaction:»
   session: "Start an «Interaction:» session") opens with «**Відповідь:** <the answer in
   plain words: the cause, what changes>», an empty line, then the blocks; this wins over agent-kit's «after a correction:
-  no explanation». Why: a complaint fixed only silently read as ignored. A block with nothing to show is left
+  no explanation». Why: a complaint fixed only silently read as ignored. The fourth: a request for the owner to act that a
+  skill words as «**Зроби:** <what> - <where>» opens the message with that line and «Чекаю на підтвердження "+"» under it,
+  an empty line, then the blocks; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
+  queue question «Зробиш ...?» ("A hand step in the Lead's chat"). A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,
   «**Статуси сесій:** на 14:05»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
@@ -84,7 +87,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   (unnumbered) with its «(раджу так, бо ...)» line is the last thing in the message. No open question: no block and
   no closing line. The window is stable: it changes only after an owner answer, or when a
   `ВЛАСНИК ВІДПОВІВ` message or `dev-kit-sessions answers` finds a shown item answered
-  ("Owner queue and critical items"). A new question only raises the counter (a critical one that arrives
+  ("Owner queue and critical items"). A new question only raises the counter, a named exception to agent-kit's rule that a new question comes with
+  every open one (a critical one that arrives
   while a window is shown waits for the owner's next answer, then takes place 1); the items the owner
   answers leave, and the next oldest (critical first) fill the window in the Lead's next message. Every
   Lead message with text ("Exceptions" below aside) repeats the same window, so a bare «так» sent at any moment answers the shown

@@ -13,7 +13,8 @@ a few minutes before the message's timestamp; a title in the old form «**Ста
 free text before, between or after them (block lines are bold-label lines in the one template of service lines,
 docs/features/one-look-for-service-lines.md: «**Працює:** «M: X» - що (~15 хв)»; the old list line «- працює - ...»,
 «✅ Вирішено: ...» or a time left with «лишилось» is a miss; a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
-the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, may open the reply or be all of it; the question window's closing question, or its one item with its «(бо ...)» line, may end the message). The launch lines the owner's global
+the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, or «**Зроби:** ...», a request for him to act with its
+«Чекаю на підтвердження "+"» line, may open the reply or be all of it; the question window's closing question, or its one item with its «(бо ...)» line, may end the message). The launch lines the owner's global
 rules demand («**Помічник:** ...», «**Запущено:** ...») are left out before the check: the Lead writes one before the tool call,
 and the transcript may not hold the turn's last message yet when the hook reads it. A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
@@ -52,7 +53,8 @@ ONE_LINERS = (
     "**Обговорення закрито:**",
     "**Злито:** ",  # the one-line merge note of a ГОТОВО during the owner's talk (project-lead "Wake-up")
 )
-RESULT_LINES = ("**Готово:**", "**Не вийшло:**", "**Відповідь:**")  # first line: an owner request's result, or the answer to his complaint or question
+# First line: an owner request's result, the answer to his complaint or question, or a request for him to act.
+RESULT_LINES = ("**Готово:**", "**Не вийшло:**", "**Відповідь:**", "**Зроби:**")
 LATE_MINUTES = 3  # the title's time may be this many minutes before the message's own timestamp (writing takes time)
 # A block line: a bold-label line («**Працює:** «M: X» - що (~15 хв)», «**Чекає на тебе:** ...», «**Вирішено:** ...»),
 # an indented or list line, a numbered item, the counter line, a sub-section line.
@@ -218,7 +220,10 @@ def form_problem(text, expected="", moment=None):
         return None
     paragraphs = [p.strip("\n") for p in re.split(r"\n\s*\n", text) if p.strip()]
     if paragraphs[0].startswith(RESULT_LINES):  # the result of the owner's own request opens the reply, above the blocks
+        request = paragraphs[0].startswith("**Зроби:**")
         paragraphs = paragraphs[1:]
+        if request and paragraphs and unchanged_line.CONFIRM_RE.match(paragraphs[0]) and "\n" not in paragraphs[0]:
+            paragraphs = paragraphs[1:]  # its «Чекаю на підтвердження "+"» line set apart
         if not paragraphs:
             return None
     first = unchanged_line.parse_title(paragraphs[0].splitlines()[0])

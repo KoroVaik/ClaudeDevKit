@@ -1,4 +1,5 @@
 {
+  "0.1.26": {"kind": "routine", "date": "2026-12-18", "reason": "the Console sign-in request goes as plain text, not through the question tool"},
   "0.1.25": {"kind": "routine", "date": "2026-12-17", "reason": "a «Design:» session first message counts as its task"},
   "0.1.22": {"kind": "routine", "date": "2026-12-16", "reason": "duplicate work skips a launch repeated after 12 hours (a daily run) and reads of shared rule docs"},
   "0.1.21": {"kind": "routine", "date": "2026-12-13", "reason": "plugins find each other by slot (slots.md Command and Data columns), not by name"},

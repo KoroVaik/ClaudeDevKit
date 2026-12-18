@@ -6,7 +6,7 @@ dev-kit plugin folder, two folders above this file. A section named in quotes is
 
 A «Design: <тема>» session changes a project's front end live with the owner: it edits the code itself in small steps
 and he sees each change within seconds on his phone, from one saved bookmark, on a copy of his own data. No Manager and
-no screenshots sit between his remark and the result. Why: a screen tuned through drawn boards and a build Manager took
+no drawn board sit between his remark and the result. Why: a screen tuned through drawn boards and a build Manager took
 many rounds for each small look change.
 
 ## Start a «Design:» session
@@ -32,7 +32,8 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
   the owner the link the `sandbox-link` command prints, as one line «**Відкрий:** <link>». At its end, and before a
   handoff, it runs `sandbox-stop`; with no session the bookmark does not open.
 - **Small steps.** It edits front-end code itself (and light server code), one small step at a time; after each it
-  says in one line what changed on the screen. Nothing checks the page while the owner looks: the checks run after
+  says in one line what changed on the screen. A step that changes a screen's look also carries one headless shot of that
+  screen and the sandbox link, with no ask from him. Nothing checks the page while the owner looks: the checks run after
   his «так».
 - **A new screen.** It is built at once as a real page on the owner's data, its layouts switched in the project's tweak
   popup. A page with no server part yet, whose content or entities are still to be thought out, starts as a live draft
@@ -46,6 +47,9 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
 - **A change to an existing screen.** On a remark, or on the problem it started with, it puts on the tweak popup the
   sliders of exactly that place (its own guess of what is worth tuning) and the owner tunes them; it reads the chosen
   values and writes them into code.
+- **One cause, every screen.** Before it fixes a remark about one screen, it looks whether the same cause shows on other
+  screens, and fixes the cause on all of them in that step; the reply names the places where it is still missing:
+  «**Готово:** кнопка відгуку є на всіх екранах, крім входу.» Why: the owner met the same gap again on the next screen.
 - **What it finishes itself.** A look-only change, or a light change: no change to the shape of stored data, no
   migration, no background job or worker change. Before the merge it runs the tests `dev-kit:test-change` picks (no
   separate ask) and a `dev-kit:reviewer` over the diff, a helper that did not write it; it fixes their confident
@@ -62,5 +66,5 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
   merges nothing, and never removes the sandbox worktree or a handed-on branch: the owner's bookmark depends on the
   sandbox, and a Manager takes the branch.
 
-Questions to the owner follow the show rules of the show-idea slot's skill, with the live page in place of a picture:
-a look question names what to look at on the open page.
+Questions to the owner follow the show rules of the show-idea slot's skill, with the live page and the step's
+shot ("Small steps") in place of a drawn picture: a look question names what to look at on the open page.

@@ -245,6 +245,17 @@ class LeadReplyFormTests(unittest.TestCase):
         self.assertEqual(out["decision"], "block")
 
     # protects: Flow
+    def test_request_to_act_above_blocks_passes(self):
+        act, wait = "**Зроби:** вхід у Console - вкладка Chrome", 'Чекаю на підтвердження "+"'
+        for head in (act, f"{act}\n{wait}", f"{act}\n\n{wait}"):
+            for text in (head, f"{head}\n\n{WINDOW}"):
+                with self.subTest(text=text[:90]):
+                    self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
+        for text in (f"{act}\n\nЩе текст.\n\n{WINDOW}", f"{wait}\n\n{WINDOW}"):
+            with self.subTest(text=text[:90]):
+                self.assertEqual("block", self.run_hook("L: Zhratva", PEER, text)["decision"])
+
+    # protects: Flow
     def test_a_step_note_before_a_tool_call_is_flagged(self):
         """Owner, 2026-12-13: on an event turn no line before or between tool calls, in any language."""
         def run(early):
@@ -351,6 +362,9 @@ class LeadReplyFormTests(unittest.TestCase):
                 hhmm = datetime.fromisoformat("2026-12-04T12:42:00+00:00").astimezone().strftime("%H:%M")
                 self.assertEqual(f"**Без змін:** з {hhmm}", unchanged_line.line([OWNER, real, OWNER, done, PEER]))
         self.assertEqual("12:04", unchanged_line.title_time("**Готово:** злито.\n\n" + two))  # Edge: title after it
+        act = '**Зроби:** вхід - Chrome\nЧекаю на підтвердження "+"\n\n' + two  # Edge: a request to act above the window
+        self.assertEqual("12:04", unchanged_line.title_time(act))
+        self.assertEqual(2, unchanged_line.window_size(act))
         self.assertEqual(2, unchanged_line.window_size(TWO_SUBSECTIONS))
         self.assertEqual(1, unchanged_line.window_size(SINGLE))  # Rule: one unnumbered item with its «(бо ...)» line
         self.assertEqual(0, unchanged_line.window_size(WINDOW_STATUS))
