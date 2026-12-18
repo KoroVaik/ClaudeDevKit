@@ -66,7 +66,7 @@ it had when 100000 was chosen (2026-12-13).
 
 Live since 2026-12-18: merged into main, PC Service's server restarted alone, the same session came back.
 
-3. Owner «Ок», 2026-12-19: when any session stops on a Claude error, the watcher first sends it a message again by itself; when
+3. Owner «Ок», 2026-12-19, and again «Так.» the same day with the corrected number (1 stop in the last month, about 9 in three): when any session stops on a Claude error, the watcher first sends it a message again by itself; when
    that does not help, it tells him on the phone. For the builders:
    - Any session: every live one in the session list (a pid and a session id), PC Service (`Find-ServiceAgent`) and the sessions
      he started himself included, the watcher's own one-shot senders left out. This is a separate set built from `$agents`:
@@ -77,10 +77,12 @@ Live since 2026-12-18: merged into main, PC Service's server restarted alone, th
      The key of a stop is the notice's uuid or time, as there.
    - The message goes out 2 minutes after the stop, so one he is looking at and answers himself gets none. It says which error cut
      the turn and asks to finish what was cut, or to answer with the usual status when nothing was left. One message per stop.
-   - Helped: a later entry that is no error. Not helped (a new error after the message, the message not taken, or no reply
-     started within the usual confirm time while the session list shows it idle): one phone push, «<сесія> зупинилась з помилкою: <помилка кількома словами>», under
-     200 characters, through another session than the stopped one. A new error after the message is the same stop, so there is
-     never a loop of messages; the count starts afresh only after a reply that is no error.
+   - Helped: the turn that the message (or the owner) started ended without an error notice. The watcher's own message, steps and
+     tool results inside that turn prove nothing. Not helped: that turn ended with an error again, the message was not taken, or no
+     reply started within the usual confirm time while the session list shows the session idle. Then one phone push, «<сесія>
+     зупинилась з помилкою: <помилка кількома словами>», under 200 characters, through another session than the stopped one. An
+     error that ends that turn is the same stop, so there is never a loop of messages: the count starts afresh only after a turn
+     that ended without an error.
    - Every error gets the one message first; a refused sign-in or a safeguards stop, which a message cannot cure, ends in the
      push. When no session can push, it is kept and tried again as today, dropped when the session went on, and several waiting
      stops go out as one push.
@@ -100,5 +102,8 @@ Live since 2026-12-18: merged into main, PC Service's server restarted alone, th
      counts as lost: the watcher waits for the outcome of point 3, then, if no `PushNotification` call was made after the event's
      id, sends the event lines to the phone through another session, as `WAKE-FALLBACK`. A plain end is no loss: PC Service may
      rightly decide not to push.
+
+5. Owner «Так.», 2026-12-19: a count over a period goes by the date of the records, not of the file (agent-kit `rules.md`,
+   "Verify before you claim"). Built on this branch.
 
 Who builds: this session (two briefs: `sessions.py` with its tests, `watch-servers.ps1` with its tests; then docs).

@@ -22,6 +22,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   also for a plain question. A source that does not show it means the next read-only source, never "the log does not
   show it"; delegate a large sweep. A question about your own session's failure gets its cause found this way first.
   Write "not checked: X" only when no read-only source is left, or the check costs money or needs the user.
+- A count over a period goes by the date inside each record, never by the date of the file that holds it. Why: a file
+  changed lately also holds old records.
 - A cause of a change or a past result named with no record (a version, a log line, a test note) is called
   «{{labels.unchecked}}», never stated as fact.
 - Say "I cannot" only for a checked technical limit; otherwise say "not allowed" (name the rule) or "not tried". A step
