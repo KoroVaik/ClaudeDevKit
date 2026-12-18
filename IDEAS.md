@@ -66,3 +66,10 @@ What: in live work in the design sandbox (web-kit `design-screen` stage 2 and de
 Why: in Zhratva a product group card was rebuilt with a pick box and silently lost its picture; the designer reviewed only the new shots and could not notice; the owner asked why the picture was gone. The "Nothing lost" check exists only for drawn boards (web-kit `skills/design-screen/stage1-mockup.md`, item 9).
 Cheapest test: give the designer a before and an after shot with one icon removed and see that it names the icon and gives a verdict.
 Owner: yes (2026-12-18).
+
+## design session: a new slider puts away the old ones
+
+What: in `plugins/dev-kit/skills/project-lead/design.md`, "A change to an existing screen", after "sliders of exactly that place ... and the owner tunes them;" say that in the same step the session adds the keys of every control of earlier, settled places to `hidden` in the project's state file, so the popup shows only the place being tuned; a hidden control's value keeps working.
+Why: in Zhratva's «Design:» session a slider for one gap was added next to five controls of settled items, and the owner asked why the others were not put away, since they confuse. The rule says what to put on the popup, never what to take off. Zhratva's own popup guide (`frontend/src/sandbox/tweak/README.md`, "The owner's values") already says it.
+Cheapest test: in the next «Design:» session, after a second place gets a slider, the state file's `hidden` holds the first place's keys.
+Owner: yes (2026-12-18).
