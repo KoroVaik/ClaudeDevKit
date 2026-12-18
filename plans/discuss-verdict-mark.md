@@ -75,7 +75,14 @@ Agreed in this talk on 2026-12-18. Builder: this session, through helpers (no sc
 7. **The result message stays short**: «Пофіксив» gets no count line and no question. The title then shows `(1)` with no such
    line in the reply (a named exception to "the same number stands in the last line").
 8. **Reminders.** None while the state is "waits for something else"; when that wait ends and the session waits for the owner,
-   they run as today, counted from that moment and with no older question in their text. A postponed question gives `(Z)` as before, and its reminders stay as today.
+   they run as today, counted from that moment and with no older question in their text. The reminders of a
+   postponed question stay as today.
+9. **A postponed question: `(Z)`.** When the owner postpones («поки не біля пк») and nothing else waits on him, the session's reply
+   ends with «**Чекаю на тебе (0):** нічого» (his «Добре», after «І який тоді буде статус у сесії?»). An explicit `(0)` is the
+   state "needs nothing". Each later reply is judged by itself: no line and no question is `(1)` again. The line goes into
+   agent-kit's "The count line" (today: "Nothing open: no line"), only for this case; the form is the existing `count_none`.
+   A talk session whose reply to the owner leaves it still waiting for another session also ends with this line; the wait
+   then stays "waits for something else" (an exception to "or with a message of the owner" in point 3).
 
 ### For the builder (found by the closing check)
 
@@ -98,4 +105,4 @@ Agreed in this talk on 2026-12-18. Builder: this session, through helpers (no sc
   Lead answers and the session shows the owner a result: `(1)`, and reminders run.
 - A talk that sent `ЗАКРИТО`: `(Z)`; the owner writes there again and the reply asks nothing: `(1)`.
 - A Lead or an «M:» session that stops with no question: `(Z)`.
-- The owner writes «поки не біля пк» and the reply asks nothing: `(Z)`.
+- The owner writes «поки не біля пк»: the reply ends with «**Чекаю на тебе (0):** нічого» and the title is `(Z)`.
