@@ -23,3 +23,18 @@ unquoted delimiter, `<<-`, two heredocs in one command, and a real `python` call
 ## Also
 
 Remove the defect from BACKLOG.md.
+
+## Result
+
+Done in agent-kit 0.2.32. The hook blanks a heredoc's closing line together with its body before it looks for launches,
+and for adding `-X utf8` it knows every delimiter bash takes (`<<\PY`, `<<'END OF FILE'`). The refusals still read only
+the narrow delimiter form, so none got looser, save that a closing line `timeout` is no longer taken for a run of it.
+
+- Other rewrites: the moved leading `timeout` never reaches a heredoc (a command with a new line after it is refused).
+- The heredoc code of `variable-rm.py` is not shared: it finds only heredocs written to a file beside harmless commands
+  and refuses in doubt, while this hook needs every heredoc.
+- Checked: the new tests fail before the change and pass after; the hook's output for the real command form, run in Git
+  Bash, writes the file and runs what follows; all 90 test files and the lint pass. Not checked: a live session on
+  the new version (sessions load the hook from the main checkout).
+
+Spend: <0.1% of the weekly limit, estimate; API: 0 USD

@@ -25,9 +25,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] The owner's one look at the session list of the Claude desktop app: the Lead names (`L: <project>`).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] Defect: the hook takes a heredoc's closing line `PY` for the py launcher and writes `PY -X utf8`, so the
-  heredoc never closes (seen 2026-12-18: `cat > run.py <<'PY'` in a compound command; the file got the rest of the
-  command). [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Run a 20-call batch of the catalogue judge in Zhratva with the hook on and count the failed shell calls, the live half of the check that the refusals cut the failures; needs a Zhratva run.
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets

@@ -88,6 +88,28 @@ class TrapTests(unittest.TestCase):
         self.assertPasses('git commit -m "title\n\npython hook now refuses"')
         self.assertPasses("x=$((1 << n))\npython -I -X utf8 x.py")
 
+    def test_nothing_inside_a_heredoc_is_changed(self):
+        # Seen 2026-12-18: the closing line PY became `PY -X utf8`, so the heredoc never closed.
+        self.assertPasses("mkdir -p out && cat > out/run.py <<'PY'\nimport sys\npython x.py\nPY\nls out")
+        self.assertPasses("cat > run.py <<PY\npy x.py\nPY")
+        self.assertPasses('cat > run.py <<"PY"\npy x.py\nPY')
+        self.assertPasses("cat > run.py <<-PY\n\tpy x.py\n\tPY\nls")
+        self.assertPasses("cat > run.py <<'PY'\r\npy x.py\r\nPY\r\nls")
+        self.assertPasses("cat > a.sh <<'python'\npy x.py\npython\ncat > b.sh <<PY\npython y.py\nPY")
+        self.assertPasses("cat <<PY - <<'python'\npy x.py\nPY\npython y.py\npython\nls")
+        self.assertPasses("cat > run.sh <<\\PY\npython x.py\nPY")
+        self.assertPasses("cat > run.sh <<'END OF FILE'\npython x.py\nEND OF FILE")
+
+    def test_a_launcher_next_to_a_heredoc_still_gets_utf8_mode(self):
+        self.assertFixed("python a.py; cat > run.py <<'PY'\npy x.py\nPY\npython run.py && py b.py",
+                         "python -X utf8 a.py; cat > run.py <<'PY'\npy x.py\nPY\npython -X utf8 run.py && py -X utf8 b.py")
+        self.assertFixed("python - <<PY\nprint(1)\nPY\npy", "python -X utf8 - <<PY\nprint(1)\nPY\npy -X utf8")
+        self.assertFixed("cat <<PY\nno closing line\npython x.py", "cat <<PY\nno closing line\npython -X utf8 x.py")
+
+    def test_a_timeout_after_a_heredoc_is_still_blocked(self):
+        self.assertBlocked("cat > run.py <<'PY'\nx\nPY\ntimeout 5 ls", wt.BASH_TIMEOUT_FIX)
+        self.assertPasses("cat > t.txt <<timeout\nx\ntimeout\nls")
+
     def test_large_heredoc_is_blocked(self):
         self.assertBlocked("cat > gen.py <<'EOF'\n" + BIG_BODY + "EOF\npython -I -X utf8 gen.py", wt.HEREDOC_FIX)
         self.assertPasses("cat > gen.py <<'EOF'\nprint('товар')\nEOF\npython -I -X utf8 gen.py")

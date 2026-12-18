@@ -25,6 +25,9 @@ import sys
 
 # A heredoc opener (<<EOF, <<'EOF', <<-"EOF"), not a here-string (<<<); it counts only if its closing line exists.
 HEREDOC = re.compile(r'(?<!<)<<(?!<)-?[ \t]*([\'"]?)([A-Za-z_][\w.-]*)\1')
+# Any delimiter bash takes (<<\EOF, <<'END OF FILE', <<'---' too): only for adding -X utf8, which must never touch a
+# heredoc. The refusals keep the narrow form above, so a body behind a rare delimiter is still checked.
+ANY_HEREDOC = re.compile(r'(?<!<)<<(?!<)-?[ \t]*(?:\'([^\'\n]+)\'|"([^"\n]+)"|\\?([^\s\'"\\;&|<>()`]+))')
 # A python launcher in command position: start, after ; & | ( { ! ` $( newline or a shell keyword, then optional
 # prefixes such as env VAR=x, xargs, uv run (timeout 60 too, though trap (e) refuses that command first). A path before the name (/usr/bin/python3) is allowed; one with = in it is a variable assignment (P=/x/python.exe), not a launch.
 PYTHON = re.compile(
@@ -104,14 +107,15 @@ BASH_TIMEOUT_FIX = TIMEOUT_FIX.format(tool='Bash', wait='')
 PS_TIMEOUT_FIX = TIMEOUT_FIX.format(tool='PowerShell', wait='; for a short wait use Start-Sleep')
 
 
-def heredocs(lines):
-    """Yield (opener line index, first body line index, closing line index) for each heredoc in the lines."""
+def heredocs(lines, form=HEREDOC):
+    """Yield (opener line index, first body line index, closing line index) for each heredoc in the lines; the form's
+    last matched group is the delimiter."""
     i = 0
     while i < len(lines):
         line, opener = lines[i], i
         i += 1
-        for match in HEREDOC.finditer(line):
-            tag, strip_tabs = match.group(2), line[match.start() + 2:match.start() + 3] == '-'
+        for match in form.finditer(line):
+            tag, strip_tabs = match.group(match.lastindex), line[match.start() + 2:match.start() + 3] == '-'
             end = i
             while end < len(lines) and (lines[end].lstrip('\t') if strip_tabs else lines[end]).rstrip('\r') != tag:
                 end += 1
@@ -137,12 +141,12 @@ def segment(shell, start, end):
     return shell[before[-1] if before else 0:after.start() if after else len(shell)]
 
 
-def mask(command):
-    """The command with heredoc bodies blanked to spaces and quoted text to underscores (so a quoted env value stays one
+def mask(command, form=HEREDOC):
+    """The command with heredoc bodies and their closing lines (a line `PY` is no launch) blanked to spaces and quoted text to underscores (so a quoted env value stays one
     word: FOO="a b" python), same length, so offsets match the command. A $(...) or `...` inside double quotes is kept:
     it runs."""
     lines = command.split('\n')
-    blank = {n for _, start, end in heredocs(lines) for n in range(start, end)}
+    blank = {n for _, start, end in heredocs(lines, form) for n in range(start, end + 1)}
     text = '\n'.join(' ' * len(line) if n in blank else line for n, line in enumerate(lines))
 
     def fill(match):
@@ -183,7 +187,7 @@ def utf8_offsets(text):
 
 def with_utf8(command):
     """The command with -X utf8 added after each python launcher that lacks UTF-8 mode, or None if none lacks it."""
-    offsets = utf8_offsets(mask(command))
+    offsets = utf8_offsets(mask(command, ANY_HEREDOC))
     for at in reversed(offsets):
         command = command[:at] + ' -X utf8' + command[at:]
     return command if offsets else None
