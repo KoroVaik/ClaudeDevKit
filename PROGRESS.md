@@ -29,5 +29,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ### Питання від ретро
 
-- 2026-12-18 · «Ретро»: Ретро ClaudeDevKit за тиждень: 8 змін у роботі сесій. Показати? (раджу так, бо серед них ті, що виросли з твоїх зауважень)
+- 2026-12-18 · «Ретро»: Показати звіт за тиждень: 8 змін у правилах, за якими працюють сесії? (раджу так, бо серед них ті, що виросли з твоїх зауважень)
   On «так»: send `C:/Users/korov/.claude/jobs/e173b177/tmp/retro-report.md` with SendUserFile (or rebuild: `rules-kit report --days 7.2`).
