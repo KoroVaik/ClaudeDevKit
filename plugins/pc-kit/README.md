@@ -21,8 +21,9 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   [Clean up scripts made for the owner](../../docs/features/clean-up-scripts-made-for-the-owner.md)).
 - The Remote Control server "PC Service" runs with cwd = the home folder, so its sessions get these rules.
 - The project list is the lead entries of `scripts/servers.psd1`. To add a project, add one row there.
-- One permission mode: every session the plugin starts (leads, PC Service, `start-session.ps1`) runs in
-  `bypassPermissions`, never `auto`. A project with no hard-ban deny lines on its trunk (`main`, or `master` when it has no `main`) starts no sessions: its
+- One permission mode: every session the plugin starts (leads, PC Service, `start-session.ps1`) is started in
+  `bypassPermissions`. Claude Code runs PC Service's own session in `auto` all the same
+  (`plugins/dev-kit/claude-facts.md`), so the watcher sends to it in default mode. A project with no hard-ban deny lines on its trunk (`main`, or `master` when it has no `main`) starts no sessions: its
   lead is not started (log NO-BANS), PC Service tells you which project lacks them and asks your «так» to the exact
   lines; on it PC Service writes `.claude/hard-bans.json` in the project and adds them itself with
   `dev-kit-bans add-approved` (one commit on the trunk, adding only). No agent runs `dev-kit-bans add` or `undo`, and
@@ -79,7 +80,7 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   purpose stays stopped»). To retire one project, remove its row from `servers.psd1`.
 - No Claude session keeps a watcher of its own. Each minute the watcher also runs `dev-kit-sessions check`
   for every lead on dev-kit 0.1.78 or later and sends each new event (a task session gone, finished, on the
-  usage limit, a waiting session's reminder moment (40 minutes, 5 hours, then daily), past a third of its context, or a restart request) to the lead as a
+  usage limit, a waiting session's reminder moment ([Push fewer times](../../docs/features/fewer-pushes.md)), past a third of its context, or a restart request) to the lead as a
   cross-session message `[EVT-<id>] Watcher: ...`, by a one-shot `claude -p` (haiku, safe mode,
   only the SendMessage tool, `bypassPermissions`; `plugins/dev-kit/claude-facts.md`, "A one-shot `claude -p` delivers a message into a running session"). GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED go to
   your phone by a relay push (below). Every live session (a Manager, a
@@ -109,7 +110,7 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: a live lead first (an idle one first),
   PC Service only when no lead is live or the lead's send failed. PC Service's own session is listed by `claude agents` under a system name, not "PC Service", so the
   watcher finds it as the session in the home folder (of several, the one kept in `service-session.json`, else the one the PC Service server started) and sends to that name. Its
-  messages go in default mode: that session runs in auto mode and holds a message from a bypassPermissions sender. It logs each live session's size every 10 minutes (log WAKE, WAKE-SENT, WAKE-TAKEN,
+  messages go in default mode, since its session holds a message from a bypassPermissions sender. It logs each live session's size every 10 minutes (log WAKE, WAKE-SENT, WAKE-TAKEN,
   WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; every WAKE* line, HANDOFF-ASKED and HANDOFF-WAIT end with
   ` [<session id>]` of the session the message goes to when it is known). Its files in `~/.claude/pc-kit`: `wake-pending.json`,
   `wake-state.json`, `size-state.json`, `limit-notices.json`.
@@ -127,11 +128,7 @@ Put a shortcut "pc-kit - project servers" in the Windows Startup folder (`shell:
 
     powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "<repo>/plugins/pc-kit/scripts/start-servers.ps1"
 
-`<repo>` is this repository's folder. Moving from the old `pult` plugin takes two runs of `scripts/move-from-pult.ps1`.
-Before the merge, `-Prepare` from the branch's worktree writes a hold file into `~/.claude/pult`, so the old watcher pauses.
-Right after the merge, a full run from the main checkout installs pc-kit, disables the old `pult` plugin, stops the old
-watcher, moves `~/.claude/pult` to `~/.claude/pc-kit`, replaces the Startup shortcut, stops the old `Pult` server
-gracefully (it refuses while that session is busy, unless `-Force`) and starts the new Watcher and PC Service. `scripts/stop-servers.ps1` stops everything gracefully (it refuses while
+`<repo>` is this repository's folder. `scripts/stop-servers.ps1` stops everything gracefully (it refuses while
 a session is busy, `-Force` overrides, `-CheckOnly` only lists).
 
 ## Commands for the phone flow

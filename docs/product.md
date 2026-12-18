@@ -2,7 +2,7 @@
 
 Поточна ціль: Чат Lead лише для рішень (agreed 2026-12-08): the owner answers only questions in the Lead chat; tests and hand steps run in their own sessions, news is one line.
 
-Six plugins for [Claude Code](https://claude.com/claude-code) that give AI coding agents a fixed
+Seven plugins for [Claude Code](https://claude.com/claude-code) that give AI coding agents a fixed
 development process: plan, code, review, test, update the docs. It is a personal tool for solo
 developers who let agents write most of the code and want to stay in charge of the decisions.
 
@@ -29,6 +29,9 @@ enforced by Python code (see [the map](tech/map.md)).
 
 ## Plugins and epics
 
+- `agent-kit` - the common rules for all agents (enable at user scope): checks before acting, reply style, questions,
+  helpers, waits, git, and the hooks that enforce them. It depends on no other plugin.
+  Feature: [Keep common agent rules in agent-kit](features/global-rules-plugin.md).
 - `dev-kit` - the core: the process, generic agents (coder, reviewer, investigator), the documentation
   standard and its checker. It gives three epics:
   - [Run a task through the process](epics/run-a-task.md)

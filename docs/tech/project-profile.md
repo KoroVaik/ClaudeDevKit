@@ -27,6 +27,11 @@ project facts. Code: `plugins/dev-kit` (the profile is read by its skills, agent
   skipped by the watcher and reported by `tools/lint.py`.
 - `## documentation` - table `| Setting | Value |` for the docs check (code folders, scanned folders, size
   limits); the setting names are listed in `plugins/dev-kit/scripts/check_docs.py`.
+- `## check-tests` - optional table `| Setting | Value |` with one setting, `skip-dirs`: folder names the tests check
+  (`dev-kit-check-tests`) never enters.
+
+agent-kit reads no section of the profile save `## long commands`: its settings are in `.claude/agent-kit.json`
+(`plugins/agent-kit/README.md`, "Settings").
 
 ## Sections of web-kit
 

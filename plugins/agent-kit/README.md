@@ -12,7 +12,8 @@ Common rules for Claude Code agents in every project. It depends on no other plu
   `bin` commands in PowerShell) and adds `-X utf8` to Python runs.
 - Windows only: console steps for the user go as `.cmd` files in the scripts folder; a file left there is deleted a
   day later, unless the user changed it.
-- Refuses commands that do nothing (`:`, `true`, a bare `echo`) and a recursive `rm` whose path starts with a variable.
+- Refuses commands that do nothing (`:`, `true`, a bare `echo`) a recursive `rm` whose path starts
+  with a variable and any `rm` with a glob.
 - When the user replies with puzzled or heated marks (`!!!`, `????`), asks the agent to look for a process mistake.
 - Sends back once a reply that admits a mistake without the mistake line, its cause and the rule-edit question.
 - When a dictated user message reads like a question but has no `?`, reminds the agent to decide question or statement first.
@@ -39,6 +40,7 @@ Optional JSON files, merged in this order (a later one wins): the defaults, `~/.
 | `skip_title_prefixes` | session title prefixes the word caps check leaves out | `[]` |
 | `long_commands` | extra long commands: `[{"pattern": "<regex>", "why": "<text>"}]` | `[]` |
 | `dated_quotes_check` | `true` refuses an edit that adds a dated owner quote (`Why: owner, <date>: «...»`) to a rule file | `false` |
+| `rules_experiment` | `false` gives narrow helpers (fixed output, no talk with the user) the full rules; `true`: about half of their runs get only the settings line, to measure what the rules cost (`scripts/rules_experiment.py report`) | `true` |
 | `values` | the reply values: `language`, `caps`, `labels`, `templates`, `texts.word_caps_hint`, `texts.word_caps_reasons` (see `values.json`; merged key by key); they also fill the placeholders of `rules.md` | `values.json` |
 
 A list replaces the list of an earlier file. While the user file has no `values`, the user's values come from

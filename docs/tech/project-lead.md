@@ -19,9 +19,8 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
   (`delivered.json`, `limits.json`, `stale.json` or the restart file beside the registry). When the Lead wakes: [Lead keeps running](../features/lead-keeps-running.md),
   section "The Lead wakes only when needed".
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
-  live, it exits when one ends, writes the line "Роботу завершено", stops on the usage limit, or has waited
-  a push moment of `scripts/push_schedule.py` since its last reply (`--stale-minutes`, default 40, then 5 hours, then
-  daily; 5 hours, then daily for a «Discuss:» or «Interaction:» session).
+  live, it exits when one ends, writes the line «**Готово:** роботу завершено», stops on the usage limit, or has waited
+  a push moment of `scripts/push_schedule.py` since its last reply (the moments: [Push fewer times](../features/fewer-pushes.md)).
 - `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear`
   keeps the lead's handoff marker that the watcher acts on (`request` is the watcher's ask that reaches the lead
   as `handoff requested: <file>`); `save --session <id>` refuses an id no running session has. `restart request --version V --clean` asks for a move to a clean context (a release marked
@@ -107,14 +106,11 @@ entries of `plugins/dev-kit/migrations.md`) to one task session.
 
 ## Retro: `rules-kit`
 
-Each project with a lead has its own retro. rules-kit hooks scan, with no model, each ending session's
-transcript (and once a day all of them) for repeated, failed, slow and very many calls, for commands worth a
-script and for token spend (too-long sessions, Opus coder subagents), and sort the findings into the project's
-local item folder. When a retro is due (`rules-kit due`, which the watcher runs and sends to the Lead), the
-project's Lead launches a background «Retro: <project>» session with `rules-kit start` and closes it on its `ГОТОВО` (`rules-kit:retro`): it reviews them with the project's rules in view, fixes recurring gaps
-through an approver agent and a replay on past sessions, reverts fixes that did not work, asks the owner nothing and
-lists what it did (`rules-kit list`, shown by the Lead on the owner's ask). Its report (`rules-kit report`) lists only
-the changes made, offered by the Lead at most weekly and only with an interesting change. Once a
+What the retro does and its rules: [Fix agent problems in the retro](../features/fix-agent-problems-in-the-retro.md). How it
+runs: rules-kit hooks scan, with no model, each ending session's transcript (and once a day all of them) and sort the
+findings into the project's local item folder. When a retro is due (`rules-kit due`, which the watcher runs and sends to
+the Lead), the project's Lead launches a background «Retro: <project>» session with `rules-kit start` and closes it on its
+`ГОТОВО`. `rules-kit list` shows what it did, `rules-kit report` the changes made. Once a
 week, after the retro's branch is merged (or on its own in a week with no retro), a dev-kit hook (`dev-kit-docs`,
 `docs_weekly.py`) launches a background
 «Docs: <project>» session (`dev-kit:maintain-project-docs`, "Weekly background run"): it fixes trivial docs

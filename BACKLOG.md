@@ -41,7 +41,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   2026-12-19» (`records/serverlog.py`, `watch-servers.ps1`, `test_records_sources.py`). Unmarked: the `pult` set alias
   in rules-kit `subscriptions.py` (`SET_ALIASES`), the `~/.claude/pult` fallbacks in agent-kit `owner-scripts.py`
   (`old_ledger_paths`), dev-kit `records/sources.py` (`watcher_path`), pc-kit `state-lib.ps1` and `status-page.py`
-  (`DEFAULT_OUT`), and the `Pult server watcher:` event form in pc-kit `rules/hub.md` (three places).
+  (`DEFAULT_OUT`), the one-off scripts of finished moves `plugins/pc-kit/scripts/move-from-pult.ps1` and
+  `tools/enable-rules-spend-kit.py` with its test, and the `Pult server watcher:` event form in pc-kit `rules/hub.md` (three places).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check in Zhratva, on a few new waits, that the stated time is within about 2 times of the real one
   ([plans/wait-estimates.md](plans/wait-estimates.md), point 5).
