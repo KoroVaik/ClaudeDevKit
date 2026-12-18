@@ -133,7 +133,10 @@ class SessionRecordsTest(unittest.TestCase):
 
     # protects: Flow
     def test_handoff_and_restart_markers_write_their_lines(self):
-        self.run_main("handoff", "save", "--file", "handoff-1.md", "--session", TASK)
+        listing = self.tmp / "agents.json"
+        listing.write_text(json.dumps([{"sessionId": TASK, "pid": 4242}]), encoding="utf-8")
+        with mock.patch.dict(os.environ, {sessions.AGENTS_ENV: str(listing)}):
+            self.run_main("handoff", "save", "--file", "handoff-1.md", "--session", TASK)
         self.run_main("handoff", "go", "--session", TASK)
         self.run_main("handoff", "clear", "--session", TASK)
         self.run_main("handoff", "clear", "--session", TASK)  # nothing left to clear: no line

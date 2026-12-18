@@ -24,7 +24,7 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
   daily; 5 hours, then daily for a «Discuss:» or «Interaction:» session).
 - `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear`
   keeps the lead's handoff marker that the watcher acts on (`request` is the watcher's ask that reaches the lead
-  as `handoff requested: <file>`). `restart request --version V --clean` asks for a move to a clean context (a release marked
+  as `handoff requested: <file>`); `save --session <id>` refuses an id no running session has. `restart request --version V --clean` asks for a move to a clean context (a release marked
   `"clean": true`; the event line ends with ` clean`), and `release` prints a second line `clean` for such a range.
 - `unchanged` prints the lead's forced-output line: the waiting line with N and the time of the question window shown
   last (the window itself in full, time now, once 4 or more messages stand after it), else the no-change line with the local time of its last real message (`unchanged_line.py`, shared with the Stop
