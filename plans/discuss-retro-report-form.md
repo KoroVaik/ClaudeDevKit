@@ -27,3 +27,9 @@ Each change of the report: the cause first, then the solution, each text after i
 ## To settle with him
 
 What he wants to change in the report beyond the cause and the solution: let him say it first.
+
+## Said in the talk
+
+- The cause is told simply, so that he clearly sees what the problem was. His words on «правило про прості слова
+  ігнорувалось»: «Більш так просто описуй причину, щоб я чітко розумів, що там за проблематика. ... Я не розумію, про що
+  ти.» A cause names what happened to him, never a rule or an inner mechanism.
