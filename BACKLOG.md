@@ -5,8 +5,6 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
-- [ ] Watch PC Service's first built-in auto compact (`compact_boundary` with `"trigger":"auto"` in its transcript) and that the phone entry stays; its idle move is removed.
-  [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check the built-screen review by replaying the Prishch review prompt (needs a Unity run there; not tested live).
   [Design a screen](docs/features/design-a-screen.md)
 - [ ] Check live that archiving a real retired task session removes it from the phone list (only the read was tried).
@@ -75,3 +73,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   rules or the owner's own work: the owner is asked about it. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Split `tools/tests/test_watch_servers_wake.py`: it runs 481 s of the 600 s allowed (2026-12-18).
   [Wind down work near a usage limit](docs/features/wind-down-at-weekly-limit.md)
+- [ ] Defect: `dev-kit-self-push mark` with a Cyrillic session name ends with a UnicodeEncodeError after it set the mark
+  (`plugins/dev-kit/scripts/self_push.py`, the print in `main`; the other commands of the plugin set UTF-8 output).
+  [Push fewer times](docs/features/fewer-pushes.md)
