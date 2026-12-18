@@ -44,3 +44,4 @@ places pass; the BACKLOG.md item and the Top priorities line of PROGRESS.md no l
 - Left for the owner, not touched: the empty folder `~/.claude/pult` and the `pult@korov-dev` line in his settings.
 - Checks: lint 0 errors; the 28 affected test files and `test_watch_servers_wake.py` (70 tests, in four parts) pass; an
   independent review found no problems. Not run: the live watcher on the new code.
+- Spend: ~0.2% of the weekly limit, estimate; API: 0 USD.
