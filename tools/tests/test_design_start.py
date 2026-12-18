@@ -45,6 +45,7 @@ class DesignStart(unittest.TestCase):
     def test_first_edit_without_a_start_message(self):
         self.assertIn("«Беру айтем»", self.run_hook(OWNER))
         self.assertIsNotNone(self.run_hook(OWNER, tool("Edit", {"file_path": "a.css"}, "now")))  # the call itself is in
+        self.assertIsNotNone(self.run_hook(OWNER, tool("Edit", {"file_path": "a.css"}, "now"), EDIT))  # two at once
         self.assertIsNotNone(self.run_hook(OWNER, TAKEN, EDIT, FIXED, OWNER))  # the next item
         self.assertIsNotNone(self.run_hook(OWNER, TAKEN, EDIT, FIXED))  # the next item in the same turn
         self.assertIsNotNone(self.run_hook(label("Наступний айтем: плаский екран"), OWNER))

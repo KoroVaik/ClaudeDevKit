@@ -60,6 +60,7 @@ def problem(entries, last_message=""):
 
 
 # The start message, checked by the PreToolUse hook `hooks/design-start.py`.
+# No .html here: shot scripts name a page's address («mobile.html») and write files.
 CODE_RE = re.compile(r"[\w\])}-]\.(?:css|scss|less|tsx|jsx|ts|js|vue|svelte)\b(?!\.)")
 CODE_FILE_RE = re.compile(r"\.(?:css|scss|less|tsx|jsx|ts|js|vue|svelte|html)$", re.IGNORECASE)
 SED_RE = re.compile(r"""\bsed\s+(?:-\w+\s+)*-\w*i\S*((?:"[^"]*"|'[^']*'|[^\n;|&"'])*)""")  # its file, not one read beside it
@@ -111,7 +112,7 @@ def start_missing(entries, call_id=None):
             data = part.get("input") or {}
             if part.get("type") == "tool_use":
                 if call_id and part.get("id") == call_id:
-                    continue
+                    return None if taken or edited else REMINDER  # a parallel later call may be in already
                 if is_front_edit(part.get("name"), data):
                     edited = recent = True
             text = part.get("text") if part.get("type") == "text" else (
