@@ -203,6 +203,11 @@ class WaitTests(Base):
             self.says(DONE)
             self.assertEqual(self.state(), state)
         self.new_transcript()
+        self.mail(TASK, f"ЧЕКАЮ - твій результат, він потрібен і для «{LEAD}»", "ЧЕКАЮ")
+        self.peer(TASK, "ГОТОВО - є")  # Edge: a receiver that is no Lead is waited for, whomever the letter names
+        self.says(DONE)
+        self.assertEqual(self.state(), "owner")
+        self.new_transcript()
         self.mail(LEAD, "ЧЕКАЮ - на «нову» кнопку", "ЧЕКАЮ")  # Edge: a quoted word is no session
         self.mail(LEAD, "ПИТАННЯ - меню", "ПИТАННЯ")
         self.mail(LEAD, "ПРОДОВЖУЮ - далі", "ПРОДОВЖУЮ")  # ends the ЧЕКАЮ, not the question

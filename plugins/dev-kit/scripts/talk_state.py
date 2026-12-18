@@ -86,7 +86,9 @@ def standing(path, stored, name):
             waits = [wait for wait in waits if wait["kind"] != WAITS]
         elif kind == "sent":
             names = named(event["text"], own) if event["kind"] == WAITS else set()
-            wait = {"kind": event["kind"], "to": sorted(names or event["to"])}
+            # A Lead told of a third session is not the one waited for; any other receiver still is, whomever it names.
+            told = names and any(title_count.is_lead(name) for name in event["to"])
+            wait = {"kind": event["kind"], "to": sorted(names if told else names | set(event["to"]))}
             if wait not in waits:
                 waits.append(wait)
     return waits

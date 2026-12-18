@@ -218,9 +218,10 @@ def arm(folder, session_id, name, now, alive=pid_alive, question="", transcript=
     record = load(folder, session_id)
     if record is None:  # the first reply, or a new id after a `/clear` resume: take over the records of this title
         record = take_over(folder, session_id, name)
-    if record.get("off"):
-        return False
     record["name"] = name
+    if record.get("off"):
+        save(folder, session_id, record)  # a record just taken over exists nowhere else
+        return False
     if transcript and waits_for_other(record, name, transcript, event):
         record.update(since=None, sent=0)
         record.pop("question", None)
