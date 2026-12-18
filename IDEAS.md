@@ -133,3 +133,9 @@ Cheapest test: in a throwaway background session started in one worktree, run `g
 - What: in dev-kit's `design.md` («Design:» sessions): when the owner's remark about one screen has a cause that applies to other screens, fix the cause everywhere at once, and name in the reply the places where it is still missing. Example of the result: «**Готово:** кнопка відгуку є на всіх екранах, крім входу.»
 - Why: Zhratva, 2026-12-18, the owner in the talk «Discuss: Виправлення перед пілотом»: the feedback button was added only on the list he named («Тут нема кнопки для додавання відгуку»), then he hit the same gap on the next screen («Тут нема кнопки. Чому така проблема всюди мати цю кнопку?»); he approved recording this rule on 2026-12-18.
 - Cheapest test: replay that remark on a past «Design:» session part with the new line and see whether the first fix covers every screen.
+
+## agent-kit: "I cannot" only for a checked technical limit; a step left to the user says where, on which device, what
+
+- What: in `plugins/agent-kit/rules.md`, section "Verify before you claim", after the line about «{{labels.unchecked}}» (~line 26), add: `- Say "I cannot" only for a checked technical limit; otherwise say "not allowed" (name the rule) or "not tried". A step this leaves to the user is told as where, on which device, and what they do there.` The exact wording still needs the rule review (`rules-kit:edit-rules`).
+- Why: Job project, 2026-12-18, «Discuss: Паролі на сайтах роботодавців»: a session told the owner «не можу» where an extension's ban was the reason, and «кілька дотиків на телефоні» without saying what he opens; he thought it simply did not want to do it. He answered «2 так» to this rule.
+- Cheapest test: replay that talk part with the new line: the reply says "not allowed" and names the ban, and the phone step names the app, the screen and the taps.
