@@ -26,10 +26,9 @@ def mail_call(block):
     return isinstance(command, str) and MAIL_COMMAND in command
 
 
-def command_letter(command):
-    """`(text, last)` of a shell command holding `mail send`: the letter text its arguments give (`--text <text>`, a
-    heredoc fed to `--text -`, or a heredoc written to the `--text-file` file; None when the command does not show it)
-    and whether the `mail send` part is the command's last (no other command after it or piped from it)."""
+def shell_segments(command):
+    """`(segments, heredocs)` of a shell command: its simple commands as token lists, and `(line, body)` of each heredoc
+    (cut from the segments); no segments when it cannot be split (an unclosed quote: a PowerShell here-string)."""
     heredocs = []
 
     def cut(match):
@@ -42,15 +41,71 @@ def command_letter(command):
         lexer.whitespace = " \t\r"
         lexer.whitespace_split = True
         tokens = list(lexer)
-    except ValueError:  # an unclosed quote (a PowerShell here-string): the output is all there is
-        return None, True
+    except ValueError:
+        return [], heredocs
     segments = [[]]
     for token in tokens:
         if token and set(token) <= set(";&|\n"):
             segments.append([])
         else:
             segments[-1].append(token)
-    segments = [segment for segment in segments if segment]
+    return [segment for segment in segments if segment], heredocs
+
+
+def printed_text(segment):
+    """`(file, text)` a `printf` or `echo` command writes with `> file`; None for any other command or a text with a
+    command substitution. Of `printf` only `%s`, `%%` and the escapes of a newline and a tab are read."""
+    if segment[0] not in ("printf", "echo"):
+        return None
+    k = next((i for i, token in enumerate(segment) if re.match(r">(?!>)", token)), None)
+    if k is None:
+        return None
+    target = segment[k][1:] or "".join(segment[k + 1:k + 2])
+    words = segment[1:k]
+    if not target or not words or any("$(" in word or "`" in word for word in words):
+        return None
+    if segment[0] == "echo":
+        return target, " ".join(words[1:] if words[0] in ("-e", "-n") else words)
+    shape, values = words[0].replace("\\n", "\n").replace("\\t", "\t"), words[1:]
+    size = shape.count("%s")
+    rows = [values[i:i + size] for i in range(0, len(values), size)] if size and values else [[]]
+    text = "".join(re.sub("%s", lambda _, left=iter(row): next(left, ""), shape) for row in rows)
+    return target, text.replace("%%", "%")
+
+
+def file_key(path):
+    """The name a written letter file is found by: its last path part (one call names it `$DIR/x`, another by its full
+    path); None when that part is a variable."""
+    name = re.split(r"[\\/]", str(path).strip("'\""))[-1]
+    return name if name and "$" not in name else None
+
+
+def written_files(block):
+    """`{file_key: text}` of the files a Write call, or a shell command's heredoc, `printf` or `echo`, writes."""
+    tool_input = block.get("input") if isinstance(block, dict) and block.get("type") == "tool_use" else None
+    if not isinstance(tool_input, dict):
+        return {}
+    pairs = []
+    if block.get("name") == "Write":
+        pairs.append((tool_input.get("file_path"), tool_input.get("content")))
+    elif block.get("name") in MAIL_SHELLS and ">" in str(tool_input.get("command")):
+        segments, heredocs = shell_segments(str(tool_input["command"]))
+        pairs += filter(None, map(printed_text, segments))
+        for head, body in heredocs:
+            target = re.search(r"(?<!>)>\s*(\"[^\"]+\"|'[^']+'|[^\s;&|>]+)", head)
+            if target:
+                pairs.append((target.group(1), body))
+    return {file_key(path): text for path, text in pairs if path and file_key(path) and isinstance(text, str)}
+
+
+def command_letter(command, files=None):
+    """`(text, last)` of a shell command holding `mail send`: the letter text its arguments give (`--text <text>`, a
+    heredoc fed to `--text -`, or the `--text-file` file as this command or an earlier call wrote it, `files` as
+    `written_files` gives; None when none shows it) and whether the `mail send` part is the command's last (no other
+    command after it or piped from it)."""
+    segments, heredocs = shell_segments(command)
+    if not segments:  # not split: the output is all there is
+        return None, True
     index = next((i for i, segment in enumerate(segments)
                   if any(segment[k:k + 2] == ["mail", "send"] for k in range(len(segment)))), None)
     if index is None:
@@ -72,15 +127,18 @@ def command_letter(command):
         else:
             target = re.compile(r">\s*['\"]?" + re.escape(value) + r"['\"]?(\s|$)")
         body = next((text for head, text in heredocs if target.search(head)), None)
+        if body is None and option == "--text-file" and value:
+            written = dict(filter(None, map(printed_text, segments[:index])))  # the same spelling, a variable included
+            body = written.get(value, (files or {}).get(file_key(value)))
         return (body.strip() if body is not None else None), last
     return None, last
 
 
-def mail_letter(block, command=None):
+def mail_letter(block, given=None):
     """`{"to", "text", "wait"}` of a tool result whose text starts with the echo line of a sent letter (`wait` the
     stated minutes or '-'); None for any other block, a failed send (no echo line) included. The text is what the
-    call's `command` gives (`command_letter`), else the echoed lines after the echo line when the `mail send` part is
-    the command's last (a cut or chained output holds no or other text: then '')."""
+    call gives (`given`, its `command_letter`), else the echoed lines after the echo line when the `mail send` part is
+    the command's last, else the echo's kind word and LETTER_UNSEEN (a cut or chained output holds no or other text)."""
     if not isinstance(block, dict) or block.get("type") != "tool_result" or block.get("is_error"):
         return None
     head, _, rest = result_text(block).lstrip().partition("\n")
@@ -90,20 +148,21 @@ def mail_letter(block, command=None):
     to = fields.get("to", "").strip()
     if not to:
         return None
-    text, last = command_letter(command) if isinstance(command, str) else (None, True)
-    if text is None:
-        text = rest.strip() if last else ""
+    text, last = given or (None, True)
+    if not text:
+        text = (rest.strip() if last else "") or f"{fields.get('kind', '').strip()} - {LETTER_UNSEEN}"
     return {"to": to, "text": text, "wait": fields.get("wait", "").strip() or "-"}
 
 
 def mail_commands(entries):
-    """`{tool_use id: command}` of the `mail send` calls of a transcript's entries."""
-    found = {}
+    """`{tool_use id: command_letter}` of the `mail send` calls of a transcript's entries."""
+    found, files = {}, {}
     for _, entry in entries:
         content = (entry.get("message") or {}).get("content")
         for block in content if entry.get("type") == "assistant" and isinstance(content, list) else []:
             if mail_call(block) and block.get("id"):
-                found[block["id"]] = block["input"]["command"]
+                found[block["id"]] = command_letter(block["input"]["command"], files)
+            files.update(written_files(block))
     return found
 
 
@@ -160,7 +219,8 @@ def message_items(entries, title):
     brief = title.strip().startswith(talk.STARTED_BY_SESSION)
     first = True
     pending = {}  # tool_use id -> its send, for the result
-    mail = {}  # tool_use id -> command of the `mail send` calls whose result is not read yet
+    mail = {}  # tool_use id -> `command_letter` of the `mail send` calls whose result is not read yet
+    files = {}  # the files written so far (`written_files`)
     for number, entry in entries:
         kind = entry.get("type")
         content = (entry.get("message") or {}).get("content")
@@ -177,7 +237,8 @@ def message_items(entries, title):
                     sends.append(item)
                     pending[block.get("id") or f"line{number}"] = item
                 elif mail_call(block) and block.get("id"):
-                    mail[block["id"]] = block["input"]["command"]
+                    mail[block["id"]] = command_letter(block["input"]["command"], files)
+                files.update(written_files(block))
         elif kind == "user":
             for block in mail_results(entry, mail):  # a letter's line is its result's: the echo names the receiver
                 letter = mail_letter(block, mail.pop(block.get("tool_use_id"), None))
