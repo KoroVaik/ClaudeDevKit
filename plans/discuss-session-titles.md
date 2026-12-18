@@ -30,36 +30,47 @@ Facts checked:
   in `plugins/dev-kit/scripts/sessions.py` does.
 - `sync-app-titles.py` (pc-kit) resets a title to the bare name at logon or restart.
 
-Build (small, one coder brief):
-1. dev-kit, a new script with the PUT inside (the same env overrides for tests as `sync-app-titles.py`; no import from
-   pc-kit), called by a Stop and a UserPromptSubmit hook in every session that has a job with a bridge id (PC Service
-   has no job, so it gets no count). The wanted title is `(N) <name>` or `<name>`.
-2. State: one small file per bridge id with the wanted title and the last title set. The hook writes the wanted title
-   and, when it differs from the last one set (no state counts as different), starts a detached sender; the sender
-   rereads the wanted title right before the PUT and records it as set only on success. On a failure the sender itself
-   tries again a few times with growing pauses, rereading the login token and the wanted title each time, then ends
-   silently; the next reply retries. The hooks print nothing, so the session pays no tokens.
+Owner's additions (2026-12-18): «Подумай як зробити все надійно і щоб не витрачати лишні токени на цей механізм»;
+«І ще потріьно якось щуб були актуальні числа завжди, або знак питанря замість числа якщо статус невідомий по якійсь
+причині. Тобто краще невідомий ніж хибний»; «Так» to the plan with «(?)» and the regular check, and to the start of the
+build in this session.
+
+Build (small, two coder briefs: 1-5 and 7 in dev-kit; 6 in pc-kit; 8 in both):
+1. dev-kit, new `scripts/title_count.py`. The mark (`0`, `N` or `?`) is a pure function of the session's transcript
+   (read from its end) plus the mark stored before, so the hook and the regular check use the same code and cannot drift
+   apart. The title is `(N) <name>`, `(?) <name>` or `<name>`. The PUT is inside the script (same env overrides for tests
+   as `sync-app-titles.py`; no import from pc-kit). Only a session with a job that has a `bridgeSessionId` gets a mark.
+   Hooks: Stop, UserPromptSubmit, PreToolUse and PostToolUse on `AskUserQuestion`. They never block, print nothing (no
+   tokens) and make no model call.
+2. State: one small file per bridge id: name, wanted mark, last title set, time. The hook writes the wanted mark and,
+   when the title differs from the last one set, starts a detached sender. The sender rereads the wanted mark and the
+   login token before each PUT, records the title as set only on success, and retries a few times with growing pauses.
 3. One shared count function, used by `self_push.question_of` too, so both read the same block: numbered items of the
    question block; a block with text but no number is 1; the topic form «Питання: <тема>» counts all its items; a
    request to act («Чекаю на тебе:», «Зроби:», «Тест пушу:») is 1. A forced line (`unchanged_line.is_forced`), a push
-   line and a news line are checked first and keep the count. The English titles («Questions:», «Recommend agreeing:»)
+   line and a news line are checked first and leave the mark. The English titles («Questions:», «Recommend agreeing:»)
    count too, in the new function only, not in the Lead's constants.
-4. For a Lead the count is every question that waits: its window plus the N of the line «і ще N питань» under it (the
-   owner asked «скільки їх»).
-5. When it changes (owner's yes, 2026-12-18: in doubt the count stays). A reply with questions sets N. The owner's bare
-   answer (a yes or no word, «+», «-», numbers) sets 0 at once in a talk; a Lead waits for its reply. After any other
-   owner message a reply with no question sets 0 only on a clear sign: the owner's message starts with a yes or no word
-   and does not end with «?», or the reply has a work or closing line («Працює:», «Готово:» as the session's own result,
-   «Сесію закрито:»). An owner message that ends with «?» keeps the count, and so does every other case.
-   Why: a replay of the owner's last 7 days of chats had 274 of 829 answers to an open question with a non-bare message
-   and a reply with no question; many of them were side remarks with the question still open.
-   A question asked through the interactive question tool: a PreToolUse hook on `AskUserQuestion` sets the number of its
-   questions, a PostToolUse hook sets 0. Not checked: that both hooks run in a background session answered from the
-   phone, and what happens when the question is dismissed; check it live first in the build.
-6. `sync-app-titles.py` takes a leading `(N) ` before the same name as already right.
+4. For a Lead the count is every question that waits: its window plus the N of the line «і ще N питань» under it.
+5. When the mark changes (unknown is better than wrong):
+   - a reply with questions: N;
+   - an owner message while questions are open: a bare answer (yes/no word, «+», «-», numbers) in a talk: 0 at once;
+     a message that ends with «?»: the mark stays; any other message, and every answer to a Lead: `?` until the reply;
+   - the reply to it has no question: 0 when one question was open and the owner's message starts with a yes or no word
+     and does not end with «?», or when the reply has a work or closing line («Працює:», the session's own «Готово:»,
+     «Сесію закрито:», «Обговорення закрито:»); the old N when the owner's message ended with «?»; else `?`;
+   - a reply with no owner message before it and no question: no change;
+   - `AskUserQuestion` waits (a tool call with no result yet): the number of its questions; answered: 0;
+   - a new transcript after a `/clear` resume, or an unreadable one: `?` if the mark was not 0, until a reply settles it.
+   Replay of the last 7 days: about one answer in ten ends as `?`.
+   Not checked: that the two tool hooks run in a background session answered from the phone; checked live after the build.
+6. Regular check: `title_count.py sweep` recomputes the mark of every job with a bridge id that is in the state or live,
+   and sets a title that differs; every 10 minutes it also reads the real title back (GET) and repairs it. An archived or
+   gone session's state file is removed. The watcher (`watch-servers.ps1`) runs it at most once a minute, with a time
+   bound, and a failure only logs a warning once. `sync-app-titles.py` takes a leading `(N) ` or `(?) ` before the same
+   name as already right.
 7. `self_push.question_of` drops «і ще N»; `docs/features/fewer-pushes.md` ("One format") and the two asserts in
    `tools/tests/test_self_push.py` change with it. The Lead's own «і ще N» counts sessions and stays.
 8. Tests for 1-7; the new facts (a title change raises no notification and shows at once; a push takes the app title)
    go to `claude-facts.md` through `dev-kit:facts-keeper`.
 
-Known limit of the pilot: the count may stay after a free-text answer until the session's next question or work line.
+Known limit of the pilot: with the PC off or offline the phone keeps the last title.
