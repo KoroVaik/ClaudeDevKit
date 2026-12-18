@@ -71,5 +71,3 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check on a real «Design:» session that each item gives two messages, each with its picture, and that the hook
   sends back no good reply (a session to read: Zhratva, transcript 235505e5).
   [Design a screen](docs/features/design-a-screen.md)
-- [ ] Check that dev-kit works with an add-on plugin's folder missing: no test does it, the code paths were only read.
-  [Map](docs/tech/map.md)

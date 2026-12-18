@@ -24,3 +24,14 @@ lookup on purpose) and it fails.
 ## Also
 
 Remove the item from BACKLOG.md.
+
+## Result
+
+- `tools/tests/test_no_addon.py` (6 s alone): all hooks and `bin` commands of dev-kit from a whole copy, without each
+  add-on and without all; the answers must equal those of the whole copy.
+- One defect found and fixed: without web-kit the install check warned at every session start "plugin web-kit not found",
+  since the «Design:» rules named `web-kit:designer`; they now name only the slot. Nothing else broke.
+- Proven to fail: with that defect put back, and with four slot lookups broken on purpose (one at a time).
+- Not covered: agent-kit's own hooks, and the plugin cache layout (`test_slot_plugin.py` covers its lookup).
+
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD

@@ -62,7 +62,7 @@ A running session that should become a «Design:» one: [discuss.md](discuss.md)
 - **A new screen.** It is built at once as a real page on the owner's data, its layouts switched in the project's tweak
   popup. A page with no server part yet, whose content or entities are still to be thought out, starts as a live draft
   page on the sandbox's mock server (made-up data), not a picture. Small mock answer sets it writes itself; a larger
-  set goes to a cheaper helper. On the owner's «так» to the page it takes headless shots and runs `web-kit:designer`
+  set goes to a cheaper helper. On the owner's «так» to the page it takes headless shots and runs a look check
   against the design standard (the check-look slot) and a fresh ordinary user in mockup mode (the check-usability
   slot) on those shots, as the show-idea slot's skill runs them before a show; it brings
   their findings to him, the look findings on their shots (the same skill's show rules; a named exception to the live
