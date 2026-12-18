@@ -62,7 +62,7 @@ class AgentKitTests(unittest.TestCase):
         self.write(self.project, {"commit": "self"})
         self.assertEqual({"commit": "self", "push": "ask", "scripts_folder": "~/Run", "process_mistakes_doc": None,
                           "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True,
-                          "rules_experiment": True},
+                          "rules_experiment": True, "narrow_helpers": []},
                          self.load())
 
     def values(self):
@@ -271,11 +271,21 @@ class AgentKitTests(unittest.TestCase):
         self.assertIn("## ", self.run_slot("SubagentStart", agent_type="rules-kit:part-reader", agent_id=line_id))
         self.assertFalse((self.home / ".claude" / "agent-kit" / "rules-experiment.jsonl").exists())
 
-    def test_reviewer_and_posting_scorer_are_in_the_experiment(self):  # Rule
+    def test_reviewer_and_the_projects_narrow_helpers_are_in_the_experiment(self):  # Rule
         self.write(self.home, {"commit": "self", "push": "self"})
         line_id = self.narrow_ids()["line"]
-        for kind in ("dev-kit:reviewer", "posting-scorer"):
-            self.assertNotIn("## ", self.run_slot("SubagentStart", agent_type=kind, agent_id=line_id))
+
+        def gets_rules(kind):
+            text = self.run_slot("SubagentStart", agent_type=kind, agent_id=line_id)
+            self.assertIn("agent-kit: commit by yourself", text)
+            return "## " in text
+        self.assertFalse(gets_rules("dev-kit:reviewer"))
+        self.assertTrue(gets_rules("own-helper"))
+        for value, rules in ((["own-helper"], False), ([5, None, "own-helper"], False), ("own-helper", True),
+                             ({"own-helper": 1}, True), (5, True), ([["own-helper"]], True)):
+            self.write(self.project, {"narrow_helpers": value})
+            self.assertEqual(rules, gets_rules("own-helper"), value)
+        self.assertFalse(gets_rules("dev-kit:reviewer"))
 
     def test_broken_input_is_silent(self):  # Edge
         result = subprocess.run([sys.executable, str(SCRIPT)], input=b"not json", capture_output=True, timeout=30,

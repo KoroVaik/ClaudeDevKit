@@ -349,7 +349,8 @@ foreach ($p in $projects) {
     $cmd = "claude remote-control $base --spawn $spawn --capacity $cap"
     # PC Service (the hub) is kept short by Claude Code's built-in auto compact: nothing can type /clear into its
     # session, so it is never moved by a custom compact. Its sessions inherit this env from the server process; the
-    # owner's settings.json sets no such env, so it is not overridden (plans/pc-service-idle-move.md, "Owner's approval").
+    # owner's settings.json sets no such env, so it is not overridden (docs/features/catch-wasted-work.md,
+    # "Moving by a custom compact").
     if ($p.Hub) { $cmd = "`$env:CLAUDE_CODE_AUTO_COMPACT_WINDOW='$HubCompactWindow'; " + $cmd }
     # When the server process ends, its window writes the exit time and code to the log.
     $cmd += "; Add-Content -LiteralPath '$log' -Encoding UTF8 -Value ((Get-Date -Format s) + ' EXIT $sessionName code ' + `$LASTEXITCODE)"

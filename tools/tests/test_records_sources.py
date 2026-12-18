@@ -371,7 +371,7 @@ class LiveTests(SourcesFixture):
         self.assertEqual(self.all("SELECT kind FROM problems ORDER BY kind DESC"), [(kind,) for kind in kinds])
 
     def test_estimates_reach_their_table_and_the_view_flags_a_2x_miss(self):
-        # Rule: owner, 2026-12-13 (plans/discuss-task-time.md, point 11): each estimate is kept beside the real active
+        # Rule: owner, 2026-12-13 (docs/features/task-time-left.md, "Estimates"): each estimate is kept beside the real active
         # time, and a miss of about 2 times or more is found.
         import records as records_cli
         self.registry({"id": A, "name": "M: x"})

@@ -1,8 +1,7 @@
 """PreToolUse hook for the Bash tool: refuses at once a recursive rm (or any rmdir) whose target starts with a shell
 variable or a command substitution, such as `rm -rf $J/$b`, or any rm whose target holds a glob, such as
 `rm -f shots/*` (docs/features/stop-an-rm-the-safety-check-holds.md). A glob rm asked for permission in a bypassPermissions session
-(Zhratva, 2026-12-17); `find <absolute dir> -maxdepth 1 -name '*.png' -delete` ran with no prompt (ClaudeDevKit,
-2026-12-18).
+(seen 2026-12-17); `find <absolute dir> -maxdepth 1 -name '*.png' -delete` ran with no prompt (seen 2026-12-18).
 
 Claude Code's own check never lets such a command run unasked, in any permission mode, bypassPermissions included: it
 cannot rule out an empty variable, which turns `$J/$b` into a direct child of the root (plugins/dev-kit/claude-facts.md,

@@ -1,8 +1,7 @@
 """PreToolUse hook for SendUserFile: prints the call's caption in a white strip on top of the picture it sends, and
-refuses a picture send with no caption (plans/discuss-picture-captions.md, "Owner's approval", points 1, 2 and 2a;
-plans/discuss-readable-shots.md, "Owner's approval", point 1: centred rows, size matched to a web-kit pair's labels;
-plans/caption-wrap.md: rows break between phrases, not mid-sentence, a narrow picture gets a wider strip, the <u>
-description line is italic and grey under a bold title).
+refuses a picture send with no caption (docs/tech/hooks.md, "Picture caption"). Rows are centred, the text size is
+matched to a web-kit pair's labels; rows break between phrases, not mid-sentence, a narrow picture gets a wider strip,
+the <u> description line is italic and grey under a bold title.
 
 The stamped copy goes into a new temp folder per call and replaces the file in `updatedInput` with no permission
 decision. Only a call with exactly one picture file is stamped (one call has one caption). Any failure while drawing
@@ -32,7 +31,7 @@ def caption_lines(caption):
     return lines
 
 
-FONT_FILES = {False: 'arialbd.ttf', True: 'ariali.ttf'}  # title bold, description italic (plans/caption-wrap.md)
+FONT_FILES = {False: 'arialbd.ttf', True: 'ariali.ttf'}  # title bold, description italic
 COLOURS = {False: (20, 20, 20), True: (70, 70, 70)}
 SENTENCE = re.compile(r'(?<=[.!?;:])\s+|(?<= [-–])\s+|\s+(?=\()')
 MIN_STRIP = 640  # a narrower picture gets a wider white strip before a sentence is cut
@@ -105,8 +104,7 @@ def stamp(path, lines):
     label = pair_label_px(info)
     measure = ImageDraw.Draw(im)
     if label:
-        # A web-kit pair (plans/discuss-readable-shots.md, "Owner's approval", point 1): sized to fill 96% of the
-        # width in one row, between the pair's label size and 1.25x it.
+        # A web-kit pair: sized to fill 96% of the width in one row, between the pair's label size and 1.25x it.
         probe = max(measure.textlength(t, font=load_font(100, d)) for t, d in lines) / 100
         size = max(label, int(min(1.25 * label, w * 0.96 / max(probe, 0.01))))
         floor = label

@@ -1,4 +1,4 @@
-"""Checks of hooks/picture-caption.py wrapping (plans/caption-wrap.md). Run: python tests/test_picture_caption.py"""
+"""Checks of hooks/picture-caption.py wrapping (docs/tech/hooks.md, "Picture caption"). Run: python tests/test_picture_caption.py"""
 import importlib.util
 import os
 

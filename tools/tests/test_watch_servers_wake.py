@@ -581,8 +581,8 @@ class WatchServersWakeTest(unittest.TestCase):
 
     # protects: Flow
     def test_idle_pc_service_is_never_asked_to_move(self):
-        # Owner, 2026-12-15 (plans/pc-service-idle-move.md): built-in auto compact keeps PC Service short, so an idle,
-        # grown PC Service gets no move ask. The state file of an older watcher (ServiceBaseDropAt) still loads.
+        # Owner, 2026-12-15 (docs/features/catch-wasted-work.md, "Moving by a custom compact"): built-in auto compact
+        # keeps PC Service short, so an idle, grown PC Service gets no move ask. The state file of an older watcher (ServiceBaseDropAt) still loads.
         self.agents(lead="busy", pult=True)
         self.wake_state(ServiceNote=True, MoveBase={LEAD_SID: -1e6, TASK: -1e6, PULT_SID: -1e6},
                         ServiceBaseDropAt=time.time() - 1)
@@ -1244,7 +1244,8 @@ class WatchServersWakeTest(unittest.TestCase):
 
     # protects: Rule
     def test_ready_mail_skips_the_wake_cooldown_and_other_mail_keeps_it(self):
-        # Owner, 2026-12-13 (plans/discuss-mailbox-wait.md): a ГОТОВО reaches a Lead woken just before.
+        # Owner, 2026-12-13 (docs/features/session-mailbox.md, "When a letter is read"): a ГОТОВО reaches a Lead
+        # woken just before.
         for text, sent in (("Mailbox: 1 letter\nЧЕКАЮ from «C: task» (10:00): ревʼю", 0),
                            ("Mailbox: 1 letter\nГОТОВО from «C: task» (10:00): done", 1)):
             self.reset_wakes()
@@ -1340,8 +1341,8 @@ class WatchServersWakeTest(unittest.TestCase):
 
     # protects: Rule
     def test_missed_report_goes_to_the_lead_at_once_during_a_talk_and_is_marked(self):
-        # Owner, 2026-12-13 (plans/discuss-task-time.md, points 6 and 13): a missed progress report wakes the Lead to
-        # check its Manager, with no hold.
+        # Owner, 2026-12-13 (docs/features/task-time-left.md, "Progress reports"): a missed progress report wakes the
+        # Lead to check its Manager, with no hold.
         line = f"missed | C: task | {TASK} | no report for 10 min of work (last estimate ~20 min) | start:x#m2"
         (self.bin / "check.txt").write_text(line + "\n", encoding="utf-8")
         (self.bin / "talk.txt").write_text("talk\n", encoding="utf-8")

@@ -406,8 +406,7 @@ the `cwd` like the first four.
 
 A critical line (see "Due") no longer starts a retro out of turn (owner, 2026-11-29): `due` tells the Lead.
 
-Report (owner, 2026-12-13, plans/discuss-retro-review.md, «Owner's approval» 1-3: changes only, interesting ones by
-name, one project, at most weekly): `rules-kit report --out PATH [--project DIR] [--days N]` writes a Markdown file and
+Report (docs/features/fix-agent-problems-in-the-retro.md, "What you see": changes only, interesting ones by name, one project, at most weekly): `rules-kit report --out PATH [--project DIR] [--days N]` writes a Markdown file and
 prints its absolute path, then the line `offer: <question>` or `offer: none`. There is no report across projects.
 Window: from the moment of the project's last offer (`report_offered`, stamped by `due --mark report`), else the last
 REPORT_WEEK_DAYS days; `--days N`: the last N days. Changes: the `change:` lines (`scripts/fixes.py`; written with the
@@ -505,7 +504,8 @@ session can see; sessions append one line per case (agent-kit's `docs/process-mi
 
     - <YYYY-MM-DD> | <project> | <session name> | <correction | wrong order> | <what happened, one sentence>
 
-Sweep (point 5 of plans/discuss-retro-review.md; replaces the hand-written `check-<slug>` items of ClaudeDevKit, in
+Sweep (docs/features/fix-agent-problems-in-the-retro.md, "Every change is checked by later sessions and reverted when
+it failed"; replaces the hand-written `check-<slug>` items of ClaudeDevKit, in
 every project): `rules-kit sweep` reads, per set the project reviews, `git log --no-merges --since=<last review>` (no
 review: REPORT_WEEK_DAYS days back) of the set's root, else of `<project>/plugins/<root folder>` (an installed plugin's
 source in the plugin repo). A commit that changed a file the set lists gets an item `check-<hash7>` (status `fixed`, a
@@ -529,9 +529,9 @@ path) make the item KEY = the docs item's file name, passage `Було:` (else t
 plus `Стане:`; printed `moved: <path> -> <set>/<key>`, else `kept: <path> (<why>)`. The docs item is not changed: the
 caller closes it.
 
-Pick (points 4, 6 and 8 of plans/discuss-retro-review.md, «Owner's approval»): `rules-kit pick` picks the sessions a
-`rules-kit:talk-reader` reads whole, by counts with no model. Window: the one of `messages` (`message_since`).
-Candidates: the project's main transcripts changed in it with PICK_MIN_OWNER or more owner messages (as `messages`
+Pick (docs/features/fix-agent-problems-in-the-retro.md, "Whole sessions are read for what could be better"):
+`rules-kit pick` picks the sessions a `rules-kit:talk-reader` reads whole, by counts with no model. Window: the one of
+`messages` (`message_since`). Candidates: the project's main transcripts changed in it with PICK_MIN_OWNER or more owner messages (as `messages`
 counts them: an `M:` / `Discuss:` / `Interaction:` session's first one is its brief); in the project that reviews
 RETRO_SET or DOCS_SET also the «Retro:» / «Docs:» sessions of every project as `parts` takes them, for kind `work`
 only. Counts per session:

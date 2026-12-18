@@ -1,4 +1,5 @@
 {
+  "0.4.30": {"kind": "routine", "date": "2026-12-18", "reason": "a comment names a feature instead of a finished plan"},
   "0.4.29": {"kind": "routine", "date": "2026-12-18", "reason": "designer findings name their shot and go to the owner with it, the caption saying what is wrong"},
   "0.4.28": {"kind": "routine", "date": "2026-12-17", "reason": "live design replaces stage 2; advice line under the question; a twice-failed board is shown as a drawn fix; designer runs every check, states no guessed pixels, names its checks, needs no label on icon buttons"},
   "0.4.24": {"kind": "routine", "date": "2026-12-17", "reason": "a designer's fix follows from its problem, never unifies parts with different jobs, and keeps the owner's decisions in the mockup notes"},

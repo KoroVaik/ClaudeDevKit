@@ -1,5 +1,6 @@
 """start-servers.ps1 (plugins/pc-kit/scripts/start-servers.ps1): only the hub server (PC Service) starts with a small
-auto compact window, so Claude Code's own auto compact keeps PC Service short (plans/pc-service-idle-move.md)."""
+auto compact window, so Claude Code's own auto compact keeps PC Service short
+(docs/features/catch-wasted-work.md, "Moving by a custom compact")."""
 import re
 import unittest
 from pathlib import Path

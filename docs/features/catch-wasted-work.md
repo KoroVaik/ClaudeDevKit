@@ -58,7 +58,7 @@ helper takes it first. No retro starts out of turn (owner, 2026-11-29).
 The retro report lists only changes made: what changed, why (what broke or what was eating the limit) and the
 effect, as the limit it may save (an estimate) or the mechanic it fixes; [Fix agent problems in the
 retro](fix-agent-problems-in-the-retro.md), «What you see», has the rules.
-Why: owner, 2026-12-12 («Discuss: Ретро і його сповіщення», `plans/discuss-retro-review.md`): the old report of
+Why: owner, 2026-12-12 («Discuss: Ретро і його сповіщення»): the old report of
 problems and limit tables meant nothing out of context, «не треба перечисляти весь смітник».
 
 ### Moving by a custom compact

@@ -104,8 +104,7 @@ returns is recorded with `rules-kit add --set <set> --text "talk reader: <what> 
 item key in step 3. Its
 items are never urgent: a change needs the same rule line behind a loss in a second conversation (another pick, or a
 `message-finds` find of any conversation). The `average` lines go into the closing `ГОТОВО`. Why: the
-retro improves what exists, with no invented improvements where nothing was lost (`plans/retro-talk.md` of the
-plugin repo). Why: the owner's own messages show most problems, sessions write to each other more than needed,
+retro improves what exists, with no invented improvements where nothing was lost. Why: the owner's own messages show most problems, sessions write to each other more than needed,
 and missing nothing matters more (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
 Whole-session analysis: `rules-kit pick --project .` picks 2 sessions for each of four kinds by a cheap count (`ask`:
@@ -184,8 +183,8 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
 - Noise or already fixed: no item. `code bug` and `other set`: as "Scope" says.
 - An item of kind `docs run` (a rule-text finding of the weekly docs run, `rules-kit docs-finding`; `items` lists them
   first): fix it in this run through step 4 with no repeat needed and outside the weekly cap; its reviewer line only
-  confirms the passage still reads so. Why: the problem is plain in the text (`plans/discuss-retro-docs.md` of the
-  plugin repo).
+  confirms the passage still reads so. Why: the problem is plain in the text
+  (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 - `one-off`, or a first sighting that is not urgent: `status: waiting`; it expires by itself after 14 days.
 - Seen in a second session or on a second day, or urgent: fix it now (step 4), while `items` shows fewer than 5
   landed fixes for its set this week; an urgent one also over the cap. Take them in the order `items` lists them:
@@ -230,7 +229,7 @@ the closing `ГОТОВО`. `rules-kit fixed` refuses the same (exit 3) as a bac
 its own earlier self-fix is not fixed: it is a `question:` line of the closing `ГОТОВО`. Exempt: an owner-pointed item
 (its finding came from an owner message of level `high` or `medium` in a message reader's answer, a talk reader's
 line on such a message, or the corrections log); write `- owner-pointed: yes` under its `kind:` line (`add --owner-pointed` marks the finding line).
-Why: no cascade of the retro fixing itself (`plans/discuss-retro-review.md` of the plugin repo).
+Why: no cascade of the retro fixing itself (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 
 Each fix, one at a time:
 1. Edit through `rules-kit:edit-rules` steps 4-5 (the reviewer did steps 1-2; steps 3 and 6 are replaced by the
@@ -355,7 +354,7 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   зміни, ~2% ліміту на тиждень менше. Показати?»). On `offer: none` it asks nothing. On «так» it sends that file with
   SendUserFile, with one plain line on what it holds. The owner's «покажи ретро» gets the report even with no
   interesting change. Each project keeps its own report; there is no joint one. Why: the owner wants only what was
-  improved, rarely (`plans/discuss-retro-review.md` of the plugin repo).
+  improved, rarely (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 - The owner's «поверни <що>» about a retro change: the Lead finds its key in `rules-kit list` and runs `rules-kit
   revert-request <key>`; the next retro run reverts it.
 

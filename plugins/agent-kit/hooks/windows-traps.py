@@ -82,7 +82,7 @@ PS_BIN = re.compile(
     re.IGNORECASE)
 # A bash -c (or sh -c) call with its quoted script, anywhere in the raw PowerShell text, so one nested inside
 # Invoke-Expression '...' counts too. PowerShell may find WSL's bash.exe first, which fails without a word
-# (L: Zhratva bd877e7f, 2026-12: Invoke-Expression 'bash -c "dev-kit-sessions archive ..."' printed a WSL error).
+# (seen in a session, 2026-12: Invoke-Expression 'bash -c "dev-kit-sessions archive ..."' printed a WSL error).
 PS_BASH_C = re.compile(r'(?:^|[\s;|&({=\'"])(?:\S*[/\\])?(?:ba)?sh(?:\.exe)?[\'"]?[ \t]+-c[ \t]+([\'"])(.*?)\1',
                        re.IGNORECASE | re.DOTALL)
 # PowerShell quoted text: a here-string @'...'@ or @"..."@ (its closing line starts with '@ or "@), then '...' ('' inside)

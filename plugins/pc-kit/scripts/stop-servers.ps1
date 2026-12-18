@@ -7,7 +7,7 @@
 # that types Ctrl-C).
 # It always refuses, -Force included, when the caller is a session the stop would end (a background session or a
 # Remote Control server in its process chain; self-stop-lib.ps1): such a stop ended a Lead before its start ran and kept
-# the leads down (plans/no-self-stop.md). -Restart is the safe way for such a session: after the busy check (no -Force)
+# the leads down (plugins/pc-kit/rules/hub.md, "Servers"). -Restart is the safe way for such a session: after the busy check (no -Force)
 # it starts a runner outside the caller's process tree that stops the servers and then runs start-servers.ps1, logging
 # to ~\.claude\pc-kit\logs\restart.log. -RestartRunner and -RestartLog are internal (that runner).
 

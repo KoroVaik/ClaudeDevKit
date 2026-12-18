@@ -1623,7 +1623,7 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual("quiet\n", self.run_main("quiet", "--id", "lead-1", "--minutes", "1")[1])
         self.assertEqual("active no transcript\n", self.run_main("quiet", "--id", "missing")[1])
 
-    # ---- the report clock (plans/discuss-task-time.md, "Build design") ----
+    # ---- the report clock (docs/features/task-time-left.md, "Progress reports") ----
 
     def clock_file(self):
         return dev_kit_state.project_state_dir(self.project) / sessions.report_clock.FILE

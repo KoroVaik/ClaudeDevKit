@@ -1,4 +1,4 @@
-"""stop-servers.ps1 never stops the session that runs it (plans/no-self-stop.md): a background session or a Remote
+"""stop-servers.ps1 never stops the session that runs it (plugins/pc-kit/rules/hub.md, "Servers"): a background session or a Remote
 Control server in the caller's process chain makes it refuse, -Force included; -Restart never skips the busy check.
 Uses a fake `claude` on PATH and a temp USERPROFILE; never stops, starts or restarts a real server or session."""
 import json

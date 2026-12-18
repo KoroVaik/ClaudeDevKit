@@ -1,4 +1,4 @@
-# Guards stop-servers.ps1 against stopping the session that runs it (plans/no-self-stop.md). Dot-sourced.
+# Guards stop-servers.ps1 against stopping the session that runs it (plugins/pc-kit/rules/hub.md, "Servers"). Dot-sourced.
 
 # The caller's process chain: this process and its ancestors (up to 30), each with ProcessId and CommandLine.
 function Get-CallerChain([int]$StartPid = $PID) {

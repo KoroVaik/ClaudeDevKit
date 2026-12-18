@@ -3,7 +3,8 @@ with the resolved agent-kit settings (scripts/agent_kit_settings.py), then the r
 merged values (scripts/agent_kit_values.py).
 
 A helper does not see the SessionStart text, and a compacted session loses it unless the hook prints it again, so the
-text is printed on every SessionStart source and on SubagentStart (plans/discuss-rules-plugin.md, "Build log" (a)).
+text is printed on every SessionStart source and on SubagentStart (docs/features/global-rules-plugin.md, "One
+resolved line, no placeholders").
 While `commit` or `push` is unset in every settings file, the session's line asks the agent to ask the user once and
 store the answers; a helper never asks the user, so its line keeps only the resolved values. The scripts-folder part
 is on Windows only.
@@ -205,7 +206,8 @@ def main():
             rules = rules_text(call.get("cwd"), event == "SubagentStart", windows)
             picked = None
             if event == "SubagentStart" and settings.get("rules_experiment", True):
-                picked = rules_experiment.variant(call.get("agent_type"), call.get("agent_id"))
+                picked = rules_experiment.variant(call.get("agent_type"), call.get("agent_id"),
+                                                  settings.get("narrow_helpers", ()))
                 if picked and slot == 0:
                     rules_experiment.log(call.get("agent_type"), call.get("agent_id"), picked,
                                          len(rules) if picked == "line" else 0)

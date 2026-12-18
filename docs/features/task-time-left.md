@@ -8,15 +8,19 @@ needless work. Case: a Manager ran every test of the repository for a rules-kit-
 and the Lead did not know.
 
 ## Rules
-Why: owner, 2026-12-13, «Discuss: Час виконання задач у статусах» (`plans/discuss-task-time.md`, «Owner's approval»).
+Why: owner, 2026-12-13, approved in «Discuss: Час виконання задач у статусах».
 
 ### Estimates
 - Before starting a Manager the Lead estimates the task's time of active work, starting from the median of the
   project's past Manager tasks (`dev-kit-sessions estimate-basis`).
 - Every clock counts the Manager's own work only: time it waits on the owner or the Lead is taken out; its own
   background run or helper counts as work.
-- Every estimate is stored with the task's real active time; the retro compares them and fixes the estimate rules when
-  one misses by 2 times or more.
+- Every estimate is stored with the task's real active time: the Manager's own turns, helper runs and background runs,
+  with time covered twice counted once. The retro compares them and fixes the estimate rules when one misses by 2 times
+  or more.
+
+Known limits: the stored real time does not know a wait on the owner, so a background run that goes on during one counts
+in it; the clock of the progress reports leaves that time out when the Manager's last message says it waits.
 
 ### Progress reports
 - A task past 10 minutes of work: the Manager sends the Lead a «ПРОГРЕС» report with what it does and its own time
@@ -32,9 +36,27 @@ Why: owner, 2026-12-13, «Discuss: Час виконання задач у ст�
   whether the work is needed.
 - The retro checks every interaction that spends tokens, progress reports and the wakes they cause included.
 
-## Where it lives
-- Rules: `plugins/dev-kit/skills/manager/SKILL.md` («Progress reports»), `plugins/dev-kit/skills/project-lead/SKILL.md`
-  («States», «Start a Manager», «Wake-up»), `plugins/dev-kit/messages.md`, `plugins/rules-kit/skills/retro/SKILL.md`
-  («Scope»).
-- Code: `plugins/dev-kit/scripts/sessions.py` (`mail send`, `add --estimate`, `check`, `estimate-basis`), the records
-  store (`task_estimates`, `estimate_misses`), `plugins/pc-kit/scripts/watch-servers.ps1` (`missed` line).
+## Acceptance criteria
+- A Manager is registered with no estimate given: its first time left is the median active time of the project's past
+  Manager tasks (Estimates).
+- A Manager works past 10 minutes: the Lead gets a «ПРОГРЕС» with the time left, and the next one is due after 30% of
+  that time, never sooner than 10 minutes of work (Progress reports).
+- A Manager stays silent past a due report, also at night: the Lead is woken once for that due time. A Manager idle
+  on the owner's answer wakes nobody (Estimates, Progress reports).
+- The time left grows from 20 minutes to 2 hours: the owner gets a status line with the new time and the reason at once,
+  also while he talks with the Lead (What the owner sees).
+- A task estimated at 10 minutes takes 20 minutes or more of active work, helpers and background runs included: the
+  retro's query lists it as a miss (Estimates).
+
+## Built in
+- `plugins/dev-kit/scripts/sessions.py`: `add --estimate`, `estimate-basis`, `mail send` of a «ПРОГРЕС», and `check`,
+  which prints the `missed` line and counts only working time.
+- `plugins/dev-kit/scripts/report_clock.py`: when the next report is due, and what counts as a big growth.
+- `plugins/dev-kit/scripts/message_kinds.py`: the «ПРОГРЕС» kind, its time left and the reason of a growth.
+- `plugins/dev-kit/scripts/records/schema.sql` (table `task_estimates`), `plugins/dev-kit/scripts/records/views.sql`
+  (views `active_spans`, `estimate_misses`), `plugins/dev-kit/scripts/records/sources.py` (the import of estimates).
+- `plugins/pc-kit/scripts/watch-servers.ps1`: wakes the Lead on a `missed` line.
+- Rules: `plugins/dev-kit/skills/manager/SKILL.md` ("Progress reports"), `plugins/dev-kit/skills/project-lead/SKILL.md`
+  ("States", "Start a Manager", "Wake-up"), `plugins/dev-kit/messages.md`, `plugins/rules-kit/skills/retro/SKILL.md`
+  ("Scope").
+- Tests: `tools/tests/test_sessions.py`, `tools/tests/test_records_sources.py`, `tools/tests/test_watch_servers_wake.py`.

@@ -13,8 +13,8 @@ Item file (`<sets folder>/<set>/items/<key>.md`, written by the retro session, `
     - mark: <YYYY-MM-DD[ HH:MM]> | <status> | <note>
     - change: <YYYY-MM-DD[ HH:MM]> | <source> | <interesting yes|no> | <saves or -> | <change> | <why> | <effect or ->
 
-A `change:` line is one change for the retro report (`retro.py`, "Report"; plans/discuss-retro-review.md, «Owner's
-approval» 1-2): `source` `retro` (`fixed --change`), `session` or `sweep` (an edit another session made, later
+A `change:` line is one change for the retro report (`retro.py`, "Report"; docs/features/fix-agent-problems-in-the-retro.md,
+"What you see"): `source` `retro` (`fixed --change`), `session` or `sweep` (an edit another session made, later
 `rules-kit change`); `saves` the estimated share of the weekly limit it saves per week (a number, `-` for none);
 `change`, `why` (the problem in plain words) and `effect` (the mechanic it fixes, `-` for none) one plain Ukrainian
 line each, `|` made `/`. Interesting (`yes`) = it changes what the owner sees or does, or saves INTERESTING_SAVES% or
@@ -87,7 +87,8 @@ A new line goes after the last `- ` line of the head (the lines before the first
   `unknown`: it fails closed, an unknown spend stops the run like an over one.
 - `mark --status parked --note <reason>`: the note is the reason the done list shows; `revert` parks an item itself
   only after the second failed try.
-- Edits of other sessions (point 5 of plans/discuss-retro-review.md; `edit_item`): every rule edit becomes a check
+- Edits of other sessions (docs/features/fix-agent-problems-in-the-retro.md, "Every change is checked by later
+  sessions and reverted when it failed"; `edit_item`): every rule edit becomes a check
   item with status `fixed`, a `fix:` line `<date> | <set> | <hash> | <files> | <source> edit` (no git: the date-only
   form `<date> | <files> | <source> edit`) and a `change:` line. Source `session` (`rules-kit change`, item
   `edit-<date>-<hash7>`), `handed` (`change --item`: a finding the retro handed over, built by another session) or
@@ -142,8 +143,9 @@ SKIP_TITLES = session_titles.RETRO_PREFIXES + session_titles.DOCS_PREFIXES
 ACTIONS = ("fixed", "sign added", "reverted", "second try handed", "parked", "expired", "worked", "handed",
            "revert requested", "needless", "out-of-turn retro")  # the last one: old lines only (module doc)
 NEEDLESS = "needless"  # the verdict «зайва»: `revert` undoes the edit and the item keeps this status
-# Point 9 (plans/discuss-retro-review.md): the files of the rules-kit set the retro may fix in itself (a self-fix,
-# limited) and the gates it never fixes; paths relative to the rules-kit plugin folder.
+# docs/features/fix-agent-problems-in-the-retro.md, "The retro fixes itself only within limits": the files of the
+# rules-kit set the retro may fix in itself (a self-fix, limited) and the gates it never fixes; paths relative
+# to the rules-kit plugin folder.
 SELF_FILES = ("skills/retro/SKILL.md", "agents/talk-reader.md", "agents/message-reader.md", "agents/part-reader.md",
               "agents/rule-reviewer.md")
 GATE_FILES = ("agents/approver.md", "agents/replayer.md")

@@ -15,6 +15,7 @@ Keys:
                           rules); default true
     rules_experiment      false: narrow helpers get the full rules, not the agent-start-rules-weight experiment's
                           variants (scripts/rules_experiment.py); default true
+    narrow_helpers        extra helper types that count as narrow in that experiment; default []
     values               the reply values, read by agent_kit_values.py, not here
 """
 import json
@@ -25,7 +26,7 @@ FILE_NAME = "agent-kit.json"
 CHOICES = ("self", "ask", "rules")
 DEFAULTS = {"commit": None, "push": None, "scripts_folder": "~/Desktop/Claude", "process_mistakes_doc": None,
             "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True,
-            "rules_experiment": True}
+            "rules_experiment": True, "narrow_helpers": []}
 
 
 def user_file():
@@ -60,9 +61,9 @@ def read_file(path):
     for key in ("dated_quotes_check", "rules", "rules_experiment"):
         if isinstance(data.get(key), bool):
             found[key] = data[key]
-    prefixes = data.get("skip_title_prefixes")
-    if isinstance(prefixes, list):
-        found["skip_title_prefixes"] = [p for p in prefixes if isinstance(p, str) and p.strip()]
+    for key in ("skip_title_prefixes", "narrow_helpers"):
+        if isinstance(data.get(key), list):
+            found[key] = [p for p in data[key] if isinstance(p, str) and p.strip()]
     rows = data.get("long_commands")
     if isinstance(rows, list):
         found["long_commands"] = [{"pattern": r["pattern"], "why": r.get("why") if isinstance(r.get("why"), str) else ""}

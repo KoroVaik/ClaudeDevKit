@@ -47,7 +47,11 @@ caller to run. Why: retro of ClaudeDevKit, 2026-12-02: «кодер не мож�
 заблоковано)»; the host moves a run over 180 seconds to the background, and a rule line telling the coder to wait was
 rejected.
 
-How the hook works: [hooks](../tech/hooks.md).
+### The time told for a wait
+The time told for a wait is the median of past runs of the same kind in that project, given by a hook before a
+background launch; with no past run it is a plain guess with no padding. The hard stop limit is never told.
+
+How the long commands hook works: [hooks](../tech/hooks.md).
 
 ## Acceptance criteria
 - `sleep 120` in a foreground Bash call: refused; the reason says to run it with `run_in_background`.

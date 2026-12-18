@@ -5,7 +5,7 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
-- [ ] Watch PC Service's first built-in auto compact (`compact_boundary` with `"trigger":"auto"` in its transcript) and that the phone entry stays; its idle move is removed (plans/pc-service-idle-move.md).
+- [ ] Watch PC Service's first built-in auto compact (`compact_boundary` with `"trigger":"auto"` in its transcript) and that the phone entry stays; its idle move is removed.
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check the built-screen review by replaying the Prishch review prompt (needs a Unity run there; not tested live).
   [Design a screen](docs/features/design-a-screen.md)
@@ -47,14 +47,16 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check in Zhratva, on a few new waits, that the stated time is within about 2 times of the real one
   ([plans/wait-estimates.md](plans/wait-estimates.md), point 5).
 - [ ] Check the mailbox live: a ГОТОВО sent while the owner talks with the Lead is merged within about a minute with one
-  line in the Lead's chat ([plans/discuss-mailbox-wait.md](plans/discuss-mailbox-wait.md), success criterion); watch the
-  open doubts of the first batches ([plans/mailbox.md](plans/mailbox.md), «Build»).
+  line in the Lead's chat. Watch three open doubts: the talk window follows only the first reply after the owner's last
+  message (a later reply on an event opens none); when `mail send` fails on an unreadable session list, the hook still
+  refuses a SendMessage of ГОТОВО, ЧЕКАЮ or ПРОДОВЖУЮ; one watcher test run once failed on two mail tests, cause unknown.
   [Session mailbox](docs/features/session-mailbox.md)
 - [ ] Watch the first real runs of `rules-kit pick` and `sweep`: do the counts pick the right sessions
-  ([plans/discuss-retro-review.md](plans/discuss-retro-review.md)).
+  (`sweep` ran on 2026-12-16, 17 and 18; `pick` was skipped each time).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] The retro watches the silent Lead event turns for misses and false catches until 2026-12-27
-  ([plans/discuss-english-labels.md](plans/discuss-english-labels.md)).
+- [ ] Defect: `rules-kit check` counts the problems that came back only for items with status `fixed`; one that returns
+  after `worked` is not counted there (`retro_items.py`). [The retro finds patterns](docs/features/retro-finds-patterns.md)
+- [ ] The retro watches the silent Lead event turns for misses and false catches until 2026-12-27.
   [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Defect: a phone push came when the Lead started a Manager without `--remote-control` (seen once, 2026-12-05; four
   test sessions gave none, cause unknown). The owner reports it himself if it repeats: do not ask him.

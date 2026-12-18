@@ -9,7 +9,8 @@ LOG, one JSON line: time, agent id, type, variant, the rules chars left out.
 (`~/.claude/projects/*/*/subagents/agent-<id>.jsonl`) and prints per variant: launches, assistant turns and input
 tokens per launch (fresh + cache read + cache write), in all and per helper type (the types differ in size),
 so the saving and any change in work length show side by side.
-Setting `rules_experiment` false in agent-kit.json gives every helper the full text again."""
+Setting `rules_experiment` false in agent-kit.json gives every helper the full text again; `narrow_helpers` there
+adds a project's own narrow helpers to NARROW."""
 import glob
 import hashlib
 import json
@@ -22,7 +23,7 @@ NARROW = {
     "dev-kit:overlap-checker", "dev-kit:question-reader", "dev-kit:records-reader", "dev-kit:mechanical-editor",
     "rules-kit:part-reader", "rules-kit:message-reader", "rules-kit:replayer", "rules-kit:talk-reader",
     "spend-kit:run-reader", "spend-kit:console-reader",
-    "dev-kit:reviewer", "posting-scorer",  # posting-scorer: the Job project's own helper
+    "dev-kit:reviewer",
 }
 VARIANTS = ("full", "line")
 
@@ -31,9 +32,10 @@ def log_path():
     return Path.home() / ".claude" / "agent-kit" / "rules-experiment.jsonl"
 
 
-def variant(agent_type, agent_id):
-    """`full` or `line` for a narrow helper, None for any other launch."""
-    if agent_type not in NARROW or not agent_id:
+def variant(agent_type, agent_id, extra=()):
+    """`full` or `line` for a narrow helper (NARROW or `extra`, the setting `narrow_helpers`), None for any other
+    launch."""
+    if (agent_type not in NARROW and agent_type not in extra) or not agent_id:
         return None
     return VARIANTS[hashlib.sha256(agent_id.encode("utf-8")).digest()[0] % 2]
 

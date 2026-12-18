@@ -223,7 +223,7 @@ is not checked. Why: every session type must be able to pass the owner's ask to 
 
 PC Service is never moved by a custom compact. Claude Code's own auto compact keeps it short: its server starts with
 a small compact window. Why: nothing can type `/clear` into its session; a `send_later` `/clear` arrives as plain
-text (`plans/pc-service-idle-move.md` of the plugin repo).
+text (`docs/features/catch-wasted-work.md` of the plugin repo, "Moving by a custom compact").
 
 ## Limits
 

@@ -107,8 +107,8 @@ limit saved a week>` and `--visible` (it changes what the owner sees or does) wh
 <set>` (both from the task's `(item <set>/<key>)`) when the edit builds a finding the retro handed over. Such a commit
 also carries the trailer line `Retro-Item: <set>/<key>` (`rules-kit link` ties it to the item). The retro then
 checks the edit in later sessions and lists it in its report once it worked. A «Retro:» fix skips this: `rules-kit
-fixed` records it. Why: every rule edit, not only the retro's, is checked (`plans/discuss-retro-review.md` of the
-plugin repo).
+fixed` records it. Why: every rule edit, not only the retro's, is checked (`docs/features/fix-agent-problems-in-the-retro.md`
+of the plugin repo).
 
 Why: one commit once wrote a rule into several files although one shared file held it for all; the next
 rewording missed a copy, which then contradicted it.
