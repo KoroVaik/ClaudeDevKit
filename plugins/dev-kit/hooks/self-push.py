@@ -1,6 +1,7 @@
 """Stop and UserPromptSubmit hook: the self-push wait of a «Discuss:» or «Interaction:» session (see `scripts/self_push.py`).
 
 Stop in a discussion session arms the wait and starts its waiter when none is alive; an owner message clears it (its marks stay).
+A talk that waits for something else (`scripts/talk_state.py`) gets no wait, and the one that stood ends.
 It never blocks and prints nothing: any error ends it with exit code 0."""
 import json
 import re
@@ -29,11 +30,13 @@ def handle(call, folder=None, start=None):
     title = self_push.session_title(str(call.get("transcript_path") or ""))
     if event == "UserPromptSubmit":  # every record of the talk: its id may change after a `/clear` resume
         name = title if self_push.is_discussion(title) else ""
-        return "cleared" if self_push.clear(folder, session_id, name) else "skip"
+        answers = self_push.title_count.owner_text(call.get("prompt")) is not None
+        return "cleared" if self_push.clear(folder, session_id, name, answers) else "skip"
     if not self_push.is_discussion(title):
         return "skip"
-    question = self_push.question_of(call.get("last_assistant_message"))
-    if self_push.arm(folder, session_id, title, time.time(), question=question):
+    question, now = self_push.question_of(call.get("last_assistant_message")), time.time()
+    if self_push.arm(folder, session_id, title, now, question=question, transcript=str(call["transcript_path"]),
+                     event=self_push.title_count.event_of(call, now)):
         start(folder, session_id)
         return "armed+waiter"
     return "armed"

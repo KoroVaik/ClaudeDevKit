@@ -298,10 +298,10 @@ Why: a Lead listed it in many status messages after restarting it. States:
   (`docs/features/task-time-left.md` of the plugin repo);
 - `чекає на тебе` - always with the reason in the owner's words after the name:
   «- **Чекає на тебе:** «M: Чистка гілок» - дозвіл видалити гілки»;
-- `чекає` - a Manager sent `ЧЕКАЮ` (it waits more than 1 minute on something other than the Lead or the owner); the
+- `чекає` - a Manager or a talk session sent `ЧЕКАЮ` (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the
   reason in the owner's words, and the resume time, if known, in brackets:
   «- **Чекає:** «M: Імпорт меню» - не вистачило пам'яті для запуску (повтор о 14:30)». The Lead sends this line at
-  once, as any Manager report, and never folds it into `працює` or «ще працюють»; the Manager's `ПРОДОВЖУЮ` turns it
+  once, as any Manager report, and never folds it into `працює` or «ще працюють»; its `ПРОДОВЖУЮ`, or the Lead's own answer to it, turns it
   back to `працює`. Why: a Manager reported a long retry wait and the Lead stayed silent;
 - `стоїть, скінчився ліміт` - with the reset time in brackets: «- **Стоїть:** «<name>» - скінчився ліміт (до 14:00)»;
 - `стоїть, сесія впала`: «- **Стоїть:** «<name>» - сесія впала»;
@@ -324,7 +324,7 @@ Which sessions a message lists:
   `працює` line that is shown carries the latest time left. The message's last status line is «- **Ще працюють:**
   «<name>» (~15 хв), «<name>» (~1 год)» with every other session the Lead manages that still works, each with its
   latest time left when it has one, unchanged since the Lead's previous message; with none, the line is left out.
-  An unchanged `чекає` session keeps its own `чекає` line, right before «ще працюють», until its `ПРОДОВЖУЮ`.
+  An unchanged `чекає` session keeps its own `чекає` line, right before «ще працюють», until its `ПРОДОВЖУЮ` or the Lead's answer.
   Why: after a merge the Lead listed only the finished session, and the owner took working ones for gone;
   one line keeps the picture full without repeating each unchanged session.
 

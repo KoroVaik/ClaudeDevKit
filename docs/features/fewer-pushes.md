@@ -19,6 +19,11 @@ A quiet talk sends no 40-minute push, whatever its size (the watcher moves a big
 anyway). It pushes 5 hours after its last activity, then about every 24 hours from it, spread, until you close it or
 say you want no pushes for it.
 
+### A talk that waits for another session
+While a talk waits for another session or for its own timer and nothing waits on you, it sends no push, quiet or critical. When
+that wait ends and the talk waits on you, the time runs from that moment and the push names no older question. A question you postponed keeps its pushes.
+Why: owner, 2026-12-18: «Z значить, що від мене нічого не потрібно».
+
 ### When a critical talk pushes
 A critical talk pushes after 40 minutes of your silence, then 5 hours after, then daily.
 
@@ -55,6 +60,8 @@ The watcher's pushes, projects' own push kinds, the shared minimum push format.
 
 
 ## Acceptance criteria
+- A talk sends the Lead a question and stops with none to you: no push comes; the Lead answers and the talk shows you a result: a
+  push comes 5 hours after that ("A talk that waits for another session").
 - A quiet talk idle for 1 hour sends no push; at 5 hours it sends one in the one format ("When a quiet talk pushes",
   "One format").
 - A talk that waits on a question pushes that question's text, not «відповідь» ("One format").

@@ -17,6 +17,7 @@ from pathlib import Path
 PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit"
 sys.path.insert(0, str(PLUGIN / "scripts"))
 import self_push  # noqa: E402
+import talk_state  # noqa: E402
 import title_count  # noqa: E402
 
 BRIDGE = "cse_1"
@@ -155,7 +156,7 @@ class Base(unittest.TestCase):
         return title_count.load(self.folder, bridge)
 
     def from_transcript(self, record=None, lead=False):
-        return title_count.mark_of(title_count.compute(self.transcript, record or {}, lead))
+        return title_count.mark_of(talk_state.read(self.transcript, record or {}, "L: Proj" if lead else NAME))
 
     def sweep(self):
         lines = []
@@ -259,13 +260,13 @@ class MarkTests(Base):
         for who, text in steps:
             (self.prompt if who == "owner" else self.stop)(text)
         stored = self.record()
-        read = title_count.compute(self.transcript, {"shown": stored.get("shown")}, title_count.is_lead(name))
+        read = talk_state.read(self.transcript, {"shown": stored.get("shown")}, name)
         self.assertEqual(title_count.count_of(read), title_count.count_of(stored), "hook and transcript differ")
         return stored["mark"], f"{stored['n']}{'!' if stored['urgent'] else ''}"
 
     def test_owner_message_and_reply_change_the_number(self):
         # Rule (feature, "What changes the number"): each way a question closes or stays.
-        talk, lead = "Discuss: Меню", "L: Proj"
+        talk, lead, task = "Discuss: Меню", "L: Proj", "M: Меню"
         five = "**Чекаю на тебе (5!):** приймаєш мої 3 поради? На 2 інші питання відповідай словами."
         joblog = "Добре, відкладаю Joblog. Напиши «Joblog», коли будеш біля ПК."
         for name, steps, number in (
@@ -282,11 +283,21 @@ class MarkTests(Base):
                 (lead, [("session", LEAD_WINDOW + "\n\n" + LEAD_LINE), ("owner", "так")], "6!"),
                 (lead, [("session", LEAD_WINDOW), ("owner", "так")], "5"),
                 # The case that started it: a postponed question is not open any more.
-                (talk, [("session", ONE), ("owner", "Поки не біля пк"), ("session", joblog)], "0"),
+                (talk, [("session", ONE), ("owner", "Поки не біля пк"),
+                        ("session", joblog + "\n\n**Чекаю на тебе (0):** нічого")], "0"),
+                (task, [("session", ONE), ("owner", "Поки не біля пк"), ("session", joblog)], "0"),
+                # A talk's reply that asks nothing waits for his verdict; a bare yes takes no such 1 off before the reply.
+                (talk, [("session", "**Пофіксив:** кнопка вища")], "1"),
+                ("Design: Меню", [("session", "Раз."), ("owner", "так"), ("session", "**Пофіксив:** два")], "1"),
+                ("Interaction: Тест", [("session", "Крок."), ("owner", "так")], "1"),
+                (talk, [("session", "**Пофіксив:** два"), ("session", "**Без змін:**")], "1"),
+                (task, [("session", "**Пофіксив:** кнопка вища")], "0"),
+                ("Docs: Proj", [("session", "Зробив.")], "0"), ("Retro: Proj", [("session", "Зробив.")], "0"),
+                (lead, [("session", "Зробив.")], "0"),
                 (talk, [("session", TWO), ("owner", "Шрифт малий"),
                         ("session", "Так, малий.\n\n**Чекаю на тебе (2):** приймаєш мої 2 поради?")], "2"),
                 (talk, [("session", TWO), ("owner", "Роби"), ("session", "**Працює:** coder - меню (~5 хв)")], "2"),
-                (talk, [("session", TWO), ("owner", "Роби"), ("session", "**Готово:** меню перероблено")], "0"),
+                (talk, [("session", TWO), ("owner", "Роби"), ("session", "**Готово:** меню перероблено")], "1"),
                 (talk, [("session", TWO), ("owner", "Роби"), ("session", ONE)], "1"),
                 (talk, [("session", "Почати?"), ("owner", "Так"), ("session", "Зробив. Запустити тести?")], "1")):
             with self.subTest(steps=steps):
@@ -463,7 +474,11 @@ class HiddenNumberTests(Base):
         two = ("session", TWO, 0, "2")
         for name, steps in (
                 (talk, [two, ("owner", "1 так", 0, ">"), ("session", one, 0, "1"),
-                        ("owner", "А що це дасть?", 0, ">"), ("session", "Зробив.", 0, "Z")]),
+                        ("owner", "А що це дасть?", 0, ">"), ("session", "Зробив.", 0, "1"),
+                        ("owner", "Ще вище", 0, ">"), ("limit", "", 0, "Z")]),
+                (talk, [("session", "Запускаю перевірку.", 1, ">"), ("session", "**Пофіксив:** два", 0, "1"),
+                        ("peer", self.PEER, 0, ">"), ("session", "**Без змін:**", 0, "1")]),
+                ("M: Меню", [two, ("owner", "Роби", 0, ">"), ("session", "Зробив.", 0, "Z")]),
                 (lead, [("session", LEAD_WINDOW + "\n\n" + LEAD_LINE, 0, "6!"), ("owner", "так", 0, ">"),
                         ("session", "**Без змін:**", 0, "6!")]),
                 (talk, [("session", self.FIVE, 0, "5"), ("owner", "так", 0, ">"),
@@ -546,6 +561,8 @@ class HookTests(Base):
         shows("(>) Discuss: Меню")
         self.owner("Зроби шрифт більшим")
         run(hook_event_name="Stop", last_assistant_message="Зробив.")
+        shows("(1) Discuss: Меню")
+        run(hook_event_name="Stop", last_assistant_message="**Чекаю на тебе (0):** нічого")
         shows("(Z) Discuss: Меню")
         run(hook_event_name="UserPromptSubmit", prompt="Ще одне")
         shows("(>) Discuss: Меню")  # after WORK_SEC, by the waiting sender
@@ -644,6 +661,7 @@ class HookTests(Base):
             self.prompt("Зроби меню")
             (_bridge, began), = self.started
             return lambda: title_count.mark_work(self.folder, BRIDGE, began, sleep=lambda seconds: None)
+        self.job("M: Меню")  # in a talk his message takes the number off, so `>` comes at once
         self.stop("Привіт.")
         title_count.send(self.folder, BRIDGE)
         lasts = turn()
@@ -657,7 +675,7 @@ class HookTests(Base):
         title_count.send(self.folder, BRIDGE)
         self.assertTrue(turn()())
         self.assertEqual(self.record()["mark"], ">")
-        self.job(inFlight={"tasks": 1})
+        self.job("M: Меню", inFlight={"tasks": 1})
         self.assertEqual(self.stop("**Працює:** coder - меню"), ">")  # its helper still works
 
 

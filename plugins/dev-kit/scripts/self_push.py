@@ -12,6 +12,8 @@ The hook `hooks/self-push.py` arms and clears the wait, so the session makes no 
   pushes are off. When no waiter process of the session is alive, the hook starts one, detached.
 - Stop also keeps the question the reply ends with (`question_of`), so the push names what waits; a later reply with no
   question (a push line, a no-change line) keeps the earlier one, and the owner's message drops it.
+- A talk that waits for something else (another session's answer, its own timer: `talk_state.py`, the check the title
+  uses too) has no wait, so no push comes; its first Stop in another state arms a new one with that reply's question.
 - UserPromptSubmit of an owner message clears the wait (the marks stay). A message of another session and the
   self-push wake itself are not the owner's and leave it as it is.
 - The waiter (`self_push.py wait --session <id>`) sleeps until the next push moment, reads the record again and, when
@@ -28,7 +30,7 @@ over every record of the same title (its marks, «off» and wait) and deletes th
 of every record of the session's title. Pushes reach the session by its name anyway, so one title is one talk.
 State: one json file per session, `<root>/self-push/<session id>.json` = {"name", "since" (epoch s or null), "sent"
 (pushes sent in this wait), "waiter" (pid), "critical" (bool), "by" (who waits, text), "off" (bool),
-"question" (text)}; `<root>` is env
+"question" (text), "talk" (the last result of `talk_state.read`: the count fields and "waits")}; `<root>` is env
 DEV_KIT_STATE_DIR if set, else `~/.claude/dev-kit`. No model call except the sender.
 """
 import argparse
@@ -45,6 +47,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import push_schedule  # noqa: E402
 import session_titles  # noqa: E402
+import talk_state  # noqa: E402
 import title_count  # noqa: E402
 
 RECHECK_SEC = 600  # the waiter reads the record at least this often (a mark may change the moments)
@@ -197,14 +200,33 @@ def question_of(message):
     return _plain(found[0]) if found else ""
 
 
-def arm(folder, session_id, name, now, alive=pid_alive, question=""):
-    """Arm the wait at `now`. Returns whether a waiter must be started (none alive); False when pushes are off."""
+def waits_for_other(record, name, transcript, event):
+    """Whether the talk waits for something else now; keeps what the check needs next time in the record. A check that
+    fails says no: a talk must not go silent by an error."""
+    try:
+        found = talk_state.read(transcript, record.get("talk") or {}, name, event)
+        record["talk"] = {key: found[key] for key in (*title_count.FIELDS, "waits")}
+        return found["state"] == talk_state.OTHER
+    except Exception:
+        return False
+
+
+def arm(folder, session_id, name, now, alive=pid_alive, question="", transcript=None, event=None):
+    """Arm the wait at `now`. Returns whether a waiter must be started (none alive); False when pushes are off. With the
+    transcript (and the Stop call's event of `title_count.event_of`), a talk that waits for something else gets no wait,
+    and the one that stood ends."""
     record = load(folder, session_id)
     if record is None:  # the first reply, or a new id after a `/clear` resume: take over the records of this title
         record = take_over(folder, session_id, name)
-    if record.get("off"):
-        return False
     record["name"] = name
+    if record.get("off"):
+        save(folder, session_id, record)  # a record just taken over exists nowhere else
+        return False
+    if transcript and waits_for_other(record, name, transcript, event):
+        record.update(since=None, sent=0)
+        record.pop("question", None)
+        save(folder, session_id, record)
+        return False
     if not (record.get("sent") and record.get("since")):
         record.update(since=now, sent=0)
     if question:
@@ -225,9 +247,10 @@ def is_owner_prompt(prompt):
     return not (text.startswith(MARKER) or text.startswith(PEER_PREFIX) or MARKER in text[:400])
 
 
-def clear(folder, session_id, name=""):
+def clear(folder, session_id, name="", answers=True):
     """The owner wrote: no wait stands for the session's record nor any record of its title; the Lead's mark and the
-    owner's «off» stay. Returns whether any record was cleared."""
+    owner's «off» stay. answers = False for a script's prompt (a custom compact): the talk may still wait for another
+    session. Returns whether any record was cleared."""
     cleared = False
     for sid in dict.fromkeys([session_id] + named(folder, name)):
         record = load(folder, sid)
@@ -235,6 +258,8 @@ def clear(folder, session_id, name=""):
             continue
         record.update(since=None, sent=0)
         record.pop("question", None)
+        if answers and isinstance(record.get("talk"), dict):
+            record["talk"]["waits"] = []
         save(folder, sid, record)
         cleared = True
     return cleared

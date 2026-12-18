@@ -36,7 +36,7 @@ line: it pushes itself (its first prompt: "Start a «Discuss:» session"), and o
 error does it send the Lead a `ПУШ` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the Lead then pushes once,
 the push text with the session name after its label (`Чекаю на тебе: відповідь (40 хв)` becomes `Чекає на тебе: «<session name>» - відповідь (40 хв)`), several such messages in one wake-up making one push that
 names the first and adds «і ще <N>». A `ПУШ` from a «Retro:» session (a big Claude update) is pushed once as its
-text alone, `Оновлення Claude: <the push text>`. Its own pushes: a talk is quiet by default and pushes rarely (`scripts/self_push.py`); the Lead marks it critical when another session or another project's Lead stands until
+text alone, `Оновлення Claude: <the push text>`. Its own pushes: a talk is quiet by default and pushes rarely, and not at all while it waits for another session (`scripts/self_push.py`); the Lead marks it critical when another session or another project's Lead stands until
 its result, and may set or take off the mark at any point, with `dev-kit-self-push mark --name "<session name>"
 --critical on --by "<who waits>"` (`--critical off` to take it off; «A build starts after the talk» does not make it
 critical); a critical talk pushes much sooner. Each push

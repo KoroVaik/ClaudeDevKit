@@ -187,6 +187,8 @@ class SelfPushTests(unittest.TestCase):
         self_push.main(["off", "--session", "new-2", "--folder", str(self.folder)])
         self.assertEqual(self.call("Stop", session="old-1"), "armed")  # the id flips back: still off, no waiter
         self.assertIsNone(self_push.load(self.folder, "new-2"))
+        self.assertEqual(self.call("Stop", session="old-1"), "armed")  # «off» outlives the next Stop too
+        self.assertTrue(self_push.load(self.folder, "old-1")["off"])
 
     def test_owner_message_under_any_id_clears_every_record_of_the_talk(self):
         # Flow: the owner writes while the hook sees the other id of the talk: no push may follow.

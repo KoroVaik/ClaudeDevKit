@@ -4,7 +4,8 @@ What the owner gets and the table of the marks: docs/features/session-titles-sho
 count line that ends a reply, «**Чекаю на тебе (2):** ...», or, in a reply with none, from the questions it shows
 (agent-kit's `scripts/question_count.py`); this script adds `>` (works), `Z` (neither works nor waits), `?` (it cannot
 read the session) and `!?` (the session broke). The number is computed from the end of the session's transcript plus the
-count stored before, by the same code in the hook and in the regular check.
+count stored before, by the same code in the hook and in the regular check. A session the owner talks with that asks
+nothing waits for his verdict, an implied 1, unless it waits for something else (`talk_state.py`, which calls `compute`).
 
 - `hooks/title-count.py` (SessionStart, see `on_start`; Stop, UserPromptSubmit, PreToolUse and PostToolUse of AskUserQuestion) adds its own event to
   what the transcript holds (the transcript may lag behind the hook), stores the count and, when the title differs from
@@ -24,7 +25,7 @@ count stored before, by the same code in the hook and in the regular check.
 Only a session whose job (`~/.claude/jobs/*/state.json`) has a `bridgeSessionId` has a counted mark. The name is the
 job's `name` without a mark (`bare`), never the app's title, so a mark is never doubled.
 State: `<root>/title-count/<bridge id>.json` = {"name", "job", "mark" (what stands in the brackets), "n", "urgent",
-"advice", "buttons", "hidden" (see `fold`), "shown" (when the hidden number last came back), "work", "broken", "lost"
+"advice", "buttons", "hidden", "implied" (see `fold`), "waits", "state" (see `talk_state.read`), "shown" (when the hidden number last came back), "work", "broken", "lost"
 (`>`, `!?`, `?`), "turn" (when the running turn began),
 "error" (the Claude error the transcript ends with), "down" (since when no process of it was seen),
 "woken" (when the session last woke), "set" (the last title set, null when unknown), "event" (digest of the last event handled), "at" (its time, epoch s),
@@ -144,7 +145,7 @@ def is_bare(text):
 
 # --- The mark ----------------------------------------------------------------------------------------------------
 
-NOTHING = {"n": 0, "urgent": False, "advice": 0, "buttons": False, "hidden": False}
+NOTHING = {"n": 0, "urgent": False, "advice": 0, "buttons": False, "hidden": False, "implied": False}
 FIELDS = tuple(NOTHING)
 
 
@@ -157,9 +158,10 @@ def count_of(record):
     return dict(NOTHING, n=count, advice=count)
 
 
-def fold(events, start=None, lead=False, shown=0):
+def fold(events, start=None, lead=False, shown=0, talk=False):
     """The count after the events, oldest first: n = the questions that wait, advice = how many of them a bare yes or no
-    answers, buttons = a question with buttons is open now, hidden = the owner wrote and no reply set the number since.
+    answers, buttons = a question with buttons is open now, hidden = the owner wrote and no reply set the number since,
+    implied = the 1 of a talk's reply with no question and no count line: the owner's verdict, no question.
     shown = when a hidden number last came back: his messages up to then hide nothing."""
     now = dict(NOTHING, **(start or {}))
     for event in events:
@@ -181,7 +183,10 @@ def fold(events, start=None, lead=False, shown=0):
             line = verdict(event["text"], lead)
             if says_nothing(event, line):
                 continue
-            now = dict(NOTHING, n=line.n, urgent=line.urgent, advice=line.advice)
+            if talk and not line.n and not question_count.count_line(unchanged_line.LAUNCH_RE.sub("", event["text"])):
+                now = dict(NOTHING, n=1, implied=True)
+            else:
+                now = dict(NOTHING, n=line.n, urgent=line.urgent, advice=line.advice)
     return now
 
 
@@ -193,6 +198,8 @@ def mark_of(record):
         return "?"
     count = count_of(record)
     number = f"{count['n']}{'!' if count['urgent'] else ''}" if count["n"] and not count["hidden"] else ""
+    if count["implied"] and (record.get("work") or record.get("state") == "other"):  # `talk_state.OTHER`
+        number = ""
     return number + (">" if record.get("work") else "") or "Z"
 
 
@@ -229,6 +236,30 @@ def _texts(content):
         return content
     return "\n".join(part.get("text") or "" for part in content or []
                      if isinstance(part, dict) and part.get("type") == "text")
+
+
+def _results(content):
+    return [part for part in content if isinstance(part, dict) and part.get("type") == "tool_result"] if isinstance(
+        content, list) else []
+
+
+def owner_message(entry):
+    """The owner's message a transcript entry holds, as a prompt or typed while the session worked, else None."""
+    if entry.get("type") == "attachment":
+        queued = entry.get("attachment") or {}
+        if (queued.get("type") == "queued_command" and queued.get("commandMode") == "prompt"
+                and (queued.get("origin") or {}).get("kind") == "human"):
+            return owner_text(_texts(queued.get("prompt")))
+        return None
+    if entry.get("type") != "user" or entry.get("isMeta") or entry.get("isCompactSummary"):
+        return None
+    content = entry["message"].get("content") if isinstance(entry.get("message"), dict) else None
+    origin = entry.get("origin") if isinstance(entry.get("origin"), dict) else {}
+    text = _texts(content)
+    if not _results(content) and (origin.get("kind") == "human" or (
+            not origin and text.strip() and not text.lstrip().startswith("<command-"))):
+        return owner_text(text)
+    return None
 
 
 def result_kind(content):
@@ -327,25 +358,12 @@ def read_events(path, lead=False, limit=READ_LIMIT):
                     events.append({"k": "ask", "n": len(asks) if isinstance(asks, list) and asks else 1, "at": at})
                     reply_id, sets_mark = None, True
             else:
-                found = None
                 if kind == "user" and not entry.get("isMeta") and not entry.get("isCompactSummary"):
-                    parts = [part for part in content if isinstance(part, dict)] if isinstance(content, list) else []
-                    done = [part for part in parts if part.get("type") == "tool_result"]
-                    for part in done:
+                    for part in _results(content):
                         answer = part.get("content")
                         results[part.get("tool_use_id")] = {"kind": result_kind(answer), "index": len(events), "at": at,
                                                             "failed": bool(part.get("is_error"))}
-                    origin = entry.get("origin") if isinstance(entry.get("origin"), dict) else {}
-                    text = _texts(content)
-                    human = origin.get("kind") == "human"
-                    if not done and (human or (not origin and text.strip()
-                                               and not text.lstrip().startswith("<command-"))):
-                        found = owner_text(text)
-                elif kind == "attachment":  # the owner's message typed while the session worked
-                    queued = entry.get("attachment") or {}
-                    if (queued.get("type") == "queued_command" and queued.get("commandMode") == "prompt"
-                            and (queued.get("origin") or {}).get("kind") == "human"):
-                        found = owner_text(_texts(queued.get("prompt")))
+                found = owner_message(entry)
                 if found is not None:
                     if finished():
                         break
@@ -378,10 +396,10 @@ def add_event(events, extra):
     events.append(extra)
 
 
-def compute(path, record, lead, extra=None):
+def compute(path, record, lead, extra=None, talk=False):
     """{the count fields, "error", "lost", "event", "at"} of a session now. `record` is the state stored before ({} for
     none), `extra` the event of the hook that calls. With no reply or question in the transcript the stored count
-    goes on (a move to a new transcript keeps its questions open)."""
+    goes on (a move to a new transcript keeps its questions open). Callers use `talk_state.read`, which adds the waits."""
     try:
         events, decided, error, parsed = read_events(path, lead)
         lost = not parsed and os.path.getsize(path) > CHUNK  # full, and not one message understood: a new format
@@ -390,7 +408,10 @@ def compute(path, record, lead, extra=None):
     if extra:
         add_event(events, extra)
         error = None
-    out = dict(fold(events, None if decided else count_of(record), lead, record.get("shown")), error=error, lost=lost)
+    start = None if decided else count_of(record)
+    if start and start["implied"] and not talk:  # it was a talk before and got another kind of title
+        start = None
+    out = dict(fold(events, start, lead, record.get("shown"), talk), error=error, lost=lost)
     if events:
         out.update(event=digest(events[-1]), at=extra["at"] if extra else events[-1]["at"], kind=events[-1]["k"])
     return out
@@ -557,7 +578,8 @@ def earlier(folder, job):
         old = load(folder, path.stem) or {}
         if path.stem != job["bridge"] and (old.get("job") == job["job"] or (
                 old.get("name") == job["name"] and not (jobs_dir() / str(old.get("job"))).exists())):
-            return {key: old[key] for key in (*FIELDS, "shown", "mark", "event", "at", "transcript") if key in old}
+            kept = (*FIELDS, "waits", "state", "shown", "mark", "event", "at", "transcript")
+            return {key: old[key] for key in kept if key in old}
     return {}
 
 
@@ -694,7 +716,8 @@ def event_of(hook_call, now):
         return None if text is None else {"k": "owner", "text": text, "at": now}
     if name == "Stop":
         text = str(hook_call.get("last_assistant_message") or "").strip()
-        return {"k": "reply", "text": text, "at": now} if text else None
+        again = {"again": True} if hook_call.get("stop_hook_active") else {}
+        return {"k": "reply", "text": text, "at": now, **again} if text else None
     if hook_call.get("tool_name") != "AskUserQuestion":
         return None
     if name == "PreToolUse":
@@ -740,6 +763,7 @@ def own_name(hook_call):
 
 def handle(hook_call, folder=None, start=start_sender, now=None):
     """Act on one hook call; returns what now stands in the brackets, or None when the call changes nothing."""
+    import talk_state  # here: it imports this module
     session = str(hook_call.get("session_id") or "")
     if not SAFE_ID.match(session) or hook_call.get("agent_id"):  # a helper's own tool call
         return None
@@ -760,11 +784,9 @@ def handle(hook_call, folder=None, start=start_sender, now=None):
         record = load(folder, bridge) or earlier(folder, job)
         before = count_of(record)
         if event:
-            if name == "Stop" and hook_call.get("stop_hook_active"):
-                event["again"] = True
             if event["k"] == "owner":  # a new message hides, whatever time the transcript gives it
                 record["shown"] = 0
-            result = compute(path, record, is_lead(job["name"]), event)
+            result = talk_state.read(path, record, job["name"], event)
             result.pop("kind", None)
             if result["lost"]:  # a hook may run before the transcript exists: only the regular check sets this sign
                 result.pop("lost")
@@ -823,6 +845,7 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
     """Recompute one session's stored count from its transcript alone, and its signs of work or a breakage; returns the
     record, or None when it is busy. process = its entry of `live_sessions`, None when it does not run; known = an
     active session of a lead's registry; hold = the watcher brings no session back now."""
+    import talk_state  # here: it imports this module
     with state_lock(folder, job["bridge"], 1.0) as taken:
         if not taken:
             return None
@@ -836,8 +859,9 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
         young = now - (record.get("turn") or 0) < WORK_SEC
         if not path:
             record["lost"] = bool(process) and now - job["created"] >= LAG_SEC  # a new session has none yet
-        elif record.get("seen") != seen or "n" not in record:
-            result = compute(path, record, is_lead(job["name"]))
+        elif record.get("seen") != seen or "implied" not in record or record.get("name") != job["name"]:
+            # Also a record of an older version, and a session that got another name, so maybe another kind.
+            result = talk_state.read(path, record, job["name"])
             at, kind = result.get("at", 0.0), result.pop("kind", None)
             hook_ahead = (record.get("event") and record["event"] != result.get("event")
                           and at <= record.get("at", 0) and now - record.get("at", 0) < LAG_SEC)

@@ -37,7 +37,7 @@ setup, registration) with these differences:
   message instead; when he wants this talk to become another kind of session, follow `dev-kit:project-lead`, [discuss.md](discuss.md), "Change a session's kind""; and the self-push: "a hook watches your waits on the owner and, when a push is due, sends you a `[SELF-PUSH]`
   message with the push text; only then send that one push (PushNotification) and do what the message says; set no
   timer yourself. When the owner says plainly he wants no pushes for this talk, run `dev-kit-self-push off --name
-  "<your session name>"`". Right after the launch, mark the talk critical when someone stands until its result
+  "<your session name>"`. When you stop to wait for another session (the Lead too) and no `ПИТАННЯ`, `ЗАСТРЯГ`, `ГОТОВО` or `ЗАКРИТО` of yours waits there, send it one `ЧЕКАЮ` (`${CLAUDE_PLUGIN_ROOT}/messages.md`)". Right after the launch, mark the talk critical when someone stands until its result
   ("Reminder push"). The Lead pushes for it only on its `ПУШ` message ("Owner queue and critical items",
   "Reminder push").
 - It ends with the owner's «так» to the topic question, when no owner message follows it. The Lead merges and closes it only after
