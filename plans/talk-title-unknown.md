@@ -41,3 +41,6 @@ Lead, 2026-12-18: the wider scope is taken. `c/ideas-1218` already changes agent
 the owner, do not ask again): a new question is shown with every open one, numbered through, and ends with
 «Приймаєш мої поради до обох?» («усіх» for three or more); a request to act is plain text «Зроби:». Build the last line
 on that text, only after it is in main; merge main before the build.
+
+Owner, 2026-12-18: «якщо в сесії нічого не чекає, то в дужках писати букву Z, типу спить»: a session that neither works
+nor waits on him is titled `(Z) <name>`, so a bare name is left only for a session the script does not follow.
