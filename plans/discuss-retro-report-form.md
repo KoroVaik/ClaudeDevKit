@@ -53,6 +53,8 @@ What he wants to change in the report beyond the cause and the solution: let him
 - The bracket after a title names where the change shows (Lead, сесії «Discuss:», усі сесії); the skill, agent or command
   stands in the spoiler: «Окей, нехай так.»
 - The line «Економія: ~3% ліміту на тиждень» under the solution: «Про ліміти чудово придумано.»
+- The sample opens as a page on his phone too («Так обом»); the same «так» approved the common rule that the count
+  line names what waits (agent-kit 0.2.35, done).
 
 ## Owner's approval
 

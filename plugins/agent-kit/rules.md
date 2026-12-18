@@ -250,6 +250,9 @@ It counts every question still open: those of earlier replies, the next-step one
 - Some have none: `{{templates.count_mixed}}`; none has: `{{templates.count_words}}`.
 - One yes/no question with no advice (whether to close, a reading check): `{{templates.count_yes_no}}`.
 - A request to act counts as one; alone: `{{templates.count_request}}`.
+- Right after the bold label every form but `{{templates.count_none}}` names in a few words what waits, then " - " and the
+  rest: `зразок на телефоні - так чи ні?`, `назва і колір кнопки - приймаєш мої 2 поради?`; more than three questions go by one
+  common phrase. Why: a bare line under a reply that does not repeat the question does not say which one waits.
 
 `!` after the number, `(3!)`, only when the work stands until the user answers. A bare yes to the line accepts every
 advice; a question to be answered in words stays open. A question the user postpones ("later") is no longer open: do

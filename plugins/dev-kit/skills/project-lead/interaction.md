@@ -22,7 +22,7 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the label «**Критерії не виконані:**» and a list of
   what did not work and why; then the label «**Критерії виконані:**» and a list; last «Закриваємо?» alone under
-  «**Питання:**», with no advice line, and the count line «**Чекаю на тебе (1):** так чи ні?» under it. With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more
+  «**Питання:**», with no advice line, and the count line «**Чекаю на тебе (1):** кінець перевірки - так чи ні?» under it. With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more
   steps, except his word to make this another kind of session: then follow `dev-kit:project-lead`, [discuss.md](discuss.md), "Change a session's kind". After his «так», send the Lead `ГОТОВО` with the result." Example of the last message:
 
   > **Критерії не виконані:**
@@ -38,7 +38,7 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   >
   > Закриваємо?
   >
-  > **Чекаю на тебе (1):** так чи ні?
+  > **Чекаю на тебе (1):** кінець перевірки - так чи ні?
 - With a task's Manager, the Lead also sends that Manager a `ВКАЗІВКА` «May message: <the Interaction session's name>»,
   as in "Build a designed screen", step 2: the Manager follows its steps and replies to it (`dev-kit:manager`, "A task
   from the project lead"). The Lead answers the Manager's `ПИТАННЯ` with a `ВІДПОВІДЬ` that it opened that session, whose
