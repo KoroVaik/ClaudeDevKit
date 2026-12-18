@@ -337,7 +337,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A message a Remote Control server session schedules into itself with `send_later` arrives as plain text, not as a command
 - What happens: In a Remote Control server session (PC Service, the child of `claude remote-control`), a message the session schedules into itself with the tool `mcp__claude-code-remote__send_later` arrives as a plain message from the routine (trigger), not as a typed command. `/clear` sent this way at 12:20 and `/continue-work-in-another-context load <file>` at 12:21 did not run: the context was not cleared and the skill did not run. The same two lines typed from the phone do run as commands (the plan pc-service-idle-move (deleted, in commit 444c8940), 2026-12-11). Not tested, from Claude Code's binary strings only: sending a user event to a session through the cloud API (`sendEventToRemoteSession`, POST .../events) is refused unsigned by a session bound to this machine ("Refused unsigned by a session bound to this machine; resending signed").
-- Workaround: none found for the command; PC Service is not moved: its server starts with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000`, so Claude Code's built-in auto compact keeps it short (the watcher slot's plugin, since 2026-12-13; see "`CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the environment wins over `modelSettings.<model>.autoCompactWindow`").
+- Workaround: none found for the command; PC Service is not moved: its server starts with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` (`$HubCompactWindow` in `start-servers.ps1`, since 2026-12-18; 100000 before, which made it thrash, see "`CLAUDE_CODE_AUTO_COMPACT_WINDOW` counts the whole context, and a window near the starting size makes autocompact thrash"), so Claude Code's built-in auto compact keeps it short (since 2026-12-13; see "`CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the environment wins over `modelSettings.<model>.autoCompactWindow`").
 - App: Remote Control | Claude Code: 2.1.346 (the version on 2026-12-13, when this entry was written; not read inside the failed session)
 - Seen: 2026-12-13 | live test (the two lines did not run); the `sendEventToRemoteSession` text from the binary, not tested | ClaudeDevKit, the plan pc-service-idle-move (deleted, in commit 444c8940) "Live test failed"
 - Re-check: in a throwaway Remote Control server, `send_later` "/clear" in 1 min, then ask for a word said before (starts a server and a session) | owner-only
@@ -350,6 +350,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: Remote Control | Claude Code: 2.1.346
 - Seen: 2026-12-14 | live test, the spawned process's environment and command line read | ClaudeDevKit, the plan pc-service-idle-move (deleted, in commit 444c8940) "Route search 2"
 - Re-check: start a throwaway server with a marked env variable, read its spawned child's environment (starts a server and a session) | owner-only
+- Status: checked
+
+### `CLAUDE_CODE_AUTO_COMPACT_WINDOW` counts the whole context, and a window near the starting size makes autocompact thrash
+- What happens: The window counts the whole context, the starting part included (system prompt, tool definitions, lists of skills and agents, hook text). When the start nearly fills it, Claude Code compacts again at once; after three compactions in a row within 3 turns of each other it ends the turn with the synthetic error "Autocompact is thrashing..." (`apiError: autocompact_thrashing`, `isApiErrorMessage: true`). Case: window 100000, context 87-99 thousand right after each compact, the third compact at preTokens 89826.
+- Workaround: set the window well above the measured start (PC Service: 200000).
+- App: Remote Control server session | Claude Code: 2.1.352
+- Seen: 2026-12-18 | transcript read (lines 1260-1397), error text | `remote-control` server session (PC Service), transcript C:/Users/korov/.claude/projects/C--Users-korov/7966c247-5da3-505e-9f88-279448e31671.jsonl
+- Re-check: none cheap (needs a long session with a small window) | owner-only
 - Status: checked
 
 ## Background sessions
@@ -738,10 +746,11 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 ## Headless claude -p
 
 ### `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the environment wins over `modelSettings.<model>.autoCompactWindow`
-- What happens: The env variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` wins over `modelSettings.<model>.autoCompactWindow` in `settings.json`. With 40000 a `claude -p --model haiku` run auto-compacted twice in one turn (trigger `auto`). Not checked inside a `--sdk-url` Remote Control session.
+- What happens: The env variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` wins over `modelSettings.<model>.autoCompactWindow` in `settings.json`. With 40000 a `claude -p --model haiku` run auto-compacted twice in one turn (trigger `auto`). It also works inside a `--sdk-url` Remote Control session: compact_boundary entries with trigger `auto` at 125160, 101448 and 89826 tokens (PC Service, window 100000).
 - Workaround: none needed; set the env variable to cap a session's context (PC Service's server does, see "A message a Remote Control server session schedules into itself with `send_later` arrives as plain text, not as a command").
-- App: headless `claude -p`, `claude` CLI | Claude Code: 2.1.346
+- App: headless `claude -p`, `claude` CLI, Remote Control server session | Claude Code: 2.1.352
 - Seen: 2026-12-14 | live test, two auto compactions in one turn | ClaudeDevKit, the plan pc-service-idle-move (deleted, in commit 444c8940) "Route search 2"
+- Seen: 2026-12-18 (2.1.352) | transcript compact_boundary entries (lines 1260-1397) | `remote-control` server session, transcript 7966c247-5da3-505e-9f88-279448e31671
 - Re-check: `CLAUDE_CODE_AUTO_COMPACT_WINDOW=40000 claude -p --model haiku` with a long task, read the transcript for compact entries with trigger `auto` (starts a session) | owner-only
 - Status: checked
 

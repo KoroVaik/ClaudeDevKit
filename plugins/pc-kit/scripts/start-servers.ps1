@@ -71,7 +71,9 @@ if ($HandoffSessionId) {
 }
 $projects = (Import-PowerShellDataFile $ConfigFile).Servers
 foreach ($p in $projects) { if ($p.Hub) { $p.Path = $env:USERPROFILE } }  # the hub server runs in the home folder
-$HubCompactWindow = 100000  # PC Service's auto compact window, in tokens: its talks are short
+# PC Service's auto compact window, in tokens. It counts the whole context, and a fresh PC Service already holds about
+# 87000 (tools, lists, rules): keep it well above that start, or Claude Code stops with «Autocompact is thrashing».
+$HubCompactWindow = 200000
 if ($Only) { $projects = @($projects | Where-Object { $Only -ccontains $_.Session }) }
 $logDir = Join-Path $StateDir 'logs'
 New-Item -ItemType Directory -Force $logDir | Out-Null

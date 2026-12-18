@@ -68,7 +68,9 @@ growth, so a session that sits idle with nothing new is left alone until an even
 not yet delivered is dropped once the session works again (the owner talks with it), so it is never moved mid-talk. A session of a
 `## schedule` slot is moved the same way, outside its slot's work ([schedule wakes](scheduled-wakes.md)). PC Service
 is never moved: Claude Code's built-in auto compact keeps it short instead, since its server starts with
-`CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000` (only that server; its sessions inherit it). Why: nothing can type `/clear`
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` (only that server; its sessions inherit it). The window counts the whole
+context, about 87 thousand tokens of it taken at the start; with 100000 PC Service stopped on 2026-12-18 with
+«Autocompact is thrashing» (owner «Так», 2026-12-18, to 200000). Why a built-in compact: nothing can type `/clear`
 into its session (`/clear` it schedules into itself by `send_later` arrives as plain text, live test 2026-12-13), and
 Claude Code's idle compaction never fired in a CLI session (two live tests, 2026-12-14). Owner, 2026-12-15: «я не хочу
 щоб мені треба було думати про те, як воно там чиститься, все має бути автоматично».
@@ -95,7 +97,7 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - A session just moved by a custom compact that stays idle is not asked to move again.
 - A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
 - A «Discuss:», «Design:» or «Interaction:» session passes a third of its context: it gets the notice itself after the talk pauses, its Lead gets none; for a Manager the Lead gets it.
-- PC Service is never asked to move; its server process runs with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000`, and no other server or lead does.
+- PC Service is never asked to move; its server process runs with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`, and no other server or lead does.
 
 ## Built in
 - `plugins/spend-kit/scripts/signals.py`, `spend.py` (scan, `findings`, `stats` block «Куди пішли токени», weekly `causes`)

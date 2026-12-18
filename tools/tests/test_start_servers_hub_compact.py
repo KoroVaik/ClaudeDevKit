@@ -15,7 +15,10 @@ class HubCompactWindowTest(unittest.TestCase):
         self.assertEqual(len(lines), 1, lines)
         self.assertTrue(lines[0].startswith("if ($p.Hub) {"), lines[0])
         self.assertIn("+ $cmd", lines[0])
-        self.assertRegex(text, r"\$HubCompactWindow = \d+")
+        window = re.search(r"^\$HubCompactWindow = (\d+)", text, re.M)
+        self.assertIsNotNone(window)
+        # a fresh PC Service already holds about 87000 tokens; a window near that stops it with "Autocompact is thrashing"
+        self.assertGreaterEqual(int(window.group(1)), 200000)
         # set right after the server command is built and before it is started
         build = text.index('$cmd = "claude remote-control')
         self.assertLess(build, text.index(lines[0]))

@@ -281,6 +281,8 @@ proposal keeps the form above, with the count line under it.
 <!-- to: session -->
 ## News from helpers and sessions
 
+- After launching a helper, never write its report or the host's notice of it yourself before it has arrived. Why: an
+  invented report reads as a real check.
 - The user talks only with the questions a session asked. News from a helper, another session or the host is one news
   line, nothing more: `{{templates.news_done}}` or `{{templates.news_problem}}`; for another session, its role and
   name (as a link) stand in place of the helper type. A failed or stopped run is a problem. News that needs the

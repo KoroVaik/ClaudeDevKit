@@ -49,3 +49,16 @@ it had when 100000 was chosen (2026-12-13).
   the usage-limit stop, not this one (`apiError: autocompact_thrashing`); no other session's transcript holds this error.
 - `stop-servers.ps1` stops only Remote Control servers (today only PC Service); the leads are background sessions and stay. The new
   number must first be in the main checkout, since the start script runs from there.
+
+## Owner's approval
+
+(The talk goes on; points are added as he agrees.)
+
+1. Owner «Так.», 2026-12-18: PC Service's limit is 200000 tokens for good (not a stopgap), and only its server is restarted.
+   Built on this branch: `$HubCompactWindow` in `start-servers.ps1`, a floor in its test, docs and Claude facts. The old number
+   was chosen by mistake: 50 thousand is the growth after which other sessions move, while this limit counts the start too.
+2. Owner «Так.», 2026-12-18: a session never writes a helper's report itself before it arrives (agent-kit `rules.md`, "News from
+   helpers and sessions"). Built on this branch.
+
+Still to discuss: who notices such a stop and what happens by itself (any session); how a push PC Service took but could not
+send still reaches him.
