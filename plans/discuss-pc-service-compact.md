@@ -64,5 +64,14 @@ it had when 100000 was chosen (2026-12-13).
 
 Live since 2026-12-18: merged into main, PC Service's server restarted alone, the same session came back.
 
-Still to discuss: who notices such a stop and what happens by itself (any session); how a push PC Service took but could not
-send still reaches him.
+3. Owner «Ок», 2026-12-19: when any session stops on a Claude error, the watcher first sends it a message again by itself; when
+   that does not help, it tells him on the phone. For the builders:
+   - A stop: the last entry of the transcript (side chains, meta notes and helper reports skipped, as `usage_limit` in
+     `sessions.py` does) is an error notice (`isApiErrorMessage`) that is not the usage limit; the limit keeps its own path.
+   - The message asks the session to finish what the error cut. One resend per stop; the stop is over when a later reply is
+     no error. Still an error: one phone push per stop, through another session than the stopped one.
+   - A resend cannot cure an expired sign-in or a broken picture in the conversation; these end in the push.
+
+Still to discuss: how a push a session took but could not send still reaches him. Checked: the watcher counts a push request as
+done once its id is in the relay's transcript (`Test-WakeTaken`, `watch-servers.ps1`); a sent push leaves a `PushNotification`
+call after that id in the same transcript, so the watcher can check the call itself.
