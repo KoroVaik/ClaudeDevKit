@@ -1,4 +1,5 @@
 {
+  "0.1.285": {"kind": "routine", "date": "2026-12-18", "reason": "a «Design:» session rereads the tweak popup's saved values after every owner message, before it writes them into code and before a merge"},
   "0.1.283": {"kind": "routine", "date": "2026-12-18", "reason": "«Design:» sends a shot with every look change and fixes a remark's cause on every screen; the Lead's form takes a «Зроби:» request above its blocks"},
   "0.1.281": {"kind": "routine", "date": "2026-12-18", "reason": "handoff save refuses an id no live session has; the store takes the kinds owner_correction and needless_message; the docs check passes gitignored paths the main checkout holds; a talk answers «не розумію» with one worked example; a helper gets a model only when its own file sets none"},
   "0.1.280": {"kind": "routine", "date": "2026-12-18", "reason": "the Lead opens an «Interaction:» session itself when the owner asks how to do a long hand step or reports trouble with it; a «Design:» session brings look findings on their shots"},
@@ -619,5 +620,6 @@
   "0.1.272": {"kind": "routine", "date": "2026-12-17", "reason": "daily check of official Claude news feeds the facts file"},
   "0.1.273": {"kind": "routine", "date": "2026-12-17", "reason": "a Manager of a retro task tags its commits with the retro item"},
   "0.1.274": {"kind": "routine", "date": "2026-12-17", "reason": "one look for service lines: every fixed chat line is a bold label, who - what (time)", "clean": true},
-  "0.1.282": {"kind": "routine", "date": "2026-12-18", "reason": "session titles in the Claude app show how many questions wait on the owner, (?) when unknown"}
+  "0.1.282": {"kind": "routine", "date": "2026-12-18", "reason": "session titles in the Claude app show how many questions wait on the owner, (?) when unknown"},
+  "0.1.284": {"kind": "routine", "date": "2026-12-18", "reason": "a session changes its kind through a fresh session from a handoff; a Design session writes two short messages per item"}
 }

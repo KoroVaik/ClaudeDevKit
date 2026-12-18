@@ -34,7 +34,7 @@ setup, registration) with these differences:
   your done report, a `ЗАКРИТО` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`), by SendMessage; without that section and that «так» you may not report
   done; when the builder you chose is yourself, follow `dev-kit:project-lead`, "A «Discuss:» session builds small work itself". When the owner answers here something the Lead may ask him (a question the Lead put to him, a change
   of scope), send the Lead a `ВЛАСНИК ВІДПОВІВ` message with his words; the closing «так» is the `ЗАКРИТО`
-  message instead"; and the self-push: "a hook watches your waits on the owner and, when a push is due, sends you a `[SELF-PUSH]`
+  message instead; when he wants this talk to become another kind of session, follow `dev-kit:project-lead`, [discuss.md](discuss.md), "Change a session's kind""; and the self-push: "a hook watches your waits on the owner and, when a push is due, sends you a `[SELF-PUSH]`
   message with the push text; only then send that one push (PushNotification) and do what the message says; set no
   timer yourself. When the owner says plainly he wants no pushes for this talk, run `dev-kit-self-push off --name
   "<your session name>"`". Right after the launch, mark the talk critical when someone stands until its result
@@ -139,3 +139,45 @@ transcript and finds the owner's «так» to «Це все, що хотів о
 merge or close the session and sends it back: «ВКАЗІВКА - Власник писав після «так»: дообговори і закрий
 знову». An owner message is a plain-text user entry; tool results and messages from sessions or agents
 do not count. Why: a Lead once merged and archived a session while the owner was still typing there.
+
+A session replaced by
+another kind is not merged and needs no such «так» ("Change a session's kind").
+
+## Change a session's kind
+
+On the owner's word a «Discuss:», «Design:» or «Interaction:» session becomes another of these kinds («переробимо це в
+Design»). The kind never changes in place: a fresh session of the new kind loads a handoff and the old one closes. His
+word is the yes; nobody asks him again. Why: the new kind needs its own folder, name and rules, and a resumed session
+goes back to its old folder.
+
+1. The old session commits its work on its branch; a «Design:» one then runs `sandbox-stop` (its worktree must be free).
+   It runs `continue-work-in-another-context save` with two differences from that skill: no `handoff save --go` (that
+   would move this same session) and no command for the owner to paste. The handoff names the old kind, the new kind, the
+   branch, what on it is not in main, and every open question to the owner, which the new session asks again.
+2. It sends the Lead, by SendMessage, «ДОРУЧЕННЯ - зміна виду: «<old name>» -> «<new kind>: <тема>», handoff <file>,
+   гілка <branch>: «<the owner's words>»», tells the owner in one line that the new chat's link comes here, and starts
+   no new work. No topic question, no short plan, no `ЗАКРИТО` or `ГОТОВО`: the talk goes on in the new chat.
+3. The Lead checks the new kind's start conditions (for «Design:» the four sandbox slots and no other «Design:» session
+   registered: [design.md](design.md), "Start a «Design:» session"). If one fails, it answers the old session with a
+   `ВКАЗІВКА` «Вид не міняю: <причина>»; that session, not the Lead, tells the owner the reason in one line and goes on as it was.
+4. The Lead starts the new session as its kind's start section says, skipping the overlap check, in the folder that
+   kind needs: for «Design:» the project's sandbox copy; for the other kinds the old worktree, or, after a «Design:»
+   session, a fresh worktree whose new branch starts from the old branch. The first prompt is
+   `/continue-work-in-another-context load <file>`, then that kind's usual first prompt (the handoff stands
+   for the owner's words and the task file), the old session's «May message»
+   line, if any, and "once loaded, and with the old branch <branch> in yours, send the Lead «ВІДПОВІДЬ - picked up» by
+   SendMessage". A «Design:» session merges the old branch into the branch it made in the sandbox, before the owner
+   gets its link.
+5. After «picked up» the Lead registers it with `dev-kit-sessions add ... --predecessor <old id> --reason fresh` (the
+   old record ends as `replaced`) and repeats the old session's critical mark, if it had one ("Reminder push").
+6. The Lead sends the old session a `ВКАЗІВКА` with the new name and its link (the last column of `dev-kit-sessions
+   list`). The old session writes its last line, «**Відкрий:** [«<new name>»](<link>) - там продовжимо», with no
+   question and in place of its kind's closing line, and replies `ВІДПОВІДЬ` with any words the owner wrote there after the handoff, verbatim; the Lead passes
+   those to the new session as a `ВКАЗІВКА`. The Lead writes the owner the same line in its own
+   chat, in place of the new kind's usual launch line.
+7. Then the Lead retires the old session ("Acceptance and merge", the paragraph «A Manager replaced by a fresh one»)
+   and merges nothing. An old worktree the new session does not use is removed as in the close step there, never the
+   sandbox copy; the Lead deletes the old branch when it closes the new session and that work is merged.
+
+If the new session does not start or sends no «picked up», the Lead stops it, keeps the old one and sends it a
+`ВКАЗІВКА` with the reason; the talk goes on there.
