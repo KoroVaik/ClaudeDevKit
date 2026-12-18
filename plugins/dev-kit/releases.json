@@ -1,5 +1,5 @@
 {
-  "0.1.288": {"kind": "routine", "date": "2026-12-18", "reason": "task time counts helpers and background runs; pointers to finished plans go to features"},
+  "0.1.289": {"kind": "routine", "date": "2026-12-18", "reason": "task time counts helpers and background runs; pointers to finished plans go to features"},
   "0.1.286": {"kind": "routine", "date": "2026-12-18", "reason": "a Design session's reply that names an item with no screenshot is sent back; a skipped item gets two parts"},
   "0.1.285": {"kind": "routine", "date": "2026-12-18", "reason": "a «Design:» session rereads the tweak popup's saved values after every owner message, before it writes them into code and before a merge"},
   "0.1.283": {"kind": "routine", "date": "2026-12-18", "reason": "«Design:» sends a shot with every look change and fixes a remark's cause on every screen; the Lead's form takes a «Зроби:» request above its blocks"},
