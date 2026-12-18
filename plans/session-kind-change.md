@@ -28,3 +28,4 @@ touched tests are green; dev-kit bumped once.
 
 Built 2026-12-18. A fresh reader given only the rules named every step in order, both ways; the rule review's two findings
 are fixed. Not tested live: a real change of kind and the first «Design:» session in the new form.
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
