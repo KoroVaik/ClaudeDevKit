@@ -40,3 +40,7 @@ Remove the defect from BACKLOG.md, or leave a live check there in its place.
   (17:07, 18:13, 18:17, 18:26, all real misses the earlier count left out).
 - Limits: the reminder arrives with the first edit's result, so the shot is the last one from before it. If he moves to
   another item while one is open, with no «Пофіксив» between, no reminder comes. Not tested in a live session.
+
+Checks: the whole suite, lint and docs check pass; rule review: no confident problem, one doubt fixed (two edits sent at once).
+
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD
