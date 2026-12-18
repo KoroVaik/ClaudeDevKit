@@ -79,6 +79,8 @@ def on_stop(call):
         save(session, line.n, line.advice)
     elif asks or not again:  # the short text after a send-back says nothing about the questions before it
         save(session, asks, asks)
+    if text.lstrip().startswith("**Тест пушу:**"):  # a push test step has its own form (dev-kit's push test)
+        return None
     if again or not asks or (line and line.n >= asks) or not has_rule(call["transcript_path"]):
         return None
     why = (f"your reply shows {asks} question(s), and its last line counts {line.n}" if line

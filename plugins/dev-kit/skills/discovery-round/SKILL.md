@@ -59,6 +59,7 @@ once read an unclear «-» as a test result and drew conclusions from it.
   answered when a status line came after the question, or when other questions were only named
   (owner's talk, 2026-12-08).
 - "треба думать" / "окремий флоу" → record as open, offer options next round, don't push.
+- "потім" / "поки не біля пк" → the question is postponed: no longer counted or asked (agent-kit's "The count line").
 - A counter-proposal → check its key fact in the code or docs first. If it holds, it wins: adjust the
   recommendation, name the checked fact in the reply and record it as the decision; if not, keep the
   recommendation and name the fact. Why: a
@@ -84,10 +85,10 @@ weighing (his own words doubt whether to do it, e.g. «думаю над тим,
 open), is a guess to confirm, not a round. In at most 4 plain sentences it says how things are now and states in one
 concrete sentence what he wants, read from his words, the task file and the backlog entry, then asks him to confirm
 it with one yes/no question («Правильно розумію, що ...?») after those sentences; it checks a guess, so it has no
-advice line (a named exception to the owner's global question format). The guess is never vague, since a wrong one may get a
+advice line and its count line asks «так чи ні?» (a named exception to the owner's global question format). The guess is never vague, since a wrong one may get a
 quick «так». It never asks him to restate what his words already say (goal, reason, example). Only when those
 sources do not say what he wants does it ask one open question on what is still unknown instead; that question
-asks his view, not a decision, so it has no advice line either.
+asks his view, not a decision, so it has no advice line either and its count line says «відповідай словами».
 When the guess is about how a screen looks or should change, it comes with a picture: a screenshot of the screen
 as it is now and, when the task already holds a clear proposal, a mockup of it drawn with the `show-idea` slot.
 The first reply never holds a numbered question. Questions with recommendations start once the direction is

@@ -47,6 +47,6 @@ approved by the owner on 2026-11-19.
 | Wind down work near a usage limit | Feature: near the weekly or 5-hour usage limit, work stops at safe points each Lead chooses. | - |
 | Project lead (Lead) | The one session per project that starts task sessions and merges their work; it does no task work itself. | - |
 | Task session (Manager) | A session the project lead starts for one task, in its own worktree. | - |
-| Owner queue | What waits on the owner, kept in PROGRESS.md "Open questions"; the Lead's messages show the 2 oldest open questions in full (urgent first) with a counter «і ще N питань» for the rest, and the window changes only after the owner's answer. | - |
+| Owner queue | What waits on the owner, kept in PROGRESS.md "Open questions"; the Lead's messages show the 2 oldest open questions in full (urgent first) with the whole queue counted in the last line («Чекаю на тебе (6!): ...»), and the window changes only after the owner's answer. | - |
 | Custom compact («кастомний компакт») | A session's context cleared with `/clear` and resumed from its handoff in the same session (a Lead's restart, the Watcher's move of an idle session); Claude Code's built-in compact is not used. | fresh session, fresh context, compact |
 | Discussion session («Discuss:») | A session where the owner settles the meaning and the mockup of a feature with one agent. | - |

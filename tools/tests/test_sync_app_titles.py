@@ -83,7 +83,8 @@ class SyncAppTitlesTest(unittest.TestCase):
     # protects: Rule
     def test_open_questions_mark_before_the_name_is_kept(self):
         # Without it every start of the leads would wipe the count off the phone's list.
-        for mark, right in (("(2) ", True), ("(13) ", True), ("(?) ", True), ("(x) ", False), ("(2)", False), ("(2) (3) ", False)):
+        for mark, right in (("(2) ", True), ("(13) ", True), ("(?) ", True), ("(3!>) ", True), ("(>) ", True),
+                            ("(Z) ", True), ("(!?) ", True), ("(M) ", True), ("(x) ", False), ("(2)", False), ("(2) (3) ", False)):
             with self.subTest(mark):
                 Api.titles, Api.calls = {"cse_x": mark + "L: X"}, []
                 code, lines = self.run_sync("--bridge", "cse_x", "L: X")

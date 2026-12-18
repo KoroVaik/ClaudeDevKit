@@ -12,16 +12,16 @@ critical items also reach your phone. The Lead's other rules: [Hand work to the 
 Every message from the Lead has up to two short blocks (a third when nothing works, below): «Статуси сесій» (each
 session's state and name) and, last, «Питання:». That block is a window: the 2 oldest open questions,
 written out in full and numbered 1 and 2 (urgent ones first, marked ❗), each after a separate cheap check that it
-reads in your own words with no agent terms. Every other open question waits behind one line «і ще N питань». The
+reads in your own words with no agent terms. Every other open question is only counted in the last line. The
 window changes only after you answer: answered questions leave and the next oldest come in; a new question only raises
 the counter, and an urgent one that arrives meanwhile takes the first place in the next window. Every Lead message
 that has text repeats the same window (the no-change lines below and one-line steps aside), and it also opens the Lead's first message after any restart, so your bare
-«так», sent at any moment, answers the same two questions. The window ends with «Приймаєш мої поради до обох?»;
-with one question open, that question itself is the last thing. A bare «так» or «ні» answers the shown questions; «1 так»
+«так», sent at any moment, answers the same two questions. The window ends with «**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі.»: the number is every question that waits, and the same number stands in
+the session's title ([Session titles show open questions](session-titles-show-state.md)). A bare «так» or «ні» answers the shown questions; «1 так»
 or «2 ні» answers only that one and says nothing about the other (the next oldest then takes its place). The Lead never
 asks back which one you meant. A question the Lead finds already answered (in a session or in the code) is not dropped unseen:
 it shows once as one line «**Вирішено:** <що> - <як>», with no reason and no advice, above the window's questions and not
-counted by its closing line; the Lead then drops it. If you say it is not resolved, it comes back in full.
+counted by the last line; the Lead then drops it. If you say it is not resolved, it comes back in full.
 The Lead writes to the chat only when something waits on you or there is a result you see: a new question, a merge, a
 finished session, a failure or a stuck session. A session's progress or a step done sends no message; it appears in
 «Статуси сесій» of the next message, and you can ask «що працює?» at any time. The other sessions still at work share
@@ -70,12 +70,10 @@ reply and nothing changed since the Lead's last message, the reply is only «**�
 last real message, from a command, never guessed; it is the time that message shows after its first
 title, «**Статуси сесій:** на 14:05», so you can find it: owner, 2026-12-05, L: ClaudeDevKit: «Давай дописувати до
 Статуси сесій ще й час в дужках, щоб я міг знайти референс до цього вказаного часу», «Час має дописуваться до
-найвищого тайтла по ідеї»), or with a question open «**Чекаю на тебе:** відповідь на 2 питання (з 14:05)», under it
-«Приймаєш мої поради до обох?»: the number is the questions shown in the last window (1 or 2, never all waiting in the
-queue), the time is that message's, and with one question the line stands alone, as that window has no closing line;
+найвищого тайтла по ідеї»), or with a question open that window's last line with its time, «**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в
+черзі. (з 14:05)»: the number is every question that waits, as in the title (agreed 2026-12-18, in place of only the shown ones);
 your bare «так» answers the window shown last (owner, 2026-12-13, L: ClaudeDevKit: «Давай, коли ти пишеш без змін, а
-зверху було питання, на яке я маю відповісти, ти також маєш вказати, що є якесь питання до мене», «навіть якщо там в
-списку 200 питань, а задано тільки 2 питання, ти все одно пишеш, що чекаєш на 2 питання відповідь»). Why: a turn Claude Code forces to answer with nothing got
+зверху було питання, на яке я маю відповісти, ти також маєш вказати, що є якесь питання до мене»). Why: a turn Claude Code forces to answer with nothing got
 fillers from the Lead, so the owner decided on 2026-11-20 that the Lead shows the current state then; owner,
 2026-11-22, a screenshot of five identical «Статуси сесій» messages in a row: «чи можна зробить щоб писалось пусте
 повідомлення замість спаму повторів?»; owner, 2026-11-26:
@@ -162,13 +160,13 @@ question text, the picture names next to it and your list of terms in learning; 
 screen and has no picture comes back to be drawn first).
 
 ## Acceptance criteria
-- A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and «і ще N питань» for the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).
+- A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and the last line counts the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).
 - You answer a Lead message with a bare «так»: the Lead takes it as the answer to the questions shown in the window, whatever it wrote since, and acts, never asking «1 чи 2?». «1 так» answers only the first.
 - Several Lead messages come one after another (a merge, a finished session): each repeats the same two questions, so your «так» is never taken for another line.
-- Claude Code forces a reply and nothing changed: with no open question you get only «**Без змін:** з 14:05», 14:05 being the time of the Lead's last real message; with a question open, «**Чекаю на тебе:** відповідь на 2 питання (з 14:05)», 2 being the questions shown in the last window and 14:05 its time, and under it the question whether you accept the Lead's advice when two are shown (with one shown, «... на 1 питання ...» alone). A later message that opens with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» and shows no question ends that wait. Once 4 or more messages (yours and the Lead's) stand after the window, the Lead shows the window again in full, with the time now, so you never scroll up for it.
+- Claude Code forces a reply and nothing changed: with no open question you get only «**Без змін:** з 14:05», 14:05 being the time of the Lead's last real message; with a question open, «**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі. (з 14:05)», 6 being every question that waits and 14:05 the time of the last window. A later message that opens with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» and shows no question ends that wait. Once 4 or more messages (yours and the Lead's) stand after the window, the Lead shows the window again in full, with the time now, so you never scroll up for it.
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it shows once as one line «**Вирішено:** <що> - <як>» and is gone from the next message with no «так»; a
-message of only such lines has no closing question.
+message of only such lines has no last line that counts questions.
 - A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?».
 - A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово» once its work is merged (or had nothing to merge).
 - A session finishes but the Lead cannot merge it until you answer (for example the main checkout needs tidying): the session shows as «чекає на тебе» with the gist of the question in brackets, never «готово»; its question is marked ❗ and comes first in the window; no critical-item push; the question leaves the window on your answer, and after your «так» the session shows as «працює» until the merge, then as «готово».

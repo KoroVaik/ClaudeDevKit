@@ -227,8 +227,8 @@ is one line (white space folded).
 `now` prints the owner's local time HH:MM, the time a Lead writes in brackets after its message's first title
 («**Статуси сесій:** на 14:05»); `unchanged` later names that same time (unchanged_line.py).
 `unchanged [--self <id>]` prints the Lead's forced-output line (the owner's local time; unchanged_line.py): while the
-question window the Lead showed last waits, «**Чекаю на тебе:** відповідь на N питання (з HH:MM)» (N the window's items,
-the time that message's; with two items «Приймаєш мої поради до обох?» on a second line); else «**Без змін:** з HH:MM»
+question window the Lead showed last waits, that window's count line with its message's time, «**Чекаю на тебе (6!):** ...
+(з HH:MM)» (the old «**Чекаю на тебе:** відповідь на N питання (з HH:MM)» for a window with no count line); else «**Без змін:** з HH:MM»
 with the time of its last real message, or «**Без змін:**» when the transcript holds no real message yet. A message
 opening with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» with no window ends the wait; with 4 or more messages
 after the window's message it prints that window again in full, its title time now.
@@ -2759,7 +2759,7 @@ def main(argv=None):
     release.add_argument("--to", required=True, help="the installed version of the plugin")
     release.add_argument("--started", default="", help="the start time of the lead process (ISO), for --from older")
     release.add_argument("--file", default="", help="the release marks file (default: releases.json of dev-kit)")
-    unchanged = sub.add_parser("unchanged", help="the Lead's forced line: «**Без змін:** з HH:MM», or «**Чекаю на тебе:** відповідь на N питання (з HH:MM)» while a window waits, or the window again in full once it is 4 messages up")
+    unchanged = sub.add_parser("unchanged", help="the Lead's forced line: «**Без змін:** з HH:MM», or the window's count line, «**Чекаю на тебе (N):** ... (з HH:MM)», while one waits, or the window again in full once it is 4 messages up")
     sub.add_parser("now", help="the local time HH:MM for the first title of a Lead message")
     unchanged.add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
     quiet = sub.add_parser("quiet", help="whether a lead's chat is quiet: no recent owner message, no open question")

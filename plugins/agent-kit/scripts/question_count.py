@@ -91,7 +91,7 @@ def is_service(message):
     lines = visible_lines(message)
     if lines and OLD_WAIT_RE.match(lines[0].strip()):
         return True
-    return all(SERVICE_RE.match(line.strip()) for line in lines)
+    return bool(lines) and all(SERVICE_RE.match(line.strip()) for line in lines)
 
 
 def _block_start(line):

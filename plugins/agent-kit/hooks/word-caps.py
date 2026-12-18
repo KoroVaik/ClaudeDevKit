@@ -7,7 +7,7 @@ under a questions title may add a bracket of at most `bracket_words`; an advice 
 label), and each prose paragraph (at most `paragraph_sentences` sentences, each at most `item_words`). The whole reply,
 or each `### ` block of it, has at most `list_items` list items and at most `reply_sentences` prose sentences outside
 the questions: a reply of many short lines keeps no cap otherwise (talk replies of 100-160 words passed). A word is any whitespace-separated piece with a letter or digit, so a name or path is one
-word. Left out before the count: code blocks, quoted lines, tables, headings, bold title lines and the launch lines,
+word. Left out before the count: code blocks, quoted lines, tables, headings, bold title lines, the count line and the launch lines,
 and the turn's picture-captions list (a numbered item that repeats a caption of the turn's `SendUserFile` calls in the
 transcript). The topic title (`templates.topic` up to its "<") opens the questions like a questions title.
 Not checked at all: a session whose title starts with one of the setting `skip_title_prefixes` (agent-kit.json; a
@@ -29,7 +29,7 @@ import agent_kit_settings  # noqa: E402
 import agent_kit_values  # noqa: E402
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
-SKIP_LINE_RE = re.compile(r"^\s*(>|\||#{1,6}\s|\*\*[^*]+\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$|\*[^*]+\*\s*$)")
+SKIP_LINE_RE = re.compile(r"^\s*(>|\||#{1,6}\s|\*\*(?:Чекаю на тебе|Waiting on you) \(\d+!?\):\*\*|\*\*[^*]+\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$|\*[^*]+\*\s*$)")
 ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$")
 WORD_RE = re.compile(r"\w", re.UNICODE)
 SENTENCE_RE = re.compile(r"(?<=[.!?…])\s+")
