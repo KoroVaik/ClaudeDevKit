@@ -27,3 +27,11 @@ the Lead; with an overfull `M:` session the line still goes to the Lead. The rul
 ## Not in scope
 
 The fill limit itself, how a move runs.
+
+## Result
+
+Done 2026-12-18: the watcher queues the notice to the talk session (`Invoke-TalkFillAsks`), holds it while the owner
+talks there and marks it once taken; the Lead gets no line. A moved session that fills up again is told again
+(`carry_keys` no longer carries the `fill` mark). Retro item: `Job/discuss-refresh-relayed-by-lead`.
+
+Spend: ~0.4% of the weekly limit, estimate; API: 0 USD

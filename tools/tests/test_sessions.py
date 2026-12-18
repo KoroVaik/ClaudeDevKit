@@ -1408,6 +1408,16 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual({k: v for k, v in before.items() if k != "id"}, {k: v for k, v in after.items() if k != "id"})
         self.assertEqual("zzzz9999-0000", self.records()[1]["id"])
 
+    # protects: Bug
+    def test_moved_session_that_fills_up_again_is_reported_again(self):
+        # Review, 2026-12-18: a talk session moves in place, and the rekey carried its `fill` mark to the fresh context.
+        self.add("abcd1234-0000", name="Discuss: x")
+        self.assertEqual(0, self.run_main("mark", "--kind", "fill", "--id", "abcd1234-0000", "--key", "fill")[0])
+        self.assertEqual(0, self.run_main("rekey", "--old", "abcd1234-0000", "--new", "ffff0000-1111")[0])
+        self.transcript("ffff0000-1111", [self.assistant(0, 0, 150000)])
+        self.listing([{"id": "ffff0000", "kind": "background", "sessionId": "ffff0000-1111", "pid": 11, "state": "working"}])
+        self.assertIn("fill | Discuss: x | ffff0000-1111 | 75% of 200000 | fill\n", self.run_main("check")[1])
+
     # protects: Edge
     def test_rekey_refuses_an_unknown_old_id_and_a_new_id_of_another_record(self):
         self.add("aaaa1111-0000")
@@ -1468,13 +1478,15 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual(("cccc3333-third", "aaaa1111"), (record["id"], record["job"]))  # the record follows the job
         self.assertEqual((0, "unchanged: M: x (cccc3333-third)\n"),  # the watcher's own rekey after its move
                          self.run_main("rekey", "--old", "bbbb2222-second", "--new", "cccc3333-third"))
-        self.assertEqual(0, self.run_main("mark", "--kind", "fill", "--id", "cccc3333-third", "--key", "fill")[0])
+        for kind in ("finished", "fill"):
+            self.assertEqual(0, self.run_main("mark", "--kind", kind, "--id", "cccc3333-third", "--key", kind)[0])
         self.job("aaaa1111", "aaaa1111-first", self.projects / "p1" / "x.jsonl", resume_id="dddd4444-fourth")
         self.listing([{"id": "aaaa1111", "kind": "background", "sessionId": "dddd4444-fourth", "state": "stopped"}])
         self.run_main("check")  # a closed one: the record still follows, so the watcher can respawn it
         self.assertEqual("dddd4444-fourth", self.records()[0]["id"])
         delivered = json.loads((dev_kit_state.project_state_dir(self.project) / sessions.DELIVERED).read_text())
-        self.assertEqual({"dddd4444-fourth": {"fill": "fill"}}, delivered)  # the marks follow: no event twice
+        # The marks follow, so no event comes twice; only `fill` does not: the new id is a fresh context that may fill again.
+        self.assertEqual({"dddd4444-fourth": {"finished": "finished"}}, delivered)
         closed = json.loads((dev_kit_state.project_state_dir(self.project) / sessions.CLOSED).read_text())
         self.assertEqual(["dddd4444-fourth"], list(closed))
 

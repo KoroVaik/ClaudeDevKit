@@ -185,13 +185,16 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
     def test_go_that_answers_a_move_ask_of_the_watcher_keeps_the_idle_wait_when_busy(self):
         # The idle MOVE line makes the session run `handoff save --go` too: only a go the owner asked is forced.
         (self.tmp / "pult").mkdir(exist_ok=True)
-        (self.tmp / "pult" / "wake-state.json").write_text(json.dumps({"MoveAsked": {TASK_SID: time.time() - 20}}), encoding="utf-8")
         self.sessions("handoff", "save", "--session", TASK_SID, "--file", FILE, "--go")
-        self.set_task("busy")
-        log = self.run_watch(2, "-ReadyWarnSec", "0")
-        self.assertEqual([], self.fake_calls(), log)
-        self.assertEqual([], self.lines(log, "MOVE-FORCED"))
-        self.assertTrue(self.lines(log, "HANDOFF-WAIT")[0].endswith("(busy) [" + TASK_SID + "]"), log)
+        # The idle ask; the fill ask of a talk session, whose safe point may come long after it.
+        for ask, ago in (("MoveAsked", 20), ("FillAsked", 3600)):
+            with self.subTest(ask):
+                (self.tmp / "pult" / "wake-state.json").write_text(json.dumps({ask: {TASK_SID: time.time() - ago}}), encoding="utf-8")
+                self.set_task("busy")
+                log = self.run_watch(2, "-ReadyWarnSec", "0")
+                self.assertEqual([], self.fake_calls(), log)
+                self.assertEqual([], self.lines(log, "MOVE-FORCED"))
+                self.assertTrue(self.lines(log, "HANDOFF-WAIT")[0].endswith("(busy) [" + TASK_SID + "]"), log)
         self.set_task("idle")
         self.run_watch(1, "-HandoffClearWaitSec", "10")
         self.assertEqual(4, len(self.fake_calls()), "idle: moved as before")

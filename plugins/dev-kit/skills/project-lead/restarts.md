@@ -128,6 +128,13 @@ same ask with their own `--session <id>` and move the same way; the event line `
 session stopped and did not come back) has the Lead start a fresh one from that handoff as in "Refresh an overfull
 Manager" step 2, with no owner ask.
 
+## A full talk session moves itself
+
+A «Discuss:», «Design:» or «Interaction:» session past the fill limit gets the watcher's line `FILL self: ...` itself, once, held
+while the owner talks in it. It does what the line says, as for a `MOVE idle` line (`dev-kit:manager`, "A task from the
+project lead"), and the watcher moves it once it is idle. The Lead gets no line and does nothing, unless the move
+fails: then the `move failed:` line reaches it ("Move ask"). Why: the Lead only passed the notice on, a needless wake and message.
+
 ## Refresh an overfull Manager
 
 1. Message the Manager (a `ВКАЗІВКА`, `${CLAUDE_PLUGIN_ROOT}/messages.md`): reach the nearest checkpoint between steps (never mid-step), run

@@ -230,6 +230,7 @@
 #   - Talk gate (point 5): before the first send of an event message to a lead whose kinds are only finished, limited,
 #     fill, limitnote or retrodue, `sessions.py --project <Path> mail talk --id <lead session id>` (at most once per lead
 #     per round); `talk` holds it (kept, sent once the answer is free; other messages of that lead may go meanwhile).
+#     The fill ask of a session the owner talks in ("FILL ask" below) is held by its own talk the same way.
 #     Any other kind (gone, stale, restart, handoff, movefailed, missed) goes at once; a failing call counts as free.
 #     No lead event waits for the night: a `missed` report at 03:00 wakes the lead too (owner, 2026-12-13, point 13).
 #   The lines of one target are merged into one message (`[EVT-<id>] Watcher:`, the lines, one fixed
@@ -244,7 +245,7 @@
 #   one mode of every session of the plugin; plugins/dev-kit/claude-facts.md, "A one-shot `claude -p` delivers a
 #   message into a running session") in <StateDir>\wake, the
 #   prompt by stdin; it is stopped after $WakeWaitSec s; its json `result` says sent or failed. Logged: WAKE
-#   <target> <id> cause=event|move|note|mail kinds=<kinds> (first send), WAKE-SENT, WAKE-FAILED <reason> (a blank answer:
+#   <target> <id> cause=event|move|fill|note|mail kinds=<kinds> (first send), WAKE-SENT, WAKE-FAILED <reason> (a blank answer:
 #   `empty result`). A send that fails as not reachable is sent once more after $WakeUnreachableRetrySec s (30) in the same
 #   round: WAKE-RETRY (a stopgap: a SendMessage failure in Claude Code, cause unknown). A message
 #   is delivered when `[EVT-<id>]` shows in the tail of the target's transcript (Find-Transcript: the linkScanPath of
@@ -273,6 +274,12 @@
 #   and that has no handoff marker (`handoff status` none), once per session id (wake-state.json FillAsked: session id ->
 #   epoch; ids no longer live are dropped, a move gives a new id). Logged FILL-ASKED <name> <id> <tokens>. The lead then
 #   saves a handoff (no --go) and the move below runs; so the move no longer depends on its own `fill --self`.
+#   A session the owner talks in ($TalkNamePattern: `Discuss:`, `Design:`, `Interaction:`) is told itself too: the `fill`
+#   line that `sessions.py check` prints for it becomes a message to that session (cause fill, `$TalkFillLine`,
+#   Invoke-TalkFillAsks), never a line for its lead; a Manager's `fill:` line still goes to the lead. Held while the owner
+#   talks in it, dropped when it moved or saved a handoff meanwhile, and marked only once taken, so one that is not
+#   taken is queued again, never pushed to the phone. Its own go then waits until it is idle (Test-WatcherAskedGo).
+#   Logged FILL-ASKED <name> <registry id> <percent> of <window>.
 # - A lead whose context is a third full saves a handoff file and a marker (`sessions.py handoff save --file <name.md>
 #   [--go]`, handoff.json next to its registry; the project-lead skill's "Restart the Lead"). A pass after its version check
 #   each round (Invoke-HandoffCheck; not with -Once, not while the hold file or a full start runs, not while NO-BANS
@@ -495,6 +502,10 @@ $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. 
 # past a third a long session costs more than a fresh one). {0}: percent, {1}: window, {P}: as in $MoveLine.
 $FillLimit = 0.33
 $FillLine = 'FILL self: your context passed a third of its window ({0}% of {1}). Do "Restart the Lead" step 1 now with no OVER needed: continue-work-in-another-context save, then dev-kit-sessions{P} handoff save --file <its file name> (no --go); the watcher moves you when quiet or sends handoff requested.'
+# The same for a session the owner talks in ($TalkNamePattern; the prefixes: plugins/dev-kit/scripts/session_titles.py,
+# TALK_PREFIXES), which moves by its own marker. {0}: `<percent> of <window>`; {P}, {S}: as in $MoveLine.
+$TalkNamePattern = '^(Discuss|Обговорення|Design|Interaction):'
+$TalkFillLine = 'FILL self: your context passed a third of its window ({0}). At a safe point (no helper, background job or build running) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Your Lead is not told and does nothing for it.'
 $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive as messages from the server watcher, like this one, so do not arm it again.'
 
 if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
@@ -2272,23 +2283,26 @@ function Test-MoveGrown([string]$SessionId) {
 
 # True when the go marker that started at $GoAt answers a move ask of the watcher (the idle $MoveLine makes a session run
 # `handoff save --go` too): wake-state.json MoveAsked under one of $Keys holds an ask from at most $MoveGoAnswerSec s
-# before the go (or a minute after it). Such a go keeps the idle wait; only a go the owner asked is forced.
+# before the go (or a minute after it). Such a go keeps the idle wait; only a go the owner asked is forced. A fill ask
+# (FillAsked, by session id: when it was sent) counts with no such limit: the session may be at work, its safe point far.
 function Test-WatcherAskedGo([string[]]$Keys, [double]$GoAt) {
     foreach ($k in $Keys) {
         if (-not $k) { continue }
         $asked = [double]$wakeState.MoveAsked[$k]
         if ($asked -gt 0 -and $asked -le $GoAt + 60 -and $GoAt - $asked -le $MoveGoAnswerSec) { return $true }
+        $asked = [double]$wakeState.FillAsked[$k]
+        if ($asked -gt 0 -and $asked -le $GoAt + 60) { return $true }
     }
     return $false
 }
 
-# $MoveLine filled: {P} is ` --project "<folder>"` when the folder is known (a top-level option of sessions.py, so it
+# $Template ($MoveLine, $TalkFillLine) filled: {P} is ` --project "<folder>"` when the folder is known (a top-level option of sessions.py, so it
 # goes before the subcommand: after it the command fails with exit 2), {S} is ` --session <id>` for a registry session.
-function Get-MoveLine([string]$Project, [string]$SessionId) {
+function Get-MoveLine([string]$Project, [string]$SessionId, [string]$Template = $MoveLine) {
     $p = ''; $s = ''
     if ($Project -and $Project -notmatch '"') { $p = " --project `"$Project`"" }
     if ($SessionId) { $s = " --session $SessionId" }
-    return $MoveLine.Replace('{P}', $p).Replace('{S}', $s)
+    return $Template.Replace('{P}', $p).Replace('{S}', $s)
 }
 
 # How long a session has been idle, for the move ask: @{ Minutes; Written } or $null (woken or
@@ -2442,6 +2456,42 @@ function Invoke-TaskMoveAsks($Targets) {
     }
 }
 
+# The fill asks of the sessions the owner talks in (see the header, "FILL ask"). $Fills: this round's `fill` lines of
+# `check` for them, each @{ Name; Id (registry id); Detail; Mark }. A session with no target of its own (not live, or its
+# name shared) or with a handoff marker is passed over; `check` prints the line again next round, as nothing was marked.
+function Invoke-TalkFillAsks($Targets, $Fills) {
+    if (-not @($Fills).Count) { return }
+    $live = @(Get-RegistrySessions)
+    foreach ($f in $Fills) {
+        $x = $live | Where-Object { $_.Id -ceq $f.Id -or [string]$_.Entry.sessionId -ceq $f.Id } | Select-Object -First 1
+        $sid = if ($x) { [string]$x.Entry.sessionId } else { '' }
+        if (-not $x -or -not $Targets.ContainsKey($x.Name) -or [string]$Targets[$x.Name].SessionId -cne $sid) { Write-Decision $f.Name 'fill_ask' 'no_target' $f.Id -Gap $DecisionGapSec; continue }
+        if ($wakePending | Where-Object { $_.Target -ceq $x.Name -and $_.Cause -in 'fill', 'move' }) { Write-Decision $x.Name 'fill_ask' 'already_pending' $sid -Gap $DecisionGapSec; continue }
+        if (Get-TaskMarker $x) { Write-Decision $x.Name 'fill_ask' 'marker_exists' $sid -Gap $DecisionGapSec; continue }
+        $item = New-WakeItem $x.Name 'task' 'fill'
+        $item.Lines = @((Get-MoveLine ([string]$x.Record.worktree) $sid $TalkFillLine).Replace('{0}', $f.Detail)); $item.Kinds = @('fill')
+        $item.SessionId = $sid
+        $item.Marks = @($f.Mark)
+        Add-PendingItem $item
+        $script:wakeDirty = $true
+        Write-Log "FILL-ASKED $($x.Name) $($f.Id) $($f.Detail)"
+    }
+}
+
+# Whether the fill ask $Item may still go (a repeated send too): the session is the same one and has saved no handoff since. Else it
+# is dropped; `check` prints the line again while it still holds.
+function Test-FillAskStillDue($Item, $T) {
+    $why = ''
+    if ([string]$T.SessionId -cne [string]$Item.SessionId) { $why = 'receiver moved' }
+    else {
+        $x = Get-RegistrySessions | Where-Object { [string]$_.Entry.sessionId -ceq [string]$T.SessionId } | Select-Object -First 1
+        if ($x -and (Get-TaskMarker $x)) { $why = 'handoff saved' }
+    }
+    if (-not $why) { return $true }
+    Remove-WakeItem $Item $why
+    return $false
+}
+
 # Mailbox delivery (see the header): one `mail due` call per project of $Projects; each JSON line is one mail message
 # for the target (a lead or a registry session of $Targets) whose session id is its to_id.
 # $mailDueNow ("<project>|<to_id>" -> ids) and $mailDueFailed (projects) let the send loop hold a queued message whose
@@ -2526,7 +2576,7 @@ function Invoke-MailLate($Targets, $Projects, [string]$AgentsFile) {
     }
 }
 
-# True when the owner talks with the lead $T now (`mail talk`); a failing call counts as free.
+# True when the owner talks with the lead or task session $T now (`mail talk`); a failing call counts as free.
 function Test-OwnerTalk($T) {
     $words = @('mail', 'talk', '--id', [string]$T.SessionId)
     if ($T.Row.Path) { $words = @('--project', [string]$T.Row.Path) + $words }
@@ -2610,6 +2660,7 @@ function Invoke-WakePass {
         try { Invoke-SizeCheck $targets } catch { Write-Log "WARN size check failed: $_" }
         $agentsFile = $null
         $mailProjects = @()
+        $talkFills = @()  # the `fill` lines of sessions the owner talks in: told to the session itself (Invoke-TalkFillAsks)
         $mailDueNow.Clear(); $mailDueFailed.Clear(); $script:mailNextDue = 0.0
         foreach ($s in $servers) {
             if (-not $s.Lead -or -not $s.Path -or -not (Test-Path -LiteralPath $s.Path)) { continue }
@@ -2642,6 +2693,10 @@ function Invoke-WakePass {
                     Write-Decision $name 'limited_event' 'watcher_resumes' $p[2] -MemoKey "$name|limited_event|$key"
                     continue
                 }
+                if ($kind -eq 'fill' -and $p[1] -cmatch $TalkNamePattern) {
+                    $talkFills += @{ Name = $p[1]; Id = $p[2]; Detail = $detail; Mark = @{ Project = $s.Path; Kind = $kind; Id = $p[2]; Key = $key } }
+                    continue
+                }
                 $text = if ($kind -in 'restart', 'handoff') { "$kind requested: $detail" } else { "${kind}: $($p[1]) | $($p[2]) | $detail" }
                 $mark = @{ Project = $s.Path; Kind = $kind; Id = $(if ($p[2] -ceq '-') { '' } else { $p[2] }); Key = $key }
                 Add-WakeLine $name 'lead' $text $kind "$name|$kind|$($p[2])|$key" $mark
@@ -2671,6 +2726,7 @@ function Invoke-WakePass {
         }
         try { Invoke-TaskMoveAsks $targets } catch { Write-Log "WARN move asks failed: $_" }
         # After the move asks: they add the registry sessions to the targets.
+        try { Invoke-TalkFillAsks $targets $talkFills } catch { Write-Log "WARN fill asks failed: $_" }
         try { Invoke-MailDue $targets $mailProjects $agentsFile } catch { Write-Log "WARN mail delivery failed: $_" }
         try { Invoke-MailLate $targets $mailProjects $agentsFile } catch { Write-Log "WARN mail late failed: $_" }
         if ($targets['PC Service'].Live -and -not $wakeState.ServiceNote) {
@@ -2706,8 +2762,8 @@ function Invoke-WakePass {
             if ($handled[$item.Target]) { Write-Decision $item.Target 'send' 'one_per_round' $isid -Extra $sx -Gap $DecisionGapSec; continue }
             $t = $targets[$item.Target]
             # The talk gate: an unsent lead message of only non-urgent event kinds waits while the owner talks with
-            # the lead; the lead's next message may go meanwhile.
-            if ($item.Cause -eq 'event' -and $item.Kind -eq 'lead' -and -not $item.Tries -and $t -and $t.Live -and $t.SessionId -and
+            # the lead; the lead's next message may go meanwhile. A fill ask waits the same way for its talk session.
+            if ((($item.Cause -eq 'event' -and $item.Kind -eq 'lead') -or $item.Cause -eq 'fill') -and -not $item.Tries -and $t -and $t.Live -and $t.SessionId -and
                     $item.Kinds.Count -and -not @($item.Kinds | Where-Object { $TalkHoldKinds -cnotcontains $_ }).Count) {
                 if (-not $talkOn.ContainsKey($item.Target)) { $talkOn[$item.Target] = Test-OwnerTalk $t }
                 if ($talkOn[$item.Target]) { Write-Decision $item.Target 'send' 'owner_talk' $isid -Extra $sx -Gap $DecisionGapSec; continue }
@@ -2742,8 +2798,10 @@ function Invoke-WakePass {
             if ($item.Kind -eq 'lead' -and $t.Row.Path -and (Invoke-LeadRestartFile $t.Row.Path @('status')) -match '^ready ') { Write-Decision $item.Target 'send' 'lead_ready' $isid -Extra $sx -Gap $DecisionGapSec; continue }
             if ($item.Cause -eq 'mail' -and -not $item.Tries -and -not (Test-MailStillDue $item $t $mailIds)) { continue }
             if ($item.Cause -eq 'move' -and -not $item.Tries -and -not (Test-MoveAskStillDue $item $t)) { continue }
+            if ($item.Cause -eq 'fill' -and -not (Test-FillAskStillDue $item $t)) { continue }
             Write-Decision $item.Target 'send' 'sending' $isid -Extra $sx
             Send-WakeItem $item $t
+            if ($item.Cause -eq 'fill') { $wakeState.FillAsked[[string]$t.SessionId] = Get-Now; Save-WakeState }  # for Test-WatcherAskedGo
         }
     }
     if ($wakeDirty) { Save-WakePending }
@@ -3136,7 +3194,7 @@ function Invoke-TaskMove($X, $Mk) {
                 $wakeState.MoveAsked[$X.Id] = Get-Now  # counted from the end of the move (Test-MoveAskDue), under both ids
                 if ($newSid) { $wakeState.MoveAsked[$newSid] = $wakeState.MoveAsked[$X.Id] }
                 Save-WakeState
-                foreach ($item in @($wakePending | Where-Object { $_.Target -ceq $name -and $_.Cause -eq 'move' })) { Remove-WakeItem $item 'task moved' }  # the old context's ask
+                foreach ($item in @($wakePending | Where-Object { $_.Target -ceq $name -and $_.Cause -in 'move', 'fill' })) { Remove-WakeItem $item 'task moved' }  # the old context's asks
                 $taskMoveWaited.Remove($X.Id)
                 Write-Log "MOVE $name $oldSid $file"
             }
@@ -3395,7 +3453,7 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # SizePushed: session id -> tokens; LastWake: target -> epoch; LimitNotified: "<week|five>|<reset epoch>" -> lead names told;
 # MoveAsked: lead name or task session registry id -> epoch of the transcript's last write when its move ask was queued;
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
-# FillAsked: lead session id -> epoch its $FillLine was queued (once per id)
+# FillAsked: lead session id -> epoch its $FillLine was queued (once per id); a talk session's id -> epoch its fill ask was sent
 $wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; Schedule = @{} }
 $scheduleLast = @{}       # project folder key -> epoch of its last `schedule due` call (Invoke-Schedule)
 $scheduleMove = @{}       # scheduled session name -> @{ Project; Ok (its `move` line said yes); At } (Get-ScheduleSessions)

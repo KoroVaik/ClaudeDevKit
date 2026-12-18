@@ -58,9 +58,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Watch the first real runs of `rules-kit pick` and `sweep`: do the counts pick the right sessions
   (`sweep` ran on 2026-12-16, 17 and 18; `pick` was skipped each time).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: the fill notice of an overfull «Discuss:» session goes to its Lead, which only passes it on;
-  `watch-servers.ps1` (seen 2026-12-10 in Job). It should go to the session itself, as it does `FILL self` for a lead.
-  [Session mailbox](docs/features/session-mailbox.md)
 - [ ] Defect: `rules-kit check` counts the problems that came back only for items with status `fixed`; one that returns
   after `worked` is not counted there (`retro_items.py`). [The retro finds patterns](docs/features/retro-finds-patterns.md)
 - [ ] The retro watches the silent Lead event turns for misses and false catches until 2026-12-27.

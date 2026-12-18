@@ -700,7 +700,8 @@ Event lines:
   `ВКАЗІВКА` with what to drop, and at once a `працює` line with the reason for the owner. Working as planned: nothing,
   no text.
 - `fill: <name> | <id> | <percent> of <window>`: that Manager passed the fill limit below; refresh it ("Refresh an
-  overfull Manager"). Each Manager is reported once.
+  overfull Manager"). Each Manager is reported once. A «Discuss:», «Design:» or «Interaction:» session gets its own
+  `FILL self: ...` line from the watcher and moves itself; the Lead gets no line for it.
 - `restart requested: <version>`: the handshake of "Restart for a plugin update"; with a trailing ` clean`, its
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
@@ -729,7 +730,8 @@ On an owner message or a Manager report run `dev-kit-sessions fill` and, for the
 
 The fill limit is 0.33 (a third of the context window; owner, 2026-11-23: less spend on long sessions). The script takes the window from the Manager's model as Claude Code runs it
 (`plugins/dev-kit/claude-facts.md`, "Context window by model"); `--window` overrides it. For each
-line marked OVER, refresh that Manager.
+line marked OVER, refresh that Manager; an OVER line of a «Discuss:», «Design:» or «Interaction:» session needs nothing from the
+Lead (it moves itself, [restarts.md](restarts.md), "A full talk session moves itself").
 
 ## Refresh an overfull Manager
 

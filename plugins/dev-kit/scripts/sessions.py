@@ -897,11 +897,16 @@ def follow_jobs(project, path, records, agents):
 
 def carry_keys(path, old, new):
     """Move a session's event marks (delivered, limit, stale wait) and its closed clock from its old id to the new one,
-    so a moved session neither repeats an event already delivered nor restarts its grace."""
+    so a moved session neither repeats an event already delivered nor restarts its grace. The `fill` mark stays behind:
+    a new id is a fresh context, which must be told again when it fills up."""
     for name in (DELIVERED, LIMITS, STALE, CLOSED, report_clock.FILE):
         data = read_map(path.with_name(name))
         if old in data and new not in data:
-            data[new] = data.pop(old)
+            kept = data.pop(old)
+            if name == DELIVERED and isinstance(kept, dict):
+                kept = {kind: key for kind, key in kept.items() if kind != "fill"}
+            if kept != {}:
+                data[new] = kept
             write_map(path.with_name(name), data)
 
 

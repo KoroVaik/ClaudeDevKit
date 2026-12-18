@@ -90,7 +90,9 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   handoff save --session <id> --file <file> --go`; the watcher resumes the session with `/clear` and that handoff. A
   refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
   --reason "<that reason>"`). A
-  «Discuss:» session does the same. Why: `docs/features/catch-wasted-work.md` of the plugin repo.
+  «Discuss:», «Design:» or «Interaction:» session does the same, also on a `FILL self: ...` line (its context passed a third
+  of its window; a Manager gets no such line, its Lead refreshes it). Why:
+  `docs/features/catch-wasted-work.md` of the plugin repo.
   The same `--go` ends an owner-asked compact («скомпактся») of a background session. After its own `--go` the session (not the Lead: its move is in `dev-kit:project-lead`, "Restart the Lead")
   tells the owner once «Кастомний компакт буде менш ніж за хвилину», then ends its turn with no more calls (no status
   polls): the watcher moves only an idle session, and a pending move is never called a failure. Why: a

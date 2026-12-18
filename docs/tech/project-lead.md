@@ -15,7 +15,7 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
   feature, section "No two sessions on the same task").
 - `check` is one round of the watch, run by the watcher each minute for each lead: one line per event
   not delivered yet (gone, finished, limited, stale, fill, restart), marks nothing. The watcher sends the
-  lines to the lead as a cross-session message and, once the message reached the lead, runs `mark` for each
+  lines (a `fill` line of a «Discuss:», «Design:» or «Interaction:» session goes to that session instead) to the lead as a cross-session message and, once the message reached the lead, runs `mark` for each
   (`delivered.json`, `limits.json`, `stale.json` or the restart file beside the registry). When the Lead wakes: [Lead keeps running](../features/lead-keeps-running.md),
   section "The Lead wakes only when needed".
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
@@ -94,7 +94,7 @@ its Lead lands in the folder the watcher reads for that Lead's project.
   folders (no Python) and starts the round at once when the stored `next-due` passed or a letter file is newer than
   the round's start. A batch with a `ГОТОВО` skips the 120 s wake cooldown. Each round it runs `mail late` per lead
   project and sends each line to that Manager as a wake item (cause `late`), then `mail late-mark`. While `mail talk` says `talk` it also holds its own non-urgent events (finished,
-  limited, fill, limit notices, retro due); gone, stale, restart, handoff, move and size go at once.
+  limited, fill, limit notices, retro due) and the fill ask of a talk session (cause `fill`); gone, stale, restart, handoff, move and size go at once.
 - Readers: the retro (`named_send`, `count_messages`), the `answers` relay and `records/transcripts.py` take a
   Bash/PowerShell call holding `mail send` with its echo line as a sent message.
 
