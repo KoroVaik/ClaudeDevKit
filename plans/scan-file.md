@@ -23,3 +23,11 @@ The description of the row (the script's docstring, docs/tech/project-profile.md
 ## Also
 
 Remove the item from BACKLOG.md.
+
+## Result
+
+Done 2026-12-18: a `scan` row without a colon names one file (`_parse_scan`, `scan_plan`). With the two rows the check
+found two wrong paths, both in `plugins/dev-kit/claude-facts.md`, and they are fixed. A row naming a missing file is
+passed over silently, as a row naming a missing folder is.
+
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD

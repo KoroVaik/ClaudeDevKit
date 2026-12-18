@@ -19,8 +19,9 @@ Modes (precedence: structure, then open/defects, then who, then the check):
   --root DIR       project root (default: git toplevel of the current folder).
 
 Settings (rows of the profile table; every row is `name | value`):
-  scan         `<folder>: <ext> <ext>`  also scan this folder, recursively (repeatable); the root *.md files
-               and docs/**/*.md are always scanned
+  scan         `<folder>: <ext> <ext>`  also scan this folder, recursively, or `<file>`, this one file, named with
+               its extension (repeatable); one that does not exist is passed over; the root *.md files and
+               docs/**/*.md are always scanned
   code-root    `<folder> <depth>`       a code folder; depth = path segments of its code areas, e.g.
                `backend 3` gives backend/Api/Controllers (repeatable); none by default
   skip-dirs    `name, name`             folder names never entered; added to .git, node_modules, bin, obj, dist,
@@ -136,7 +137,7 @@ class Settings:
     """Project settings with the defaults that suit a project without code roots."""
 
     def __init__(self):
-        self.scan = []  # (folder, [extensions]); root and docs are added by scan_plan
+        self.scan = []  # (folder, [extensions]) or (file, None); root and docs are added by scan_plan
         self.code_roots = []  # (folder, depth)
         self.skip_dirs = set(BUILTIN_SKIP_DIRS)
         self.skills_lock = DEFAULT_SKILLS_LOCK
@@ -165,11 +166,13 @@ def _parse_extensions(value):
 def _parse_scan(value):
     folder, sep, rest = value.partition(":")
     folder = _folder(folder)
-    if not sep or not folder:
-        raise ValueError("expected '<folder>: <extensions>', e.g. 'backend: .cs'")
-    if ".." in folder.split("/") or re.match(r"^[A-Za-z]:", folder):
-        raise ValueError("folder must be relative to the project root")
-    return folder, _parse_extensions(rest)
+    if re.match(r"^[A-Za-z]:[\\/]", value.strip()) or ".." in folder.split("/"):
+        raise ValueError("folder or file must be relative to the project root")
+    # a name without an extension is a folder row that lost its extensions, not a file
+    is_file = not sep and os.path.splitext(folder)[1] != ""
+    if not folder or not (sep or is_file):
+        raise ValueError("expected '<folder>: <extensions>' or '<file>', e.g. 'backend: .cs' or 'backend/notes.md'")
+    return folder, None if is_file else _parse_extensions(rest)
 
 
 def _parse_code_root(value):
@@ -899,12 +902,19 @@ class Checker:
 
     def scan_plan(self):
         plan = {".": ((".md",), False), DOCS: ((".md",), True)}
-        for folder, exts in self.settings.scan:
-            plan[folder] = (tuple(exts), folder != ".")
+        named = []
+        for path, exts in self.settings.scan:
+            if exts is None:
+                named.append(self.full(path))
+            else:
+                plan[path] = (tuple(exts), path != ".")
         files = []
         for folder, (exts, recurse) in plan.items():
             directory = self.root if folder == "." else self.full(folder)
             files.extend(self.files_in(directory, exts, recurse))
+        seen = {os.path.normcase(file) for file in files}
+        single = {os.path.normcase(file): file for file in named if os.path.isfile(file)}
+        files.extend(self._without_ignored([file for key, file in single.items() if key not in seen]))
         return files
 
     def scan_check(self):

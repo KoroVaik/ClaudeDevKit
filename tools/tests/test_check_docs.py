@@ -207,6 +207,20 @@ class LinkTests(DocsTestCase):
         files = sorted(line.split(":")[0] for line in self.errors("link"))
         self.assertEqual([".claude/x.md", "ROOT.md", "src/doc.md"], files)
 
+    # protects: Edge
+    def test_scan_setting_names_one_file(self):
+        # Edge: only the named file is read, not its neighbour; one a folder row or the root scan already covers is
+        # reported once; a missing one is passed over like a missing folder
+        self.write("lib/doc.md", "[a](nope.md)\n")
+        self.write("lib/other.md", "[b](nope.md)\n")
+        self.write("ROOT.md", "[c](nope.md)\n")
+        self.assertEqual(["ROOT.md"], [line.split(":")[0] for line in self.errors("link")])
+        rows = "| scan | `lib/doc.md` |\n| scan | `ROOT.md` |\n| scan | `lib/gone.md` |\n| scan | `gone: .md` |\n"
+        self.write(".claude/dev-kit.md", PROFILE + rows)
+        self.assertEqual(["lib/doc.md", "ROOT.md"], [line.split(":")[0] for line in self.errors()])
+        self.write(".claude/dev-kit.md", PROFILE + rows + "| scan | `lib: .md` |\n")
+        self.assertEqual(["lib/doc.md", "lib/other.md", "ROOT.md"], [line.split(":")[0] for line in self.errors()])
+
     def test_skip_dirs_and_skills_lock(self):
         self.write(".claude/dev-kit.md", PROFILE + "| scan | `.claude: .md` |\n")
         self.write("docs/node_modules/a.md", "[a](nope.md)\n")
@@ -1039,12 +1053,12 @@ class SettingsTests(unittest.TestCase):
 
     def test_every_setting(self):
         settings, errors = self.parse(
-            ("scan", "backend: .cs"), ("scan", "web/src: .TS, .tsx"), ("code-root", "backend 3"), ("code-root", "web/src/ 2"),
+            ("scan", "backend: .cs"), ("scan", "web/src: .TS, .tsx"), ("scan", "web/notes.md"), ("scan", "x: .cs"), ("code-root", "backend 3"), ("code-root", "web/src/ 2"),
             ("skip-dirs", "data, logs"), ("skip-dirs", ".run"), ("skills-lock", "none"), ("size-limit", "100"),
             ("map-limit", "20"),
         )
         self.assertEqual([], errors)
-        self.assertEqual([("backend", [".cs"]), ("web/src", [".ts", ".tsx"])], settings.scan)
+        self.assertEqual([("backend", [".cs"]), ("web/src", [".ts", ".tsx"]), ("web/notes.md", None), ("x", [".cs"])], settings.scan)
         self.assertEqual([("backend", 3), ("web/src", 2)], settings.code_roots)
         self.assertTrue({"data", "logs", ".run", ".git"} <= settings.skip_dirs)
         self.assertEqual(("none", 100, 20), (settings.skills_lock, settings.size_limit, settings.map_limit))
@@ -1054,6 +1068,9 @@ class SettingsTests(unittest.TestCase):
             ("scan", "backend"): "setting 'scan': expected",
             ("scan", "backend: cs"): "is not an extension",
             ("scan", "../x: .cs"): "relative to the project root",
+            ("scan", ".claude"): "setting 'scan': expected",
+            ("scan", "../x.md"): "relative to the project root",
+            ("scan", "C:/x.md"): "relative to the project root",
             ("code-root", "backend"): "setting 'code-root': expected",
             ("code-root", "backend 0"): "depth of 1 or more",
             ("skip-dirs", "a/b"): "must be a folder name",

@@ -47,5 +47,7 @@
 | code-root | tools 1 |
 | scan | .claude: .md |
 | scan | plugins/agent-kit/docs: .md |
+| scan | plugins/dev-kit/messages.md |
+| scan | plugins/dev-kit/claude-facts.md |
 | skip-dirs | claude-news |
 | skills-lock | none |

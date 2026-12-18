@@ -25,8 +25,8 @@ project facts. Code: `plugins/dev-kit` (the profile is read by its skills, agent
   transcript for the code word after the delay, and tells the project's Lead when the session is not running or the word
   is missing ([feature](../features/scheduled-wakes.md)). The wake text must not spell the code word. A bad line is
   skipped by the watcher and reported by `tools/lint.py`.
-- `## documentation` - table `| Setting | Value |` for the docs check (code folders, scanned folders, size
-  limits); the setting names are listed in `plugins/dev-kit/scripts/check_docs.py`.
+- `## documentation` - table `| Setting | Value |` for the docs check (code folders, scanned folders and single files,
+  size limits); the setting names are listed in `plugins/dev-kit/scripts/check_docs.py`.
 - `## check-tests` - optional table `| Setting | Value |` with one setting, `skip-dirs`: folder names the tests check
   (`dev-kit-check-tests`) never enters.
 

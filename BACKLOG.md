@@ -66,9 +66,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check that a deny rule with a leading `*` (`Bash(*api.anthropic.com*)`, the same for PowerShell) really blocks a
   call to the API host; the hard bans use a middle `*`.
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
-- [ ] The docs check reads `plugins/dev-kit/messages.md` and `plugins/dev-kit/claude-facts.md`: a `scan` row of the
-  profile can name one file, not only a folder.
-  [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
 - [ ] Check live that a session changes its kind (Discuss to Design or back): the new chat picks up the talk and the old
   one ends with its link. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check on a real «Design:» session that each item gives two messages, each with its picture, and that the hook

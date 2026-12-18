@@ -193,13 +193,13 @@ to exactly one epic.
 `dev-kit-check-docs`, run before a task's commit (`--pre-commit`, a step of `fix-bug`, `new-feature` and
 `maintain-project-docs`) and on demand. Without flags it runs
 the full check (files git ignores are skipped); `--structure` lists the base files of this standard the project lacks (the project
-lead runs it at start). Its project specifics (code folders, folders to scan, size limits) live in the project
+lead runs it at start). Its project specifics (code folders, folders and files to scan, size limits) live in the project
 profile `.claude/dev-kit.md`, section `## documentation`, a `| Setting | Value |` table.
 
 - every epic is listed in `docs/product.md`, every feature is linked from exactly one epic;
 - every feature has the `Epic:` line and the four sections;
 - every link and every `docs/...` path resolves, including heading anchors, in `docs/`, the root
-  `*.md` files and the folders the profile's `scan` rows name, such as `.claude/` or code folders
+  `*.md` files and the folders and single files the profile's `scan` rows name, such as `.claude/` or code folders
   (code comments included);
 - every path, folder or glob in "Built in" and the map matches at least one existing path.
 

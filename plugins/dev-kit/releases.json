@@ -1,4 +1,5 @@
 {
+  "0.1.292": {"kind": "routine", "date": "2026-12-18", "reason": "a scan row of the docs check can name one file, not only a folder"},
   "0.1.291": {"kind": "routine", "date": "2026-12-18", "reason": "a background run stopped with TaskStop no longer counts as running, so a ЧЕКАЮ after it is not refused"},
   "0.1.290": {"kind": "routine", "date": "2026-12-18", "reason": "a «Discuss:», «Design:» or «Interaction:» session past a third of its context is told itself and moves itself; its Lead gets no line"},
   "0.1.289": {"kind": "routine", "date": "2026-12-18", "reason": "task time counts helpers and background runs; pointers to finished plans go to features"},
