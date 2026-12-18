@@ -14,9 +14,10 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   many), `--model opus --effort low` for ordinary ones, `--model opus --effort medium` for hard ones. A named exception
   to the owner's global rule that a session he talks with runs on Opus with medium reasoning.
 - First prompt: the steps and what to look for; the test's acceptance criterion (what result means the test is done); the task's Manager name, if any, with «May message: <Manager>»; the
-  PROGRESS.md "In flight" line, if any; the answers the owner already gave; the self-push of "Start a «Discuss:»
-  session"; and these rules: "Run each step in the format of `dev-kit:project-lead`, «Push test with the owner»: one step
-  per message, readiness «+», one result question «+ або -»; plain text for a notification test, the owner's
+  PROGRESS.md "In flight" line, if any; the answers the owner already gave; when his own question or trouble opened it,
+  his words, what the Lead already knows, and "your first message answers him with the first step; on trouble, look for
+  the cause first"; the self-push of "Start a «Discuss:» session"; and these rules: "Run each step in the format of
+  `dev-kit:project-lead`, «Push test with the owner»: one step per message, readiness «+», one result question «+ або -»; plain text for a notification test, the owner's
   request-to-act form for other hand steps. In a test of the push itself, you send the push. Never ask the Lead for
   help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the label «**Критерії не виконані:**» and a list of

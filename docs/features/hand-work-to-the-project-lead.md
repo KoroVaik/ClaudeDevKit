@@ -19,13 +19,16 @@ follows your words as an instruction for its task and passes them on to its Lead
 Why: owner «+», 2026-11-24 («Discuss:» on seeing task sessions): he did not see a project's task sessions and wants
 every one, with no push noise.
 A test or hand step with you that takes more than two of your messages, or is hard, runs in an «Interaction:» session
-the Lead opens, not in the Lead's chat; a shorter one stays in the Lead's chat. The Lead picks its model by how hard the
-steps are (Sonnet, Opus with low or medium reasoning). It talks with the task's Manager directly, never calls the Lead
+the Lead opens, not in the Lead's chat; a shorter one stays in the Lead's chat. The same holds when you ask how to do
+such a step or say it did not work: the Lead opens the session at once and gives no steps in its own chat. The Lead
+picks its model by how hard the steps are (Sonnet, Opus with low or medium reasoning). It talks with the task's Manager directly, never calls the Lead
 for help, leaves the Lead only `ДО ВІДОМА` letters and its result, and ends with «Закриваємо?». Like a «Discuss:»
 session it pushes you itself (after 5 hours, or 40 minutes when the Lead marked it critical); the Lead pushes for it only when that push failed
 ([Push fewer times](fewer-pushes.md)).
 Why: owner, 2026-12-07 («Discuss: Тести з тобою поза чатом Lead»): «Окрема сесія має сенс тільки, якщо це питання займе
-більше, ніж 2 моїх повідомлення, або це доволі важке питання. Не потрібно відкривати сесії по пустякам.»
+більше, ніж 2 моїх повідомлення, або це доволі важке питання. Не потрібно відкривати сесії по пустякам.» On your own
+question or trouble: owner, 2026-12-18, after the Lead gave hand steps in its chat over three messages: «Чому ти не
+стартуєш автоматично сесію інтеракшн для цього? Або хоча б міг би запропонувать, щоб тут не смітить?»
 Data work (labelling, sorting, counting) in a task you handed to a session is done by agents, never handed back to
 you; a product choice still comes to you. Why: owner, 2026-11-24: «Які нафіг 60?! Мені зайнятись нічим?!».
 How the Lead writes to you (the question window, session states, pushes): [The Lead's messages to the owner](lead-messages-to-the-owner.md).

@@ -149,6 +149,10 @@ remarks outrank the mockup walk.
   its built result of one state are one picture (`web-kit-pair`) with its half labels drawn on it, also
   one call per picture. Sending, blocks and numbering follow browser-checks.md,
   "Screenshots go to the owner".
+- **Designer findings go with their shots.** When the designer's findings themselves go to the owner, send each shot
+  that has a finding, its caption naming in plain words what is wrong on it; findings never go as text only. Send them
+  before fixing, while the shots still match the screen. This does not apply to the loop before a show: there the
+  defects are fixed first.
 - **The text** does not repeat the picture captions: it is one question, with the advice line «(раджу так, бо
   <reason>)» under it in the question form of the user's rules; never a recommendation line above the question.
   Weak spots of the recommendation go into that advice line; a note that the pick

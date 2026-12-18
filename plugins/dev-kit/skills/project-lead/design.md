@@ -40,8 +40,9 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
   set goes to a cheaper helper. On the owner's «так» to the page it takes headless shots and runs `web-kit:designer`
   against the design standard (the check-look slot) and a fresh ordinary user in mockup mode (the check-usability
   slot) on those shots, as the show-idea slot's skill runs them before a show; it brings
-  their findings to him, fixes them live, and then saves the shots as the approved design in the feature file
-  (`dev-kit:documentation`, "Feature file").
+  their findings to him, the look findings on their shots (the same skill's show rules; a named exception to the live
+  page in place of a picture below), fixes them live, and then saves the shots as the approved design in the feature
+  file (`dev-kit:documentation`, "Feature file").
 - **A change to an existing screen.** On a remark, or on the problem it started with, it puts on the tweak popup the
   sliders of exactly that place (its own guess of what is worth tuning) and the owner tunes them; it reads the chosen
   values and writes them into code.
