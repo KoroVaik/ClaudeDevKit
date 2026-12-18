@@ -34,4 +34,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-18 · Lead: Змінювати вид сесії через новий чат, який сам підхоплює розмову? (ти переходиш за посиланням, старий закривається) (раджу так, бо у Zhratva це сьогодні вже спрацювало); [plans/ideas-1218.md](plans/ideas-1218.md), «Item 6»
+none
