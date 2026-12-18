@@ -36,4 +36,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-18 · Lead: Дописати в опис продукту сьомий плагін, agent-kit? (спільні правила для всіх агентів; зараз там шість) (раджу так, бо він уже працює в кожному проєкті); docs-items/product-seven-plugins.md
