@@ -1,4 +1,5 @@
 {
+  "0.1.47": {"kind": "routine", "date": "2026-12-18", "reason": "retro: no figure for an item with no linked problems, a letter text also from printf or an earlier call and never empty, fewer false yes-no hits"},
   "0.1.46": {"kind": "routine", "date": "2026-12-17", "reason": "retro tells «Design:» sessions apart"},
   "0.1.42": {"kind": "routine", "date": "2026-12-17", "reason": "retro scan: bold or italic title lines are not sentences, a queued task notice ends the owner turn, replay takes no bare session root"},
   "0.1.41": {"kind": "routine", "date": "2026-12-17", "reason": "talk check reads a topic title that starts with the question label"},
