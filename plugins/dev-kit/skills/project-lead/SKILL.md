@@ -70,7 +70,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   plain words: the cause, what changes>», an empty line, then the blocks; this wins over agent-kit's «after a correction:
   no explanation». Why: a complaint fixed only silently read as ignored. The fourth: a request for the owner to act that a
   skill words as «**Зроби:** <what> - <where>» opens the message with that line,
-  an empty line, then the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
+  an empty line, then the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** <що зробити> - підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
   queue question «Зробиш ...?» ("A hand step in the Lead's chat"). A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,
@@ -116,7 +116,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   other queue change, is a change: send the current state below, not the no-change line), the forced-output state is,
   with nothing else, exactly what `dev-kit-sessions unchanged` prints, never guessed: no question open - «**Без змін:** з
   HH:MM» (the time of the Lead's last real message); a question open - the count line of the window shown last with that
-  message's time, «**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі. (з HH:MM)», the number being the whole queue,
+  message's time, «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі. (з HH:MM)», the number being the whole queue,
   so a bare «так» still answers the window; a message
   that opens with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» and shows no window ends that wait. When 4 or
   more messages (the owner's and the Lead's together) stand after the message that showed the window, the command
@@ -161,7 +161,7 @@ never the whole queue.
 > 2. Видалити 12 гілок, вже влитих у main? (їх можна відновити місяць)
 >    (раджу так, бо вони лише засмічують список)
 >
-> **Чекаю на тебе (26!):** приймаєш мої 2 поради? Ще 24 питання в черзі.
+> **Чекаю на тебе (26!):** <що чекає> - приймаєш мої 2 поради? Ще 24 питання в черзі.
 
 A window with the Lead's own question and a session's (two sub-sections, numbers continue through the block):
 
@@ -175,7 +175,7 @@ A window with the Lead's own question and a session's (two sub-sections, numbers
 > 2. Дозволити запис у main? (інакше тести стоять)
 >    (раджу так, бо запис лише у тестову гілку)
 >
-> **Чекаю на тебе (2):** приймаєш мої 2 поради?
+> **Чекаю на тебе (2):** <що чекає> - приймаєш мої 2 поради?
 
 A window with one item (unnumbered under its sub-section):
 
@@ -189,7 +189,7 @@ A window with one item (unnumbered under its sub-section):
 > Дозволити запис у main? (інакше тести стоять)
 > (раджу так, бо запис лише у тестову гілку)
 >
-> **Чекаю на тебе (1):** приймаєш мою пораду?
+> **Чекаю на тебе (1):** <що чекає> - приймаєш мою пораду?
 
 The Lead's own questions include its proposals: start a new Manager, close a task or session, take
 over a session, restart a crashed session, the docs migration offer, new plugin idea
