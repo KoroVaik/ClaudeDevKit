@@ -173,5 +173,6 @@ A session started in the desktop app has no job file; its bridge id, name and `s
 while it runs, and its title reads through the API. The script follows these too, with every mark; it stores the bridge id
 and name itself, and strips a mark already in the stored name. Once its process is gone the file is gone, so a crash there looks like a closed
 window: no `(!?)` for that one case. Then a number with its `!` stays, since the question still waits; any other mark becomes the bare name.
-Not checked: that a title set through the API stays in the desktop app for such a session; the Manager checks it first on
-a throwaway one. The script does it all, no Lead and no tokens.
+Checked live with the owner's yes: the title set through the API on a running desktop-app session stayed for 45 s, and the
+session's stored name stayed bare. The promise is the phone's session list; the desktop app's own list may keep its local title.
+The script does it all, no Lead and no tokens.
