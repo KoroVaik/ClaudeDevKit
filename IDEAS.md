@@ -33,10 +33,11 @@ Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the o
 
 ## Retro reviews every kind of talk, not only talks with the owner
 
-What: after the whole-conversation review of the owner's talks (plans/retro-talk.md), the same scoring and improvement search for the talk between sessions, between a session and its helpers, and for how a Lead starts other sessions (where a new session was not needed, and so on); the owner's own talks stay first.
-Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «треба буде оформити розгляд проблем при спілкуванні між сесіями, при спілкуванні сесій з помічниками, тобто для всіх видів спілкування. Звісно, що найпріоритетніше це те, як сесії спілкуються зі мною. І також треба, як сесія лід ... створює інші сесії, де це надлишкове ... Поки що це додаємо в беклог». Today the sends batch of `rules-kit messages` already marks needless messages between sessions one by one.
-Cheapest test: one past Lead day scored by the agreed criteria; a redundant session start is found.
-Verdict (2026-12-09): keep as an idea - the owner said «Поки що це додаємо в беклог». Owner: yes (2026-12-09, via the Lead).
+What: the whole-conversation score and improvement search of the owner's talks also for the talk between sessions and between a session and its helpers. Built already: needless messages between sessions are marked one by one, and whole sessions are read for needless helpers and sessions (docs/features/fix-agent-problems-in-the-retro.md, "Whole sessions are read for what could be better").
+Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «треба буде оформити розгляд проблем при спілкуванні між сесіями, при спілкуванні сесій з помічниками, тобто для всіх видів спілкування».
+Cheapest test: one past Lead day with its session messages scored by the agreed criteria; a loss the one-by-one marks missed is found.
+Verdict (2026-12-09): keep as an idea; owner: yes («Поки що це додаємо в беклог»).
+
 ## A project's own session kind picks its push level
 
 What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a
@@ -47,71 +48,20 @@ Cheapest test: wait until a project adds its own session kind, then map it in it
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
 
-## web-kit: screenshot specs of real app screens are kept in the project and reused
+## web-kit designer: sizes measured by the shot tool
 
-What: `plugins/web-kit` rules `browser-checks.md` (~line 115, "the caller writes the spec") first look for a saved spec in a project-profile folder for shot specs, run or extend it, and save a new screen's spec there; only the PNGs go to the screenshot folder. `agents/shot-taker.md` (~line 50, spec written into the output folder) writes or updates the spec in the folder the brief or profile names and reports whether the spec is new or changed. The profile names the folder (Zhratva already does: `.claude/dev-kit.md`, `tools/shots/`). Open points: a saved spec signs in with a `"@<path>"` password path and hard-codes ports, both differ per worktree - check whether `web-kit-shot` accepts a relative path or a placeholder; selectors in a saved spec go stale, so the rule says "update", not "trust".
-Why: Zhratva, 2026-12-16: the owner asked for screenshots of three admin cards; shot-taker wrote the spec from scratch into the session's temp folder (about 10 minutes, ~57 tool calls), and the spec would be lost with the session. Owner: «Чому так по тупому організовано. Тобто купа роботи тупо зникне». He approved this entry on 2026-12-16 («Так»).
-Cheapest test: the next screenshot request of the same screen in Zhratva reuses `tools/shots/admin-review-cards.json` and finishes in a few calls.
-Verdict (2026-12-16): do, but in Zhratva: it enables web-kit, so its own session lands this web-kit change (`dev-kit:manager`, "Exception: a project's own kit plugin"); the Lead hands it to L: Zhratva with the open points (`web-kit-shot` resolves a relative password path from the working folder and has no port placeholder). Owner: yes (2026-12-16).
-
-## discovery-round: the session's own view also covers an idea about how a mechanism works
-
-What: `plugins/dev-kit/skills/discovery-round/SKILL.md` (step 4, ~lines 112-117, "Every idea of the owner ... gets the session's own view") is worded only for screens and wording ("as an ordinary user of the screen would judge it"). Extend it to an owner's idea about how a mechanism works (a script, a flow, a restart): the session first reads how it really works now in the code and scripts, then replies with the weak spots found there and its own better design; never with the idea repeated as a list and a question to record it.
-Why: Zhratva, 2026-12-16 («Discuss: Перезапуски застосунку»): the session repeated the owner's restart-script idea as bullets and asked to record it; owner: «Не біси мене своєю наївністю, що я все правильно сказав. Я дав тобі ідею, а ти давай думай, як зробити це правильно і краще.» The real design (build before swap, keeper notices stale code, worker separate) came only after. Owner approved this entry on 2026-12-16.
-Cheapest test: in a Discuss talk, give an idea for a mechanism and see whether the first reply names a checked weak spot and a better variant.
-Verdict: done in dev-kit 0.1.270.
-
-## agent-kit: the mistake-form hook asks for only the missing lines, not a resend of the reply
-
-What: `plugins/agent-kit/hooks/mistake-form.py` (message at line ~32, "Write the reply again: the first line ...") and the agent-kit rule "Process mistakes" (`plugins/agent-kit/rules.md`) say that on the hook's demand the agent sends only what is missing (the «**Помилка:**» line and the cause, and the rule-edit question if missing), never a repeat of the rest of the reply. The hook text is reworded to ask for exactly that.
-Why: owner, 2026-12-16, Job project, session «Discuss: Технічна співбесіда Google»: the hook said "Write the reply again", the agent re-sent the whole reply and the owner got the same text twice («Нащо ти наспамив мені з тексту одно і то ж?»). His yes to the fix: «Давай все прав.»
-Cheapest test: replay the case: a reply that admits a mistake without the mistake line; the follow-up message holds only the missing lines.
-Verdict: done in agent-kit 0.2.21.
-
-## dev-kit-sessions check: no `missed` line for a Manager that is done and waits on a review
-
-What: the Watcher keeps sending `missed: <Manager> | no report for N min of work` to the Lead every ~11 min for a Manager whose task is built and sent as ГОТОВО, but whose merge waits on a «Discuss:» session's acceptance. Its state is `done` in `claude agents --json`. A ВКАЗІВКА asking it to send ЧЕКАЮ did not stop the lines. Idea: `dev-kit-sessions check` does not count work time after the Manager's ГОТОВО (or while its job state is `done`), or treats a Manager waiting on a review as `ЧЕКАЮ`.
-Why: Zhratva, 2026-12-17, «M: Вибір і вкладка Смаки»: 7 `missed` lines from 33 to 94 min. Each line wakes the Lead for nothing; the `missed` rule is for a Manager still working.
-Cheapest test: a registry entry with a ГОТОВО sent and state `done`; `check` emits no `missed` line.
-Verdict: done 2026-12-17 (dev-kit 0.1.275): the report clock no longer counts an idle Manager whose last letter is ГОТОВО as working, even with a background run of its own left open.
-
-## web-kit design-screen: in a picture show the question comes first and «Рекомендую» stands under it
-
-What: `plugins/web-kit/skills/design-screen/SKILL.md`, "Show to the owner", bullet "The text" (~line 143: "it is one recommendation line ... and one question"): word it so the question comes first and the «Рекомендую» line stands under it, in the same questions block form as every other question (agent-kit "Questions to the user").
-Why: Zhratva, «Discuss: Вигляд сповіщень», 2026-12-17: a session put «Рекомендую» above the question in a picture show; owner: «Чому ти рекомендацію дав ... перед питанням?». He approved this entry («Так»).
-Cheapest test: the next picture show in any session puts «Рекомендую» under the numbered question.
-Verdict: done in web-kit 0.4.28 (design-screen, "Show to the owner": the question first, «(раджу так, бо ...)» under it).
-
-## web-kit design-screen: a board that still fails after two designer rounds is shown as a drawn fix, never as words only
-
-What: `plugins/web-kit/skills/design-screen/SKILL.md`, "The loop before each show", step 4 (~line 92): a board or variant the designer still fails after the second iteration is not shown, and the owner gets its open defects in words and one question. Change it: the session draws the fix of the remaining defects (a fresh designer run passes it) and shows that picture with its question; a look question never goes to the owner in words only. The caption says what changed, not that the designer rejected the earlier look.
-Why: owner, Zhratva «Discuss: Вигляд сповіщень», 2026-12-17: a session followed step 4 and asked a look question with no picture; owner: «Звідки я знаю? Я не знаю, як це виглядає.» He approved this entry («Так»). He also said the designer's rejection itself is not needed once the fix is drawn.
-Cheapest test: the next board that fails two designer rounds reaches the owner as a drawn fix with a picture, never as a text list of defects.
-Verdict: done in web-kit 0.4.28 (design-screen, step 4 of the loop).
-
-## web-kit designer: review how its work is organized, not only its checklist
-
-What: review how the web-kit designer's work is organized, not only its checklist: today each session writes its own narrow brief, and the designer checks mostly what the brief asks; it also states sizes from a shot it cannot measure (it said a card was 125 px when it was 72 css px at scale 1.75). Ideas to weigh: a fixed full pass the brief cannot narrow (look, space, rank, samples), measured sizes from the shot tool instead of eye estimates, and a pass/fail form that names each check done.
-Why: owner, Zhratva, 2026-12-17 («Discuss: Сповіщення над списком страв»): «Він надто часто тупить... підхід, можливо, в нього невірний. Підхід до його організації роботи.» In that talk the designer passed a notice card twice the height of its text, because the brief asked only about the text.
-Cheapest test: rerun the designer on the Zhratva shot `C:/Users/korov/.claude/jobs/2476533a/tmp/lt/nt-lt-f.png` with a narrow brief and check whether it now flags the empty space (rule 2c, `plugins/web-kit/agents/designer.md:95-100`).
-Verdict: done in web-kit 0.4.28 in part: every check runs whatever the brief narrows, no eye-guessed pixel sizes, a `Checks:` line in the report. Measured sizes from the shot tool are not built: `web-kit-shot` prints no element sizes yet; a separate entry if wanted.
-
-## web-kit designer: an icon button does not need a text label
-
-What: `web-kit:designer` demands a text label on icon-only buttons. In Zhratva (2026-12-17) it failed a round icon button on a sandbox tool panel and cited the gallery entry `hint-icon-says-nothing`, which is about an icon used as a hint ("tap to choose"), not about a button. Owner: "icon is quite enough"; he does not want the designer pushing text onto icon buttons. Fix: in the designer agent (and the gallery README note for `hint-icon-says-nothing`) limit "say it in words" to hints and to icons whose meaning is not common; an icon button with a common or clearly chosen icon needs only an accessible name, never a visible text label, unless the owner asks.
-Why: the over-applied rule makes boards heavier and keeps reopening a settled look; the approved gallery entry `list-removed-by-cross-icon` already shows an icon button is fine.
-Cheapest test: rerun the designer on Zhratva's board `C:/Users/korov/MyRepositories/Zhratva/docs/mockups/mobile/src/design-tweak-panel.json` (round 🛠 button) and check it no longer asks for a text label.
-Verdict: done in web-kit 0.4.28 (designer.md after check 4; gallery note on `hint-icon-says-nothing`).
-
-## agent-kit: sessions delete files with a form Claude Code does not flag, never `rm` with a glob or a variable path
-
-What: sessions must not delete files with `rm` plus a glob or a variable path (for example `cd <dir> && ... rm -f shots/*`); they use a way Claude Code does not flag (for example `find <absolute dir> -maxdepth 1 -name '*.png' -delete`, or Python with an absolute path). Where: agent-kit's rules (`plugins/agent-kit/docs/windows-tools.md`, or a short line in the shell section), maybe also a PreToolUse hook that nudges on such an `rm`.
-Why: Claude Code never auto-approves a recognized dangerous `rm`, even in bypassPermissions (`plugins/dev-kit/claude-facts.md`, "An rm with a variable path asks for permission even in bypassPermissions"). On 2026-12-17 the Zhratva Manager «M: Сповіщення над списком страв» (transcript 35e41996) ran `sed -i ... && cd <job tmp> && python ... ; rm -f shots/*; web-kit-shot ...` and the owner got a permission prompt on his phone mid-work and had to approve it. Owner: yes (2026-12-17, in L: Zhratva).
-Cheapest test: a background bypassPermissions session runs the recommended delete form on a glob of files in its job tmp folder and gets no prompt.
-Verdict: done in agent-kit 0.2.25 (2026-12-18): the test passed (find -delete on a glob in the job tmp ran with no prompt); the variable-rm hook now refuses a glob delete too; line in plugins/agent-kit/docs/windows-tools.md.
+What: `web-kit-shot` prints the measured sizes of the elements on a shot, and `web-kit:designer` judges space and size from them. The rest of the owner's remark on how the designer works is built (web-kit 0.4.28: every check runs whatever the brief narrows, no sizes guessed by eye).
+Why: owner, Zhratva, 2026-12-17 («Discuss: Сповіщення над списком страв»): «Він надто часто тупить... підхід, можливо, в нього невірний»; the designer called a 72 px card 125 px and passed a card twice the height of its text.
+Cheapest test: one shot with the measured height of a half-empty card in the designer's brief: it flags the empty space (`plugins/web-kit/agents/designer.md`, rule 2c).
 
 ## dev-kit project-lead design: a question about a screen opens with what happens on it and what changes
 
 What: `plugins/dev-kit/skills/project-lead/design.md`, "How a «Design:» session works": a question to the owner about a screen first says, in one or two short plain sentences in the message text itself (not only in the shot's caption), what is happening on that screen for the user and what changes; the recommendation comes after it. Example: «Ви вже обрали обід, а Оля пропонує інший. Її запит був унизу, тепер нагорі. Лишаємо?»
 Why: owner, 2026-12-18, Zhratva «Design: Виправлення перед пілотом»: «Ти даєш мені поради, але не даєш контексту. Який сенс?» The context was only in the shot captions and the questions stood bare with their advice lines. Owner's yes to this entry: «3 так», 2026-12-18.
 Cheapest test: the next «Design:» session's first question about a screen opens with the situation and the change, in the text.
+
+## dev-kit discuss: a talk does not settle by itself a point that changes rules or the owner's work
+
+What: `plugins/dev-kit/skills/project-lead/discuss.md`, the closing check: «The session settles itself what the owner's words already answer» gets a limit: a point that changes the rules or the owner's own work is always asked, never settled by the session.
+Why: a process mistake in «Discuss: Тести з тобою поза чатом Lead», 2026-12-07: a talk settled such a point itself. Proposed wording: «Обговорення не вирішуватиме саме питання, що міняють правила чи твою роботу, а питатиме тебе».
+Cheapest test: the next talk whose closing check finds an open point on the rules asks the owner about it.

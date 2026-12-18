@@ -58,3 +58,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect: a phone push came when the Lead started a Manager without `--remote-control` (seen once, 2026-12-05; four
   test sessions gave none, cause unknown). The owner reports it himself if it repeats: do not ask him.
   [Push fewer times](docs/features/fewer-pushes.md)
+- [ ] Hand to L: Zhratva (owner's yes 2026-12-16; its own session lands a web-kit change): saved `web-kit-shot` specs of
+  app screens are reused. `browser-checks.md` ("the caller writes the spec") first looks in the profile's spec folder
+  (Zhratva: `tools/shots/`), runs or extends the saved spec and saves a new one there; `agents/shot-taker.md` (step 1)
+  does the same and reports whether the spec is new or changed. Open points: `web-kit-shot` resolves a relative
+  password path from the working folder and has no port placeholder; selectors go stale, so "update", not "trust".
+  Test: the next shot of the same screen reuses `tools/shots/admin-review-cards.json` in a few calls.
