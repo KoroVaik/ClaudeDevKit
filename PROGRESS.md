@@ -22,8 +22,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
   ([the approved section](plans/talk-title-unknown.md)).
-- 2026-12-18 · The number in a title goes away at any answer of the owner: agreed, not built; next: the build from
-  [the talk's section](plans/discuss-answer-marks.md), «Owner's approval».
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked); next: steps 2-6 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md) once step 1 gives numbers.
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.
 

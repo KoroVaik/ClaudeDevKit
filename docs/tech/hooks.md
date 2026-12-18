@@ -110,8 +110,12 @@ gives no note. The rule: agent-kit's `rules.md`, "Answering".
 ## Session titles (dev-kit, SessionStart, UserPromptSubmit, Stop, PreToolUse and PostToolUse on `AskUserQuestion`)
 
 `plugins/dev-kit/hooks/title-count.py` calls `plugins/dev-kit/scripts/title_count.py`: it stores the session's count of open
-questions and starts a detached sender that sets the mark in the app's title. On SessionStart with source `resume` it first
-sets the title to the bare name, since a waking session takes the app's title as its own name
+questions and starts a detached sender that sets the mark in the app's title. A message of the owner hides the stored number
+(state fields `hidden`, `shown`) and the title shows `(>)`; a Stop whose reply speaks of questions sets a new number, one
+that does not brings the old one back unless a helper or background command still runs (the job file, or the Stop call's
+`background_tasks`, since the file may lag; a monitor there does not count). An interrupted turn has no
+Stop: the minute check brings its number back. On SessionStart with source `resume` it first sets the title to the bare
+name, since a waking session takes the app's title as its own name
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). It prints only at a prompt of a session that did take a marked name:
 the bare name as `sessionTitle`. It never blocks; after an error the watcher's check each minute (`title_count.py sweep`)
 repairs the title. The rule the user sees: [Session titles show open questions](../features/session-titles-show-state.md).

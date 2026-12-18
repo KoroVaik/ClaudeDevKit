@@ -254,13 +254,14 @@ class CountTests(unittest.TestCase):
 
 class MarkTests(Base):
     def both(self, name, steps):
-        """The number after the steps, by the hooks (the transcript one entry behind) and by the transcript alone."""
+        """(mark, stored number) after the steps, by the hooks (the transcript one entry behind) and by the transcript."""
         self.job(name)
         for who, text in steps:
             (self.prompt if who == "owner" else self.stop)(text)
-        stored, read = self.record(), title_count.compute(self.transcript, {}, title_count.is_lead(name))
+        stored = self.record()
+        read = title_count.compute(self.transcript, {"shown": stored.get("shown")}, title_count.is_lead(name))
         self.assertEqual(title_count.count_of(read), title_count.count_of(stored), "hook and transcript differ")
-        return f"{stored['n']}{'!' if stored['urgent'] else ''}"
+        return stored["mark"], f"{stored['n']}{'!' if stored['urgent'] else ''}"
 
     def test_owner_message_and_reply_change_the_number(self):
         # Rule (feature, "What changes the number"): each way a question closes or stays.
@@ -291,7 +292,9 @@ class MarkTests(Base):
             with self.subTest(steps=steps):
                 self.transcript.write_text("", encoding="utf-8")
                 shutil.rmtree(self.folder, ignore_errors=True)
-                self.assertEqual(self.both(name, steps), number)
+                # After his message the title shows `>`, the number stays stored; a reply shows it.
+                mark = ">" if steps[-1][0] == "owner" else number.replace("0", "Z")
+                self.assertEqual(self.both(name, steps), (mark, number))
 
     def test_reply_to_a_stop_hook_keeps_the_number_of_the_reply_before(self):
         # Edge: a hook sends a reply back; the short text it asks for says nothing about the questions.
@@ -354,14 +357,17 @@ class MarkTests(Base):
         self.assertEqual(self.hook("PostToolUse", tool_response=answer, **call), ">")
         self.result(answer)
         self.assertEqual(self.from_transcript(), "Z")
-        for text, error, mark in (("The user did not answer the questions.", False, "1"),
-                                  ("The user answered: \"A?\"=\"[User did not answer this question - they sent a "
-                                   "message instead.]\"", False, "1"),
-                                  ("PreToolUse hook error: refused", True, "Z")):  # he never saw the question
+        message = "The user answered: \"A?\"=\"[User did not answer this question - they sent a message instead.]\""
+        for text, error, count, hidden in (("The user did not answer the questions.", False, 1, False),
+                                           (message, False, 1, True),
+                                           ("PreToolUse hook error: refused", True, 0, False)):  # he never saw it
             self.transcript.write_text("", encoding="utf-8")
             self.asks(1)
             self.result(text, error=error)
-            self.assertEqual(self.from_transcript(), mark, text)
+            read = title_count.compute(self.transcript, {}, False)
+            self.assertEqual((read["n"], read["hidden"]), (count, hidden), text)
+        self.assertEqual(self.hook("PreToolUse", **call), "2")
+        self.assertEqual(self.hook("PostToolUse", tool_response=message, **call), ">")  # a message of his like any other
 
     def test_new_transcript_keeps_the_number(self):
         # Flow: a move (`/clear`) starts an empty transcript while the questions are still open.
@@ -400,6 +406,125 @@ class MarkTests(Base):
             self.assertEqual(self.from_transcript(record), "Z")
 
 
+class HiddenNumberTests(Base):
+    """A message of the owner hides the number (feature, "What changes the number"), by the hooks with the regular check
+    after each step, and by the check alone. The clock is moved, so every entry has its real order in time."""
+    FIVE = "**Чекаю на тебе (5):** приймаєш мої 3 поради? На 2 інші питання відповідай словами."
+    LAUNCH = "**Помічник:** coder · opus - меню (~5 хв)"
+    PEER = "Another Claude session sent a message:\n<cross-session-message from-name=\"L: X\">так</cross-session-message>"
+
+    def setUp(self):
+        self.ahead, real = 0, time.time
+        clock = unittest.mock.patch("time.time", lambda: real() + self.ahead)
+        clock.start()
+        self.addCleanup(clock.stop)
+        super().setUp()
+
+    def check(self, status, since=20, tasks=0):
+        self.process(status=status, since=since)
+        self.job(self.name, inFlight={"tasks": tasks})
+        self.sweep()
+        self.assertEqual(Api.titles[BRIDGE], f"({self.record()['mark']}) {self.name}")
+        return self.record()["mark"]
+
+    def step(self, who, text, tasks, hooks):
+        """One step and the mark of a check well after it; with hooks, also the marks the hook and an early check give."""
+        self.ahead += 60
+        now, marks = time.time(), []
+        self.job(self.name, inFlight={"tasks": tasks})
+        if who == "session":
+            marks += [self.stop(text, write=False)] if hooks else []
+            self.says(text, at=now)
+        elif who == "limit":
+            self.error("rate_limit", "You've hit your 5-hour limit", now, quotaLimits={"status": "rejected"})
+        elif who == "interrupt":
+            self.owner("[Request interrupted by user]", at=now, origin=None)
+        elif who == "owner":
+            if hooks:
+                self.started.clear()
+                marks.append(self.prompt(text, write=False))
+                self.assertEqual(self.started, [BRIDGE])  # the title changes now, not after WORK_SEC
+                marks += [self.check("idle", tasks=tasks), self.check("busy", 1, tasks)]  # before its entry, and after
+            self.owner(text, at=now)
+            marks += [self.check("idle", tasks=tasks), self.check("busy", 1, tasks)]
+        elif who == "peer":
+            if hooks:
+                self.hook("UserPromptSubmit", prompt=text)
+            self.owner(text, at=now, origin={"kind": "peer"}, isMeta=True)
+            self.says("Читаю.", stop="tool_use", at=now + 1)
+        self.ahead += 30
+        marks.append(self.check("busy" if who in ("owner", "peer") else "idle", tasks=tasks))
+        self.assertEqual(len(set(marks)), 1, (who, text, marks))
+        return marks[0]
+
+    def test_number_hides_at_his_message_and_comes_back(self):
+        # Rule: any words of his hide the number at once; a reply sets it, a session that stands shows it again.
+        talk, lead, one = "Discuss: Меню", "L: Proj", "Далі.\n\n**Чекаю на тебе (1):** приймаєш мою пораду?"
+        two = ("session", TWO, 0, "2")
+        for name, steps in (
+                (talk, [two, ("owner", "1 так", 0, ">"), ("session", one, 0, "1"),
+                        ("owner", "А що це дасть?", 0, ">"), ("session", "Зробив.", 0, "Z")]),
+                (lead, [("session", LEAD_WINDOW + "\n\n" + LEAD_LINE, 0, "6!"), ("owner", "так", 0, ">"),
+                        ("session", "**Без змін:**", 0, "6!")]),
+                (talk, [("session", self.FIVE, 0, "5"), ("owner", "так", 0, ">"),
+                        ("session", "**Чекаю на тебе (2):** відповідай словами.", 0, "2")]),
+                (talk, [("session", self.FIVE, 0, "5"), ("owner", "так", 0, ">"), ("session", self.LAUNCH, 0, "2")]),
+                (talk, [two, ("owner", "Роби", 0, ">"), ("session", self.LAUNCH, 1, ">"), ("stands", "", 0, "2"),
+                        ("owner", "Швидше", 0, ">"), ("session", self.LAUNCH, 0, "2"), ("peer", self.PEER, 0, "2>")]),
+                (talk, [two, ("owner", "Роби", 0, ">"), ("limit", "", 0, "Z"), ("stands", "", 0, "Z"),
+                        ("peer", self.PEER, 0, ">"), ("session", self.LAUNCH, 0, "2")]),
+                (talk, [two, ("owner", "Роби", 0, ">"), ("interrupt", "", 0, "2"), ("owner", "Роби", 0, ">")])):
+            for hooks in (True, False):
+                self.name = name
+                self.transcript.write_text("", encoding="utf-8")
+                shutil.rmtree(self.folder, ignore_errors=True)
+                for number, (who, text, tasks, mark) in enumerate(steps):
+                    with self.subTest(hooks=hooks, steps=steps[:number + 1]):
+                        self.assertEqual(self.step(who, text, tasks, hooks), mark)
+
+    def test_number_comes_back_when_the_process_stopped(self):
+        # Edge: no reply will come from a stopped process; a hidden number would be lost.
+        self.name = NAME
+        self.step("session", TWO, 0, True)
+        self.assertEqual(self.step("owner", "Роби", 0, True), ">")
+        (self.tmp / "sessions" / "1.json").unlink()
+        self.sweep()
+        self.assertEqual(self.record()["mark"], "2")
+
+    def test_check_between_the_reply_and_its_hook_keeps_the_mark(self):
+        # Edge: the reply is written and the process idle, but its Stop hook has not run: neither «(2)» nor «(Z)» flashes.
+        self.name = NAME
+        self.step("session", TWO, 0, True)
+        self.step("owner", "1 так", 0, True)
+        self.says(ONE, at=time.time())
+        self.assertEqual(self.check("idle", 1), ">")
+        self.assertEqual(self.stop(ONE, write=False), "1")
+
+    def test_helper_the_job_file_does_not_list_yet_keeps_the_number_hidden(self):
+        # Edge: the job file lags behind a helper launched just before the Stop; the Stop call itself names it.
+        self.name = NAME
+        for kind, mark in (("shell", ">"), ("monitor", "2")):
+            with self.subTest(kind=kind):
+                self.step("session", TWO, 0, True)
+                self.step("owner", "Роби", 0, True)
+                self.ahead += 60
+                self.assertEqual(self.hook("Stop", last_assistant_message=self.LAUNCH, background_tasks=[
+                    {"id": "b1", "type": kind, "status": "running"}]), mark)
+                self.says(self.LAUNCH, at=time.time())
+                self.ahead += 30
+                self.assertEqual(self.check("idle", tasks=int(kind == "shell")), mark)
+
+    def test_hidden_number_goes_over_to_a_new_link(self):
+        # Edge: a reconnect gives a new app entry while the helper runs; the number is neither shown early nor lost.
+        self.stop(TWO)
+        self.prompt("Роби")
+        self.transcript.write_text("", encoding="utf-8")
+        self.job(bridge="cse_2", inFlight={"tasks": 1})
+        self.assertEqual(self.stop(self.LAUNCH), ">")
+        self.job(bridge="cse_2")
+        self.assertEqual(self.stop(self.LAUNCH), "2")
+
+
 class HookTests(Base):
     def test_hook_process_sets_the_title_and_prints_nothing(self):
         # Flow: question, title with the count, answer, bare name; output would cost tokens in every session.
@@ -418,11 +543,12 @@ class HookTests(Base):
         shows("(2) Discuss: Меню")
         self.says(TWO)
         run(hook_event_name="UserPromptSubmit", prompt="Зроби шрифт більшим")
-        self.assertEqual(Api.titles[BRIDGE], "(2) Discuss: Меню")
-        shows("(2>) Discuss: Меню")  # after WORK_SEC
+        shows("(>) Discuss: Меню")
         self.owner("Зроби шрифт більшим")
         run(hook_event_name="Stop", last_assistant_message="Зробив.")
         shows("(Z) Discuss: Меню")
+        run(hook_event_name="UserPromptSubmit", prompt="Ще одне")
+        shows("(>) Discuss: Меню")  # after WORK_SEC, by the waiting sender
         done = subprocess.run([sys.executable, "-I", str(PLUGIN / "hooks" / "title-count.py")], input=b"not json",
                               capture_output=True, timeout=30)
         self.assertEqual((done.returncode, done.stdout, done.stderr), (0, b"", b""))
