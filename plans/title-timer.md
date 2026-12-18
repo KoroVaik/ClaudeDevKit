@@ -37,4 +37,4 @@ the tests of the titles pass; after the merge the title of `L: Job` turns to «(
   regular check. The new script reads the real job file of `L: Job` as no work.
 - Not checked: the title of `L: Job` in the app, which turns to «(Z)» only after the merge.
 
-Spend: SPENDLINE of the weekly limit, estimate; API: 0 USD
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
