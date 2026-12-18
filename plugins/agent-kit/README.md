@@ -12,7 +12,7 @@ Common rules for Claude Code agents in every project. It depends on no other plu
   `bin` commands in PowerShell) and adds `-X utf8` to Python runs.
 - Windows only: console steps for the user go as `.cmd` files in the scripts folder; a file left there is deleted a
   day later, unless the user changed it.
-- Refuses commands that do nothing (`:`, `true`, a bare `echo`) a recursive `rm` whose path starts
+- Refuses commands that do nothing (`:`, `true`, a bare `echo`), a recursive `rm` whose path starts
   with a variable and any `rm` with a glob.
 - When the user replies with puzzled or heated marks (`!!!`, `????`), asks the agent to look for a process mistake.
 - Sends back once a reply that admits a mistake without the mistake line, its cause and the rule-edit question.

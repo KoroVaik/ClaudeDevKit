@@ -277,7 +277,8 @@ def copy_into(folder, checkout, out=None):
     days = sorted(path for path in (news / "versions").iterdir() if path.is_dir()) if (news / "versions").is_dir() else []
     log = git(checkout, "log", "--format=%s", f"--grep=^{COMMIT_TITLE} ") if days else None
     if log is not None and log.returncode == 0:
-        done = set(log.stdout.splitlines())
+        done = {title for title in log.stdout.splitlines()  # a hand-written title with more words is not a day's copy
+                if re.fullmatch(re.escape(COMMIT_TITLE) + r" \d{4}-\d{2}-\d{2}", title)}
         newest = max((title.rsplit(" ", 1)[-1] for title in done), default="")
         for day in days:
             title = f"{COMMIT_TITLE} {day.name}"

@@ -42,7 +42,7 @@ uses the board only to say where each fix belongs.
   checks inline"; a one-click check is still a subagent call. The caller only prepares data through the
   API or scripts and runs headless `web-kit-shot`; it never opens or drives the agents' browser.
 - **Two browsers.** An agent drives the in-app browser (`mcp__Claude_Browser__*`) when the session has
-  it (the desktop app; `plugins/dev-kit/claude-facts.md`, "`claude -p` and background sessions have no in-app browser; the web-kit headless server's tools load with `--plugin-dir`"). A session without it (`claude --bg`, `claude -p`) uses the headless browser web-kit
+  it (the desktop app; `plugins/dev-kit/claude-facts.md`, "`claude -p` and background sessions have no in-app browser; a design plugin's headless server's tools load with `--plugin-dir`"). A session without it (`claude --bg`, `claude -p`) uses the headless browser web-kit
   ships (`.mcp.json` of this plugin, tools `mcp__plugin_web-kit_headless__browser_*`, a private Edge with an
   empty profile per session); the check is never skipped for want of the pane. With neither, the session
   reports the check as not run (a Manager asks its Lead with `ПИТАННЯ`), never passes over it. The caller knows which one

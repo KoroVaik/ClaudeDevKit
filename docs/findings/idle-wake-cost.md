@@ -56,3 +56,10 @@ Measured 2026-11-15..20 from the session transcripts and `servers.log`. The desi
   70-75% of a busy day.
 - Consequence: fewer Lead turns (letters in batches) and a shorter project-lead skill save more than a lower fill limit;
   a limit of 0.21 in place of 0.33 would save 10-15% (a model, not measured).
+
+## The mailbox delays letters by minutes and loses none
+
+- Claim: holding letters while the owner talks costs minutes and no letter. Evidence (2026-12-08..10, the transcripts and the
+  watcher log of all leads): 126 letters, none lost; 21 (17%) held for a talk, 90 s at least, about 2.5 min typically, 11.5 min
+  at most; with no talk a letter waits one watcher round (55 s typically). Failed wakes of one idle Lead delayed some by 14-44 min.
+- Consequence: [the session mailbox](../features/session-mailbox.md) keeps its hold; a failed wake is sent again after 30 s.

@@ -153,6 +153,8 @@ class NewsCheck(RetroFixture):
         checkout = make_repo(self.tmp / "checkout")
         for key, value in (("user.name", "t"), ("user.email", "t@t")):
             subprocess.run(["git", "-C", str(checkout), "config", key, value], check=True)
+        subprocess.run(["git", "-C", str(checkout), "commit", "-q", "--allow-empty", "-m",
+                        f"{claude_news.COMMIT_TITLE} 2098-12-31: the first source pages"], check=True)
         for day, text in enumerate(("one", "two", "three"), 1):
             self.pages(changelog=text)
             self.check(f"2099-01-0{day}")
@@ -160,12 +162,12 @@ class NewsCheck(RetroFixture):
 
         def log(*args):
             return subprocess.run(["git", "-C", str(checkout), "log", *args], capture_output=True, text=True).stdout
-        days = [line for line in log("--format=%s").splitlines() if line.startswith(claude_news.COMMIT_TITLE)]
+        days = [line for line in log("--format=%s").splitlines() if line.startswith(claude_news.COMMIT_TITLE) and ":" not in line]
         self.assertEqual(days, [f"{claude_news.COMMIT_TITLE} 2099-01-0{day}" for day in (3, 2, 1)])
         self.assertIn("+two", log("-p", "--", "docs/claude-news/claude-code-changelog.md"))
         self.assertIn("Source: " + claude_news.SOURCES["claude-code-changelog"][0], log("-1", "--format=%b"))
         self.run_cmd("news-copies", "--into", str(checkout))
-        self.assertEqual(log("--format=%s").count(claude_news.COMMIT_TITLE), 3)
+        self.assertEqual(log("--format=%s").count(claude_news.COMMIT_TITLE), 4)
 
     # protects: Flow
     def test_versions_older_than_the_limit_are_dropped(self):

@@ -43,7 +43,7 @@ handoff prompt of step 4; if any of that fails it starts a fresh Lead with the s
    itself; only the owner's «перезапускай» does (step 1 with a new file, then `handoff go`).
 
 Why: leads often missed the moment their own context grew; a bloated lead re-reads its whole context at every wake
-(`docs/features/lead-keeps-running.md`, "The Lead moves itself to a fresh session"). The move works like a
+(`docs/features/lead-keeps-running.md`, "The Lead moves itself by a custom compact"). The move works like a
 release restart, with no question and no push; a resume of the same session with `/clear` keeps the phone link.
 
 ## Restart the servers
