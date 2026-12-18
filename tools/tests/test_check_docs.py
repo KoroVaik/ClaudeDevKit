@@ -241,6 +241,44 @@ class GitIgnoreTests(DocsTestCase):
         self.assertEqual(["docs/plan.md"], files)
 
 
+@unittest.skipUnless(HAS_GIT, "git is not installed")
+class FreshWorktreeTests(DocsTestCase):
+    def setUp(self):
+        super().setUp()
+        self.write(".gitignore", "data/\n*.gen\n")
+        self.append("docs/README.md", "\n[db](../data/app.db) [out](../data/) docs/x.gen docs/*.gen\n")
+
+    def worktree(self):
+        tree = Path(self.tmp.name) / "tree"
+        self.git("worktree", "add", "-q", str(tree), "-b", "t")
+        self.main, self.root = self.root, tree
+
+    # protects: Bug
+    def test_ignored_paths_of_the_main_checkout_are_no_errors_in_a_fresh_worktree(self):
+        # Zhratva, 2026-12-17: a fresh worktree lacks gitignored files, so the pre-commit check refused every commit.
+        for rel in ("data/app.db", "docs/x.gen"):
+            self.write(rel, "x")
+        self.init_git()
+        self.assertNoErrors()
+        self.worktree()
+        self.assertFalse((self.root / "data").exists())
+        self.assertNoErrors()
+
+    # protects: Rule
+    def test_a_path_missing_in_main_too_or_not_ignored_stays_an_error_in_a_worktree(self):
+        self.init_git()
+        self.worktree()
+        (self.main / "docs" / "untracked.md").write_text("x", encoding="utf-8")  # in main only, but not ignored
+        self.append("docs/README.md", "[u](untracked.md)\n")
+        other = self.main / ".claude" / "worktrees" / "w" / "src"  # another worktree's copy is not a file of main
+        other.mkdir(parents=True)
+        (other / "gone.py").write_text("x", encoding="utf-8")
+        (self.main / ".git" / "info" / "exclude").write_text(".claude/worktrees/\n", encoding="utf-8")
+        self.assertFalse(check_docs.Checker(str(self.root)).glob_exists("**/gone.py"))
+        self.assertEqual(3, len(self.errors("link")), self.errors())
+        self.assertEqual(2, len(self.errors("docs-path")), self.errors())
+
+
 class AnchorTests(DocsTestCase):
     def setUp(self):
         super().setUp()

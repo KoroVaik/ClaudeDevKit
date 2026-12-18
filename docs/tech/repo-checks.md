@@ -26,4 +26,4 @@ No git hook runs it: this repo's `.githooks/pre-commit` runs only the lint and `
 plugin installs a hook in other projects. Agents run it on demand, and the skills `fix-bug`, `new-feature` and
 `maintain-project-docs` run `dev-kit-check-docs --pre-commit` before finishing (the flag adds the advisory
 lists for staged code files). The rules of the check are in the `dev-kit:documentation` skill. The check skips files that `.gitignore` ignores (all files are read outside a
-git repository), so local untracked drafts raise no errors.
+git repository), so local untracked drafts raise no errors. In a worktree a missing path that git ignores and the main checkout holds is no error.
