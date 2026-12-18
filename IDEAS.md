@@ -47,10 +47,3 @@ could not set its pushes. From «Discuss: Коли слати пуші», [Push 
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
-
-## dev-kit discuss: a talk does not settle by itself a point that changes rules or the owner's work
-
-What: `plugins/dev-kit/skills/project-lead/discuss.md`, the closing check: «The session settles itself what the owner's words already answer» gets a limit: a point that changes the rules or the owner's own work is always asked, never settled by the session.
-Why: a process mistake in «Discuss: Тести з тобою поза чатом Lead», 2026-12-07: a talk settled such a point itself. Proposed wording: «Обговорення не вирішуватиме саме питання, що міняють правила чи твою роботу, а питатиме тебе».
-Cheapest test: the next talk whose closing check finds an open point on the rules asks the owner about it.
-Verdict (2026-12-18): build, narrowed. The closing check still has no such limit; agent-kit's later rule ("Only an explicit yes word counts", 2026-12-12) covers rule wording, but not the owner's own work. Limit it to points with no explicit yes of his: "always asked" would clash with agent-kit's ban on asking a settled choice again. `dev-kit:discovery-round`, step 4, has the same "settle yourself" sentence and needs a pointer to the limit. Waits for the owner.

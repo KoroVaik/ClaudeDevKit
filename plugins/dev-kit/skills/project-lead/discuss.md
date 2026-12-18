@@ -58,7 +58,7 @@ example another project's agent that must be built first), on a result the owner
 going on («почекаєм», «поки ...», «потім подивимося», «спершу запустимо ... і подивимось»), or on an agreed new piece
 of work not yet discussed in this talk (writing it as "later", "through the Lead" or "a separate step" does not settle
 it: the session discusses it now or the talk waits), the
-session first runs the closing check below and settles what it finds; only when it finds nothing does the
+session first runs the closing check below and handles what it finds as set there; only when it finds nothing does the
 session ask, under «**Питання:**» with no advice line (its count line: «**Чекаю на тебе (1):** так чи ні?»), «Це все, що хотів обговорити?»: a question about
 topics, and its «так» is the one closing answer: it approves the written section and closes the talk. On «ні» it asks
 what else he wants to discuss and never picks a topic itself. The session never asks a separate «Закриваємо розмову?»
@@ -71,10 +71,13 @@ judged the talk done by itself once closed a talk the owner had not finished. Wh
 check, the check runs again before the topic question. The closing check: a
 `dev-kit:reviewer` (opus) gets the talk's transcript file (or, if it cannot be found, every owner message and
 question of the talk verbatim), the task file and the written section, and returns each question still open, each
-ambiguity and each gap. The session settles itself what the owner's words already answer, writes it into the section,
+ambiguity and each gap. The session settles itself what the owner's words already answer (except a point of the limit below), writes it into the section,
 and asks the rest one question per message, most critical first (`dev-kit:discovery-round`, step 4); the topic question
 comes only when the check finds nothing, so no plan item rests on an unanswered point. Why: a plan came twice with open
-questions inside. A title line «**План:** «<topic>»», then 3-5 numbered points, each one plain sentence on what the owner
+questions inside. Limit, in every round of the talk: a point that
+changes the rules or the owner's own work (what he does himself) is asked, never settled by the session, unless he
+already said yes to it (a yes word, or his own request to do that named thing); a purely technical "how" stays the
+session's (why: a talk once settled such a point itself). The plan's form: a title line «**План:** «<topic>»», then 3-5 numbered points, each one plain sentence on what the owner
 gets (build work only, never a check of the idea: `dev-kit:discovery-round`, step 1), with no question after them. One point names who builds, in plain words: «Будую сама, через помічників» (only for small work, see "A «Discuss:» session builds small work itself"), «Будує нова сесія, її запускає Lead», or «Віддаю в «M: <назва>»» when a Manager already running in the same area should take it (the Lead hands it there); the «так» to the topic question covers that choice. The details
 stay in the written section for the builders. When the agreed outcome builds nothing (the owner chose not to
 do it), there is no plan: the last line is «**Обговорення закрито:** без будови» and the Lead starts no Manager. The topic
