@@ -16,3 +16,13 @@ refuses. Only on Windows, where the hook works. The full rule stays in `windows-
 
 A test shows the line with the bans on Windows and without them elsewhere; the wording matches the hook's own limits; the
 added text is at most about 30 words.
+
+## Result (2026-12-18)
+
+Done in agent-kit 0.2.33: on Windows the line ends with 24 words on the two bans. The wording names what the hook
+refuses: a heredoc over 7000 characters, `/tmp` only in Python code. A test ties the number to `HEREDOC_LIMIT` and
+checks the line has no bans off Windows. Session line, question line and Windows traps tests and the lint pass; the
+full test run was not started. The rule reviewer found no problems. Narrow helpers get the bans too, as part of the line.
+The retro record is written (`rules-kit change`, commit c5b0985c).
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
