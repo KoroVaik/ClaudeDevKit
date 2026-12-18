@@ -6,9 +6,9 @@ skill's `SKILL.md`.
 
 ## Restart the Lead
 
-The Lead moves itself to a fresh context when its own context reaches the fill limit (0.33), the way a release
+The Lead moves itself by a custom compact when its own context reaches the fill limit (0.33), the way a release
 restarts it: no question to the owner and no phone push. The owner's view: the feature, section «The Lead moves
-itself to a fresh session». State lives in project files and the registry; the queue lives in PROGRESS.md
+itself by a custom compact». State lives in project files and the registry; the queue lives in PROGRESS.md
 "Open questions". The move is a resume of the same session: the watcher stops the Lead, resumes it with `/clear`
 (the context is emptied, the session and its phone link stay, so no push), then resumes it again with the
 handoff prompt of step 4; if any of that fails it starts a fresh Lead with the same prompt instead (one push).

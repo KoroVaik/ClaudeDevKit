@@ -15,7 +15,7 @@ defaults, then `~/.claude/agent-kit.json`, then the project's `.claude/agent-kit
 script and the setting `narrow_helpers`, get the line only). `hooks.json` runs it 5 times per event, each run printing one chunk of at
 most 9,000 characters, since the host cuts a longer hook text. While `commit` or `push` is
 unset, a session's line asks the agent to ask the user once and store the answers; a helper's line keeps only the
-resolved values. The scripts-folder part is on Windows only. On source `resume` a chunk the transcript already holds
+resolved values. The scripts-folder part and the two shell bans (a large heredoc, `/tmp` in Python code) are on Windows only. On source `resume` a chunk the transcript already holds
 after its last compaction is not printed again. Any error ends it silently.
 
 ## Narrow agents (dev-kit, PreToolUse on the `Agent` tool)
