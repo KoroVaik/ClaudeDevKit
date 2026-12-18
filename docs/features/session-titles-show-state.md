@@ -14,7 +14,8 @@ A session with open questions to you is titled `(2) L: ClaudeDevKit`; with none,
 Why: the phone cuts a long title at its end.
 
 ### It changes by itself
-The count changes when a session's reply asks or closes a question. A script does it, with no model call and no tokens.
+The count changes when a session's reply asks or closes a question. A bare answer («так», «+», numbers) clears it at once.
+For a Lead it is every question that waits on you, not only the ones it shows. A script does it, with no model call and no tokens.
 A title change raises no notification.
 
 ### A push does not repeat the count

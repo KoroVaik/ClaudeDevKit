@@ -25,21 +25,34 @@ Facts checked:
 - PUT of the app title works on a running session and shows in the phone list with no manual refresh; no notification.
 - It leaves the local name alone (the job's `state.json` `name`, the transcript's `custom-title`), so messages between
   sessions, title prefixes and hooks keep working on the bare name.
-- The bridge id is in the job's `state.json`, `bridgeSessionId` (`~/.claude/jobs/<first 8 characters of the session id>/`).
+- The bridge id is in the job's `state.json`, `bridgeSessionId`. The job folder is not always the first 8 characters of
+  the session id (a `/clear` resume changes the id): find the job by `sessionId` or `resumeSessionId`, as `job_states`
+  in `plugins/dev-kit/scripts/sessions.py` does.
 - `sync-app-titles.py` (pc-kit) resets a title to the bare name at logon or restart.
 
 Build (small, one coder brief):
-1. dev-kit, a Stop hook in every session with a Remote Control link: count the open questions and, only when the count
-   differs from the last one set, PUT `(N) <name>` or `<name>` in a detached process, so a reply never waits on the
-   network. A failure is silent; the next reply retries. The last count is kept in a small state file per session.
-2. Counting: the items of the reply's question block (`unchanged_line.window_size`, plus the topic form «Питання:
-   <тема>» that `self_push.question_of` reads); a request to act («Чекаю на тебе:», «Зроби:», «Тест пушу:») counts as 1;
-   a forced line, a push line or a news line keeps the earlier count. After an owner message, a reply with no
-   question sets 0. For a Lead the count is its question window (`unchanged_line.waiting`).
-3. The owner's message itself changes nothing; the reply after it sets the new count (no flicker).
-4. `sync-app-titles.py` takes a leading `(N) ` before the same name as already right.
-5. `self_push.question_of` drops «і ще N».
-6. Tests for 1-5; the two new facts go to `claude-facts.md` through `dev-kit:facts-keeper`.
+1. dev-kit, a new script with the PUT inside (the same env overrides for tests as `sync-app-titles.py`; no import from
+   pc-kit), called by a Stop and a UserPromptSubmit hook in every session that has a job with a bridge id (PC Service
+   has no job, so it gets no count). The wanted title is `(N) <name>` or `<name>`.
+2. State: one small file per bridge id with the wanted title and the last title set. The hook writes the wanted title
+   and, when it differs from the last one set (no state counts as different), starts a detached sender; the sender
+   rereads the wanted title right before the PUT and records it as set only on success. A failure is silent; the next
+   reply retries.
+3. One shared count function, used by `self_push.question_of` too, so both read the same block: numbered items of the
+   question block; a block with text but no number is 1; the topic form «Питання: <тема>» counts all its items; a
+   request to act («Чекаю на тебе:», «Зроби:», «Тест пушу:») is 1. A forced line (`unchanged_line.is_forced`), a push
+   line and a news line are checked first and keep the count. The English titles («Questions:», «Recommend agreeing:»)
+   count too, in the new function only, not in the Lead's constants.
+4. For a Lead the count is every question that waits: its window plus the N of the line «і ще N питань» under it (the
+   owner asked «скільки їх»).
+5. When it changes: a reply with questions sets N. The owner's bare answer (a yes or no word, «+», «-», numbers) sets 0
+   at once in a talk; a Lead waits for its reply. After any other owner message the count stays until the reply: a
+   reply with no question sets 0, but keeps the count when the owner's message ends with «?».
+6. `sync-app-titles.py` takes a leading `(N) ` before the same name as already right.
+7. `self_push.question_of` drops «і ще N»; `docs/features/fewer-pushes.md` ("One format") and the two asserts in
+   `tools/tests/test_self_push.py` change with it. The Lead's own «і ще N» counts sessions and stays.
+8. Tests for 1-7; the new facts (a title change raises no notification and shows at once; a push takes the app title)
+   go to `claude-facts.md` through `dev-kit:facts-keeper`.
 
-Known limit of the pilot: when the owner writes a side remark and the reply does not repeat the open question, the
-count goes to 0 although the question is still open.
+Known limits of the pilot: after a side remark with no «?» the count may go to 0 while the question is still open; a
+question asked through the interactive question tool may not be counted, since no Stop hook runs while it waits.

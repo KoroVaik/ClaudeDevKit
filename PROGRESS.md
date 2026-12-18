@@ -26,7 +26,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-18 · Session titles show open questions, a pilot ([plans/discuss-session-titles.md](plans/discuss-session-titles.md), «Owner's approval»): next: the closing check of the talk, then the build.
+- 2026-12-18 · Session titles show open questions, a pilot ([plans/discuss-session-titles.md](plans/discuss-session-titles.md), «Owner's approval»): next: the owner closes the talk, then the session builds it.
 - 2026-12-17 · One look for service lines agreed ([plans/discuss-service-lines.md](plans/discuss-service-lines.md); [docs/features/one-look-for-service-lines.md](docs/features/one-look-for-service-lines.md), «Approved design»): short plan approved; next: a Manager builds it; L: Job got the owner's ask to adapt Job and restart «Discuss: Технічна співбесіда Google» after the update.
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): next: build step 1 (link items to builds, count problems back after a fix, before/after figures)
 - 2026-12-17 · Claude updates news agreed ([plans/discuss-claude-updates.md](plans/discuss-claude-updates.md), «Owner's approval»; [docs/features/claude-updates-news.md](docs/features/claude-updates-news.md)): next: the owner's «так» to the short plan, then a Manager builds it.
