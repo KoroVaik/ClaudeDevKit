@@ -109,3 +109,9 @@ What: sessions must not delete files with `rm` plus a glob or a variable path (f
 Why: Claude Code never auto-approves a recognized dangerous `rm`, even in bypassPermissions (`plugins/dev-kit/claude-facts.md`, "An rm with a variable path asks for permission even in bypassPermissions"). On 2026-12-17 the Zhratva Manager «M: Сповіщення над списком страв» (transcript 35e41996) ran `sed -i ... && cd <job tmp> && python ... ; rm -f shots/*; web-kit-shot ...` and the owner got a permission prompt on his phone mid-work and had to approve it. Owner: yes (2026-12-17, in L: Zhratva).
 Cheapest test: a background bypassPermissions session runs the recommended delete form on a glob of files in its job tmp folder and gets no prompt.
 Verdict: done in agent-kit 0.2.25 (2026-12-18): the test passed (find -delete on a glob in the job tmp ran with no prompt); the variable-rm hook now refuses a glob delete too; line in docs/windows-tools.md.
+
+## dev-kit project-lead design: a question about a screen opens with what happens on it and what changes
+
+What: `plugins/dev-kit/skills/project-lead/design.md`, "How a «Design:» session works": a question to the owner about a screen first says, in one or two short plain sentences in the message text itself (not only in the shot's caption), what is happening on that screen for the user and what changes; the recommendation comes after it. Example: «Ви вже обрали обід, а Оля пропонує інший. Її запит був унизу, тепер нагорі. Лишаємо?»
+Why: owner, 2026-12-18, Zhratva «Design: Виправлення перед пілотом»: «Ти даєш мені поради, але не даєш контексту. Який сенс?» The context was only in the shot captions and the questions stood bare with their advice lines. Owner's yes to this entry: «3 так», 2026-12-18.
+Cheapest test: the next «Design:» session's first question about a screen opens with the situation and the change, in the text.
