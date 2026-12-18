@@ -6,4 +6,5 @@ PROBLEM_KINDS = (
     "token_waste", "repeated_call", "failed_calls", "hook_refusal", "many_calls", "slow_call", "long_pause", "claude_app",
     "talk_check", "script_candidate", "rebuilt_artifact", "no_result", "packet", "agent_report", "weak_code", "spend_sign",
     "experiment_alarm", "cold_cache", "compaction", "api_error", "model_refusal", "tool_denied", "long_wait", "wake_failed",
-    "move_failed", "unexplained_limit_rise", "task_redone", "task_cancelled", "gap")
+    "move_failed", "unexplained_limit_rise", "task_redone", "task_cancelled", "owner_correction", "needless_message",
+    "gap")
