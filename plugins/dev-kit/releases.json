@@ -1,5 +1,6 @@
 {
-  "0.1.301": {"kind": "routine", "date": "2026-12-18", "reason": "the closing question of a talk names itself in its count line"},
+  "0.1.302": {"kind": "routine", "date": "2026-12-18", "reason": "the closing question of a talk names itself in its count line"},
+  "0.1.301": {"kind": "routine", "date": "2026-12-18", "reason": "a lead sees the held usage limit lines at the owner's next message"},
   "0.1.300": {"kind": "routine", "date": "2026-12-18", "reason": "Lead rules: a never-woken scheduled session, the custom compact term, push timings live in the scripts"},
   "0.1.299": {"kind": "routine", "date": "2026-12-18", "reason": "a «Discuss:» session asks the owner about a change to the rules or his own work he gave no explicit yes to"},
   "0.1.298": {"kind": "routine", "date": "2026-12-18", "reason": "the number in a session title goes away at any message of the owner, (>) stands until the reply"},

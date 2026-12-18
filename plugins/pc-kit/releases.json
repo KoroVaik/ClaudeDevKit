@@ -1,4 +1,5 @@
 {
+  "0.1.95": {"kind": "routine", "date": "2026-12-18", "reason": "a usage limit line no longer wakes an idle lead with no working Manager; it goes with the lead's next wake"},
   "0.1.94": {"kind": "routine", "date": "2026-12-18", "reason": "README names the custom compact"},
   "0.1.93": {"kind": "routine", "date": "2026-12-18", "reason": "a «Discuss:», «Design:» or «Interaction:» session past a third of its context is told itself and moves itself; its Lead gets no line"},
   "0.1.92": {"kind": "routine", "date": "2026-12-18", "reason": "comments and one rule pointer name features instead of finished plans"},

@@ -174,10 +174,10 @@
 #     `<SpendKitDir>\scripts\limit_notices.py notices --mark <StateDir>\limit-notices.json --log <usage log>` call
 #     (the thresholds and the once-per-window marks are its own). Each `notice | <week|five> | <threshold> | <pct> |
 #     <reset epoch> | <text>` line becomes an event line (kind limitnote, no `sessions.py mark`) for every lead of the
-#     list with a Path that is live and passes the gate of the lead events (Test-WakeLead), merged into its message like
-#     any lead event; the names are kept in wake-state.json LimitNotified under `<limit>|<reset epoch>`. Logged:
-#     LIMIT-NOTICE <limit> <threshold> <pct> leads=<names|none>. After the reset each `back | <limit> | <reset epoch> |
-#     <text>` line goes the same way, only to the leads kept under its key that are live now, and the key is removed:
+#     list with a Path that is live, passes the gate of the lead events (Test-WakeLead) and works now ("Held" below),
+#     merged into its message like any lead event; the names are kept in wake-state.json LimitNotified under `<limit>|<reset epoch>`. Logged:
+#     LIMIT-NOTICE <limit> <threshold> <pct> leads=<names|none>[ held=<names>]. After the reset each `back | <limit> |
+#     <reset epoch> | <text>` line goes the same way, only to the leads kept under its key, and the key is removed:
 #     LIMIT-BACK <limit> leads=<names|none>[ later=<names>]. A key more than 8 days past its reset with no `back` line is
 #     dropped. A failing call is logged once as a WARN.
 #     A lead that was not live misses nothing (Invoke-LimitCatchUp, every round, no script call): the last notice of a
@@ -185,6 +185,15 @@
 #     lead that has not had that threshold yet, once: LIMIT-NOTICE-LATE <limit> <threshold> lead=<name>. A `back` line
 #     for a lead that got a notice but is not live at the reset waits in LimitBack until that lead is live:
 #     LIMIT-BACK-LATE <limit> lead=<name>. Both drop 8 days past the reset, like the LimitNotified keys.
+#     Held: a limit line never wakes a live lead that does nothing. A lead works when it is busy or a Manager of its registry
+#     is live and busy (Get-BusyTask -Managers); a line is queued only when it can also go now (Test-LimitOpen: no talk, no
+#     cooldown, nothing in flight). Otherwise it waits in the same LimitLast / LimitBack and goes, only the newest one and
+#     logged as LATE, inside the next event or mail message sent to the lead (Add-HeldLimitLines), as its own message once
+#     the lead works (Invoke-LimitCatchUp), or at the owner's next message: the held lines of each live lead are written to
+#     <registry folder>\limit-held.json ({<session id>: [{id, text, until}]}), dev-kit's hook lead-mail-inject.py shows them
+#     and notes the ids in limit-shown.json, which Read-LimitShown takes as told. A notice still held at the reset is
+#     dropped. A `back` line goes at once, also to an idle lead, when it got the weekly notice of $LimitHoldWorkAt (95) or
+#     more (it may hold work; LimitBack `Now` for one not live) or has an active Manager in its registry (it may have paused it).
 #   - Retro due (docs/features/fix-agent-problems-in-the-retro.md): every $RetroDueSec s (900), while a lead of the list is live, one
 #     `<RulesKitDir>\scripts\retro.py due --run-signals` call (stopped after $RetroDueWaitSec s, 120). Each `due | <project
 #     folder> | <project root> | <reason> | <detail>` line (reason retro, critical, report or question) whose root is the
@@ -476,6 +485,7 @@ $PhoneRetrySec = 600       # a failed phone push is tried again after this
 $WakeSendBudgetSec = 180   # the sends of one round stop after this; the rest wait for the next round
 $LimitFailHours = 12       # a usage-limit resume whose sender made no send this long after the reset gives up
 $HandoffWakeQuietSec = 120 # a lead that saved a handoff (not go) is moved only when it was last sent a message at least this long ago (a just-sent one is not handled yet)
+$LimitHoldWorkAt = 95      # from this weekly notice on a lead holds long work: its reset line goes at once (docs/features/wind-down-at-weekly-limit.md)
 $SizePushShare = 0.7       # a conversation at this share of its window gets one phone push
 $SizeLogMin = 10           # minutes between the SIZE lines
 $LimitNoticeSec = 300      # the limit notices script is called at least this often (its `back` lines are time based)
@@ -1465,8 +1475,9 @@ function Get-RegistryDir([string]$ProjectPath) {
 }
 
 # The name of an active task session of the project's registry (not a lead; -NonOwner: not an owner session either)
-# that is live and busy in this round's session list (status busy or state working), else $null.
-function Get-BusyTask([string]$ProjectPath, [switch]$NonOwner) {
+# that is live and busy in this round's session list (status busy or state working), else $null. -Managers: only the
+# sessions the lead itself runs (no owner session, none of $TalkNamePattern); -Any: an active record is enough, live or not.
+function Get-BusyTask([string]$ProjectPath, [switch]$NonOwner, [switch]$Managers, [switch]$Any) {
     if ($null -eq $agents -or -not $ProjectPath) { return $null }
     $dir = Get-RegistryDir $ProjectPath
     if (-not $dir) { return $null }
@@ -1476,7 +1487,9 @@ function Get-BusyTask([string]$ProjectPath, [switch]$NonOwner) {
     catch { Write-WarnOnce "registry read $f" "cannot read $f : $_"; return $null }
     foreach ($r in $records) {
         if ($r.status -cne 'active' -or -not $r.id -or (Test-LeadName ([string]$r.name))) { continue }
-        if ($NonOwner -and $r.owner -eq $true) { continue }
+        if (($NonOwner -or $Managers) -and $r.owner -eq $true) { continue }
+        if ($Managers -and ([string]$r.name) -cmatch $TalkNamePattern) { continue }
+        if ($Any) { return [string]$r.name }
         $wid = ([string]$r.id).Trim()
         $hit = Get-RegistryEntries $wid ([string]$r.job) |
             Where-Object { $_.pid -and ($_.status -eq 'busy' -or $_.state -eq 'working') } | Select-Object -First 1
@@ -1651,6 +1664,11 @@ function Invoke-WakeMarks($Item) {
         if ($mk.Tool -ceq $RetroTool) {  # a retro due line: `<retro plugin> due --project <root> --mark <reason>` (Invoke-RetroDue)
             $r = Invoke-RulesKit @('due', '--project', $mk.Project, '--mark', $mk.Kind) $RetroMarkWaitSec
             if ($r.Code -ne 0) { Write-Log ("WARN retro mark {0} {1} failed (exit {2}): {3}" -f $mk.Project, $mk.Kind, $r.Code, ($r.Out -replace '\s+', ' ')) }
+            continue
+        }
+        if ($mk.Tool -ceq 'limit') {  # a held limit line that went with a mail message (Add-HeldLimitLines)
+            Set-LimitTold $mk.Id @{ Key = $mk.Key; T = $mk.Kind }
+            Save-WakeState
             continue
         }
         if ($mk.Tool -ceq 'mail') {  # a mailbox batch (Invoke-MailDue): its letters are delivered
@@ -1895,12 +1913,13 @@ function Get-NoticeLeads($Targets) {
 }
 
 # The limit notices (see the header): one `limit_notices.py notices` call when the usage log changed or $LimitNoticeSec s
-# passed since the last call (the `back` lines are time based). A `notice` line goes to every live lead (wake line of kind
-# limitnote, no `sessions.py mark`), the names are kept in wake-state.json LimitNotified under <limit>|<reset epoch>; a
-# `back` line goes to the leads kept under its key that are live now, then the key is removed. The thresholds and the
+# passed since the last call (the `back` lines are time based). A `notice` line goes to every live lead that works now
+# (Test-LimitOpen; held for the others, see the header, "Held") (wake line of kind limitnote, no `sessions.py mark`), the names are kept in wake-state.json LimitNotified under <limit>|<reset epoch>; a
+# `back` line goes to the leads kept under its key that are live and work or may wait for it (Test-LimitBackNow), then the
+# key is removed. The thresholds and the
 # once-per-window marks are the script's own. Keys more than 8 days past their reset are dropped. For the leads that
 # were not live then: the last notice of each limit is kept in LimitLast, the threshold each lead got in LimitTold
-# (<limit>|<reset epoch>|<name>), and a `back` line for a told lead that is not live waits in LimitBack
+# (<limit>|<reset epoch>|<name>), and a `back` line for a told lead that does not get it now waits in LimitBack
 # (Invoke-LimitCatchUp sends both).
 function Invoke-LimitNotices($Targets) {
     $usageLog = if ($env:DEV_KIT_USAGE_LOG) { Join-Path $env:DEV_KIT_USAGE_LOG 'usage-log.jsonl' }
@@ -1918,13 +1937,16 @@ function Invoke-LimitNotices($Targets) {
     $r = Invoke-Python @($py, 'notices', '--mark', (Join-Path $StateDir 'limit-notices.json'), '--log', $usageLog) -NoStderr
     if ($r.Code -ne 0) { Write-WarnOnce 'notices' ("limit notices failed (exit {0}): {1}" -f $r.Code, ($r.Out -replace '\s+', ' ')); return }
     $warnedOnce.Remove('notices')
-    $leads = $null
+    $live = $null; $leads = $null  # $leads: the live ones that get a notice now
     $changed = $false
     foreach ($line in ($r.Out -split "`r?`n")) {
         $p = @($line -split ' \| ' | ForEach-Object { $_.Trim() })
+        if ($p[0] -cin 'notice', 'back' -and $null -eq $live) {
+            $live = @(Get-NoticeLeads $Targets)
+            $leads = @($live | Where-Object { Test-LimitOpen $_ $Targets[$_] })
+        }
         if ($p[0] -ceq 'notice' -and $p.Count -ge 6) {
             $limit = $p[1]; $key = "$limit|$($p[4])"
-            if ($null -eq $leads) { $leads = @(Get-NoticeLeads $Targets) }
             $text = $p[5..($p.Count - 1)] -join ' | '
             foreach ($name in $leads) {
                 Add-WakeLine $name 'lead' $text 'limitnote' "limitnote|$key|$($p[2])|$name" $null
@@ -1933,21 +1955,28 @@ function Invoke-LimitNotices($Targets) {
             foreach ($k in @($wakeState.LimitLast.Keys | Where-Object { $_.StartsWith("$limit|") -and $_ -cne $key })) {
                 $wakeState.LimitLast.Remove($k)  # a moved reset opened a new window: the old one is never sent late
             }
+            foreach ($k in @($wakeState.LimitBack.Keys | Where-Object { $_.StartsWith("$limit|") -and $_ -cne $key })) {
+                $b = $wakeState.LimitBack[$k]  # the older window's reset line is out of date, save for a lead that holds or paused work
+                $b.To = @(@($b.To) | Where-Object { $Targets[$_] -and (Test-LimitBackNow $_ $b.Now $Targets[$_]) })
+                if (-not $b.To.Count) { $wakeState.LimitBack.Remove($k) }
+            }
             $wakeState.LimitLast[$key] = @{ T = [double]$p[2]; Text = $text }
             $known = @(@($wakeState.LimitNotified[$key]) | Where-Object { $_ })  # @(...) twice: never a lone $null element
             $wakeState.LimitNotified[$key] = @($known) + @($leads | Where-Object { $known -cnotcontains $_ })
             if (-not $wakeState.LimitNotified[$key].Count) { $wakeState.LimitNotified.Remove($key) }
             $changed = $true
-            Write-Log ("LIMIT-NOTICE {0} {1} {2} leads={3}" -f $limit, $p[2], $p[3], $(if ($leads.Count) { $leads -join ',' } else { 'none' }))
+            $held = @($live | Where-Object { $leads -cnotcontains $_ })
+            Write-Log ("LIMIT-NOTICE {0} {1} {2} leads={3}{4}" -f $limit, $p[2], $p[3], $(if ($leads.Count) { $leads -join ',' } else { 'none' }),
+                $(if ($held.Count) { ' held=' + ($held -join ',') } else { '' }))
         } elseif ($p[0] -ceq 'back' -and $p.Count -ge 4) {
             $limit = $p[1]; $key = "$limit|$($p[2])"
-            if ($null -eq $leads) { $leads = @(Get-NoticeLeads $Targets) }
             $text = $p[3..($p.Count - 1)] -join ' | '
             $told = @(@($wakeState.LimitNotified[$key]) | Where-Object { $_ })
-            $send = @($leads | Where-Object { $told -ccontains $_ })
+            $now = @($told | Where-Object { $limit -ceq 'week' -and [double]$wakeState.LimitTold["$key|$_"] -ge $LimitHoldWorkAt })
+            $send = @($live | Where-Object { $told -ccontains $_ -and ($leads -ccontains $_ -or (Test-LimitBackNow $_ $now $Targets[$_])) })
             foreach ($name in $send) { Add-WakeLine $name 'lead' $text 'limitnote' "limitnote|$key|back|$name" $null }
-            $later = @($told | Where-Object { $send -cnotcontains $_ })  # told, not live now: they get it when live
-            if ($later.Count) { $wakeState.LimitBack[$key] = @{ Text = $text; To = @($later) } }
+            $later = @($told | Where-Object { $send -cnotcontains $_ })  # told, not live or nothing to do now: they get it later
+            if ($later.Count) { $wakeState.LimitBack[$key] = @{ Text = $text; To = @($later); Now = @($now | Where-Object { $later -ccontains $_ }) } }
             $wakeState.LimitNotified.Remove($key)
             $wakeState.LimitLast.Remove($key)
             foreach ($k in @($wakeState.LimitTold.Keys | Where-Object { $_.StartsWith("$key|") })) { $wakeState.LimitTold.Remove($k) }
@@ -1970,45 +1999,147 @@ function Invoke-LimitNotices($Targets) {
     if ($changed) { Save-WakeState }
 }
 
-# The limit notices for the leads that were not live (see the header), every round and with no script call: the last
-# notice of a limit whose reset is still ahead goes to each live lead (Get-NoticeLeads) that has not had that threshold
-# (LimitTold), and joins LimitNotified so it gets the `back` line; a waiting `back` line (LimitBack) goes to each of its
-# leads that is live now. A lead restarted under the same name got its notice already and is not told again.
-function Invoke-LimitCatchUp($Targets) {
-    if (-not $wakeState.LimitLast.Count -and -not $wakeState.LimitBack.Count) { return }
-    $leads = @(Get-NoticeLeads $Targets)
-    if (-not $leads.Count) { return }
-    $now = Get-Now
-    $changed = $false
-    foreach ($key in @($wakeState.LimitLast.Keys)) {
-        $reset = 0L
-        if (-not [int64]::TryParse(($key -split '\|')[1], [ref]$reset) -or $reset -le $now) { continue }  # past the reset: the `back` line is due
-        $last = $wakeState.LimitLast[$key]
-        $limit = ($key -split '\|')[0]
-        foreach ($name in $leads) {
-            $had = $wakeState.LimitTold["$key|$name"]
-            if ($null -ne $had -and [double]$had -ge [double]$last.T) { continue }
-            Add-WakeLine $name 'lead' ([string]$last.Text) 'limitnote' "limitnote|$key|$($last.T)|$name" $null
-            $wakeState.LimitTold["$key|$name"] = [double]$last.T
-            $known = @(@($wakeState.LimitNotified[$key]) | Where-Object { $_ })
-            if ($known -cnotcontains $name) { $wakeState.LimitNotified[$key] = @($known) + @($name) }
-            $changed = $true
-            Write-Log ("LIMIT-NOTICE-LATE {0} {1} lead={2}" -f $limit, $last.T, $name)
-        }
-    }
+# True when the live lead $Name works now (busy, or a Manager of its registry is) and a limit line queued now would also go
+# now: no message in flight to it or other than an event waiting (a mail message: the line goes inside it), no $WakeCooldownSec since its last one, no talk with the owner. A line queued earlier
+# could wait in the queue until the lead sleeps again, and then wake it.
+function Test-LimitOpen([string]$Name, $T) {
+    if (-not ($T.Agent.status -eq 'busy' -or $T.Agent.state -eq 'working' -or (Get-BusyTask ([string]$T.Row.Path) -Managers))) { return $false }
+    if ($wakePending | Where-Object { $_.Target -ceq $Name -and ($_.Tries -or $_.Cause -cne 'event') }) { return $false }
+    if ((Get-Age ([double]$wakeState.LastWake[$Name])) -lt $WakeCooldownSec) { return $false }
+    return -not (Test-RoundTalk $Name $T)
+}
+
+# True when the reset line must go to the lead $Name at once, idle or not: it may hold long work ($Now: the leads told of the
+# weekly limit at $LimitHoldWorkAt or more), or a Manager of its registry may be paused until the reset.
+function Test-LimitBackNow([string]$Name, $Now, $T) {
+    return (@($Now) -ccontains $Name) -or [bool](Get-BusyTask ([string]$T.Row.Path) -Managers -Any)
+}
+
+# The limit lines the lead $Name has not had: @{ Key (<limit>|<reset epoch>); T (the threshold, or 'back'); Text; Until }.
+# The last notice of each limit whose reset is still ahead, unless LimitTold has that threshold, and the waiting `back`
+# lines; not one already in a message on its way (a 'limit' mark). -Past: also a notice whose reset has just passed.
+function Get-LimitHeld([string]$Name, [switch]$Past) {
+    $found = @()
     foreach ($key in @($wakeState.LimitBack.Keys)) {
         $b = $wakeState.LimitBack[$key]
-        $send = @(@($b.To) | Where-Object { $leads -ccontains $_ })
-        if (-not $send.Count) { continue }
-        foreach ($name in $send) {
-            Add-WakeLine $name 'lead' ([string]$b.Text) 'limitnote' "limitnote|$key|back|$name" $null
-            Write-Log ("LIMIT-BACK-LATE {0} lead={1}" -f ($key -split '\|')[0], $name)
+        if (@($b.To) -ccontains $Name) { $found += @{ Key = $key; T = 'back'; Text = [string]$b.Text; Until = 0 } }
+    }
+    $now = Get-Now
+    foreach ($key in @($wakeState.LimitLast.Keys)) {
+        $reset = 0L
+        if (-not [int64]::TryParse(($key -split '\|')[1], [ref]$reset) -or ($reset -le $now -and -not $Past)) { continue }  # past the reset: the `back` line is due
+        $last = $wakeState.LimitLast[$key]
+        $had = $wakeState.LimitTold["$key|$Name"]
+        if ($null -ne $had -and [double]$had -ge [double]$last.T) { continue }
+        $found += @{ Key = $key; T = [string]$last.T; Text = [string]$last.Text; Until = $reset }
+    }
+    foreach ($h in $found) {
+        $onWay = $wakePending | Where-Object { $_.Marks | Where-Object { $_.Tool -ceq 'limit' -and $_.Id -ceq $Name -and $_.Key -ceq $h.Key -and $_.Kind -ceq $h.T } }
+        if (-not $onWay) { $h }
+    }
+}
+
+# Notes that the lead $Name got the held line $Held (Get-LimitHeld): its threshold, and LimitNotified so it gets the `back`
+# line; a `back` line no longer waits for it.
+function Set-LimitTold([string]$Name, $Held) {
+    $key = [string]$Held.Key
+    $limit = ($key -split '\|')[0]
+    if ([string]$Held.T -ceq 'back') {
+        $b = $wakeState.LimitBack[$key]
+        if ($b) {
+            $b.To = @(@($b.To) | Where-Object { $_ -cne $Name })
+            if (-not $b.To.Count) { $wakeState.LimitBack.Remove($key) }
         }
-        $rest = @(@($b.To) | Where-Object { $send -cnotcontains $_ })
-        if ($rest.Count) { $b.To = $rest } else { $wakeState.LimitBack.Remove($key) }
-        $changed = $true
+        Write-Log ("LIMIT-BACK-LATE {0} lead={1}" -f $limit, $Name)
+        return
+    }
+    $wakeState.LimitTold["$key|$Name"] = [double]$Held.T
+    $known = @(@($wakeState.LimitNotified[$key]) | Where-Object { $_ })
+    if ($known -cnotcontains $Name) { $wakeState.LimitNotified[$key] = @($known) + @($Name) }
+    Write-Log ("LIMIT-NOTICE-LATE {0} {1} lead={2}" -f $limit, $Held.T, $Name)
+}
+
+# The limit lines for the leads that did not get them (see the header), every round and with no script call: each live lead
+# (Get-NoticeLeads) gets what it has not had (Get-LimitHeld) once it works (Test-LimitOpen), a `back` line it may wait for
+# (Test-LimitBackNow) at once. A lead restarted under the same name got its notice already and is not told again.
+function Invoke-LimitCatchUp($Targets) {
+    if (-not $wakeState.LimitLast.Count -and -not $wakeState.LimitBack.Count) { return }
+    $changed = $false
+    foreach ($name in @(Get-NoticeLeads $Targets)) {
+        $held = @(Get-LimitHeld $name)
+        if (-not $held.Count) { continue }
+        $open = Test-LimitOpen $name $Targets[$name]
+        foreach ($h in $held) {
+            if (-not $open -and -not ($h.T -ceq 'back' -and (Test-LimitBackNow $name $wakeState.LimitBack[$h.Key].Now $Targets[$name]))) { continue }
+            Add-WakeLine $name 'lead' $h.Text 'limitnote' "limitnote|$($h.Key)|$($h.T)|$name" $null
+            Set-LimitTold $name $h
+            $changed = $true
+        }
     }
     if ($changed) { Save-WakeState }
+}
+
+# Adds the held limit lines to an event or mail message about to be sent to a lead for the first time: it wakes the lead anyway.
+# A mail message not taken is dropped, so its lines count as told only after delivery (a 'limit' mark).
+function Add-HeldLimitLines($Item, $Targets) {
+    if ($Item.Tries -or $Item.Cause -cnotin 'event', 'mail' -or @(Get-NoticeLeads $Targets) -cnotcontains $Item.Target) { return }
+    Read-LimitShown $Targets  # the owner may have written since the round began
+    $held = @(Get-LimitHeld $Item.Target)
+    if (-not $held.Count) { return }
+    foreach ($h in $held) {
+        $Item.Lines += (Get-CleanLine $h.Text)
+        if ($Item.Cause -ceq 'mail') { $Item.Marks += @{ Tool = 'limit'; Project = ''; Kind = [string]$h.T; Id = [string]$Item.Target; Key = [string]$h.Key } }
+        else {
+            $Item.EventKeys += "limitnote|$($h.Key)|$($h.T)|$($Item.Target)"
+            Set-LimitTold $Item.Target $h
+        }
+    }
+    if ($Item.Kinds -cnotcontains 'limitnote') { $Item.Kinds += 'limitnote' }
+    $script:wakeDirty = $true
+    Save-WakePending  # before the state that says they are told: a watcher killed between the two loses no line
+    Save-WakeState
+    Write-LimitHeld $Targets
+}
+
+# The held lines the owner's message already showed to a lead (limit-shown.json, written by dev-kit's hook
+# lead-mail-inject.py: {<session id>: [<id>]}) count as told, also when the reset passed since: the `back` line is then due.
+# Under any id of the lead's job: after a /clear the session list and the hook may name different ones.
+function Read-LimitShown($Targets) {
+    $changed = $false
+    foreach ($name in @(Get-NoticeLeads $Targets)) {
+        $held = @(Get-LimitHeld $name -Past)
+        if (-not $held.Count) { continue }
+        $dir = Get-RegistryDir ([string]$Targets[$name].Row.Path)
+        if (-not $dir) { continue }
+        $f = Join-Path $dir 'limit-shown.json'
+        if (-not (Test-Path -LiteralPath $f)) { continue }
+        try { $shown = Get-Content -Raw -Encoding UTF8 -LiteralPath $f -ErrorAction Stop | ConvertFrom-Json } catch { continue }  # being written: next round
+        $ids = @(Get-JobSessionIds ([string]$Targets[$name].SessionId) | ForEach-Object { $shown.$_ })
+        foreach ($h in $held) {
+            if ($ids -ccontains "$($h.Key)|$($h.T)") { Set-LimitTold $name $h; $changed = $true }
+        }
+    }
+    if ($changed) { Save-WakeState }
+}
+
+# Writes the held lines of the live leads to <registry folder>\limit-held.json ({<each id of its job>: [{id, text, until}]}) for
+# dev-kit's hook lead-mail-inject.py, only when they changed; a folder with nothing held gets `{}` only over an existing file.
+function Write-LimitHeld($Targets) {
+    $byDir = @{}
+    foreach ($name in @(Get-NoticeLeads $Targets)) {
+        $dir = Get-RegistryDir ([string]$Targets[$name].Row.Path)
+        if (-not $dir -or -not (Test-Path -LiteralPath $dir)) { continue }
+        if (-not $byDir.ContainsKey($dir)) { $byDir[$dir] = @{} }
+        $rows = @(Get-LimitHeld $name | ForEach-Object { [ordered]@{ id = "$($_.Key)|$($_.T)"; text = $_.Text; until = $_.Until } })
+        if ($rows.Count) { foreach ($sid in @(Get-JobSessionIds ([string]$Targets[$name].SessionId))) { $byDir[$dir][$sid] = $rows } }
+    }
+    foreach ($dir in $byDir.Keys) {
+        $f = Join-Path $dir 'limit-held.json'
+        $text = ConvertTo-Json -InputObject $byDir[$dir] -Depth 4 -Compress
+        if ($limitHeldText[$dir] -ceq $text -or (-not $byDir[$dir].Count -and -not (Test-Path -LiteralPath $f))) { continue }
+        Save-WakeJson $f $byDir[$dir]
+        $limitHeldText[$dir] = $text
+    }
 }
 
 # Runs the retro slot plugin's retro.py (-RulesKitDir) with $Words and waits up to $WaitSec s (Invoke-Bounded): @{ Code; Out; TimedOut }.
@@ -2586,6 +2717,12 @@ function Test-OwnerTalk($T) {
     return $r.Out.Trim() -ceq 'talk'
 }
 
+# Test-OwnerTalk of a lead or talk session, asked once per round.
+function Test-RoundTalk([string]$Name, $T) {
+    if (-not $roundTalk.ContainsKey($Name)) { $roundTalk[$Name] = [bool](Test-OwnerTalk $T) }
+    return $roundTalk[$Name]
+}
+
 # Whether the unsent mail message $Item may still go: all its letters still wait (`mail ids`, once per project per
 # round in $Cache) and its receiver still has the session id the letters were addressed to. Else it is dropped.
 function Test-MailStillDue($Item, $T, $Cache) {
@@ -2626,6 +2763,7 @@ function Test-MoveAskStillDue($Item, $T) {
 # The wake pass of a round (see the header).
 function Invoke-WakePass {
     $script:wakeDirty = $false
+    $roundTalk.Clear()
     # Targets of this round: key -> @{ Kind; Live; SessionId; Idle; Row; Agent; Name }. The key of a lead is its session
     # name, the key of the hub is always 'PC Service' (wake state, logs, items); Name is the session name a message is sent to.
     $targets = @{}
@@ -2737,8 +2875,10 @@ function Invoke-WakePass {
             Save-WakeState
             $script:wakeDirty = $true
         }
+        try { Read-LimitShown $targets } catch { Write-Log "WARN limit lines shown failed: $_" }
         try { Invoke-LimitNotices $targets } catch { Write-Log "WARN limit notices failed: $_" }
         try { Invoke-LimitCatchUp $targets } catch { Write-Log "WARN limit catch-up failed: $_" }
+        try { Write-LimitHeld $targets } catch { Write-Log "WARN limit lines held failed: $_" }
         try { Invoke-RetroDue $targets } catch { Write-Log "WARN retro due failed: $_" }
         try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" }
     }
@@ -2747,7 +2887,6 @@ function Invoke-WakePass {
     # $WakeSendBudgetSec s (the rest waits for the next round) and when a hold file appears (a stop began).
     if ($null -ne $agents -and -not $onHold -and -not $starting) {
         $handled = @{}
-        $talkOn = @{}   # lead -> the owner talks with it (Test-OwnerTalk, once per lead per round)
         $mailIds = @{}  # project -> the letters still waiting (Test-MailStillDue, once per project per round)
         $passStart = Get-Now
         foreach ($item in @($wakePending)) {
@@ -2765,8 +2904,7 @@ function Invoke-WakePass {
             # the lead; the lead's next message may go meanwhile. A fill ask waits the same way for its talk session.
             if ((($item.Cause -eq 'event' -and $item.Kind -eq 'lead') -or $item.Cause -eq 'fill') -and -not $item.Tries -and $t -and $t.Live -and $t.SessionId -and
                     $item.Kinds.Count -and -not @($item.Kinds | Where-Object { $TalkHoldKinds -cnotcontains $_ }).Count) {
-                if (-not $talkOn.ContainsKey($item.Target)) { $talkOn[$item.Target] = Test-OwnerTalk $t }
-                if ($talkOn[$item.Target]) { Write-Decision $item.Target 'send' 'owner_talk' $isid -Extra $sx -Gap $DecisionGapSec; continue }
+                if (Test-RoundTalk $item.Target $t) { Write-Decision $item.Target 'send' 'owner_talk' $isid -Extra $sx -Gap $DecisionGapSec; continue }
             }
             # A queued mail message goes only while this round's `mail due` still lists all its letters for that
             # receiver (dev-kit's talk rule and handoff skip); held, not dropped. `mail due` failed: none goes.
@@ -2800,6 +2938,7 @@ function Invoke-WakePass {
             if ($item.Cause -eq 'move' -and -not $item.Tries -and -not (Test-MoveAskStillDue $item $t)) { continue }
             if ($item.Cause -eq 'fill' -and -not (Test-FillAskStillDue $item $t)) { continue }
             Write-Decision $item.Target 'send' 'sending' $isid -Extra $sx
+            try { Add-HeldLimitLines $item $targets } catch { Write-Log "WARN held limit lines failed: $_" }
             Send-WakeItem $item $t
             if ($item.Cause -eq 'fill') { $wakeState.FillAsked[[string]$t.SessionId] = Get-Now; Save-WakeState }  # for Test-WatcherAskedGo
         }
@@ -3455,6 +3594,8 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
 # FillAsked: lead session id -> epoch its $FillLine was queued (once per id); a talk session's id -> epoch its fill ask was sent
 $wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; Schedule = @{} }
+$limitHeldText = @{}      # registry folder -> the limit-held.json text last written (Write-LimitHeld)
+$roundTalk = @{}          # lead or talk session -> the owner talks with it this round (Test-RoundTalk)
 $scheduleLast = @{}       # project folder key -> epoch of its last `schedule due` call (Invoke-Schedule)
 $scheduleMove = @{}       # scheduled session name -> @{ Project; Ok (its `move` line said yes); At } (Get-ScheduleSessions)
 $sessionTokens = @{}  # session id -> its context tokens at the last size check (Invoke-SizeCheck), for Test-MoveGrown
@@ -3495,7 +3636,9 @@ try {
         if ($saved.LimitBack) {
             foreach ($q in $saved.LimitBack.PSObject.Properties) {
                 $to = @(@($q.Value.To) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ })
-                if ($to.Count) { $wakeState.LimitBack[$q.Name] = @{ Text = [string]$q.Value.Text; To = $to } }
+                # No Now: saved before idle leads were left asleep; every lead in it gets the line as soon as it is live.
+                $now = if ($q.Value.PSObject.Properties['Now']) { @($q.Value.Now) } else { $to }
+                if ($to.Count) { $wakeState.LimitBack[$q.Name] = @{ Text = [string]$q.Value.Text; To = $to; Now = @($now | Where-Object { $_ }) } }
             }
         }
     }
