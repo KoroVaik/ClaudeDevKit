@@ -30,8 +30,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
   the owner's later messages verbatim (tested only by replay, 2026-12-10).
   [Catch wasted work](docs/features/catch-wasted-work.md)
-- [ ] Check live that a session the owner opens himself in the desktop app shows `(M)` in the phone's list, and keeps it.
-  [Session titles show state](docs/features/session-titles-show-state.md)
 - [ ] Check live that a background session whose process died shows `(!?)` after 10 minutes, and its earlier mark again
   after it comes back. [Session titles show state](docs/features/session-titles-show-state.md)
 - [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
@@ -44,10 +42,11 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   (`DEFAULT_OUT`), the one-off scripts of finished moves `plugins/pc-kit/scripts/move-from-pult.ps1` and
   `tools/enable-rules-spend-kit.py` with its test, and the `Pult server watcher:` event form in pc-kit `rules/hub.md` (three places).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] Check in Zhratva, on a few new waits, that the stated time is within about 2 times of the real one
-  ([plans/wait-estimates.md](plans/wait-estimates.md), point 5).
-- [ ] Check the mailbox live: a ГОТОВО sent while the owner talks with the Lead is merged within about a minute with one
-  line in the Lead's chat. Watch three open doubts: the talk window follows only the first reply after the owner's last
+- [ ] Check in Zhratva, on a few helper waits in sessions started with dev-kit 0.1.295 or later, that the stated time is
+  within about 2 times of the real one ([plans/wait-estimates.md](plans/wait-estimates.md), point 5). On 2026-12-18 shell
+  waits were, helper waits were said 2-16 times too long: they got no hint (fixed in 0.1.295).
+- [ ] Check the mailbox live: a ГОТОВО sent while the owner talks with the Lead gives only the one line «**Злито:**» in the
+  Lead's chat while the talk is still on (the merge within about a minute is seen: 10-13 s, three cases). Watch three open doubts: the talk window follows only the first reply after the owner's last
   message (a later reply on an event opens none); when `mail send` fails on an unreadable session list, the hook still
   refuses a SendMessage of ГОТОВО, ЧЕКАЮ or ПРОДОВЖУЮ; one watcher test run once failed on two mail tests, cause unknown.
   [Session mailbox](docs/features/session-mailbox.md)
@@ -61,6 +60,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Push fewer times](docs/features/fewer-pushes.md)
 - [ ] Check live that a session changes its kind (Discuss to Design or back): the new chat picks up the talk and the old
   one ends with its link. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
-- [ ] Check on a real «Design:» session that each item gives two messages, each with its picture, and that the hook
-  sends back no good reply (a session to read: Zhratva, transcript 235505e5).
+- [ ] Defect: a «Design:» session often skips «Беру айтем» or sends it after the fix, together with «Пофіксив» (Zhratva,
+  2026-12-18, transcripts 235505e5, ec5f44b9, 8b2fe252: on time for 1 item of 5). The pictures came each time and the hook
+  sent back no good reply; it does not look for a missing start message.
   [Design a screen](docs/features/design-a-screen.md)

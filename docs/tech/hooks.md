@@ -34,8 +34,9 @@ unchanged. The rule the user sees: [Catch wasted work](../features/catch-wasted-
 
 ## Wait hint (dev-kit, PreToolUse on `Agent`, `Bash` and `PowerShell`)
 
-`plugins/dev-kit/hooks/wait-hint.py` tells the session, before a launch with `run_in_background`, how long the same kind of
-wait took in this project, from the [store of records](record-store.md) (`plugins/dev-kit/scripts/records/waits.py`). It gives
+`plugins/dev-kit/hooks/wait-hint.py` tells the session, before a background launch, how long the same kind of
+wait took in this project (a shell call with `run_in_background`; a helper unless it says false, since Claude Code runs
+helpers in the background without the field), from the [store of records](record-store.md) (`plugins/dev-kit/scripts/records/waits.py`). It gives
 up after about 2 seconds, then starts a detached import so the next hint is fresh. It never denies a call; an error or no past
 run gives no output. The rule: agent-kit's `rules.md`, "Waits".
 

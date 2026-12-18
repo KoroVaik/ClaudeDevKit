@@ -96,6 +96,23 @@ class PairingTests(RecordsTestCase):
         self.assertEqual(found["q1"], (None, None, None))
         self.assertEqual(self.scalar("SELECT COUNT(*) FROM tool_calls WHERE label LIKE '%SECRET%'"), 0)
 
+    # protects: Flow - a helper launched with no run_in_background field still gets its finish time; a foreground one keeps its own
+    def test_a_helper_call_without_the_field_is_paired_too(self):
+        s = "s2"
+        calls = [tool_use(call, "Agent", subagent_type="web-kit:designer", description="Review mockup", prompt="p")
+                 for call in ("n1", "f1")]
+        done = result(s, "2026-12-01T10:00:20.000Z", "f1", "done")
+        done["toolUseResult"] = {"status": "completed", "totalDurationMs": 9000}
+        self.write("s2.jsonl", lines(
+            user(s, "2026-12-01T10:00:00.000Z", "go", origin={"kind": "human"}),
+            assistant(s, "m1", "2026-12-01T10:00:10.000Z", blocks=calls),
+            result(s, "2026-12-01T10:00:11.000Z", "n1", "Async agent launched"), done,
+            user(s, "2026-12-01T10:00:50.000Z", notice("n1"), origin={"kind": "task-notification"}),
+            user(s, "2026-12-01T10:09:00.000Z", notice("f1"), origin={"kind": "task-notification"})))
+        self.run_import()
+        found = dict(self.conn.execute("SELECT call_id, end_ts FROM tool_calls"))
+        self.assertEqual(found, {"n1": "2026-12-01T10:00:50Z", "f1": None})
+
     # protects: Flow - the store command answers from the stored runs of the kind in the project
     def test_wait_hint_reads_the_runs_of_the_project(self):
         self.write("s1.jsonl", lines(*self.conversation()))
@@ -129,6 +146,13 @@ class HookTests(unittest.TestCase):
         payload = {"tool_name": "Agent", "cwd": CWD,
                    "tool_input": {"subagent_type": "x", "description": "d", "run_in_background": True}}
         self.assertEqual(self.run_hook(payload), ("", True, True))
+
+    # protects: Rule - a helper launch with no run_in_background field asks for a hint, one that says false does not
+    def test_a_helper_runs_in_the_background_unless_it_says_false(self):
+        given = {"subagent_type": "x", "description": "d"}
+        self.assertEqual(self.run_hook({"tool_name": "Agent", "cwd": CWD, "tool_input": given}), ("", True, True))
+        given = {**given, "run_in_background": False}
+        self.assertEqual(self.run_hook({"tool_name": "Agent", "cwd": CWD, "tool_input": given}), ("", False, False))
 
     # protects: Edge - a store that does not answer within the limit gives no output and never holds the call
     def test_slow_store_gives_nothing(self):

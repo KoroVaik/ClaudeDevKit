@@ -55,13 +55,15 @@ def stems(label):
 
 
 def kind_of(tool, given):
-    """The kind of a background call (its tool name and input), or None when it is not a background Agent or shell."""
-    if not isinstance(given, dict) or given.get("run_in_background") is not True:
+    """The kind of a background call (its tool name and input), or None when it is not a background Agent or shell.
+    A helper runs in the background unless the call says false: Claude Code no longer asks for the field."""
+    if not isinstance(given, dict):
         return None
-    if tool in ("Agent", "Task"):
+    asked = given.get("run_in_background")
+    if tool in ("Agent", "Task") and asked is not False:
         kind = given.get("subagent_type")
         return kind if isinstance(kind, str) and kind else DEFAULT_HELPER
-    if tool in ("Bash", "PowerShell"):
+    if tool in ("Bash", "PowerShell") and asked is True:
         return SHELL
     return None
 
