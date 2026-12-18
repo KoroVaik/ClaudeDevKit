@@ -1,0 +1,29 @@
+# Discuss: the form of the weekly retro report
+
+Talk «Discuss: Шаблон звіту ретро», 2026-12-18. Feature:
+[Fix agent problems in the retro](../docs/features/fix-agent-problems-in-the-retro.md).
+
+## The owner's words (chat of the Lead, 2026-12-18, after he read the weekly report)
+
+- 22:31: «У формування ретро потрібно додати трошки стандартизації шаблону. Зараз більш-менш воно непогано, але ще
+  додай, типу, спочатку причина, потім рішення. І, типу, жирним причина, жирним рішення, і по їхні тексти.»
+- 22:33, after the Lead started a build of that: «Краще запусти Disqus на шаблон ретро, хочу його обговорити.» The build
+  was stopped before it changed anything.
+
+## What he already said
+
+Each change of the report: the cause first, then the solution, each text after its bold label. The rest of the form is open.
+
+## Where it lives now
+
+- The report he read: `C:/Users/korov/.claude/jobs/e173b177/tmp/retro-report.md`; a fresh one: `rules-kit report --project
+  C:/Users/korov/MyRepositories/ClaudeDevKit --days 7.2 --out <scratch file>`.
+- The code: `plugins/rules-kit/scripts/retro_spend.py` (the function that writes one change), the docstring of
+  `plugins/rules-kit/scripts/retro.py` ("report"), `tools/tests/test_retro.py`.
+- Today one change is one line: `<change>. Навіщо: <why>. Ефект: ~X% ліміту на тиждень менше. Лагодить: <effect>.`; then one
+  line for the small changes and one for the price of the retro.
+- Where the cause and the change are worded when recorded: the retro skill, `plugins/rules-kit/skills/retro/SKILL.md`.
+
+## To settle with him
+
+What he wants to change in the report beyond the cause and the solution: let him say it first.
