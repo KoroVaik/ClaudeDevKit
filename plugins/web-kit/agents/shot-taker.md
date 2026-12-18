@@ -47,7 +47,9 @@ The brief chooses the kind; you do not change it.
 
 ## Capture
 
-1. Write one spec JSON in the output folder (format: top of `scripts/capture.mjs`): `size`, `scale`,
+1. For an app screen (not a design sandbox variant), look first in the spec folder the profile's `## e2e-check` names
+   ("Saved specs" in `browser-checks.md`): run that screen's saved spec, extend or update it there, or save a new one
+   there. A worktree run follows what the profile says about ports. Otherwise write one spec JSON in the output folder (format: top of `scripts/capture.mjs`): `size`, `scale`,
    `setup` (sign-in, once), `shots` with `name`, `steps`, `selector`, `margin`, `fitHeight`. Minimal example:
    `{"size": "2194x1234", "scale": 1.75, "shots": [{"name": "chip-a", "steps": [{"goto": "http://localhost:5175/sandbox.html?badge=1"}], "selector": ".chip", "margin": 16}]}`
 2. Run `web-kit-shot --spec <spec> --out <folder>`. If the command is not on PATH, run
@@ -66,4 +68,4 @@ goes only as `"@<file>"` in a `fill` step. Do not read the password file yoursel
 
 Per shot, in the brief's order: the absolute path, the pixel size, the caption as given, and for a
 shot that still fails, why (cut off, illegible, empty, state not reachable from the steps). Add the
-spec path. No opinion on the look.
+spec path and whether the spec was reused, changed or new. No opinion on the look.

@@ -112,8 +112,12 @@ uses the board only to say where each fix belongs.
     `"screens": true`; never a stitched page and never the app frame as selector. Why: a mobile page
     once came out as one tall image with the tab bar in its middle.
   - **The caller captures** (headless only, never the in-app browser). The agents have no shell, so the
-    caller writes the spec and runs `web-kit-shot --spec <spec.json> --out <screenshot folder>` (format
-    at the top of `scripts/capture.mjs`). It renders the same URL in a throwaway headless Edge or Chrome at the
+    caller gets the spec and runs `web-kit-shot --spec <spec.json> --out <screenshot folder>` (format
+    at the top of `scripts/capture.mjs`). **Saved specs:** for an app screen it first looks in the spec
+    folder the profile's `## e2e-check` names: it runs the saved spec of that screen or adds the missing state, updates a
+    selector that no longer gives the asked piece, and saves a new screen's spec there. With no such folder, or for a
+    design sandbox variant, the spec is a throwaway file. Why: a spec written anew for each request was slow.
+    The command renders the same URL in a throwaway headless Edge or Chrome at the
     profile's window size and device scale (the screen's OS display scaling; the window size is in CSS pixels, not the monitor's physical pixels) with no profile of the owner's, and stops it
     afterwards. The caller may hand the capture to `web-kit:shot-taker`. The password is typed from its file (`"@<path>"`), never put in a spec or a message.
     The command prints each PNG's path and pixel size. Someone opens each PNG and checks that the section is not

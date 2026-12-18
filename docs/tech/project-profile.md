@@ -35,7 +35,7 @@ agent-kit reads no section of the profile save `## long commands`: its settings 
 
 ## Sections of web-kit
 
-- `## e2e-check` - URLs, login, screenshot folder, test-data marker; read by every browser skill and agent.
+- `## e2e-check` - URLs, login, screenshot folder, folder of saved shot specs (optional), test-data marker; read by every browser skill and agent.
 - `## ui-tester`.
 - `## visual-check`.
 - `## layout-checker` - sizes.

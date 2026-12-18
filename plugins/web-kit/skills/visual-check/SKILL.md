@@ -31,8 +31,8 @@ both are asked for, run the mockup comparison first.
    `web-kit-shot --spec` at the app's window size (the URL and read-only steps that reach it, the app
    frame or the screen's section as selector, at a phone width no selector and one window per PNG;
    browser-checks.md, "Screenshots go to the owner"), named
-   after the phone. Shoot the board with `web-kit-shot --board`. `web-kit:shot-taker` writes and runs the
-   spec when that is quicker or a shot fails. A phone no URL and read-only steps reach goes into the
+   after the phone. Shoot the board with `web-kit-shot --board`. `web-kit:shot-taker` runs or extends the
+   saved spec (browser-checks.md, "Saved specs") when that is quicker or a shot fails. A phone no URL and read-only steps reach goes into the
    report as not checked, with the reason.
 4. Call `web-kit:designer`, subject "built", with the shots of the app and of the board, the spec path,
    the spec format reference (`${CLAUDE_PLUGIN_ROOT}/skills/design-screen/spec-format.md`), the path of the
