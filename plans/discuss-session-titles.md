@@ -11,3 +11,4 @@ Feature file: write `docs/features/session-titles-show-state.md` once the talk s
 Owner confirmed (2026-12-17): the title updates itself when a question to him opens or closes, e.g. "L: ClaudeDevKit (2 питання)". He asked to check live first that it works on the phone.
 Live test: PUT on this session's own title (`sync-app-titles.py --bridge cse_0118yroCsRhYcNQbrkG9BQxL <title>`), owner watches the phone list: how fast it shows, does it push.
 Found (investigator): `sync-app-titles.py` runs only from `start-servers.ps1` and resets a title to the bare name; self-push state knows only "waits / not", no count.
+Live test done (2026-12-18): the new title showed in the phone list without a manual refresh; with the Claude app closed a title change raised no notification (owner: «Ні»).
