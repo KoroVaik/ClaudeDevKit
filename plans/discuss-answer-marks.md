@@ -29,8 +29,7 @@ shows 2 questions of a longer queue)? And what must he know about how to answer,
 
 ## Owner's approval
 
-State: points 1, 2 and 4 agreed 2026-12-18; point 3 and the number's return when a session goes silent were told to him and
-wait for his closing «так». Not built.
+State: approved by the owner's closing «Так.», 2026-12-18; not built. The talk's own session builds it.
 
 The owner's words: asked «після будь-якої твоєї відповіді число зникає одразу, а якщо щось лишилось відкритим, вернеться з
 відповіддю сесії ... без вимоги писати «так» чи «ні»?» he said «Так, хочеться. А може, якщо вона чекає, поки відпише, то чому
