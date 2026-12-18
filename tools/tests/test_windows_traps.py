@@ -236,8 +236,34 @@ class HookTests(unittest.TestCase):
         self.assertEqual("", self.run_hook("dev-kit-app stop --project x"))
         self.assertEqual("", self.run_hook("python x.py", "PowerShell"))
 
+    def moved(self, command, **more):
+        return wt.without_timeout({"command": command, **more})
+
+    def test_a_leading_timeout_moves_into_the_tool_parameter(self):
+        # Retro 2026-12-18: each refusal of such a command cost a retry.
+        call = {"tool_name": "Bash", "tool_input": {"command": "cd C:/x && timeout 5 python run.py 2>&1 | tail -3"}}
+        result = subprocess.run([sys.executable, str(SCRIPT)], input=json.dumps(call).encode("utf-8"),
+                                capture_output=True)
+        output = json.loads(result.stdout.decode("utf-8"))["hookSpecificOutput"]
+        self.assertNotIn("permissionDecision", output)
+        self.assertEqual({"command": "cd C:/x && python -X utf8 run.py 2>&1 | tail -3", "timeout": 5000},
+                         output["updatedInput"])
+        self.assertEqual(("npm test", 120000), tuple(self.moved("timeout -k 5 --foreground 2m npm test").values()))
+        self.assertEqual("bash -c 'a; b'", self.moved("/usr/bin/timeout 9 bash -c 'a; b'")["command"])
+        self.assertEqual(5000, self.moved("timeout 9 make", timeout=5000)["timeout"])
+        self.assertEqual(9000, self.moved("timeout 9 make", timeout=60000)["timeout"])
+
+    def test_a_timeout_the_parameter_cannot_replace_is_still_refused(self):
+        for command in ("timeout 9 a; b", "timeout 9 a && b", "timeout 9 a || b", "timeout 9 a & b", "timeout 9 a\nb",
+                        "x; timeout 9 a", "timeout 0 a", "timeout 900 a", "timeout $T a", "timeout 9"):
+            self.assertIsNone(self.moved(command), command)
+            self.assertEqual(wt.BASH_TIMEOUT_FIX, wt.trap(command), command)
+        self.assertIsNone(self.moved("timeout 9 a", run_in_background=True))
+        output = json.loads(self.run_hook("timeout 9 xargs timeout 5 make"))["hookSpecificOutput"]
+        self.assertEqual("deny", output["permissionDecision"])
+
     def test_denies_the_timeout_utility_and_names_the_tool_parameter(self):
-        output = json.loads(self.run_hook("timeout 5 python -c 1"))["hookSpecificOutput"]
+        output = json.loads(self.run_hook("timeout 5 python -c 1; ls"))["hookSpecificOutput"]
         self.assertEqual("deny", output["permissionDecision"])
         self.assertIn("Bash tool its own timeout parameter", output["permissionDecisionReason"])
         self.assertNotIn("updatedInput", output)

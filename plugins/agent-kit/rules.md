@@ -295,8 +295,8 @@ with no result, check the process and its output, then stop it or report.
   large files always go to a helper, also when a skill step says "search". This wins over the host's "do it yourself".
 - A helper's verdict with file:line is taken as is; a doubt goes to a second helper. A line it marks unsure, or a fix
   with no file:line, is a hypothesis: never the reason in a recommendation until its key fact is checked.
-- Pick the cheapest model that does the task reliably; never inherit the parent's model unchecked (a launch with no
-  model inherits it, so pass one). Stricter role or model rules win.
+- Pick the cheapest model that does the task reliably. A helper whose own file sets a model runs on that one: pass no
+  model. With none in its file pass one, since the launch would inherit the parent's. Stricter role or model rules win.
 - Never launch a helper or session on the costliest model class (Fable / Mythos) without the user's yes for that
   launch; say in one line why a cheaper model fails. An approval covers only the launches it names. Before launching or
   continuing such a helper, read {{docs}}/costly-model-subagents.md.
@@ -306,8 +306,8 @@ with no result, check the process and its output, then stop it or report.
 
 Before every launch of a helper, with or without a yes, show one line `{{templates.launch}}`; it is also the status
 line of that work, never a second one. The type is short, with no plugin prefix (coder, reviewer), the model short
-(opus, sonnet, haiku); the model is the one passed in the launch (pass one first; never "default"). A session launch
-is `{{templates.launch_session}}`. Reasoning is shown only when above medium, as `· reasoning **<level>**` between the
+(opus, sonnet, haiku); the model is the one the helper runs on: the one passed, else its own file's, never "default".
+A session launch is `{{templates.launch_session}}`. Reasoning is shown only when above medium, as `· reasoning **<level>**` between the
 model and the hyphen; the level is the one passed, else the agent file's `effort:`, never a guess. The starting skill
 is not shown.
 

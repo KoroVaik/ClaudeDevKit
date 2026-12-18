@@ -53,6 +53,12 @@ loop that printed "TIMEOUT" was refused). Why: 2026-12-07, a coder helper's `tim
 within 10 s the Claude background service and every session on the PC died; the cause is likely, not proven, and is not
 reproduced on the live PC.
 
+A leading `timeout` in a foreground Bash call (only `cd` before it) that limits the whole rest of the command is not
+refused: the hook takes it out and sets the call's own timeout parameter to its time (a shorter one already given
+stays), and the changed command goes through the usual permission rules. Still refused: a command after it (`;`, `&&`,
+`||`, a new line), since the parameter would limit that too; a time of 0, over 10 minutes or in a variable; a background
+call, where the parameter limits nothing. Why: retro of 2026-12-18 (item timeout-hook-refusal): each refusal cost a retry.
+
 ### What passes
 Read-only inline Python with `-X utf8`, any command on other systems, and `python` written inside text (a heredoc
 body, a commit message).
@@ -67,7 +73,8 @@ How the hook works: [hooks](../tech/hooks.md).
 - `open('/tmp/x.json')` in a Python heredoc body: refused; `npm ci > /tmp/npm.log`: runs.
 - `bash -c "cd /tmp && ls"` and `git commit -F - <<'EOF'` mentioning `/tmp`: run.
 - `dev-kit-app stop --project x` in a PowerShell call: refused, the reason names the Bash tool; the same in Bash: runs.
-- `timeout 5 python -c 1` in a Bash call: refused, the reason names the tool's own timeout parameter;
+- `cd x && timeout 300 npm test 2>&1 | tail -5` in a Bash call: runs without `timeout`, the call's timeout is 300 s.
+- `timeout 5 python -c 1; ls` in a Bash call: refused, the reason names the tool's own timeout parameter;
   `python run.py --timeout 5`: runs. `timeout /t 5` in PowerShell: refused; `-TimeoutSec 30`: runs.
 
 ## Built in

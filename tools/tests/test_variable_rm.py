@@ -42,6 +42,11 @@ class VariableRmTests(unittest.TestCase):
         self.assertRefused('sudo -u u rm -rf $X')
         self.assertRefused('rm -rf -- "$X"')
 
+    def test_a_timeout_before_the_rm_does_not_hide_it(self):
+        # windows-traps takes the timeout out and lets the rest run, so this guard must see through it.
+        self.assertIsNotNone(vr.variable_rm("timeout 60 rm -rf $D"))
+        self.assertIsNotNone(vr.variable_rm("cd x && timeout -k 5 60s rm -rf $D"))
+
     def test_glob_targets_are_refused(self):
         # Bug: a Zhratva Manager (2026-12-17) got a permission prompt in bypassPermissions for this.
         self.assertRefused('cd C:/x && python a.py; rm -f shots/*')

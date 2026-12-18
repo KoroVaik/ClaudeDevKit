@@ -25,10 +25,13 @@ the owner's own settings, so it reaches every project.
   file (`tasks/<id>.output`), such as `sleep 20; tail tasks/b1x.output`. It is a poll in short pauses; the refusal says
   to end the turn and wait for the task's notification, or to watch a condition with Monitor. Why: retro of
   ClaudeDevKit, 2026-12-17 (item agent-kit/sleep-poll-under-limit): sessions waited with short pauses under the limit.
+- A foreground command that only waits, of any length: `sleep 20`, `sleep 15; echo ok`, `Start-Sleep 5`,
+  `echo waiting`. The refusal names the ways out: the notification, Monitor, the pause in one command with its check, a
+  background timer. Why: retro of 2026-12-18, second try of the same item: sessions went on polling with bare sleeps.
 
 ### What passes
 - The same command with `run_in_background: true`.
-- A wait under 60 seconds, a wait written inside text (a quoted string, a heredoc body such as a commit message)
+- A wait under 60 seconds in one command with other work (`sleep 5; git status`), a wait written inside text (a quoted string, a heredoc body such as a commit message)
   and GNU `timeout N <command>`, which is a time limit, not a wait. On Windows the `timeout` utility, `timeout /t`
   included, is refused by another hook ([Stop the known Windows shell traps](stop-the-known-windows-shell-traps.md)).
 
@@ -52,9 +55,11 @@ How the hook works: [hooks](../tech/hooks.md).
 - `Start-Sleep -Seconds 120` in a foreground PowerShell call: refused.
 - A command matching a row of the project's `## long commands`: refused, the reason is the row's why.
 - `sleep 20; tail tasks/b1x.output` in a foreground call: refused; the reason names the task notification.
-- `sleep 5`, `echo "sleep 120"` and a commit message with `sleep 120` in a heredoc: run.
+- `sleep 15; echo ok` in a foreground call: refused; with `run_in_background: true`: runs.
+- `sleep 5; git status`, `echo "sleep 120"` and a commit message with `sleep 120` in a heredoc: run.
 
 ## Built in
 - `plugins/agent-kit/hooks/long-commands.py`
+- `plugins/agent-kit/hooks/noop-commands.py`
 - `plugins/agent-kit/hooks/hooks.json`
 - `tools/tests/test_long_commands.py`

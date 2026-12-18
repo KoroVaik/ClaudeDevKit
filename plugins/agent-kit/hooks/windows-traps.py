@@ -16,6 +16,8 @@ refusing (docs/features/stop-the-known-windows-shell-traps.md in the plugins' re
     GNU timeout expiry in Git Bash was followed within 10 s by the death of the Claude background service and every
     session on the PC (plugins/dev-kit/claude-facts.md, "The `timeout` utility's expiry may kill every Claude session
     on Windows"). The word in a flag (--timeout 30, -TimeoutSec), quoted text (in PowerShell, unless after &) or a hashtable key passes.
+    In the Bash tool a leading one (only `cd` before it) that limits the whole rest of a foreground command is not
+    refused: the hook takes it out and puts its time into the call's own timeout parameter, as in (a).
 """
 import json
 import re
@@ -58,6 +60,14 @@ TIMEOUT = re.compile(
     r'(?:(?:env|exec|time|nohup|xargs|sudo|winpty|command|[A-Za-z_]\w*=\S*)[ \t]+)*'
     r'(?:\S*[/\\])?timeout(?:\.exe)?(?=[ \t\n;&|)`]|$)',
     re.IGNORECASE)
+# A leading `timeout [options] N[smhd]`, with nothing but cd commands before it; checked on the masked command.
+LEADING_TIMEOUT = re.compile(
+    r'^\s*(?:cd[ \t]+[^\s;&|]+[ \t]*(?:&&|;|\n)\s*)*'
+    r'(?P<timeout>(?:[^\s=;&|]*[/\\])?timeout(?:\.exe)?(?:[ \t]+-[ks][ \t]+\S+|[ \t]+-\S+)*'
+    r'[ \t]+(?P<n>\d+(?:\.\d+)?)(?P<unit>[smhd]?)[ \t]+)(?=[^\s;&|])', re.IGNORECASE)
+TIMEOUT_UNITS = {'': 1, 's': 1, 'm': 60, 'h': 3600, 'd': 86400}
+MAX_TOOL_TIMEOUT = 600000  # ms, the Bash tool's own ceiling
+REDIRECT = re.compile(r'\d*>&\d?-?|&>>?')  # 2>&1 and &>: their & is no separator
 # The same in PowerShell command position (as PS_BIN, but after = only with a space before it, an assignment, so
 # --grep=timeout passes), and not a hashtable key (@{ timeout = 5 }).
 PS_TIMEOUT = re.compile(
@@ -179,6 +189,27 @@ def with_utf8(command):
     return command if offsets else None
 
 
+def without_timeout(tool_input):
+    """The tool_input with a leading timeout utility moved into the tool's timeout parameter, or None when it does not
+    cover the whole rest of the command (the parameter limits all of it), is over the tool's ceiling, or the call runs in
+    the background, where the parameter limits nothing."""
+    command = tool_input['command']
+    text = mask(command)
+    found = LEADING_TIMEOUT.match(text)
+    if not found or tool_input.get('run_in_background') is True:
+        return None
+    rest = REDIRECT.sub(' ', text[found.end():]).rstrip()
+    if re.search(r'[;&\n]|\|\|', rest):
+        return None
+    limit = int(float(found.group('n')) * TIMEOUT_UNITS[found.group('unit').lower()] * 1000)
+    if not 0 < limit <= MAX_TOOL_TIMEOUT:
+        return None
+    given = tool_input.get('timeout')
+    if isinstance(given, (int, float)) and not isinstance(given, bool) and 0 < given < limit:
+        limit = given
+    return dict(tool_input, command=command[:found.start('timeout')] + command[found.end():], timeout=limit)
+
+
 def trap(command):
     """The fix line for the first trap that is refused, or None. Python without UTF-8 mode is not refused: main() adds
     -X utf8 (with_utf8)."""
@@ -228,8 +259,12 @@ def main():
     if call.get('tool_name') == 'PowerShell':
         fix, changed = powershell_trap(command), None
     else:
+        changed = without_timeout(tool_input)
+        command = changed['command'] if changed else command
         fix = trap(command)
-        changed = None if fix else with_utf8(command)
+        with_mode = None if fix else with_utf8(command)
+        if with_mode:
+            changed = dict(changed or tool_input, command=with_mode)
     if fix:
         json.dump({'hookSpecificOutput': {
             'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
@@ -237,7 +272,7 @@ def main():
                                          else 'Windows trap: ') + fix}}, sys.stdout)
     elif changed:
         # No permissionDecision: the changed command still goes through the session's permission rules and prompts.
-        json.dump({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'updatedInput': dict(tool_input, command=changed)}},
+        json.dump({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'updatedInput': changed}},
                   sys.stdout, ensure_ascii=False)
 
 
