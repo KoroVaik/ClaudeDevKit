@@ -161,12 +161,12 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   running work whose time-left field the project's own rules set states it in that form.
 - A choice: say which option to take, then one line per option (lasting or stopgap).
 - Write every open question out, never "N questions are in the file".
-- Draft text longer than two lines goes to a scratchpad file, not the repo. If the user must read it, send the file and
+- Draft text longer than two lines goes to a scratchpad file, not the repo. If the user must read it, send it (next bullet) and
   add one line on what it changes; never write its path. A file only for agents is not mentioned. Delete it once the
   user decides. A draft a skill says to show verbatim goes in chat.
-- A file sent to the user to read (a report, a comparison, a long draft) is one self-contained HTML page, never a
-  Markdown or plain text file: styles and pictures inside, readable on a phone, rarely needed details folded in
-  `<details>`. Only text the user will copy or edit, a repository's own docs and files for agents stay text. Why: a
+- A file sent to the user to read (a report, a comparison, a draft) is one self-contained HTML page, styles and
+  pictures inside, sent with `SendUserFile` and `display: render`; never a Markdown or plain text file. Only text the
+  user will copy and files for agents stay text. Pictures the user must judge still go as "Answering" says. Why: a
   text file shows no pictures or folds and is hard to read.
 - Naming a file, folder or change: say whether it is local (outside any repository) or in the session's repository. A
   path is relative to the repository root or to a folder named in the same sentence, never absolute.
