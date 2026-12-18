@@ -180,6 +180,29 @@ class OwnRunWaitTests(unittest.TestCase):
                  _result("t2", "Permission denied")]
         self.assertIsNone(self.send(lines, "ЧЕКАЮ - мало пам'яті, повтор о 14:30"))
 
+    def test_run_stopped_with_taskstop_is_finished(self):  # no finish notice comes for a stopped shell run
+        shell = [_use("t1", "Bash", {"command": "npm test", "run_in_background": True}),
+                 _result("t1", "Command running in background with ID: bqpwgaku8. Output is being written to: x.output")]
+        helper = [_use("a1", "Agent", {"prompt": "x"}),
+                  _result("a1", "Async agent launched successfully. (This tool result is internal metadata - never quote or "
+                                "paste any part of it, including the agentId below, into a user-facing reply.)\n"
+                                "agentId: a7d74e8ee069abfce (internal ID - do not mention to user.)")]
+
+        def stop(i, task):
+            return [_use(i, "TaskStop", {"task_id": task}),
+                    _line([{"type": "tool_result", "tool_use_id": i, "content": json.dumps(
+                        {"message": f"Successfully stopped task: {task} (npm test)", "task_id": task,
+                         "task_type": "local_bash", "command": "npm test"})}], "user")]
+        failed = [_use("k3", "TaskStop", {"task_id": "bqpwgaku8"}),
+                  _line([{"type": "tool_result", "tool_use_id": "k3", "is_error": True,
+                          "content": "<tool_use_error>No task found with ID: bqpwgaku8.</tool_use_error>"}], "user")]
+        both = shell + helper
+        self.assertEqual(["t1", "a1"], mf.own_runs(both))
+        self.assertEqual(["a1"], mf.own_runs(both + stop("k1", "bqpwgaku8")))
+        self.assertEqual(["t1"], mf.own_runs(both + stop("k2", "a7d74e8ee069abfce")))
+        self.assertEqual(["t1", "a1"], mf.own_runs(both + failed))
+        self.assertIsNone(self.send(shell + stop("k1", "bqpwgaku8"), "ЧЕКАЮ - мало пам'яті, повтор о 14:30"))
+
     def test_other_kinds_pass_during_own_run(self):
         lines = [_use("t1", "Bash", {"command": "npm test", "run_in_background": True})]
         self.assertIsNone(self.send(lines, "ПИТАННЯ - зливати гілку?"))

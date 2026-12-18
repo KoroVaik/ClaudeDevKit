@@ -21,3 +21,11 @@ behave right.
 ## Also
 
 Remove from BACKLOG.md this defect and the item «Hand to L: Zhratva» (handed over by the Lead on 2026-12-18).
+
+## Result
+
+Done 2026-12-18, dev-kit 0.1.291 (routine). `own_runs` drops a run whose id a successful TaskStop result names. The new
+test in `tools/tests/test_message_form.py` fails on the old code and passes now; on the real transcript of `cbcc5048` the
+list went from one run to none. The other users (`own_run_problem`, `session_works`) read the same list, no change needed.
+
+Spend: <0.1% of the weekly limit, estimate; API: 0 USD.

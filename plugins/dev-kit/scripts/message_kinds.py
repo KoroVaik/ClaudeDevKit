@@ -44,6 +44,9 @@ def growth_reason(message):
 
 SUBAGENT_ID = re.compile(r'^[0-9a-f]{8,}$')
 NOTICE_ID = re.compile(r'<tool-use-id>\s*([A-Za-z0-9_-]{1,100})\s*</tool-use-id>')
+# The run's own id in a lowercased launch result (shell, then async helper), and in a successful TaskStop result.
+RUN_ID = re.compile(r'(?:running in background with id|agentid):\s*([a-z0-9_-]+)')
+STOPPED_ID = re.compile(r'successfully stopped task:\s*([a-z0-9_-]+)')
 TIMER = re.compile(r'^\s*(sleep\s+\S+|start-sleep\b[^;&|]*|timeout\s+/t\s+\d+[^;&|]*)\s*((;|&&)\s*echo\b[^;&|]*)?$',
                    re.IGNORECASE)
 SHELLS = ('Bash', 'PowerShell')
@@ -131,8 +134,9 @@ def _texts(content):
 
 
 def own_runs(lines):
-    """Ids of the session's own background runs (shell or async helper) with no finish notice yet."""
-    started, results, done = {}, {}, set()
+    """Ids of the session's own background runs (shell or async helper) with no finish notice yet. A run stopped with
+    TaskStop is finished too: a stopped shell run gives no notice, only the TaskStop result."""
+    started, results, done, stops, stopped = {}, {}, set(), set(), set()
     for raw in lines:
         if 'tool-use-id' in raw:
             done.update(NOTICE_ID.findall(raw))
@@ -155,11 +159,17 @@ def own_runs(lines):
                         started[block.get('id')] = 'shell'
                 elif name == 'Agent':
                     started[block.get('id')] = 'agent'
+                elif name == 'TaskStop':
+                    stops.add(block.get('id'))
+            elif block.get('type') == 'tool_result' and block.get('tool_use_id') in stops:
+                if not block.get('is_error'):
+                    stopped.update(STOPPED_ID.findall(' '.join(_texts(block.get('content')))[:300].lower()))
             elif block.get('type') == 'tool_result' and block.get('tool_use_id') in started:
                 if not block.get('is_error'):
                     results[block.get('tool_use_id')] = ' '.join(_texts(block.get('content')))[:300].lower()
     marks = {'shell': 'running in background', 'agent': 'async agent launched'}
-    return [i for i, kind in started.items() if i not in done and marks[kind] in results.get(i, '')]
+    return [i for i, kind in started.items() if i not in done and marks[kind] in results.get(i, '')
+            and stopped.isdisjoint(RUN_ID.findall(results[i]))]
 
 
 def own_run_problem(message, transcript):

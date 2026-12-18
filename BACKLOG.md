@@ -58,20 +58,11 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Watch the first real runs of `rules-kit pick` and `sweep`: do the counts pick the right sessions
   (`sweep` ran on 2026-12-16, 17 and 18; `pick` was skipped each time).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: a background run stopped with TaskStop still counts as not finished (`own_runs` in
-  `plugins/dev-kit/scripts/message_kinds.py`: no finish notice comes for it), so the session's `ЧЕКАЮ` is refused with
-  nothing running (seen 2026-12-18). [Session mailbox](docs/features/session-mailbox.md)
 - [ ] The retro watches the silent Lead event turns for misses and false catches until 2026-12-27.
   [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Defect: a phone push came when the Lead started a Manager without `--remote-control` (seen once, 2026-12-05; four
   test sessions gave none, cause unknown). The owner reports it himself if it repeats: do not ask him.
   [Push fewer times](docs/features/fewer-pushes.md)
-- [ ] Hand to L: Zhratva (owner's yes 2026-12-16; its own session lands a web-kit change): saved `web-kit-shot` specs of
-  app screens are reused. `browser-checks.md` ("the caller writes the spec") first looks in the profile's spec folder
-  (Zhratva: `tools/shots/`), runs or extends the saved spec and saves a new one there; `agents/shot-taker.md` (step 1)
-  does the same and reports whether the spec is new or changed. Open points: `web-kit-shot` resolves a relative
-  password path from the working folder and has no port placeholder; selectors go stale, so "update", not "trust".
-  Test: the next shot of the same screen reuses `tools/shots/admin-review-cards.json` in a few calls.
 - [ ] Check that a deny rule with a leading `*` (`Bash(*api.anthropic.com*)`, the same for PowerShell) really blocks a
   call to the API host; the hard bans use a middle `*`.
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
