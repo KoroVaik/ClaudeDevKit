@@ -12,3 +12,5 @@ Owner confirmed (2026-12-17): the title updates itself when a question to him op
 Live test: PUT on this session's own title (`sync-app-titles.py --bridge cse_0118yroCsRhYcNQbrkG9BQxL <title>`), owner watches the phone list: how fast it shows, does it push.
 Found (investigator): `sync-app-titles.py` runs only from `start-servers.ps1` and resets a title to the bare name; self-push state knows only "waits / not", no count.
 Live test done (2026-12-18): the new title showed in the phone list without a manual refresh; with the Claude app closed a title change raised no notification (owner: «Ні»).
+Owner agreed (2026-12-18, as a pilot: «Окей, це буде пілотна спроба»): the count goes to the start of the title, "(2) L: ClaudeDevKit"; with no open question the title is the bare name.
+Owner's open point: does the count repeat in pushes? Being checked by a push test: does the phone title a push with the changed app title or with the local name.
