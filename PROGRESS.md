@@ -27,4 +27,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+### Питання від ретро
+
+- 2026-12-18 · «Ретро»: Не будити Lead повідомленням про ліміт, коли він спить і нічого не працює? (прочитає його, коли прокинеться) (раджу так, бо таке пробудження лише витрачає сам ліміт)
+  On «так»: a Manager for `plugins/pc-kit/scripts/watch-servers.ps1` (item pc-kit/limit-notice-wakes-idle-leads): an idle lead with no live task session gets the notice once something else wakes it.
