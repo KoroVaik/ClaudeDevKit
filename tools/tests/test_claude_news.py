@@ -3,13 +3,14 @@
 
 import io
 import os
+import subprocess
 import sys
 import unittest
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_retro import RetroFixture  # noqa: E402
+from test_retro import RetroFixture, make_repo  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "plugins" / "rules-kit" / "scripts"))
 import claude_news  # noqa: E402
 import retro  # noqa: E402
@@ -146,6 +147,41 @@ class NewsCheck(RetroFixture):
         self.assertIn(f"{len(claude_news.SOURCES)} changed", self.run_cmd("news-copies", "--into", str(checkout)))
         self.assertTrue((checkout / "docs" / "claude-news" / "models-overview.md").exists())
         self.assertIn("0 changed", self.run_cmd("news-copies", "--into", str(checkout)))
+
+    # protects: Bug
+    def test_news_copies_commits_every_day_between_two_retros_once(self):
+        checkout = make_repo(self.tmp / "checkout")
+        for key, value in (("user.name", "t"), ("user.email", "t@t")):
+            subprocess.run(["git", "-C", str(checkout), "config", key, value], check=True)
+        for day, text in enumerate(("one", "two", "three"), 1):
+            self.pages(changelog=text)
+            self.check(f"2099-01-0{day}")
+        self.run_cmd("news-copies", "--into", str(checkout))
+
+        def log(*args):
+            return subprocess.run(["git", "-C", str(checkout), "log", *args], capture_output=True, text=True).stdout
+        days = [line for line in log("--format=%s").splitlines() if line.startswith(claude_news.COMMIT_TITLE)]
+        self.assertEqual(days, [f"{claude_news.COMMIT_TITLE} 2099-01-0{day}" for day in (3, 2, 1)])
+        self.assertIn("+two", log("-p", "--", "docs/claude-news/claude-code-changelog.md"))
+        self.assertIn("Source: " + claude_news.SOURCES["claude-code-changelog"][0], log("-1", "--format=%b"))
+        self.run_cmd("news-copies", "--into", str(checkout))
+        self.assertEqual(log("--format=%s").count(claude_news.COMMIT_TITLE), 3)
+
+    # protects: Flow
+    def test_versions_older_than_the_limit_are_dropped(self):
+        self.pages()
+        self.check("2099-01-01")
+        self.check("2099-03-01")
+        self.assertFalse((self.retro / "news" / "versions" / "2099-01-01").exists())
+
+    # protects: Flow
+    def test_one_news_line_makes_the_retro_due(self):
+        folder = self.set_folder("ClaudeDevKit") / "new"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "a.md").write_text("- ClaudeDevKit | - | claude app | updated 1 -> 2\n", encoding="utf-8")
+        self.assertEqual(retro.retro_reasons(["ClaudeDevKit"], {}), [])
+        (folder / "b.md").write_text("- ClaudeDevKit | - | claude app | news x: 1 new line(s) in y\n", encoding="utf-8")
+        self.assertEqual(retro.retro_reasons(["ClaudeDevKit"], {}), ["Claude news waits"])
 
 
 if __name__ == "__main__":

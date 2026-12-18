@@ -174,10 +174,17 @@ def new_record_count(names):
     return sum(len(read_lines(path)) for name in names for path in (set_dir(name) / "new").glob("*.md"))
 
 
+def news_waits(names):
+    """Whether a line of the daily Claude news check (claude_news.py) waits in the `new/` of the sets `names`."""
+    return any(NEWS_LINE in line for name in names for path in (set_dir(name) / "new").glob("*.md")
+               for line in read_lines(path))
+
+
 def retro_reasons(names, state, registry=None):
     """Why a retro is due, one short English text per reason (empty: not due): the last review is at least
     REVIEW_HOURS old (or none) and, in the sets (`names`) the project reviews, RETRO_ENOUGH or more finding lines wait
-    in `new/`, or a revert request waits, or a `reverted` item waits for its second try, or a `fixed` item of the
+    in `new/`, or one Claude news line does (its facts are promised within a day,
+    docs/features/claude-updates-news.md), or a revert request waits, or a `reverted` item waits for its second try, or a `fixed` item of the
     retro's own fixes (not `Item.others_edit`: those are checked whenever the retro runs, and reading every project's
     sessions for each of them made `due` slow) has sessions
     started since its fix and the last review that its check has not read yet (`registry`: to place the fix in its
@@ -194,6 +201,8 @@ def retro_reasons(names, state, registry=None):
     count = new_record_count(names)
     if count >= RETRO_ENOUGH:
         found.append(f"{count} new records")
+    elif news_waits(names):
+        found.append("Claude news waits")
     found += [f"revert request {name}/{key}" for name, key in fixes.requests(retro_dir(), names)]
     since = parse_time(state.get("last_review", ""))
     mapper = Mapper()

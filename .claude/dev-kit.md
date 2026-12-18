@@ -47,4 +47,5 @@
 | code-root | tools 1 |
 | scan | .claude: .md |
 | scan | plugins/agent-kit/docs: .md |
+| skip-dirs | claude-news |
 | skills-lock | none |

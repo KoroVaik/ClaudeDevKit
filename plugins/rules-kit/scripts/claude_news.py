@@ -14,9 +14,11 @@ with ISSUE_VOTES or more reactions, and the confirmed ones (label `oncall`: Anth
 (the narrow filter; never the whole stream). The news index's category pages (NEWS_CATEGORIES) are not posts.
 
 Folders (local, outside any repository): `<retro folder>/news/copies/<source>.md` (the copies), `.../news/added/
-<day>-<source>.md` (the added text). `rules-kit news-copies --into <checkout>` copies the copies into
-`docs/claude-news/` of that checkout (the retro's worktree), so git keeps every past version and a facts
-entry can cite its copy file. Env RULES_KIT_NEWS: `off` skips the check; a folder path reads `<source>.txt` files
+<day>-<source>.md` (the added text), `.../news/versions/<day>/<source>.md` (the day's last text of each source that
+changed that day, kept VERSION_DAYS). `rules-kit news-copies --into <checkout>` makes one commit per day of `versions`
+not committed there yet (message `Claude news copies <day>`, found again in the checkout's log), oldest first, in
+`docs/claude-news/` of that checkout (the retro's worktree), then writes the current copies, so git keeps the version
+of every day, also when days passed between two retros, and a facts entry can cite its copy file. Env RULES_KIT_NEWS: `off` skips the check; a folder path reads `<source>.txt` files
 from it instead of the network (tests). With RULES_KIT_DIR set (a throwaway retro folder, as `record_events.THROWAWAY`)
 and no RULES_KIT_NEWS, the check is skipped too, so no test reaches the network. No model call.
 """
@@ -28,6 +30,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ElementTree
@@ -37,6 +40,8 @@ NEWS_ENV = "RULES_KIT_NEWS"
 COPIES_INTO = Path("docs") / "claude-news"  # where `news-copies` puts them in a checkout (not in a plugin: the changelog alone is 1.7 MB)
 ISSUE_VOTES = 50  # the reactions an open claude-code bug issue needs to count as a known defect
 ADDED_MAX = 400  # the most added lines one source gives in a day (the rest is cut, with a note)
+VERSION_DAYS = 30  # a day's versions are kept locally this long, so a retro that came late or was dropped loses none
+COMMIT_TITLE = "Claude news copies"  # `<title> <day>`: the commit of one day's versions, and how a later run knows it
 TIMEOUT = 30
 AGENT = "Mozilla/5.0 (compatible; claude-news-check)"
 NEWS_SITE = "https://www.anthropic.com"
@@ -180,6 +185,10 @@ def check(folder, day=None, fetch=None, out=None):
     day = day or datetime.date.today().isoformat()
     copies, added_dir = Path(folder) / "news" / "copies", Path(folder) / "news" / "added"
     copies.mkdir(parents=True, exist_ok=True)
+    versions = Path(folder) / "news" / "versions"
+    for old_day in versions.iterdir() if versions.is_dir() else []:
+        if old_day.name < (datetime.date.fromisoformat(day) - datetime.timedelta(days=VERSION_DAYS)).isoformat():
+            shutil.rmtree(old_day, ignore_errors=True)
     lines = []
 
     def compare(name, text):
@@ -189,6 +198,8 @@ def check(folder, day=None, fetch=None, out=None):
         old = "" if first else path.read_text(encoding="utf-8")
         if text != old:
             path.write_text(text, encoding="utf-8")
+            (versions / day).mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(path, versions / day / path.name)
         return None if first else added_lines(old, text)
 
     def report(name, new):
@@ -198,7 +209,7 @@ def check(folder, day=None, fetch=None, out=None):
         body = new[:ADDED_MAX] + ([f"... {cut} more line(s) cut; the whole page is in its copy"] if cut > 0 else [])
         added_dir.mkdir(parents=True, exist_ok=True)
         path = added_dir / f"{day}-{name}.md"
-        url = SOURCES[name][0] if name in SOURCES else f"{NEWS_SITE}/news/{name[len('news-'):]}"
+        url = source_url(name)
         if path.exists():  # a second run the same day: the earlier lines stay for the retro
             with open(path, "a", encoding="utf-8") as handle:
                 handle.write("\n".join(body) + "\n")
@@ -235,16 +246,57 @@ def check(folder, day=None, fetch=None, out=None):
     return lines
 
 
-def copy_into(folder, checkout, out=None):
-    """Copy the saved copies into `plugins/dev-kit/claude-news/` of `checkout`; print how many changed."""
-    source = Path(folder) / "news" / "copies"
-    target = Path(checkout) / COPIES_INTO
-    target.mkdir(parents=True, exist_ok=True)
+def source_url(name):
+    """The page of a copy file name (without `.md`)."""
+    return SOURCES[name][0] if name in SOURCES else f"{NEWS_SITE}/news/{name[len('news-'):]}"
+
+
+def git(checkout, *args):
+    return subprocess.run(["git", "-C", str(checkout), *args], capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", timeout=120)
+
+
+def put(paths, target):
+    """Copy the files whose content differs into `target`; return how many."""
     changed = 0
-    for path in sorted(source.glob("*.md")) if source.is_dir() else []:
+    for path in paths:
         goal = target / path.name
         if not goal.exists() or goal.read_bytes() != path.read_bytes():
             shutil.copyfile(path, goal)
             changed += 1
+    return changed
+
+
+def copy_into(folder, checkout, out=None):
+    """Bring the copies into `docs/claude-news/` of `checkout`: one commit per day of versions its log does not hold
+    yet, then the current copies, left for the caller to commit; print how many files changed. In a folder with no
+    git only the current copies are written. 1 when a commit fails (that day waits for the next run)."""
+    news = Path(folder) / "news"
+    target = Path(checkout) / COPIES_INTO
+    target.mkdir(parents=True, exist_ok=True)
+    days = sorted(path for path in (news / "versions").iterdir() if path.is_dir()) if (news / "versions").is_dir() else []
+    log = git(checkout, "log", "--format=%s", f"--grep=^{COMMIT_TITLE} ") if days else None
+    if log is not None and log.returncode == 0:
+        done = set(log.stdout.splitlines())
+        newest = max((title.rsplit(" ", 1)[-1] for title in done), default="")
+        for day in days:
+            title = f"{COMMIT_TITLE} {day.name}"
+            if title in done or day.name < newest:  # an older day after a newer one would put old text back
+                continue
+            files = sorted(day.glob("*.md"))
+            if not put(files, target):
+                continue
+            names = [(COPIES_INTO / path.name).as_posix() for path in files]
+            body = "\n".join(f"Source: {source_url(path.stem)}" for path in files)
+            added = git(checkout, "add", "--", *names)
+            if added.returncode == 0 and git(checkout, "diff", "--cached", "--quiet", "--", *names).returncode == 0:
+                continue  # the same text but for line ends
+            made = git(checkout, "commit", "-m", title, "-m", body, "--", *names) if added.returncode == 0 else added
+            if made.returncode:
+                print(f"news copies: the commit of {day.name} failed: {(made.stderr or made.stdout).strip()[:200]}", file=out)
+                return 1
+            print(f"news copies: committed {day.name}, {len(files)} file(s)", file=out)
+    copies = news / "copies"
+    changed = put(sorted(copies.glob("*.md")) if copies.is_dir() else [], target)
     print(f"news copies: {changed} changed in {target.as_posix()}", file=out)
     return 0

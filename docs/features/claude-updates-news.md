@@ -60,9 +60,10 @@ Why: owner, 2026-12-17: «нехай шлеться... Якщо їх буде з
 
 ## Built in
 - `plugins/rules-kit/scripts/claude_news.py`: the daily check of the sources with no model, run by the full
-  `rules-kit scan` when ClaudeDevKit is a known project; text copies and the added lines in the retro's local folder,
-  `rules-kit news-copies` puts the copies into `docs/claude-news/` (not in a plugin: the Claude Code changelog alone is
-  1.7 MB). Known defects: open bug issues with
+  `rules-kit scan` when ClaudeDevKit is a known project; text copies, each day's changed versions and the added lines in
+  the retro's local folder. One waiting news line makes the ClaudeDevKit retro due (at most once in 20 hours);
+  `rules-kit news-copies` then commits the versions of each day into `docs/claude-news/`, one commit per day (not in a
+  plugin: the Claude Code changelog alone is 1.7 MB). Known defects: open bug issues with
   50 or more reactions, and those labelled `oncall` (taken by Anthropic staff). Tests: `tools/tests/test_claude_news.py`.
 - `plugins/rules-kit/skills/retro/SKILL.md` (step 4, the facts keeper): news to the facts keeper, the copies and
   the source in the commit, the title search into retro findings, a `ПУШ` to the Lead for a big update (a

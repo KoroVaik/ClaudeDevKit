@@ -90,8 +90,9 @@ default one when it has no file, is reviewed by that project).
     rules-kit docs-finding [--project DIR] --from-item PATH
                                                   move an open docs item (`docs-items/<key>.md`) to the retro:
                                                   `moved: <path> -> <set>/<key>` or `kept: <path> (<why>)`
-    rules-kit news-copies --into CHECKOUT         copy the saved Claude news copies into
-                                                  `plugins/dev-kit/claude-news/` of CHECKOUT (`claude_news.py`)
+    rules-kit news-copies --into CHECKOUT         bring the saved Claude news copies into
+                                                  `docs/claude-news/` of CHECKOUT, one commit per day of changes not
+                                                  there yet (`claude_news.py`)
     rules-kit sweep [--project DIR]               an item `check-<hash7>` per commit since the last review that
                                                   touched a file of a set the project reviews (see "Sweep")
     rules-kit link [--project DIR] [--flag]       `linked: <set>/<key> | <hash8> | <subject>` per main-branch commit
@@ -235,7 +236,8 @@ Watcher runs `rules-kit due` and wakes the Lead with its lines; a Lead reads its
 message to a stopped Lead is lost. For each known retro project (its state folder records a `root` that is a retro
 project; `--project`: only that one) it prints one line per reason (`--json`: a list of `{"project", "root",
 "reason", "detail"}`), in this order:
-- `retro`: `retro_reasons` gives any (as `retro_due` above; detail e.g. `7 new records; check waits <set>/<key>`), no
+- `retro`: `retro_reasons` gives any (as `retro_due` above; detail e.g. `7 new records; check waits <set>/<key>`; one Claude
+  news line is enough: `Claude news waits`), no
   retro still runs (`retro_running`: `retro_started` younger than START_GUARD_HOURS and newer than `last_review`;
   past START_GRACE_MINUTES only while a `Retro: <project>` session is live or the session list is unreadable) and
   no docs session may still run. The Lead then runs `rules-kit start`. RETRO_ENOUGH: see its comment. Two more
@@ -751,6 +753,7 @@ OWN_COMMAND = packets.OWN_COMMAND  # the plugins' own commands, run by rules at 
 SCRIPT_MIN_CHARS = 30  # shorter Bash commands (git status, ls) are not worth a script
 DETAIL_CHARS = 160
 CLAUDE_APP_KIND = "claude app"  # a finding about the Claude app itself, not about the session: routed to DEVKIT_NAME
+NEWS_LINE = f" | {CLAUDE_APP_KIND} | news "  # in a finding line of the daily Claude news check (claude_news.py)
 DEVKIT_NAME = "claudedevkit"  # the retro project (lower-case repository folder name) that gets every `claude app` line
 PLAN_TOOL = "update_plan"  # the end of the plan tool's name (`mcp__ccd_turn__update_plan`): a plan update is progress
 MAIL_SHELLS = {"Bash", "PowerShell"}  # the tools a `dev-kit-sessions mail send` letter is sent with
