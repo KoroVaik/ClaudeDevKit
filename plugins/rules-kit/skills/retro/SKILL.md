@@ -147,7 +147,7 @@ minutes. Give it both outputs, the transcripts folder (`~/.claude/projects/<proj
 - the fix: one plain line, the exact edit with `file:line`, steps 1-2 of `rules-kit:edit-rules` done on it, and what
   it removes or merges so the rules do not grow; for `ignored rule` another means (a hook, a check, a script);
 - urgent or not: lost work, a critical token problem, blocked work, or one cause repeated the same day;
-- per fixed item of `check`: `worked`, `did not work`, `not met yet` or `needless` (its situation never met in a month
+- per item of `check`: `worked`, `did not work`, `not met yet` or `needless` (its situation never met in a month
   since it landed, or it repeats another rule, with that rule's `file:line`), from the listed sessions only; for an
   edit of the global or a plugin set, also whether it clashes with this project's own rules (a clash is a new
   finding); per

@@ -50,7 +50,8 @@ A new line goes after the last `- ` line of the head (the lines before the first
   sessions of the last GOOD_DAYS days, with no sign (`packets.mark` finds none), one per session, the problem sessions
   and «Retro:» / «Docs:» sessions (the old titles too) left out. Written to `<data>/packets/replay-<key>/`. A
   docs-run item has no problem part: only good parts are written.
-- Post-change check (`check`): per item with status `fixed`, whether its last fix commit is in the set's main
+- Post-change check (`check`): per item with status `fixed` (and a `worked` one that returned, "Fix impact"),
+  whether its last fix commit is in the set's main
   branch (`main`, else the current branch: the owner's global folder) and since when (the oldest entry of the
   branch's reflog that holds it; no reflog: the commit's time), then the sessions started after that moment, newest
   first, CHECK_SESSIONS at most, those with the item's part kinds at work when it has any. Counted only: sessions

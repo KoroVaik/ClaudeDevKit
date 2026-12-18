@@ -58,6 +58,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Watch the first real runs of `rules-kit pick` and `sweep`: do the counts pick the right sessions
   (`sweep` ran on 2026-12-16, 17 and 18; `pick` was skipped each time).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: a background run stopped with TaskStop still counts as not finished (`own_runs` in
+  `plugins/dev-kit/scripts/message_kinds.py`: no finish notice comes for it), so the session's `ЧЕКАЮ` is refused with
+  nothing running (seen 2026-12-18). [Session mailbox](docs/features/session-mailbox.md)
 - [ ] The retro watches the silent Lead event turns for misses and false catches until 2026-12-27.
   [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Defect: a phone push came when the Lead started a Manager without `--remote-control` (seen once, 2026-12-05; four
