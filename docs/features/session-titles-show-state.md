@@ -1,0 +1,31 @@
+# Session titles show open questions
+
+Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
+
+## Purpose
+In the session list of the Claude phone app you see at once which sessions wait on your answer and on how many questions.
+Why: owner, 2026-12-17: «я хочу бачити в списку сесій на телефоні в назвах, типу в дужках, скільки чи там питання
+відкрите, чи скільки їх».
+
+## Rules
+
+### The count stands first
+A session with open questions to you is titled `(2) L: ClaudeDevKit`; with none, its bare name. Nothing else is added.
+Why: the phone cuts a long title at its end.
+
+### It changes by itself
+The count changes when a session's reply asks or closes a question. A script does it, with no model call and no tokens.
+A title change raises no notification.
+
+### A push does not repeat the count
+The phone titles a push with the session's title, count included, so the push text names the question without «і ще N».
+Why: owner, 2026-12-18: «чи там дублюватимуться ці каунтери».
+
+### Pilot
+Built as a trial; the owner looks at it in use and then keeps, changes or drops it.
+Why: owner, 2026-12-18: «це буде пілотна спроба».
+
+## Acceptance criteria
+- A session asks two questions: its title in the phone list starts with «(2)» ("The count stands first").
+- The owner answers and the next reply asks nothing: the title is the bare name ("It changes by itself").
+- A push of a session with two open questions shows «(2)» once, in its title ("A push does not repeat the count").
