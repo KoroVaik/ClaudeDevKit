@@ -26,6 +26,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
+- Title marks and the last line of a reply: agreed, not built. Next step: a Manager builds
+  [the approved section](plans/talk-title-unknown.md).
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked); next: steps 2-6 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md) once step 1 gives numbers.
 - 2026-12-13 · Mailbox without waits built (dev-kit 0.1.252, pc-kit 0.1.77; plans/discuss-mailbox-wait.md): ГОТОВО is no longer held by a talk, 20 s talk window, 5 s look; next: live check of its criterion («Build» in the plan).
 - 2026-12-15 · PC Service is kept short by the built-in auto compact (lower window for its server only), owner «Так»; next: «M: Кастомний компакт PC Service» builds it from «Owner's approval» in [plans/pc-service-idle-move.md](plans/pc-service-idle-move.md).
