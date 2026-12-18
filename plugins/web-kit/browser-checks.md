@@ -141,8 +141,8 @@ uses the board only to say where each fix belongs.
     made with `web-kit-pair --left <mockup.png> --right <app.png> --out <file.png>`
     (equal height, each half one whole window, «Мокап» bold and centred over the left half, «Зроблено» over
     the right, no title line; format at the top of `scripts/pair.mjs`). The `SendUserFile` caption, which
-    the agent-kit hook prints on top at the labels' size, says the state in the owner's words, never
-    "mockup" or "built" (the half labels say that). Shoot the built half at the mockup's frame
+    the agent-kit hook prints on top at the labels' size, says the state in the owner's words and,
+    when the designer found a defect on it, what is wrong there; never "mockup" or "built" (the half labels say that). Shoot the built half at the mockup's frame
     extent, never cropped to one block (a lone block reads as an empty screen). Pairs go one `SendUserFile`
     call per picture. Never write a one-off image
     script for this.
