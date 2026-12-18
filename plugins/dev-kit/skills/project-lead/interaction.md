@@ -19,7 +19,7 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   the cause first"; the self-push of "Start a «Discuss:» session"; and these rules: "Run each step in the format of
   `dev-kit:project-lead`, «Push test with the owner»: one step per message, readiness «+», one result question «+ або -»; a hand step outside a notification test
   in agent-kit's request-to-act form. In a test of the push itself, you send the push. Never ask the Lead for
-  help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions
+  help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions and, when only another session's result can move the test on, one `ЧЕКАЮ`
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the label «**Критерії не виконані:**» and a list of
   what did not work and why; then the label «**Критерії виконані:**» and a list; last «Закриваємо?» alone under
   «**Питання:**», with no advice line, and the count line «**Чекаю на тебе (1):** кінець перевірки - так чи ні?» under it. With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more

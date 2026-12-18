@@ -24,7 +24,7 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
 - Its worktree is the project's fixed sandbox copy that the sandbox slots run, not a fresh one: the session works on a
   branch there, made from main at its start.
 - First prompt: the owner's words, the task file path, a feature file path when the talk is about one screen, and
-  "follow `dev-kit:project-lead`, [design.md](design.md), "How a «Design:» session works"; the self-push and the
+  "follow `dev-kit:project-lead`, [design.md](design.md), "How a «Design:» session works"; the self-push (with its `ЧЕКАЮ` sentence) and the
   `ВЛАСНИК ВІДПОВІВ` lines as for a «Discuss:» session".
 
 A running session that should become a «Design:» one: [discuss.md](discuss.md), "Change a session's kind".
