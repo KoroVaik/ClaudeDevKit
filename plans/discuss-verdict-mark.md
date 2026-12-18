@@ -33,3 +33,11 @@ messages himself.
 - Several results he has not judged yet: one or their number.
 - Which other sessions have such waits (a test step in «Interaction:», a mockup, a report he is to read), and which not.
 - Whether the pushes of a waiting session follow the same mark.
+
+## Said in the talk (2026-12-18)
+
+- Accepted («Зрозумів ти правильно»): `(Z)` only when a session waits for its next run or another's work; else a number. His
+  meaning of the marks: «Z значить, що від мене нічого не потрібно. І, відповідно, сесія не виконує ніяку роботу, просто чекає
+  на щось інше. Одиничка, звичайно, або любе число, коли є питання.»
+- Open: how the script learns that a session waits for something else. His idea: the session puts what it waits for into a file
+  (the mailbox) and the script reads it; no extra tokens.
