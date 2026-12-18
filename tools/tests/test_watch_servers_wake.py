@@ -537,8 +537,8 @@ class WatchServersWakeTest(unittest.TestCase):
 
     def sessions_py(self, *words):
         subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project",
-                        str(self.project), *words], env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state)), check=True,
-                       capture_output=True, timeout=60)
+                        str(self.project), *words], env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state),
+                       DEV_KIT_AGENTS_JSON=str(self.bin / "agents.json")), check=True, capture_output=True, timeout=60)
 
     def task_chat(self, minutes):
         """The registered task session's transcript, last written `minutes` ago; the sender may deliver into it."""

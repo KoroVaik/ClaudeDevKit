@@ -8,7 +8,8 @@ Code: `plugins/dev-kit/hooks`, `plugins/pc-kit/hooks`, `plugins/agent-kit/hooks`
 SubagentStart, and adds one line with the resolved agent-kit settings (`plugins/agent-kit/scripts/agent_kit_settings.py`:
 defaults, then `~/.claude/agent-kit.json`, then the project's `.claude/agent-kit.json`). While `commit` or `push` is
 unset, a session's line asks the agent to ask the user once and store the answers; a helper's line keeps only the
-resolved values. The scripts-folder part is on Windows only. Any error ends it silently.
+resolved values. The scripts-folder part is on Windows only. On source `resume` a chunk the transcript already holds
+after its last compaction is not printed again. Any error ends it silently.
 
 ## Narrow agents (dev-kit, PreToolUse on the `Agent` tool)
 
@@ -24,7 +25,7 @@ with `-X utf8` added as `updatedInput` and no `permissionDecision`, so the sessi
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). The insert offsets come from a copy of the command with heredoc
 bodies and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. It reads the shell text with heredoc bodies cut out, so a `python`
 written inside a file body is not a launch. A heredoc body or a `python -c` string counts only for the `/tmp`
-and size checks. The `timeout` utility in command position is denied in both tools. A PowerShell call gets otherwise only the plugin `bin` command check; both PowerShell checks read its text with here-strings and quoted strings
+and size checks. The `timeout` utility in command position is denied in both tools, save a leading one in a foreground Bash call, which moves into the call's `timeout` through `updatedInput`. A PowerShell call gets otherwise only the plugin `bin` command check; both PowerShell checks read its text with here-strings and quoted strings
 blanked unless a quoted path stands in command position. Any error in the hook lets the command run (no `onFailure: block`), so a hook bug never stops
 the shell. On other systems it does nothing. The rule the user sees:
 [Stop the known Windows shell traps](../features/stop-the-known-windows-shell-traps.md).
@@ -97,7 +98,8 @@ lets the edit through. The rule the user sees: [Keep common agent rules in agent
 
 `plugins/agent-kit/hooks/noop-commands.py` denies a command made only of no-op pieces (`:`, `true`, `exit 0`, `$null`, a
 bare `echo` or `Write-Output` with nothing or empty quotes, joined by `;`, `&&`, `||` or new lines) and says to finish the
-reply instead. Any other word lets the command run, and so does any error. The rule the user
+reply instead. It also denies a foreground command that only waits (`sleep 15; echo ok`, `echo waiting`; [Run long
+commands in the background](../features/run-long-commands-in-the-background.md)). Any other word lets the command run, and so does any error. The rule the user
 sees: [The Lead's messages to the owner](../features/lead-messages-to-the-owner.md).
 
 ## Picture caption (agent-kit, PreToolUse on `SendUserFile`)

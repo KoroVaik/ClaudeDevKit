@@ -60,6 +60,8 @@ documentation standard (dev-kit skill `documentation`, "Kinds of content" and "W
   dated-log         in docs/ a heading "Closed", "Archived", "Changelog" and the like, or a list item or heading that
                     starts with a date (docs/findings excepted)
   plan-in-docs      a file in docs/ named plan, plan-*, *-plan
+A path that git ignores and that only the main checkout holds counts as present in another worktree of the repository
+(a fresh worktree has no ignored files).
 Skipped: the skip-dirs, files that git ignores (.gitignore; all files are read outside a git repository),
 external links, fenced code in Markdown, third-party skills named in the skills lock. The docs-path mention rule is skipped for CHANGELOG.md and for a Markdown file containing
 the comment docs-check: no-path-mentions. A date placeholder such as YYYY-MM-DD cuts a mentioned path.
@@ -630,6 +632,7 @@ class Checker:
         self._seen_warnings = set()
         self._docs = {}
         self._features = None
+        self._main = None  # the main checkout ("" for none), see _main_checkout
         self.skip_names = {name.lower() for name in self.settings.skip_dirs}
         self.skip_full = self._skill_dirs()
 
@@ -697,6 +700,33 @@ class Checker:
             if recurse:
                 stack.extend(d for d in dirs if not self._skipped(d))
         return self._without_ignored(result)
+
+    def _main_checkout(self):
+        """The repository's main checkout when the root is another worktree of it, else None."""
+        if self._main is None:
+            self._main = ""
+            try:
+                result = subprocess.run(
+                    ["git", "-C", self.root, "rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir"],
+                    capture_output=True, encoding="utf-8", errors="replace", check=False,
+                )
+                lines = result.stdout.splitlines() if result.returncode == 0 else []
+            except OSError:
+                lines = []
+            if len(lines) == 2 and os.path.basename(lines[1]) == ".git":
+                main = os.path.dirname(lines[1])
+                top, root = (os.path.normcase(os.path.realpath(p)) for p in (lines[0], self.root))
+                if top == root and os.path.normcase(os.path.realpath(main)) != root:
+                    self._main = os.path.abspath(main)
+        return self._main or None
+
+    def _ignored_in_main(self, rels):
+        """Whether git ignores one of these paths, which the main checkout holds: a fresh worktree lacks such files
+        (data, build output), so there the check gives the verdict of the main checkout."""
+        main = self._main_checkout()
+        # the slash: a pattern `data/` matches a folder missing here only when it is named as one
+        files = [self.full(rel) + ("/" if os.path.isdir(os.path.join(main, rel)) else "") for rel in rels]
+        return len(self._without_ignored(files)) < len(files)
 
     def _without_ignored(self, files):
         """The files git does not ignore. Without git or outside a repository nothing is dropped."""
@@ -790,9 +820,16 @@ class Checker:
             full = os.path.abspath(os.path.dirname(base_full) + "/" + t)
         return full, anchor
 
-    @staticmethod
-    def exists(full):
-        return os.path.exists(full)
+    def exists(self, full):
+        if os.path.exists(full):
+            return True
+        main = self._main_checkout()
+        if not main or not os.path.normcase(full).startswith(os.path.normcase(self.root) + os.sep):
+            return False
+        rel = self.rel(full)
+        if not os.path.exists(os.path.join(main, rel)):
+            return False
+        return self._ignored_in_main([rel])
 
     def anchor_missing(self, full, anchor):
         return bool(anchor) and os.path.isfile(full) and full.lower().endswith(".md") and not self.test_anchor(full, anchor)
@@ -800,12 +837,21 @@ class Checker:
     # -- paths in text
 
     def glob_exists(self, glob):
+        if next(self._glob_matches(self.root, glob), None) is not None:
+            return True
+        main = self._main_checkout()
+        # other worktrees kept inside the main checkout are ignored copies, not its files
+        return bool(main) and self._ignored_in_main(
+            [rel for rel in self._glob_matches(main, glob) if not rel.startswith(".claude/worktrees/")])
+
+    def _glob_matches(self, root, glob):
+        """The paths under `root`, relative to it, that match the pattern."""
         prefix = literal_prefix(glob)
         slash = prefix.rfind("/")
         base_rel = prefix[:slash] if slash >= 0 else ""
-        base_full = self.full(base_rel) if base_rel else self.root
+        base_full = os.path.abspath(root + "/" + base_rel)
         if not os.path.isdir(base_full):
-            return False
+            return
         rx = glob_regex(glob)
         if "**" in glob:
             max_depth = float("inf")
@@ -820,11 +866,11 @@ class Checker:
                 continue
             for name in names:
                 entry = os.path.join(directory, name)
-                if rx.match(self.rel(entry)):
-                    return True
+                rel = os.path.relpath(entry, root).replace("\\", "/")
+                if rx.match(rel):
+                    yield rel
                 if depth < max_depth and os.path.isdir(entry) and name.lower() not in self.skip_names:
                     stack.append((entry, depth + 1))
-        return False
 
     def test_path_token(self, path):
         """Error text for a repo-relative path (optionally with #anchor), or None."""

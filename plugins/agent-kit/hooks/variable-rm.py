@@ -21,7 +21,7 @@ import sys
 # string) or a shell keyword, then optional prefixes (sudo, xargs, VAR=value).
 RM = re.compile(
     r'(?:^|[;&|(`{!\n\'"]|\$\(|\b(?:then|do|else|elif)\b)[ \t]*'
-    r'(?:(?:sudo(?:[ \t]+-\S+(?:[ \t]+\w+)?)*|env|exec|command|nohup|time|xargs|[A-Za-z_]\w*=\S*)[ \t]+)*'
+    r'(?:(?:sudo(?:[ \t]+-\S+(?:[ \t]+\w+)?)*|env|exec|command|nohup|time|timeout(?:[ \t]+-[ks][ \t]+\S+|[ \t]+-\S+)*[ \t]+\d\S*|xargs|[A-Za-z_]\w*=\S*)[ \t]+)*'
     r'(?:\S*/)?(rm|rmdir)(?:\.exe)?(?=[ \t])')
 # The end of the rm's arguments.
 END = re.compile(r'[;&|\n)]')

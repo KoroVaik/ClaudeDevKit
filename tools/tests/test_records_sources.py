@@ -360,6 +360,16 @@ class LiveTests(SourcesFixture):
         self.assertEqual(self.all("SELECT key, kind, project, agent_id, place, reason, cause, fix, status FROM problems"),
                          [("k1", "task_redone", "Alpha", "ag", "a.py", "r", "c", None, "fixed")])
 
+    # protects: Bug
+    def test_the_kinds_the_retros_message_finds_write_reach_the_problems_table(self):
+        # 2026-12-18: the store refused both words, so every find of `rules-kit message-finds` was lost.
+        kinds = ("owner_correction", "needless_message")
+        self.lines(self.records / db.LIVE_NAME, *(
+            {"ts": "2026-11-20T10:00:00.500Z", "session": A, "kind": "problem", "source": "retro", "problem_kind": kind,
+             "key": kind} for kind in kinds))
+        self.run_import()
+        self.assertEqual(self.all("SELECT kind FROM problems ORDER BY kind DESC"), [(kind,) for kind in kinds])
+
     def test_estimates_reach_their_table_and_the_view_flags_a_2x_miss(self):
         # Rule: owner, 2026-12-13 (plans/discuss-task-time.md, point 11): each estimate is kept beside the real active
         # time, and a miss of about 2 times or more is found.

@@ -91,7 +91,8 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
 
     def sessions(self, *words):
         out = subprocess.run([sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project",
-                              str(self.project), *words], env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state), RECORDS_DIR=str(self.tmp / "records")),
+                              str(self.project), *words], env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state), RECORDS_DIR=str(self.tmp / "records"),
+                                       DEV_KIT_AGENTS_JSON=str(self.bin / "agents.json"), DEV_KIT_JOBS_DIR=str(self.tmp / "jobs")),
                              check=True, capture_output=True, text=True, timeout=60)
         return out.stdout.strip()
 

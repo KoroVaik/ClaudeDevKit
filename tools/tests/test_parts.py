@@ -240,6 +240,15 @@ class TalkTestCase(unittest.TestCase):
         for question in ("Для яких файлів це треба?", "А скіки тестів падає?", "Це як же так вийшло?"):
             self.assertFalse(talk.is_yes_no(question), question)
 
+    # protects: Bug
+    # Broke: «чого» and a short «А дизайнер що каже?» were read as yes/no, and a status line as the answer
+    def test_a_short_question_with_shcho_inside_and_a_status_line_raise_no_yes_no_hit(self):
+        for question in ("Чого тіки з відгуків?", "А дизайнер що каже?", "А без now що буде ?"):
+            self.assertFalse(talk.is_yes_no(question), question)
+        for question in ("Думаєш, що так?", "Ти впевнений що воно тепер працює?"):
+            self.assertTrue(talk.is_yes_no(question), question)
+        self.assertEqual(self.hits("Тести зелені?", "**Працює:** перевіряю відповідь (~1 хв)"), [])
+
     # protects: Edge
     def test_text_that_is_not_the_agents_own_prose_and_the_allowed_extras_raise_nothing(self):
         cases = [

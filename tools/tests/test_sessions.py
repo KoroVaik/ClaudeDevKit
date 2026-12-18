@@ -13,6 +13,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "plugins" / "dev-kit" / "scripts"))
 import dev_kit_state  # noqa: E402
+import session_transcripts  # noqa: E402
 import sessions  # noqa: E402
 
 
@@ -164,12 +165,12 @@ class SessionsTestCase(unittest.TestCase):
         self.transcript("a1", entries)
         path = self.projects / "p1" / "a1.jsonl"
         for chunk in (7, 64, 1000, 4097):
-            with mock.patch.object(sessions, "CHUNK", chunk):
+            with mock.patch.object(session_transcripts, "CHUNK", chunk):
                 self.assertEqual((5, "claude-haiku-4-5-20251001"), sessions.last_usage(path), chunk)
         # a usage line cut in the middle by the first read must still be found whole
         self.transcript("a1", [self.assistant(9, 0, 0, model="модель")] + [{"type": "user", "text": "й" * 50}] * 3)
         lines = path.read_bytes().split(b"\n")
-        with mock.patch.object(sessions, "CHUNK", len(lines[-2]) + len(lines[-3]) + 10):
+        with mock.patch.object(session_transcripts, "CHUNK", len(lines[-2]) + len(lines[-3]) + 10):
             self.assertEqual((9, "модель"), sessions.last_usage(path))
 
     def test_fill_missing_transcript(self):
@@ -1125,6 +1126,7 @@ class SessionsTestCase(unittest.TestCase):
     # protects: Bug - a session kept polling after --go and called the pending move a failure (2026-12-09)
     def test_handoff_go_tells_session_to_end_turn(self):
         sid = "aaaa1111-2222-3333-4444-555566667777"
+        self.live_list(sid)
         self.run_main("handoff", "save", "--session", sid, "--file", "a.md")
         out = self.run_main("handoff", "go", "--session", sid)[1]
         self.assertIn("end your turn", out)
@@ -1229,6 +1231,38 @@ class SessionsTestCase(unittest.TestCase):
         self.run_main("handoff", "go")  # the lead answered before the event reached it
         self.assertEqual((0, ""), self.run_main("check"))
 
+    def live_list(self, *ids, pid=4242):
+        """Make the session list show these session ids (pid None: ended ones) for the rest of the test."""
+        listing = self.tmp / "live-agents.json"
+        listing.write_text(json.dumps([{"sessionId": i, "id": i[:8], "pid": pid} for i in ids]), encoding="utf-8")
+        env = mock.patch.dict(os.environ, {sessions.AGENTS_ENV: str(listing)})
+        env.start()
+        self.addCleanup(env.stop)
+
+    # protects: Bug
+    def test_handoff_save_refuses_an_id_no_live_session_has(self):
+        # Job, 2026-12-17: the marker of a wrong full id was saved, nobody read it and the compact never ran.
+        sid = "aaaa1111-2222-3333-4444-555566667777"
+        for case, ids, pid in (("unknown", ("bbbb1111-2222-3333-4444-555566667777",), 4242), ("ended", (sid,), None)):
+            with self.subTest(case):
+                self.live_list(*ids, pid=pid)
+                code, out = self.run_main("handoff", "save", "--session", sid, "--file", "m-1.md", "--go")
+                self.assertEqual(1, code, out)
+                self.assertIn("no live session has the id " + sid, out)
+                self.assertFalse(self.session_marker(sid).exists())
+        self.live_list(sid)
+        self.assertEqual(1, self.run_main("handoff", "save", "--session", sid[:13], "--file", "m-1.md")[0], "a cut id")
+        self.assertEqual(0, self.run_main("handoff", "save", "--session", sid, "--file", "m-1.md")[0])
+
+    # protects: Edge
+    def test_handoff_save_goes_on_with_a_warning_when_the_session_list_is_unreadable(self):
+        sid = "aaaa1111-2222-3333-4444-555566667777"
+        with mock.patch.dict(os.environ, {sessions.AGENTS_ENV: str(self.tmp / "missing.json")}):
+            code, out = self.run_main("handoff", "save", "--session", sid, "--file", "m-1.md")
+        self.assertEqual(0, code)
+        self.assertIn("was not checked", out)
+        self.assertTrue(self.session_marker(sid).exists())
+
     def session_marker(self, session_id):
         return dev_kit_state.project_state_dir(self.project) / f"handoff-{session_id}.json"
 
@@ -1236,6 +1270,7 @@ class SessionsTestCase(unittest.TestCase):
     def test_handoff_marker_of_a_registry_session_is_kept_apart_from_the_leads(self):
         # The watcher asks an idle Manager to move; its marker must not be taken for the lead's, nor another Manager's.
         sid = "aaaa1111-2222-3333-4444-555566667777"
+        self.live_list(sid)
         self.assertEqual((0, "none\n"), self.run_main("handoff", "status", "--session", sid))
         self.assertEqual((0, "handoff saved: m-1.md\n" + sessions.GO_NOTE + "\n"),
                          self.run_main("handoff", "save", "--session", sid, "--file", "m-1.md", "--go"))
@@ -1251,6 +1286,7 @@ class SessionsTestCase(unittest.TestCase):
     def test_handoff_short_id_writes_the_marker_under_the_full_id_the_watcher_reads(self):
         # 2026-12-10: `--session f25655f8` made handoff-f25655f8.json, which the watcher (full id) never saw.
         full = "f25655f8-6c7c-4862-ad4e-bf4df517f616"
+        self.live_list(full)
         self.run_main("add", "--id", full, "--name", "M: x", "--worktree", "wt", "--task", "t")
         self.run_main("add", "--id", "f25655f8-0000-4862-ad4e-bf4df517f617", "--name", "M: y", "--worktree", "wt", "--task", "t")
         code, out = self.run_main("handoff", "save", "--session", "f25655f8", "--file", "m-1.md", "--go")

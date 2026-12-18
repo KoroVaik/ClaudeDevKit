@@ -211,7 +211,8 @@ watcher moves to a fresh context when it has been idle about 50 minutes (the wat
 the marker is `handoff-<id>.json` in the same state folder, the same fields; without `--session` everything is as above
 (the lead's `handoff.json`). `save`, `go`, `request` and `refuse` run from the user's Claude folder (env
 CLAUDE_CONFIG_DIR, else ~/.claude, or a folder inside it, such as its `handoffs`) without `--project` exit 1: the
-marker would land in the state folder of that folder, where the watcher never looks. The id is the session's own id, a full id of letters, digits and hyphens (else exit 1). The
+marker would land in the state folder of that folder, where the watcher never looks. The id is the session's own id, a full id of letters, digits and hyphens (else exit 1); `save` exits 1
+when no running session of the list has it (an unreadable list only warns). The
 watcher reads the marker under the registry id and under the id its session list shows. `request` and `go` work too.
 
 `handoff refuse --reason "<text>" [--session <id>]` is a session's refusal to move: only for a move that would lose work or
@@ -348,6 +349,10 @@ import slot_plugin  # noqa: E402  the plugins that fill the retro, paid-api and 
 import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
 import push_schedule  # noqa: E402  when a waiting session is pushed
 import report_clock  # noqa: E402  the due time of a Manager's next progress report
+from release_marks import RELEASES, local_day, read_releases, version_key  # noqa: E402
+from session_transcripts import (CHUNK, assistant_text, complete_end, is_limit_notice, is_task_notification,  # noqa: E402,F401
+                                 last_reply, last_reply_timestamp, last_timestamp, last_usage, message_text,
+                                 read_new_lines, tail_entries, turn_kind)
 import session_titles  # noqa: E402  the new and the old session title prefixes
 import unchanged_line  # noqa: E402  the forced line «**Без змін:** з HH:MM» or «**Чекаю на тебе:** ...»
 
@@ -366,8 +371,6 @@ PROJECTS_ENV = "DEV_KIT_PROJECTS_DIR"
 JOBS_ENV = "DEV_KIT_JOBS_DIR"
 DEFAULT_WINDOW = 200000
 NATIVE_1M_WINDOW = 1000000
-USAGE_FIELDS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
-CHUNK = 256 * 1024
 AGENTS_ENV = "DEV_KIT_AGENTS_JSON"
 # Sessions no owner started, so `others` leaves them out: the lead, the background retro session the retro slot's
 # plugin starts from its SessionStart hook and the weekly docs session the dev-kit SessionStart hook starts
@@ -400,8 +403,6 @@ ANSWER_FALLBACK = 3  # owner messages `answers` shows for a session that never s
 ANSWER_SCAN = 50  # owner messages read back while looking for that SendMessage
 ANSWER_ENTRIES = 2000  # transcript entries read back at most (a long Manager transcript is not read whole)
 SUBAGENT_ID = re.compile(r"^a?[0-9a-f]{16,}$")  # a SendMessage `to` that names a subagent, not a session
-RELEASES = Path(__file__).resolve().parents[1] / "releases.json"  # the dev-kit release marks (see `release`)
-RELEASE_KINDS = ("critical", "routine")
 QUIET_MINUTES = 5  # the owner wrote to the lead less than this ago: not quiet (owner's rule, 2026-11-23)
 # A line that follows the owner's question in the reply format (the question's recommendation), list marks allowed.
 # An advice line: the new «(бо ...)», «(раджу так, бо ...)» under a question, or the old «Рекомендую: ...».
@@ -569,39 +570,6 @@ def find_transcript(session_id):
         return live
     found = sorted(projects_dir().glob(f"*/{session_id}.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
     return found[0] if found else None
-
-
-def last_usage(path):
-    """(tokens, model) of the last assistant message with non-zero usage, reading the file from the end; None if
-    none. Messages whose usage sums to 0 (synthetic or interrupted) and side-chain messages (a subagent's, with its
-    own small context) are skipped."""
-    size = path.stat().st_size
-    window = CHUNK
-    with open(path, "rb") as handle:
-        while True:
-            start = max(0, size - window)
-            handle.seek(start)
-            lines = handle.read(size - start).split(b"\n")
-            if start > 0:
-                lines = lines[1:]  # the first line may be cut; the next, larger read covers it whole
-            for line in reversed(lines):
-                if b'"usage"' not in line:
-                    continue
-                try:
-                    entry = json.loads(line.decode("utf-8"))
-                except ValueError:  # includes UnicodeDecodeError
-                    continue
-                if not isinstance(entry, dict) or entry.get("isSidechain"):
-                    continue
-                message = entry.get("message") or {}
-                usage = message.get("usage")
-                if message.get("role", "assistant") == "assistant" and isinstance(usage, dict):
-                    tokens = sum(int(usage.get(field) or 0) for field in USAGE_FIELDS)
-                    if tokens > 0:
-                        return tokens, message.get("model") or ""
-            if start == 0:
-                return None
-            window *= 4
 
 
 def positive_minutes(value):
@@ -1111,28 +1079,6 @@ def inside(path, roots):
     return any(path == root or path.startswith(root.rstrip(os.sep) + os.sep) for root in roots)
 
 
-def message_text(entry):
-    """The task text of a transcript entry written by the owner or sent by a peer session, else None."""
-    if entry.get("type") != "user":
-        return None
-    origin = entry.get("origin") or {}
-    if origin.get("kind") == "peer":
-        return str(origin.get("body") or "").strip() or None
-    if entry.get("isMeta") or origin.get("kind") not in (None, "human"):
-        return None
-    content = (entry.get("message") or {}).get("content")
-    if isinstance(content, list):
-        content = "\n".join(part.get("text", "") for part in content
-                            if isinstance(part, dict) and part.get("type") == "text")
-    if not isinstance(content, str):
-        return None
-    content = content.strip()
-    if content.startswith("<"):  # a slash command keeps its arguments; caveats and reminders carry no task
-        args = re.search(r"<command-args>(.*?)</command-args>", content, re.S)
-        content = args.group(1).strip() if args else ""
-    return content or None
-
-
 def first_tasks(session_id):
     """Up to TASK_MESSAGES first owner or peer messages of the session, joined and cut to TASK_CHARS."""
     transcript = find_transcript(session_id) if session_id else None
@@ -1236,98 +1182,6 @@ def agent_entries(agents, wanted):
         ids |= {data.get("sessionId"), data.get("resumeSessionId")} - {None, ""}
     return entries + [agent for agent in agents if agent not in entries
                       and (agent.get("id") in shorts or agent.get("sessionId") in ids)]
-
-
-def assistant_text(entry):
-    """The text parts of an assistant transcript entry joined, else ''."""
-    message = entry.get("message") or {}
-    if entry.get("isSidechain") or message.get("model") == "<synthetic>":
-        return ""
-    content = message.get("content")
-    if isinstance(content, list):
-        content = "\n".join(part.get("text", "") for part in content
-                            if isinstance(part, dict) and part.get("type") == "text")
-    return content.strip() if isinstance(content, str) else ""
-
-
-def last_reply(path):
-    """(text, pending): the last assistant text message of a transcript, read from the end of the file, and whether
-    an owner or peer message came after it (the session was asked again and has not answered yet). ('', pending)
-    when the transcript has no assistant text."""
-    size = path.stat().st_size
-    window = CHUNK
-    with open(path, "rb") as handle:
-        while True:
-            start = max(0, size - window)
-            handle.seek(start)
-            lines = handle.read(size - start).split(b"\n")
-            if start > 0:
-                lines = lines[1:]  # the first line may be cut; the next, larger read covers it whole
-            pending = False
-            for line in reversed(lines):
-                if b'"assistant"' not in line and b'"user"' not in line:
-                    continue
-                try:
-                    entry = json.loads(line.decode("utf-8"))
-                except ValueError:  # includes UnicodeDecodeError
-                    continue
-                if not isinstance(entry, dict):
-                    continue
-                if entry.get("type") == "assistant":
-                    text = assistant_text(entry)
-                    if text:
-                        return text, pending
-                elif entry.get("type") == "user" and message_text(entry):
-                    pending = True
-            if start == 0:
-                return "", pending
-            window *= 4
-
-
-def tail_entries(path, attachments=False):
-    """The parsed assistant and user entries of a transcript, last first, read from the end of the file in growing
-    windows (a window's first line may be cut; the next, larger read covers it whole). `attachments=True` also keeps
-    `attachment` entries (an owner message typed mid-turn is written only as one; the mailbox talk check needs it);
-    the other readers never see them."""
-    kept = ("assistant", "user", "attachment") if attachments else ("assistant", "user")
-    size = path.stat().st_size
-    window, seen = CHUNK, 0
-    with open(path, "rb") as handle:
-        while True:
-            start = max(0, size - window)
-            handle.seek(start)
-            lines = handle.read(size - start).split(b"\n")
-            if start > 0:
-                lines = lines[1:]
-            entries = []
-            for line in reversed(lines):
-                if b'"assistant"' not in line and b'"user"' not in line and not (attachments and b'"attachment"' in line):
-                    continue
-                try:
-                    entry = json.loads(line.decode("utf-8"))
-                except ValueError:  # includes UnicodeDecodeError
-                    continue
-                if isinstance(entry, dict) and entry.get("type") in kept:
-                    entries.append(entry)
-            yield from entries[seen:]
-            seen = len(entries)
-            if start == 0:
-                return
-            window *= 4
-
-
-def is_limit_notice(entry):
-    """Whether a transcript entry is Claude Code's notice that the account hit its usage limit (5-hour or weekly):
-    a synthetic assistant message with `apiError` usage_limit_reached (older: `error` rate_limit)."""
-    return entry.get("type") == "assistant" and (entry.get("apiError") == "usage_limit_reached"
-                                                 or (entry.get("isApiErrorMessage") and entry.get("error") == "rate_limit"))
-
-
-def is_task_notification(entry):
-    """Whether a transcript entry is a helper's (subagent's) report delivered to the session: a user entry with
-    `origin.kind` task-notification. Helpers cut by the same usage limit report after the notice, with no reply."""
-    origin = entry.get("origin")
-    return entry.get("type") == "user" and isinstance(origin, dict) and origin.get("kind") == "task-notification"
 
 
 def usage_limit(path):
@@ -1919,6 +1773,20 @@ GO_NOTE = ("the move starts within about 30-40 s of go (the watcher stops this s
            "tell the owner once (кастомний компакт), then end your turn now with no more calls; a pending move is not a failure")
 
 
+def no_live_session(session_id):
+    """Whether the session list was read and shows no running session under this id. An unreadable list says nothing
+    about the id: a warning, and the save goes on."""
+    try:
+        agents = agents_list()
+    except RuntimeError as exc:
+        print(f"dev-kit-sessions: warning: the session list is unreadable, {session_id} was not checked: {exc}", file=sys.stderr)
+        return False
+    # A cut id ("f25655f8-6c7c") finds its session too, but the watcher never reads a marker under it.
+    return not any(agent.get("pid") and (agent.get("id") == session_id or agent.get("sessionId") == session_id
+                                         or not str(agent.get("sessionId") or "").startswith(session_id))
+                   for agent in agent_entries(agents, session_id))
+
+
 def cmd_handoff(args, path, records):
     if args.session and not SESSION_ID.fullmatch(args.session):
         print(f"dev-kit-sessions: {args.session!r} is not a session id (letters, digits and hyphens)", file=sys.stderr)
@@ -1945,6 +1813,11 @@ def cmd_handoff(args, path, records):
     if args.handoff_action == "save":
         if not HANDOFF_NAME.fullmatch(args.file):
             print(f"dev-kit-sessions: {args.file!r} is not a bare file name like handoff-1.md", file=sys.stderr)
+            return 1
+        if args.session and no_live_session(args.session):
+            # Bug 2026-12-17 (Job): the marker of an id no session has is never read, so the compact silently did not run.
+            print(f"dev-kit-sessions: no live session has the id {args.session}: nothing saved, the move would never run. "
+                  "Pass your own session id (env CLAUDE_CODE_SESSION_ID)", file=sys.stderr)
             return 1
         data = {"file": args.file, "saved": time.time(), "go": bool(args.go or (saved and saved.get("go")))}
         for key in ("go_at", "asked", "notified"):  # the move's marks outlive a new file name
@@ -2000,47 +1873,6 @@ def transcript_of(agents, wanted):
     """The transcript path of a registry id: by the sessionId of its list entry, else by the id itself."""
     entries = agent_entries(agents, wanted)
     return find_transcript(next((str(agent["sessionId"]) for agent in entries if agent.get("sessionId")), wanted))
-
-
-def last_timestamp(path):
-    """The `timestamp` of the last transcript entry that has one (any entry type), read from the end of the file;
-    None when there is none or the file cannot be read."""
-    try:
-        size = path.stat().st_size
-        window = CHUNK
-        with open(path, "rb") as handle:
-            while True:
-                start = max(0, size - window)
-                handle.seek(start)
-                lines = handle.read(size - start).split(b"\n")
-                if start > 0:
-                    lines = lines[1:]
-                for line in reversed(lines):
-                    if b'"timestamp"' not in line:
-                        continue
-                    try:
-                        entry = json.loads(line.decode("utf-8"))
-                    except ValueError:
-                        continue
-                    if isinstance(entry, dict) and isinstance(entry.get("timestamp"), str):
-                        return entry["timestamp"]
-                if start == 0:
-                    return None
-                window *= 4
-    except OSError:
-        return None
-
-
-def last_reply_timestamp(path):
-    """The `timestamp` of the last assistant text message of a transcript (see last_reply), else None."""
-    try:
-        for entry in tail_entries(path):
-            if entry.get("type") == "assistant" and assistant_text(entry):
-                stamp = entry.get("timestamp")
-                return stamp if isinstance(stamp, str) else None
-    except OSError:
-        return None
-    return None
 
 
 def last_sent_kind(path, words):
@@ -2265,51 +2097,6 @@ def cmd_mark(args, path, records):
     return 0
 
 
-def complete_end(path):
-    """The byte offset after the last complete line of a file (the whole size when its tail has no line end)."""
-    size = path.stat().st_size
-    start = max(0, size - CHUNK)
-    with open(path, "rb") as handle:
-        handle.seek(start)
-        found = handle.read(size - start).rfind(b"\n")
-    return start + found + 1 if found >= 0 else (0 if start == 0 else size)
-
-
-def turn_kind(entry):
-    """How a transcript entry starts a turn: owner (a user entry with text, no `origin` or a human one), peer
-    (`origin.kind` peer), notify (any other user entry with text: a task notification, a meta note); else None (an
-    assistant entry, a tool result, a side chain)."""
-    if entry.get("type") != "user" or entry.get("isSidechain"):
-        return None
-    origin = entry.get("origin") if isinstance(entry.get("origin"), dict) else {}
-    if origin.get("kind") == "peer":
-        return "peer"
-    content = (entry.get("message") or {}).get("content")
-    if isinstance(content, list):
-        content = "\n".join(part.get("text", "") for part in content
-                            if isinstance(part, dict) and part.get("type") == "text")
-    text = content.strip() if isinstance(content, str) else ""
-    if not text:
-        return None
-    if entry.get("isMeta") or origin.get("kind") not in (None, "human") or text.startswith("<task-notification"):
-        return "notify"
-    return "owner"
-
-
-def read_new_lines(path, offset):
-    """The complete lines appended after `offset`, and the offset after the last complete line."""
-    try:
-        with open(path, "rb") as handle:
-            handle.seek(offset)
-            data = handle.read()
-    except OSError:
-        return [], offset
-    end = data.rfind(b"\n")
-    if end < 0:
-        return [], offset
-    return data[:end + 1].splitlines(), offset + end + 1
-
-
 def spend_units(path, start, end):
     """The units of the assistant messages on the transcript lines in the byte range [start, end), counted by the
     command `units` of the paid-api slot's plugin (a process: dev-kit holds no copy of its weights and imports none of
@@ -2368,53 +2155,6 @@ def cmd_size(args, path, records):
     if args.wakes and saved != offsets:
         write_map(Path(args.wakes), saved)
     return 0
-
-
-def version_key(text):
-    """A dotted version (`0.1.103`) as a tuple of ints, else None."""
-    text = str(text or "").strip()
-    return tuple(int(part) for part in text.split(".")) if re.fullmatch(r"\d+(\.\d+)*", text) else None
-
-
-def read_releases(path):
-    """(entries, warnings) of the release marks file: entries are (version key, version, kind, date, reason, clean) of
-    the valid entries; a missing file gives none and no warning, a file or entry that is not valid a warning (it counts
-    as routine). `clean` is true only for `"clean": true`; another value than true or false is a warning."""
-    if not path.exists():
-        return [], []
-    try:
-        data = json.loads(path.read_text(encoding="utf-8-sig"))
-    except (OSError, ValueError) as exc:
-        return [], [f"{path} is unreadable, counted as routine: {exc}"]
-    if not isinstance(data, dict):
-        return [], [f"{path} is not an object of versions, counted as routine"]
-    entries, warnings = [], []
-    for version, entry in data.items():
-        key = version_key(version)
-        mark = entry if isinstance(entry, dict) else {}
-        try:
-            day = datetime.strptime(str(mark.get("date")), "%Y-%m-%d").date()
-        except ValueError:
-            day = None
-        if key is None or mark.get("kind") not in RELEASE_KINDS or day is None:
-            warnings.append(f"{path}: the entry {version!r} is not valid, counted as routine")
-            continue
-        if "clean" in mark and not isinstance(mark["clean"], bool):
-            warnings.append(f"{path}: the entry {version!r} has a clean value that is not true or false, counted as not clean")
-        entries.append((key, version, mark["kind"], day, " ".join(str(mark.get("reason") or "").split()),
-                        mark.get("clean") is True))
-    return entries, warnings
-
-
-def local_day(value):
-    """The local date of an ISO time (`Z` allowed; a fraction of more than 6 digits is cut), else None."""
-    text = str(value or "").strip().replace("Z", "+00:00")
-    text = re.sub(r"(\.\d{6})\d+", r"\1", text)
-    try:
-        moment = datetime.fromisoformat(text)
-    except ValueError:
-        return None
-    return (moment.astimezone() if moment.tzinfo else moment).date()
 
 
 def cmd_release(args, path, records):

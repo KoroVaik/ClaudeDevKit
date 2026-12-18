@@ -110,6 +110,13 @@ shown, even if it was sent before; that skill's show rules decide the form of su
 `show-idea`, draw a short ASCII sketch in the message (as `dev-kit:new-feature`, step 2). No long
 explanations unless asked.
 
+When the owner says in a «Discuss:» session that he does not understand a term, a question or an answer («не розумію»,
+«що це означає?»), the next reply is one worked example: one real case from the project, told step by step in his words,
+with what the unclear thing does in it; no definition, no second example, no question, against "every other reply" above (an open one stays open and is not
+repeated). This wins over the question-back line of step 2 and replaces agent-kit's reading check for a user who is lost
+(«Answering»); here that check is asked only when it is unclear which thing he did not understand. Why: a term explained
+with more terms stays unclear.
+
 Every idea of the owner and every point from the Lead's topic (a wording, a label, a layout point, a ready
 solution) gets the session's own view in the same reply, as an ordinary user of the screen would judge it (where the
 eyes go, where the hand clicks): one line on why it may be weak, if it is, and the session's better option worded or
