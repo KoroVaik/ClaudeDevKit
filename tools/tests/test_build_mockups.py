@@ -48,6 +48,15 @@ class BuildMockupsTests(unittest.TestCase):
     def page(self, name):
         return (self.mockups / name).read_text(encoding="utf-8")
 
+    def test_an_ai_button_gets_its_own_class_and_color(self):
+        spec = json.loads(json.dumps(SPEC))
+        spec["phones"]["start"]["blocks"][2]["items"] = [{"text": "Suggest", "kind": "ai"}]
+        self.write_spec("pick-item", spec)
+        result = self.run_build()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('<div class="btn ai">Suggest</div>', self.page("pick-item.html"))
+        self.assertIn(".btn.ai { background: var(--accent-2);", self.page("mockups.css"))
+
     def test_build_writes_pages_and_check_passes(self):
         result = self.run_build()
         self.assertEqual(result.returncode, 0, result.stderr)
