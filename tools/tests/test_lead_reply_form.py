@@ -366,7 +366,7 @@ class LeadReplyFormTests(unittest.TestCase):
         reply = dict(assistant("### Чому\n\nТак задумано.", "m1"), timestamp="2026-12-04T12:30:00Z")
         self.assertEqual("**Чекаю на тебе:** відповідь на 2 питання (з 12:04)\nПриймаєш мої поради до обох?",
                          unchanged_line.line([OWNER, real, OWNER, reply, PEER]))
-        # Edge: a later «**Готово:**» or «**Відповідь:**» message with no window ends the wait (plans/unchanged-after-done.md).
+        # Edge: a later «**Готово:**» or «**Відповідь:**» message with no window ends the wait (docs/features/lead-messages-to-the-owner.md).
         for first in ("**Готово:** злито.", "**Не вийшло:** тест впав.", "**Відповідь:** так задумано."):
             with self.subTest(first=first):
                 done = dict(assistant(first + "\n\n**Статуси сесій:**\n\n- нічого", "m2"), timestamp="2026-12-04T12:42:00Z")

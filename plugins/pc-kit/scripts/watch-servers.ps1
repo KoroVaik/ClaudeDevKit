@@ -130,7 +130,7 @@
 #     $WakeMinDevKit or later (lead-versions.json; "older" counts as below), `sessions.py --project <Path> check`
 #     (the round's session list passed in env DEV_KIT_AGENTS_JSON) prints the events not delivered yet (gone,
 #     finished, limited, stale, fill, restart, handoff, missed: a Manager's progress report overdue by its work time,
-#     plans/discuss-task-time.md); each becomes a line for that lead (as the old watcher printed
+#     docs/features/task-time-left.md); each becomes a line for that lead (as the old watcher printed
 #     it, `<kind>: <name> | <id> | <detail>`, or `restart requested: <V>` (`<V> clean` for a clean request), or
 #     `handoff requested: <file>`) with a
 #     `sessions.py mark` call run after delivery. A lead below that version keeps its own watcher and is skipped.
@@ -1686,7 +1686,7 @@ function Send-WakeItem($Item, $T) {
     $wakeState.LastWake[$Item.Target] = $Item.Sent
     Save-WakeState
     $r = Send-Wake $T.Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the session name: for the hub its system name, not 'PC Service'
-    # Stopgap (cause: a SendMessage failure in Claude Code, cause unknown; plans/lead-wake-fail.md): the tool now and then
+    # Stopgap (cause: a SendMessage failure in Claude Code, cause unknown; docs/features/session-mailbox.md): the tool now and then
     # says a live session is not reachable, and the same send goes through minutes later. One resend after
     # $WakeUnreachableRetrySec s in this round. WAKE-RETRY <target> <id> (<reason>).
     if (-not $r.Ok -and $r.Reason -match 'not reachable|is reachable|no agent named') {

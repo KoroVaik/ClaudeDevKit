@@ -57,7 +57,7 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   merge"; with no commit on its branch it only removes the worktree and the session.
 
 Why: a separate session pays off only for long or hard work, and its failures must not clutter the Lead's chat
-(`plans/owner-tests-talk.md`).
+(`docs/features/hand-work-to-the-project-lead.md` of the plugin repo).
 
 ## Before acting on a Manager's `ГОТОВО`
 

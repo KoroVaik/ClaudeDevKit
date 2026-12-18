@@ -34,6 +34,10 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
   the owner's later messages verbatim (tested only by replay, 2026-12-10).
   [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Check live that a session the owner opens himself in the desktop app shows `(M)` in the phone's list, and keeps it.
+  [Session titles show state](docs/features/session-titles-show-state.md)
+- [ ] Check live that a background session whose process died shows `(!?)` after 10 minutes, and its earlier mark again
+  after it comes back. [Session titles show state](docs/features/session-titles-show-state.md)
 - [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
   the answer, and how often the title shows `(?)` in real talks (about one free-text answer in four in the replay).
   [Session titles show state](docs/features/session-titles-show-state.md)

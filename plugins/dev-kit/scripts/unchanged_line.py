@@ -47,7 +47,7 @@ TITLE_LINE_RE = re.compile(r"^\*\*(?P<name>[^*]+?)(?P<colon>:)?\*\*"
                            r"(?:\s+(?:на (?P<new>\d{2}:\d{2})|\((?P<old>\d{2}:\d{2})\)))?\s*$")
 BLOCK_TITLES = ("Статуси сесій", "Стан проєкту", "Питання", "Відкриті питання", "Раджу погодитись")
 # The allowed first lines of a Lead message before its blocks (project-lead «Message templates»): such a message is in the
-# block form too, so a later «**Готово:** ...» with no window ends the wait on an earlier window (plans/unchanged-after-done.md).
+# block form too, so a later «**Готово:** ...» with no window ends the wait on an earlier window (docs/features/lead-messages-to-the-owner.md).
 LEAD_LINE_RE = re.compile(r"^\*\*(?:Готово|Не вийшло|Відповідь|Зроби):\*\*")
 CONFIRM_RE = re.compile(r"^(?:Чекаю на підтвердження\b|\*\*Чекаю на тебе \(\d+!?\):\*\* підтвердження\b)")  # the line under «**Зроби:** ...»
 WINDOW_TITLES = ("Питання", "Відкриті питання", "Раджу погодитись")

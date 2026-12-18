@@ -667,8 +667,8 @@ message with only what needs him (a question, a result for him), in the form of 
 silently. During a talk with the owner the hook `hooks/lead-mail-inject.py` shows it the waiting letters at each owner message,
 unread; it runs `dev-kit-sessions mail read` in every turn that answers him, before writing the answer: silent work (a `ГОТОВО` merge) it does at once, a letter on the talk's topic goes into the answer, anything else
 for the owner goes to PROGRESS.md "Open questions". Outside a talk it may read the mailbox at any time. Why: one
-message per batch (`docs/features/session-mailbox.md` of the plugin repo); a `ГОТОВО` once waited long in the mailbox
-while the Watcher was down and the Lead talked with the owner (`plans/watcher-dies-silently.md`).
+message per batch; a `ГОТОВО` once waited long in the mailbox
+while the Watcher was down and the Lead talked with the owner (`docs/features/session-mailbox.md` of the plugin repo).
 
 The Lead keeps no watcher of its own (no `dev-kit-sessions watch`, no background task). The Watcher
 (`watch-servers.ps1`, outside Claude Code) runs `dev-kit-sessions check` on the Lead's registry every minute (Manager

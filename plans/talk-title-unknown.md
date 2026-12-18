@@ -17,7 +17,7 @@ To talk over:
   a mark of its own. Risk of the bare name: a question really forgotten drops out of sight.
 - Whether the session then writes a labelled line the script already reads («Чекаю на тебе: ...» or its «нічого» form).
 - The wider case: about one free-text answer in four ends as `(?)` in the replay of 7 days
-  ([the first talk](discuss-session-titles.md), «Owner's approval», point 5). The owner's earlier words: «краще невідомий ніж хибний».
+  (the first talk). The owner's earlier words: «краще невідомий ніж хибний».
 
 Success criterion: the owner agreed what the title shows after a postponed question and after a free-text answer; the
 replay of past talks shows fewer `(?)` with no wrong number.
