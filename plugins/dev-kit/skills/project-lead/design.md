@@ -41,6 +41,16 @@ A running session that should become a «Design:» one: [discuss.md](discuss.md)
     he sent one);
   - after the fix «**Пофіксив:** <що змінилось>, бо <чому> ([відкрити](<sandbox link>))», with the screen as it is now.
 
+  An item it brings up without taking it opens with «**Наступний айтем:** <що за айтем>», with the item's shot. When it
+  skips the item, a separate part follows: «**Скіпаю:** <чому>», so it is plain that the item is skipped; as a caption
+  the two are two lines of one shot. Every other mention of an item, a question about it included, carries its shot too:
+  before it writes, the session looks for the item's own screenshot (the feedback item's). «Беру айтем», «Наступний
+  айтем» and «Скіпаю» (a skip's item may stand in the line above it) say what the item is in one short plain sentence, what he said or
+  what is wrong on the screen, never one word or «see the shot above», since one shot may belong to several items:
+  «**Наступний айтем:** ти не любиш лимон скибкою без цукру, а з цукром чи в чаї їси». A hook sends back a reply with a
+  line of these labels or «Пофіксив» and no picture sent in that turn; then it sends only the missing shots and, after
+  them, the last item's line.
+
   Each line stands once. It is its shot's caption (without the bold marks and the link), since an app may collapse text
   before a tool call; only the turn's last line is text instead, right after its shot, whose caption then just names the
   screen. Nothing else: no report

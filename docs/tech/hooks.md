@@ -63,6 +63,12 @@ English, outside code and quotes) but lacks that label line, the cause after it 
 a hint on the next turn comes after the owner already had to ask whether the mistake repeats. The
 rule: agent-kit's `rules.md`, "Process mistakes".
 
+## Design shots (dev-kit, Stop)
+
+`plugins/dev-kit/hooks/lead-reply-form.py` also checks a session titled `Design:` (`plugins/dev-kit/scripts/design_shots.py`):
+a turn with an item line («Беру айтем:», «Пофіксив:», «Наступний айтем:», «Скіпаю:») and no picture sent with SendUserFile
+in that turn is sent back, at most once (`stop_hook_active`). An error lets the reply pass.
+
 ## Message form (dev-kit, PreToolUse on the `SendMessage` tool)
 
 `plugins/dev-kit/hooks/message-form.py` runs before each SendMessage and denies one to a session (a `to` that is
