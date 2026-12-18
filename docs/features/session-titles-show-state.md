@@ -38,3 +38,11 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
 - The owner answers «так» and the next reply asks nothing: the title is the bare name ("It changes by itself").
 - The owner writes a side remark and the reply asks nothing: the title starts with «(?)» ("It changes by itself").
 - A push of a session with two open questions shows «(2)» once, in its title ("A push does not repeat the count").
+
+## Built in
+- `plugins/dev-kit/scripts/title_count.py`
+- `plugins/dev-kit/hooks/title-count.py`, `plugins/dev-kit/hooks/hooks.json`
+- `plugins/dev-kit/scripts/self_push.py` (the question a push names)
+- `plugins/pc-kit/scripts/watch-servers.ps1` (the check every minute)
+- `plugins/pc-kit/scripts/sync-app-titles.py`
+- Tests: `tools/tests/test_title_count.py`, `test_watch_servers_titles.py`, `test_sync_app_titles.py`, `test_self_push.py`
