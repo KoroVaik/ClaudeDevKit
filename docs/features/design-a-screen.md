@@ -9,7 +9,8 @@ screen is polished on real components.
 ## Rules
 ### Stage 1: a mockup the owner approves
 The `design-screen` skill first makes a mockup that the owner approves. The approval is recorded in the
-feature file.
+feature file. The exception is a «Design:» session: it builds a new screen at once as a live page on the owner's data,
+and his «так» to that page, saved as its shots, is the approved design.
 
 ### Stage 2: polish in the design sandbox
 Then the screen is polished on real components in the design sandbox. Each show is prepared by
@@ -64,8 +65,9 @@ Why: owner, 2026-12-17: «Коли дизайнер повертає свої в
 підписами, що на кожному із них не так.» With text only he could not tell which place each finding was about.
 
 ## Acceptance criteria
-- The owner is shown a mockup of the screen before any build and approves it; the approval is in the feature file.
+- Outside a «Design:» session the owner is shown a mockup of the screen before any build and approves it; the approval is in the feature file.
 - Then the owner is shown shots of the screen on real components from the design sandbox.
+- You ask a «Design:» session for a new screen: you get a live page to open, not a drawn board.
 - You name two things to fix in a «Design:» session: you get four messages, each with a picture, and no helper lines.
 - A «Design:» session skips an item: you see what the item is with its picture, and apart from it why it is skipped.
 - You move a slider in a «Design:» session and write about something else: the code gets the moved value.

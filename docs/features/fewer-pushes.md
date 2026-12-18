@@ -9,7 +9,7 @@ Why: owner, 2026-12-08: «Їх треба зменшить, бо надто ча
 ## Rules
 
 ### A talk is quiet unless critical
-A talk («Discuss:», «Interaction:») is quiet unless the Lead marks it critical: another session or another project's
+A talk («Discuss:», «Design:», «Interaction:»; it sends its own pushes) is quiet unless the Lead marks it critical: another session or another project's
 Lead stands until its result. The Lead may set or take off the mark at any point.
 Why: owner, 2026-12-11: «ліду потрібно там комусь віддати результат роботи цієї сесії, щоб хтось інший продовжив
 роботу».

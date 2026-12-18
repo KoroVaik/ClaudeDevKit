@@ -4,7 +4,7 @@ Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
 ## Purpose
 Claude changes every day: new versions of Claude Code, the desktop and phone apps, claude.ai, the cloud sessions,
-new models, fixed and newly known defects. Today the Claude facts file learns only from what sessions met in their
+new models, fixed and newly known defects. The Claude facts file would learn only from what sessions met in their
 work. This feature reads the official news every day, so agents work from current facts, the rules that rely on an
 outdated fact get fixed, and the owner hears about the big updates.
 

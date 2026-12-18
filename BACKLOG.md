@@ -64,3 +64,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   does the same and reports whether the spec is new or changed. Open points: `web-kit-shot` resolves a relative
   password path from the working folder and has no port placeholder; selectors go stale, so "update", not "trust".
   Test: the next shot of the same screen reuses `tools/shots/admin-review-cards.json` in a few calls.
+- [ ] Check that a deny rule with a leading `*` (`Bash(*api.anthropic.com*)`, the same for PowerShell) really blocks a
+  call to the API host; the hard bans use a middle `*`.
+  [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)

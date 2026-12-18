@@ -10,14 +10,17 @@ rules: [Hand work to the project lead](hand-work-to-the-project-lead.md).
 ## Rules
 ### The Lead wakes only when needed
 The Lead wakes only on a task session's report, your message, or a message from the watcher when a session
-ends, writes the line "Роботу завершено", stops on the usage limit, waits on a push of the reminder schedule (40 minutes, 5 hours, then daily; a «Discuss:» or «Interaction:» session 5 hours, then daily) or passes a third of its
-context, or when a plugin update or the Lead's own move waits for a safe point to restart the Lead; the Lead keeps no watcher of its own. A
+ends, writes the line «**Готово:** роботу завершено», stops on the usage limit, waits on a push of the reminder schedule
+([Push fewer times](fewer-pushes.md)), passes a third of its context, or is overdue with its progress report
+([Time left on each running task](task-time-left.md)); on a notice that a usage limit is near or back ([Wind down work near a
+usage limit](wind-down-at-weekly-limit.md)), a due retro or its critical finding, or a scheduled wake that failed; or when a
+plugin update or the Lead's own move waits for a safe point to restart the Lead. The Lead keeps no watcher of its own. A
 Lead silent 50 minutes, also while a task session works, gets one кастомний компакт when its conversation grew since its
 last one; otherwise it is left alone, since a small context costs little to read again.
 Why: owner, 2026-11-20: the Lead and PC Service were woken every 2 hours only to re-arm a watcher
 ([measured](../findings/idle-wake-cost.md); [Claude facts](../../plugins/dev-kit/claude-facts.md), "The host kills a
 background Bash run after 2 hours"). An hourly keep-warm ping held the Lead's cache warm until 2026-12-04; owner, that day
-([Messages between sessions through a mailbox](session-mailbox.md)): it filled the chat with «Без змін...» overnight, and since
+([Messages between sessions through a mailbox](session-mailbox.md)): it filled the chat with no-change lines overnight, and since
 the Lead moves itself at a third of its window, one move costs less than a ping every hour
 ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
 "Grew" means at least 50k tokens over its size right after its last start, the same for every session the watcher
@@ -36,7 +39,7 @@ and costs the Lead and every task session a turn. Your own message typed during 
 ### The Lead moves itself by a custom compact
 When the Lead's own context is a third full, the watcher tells it so (once per session) and the Lead saves its notes and the watcher moves it by a custom compact, the
 way a plugin update restarts it: no question to you and no phone push. When you and the Lead are quiet, it happens
-silently; when the Lead is in a talk with you, it writes «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ (КАСТОМНИЙ КОМПАКТ)» at a
+silently; when the Lead is in a talk with you, it writes «**Перезапуск:** кастомний компакт - через 30 сек» at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
 any time ([the wait](start-leads-at-logon-and-heal-them.md)); you type nothing else. It stays the same session
 in the phone app. If a move breaks off halfway (it hangs or fails), the watcher stops the Lead once more and starts
@@ -46,8 +49,8 @@ Why: owner, 2026-11-23: the restart question and the push of a new session were 
 resume with `/clear` in the same session, so no new session and no push ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
 
 A plugin update that renames things (a session prefix, a role, a command, a message format) restarts the Lead the
-same way, with a clean context, so it forgets the old names: it writes «⚠ ЧЕРЕЗ 30 СЕК БУДЕ ПЕРЕЗАВАНТАЖЕННЯ
-(ОНОВЛЕННЯ ІНСТРУМЕНТІВ)» and is moved 30 seconds later. Small fixes keep the Lead's conversation, as before. The
+same way, with a clean context, so it forgets the old names: it writes «**Перезапуск:** оновлення
+інструментів - через 30 сек» and is moved 30 seconds later. Small fixes keep the Lead's conversation, as before. The
 plugin itself tells which update needs it: the agent that releases it marks it. If the clean move fails, the Lead
 is restarted the old way.
 Why: owner, 2026-11-26: after an update renamed the session

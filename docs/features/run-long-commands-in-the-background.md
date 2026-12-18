@@ -3,8 +3,8 @@
 Epic: [Run a task through the process](../epics/run-a-task.md)
 
 ## Purpose
-A long command run in the foreground holds the session: the owner cannot talk to it until the command ends. The
-owner's global rule already says a wait over about a minute runs in the background, but a text rule did not stop
+A long command run in the foreground holds the session: the owner cannot talk to it until the command ends. Agent-kit's
+rules already say a wait over about a minute runs in the background, but a text rule did not stop
 it (Zhratva, 2026-11-05: a store repair ran in the foreground). Now a known long command run in the foreground is
 refused before it runs, with the fix named, so the agent runs it again in the background.
 The fix names the background run and says the agent keeps the time limit itself, never with the `timeout` utility
@@ -12,7 +12,7 @@ The fix names the background run and says the agent keeps the time limit itself,
 led agents to the refused `timeout` utility).
 
 ## Rules
-Why: owner «+», 2026-11-23: an agent must not be able to take the chat with a long command. A hook in dev-kit, not
+Why: owner «+», 2026-11-23: an agent must not be able to take the chat with a long command. A hook in agent-kit, not
 the owner's own settings, so it reaches every project.
 
 ### Known long commands

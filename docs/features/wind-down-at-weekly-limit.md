@@ -2,29 +2,24 @@
 
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
-Status: built 2026-11-25 (the 98% reserve the same day).
-
 ## Purpose
 When the weekly or the 5-hour usage limit is close, work stops at safe points chosen by each project lead,
 instead of sessions being cut mid-step or stopped by hand.
 
 ## Rules
 ### Each lead is told and decides itself
-Accepted product rule (owner, 2026-11-24, «Discuss: Плавна зупинка при вичерпанні ліміту»): every
-project lead gets a notice when the weekly or the 5-hour limit is getting close. The lead itself decides
+Every project lead gets a notice when the weekly or the 5-hour limit is getting close. The lead itself decides
 which of its sessions to stop and how best to stop each one. Nothing stops sessions centrally.
 
 ### Thresholds
-Accepted product rule (owner «так», 2026-11-24): for the weekly limit a lead gets a notice at 90% and
-again at 95%; for the 5-hour limit, one notice at 90%. Amended (owner «Так», 2026-11-25): a third weekly
-notice at 98%.
+For the weekly limit a lead gets a notice at 90%, at 95% and at 98%; for the 5-hour limit, one notice at 90%.
 
 ### Base stop rules and project additions
-Accepted product rule (owner «так», 2026-11-24): the base stop rules live in the project lead's rules;
+The base stop rules live in the project lead's rules;
 a project adds its own in its dev-kit settings file.
 
 ### Which sessions stop
-Accepted product rule (owner «ок», 2026-11-24): by default a session keeps working until the limit runs
+By default a session keeps working until the limit runs
 out, so the last share of the limit is used, not left idle out of caution. A lead stops a session at a
 safe point only on a concrete sign from a list: helpers (subagents) are running, or a large change is
 half done. The importance of the task alone is not a sign. A paid run is not a sign by itself: a
@@ -32,34 +27,32 @@ background script keeps running at the limit; a run driven by a helper is covere
 More signs may be added over time, to the base list or by a project.
 
 ### Long work is held near the limit
-Accepted product rule (owner, 2026-12-16; replaces the rule of 2026-12-02 that asked the owner): from a weekly notice of 95%
+From a weekly notice of 95%
 or more until the reset notice, a lead holds long work (a Manager with several steps or helpers, or a retro run) and
 asks nothing. It notes the held start in PROGRESS.md and starts it by itself on the reset notice. Below 95% it starts
 long work as usual. Small work, work the owner just told the lead to start («роби», «запускай»), and a refresh or
 restart of a running Manager start at once. This does not change which running sessions stop.
 
 ### A reserve at 98% of the weekly limit
-Accepted product rule (owner «Так», 2026-11-25, «Давай всетаки на 98% старатись зупиняти всі сесії, якщо до
-ресета ще більше ніж 6годин, щоб мати ліміти на рандомні термінові запити»): at 98% of the weekly limit, when
+At 98% of the weekly limit, when
 the reset is more than 6 hours away, every lead stops all its sessions at a safe point, signs or not, and the
 leads themselves stay up for the owner's urgent requests. Below 98%, or with 6 hours or less to the reset,
-the default above holds. Not checked: whether 2% of the weekly limit is enough for an urgent request.
+the default above holds. Why: owner, 2026-11-25: «щоб мати
+ліміти на рандомні термінові запити». Not checked: whether 2% of the weekly limit is enough for an urgent request.
 
 ### After the reset
-Accepted product rule (owner «так», 2026-11-24): after the limit resets, PC Service tells each lead the limit is
-back, and the lead itself wakes the sessions it paused. (Today PC Service's watcher wakes only sessions cut by
-the limit itself; a session paused on purpose stays asleep.)
+After the limit resets, PC Service tells each lead the limit is
+back, and the lead itself wakes the sessions it paused. PC Service's watcher itself wakes only sessions cut by
+the limit; a session paused on purpose is the lead's to wake.
 
 ### PC Service does not miss a limit stop
-Accepted product rule (owner «так», 2026-11-25): PC Service's watcher must see a session cut by the limit even
-when reports of its cut helpers arrive after the limit notice. (On 2026-11-24 the Zhratva core session
-slept about a day after a 5-hour stop the watcher did not see.)
+PC Service's watcher sees a session cut by the limit even when reports of its cut helpers arrive after the limit
+notice. Why: a session once slept about a day after a 5-hour stop the watcher did not see.
 
 ### No weekly forecast push to the owner
-Accepted product rule (owner «Прибирай», 2026-11-25, after a forecast push «Тижневий ліміт: витрачено 6%, за темпом
-скінчиться чт 23:43»: «Який сенс? Я маю ліміт і витрачаю його на задачі, яка різниця чи будуть задачі в паралелі йти чи по одній?»): the owner's phone gets no
-push that forecasts when the weekly limit runs out. The same work costs the same limit in parallel or one by one;
-the 98% stop keeps the reserve. (Replaces the rule of 2026-11-24 that kept that push.)
+The owner's phone gets no push that forecasts when the weekly limit runs out. The same work costs the same limit in
+parallel or one by one; the 98% stop keeps the reserve.
+Why: owner, 2026-11-25: «Який сенс? Я маю ліміт і витрачаю його на задачі, яка різниця чи будуть задачі в паралелі йти чи по одній?»
 
 ## Acceptance criteria
 - When the weekly limit reaches 90%, every live project lead gets one notice with the per cent and the reset

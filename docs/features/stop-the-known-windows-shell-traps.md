@@ -17,11 +17,8 @@ as the agent's own. `PYTHONUTF8=1` counts only without `-I` or `-E`, which ignor
 `PYTHONIOENCODING` does not count: it fixes printing, not reading files.
 Why: retro of 2026-12-03 (item python-utf8-refusal): the refusal cost the agent a retry each time; a live check with
 Claude Code 2.1.335 showed the changed command is run and the permission prompt is kept.
-Why: owner, retro of 2026-11-21: every launch without `-X utf8` is refused, working ones too (about 1390 of 7201
-calls in the 2026-11-20/21 sessions, about one refusal per context since agents adapt); the owner approved this
-wording, and it stops 129 of the 130 encoding failures. The hook is on Bash
-only: PowerShell had 0 encoding failures in 302 calls. The plugin's own docs say `python -X utf8 ...`, so the hook
-never refuses the plugin's commands.
+Every launch without `-X utf8` is changed, not only the failing ones: that stops 129 of the 130 encoding failures of
+the 2026-11-20/21 sessions. This check is on Bash only: PowerShell had 0 encoding failures in 302 calls.
 
 ### A large heredoc
 A heredoc body over 7000 characters is refused with "write the file with the Write tool" ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A large heredoc

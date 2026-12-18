@@ -33,15 +33,17 @@ project's file in the project's `.claude/` folder; a later one wins and a file t
 ### One resolved line, no placeholders
 At every session start (startup, resume, clear, compact) and every helper start the agent gets one short line with
 the resolved settings, then the rules with the merged numbers and labels filled in. A helper gets only the sections
-marked for all agents; Windows-only sections are left out on other systems. A user who keeps his own rules turns
+marked for all agents; Windows-only sections are left out on other systems. While the rules-weight experiment runs
+(the setting `rules_experiment`), about half of the runs of the narrow helpers (fixed output, no talk with the user) get
+only the settings line. A user who keeps his own rules turns
 the rules text off and gets only the settings line.
 Why: a default and an override with explanations fill the context.
 
 ### Commits and pushes are asked once
 By default the plugin does not commit or push on its own. While a project has no answer, the session's line asks the
 agent to ask the user once (commit by itself, ask first, or follow the session's git rules; the same for push) and
-store the answers in the project's settings file; a helper never asks. Asked once are only actions outside the chat or
-hard to undo: commits, push, files on the desktop. A browser with the user's sign-ins needs the user's yes in each
+store the answers in the project's settings file; a helper never asks. Only commits and pushes are asked; the scripts
+folder on the desktop has a default and is not asked about. A browser with the user's sign-ins needs the user's yes in each
 task, naming the page. Style and cost choices (language, reply length, models) are not asked: they have neutral
 defaults, and chat follows the user's language. Project files (docs, commits) are in English by default and the
 language is never asked; the user changes it himself.
@@ -98,7 +100,8 @@ check.
 - In a project with no settings file, a new session gets the line asking to ask about commits and pushes; after the
   answers are stored, the next session gets the resolved line only ("One resolved line", "Commits and pushes are
   asked once").
-- A helper's start text holds the settings line and only the sections marked for all agents.
+- A helper's start text holds the settings line and only the sections marked for all agents; a narrow helper in the
+  experiment's `line` variant gets the settings line alone.
 - With the user's `agent-kit.json` values set, the rules text shows his numbers and labels, not the defaults
   ("Settings in layers").
 - On Windows, `timeout 5 cmd` in the shell is refused; on another system it runs ("Windows-only parts switch

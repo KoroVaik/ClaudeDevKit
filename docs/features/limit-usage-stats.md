@@ -2,8 +2,6 @@
 
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
-Status: built (`spend-kit stats`), 2026-11-25.
-
 ## Purpose
 The owner asks the project lead «покажи статистику витрат» and gets, in chat, how the current weekly limit
 split across projects, tasks, agents and skills, with past weeks kept for comparison.
@@ -16,8 +14,7 @@ split across projects, tasks, agents and skills, with past weeks kept for compar
   limit, the same base the Claude app shows.
 
 - `spend-kit stats --json` prints the same numbers as one JSON object (shares as numbers, tasks with their project, agents
-  with their model) for the retro's weekly report, which shows the last closed week in full (`--week -1`) and the current
-  week's per cent in one line.
+  with their model) for scripts; `--week -1` shows the last closed week.
 
 ### Groups
 - Before the groups, the spend by cause with last week's share: [Catch wasted work](catch-wasted-work.md).
@@ -54,11 +51,11 @@ For the retro (and any Lead asked «що з'їв проєкт X за N днів�
 ### Not done: week-over-week jumps in the retro
 A retro finding «a task's or agent's share jumped versus last week» was dropped (owner «Ок», 2026-11-25): a
 weekly share grows with the amount of work too, so the retro would chase noise; spend-kit already flags
-long sessions, coder runs on Opus and token waste.
+long sessions and token waste.
 
 ### Log everything, keep weekly totals forever
 Owner: «логувати треба все що тіки можна, щоб потім бачити повну картину витрат». Claude deletes session
-transcripts after 30 days and spend-kit keeps its own per-session totals for 14 days, so at each weekly limit
+transcripts after 30 days and spend-kit keeps its own per-session totals for 60 days, so at each weekly limit
 reset spend-kit stores that week's totals (projects, tasks, agents, skills) in a file that is never cut. The
 table can then compare with past weeks («минулого тижня Zhratva 40%, цього 31%»).
 

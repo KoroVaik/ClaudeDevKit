@@ -15,19 +15,19 @@ you keep talking with it. An idle session that reports finished work gets «За
 
 ### The session knows it is watched
 At each of your messages to a session the Lead took over, the session gets a short note: the Lead only
-reads it, and the session ends its work with the line "Роботу завершено". A session on main is also told to
+reads it, and the session ends its work with the line «**Готово:** роботу завершено». A session on main is also told to
 commit its own work to main after each finished step, since the Lead does not merge it. Other sessions get
 nothing. How the note is added: [hooks](../tech/hooks.md).
 
 Known limits: the note comes only with your next message, so a session already idle at takeover may never write
-"Роботу завершено"; the Lead then shows it as waiting on you.
+«**Готово:** роботу завершено»; the Lead then shows it as waiting on you.
 
 ## Acceptance criteria
 - You start a session yourself: the Lead asks once whether to take it over; after your «так» it shows up among the sessions the Lead watches.
 - You write to a taken-over session on main: its note also says to commit its work to main.
 - You write to a taken-over session: it gets the note about the lead and the closing line.
 - You write to a session the Lead does not watch: it gets nothing extra.
-- A taken-over session writes "Роботу завершено": the Lead sees it as finished.
+- A taken-over session writes «**Готово:** роботу завершено»: the Lead sees it as finished.
 
 ## Built in
 - `plugins/dev-kit/hooks/owner-session-note.py`

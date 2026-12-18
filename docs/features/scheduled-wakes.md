@@ -46,8 +46,6 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
   Why: owner, 2026-12-13 (L: Job): «Scheduled: Вакансії» grew idle to about 260k tokens with nothing to move it.
 
 ### Known limits
-- The watcher reads `claude agents --json` as UTF-8: its hidden console read it as IBM437, so a Cyrillic session
-  name matched nothing and the 2026-12-11 and 12-12 wakes of «Scheduled: Вакансії» (L: Job) were missed (pc-kit 0.1.72).
 - Not checked: `claude respawn` on a session listed without a pid that is still running.
 
 ### When the Lead is down

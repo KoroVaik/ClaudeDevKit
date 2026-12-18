@@ -3,17 +3,17 @@
 Epic: [Run a task through the process](../epics/run-a-task.md)
 
 ## Purpose
-You read short replies: every list item and every sentence fits the word caps of your global rules («Chat replies»
-in the owner's global `CLAUDE.md`). Agents kept breaking them, so a check at the end of each turn counts the words
-after the agent too; the global rules still tell agents to count by hand before sending.
+You read short replies: every list item and every sentence fits the word caps of agent-kit's rules («Reply style»),
+with your own numbers from `agent-kit.json`. Agents kept breaking them, so a check at the end of each turn counts the
+words after the agent too; the rules still tell agents to count by hand before sending.
 
 ## Rules
 ### What is counted
-Only the turn's final reply. A list item has at most 15 words; a question in «Питання:» may add a bracket of
-at most 6 words; a «Рекомендую:» line has at most 12 words after the label. A paragraph has at most 5 sentences, each
+Only the turn's final reply. A list item has at most 15 words; a question in «**Питання:**» may add a bracket of
+at most 6 words; its advice line, «(бо ...)» or «(раджу так, бо ...)», has at most 12 words. A paragraph has at most 5 sentences, each
 at most 15 words. The whole reply has at most 5 list items and at most 5 sentences outside a list; with
-`### ` blocks (one per question you asked) these caps count per block, and «Питання:» is not counted in
-them; nor are the questions under «Тема: ...», the title that stands for «Питання:» in a reply that also proposes a
+`### ` blocks (one per question you asked) these caps count per block, and «**Питання:**» is not counted in
+them; nor are the questions under «**Питання: <тема>**», the title that stands for it in a reply that also proposes a
 rule edit. A name or path is one word. Code blocks, quotes, tables, headings, bold titles and launch lines are
 not counted, nor is the numbered list of the turn's picture captions (an item that repeats the caption of a picture
 the agent sent you in that turn).
@@ -33,7 +33,7 @@ for word) passes on the agent's own word. The note comes once per miss.
 Why: retro of ClaudeDevKit, 2026-12-03 (item talk-long-item). Since 2026-12-04 the note no longer holds the turn
 open: held turns made agents run empty commands and then write a filler line to close the turn (retro item
 word-caps-noop-loop).
-The line «Count the words of every item and question before sending» stays in your rules beside the hook. Why: Lead,
+The line «Count the words of every item and question before sending» stays in agent-kit's rules beside the hook. Why: Lead,
 2026-12-03: the note comes only after a reply is sent, the line prevents a miss before it.
 
 ## Acceptance criteria

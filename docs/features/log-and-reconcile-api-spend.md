@@ -31,11 +31,8 @@ Why: owner, 2026-11-21: the API credit was spent unseen on the keys of one proje
 and reconciled weekly. The shared part is the line format and the one file, not a code library, so a project
 keeps its own client where it has one.
 
-Known limits: the deny rules on the API host (`Bash(*api.anthropic.com*)`, `PowerShell(*api.anthropic.com*)`) use a
-leading `*`; whether a leading `*` works in Bash and PowerShell rules is not checked (the hard bans use a middle `*`).
-
-Known limits: a project's worker that is not running (Zhratva's home Docker worker, stopped for two weeks on
-2026-11-21) is not joined to the log yet; it keeps its per-call records in its own database until it runs again.
+Known limits: a project's worker that is not running (Zhratva's home Docker worker) is not joined to the log; it keeps
+its per-call records in its own database until it runs again.
 
 Known limits: the Console key «Factorio» is spent by a source outside any project (the Factorio mod ai-player-v3
 through an outside bridge, about 1 USD a month), so it never writes a line and shows up in each reconcile as unlogged.
@@ -55,7 +52,7 @@ known per key and per project. The client reads the key from env `DEV_KIT_API_KE
 The project lead of the plugin repo has a helper read the Console's spend per key for 30 days once a week (by
 script, read only; a sign-in page keeps its tab open and asks the owner once) and runs
 `spend-kit-api reconcile`; a key whose Console sum and log sum differ by more than 0.50 USD and 10%, a key with
-spend and no lines, or lines under a key the Console does not list, is named to the owner as spend the log
+spend and no lines, or lines under a key the Console does not list, is recorded as a defect of the plugin repo: spend the log
 missed (rule: `spend-kit:spend`, "API credit check"). A Console key name that ends in a status word the Console
 adds ("Expired", "Disabled") is matched to the log's name without it.
 Why: owner, 2026-11-29, after the Lead ran the check itself: «Чому ти закривав сторінку після того як побачив

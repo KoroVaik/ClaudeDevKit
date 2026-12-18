@@ -46,7 +46,7 @@ asks. Why: owner, 2026-12-03: «Не все ж підряд без питань�
 session you started
 ([Take over a session I started](take-over-a-session-i-started.md)) always enters the queue. A question a Manager put to you, unanswered
 since before today, whose answer lies in the Lead's own rights (a step the Manager may ask the Lead, a choice inside the
-criteria), the Lead no longer decides itself: it shows once as one line «✅ Вирішено: <що саме>» and the Lead
+criteria), the Lead no longer decides itself: it shows once as one line «**Вирішено:** <що> - <як>» and the Lead
 records the decision in the doc it came from and drops it.
 
 ### The Lead sorts each task
@@ -75,8 +75,8 @@ mockup and passes your remarks to that Manager.
 Each question there names the screen it is about in its own words, with no block of facts before it.
 When the agreed work is small (no screen, at most two helper briefs, no paid call, nothing hard to undo, this
 repository only), the «Discuss:» session builds it itself through helpers after your «так», and the plan says so in
-one point; the helpers work only from the written approval, never from the talk. Its last line is then «Обговорення
-закрите, будую сама, вливає Lead.», and the Lead merges its branch. Your words (2026-12-13): «сесія ... цілком може
+one point; the helpers work only from the written approval, never from the talk. Its last line is then «**Обговорення
+закрито:** будую сама, вливає Lead», and the Lead merges its branch. Your words (2026-12-13): «сесія ... цілком може
 виконати якусь невеликий скоп роботи без шкоди для якості, і тим більше це зекономить токени».
 
 ### A session changes its kind
