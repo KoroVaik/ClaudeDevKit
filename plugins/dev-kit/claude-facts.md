@@ -327,10 +327,10 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### A message a Remote Control server session schedules into itself with `send_later` arrives as plain text, not as a command
-- What happens: In a Remote Control server session (PC Service, the child of `claude remote-control`), a message the session schedules into itself with the tool `mcp__claude-code-remote__send_later` arrives as a plain message from the routine (trigger), not as a typed command. `/clear` sent this way at 12:20 and `/continue-work-in-another-context load <file>` at 12:21 did not run: the context was not cleared and the skill did not run. The same two lines typed from the phone do run as commands (`plans/pc-service-idle-move.md`, 2026-12-11). Not tested, from Claude Code's binary strings only: sending a user event to a session through the cloud API (`sendEventToRemoteSession`, POST .../events) is refused unsigned by a session bound to this machine ("Refused unsigned by a session bound to this machine; resending signed").
+- What happens: In a Remote Control server session (PC Service, the child of `claude remote-control`), a message the session schedules into itself with the tool `mcp__claude-code-remote__send_later` arrives as a plain message from the routine (trigger), not as a typed command. `/clear` sent this way at 12:20 and `/continue-work-in-another-context load <file>` at 12:21 did not run: the context was not cleared and the skill did not run. The same two lines typed from the phone do run as commands (the plan pc-service-idle-move (deleted, in commit 444c8940), 2026-12-11). Not tested, from Claude Code's binary strings only: sending a user event to a session through the cloud API (`sendEventToRemoteSession`, POST .../events) is refused unsigned by a session bound to this machine ("Refused unsigned by a session bound to this machine; resending signed").
 - Workaround: none found for the command; PC Service is not moved: its server starts with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000`, so Claude Code's built-in auto compact keeps it short (the watcher slot's plugin, since 2026-12-13; see "`CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the environment wins over `modelSettings.<model>.autoCompactWindow`").
 - App: Remote Control | Claude Code: 2.1.346 (the version on 2026-12-13, when this entry was written; not read inside the failed session)
-- Seen: 2026-12-13 | live test (the two lines did not run); the `sendEventToRemoteSession` text from the binary, not tested | ClaudeDevKit, `plans/pc-service-idle-move.md` "Live test failed"
+- Seen: 2026-12-13 | live test (the two lines did not run); the `sendEventToRemoteSession` text from the binary, not tested | ClaudeDevKit, the plan pc-service-idle-move (deleted, in commit 444c8940) "Live test failed"
 - Re-check: in a throwaway Remote Control server, `send_later` "/clear" in 1 min, then ask for a word said before (starts a server and a session) | owner-only
 - Status: checked
 - History: until 2026-12-14 the Workaround read "PC Service's idle move is off (the watcher's release 0.1.78)"; the stopgap was 0.1.79.
@@ -339,7 +339,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: The session a `claude remote-control` server spawns (`claude --print --sdk-url ...`) inherits the environment of the server process, except `CLAUDE_CODE_BRIDGE_SESSION_ID`, `CLAUDE_CODE_SESSION_ATTENDED` and `CLAUDE_CODE_SESSION_ID` (read from the process environment block, the PEB). Its command line has no `--settings`.
 - Workaround: set an env variable for the server's session in the server's own environment (`start-servers.ps1` does so for `CLAUDE_CODE_AUTO_COMPACT_WINDOW`); `--settings` cannot be passed to it.
 - App: Remote Control | Claude Code: 2.1.346
-- Seen: 2026-12-14 | live test, the spawned process's environment and command line read | ClaudeDevKit, `plans/pc-service-idle-move.md` "Route search 2"
+- Seen: 2026-12-14 | live test, the spawned process's environment and command line read | ClaudeDevKit, the plan pc-service-idle-move (deleted, in commit 444c8940) "Route search 2"
 - Re-check: start a throwaway server with a marked env variable, read its spawned child's environment (starts a server and a session) | owner-only
 - Status: checked
 
@@ -556,9 +556,10 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### The host's worktree guard blocks writes to the main checkout from another worktree
-- What happens: Writes to the main checkout from outside the session's own worktree are blocked, also for a subagent (a coder sent to the main checkout was blocked four times in a minute). Shell edits were half-applied. The guard is Claude Code's own background-session check: an edit from a background session that is not in a worktree yet is refused with "This background session hasn't isolated its changes yet. Call EnterWorktree first so edits land in a worktree instead of the shared checkout, then retry this edit ..." (the text is in claude.exe 2.1.332, not in any repo hook or plugin). Whether the older "from another worktree" blocks came from the same check was not told by their text.
+- What happens: Writes to the main checkout from outside the session's own worktree are blocked, also for a subagent (a coder sent to the main checkout was blocked four times in a minute). Shell edits were half-applied. The guard is Claude Code's own background-session check: an edit from a background session that is not in a worktree yet is refused with "This background session hasn't isolated its changes yet. Call EnterWorktree first so edits land in a worktree instead of the shared checkout, then retry this edit ..." (the text is in claude.exe 2.1.332, not in any repo hook or plugin). Whether the older "from another worktree" blocks came from the same check was not told by their text. The guard does not hold for every session: a background `bypassPermissions` session whose own folder is a worktree (not entered with `EnterWorktree`) ran `git status`, a commit and a file write with the Write tool in another worktree under `.claude/worktrees/` and in one beside the repository, and a shell edit in the second one; the host refused none of it. Not tested: a session that entered its worktree with `EnterWorktree` (the refusal above is on record for it).
 - Workaround: edit in a throwaway worktree, or call `EnterWorktree` first (a stopgap: re-read after each edit).
 - App: background sessions, Claude Code | Claude Code: 2.1.351
+- Seen: 2026-12-18 | live test in two throwaway worktrees, removed after: git, a commit and writes in another worktree passed in a background bypassPermissions session (Claude Code version not recorded) | ClaudeDevKit, `plans/ideas-1218.md` item 6
 - Seen: 2026-12-17 | the text is still in claude.exe 2.1.351 (`grep -a -c` gives 1) | ClaudeDevKit, retro
 - Seen: 2026-12-16 | the text is still in claude.exe 2.1.348 (`grep -a -c` gives 1) | ClaudeDevKit, retro
 - Seen: 2026-12-15 | the text is still in claude.exe 2.1.347 (`grep -a -c` gives 1); a related refusal seen live the same day, for a git command of a worktree-isolated session aimed at the main checkout: "This session is isolated in the worktree <path>, but this command runs git outside it, in the shared checkout or another worktree (<path>). Refusing to run it ..." | ClaudeDevKit, retro
@@ -573,7 +574,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: For a `claude --bg` session, a variable set in `env` of a file passed with `--settings <file>` wins over the same variable in `env` of the user `~/.claude/settings.json`.
 - Workaround: none needed; to give one background session its own env value, put it in its `--settings` file.
 - App: background sessions, `claude` CLI | Claude Code: 2.1.346
-- Seen: 2026-12-14 | live test | ClaudeDevKit, `plans/pc-service-idle-move.md` "Route search 2"
+- Seen: 2026-12-14 | live test | ClaudeDevKit, the plan pc-service-idle-move (deleted, in commit 444c8940) "Route search 2"
 - Re-check: start a throwaway `claude --bg` session with `--settings` holding a different `env` value than the user settings, ask it to print the variable (starts a session) | owner-only
 - Status: checked
 
@@ -581,7 +582,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: The built-in idle compaction (settings `idleCompaction`, env `CLAUDE_CODE_IDLE_COMPACT_MIN_TOKENS` and others) did not fire in a CLI `--bg` session in two live tests: 75 min and 2 h 24 min idle, min tokens 1000, the second also with `precomputeCompactionEnabled`. Its strings in claude.exe name a host verdict, so it is likely driven by a host app (the desktop app); not checked.
 - Workaround: none; PC Service uses the built-in auto compact by window instead (see "`CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the environment wins over `modelSettings.<model>.autoCompactWindow`").
 - App: background sessions, `claude` CLI | Claude Code: 2.1.346
-- Seen: 2026-12-14 | live tests, no compaction after the idle time | ClaudeDevKit, `plans/pc-service-idle-move.md` "Live test of the built-in idle compaction"
+- Seen: 2026-12-14 | live tests, no compaction after the idle time | ClaudeDevKit, the plan pc-service-idle-move (deleted, in commit 444c8940) "Live test of the built-in idle compaction"
 - Re-check: none cheap (hours of idle) | owner-only
 - Status: doubtful
 
@@ -635,7 +636,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: `SendMessage` tool, background sessions, Remote Control, headless `claude -p` | Claude Code: 2.1.351
 - Seen: 2026-12-16 (watcher log read on 2026-12-17) | 6 `WAKE-FAILED` lines, all for "L: Zhratva", the same "No agent named 'Zhratva' is reachable"; none yet dated 2026-12-17 | ClaudeDevKit, retro
 - Seen: 2026-12-15 and 2026-12-16 (2.1.347, 2.1.348) | watcher log: 5 `WAKE-FAILED` lines, all for "L: Zhratva", "No agent named 'Zhratva' is reachable"; other sends to it were taken between them, some on the resend | ClaudeDevKit, retro
-- Seen: 2026-12-10 (2.1.341) | watcher log read (`servers.log` 2026-12-09/10) and 16 one-shot runs with a non-existing name | ClaudeDevKit, plan lead-wake-fail (`plans/lead-wake-fail.md`)
+- Seen: 2026-12-10 (2.1.341) | watcher log read (`servers.log` 2026-12-09/10) and 16 one-shot runs with a non-existing name | ClaudeDevKit, the plan lead-wake-fail (deleted, in commit 444c8940)
 - Seen: 2026-12-13 | watcher log read on 2026-12-15 (`servers.log`, lines of session 0b61f46b) | ClaudeDevKit, retro (Zhratva's lead)
 - Seen: 2026-12-17 (watcher log read on 2026-12-18, CLI then 2.1.352) | 2 `WAKE-FAILED` lines, both "L: Zhratva", "No agent named 'Zhratva' is reachable" | ClaudeDevKit, retro
 - Re-check: `grep -h 'WAKE-FAILED' ~/.claude/<watcher plugin>/logs/servers.log*` | safe
@@ -715,7 +716,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: The env variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` wins over `modelSettings.<model>.autoCompactWindow` in `settings.json`. With 40000 a `claude -p --model haiku` run auto-compacted twice in one turn (trigger `auto`). Not checked inside a `--sdk-url` Remote Control session.
 - Workaround: none needed; set the env variable to cap a session's context (PC Service's server does, see "A message a Remote Control server session schedules into itself with `send_later` arrives as plain text, not as a command").
 - App: headless `claude -p`, `claude` CLI | Claude Code: 2.1.346
-- Seen: 2026-12-14 | live test, two auto compactions in one turn | ClaudeDevKit, `plans/pc-service-idle-move.md` "Route search 2"
+- Seen: 2026-12-14 | live test, two auto compactions in one turn | ClaudeDevKit, the plan pc-service-idle-move (deleted, in commit 444c8940) "Route search 2"
 - Re-check: `CLAUDE_CODE_AUTO_COMPACT_WINDOW=40000 claude -p --model haiku` with a long task, read the transcript for compact entries with trigger `auto` (starts a session) | owner-only
 - Status: checked
 
@@ -819,7 +820,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A plugin enabled at user scope runs its `SessionStart` hook in every session on the machine. A resumed session runs it again at the resume (`claude -p --resume` fired it with source `resume`, 2026-12-11). The owner's report says a long-lived resumed session (PC Service resumes the same conversation for days) gets the hook's output only at its start; the probe does not show which holds in the app.
 - Workaround: the PC Service rules hook decides by the session's folder.
 - App: hooks | Claude Code: 2.1.341 (probe)
-- Seen: 2026-11-16 | owner's report, not re-seen | ClaudeDevKit, watcher; 2026-12-11 | live test: headless `claude -p --resume` in a throwaway plugin, the hook fired again | ClaudeDevKit, plans/discuss-rules-plugin.md, «Build log» (a)
+- Seen: 2026-11-16 | owner's report, not re-seen | ClaudeDevKit, watcher; 2026-12-11 | live test: headless `claude -p --resume` in a throwaway plugin, the hook fired again | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
 - Re-check: start a throwaway session in another folder and read what the hook printed | owner-only
 - Status: doubtful
 - History: until 2026-12-11 the entry read only "A long-lived resumed session gets the hook's output only at its start", with no check.
@@ -828,8 +829,8 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: After `/compact` the `additionalContext` of a `SessionStart` hook is lost from the session, unless the hook prints it again. `SessionStart` fires again with source `compact` after `/compact`, and with source `resume` on `claude -p --resume`. A resume keeps the old `additionalContext` text (the first request after a resume still carried it); only a compaction loses it.
 - Workaround: print the context again on source `compact`, so the session keeps it after a `/compact`. On source `resume` the old text is kept, so printing there only repeats it (unless a compaction came after the last print).
 - App: hooks, `claude` CLI | Claude Code: 2.1.341
-- Seen: 2026-12-11 | live test: headless `claude -p --plugin-dir` with a throwaway plugin, `/compact` in the prompt, model haiku | ClaudeDevKit, plans/discuss-rules-plugin.md, «Build log» (a)
-- Seen: 2026-12-18 | read two resumed transcripts: the first request after a resume still carried the old `additionalContext` text, so a resume keeps it | Manager of agent-kit, `git show main:plans/retro-tasks-agent-kit.md`, "resume-reprints-rules"
+- Seen: 2026-12-11 | live test: headless `claude -p --plugin-dir` with a throwaway plugin, `/compact` in the prompt, model haiku | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
+- Seen: 2026-12-18 | read two resumed transcripts: the first request after a resume still carried the old `additionalContext` text, so a resume keeps it | Manager of agent-kit, `git show 444c8940:plans/retro-tasks-agent-kit.md`, "resume-reprints-rules"
 - Re-check: `claude -p --plugin-dir <throwaway plugin>` with a `SessionStart` hook printing a marker, then `/compact`, then ask for the marker (starts a session) | owner-only
 - Status: checked (2026-12-18)
 
@@ -986,7 +987,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A `SessionStart` hook's `additionalContext` does not reach a subagent. A `SubagentStart` hook's `additionalContext` does.
 - Workaround: give a subagent its extra context from a `SubagentStart` hook, not from a `SessionStart` one.
 - App: subagents, hooks | Claude Code: 2.1.341
-- Seen: 2026-12-11 | live test: headless `claude -p --plugin-dir` with a throwaway plugin, model haiku | ClaudeDevKit, plans/discuss-rules-plugin.md, «Build log» (a)
+- Seen: 2026-12-11 | live test: headless `claude -p --plugin-dir` with a throwaway plugin, model haiku | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
 - Re-check: `claude -p --plugin-dir <throwaway plugin>` with a `SessionStart` and a `SubagentStart` hook, each printing a marker, a subagent asked to repeat its context (starts a session and a subagent) | owner-only
 - Status: checked (2026-12-11)
 
@@ -1004,7 +1005,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: Git Bash rewrites a prompt that starts with `/` and any `C:/...` path in it. A `claude -p "/compact"` argument became the Windows path `C:/Program Files/Git/compact`.
 - Workaround: run `claude ...` from PowerShell, or set `MSYS_NO_PATHCONV=1` in Git Bash (it kept `/clear` a prompt on 2026-11-23).
 - App: Bash tool (Git Bash) | Claude Code: 2.1.341
-- Seen: date not stated | check not stated | project-lead skill; 2026-12-11 | live test: `claude -p "/compact"` in Git Bash, mangled without `MSYS_NO_PATHCONV=1` | ClaudeDevKit, plans/discuss-rules-plugin.md, «Build log» (a)
+- Seen: date not stated | check not stated | project-lead skill; 2026-12-11 | live test: `claude -p "/compact"` in Git Bash, mangled without `MSYS_NO_PATHCONV=1` | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
 - Re-check: run `claude -p '/help'` in the Bash tool, with and without `MSYS_NO_PATHCONV=1` | owner-only
 - Status: checked (2026-12-11)
 
