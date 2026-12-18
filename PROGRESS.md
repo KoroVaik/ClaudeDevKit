@@ -13,7 +13,7 @@
 
 ## Top priorities
 
-- Clean up the old `pult` forms, due 2026-12-19; live checks of the mailbox, the wait estimates, the retro's picks and
+- Live checks of the mailbox, the wait estimates, the retro's picks and
   the silent Lead event turns: each is an item of [the backlog](BACKLOG.md).
 
 Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).

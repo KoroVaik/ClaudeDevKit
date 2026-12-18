@@ -383,15 +383,9 @@ def live_row(conn, record, ts, live_id, at):
 # ---------------------------------------------------------------- the import
 
 def watcher_path(root, rel):
-    """`rel` in the watcher slot's data folder under `root`, or the old `pult/<rel>` while only that one exists (the
-    watcher's scripts move the folder; a reader never does; checked per path, since a hook may make the new folder before
-    the move). A log moved with it imports no row twice: a line's hash is its file's first line and its offset. None
-    when no plugin fills the watcher slot."""
+    """`rel` in the watcher slot's data folder under `root`; None when no plugin fills the watcher slot."""
     name = slot_plugin.data_name("watcher")
-    if not name:
-        return None
-    new, old = root / name / rel, root / "pult" / rel
-    return old if not new.exists() and old.exists() else new
+    return root / name / rel if name else None
 
 
 def steps(conn, prices):

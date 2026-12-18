@@ -22,7 +22,8 @@ the owner sees where the tokens went.
   file's model or reasoning, and a cheap model or low reasoning whose step was then redone (a re-ask or a repeated
   helper launch for the same task).
 - Flagged too: several helpers of one session reading the same files, and a session reading again what its helper
-  already read and reported, or launching the same helper task again.
+  already read and reported, or launching the same helper task again. Rounds that differ in a number, in digits or as a word («batch one», «batch two»),
+  are not the same task.
 
 Why: owner, 2026-11-27, on what else shows wasted work: «Або ж вибрана невірна модель, або недостатній різонінг, або
 завищений різонінг».

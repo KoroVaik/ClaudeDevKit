@@ -357,7 +357,6 @@ def add(text, sender=None, directory=None, out=None, set_name=None, packet=None,
             print(f"no packet at {packet} (its .json beside it is missing or broken)", file=sys.stderr)
             return 2
     if set_name:
-        set_name = subscriptions.set_alias(set_name)
         registry = prepare(out=sys.stderr)
         if set_name not in registry.sets:
             print(f"no rule set named {set_name} (known: {', '.join(registry.sets) or 'none'})", file=sys.stderr)
@@ -402,7 +401,7 @@ def add(text, sender=None, directory=None, out=None, set_name=None, packet=None,
 def item_or_error(key, set_name):
     """`(Item, registry)`, or `(None, None)` after printing why on stderr (no such item, or in several sets)."""
     registry = prepare(out=sys.stderr)
-    item, error = fixes.find_item(retro_dir() / SETS_FOLDER, key, subscriptions.set_alias(set_name))
+    item, error = fixes.find_item(retro_dir() / SETS_FOLDER, key, set_name)
     if error:
         print(error, file=sys.stderr)
         return None, None
@@ -633,7 +632,7 @@ def change_command(directory, files, commit, change, key=None, set_name=None, ou
         by_set.setdefault(found.name, []).append(rel)
     sets_root = retro_dir() / SETS_FOLDER
     if key:
-        item, error = fixes.find_item(sets_root, key, subscriptions.set_alias(set_name))
+        item, error = fixes.find_item(sets_root, key, set_name)
         if error:
             print(error, file=sys.stderr)
             return 2
@@ -816,7 +815,6 @@ def link_command(directory=None, flag=False, out=None):
         read.add(subscriptions.fold(subscriptions.canon(top)))
         for commit, when, subject, named in fixes.trailer_commits(folder, since):
             for set_name, key in named:
-                set_name = subscriptions.set_alias(set_name)
                 if set_name not in names:
                     continue
                 item, error = fixes.find_item(sets_root, key, set_name)

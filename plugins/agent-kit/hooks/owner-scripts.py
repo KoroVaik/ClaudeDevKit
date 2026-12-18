@@ -13,7 +13,7 @@ Such a file goes only into the scripts folder (setting `scripts_folder`, scripts
   records of files that are gone or changed. A file the agent did not record (the user's own) is never touched; a
   changed file counts as the user's.
 
-The ledger was kept by pc-kit before (`~/.claude/pc-kit/`, older `~/.claude/pult/`): while the new ledger does not
+The ledger was kept by pc-kit before (`~/.claude/pc-kit/`): while the new ledger does not
 exist, the old one is read, so files recorded there are still cleaned up.
 
 Never fails: any error lets the call through with exit code 0 and no output."""
@@ -55,7 +55,7 @@ def ledger_path():
 
 
 def old_ledger_paths():
-    return [home() / ".claude" / "pc-kit" / "owner-scripts.json", home() / ".claude" / "pult" / "owner-scripts.json"]
+    return [home() / ".claude" / "pc-kit" / "owner-scripts.json"]
 
 
 def log_path():

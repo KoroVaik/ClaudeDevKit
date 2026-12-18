@@ -180,7 +180,7 @@ LEFT JOIN (SELECT session_id, COUNT(*) AS compactions FROM system_records WHERE 
 -- example: SELECT ts, name, cause, kinds, via, taken, from_name, from_kind, turn_units, ROUND(turn_usd, 2) AS turn_usd FROM wakes WHERE name = 'L: ClaudeDevKit' AND ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-1 day') AND ts < strftime('%Y-%m-%dT00:00:00Z', 'now') ORDER BY ts
 -- source: 'log' (a WAKE line of the watchdog) or 'schedule' (a turn with a wakeup_source: ScheduleWakeup or a loop). cause and
 -- kinds are the watchdog's (event: stale, handoff, restart, limitnote, ...; move; ping; limit; note); via is the sender
--- of the send ('Pult' when Pult sent it). from_name / from_kind: the cross-session sender and its kind word in the turn
+-- of the send ('PC Service' when PC Service sent it; 'Pult' in rows before 2026-12-05). from_name / from_kind: the cross-session sender and its kind word in the turn
 -- the wake started (the first message-like turn of the session within 2 hours of the line; NULL when none is found).
 -- turn_units / turn_usd / turn_messages: messages of the session (its helpers' too) from that turn's start to the start of the
 -- next turn. The session of a log line is a guess when session_guess = 1 (resolved by name).

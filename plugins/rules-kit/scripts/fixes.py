@@ -63,8 +63,9 @@ A new line goes after the last `- ` line of the head (the lines before the first
   that are real work (`real_work`); `has_new_sessions` counts the same sessions.
 - Fix impact (`impact_lines`, printed by `check` under each item; the store opened read only, `open_store`): the
   item's linked problems are the store rows whose `item` column names it (`names_item`), their places the
-  (kind, place_kind, place) triples. `returns: <n> problems after the fix` counts other rows of those places created
-  after the fix moment. A `worked` item is checked again only when such rows came after its last `worked` mark: it
+  (kind, place_kind, place) triples. A place that is only a tool (`Bash`) says nothing about the problem, so there a row
+  counts only with the cause of a linked one (`cause_of`: the start of the error text, else the program of a shell
+  call). `returns: <n> problems after the fix` counts other rows of those places created after the fix moment. A `worked` item is checked again only when such rows came after its last `worked` mark: it
   then also gets `returned after worked: <n> problems since <time>` (`returned_after_worked`); a new `worked` mark
   starts the count anew. `figure: before <problems>/<sessions> (<cost>), after ...; <verdict>`: after = the check's
   sessions, before = as many matching sessions started right before the moment; problems = rows of those sessions in
@@ -133,6 +134,8 @@ GOOD_DAYS = 14
 GOOD_FILES = 80  # main transcripts read at most for good parts (newest first)
 CHECK_SESSIONS = 20
 FIGURE_MIN = 10  # sessions after the fix before the figure gives a verdict
+CAUSE_CHARS = 60  # the start of an error text that makes two problems at one tool the same problem
+SHELLS = ("Bash", "PowerShell")  # tools whose name says nothing about the call: its program does
 COST_RISE = 0.10  # a cost per session up by more than this share is not better
 STORE_FILE = "records.sqlite"
 LINK_DAYS = 60
@@ -976,24 +979,84 @@ def names_item(value, item):
     return text == item.key or text.endswith("/" + item.key)
 
 
+def error_start(path, position, call_id):
+    """The start of the error text of one tool call, read at its result's byte `position` in the transcript: a hook's
+    reason without its command, brackets out and digits as 0, so one refusal reads the same each time. None when the
+    transcript is gone or holds another line there."""
+    try:
+        with open(path, "rb") as file:
+            file.seek(position)
+            entry = json.loads(file.readline())
+        blocks = entry["message"]["content"]
+        text = next(parts.result_text(block) for block in blocks if block.get("tool_use_id") == call_id)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, StopIteration):
+        return None
+    refusal = parts.hook_refusal(text)
+    text = re.sub(r"\s*\([^)]*\)", "", refusal[1] if refusal else text)
+    return re.sub(r"\d+", "0", " ".join(text.split()))[:CAUSE_CHARS]
+
+
+def cause_of(conn, key, kind, place_kind, session, ts):
+    """What a problem at a tool place was about, from its tool call (a `tool_denied` key names it, the other kinds have
+    the time of the call or of its result): `("error", start of the text or None, denial, length of the text)` or
+    `("call", tool, program, subcommand)` (the last two only for shells). None: not a tool place, or no such call."""
+    if place_kind != "tool":
+        return None
+    which, values = ("t.call_id = ?", (key.partition(":")[2],)) if kind == "tool_denied" else (
+        "t.session_id = ? AND (t.ts = ? OR t.result_ts = ?)", (session, ts, ts))
+    row = conn.execute("SELECT t.call_id, t.tool, t.target, t.sub, t.is_error, t.denial, t.result_chars, t.result_pos,"
+                       f" f.path FROM tool_calls t LEFT JOIN files f ON f.id = t.file_id WHERE {which}"
+                       " ORDER BY t.dup, t.is_error DESC LIMIT 1", values).fetchone()
+    if row is None:
+        return None
+    call_id, tool, target, sub, is_error, denial, chars, position, path = row
+    if denial or is_error:
+        text = error_start(path, position, call_id) if path and position is not None else None
+        return "error", text, denial, chars
+    return ("call", tool, target, sub) if tool in SHELLS else ("call", tool, None, None)
+
+
+def same_cause(left, right):
+    """Whether two `cause_of` results are one cause; an error whose text cannot be read is compared by its length."""
+    if left and right and left[0] == right[0] == "error":
+        return left[1] == right[1] if left[1] and right[1] else left[2:] == right[2:]
+    return left == right
+
+
 def linked_problems(conn, item):
-    """`({key}, {(kind, place_kind, place)})` of the store's problems linked to the item."""
-    rows = conn.execute("SELECT key, kind, place_kind, place, item FROM problems WHERE item LIKE ?",
+    """`({key}, {(kind, place_kind, place): [cause]})` of the store's problems linked to the item."""
+    rows = conn.execute("SELECT key, kind, place_kind, place, session_id, ts, item FROM problems WHERE item LIKE ?",
                         (f"%{item.key}%",)).fetchall()
-    found = [row for row in rows if names_item(row[4], item)]
-    return {row[0] for row in found}, {(row[1], row[2], row[3]) for row in found}
+    keys, places = set(), {}
+    for key, kind, place_kind, place, session, ts, name in rows:
+        if names_item(name, item):
+            keys.add(key)
+            places.setdefault((kind, place_kind, place), []).append(cause_of(conn, key, kind, place_kind, session, ts))
+    return keys, places
+
+
+def is_return(conn, places, key, kind, place_kind, place, session, ts):
+    """Whether a problem row is the problem of the linked `places`: the same place and, at a tool, the same cause."""
+    causes = places.get((kind, place_kind, place))
+    if causes is None:
+        return False
+    if place_kind != "tool":
+        return True
+    cause = cause_of(conn, key, kind, place_kind, session, ts)
+    return any(same_cause(cause, linked) for linked in causes)
 
 
 def returned_count(conn, item, moment):
-    """The problems with the place of the item's linked ones created after `moment`; None: no linked problems."""
+    """The problems like the item's linked ones (`is_return`) created after `moment`; None: no linked problems."""
     keys, places = linked_problems(conn, item)
     if not places:
         return None
     count = 0
     for kind, place_kind, place in places:
-        rows = conn.execute("SELECT key FROM problems WHERE kind = ? AND place_kind IS ? AND place IS ? AND ts > ?",
+        rows = conn.execute("SELECT key, kind, place_kind, place, session_id, ts FROM problems"
+                            " WHERE kind = ? AND place_kind IS ? AND place IS ? AND ts > ?",
                             (kind, place_kind, place, store_time(moment))).fetchall()
-        count += sum(row[0] not in keys for row in rows)
+        count += sum(row[0] not in keys and is_return(conn, places, *row) for row in rows)
     return count
 
 
@@ -1017,14 +1080,14 @@ def returned_after_worked(conn, item):
 
 
 def side(conn, session_ids, places):
-    """`(problems, sessions, mean cost)` of a list of sessions: the store's problems in them with one of `places`
-    and the mean of `session_overview.units` (None when the store has none)."""
+    """`(problems, sessions, mean cost)` of a list of sessions: the store's problems in them like the linked ones of
+    `places` (`is_return`) and the mean of `session_overview.units` (None when the store has none)."""
     if not session_ids:
         return 0, 0, None
     marks = ",".join("?" * len(session_ids))
-    rows = conn.execute(f"SELECT kind, place_kind, place FROM problems WHERE session_id IN ({marks})",
-                        list(session_ids)).fetchall()
-    problems = sum((row[0], row[1], row[2]) in places for row in rows)
+    rows = conn.execute("SELECT key, kind, place_kind, place, session_id, ts FROM problems"
+                        f" WHERE session_id IN ({marks})", list(session_ids)).fetchall()
+    problems = sum(is_return(conn, places, *row) for row in rows)
     costs = [row[0] for row in conn.execute(f"SELECT units FROM session_overview WHERE session_id IN ({marks})",
                                             list(session_ids)).fetchall() if row[0] is not None]
     return problems, len(session_ids), (sum(costs) / len(costs) if costs else None)

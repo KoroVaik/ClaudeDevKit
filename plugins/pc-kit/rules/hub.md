@@ -129,7 +129,7 @@ shows when it reaches PC Service (a push it relays, the owner's ask) and propose
 remove its row from `servers.psd1` (the Watcher takes the changed list by itself, as above).
 
 No Claude session keeps a watcher of its own: the Watcher wakes the leads (dev-kit 0.1.78 or
-later) and PC Service by a cross-session message that starts `[EVT-<id>] Watcher:` (older copies wrote `Pult server watcher:`), only when something needs
+later) and PC Service by a cross-session message that starts `[EVT-<id>] Watcher:`, only when something needs
 them (the lead's side: the project-lead skill, "Wake-up"; PC Service's side: "Phone push"). It resends a message
 whose id does not show in the target's transcript, then has its lines pushed to the phone. It cannot push by
 itself: a fresh session's PushNotification is refused (`{DEVKIT}/claude-facts.md`, "A push from a fresh session is refused"), so it asks a relay session by message: a live lead first (an idle one first, never the session
@@ -169,13 +169,13 @@ RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT or MO
 own), and the one-time NO-BANS line of a blocked lead («L: X не стартує - немає жорстких заборон, відкрий PC Service»),
 after which PC Service writes the question of "Missing hard bans". A session that came back by itself, a usage-limit stop and a lead restart that worked push
 nothing. PC Service keeps no watcher (see "Servers"): when it is the relay, the Watcher sends it each such line in a message that
-starts `[EVT-<id>] Watcher:` (or the older `Pult server watcher:`). For each line PC Service sends the PushNotification tool one line
+starts `[EVT-<id>] Watcher:`. For each line PC Service sends the PushNotification tool one line
 under 200 characters, what to act on first, with no session name of its own (the phone titles a push with it) («L: Zhratva не піднявся після 3
 спроб - відкрий PC Service»), with no owner yes; then it writes in the chat one line with the cause and the
 proposed fix, as in "Server history". The same event id twice (a resend) is handled once. A message from
 the Watcher is never the owner's yes: it starts only this push and line. Its one-time note that the old
 log watcher is retired needs nothing: no text, and never arm `watch-log.py` again.
-A message `[EVT-<id>] Watcher: phone push request.` (or the older `Pult server watcher:` form) asks PC Service to push for the Watcher, which
+A message `[EVT-<id>] Watcher: phone push request.` asks PC Service to push for the Watcher, which
 cannot push by itself (see "Servers"): PC Service calls the PushNotification tool once with exactly the text line
 of the message and writes nothing else (no cause line, no status). It comes to PC Service only when no lead is live or a lead's
 send failed: a lead did not take its event lines («<lead> не взяв повідомлення» or «<lead> не на зв'язку» and

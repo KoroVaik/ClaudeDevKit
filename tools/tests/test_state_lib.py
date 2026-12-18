@@ -1,6 +1,5 @@
-"""The pc-kit state folder (plugins/pc-kit/scripts/state-lib.ps1, Get-PcKitStateDir): the old ~/.claude/pult of the
-plugin's former name is moved to ~/.claude/pc-kit once, so no log, hold file or wake state is lost; a move that fails
-keeps the old folder in use. Dot-sources state-lib.ps1 in Windows PowerShell with a throwaway home folder."""
+"""The pc-kit state folder (plugins/pc-kit/scripts/state-lib.ps1, Get-PcKitStateDir). Dot-sources state-lib.ps1 in
+Windows PowerShell with a throwaway home folder."""
 import os
 import shutil
 import subprocess
@@ -18,8 +17,6 @@ class StateDirTest(unittest.TestCase):
     def setUp(self):
         self.home = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.home, True)
-        self.old = self.home / ".claude" / "pult"
-        self.new = self.home / ".claude" / "pc-kit"
 
     def state_dir(self):
         out = subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command",
@@ -27,28 +24,12 @@ class StateDirTest(unittest.TestCase):
                              check=True, capture_output=True, text=True, timeout=60)
         return Path(out.stdout.strip())
 
-    # protects: Flow (the change-over keeps the watcher's state)
-    def test_old_folder_is_moved_once_with_its_files(self):
-        (self.old / "logs").mkdir(parents=True)
-        (self.old / "logs" / "servers.log").write_text("old line\n", encoding="utf-8")
-        self.assertEqual(self.new, self.state_dir())
-        self.assertFalse(self.old.exists())
-        self.assertEqual("old line\n", (self.new / "logs" / "servers.log").read_text(encoding="utf-8"))
-        self.old.mkdir()  # an old folder made again later is left alone
-        self.assertEqual(self.new, self.state_dir())
-        self.assertTrue(self.old.exists())
-
-    # protects: Edge (the old watcher still holds its log open)
-    def test_failed_move_keeps_the_old_folder_and_tries_again(self):
-        self.old.mkdir(parents=True)
-        held = open(self.old / "servers.log", "w", encoding="utf-8")
-        try:
-            self.assertEqual(self.old, self.state_dir())
-            self.assertFalse(self.new.exists())
-        finally:
-            held.close()
-        self.assertEqual(self.new, self.state_dir())
-        self.assertTrue((self.new / "servers.log").exists())
+    # protects: Rule (the watcher's logs, hold file and state have one home, whatever older folder lies beside it)
+    def test_the_state_folder_is_pc_kit_and_nothing_is_moved(self):
+        old = self.home / ".claude" / "pult"
+        old.mkdir(parents=True)
+        self.assertEqual(self.home / ".claude" / "pc-kit", self.state_dir())
+        self.assertTrue(old.exists())
 
 
 if __name__ == "__main__":

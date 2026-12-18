@@ -4,9 +4,9 @@
 # change of any of them is a reason to restart the lead (the watcher header explains how). Each plugin keeps its release
 # marks in its own releases.json.
 
-# Not counted as a lead's extension: dev-kit (counted on its own), pc-kit and its old name pult (this plugin), agent-kit
+# Not counted as a lead's extension: dev-kit (counted on its own), pc-kit (this plugin), agent-kit
 # (the common rules base; it was never counted, so a change to that is a decision of its own).
-$script:NotExtensions = @('dev-kit', 'pc-kit', 'pult', 'agent-kit')
+$script:NotExtensions = @('dev-kit', 'pc-kit', 'agent-kit')
 
 # The names of the <name>@korov-dev keys that are true in the enabledPlugins of the settings file $File, except
 # $script:NotExtensions; empty when the file is missing or unreadable.

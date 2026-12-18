@@ -115,7 +115,8 @@ retro finds rule commits made without that record itself. Verdicts: worked, did 
 (its situation never met in a month, or it repeats another rule), which the retro removes. A retro fix that did not
 work is reverted by the retro itself and gets one second try by other means; after a second failure it is parked;
 another session's edit that did not work becomes a new finding instead. A new problem in a file a recent fix touched
-is linked to that fix as a possible breakage.
+is linked to that fix as a possible breakage. A refusal or a repeat at a tool counts as the problem coming back only
+with the same reason or the same program, never any refusal of that tool.
 Why: owner, 2026-12-13 («Discuss: Ретро і його сповіщення»): every rule fix, «абсолютно всі», becomes a check item,
 global rules included.
 

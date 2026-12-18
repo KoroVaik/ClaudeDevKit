@@ -33,13 +33,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
   the answer.
   [Session titles show state](docs/features/session-titles-show-state.md)
-- [ ] From 2026-12-19: drop the old `pult` forms kept for old messages and logs. Marked places: grep «remove after
-  2026-12-19» (`records/serverlog.py`, `watch-servers.ps1`, `test_records_sources.py`). Unmarked: the `pult` set alias
-  in rules-kit `subscriptions.py` (`SET_ALIASES`), the `~/.claude/pult` fallbacks in agent-kit `owner-scripts.py`
-  (`old_ledger_paths`), dev-kit `records/sources.py` (`watcher_path`), pc-kit `state-lib.ps1` and `status-page.py`
-  (`DEFAULT_OUT`), the one-off scripts of finished moves `plugins/pc-kit/scripts/move-from-pult.ps1` and
-  `tools/enable-rules-spend-kit.py` with its test, and the `Pult server watcher:` event form in pc-kit `rules/hub.md` (three places).
-  [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check in Zhratva, on a few helper waits in sessions started with dev-kit 0.1.295 or later, that the stated time is
   within about 2 times of the real one ([plans/wait-estimates.md](plans/wait-estimates.md), point 5). On 2026-12-18 shell
   waits were, helper waits were said 2-16 times too long: they got no hint (fixed in 0.1.295).
@@ -60,12 +53,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   one ends with its link. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live that «Беру айтем» comes before the fix in a «Design:» session started after dev-kit 0.1.296, and that the
   reminder brings no extra message while an item is tuned. [Design a screen](docs/features/design-a-screen.md)
-- [ ] Defect: the retro counts every problem at a tool-only place (any Bash refusal) as a return of a fixed item, so working fixes read "not better" (`plugins/rules-kit/scripts/fixes.py`, return count).
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: repeated headless browser steps of testers are logged as "repeated call" problems (`plugins/rules-kit/scripts/packets.py`, next to the background exclusion).
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: helper runs that differ only by a number word ("batch one", "batch two") are counted as redone work (`plugins/spend-kit/scripts/signals.py` compares digits only).
-  [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live in the next «Design:» session (dev-kit 0.1.297 or later): after a second place gets a slider, `hidden` in
   the state file holds the first place's keys, the popup no longer shows them and their values still work.
   [Design a screen](docs/features/design-a-screen.md)
@@ -73,9 +60,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   rules or the owner's own work: the owner is asked about it. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Split `tools/tests/test_watch_servers_wake.py`: it runs 481 s of the 600 s allowed (2026-12-18).
   [Wind down work near a usage limit](docs/features/wind-down-at-weekly-limit.md)
-- [ ] Defect: `dev-kit-self-push mark` with a Cyrillic session name ends with a UnicodeEncodeError after it set the mark
-  (`plugins/dev-kit/scripts/self_push.py`, the print in `main`; the other commands of the plugin set UTF-8 output).
-  [Push fewer times](docs/features/fewer-pushes.md)
 - [ ] Check live (dev-kit 0.1.303): a talk session that showed a result and asks nothing has «(1)» in its title; one that
   waits for another session has «(Z)» and sends no reminder ([plans/discuss-verdict-mark.md](plans/discuss-verdict-mark.md)).
   [Session titles show state](docs/features/session-titles-show-state.md)

@@ -403,8 +403,6 @@ class RealFilesTestCase(unittest.TestCase):
         self.assertEqual(registry.type_of(PLUGINS / "rules-kit" / "rules-subscription.md"), "process")
         self.assertEqual([sub.name for sub in registry.candidates("skill", "web-kit:e2e-check")], ["web-kit"])
         self.assertEqual([sub.name for sub in registry.candidates("hook", "pc-kit:hub-rules")], ["pc-kit"])
-        # Bug: transcripts before 2026-12-05 name the hook by the plugin's old name.
-        self.assertEqual([sub.name for sub in registry.candidates("hook", "pult:hub-rules")], ["pc-kit"])
         self.assertEqual([sub.name for sub in registry.candidates("agent", "dev-kit:question-reader")], ["dev-kit"])
         self.assertEqual(registry.type_of(PLUGINS / "dev-kit" / "agents" / "question-reader.md"), "talk")
 

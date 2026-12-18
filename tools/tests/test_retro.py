@@ -428,6 +428,17 @@ class RetroTestCase(RetroFixture):
             entries += [call(f"p{n}", "mcp__ccd_turn__update_plan", plan, stamp), result(f"p{n}", stamp)]
         self.assertEqual(sum(retro.analyse([json.dumps(e) for e in entries])["repeats"].values()), 0)
 
+    # protects: Bug
+    # Broke: a tester's same clicks and snapshots in the headless browser read as a repeated call
+    def test_headless_browser_steps_are_no_repeated_call_but_other_repeats_are(self):
+        stamp = "2026-11-19T10:00:00Z"
+        entries = []
+        for n in range(4):
+            entries += [call(f"b{n}", "mcp__plugin_web-kit_headless__browser_click", {"ref": "e5"}, stamp),
+                        call(f"r{n}", "Read", {"file_path": "a.md"}, stamp)]
+        found = retro.findings_of(retro.analyse([json.dumps(e) for e in entries]))
+        self.assertEqual([(kind, detail.split(":")[0]) for kind, detail in found], [("repeated call", "Read x4")])
+
     # protects: Rule
     def test_claude_app_failures_are_found_by_the_tool_not_by_the_words(self):
         stamp = "2026-11-19T10:00:00Z"
@@ -1415,13 +1426,6 @@ class LimitSpendTestCase(RetroFixture):
         self.assertEqual(self.devkit_due()[0],
                          ("critical", "1 new; first: the watcher lost a message: from L: Zhratva"))
         self.assertNotIn("retro_started", self.devkit_stamps())
-
-    # protects: Bug - a session on dev-kit before 2026-12-05 still files its move refusal with `--set pult`
-    def test_add_to_the_old_set_name_pult_lands_in_pc_kit(self):
-        self.plugin_set("pc-kit")
-        self.with_devkit(last_review=self.hours(1))
-        self.spawned_by("add", "--critical", "--set", "pult", "--from", "L: Zhratva", "--text", "a refusal")
-        self.assertEqual(self.devkit_due()[0], ("critical", "1 new; first: a refusal: from L: Zhratva"))
 
     # protects: Rule
     def test_items_are_listed_costliest_first_then_most_seen_then_by_key(self):

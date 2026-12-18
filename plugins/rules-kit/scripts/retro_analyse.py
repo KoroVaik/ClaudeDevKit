@@ -192,8 +192,8 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
                 own = name == "Bash" and isinstance(tool_input, dict) and any(
                     own_command in str(tool_input.get("command")) for own_command in OWN_COMMAND)
                 if not (isinstance(tool_input, dict) and tool_input.get("run_in_background")) and not own \
-                        and not name.endswith(PLAN_TOOL):
-                    repeats[key] += 1  # an older lead's re-armed background watcher, the plugin's own checks and plan updates are by design
+                        and not name.endswith(PLAN_TOOL) and not packets.browser_step(name):
+                    repeats[key] += 1  # left out by design: a re-armed watcher, own checks, plan updates, browser test steps
                     first_line_of.setdefault(key, number)
                 first_input.setdefault(key, (name, tool_input))
                 calls[block.get("id")] = (name, stamp)

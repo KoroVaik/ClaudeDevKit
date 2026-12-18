@@ -525,10 +525,10 @@ class WatchServersRestartTest(WatcherEnv, unittest.TestCase):
         self.assertEqual(6, self.claude_calls(), "the old watcher must keep running when the new copy is dead")
 
     # protects: Rule
-    def test_extension_that_is_off_and_the_dev_kit_and_pult_keys_are_ignored(self):
+    def test_extension_that_is_off_and_the_dev_kit_and_pc_kit_keys_are_ignored(self):
         (self.project / ".claude" / "settings.json").write_text(json.dumps({"enabledPlugins": {
             "web-kit@korov-dev": False, "dev-kit@korov-dev": True, "pc-kit@korov-dev": True,
-            "pult@korov-dev": True, "other-kit@elsewhere": True}}), encoding="utf-8")  # pult: pc-kit's old key
+            "other-kit@elsewhere": True}}), encoding="utf-8")
         self.plan({2: [{"path": str(self.plugins / "web-kit" / ".claude-plugin" / "plugin.json"), "write": plugin_json("1.1.0")},
                        {"path": str(self.plugins / "pc-kit" / ".claude-plugin" / "plugin.json"), "write": plugin_json("1.0.1")}]})
         self.run_watch(3)
