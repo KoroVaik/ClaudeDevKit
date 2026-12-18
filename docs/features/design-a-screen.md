@@ -60,6 +60,15 @@ message is about; values read earlier or the defaults never do.
 Why: owner, 2026-12-18: «ти маєш завжди брати актуальні значення, які встановлені. Бо я можу відповідати що завгодно і
 разом з цим поміняти значення.»
 
+### The tweak popup shows only the place being tuned
+In a «Design:» session, when a new place gets its sliders, the controls of earlier, settled places are put away; their
+values keep working.
+
+### The designer judges what a change dropped
+In polish on real components and in a «Design:» session the designer also gets the shot from before
+the change. For each part that vanished (an icon, a label, a count) it says: better without it, or bring it back. The decision is the designer's; nothing is kept
+only because it was there.
+
 ### Designer findings come with their shots
 When the designer's findings go to you, each shot that has a finding comes with them, its caption saying in plain words
 what is wrong on it; findings never come as text only.
@@ -73,6 +82,8 @@ Why: owner, 2026-12-17: «Коли дизайнер повертає свої в
 - You name two things to fix in a «Design:» session: you get four messages, each with a picture, and no helper lines.
 - A «Design:» session skips an item: you see what the item is with its picture, and apart from it why it is skipped.
 - You move a slider in a «Design:» session and write about something else: the code gets the moved value.
+- A second place gets sliders in a «Design:» session: the popup shows only its sliders, and the first place keeps its look.
+- A rebuilt card loses its icon: the designer's report names the icon and says whether to bring it back.
 - A mockup page is built from a JSON spec with `web-kit-mockups`.
 - The designer's findings go to the owner: each shot with a finding is sent, its caption naming what is wrong on it.
 

@@ -41,21 +41,32 @@ Why: owner, 2026-12-18: «чи погоджуєшся ти з моїми 3 ре�
 
 ### What changes the number
 The number is the one of the last line. If a reply has questions and no line, the script counts the questions it finds, at
-least 1. A question quoted at the end of a reply (a letter, a sample) is not one to you. A bare «так» or «ні» takes off every question with advice at once; questions to answer in words stay. Any other
-answer, a partial one («1 так»), and every answer to a Lead leave the number until the next reply. A question you postpone
-(«потім», «поки не біля пк») is no longer counted or asked; the session says how to return to it.
-A status, a helper's news or a no-change line changes nothing.
+least 1. A question quoted at the end of a reply (a letter, a sample) is not one to you.
+
+Any message of yours takes the number and `!` off at once and the title shows `(>)`: a plain «так», «1 так», an answer in
+words, a question back, a remark, also to a Lead. You need not answer in any special way. The session's reply then sets the
+number again from its last line: `(1)` when one question is still open, `(Z)` when none is.
+
+If the session stops working and its reply said nothing of questions (only a status, a helper's news or a no-change line),
+or you interrupted it, the number comes back. A plain «так» or «ні» has then taken off the questions with advice, and
+those to answer in words come back; to a Lead it takes off none, so its whole queue comes back. While a helper or
+background command of the session still runs, the title stays `(>)`. If the usage limit or an error of Claude stopped the
+session before it replied, the title shows `(Z)`, since you have answered; `(!?)` still shows as below.
+
+A question you postpone («потім», «поки не біля пк») is no longer counted or asked; the session says how to return to it.
+A message of another session changes no number.
+Why: owner, 2026-12-18: «чому там число лишається, а не стрілочка, йде робота?».
 
 ### `>` comes after about 10 seconds
-A short turn does not change the title, unless your answer changes it anyway: then `>` shows at once. A session whose helper
-or background command still runs works too. One stopped by the usage limit, or waiting on a question with buttons, does
-not.
+A short turn does not change the title, unless your message takes a number off: then `>` shows at once. A session whose
+helper or background command still runs works too. One stopped by the usage limit, or waiting on a question with buttons,
+does not.
 
 ### When `(!?)` shows
 In exactly these cases: the session crashed and did not come back in 10 minutes; Claude refused to go on with this talk
 (the safeguards stop); the session stands on an error of Claude for over 10 minutes. Not for the usage limit, nor for a
 session stopped on purpose, closed, finished, on hold or archived; the time the PC was off does not count. It goes away when the session runs or replies again, and
-the number returns. With the Claude login broken no mark can be set.
+the title follows the other rules again. With the Claude login broken no mark can be set.
 
 ### Your own sessions
 A session you started yourself (the desktop app, a terminal, the phone) gets `(M)` once and is then left alone: no number,
@@ -89,7 +100,12 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
   starts with «(2)» ("The last line of a reply").
 - The owner answers «так»: the title starts with «(>)» while it works, then with «(Z)» ("What changes the number").
 - The owner writes «Поки не біля пк» and the reply asks nothing: the title starts with «(Z)» ("What changes the number").
-- Five questions, three with advice, and a bare «так»: the title starts with «(2)» ("What changes the number").
+- Five questions, three with advice, and a bare «так»: the title starts with «(>)» at once, then with «(2)» when the session
+  has replied ("What changes the number").
+- Two questions and «1 так»: the title starts with «(>)» at once, then with «(1)» when the reply still asks one ("What
+  changes the number").
+- A Lead with «(6!)» gets «так» and replies only that nothing changed: «(>)» at once, then «(6!)» again ("What changes the
+  number").
 - A session's process dies and does not come back: after 10 minutes its title starts with «(!?)» ("When `(!?)` shows").
 - A session titled «(2) M: Меню» is restarted: its own name is still «M: Меню» ("It changes by itself").
 - The owner opens a session in the desktop app: in the phone's list its title starts with «(M)» ("Your own sessions").

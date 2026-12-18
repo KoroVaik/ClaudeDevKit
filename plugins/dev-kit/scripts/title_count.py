@@ -11,6 +11,8 @@ count stored before, by the same code in the hook and in the regular check.
   the last one set, starts a detached sender. A prompt starts a sender that sets `>` once the turn lasts WORK_SEC.
 - `send --bridge <id> [--turn <epoch>]`: the sender. It sets the title (PUT), reading the wanted mark and the login token
   again before each call, and retries with growing pauses.
+- A message of the owner hides a number above 0 ("hidden") until a reply speaks of questions or the session stands (its
+  turn ended, nothing of it runs); so the title shows `>` at once. Stopped by an error of Claude, it stays hidden.
 - `sweep`: the regular check, run by the watcher. It recomputes the mark of every job that has a state file, is live or
   crashed, sets a title that differs, every CHECK_SEC reads the real title back and repairs it, and removes the state
   file of an archived or gone session. `>` is repaired from the status of the session's process entry and its job's
@@ -22,7 +24,8 @@ count stored before, by the same code in the hook and in the regular check.
 Only a session whose job (`~/.claude/jobs/*/state.json`) has a `bridgeSessionId` has a counted mark. The name is the
 job's `name` without a mark (`bare`), never the app's title, so a mark is never doubled.
 State: `<root>/title-count/<bridge id>.json` = {"name", "job", "mark" (what stands in the brackets), "n", "urgent",
-"advice", "buttons" (see `fold`), "work", "broken", "lost" (`>`, `!?`, `?`), "turn" (when the running turn began),
+"advice", "buttons", "hidden" (see `fold`), "shown" (when the hidden number last came back), "work", "broken", "lost"
+(`>`, `!?`, `?`), "turn" (when the running turn began),
 "error" (the Claude error the transcript ends with), "down" (since when no process of it was seen),
 "woken" (when the session last woke), "set" (the last title set, null when unknown), "event" (digest of the last event handled), "at" (its time, epoch s),
 "transcript", "seen" (the transcript's path, size and time at the last check), "checked" (the last GET), "tried"};
@@ -141,7 +144,7 @@ def is_bare(text):
 
 # --- The mark ----------------------------------------------------------------------------------------------------
 
-NOTHING = {"n": 0, "urgent": False, "advice": 0, "buttons": False}
+NOTHING = {"n": 0, "urgent": False, "advice": 0, "buttons": False, "hidden": False}
 FIELDS = tuple(NOTHING)
 
 
@@ -154,9 +157,10 @@ def count_of(record):
     return dict(NOTHING, n=count, advice=count)
 
 
-def fold(events, start=None, lead=False):
+def fold(events, start=None, lead=False, shown=0):
     """The count after the events, oldest first: n = the questions that wait, advice = how many of them a bare yes or no
-    answers, buttons = a question with buttons is open now."""
+    answers, buttons = a question with buttons is open now, hidden = the owner wrote and no reply set the number since.
+    shown = when a hidden number last came back: his messages up to then hide nothing."""
     now = dict(NOTHING, **(start or {}))
     for event in events:
         kind = event["k"]
@@ -168,10 +172,11 @@ def fold(events, start=None, lead=False):
             now["buttons"] = False
         elif kind == "owner":
             now["buttons"] = False
-            # Any other words, and every answer to a Lead (its queue moves up), leave the number until the next reply.
+            # Any other words, and every answer to a Lead (its queue moves up), take no question off.
             if not lead and is_bare(event["text"]):
                 now.update(n=now["n"] - now["advice"], advice=0)
                 now["urgent"] = now["urgent"] and now["n"] > 0
+            now["hidden"] = now["n"] > 0 and (now["hidden"] or not shown or event["at"] > shown)
         elif kind == "reply":
             line = verdict(event["text"], lead)
             if says_nothing(event, line):
@@ -187,8 +192,14 @@ def mark_of(record):
     if record.get("lost"):
         return "?"
     count = count_of(record)
-    number = f"{count['n']}{'!' if count['urgent'] else ''}" if count["n"] else ""
+    number = f"{count['n']}{'!' if count['urgent'] else ''}" if count["n"] and not count["hidden"] else ""
     return number + (">" if record.get("work") else "") or "Z"
+
+
+def show(record, now):
+    """Bring a hidden number back; the regular check must not hide it again for the same message."""
+    if record["hidden"]:
+        record.update(hidden=False, shown=now)
 
 
 def bare(name):
@@ -379,7 +390,7 @@ def compute(path, record, lead, extra=None):
     if extra:
         add_event(events, extra)
         error = None
-    out = dict(fold(events, None if decided else count_of(record), lead), error=error, lost=lost)
+    out = dict(fold(events, None if decided else count_of(record), lead, record.get("shown")), error=error, lost=lost)
     if events:
         out.update(event=digest(events[-1]), at=extra["at"] if extra else events[-1]["at"], kind=events[-1]["k"])
     return out
@@ -546,7 +557,7 @@ def earlier(folder, job):
         old = load(folder, path.stem) or {}
         if path.stem != job["bridge"] and (old.get("job") == job["job"] or (
                 old.get("name") == job["name"] and not (jobs_dir() / str(old.get("job"))).exists())):
-            return {key: old[key] for key in (*FIELDS, "mark", "event", "at", "transcript") if key in old}
+            return {key: old[key] for key in (*FIELDS, "shown", "mark", "event", "at", "transcript") if key in old}
     return {}
 
 
@@ -695,6 +706,14 @@ def event_of(hook_call, now):
     return None
 
 
+def still_runs(hook_call):
+    """Whether a Stop call names a helper or command that still runs: the job file may not list a new one yet. A monitor
+    may run for days, so it is no sign."""
+    tasks = hook_call.get("background_tasks")
+    return isinstance(tasks, list) and any(
+        isinstance(task, dict) and task.get("status") == "running" and task.get("type") != "monitor" for task in tasks)
+
+
 def on_start(hook_call, folder=None, now=None):
     """A session that wakes takes the app's title over as its own name, mark included, when it connects. So the title
     is made bare here, before that; the mark returns after WAKE_SEC. Returns whether the title was set."""
@@ -743,6 +762,8 @@ def handle(hook_call, folder=None, start=start_sender, now=None):
         if event:
             if name == "Stop" and hook_call.get("stop_hook_active"):
                 event["again"] = True
+            if event["k"] == "owner":  # a new message hides, whatever time the transcript gives it
+                record["shown"] = 0
             result = compute(path, record, is_lead(job["name"]), event)
             result.pop("kind", None)
             if result["lost"]:  # a hook may run before the transcript exists: only the regular check sets this sign
@@ -752,12 +773,15 @@ def handle(hook_call, folder=None, start=start_sender, now=None):
         changed = count_of(record) != before
         if name == "UserPromptSubmit":  # any prompt, another session's letter too, starts a turn
             record["turn"] = turn = now
-            if changed and not record["n"]:
+            if changed and (record["hidden"] or not record["n"]):
                 record["work"], turn = True, None  # the title changes now anyway: one change, not two
         elif name == "Stop":
-            record.update(turn=None, work=job["tasks"] > 0, broken=False)
+            record.update(turn=None, work=job["tasks"] > 0 or still_runs(hook_call), broken=False)
+            if not record["work"]:
+                show(record, now)
         else:  # a question with buttons: the session stands while it is open
-            record.update(turn=None, work=not record["buttons"])
+            # His message typed in place of a button: the first seconds of the work, as after a prompt.
+            record.update(turn=now if record["hidden"] else None, work=not record["buttons"])
         record["mark"] = mark_of(record)
         record.setdefault("set", None)
         save(folder, bridge, record)
@@ -785,12 +809,13 @@ def is_broken(job, record, process, known, hold, now, awake=0.0):
     return known and now - max(record["down"], awake) >= BROKEN_SEC
 
 
-def is_working(job, record, process, now):
+def is_working(job, record, process, now, young=False):
+    """young = the turn just began or its reply is being written: the process entry may lag, so the sign stays."""
     if not process or record.get("buttons") or record.get("error"):
         return False
     since = now - (process.get("statusUpdatedAt") or 0) / 1000
-    if process.get("status") in BUSY and since < WORK_SEC:
-        return bool(record.get("work"))
+    if young or process.get("status") in BUSY and since < WORK_SEC:
+        return bool(record.get("work") or record.get("hidden"))  # with a hidden number `>` does not wait
     return process.get("status") in BUSY or job["tasks"] > 0
 
 
@@ -808,6 +833,7 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
             stat = os.stat(path)
             seen = [path, stat.st_size, stat.st_mtime]
         before = json.dumps(record, sort_keys=True)
+        young = now - (record.get("turn") or 0) < WORK_SEC
         if not path:
             record["lost"] = bool(process) and now - job["created"] >= LAG_SEC  # a new session has none yet
         elif record.get("seen") != seen or "n" not in record:
@@ -816,12 +842,16 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
             hook_ahead = (record.get("event") and record["event"] != result.get("event")
                           and at <= record.get("at", 0) and now - record.get("at", 0) < LAG_SEC)
             being_written = kind == "reply" and now - at < FRESH_SEC
+            young = young or being_written or kind == "owner" and now - at < WORK_SEC
             if not hook_ahead and not being_written:
                 record.update(result, seen=None if result["lost"] else seen, transcript=path)  # lost: read again next time
         record.update(count_of(record), name=job["name"], job=job["job"])
         record.setdefault("set", None)
         record["down"] = None if process or hold else record.get("down") or now
-        record["work"] = is_working(job, record, process, now)
+        record["work"] = is_working(job, record, process, now, young)
+        # It stands with no word of questions. After an error of Claude the owner's answer is given: it stays hidden.
+        if not (record["work"] or young or record.get("error")):
+            show(record, now)
         record["broken"] = is_broken(job, record, process, known, hold, now, awake)
         record["mark"] = mark_of(record)
         if json.dumps(record, sort_keys=True) != before:

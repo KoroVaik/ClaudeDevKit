@@ -68,3 +68,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Defect: helper runs that differ only by a number word ("batch one", "batch two") are counted as redone work (`plugins/spend-kit/scripts/signals.py` compares digits only).
   [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Check live in the next «Design:» session (dev-kit 0.1.297 or later): after a second place gets a slider, `hidden` in
+  the state file holds the first place's keys, the popup no longer shows them and their values still work.
+  [Design a screen](docs/features/design-a-screen.md)
+- [ ] Check live in the next «Discuss:» session (dev-kit 0.1.299 or later) whose closing check finds an open point on the
+  rules or the owner's own work: the owner is asked about it. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)

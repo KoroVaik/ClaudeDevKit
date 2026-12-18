@@ -127,6 +127,22 @@ class AgentKitTests(unittest.TestCase):
         self.assertEqual("agent-kit: commit by yourself; ask the user before a push.",
                          module.line(values, "SessionStart", False))
 
+    def test_line_carries_the_shell_bans_on_windows_only(self):  # Rule
+        # Retro 2026-12-18: agents met these bans only as a refusal, after the command was written.
+        module = self.hook_module()
+        spec = importlib.util.spec_from_file_location("windows_traps", PLUGIN / "hooks" / "windows-traps.py")
+        traps = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(traps)
+        values = dict(settings.DEFAULTS, commit="self", push="self")
+        for event in ("SessionStart", "SubagentStart"):
+            text = module.line(values, event, True)
+            self.assertIn(f"heredoc over {traps.HEREDOC_LIMIT} characters (use the Write tool)", text)
+            self.assertIn("/tmp path in Python code", text)
+            off = module.line(values, event, False)
+            self.assertNotIn("heredoc", off)
+            self.assertNotIn("/tmp", off)
+        self.assertLessEqual(len(module.SHELL_BANS.split()), 30)
+
     def hook_module(self):
         spec = importlib.util.spec_from_file_location("session_line", SCRIPT)
         module = importlib.util.module_from_spec(spec)

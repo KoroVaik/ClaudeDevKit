@@ -36,7 +36,8 @@ both are asked for, run the mockup comparison first.
    report as not checked, with the reason.
 4. Call `web-kit:designer`, subject "built", with the shots of the app and of the board, the spec path,
    the spec format reference (`${CLAUDE_PLUGIN_ROOT}/skills/design-screen/spec-format.md`), the path of the
-   project's design standard, the feature file, the known differences, and the paths of
+   project's design standard, the feature file, the known differences, the shot from before the
+   change when the caller gives one (labelled "today, not a variant"), and the paths of
    `${CLAUDE_PLUGIN_ROOT}/gallery/README.md` and `${CLAUDE_PLUGIN_ROOT}/catalogue/README.md`.
 5. Check every difference it reports against the feature rules and the standard before calling it a
    defect: a newer rule wins over the mockup. A deviation from the standard is a defect of the app, and

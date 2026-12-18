@@ -7,7 +7,8 @@ Common rules for Claude Code agents in every project. It depends on no other plu
 - At every session start (startup, resume, clear, compact) and at every helper (subagent) start it gives the agent one
   short line with the resolved settings: whether to commit and push by itself, ask first, or follow the session's git
   rules. While `commit` or `push` is not set, the session is asked to ask the user once and store the answers in the
-  project's `.claude/agent-kit.json`; a helper never asks.
+  project's `.claude/agent-kit.json`; a helper never asks. On Windows the line also names the two shell bans
+  agents break most: a heredoc over 7000 characters and `/tmp` inside Python code.
 - Windows only: refuses the known shell traps (the `timeout` utility, large heredocs, `/tmp` inside Python code, plugin
   `bin` commands in PowerShell) and adds `-X utf8` to Python runs.
 - Windows only: console steps for the user go as `.cmd` files in the scripts folder; a file left there is deleted a

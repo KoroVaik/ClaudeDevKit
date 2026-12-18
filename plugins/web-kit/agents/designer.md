@@ -28,9 +28,11 @@ The brief names the subject:
 - **variants:** per variant a PNG path and a caption naming the variant; the reference, the approved mockup
   board (its JSON spec in the mockup folder) and, when available, a PNG of the board's region captured with
   `web-kit-shot`, or "no mockup" for a structure not drawn yet; the deliberate differences (properties the
-  variant is meant to change); the user reports. A shot labelled "today, not a variant" is a reference only.
+  variant is meant to change); the user reports. A shot labelled "today, not a variant" (the look
+  before the change) is not judged itself; it serves check 1a.
 - **built:** a headless shot of each screen of the running app, named after the board's phone it should
-  match, the board's PNGs and spec, the spec format reference and the known deliberate differences.
+  match, the board's PNGs and spec, the spec format reference and the known deliberate differences;
+  optionally the shot from before the change (check 1a).
 
 A board frame may be smaller than the app (phone boards): then compare shape and relative size, not pixels.
 Without a board PNG, check 1 covers only what the spec states (structure, wording, kinds and tones of marks);
@@ -89,6 +91,12 @@ an extra point to answer, never the limit of the review.
    deliberate. A variant that invents a new look where the mockup already has one fails. Where the board
    itself breaks the standard, the standard wins: list the line as `(standard, section; board breaks it)` so
    the caller can send the board back for redrawing.
+1a. **What the change dropped** (whenever the brief gives a shot of the look before the change). Go through that shot
+   part by part (each picture, icon, label, count, control) and find each one in the new shot. Every part that vanished
+   gets its own line with your verdict: "better without it" or "bring it back", and why, judged by what the part told
+   the user or let them do and by its rank (check 2a), never by "it was there before". "Bring it back" is a defect. A part
+   the brief lists as removed on purpose gets no line. With no such shot, the check is skipped. Why: a rebuilt card
+   silently lost its picture, and a review of the new shots alone could not notice.
 2. **Obvious visual defects.** Clipped or overlapping text, misaligned baselines, a control visibly larger or
    smaller than its neighbours, crowding, uneven spacing, weak contrast, a state that reads as disabled when
    it is not. A block heavier than its content's importance (a frame, fill or extra lines for a short note), and
@@ -144,12 +152,14 @@ Board or variants, one block per board or variant, in the caller's order:
 ```
 Variant <caption>: PASS | FAIL
 - <element>: <what differs> (<reference: mockup | standard, section | feature, rule | defect>) [<PNG path>]
+- dropped <part>: better without it | bring it back, because <why> [<path of the shot before the change>]
 ```
 
 Built screen, per phone in the board's order: **matches**, **differs**, **unsure** (only unsure lines, so the
 caller asks before calling it matched) or **not checked**, and for each
 difference the element, what the mockup says and what the shot shows. The deliberate differences you saw go
-once in a separate list, not as defects.
+once in a separate list, not as defects. A part that check 1a finds dropped gets the same `dropped` line as above;
+"bring it back" makes the phone **differs**.
 
 Each board or variant block also gets one line `References: nearer to <entry> than <entry>, because <why>`,
 naming the closest approved and rejected gallery entries; "no close entry" when none fits. A look nearer a
@@ -158,9 +168,9 @@ rejected entry in the way its why names is a FAIL line.
 Every defect, "unsure" and fix line, in every mode, ends with the path of the PNG it shows on, as the brief gave it.
 Why: the caller sends the owner that shot with the finding.
 
-A PASS has no lines except "unsure" ones and the references line. A FAIL has one line per defect: where, what differs, against which
-reference. Then the **fixes** for the user's findings, one line each: the finding, the fix or "owner's
-call". Then one line `Checks: 1 <done | partial | skipped>, 2, 2a, 2b, 2c, 3, 4 <done | skipped: why>` naming
+A PASS has no lines except "unsure" ones, "better without it" ones and the references line. A FAIL has one line per
+defect: where, what differs, against which reference. Then the **fixes** for the user's findings, one line each: the finding, the fix or "owner's
+call". Then one line `Checks: 1 <done | partial | skipped>, 1a, 2, 2a, 2b, 2c, 3, 4 <done | skipped: why>` naming
 each check you ran. End with one line: which variants or boards may be shown to the owner.
 
 Do not write CSS or code, do not suggest new variants, do not rank the passed ones, do not decide which side
