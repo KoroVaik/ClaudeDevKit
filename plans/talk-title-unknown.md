@@ -79,6 +79,7 @@ the last line of the session's reply.
 | `(Z) <name>` | it neither works nor waits on him («типу спить») |
 | `(?) <name>` | this title mechanism broke: the script cannot read the session |
 | `(!?) <name>` | the session itself broke and cannot go on without him |
+| `(M) <name>` | the owner started it himself; never changes, nothing else is done with it |
 | `<name>` | the script does not follow this session |
 
 `(?)` and `(!?)` stand alone, without a number or `>`; `(!?)` wins over `(?)`.
@@ -175,7 +176,9 @@ Owner, 2026-12-18: «Давай усім моїм сесія позначку М
 - The file gives the bridge id and the name while the session runs. Checked live with his yes: a title set through the API on a
   running desktop-app session stayed for 45 s and the stored name stayed bare. The promise is the phone's session list; the desktop app's own
   list may keep its local title.
-- Archiving: the API call exists (`dev-kit-sessions archive --bridge <id>`).
+- Nothing else touches them: no archiving, no number, no check. Owner, 2026-12-18, asked whether to archive after his «так» to closing:
+  «Якщо я сам стартонув сесію то вони уже не частина процесу того що веде лід, тому їй треьа позначить і ігнорувать».
+  He archives them himself. The last line of a reply still applies there as a common agent-kit rule; only the title ignores it.
 - Checked live: a background session killed in mid-work gets `state: crashed` in its job file whoever started it, and the host
   restarts it by itself in under 15 s (point 2).
 - The script does it all, no Lead and no tokens.
