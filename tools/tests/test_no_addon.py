@@ -34,6 +34,8 @@ EVENTS = {
                      "_only_without": name}) for name in ADD_ONS),
         ("Bash", {"tool_input": {"command": "git push origin main", "description": "Push"}}),
         ("PowerShell", {"tool_input": {"command": "Get-Date", "description": "Date", "run_in_background": True}}),
+        ("Edit", {"tool_input": {"file_path": "src/a.css", "old_string": "a", "new_string": "b"}}),
+        ("Write", {"tool_input": {"file_path": "src/a.css", "content": "a"}}),
         ("SendMessage", {"tool_input": {"to": "L: project", "message": "ВЛАСНИК ВІДПОВІВ - так"}}),
         ("AskUserQuestion", {"tool_input": {"questions": [{"question": "Так?"}]}}),
     ],

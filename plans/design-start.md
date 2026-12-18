@@ -41,6 +41,7 @@ Remove the defect from BACKLOG.md, or leave a live check there in its place.
 - Limits: the reminder arrives with the first edit's result, so the shot is the last one from before it. If he moves to
   another item while one is open, with no «Пофіксив» between, no reminder comes. Not tested in a live session.
 
-Checks: the whole suite, lint and docs check pass; rule review: no confident problem, one doubt fixed (two edits sent at once).
+Checks: lint and docs check pass; the whole suite passed but for `test_no_addon.py`, whose table of sample calls lacked
+the new hook's tools; added, and it passes; rule review: no confident problem, one doubt fixed (two edits sent at once).
 
 Spend: ~0.2% of the weekly limit, estimate; API: 0 USD
