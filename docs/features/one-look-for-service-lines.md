@@ -134,6 +134,6 @@ Picture captions keep their own form (agent-kit rules, "Answering").
   `plugins/dev-kit/scripts/unchanged_line.py`, `self_push.py`, `sessions.py` (printed lines), hooks that check
   these forms (`mistake-form.py`, `lead-reply-form.py`, word-caps; the builder greps every hook and script for the old
   labels), `plugins/rules-kit/scripts/talk.py` (reads «Рекомендую» / «немає рекомендації»), the owner's global
-  `C:/Users/korov/.claude/CLAUDE.md` (English fixed lines; through `rules-kit:edit-rules` with his yes), and the
+  CLAUDE.md (English fixed lines; through `rules-kit:edit-rules` with his yes), and the
   features that fix the old forms: `docs/features/fewer-pushes.md` ("One format"), `task-time-left.md`,
   `lead-messages-to-the-owner.md`.

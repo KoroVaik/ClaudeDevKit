@@ -5,7 +5,7 @@ Epic: [Run a task through the process](../epics/run-a-task.md)
 ## Purpose
 On Windows a shell command with one of five known traps fails after it runs and costs the agent a turn or more.
 The command is stopped before it runs, with the working form named, so the next call works; a Python launch without UTF-8 mode is fixed and runs instead. The rule itself
-lives in the owner's global `tools.md` (Python section, in the `docs` folder of the owner's `.claude`); the hook enforces the narrower forms below, the ones the
+lives in agent-kit's [Python and files on Windows](../../plugins/agent-kit/docs/windows-tools.md); the hook enforces the narrower forms below, the ones the
 2026-11-20/21 sessions showed to fail.
 
 ## Rules
@@ -79,5 +79,5 @@ How the hook works: [hooks](../tech/hooks.md).
 
 ## Built in
 - `plugins/agent-kit/hooks/windows-traps.py`
-- `plugins/dev-kit/hooks/hooks.json`
+- `plugins/agent-kit/hooks/hooks.json`
 - `tools/tests/test_windows_traps.py`
