@@ -45,4 +45,39 @@ messages himself.
   nothing extra from the session. A Lead and the sessions that work without him keep `(Z)` when they ask nothing.
 - Settled from his words: any message of his takes the number off, as today; a result message stays short, with no count line.
   Several results he has not judged are `(1)`. A postponed question («поки не біля пк») still gives `(Z)`, as agreed before.
-- Open: whether the phone reminders stay silent while the title is `(Z)`.
+- Accepted («Okay.»): no phone reminder while the session waits for another session. His question before it: «Чому це робиться
+  через зчитування назви, а не через якусь централізовану перевірку чи сесію, в якому стані сесія?»; so one shared check gives
+  the state, and the title and the reminders both take it from there.
+
+## Owner's approval
+
+Agreed in this talk on 2026-12-18. Builder: this session, through helpers (no screen, no paid call, this repository only).
+
+1. **One state check.** One function gives a session's state: works, waits for the owner (with the number and `!`), waits for
+   something else, needs nothing. `title_count.py` (the title) and `self_push.py` (the reminders) both take it from there;
+   neither reads the title's mark. No model call and no tokens.
+2. **The number after a result.** A session the owner talks with («Discuss:», «Design:», «Interaction:») that stopped, with
+   nothing of its own running and no question or count line in its reply, waits for the owner: `(1)`. So after «Пофіксив» the
+   title is `(1)`, also when several results are not judged yet. A reply with a count line keeps that line's number.
+3. **It waits for another session: `(Z)`.** The check looks at the messages the session sent to other sessions, by the mailbox
+   and by SendMessage. A `ПИТАННЯ`, `ЗАСТРЯГ` or `ЧЕКАЮ` counts until a message from another session comes after it (or its own
+   `ПРОДОВЖУЮ`); a `ГОТОВО` or `ЗАКРИТО` counts until then or until the owner writes there again. Other kinds mean no wait.
+   A question to the owner that is still open wins: the number shows.
+4. **A wait with no message.** A talk session that starts to wait for another session and has sent it nothing sends one
+   `ЧЕКАЮ`, once for the whole wait. A usual reply to the owner needs nothing extra.
+5. **All other sessions** (a Lead, «M:», «Docs:», «Retro:») keep `(Z)` when they ask nothing. `(M)`, `(?)`, `(!?)`, `>` and the
+   usage limit stay as they are.
+6. **What takes the number off.** Any message of the owner, at once, as today; the session's next reply sets it again.
+7. **The result message stays short**: «Пофіксив» gets no count line and no question. The title then shows `(1)` with no such
+   line in the reply (a named exception to "the same number stands in the last line").
+8. **Reminders.** None while the state is "waits for something else"; when that wait ends and the session waits for the owner,
+   they run as today from that moment. A postponed question gives `(Z)` as before, and its reminders stay as today.
+
+## Acceptance criteria
+
+- A «Design:» session ends on «Пофіксив» with a shot: the title is `(1)`; the owner writes: `(>)` at once.
+- A «Discuss:» session sends the Lead a `ПИТАННЯ` and stops with no question to the owner: `(Z)`, and no reminder comes; the
+  Lead answers and the session shows the owner a result: `(1)`, and reminders run.
+- A talk that sent `ЗАКРИТО`: `(Z)`; the owner writes there again and the reply asks nothing: `(1)`.
+- A Lead or an «M:» session that stops with no question: `(Z)`.
+- The owner writes «поки не біля пк» and the reply asks nothing: `(Z)`.
