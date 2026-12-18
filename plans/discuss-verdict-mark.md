@@ -60,18 +60,36 @@ Agreed in this talk on 2026-12-18. Builder: this session, through helpers (no sc
    nothing of its own running and no question or count line in its reply, waits for the owner: `(1)`. So after «Пофіксив» the
    title is `(1)`, also when several results are not judged yet. A reply with a count line keeps that line's number.
 3. **It waits for another session: `(Z)`.** The check looks at the messages the session sent to other sessions, by the mailbox
-   and by SendMessage. A `ПИТАННЯ`, `ЗАСТРЯГ` or `ЧЕКАЮ` counts until a message from another session comes after it (or its own
-   `ПРОДОВЖУЮ`); a `ГОТОВО` or `ЗАКРИТО` counts until then or until the owner writes there again. Other kinds mean no wait.
-   A question to the owner that is still open wins: the number shows.
+   and by SendMessage, counting only those really sent (the command's or tool's result says so; `--text-file` letters too). A
+   `ПИТАННЯ`, `ЗАСТРЯГ`, `ЧЕКАЮ`, `ГОТОВО` or `ЗАКРИТО` is a wait; any other kind is none and does not hide an earlier wait.
+   - It ends with a message from the session it was sent to, with the sender's own `ПРОДОВЖУЮ`, or with a message of the owner
+     in this talk (the reply to him is then judged by point 2). A `ЧЕКАЮ` about a third session names it, and ends with that
+     session's message or `ПРОДОВЖУЮ`. An unrelated message ends nothing.
+   - A question to the owner that is still open wins: the number shows.
+   - Its own timer or monitor still ahead, with no question, is such a wait too.
 4. **A wait with no message.** A talk session that starts to wait for another session and has sent it nothing sends one
-   `ЧЕКАЮ`, once for the whole wait. A usual reply to the owner needs nothing extra.
+   `ЧЕКАЮ`, once for the whole wait, to the session it waits for (the Lead too). A usual reply to the owner needs nothing extra.
 5. **All other sessions** (a Lead, «M:», «Docs:», «Retro:») keep `(Z)` when they ask nothing. `(M)`, `(?)`, `(!?)`, `>` and the
    usage limit stay as they are.
 6. **What takes the number off.** Any message of the owner, at once, as today; the session's next reply sets it again.
 7. **The result message stays short**: «Пофіксив» gets no count line and no question. The title then shows `(1)` with no such
    line in the reply (a named exception to "the same number stands in the last line").
 8. **Reminders.** None while the state is "waits for something else"; when that wait ends and the session waits for the owner,
-   they run as today from that moment. A postponed question gives `(Z)` as before, and its reminders stay as today.
+   they run as today, counted from that moment and with no older question in their text. A postponed question gives `(Z)` as before, and its reminders stay as today.
+
+### For the builder (found by the closing check)
+
+- `sessions.last_sent_kind` cannot be used as it is: it skips `--text-file` letters, gives only the last kind and does not read
+  the result of the send.
+- The wait is stored like the count, so it outlives a custom compact or `/clear` (a new id, a new transcript).
+- `self_push.arm` keeps the old `since` and question after a push: reset them when a wait for another session starts or ends.
+- The title hook and the reminder hook run on the same Stop in no set order: the shared check works from the transcript and the
+  hook's own reply, never from the other script's file. A talk with no bridge id keeps its reminders as today.
+- `plugins/dev-kit/messages.md`: a talk session may send `ЧЕКАЮ` and `ПРОДОВЖУЮ` (today only a Manager may).
+- `docs/features/session-titles-show-state.md`: "The last line of a reply" ("No such line: nothing waits on you"), "What changes
+  the number", the meaning of `(Z)` and the criterion «так», `(>)`, `(Z)` now hold only outside talk sessions;
+  `docs/features/fewer-pushes.md` gets point 8. Tests that expect `(Z)` for a talk change too.
+- The count line's wording is being changed on another branch (`<що чекає>` after the colon): read both forms.
 
 ## Acceptance criteria
 
