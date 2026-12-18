@@ -11,8 +11,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Design a screen](docs/features/design-a-screen.md)
 - [ ] Check live that archiving a real retired task session removes it from the phone list (only the read was tried).
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
-- [x] Check a real relay from PC Service to a Lead (`ДОРУЧЕННЯ`): 2026-12-13 two relays reached L: ClaudeDevKit and were acted on.
-  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
   live). [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check the credit helper's sign-in cycle and resuming a finished helper by `SendMessage` (not tested live).

@@ -100,15 +100,15 @@ Verdict: done in web-kit 0.4.28 in part: every check runs whatever the brief nar
 
 What: `web-kit:designer` demands a text label on icon-only buttons. In Zhratva (2026-12-17) it failed a round icon button on a sandbox tool panel and cited the gallery entry `hint-icon-says-nothing`, which is about an icon used as a hint ("tap to choose"), not about a button. Owner: "icon is quite enough"; he does not want the designer pushing text onto icon buttons. Fix: in the designer agent (and the gallery README note for `hint-icon-says-nothing`) limit "say it in words" to hints and to icons whose meaning is not common; an icon button with a common or clearly chosen icon needs only an accessible name, never a visible text label, unless the owner asks.
 Why: the over-applied rule makes boards heavier and keeps reopening a settled look; the approved gallery entry `list-removed-by-cross-icon` already shows an icon button is fine.
-Cheapest test: rerun the designer on Zhratva's board `docs/mockups/mobile/src/design-tweak-panel.json` (round 🛠 button) and check it no longer asks for a text label.
+Cheapest test: rerun the designer on Zhratva's board `C:/Users/korov/MyRepositories/Zhratva/docs/mockups/mobile/src/design-tweak-panel.json` (round 🛠 button) and check it no longer asks for a text label.
 Verdict: done in web-kit 0.4.28 (designer.md after check 4; gallery note on `hint-icon-says-nothing`).
 
 ## agent-kit: sessions delete files with a form Claude Code does not flag, never `rm` with a glob or a variable path
 
-What: sessions must not delete files with `rm` plus a glob or a variable path (for example `cd <dir> && ... rm -f shots/*`); they use a way Claude Code does not flag (for example `find <absolute dir> -maxdepth 1 -name '*.png' -delete`, or Python with an absolute path). Where: agent-kit's rules (`docs/windows-tools.md`, or a short line in the shell section), maybe also a PreToolUse hook that nudges on such an `rm`.
+What: sessions must not delete files with `rm` plus a glob or a variable path (for example `cd <dir> && ... rm -f shots/*`); they use a way Claude Code does not flag (for example `find <absolute dir> -maxdepth 1 -name '*.png' -delete`, or Python with an absolute path). Where: agent-kit's rules (`plugins/agent-kit/docs/windows-tools.md`, or a short line in the shell section), maybe also a PreToolUse hook that nudges on such an `rm`.
 Why: Claude Code never auto-approves a recognized dangerous `rm`, even in bypassPermissions (`plugins/dev-kit/claude-facts.md`, "An rm with a variable path asks for permission even in bypassPermissions"). On 2026-12-17 the Zhratva Manager «M: Сповіщення над списком страв» (transcript 35e41996) ran `sed -i ... && cd <job tmp> && python ... ; rm -f shots/*; web-kit-shot ...` and the owner got a permission prompt on his phone mid-work and had to approve it. Owner: yes (2026-12-17, in L: Zhratva).
 Cheapest test: a background bypassPermissions session runs the recommended delete form on a glob of files in its job tmp folder and gets no prompt.
-Verdict: done in agent-kit 0.2.25 (2026-12-18): the test passed (find -delete on a glob in the job tmp ran with no prompt); the variable-rm hook now refuses a glob delete too; line in docs/windows-tools.md.
+Verdict: done in agent-kit 0.2.25 (2026-12-18): the test passed (find -delete on a glob in the job tmp ran with no prompt); the variable-rm hook now refuses a glob delete too; line in plugins/agent-kit/docs/windows-tools.md.
 
 ## dev-kit project-lead design: a question about a screen opens with what happens on it and what changes
 
