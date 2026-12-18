@@ -27,3 +27,21 @@ week's window starts at the last offer, with no change lost or shown again; the 
 
 `report_offered` of Job, Zhratva, Prishch and korov: say in ГОТОВО whether their last offers were lost the same way; change
 no state by hand.
+
+## Result (2026-12-18)
+
+- `due --mark report` keeps the offered window (`report_from`, `report_to`); the report shows it until the next offer is
+  due, a week later. A report built before its mark ends the window, the next one goes on from there. A second mark
+  within the week moves nothing. The first window keeps the start the first `due` gave it.
+- An old state (only `report_offered`) gives the 7 days before the stamp.
+- The same text on several items is one change with one saving (the larger); a later verdict on the second item does not
+  show it again.
+- Checked: 5 new tests fail on the old scripts and pass now. Read-only on the real states, the new code gives Job 4
+  changes, Zhratva 7, ClaudeDevKit 8 (10 with the doubles).
+- Last offers: Job (12-17) and Zhratva (12-18) were lost the same way (`offer: none` after the mark), and come back with a
+  plain `rules-kit report` after the merge. Prishch (12-11) was not lost: built with the old `--days 3` before its mark,
+  `offer:` had 1 case. korov has never been offered one. No state was changed by hand.
+- Limit: a `fix:` line with no `change:` line has only a date, so such a small fix made later on the day of an offer is
+  in no report (as before).
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD.
