@@ -44,3 +44,17 @@ on that text, only after it is in main; merge main before the build.
 
 Owner, 2026-12-18: «якщо в сесії нічого не чекає, то в дужках писати букву Z, типу спить»: a session that neither works
 nor waits on him is titled `(Z) <name>`, so a bare name is left only for a session the script does not follow.
+
+Agreed, 2026-12-18 («Окей», «О, непогано придумав»): the number is read only from the reply's last line, no line = `(Z)`,
+`(?)` = this mechanism broke. The last line: «**Чекаю на тебе (3):** приймаєш мої 3 поради?»; for one «**Чекаю на тебе
+(1):** приймаєш мою пораду?»; mixed «**Чекаю на тебе (5):** приймаєш мої 3 поради? На 2 інші питання відповідай
+словами.»; none with advice «**Чекаю на тебе (2):** відповідай словами.» The number in brackets is the title's number.
+Owner's request: `(!?)` = something critical broke in the session apart from this mechanism; he looks at it first.
+
+Owner's «Так», 2026-12-18: `(!?)` shows only when the session cannot go on without him.
+Breakages a script tells for sure (investigator, 2026-12-18): a registered active session with no live process, not
+stopped on purpose and with no hold (it is normally restarted in about 90 s, so the mark comes after 10 min); a last
+transcript entry with a Claude error: `invalid_request` safeguards stop (never heals, at once), any other error still last
+after 10 min with the session idle. Not marked: the usage limit (the watcher wakes the session after the reset), long
+work (a hang has no sure sign), a session stopped or finished on purpose. With the login expired the title cannot change either.
+Checked live: a title PUT works after `claude stop` (the app session is then archived, so the sweep must not mark it).
