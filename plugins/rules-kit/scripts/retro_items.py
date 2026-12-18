@@ -479,13 +479,17 @@ def check_command(directory=None, out=None):
     mapper = Mapper()
     store = fixes.open_store()  # read only; None: every figure says the store is unreadable
     for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
-        if item.status.lower() != "fixed":
+        status = item.status.lower()
+        returned = fixes.returned_after_worked(store, item) if status == "worked" else None
+        if status != "fixed" and not returned:
             continue
         subscription = registry.sets.get(item.set)
         wanted = sessions_of_set(subscription, mapper)
         text, found, moment = fixes.check_detail(item, subscription, projects_dir(), wanted)
         sessions = [fixes.session_line(*row) for row in found]
         print(f"{item.set} | {item.key} | {text} | sessions after: {len(sessions)}", file=out)
+        if returned:
+            print(f"  {returned}", file=out)
         first = listed.setdefault(tuple(sessions), f"{item.set}/{item.key}")
         if sessions and first != f"{item.set}/{item.key}":
             print(f"  the same sessions as {first}", file=out)  # one list per distinct set, not one per item

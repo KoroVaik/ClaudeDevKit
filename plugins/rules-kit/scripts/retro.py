@@ -102,7 +102,8 @@ default one when it has no file, is reviewed by that project).
                                                   once (`fixes.py` module doc, "Handed links", "Stale handed")
     rules-kit check [--project DIR]               the post-change check of the fixed items of the sets the project
                                                   reviews: in main since when, and the sessions started after that;
-                                                  per item `returns:` and `figure:` lines (`fixes.py`, "Fix impact")
+                                                  per item `returns:` and `figure:` lines (`fixes.py`, "Fix impact");
+                                                  a `worked` item too when its problem came back after that verdict
     rules-kit revert --item KEY [--set S] [--dry-run] [--change TEXT --why TEXT ...]
                                                   `git revert --no-edit` of the item's last fix in the current folder
                                                   (the global set: its folder); status `reverted`, `parked` the second

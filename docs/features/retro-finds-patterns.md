@@ -26,6 +26,10 @@ problems and cost per session before and after it. The verdict comes from 10 ses
 problems per session dropped and the cost per session did not rise by more than 10%. A change that is not better is
 reverted with no owner ask: a rule edit by the retro itself, a build by a Manager on a revert `task:` line.
 
+### A problem that returns after `worked` reopens the check
+An item already judged `worked` is checked again when a problem of its kind and place comes after that verdict, and the
+retro gives it a new verdict. With no return it stays `worked` and is not listed.
+
 ### Known limits
 What the numbers do not show yet:
 - The cost is the mean cost of the whole sessions, not of the kind of work the change targets, and the only quality
@@ -72,6 +76,8 @@ of the [discussion](../../plans/discuss-retro-architecture.md):
   retro item).
 - A problem of a linked kind and place comes back after the fix: the check counts it for that fix (A change is judged by
   numbers from 10 sessions).
+- A problem of a linked kind and place comes back after the item got `worked`: the check lists the item as returned (A
+  problem that returns after `worked` reopens the check).
 - Fewer than 10 sessions met the fix: the check says `not met yet` and gives no verdict (A change is judged by numbers
   from 10 sessions).
 - Problems per session dropped but the cost per session rose by 20%: the verdict is `not better`, and the change is

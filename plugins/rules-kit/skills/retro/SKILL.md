@@ -131,7 +131,8 @@ that has none, step 3), `rules-kit items` (it also expires one-offs, lists rever
 trailer names it, and lists `stale handed` items with no build after 7 days, each once: they go into the closing
 `ГОТОВО` as `unbuilt: <set>/<key> | <task>` lines) and `rules-kit check` (the fixed items, whether each reached main, the sessions started
 after that, and per item `returns:`, the problems of its kind and place after the fix, and `figure:`, problems and
-cost per session before and after the fix, judged from 10 sessions).
+cost per session before and after the fix, judged from 10 sessions; a `worked` item whose problem came back since that
+verdict is listed again with a `returned after worked:` line and gets a new verdict like a fixed one).
 
 One `rules-kit:rule-reviewer` (model sonnet) checks the new findings and the `check` output (in ClaudeDevKit not the
 `claude app` and `owner check` lines: step 4 hands them to the facts keeper); brief it to stop and report after 30

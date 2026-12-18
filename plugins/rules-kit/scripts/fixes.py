@@ -59,7 +59,9 @@ A new line goes after the last `- ` line of the head (the lines before the first
 - Fix impact (`impact_lines`, printed by `check` under each item; the store opened read only, `open_store`): the
   item's linked problems are the store rows whose `item` column names it (`names_item`), their places the
   (kind, place_kind, place) triples. `returns: <n> problems after the fix` counts other rows of those places created
-  after the fix moment. `figure: before <problems>/<sessions> (<cost>), after ...; <verdict>`: after = the check's
+  after the fix moment. A `worked` item is checked again only when such rows came after its last `worked` mark: it
+  then also gets `returned after worked: <n> problems since <time>` (`returned_after_worked`); a new `worked` mark
+  starts the count anew. `figure: before <problems>/<sessions> (<cost>), after ...; <verdict>`: after = the check's
   sessions, before = as many matching sessions started right before the moment; problems = rows of those sessions in
   the linked places (no linked problems: no `figure:` line, nothing to compare); cost = the mean `units` of
   the store view `session_overview`.
@@ -880,17 +882,36 @@ def linked_problems(conn, item):
     return {row[0] for row in found}, {(row[1], row[2], row[3]) for row in found}
 
 
-def returns(conn, item, moment):
-    """`returns: ...` of one fixed item: the problems with the place of its linked ones created after the fix."""
+def returned_count(conn, item, moment):
+    """The problems with the place of the item's linked ones created after `moment`; None: no linked problems."""
     keys, places = linked_problems(conn, item)
     if not places:
-        return "returns: no linked problems"
+        return None
     count = 0
     for kind, place_kind, place in places:
         rows = conn.execute("SELECT key FROM problems WHERE kind = ? AND place_kind IS ? AND place IS ? AND ts > ?",
                             (kind, place_kind, place, store_time(moment))).fetchall()
         count += sum(row[0] not in keys for row in rows)
-    return f"returns: {count} problems after the fix"
+    return count
+
+
+def returns(conn, item, moment):
+    """`returns: ...` of one fixed item (`returned_count` after the fix)."""
+    count = returned_count(conn, item, moment)
+    return "returns: no linked problems" if count is None else f"returns: {count} problems after the fix"
+
+
+def returned_after_worked(conn, item):
+    """`returned after worked: ...` of a `worked` item whose problem came back after that verdict, else None (also with
+    no store or no `mark:` line of the verdict)."""
+    moment = item.worked_at()
+    if conn is None or moment is None:
+        return None
+    try:
+        count = returned_count(conn, item, moment)
+    except sqlite3.Error:
+        return None
+    return f"returned after worked: {count} problems since {moment.strftime('%Y-%m-%d %H:%M')}" if count else None
 
 
 def side(conn, session_ids, places):

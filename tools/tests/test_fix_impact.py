@@ -129,6 +129,20 @@ class FixImpactTestCase(FixLoopTestCase):
         self.assertIn("returns: 2 problems after the fix", out)
         self.assertIn("returns: no linked problems", out)
 
+    # protects: Bug
+    # Broke: `check` skipped every `worked` item, so a problem that came back after the verdict was never seen
+    def test_check_lists_a_worked_item_again_only_when_its_problem_came_back_after_the_verdict(self):
+        self.fixed_item()
+        self.problem("before", utc(-48))
+        self.run_cmd("mark", "--item", "denials", "--status", "worked")
+        self.problem("other", utc(1), place=("compaction", "session", "-"))
+        self.assertIn("no fixed items to check", self.project_cmd("check"))
+        self.problem("x", utc(1))
+        out = self.project_cmd("check")
+        self.assertIn("repo | denials |", out)
+        self.assertIn("returned after worked: 1 problems since", out)
+        self.assertEqual(self.status("denials"), "worked")
+
     # protects: Rule - no verdict before FIGURE_MIN sessions met the fix
     def test_the_figure_waits_for_ten_sessions_after_the_fix(self):
         self.fixed_item()
