@@ -39,5 +39,10 @@ messages himself.
 - Accepted («Зрозумів ти правильно»): `(Z)` only when a session waits for its next run or another's work; else a number. His
   meaning of the marks: «Z значить, що від мене нічого не потрібно. І, відповідно, сесія не виконує ніяку роботу, просто чекає
   на щось інше. Одиничка, звичайно, або любе число, коли є питання.»
-- Open: how the script learns that a session waits for something else. His idea: the session puts what it waits for into a file
-  (the mailbox) and the script reads it; no extra tokens.
+- Accepted («Ну окей», to «Хай скрипт сам дивиться в листи сесії, кого вона чекає?»): when a session he talks with stops with
+  no question, the script looks at the messages it sent to other sessions. One with no answer yet: `(Z)`. None: `(1)`. A
+  session that waits for another and sent nothing must send one message, once for the whole wait. A usual reply to him needs
+  nothing extra from the session. A Lead and the sessions that work without him keep `(Z)` when they ask nothing.
+- Settled from his words: any message of his takes the number off, as today; a result message stays short, with no count line.
+  Several results he has not judged are `(1)`. A postponed question («поки не біля пк») still gives `(Z)`, as agreed before.
+- Open: whether the phone reminders stay silent while the title is `(Z)`.
