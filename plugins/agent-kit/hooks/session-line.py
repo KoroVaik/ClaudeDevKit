@@ -19,6 +19,10 @@ of at most 9,000 chars at section boundaries (a longer section at paragraphs) an
 when there is none. Past 5 chunks the last one ends with a line naming rules.md to read. Never fails: any error ends with exit code 0, and a failure in
 the rules part still gives the line.
 
+Resume: a resumed session still sends its old SessionStart text (checked on two transcripts: the first request after
+the resume held the old text), so on source `resume` a chunk that the transcript already holds after its last
+compaction is not printed again; a changed chunk is.
+
 Experiment (plans/agent-start-rules-weight.md, scripts/rules_experiment.py): a narrow helper type gets, by its agent id,
 either the line and rules (`full`) or the line only (`line`); slot 0 logs the pick."""
 import json
@@ -159,6 +163,29 @@ def chunks(text, budget=CHUNK, slots=SLOTS, overflow_path=None):
     return packed[:slots - 1] + [last + "\n\n" + note]
 
 
+def already_given(transcript, text):
+    """True when the session's transcript holds this SessionStart text after its last compaction. Any doubt is False:
+    printing twice costs tokens, printing nothing would lose the rules."""
+    found = False
+    try:
+        with open(transcript, encoding="utf-8") as rows:
+            for row in rows:
+                if '"compact_boundary"' not in row and '"hook_additional_context"' not in row:
+                    continue
+                data = json.loads(row)
+                if data.get("type") == "system" and data.get("subtype") == "compact_boundary":
+                    found = False
+                    continue
+                kept = data.get("attachment") if data.get("type") == "attachment" else None
+                if (isinstance(kept, dict) and kept.get("type") == "hook_additional_context"
+                        and kept.get("hookEvent") == "SessionStart"):
+                    content = kept.get("content")
+                    found = found or text in (content if isinstance(content, list) else [content])
+    except Exception:
+        return False
+    return found
+
+
 def slot_of(argv):
     try:
         return int(argv[1]) if len(argv) > 1 else 0
@@ -192,6 +219,8 @@ def main():
             # Parallel hooks may join in finish order: each part says which it is and holds whole sections.
             text = (f"[agent-kit rules, part {slot + 1} of {len(parts)}; the parts may arrive in any order, "
                     f"each holds whole sections]\n" + text)
+        if event == "SessionStart" and call.get("source") == "resume" and already_given(call.get("transcript_path"), text):
+            return
         sys.stdout.reconfigure(encoding="utf-8")
         json.dump({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}, sys.stdout,
                   ensure_ascii=False)

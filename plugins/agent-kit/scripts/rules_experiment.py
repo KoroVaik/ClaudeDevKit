@@ -7,7 +7,8 @@ LOG, one JSON line: time, agent id, type, variant, the rules chars left out.
 
 `python rules_experiment.py report [--days N]` joins the log with the helpers' transcripts
 (`~/.claude/projects/*/*/subagents/agent-<id>.jsonl`) and prints per variant: launches, assistant turns and input
-tokens per launch (fresh + cache read + cache write), so the saving and any change in work length show side by side.
+tokens per launch (fresh + cache read + cache write), in all and per helper type (the types differ in size),
+so the saving and any change in work length show side by side.
 Setting `rules_experiment` false in agent-kit.json gives every helper the full text again."""
 import glob
 import hashlib
@@ -21,6 +22,7 @@ NARROW = {
     "dev-kit:overlap-checker", "dev-kit:question-reader", "dev-kit:records-reader", "dev-kit:mechanical-editor",
     "rules-kit:part-reader", "rules-kit:message-reader", "rules-kit:replayer", "rules-kit:talk-reader",
     "spend-kit:run-reader", "spend-kit:console-reader",
+    "dev-kit:reviewer", "posting-scorer",  # posting-scorer: the Job project's own helper
 }
 VARIANTS = ("full", "line")
 
@@ -74,25 +76,28 @@ def report(days=30, home=None):
     cut = time.time() - days * 86400
     files = {Path(p).stem[len("agent-"):]: p
              for p in glob.glob(str(home / ".claude" / "projects" / "*" / "*" / "subagents" / "agent-*.jsonl"))}
-    tally = {v: [0, 0, 0] for v in VARIANTS}
+    tally = {}  # (type, variant) -> launches, turns, tokens; type "" is the total
     path = home / ".claude" / "agent-kit" / "rules-experiment.jsonl"
     if path.exists():
         for row in path.read_text(encoding="utf-8").splitlines():
             try:
                 pick = json.loads(row)
                 found = files.get(pick["agent"])
-                if not found or os.path.getmtime(found) < cut or pick["variant"] not in tally:
+                if not found or os.path.getmtime(found) < cut or pick["variant"] not in VARIANTS:
                     continue
                 turns, tokens = usage(found)
             except Exception:
                 continue
-            for i, n in enumerate((1, turns, tokens)):
-                tally[pick["variant"]][i] += n
+            for kind in ("", pick.get("type") or "?"):
+                sums = tally.setdefault((kind, pick["variant"]), [0, 0, 0])
+                for i, n in enumerate((1, turns, tokens)):
+                    sums[i] += n
     lines = []
-    for name in VARIANTS:
-        runs, turns, tokens = tally[name]
-        per = f"{turns / runs:.1f} turns, {tokens / runs:,.0f} input tokens per launch" if runs else "no runs"
-        lines.append(f"{name}: {runs} launches, {per}")
+    for kind in [""] + sorted({k for k, _ in tally if k}):
+        for name in VARIANTS:
+            runs, turns, tokens = tally.get((kind, name), (0, 0, 0))
+            per = f"{turns / runs:.1f} turns, {tokens / runs:,.0f} input tokens per launch" if runs else "no runs"
+            lines.append(f"{kind + ' ' if kind else ''}{name}: {runs} launches, {per}")
     return "\n".join(lines)
 
 

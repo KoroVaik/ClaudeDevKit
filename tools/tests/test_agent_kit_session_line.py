@@ -216,6 +216,31 @@ class AgentKitTests(unittest.TestCase):
             for number, text in enumerate(used, 1):
                 self.assertIn(f"part {number} of {len(used)}", text.splitlines()[0])
 
+    def transcript(self, *rows):
+        path = Path(self.home) / "t.jsonl"
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        return str(path)
+
+    def given(self, *texts):
+        return {"type": "attachment", "attachment": {"type": "hook_additional_context", "hookEvent": "SessionStart",
+                                                     "content": list(texts)}}
+
+    def test_resume_prints_only_what_the_session_does_not_have(self):  # Bug
+        # Retro 2026-12-18: a resumed session got all rules a second time, about 30k chars.
+        self.write(self.project, {"commit": "self", "push": "self"})
+        compact = {"type": "system", "subtype": "compact_boundary"}
+        texts = [self.run_slot("SessionStart", "startup", slot) for slot in range(5)]
+        used = [text for text in texts if text]
+
+        def resumed(path, source="resume"):
+            return [self.run_slot("SessionStart", source, slot, transcript_path=path) for slot in range(5)]
+        self.assertEqual([""] * 5, resumed(self.transcript(self.given(*used, "other hook"))))
+        self.assertEqual([""] * 5, resumed(self.transcript(compact, self.given(*used))))
+        self.assertEqual(texts, resumed(self.transcript(self.given(*used), compact)))
+        self.assertEqual([texts[0]] + [""] * 4, resumed(self.transcript(self.given("older text", *used[1:]))))
+        self.assertEqual(texts, resumed(self.transcript(self.given(*used)), source="compact"))
+        self.assertEqual(texts, resumed(str(self.home / "missing.jsonl")))
+
     def narrow_ids(self):
         """One agent id of each experiment variant."""
         spec = importlib.util.spec_from_file_location("rules_experiment", PLUGIN / "scripts" / "rules_experiment.py")
@@ -245,6 +270,12 @@ class AgentKitTests(unittest.TestCase):
         self.write(self.project, {"rules_experiment": False})
         self.assertIn("## ", self.run_slot("SubagentStart", agent_type="rules-kit:part-reader", agent_id=line_id))
         self.assertFalse((self.home / ".claude" / "agent-kit" / "rules-experiment.jsonl").exists())
+
+    def test_reviewer_and_posting_scorer_are_in_the_experiment(self):  # Rule
+        self.write(self.home, {"commit": "self", "push": "self"})
+        line_id = self.narrow_ids()["line"]
+        for kind in ("dev-kit:reviewer", "posting-scorer"):
+            self.assertNotIn("## ", self.run_slot("SubagentStart", agent_type=kind, agent_id=line_id))
 
     def test_broken_input_is_silent(self):  # Edge
         result = subprocess.run([sys.executable, str(SCRIPT)], input=b"not json", capture_output=True, timeout=30,
