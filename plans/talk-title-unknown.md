@@ -149,9 +149,10 @@ Who builds: a new Manager started by the Lead (three plugins and more than two b
 
 1. The fallback count applies only when that same reply holds a recognised question; no line and no question is `(Z)`.
    Launch, status, news and no-change lines leave the number as it is, and the Stop hook skips them.
-2. The "crashed" case of `(!?)` covers only sessions with an active registry record (the Lead's and its own); for one the owner started
-   himself a crash cannot be told from a normal end. The test session of the success criterion is a registered one with its
-   restart blocked. `(!?)` clears on the next live process or normal reply, and the earlier number returns.
+2. The "crashed" case of `(!?)` covers every background session, whoever started it: the job's `state` is `crashed` or
+   `failed` for over 10 min with no live process (for a registered session also: active, no process, no hold). Never for one stopped on purpose,
+   closed, finished, on hold or archived, nor for a job that ended before this feature is installed. The test session of the success criterion
+   is a background one with its restart blocked. `(!?)` clears on the next live process or normal reply, and the earlier number returns.
 3. The Stop hook sends a reply back only when the line is missing or its number is below the questions shown in that reply.
 4. A bare «так» to a mixed line takes off only the advice count: `(5)` becomes `(2)`. Partial answers («1 так») and every
    answer to a Lead wait for the next reply.
@@ -167,10 +168,10 @@ Who builds: a new Manager started by the Lead (three plugins and more than two b
 
 Owner, 2026-12-18: the sessions he starts himself should have a status too («хоча я дуже рідко сам стартую їх»).
 Checked live: a background session killed in mid-work gets `state: crashed` in its job file whoever started it, and the
-host restarts it by itself in under 15 s. This replaces point 2's limit: the "crashed" case is `state` `crashed` or `failed` for over
-10 min in any session with a job file, plus the registry test for the Lead's and its own.
+host restarts it by itself in under 15 s. See point 2 above.
 A session started in the desktop app has no job file; its bridge id, name and `status` are in `~/.claude/sessions/<pid>.json`
-while it runs, and its title reads through the API. The script follows these too: number, `!`, `>`, `Z`, `?`. Once its process is gone
-the file is gone, so a crash there looks like a closed window: no `(!?)`, and the last mark is replaced by the bare name.
+while it runs, and its title reads through the API. The script follows these too, with every mark; it stores the bridge id
+and name itself, and strips a mark already in the stored name. Once its process is gone the file is gone, so a crash there looks like a closed
+window: no `(!?)` for that one case. Then a number with its `!` stays, since the question still waits; any other mark becomes the bare name.
 Not checked: that a title set through the API stays in the desktop app for such a session; the Manager checks it first on
 a throwaway one. The script does it all, no Lead and no tokens.
