@@ -38,3 +38,7 @@ What he wants to change in the report beyond the cause and the solution: let him
   я легенько прочитав, без отих всяких деталей».
 - The report has two parts: the brief list on top; below it the same changes in the same order, described in more
   detail, for when one interests him: «я можу прогорнути вниз і глянути».
+- The details are a spoiler right under each change («помістити краще під питання спойлер»), not a second list below; this
+  replaces the two-part report. He thought the report is HTML; today it is a `.md` file, so it must become an HTML file.
+- Checked: an item records only the change and one line of why, so a detailed text must be a new recorded field, written
+  when the fix is made; older changes have none.
