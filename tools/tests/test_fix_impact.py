@@ -148,6 +148,16 @@ class FixImpactTestCase(FixLoopTestCase):
         self.sides(5, 1, 1e6, 1.2e6)
         self.assertIn("figure: before 5/10 (1.00M units), after 1/10 (1.20M units); not better", self.project_cmd("check"))
 
+    # protects: Bug
+    # Broke: an item with no linked problems was judged by all problems of all sessions and read `not better`
+    def test_an_item_with_no_linked_problems_gets_no_figure(self):
+        self.item("plain", "# Без зв'язку\n- status: waiting\n")
+        self.run_cmd("fixed", "--item", "plain", "--commit", self.commit("CLAUDE.md", "rule plain\n"))
+        self.sides(1, 5, 1e6, 1e6)
+        out = self.project_cmd("check")
+        self.assertIn("returns: no linked problems", out)
+        self.assertNotIn("figure:", out)
+
     # protects: Edge - a missing store never breaks the check
     def test_the_figure_says_the_store_is_unreadable_when_it_is_missing(self):
         self.fixed_item()

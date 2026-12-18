@@ -36,6 +36,3 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
   the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: the retro's `figure:` line of an item with no linked problems counts all problems of all sessions
-  (rules-kit `scripts/fixes.py`, `side`), so unrelated fixes read «not better» and would be reverted.
-  [Retro finds patterns](docs/features/retro-finds-patterns.md)

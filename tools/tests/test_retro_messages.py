@@ -164,6 +164,29 @@ class MessagesTestCase(MessagesFixture):
                 self.assertEqual(retro.message_items(entries, "L: repo")[1][0]["text"], text)
                 self.assertEqual(retro.message_at(entries[2][1], retro.mail_commands(entries)), (text, "L: repo"))
 
+    # protects: Bug
+    # Broke: a letter whose file came from `printf` or an earlier call, its output cut by `head -1`, read as «(empty)»
+    def test_a_mail_letters_text_comes_from_printf_or_an_earlier_call_and_is_never_empty(self):
+        echo = "mail sent | to=L: repo | id=1 | kind=ГОТОВО | wait=-"
+        head = "dev-kit-sessions mail send --to 'L: repo' --text-file "
+        write = {"type": "assistant", "timestamp": ago(hours=2), "message": {"content": [
+            {"type": "tool_use", "id": "w1", "name": "Write",
+             "input": {"file_path": "C:\\jobs\\tmp\\msg3.txt", "content": "ГОТОВО - written\n"}}]}}
+        earlier = mail("w2", "cat > \"$DIR/msg4.txt\" <<'EOF'\nГОТОВО - heredoc\nEOF", ago(hours=2))
+        cases = [
+            ("printf 'ГОТОВО - printed 100%%.\\nline two\\n' > C:/tmp/g3.txt; " + head + "C:/tmp/g3.txt 2>&1 | head -1",
+             "ГОТОВО - printed 100%.\nline two"),
+            ("f=\"$DIR/m.txt\"; printf '%s\\n' \"ГОТОВО - a\" \"b\" > \"$f\"; " + head + "\"$f\"; date +%H:%M", "ГОТОВО - a\nb"),
+            (head + "$DIR/msg3.txt | head -1", "ГОТОВО - written"),
+            (head + "/c/jobs/msg4.txt | head -1", "ГОТОВО - heredoc"),
+            (head + "unknown.txt | head -1", "ГОТОВО - " + retro.LETTER_UNSEEN)]
+        for command, text in cases:
+            with self.subTest(command=command):
+                entries = list(enumerate([write, earlier, mail("b1", command, ago(hours=1)),
+                                          mailed("b1", echo, ago(hours=1))], 1))
+                self.assertEqual(retro.message_items(entries, "L: repo")[1][0]["text"], text)
+                self.assertEqual(retro.message_at(entries[3][1], retro.mail_commands(entries)), (text, "L: repo"))
+
     # protects: Edge
     def test_a_small_batch_size_splits_the_items_over_files(self):
         self.lead_session()

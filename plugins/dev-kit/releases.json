@@ -1,5 +1,6 @@
 {
-  "0.1.279": {"kind": "routine", "date": "2026-12-18", "reason": "handoff save refuses an id no live session has; the store takes the kinds owner_correction and needless_message; the docs check passes gitignored paths the main checkout holds; a talk answers «не розумію» with one worked example"},
+  "0.1.281": {"kind": "routine", "date": "2026-12-18", "reason": "handoff save refuses an id no live session has; the store takes the kinds owner_correction and needless_message; the docs check passes gitignored paths the main checkout holds; a talk answers «не розумію» with one worked example"},
+  "0.1.280": {"kind": "routine", "date": "2026-12-18", "reason": "the Lead opens an «Interaction:» session itself when the owner asks how to do a long hand step or reports trouble with it; a «Design:» session brings look findings on their shots"},
   "0.1.278": {"kind": "routine", "date": "2026-12-18", "reason": "a talk's own push names the question it waits on; a check of any phone notification runs the push-test steps"},
   "0.1.277": {"kind": "routine", "date": "2026-12-17", "reason": "a «Discuss:» session closes on the owner's «так» to «Це все, що хотів обговорити?» and writes the short plan with no plan question"},
   "0.1.276": {"kind": "routine", "date": "2026-12-17", "clean": true, "reason": "new session kind «Design:» for live front-end work with the owner, and four design sandbox slots"},

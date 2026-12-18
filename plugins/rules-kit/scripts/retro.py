@@ -446,7 +446,8 @@ session's last text since his previous message (`reply before`, cut to REPLY_CHA
 named session (`to` no bare hex subagent id and no `uds:` pipe; a `message` that is no text is left out) with whether
 it failed (an error result or `"success": false`), and each letter sent by a Bash or PowerShell `mail send` call (its
 result starts with the echo line MAIL_ECHO; the item's line, receiver and stated wait come from that result, its text
-from the call's command (`command_letter`), else from the result when the `mail send` part ends the command; a
+from the call's command or the file an earlier call wrote (`command_letter`, `written_files`), else from the result
+when the `mail send` part ends the command, else it is the kind word and LETTER_UNSEEN; a
 send with no echo line failed and is no letter). Each item has the ref `<session title> (<id8>) L<line>` (`|` in a
 title made `/`; no title: `(<id8>) L<line>`). It writes `<retro folder>/messages/<project folder>-<YYYYMMDD-HHMMSS>/`
 (folders older than SEEN_DAYS deleted): `owner-<n>.md` (OWNER_BATCH items each, or `--batch`), the sessions in the time
@@ -754,6 +755,7 @@ DEVKIT_NAME = "claudedevkit"  # the retro project (lower-case repository folder 
 PLAN_TOOL = "update_plan"  # the end of the plan tool's name (`mcp__ccd_turn__update_plan`): a plan update is progress
 MAIL_SHELLS = {"Bash", "PowerShell"}  # the tools a `dev-kit-sessions mail send` letter is sent with
 MAIL_COMMAND = "mail send"  # in the call's command
+LETTER_UNSEEN = "(the letter was sent, its text is not in the transcript)"  # never shown as an empty message
 MAIL_ECHO = "mail sent | "  # the first line of a sent letter's result: `mail sent | to=<name> | id= | kind= | wait=`
 HEREDOC = re.compile(r"^([^\n]*?)<<-?[ \t]*(['\"]?)(\w+)\2([^\n]*)\n(.*?)\n[ \t]*\3[ \t]*$", re.MULTILINE | re.DOTALL)
 APP_SEND_TOOLS = {"SendMessage"}  # a failure is a JSON result with "success": false, not marked as an error
