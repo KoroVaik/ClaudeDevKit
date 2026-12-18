@@ -25,10 +25,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] The owner's one look at the session list of the Claude desktop app: the Lead names (`L: <project>`).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] Whether Claude Code's check also holds a non-recursive `rm "$f"` or a PowerShell `Remove-Item -Recurse $x` is not checked; the hook lets both pass.
-  [Stop an rm the safety check holds](docs/features/stop-an-rm-the-safety-check-holds.md)
-- [ ] Whether Claude Code's check also holds a non-recursive `rmdir "$d"`, and such rm text only in a heredoc body or a `grep` pattern, is not checked; the hook refuses them, which costs only a rewrite.
-  [Stop an rm the safety check holds](docs/features/stop-an-rm-the-safety-check-holds.md)
+- [ ] Defect: the hook takes a heredoc's closing line `PY` for the py launcher and writes `PY -X utf8`, so the
+  heredoc never closes (seen 2026-12-18: `cat > run.py <<'PY'` in a compound command; the file got the rest of the
+  command). [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Run a 20-call batch of the catalogue judge in Zhratva with the hook on and count the failed shell calls, the live half of the check that the refusals cut the failures; needs a Zhratva run.
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
@@ -63,9 +62,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect: a phone push came when the Lead started a Manager without `--remote-control` (seen once, 2026-12-05; four
   test sessions gave none, cause unknown). The owner reports it himself if it repeats: do not ask him.
   [Push fewer times](docs/features/fewer-pushes.md)
-- [ ] Check that a deny rule with a leading `*` (`Bash(*api.anthropic.com*)`, the same for PowerShell) really blocks a
-  call to the API host; the hard bans use a middle `*`.
-  [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
 - [ ] Check live that a session changes its kind (Discuss to Design or back): the new chat picks up the talk and the old
   one ends with its link. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check on a real «Design:» session that each item gives two messages, each with its picture, and that the hook

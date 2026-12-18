@@ -154,9 +154,10 @@ user sees: [Fix agent problems in the retro](../features/fix-agent-problems-in-t
 ## Variable rm (agent-kit, PreToolUse on the `Bash` tool)
 
 `plugins/agent-kit/hooks/variable-rm.py` runs before each Bash command and denies a recursive `rm` (or any `rmdir`) whose
-target starts with `$` or a backtick (also after `./` or `~/`), and any `rm` or `rmdir` whose target holds a glob (`*`, `?`,
-`[`), naming the working forms; a glob `rm` right after a quote passes, since that is mostly prose. It reads the whole text, quoted strings and heredoc
-bodies included, because Claude Code's own check, which it stands in front of, reads it so. Any error lets the command
+target starts with `$` or a backtick (also after `./` or `~/`), and any `rm` or `rmdir` whose target is two variables joined
+by a slash (`$J/$b`) or holds a glob (`*`, `?`, `[`), naming the working forms; these last two right after a quote pass, since that is mostly prose. It lets pass an `rmdir` of one
+variable alone, and a non-recursive `rm` whose every variable is `${X:?}`. It reads the whole text, quoted strings and
+heredoc bodies included, save the body of a heredoc that `cat` or `tee` only writes to a file (`without_written_heredocs`). Any error lets the command
 run. The rule the user sees: [Stop an rm the safety check holds](../features/stop-an-rm-the-safety-check-holds.md).
 
 ## No dated quotes (agent-kit, PreToolUse on `Write` and `Edit`)

@@ -1,4 +1,5 @@
 {
+  "0.1.294": {"kind": "routine", "date": "2026-12-18", "reason": "Claude facts: which rm and Remove-Item forms Claude Code holds, and that a deny rule with a leading * blocks"},
   "0.1.293": {"kind": "routine", "date": "2026-12-18", "reason": "no false install warning at session start when the web design plugin is absent"},
   "0.1.292": {"kind": "routine", "date": "2026-12-18", "reason": "a scan row of the docs check can name one file, not only a folder"},
   "0.1.291": {"kind": "routine", "date": "2026-12-18", "reason": "a background run stopped with TaskStop no longer counts as running, so a ЧЕКАЮ after it is not refused"},

@@ -18,10 +18,16 @@ Claude Code session, gets the same prompt and would pass the approval on to the 
 safely.
 
 ### What is refused
+In doubt the hook refuses: a needless refusal costs one rewrite, a missed one a hung session.
+
 A Bash call with `rm` and a recursive flag (`-r`, `-R`, `-rf`, `--recursive`), or `rmdir`, whose target starts with `$`
 or a backtick, alone or after `./` or `~/`: `rm -rf $J/$b`, `rm -rf "$DIR"/*`, `rm -rf "$(pwd)"`, `rm -rf "${J:?}"/x`,
 `rm -rf ./$x`. The whole text counts, a quoted
-string and a heredoc body included, since Claude Code's check reads it so.
+string and a heredoc body included, save the cases in "What passes".
+
+An `rm` with any flags or none whose target is two variables joined by a slash: `rm -f "$J/$b"`, `rm $J/$b.txt`,
+`rm "$J/$(basename $b)"`. Not right after a quote, as for a glob. Claude Code holds these too: both variables empty
+leave `/`.
 
 An `rm` or `rmdir` with a glob in its target (`*`, `?`, `[`), with any flags: `rm -f shots/*`. Not right after a quote,
 where it is mostly prose (a commit message, a grep pattern). Why: 2026-12-17, a Zhratva Manager's `rm -f shots/*`
@@ -33,15 +39,30 @@ Python `shutil.rmtree` on a path first checked to be inside the expected
 folder.
 
 ### What passes
-A literal path (`rm -rf /c/.../tmp/boards/x`, `rm -rf build`), a non-recursive `rm "$f"` with no glob, `git rm -r $old`,
-`find ... -exec rm -rf {} +`.
+A literal path (`rm -rf /c/.../tmp/boards/x`, `rm -rf build`), a non-recursive `rm "$f"` or `rm "$J/x.txt"` with no glob,
+`git rm -r $old`, `find ... -exec rm -rf {} +`.
+
+Three forms Claude Code lets run, seen on 2.1.352, each only within its limits:
+
+- `rmdir "$d"`: one variable alone, with no flag. It removes only an empty folder.
+- `rm -f "${J:?}"/"${b:?}"`: not recursive, every variable with `:?`, which stops the shell when the variable is empty.
+- A heredoc body that `cat` or `tee` only writes to a file. Refused as before when the command also holds a shell, `ssh`,
+  `eval` or `source`, names the file again, or when the delimiter has no quotes and the body holds `$(...)` or a backtick,
+  which the shell runs.
+
+PowerShell has no such hook: Claude Code lets `Remove-Item -Recurse $x` run, and refuses a glob or a child of a drive
+root at once with an error, so no session hangs ([Claude facts](../../plugins/dev-kit/claude-facts.md), "PowerShell
+`Remove-Item` with a variable path is not held, but a glob or a root child is refused").
 
 How the hook works: [hooks](../tech/hooks.md).
 
 ## Acceptance criteria
 - `for b in a b; do rm -rf $J/$b; done` in a Bash call: refused at once; the reason names a literal path and `shutil.rmtree`.
 - `claude -p '... rm -rf $J/$b ...'`: refused.
+- `for b in a b; do rm -f "$J/$b"; done`: refused.
 - `rm -f shots/*`: refused; the reason names `find ... -delete`.
+- `rmdir "$d"`, `rm -f "${J:?}"/"${b:?}"` and `cat > a.md <<'EOF'` with rm text in its body: run; `rmdir $J/$b`,
+  `rm -rf "${J:?}"/"${b:?}"` and `bash <<'EOF'` with the same body: refused.
 - `rm -rf build` and `rm -f "$tmpfile"`: run.
 
 ## Built in

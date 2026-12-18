@@ -26,7 +26,8 @@ program that runs Batches from its own call point appends one line per succeeded
 An agent calls the API only with `spend-kit-api call`, which sends the request, writes the line and prints the
 answer (rule: `dev-kit:manager`, "Claude API calls"). A project's own program that calls the API from its single
 call point appends the same line itself instead of switching to the client; a failed write is a warning and
-never fails the call, since the money is spent. Deny rules on the API host back the rule where the owner added them.
+never fails the call, since the money is spent. Deny rules on the API host back the rule where the owner added them; a leading `*` (`Bash(*<host>*)`) blocks, in
+PowerShell too ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A deny rule with a leading `*` blocks").
 Why: owner, 2026-11-21: the API credit was spent unseen on the keys of one project; every call is to be logged
 and reconciled weekly. The shared part is the line format and the one file, not a code library, so a project
 keeps its own client where it has one.

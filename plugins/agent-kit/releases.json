@@ -1,4 +1,5 @@
 {
+  "0.2.31": {"kind": "routine", "date": "2026-12-18", "reason": "the rm hook also refuses a non-recursive rm of two joined variables ($J/$b), which Claude Code holds on a prompt, and lets pass rmdir of one variable, rm of ${X:?} variables and rm text in a heredoc written to a file"},
   "0.2.30": {"kind": "routine", "date": "2026-12-18", "reason": "narrow helpers always get only the settings line on start; the rules experiment, its log and the setting rules_experiment are gone; reviewer gets the full rules again"},
   "0.2.29": {"kind": "routine", "date": "2026-12-18", "reason": "new list setting narrow_helpers: a project names its own narrow helpers; no project names in the plugin; Python runs with -X utf8, -I only for a script with no neighbour imports"},
   "0.2.27": {"kind": "routine", "date": "2026-12-18", "reason": "a new question comes with every open one and one joint yes; a request to act is plain text, never the question tool; 'I cannot' only for a checked technical limit"},
