@@ -34,3 +34,18 @@ it had when 100000 was chosen (2026-12-13).
   itself (a clean start), and what he sees. Any session, not only PC Service.
 - What becomes of the message that was being handled: a lost push must reach him another way.
 - Whether a quick stopgap goes in before the full fix (a larger limit and a restart of PC Service's server only).
+
+## Checked in the talk (read-only, 2026-12-18)
+
+- A fresh or just compacted PC Service holds about 87 thousand tokens: about 52 thousand are Claude Code's own system prompt and
+  tool definitions (read from cache), about 35 thousand are the lists of skills, agents and connected services, agent-kit's rules,
+  the owner's rules and the compact's summary. On 2026-11-16 its first call already held 86 thousand, so 100000 never fitted.
+- The third compact started at 89.8 thousand tokens, so the limit of 100000 acts near there: 2-3 thousand of free room.
+- Trimming only our part cannot fix it: the 52 thousand stay.
+- Cost of a larger limit: PC Service wakes rarely (13 active days from 2026-11-16 to 2026-12-18). With 200000 a wake after a long
+  idle time reads at most about twice as much as now; before 2026-12-13 it ran up to 410 thousand with no such error.
+- Nothing arrived after the error (23:14:53), so whether it answers now is still not known. The process is up and idle.
+- The watcher logged the lost message as taken (WAKE-TAKEN): it checks delivery only, not that the session acted on it. It knows
+  the usage-limit stop, not this one (`apiError: autocompact_thrashing`); no other session's transcript holds this error.
+- `stop-servers.ps1` stops only Remote Control servers (today only PC Service); the leads are background sessions and stay. The new
+  number must first be in the main checkout, since the start script runs from there.
