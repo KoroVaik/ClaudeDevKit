@@ -522,6 +522,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: `claude agents --json` while a throwaway session runs a background shell (starts a session) | owner-only
 - Status: checked
 
+### A job's `inFlight.tasks` counts scheduled timers and monitors too, and `kinds` lists each kind once
+- What happens: In `~/.claude/jobs/<id>/state.json` the field `inFlight` holds `tasks` (a count) and `kinds` (a list of kinds). `tasks` counts scheduled timers (`CronCreate`, kind `session_cron`) and monitors (kind `monitor`) as well as helpers (kind `local_agent`) and background commands (kind `local_bash`). `kinds` names each kind once, not per task. Polled every second: a timer and two background Bash commands gave `{"tasks":3,"queued":0,"kinds":["local_bash","session_cron"],"drainableMonitors":0}`, and when the commands ended `{"tasks":1,"queued":2,"kinds":["session_cron"]}`; a timer and a Monitor gave `{"tasks":2,"kinds":["monitor","session_cron"],"drainableMonitors":0}`; an idle lead with only an hourly cron gave `{"tasks":1,"kinds":["session_cron"]}` with process status idle. `local_agent` was seen in other sessions' files, not in this test. So `tasks > 0` is no sign of work; a kind other than `session_cron` and `monitor` is.
+- Workaround: read `kinds`, not `tasks` (`_tasks` in `plugins/dev-kit/scripts/title_count.py` does).
+- App: background sessions | Claude Code: 2.1.336
+- Seen: 2026-12-19 | live test on this PC, `state.json` polled every second | ClaudeDevKit, title-timer worktree
+- Re-check: start a throwaway background session with a `CronCreate` timer, read `inFlight` in its `state.json` (starts a session) | owner-only
+- Status: checked (2026-12-19)
+
 ### The host kills a background Bash run after 2 hours
 - What happens: The host kills a background Bash run after 2 hours (a 125-minute run was killed at 120). The Monitor tool caps at 30 minutes. So a watcher inside a session cannot stay armed without re-arming, and each re-arm was a paid cold turn.
 - Workaround: the watcher runs outside the session (the watcher).

@@ -77,7 +77,10 @@ Why: owner, 2026-12-18: «чому там число лишається, а не
 ### `>` comes after about 10 seconds
 A short turn does not change the title, unless your message takes a number off: then `>` shows at once. A session whose
 helper or background command still runs works too. One stopped by the usage limit, or waiting on a question with buttons,
-does not.
+does not. A scheduled timer or a monitor alone is no work either: a Lead that stands and only has an hourly timer shows
+`(Z)`.
+Why: owner, 2026-12-19: «Lead job чомусь має статус, що він чогось з чимось працює, замість того, щоб чекати ... Хоча там
+ніякої роботи не виконується взагалі».
 
 ### When `(!?)` shows
 In exactly these cases: the session crashed and did not come back in 10 minutes; Claude refused to go on with this talk
@@ -129,6 +132,8 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
   a result: «(1)» ("A talk that asks nothing").
 - A session's process dies and does not come back: after 10 minutes its title starts with «(!?)» ("When `(!?)` shows").
 - A session titled «(2) M: Меню» is restarted: its own name is still «M: Меню» ("It changes by itself").
+- «L: Job» stands with only its hourly timer set: the title starts with «(Z)»; with a helper running beside the timer, with
+  «(>)» ("`>` comes after about 10 seconds").
 - The owner opens a session in the desktop app: in the phone's list its title starts with «(M)» ("Your own sessions").
 - A push of a session with two open questions shows «(2)» once, in its title ("A push does not repeat the count").
 

@@ -27,3 +27,14 @@ Feature: [Session titles show state](../docs/features/session-titles-show-state.
 
 A test with the job state above gives `Z` and fails on the old code; a running helper, with or without a timer, gives `>`;
 the tests of the titles pass; after the merge the title of `L: Job` turns to «(Z)» by itself at the next regular check.
+
+## Result (2026-12-19)
+
+- Live test on Claude Code 2.1.336: `tasks` counts timers and monitors too, `kinds` names each kind once, whatever their
+  number. So `_tasks` gives 0 when every kind is `session_cron` or `monitor`, else the number as before.
+- «(>) L: Zhratva» was right: its turn ran 00:43:49-00:45:33, the owner sent the screenshot at 00:45:35. No second cause.
+- `test_timer_alone_is_not_work` fails on the old script (3 cases) and passes on the new one, for the Stop hook and the
+  regular check. The new script reads the real job file of `L: Job` as no work.
+- Not checked: the title of `L: Job` in the app, which turns to «(Z)» only after the merge.
+
+Spend: SPENDLINE of the weekly limit, estimate; API: 0 USD

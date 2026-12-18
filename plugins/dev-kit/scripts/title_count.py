@@ -69,6 +69,7 @@ AWAY_SEC = 300  # a pause this long between two checks: the PC was off
 OWN_NAME_SEC = 600  # how long a session of the owner may wait for its real name
 BUSY = ("busy", "shell")  # a process entry's status while the session, or its background command, works
 CRASHED = ("crashed", "failed")  # a job's state when its process ended by itself
+NO_WORK = ("session_cron", "monitor")  # the kinds of a job's tasks in flight that are no work
 PAUSES = (2, 5, 15, 45, 120)  # seconds between the sender's attempts
 MARK_RE = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # every mark; also in pc-kit/scripts/sync-app-titles.py
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
@@ -497,9 +498,14 @@ def remove(folder, bridge):
 
 
 def _tasks(data):
-    """How many helpers and background commands of a job run now."""
+    """The number of tasks of a job in flight, 0 when none of them is work: a scheduled timer only waits for its time
+    and a monitor may run for days. `tasks` counts those too; `kinds` names each kind once, so it tells them apart."""
     flying = data.get("inFlight")
-    tasks = flying.get("tasks") if isinstance(flying, dict) else 0
+    if not isinstance(flying, dict):
+        return 0
+    tasks, kinds = flying.get("tasks"), flying.get("kinds")
+    if isinstance(kinds, list) and kinds and all(kind in NO_WORK for kind in kinds):
+        return 0
     return tasks if isinstance(tasks, int) else 0
 
 

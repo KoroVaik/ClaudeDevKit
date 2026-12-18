@@ -641,5 +641,6 @@
   "0.1.297": {"kind": "routine", "date": "2026-12-18", "reason": "a Design session hides the controls of settled places when a new place gets its own; its look check gets the shot from before the change"},
   "0.1.303": {"kind": "routine", "date": "2026-12-18", "reason": "a talk that shows a result and asks nothing shows (1) in its title; a talk that waits for another session shows (Z) and sends no reminder"},
   "0.1.304": {"kind": "routine", "date": "2026-12-19", "reason": "the records import no longer reads the old pult log folder or the old Pult session name"},
-  "0.1.305": {"kind": "routine", "date": "2026-12-19", "reason": "dev-kit-self-push mark prints a Cyrillic session name without an error"}
+  "0.1.305": {"kind": "routine", "date": "2026-12-19", "reason": "dev-kit-self-push mark prints a Cyrillic session name without an error"},
+  "0.1.306": {"kind": "routine", "date": "2026-12-19", "reason": "a session that stands with only a scheduled timer or a monitor shows (Z) in its title, not (>)"}
 }
