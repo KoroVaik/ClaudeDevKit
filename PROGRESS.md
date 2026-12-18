@@ -26,12 +26,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-18 · Session titles show open questions, a pilot ([plans/discuss-session-titles.md](plans/discuss-session-titles.md), «Owner's approval»): next: the owner closes the talk, then the session builds it.
-- 2026-12-17 · One look for service lines agreed ([plans/discuss-service-lines.md](plans/discuss-service-lines.md); [docs/features/one-look-for-service-lines.md](docs/features/one-look-for-service-lines.md), «Approved design»): short plan approved; next: a Manager builds it; L: Job got the owner's ask to adapt Job and restart «Discuss: Технічна співбесіда Google» after the update.
-- 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): next: build step 1 (link items to builds, count problems back after a fix, before/after figures)
-- 2026-12-17 · Claude updates news agreed ([plans/discuss-claude-updates.md](plans/discuss-claude-updates.md), «Owner's approval»; [docs/features/claude-updates-news.md](docs/features/claude-updates-news.md)): next: the owner's «так» to the short plan, then a Manager builds it.
-- 2026-12-16 · Picture captions agreed ([plans/discuss-picture-captions.md](plans/discuss-picture-captions.md), «Owner's approval»): next: the talk session builds it (caption hook on pictures, rule edits in agent-kit).
-- 2026-12-13 · Task time in the Lead's statuses agreed ([plans/discuss-task-time.md](plans/discuss-task-time.md), «Owner's approval»): next: build it (Manager progress reports, Watcher check of a missed report, time left in status lines).
+- 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked); next: steps 2-6 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md) once step 1 gives numbers.
 - 2026-12-13 · Mailbox without waits built (dev-kit 0.1.252, pc-kit 0.1.77; plans/discuss-mailbox-wait.md): ГОТОВО is no longer held by a talk, 20 s talk window, 5 s look; next: live check of its criterion («Build» in the plan).
 - 2026-12-15 · PC Service is kept short by the built-in auto compact (lower window for its server only), owner «Так»; next: «M: Кастомний компакт PC Service» builds it from «Owner's approval» in [plans/pc-service-idle-move.md](plans/pc-service-idle-move.md).
 - 2026-12-11 20:36 · owner does the phone check of one PC entry (in «RosPC korov» press «+», a new PC session must open); owner said «так»; remove when he reports it done or says it failed.

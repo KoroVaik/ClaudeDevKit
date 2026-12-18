@@ -36,3 +36,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
   the owner's later messages verbatim (plans/compact-too-slow.md; tested only by replay, 2026-12-10).
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
+  the answer, and how often the title shows `(?)` in real talks (about one free-text answer in four in the replay).
+  [Session titles show state](docs/features/session-titles-show-state.md)
