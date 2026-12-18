@@ -392,6 +392,15 @@ class PacketTestCase(unittest.TestCase):
             use("b3", "Bash", {"command": "make build"}), done("b3", "make: build failed", True),  # 9, 10
         ])
 
+    # protects: Bug
+    # Broke: a tester's same clicks in the headless browser marked its part with a repeated call
+    def test_headless_browser_steps_do_not_mark_a_part_but_the_same_read_does(self):
+        def marked(name, tool_input):
+            entries = numbered([owner("Перевір екран.")] + [use(f"c{n}", name, tool_input) for n in range(4)])
+            return [sorted(m.general) for m in packets.mark(entries, parts.split(entries, hooks=self.hooks))]
+        self.assertEqual(marked("mcp__plugin_web-kit_headless__browser_click", {"ref": "e5"}), [])
+        self.assertEqual(marked("Read", {"file_path": "a.md"}), [["repeated call"]])
+
     # protects: Flow
     def test_a_part_with_a_sign_gets_a_packet_with_its_excerpt_and_only_the_matching_process_rule_lines(self):
         entries = self.session()

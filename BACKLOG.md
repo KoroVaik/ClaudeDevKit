@@ -53,12 +53,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   one ends with its link. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live that «Беру айтем» comes before the fix in a «Design:» session started after dev-kit 0.1.296, and that the
   reminder brings no extra message while an item is tuned. [Design a screen](docs/features/design-a-screen.md)
-- [ ] Defect: the retro counts every problem at a tool-only place (any Bash refusal) as a return of a fixed item, so working fixes read "not better" (`plugins/rules-kit/scripts/fixes.py`, return count).
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: repeated headless browser steps of testers are logged as "repeated call" problems (`plugins/rules-kit/scripts/packets.py`, next to the background exclusion).
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: helper runs that differ only by a number word ("batch one", "batch two") are counted as redone work (`plugins/spend-kit/scripts/signals.py` compares digits only).
-  [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live in the next «Design:» session (dev-kit 0.1.297 or later): after a second place gets a slider, `hidden` in
   the state file holds the first place's keys, the popup no longer shows them and their values still work.
   [Design a screen](docs/features/design-a-screen.md)
@@ -66,9 +60,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   rules or the owner's own work: the owner is asked about it. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Split `tools/tests/test_watch_servers_wake.py`: it runs 481 s of the 600 s allowed (2026-12-18).
   [Wind down work near a usage limit](docs/features/wind-down-at-weekly-limit.md)
-- [ ] Defect: `dev-kit-self-push mark` with a Cyrillic session name ends with a UnicodeEncodeError after it set the mark
-  (`plugins/dev-kit/scripts/self_push.py`, the print in `main`; the other commands of the plugin set UTF-8 output).
-  [Push fewer times](docs/features/fewer-pushes.md)
 - [ ] Check live (dev-kit 0.1.303): a talk session that showed a result and asks nothing has «(1)» in its title; one that
   waits for another session has «(Z)» and sends no reminder ([plans/discuss-verdict-mark.md](plans/discuss-verdict-mark.md)).
   [Session titles show state](docs/features/session-titles-show-state.md)

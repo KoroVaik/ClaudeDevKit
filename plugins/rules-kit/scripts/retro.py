@@ -343,7 +343,8 @@ DETACHED_PROCESS, which makes the console children, git, open windows); when the
 Kinds, per transcript and per scan window (each subagent run, its own file, counts alone, never summed with another run
 of its type; thresholds below):
 - `repeated call`: the same tool with the same input, REPEAT_MIN or more times (`run_in_background` calls left out:
-  a watcher a lead on dev-kit before 0.1.78 re-arms after each exit is by design; plan updates, PLAN_TOOL, too);
+  a watcher a lead on dev-kit before 0.1.78 re-arms after each exit is by design; plan updates, PLAN_TOOL, and headless browser steps,
+  `packets.browser_step`, too);
 - `failed calls`: ERRORS_MIN or more tool results marked as an error;
 - `many calls`: MANY_CALLS or more tool calls;
 - `slow call`: a tool result that came SLOW_CALL_MIN or more minutes after its call (tools that wait on the owner

@@ -100,12 +100,32 @@ def jaccard(left, right):
 
 
 NUMBER = re.compile(r"\d+")
+# Number words of a round or a part («batch two», «раунд другий»), each with the number it stands for.
+NUMBER_WORDS = {word: str(number) for number, group in enumerate((
+    "one first один одна одне перший перша перше",
+    "two second два дві другий друга друге",
+    "three third три третій третя третє",
+    "four fourth чотири четвертий четверта четверте",
+    "five fifth п'ять п'ятий п'ята п'яте",
+    "six sixth шість шостий шоста шосте",
+    "seven seventh сім сьомий сьома сьоме",
+    "eight eighth вісім восьмий восьма восьме",
+    "nine ninth дев'ять дев'ятий дев'ята дев'яте",
+    "ten tenth десять десятий десята десяте",
+    "eleven eleventh одинадцять", "twelve twelfth дванадцять"), 1) for word in group.split()}
+NUMBER_TOKEN = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)?")
+
+
+def numbers(text):
+    """The numbers of a text as a set, written in digits or as a word of NUMBER_WORDS."""
+    text = str(text or "").lower().replace("’", "'")
+    return set(NUMBER.findall(text)) | {NUMBER_WORDS[word] for word in NUMBER_TOKEN.findall(text) if word in NUMBER_WORDS}
 
 
 def same_task(left, right):
     """True when two `Agent` descriptions name the same task: Jaccard of their words >= SAME_TASK_JACCARD and the same
-    numbers. Numbered rounds of one task («раунд 2», «step 3») differ only in a number and are not repeats."""
-    if set(NUMBER.findall(str(left or ""))) != set(NUMBER.findall(str(right or ""))):
+    `numbers`. Numbered rounds of one task («раунд 2», «batch two») differ only in a number and are not repeats."""
+    if numbers(left) != numbers(right):
         return False
     return jaccard(left, right) >= SAME_TASK_JACCARD
 

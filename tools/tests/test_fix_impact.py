@@ -1,5 +1,6 @@
 import contextlib
 import datetime
+import json
 import os
 import sqlite3
 import sys
@@ -72,6 +73,29 @@ class FixImpactTestCase(FixLoopTestCase):
             conn.execute("INSERT INTO problems (key, ts, kind, place_kind, place, session_id, item) "
                          "VALUES (?, ?, ?, ?, ?, ?, ?)", (f"p{self.number}", ts, *place, session, item))
 
+    def call(self, key, session, ts, text=None, target="python", kind="tool_denied"):
+        """A Bash problem at `ts` with its tool call in the store: refused with `text` (its line in a transcript, whose
+        path is returned), or with no `text` a plain call of the program `target`."""
+        path = self.tmp / f"{key}.jsonl"
+        block = {"type": "tool_result", "tool_use_id": key, "is_error": True, "content": text}
+        head = json.dumps({"type": "other"}) + "\n"
+        path.write_bytes((head + json.dumps({"type": "user", "message": {"content": [block]}}) + "\n").encode("utf-8"))
+        with self.db() as conn:
+            file_id = conn.execute("INSERT INTO files (path, kind) VALUES (?, 'main')", (str(path),)).lastrowid
+            conn.execute("INSERT INTO tool_calls (file_id, call_id, session_id, ts, tool, target, is_error, denial,"
+                         " result_chars, result_pos) VALUES (?, ?, ?, ?, 'Bash', ?, ?, ?, ?, ?)",
+                         (file_id, key, session, ts, target, int(text is not None),
+                          "permission-rule" if text else None, len(text or ""), len(head)))
+            conn.execute("INSERT INTO problems (key, ts, kind, place_kind, place, session_id) VALUES (?, ?, ?, 'tool', "
+                         "'Bash', ?)", (f"{kind}:{key}", ts, kind, session))
+        return path
+
+    def link(self, key, item="denials"):
+        """Make the problem `key` the only one linked to the item."""
+        with self.db() as conn:
+            conn.execute("DELETE FROM problems WHERE item LIKE ?", (f"%{item}%",))
+            conn.execute("UPDATE problems SET item = ? WHERE key = ?", (f"repo/{item}", key))
+
     def session(self, name, hours, units):
         """A main transcript started `hours` from now and its cost in the store; returns its session id."""
         stamp = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=hours)).isoformat()
@@ -128,6 +152,37 @@ class FixImpactTestCase(FixLoopTestCase):
         out = self.project_cmd("check")
         self.assertIn("returns: 2 problems after the fix", out)
         self.assertIn("returns: no linked problems", out)
+
+    # protects: Bug
+    # Broke: any Bash refusal after the fix counted as a return of the fixed one, so a working fix read `not better`
+    def test_a_refusal_for_another_reason_is_no_return_of_the_fixed_one(self):
+        self.fixed_item()
+        hook = "PreToolUse:Bash hook error: [python x.py]: Windows trap: "
+        self.call("old", "s0", "2020-01-01T00:00:00.000Z", hook + "do not run the timeout utility (waits 60 s)")
+        self.link("tool_denied:old")
+        for index in range(10):
+            before, after = f"b{index:07d}-0", f"a{index:07d}-0"
+            self.session(before, -48 - index, 1e6)
+            self.session(after, 1 + index, 1e6)
+            self.call(f"tb{index}", before, utc(-48 - index), hook + "do not run the timeout utility (waits 9 s)", "cp")
+            self.call(f"ta{index}", after, utc(1 + index), hook + "write the file with the Write tool")
+        out = self.project_cmd("check")
+        self.assertIn("returns: 0 problems after the fix", out)
+        self.assertIn("figure: before 10/10 (1.00M units), after 0/10 (1.00M units); better", out)
+        again = self.call("again", "a0000000-0", utc(3), hook + "do not run the timeout utility (waits 50 s)", "ls")
+        self.assertIn("returns: 1 problems after the fix", self.project_cmd("check"))
+        again.unlink()  # Edge: its transcript is gone, the length of the text still matches
+        self.assertIn("returns: 1 problems after the fix", self.project_cmd("check"))
+
+    # protects: Bug
+    # Broke: any repeated Bash call after the fix counted as a return of the fixed one
+    def test_a_repeated_bash_call_returns_only_with_the_same_program(self):
+        self.fixed_item()
+        self.call("old", "s0", "2020-01-01T00:00:00.000Z", target="dev-timer", kind="repeated_call")
+        self.link("repeated_call:old")
+        self.call("other", "s1", utc(1), target="git", kind="repeated_call")
+        self.call("same", "s1", utc(2), target="dev-timer", kind="repeated_call")
+        self.assertIn("returns: 1 problems after the fix", self.project_cmd("check"))
 
     # protects: Bug
     # Broke: `check` skipped every `worked` item, so a problem that came back after the verdict was never seen

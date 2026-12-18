@@ -454,6 +454,14 @@ class SameTaskTestCase(SignalsFixture):
     def test_numbered_rounds_of_one_task_are_not_the_same_task(self):
         self.assertFalse(signals.same_task("Review the login screen, round 2", "Review the login screen, round 3"))
 
+    # protects: Bug
+    # Broke: rounds numbered by a word («batch one», «batch two») read as the same launch made again
+    def test_rounds_numbered_by_a_word_are_not_the_same_task(self):
+        self.assertFalse(signals.same_task("Label the recipe photos batch one", "Label the recipe photos batch two"))
+        self.assertFalse(signals.same_task("Перевірка рецептів, частина п'ята", "Перевірка рецептів, частина шоста"))
+        self.assertTrue(signals.same_task("Label the recipe photos batch two", "Label recipe photos, batch 2"))
+        self.assertTrue(signals.same_task("Label the recipe photos batch two", "Label the recipe photos batch two"))
+
     def test_a_real_repeat_is_the_same_task(self):
         self.assertTrue(signals.same_task("Review the login screen, round 2", "Review login screen round 2"))
         self.assertTrue(signals.same_task("Find the cause of the crash", "Find the crash cause"))

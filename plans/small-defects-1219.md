@@ -22,3 +22,18 @@ tests of the touched scripts pass; the four items leave BACKLOG.md.
 ## Out of scope
 
 The split of `test_watch_servers_wake.py`, and any new retro or spend rule.
+
+## Result
+
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD.
+
+1. A problem at a tool counts as a return (and in the `figure:` line) only with the cause of a linked one: the start of
+   its error text, or the program of a shell call (`cause_of`, `is_return` in `fixes.py`). On the real store:
+   `time-limit-vs-timeout-ban` 83 -> 13 returns, `profile-python-without-utf8` 372 -> 48, `recipe-rules-timeout-utility`
+   128 -> 21; items whose place is not a tool are unchanged.
+2. Headless browser steps (`headless__browser_` in the tool name) count neither in the packets nor in the scan
+   (`retro_analyse.py`, which writes the problem records).
+3. Number words from one to twelve, English and Ukrainian, count as numbers (`numbers` in `signals.py`).
+4. `self_push.py` sets UTF-8 output in `main`.
+
+Each new test failed on the old code and passes on the new one.

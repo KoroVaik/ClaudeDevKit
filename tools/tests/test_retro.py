@@ -428,6 +428,17 @@ class RetroTestCase(RetroFixture):
             entries += [call(f"p{n}", "mcp__ccd_turn__update_plan", plan, stamp), result(f"p{n}", stamp)]
         self.assertEqual(sum(retro.analyse([json.dumps(e) for e in entries])["repeats"].values()), 0)
 
+    # protects: Bug
+    # Broke: a tester's same clicks and snapshots in the headless browser read as a repeated call
+    def test_headless_browser_steps_are_no_repeated_call_but_other_repeats_are(self):
+        stamp = "2026-11-19T10:00:00Z"
+        entries = []
+        for n in range(4):
+            entries += [call(f"b{n}", "mcp__plugin_web-kit_headless__browser_click", {"ref": "e5"}, stamp),
+                        call(f"r{n}", "Read", {"file_path": "a.md"}, stamp)]
+        found = retro.findings_of(retro.analyse([json.dumps(e) for e in entries]))
+        self.assertEqual([(kind, detail.split(":")[0]) for kind, detail in found], [("repeated call", "Read x4")])
+
     # protects: Rule
     def test_claude_app_failures_are_found_by_the_tool_not_by_the_words(self):
         stamp = "2026-11-19T10:00:00Z"

@@ -2,6 +2,7 @@ import importlib.util
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -60,6 +61,15 @@ class SelfPushTests(unittest.TestCase):
             self.assertEqual(self.call("UserPromptSubmit", prompt=prompt), "skip")
         self.assertEqual(self.call("UserPromptSubmit"), "cleared")
         self.assertIsNone(self_push.load(self.folder, "abc-1")["since"])
+
+    # protects: Bug
+    # Broke: `mark` set the mark, then died with a UnicodeEncodeError printing a Cyrillic session name to a pipe
+    def test_mark_prints_a_cyrillic_name_where_the_output_is_not_utf8(self):
+        done = subprocess.run([sys.executable, str(PLUGIN / "scripts" / "self_push.py"), "mark", "--name", "Discuss: Меню",
+                               "--critical", "on", "--folder", str(self.folder)], capture_output=True,
+                              env={**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONUTF8": "0"})
+        self.assertEqual((done.returncode, done.stderr), (0, b""))
+        self.assertIn("marked critical: Discuss: Меню", done.stdout.decode("utf-8"))
 
     def test_quiet_talk_pushes_at_5_hours_not_40_minutes(self):
         # Rule: a quiet talk sends no 40-minute push; its first one comes 5 hours after.

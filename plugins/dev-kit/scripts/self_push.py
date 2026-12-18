@@ -384,6 +384,9 @@ def update(folder, session_id, name=None, **fields):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):  # a session name is Cyrillic, a pipe on Windows is not UTF-8
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("wait", help="sleep until a push of a session is due, then wake it, while the wait stands")

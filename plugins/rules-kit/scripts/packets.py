@@ -8,7 +8,7 @@ call inside one counts for it, and their sets join its candidates. A part has a 
   REPEAT_LOOKBACK messages, `repeated_question`; the three are copied by the paid-api slot's plugin, kept equal by a test),
   `failed calls` (ERRORS_MIN error results in a main session; in a subagent's file one error repeated ERRORS_MIN
   times, `failed_calls`), `repeated call` (one tool with one input REPEAT_MIN times; background
-  calls and the plugins' own commands left out, as in the scan), `hook refusal` (REFUSALS_MIN hook refusals),
+  calls, steps in the headless browser and the plugins' own commands left out, as in the scan), `hook refusal` (REFUSALS_MIN hook refusals),
   `slow call` (a result SLOW_CALL_MIN minutes after its call, WAITING_TOOLS left out), `many calls` (MANY_CALLS);
   the thresholds are the scan's (`retro.py`, "Kinds");
 - or a sign of a candidate set fires: a Signs row of kind `process` or `technical` whose Pattern has a regular
@@ -45,6 +45,7 @@ MANY_CALLS = 150
 WAITING_TOOLS = {"AskUserQuestion"}
 # The plugins' own commands: dev-kit's, this plugin's and the paid-api slot's plugin's (its `bin` command is its name).
 OWN_COMMAND = ("dev-kit-", "rules-kit", *filter(None, [slot_plugin.name("paid-api")]))
+HEADLESS_STEP = "headless__browser_"  # in the tool name of a headless browser server: a tester repeats steps by design
 GENERAL = ("owner correction", "failed calls", "repeated call", "hook refusal", "slow call", "many calls")
 # The re-ask check (the sign `owner correction`): the paid-api slot's plugin keeps the same pattern, keep equal
 # (tools/tests/test_parts.py compares them). The owner re-asks when he repeats himself, which means the reply before
@@ -81,6 +82,11 @@ def call_key(name, tool_input):
 
 def own_call(name, tool_input):
     return name == "Bash" and any(own in str(tool_input.get("command")) for own in OWN_COMMAND)
+
+
+def browser_step(name):
+    """Whether a tool is a step in the headless browser (a click, a snapshot): a test repeats the same one by design."""
+    return HEADLESS_STEP in name
 
 
 def parse_time(value):
@@ -132,7 +138,8 @@ def collect(entries, found):
                     home["count"] += 1
                     home["inputs"].append((number, json.dumps(tool_input, ensure_ascii=False)))
                     calls[block.get("id")] = (name, stamp)
-                    if not tool_input.get("run_in_background") and not own_call(name, tool_input):
+                    if not tool_input.get("run_in_background") and not own_call(name, tool_input) \
+                            and not browser_step(name):
                         key = call_key(name, tool_input)
                         home["calls"][key] += 1
                         home["first"].setdefault(key, (number, name, tool_input))
