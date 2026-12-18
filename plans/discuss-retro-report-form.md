@@ -33,3 +33,8 @@ What he wants to change in the report beyond the cause and the solution: let him
 - The cause is told simply, so that he clearly sees what the problem was. His words on «правило про прості слова
   ігнорувалось»: «Більш так просто описуй причину, щоб я чітко розумів, що там за проблематика. ... Я не розумію, про що
   ти.» A cause names what happened to him, never a rule or an inner mechanism.
+- The simple form (cause: «сесії ставили тобі питання складними словами, і ти відповідав «Не зрозумів»»; solution:
+  «тепер кожне нове питання спершу читає помічник і переписує простіше, якщо воно незрозуміле») got «О, так чудово, щоб
+  я легенько прочитав, без отих всяких деталей».
+- The report has two parts: the brief list on top; below it the same changes in the same order, described in more
+  detail, for when one interests him: «я можу прогорнути вниз і глянути».
