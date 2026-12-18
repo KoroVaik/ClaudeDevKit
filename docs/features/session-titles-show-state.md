@@ -4,7 +4,8 @@ Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
 ## Purpose
 In the session list of the Claude phone app you see at once how many questions wait on you in each session, whether one is
-urgent, and whether the session works, sleeps or broke. The same number stands in the last line of the session's reply.
+urgent, and whether the session works, sleeps or broke. The same number stands in the last line of the session's reply, except
+where a talk shows a result and asks nothing ("A talk that asks nothing").
 Why: owner, 2026-12-17: «я хочу бачити в списку сесій на телефоні в назвах, типу в дужках, скільки чи там питання
 відкрите, чи скільки їх».
 
@@ -19,7 +20,7 @@ The mark stands first, in brackets, since the phone cuts a long title at its end
 | `(3!) <name>` | one of them is urgent: the work stands until you answer |
 | `(3>) <name>`, `(3!>) <name>` | questions wait, the session works on |
 | `(>) <name>` | the session works, nothing waits on you |
-| `(Z) <name>` | it neither works nor waits on you (it sleeps) |
+| `(Z) <name>` | nothing is needed from you and it does not work: it waits for its next run, for another session, or you postponed its question |
 | `(?) <name>` | this title mechanism broke: the script cannot read the session |
 | `(!?) <name>` | the session itself broke and cannot go on without you |
 | `(M) <name>` | you started it yourself; the mark never changes |
@@ -36,8 +37,23 @@ advice: «**Чекаю на тебе (5):** приймаєш мої 3 порад
 відповідай словами.» or, for one yes/no question, «**Чекаю на тебе (1):** так чи ні?». A request to do something counts
 as one: «**Чекаю на тебе (1):** підтвердження "+"». An urgent question adds `!`: «(3!)».
 A Lead counts its whole queue: «**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі.»
-No such line: nothing waits on you. A session that forgets the line is asked once to add it.
+No such line: nothing waits on you, except in a talk ("A talk that asks nothing"). A session that forgets the line is asked once to add it.
 Why: owner, 2026-12-18: «чи погоджуєшся ти з моїми 3 рекомендаціями».
+
+### A talk that asks nothing
+A talk («Discuss:», «Design:», «Interaction:») that stopped with no question waits for your look or word: `(1)`, also after
+several results you have not judged. So after «Пофіксив» the title shows `(1)`, though the reply has no count line. It shows `(Z)`
+only when:
+- it waits for another session: it sent that session a question, a report or «ЧЕКАЮ» since your last message there, and no answer
+  came yet;
+- it set itself a timer in the turn that just ended;
+- you postponed its question and nothing else waits: its reply ends with «**Чекаю на тебе (0):** нічого».
+
+A question still open to you wins: the number shows. The script learns all this from the messages the session sent, with no model
+call. Every other session (a Lead, «M:», «Docs:», «Retro:») shows `(Z)` when it asks nothing.
+Known limit: you write in the talk while another session's answer is still awaited, and the reply asks nothing: `(1)`.
+Why: owner, 2026-12-18: «Z значить, що від мене нічого не потрібно. І, відповідно, сесія не виконує ніяку роботу, просто чекає
+на щось інше».
 
 ### What changes the number
 The number is the one of the last line. If a reply has questions and no line, the script counts the questions it finds, at
@@ -45,7 +61,7 @@ least 1. A question quoted at the end of a reply (a letter, a sample) is not one
 
 Any message of yours takes the number and `!` off at once and the title shows `(>)`: a plain «так», «1 так», an answer in
 words, a question back, a remark, also to a Lead. You need not answer in any special way. The session's reply then sets the
-number again from its last line: `(1)` when one question is still open, `(Z)` when none is.
+number again: `(1)` when one question is still open; when none is, `(Z)`, in a talk `(1)` ("A talk that asks nothing").
 
 If the session stops working and its reply said nothing of questions (only a status, a helper's news or a no-change line),
 or you interrupted it, the number comes back. A plain «так» or «ні» has then taken off the questions with advice, and
@@ -53,7 +69,8 @@ those to answer in words come back; to a Lead it takes off none, so its whole qu
 background command of the session still runs, the title stays `(>)`. If the usage limit or an error of Claude stopped the
 session before it replied, the title shows `(Z)`, since you have answered; `(!?)` still shows as below.
 
-A question you postpone («потім», «поки не біля пк») is no longer counted or asked; the session says how to return to it.
+A question you postpone («потім», «поки не біля пк») is no longer counted or asked; the session says how to return to it
+and, with nothing else open, ends with «**Чекаю на тебе (0):** нічого».
 A message of another session changes no number.
 Why: owner, 2026-12-18: «чому там число лишається, а не стрілочка, йде робота?».
 
@@ -98,14 +115,18 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
 ## Acceptance criteria
 - A session asks two questions with advice: its reply ends with «**Чекаю на тебе (2):** приймаєш мої 2 поради?» and its title
   starts with «(2)» ("The last line of a reply").
-- The owner answers «так»: the title starts with «(>)» while it works, then with «(Z)» ("What changes the number").
-- The owner writes «Поки не біля пк» and the reply asks nothing: the title starts with «(Z)» ("What changes the number").
+- The owner answers a Lead's only question with «так»: the title starts with «(>)» while it works, then with «(Z)» ("What changes the number").
+- The owner writes «Поки не біля пк»: the reply ends with «**Чекаю на тебе (0):** нічого», the title starts with «(Z)» ("What changes the number").
 - Five questions, three with advice, and a bare «так»: the title starts with «(>)» at once, then with «(2)» when the session
   has replied ("What changes the number").
 - Two questions and «1 так»: the title starts with «(>)» at once, then with «(1)» when the reply still asks one ("What
   changes the number").
 - A Lead with «(6!)» gets «так» and replies only that nothing changed: «(>)» at once, then «(6!)» again ("What changes the
   number").
+- A «Design:» session ends on «Пофіксив»: the title starts with «(1)»; the owner writes: «(>)» at once ("A talk that asks
+  nothing").
+- A «Discuss:» session sends the Lead a question and stops with none to the owner: «(Z)»; the Lead answers and the session shows
+  a result: «(1)» ("A talk that asks nothing").
 - A session's process dies and does not come back: after 10 minutes its title starts with «(!?)» ("When `(!?)` shows").
 - A session titled «(2) M: Меню» is restarted: its own name is still «M: Меню» ("It changes by itself").
 - The owner opens a session in the desktop app: in the phone's list its title starts with «(M)» ("Your own sessions").
@@ -114,10 +135,10 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
 ## Built in
 - `plugins/agent-kit/rules.md` ("The count line"), `plugins/agent-kit/values.json` (its wording)
 - `plugins/agent-kit/scripts/question_count.py` (reads a reply), `plugins/agent-kit/hooks/question-line.py` (a forgotten line)
-- `plugins/dev-kit/scripts/title_count.py`
+- `plugins/dev-kit/scripts/title_count.py`, `plugins/dev-kit/scripts/talk_state.py` (what a talk waits for)
 - `plugins/dev-kit/hooks/title-count.py`, `plugins/dev-kit/hooks/hooks.json`
 - `plugins/dev-kit/scripts/self_push.py` (the question a push names)
 - `plugins/pc-kit/scripts/watch-servers.ps1` (the check every minute)
 - `plugins/pc-kit/scripts/sync-app-titles.py`
-- Tests: `tools/tests/test_title_count.py`, `test_question_line.py`, `test_watch_servers_titles.py`, `test_sync_app_titles.py`,
+- Tests: `tools/tests/test_title_count.py`, `test_talk_state.py`, `test_question_line.py`, `test_watch_servers_titles.py`, `test_sync_app_titles.py`,
   `test_self_push.py`

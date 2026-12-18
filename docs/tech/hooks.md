@@ -115,7 +115,8 @@ questions and starts a detached sender that sets the mark in the app's title. A 
 (state fields `hidden`, `shown`) and the title shows `(>)`; a Stop whose reply speaks of questions sets a new number, one
 that does not brings the old one back unless a helper or background command still runs (the job file, or the Stop call's
 `background_tasks`, since the file may lag; a monitor there does not count). An interrupted turn has no
-Stop: the minute check brings its number back. On SessionStart with source `resume` it first sets the title to the bare
+Stop: the minute check brings its number back. What a talk that asks nothing waits for comes from
+`plugins/dev-kit/scripts/talk_state.py`, read from the transcript and shared with the self-push hook below. On SessionStart with source `resume` it first sets the title to the bare
 name, since a waking session takes the app's title as its own name
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). It prints only at a prompt of a session that did take a marked name:
 the bare name as `sessionTitle`. It never blocks; after an error the watcher's check each minute (`title_count.py sweep`)
@@ -125,7 +126,7 @@ repairs the title. The rule the user sees: [Session titles show open questions](
 
 `plugins/dev-kit/hooks/self-push.py` runs only in a talk session («Discuss:», «Design:», «Interaction:»): Stop stores the wait
 with the reply's question and starts a detached waiter when none is alive (`plugins/dev-kit/scripts/self_push.py`); an owner
-message clears the wait. It prints nothing and never blocks. The rule the user sees:
+message clears the wait. A talk that waits for another session (`talk_state.py`) gets no wait. It prints nothing and never blocks. The rule the user sees:
 [Push fewer times](../features/fewer-pushes.md).
 
 ## Lead reply form (dev-kit, Stop)

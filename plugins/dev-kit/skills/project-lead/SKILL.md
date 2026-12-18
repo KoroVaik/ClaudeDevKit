@@ -298,7 +298,7 @@ Why: a Lead listed it in many status messages after restarting it. States:
   (`docs/features/task-time-left.md` of the plugin repo);
 - `чекає на тебе` - always with the reason in the owner's words after the name:
   «- **Чекає на тебе:** «M: Чистка гілок» - дозвіл видалити гілки»;
-- `чекає` - a Manager sent `ЧЕКАЮ` (it waits more than 1 minute on something other than the Lead or the owner); the
+- `чекає` - a Manager or a talk session sent `ЧЕКАЮ` (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the
   reason in the owner's words, and the resume time, if known, in brackets:
   «- **Чекає:** «M: Імпорт меню» - не вистачило пам'яті для запуску (повтор о 14:30)». The Lead sends this line at
   once, as any Manager report, and never folds it into `працює` or «ще працюють»; the Manager's `ПРОДОВЖУЮ` turns it

@@ -256,7 +256,8 @@ It counts every question still open: those of earlier replies, the next-step one
 
 `!` after the number, `(3!)`, only when the work stands until the user answers. A bare yes to the line accepts every
 advice; a question to be answered in words stays open. A question the user postpones ("later") is no longer open: do
-not count or ask it again, say in plain text how the user can return to it. Nothing open: no line.
+not count or ask it again, say in plain text how the user can return to it, and with nothing else open end that
+reply with `{{templates.count_none}}`. Any other reply with nothing open: no line.
 The line goes also under a reply that repeats no open question, under «{{templates.no_change}}», under a lone rule-edit
 question and under `{{templates.scheduled_answer}}`; it wins over the rules on those forms. A reply of only a launch, status or news line needs
 none. A question with buttons has none. A hook sends back a reply that asks something without the line, or counts

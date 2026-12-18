@@ -55,7 +55,7 @@ A running session that should become a «Design:» one: [discuss.md](discuss.md)
   Each line stands once. It is its shot's caption (without the bold marks and the link), since an app may collapse text
   before a tool call; only the turn's last line is text instead, right after its shot, whose caption then just names the
   screen. Nothing else: no report
-  list, no checks, no next-step question. With more items named, it takes the next one without waiting. Helpers are
+  list, no checks, no next-step question, no count line (the title shows `(1)` by itself until he writes). With more items named, it takes the next one without waiting. Helpers are
   launched together, once, after the fix, with no launch, status or news line; they are mentioned only when something
   broke («**Проблема:** <що>»). A named exception to agent-kit's "Launch line", "Waits", "News from helpers and
   sessions" and its report list and next-step question. A question to him follows the last paragraph of this section.
