@@ -546,31 +546,118 @@ def main_branch(repo):
     return None
 
 
-def reached(repo, commit):
+class Branch:
+    """The main branch of a repository, read once: its name (None: no repository or branch), its reflog `[(commit,
+    unix time text)]` newest first, and the commit graph behind the branch and the reflogs."""
+
+    def __init__(self, repo):
+        self.repo = repo
+        self.name = main_branch(repo)
+        self.log = []
+        self.children = {}  # commit -> the commits that have it as a parent
+        self.tip = None
+        if not self.name:
+            return
+        ref = f"refs/heads/{self.name}"
+        code, tip = git(repo, "rev-parse", "--verify", "--quiet", ref)
+        self.tip = tip if code == 0 else None
+        code, log = git(repo, "reflog", "show", "--date=unix", "--format=%H %gd", ref)
+        for line in log.splitlines() if code == 0 else []:  # `%gd` with unix dates: `main@{<seconds>}`
+            head, _, name = line.partition(" ")
+            stamp = REFLOG_TIME.search(name)
+            if not stamp:
+                break
+            self.log.append((head, stamp.group(1)))
+        # `--reflog` takes the heads a reset left behind too; a pruned one is missing from the graph
+        code, graph = git(repo, "rev-list", "--parents", "--ignore-missing", "--reflog", ref)
+        for line in graph.splitlines() if code == 0 else []:
+            commit, *parents = line.split()
+            self.children.setdefault(commit, [])
+            for parent in parents:
+                self.children.setdefault(parent, []).append(commit)
+
+    def holders(self, commit):
+        """The commits whose history holds `commit` (a full hash), itself included; empty: not in the graph."""
+        if commit not in self.children:
+            return set()
+        found, queue = {commit}, [commit]
+        while queue:
+            for child in self.children[queue.pop()]:
+                if child not in found:
+                    found.add(child)
+                    queue.append(child)
+        return found
+
+    def reached(self, commit):
+        """`reached` of one commit (a short or a full hash)."""
+        if not self.name:
+            return None, None
+        code, full = git(self.repo, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}")
+        holders = self.holders(full) if code == 0 else set()
+        if self.tip not in holders:
+            return self.name, None
+        moment = None
+        for head, stamp in self.log:
+            if head not in holders:
+                break
+            moment = stamp
+        if moment is None:
+            code, moment = git(self.repo, "show", "-s", "--format=%ct", full)
+            if code != 0:
+                return self.name, None
+        try:
+            return self.name, datetime.datetime.fromtimestamp(int(moment.strip()), datetime.timezone.utc)
+        except ValueError:
+            return self.name, None
+
+
+def reached(repo, commit, reads=None):
     """`(branch, datetime)` when `commit` is in the repo's main branch (module doc, "Post-change check"); `(branch,
     None)` when it is not yet; `(None, None)` when the repo or branch cannot be read."""
-    branch = main_branch(repo)
-    if not branch:
-        return None, None
-    code, _ = git(repo, "merge-base", "--is-ancestor", commit, branch)
-    if code != 0:
-        return branch, None
-    moment = None
-    code, log = git(repo, "reflog", "show", "--date=unix", "--format=%H %gd", f"refs/heads/{branch}")
-    for line in log.splitlines() if code == 0 else []:  # newest first; `%gd` with unix dates: `main@{<seconds>}`
-        head, _, ref = line.partition(" ")
-        stamp = REFLOG_TIME.search(ref)
-        if not stamp or git(repo, "merge-base", "--is-ancestor", commit, head)[0] != 0:
-            break
-        moment = stamp.group(1)
-    if moment is None:
-        code, moment = git(repo, "show", "-s", "--format=%ct", commit)
-        if code != 0:
-            return branch, None
-    try:
-        return branch, datetime.datetime.fromtimestamp(int(moment.strip()), datetime.timezone.utc)
-    except ValueError:
-        return branch, None
+    return (reads or Reads()).branch(repo).reached(commit)
+
+
+# What a check needs of one transcript; `real`: `counted`
+Session = namedtuple("Session", "begin title real")
+
+
+class Reads:
+    """What the checks of one command read, each thing once: the branch of each repository, the list of transcripts and
+    the few facts of each transcript (never its entries: the files are gigabytes together). Made per command, so the
+    next one sees new commits and sessions."""
+
+    def __init__(self):
+        self.branches = {}
+        self.listed = {}
+        self.sessions = {}
+        self.kinds = {}
+
+    def branch(self, repo):
+        key = str(repo)
+        if key not in self.branches:
+            self.branches[key] = Branch(repo)
+        return self.branches[key]
+
+    def transcripts(self, projects_root, since=None):
+        """`main_transcripts`."""
+        key = str(projects_root)
+        if key not in self.listed:
+            self.listed[key] = main_transcripts(projects_root)
+        return [row for row in self.listed[key] if since is None or row[0] >= since]
+
+    def session(self, main, kinds=False):
+        """The `Session` of a transcript; `kinds`: its part kinds will be asked too, so one read serves both."""
+        if main not in self.sessions:
+            entries = parts.read_file(main)
+            self.sessions[main] = Session(started(entries), parts.title_of(entries).strip(), counted(entries))
+            if kinds and self.sessions[main].real:
+                self.kinds[main] = at_work(main, entries)
+        return self.sessions[main]
+
+    def kinds_of(self, main):
+        if main not in self.kinds:
+            self.kinds[main] = at_work(main, parts.read_file(main))
+        return self.kinds[main]
 
 
 # Transcripts
@@ -604,6 +691,11 @@ def kinds_at_work(found):
 
 def subagent_files(main):
     return sorted((Path(main).with_suffix("") / "subagents").glob("*.jsonl"))
+
+
+def at_work(main, entries):
+    """The `(kind, name)` of the skills and agents at work in a session, its subagent files included."""
+    return kinds_at_work(parts.split(entries)) | {("agent", parts.agent_type(path)) for path in subagent_files(main)}
 
 
 # Replay
@@ -771,8 +863,10 @@ def session_line(begin, title, main):
     return f"{begin.astimezone().strftime('%Y-%m-%d %H:%M')} | {title or '-'} ({main.stem[:8]}) | {main}"
 
 
-def check_detail(item, subscription, projects_root, wanted=None):
-    """`check` with its parts: `(text, [(start, title, transcript)], fix moment or None)`."""
+def check_detail(item, subscription, projects_root, wanted=None, reads=None):
+    """`check` with its parts: `(text, [(start, title, transcript)], fix moment or None)`; `reads`: a `Reads` the checks
+    of one command share."""
+    reads = reads or Reads()
     fixes = item.fixes()
     if not fixes:
         return "no fix commit recorded", [], None
@@ -789,17 +883,17 @@ def check_detail(item, subscription, projects_root, wanted=None):
         repo = subscription.root if subscription is not None else None
         if repo is None:
             return f"{label}: the set {item.set} is not known, its repository cannot be read", [], None
-        branch, moment = reached(repo, commit)
+        branch, moment = reached(repo, commit, reads)
         if branch is None:
             return f"{label}: no git repository or branch at {repo}", [], None
         if moment is None:
             return f"{label}: not in {branch} yet", [], None
-    sessions = matching_sessions(item, projects_root, moment, wanted, CHECK_SESSIONS)
+    sessions = matching_sessions(item, projects_root, moment, wanted, CHECK_SESSIONS, reads=reads)
     where = f"in {branch} since" if branch else "after"
     return f"{label}: {where} {moment.astimezone().strftime('%Y-%m-%d %H:%M')}", sessions, moment
 
 
-def matching_sessions(item, projects_root, moment, wanted, limit, before=False):
+def matching_sessions(item, projects_root, moment, wanted, limit, before=False, reads=None):
     """`[(start, title, transcript)]` of the counted sessions with the item's part kinds at work (module doc,
     "Post-change check"), newest first, `limit` at most: those started at or after `moment`, or with `before` those
     started before it, the latest starts (transcripts read newest changed first, until no older one can start later:
@@ -809,9 +903,9 @@ def matching_sessions(item, projects_root, moment, wanted, limit, before=False):
         kind_name = seen_place(text)[2]
         if kind_name:
             kinds.add(kind_name)
-    hooks = parts.HookIndex()
+    reads = reads or Reads()
     sessions = []
-    for mtime, main in main_transcripts(projects_root, None if before else moment.timestamp()):
+    for mtime, main in reads.transcripts(projects_root, None if before else moment.timestamp()):
         if not before and len(sessions) >= limit:
             break
         if before and len(sessions) >= limit and \
@@ -819,16 +913,11 @@ def matching_sessions(item, projects_root, moment, wanted, limit, before=False):
             break
         if wanted is not None and not wanted(main):
             continue
-        entries = parts.read_file(main)
-        begin = started(entries)
-        title = parts.title_of(entries).strip()
-        if not begin or (begin >= moment if before else begin < moment) or not counted(entries):
+        begin, title, real = reads.session(main, bool(kinds))
+        if not begin or (begin >= moment if before else begin < moment) or not real:
             continue
-        if kinds:
-            at_work = kinds_at_work(parts.split(entries, "session", "", hooks))
-            at_work |= {("agent", parts.agent_type(path)) for path in subagent_files(main)}
-            if not at_work & kinds:
-                continue
+        if kinds and not reads.kinds_of(main) & kinds:
+            continue
         sessions.append((begin, title, main))
     return sorted(sessions, key=lambda found: found[0], reverse=True)[:limit]
 
@@ -951,7 +1040,7 @@ def figure(conn, places, after_ids, before_ids):
             f"after {after[0]}/{after[1]} ({cost_text(after[2])}); {verdict(before, after)}")
 
 
-def impact_lines(conn, item, projects_root, moment, after, wanted=None):
+def impact_lines(conn, item, projects_root, moment, after, wanted=None, reads=None):
     """The `returns:` and `figure:` lines of one fixed item (no linked problems: no `figure:`, unrelated
     problems would judge the fix); `after`: the sessions `check_detail` found. Fails soft:
     a store that cannot be read gives `figure: store unreadable`."""
@@ -961,7 +1050,8 @@ def impact_lines(conn, item, projects_root, moment, after, wanted=None):
         lines = [returns(conn, item, moment)]
         _, places = linked_problems(conn, item)
         if places:
-            before = matching_sessions(item, projects_root, moment, wanted, len(after), before=True) if after else []
+            before = matching_sessions(item, projects_root, moment, wanted, len(after), before=True,
+                                       reads=reads) if after else []
             lines.append(figure(conn, places, [main.stem for _, _, main in after], [main.stem for _, _, main in before]))
         return lines
     except sqlite3.Error:
@@ -1023,10 +1113,11 @@ def flag_stale(item, days, today=None):
     item.write()
 
 
-def has_new_sessions(item, subscription, projects_root, since=None, wanted=None):
+def has_new_sessions(item, subscription, projects_root, since=None, wanted=None, reads=None):
     """Whether a session started after the item's last fix reached its branch (a date-only fix: after its date) and
     after `since` (the last review) that the post-change check counts (`counted`: `wanted` takes it, no «Retro:» or
     «Docs:» title, real work): the check of the item has something new to read. False when the fix cannot be placed."""
+    reads = reads or Reads()
     fixes = item.fixes()
     if not fixes:
         return False
@@ -1036,16 +1127,15 @@ def has_new_sessions(item, subscription, projects_root, since=None, wanted=None)
         moment = datetime.datetime.combine(fixes[-1][0], datetime.time()).astimezone()
     else:
         repo = subscription.root if subscription is not None else None
-        moment = reached(repo, fixes[-1][2])[1] if repo is not None else None
+        moment = reached(repo, fixes[-1][2], reads)[1] if repo is not None else None
         if moment is None:
             return False
     floor = max(moment, since) if since else moment
-    for _, main in main_transcripts(projects_root, floor.timestamp()):
+    for _, main in reads.transcripts(projects_root, floor.timestamp()):
         if wanted is not None and not wanted(main):
             continue
-        entries = parts.read_file(main)
-        begin = started(entries)
-        if begin and begin >= floor and counted(entries):
+        begin, _, real = reads.session(main)
+        if begin and begin >= floor and real:
             return True
     return False
 

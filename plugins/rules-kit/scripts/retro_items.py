@@ -206,13 +206,14 @@ def retro_reasons(names, state, registry=None):
     found += [f"revert request {name}/{key}" for name, key in fixes.requests(retro_dir(), names)]
     since = parse_time(state.get("last_review", ""))
     mapper = Mapper()
+    reads = fixes.Reads()
     for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
         status = item.status.lower()
         subscription = registry.sets.get(item.set) if registry else None
         if status == "reverted":
             found.append(f"second try waits {item.set}/{item.key}")
         elif status == "fixed" and not item.others_edit and fixes.has_new_sessions(item, subscription, projects_dir(), since,
-                                                          sessions_of_set(subscription, mapper)):
+                                                          sessions_of_set(subscription, mapper), reads):
             found.append(f"check waits {item.set}/{item.key}")
     return found
 
@@ -477,6 +478,7 @@ def check_command(directory=None, out=None):
     shown = 0
     listed = {}  # a session list already printed -> the item it was printed under
     mapper = Mapper()
+    reads = fixes.Reads()  # shared by all items: each repository and transcript is read once
     store = fixes.open_store()  # read only; None: every figure says the store is unreadable
     for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
         status = item.status.lower()
@@ -485,7 +487,7 @@ def check_command(directory=None, out=None):
             continue
         subscription = registry.sets.get(item.set)
         wanted = sessions_of_set(subscription, mapper)
-        text, found, moment = fixes.check_detail(item, subscription, projects_dir(), wanted)
+        text, found, moment = fixes.check_detail(item, subscription, projects_dir(), wanted, reads)
         sessions = [fixes.session_line(*row) for row in found]
         print(f"{item.set} | {item.key} | {text} | sessions after: {len(sessions)}", file=out)
         if returned:
@@ -497,7 +499,7 @@ def check_command(directory=None, out=None):
             for line in sessions:
                 print(f"  {line}", file=out)
         if moment is not None:
-            for line in fixes.impact_lines(store, item, projects_dir(), moment, found, wanted):
+            for line in fixes.impact_lines(store, item, projects_dir(), moment, found, wanted, reads):
                 print(f"  {line}", file=out)
         shown += 1
     if store is not None:

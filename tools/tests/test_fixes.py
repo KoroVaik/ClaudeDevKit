@@ -465,6 +465,37 @@ class FixLoopTestCase(RetroFixture):
         self.assertEqual(self.status("old-c"), "fixed")
 
     # protects: Rule
+    def test_a_fix_counts_from_its_last_unbroken_stay_in_main_also_after_a_reset_dropped_it(self):
+        def at(stamp, *args):
+            with mock.patch.dict(os.environ, {"GIT_COMMITTER_DATE": f"{stamp} +0000"}):
+                git(self.repo, *args)
+        self.commit("CLAUDE.md", "one")
+        at(2000000000, "commit", "-q", "--allow-empty", "-m", "the fix")
+        fix = fixes.git(self.repo, "rev-parse", "HEAD")[1]
+        at(2000000100, "reset", "-q", "--hard", "HEAD~1")
+        self.assertIsNone(fixes.reached(self.repo, fix)[1])  # dropped from main, only the reflog holds it
+        at(2000000200, "merge", "-q", "--ff-only", fix)
+        at(2000000300, "commit", "-q", "--allow-empty", "-m", "later")
+        self.assertEqual(fixes.reached(self.repo, fix[:8])[1].timestamp(), 2000000200)
+        self.assertIsNone(fixes.reached(self.repo, "0123456789")[1])
+
+    # protects: Incident
+    def test_the_check_of_many_items_reads_each_transcript_and_the_reflog_once(self):
+        fix = self.commit("CLAUDE.md", "fix")
+        for number in range(4):
+            self.item(f"many-{number}", f"# Правка\n- status: fixed\n- fix: {days_ago(0)} | repo | {fix} | CLAUDE.md\n")
+        later = (retro.now_utc() + datetime.timedelta(minutes=5)).isoformat()
+        self.write("proj/dddd4444-0.jsonl", [{"type": "user", "timestamp": later, "cwd": str(self.repo),
+                                              "message": {"content": "z"}}])
+        with mock.patch.object(fixes.parts, "read_file", wraps=fixes.parts.read_file) as read, \
+                mock.patch.object(fixes, "git", wraps=fixes.git) as calls:
+            code, out, _ = self.code("check")
+        self.assertEqual((code, out.count("| sessions after: 1")), (0, 4), out)
+        self.assertEqual(read.call_count, 1)
+        self.assertEqual(sum("reflog" in call.args for call in calls.call_args_list), 1)
+        self.assertFalse([call for call in calls.call_args_list if "merge-base" in call.args])
+
+    # protects: Rule
     def test_the_global_folder_is_edited_only_when_clean_and_only_its_own_files_are_committed_or_restored(self):
         folder = self.tmp / "global"
         folder.mkdir(parents=True, exist_ok=True)
