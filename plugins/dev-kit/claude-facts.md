@@ -817,12 +817,13 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - History: until 2026-12-11 the entry read only "A long-lived resumed session gets the hook's output only at its start", with no check.
 
 ### After `/compact` a `SessionStart` hook's `additionalContext` is lost unless the hook prints it again
-- What happens: After `/compact` the `additionalContext` of a `SessionStart` hook is lost from the session, unless the hook prints it again. `SessionStart` fires again with source `compact` after `/compact`, and with source `resume` on `claude -p --resume`.
-- Workaround: print the context on every `SessionStart` source (`compact` and `resume` included), so the session keeps it after a `/compact`.
+- What happens: After `/compact` the `additionalContext` of a `SessionStart` hook is lost from the session, unless the hook prints it again. `SessionStart` fires again with source `compact` after `/compact`, and with source `resume` on `claude -p --resume`. A resume keeps the old `additionalContext` text (the first request after a resume still carried it); only a compaction loses it.
+- Workaround: print the context again on source `compact`, so the session keeps it after a `/compact`. On source `resume` the old text is kept, so printing there only repeats it (unless a compaction came after the last print).
 - App: hooks, `claude` CLI | Claude Code: 2.1.341
 - Seen: 2026-12-11 | live test: headless `claude -p --plugin-dir` with a throwaway plugin, `/compact` in the prompt, model haiku | ClaudeDevKit, plans/discuss-rules-plugin.md, «Build log» (a)
+- Seen: 2026-12-18 | read two resumed transcripts: the first request after a resume still carried the old `additionalContext` text, so a resume keeps it | Manager of agent-kit, `git show main:plans/retro-tasks-agent-kit.md`, "resume-reprints-rules"
 - Re-check: `claude -p --plugin-dir <throwaway plugin>` with a `SessionStart` hook printing a marker, then `/compact`, then ask for the marker (starts a session) | owner-only
-- Status: checked (2026-12-11)
+- Status: checked (2026-12-18)
 
 ### The status line JSON holds the subscription limits
 - What happens: For subscribers the status line JSON holds `rate_limits.seven_day.used_percentage` and `resets_at` (and `five_hour`). Claude Code runs the status line script on each turn. Without `rate_limits` (API login, old version) nothing is given.

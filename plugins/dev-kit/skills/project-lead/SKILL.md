@@ -255,7 +255,7 @@ The question form. Each question stands alone:
   the mark spares the owner reading what is settled (`docs/features/lead-messages-to-the-owner.md` of the plugin repo).
 
 The reader check. Before a question is first shown in the window (shown again, or a «**Вирішено:** ...» line: no check), the Lead sends all the
-questions that enter the window for the first time, numbered, in one call to a `dev-kit:question-reader` subagent (model haiku), with the approved goal (the settled
+questions that enter the window for the first time, numbered, in one call to a `dev-kit:question-reader` subagent (haiku, from its file), with the approved goal (the settled
 decisions of the talk or task) and the picture file or link each question carries, and no other context. A question it
 answers `вже вирішено` is dropped from the window and the queue, not shown; on `без картинки` the picture is drawn
 first (the `show-idea` slot) and sent with the question. It shows each `plain` rewrite in place of its question (or the original on `ok`; on `unclear`
@@ -463,7 +463,7 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
 - Near the weekly limit (from 95%) long work is held until the reset, with no question: "Wake-up", the `ЛІМІТ` line.
 - Overlap check first, every time: the owner may have started a session on the same task without the Lead.
   Run `dev-kit-sessions others`. If it prints `no other sessions`, go on. Otherwise launch a
-  `dev-kit:overlap-checker` subagent (model haiku) with the item's words, the files or area it will
+  `dev-kit:overlap-checker` subagent (haiku, from its file) with the item's words, the files or area it will
   touch if known, and the project folder. On "no overlap" go on. On an overlap do not start: the Lead adds its own question whether to start
   anyway («<item>» overlaps «<session>»: <same task / same files>), with a recommendation. If the Lead's session lacks that agent type (it started before the plugin update),
   follow `dev-kit:manager`, "Which subagent type", for the stand-in.

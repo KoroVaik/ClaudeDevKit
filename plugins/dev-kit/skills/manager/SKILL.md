@@ -133,7 +133,7 @@ repository already does it: the owner may start sessions without the project lea
 task came from the project lead with "the Lead ran the overlap check" (an older Lead writes "P ran the overlap check"), and when the session goes on with a
 task it already started. Run `dev-kit-sessions others` (Bash tool; if the command is not found,
 `python -X utf8 <this plugin>/scripts/sessions.py others`). On `no other sessions` go on. Otherwise launch a
-`dev-kit:overlap-checker` subagent (model haiku) with the task in the owner's words, the files or
+`dev-kit:overlap-checker` subagent (haiku, from its file) with the task in the owner's words, the files or
 area it will touch if known, and the project folder. On "no overlap" go on. On an overlap do not
 start: tell the owner which session does the same task or touches the same files, and ask whether
 to go on anyway, with a recommendation. Exit code 3 (the session list unreadable): say so in one
@@ -196,7 +196,7 @@ A slot nobody fills is told to the owner; do not guess a command for it.
 
 ## Which subagent type
 
-Always pass the type and `model` explicitly. Built-in types (`general-purpose`, `Explore`, no type)
+Always pass the type; pass a `model` only when its file sets none (agent-kit's rules, "Helpers and models"). Built-in types (`general-purpose`, `Explore`, no type)
 are blocked by the dev-kit hook: they load every session tool, a far larger cold start than the types below
 (`plugins/dev-kit/claude-facts.md`, "Built-in agent types load every session tool"). When no row fits, tell the owner which role is missing.
 
@@ -221,10 +221,10 @@ Why: the Zhratva lead could not launch `dev-kit:overlap-checker` on 2026-11-15 a
 
 The project's own types come from its `## manager` section.
 
-An extension plugin's hook on every helper launch may change the model you pass; pass it as usual
+An extension plugin's hook on every helper launch may change a helper's model; launch it as usual
 (`docs/features/catch-wasted-work.md` in the plugin repo). For `dev-kit:coder`, `dev-kit:reviewer` and
 the rule reviewer of the edit-rules slot it may set the model and reasoning of a running experiment, unless you chose a
-model dearer than the one in the table (a cheaper one is overridden); the launch line names the model you passed. A choice of Opus or Fable for a helper whose work fills a large context but is not hard
+model dearer than the one in the table (a cheaper one is overridden); the launch line names the model the helper runs on (agent-kit's "Launch line"). A choice of Opus or Fable for a helper whose work fills a large context but is not hard
 (overlap checks, question reads, mechanical edits, part reads, replays) goes back to the helper's own model. Why:
 the owner does not pick models per helper by hand (`docs/features/catch-wasted-work.md` of the plugin repo).
 
@@ -258,7 +258,7 @@ never does there) may use `dev-kit:core-engineer` for one hard, bounded subprobl
   and stop (agent-kit's doc `docs/costly-model-subagents.md`).
 - A new approach or an architecture change comes back described without code. Check it, get the owner's
   yes, then send the go-ahead to the same run by `SendMessage` within the hour while its cache is warm.
-- Helper questions: for each, launch a `dev-kit:investigator` (haiku for a lookup, its own model for a cause) with
+- Helper questions: for each, launch a `dev-kit:investigator` (pass haiku for a lookup, the one exception to "Which subagent type"; its own model for a cause) with
   the question and a note file `.claude/helper-notes/<task>-<n>.md`; it writes there only its conclusions,
   about 2k tokens at most, never raw logs or results, and returns only the path. Read none of the note
   yourself; send the engineer only the paths. The folder keeps a `.gitignore` of `*`, so notes are never

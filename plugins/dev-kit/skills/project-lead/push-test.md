@@ -19,7 +19,7 @@ not a critical-item push.
 
 1. One readiness step: «**Тест пушу:** напиши + і одразу закрий застосунок. Через 5 секунд прийде пуш «Тест
    N · HH:MM».». It does not end with «+ або -»: this «+» means ready. On it the sender waits 5 seconds
-   (a short `sleep 5` is fine) and sends exactly one push, then one line: «**Тест пушу:** «Тест N» надіслано -
+   (`sleep 5` with `run_in_background: true`; a hook refuses a bare one) and sends exactly one push, then one line: «**Тест пушу:** «Тест N» надіслано -
    прийшов? + або -». This result question is asked once: never again, never by a second relay.
 2. Every test push text starts with «Тест», with its number and time («Тест 3 · 21:40»). Nothing else
    is held during a test: other messages and real pushes go as usual.

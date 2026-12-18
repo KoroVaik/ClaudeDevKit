@@ -238,7 +238,7 @@ def hook_text(project=None):
                      + "; ".join(found[:SHOWN]) + more + ".")
     if check_due():
         lines.append("dev-kit: the plugin, the user's global rules or agent-kit's values changed since the last rules check. Launch the "
-                     "`dev-kit:rules-checker` agent (model sonnet) in the background, pass its warning to the user, "
+                     "`dev-kit:rules-checker` agent (sonnet, from its file) in the background, pass its warning to the user, "
                      "then run `dev-kit-install-check --mark-checked` in the Bash tool, not PowerShell.")
     return "\n".join(lines)
 
