@@ -6,7 +6,7 @@ turn not woken by the owner (a session's message, a PC Service event, a subagent
 the turn's last message (a step note before or between tool calls; launch lines and the named one-liners, such as the restart line, left
 out) is a miss, in any language.
 The turn's final text must be empty, one of the named short exceptions of `dev-kit:project-lead` (the forced line
-«**Без змін:** з HH:MM», or «**Чекаю на тебе:** відповідь на N питання (з HH:MM)» while a question window waits, must be the
+«**Без змін:** з HH:MM», or the window's count line «**Чекаю на тебе (N):** ... (з HH:MM)» while a question window waits, must be the
 line `unchanged_line` gives, as `dev-kit-sessions unchanged` prints it, when the transcript dates one; a forced line
 where that command gives the window again in full, or one in the old form «Без змін з HH:MM...», is a miss), or the bold
 blocks of "Message templates" (the first title carries the message's time, «**Статуси сесій:** на 14:05», within
@@ -15,7 +15,7 @@ free text before, between or after them (block lines are bold-label lines in the
 docs/features/one-look-for-service-lines.md: «**Працює:** «M: X» - що (~15 хв)»; the old list line «- працює - ...»,
 «✅ Вирішено: ...» or a time left with «лишилось» is a miss; a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
 the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, or «**Зроби:** ...», a request for him to act with its
-«Чекаю на підтвердження "+"» line, may open the reply or be all of it; the question window's closing question, or its one item with its «(бо ...)» line, may end the message). The launch lines the owner's global
+«Чекаю на підтвердження "+"» line, may open the reply or be all of it; the window's count line ends the message; a window of older rules, with a closing question or one item with its «(бо ...)» line, passes too). The launch lines the owner's global
 rules demand («**Помічник:** ...», «**Запущено:** ...») are left out before the check: the Lead writes one before the tool call,
 and the transcript may not hold the turn's last message yet when the hook reads it. A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
@@ -252,6 +252,10 @@ def form_problem(text, expected="", moment=None):
             if OLD_LINE_RE.search(line.strip()):
                 return (f"рядок у старій формі в блоці «{title}»: пиши «**Працює:** «M: X» - що (~15 хв)», "
                         "«**Чекає на тебе:** «M: X» - що», «**Вирішено:** що - як», час без «лишилось»")
+    if blocks[-1][1]:  # the count line ends the message, under a window item written with no number too
+        lines = blocks[-1][1][-1].splitlines()
+        if unchanged_line.COUNT_LINE_RE.match(lines[-1]):
+            blocks[-1][1][-1:] = ["\n".join(lines[:-1])] if lines[:-1] else []
     for number, (title, body) in enumerate(blocks):
         if title in PROSE_TITLES:
             continue

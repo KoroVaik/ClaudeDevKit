@@ -73,7 +73,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - When the user's words can be read two ways, or the user says they are lost, do not act on a guess and never tell them
   to drop the point. Ask one reading check «{{templates.reading_check}}» with X as one short concrete example; on a no,
   ask the other reading. The point stays open until answered. Not asked when every reading gives the same answer.
-- A bare yes after several questions written out in full is a yes to all of them. Otherwise a bare short answer (a yes
+- A bare yes after several questions written out in full (or to the count line) is a yes to every one with advice. Otherwise a bare short answer (a yes
   word, a no) answers the last open question, whatever news lines came after it. A message
   clearly not an answer is read by its meaning. A word that makes no sense in a dictated message is likely misheard:
   go by the meant word, and ask only when two readings change the outcome. A dictated message may also lose its
@@ -202,20 +202,19 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 
   When something must be learned from the user and there is no advice, or the list mixes both, the title is
   `{{templates.question}}`; an item with advice has "({{labels.advice.1}} <reason>)" on the next line, one without is
-  the bare question. Further questions are numbered 2, 3. The reading check and every other fixed question
+  the bare question. Further questions are numbered 2, 3. Under the block stands the count line ("The count line"). The reading check and every other fixed question
   with no advice (whether to close, whether that is all) stand under `{{templates.question}}` too. A request to act, the closing line, the
   two-section form of "Rule edits" and forms a skill names as its own keep their own form.
-- End every reply after work, an analysis or a report with the one recommended next step, asked as a question in the
-  last line of the text, even when the host shows it in a box too; this wins over a wrap-up's "no next steps". After the user's yes to closing the session or
+- End every reply after work, an analysis or a report with the one recommended next step, asked as a question that
+  only the count line follows, even when the host shows it in a box too; this wins over a wrap-up's "no next steps". After the user's yes to closing the session or
   topic, the reply is one line with no question: `{{templates.closing}}`, naming anything
-  still waiting on the user; a skill's own closing line wins. A skill may name its own exception to the next-step
+  still waiting on the user, with the count line under it when a question still waits; a skill's own closing line wins. A skill may name its own exception to the next-step
   question. "Enough for now" is not a yes to closing. A bare "ok" after finished work gets one line
   plus the question. A status update while work runs ends with no question.
 - While a question to the user is open and unanswered, a later reply asks no next-step question and never repeats that
   question by itself.
   Exception: a reply with a new question shows every open one with it, each written out in full, numbered through, the
-  oldest first. When each has its advice line, the reply ends with `{{templates.accept_both}}` ("all" in place of "both"
-  for three or more), so a bare yes answers them all. With a rule-edit proposal among them the form is the two sections
+  oldest first. With a rule-edit proposal among them the form is the two sections
   of "Rule edits". This wins over a skill's one question per message, save a
   question the skill says stands alone (such as whether to close the talk): it waits until no other is open.
   Exception: the first reply after a session move (a handoff load, a custom compact) re-asks it once in full question
@@ -226,7 +225,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   finished work (notes, changelog, stale docs): do that as part of the work.
 - A request for the user to act (press a button, log in, check something) is plain text, never the interactive question
   tool, whose window covers the chat: end the message with `{{templates.request}}` and, on the next line,
-  `{{templates.request_fallback}}`. The user's "+" means done; "-" or other words mean it did not work. A question whose
+  the count line `{{templates.count_request}}`. The user's "+" means done; "-" or other words mean it did not work. A question whose
   answer needs the user to do something is such a request.
 - A live test that needs the user's hands goes one step at a time: one line on what is tested, then each step in one
   line saying what to do and what to look for; no list of steps ahead. When the test is about notifications, the readiness step does not end with the
@@ -236,6 +235,25 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   text; when the user shows its result, read the shown text and say if it is garbled) and ask the user to run it by name; after the
   user confirms, delete it and close the console window it left open (stop the process whose command line names it). A command goes in chat only when no script can do the step, with that reason in one line.
   A file the user must pick by hand (an upload, a file dialog) is first copied into that folder too.
+
+<!-- to: session -->
+## The count line
+
+While any question waits on the user, the reply's last line counts them; its number also stands in the session's title.
+It counts every question still open: those of earlier replies, the next-step one and both sections of "Rule edits".
+
+- Each has advice: `{{templates.count_line}}`; with one: `{{templates.count_one}}`.
+- Some have none: `{{templates.count_mixed}}`; none has: `{{templates.count_words}}`.
+- One yes/no question with no advice (whether to close, a reading check): `{{templates.count_yes_no}}`.
+- A request to act counts as one; alone: `{{templates.count_request}}`.
+
+`!` after the number, `(3!)`, only when the work stands until the user answers. A bare yes to the line accepts every
+advice; a question to be answered in words stays open. A question the user postpones ("later") is no longer open: do
+not count or ask it again, say in plain text how the user can return to it. Nothing open: no line.
+The line goes also under a reply that repeats no open question, under «{{templates.no_change}}», under a lone rule-edit
+question and under `{{templates.scheduled_answer}}`; it wins over the rules on those forms. A reply of only a launch, status or news line needs
+none. A question with buttons has none. A hook sends back a reply that asks something without the line, or counts
+fewer than it shows; then send only the line, or `{{templates.count_none}}` when it took a quote for a question.
 
 <!-- to: session -->
 ## Rule edits
@@ -248,10 +266,10 @@ will live (the user's global rules, a plugin, the project) and whether it is a d
 A reply that holds both a topic question and a rule-edit proposal has two sections. First the topic question(s) under
 `{{templates.topic}}` in place of `{{templates.question}}`, each with its advice line "({{labels.advice.1}} <reason>)". Then a line `---` with a blank
 line on each side, and `{{templates.rule_title}}` with `{{templates.rule_why}}`, `{{templates.rule_how}}` and the
-rule-edit question as a numbered item with its advice line; numbering runs on across both sections. The reply ends with
-`{{templates.accept_both}}`, so a bare yes answers both and "1 yes, 2 no" answers each. `{{templates.rule_how}}` is the
+rule-edit question as a numbered item with its advice line; numbering runs on across both sections. One count line for
+both sections ends the reply, so a bare yes answers both and "1 yes, 2 no" answers each. `{{templates.rule_how}}` is the
 example the paragraph above asks for, and this form wins over the batch rule's linked-questions limit. A lone rule
-proposal keeps the form above.
+proposal keeps the form above, with the count line under it.
 
 <!-- to: session -->
 ## News from helpers and sessions
@@ -393,7 +411,7 @@ context grows full, offer the custom one.
 ## Scheduled runs
 
 In a scheduled routine run ask a confirmation with the usual question block ("Questions to the user"), then the line
-`{{templates.scheduled_answer}}`; the yes is the user's yes word.
+`{{templates.scheduled_answer}}` and the count line under it; the yes is the user's yes word.
 
 <!-- to: session -->
 ## Message forms
@@ -412,7 +430,7 @@ are not for the user and keep their own form.
 |---|---|
 | question | {{templates.question}} (with a rule proposal: {{templates.topic}}, "Rule edits") |
 | done / result | {{templates.done}} |
-| waiting on the user | {{templates.waiting}} |
+| questions wait on the user | last line, not the first: {{templates.count_line}} ("The count line") |
 | status while work runs | {{templates.status}} |
 | helper launched | {{templates.launch}} |
 | session launched | {{templates.launch_session}} |

@@ -1,5 +1,5 @@
 """The Lead's forced-output line and the time in it: «**Без змін:** з HH:MM» with no question open, «**Чекаю на
-тебе:** відповідь на N питання (з HH:MM)» while the question window the Lead showed last waits on the owner (the one
+тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі. (з HH:MM)» while the question window the Lead showed last waits on the owner (the one
 template of service lines, docs/features/one-look-for-service-lines.md; the old forms «Без змін з HH:MM...» and
 «Чекаю на твою відповідь на N питання (з HH:MM).» still read as forced lines in old transcripts).
 
@@ -16,10 +16,10 @@ the owner finds the message by it (docs/features/lead-messages-to-the-owner.md);
 
 The waiting form: the last real Lead message in the block form (its first line a block title, or the «**Готово:**»,
 «**Не вийшло:**», «**Відповідь:**» or «**Зроби:**» line that opens a message before its blocks) decides. When it ends
-with a question window (a «Питання:», «Раджу погодитись:» or old «Відкриті питання» block with open items), N is the number of items in that
-window (the numbered ones, or 1 for a single unnumbered item), never the queue size, and the time is that message's
-time; with two items the closing question «Приймаєш мої поради до обох?» stays under the line, so a bare «так» still
-answers the window. Owner, 2026-12-13 (docs/features/lead-messages-to-the-owner.md).
+with a question window (a «Питання:», «Раджу погодитись:» or old «Відкриті питання» block with open items), the line is that
+window's count line (agent-kit's rules, "The count line"; its number is the whole queue) with that message's
+time. A window with no count line, of a Lead that still runs on older rules, gets the old line, «**Чекаю на тебе:** відповідь
+на N питання (з HH:MM)», N being its items, with «Приймаєш мої поради до обох?» under it for two. Owner, 2026-12-13 (docs/features/lead-messages-to-the-owner.md).
 
 The repeat: when REPEAT_AFTER or more messages (the owner's and the Lead's together, forced lines included) stand
 after the message that showed the waiting window, the owner would have to scroll for it, so the forced output is the
@@ -34,7 +34,10 @@ _CLOSING = r"(?:\n" + re.escape(QUESTION) + r")?"
 # The forced lines in the one template of service lines (docs/features/one-look-for-service-lines.md):
 # «**Без змін:** з 14:05», «**Без змін:**», «**Чекаю на тебе:** відповідь на 2 питання (з 14:05)».
 NEW_FORCED_RE = re.compile(r"^(?:\*\*Без змін:\*\*(?: з (\d{2}:\d{2}))?"
-                           r"|\*\*Чекаю на тебе:\*\* відповідь на \d+ питання(?: \(з (\d{2}:\d{2})\))?" + _CLOSING + r")$")
+                           r"|\*\*Чекаю на тебе:\*\* відповідь на \d+ питання(?: \(з (\d{2}:\d{2})\))?" + _CLOSING
+                           + r"|\*\*Чекаю на тебе \(\d+!?\):\*\* [^\n]*?(?: \(з (\d{2}:\d{2})\))?)$")
+COUNT_LINE_RE = re.compile(r"^\*\*Чекаю на тебе \(\d+!?\):\*\* ")  # the last line of a window message (agent-kit, "The count line")
+TIME_END_RE = re.compile(r" \(з \d{2}:\d{2}\)$")
 # The old forms («Без змін з HH:MM...», the one-dot «Без змін з HH:MM.», «Чекаю на твою відповідь на N питання (з
 # HH:MM).») stay forced, so the time search skips them in old transcripts; the Stop hook refuses them in a new reply.
 OLD_FORCED_RE = re.compile(r"^(?:Без змін(?: з (\d{2}:\d{2}))?(?:\.\.\.|\." + _CLOSING + r")"
@@ -46,7 +49,7 @@ BLOCK_TITLES = ("Статуси сесій", "Стан проєкту", "Пит�
 # The allowed first lines of a Lead message before its blocks (project-lead «Message templates»): such a message is in the
 # block form too, so a later «**Готово:** ...» with no window ends the wait on an earlier window (plans/unchanged-after-done.md).
 LEAD_LINE_RE = re.compile(r"^\*\*(?:Готово|Не вийшло|Відповідь|Зроби):\*\*")
-CONFIRM_RE = re.compile(r"^Чекаю на підтвердження\b")  # the line under «**Зроби:** ...»
+CONFIRM_RE = re.compile(r"^(?:Чекаю на підтвердження\b|\*\*Чекаю на тебе \(\d+!?\):\*\* підтвердження\b)")  # the line under «**Зроби:** ...»
 WINDOW_TITLES = ("Питання", "Відкриті питання", "Раджу погодитись")
 ITEM_RE = re.compile(r"^\d+\.\s")  # a numbered window item
 # An item's advice line: «(бо ...)», «(раджу так, бо ...)», or the old «Рекомендую: ...».
@@ -95,7 +98,7 @@ def is_forced(text):
 def given_time(text):
     """The HH:MM of a forced line, '' when it has none, None when the text is not a forced line."""
     match = _forced(LAUNCH_RE.sub("", text).strip())
-    return None if match is None else (match.group(1) or match.group(2) or "")
+    return None if match is None else next((found for found in match.groups() if found), "")
 
 
 def window_size(text):
@@ -230,15 +233,34 @@ def waiting(entries, end=None):
     return (count, _time_of(text, moment)) if count else (0, "")
 
 
+def count_line(entries, end=None):
+    """The count line of the window shown last, without its time: the window message's own, or the one the Lead sent
+    alone after it; '' when the window has none (a Lead on older rules)."""
+    text, _, index = _last_real(entries, end, blocks_only=True, with_index=True)
+    if text is None:
+        return ""
+    found = ""
+    for part in [text] + [LAUNCH_RE.sub("", _text(entry)).strip() for entry in entries[index + 1:end]
+                          if entry.get("type") == "assistant" and not entry.get("isSidechain")]:
+        last = part.splitlines()[-1].strip() if part else ""
+        if COUNT_LINE_RE.match(last):
+            found = TIME_END_RE.sub("", last)
+    return found
+
+
 def line(entries, end=None):
     """The forced line, as `dev-kit-sessions unchanged` prints it: «**Чекаю на тебе:** відповідь на N питання (з
-    HH:MM)» (with the closing question under it when N is 2) while a window waits, else «**Без змін:** з HH:MM», or
+    HH:MM)» while a window waits (its count line with the window's time, «**Чекаю на тебе (6!):** ... (з HH:MM)»; for
+    a window with no count line the old form with its closing question), else «**Без змін:** з HH:MM», or
     «**Без змін:**» with no real message to date it; the window itself in full when it is due again (`repeat`)."""
     again = repeat(entries, end)
     if again:
         return again
     count, hhmm = waiting(entries, end)
     if count:
+        own = count_line(entries, end)
+        if own:
+            return own + (f" (з {hhmm})" if hhmm else "")
         text = f"**Чекаю на тебе:** відповідь на {count} питання" + (f" (з {hhmm})" if hhmm else "")
         return text + ("\n" + QUESTION if count >= 2 else "")
     hhmm = expected_time(entries, end)

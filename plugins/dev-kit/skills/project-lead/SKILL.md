@@ -69,8 +69,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   session: "Start an «Interaction:» session") opens with «**Відповідь:** <the answer in
   plain words: the cause, what changes>», an empty line, then the blocks; this wins over agent-kit's «after a correction:
   no explanation». Why: a complaint fixed only silently read as ignored. The fourth: a request for the owner to act that a
-  skill words as «**Зроби:** <what> - <where>» opens the message with that line and «Чекаю на підтвердження "+"» under it,
-  an empty line, then the blocks (the window too when a question is open); «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
+  skill words as «**Зроби:** <what> - <where>» opens the message with that line,
+  an empty line, then the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
   queue question «Зробиш ...?» ("A hand step in the Lead's chat"). A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,
@@ -81,11 +81,11 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
 - The question window. A message with any open question ends with the window, the block «Питання:»:
   the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
   question form with its «(раджу так, бо ...)» line, numbered 1 and 2; the critical (urgent) ones sort before all
-  others. When more wait, the line «і ще N питань» (питання when N ends in 1-4 but not 11-14, питань otherwise) follows them. The last line is
-  the closing question the owner can answer with a bare «так» (how the Lead reads it: "Reading the owner's
-  answer" below): with two items «Приймаєш мої поради до обох?»; with one item no closing line, that item
-  (unnumbered) with its «(раджу так, бо ...)» line is the last thing in the message. No open question: no block and
-  no closing line. The window is stable: it changes only after an owner answer, or when a
+  others; a lone item is unnumbered. The last line is the count line (agent-kit's "The count line") with the whole queue in its number: «**Чекаю на
+  тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі.» (after «Ще N»: питання when N ends in 1-4 but not
+  11-14, питань otherwise); one item shown: «приймаєш мою пораду?»; nothing more in the queue: no second sentence. `!` stands when an
+  urgent question is in the queue. A bare «так» to it answers the shown items (how the Lead reads it: "Reading the owner's
+  answer" below). No open question: no block and no count line. The window is stable: it changes only after an owner answer, or when a
   `ВЛАСНИК ВІДПОВІВ` message or `dev-kit-sessions answers` finds a shown item answered
   ("Owner queue and critical items"). A new question only raises the counter, a named exception to agent-kit's rule that a new question comes with
   every open one (a critical one that arrives
@@ -115,9 +115,9 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   When nothing changed since the Lead's previous message (an owner's answer that emptied or changed the window, or any
   other queue change, is a change: send the current state below, not the no-change line), the forced-output state is,
   with nothing else, exactly what `dev-kit-sessions unchanged` prints, never guessed: no question open - «**Без змін:** з
-  HH:MM» (the time of the Lead's last real message); a question open - «**Чекаю на тебе:** відповідь на N питання (з
-  HH:MM)», N being the items of the window shown last (1 or 2, never the queue size) and the time that message's,
-  with «Приймаєш мої поради до обох?» under it for two items, so a bare «так» still answers the window; a message
+  HH:MM» (the time of the Lead's last real message); a question open - the count line of the window shown last with that
+  message's time, «**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі. (з HH:MM)», the number being the whole queue,
+  so a bare «так» still answers the window; a message
   that opens with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» and shows no window ends that wait. When 4 or
   more messages (the owner's and the Lead's together) stand after the message that showed the window, the command
   prints the window itself in full with the time now, and the Lead sends that in place of the waiting line. Why: the
@@ -134,7 +134,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   the blocks («Nothing new needs you», «Your limit is N%»). The usual end-of-turn pressure to write
   something is not the host reminder that allows the forced-output state.
 - Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"; not the window repeat there, which is a window message with its time), the one-line merge note «**Злито:** «<session name>» - <що> в main» ("Wake-up") and the spend table ("Spend
-  statistics"). They carry no window and change none: a bare «так» after them still answers the window
+  statistics"). They carry no window and change none (the spend table ends with the count line when a question is open): a bare «так» after them still answers the window
   shown last.
 
 «Питання:»: the window over the queue of PROGRESS.md "Open questions" (what it shows and when it
@@ -161,9 +161,7 @@ never the whole queue.
 > 2. Видалити 12 гілок, вже влитих у main? (їх можна відновити місяць)
 >    (раджу так, бо вони лише засмічують список)
 >
-> і ще 24 питання
->
-> Приймаєш мої поради до обох?
+> **Чекаю на тебе (26!):** приймаєш мої 2 поради? Ще 24 питання в черзі.
 
 A window with the Lead's own question and a session's (two sub-sections, numbers continue through the block):
 
@@ -177,9 +175,9 @@ A window with the Lead's own question and a session's (two sub-sections, numbers
 > 2. Дозволити запис у main? (інакше тести стоять)
 >    (раджу так, бо запис лише у тестову гілку)
 >
-> Приймаєш мої поради до обох?
+> **Чекаю на тебе (2):** приймаєш мої 2 поради?
 
-A window with one item (that item, unnumbered under its sub-section, is the last thing, no closing line after it):
+A window with one item (unnumbered under its sub-section):
 
 > **Статуси сесій:** на 14:05
 >
@@ -190,6 +188,8 @@ A window with one item (that item, unnumbered under its sub-section, is the last
 > *M: Тести хуків*
 > Дозволити запис у main? (інакше тести стоять)
 > (раджу так, бо запис лише у тестову гілку)
+>
+> **Чекаю на тебе (1):** приймаєш мою пораду?
 
 The Lead's own questions include its proposals: start a new Manager, close a task or session, take
 over a session, restart a crashed session, the docs migration offer, new plugin idea
@@ -253,8 +253,8 @@ The question form. Each question stands alone:
 - an item the Lead found answered (a session's report, the code, or an old item it would have decided by its own
   advice) shows once, as one line «**Вирішено:** <what> - <how>», with no session name, no
   reason and no recommendation line. These lines stand right under the block title, unnumbered, before the sub-sections
-  of the window's questions; they are not among its 2 items and the closing line does not count them (a block of only such lines has no
-  closing line). Right after that message the Lead removes the item from the queue, with no «так» ("Stale items");
+  of the window's questions; they are not among its 2 items and the count line does not count them (a block of only such lines has no
+  count line). Right after that message the Lead removes the item from the queue, with no «так» ("Stale items");
   the owner's words that it is not resolved (a bare «ні» counts only when the message he answers showed no open question) brings it back to the queue in its full text. Why: a resolved item shown again is noise, and
   the mark spares the owner reading what is settled (`docs/features/lead-messages-to-the-owner.md` of the plugin repo).
 
@@ -270,7 +270,7 @@ alone did not keep jargon out of questions (rules of the check: `docs/features/l
 
 Reading the owner's answer. The numbers are those of the window in the Lead's last message. A bare «так», «ні»
 or «так всім» answers the window shown last, whatever messages came after it: both items («так» to
-«Приймаєш мої поради до обох?» is «так всім», «ні» is no to both), or the one item when one is shown. «1 так»,
+«приймаєш мої 2 поради?» is «так всім», «ні» is no to both; the rest of the queue stays open), or the one item when one is shown. «1 так»,
 «2 ні» answers only that item and says nothing about the other; a number answer is the rare case, the usual
 one is a bare «так». Answered items leave the queue and the window, with no confirmation line; the next oldest
 (critical first) fill the window in the Lead's next message. A «**Вирішено:** ...» line is no question: it is
@@ -339,8 +339,8 @@ A stuck or crashed Manager: its line is «- **Стоїть:** «<name>» - се�
 aside, or hand to another Manager. A step the owner must do by hand: before asking it, on its answer and at its reminder,
 read [interaction.md](interaction.md), "A hand step in the Lead's chat".
 
-In an English reply the same form uses English words («Unanswered questions», «Session states», «and N more
-questions», «Do you accept my advice on both?», «**Resolved:** ...»); the Ukrainian forms above are the ones the owner approved.
+In an English reply the same form uses English words («Unanswered questions», «Session states», «**Waiting on you (6!):**
+do you accept my 2 pieces of advice? 4 more questions in the queue.», «**Resolved:** ...»); the Ukrainian forms above are the ones the owner approved.
 
 ## Owner queue and critical items
 

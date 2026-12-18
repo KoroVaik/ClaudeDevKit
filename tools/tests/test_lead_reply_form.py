@@ -49,6 +49,10 @@ WINDOW = f"""{WINDOW_STATUS}
 
 Приймаєш мої поради до обох?"""
 
+# The same window with the count line, which counts the whole queue (agent-kit's rules, "The count line").
+COUNT = "**Чекаю на тебе (26!):** приймаєш мої 2 поради? Ще 24 питання в черзі."
+COUNT_WINDOW = WINDOW.replace("і ще 24 питання\n\nПриймаєш мої поради до обох?", COUNT)
+
 # Two sub-sections: the Lead's own question and a session's, numbered through the block; a mixed list.
 TWO_SUBSECTIONS = """**Питання:** на 14:05
 
@@ -109,6 +113,9 @@ EXCEPTIONS = [
     "**Перезапуск:** кастомний компакт - через 30 сек",
     "**Перезапуск:** оновлення інструментів - через 30 сек",
     "**Обговорення закрито:** будову запускає Lead",
+    COUNT_WINDOW, COUNT_WINDOW.replace("\n\n" + COUNT, "\n" + COUNT),
+    SINGLE + "\n\n**Чекаю на тебе (1):** приймаєш мою пораду?",
+    COUNT + " (з 14:05)",  # Edge: the transcript dates nothing, so any count line passes
     WINDOW, TWO_SUBSECTIONS, SINGLE, PROJECT_STATE, RESOLVED,
     WINDOW.replace("*M: Тести хуків*", "**Вирішено:** «Нові іконки» - закрито\n\n*M: Тести хуків*", 1),  # resolved lines above the sub-sections
     WINDOW.replace("**Раджу погодитись:**", "**Питання:**").replace("(бо ", "(раджу так, бо "),  # Rule: the mixed title
@@ -128,6 +135,9 @@ BAD = [
     "**Без змін:** з 14:05\nПриймаєш мої поради до обох?",
     "**Без змін:**\nЧекаю на «M: Пошук».",
     "Сесія працює.\n\n**Без змін:**",
+    COUNT_WINDOW + "\n\nПеревірю ще раз за 10 хвилин.",  # Edge: the count line is the last line
+    "Прийняв.\n\n" + COUNT,
+    COUNT + " (з 14:05)\nЧекаю на «M: Пошук».",
     "**Без змін:** з 9:30",  # Edge: two-digit hours only
     "**Чекаю на тебе:** відповідь на 2 питання (з 14:05) Приймаєш мої поради до обох?",  # Edge: two lines, not one
     "**Чекаю на тебе:** відповідь на 1 питання (з 14:05)\nЧекаю на «M: Пошук».",
@@ -247,8 +257,9 @@ class LeadReplyFormTests(unittest.TestCase):
     # protects: Flow
     def test_request_to_act_above_blocks_passes(self):
         act, wait = "**Зроби:** вхід у Console - вкладка Chrome", 'Чекаю на підтвердження "+"'
-        for head in (act, f"{act}\n{wait}", f"{act}\n\n{wait}"):
-            for text in (head, f"{head}\n\n{WINDOW}"):
+        count = '**Чекаю на тебе (1):** підтвердження "+"'
+        for head in (act, f"{act}\n{wait}", f"{act}\n\n{wait}", f"{act}\n{count}", f"{act}\n\n{count}"):
+            for text in (head, f"{head}\n\n{WINDOW}", f"{head}\n\n{COUNT_WINDOW}"):
                 with self.subTest(text=text[:90]):
                     self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
         for text in (f"{act}\n\nЩе текст.\n\n{WINDOW}", f"{wait}\n\n{WINDOW}"):
@@ -374,6 +385,31 @@ class LeadReplyFormTests(unittest.TestCase):
         # Edge: an old transcript's window («Відкриті питання», «Рекомендую:») still counts.
         old = "**Відкриті питання**\n\nДозволити запис?\nРекомендую: так - x."
         self.assertEqual(1, unchanged_line.window_size(old))
+
+    # protects: Flow
+    def test_forced_line_repeats_the_count_line_of_the_window(self):
+        """A window with a count line: the forced line is that line, its number the whole queue, with the window's time."""
+        sys.path.insert(0, str(PLUGIN / "scripts"))
+        import unchanged_line
+        window = COUNT_WINDOW.replace("14:05", "12:04", 1)
+        self.assertIsNone(self.run_timed(COUNT + " (з 12:04)", window))
+        for text in (COUNT, COUNT + " (з 12:05)", COUNT.replace("26!", "2") + " (з 12:04)", "**Без змін:** з 12:04",
+                     "**Чекаю на тебе:** відповідь на 2 питання (з 12:04)\nПриймаєш мої поради до обох?"):
+            with self.subTest(text=text):
+                out = self.run_timed(text, window)
+                self.assertIsNotNone(out)
+                self.assertIn(COUNT + " (з 12:04)", out["reason"])
+        shown = dict(assistant(window, "m0"), timestamp="2026-12-04T12:05:30Z")
+        # Edge: the count line sent alone after the window (the question-line hook asked for it) is the newer number.
+        alone = dict(assistant(COUNT.replace("26!", "27!"), "m1"), timestamp="2026-12-04T12:06:00Z")
+        self.assertEqual(COUNT.replace("26!", "27!") + " (з 12:04)", unchanged_line.line([OWNER, shown, alone, PEER]))
+        # Edge: a forced line repeated does not grow a second time.
+        forced = dict(assistant(COUNT + " (з 12:04)", "m2"), timestamp="2026-12-04T13:00:00Z")
+        self.assertEqual(COUNT + " (з 12:04)", unchanged_line.line([OWNER, shown, PEER, forced, PEER]))
+        # Edge: the window shown again in full keeps its count line.
+        reply = lambda n: dict(assistant("### Чому\n\nТак задумано.", f"r{n}"), timestamp="2026-12-04T12:30:00Z")
+        again = unchanged_line.repeat([OWNER, shown, OWNER, reply(1), OWNER, reply(2), PEER], hhmm="13:10")
+        self.assertTrue(again.startswith("**Раджу погодитись:** на 13:10\n") and again.endswith(COUNT), again)
 
     def test_window_far_up_is_shown_again(self):
         """Four or more messages after the window's message: the forced output is the window again in full, with

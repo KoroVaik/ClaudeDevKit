@@ -59,7 +59,7 @@ going on («почекаєм», «поки ...», «потім подивимо�
 of work not yet discussed in this talk (writing it as "later", "through the Lead" or "a separate step" does not settle
 it: the session discusses it now or the talk waits), the
 session first runs the closing check below and settles what it finds; only when it finds nothing does the
-session ask, under «**Питання:**» with no advice line, «Це все, що хотів обговорити?»: a question about
+session ask, under «**Питання:**» with no advice line (its count line: «**Чекаю на тебе (1):** так чи ні?»), «Це все, що хотів обговорити?»: a question about
 topics, and its «так» is the one closing answer: it approves the written section and closes the talk. On «ні» it asks
 what else he wants to discuss and never picks a topic itself. The session never asks a separate «Закриваємо розмову?»
 or whether he agrees with the plan.

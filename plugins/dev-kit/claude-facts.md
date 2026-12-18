@@ -302,7 +302,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### The app's session title is set once, at the first Remote Control connect
-- What happens: The Claude desktop app lists a background session by the title of its Remote Control session on claude.ai (`GET https://api.anthropic.com/v1/code/sessions/<bridgeSessionId from the job's state.json>`, field `response_shape.title`); the desktop app's local files hold no such titles. The title is taken once, when the session first connects. Changing the job's `state.json` `name` and `respawnFlags` and resuming (`claude --bg --resume <id>`) keeps the old title: three leads renamed "P: X" to "L: X" this way still showed "P: X" (the server title of "L: ClaudeDevKit" was 'P: ClaudeDevKit'). `/rename <new>` as the prompt of `claude --bg --resume <id>` changes the local name (`state.json` `name`) but not the app title (that resume of a finished one-shot session made a new job and a new Remote Control session, which got the old title). `PUT https://api.anthropic.com/v1/code/sessions/<bridgeSessionId>` with JSON `{"title": "<new>"}` and the owner's Claude login token (`~/.claude/.credentials.json`, `claudeAiOauth.accessToken`; headers `anthropic-version: 2023-06-01`, `anthropic-beta: ccr-byoc-2025-07-29,oauth-2025-04-20`) returns 200; the title changed and stayed after 1 min with the session running. `PATCH` returns 405. This is the call Claude Code itself makes for a title update (seen in its code). `claude stop` then `claude rm <id>` of a background session archives its Remote Control session (status "archived"), so it leaves the app list (not so after a session Claude already retired, see "A background job retired by Claude and then removed with `claude rm` keeps its Remote Control session active").
+- What happens: (Correction 2026-12-18: the app title is not only taken at the first connect: a wake of a stopped session takes a title changed on the server as the session's local name, see "A woken session takes the app's title as its own name". The app title itself stays what PUT set.) The Claude desktop app lists a background session by the title of its Remote Control session on claude.ai (`GET https://api.anthropic.com/v1/code/sessions/<bridgeSessionId from the job's state.json>`, field `response_shape.title`); the desktop app's local files hold no such titles. The title is taken once, when the session first connects. Changing the job's `state.json` `name` and `respawnFlags` and resuming (`claude --bg --resume <id>`) keeps the old title: three leads renamed "P: X" to "L: X" this way still showed "P: X" (the server title of "L: ClaudeDevKit" was 'P: ClaudeDevKit'). `/rename <new>` as the prompt of `claude --bg --resume <id>` changes the local name (`state.json` `name`) but not the app title (that resume of a finished one-shot session made a new job and a new Remote Control session, which got the old title). `PUT https://api.anthropic.com/v1/code/sessions/<bridgeSessionId>` with JSON `{"title": "<new>"}` and the owner's Claude login token (`~/.claude/.credentials.json`, `claudeAiOauth.accessToken`; headers `anthropic-version: 2023-06-01`, `anthropic-beta: ccr-byoc-2025-07-29,oauth-2025-04-20`) returns 200; the title changed and stayed after 1 min with the session running. `PATCH` returns 405. This is the call Claude Code itself makes for a title update (seen in its code). `claude stop` then `claude rm <id>` of a background session archives its Remote Control session (status "archived"), so it leaves the app list (not so after a session Claude already retired, see "A background job retired by Claude and then removed with `claude rm` keeps its Remote Control session active").
   The same holds for the server's own session: `claude remote-control --continue --name "PC Service" ...` reattaches the server's own session created 2026-11-15 (child process `claude.exe --print --sdk-url .../v1/code/sessions/cse_<id> --session-id cse_<id>`, its parent is the server process; that child's `~/.claude/sessions/<pid>.json` holds `bridgeSessionId` session_<id>, name "korov-ca", nameSource derived). Its title stayed "Pult" (the server's first name) although the server ran with `--name "PC Service"`: `--name` does not retitle a continued session. GET works with both the `cse_` and the `session_` form of the id. PUT `{"title":"PC Service"}` on `session_<id>` set the title (read back).
 - Workaround: `sync-app-titles.py` of the watcher sets each lead's app title to its name; `start-servers.ps1` runs it. For the server's own session `start-servers.ps1` `Sync-ServerTitle` runs `sync-app-titles.py --bridge <id> <name>`; `resume-lib.ps1` `Get-ServerBridgeId` finds the id from the server's oldest child process.
 - App: desktop app, phone app, Remote Control, background sessions | Claude Code: 2.1.337
@@ -317,6 +317,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-17 and 2026-12-18 | live tests with the owner on the phone (Android or iPhone not recorded) | ClaudeDevKit, `plans/discuss-session-titles.md`
 - Re-check: PUT a new title on a throwaway running session, look at the phone list, send a push from it (a phone push) | owner-only
 - Status: checked
+
+### A woken session takes the app's title as its own name
+- What happens: When the Remote Control title of a stopped background session was changed on the server (`PUT /v1/code/sessions/<id>`, as our title scripts do), `claude --bg --resume <id> -- "<prompt>"` makes the session take that title as its own name within about 3 s of the wake: the transcript `custom-title`, `state.json` `name` and `respawnFlags` `--name` all change (4 of 4 wakes, with and without `--remote-control` in `respawnFlags`). A change of the title while the session runs does not change the local name (see "A title set with PUT shows on the phone at once, without a notification, and names the session's pushes"). Counter-case, not explained: a lead restarted at 11:51 the same day by `start-servers` while titled "(1) ..." kept its name.
+- Workaround: a `SessionStart` hook (`source: resume`) that sets the app title to the bare name with a PUT (0.4 s) runs before the takeover, so the name stays (2 of 2 wakes, then 3 of 3 with `plugins/dev-kit/hooks/title-count.py`). No marked title may be set for about 15 s after the wake.
+- App: background sessions, Remote Control, desktop app | Claude Code: 2.1.352
+- Seen: 2026-12-18 | live tests, throwaway `claude --bg` sessions (haiku), transcript, `state.json` and `respawnFlags` read | ClaudeDevKit, `plans/talk-title-unknown.md`
+- Re-check: throwaway background session, `claude stop`, PUT a new title, `claude --bg --resume <id> -- "x"`, read `state.json` `name` after 5 s (starts a session and uses the owner's login token) | owner-only
+- Status: checked (2026-12-18)
 
 ### A background job retired by Claude and then removed with `claude rm` keeps its Remote Control session active
 - What happens: A job that Claude's background service retired by itself (daemon.log `[bg] bg retire <id>: settled, idle 8h`, then `bg settled <id> (done)`) and that the Lead later removed with `claude rm <id>` (answered "removed") kept its Remote Control session status "active", so it stayed in the phone's recent-sessions list (crossed-out folder icon). Two sessions closed the same day by `claude stop` or a kill (daemon.log `bg settled <id> (killed)`) and then `claude rm` got status "archived" and left the list. Case: job 401c9329 "M: Пульт лише для аварій і нові назви" against ee20645b and ea2b4c52. So `claude rm` archives the Remote Control session only when it stops a job that has not settled yet (cause inferred from the two cases, not from Claude Code's code).
@@ -412,7 +420,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A just-stopped session keeps its processes for about 1 s
-- What happens: A stopped session keeps its processes about 1 s after `claude agents` drops its pid. A `claude --bg --resume` in that gap says "already running" and starts a copy without the saved flags (default model and mode): 2 copies in 3 resumes right after the pid left the list.
+- What happens: A stopped session keeps its processes about 1 s after `claude agents` drops its pid (2026-12-18, 2.1.352: still about 2 s after `claude stop`). A `claude --bg --resume` in that gap says "already running" and starts a copy without the saved flags (default model and mode): 2 copies in 3 resumes right after the pid left the list. The same holds for a session that still runs: `claude --bg --resume <id> -- "<prompt>"` on it starts a copy under a new id without the saved options (live test 2026-12-18, ClaudeDevKit, `plans/talk-title-unknown.md`); wait until its process entry in `~/.claude/sessions` is gone.
 - Workaround: wait until the session's processes are gone (up to 60 s); if a copy appears ("started a copy as <id>"), `claude stop` and `claude rm` it (`rm` works only after it exited) and retry once.
 - App: background sessions | Claude Code: unknown
 - Seen: 2026-11-19 | live test | ClaudeDevKit, watcher resume
@@ -546,6 +554,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: date not stated | check not stated (used in practice) | the watcher's scripts
 - Re-check: respawn a throwaway session that was retired | owner-only
 - Status: doubtful
+
+### A killed background session is not brought back: `failed` when mid-turn with its folder gone, `done` when idle
+- What happens: A background session whose process tree was killed in mid-turn and whose working folder is gone gets `state: failed` in its job file and is not brought back. A killed idle one (`state: done`) was not brought back within 30 s and keeps `state: done`.
+- Workaround: none; bring a session back with `claude respawn <id>` or a resume (see "`claude respawn <id>` brings back a session Claude Code closed").
+- App: background sessions | Claude Code: 2.1.352
+- Seen: 2026-12-18 | live tests, throwaway `claude --bg` sessions (haiku), job file read | ClaudeDevKit, `plans/talk-title-unknown.md`
+- Re-check: kill the process tree of a throwaway idle background session, read its job `state` after 30 s (starts a session) | owner-only
+- Status: checked (2026-12-18)
 
 ### Resuming without `-n` renames the session after its first prompt
 - What happens: A resume without `-n` renamed the session after its first prompt.
@@ -807,6 +823,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: date not stated | check not stated | project-lead skill
 - Re-check: edit a loaded skill, call the Skill tool again (the keeper has no Skill tool) | owner-only
 - Status: doubtful
+
+### A `UserPromptSubmit` hook's `sessionTitle` renames the session locally, not the app title
+- What happens: A `UserPromptSubmit` hook that returns `hookSpecificOutput.sessionTitle` renames the session locally (`state.json` `name` and `respawnFlags` `--name`); the app title stays as it was. Its payload holds the current name in `session_title` (so does the `SessionStart` payload; the `Stop` payload does not, and `sessionTitle` returned from a `Stop` hook changed nothing). Returned at the very prompt that wakes a session, it does not prevent the takeover of the app title (see "A woken session takes the app's title as its own name").
+- Workaround: none needed; to change the app title use PUT (see "The app's session title is set once, at the first Remote Control connect").
+- App: hooks, background sessions | Claude Code: 2.1.352
+- Seen: 2026-12-18 | live tests, throwaway `claude --bg` sessions (haiku), `state.json` read | ClaudeDevKit, `plans/talk-title-unknown.md`
+- Re-check: a throwaway session with a `UserPromptSubmit` hook returning `sessionTitle`, read `state.json` `name` (starts a session) | owner-only
+- Status: checked (2026-12-18)
 
 ### A `UserPromptSubmit` hook note reaches a session only at the owner's next message
 - What happens: The note of a `UserPromptSubmit` hook reaches a session only at the owner's next message to it, so a session that was already idle may never get it.

@@ -1,4 +1,4 @@
-"""The count of open questions in a session's app title (plugins/dev-kit/scripts/title_count.py and its hook), against
+"""The mark (open questions, works, sleeps, broke) in a session's app title (plugins/dev-kit/scripts/title_count.py and its hook), against
 throwaway state, jobs and transcripts and a local HTTP server standing in for the sessions API."""
 import json
 import os
@@ -22,6 +22,8 @@ import title_count  # noqa: E402
 BRIDGE = "cse_1"
 ONE = "**Питання:**\n\nВидалити старі файли?\n(бо вони зайві)"
 TWO = "**Питання:**\n\n1. Перше?\n   (бо так)\n2. Друге?\n   (бо так)"
+NAME = "Discuss: Меню"
+LEAD_LINE = "**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі."
 LEAD_WINDOW = "**Статуси сесій:** на 14:05\n\n**Питання:**\n\n1. Перше?\n2. Друге?\n\nі ще 3 питання"
 
 
@@ -88,12 +90,26 @@ class Base(unittest.TestCase):
     def login(self, token):
         (self.tmp / "creds.json").write_text(json.dumps({"claudeAiOauth": {"accessToken": token}}), encoding="utf-8")
 
-    def job(self, name="Discuss: Меню", bridge=BRIDGE, folder="job1", session="s-1", resumed=None, transcript=None):
+    def job(self, name="Discuss: Меню", bridge=BRIDGE, folder="job1", session="s-1", resumed=None, transcript=None,
+            **more):
         path = self.tmp / "jobs" / folder
         path.mkdir(parents=True, exist_ok=True)
         (path / "state.json").write_text(json.dumps({
             "name": name, "bridgeSessionId": bridge, "sessionId": session, "resumeSessionId": resumed,
-            "linkScanPath": str(transcript or self.transcript), "updatedAt": "2026-12-18T10:00:00Z"}), encoding="utf-8")
+            "linkScanPath": str(transcript or self.transcript), "updatedAt": "2026-12-18T10:00:00Z",
+            "createdAt": "2026-12-18T09:00:00Z", **more}), encoding="utf-8")
+
+    def process(self, number="1", job="job1", status="idle", since=3600, **more):
+        """The entry of a running session; with job None, of one the owner started."""
+        (self.tmp / "sessions").mkdir(exist_ok=True)
+        entry = {"pid": os.getpid(), "jobId": job, "status": status, "statusUpdatedAt": (time.time() - since) * 1000}
+        (self.tmp / "sessions" / f"{number}.json").write_text(
+            json.dumps({key: value for key, value in {**entry, **more}.items() if value is not None}), encoding="utf-8")
+
+    def error(self, kind, text, at=None, **more):
+        self.entry({"type": "assistant", "isApiErrorMessage": True, "error": kind, "message": {
+            "id": f"e{self.at}", "model": "<synthetic>", "stop_reason": "stop_sequence",
+            "content": [{"type": "text", "text": text}]}, **more}, at)
 
     # Transcript entries, in the forms Claude Code writes.
     def entry(self, entry, at=None):
@@ -120,7 +136,8 @@ class Base(unittest.TestCase):
 
     def hook(self, event, session="s-1", **fields):
         call = {"hook_event_name": event, "session_id": session, "transcript_path": str(self.transcript), **fields}
-        return title_count.handle(call, start=lambda folder, bridge: self.started.append(bridge))
+        return title_count.handle(call, start=lambda folder, bridge, turn=None: self.started.append(
+            bridge if turn is None else (bridge, turn)))
 
     def stop(self, text, write=True):
         mark = self.hook("Stop", last_assistant_message=text)
@@ -138,7 +155,7 @@ class Base(unittest.TestCase):
         return title_count.load(self.folder, bridge)
 
     def from_transcript(self, record=None, lead=False):
-        return title_count.compute(self.transcript, record or {}, lead)["mark"]
+        return title_count.mark_of(title_count.compute(self.transcript, record or {}, lead))
 
     def sweep(self):
         lines = []
@@ -149,6 +166,10 @@ class Base(unittest.TestCase):
 
 
 class CountTests(unittest.TestCase):
+    def count(self, text, **more):
+        line = title_count.verdict(text, **more)
+        return None if line is None else line.n
+
     def test_every_form_of_asking_is_counted(self):
         # Flow: a form the count misses leaves a waiting session with a bare name on the phone.
         for text, count in (
@@ -160,25 +181,43 @@ class CountTests(unittest.TestCase):
                 ("**Чекаю на тебе:** напиши «+», коли готовий", 1), ("**Зроби:** натисни «Так» - у вікні", 1),
                 ("**Тест пушу:** закрий застосунок Claude", 1),
                 ("**Питання:**\n\nЯкий варіант?\n   1. червоний\n   2. синій", 1)):
-            self.assertEqual(title_count.verdict(text), count, text)
+            self.assertEqual(self.count(text), count, text)
 
-    def test_samples_and_service_lines_are_not_questions(self):
-        # Edge: a quoted or fenced sample, a forced line, a push line and a news line ask nothing new.
+    def test_count_line_wins(self):
+        # Rule: the number is the one of the last line, whatever the reply shows; only what it calls advice goes on a yes.
+        line = title_count.question_count.Line
         for text, result in (
-                ("> **Питання:**\n> 1. Приклад?\n\nОсь зразок.", "none"),
-                ("Зразок:\n```\n**Питання:**\n1. Приклад?\n```", "none"),
-                ("**Питання:** немає", "none"),
-                ("**Чекаю на тебе:** нічого не треба, чекаю на Lead", "settled"),
-                ("**Чекаю на тебе:** відповідь на 2 питання (з 14:05)", "leave"), ("**Без змін:**", "leave"),
-                ("**Пуш:** надіслано (14:20)", "leave"), ("**Готово:** coder - назви сесій", "leave"),
-                ("**Проблема:** reviewer - звірка, немає файлу", "leave"),
-                ("**Готово:** coder - назви\n\n" + TWO, 2)):
+                (TWO + "\n\n**Чекаю на тебе (3!):** приймаєш мої 3 поради?", line(3, True, 3)),
+                ("Текст.\n\n**Чекаю на тебе (1):** приймаєш мою пораду?", line(1, False, 1)),
+                ("**Чекаю на тебе (5):** приймаєш мої 3 поради? На 2 інші питання відповідай словами.", line(5, False, 3)),
+                ("**Чекаю на тебе (2):** відповідай словами.", line(2, False, 0)),
+                ("**Чекаю на тебе (1):** так чи ні?", line(1, False, 1)),
+                ('**Зроби:** вхід - Chrome\n**Чекаю на тебе (1):** підтвердження "+"', line(1, False, 1)),
+                (LEAD_WINDOW + "\n\n" + LEAD_LINE, line(6, True, 2)), (LEAD_LINE + " (з 14:05)", line(6, True, 2)),
+                ("**Waiting on you (5):** do you accept my 3 pieces of advice? Answer the other 2 in words.", line(5, False, 3)),
+                ("**Чекаю на тебе (3):** приймаєш мої 3 поради?\n\n" + ONE, line(1, False, 1)),  # Edge: not the last line
+                ("> **Чекаю на тебе (3):** приймаєш мої 3 поради?", line(0, False, 0))):
             self.assertEqual(title_count.verdict(text), result, text)
 
+    def test_samples_and_service_lines_are_not_questions(self):
+        # Edge: a quoted or fenced sample asks nothing; a service line says nothing about the questions before it.
+        for text, result in (
+                ("> **Питання:**\n> 1. Приклад?\n\nОсь зразок.", 0),
+                ("Зразок:\n```\n**Питання:**\n1. Приклад?\n```", 0), ("**Питання:** немає", 0),
+                ("**Чекаю на тебе:** нічого не треба, чекаю на Lead", 0), ("**Готово:** меню перероблено", 0),
+                ("**Сесію закрито:** далі злиття", 0), ("Чому так? Бо швидше.", 0),
+                ("**Чекаю на тебе:** відповідь на 2 питання (з 14:05)", None), ("**Без змін:**", None),
+                ("**Пуш:** надіслано (14:20)", None), ("**Готово:** coder - назви сесій", None),
+                ("**Проблема:** reviewer - звірка, немає файлу", None), ("**Працює:** coder - меню (~5 хв)", None),
+                ("**Готово:** [«M: X»](https://claude.ai/x) - меню", None), ("**Злито:** «M: X» - меню в main", None),
+                ("**Помічник:** coder · opus - меню (~5 хв)", None),
+                ("**Готово:** coder - назви\n\n" + TWO, 2)):
+            self.assertEqual(self.count(text), result, text)
+
     def test_lead_counts_its_queue_line(self):
-        # Rule: for a Lead the count is every question that waits, not only the window's two.
-        self.assertEqual(title_count.verdict(LEAD_WINDOW, lead=True), 5)
-        self.assertEqual(title_count.verdict(LEAD_WINDOW), 2)
+        # Rule: for a Lead on older rules the count is every question that waits, not only the window's two.
+        self.assertEqual(self.count(LEAD_WINDOW, lead=True), 5)
+        self.assertEqual(self.count(LEAD_WINDOW), 2)
 
     def test_numbered_lines_that_are_no_questions(self):
         # Bug (review): a plan or a list of options under one question raised the count, and the push named an option.
@@ -191,76 +230,82 @@ class CountTests(unittest.TestCase):
                 ("**Питання: Назви**\n\n1. Лишити дужки?\n(бо коротше)\n\n---\n\n**Питання: Нове правило**\n\n"
                  "**Чому:**\n\nсплутали назви.\n\n**Як буде:** одна назва.\n\n2. Записати: одна назва? (проєкт)\n"
                  "(бо ясніше)\n\n**Приймаєш мої поради до обох?**", 2, "Лишити дужки?")):
-            self.assertEqual(title_count.verdict(text), count, text)
+            self.assertEqual(self.count(text), count, text)
             self.assertEqual(self_push.question_of(text), first, text)
         window = ("**Статуси сесій:** на 14:05\n\n**Працює:** «M: X» - меню\n\n**Питання:**\n\n*Lead*\n1. Перше? (так)\n"
                   "   (бо раз)\n\n*Retro: X*\n2. Друге? (ні)\n   (бо два)\n\nі ще 4 питання\n\nПриймаєш мої поради до обох?")
-        self.assertEqual(title_count.verdict(window, lead=True), 6)
+        self.assertEqual(self.count(window, lead=True), 6)
 
-    def test_reply_that_ends_with_a_plain_question_is_unknown(self):
+    def test_reply_that_ends_with_a_plain_question_counts_one(self):
         # Bug (review): a question outside the question forms left the bare name while the session waited.
         for text in ("Зробив. Запустити тести?", "Зробив.\n\nЗапустити тести? (2 хв)\n(бо швидко)",
-                     "**Готово:** меню перероблено\n\nПодивишся?\n\n> цитата", "**Працює:** coder - меню\n\n**Далі?**"):
-            self.assertEqual(title_count.verdict(text), "open", text)
-        self.assertEqual(title_count.verdict("Чому так? Бо швидше."), "none")
-        self.assertEqual(title_count.verdict(ONE + "\n\nЩе щось?"), 1)
+                     "**Готово:** меню перероблено\n\nПодивишся?\n\n> цитата", "**Працює:** coder - меню\n\n**Далі?**",
+                     ONE + "\n\nЩе щось?"):
+            self.assertEqual(self.count(text), 1, text)
+        self.assertEqual(self.count(ONE + "\n\n**Зроби:** вхід - Chrome"), 2)  # a request to act is one more
 
     def test_push_text_reads_the_same_block(self):
         # Rule: the push names the first question of the block the title counts, with no number of its own.
         self.assertEqual(self_push.question_of(TWO), "Перше?")
         self.assertEqual(self_push.question_of("**Питання:** Який рядок прибрати?"), "Який рядок прибрати?")
+        self.assertEqual(self_push.question_of(ONE + "\n\n**Чекаю на тебе (1):** приймаєш мою пораду?"),
+                         "Видалити старі файли?")
 
 
 class MarkTests(Base):
     def both(self, name, steps):
-        """The mark after the steps, by the hooks (the transcript one entry behind) and by the transcript alone."""
+        """The number after the steps, by the hooks (the transcript one entry behind) and by the transcript alone."""
         self.job(name)
-        mark = None
         for who, text in steps:
-            mark = (self.prompt if who == "owner" else self.stop)(text)
-        self.assertEqual(self.from_transcript(lead=title_count.is_lead(name)), mark, "hook and transcript differ")
-        return mark
+            (self.prompt if who == "owner" else self.stop)(text)
+        stored, read = self.record(), title_count.compute(self.transcript, {}, title_count.is_lead(name))
+        self.assertEqual(title_count.count_of(read), title_count.count_of(stored), "hook and transcript differ")
+        return f"{stored['n']}{'!' if stored['urgent'] else ''}"
 
-    def test_owner_message_and_reply_change_the_mark(self):
-        # Rule (plan, item 5): each way a question closes, stays or becomes unknown.
+    def test_owner_message_and_reply_change_the_number(self):
+        # Rule (feature, "What changes the number"): each way a question closes or stays.
         talk, lead = "Discuss: Меню", "L: Proj"
-        for name, steps, mark in (
+        five = "**Чекаю на тебе (5!):** приймаєш мої 3 поради? На 2 інші питання відповідай словами."
+        joblog = "Добре, відкладаю Joblog. Напиши «Joblog», коли будеш біля ПК."
+        for name, steps, number in (
                 (talk, [("session", TWO)], "2"),
                 (talk, [("session", TWO), ("owner", "Так.")], "0"),
                 (talk, [("session", TWO), ("owner", "+")], "0"),
-                (talk, [("session", TWO), ("owner", "1 та 2")], "0"),
                 (talk, [("session", TWO), ("owner", "<!-- reply 1 -->\n> Перше?\n\nтак")], "0"),
+                (talk, [("session", five), ("owner", "так")], "2!"),
+                (talk, [("session", five), ("owner", "так"), ("owner", "так")], "2!"),  # Edge: it takes the advice off once
+                (talk, [("session", "**Чекаю на тебе (2):** відповідай словами."), ("owner", "так")], "2"),
+                (talk, [("session", TWO), ("owner", "1 так")], "2"),
                 (talk, [("session", TWO), ("owner", "А що це дасть?")], "2"),
-                (talk, [("session", TWO), ("owner", "Зроби шрифт більшим")], "?"),
-                (lead, [("session", LEAD_WINDOW), ("owner", "так")], "?"),
-                (lead, [("session", LEAD_WINDOW), ("owner", "А чому?")], "5"),
-                (talk, [("session", ONE), ("owner", "Так, але спершу тести"), ("session", "Зробив.")], "0"),
-                (talk, [("session", TWO), ("owner", "Так, але спершу тести"), ("session", "Зробив.")], "?"),
-                (talk, [("session", TWO), ("owner", "Шрифт малий"), ("session", "Так, малий.")], "?"),
-                (talk, [("session", TWO), ("owner", "Роби"), ("session", "**Працює:** coder - меню (~5 хв)")], "0"),
+                (talk, [("session", TWO), ("owner", "Зроби шрифт більшим")], "2"),
+                (lead, [("session", LEAD_WINDOW + "\n\n" + LEAD_LINE), ("owner", "так")], "6!"),
+                (lead, [("session", LEAD_WINDOW), ("owner", "так")], "5"),
+                # The case that started it: a postponed question is not open any more.
+                (talk, [("session", ONE), ("owner", "Поки не біля пк"), ("session", joblog)], "0"),
+                (talk, [("session", TWO), ("owner", "Шрифт малий"),
+                        ("session", "Так, малий.\n\n**Чекаю на тебе (2):** приймаєш мої 2 поради?")], "2"),
+                (talk, [("session", TWO), ("owner", "Роби"), ("session", "**Працює:** coder - меню (~5 хв)")], "2"),
                 (talk, [("session", TWO), ("owner", "Роби"), ("session", "**Готово:** меню перероблено")], "0"),
-                (talk, [("session", TWO), ("owner", "Досить"), ("session", "**Сесію закрито:** далі злиття")], "0"),
-                (talk, [("session", TWO), ("owner", "Досить"), ("session", "**Обговорення закрито:** далі Lead")], "0"),
-                (talk, [("session", TWO), ("owner", "Роби"), ("session", "**Готово:** coder - меню")], "?"),
-                (talk, [("session", TWO), ("owner", "А що це дасть?"), ("session", "Менше файлів.")], "2"),
                 (talk, [("session", TWO), ("owner", "Роби"), ("session", ONE)], "1"),
-                (lead, [("session", LEAD_WINDOW), ("owner", "так"), ("session", LEAD_WINDOW)], "5"),
-                (talk, [("session", TWO), ("session", "Помічник закінчив звірку.")], "2"),
-                (talk, [("session", TWO), ("session", "**Працює:** coder - меню (~5 хв)")], "2"),
-                (talk, [("owner", "Зроби меню"), ("session", "Зробив.")], "0"),
-                # A plain question at the end: unknown whatever came before, and its number is never known.
-                (talk, [("session", "Почати?")], "?"),
-                (talk, [("session", ONE), ("owner", "Так, роби"), ("session", "Зробив. Запустити тести?")], "?"),
-                (talk, [("session", "Почати?"), ("owner", "Так, роби"), ("session", "Зробив.")], "?"),
-                # `?` that came from one known question still closes on a yes.
-                (talk, [("session", ONE), ("owner", "Шрифт малий"), ("session", "Так, малий."),
-                        ("owner", "Так, роби"), ("session", "Зробив.")], "0"),
-                (talk, [("session", TWO), ("owner", "Шрифт малий"), ("session", "Так, малий."),
-                        ("owner", "Так, роби"), ("session", "Зробив.")], "?")):
+                (talk, [("session", "Почати?"), ("owner", "Так"), ("session", "Зробив. Запустити тести?")], "1")):
             with self.subTest(steps=steps):
                 self.transcript.write_text("", encoding="utf-8")
                 shutil.rmtree(self.folder, ignore_errors=True)
-                self.assertEqual(self.both(name, steps), mark)
+                self.assertEqual(self.both(name, steps), number)
+
+    def test_reply_to_a_stop_hook_keeps_the_number_of_the_reply_before(self):
+        # Edge: a hook sends a reply back; the short text it asks for says nothing about the questions.
+        self.stop(TWO)
+        self.entry({"type": "user", "isMeta": True, "message": {"role": "user", "content": "Stop hook feedback:\nx"}})
+        self.hook("Stop", last_assistant_message="Причина - я забув.", stop_hook_active=True)
+        self.says("Причина - я забув.")
+        self.assertEqual((self.record()["n"], self.from_transcript()), (2, "2"))
+        self.hook("Stop", last_assistant_message="**Чекаю на тебе (3):** приймаєш мої 3 поради?", stop_hook_active=True)
+        self.assertEqual(self.record()["n"], 3)
+        # Bug (review): a quote taken for a question left «(1)»; the line the hook then asks for says nothing waits.
+        self.hook("Stop", last_assistant_message="**Чекаю на тебе (0):** нічого", stop_hook_active=True)
+        self.says("**Чекаю на тебе (0):** нічого")
+        self.assertEqual((self.record()["n"], self.from_transcript()), (0, "Z"))
 
     def test_messages_of_others_are_not_the_owners(self):
         # Edge: host notices, other sessions and the self-push wake come as user messages; none answers a question.
@@ -275,7 +320,8 @@ class MarkTests(Base):
             self.owner(text, **more)
             self.assertEqual(self.from_transcript(), "2", text)
             if not more.get("isSidechain"):
-                self.assertIsNone(self.hook("UserPromptSubmit", prompt=text), text)
+                self.hook("UserPromptSubmit", prompt=text)
+                self.assertEqual(self.record()["n"], 2, text)
         self.says("Питання далі.", stop="tool_use")  # a step note before a tool call is no reply
         self.result("дані", call="toolu_9")
         self.assertEqual(self.from_transcript(), "2")
@@ -285,7 +331,8 @@ class MarkTests(Base):
         self.job("L: Proj")
         self.stop(LEAD_WINDOW)
         prompt = "/dev-kit:project-lead restart: plugin update"
-        self.assertIsNone(self.hook("UserPromptSubmit", prompt=prompt))
+        self.hook("UserPromptSubmit", prompt=prompt)
+        self.assertEqual(self.record()["n"], 5)
         self.owner("<command-message>dev-kit:project-lead</command-message>\n<command-name>/dev-kit:project-lead"
                    "</command-name>\n<command-args>restart: plugin update</command-args>")
         self.assertEqual(self.from_transcript(lead=True), "5")
@@ -295,7 +342,7 @@ class MarkTests(Base):
         self.says(TWO)
         self.entry({"type": "attachment", "attachment": {"type": "queued_command", "commandMode": "prompt",
                                                          "prompt": "Так", "origin": {"kind": "human"}}})
-        self.assertEqual(self.from_transcript(), "0")
+        self.assertEqual(self.from_transcript(), "Z")
 
     def test_question_with_buttons(self):
         # Flow: a question with buttons waits with no reply text, so only the tool call shows it.
@@ -304,30 +351,40 @@ class MarkTests(Base):
         self.asks(2)
         self.assertEqual(self.from_transcript(), "2")
         answer = "Your questions have been answered: \"A?\"=\"так\"."
-        self.assertEqual(self.hook("PostToolUse", tool_response=answer, **call), "0")
+        self.assertEqual(self.hook("PostToolUse", tool_response=answer, **call), ">")
         self.result(answer)
-        self.assertEqual(self.from_transcript(), "0")
-        for text, error, mark in (("The user did not answer the questions.", False, "?"),
+        self.assertEqual(self.from_transcript(), "Z")
+        for text, error, mark in (("The user did not answer the questions.", False, "1"),
                                   ("The user answered: \"A?\"=\"[User did not answer this question - they sent a "
-                                   "message instead.]\"", False, "?"),
-                                  ("PreToolUse hook error: refused", True, "0")):  # he never saw the question
+                                   "message instead.]\"", False, "1"),
+                                  ("PreToolUse hook error: refused", True, "Z")):  # he never saw the question
             self.transcript.write_text("", encoding="utf-8")
             self.asks(1)
             self.result(text, error=error)
             self.assertEqual(self.from_transcript(), mark, text)
 
-    def test_new_or_unreadable_transcript_is_unknown_until_a_reply(self):
-        # Rule: after a `/clear` resume the new transcript does not say whether the question is still open.
+    def test_new_transcript_keeps_the_number(self):
+        # Flow: a move (`/clear`) starts an empty transcript while the questions are still open.
         self.stop(TWO)
         self.transcript = self.tmp / "new.jsonl"
         self.transcript.write_text("", encoding="utf-8")
         self.job(session="s-1", resumed="s-2")
-        load = "/continue-work-in-another-context load x"  # the script's prompt, not the owner's
-        self.assertIsNone(self.hook("UserPromptSubmit", session="s-2", prompt=load))
-        self.assertEqual(self.hook("Stop", session="s-2", last_assistant_message="**Працює:** читаю"), "?")
+        self.hook("UserPromptSubmit", session="s-2", prompt="/continue-work-in-another-context load x")  # a script's
+        self.assertEqual(self.hook("Stop", session="s-2", last_assistant_message="**Працює:** читаю"), "2")
         self.assertEqual(self.hook("Stop", session="s-2", last_assistant_message=ONE), "1")
-        self.assertEqual(title_count.compute(self.tmp / "gone.jsonl", {"mark": "2"}, False)["mark"], "?")
-        self.assertEqual(title_count.compute(self.tmp / "gone.jsonl", {"mark": "0"}, False)["mark"], "0")
+
+    def test_record_of_the_version_before_is_read(self):
+        # Flow: the update meets stored records that hold only "mark"; their `?` is gone and their number stays.
+        for mark, count in (("2", 2), ("?", 0), ("0", 0)):
+            self.assertEqual(title_count.count_of({"mark": mark})["n"], count)
+
+    def test_marks(self):
+        # Rule: the table of the feature file, every row with a mark of the script.
+        for record, mark in (({"n": 3}, "3"), ({"n": 3, "urgent": True}, "3!"), ({"n": 3, "work": True}, "3>"),
+                             ({"n": 3, "urgent": True, "work": True}, "3!>"), ({"n": 0, "work": True}, ">"), ({"n": 0}, "Z"),
+                             ({"n": 3, "work": True, "lost": True}, "?"), ({"n": 3, "lost": True, "broken": True}, "!?")):
+            self.assertEqual(title_count.mark_of(record), mark)
+            self.assertTrue(title_count.MARK_RE.match(f"({mark}) x"), mark)
 
     def test_long_transcript_goes_on_from_the_stored_mark(self):
         # Edge: the last question stands further back than the bounded read reaches.
@@ -340,8 +397,7 @@ class MarkTests(Base):
                 unittest.mock.patch.object(title_count, "CHUNK", 1000):
             self.assertEqual(self.from_transcript(record), "2")
             self.owner("так")
-            self.assertEqual(self.from_transcript(record), "0")
-            self.assertEqual(self.from_transcript({}), "0")
+            self.assertEqual(self.from_transcript(record), "Z")
 
 
 class HookTests(Base):
@@ -362,18 +418,52 @@ class HookTests(Base):
         shows("(2) Discuss: Меню")
         self.says(TWO)
         run(hook_event_name="UserPromptSubmit", prompt="Зроби шрифт більшим")
-        shows("(?) Discuss: Меню")
+        self.assertEqual(Api.titles[BRIDGE], "(2) Discuss: Меню")
+        shows("(2>) Discuss: Меню")  # after WORK_SEC
         self.owner("Зроби шрифт більшим")
-        run(hook_event_name="Stop", last_assistant_message="**Працює:** coder - шрифт")
-        shows("Discuss: Меню")
+        run(hook_event_name="Stop", last_assistant_message="Зробив.")
+        shows("(Z) Discuss: Меню")
         done = subprocess.run([sys.executable, "-I", str(PLUGIN / "hooks" / "title-count.py")], input=b"not json",
                               capture_output=True, timeout=30)
         self.assertEqual((done.returncode, done.stdout, done.stderr), (0, b"", b""))
 
+    def test_waking_session_keeps_its_own_name(self):
+        # Bug (live test): a session woken under the title «(2) M: X» took it over as its name, so a lead or a manager was
+        # no longer known by its prefix and the next title held two marks.
+        def run(**call):
+            done = subprocess.run([sys.executable, "-I", str(PLUGIN / "hooks" / "title-count.py")], input=json.dumps(
+                {"session_id": "s-1", "transcript_path": str(self.transcript), **call}).encode(), capture_output=True,
+                timeout=30)
+            self.assertEqual((done.returncode, done.stderr), (0, b""))
+            return done.stdout.decode("utf-8")
+        wake = {"hook_event_name": "SessionStart", "source": "resume"}
+        self.assertEqual(run(**wake), "")
+        self.assertEqual(Api.calls, [])  # Edge: a session that never had a mark
+        self.says(TWO)
+        self.stop(TWO, write=False)
+        self.assertTrue(title_count.send(self.folder, BRIDGE))
+        run(**{**wake, "source": "compact"})  # Edge: the session runs on, its link stays
+        self.assertEqual(Api.titles[BRIDGE], "(2) Discuss: Меню")
+        run(**wake)
+        self.assertEqual(Api.titles[BRIDGE], "Discuss: Меню")
+        with self.assertRaises(title_count.Busy):  # no mark before the session has read its title
+            title_count.put_title(self.folder, BRIDGE)
+        title_count.change(self.folder, BRIDGE, woken=time.time() - title_count.WAKE_SEC - 1)
+        self.assertTrue(title_count.send(self.folder, BRIDGE))
+        self.assertEqual(Api.titles[BRIDGE], "(2) Discuss: Меню")
+        # A session that did take it over: the titles hold one mark, and the next prompt gives the name back.
+        self.job("(Z) (2) Discuss: Меню")
+        self.assertEqual(title_count.read_jobs()[0][0]["name"], "Discuss: Меню")
+        out = json.loads(run(hook_event_name="UserPromptSubmit", prompt="Далі", session_title="(2) Discuss: Меню"))
+        self.assertEqual(out["hookSpecificOutput"]["sessionTitle"], "Discuss: Меню")
+        for title in ("Discuss: Меню", "(M) Мій чат", "(чернетка) Меню", None):
+            self.assertEqual(run(hook_event_name="UserPromptSubmit", prompt="Далі", session_title=title), "", title)
+
     def test_hooks_are_registered(self):
         # Flow: an event missing from hooks.json leaves its change to the next check.
         hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
-        for event, matcher in (("Stop", None), ("UserPromptSubmit", None), ("PreToolUse", "AskUserQuestion"),
+        for event, matcher in (("Stop", None), ("UserPromptSubmit", None), ("SessionStart", None),
+                               ("PreToolUse", "AskUserQuestion"),
                                ("PostToolUse", "AskUserQuestion")):
             self.assertTrue(any(group.get("matcher") == matcher and "title-count.py" in hook["command"]
                                 for group in hooks[event] for hook in group["hooks"]), event)
@@ -409,7 +499,7 @@ class HookTests(Base):
         first.start()
         while not self.puts():
             time.sleep(0.01)
-        self.prompt("так")  # the title is the bare name now
+        self.prompt("так")
         second = threading.Thread(target=title_count.send, args=(self.folder, BRIDGE))
         second.start()
         time.sleep(0.3)
@@ -417,8 +507,32 @@ class HookTests(Base):
         release.set()
         first.join(10)
         second.join(10)
-        self.assertEqual(self.puts(), ["(2) Discuss: Меню", "Discuss: Меню"])
-        self.assertEqual(self.record()["set"], "Discuss: Меню")
+        self.assertEqual(self.puts(), ["(2) Discuss: Меню", "(>) Discuss: Меню"])
+        self.assertEqual(self.record()["set"], "(>) Discuss: Меню")
+
+
+    def test_short_turn_changes_no_title(self):
+        # Rule: `>` comes only after WORK_SEC, and not when the turn ended or stands on a question with buttons.
+        def turn():
+            self.started.clear()
+            self.prompt("Зроби меню")
+            (_bridge, began), = self.started
+            return lambda: title_count.mark_work(self.folder, BRIDGE, began, sleep=lambda seconds: None)
+        self.stop("Привіт.")
+        title_count.send(self.folder, BRIDGE)
+        lasts = turn()
+        self.stop("Зробив.")
+        self.assertFalse(lasts())
+        lasts = turn()
+        self.hook("PreToolUse", tool_name="AskUserQuestion", tool_input={"questions": [{}]})
+        self.assertFalse(lasts())
+        self.assertEqual(self.record()["mark"], "1")
+        self.hook("Stop", last_assistant_message="Зробив.")
+        title_count.send(self.folder, BRIDGE)
+        self.assertTrue(turn()())
+        self.assertEqual(self.record()["mark"], ">")
+        self.job(inFlight={"tasks": 1})
+        self.assertEqual(self.stop("**Працює:** coder - меню"), ">")  # its helper still works
 
 
 class SweepTests(Base):
@@ -444,16 +558,16 @@ class SweepTests(Base):
         self.settled()
         self.sweep()
         self.owner("так")
-        self.assertEqual(self.sweep()[1], [f"TITLE (2) Discuss: Меню -> Discuss: Меню {BRIDGE}"])
+        self.assertEqual(self.sweep()[1], [f"TITLE (2) Discuss: Меню -> (Z) Discuss: Меню {BRIDGE}"])
         self.job("M: Меню")
-        self.assertEqual(self.sweep()[1], [f"TITLE Discuss: Меню -> M: Меню {BRIDGE}"])
+        self.assertEqual(self.sweep()[1], [f"TITLE (Z) Discuss: Меню -> (Z) M: Меню {BRIDGE}"])
 
     def test_leaves_a_newer_hook_result_and_a_reply_being_written(self):
         # Bug guard: the transcript lags behind the Stop hook; the check must not bring the old mark back.
         self.settled()
         self.prompt("так", write=False)
         self.sweep()
-        self.assertEqual(self.record()["mark"], "0")
+        self.assertEqual(self.record()["n"], 0)
         title_count.change(self.folder, BRIDGE, at=time.time() - title_count.LAG_SEC - 1, seen=None)
         self.sweep()
         self.assertEqual(self.record()["mark"], "2")  # the message never reached the transcript: that one wins
@@ -466,8 +580,7 @@ class SweepTests(Base):
         self.says(TWO)
         self.assertEqual(self.sweep(), (0, []))
         self.assertEqual(Api.calls, [])
-        (self.tmp / "sessions").mkdir()
-        (self.tmp / "sessions" / "1.json").write_text(json.dumps({"pid": os.getpid(), "jobId": "job1"}))
+        self.process()
         self.assertEqual(self.sweep()[1], [f"TITLE Discuss: Меню -> (2) Discuss: Меню {BRIDGE}"])
 
     def test_state_of_a_gone_or_archived_session_is_removed(self):
@@ -488,6 +601,21 @@ class SweepTests(Base):
                 self.assertEqual(self.sweep(), (0, []))
                 self.assertEqual(list(self.folder.glob(f"{BRIDGE}*")), [])
                 self.transcript.write_text("", encoding="utf-8")
+
+    def test_crashed_session_archived_in_the_app_is_asked_about_once(self):
+        # Bug (review): its state file was removed and made again at every check, one API call a minute with no end.
+        self.sweep()  # installed before the crash
+        self.says(ONE)
+        self.job(state="crashed", updatedAt=stamp(time.time() + 1))
+        Api.archived.add(BRIDGE)
+        for _ in range(3):
+            self.assertEqual(self.sweep(), (0, []))
+        self.assertEqual(Api.calls, [("GET", BRIDGE)])
+        Api.archived.clear()
+        self.job(state="working", updatedAt=stamp(time.time() + 5))  # it was brought back
+        self.process()
+        self.sweep()
+        self.assertEqual(Api.titles[BRIDGE], "(1) Discuss: Меню")
 
     def test_one_state_file_that_fails_does_not_stop_the_others(self):
         # Bug (review): a state file another program held open ended the whole check, so no title was repaired.
@@ -514,6 +642,118 @@ class SweepTests(Base):
                 self.assertEqual(lines, [f"TITLE-FAILED Discuss: Меню {BRIDGE}: PermissionError: in use",
                                          "TITLE M: Друга -> (2) M: Друга cse_2"])
 
+    def mark(self):
+        """The mark after a check, with the transcript read again."""
+        if self.record():
+            title_count.change(self.folder, BRIDGE, seen=None)
+        self.sweep()
+        return (self.record() or {}).get("mark")
+
+    def test_work_is_read_from_the_process_and_the_job(self):
+        # Flow: a missed hook, a background helper or a killed session leaves a wrong `>`; the check repairs it.
+        self.says(ONE)
+        for status, since, tasks, mark in (("busy", 60, 0, "1>"), ("idle", 60, 0, "1"), ("busy", 2, 0, "1"),
+                                           ("shell", 60, 1, "1>"), ("busy", 2, 0, "1>"), ("idle", 60, 1, "1>"), ("idle", 60, 0, "1")):
+            self.process(status=status, since=since)
+            self.job(inFlight={"tasks": tasks})
+            self.assertEqual(self.mark(), mark, (status, since, tasks))
+        self.process(status="busy", since=60)
+        self.asks(1)
+        self.assertEqual(self.mark(), "1")  # a question with buttons is open
+        self.result("Your questions have been answered")
+        self.assertEqual(self.mark(), ">")
+        self.error("rate_limit", "You've hit your 5-hour limit", quotaLimits={"status": "rejected"})
+        self.assertEqual(self.mark(), "Z")
+
+    def test_claude_error_breaks_the_session(self):
+        # Rule ("When `(!?)` shows"): the safeguards at once, another error after 10 minutes, never the usage limit.
+        self.process()
+        long_ago, now = time.time() - title_count.BROKEN_SEC - 5, time.time()
+        for kind, text, at, mark in (
+                ("invalid_request", "API Error: Opus 5.5's safeguards flagged this session", now, "!?"),
+                ("invalid_request", "API Error: an image could not be processed", now, "1"),
+                ("invalid_request", "API Error: an image could not be processed", long_ago, "!?"),
+                ("server_error", "API Error: Connection lost", long_ago, "!?"),
+                ("rate_limit", "You've hit your weekly limit", long_ago, "1")):
+            self.transcript.write_text("", encoding="utf-8")
+            self.says(ONE, at=long_ago - 5)
+            self.error(kind, text, at)
+            self.assertEqual(self.mark(), mark, text)
+        self.error("server_error", "API Error: Connection lost", long_ago)
+        self.assertEqual(self.mark(), "!?")
+        self.owner("Продовж")
+        self.assertEqual(self.mark(), "1")  # it went on: the number is back
+
+    def test_crash_shows_after_ten_minutes_with_no_process(self):
+        # Rule: crashed and not back; never on purpose, finished, on hold, or before this check was installed.
+        ago = lambda seconds: stamp(time.time() - seconds)  # noqa: E731
+        self.says(ONE)
+        self.process()
+        self.assertEqual(self.mark(), "1")
+        (self.tmp / "sessions" / "1.json").unlink()
+        for state, seconds, mark in (("crashed", 60, "1"), ("crashed", 700, "!?"), ("failed", 700, "!?"),
+                                     ("stopped", 700, "1"), ("done", 700, "1"), ("working", 700, "1")):
+            self.job(state=state, updatedAt=ago(seconds))
+            self.assertEqual(self.mark(), mark, state)
+        self.job(state="crashed", updatedAt=ago(700))
+        with unittest.mock.patch.dict(os.environ, {"DEV_KIT_HOLD": "1"}):
+            self.assertEqual(self.mark(), "1")
+        self.assertEqual(self.mark(), "!?")
+        self.process()
+        self.assertEqual(self.mark(), "1")  # it runs again
+        # A session of a lead's registry is brought back even after a death its job file does not show.
+        (self.tmp / "sessions" / "1.json").unlink()
+        registry = self.folder.parent / "proj" / "sessions.json"
+        registry.parent.mkdir()
+        registry.write_text(json.dumps([{"id": "s-1", "status": "active"}]), encoding="utf-8")
+        self.job(state="working")
+        self.assertEqual(self.mark(), "1")
+        title_count.change(self.folder, BRIDGE, down=time.time() - title_count.BROKEN_SEC - 5)
+        self.assertEqual(self.mark(), "!?")
+        # Edge: the PC was off since: the time off does not count, the session may still be brought back.
+        awake = self.folder / "own" / "awake.json"
+        awake.write_text(json.dumps({"last": time.time() - 3600, "awake": 0}), encoding="utf-8")
+        self.assertEqual(self.mark(), "1")
+        title_count.remove(self.folder, BRIDGE)
+        registry.unlink()
+        for seconds, mark in ((60 * 60, None), (-5, "Z")):  # crashed before and after the first check, never titled
+            self.job(state="crashed", updatedAt=ago(seconds))
+            self.transcript.write_text("", encoding="utf-8")
+            self.assertEqual(self.mark(), mark)
+
+    def test_unreadable_session_shows_a_question_mark(self):
+        # Rule: `?` only when the script cannot read the session; a session that just started has no transcript yet.
+        self.transcript.unlink()
+        self.process()
+        self.job(createdAt=stamp(time.time()))
+        self.assertEqual(self.mark(), "Z")
+        self.job()
+        self.assertEqual(self.mark(), "?")
+        self.transcript.write_text('{"type": "new-form"}\n' * 20000, encoding="utf-8")
+        self.assertEqual(self.mark(), "?")
+        self.says(ONE)
+        self.assertEqual(self.mark(), "1")
+
+    def test_owners_own_session_is_marked_once(self):
+        # Rule ("Your own sessions"): marked once, then never read or repaired; PC Service and background jobs are not his.
+        Api.titles.update(session_own="Мій чат", session_pc="PC Service", session_bg="x", session_new="korov-1")
+        shutil.rmtree(self.tmp / "jobs" / "job1")
+        home = {"cwd": str(Path.home()), "entrypoint": "sdk-cli"}
+        self.process("1", None, bridgeSessionId="session_own", name="Мій чат", kind="interactive", cwd="C:/x")
+        self.process("2", None, bridgeSessionId="session_pc", name="korov-91", nameSource="derived", **home)
+        self.process("3", None, bridgeSessionId="session_bg", name="x", kind="bg")
+        self.process("4", None, bridgeSessionId="session_new", name="korov-1", nameSource="derived",
+                     startedAt=time.time() * 1000)
+        Api.fail = 1
+        self.assertEqual(self.sweep()[0], 1)
+        self.assertEqual(self.sweep(), (0, ["TITLE Мій чат -> (M) Мій чат session_own"]))
+        Api.titles["session_own"] = "Нова назва"
+        Api.calls.clear()
+        self.assertEqual(self.sweep(), (0, []))
+        self.assertEqual(Api.calls, [])
+        self.assertEqual((Api.titles["session_pc"], Api.titles["session_bg"], Api.titles["session_new"]),
+                         ("PC Service", "x", "korov-1"))
+
     def test_unreadable_job_keeps_every_state(self):
         # Edge: a job file caught in the middle of a write must not look like an ended session.
         self.settled()
@@ -528,8 +768,8 @@ class SweepTests(Base):
         self.transcript.write_text("", encoding="utf-8")
         self.job(bridge="cse_2")
         Api.titles["cse_2"] = "Discuss: Меню"
-        self.assertEqual(self.stop("**Працює:** читаю"), "?")
-        self.assertEqual(self.record("cse_2")["mark"], "?")
+        self.assertEqual(self.stop("**Працює:** читаю"), "2")
+        self.assertEqual(self.record("cse_2")["mark"], "2")
 
     def test_failure_is_one_line_and_exit_1_and_one_sweep_runs_at_a_time(self):
         # Flow: the watcher reads the lines and the exit code; overlapping checks would pile up.

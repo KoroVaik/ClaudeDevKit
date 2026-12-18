@@ -185,3 +185,69 @@ Owner, 2026-12-18: «Давай усім моїм сесія позначку М
 - The script sets `(M)` once per session, tries again only while that call fails, then never reads or repairs it; a later rename by
   him stands. `sync-app-titles.py` accepts `(M)` too. A background session keeps the marks of the table, even one he started.
   A bare name is left to PC Service and to his session before its first mark.
+
+## Build notes (branch c/title-marks-build, 2026-12-18)
+
+Spend: ~1.1% of the weekly limit, estimate; API: 0 USD.
+
+How it is built:
+- One reader of a reply, `plugins/agent-kit/scripts/question_count.py`; dev-kit's `title_count.py` loads it by path.
+- The Stop and prompt hook is `plugins/agent-kit/hooks/question-line.py`. It acts only in a session whose transcript holds
+  the heading «## The count line» from a SessionStart text, so a session on old rules is never sent back; an error passes.
+- Wording in new keys of `values.json` (`count_line`, `count_one`, `count_mixed`, `count_words`, `count_yes_no`, `count_request`);
+  `waiting`, `request_fallback`, `accept_both` are no longer read. Before the Lead's step the rules show the English
+  defaults, which every reader knows too; after it, the Ukrainian ones.
+- `!?`, `?`, `>`, `Z` and `(M)` are set in `title_count.py`; the watcher passes only a hold (env `DEV_KIT_HOLD`).
+- `dev-kit-sessions unchanged` repeats the window's own count line with its time; a window with no line gets the old form.
+
+Choices of the Manager:
+- An answer that empties the number shows `(>)` at once, not after 10 s: the title changes anyway, so it is one call.
+- Digits («1 так») are a partial answer in every session, so they wait for the next reply.
+- A push test step (`**Тест пушу:**`) needs no count line.
+- `(M)` waits up to 10 minutes while the session's name is still an automatic one (`nameSource: derived`).
+- PC Service is told by the home folder plus `entrypoint: sdk-cli`; a phone session its server opens there gets no `(M)`.
+
+### The Lead's step outside the repository (right after the merge)
+
+`C:/Users/korov/.claude/agent-kit.json`, `values.templates`: delete `waiting`, `request_fallback`, `accept_both`; add
+
+```json
+"count_line": "**Чекаю на тебе (<N>):** приймаєш мої <N> поради?",
+"count_one": "**Чекаю на тебе (1):** приймаєш мою пораду?",
+"count_mixed": "**Чекаю на тебе (5):** приймаєш мої 3 поради? На 2 інші питання відповідай словами.",
+"count_words": "**Чекаю на тебе (2):** відповідай словами.",
+"count_yes_no": "**Чекаю на тебе (1):** так чи ні?",
+"count_request": "**Чекаю на тебе (1):** підтвердження \"+\"",
+"count_none": "**Чекаю на тебе (0):** нічого"
+```
+
+`C:/Users/korov/.claude/CLAUDE.md`, "Reply language", the last point: replace `"Waiting for confirmation"` with
+`"**Waiting on you (3):** do you accept my 3 pieces of advice?" (the count line)`.
+
+### Found in the live test: a woken session took the marked title as its name
+
+A session stopped under the title «(2) M: X» and woken by `claude --bg --resume` made «(2) M: X» its own name, so prefix
+checks («L:», «M:») and sends by name failed. The cause is already in main; with a mark on every title it would hit every wake.
+Built: `title-count.py` on SessionStart (`resume`) sets the app title bare before the session reads it, the mark returns after
+15-20 s; a prompt of a session that did take it over gives the bare name back; the script ignores a mark in a name. Facts:
+`claude-facts.md`, "A woken session takes the app's title as its own name". Limit: a background session in a project that does
+not enable dev-kit has no such hook.
+
+### Checks
+
+- Replay of 7 days (356 transcripts, 4677 replies): no `?`; the Joblog case gives `(Z)`; in a sample of 60 no reply with a
+  question of a known form is `(Z)`. The misses seen were old one-line forms («...? Рекомендую: так», «+ або -»), now read too.
+- Live, a throwaway session with this branch's plugins: `(1)` after a question, `(Z)` after «Поки не біля ПК», `(>)` in long
+  work, its own name bare after each wake. Killed in mid-work with its folder moved away
+  (job `failed`): `(!?)` on a check 11 minutes later, `(Z)` again after it was brought back. The `(>)`, `(1)` and `(Z)` were read in
+  the real app; `(!?)` on a local copy of the API, and the check ran by hand: its "the PC was off" note, set by the gap between
+  my two runs, was cleared first.
+- Not seen live: `(M)` in the phone's list by this script (only against a local copy of the API), the Ukrainian wording (it comes
+  with the Lead's step).
+- Reviews: the rule reviewer and the code reviewer; their confident findings are fixed.
+
+### For the Lead to know
+
+- The daily list of «Scheduled: Вакансії» asks «На які подаємо? ...» in the middle of its text and ends with a code word. The
+  script cannot see that question; the number shows only once the session writes the count line (the common rule asks for it,
+  above or below the code word). If it does not, the Job project's skill needs the line in its list.

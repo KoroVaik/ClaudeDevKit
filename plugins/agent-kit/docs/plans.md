@@ -3,7 +3,7 @@
 Read on demand from agent-kit's rules ("Plans"). An exception to the reply caps for the plan message and its question
 only. The plan message is the bold parts, at most one plain line before them: why (what changes for the user, in their
 words) and the size of the work (small = 1-2 agent runs, medium = 3-6, large = more, counting the fix rounds below;
-never minutes), and the question. No paragraph before or after the parts; findings, risks and details go to a
+never minutes), and the question. No paragraph before or after the parts, only the question and the count line ("The count line" of the rules); findings, risks and details go to a
 scratchpad file.
 
 - A plan is ready when nothing is left for the user to decide. Then show every step to the end in one message: 2-4
@@ -18,7 +18,7 @@ scratchpad file.
   A step is in the user's words: no file paths, code names or technical terms.
   More than about 10 steps: split the work into two plans, each with its own yes.
 - A step a project rule says needs its own consent is its own line; listing it is the consent.
-- Ask in the last line of the message as a yes/no question that names only the full plan ("Run all of it?"), never both
+- Ask as the last thing above the count line, a yes/no question that names only the full plan ("Run all of it?"), never both
   options in the text: the host's box may be invisible on a phone, so a text "A or B?" gets a bare yes. The one
   narrower option is only the second wrap-up button. Never a dialog: it hides the plan.
 - The answer covers this task only. Run the chosen steps without asking in between; short status lines are fine.

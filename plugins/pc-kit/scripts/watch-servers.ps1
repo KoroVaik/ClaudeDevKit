@@ -637,13 +637,16 @@ function Invoke-TitleSweep {
     if ($RecordsOff -and -not $env:DEV_KIT_SESSIONS_API) { return }
     if ((Get-Age $script:lastTitleSweep) -lt $TitleSweepSec) { return }
     $script:lastTitleSweep = Get-Now
-    $oldState = $env:DEV_KIT_STATE_DIR; $oldEnc = $null
+    $oldState = $env:DEV_KIT_STATE_DIR; $oldEnc = $null; $oldHold = $env:DEV_KIT_HOLD
     $env:DEV_KIT_STATE_DIR = $DevKitStateDir
+    # On hold no dead session is brought back, so the sweep must not call one broken.
+    $env:DEV_KIT_HOLD = $(if (Test-Path -LiteralPath $hold) { '1' } else { $null })
     try { $oldEnc = [Console]::OutputEncoding; [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     try { $r = Invoke-Bounded 'python' @('-I', '-X', 'utf8', $py, 'sweep') $TitleSweepWaitSec }
     finally {
         if ($oldEnc) { try { [Console]::OutputEncoding = $oldEnc } catch { } }
         $env:DEV_KIT_STATE_DIR = $oldState
+        $env:DEV_KIT_HOLD = $oldHold
     }
     $named = $false
     foreach ($line in @($r.Out -split '\r?\n')) {

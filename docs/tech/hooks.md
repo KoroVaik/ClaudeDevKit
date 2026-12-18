@@ -63,6 +63,16 @@ English, outside code and quotes) but lacks that label line, the cause after it 
 a hint on the next turn comes after the owner already had to ask whether the mistake repeats. The
 rule: agent-kit's `rules.md`, "Process mistakes".
 
+## Question line (agent-kit, Stop and UserPromptSubmit)
+
+`plugins/agent-kit/hooks/question-line.py` sends a reply back once when it asks the user something
+(`plugins/agent-kit/scripts/question_count.py`) and does not end with the count line, or counts fewer questions than it
+shows; the session then sends only the line. Service lines and push test steps pass, and so does every session whose transcript
+does not hold the heading «The count line» from a SessionStart text, that is one on older rules. It keeps the session's count in
+`~/.claude/agent-kit/question-line/` (env AGENT_KIT_STATE_DIR); when the user writes while questions are open, the
+prompt run adds one note. An error lets the reply pass. The rule: agent-kit's `rules.md`, "The count line"; what the
+user sees: [Session titles show open questions](../features/session-titles-show-state.md).
+
 ## Design shots (dev-kit, Stop)
 
 `plugins/dev-kit/hooks/lead-reply-form.py` also checks a session titled `Design:` (`plugins/dev-kit/scripts/design_shots.py`):

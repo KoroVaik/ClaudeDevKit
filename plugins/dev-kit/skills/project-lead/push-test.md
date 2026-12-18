@@ -14,7 +14,7 @@ the push text; the Lead runs the steps below, sends the push itself (never throu
 `plugins/dev-kit/claude-facts.md`, "A bypassPermissions sender's message to a Remote Control server's
 session is held; a default-mode sender's is taken") and returns the owner's «+» or «-» to the Manager as `ВІДПОВІДЬ` (a short test in its own chat only). Each step is its own message, sent
 at once and not inside the blocks of "Message templates". It is not an owner-queue item: no place in the window,
-no hand-step reminder and no reminder push ("Owner queue and critical items"), and the test push is
+no count line, no hand-step reminder and no reminder push ("Owner queue and critical items"), and the test push is
 not a critical-item push.
 
 1. One readiness step: «**Тест пушу:** напиши + і одразу закрий застосунок. Через 5 секунд прийде пуш «Тест

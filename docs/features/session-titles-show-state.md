@@ -3,30 +3,76 @@
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
 ## Purpose
-In the session list of the Claude phone app you see at once which sessions wait on your answer and on how many questions.
+In the session list of the Claude phone app you see at once how many questions wait on you in each session, whether one is
+urgent, and whether the session works, sleeps or broke. The same number stands in the last line of the session's reply.
 Why: owner, 2026-12-17: «я хочу бачити в списку сесій на телефоні в назвах, типу в дужках, скільки чи там питання
 відкрите, чи скільки їх».
 
 ## Rules
 
-### The count stands first
-A session with open questions to you is titled `(2) L: ClaudeDevKit`; with none, its bare name. `(?) L: ClaudeDevKit`
-means the script cannot tell whether a question is still open. Nothing else is added.
-Why: the phone cuts a long title at its end.
+### The marks
+The mark stands first, in brackets, since the phone cuts a long title at its end.
+
+| Title | Meaning |
+|---|---|
+| `(3) <name>` | three questions wait on you |
+| `(3!) <name>` | one of them is urgent: the work stands until you answer |
+| `(3>) <name>`, `(3!>) <name>` | questions wait, the session works on |
+| `(>) <name>` | the session works, nothing waits on you |
+| `(Z) <name>` | it neither works nor waits on you (it sleeps) |
+| `(?) <name>` | this title mechanism broke: the script cannot read the session |
+| `(!?) <name>` | the session itself broke and cannot go on without you |
+| `(M) <name>` | you started it yourself; the mark never changes |
+| `<name>` | the script does not follow this session |
+
+`(?)` and `(!?)` stand alone; `(!?)` wins over `(?)`.
+Why: owner, 2026-12-18: «одиничка більш інформативна, ніж знак питання в назві»; «якщо в сесії нічого не чекає, то в
+дужках писати букву Z, типу спить».
+
+### The last line of a reply
+While any question to you is open, a session's reply ends with one line that counts them all:
+«**Чекаю на тебе (3):** приймаєш мої 3 поради?»; with one, «**Чекаю на тебе (1):** приймаєш мою пораду?». Questions with no
+advice: «**Чекаю на тебе (5):** приймаєш мої 3 поради? На 2 інші питання відповідай словами.», «**Чекаю на тебе (2):**
+відповідай словами.» or, for one yes/no question, «**Чекаю на тебе (1):** так чи ні?». A request to do something counts
+as one: «**Чекаю на тебе (1):** підтвердження "+"». An urgent question adds `!`: «(3!)».
+A Lead counts its whole queue: «**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі.»
+No such line: nothing waits on you. A session that forgets the line is asked once to add it.
+Why: owner, 2026-12-18: «чи погоджуєшся ти з моїми 3 рекомендаціями».
+
+### What changes the number
+The number is the one of the last line. If a reply has questions and no line, the script counts the questions it finds, at
+least 1. A question quoted at the end of a reply (a letter, a sample) is not one to you. A bare «так» or «ні» takes off every question with advice at once; questions to answer in words stay. Any other
+answer, a partial one («1 так»), and every answer to a Lead leave the number until the next reply. A question you postpone
+(«потім», «поки не біля пк») is no longer counted or asked; the session says how to return to it.
+A status, a helper's news or a no-change line changes nothing.
+
+### `>` comes after about 10 seconds
+A short turn does not change the title, unless your answer changes it anyway: then `>` shows at once. A session whose helper
+or background command still runs works too. One stopped by the usage limit, or waiting on a question with buttons, does
+not.
+
+### When `(!?)` shows
+In exactly these cases: the session crashed and did not come back in 10 minutes; Claude refused to go on with this talk
+(the safeguards stop); the session stands on an error of Claude for over 10 minutes. Not for the usage limit, nor for a
+session stopped on purpose, closed, finished, on hold or archived; the time the PC was off does not count. It goes away when the session runs or replies again, and
+the number returns. With the Claude login broken no mark can be set.
+
+### Your own sessions
+A session you started yourself (the desktop app, a terminal, the phone) gets `(M)` once and is then left alone: no number,
+no check, no archiving; a name you give it later stays. PC Service gets no mark. The desktop app's own list may keep its
+local title; the promise is the phone's list. The last line of a reply applies there too.
+Why: owner, 2026-12-18: «Якщо я сам стартонув сесію то вони уже не частина процесу того що веде лід, тому їй треьа
+позначить і ігнорувать».
 
 ### It changes by itself
-The count changes when a session's reply asks or closes a question. A bare answer («так», «+», numbers) clears it at once.
-After any other message it goes only on a clear answer or when work starts; in doubt the title shows «(?)» until the next
-question. A script on the PC compares the titles with the sessions every minute and repairs a wrong one.
-With the PC off or offline the phone keeps the last title.
-A reply that ends with a plain question, outside a question block, shows «(?)» too. A question with buttons counts too. A failed title change is tried again by itself.
-For a Lead it is every question that waits on you, not only the ones it shows. A script does it, with no model call and no tokens.
-A title change raises no notification.
-Why: owner, 2026-12-18: «Подумай як зробити все надійно і щоб не витрачати лишні токени на цей механізм»; «краще
-невідомий ніж хибний».
+The mark lives only in the app's title: the session keeps its own name without it, also after a restart (a restarted session
+shows the bare name for about 20 seconds). A script on the PC sets the titles, compares them with the sessions every minute and repairs a wrong one; a failed change is tried
+again. With the PC off or offline the phone keeps the last title. No model call and no tokens; a title change raises no
+notification.
+Why: owner, 2026-12-18: «Подумай як зробити все надійно і щоб не витрачати лишні токени на цей механізм».
 
 ### A push does not repeat the count
-The phone titles a push with the session's title, count included, so the push text names the question without «і ще N».
+The phone titles a push with the session's title, mark included, so the push text names the question, not its number.
 Why: owner, 2026-12-18: «чи там дублюватимуться ці каунтери».
 
 ### Pilot
@@ -34,15 +80,23 @@ Built as a trial; the owner looks at it in use and then keeps, changes or drops 
 Why: owner, 2026-12-18: «це буде пілотна спроба».
 
 ## Acceptance criteria
-- A session asks two questions: its title in the phone list starts with «(2)» ("The count stands first").
-- The owner answers «так» and the next reply asks nothing: the title is the bare name ("It changes by itself").
-- The owner writes a side remark and the reply asks nothing: the title starts with «(?)» ("It changes by itself").
+- A session asks two questions with advice: its reply ends with «**Чекаю на тебе (2):** приймаєш мої 2 поради?» and its title
+  starts with «(2)» ("The last line of a reply").
+- The owner answers «так»: the title starts with «(>)» while it works, then with «(Z)» ("What changes the number").
+- The owner writes «Поки не біля пк» and the reply asks nothing: the title starts with «(Z)» ("What changes the number").
+- Five questions, three with advice, and a bare «так»: the title starts with «(2)» ("What changes the number").
+- A session's process dies and does not come back: after 10 minutes its title starts with «(!?)» ("When `(!?)` shows").
+- A session titled «(2) M: Меню» is restarted: its own name is still «M: Меню» ("It changes by itself").
+- The owner opens a session in the desktop app: in the phone's list its title starts with «(M)» ("Your own sessions").
 - A push of a session with two open questions shows «(2)» once, in its title ("A push does not repeat the count").
 
 ## Built in
+- `plugins/agent-kit/rules.md` ("The count line"), `plugins/agent-kit/values.json` (its wording)
+- `plugins/agent-kit/scripts/question_count.py` (reads a reply), `plugins/agent-kit/hooks/question-line.py` (a forgotten line)
 - `plugins/dev-kit/scripts/title_count.py`
 - `plugins/dev-kit/hooks/title-count.py`, `plugins/dev-kit/hooks/hooks.json`
 - `plugins/dev-kit/scripts/self_push.py` (the question a push names)
 - `plugins/pc-kit/scripts/watch-servers.ps1` (the check every minute)
 - `plugins/pc-kit/scripts/sync-app-titles.py`
-- Tests: `tools/tests/test_title_count.py`, `test_watch_servers_titles.py`, `test_sync_app_titles.py`, `test_self_push.py`
+- Tests: `tools/tests/test_title_count.py`, `test_question_line.py`, `test_watch_servers_titles.py`, `test_sync_app_titles.py`,
+  `test_self_push.py`
