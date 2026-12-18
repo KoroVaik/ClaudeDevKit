@@ -20,8 +20,7 @@
 # each registration logs GUARD-TASK registered, a failure a WARN and the run goes on. Not from a git worktree (it goes away), nor with -Only, -ConfigFile or
 # -StateDir (tests). The task only checks and starts a detached process, so the "hidden windows die when the task
 # ends" fact (plugins/dev-kit/claude-facts.md) does not touch the watcher it starts.
-# Every start and every server exit (with its exit code) goes to ~\.claude\pc-kit\logs\servers.log (state-lib.ps1
-# moves the old ~\.claude\pult there once).
+# Every start and every server exit (with its exit code) goes to ~\.claude\pc-kit\logs\servers.log.
 # Keep this file saved as UTF-8 with BOM (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 misreads Cyrillic in a script saved without a BOM").
 # -Restarted: names of leads that restart-leads.ps1 stopped for a plugin update; when resumed, their
 # first prompt carries the restart note (resume-lib.ps1, $RestartNote).

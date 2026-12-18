@@ -639,5 +639,6 @@
   "0.1.284": {"kind": "routine", "date": "2026-12-18", "reason": "a session changes its kind through a fresh session from a handoff; a Design session writes two short messages per item"},
   "0.1.287": {"kind": "routine", "date": "2026-12-18", "reason": "session titles show the number of the count line, work, sleep, a breakage and (M) for the owner's own; a woken session keeps its bare name", "clean": true},
   "0.1.297": {"kind": "routine", "date": "2026-12-18", "reason": "a Design session hides the controls of settled places when a new place gets its own; its look check gets the shot from before the change"},
-  "0.1.303": {"kind": "routine", "date": "2026-12-18", "reason": "a talk that shows a result and asks nothing shows (1) in its title; a talk that waits for another session shows (Z) and sends no reminder"}
+  "0.1.303": {"kind": "routine", "date": "2026-12-18", "reason": "a talk that shows a result and asks nothing shows (1) in its title; a talk that waits for another session shows (Z) and sends no reminder"},
+  "0.1.304": {"kind": "routine", "date": "2026-12-19", "reason": "the records import no longer reads the old pult log folder or the old Pult session name"}
 }

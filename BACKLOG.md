@@ -33,13 +33,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
   the answer.
   [Session titles show state](docs/features/session-titles-show-state.md)
-- [ ] From 2026-12-19: drop the old `pult` forms kept for old messages and logs. Marked places: grep «remove after
-  2026-12-19» (`records/serverlog.py`, `watch-servers.ps1`, `test_records_sources.py`). Unmarked: the `pult` set alias
-  in rules-kit `subscriptions.py` (`SET_ALIASES`), the `~/.claude/pult` fallbacks in agent-kit `owner-scripts.py`
-  (`old_ledger_paths`), dev-kit `records/sources.py` (`watcher_path`), pc-kit `state-lib.ps1` and `status-page.py`
-  (`DEFAULT_OUT`), the one-off scripts of finished moves `plugins/pc-kit/scripts/move-from-pult.ps1` and
-  `tools/enable-rules-spend-kit.py` with its test, and the `Pult server watcher:` event form in pc-kit `rules/hub.md` (three places).
-  [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check in Zhratva, on a few helper waits in sessions started with dev-kit 0.1.295 or later, that the stated time is
   within about 2 times of the real one ([plans/wait-estimates.md](plans/wait-estimates.md), point 5). On 2026-12-18 shell
   waits were, helper waits were said 2-16 times too long: they got no hint (fixed in 0.1.295).

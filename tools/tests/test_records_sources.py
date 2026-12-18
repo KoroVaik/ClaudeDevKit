@@ -84,19 +84,6 @@ class ServerLogTests(SourcesFixture):
         self.assertEqual(self.run_import(), 0)
         self.assertEqual(self.all("SELECT count(*), count(DISTINCT line_hash) FROM log_events"), [(6, 6)])
 
-    def test_the_old_state_folder_is_read_until_it_moves_and_no_line_counts_twice(self):  # Edge: pult -> pc-kit
-        old = self.root / "pult" / "logs" / "servers.log"
-        self.lines(old, "2026-11-20T10:00:00 HOLD off")
-        self.assertEqual(self.run_import(), 1)
-        self.log.parent.parent.mkdir(parents=True)  # a hook made the new folder before the move: the log is still old
-        self.assertEqual(self.run_import(), 0)
-        self.lines(old, "2026-11-20T10:01:00 HOLD off", mode="a")
-        self.assertEqual(self.run_import(), 1)
-        old.parent.replace(self.log.parent)  # the pc-kit scripts move the folder
-        self.lines(self.log, "2026-11-20T10:02:00 HOLD off", mode="a")
-        self.assertEqual(self.run_import(), 1)
-        self.assertEqual(self.all("SELECT count(*) FROM log_events"), [(3,)])
-
     def test_local_time_summer_and_winter(self):  # Edge: the offset is the one of the line's own date
         self.lines(self.log, "2026-07-01T12:00:00 HOLD off", "2026-12-01T12:00:00 HOLD off")
         self.run_import()
@@ -106,7 +93,6 @@ class ServerLogTests(SourcesFixture):
     def test_forms(self):  # Rule: per kind, where the name ends
         cases = {
             "STATE L: Alpha: up, pid 5": ("STATE", "L: Alpha", None),
-            "UP Pult, pid 5": ("UP", "Pult", None),  # old form, remove after 2026-12-19
             "UP PC Service, pid 5": ("UP", "PC Service", None),
             "HANDOFF-FALLBACK PC Service why": ("HANDOFF-FALLBACK", "PC Service", None),
             "WAKE PC Service 1120223325-e489 cause=note kinds=note": ("WAKE", "PC Service", None),
@@ -119,7 +105,6 @@ class ServerLogTests(SourcesFixture):
             f"HANDOFF-WAIT L: Alpha {B} f.md (owner active)": ("HANDOFF-WAIT", "L: Alpha", B),
             f"HANDOFF-ASKED L: Alpha f.md (owner active) [{B}]": ("HANDOFF-ASKED", "L: Alpha", B),
             "STARTED L: Alpha handoff f.md": ("STARTED", "L: Alpha", None),
-            "STARTED Pult": ("STARTED", "Pult", None),  # old form, remove after 2026-12-19
             "STARTED PC Service": ("STARTED", "PC Service", None),
             f"RENAMED P: Alpha -> L: Alpha {A}": ("RENAMED", "L: Alpha", A),
             f"LIMIT-END (no longer live) {A}": ("LIMIT-END", None, A),
@@ -132,9 +117,9 @@ class ServerLogTests(SourcesFixture):
         for body, expected in cases.items():
             found = serverlog.parse("2026-11-20T10:00:00 " + body)
             self.assertEqual((found["kind"], found.get("name"), found.get("session_id")), expected, body)
-        size = serverlog.parse(f"2026-11-20T10:00:00 SIZE Pult {A} 120 owner=1 peer=2 notify=3 units=4")
+        size = serverlog.parse(f"2026-11-20T10:00:00 SIZE PC Service {A} 120 owner=1 peer=2 notify=3 units=4")
         self.assertEqual([size[key] for key in ("tokens", "owner", "peer", "notify", "units")], [120, 1, 2, 3, 4])
-        self.assertEqual(serverlog.parse("2026-11-20T10:00:00 WAKE-SENT Pult 1120223325-e489 (try 2, mode auto)")["try"], 2)
+        self.assertEqual(serverlog.parse("2026-11-20T10:00:00 WAKE-SENT PC Service 1120223325-e489 (try 2, mode auto)")["try"], 2)
 
     def test_hub_name_with_a_space(self):  # Edge: the hub session is "PC Service"; its logs name it with the space
         found = serverlog.parse("2026-12-06T10:00:00 WAKE-SENT PC Service 1120223325-e489 (try 2, mode default)")

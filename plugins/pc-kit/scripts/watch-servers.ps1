@@ -58,7 +58,7 @@
 # - A dev-kit lock file whose owner is gone is removed: UNLOCK (see Clear-StaleLocks).
 # - A lead that runs on an older dev-kit version than the one installed (<DevKitDir>\.claude-plugin\plugin.json)
 #   is restarted so it loads the new skills. The same for the other plugins the lead loads (plugin-versions.ps1: the
-#   <name>@korov-dev keys, except dev-kit, pc-kit, pult and agent-kit, that are true in the enabledPlugins of
+#   <name>@korov-dev keys, except dev-kit, pc-kit and agent-kit, that are true in the enabledPlugins of
 #   ~\.claude\settings.json (user scope) or <project Path>\.claude\settings.json; version from plugins\<name>\.claude-plugin\plugin.json
 #   next to dev-kit): the plugins the project enables. Below "extension" means any of them. The versions each lead process
 #   started on are kept by pid and
@@ -1544,9 +1544,6 @@ function ConvertTo-WakeItem($o) {
     $h.Marks = @(@($o.Marks) | Where-Object { $null -ne $_ } |
         ForEach-Object { @{ Project = [string]$_.Project; Kind = [string]$_.Kind; Id = [string]$_.Id; Key = [string]$_.Key; Tool = [string]$_.Tool } })
     $h.Tries = [int]$o.Tries
-    # An item saved before the session was renamed PC Service (old form, remove after 2026-12-19).
-    foreach ($k in 'Target', 'From', 'Relay', 'RelayFailed') { if ($h[$k] -ceq 'Pult') { $h[$k] = 'PC Service' } }
-    if ($h.Kind -ceq 'pult') { $h.Kind = 'service' }
     return $h
 }
 
@@ -3613,11 +3610,9 @@ try {
 try {
     if (Test-Path -LiteralPath $wakeStateFile) {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakeStateFile -ErrorAction Stop | ConvertFrom-Json
-        # PultNote and the LastWake key 'Pult': the state of a watcher from before the session was renamed PC Service,
-        # read once and saved under the new names (old form, remove after 2026-12-19).
-        $wakeState.ServiceNote = [bool]$saved.ServiceNote -or [bool]$saved.PultNote
+        $wakeState.ServiceNote = [bool]$saved.ServiceNote
         foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked') {
-            if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$(if ($q.Name -ceq 'Pult') { 'PC Service' } else { $q.Name })] = [double]$q.Value } }
+            if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$q.Name] = [double]$q.Value } }
         }
         if ($saved.Schedule) {
             foreach ($q in $saved.Schedule.PSObject.Properties) {
@@ -3655,7 +3650,7 @@ while ($true) {
     $agents = Get-Agents -All  # also ended and closed sessions; the lead check below needs a pid, so it is unchanged
     Write-AgentRecords $agents
     # A full start-servers.ps1 run (logon, restart-leads.ps1) starts the leads itself: no restarts meanwhile. Only a
-    # run of this folder's start-servers.ps1 counts: one of another copy (a test's temp folder) is not this pult's.
+    # run of this folder's start-servers.ps1 counts: one of another copy (a test's temp folder) is not this one's.
     $starting = [bool](Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
         Where-Object { ([string]$_.CommandLine).Replace('/', '\') -like $ownStartPattern -and $_.CommandLine -notlike '*-Only*' })
     if (-not $Once -and -not $starting) { try { Clear-StaleHold } catch { Write-Log "WARN stale hold check failed: $_" } }

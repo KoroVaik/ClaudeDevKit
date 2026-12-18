@@ -31,3 +31,16 @@ still needed stays: say so in the report. Nothing under `~/.claude` is deleted o
 
 No code reads or accepts a `pult` form except what the check above showed is still needed; the tests of the touched
 places pass; the BACKLOG.md item and the Top priorities line of PROGRESS.md no longer name this cleanup.
+
+## Result (2026-12-19)
+
+- Check before removal, read-only: nothing live needs an old form. `~/.claude/pult` holds only an empty `relay` folder; the
+  store has imported all old log files to the end; no saved wake item, rule set, subscription or `Retro-Item` trailer uses
+  the old name; `pult@korov-dev` in the owner's settings is `false`; every running session started after the rename.
+- Removed: every place listed above, plus the `pult` key in pc-kit `plugin-versions.ps1`. The pc-kit description in
+  `plugin.json` and `marketplace.json` now says "PC Service session".
+- Kept: history text, `known_gone_paths` in dev-kit `base-rules.json` (the docs check needs it for history notes), and
+  `test_state_lib.py`, rewritten to prove the state folder is `pc-kit` and nothing is moved.
+- Left for the owner, not touched: the empty folder `~/.claude/pult` and the `pult@korov-dev` line in his settings.
+- Checks: lint 0 errors; the 28 affected test files and `test_watch_servers_wake.py` (70 tests, in four parts) pass; an
+  independent review found no problems. Not run: the live watcher on the new code.

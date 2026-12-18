@@ -54,19 +54,16 @@ class OwnerScriptsTests(unittest.TestCase):
     def test_a_script_recorded_by_pc_kit_is_still_cleaned_up(self):  # Edge
         # The ledger was in ~/.claude/pc-kit before the hook moved to agent-kit; a script recorded there must not stay
         # on the desktop.
-        for old_folder in ("pc-kit", "pult"):
-            script = self.folder / "old.cmd"
-            script.write_text("@echo old", encoding="utf-8")
-            old = self.home / ".claude" / old_folder / "owner-scripts.json"
-            old.parent.mkdir(parents=True)
-            entry = {"path": str(script), "written": time.time() - 2 * 86400,
-                     "hash": hashlib.sha256(script.read_bytes()).hexdigest()}
-            old.write_text(json.dumps({"k": entry}), encoding="utf-8")
-            self.run_hook("start", {})
-            self.assertFalse(script.is_file(), old_folder)
-            self.assertEqual({}, json.loads(self.ledger.read_text(encoding="utf-8")))
-            self.ledger.unlink()
-            shutil.rmtree(old.parent)
+        script = self.folder / "old.cmd"
+        script.write_text("@echo old", encoding="utf-8")
+        old = self.home / ".claude" / "pc-kit" / "owner-scripts.json"
+        old.parent.mkdir(parents=True)
+        entry = {"path": str(script), "written": time.time() - 2 * 86400,
+                 "hash": hashlib.sha256(script.read_bytes()).hexdigest()}
+        old.write_text(json.dumps({"k": entry}), encoding="utf-8")
+        self.run_hook("start", {})
+        self.assertFalse(script.is_file())
+        self.assertEqual({}, json.loads(self.ledger.read_text(encoding="utf-8")))
 
     def test_scripts_folder_comes_from_the_settings(self):  # Rule
         (self.home / ".claude").mkdir(exist_ok=True)

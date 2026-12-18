@@ -23,9 +23,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SERVERS = HERE / "servers.psd1"
-_NEW, _OLD = Path.home() / ".claude" / "pc-kit", Path.home() / ".claude" / "pult"
-# The old folder while only it exists: only the pc-kit PowerShell scripts make the new one, by moving the old.
-DEFAULT_OUT = (_OLD if not _NEW.exists() and _OLD.exists() else _NEW) / "status.html"
+DEFAULT_OUT = Path.home() / ".claude" / "pc-kit" / "status.html"
 
 # What the owner sees for each state. Background sessions carry `state` (working, blocked, done, ...);
 # interactive ones only `status` (busy, idle). State "blocked" with status "idle" only means the turn

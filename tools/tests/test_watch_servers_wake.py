@@ -448,22 +448,6 @@ class WatchServersWakeTest(unittest.TestCase):
         self.assertEqual(2, len([line for line in log if line.startswith("WAKE-TAKEN PC Service ")]), log)
         self.assertTrue(json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))["ServiceNote"])
 
-    # protects: Edge - a watcher from before the session was renamed PC Service left PultNote and the LastWake key
-    # 'Pult' in wake-state.json: read once and saved under the new names, so the one-time note is not sent again.
-    def test_old_pult_wake_state_keys_are_read_once_and_moved(self):
-        self.config(lead=False, server=True)
-        self.agents(pult=True)
-        self.wake_state(PultNote=True, LastWake={"Pult": 1.0})
-        log = self.run_watch(3, "-MaxHeals", "0")
-        wakes = self.wakes()
-        self.assertEqual(1, len(wakes), log)
-        self.assertTrue(self.message(wakes[0]).split("\n")[1].startswith(f"GIVEUP {SERVER} ("), "the note is not sent again")
-        state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
-        self.assertTrue(state["ServiceNote"])
-        self.assertNotIn("PultNote", state)
-        self.assertIn(HUB, state["LastWake"])
-        self.assertNotIn("Pult", state["LastWake"])
-
     # protects: Bug
     def test_pult_hub_listed_with_a_system_name_gets_the_giveup_under_that_name(self):
         # The hub's session shows as "<user>-e9" in the session list, never "PC Service": it is still live, the message is
