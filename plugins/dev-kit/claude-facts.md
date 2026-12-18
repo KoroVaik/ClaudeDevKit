@@ -314,7 +314,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: After a `PUT` of a running background session's title on the sessions API (see "The app's session title is set once, at the first Remote Control connect"): (1) the new title shows in the Claude phone app's session list with no manual refresh; (2) with the phone app closed, the title change raised no phone notification; (3) a `PushNotification` sent from that session is titled on the phone with the changed app title, cut at its end (screenshot: «(2) Discuss: Стан у назва...»), not with the local session name; (4) the PUT leaves the local name alone (the job's `state.json` `name`, the transcript's `custom-title`). Not tested: whether renaming a session in the phone app changes the local name.
 - Workaround: none needed; to change what a push is titled with, change the app title with PUT.
 - App: phone app, Remote Control, background sessions | Claude Code: unknown
-- Seen: 2026-12-17 and 2026-12-18 | live tests with the owner on the phone (Android or iPhone not recorded) | ClaudeDevKit, `plans/discuss-session-titles.md`
+- Seen: 2026-12-17 and 2026-12-18 | live tests with the owner on the phone (Android or iPhone not recorded) | ClaudeDevKit, `plans/discuss-session-titles.md` (deleted, in commit 4d0fcfd3)
 - Re-check: PUT a new title on a throwaway running session, look at the phone list, send a push from it (a phone push) | owner-only
 - Status: checked
 
@@ -1070,11 +1070,11 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### Python on Windows crashes printing Cyrillic, and `-I` ignores the UTF-8 variables
 - What happens: The Python console on Windows is cp1252, so printing Cyrillic crashes with `UnicodeEncodeError`. `-I` ignores `PYTHONIOENCODING` and `PYTHONUTF8`. About 130 encoding failures were in the hook data.
-- Workaround: run `python -I -X utf8` (the user's global tools rule states it too).
+- Workaround: run `python -X utf8 ...`; add `-I` only when the script imports nothing beside it. `-I` also drops the script's own folder from `sys.path`, so a script that imports a module beside it ends in an import error (seen 2026-12-02 and 2026-12-10, `python -I -X utf8 scripts/gmail.py`, Job project). agent-kit's `docs/windows-tools.md` states the same.
 - App: Python under the Bash tool | Claude Code: unknown
 - Seen: 2026-11-19 | retro; hook data of 2026-11-20 and 2026-11-21 | ClaudeDevKit; 2026-12-15 | plain run through `powershell.exe` ended in `UnicodeEncodeError`, the `-I -X utf8` run printed the letter | ClaudeDevKit, retro; 2026-12-16 | plain run through `powershell.exe` ended in `UnicodeEncodeError` again | ClaudeDevKit, retro; 2026-12-17 (2.1.351) | the same, and the `-I -X utf8` run printed the letter | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | plain run through `powershell.exe` ended in `UnicodeEncodeError`, the `-I -X utf8` run printed the letter | ClaudeDevKit, retro
-- Re-check: plain `python -c "print(chr(1111))"` (Cyrillic ї written in ASCII) should end in `UnicodeEncodeError`, and the same with `python -I -X utf8` prints it; from dev-kit 0.1.170 the windows-traps hook no longer refuses a python launch in the Bash tool but adds `-X utf8` to it, so an agent cannot check the plain form there; the hook's Python check is Bash-only, so an agent runs the plain form in the PowerShell tool | safe
+- Re-check: plain `python -c "print(chr(1111))"` (Cyrillic ї written in ASCII) should end in `UnicodeEncodeError`, and the same with `python -X utf8` prints it (`-I -X utf8` prints it too, but drops the script's folder from `sys.path`); from dev-kit 0.1.170 the windows-traps hook no longer refuses a python launch in the Bash tool but adds `-X utf8` to it, so an agent cannot check the plain form there; the hook's Python check is Bash-only, so an agent runs the plain form in the PowerShell tool | safe
 - Status: checked
 
 ### Git Bash's `/tmp` and Python's `/tmp` are different folders

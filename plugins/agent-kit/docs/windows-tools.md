@@ -2,8 +2,8 @@
 
 Read on demand from agent-kit's rules ("Windows tools"). agent-kit's Windows hooks refuse a command that breaks these.
 
-- Run Python as `python -I -X utf8 ...`: `-I` ignores `PYTHONIOENCODING` and `PYTHONUTF8`, and the console crashes
-  printing non-Latin text without `-X utf8`.
+- Run Python as `python -X utf8 ...`: without it the console crashes printing non-Latin text. Add `-I` only when the
+  script imports nothing beside it: `-I` hides the script's own folder from imports.
 - Write a file with the Write tool, never a large `cat > file <<'EOF'` heredoc in the shell (it fails with "unexpected
   EOF while looking for matching quote").
 - Keep scratch files in the job's tmp folder (`$CLAUDE_JOB_DIR/tmp`) as a `C:/` path, never `/tmp`: Git Bash's `/tmp`
