@@ -46,3 +46,7 @@ What he wants to change in the report beyond the cause and the solution: let him
   end): «Взагалі шикарно». Kept in `plans/retro-report-form-sample.html`.
 - A wider idea of his, not only for the retro: «краще запихати в HTML, і там можна із картинками різні звіти робити і,
   адекватно все форматувати ... дещо можна і в текстові файли, там, де немає сенсу від HTML, але краще в HTML».
+- The common rule «a file sent to the user to read is an HTML page» approved («Так, давай стандартизуємо, щоб усе, якщо
+  треба файл звіта, то тільки HTML»): written in `plugins/agent-kit/rules.md`, "Reply style".
+- Open: his idea of a bracket after a change's title, not bold, with what was fixed («агент поправили, скіл якийсь
+  поправили, виклик команд ... не знаю, чи буде від цього толк»).

@@ -164,6 +164,10 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - Draft text longer than two lines goes to a scratchpad file, not the repo. If the user must read it, send the file and
   add one line on what it changes; never write its path. A file only for agents is not mentioned. Delete it once the
   user decides. A draft a skill says to show verbatim goes in chat.
+- A file sent to the user to read (a report, a comparison, a long draft) is one self-contained HTML page, never a
+  Markdown or plain text file: styles and pictures inside, readable on a phone, rarely needed details folded in
+  `<details>`. Only text the user will copy or edit, a repository's own docs and files for agents stay text. Why: a
+  text file shows no pictures or folds and is hard to read.
 - Naming a file, folder or change: say whether it is local (outside any repository) or in the session's repository. A
   path is relative to the repository root or to a folder named in the same sentence, never absolute.
 - Commits are never mentioned (no hash, "committed", "not pushed") unless the user asks; this wins over the host's
