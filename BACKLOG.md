@@ -37,3 +37,24 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
   the answer, and how often the title shows `(?)` in real talks (about one free-text answer in four in the replay).
   [Session titles show state](docs/features/session-titles-show-state.md)
+- [ ] From 2026-12-19: drop the old `pult` forms kept for old messages and logs. Marked places: grep «remove after
+  2026-12-19» (`records/serverlog.py`, `watch-servers.ps1`, `test_records_sources.py`). Unmarked: the `pult` set alias
+  in rules-kit `subscriptions.py` (`SET_ALIASES`), the `~/.claude/pult` fallbacks in agent-kit `owner-scripts.py`
+  (`old_ledger_paths`), dev-kit `records/sources.py` (`watcher_path`), pc-kit `state-lib.ps1` and `status-page.py`
+  (`DEFAULT_OUT`), and the `Pult server watcher:` event form in pc-kit `rules/hub.md` (three places).
+  [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
+- [ ] Check in Zhratva, on a few new waits, that the stated time is within about 2 times of the real one
+  ([plans/wait-estimates.md](plans/wait-estimates.md), point 5).
+- [ ] Check the mailbox live: a ГОТОВО sent while the owner talks with the Lead is merged within about a minute with one
+  line in the Lead's chat ([plans/discuss-mailbox-wait.md](plans/discuss-mailbox-wait.md), success criterion); watch the
+  open doubts of the first batches ([plans/mailbox.md](plans/mailbox.md), «Build»).
+  [Session mailbox](docs/features/session-mailbox.md)
+- [ ] Watch the first real runs of `rules-kit pick` and `sweep`: do the counts pick the right sessions
+  ([plans/discuss-retro-review.md](plans/discuss-retro-review.md)).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] The retro watches the silent Lead event turns for misses and false catches until 2026-12-27
+  ([plans/discuss-english-labels.md](plans/discuss-english-labels.md)).
+  [One look for service lines](docs/features/one-look-for-service-lines.md)
+- [ ] Defect: a phone push came when the Lead started a Manager without `--remote-control` (seen once, 2026-12-05; four
+  test sessions gave none, cause unknown). The owner reports it himself if it repeats: do not ask him.
+  [Push fewer times](docs/features/fewer-pushes.md)
