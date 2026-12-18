@@ -21,3 +21,23 @@ To talk over:
 
 Success criterion: the owner agreed what the title shows after a postponed question and after a free-text answer; the
 replay of past talks shows fewer `(?)` with no wrong number.
+
+## Owner's words in the talk (2026-12-18), not yet agreed point by point
+
+The scope grew from the postponed question to the whole mark and to the form of a session's replies:
+- A number = open questions to him. A `?` = the script failed to tell. One question recognised and another not: `1`,
+  not `?` («одиничка більш інформативна, ніж знак питання в назві»).
+- An urgent question adds `!` to the number.
+- A state for «the session works now», an angle bracket inside the brackets («типу код працює»).
+- For this sessions answer strictly by template. Questions may stand in two sections (the work, rule updates); after
+  them the reply always ends with one line holding the number, «чи погоджуєшся ти з моїми 3 рекомендаціями».
+- Questions that are not yes/no are also counted in that last line; the wording is to be talked over separately.
+
+Replay of 7 days (347 sessions, script in the job's tmp): 27% of the replies after an answer to an open question left
+`?`: 301 free-text answers, 151 plain questions outside a block. Of 60 free-text cases sorted by hand about a third were
+real answers, the rest side remarks or questions back; only 2 postponed questions were found.
+
+Lead, 2026-12-18: the wider scope is taken. `c/ideas-1218` already changes agent-kit "Questions to the user" (agreed by
+the owner, do not ask again): a new question is shown with every open one, numbered through, and ends with
+«Приймаєш мої поради до обох?» («усіх» for three or more); a request to act is plain text «Зроби:». Build the last line
+on that text, only after it is in main; merge main before the build.
