@@ -26,9 +26,7 @@ a push request of the Watcher ("Wake-up"), and the project's own push kinds belo
 ## Reminder push
 
 Reminder push: a second, time-based case. When an event message has a `stale:` line, a Manager waits on the owner
-and a push of its wait is due: the watcher sends one 40 minutes after the session's last reply, one 5 hours after
-that, then one about every 24 hours, and moves one that would fall at night (23:00-08:00) to the morning or, for a
-daily one, to about 22:00 before (the moments: `scripts/push_schedule.py`). For each, the Lead pushes one line under
+and a push of its wait is due: the watcher sends repeats on the schedule of `scripts/push_schedule.py`. For each, the Lead pushes one line under
 200 characters in the push format above, `Чекає на тебе: «<session name>» (<N хв | N год | N днів>)` (N from the `stale:` line),
 for every wait on the owner, urgent or not. A Manager never pushes itself; the Lead is responsible for its pushes.
 Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner
@@ -38,11 +36,10 @@ line: it pushes itself (its first prompt: "Start a «Discuss:» session"), and o
 error does it send the Lead a `ПУШ` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the Lead then pushes once,
 the push text with the session name after its label (`Чекаю на тебе: відповідь (40 хв)` becomes `Чекає на тебе: «<session name>» - відповідь (40 хв)`), several such messages in one wake-up making one push that
 names the first and adds «і ще <N>». A `ПУШ` from a «Retro:» session (a big Claude update) is pushed once as its
-text alone, `Оновлення Claude: <the push text>`. Its own pushes: a talk is quiet by default and pushes 5 hours after its last
-activity, then about daily; the Lead marks it critical when another session or another project's Lead stands until
+text alone, `Оновлення Claude: <the push text>`. Its own pushes: a talk is quiet by default and pushes rarely (`scripts/self_push.py`); the Lead marks it critical when another session or another project's Lead stands until
 its result, and may set or take off the mark at any point, with `dev-kit-self-push mark --name "<session name>"
 --critical on --by "<who waits>"` (`--critical off` to take it off; «A build starts after the talk» does not make it
-critical); a critical talk pushes after 40 minutes, then 5 hours after, then daily (`scripts/self_push.py`). Each push
+critical); a critical talk pushes much sooner. Each push
 is sent once; a push the tool skips while the owner is at the screen still counts. When a reply must follow a
 push turn ("Forced output"), a sent push makes it «**Пуш:** надіслано (<HH:MM>)» in place of the no-change line; a «Not
 sent ...» answer leaves the no-change line as it is. Why: the Lead is responsible for its Manager sessions' pushes,
