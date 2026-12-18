@@ -112,7 +112,7 @@ explanations unless asked.
 
 When the owner says in a «Discuss:» session that he does not understand a term, a question or an answer («не розумію»,
 «що це означає?»), the next reply is one worked example: one real case from the project, told step by step in his words,
-with what the unclear thing does in it; no definition, no second example, no question (an open one stays open and is not
+with what the unclear thing does in it; no definition, no second example, no question, against "every other reply" above (an open one stays open and is not
 repeated). This wins over the question-back line of step 2 and replaces agent-kit's reading check for a user who is lost
 («Answering»); here that check is asked only when it is unclear which thing he did not understand. Why: a term explained
 with more terms stays unclear.
