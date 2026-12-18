@@ -62,3 +62,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   one ends with its link. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live that «Беру айтем» comes before the fix in a «Design:» session started after dev-kit 0.1.296, and that the
   reminder brings no extra message while an item is tuned. [Design a screen](docs/features/design-a-screen.md)
+- [ ] Defect: the retro counts every problem at a tool-only place (any Bash refusal) as a return of a fixed item, so working fixes read "not better" (`plugins/rules-kit/scripts/fixes.py`, return count).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: repeated headless browser steps of testers are logged as "repeated call" problems (`plugins/rules-kit/scripts/packets.py`, next to the background exclusion).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: helper runs that differ only by a number word ("batch one", "batch two") are counted as redone work (`plugins/spend-kit/scripts/signals.py` compares digits only).
+  [Catch wasted work](docs/features/catch-wasted-work.md)
