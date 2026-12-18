@@ -66,12 +66,31 @@ Live since 2026-12-18: merged into main, PC Service's server restarted alone, th
 
 3. Owner «Ок», 2026-12-19: when any session stops on a Claude error, the watcher first sends it a message again by itself; when
    that does not help, it tells him on the phone. For the builders:
+   - Any session: every live one in the session list, PC Service and the sessions he started himself included. A name more than
+     one live session has gets no message (as `LIMIT-RESUME-SKIPPED`), only the push.
    - A stop: the last entry of the transcript (side chains, meta notes and helper reports skipped, as `usage_limit` in
      `sessions.py` does) is an error notice (`isApiErrorMessage`) that is not the usage limit; the limit keeps its own path.
-   - The message asks the session to finish what the error cut. One resend per stop; the stop is over when a later reply is
-     no error. Still an error: one phone push per stop, through another session than the stopped one.
-   - A resend cannot cure an expired sign-in or a broken picture in the conversation; these end in the push.
+     The key of a stop is the notice's uuid or time, as there.
+   - The message goes out 2 minutes after the stop, so one he is looking at and answers himself gets none. It says which error cut
+     the turn and asks to finish what was cut, or to answer with the usual status when nothing was left. One message per stop.
+   - Helped: a later entry that is no error. Not helped (a new error after the message, the message not taken, or no reply
+     started within the usual confirm time): one phone push, «<сесія> зупинилась з помилкою: <помилка кількома словами>», under
+     200 characters, through another session than the stopped one. A new error after the message is the same stop, so there is
+     never a loop of messages; the count starts afresh only after a reply that is no error.
+   - A resend cannot cure an expired sign-in or a broken picture in the conversation; these end in the push. With an expired
+     sign-in no session may be able to push: the push is kept and tried again as today, and dropped when the session went on.
+   - The stops already handled are kept in the watcher's state file, so a restart of the watcher sends nothing twice.
+   - Pattern to follow: `Invoke-LimitCheck` / `Invoke-LimitResume` in `watch-servers.ps1` and `sessions.py limited`.
+4. Owner «Ок», 2026-12-19: when a session stopped and did not send a push it was asked for, another session sends it. For the
+   builders:
+   - Today a push request counts as done once its id is in the relay's transcript (`Test-WakeTaken`). It now counts as done
+     only when a `PushNotification` call stands after that id in the same transcript.
+   - No call, and the relay's turn ended (an error or a plain end) or the usual confirm time passed with the session idle: the
+     request goes to another session by the existing choice (`RelayFailed` in `Get-PushRelay`). A relay still working is
+     waited for, so no push comes twice.
+   - The same holds for a push PC Service sends on its own after an event message (the lost L: Zhratva one): when its turn on
+     that event ended in an error, the event lines go to the phone through another session as in `WAKE-FALLBACK`, not only by
+     the message of point 3. If the message of point 3 already made it push, nothing more is sent.
+   - A push the app itself held back because he sits at the screen counts as sent.
 
-Still to discuss: how a push a session took but could not send still reaches him. Checked: the watcher counts a push request as
-done once its id is in the relay's transcript (`Test-WakeTaken`, `watch-servers.ps1`); a sent push leaves a `PushNotification`
-call after that id in the same transcript, so the watcher can check the call itself.
+Who builds: this session (two briefs: `sessions.py` with its tests, `watch-servers.ps1` with its tests; then docs).
