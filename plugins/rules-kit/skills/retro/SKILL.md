@@ -199,11 +199,12 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   reviewer lays to that fix, or a `figure:` line `not better` -> step 5; `not met yet` changes nothing. `worked`
   needs the item's `figure:` `better` once it has one (not `not met yet`); returns after the fix count against it.
   Why: the retro could not tell whether its changes helped (`docs/features/retro-finds-patterns.md`).
-- The report's texts, once the verdicts are marked: `rules-kit report --project . --out <scratch file>.html` shows the
-  changes the next report lists. Each one with a missing text, or one that breaks `rules-kit:edit-rules` step 7, "The
-  texts of a change", is filled or rewritten with `rules-kit describe --item <key> --set <set> [--at <its time>]` and
-  the same options, from the item, its commit and the session of the case. Why: sessions write these texts in inner
-  words, and the owner could not tell what the problem was.
+- The report's texts, once the verdicts are marked: `rules-kit report --project . --days 8 --out <scratch file>.html`
+  (never without `--days`: that moves the window of the Lead's report) shows the changes the next report lists. Each
+  one with a missing text, or one that breaks "The texts of a change" in `rules-kit:edit-rules` step 7, is filled or
+  rewritten with `rules-kit describe --item <key> --set <set> [--at <its time>]` and the same options, from the item
+  (found by the change's text in the item files), its commit and the session of the case. Why: sessions write these
+  texts in inner words, and the owner could not tell what the problem was.
 - A revert request `items` lists -> step 5 at once, with no check.
 - Every rule edit is checked, not only the retro's own: a session's edit already has an `edit-<date>-<hash>` item
   (`rules-kit:edit-rules` writes it); `rules-kit sweep` of step 1 gives each other commit to this project's sets
