@@ -27,6 +27,11 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
+- 2026-12-18 · «M: Дизайнер бачить зникле» (closed): Відкинути ідею давати дизайнеру виміряні розміри елементів на знімку екрана? (він судить, як зараз) (раджу так, бо порожнє місце в картці він помітив і без розмірів)
+  On «так»: remove the entry «web-kit designer: sizes measured by the shot tool» from IDEAS.md.
+- 2026-12-18 · «M: Дизайнер бачить зникле» (closed): Хай обговорення завжди питає тебе про зміни правил чи твоєї роботи? (якщо ти ще не сказав «так») (раджу так, бо раз обговорення вже вирішило таке саме)
+  On «так»: build the entry «dev-kit discuss: a talk does not settle by itself ...» of IDEAS.md, narrowed as its verdict says. Reader check not done yet.
+
 ### Питання від ретро
 
 - 2026-12-18 · «Ретро»: Показати звіт за тиждень: 8 змін у правилах, за якими працюють сесії? (раджу так, бо серед них ті, що виросли з твоїх зауважень)
