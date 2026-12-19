@@ -124,4 +124,7 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - `tools/tests/test_start_servers_handoff.py`
 - `plugins/spend-kit/scripts/limit_notices.py`
 - `tools/tests/test_limit_notices.py`
-- `tools/tests/test_watch_servers_wake.py`
+- `tools/tests/test_watch_servers_events.py`
+- `tools/tests/test_watch_servers_pushes.py`
+- `tools/tests/test_watch_servers_limit_resume.py`
+- `tools/tests/test_watch_servers_limit_notices.py`

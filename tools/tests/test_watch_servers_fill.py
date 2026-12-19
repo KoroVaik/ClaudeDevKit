@@ -1,17 +1,17 @@
 """The Watcher (plugins/pc-kit/scripts/watch-servers.ps1, Invoke-FillAsk) tells a lead whose context passed a third of its
 window to save a handoff, once per session id, so its move no longer waits for the lead's own `fill --self`. A session the
 owner talks in is told itself (Invoke-TalkFillAsks), a Manager's `fill:` line goes to its lead. Uses the
-harness of test_watch_servers_wake.py (fake `claude`, fake sessions.py whose `size` prints size.txt, fake sender)."""
+harness of watch_servers_harness.py (fake `claude`, fake sessions.py whose `size` prints size.txt, fake sender)."""
 import json
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # also when run by module name, not only by discover
-from test_watch_servers_wake import LEAD, LEAD_SID, TASK, WatchServersWakeTest  # noqa: E402
+from watch_servers_harness import LEAD, LEAD_SID, TASK, WatchServersWakeHarness  # noqa: E402
 
 
-class WatchServersFillTest(WatchServersWakeTest):
+class WatchServersFillTest(WatchServersWakeHarness):
     def setUp(self):
         super().setUp()
         self.wake_state(ServiceNote=True, FillAsked={})  # the harness marks the lead as asked; here it is not
@@ -116,12 +116,6 @@ class WatchServersFillTest(WatchServersWakeTest):
         log = self.run_watch(2)
         self.assertEqual([], self.wakes(), log)
         self.assertEqual([], self.marks())
-
-
-def load_tests(loader, tests, pattern):
-    """Only this file's tests: the imported harness class keeps its own in test_watch_servers_wake.py."""
-    names = [n for n in WatchServersFillTest.__dict__ if n.startswith("test_")]
-    return unittest.TestSuite(WatchServersFillTest(n) for n in names)
 
 
 if __name__ == "__main__":

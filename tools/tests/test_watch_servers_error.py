@@ -1,5 +1,5 @@
 """The Watcher (plugins/pc-kit/scripts/watch-servers.ps1, Invoke-ErrorCheck) sends a session that stopped on a Claude error one
-message, and tells the owner on the phone when that did not help. Uses the harness of test_watch_servers_wake.py (fake
+message, and tells the owner on the phone when that did not help. Uses the harness of watch_servers_harness.py (fake
 `claude`, fake sender; `sessions.py stopped` and `turn` are the real ones)."""
 import datetime
 import json
@@ -9,13 +9,13 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # also when run by module name, not only by discover
-from test_watch_servers_wake import HUB, LEAD, LEAD_SID, TASK, WatchServersWakeTest  # noqa: E402
+from watch_servers_harness import HUB, LEAD, LEAD_SID, TASK, WatchServersWakeHarness  # noqa: E402
 
 NAME = "C: task"
 PUSH = f"{NAME} зупинилась з помилкою: API Error: 500"
 
 
-class WatchServersErrorTest(WatchServersWakeTest):
+class WatchServersErrorTest(WatchServersWakeHarness):
     def setUp(self):
         super().setUp()
         self.task_transcript = self.projects / f"{TASK}.jsonl"
@@ -174,12 +174,6 @@ class WatchServersErrorTest(WatchServersWakeTest):
         told = [self.message(w) for w in self.wakes() if self.to(w) == LEAD and self.push(w) is None]
         self.assertEqual(1, len(told), log)
         self.assertIn("Do not send the phone push you were asked for: another session sends it.", told[0])
-
-
-def load_tests(loader, tests, pattern):
-    """Only this file's tests: the imported harness class keeps its own in test_watch_servers_wake.py."""
-    names = [n for n in WatchServersErrorTest.__dict__ if n.startswith("test_")]
-    return unittest.TestSuite(WatchServersErrorTest(n) for n in names)
 
 
 if __name__ == "__main__":

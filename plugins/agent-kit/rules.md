@@ -311,8 +311,8 @@ proposal keeps the form above, with the count line under it.
   is never open-ended.
 - Status line while work runs: only when the user waits over about a minute or the host asks for news, in the form
   `{{templates.status}}`: who works (left out for your own work), what runs and the time left, nothing about the next
-  step; a grown estimate says why in its brackets («(~2 год: <чому>)»). A helper's launch line is its status line
-  ("Launch line"). This wins over host prompts to "say what you are doing".
+  step; a grown estimate says why in its brackets («(~2 год: <чому>)»). A helper's launch line is its status line,
+  also when the host asks for output ("Launch line"). This wins over host prompts to "say what you are doing".
 - A wait that needs judgment along the way runs in a background helper on a cheap model.
 
 <!-- to: all -->
@@ -341,9 +341,11 @@ with no result, check the process and its output, then stop it or report.
 <!-- to: session -->
 ## Launch line
 
-Before every launch of a helper, with or without a yes, show one line `{{templates.launch}}`; it is also the status
-line of that work, never a second one. The type is short, with no plugin prefix (coder, reviewer), the model short
-(opus, sonnet, haiku); the model is the one the helper runs on: the one passed, else its own file's, never "default".
+For every launch of a helper, with or without a yes, show one line `{{templates.launch}}`: before the call when you go
+on working in the same turn, else after it, as the text that ends the turn. It is also the status line of that work,
+never a second one; if it already stands and the host refuses an empty turn, write only `{{templates.no_change}}`.
+The type is short, with no plugin prefix (coder, reviewer), the model short (opus, sonnet, haiku); the model is the one
+the helper runs on: the one passed, else its own file's, never "default".
 A session launch is `{{templates.launch_session}}`. Reasoning is shown only when above medium, as `· reasoning **<level>**` between the
 model and the hyphen; the level is the one passed, else the agent file's `effort:`, never a guess. The starting skill
 is not shown.

@@ -809,6 +809,19 @@ class SweepTests(Base):
         self.error("rate_limit", "You've hit your 5-hour limit", quotaLimits={"status": "rejected"})
         self.assertEqual(self.mark(), "Z")
 
+    def test_timer_alone_is_not_work(self):
+        # Rule ("`>` comes after about 10 seconds"): L: Job stood with an hourly timer only and showed «(>)»; a helper or
+        # command beside the timer is work. The records are those Claude Code 2.1.336 writes; `kinds` names a kind once.
+        self.process()
+        for tasks, kinds, mark in ((1, ["session_cron"], "Z"), (2, ["local_agent", "session_cron"], ">"),
+                                   (3, ["local_bash", "session_cron"], ">"), (2, ["monitor", "session_cron"], "Z"),
+                                   (1, ["local_agent"], ">"), (1, ["monitor"], "Z")):
+            with self.subTest(kinds=kinds):
+                self.transcript.write_text("", encoding="utf-8")
+                self.job("L: Job", inFlight={"tasks": tasks, "queued": 0, "kinds": kinds, "drainableMonitors": 0})
+                self.assertEqual(self.stop("**Без змін:** з 00:02"), mark)  # the Stop hook
+                self.assertEqual(self.mark(), mark)  # the regular check
+
     def test_claude_error_breaks_the_session(self):
         # Rule ("When `(!?)` shows"): the safeguards at once, another error after 10 minutes, never the usage limit.
         self.process()

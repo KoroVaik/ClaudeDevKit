@@ -114,7 +114,7 @@ gives no note. The rule: agent-kit's `rules.md`, "Answering".
 questions and starts a detached sender that sets the mark in the app's title. A message of the owner hides the stored number
 (state fields `hidden`, `shown`) and the title shows `(>)`; a Stop whose reply speaks of questions sets a new number, one
 that does not brings the old one back unless a helper or background command still runs (the job file, or the Stop call's
-`background_tasks`, since the file may lag; a monitor there does not count). An interrupted turn has no
+`background_tasks`, since the file may lag; a monitor or a scheduled timer does not count in either). An interrupted turn has no
 Stop: the minute check brings its number back. What a talk that asks nothing waits for comes from
 `plugins/dev-kit/scripts/talk_state.py`, read from the transcript and shared with the self-push hook below. On SessionStart with source `resume` it first sets the title to the bare
 name, since a waking session takes the app's title as its own name

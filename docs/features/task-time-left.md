@@ -59,4 +59,4 @@ in it; the clock of the progress reports leaves that time out when the Manager's
 - Rules: `plugins/dev-kit/skills/manager/SKILL.md` ("Progress reports"), `plugins/dev-kit/skills/project-lead/SKILL.md`
   ("States", "Start a Manager", "Wake-up"), `plugins/dev-kit/messages.md`, `plugins/rules-kit/skills/retro/SKILL.md`
   ("Scope").
-- Tests: `tools/tests/test_sessions.py`, `tools/tests/test_records_sources.py`, `tools/tests/test_watch_servers_wake.py`.
+- Tests: `tools/tests/test_sessions.py`, `tools/tests/test_records_sources.py`, `tools/tests/test_watch_servers_events.py`.

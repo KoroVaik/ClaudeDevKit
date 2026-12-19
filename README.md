@@ -44,7 +44,7 @@ python -X utf8 tools/lint.py
 ```
 
 `tools/run-tests.py` runs each test file in its own process, several at once, with a time limit per file
-(10 min): a file past it is stopped with its process tree and named. One file alone: `tools/run-tests.py wake`.
+(10 min): a file past it is stopped with its process tree and named. One file alone: `tools/run-tests.py watch_servers_mail`.
 The whole run takes about 7 min; run one after another (`unittest discover`), it takes over 20 min.
 
 CI (`.github/workflows/ci.yml`) runs both on every push to `main` and on pull requests, with Python 3.13
