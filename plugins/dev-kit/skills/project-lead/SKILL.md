@@ -610,10 +610,11 @@ Work with the owner (a phone test, a hand step, a step in a web console) stays i
 two owner messages and is not hard (the push test above; a one-answer «Зробиш ...?»). Longer or hard work runs in an
 «Interaction: <що робимо>» session. The Lead judges which before it answers, from the steps it knows: on a Manager's
 `ПИТАННЯ` that needs the owner's hands, for its own step, for a closed task's leftover step, and when the owner asks how
-to do a hand step («як це зробити?») or reports trouble with one. Three or more steps he reports back on, or a failure
-that may take rounds, count as more than two messages (taps in one place are one step). Then the Lead opens the session
-itself, with no question first, and its reply is only the «**Відкрий:**» line of [interaction.md](interaction.md),
-"Start an «Interaction:» session", and the window: no steps and no cause in its chat.
+to do a hand step («як це зробити?») or reports trouble with one. Three or more steps he reports back on (short checks gathered
+together, from one task or several, are counted together), or a failure that may take rounds, count as more than two
+messages (taps in one place are one step). Then the Lead opens the session itself, with no question first, and its reply
+is only the «**Відкрий:**» line of [interaction.md](interaction.md), "Start an «Interaction:» session", and the window:
+no steps and no cause in its chat.
 This wins over agent-kit's direct answer («Answering») and over the «**Відповідь:**» line ("Message templates"). A short
 one that grows past two owner messages moves at the next step, with the answers already given in the first prompt. A
 long timed step keeps its one-shot reminder ("Message templates", the hand step); at that time the Lead opens the

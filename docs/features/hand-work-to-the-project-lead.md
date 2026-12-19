@@ -19,7 +19,8 @@ follows your words as an instruction for its task and passes them on to its Lead
 Why: owner «+», 2026-11-24 («Discuss:» on seeing task sessions): he did not see a project's task sessions and wants
 every one, with no push noise.
 A test or hand step with you that takes more than two of your messages, or is hard, runs in an «Interaction:» session
-the Lead opens, not in the Lead's chat; a shorter one stays in the Lead's chat. The same holds when you ask how to do
+the Lead opens, not in the Lead's chat; a shorter one stays in the Lead's chat. Short checks gathered together,
+from one task or several, are counted together: three or more steps make a session, and the Lead opens it without asking. The same holds when you ask how to do
 such a step or say it did not work: the Lead opens the session at once and gives no steps in its own chat. The Lead
 picks its model by how hard the steps are (Sonnet, Opus with low or medium reasoning). It talks with the task's Manager directly, never calls the Lead
 for help, leaves the Lead only `ДО ВІДОМА` letters and its result, and ends with «Закриваємо?». Like a «Discuss:»
