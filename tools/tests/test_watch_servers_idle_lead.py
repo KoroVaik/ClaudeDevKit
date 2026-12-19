@@ -17,15 +17,15 @@ class WatchServersIdleLeadTest(LimitNoticesHarness):
         self.resets = getattr(self, "resets", int(time.time()) + 3 * 24 * 3600)  # one window per test
         self.notices(*[f"notice | week | {n} | {n} | {self.resets} | LIMITTEXT week {n}" for n in thresholds])
 
-    def back(self):
-        self.notices(f"back | week | {self.resets} | LIMITTEXT limit is back")
+    def back(self, limit="week"):
+        self.notices(f"back | {limit} | {self.resets} | LIMITTEXT limit is back")
 
-    def told(self, threshold):
-        """The idle lead as if it got the weekly notice of `threshold` earlier; no reset yet."""
-        self.resets = int(time.time()) + 3 * 24 * 3600
-        key = f"week|{self.resets}"
+    def told(self, threshold, limit="week"):
+        """The idle lead as if it got the notice of `threshold` of `limit` earlier; no reset yet."""
+        self.resets = int(time.time()) + (3 * 24 if limit == "week" else 3) * 3600
+        key = f"{limit}|{self.resets}"
         self.wake_state(ServiceNote=True, LimitNotified={key: [LEAD]}, LimitTold={f"{key}|{LEAD}": threshold},
-                        LimitLast={key: {"T": threshold, "Text": f"LIMITTEXT week {threshold}"}})
+                        LimitLast={key: {"T": threshold, "Text": f"LIMITTEXT {limit} {threshold}"}})
 
     # protects: Rule
     def test_idle_lead_gets_no_notice_then_only_the_latest_inside_its_next_event(self):
@@ -111,20 +111,20 @@ class WatchServersIdleLeadTest(LimitNoticesHarness):
         self.assertEqual({}, self.wake_saved()["LimitBack"])
 
     # protects: Rule
-    def test_idle_lead_told_of_95_gets_the_reset_line_at_once(self):
+    def test_idle_lead_told_of_the_weekly_90_gets_the_reset_line_at_once(self):
         self.stub_notices()
         self.agents(lead="idle", task="idle")
-        self.told(95)
+        self.told(90)
         self.back()
         log = self.run_watch(2)
         self.assertEqual({LEAD: ["LIMITTEXT limit is back"]}, self.limit_texts(), log)
 
     # protects: Rule
-    def test_idle_lead_told_of_90_gets_the_reset_line_at_once_only_with_an_active_manager(self):
+    def test_idle_lead_told_of_the_5_hour_limit_gets_the_reset_line_at_once_only_with_an_active_manager(self):
         self.stub_notices()
         self.agents(lead="idle", task="idle")
-        self.told(90)
-        self.back()
+        self.told(90, "five")
+        self.back("five")
         log = self.run_watch(2)
         self.assertEqual([], self.wakes(), log)
         self.registry_task()  # an idle Manager, maybe paused until the reset
