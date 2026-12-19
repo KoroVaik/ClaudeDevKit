@@ -42,5 +42,6 @@
   "0.2.28": {"kind": "routine", "date": "2026-12-18", "reason": "while a question waits, a reply ends with one count line, «Чекаю на тебе (N): ...»; a Stop hook asks once for a forgotten one", "clean": true},
   "0.2.36": {"kind": "routine", "date": "2026-12-18", "reason": "after a postponed question a reply ends with the zero count line"},
   "0.2.38": {"kind": "routine", "date": "2026-12-19", "reason": "the script ledger is no longer looked for in the old ~/.claude/pult folder"},
-  "0.2.40": {"kind": "routine", "date": "2026-12-19", "reason": "one short helper gives the user at most one line"}
+  "0.2.40": {"kind": "routine", "date": "2026-12-19", "reason": "one short helper gives the user at most one line"},
+  "0.2.42": {"kind": "routine", "date": "2026-12-19", "reason": "a count line must say what waits; a note after a helper launch stops the second status line; two more helpers start with the settings line only"}
 }
