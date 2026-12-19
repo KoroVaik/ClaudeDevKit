@@ -60,3 +60,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Defect: spend-kit counts different `dev-kit:question-reader` runs as one repeated launch - `signals.py` `same_task` compares only
   the agent type and the description, not the prompt. [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Defect: `tools/tests/test_no_addon.py` fails on main since c3829b87 (2026-12-19): `plugins/dev-kit/claude-facts.md:1009`
+  names `rules-kit:rule-reviewer`, so `dev-kit-install-check` reports «plugin rules-kit not found» without that add-on.
+  Fix: reword the fact with no add-on name.
