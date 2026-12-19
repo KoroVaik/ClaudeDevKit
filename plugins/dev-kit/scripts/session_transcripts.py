@@ -147,11 +147,57 @@ def is_limit_notice(entry):
                                                  or (entry.get("isApiErrorMessage") and entry.get("error") == "rate_limit"))
 
 
+def is_error_notice(entry):
+    """Whether a transcript entry is Claude Code's notice that the turn stopped on an error other than the usage limit
+    (an API error, a compact that keeps refilling): a synthetic assistant message with `isApiErrorMessage` true."""
+    return entry.get("type") == "assistant" and entry.get("isApiErrorMessage") is True and not is_limit_notice(entry)
+
+
 def is_task_notification(entry):
     """Whether a transcript entry is a helper's (subagent's) report delivered to the session: a user entry with
     `origin.kind` task-notification. Helpers cut by the same usage limit report after the notice, with no reply."""
     origin = entry.get("origin")
     return entry.get("type") == "user" and isinstance(origin, dict) and origin.get("kind") == "task-notification"
+
+
+def counts_as_end(entry):
+    """Whether an assistant or user entry tells how a transcript ends: not a side chain, a meta note or a helper's
+    report (task notification), which arrive after a stop and get no reply."""
+    return not (entry.get("isSidechain") or entry.get("isMeta") or is_task_notification(entry))
+
+
+def last_counted(path):
+    """The last entry of a transcript that `counts_as_end`; None when there is none or the file cannot be read."""
+    try:
+        return next((entry for entry in tail_entries(path) if counts_as_end(entry)), None)
+    except OSError:
+        return None
+
+
+def notice_key(entry):
+    """What tells one stop notice from the next: its uuid, else its time."""
+    return str(entry.get("uuid") or entry.get("timestamp") or "")
+
+
+def delivers(entry, marker):
+    """Whether an entry is a message to the session with `marker` in its text: an owner or peer user entry, or the
+    `queued_command` attachment that a message taken mid-turn is written as. A tool result, a skill's text, a hook's
+    output and the summary after a compact can quote the marker; they deliver nothing."""
+    if entry.get("isSidechain") or entry.get("isCompactSummary"):
+        return False
+    if entry.get("type") == "attachment":
+        item = entry.get("attachment")
+        if not isinstance(item, dict) or item.get("type") != "queued_command" or item.get("commandMode") != "prompt":
+            return False
+        content = item.get("prompt")
+    elif turn_kind(entry) in ("owner", "peer"):
+        content = (entry.get("message") or {}).get("content")
+    else:
+        return False
+    if isinstance(content, list):
+        content = "\n".join(str(part.get("text") or "") for part in content
+                            if isinstance(part, dict) and part.get("type") == "text")
+    return isinstance(content, str) and marker in content
 
 
 def last_timestamp(path):

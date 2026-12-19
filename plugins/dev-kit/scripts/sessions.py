@@ -16,6 +16,8 @@ full their context is.
     dev-kit-sessions estimate-basis [--project <folder or name>]
     dev-kit-sessions size --id <id> [--id <id> ...] [--wakes <state file>]
     dev-kit-sessions limited --id <id> [--id <id> ...]
+    dev-kit-sessions stopped --id <id> [--id <id> ...]
+    dev-kit-sessions turn --id <id> --evt <event id> [--push-text <text>]
     dev-kit-sessions restart request --version <V> [--clean] | ready [--version <V>] | status | clear
     dev-kit-sessions handoff save --file <name.md> [--go] | go | request | status | clear  [--session <id>]
     dev-kit-sessions handoff refuse --reason "<text>" [--session <id>]
@@ -177,6 +179,15 @@ first call for an id stores the end and counts nothing.
 `limited` prints `<id> | <resets> | <key>` for each `--id` (a full session id) whose transcript ends with the
 usage-limit notice, nothing for the others; it reads transcripts only, no session list and no project state (the
 watcher calls it once per round with the live leads and task sessions). Exit 0.
+
+`stopped` prints `<id> | <key> | <epoch seconds of the notice> | <error text>` for each `--id` (a full session id) whose
+transcript ends with an error notice other than the usage limit (an API error, a compact that keeps refilling), nothing
+for the others; the text is one line of at most STOP_TEXT_CHARS, the time is 0 when the notice has none. `turn` prints
+one line for the message with `[EVT-<event id>]` in the session `--id`: `<taken> | <pushed> | <error key or ->`. taken:
+`yes` when the message is in the transcript (a queued message not yet given to the session is not); pushed: `yes` when
+after it the session called PushNotification and that call has a result (with `--push-text` only a call with that
+message, runs of whitespace read as one space); the error key (`limit` for the usage limit) when the transcript now
+ends with a stop notice after the message. Both read transcripts only, as `limited`. Exit 0.
 
 `restart` is the file handshake for a lead's restart on a new dev-kit version (the watcher does the restart).
 `restart.json` in the project state folder holds `{"version": V, "asked": <epoch>, "ready": <epoch>, "notified":
@@ -351,8 +362,9 @@ import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
 import push_schedule  # noqa: E402  when a waiting session is pushed
 import report_clock  # noqa: E402  the due time of a Manager's next progress report
 from release_marks import RELEASES, local_day, read_releases, version_key  # noqa: E402
-from session_transcripts import (CHUNK, assistant_text, complete_end, is_limit_notice, is_task_notification,  # noqa: E402,F401
-                                 last_reply, last_reply_timestamp, last_timestamp, last_usage, message_text,
+from session_transcripts import (CHUNK, assistant_text, complete_end, counts_as_end, delivers,  # noqa: E402,F401
+                                 is_error_notice, is_limit_notice, is_task_notification, last_counted, last_reply,
+                                 last_reply_timestamp, last_timestamp, last_usage, message_text, notice_key,
                                  read_new_lines, tail_entries, turn_kind)
 import session_titles  # noqa: E402  the new and the old session title prefixes
 import unchanged_line  # noqa: E402  the forced line «**Без змін:** з HH:MM» or «**Чекаю на тебе:** ...»
@@ -399,6 +411,7 @@ CLOSED_GRACE = 300  # seconds a session with no pid stays unreported: the watche
 # compare), and the old bare «Роботу завершено» of earlier transcripts.
 FINISHED_MARKERS = ("Готово: роботу завершено", "Done: work finished", "Роботу завершено", "Work finished")
 GIST_CHARS = 120
+STOP_TEXT_CHARS = 80  # the error text in a line of `stopped`
 ANSWER_CHARS = 400  # an owner message in `answers` is cut to this
 ANSWER_FALLBACK = 3  # owner messages `answers` shows for a session that never sent a SendMessage
 ANSWER_SCAN = 50  # owner messages read back while looking for that SendMessage
@@ -1197,19 +1210,12 @@ def usage_limit(path):
     one stop from the next (the notice's uuid or time); resets_at is epoch seconds or None. Else None. The session
     list cannot tell it (plugins/dev-kit/claude-facts.md, "Other sessions listed as `blocked` or `done` in
     `claude agents --json`")."""
-    try:
-        for entry in tail_entries(path):
-            if entry.get("isSidechain") or entry.get("isMeta") or is_task_notification(entry):
-                continue
-            if not is_limit_notice(entry):
-                return None
-            info = ((entry.get("apiErrorParams") or {}).get("rate_limit_info") or entry.get("quotaLimits") or {})
-            resets = info.get("resetsAt") if isinstance(info, dict) else None
-            key = str(entry.get("uuid") or entry.get("timestamp") or "")
-            return key, resets if isinstance(resets, (int, float)) and not isinstance(resets, bool) else None
-    except OSError:
+    entry = last_counted(path)
+    if entry is None or not is_limit_notice(entry):
         return None
-    return None
+    info = ((entry.get("apiErrorParams") or {}).get("rate_limit_info") or entry.get("quotaLimits") or {})
+    resets = info.get("resetsAt") if isinstance(info, dict) else None
+    return notice_key(entry), resets if isinstance(resets, (int, float)) and not isinstance(resets, bool) else None
 
 
 def reset_text(resets_at):
@@ -1544,6 +1550,69 @@ def cmd_limited(args, path, records):
         limit = usage_limit(transcript) if transcript else None
         if limit:
             print(f"{wanted} | {reset_text(limit[1])} | {limit[0]}")
+    return 0
+
+
+def content_parts(entry, kind):
+    """The parts of one type (text, tool_use, tool_result) in a transcript entry's message."""
+    content = (entry.get("message") or {}).get("content")
+    if isinstance(content, str):
+        content = [{"type": "text", "text": content}]
+    return [part for part in content or [] if isinstance(part, dict) and part.get("type") == kind]
+
+
+def one_line(text):
+    """The text with every run of whitespace made one space, trimmed."""
+    return " ".join(str(text or "").split())
+
+
+def cmd_stopped(args, path, records):
+    """One line per --id session whose transcript ends with an error notice that is not the usage limit:
+    `<id> | <key> | <epoch seconds> | <error text>`. Reads transcripts only."""
+    for wanted in args.id:
+        transcript = find_transcript(wanted)
+        entry = last_counted(transcript) if transcript else None
+        if entry is None or not is_error_notice(entry):
+            continue
+        text = one_line(" ".join(str(part.get("text") or "") for part in content_parts(entry, "text")))
+        text = text.replace(" | ", " / ")[:STOP_TEXT_CHARS].rstrip()
+        print(f"{wanted} | {notice_key(entry)} | {int(parse_time(entry.get('timestamp')) or 0)} | {text}")
+    return 0
+
+
+def turn_result(path, event, push_text=None):
+    """(taken, pushed, error) of the message with `[EVT-<event>]` in a transcript (see `turn` in the module doc), read
+    from the end back to the newest such message."""
+    last, pushed, results = None, False, set()
+    try:
+        for entry in tail_entries(path, attachments=True):
+            if delivers(entry, f"[EVT-{event}]"):
+                if last is None:
+                    return True, pushed, "-"
+                return True, pushed, "limit" if is_limit_notice(last) else notice_key(last) if is_error_notice(last) else "-"
+            if entry.get("isSidechain") or entry.get("type") == "attachment":
+                continue
+            if last is None and counts_as_end(entry):
+                last = entry
+            if entry.get("type") == "user":
+                results |= {part.get("tool_use_id") for part in content_parts(entry, "tool_result")}
+                continue
+            for call in content_parts(entry, "tool_use"):
+                if call.get("name") != "PushNotification" or call.get("id") not in results:
+                    continue
+                message = (call.get("input") or {}).get("message")
+                if push_text is None or one_line(message) == one_line(push_text):
+                    pushed = True
+    except OSError:
+        pass
+    return False, False, "-"
+
+
+def cmd_turn(args, path, records):
+    """One line `<taken> | <pushed> | <error key, limit or ->` for the event --evt in the session --id."""
+    transcript = find_transcript(args.id)
+    taken, pushed, error = turn_result(transcript, args.evt.strip(), args.push_text) if transcript else (False, False, "-")
+    print(f"{'yes' if taken else 'no'} | {'yes' if pushed else 'no'} | {error}")
     return 0
 
 
@@ -2735,6 +2804,12 @@ def main(argv=None):
     size.add_argument("--wakes", help="a state file (json id -> transcript offset) that the call reads and updates")
     limited = sub.add_parser("limited", help="which sessions stopped on the usage limit (transcripts only)")
     limited.add_argument("--id", action="append", default=[], help="a full session id (repeatable)")
+    stopped = sub.add_parser("stopped", help="which sessions stopped on an error other than the usage limit (transcripts only)")
+    stopped.add_argument("--id", action="append", default=[], help="a full session id (repeatable)")
+    turn = sub.add_parser("turn", help="whether a session got an event message and pushed after it (transcript only)")
+    turn.add_argument("--id", required=True, help="a full session id")
+    turn.add_argument("--evt", required=True, help="the event id, without `[EVT-` and `]`")
+    turn.add_argument("--push-text", help="count only a push with this message")
     restart = sub.add_parser("restart", help="the restart request the watcher leaves for a lead")
     restart_sub = restart.add_subparsers(dest="restart_action", required=True)
     restart_request = restart_sub.add_parser("request")
@@ -2819,13 +2894,13 @@ def main(argv=None):
     try:
         if args.action == "estimate-basis":
             return cmd_estimate_basis(args)
-        stateless = args.action in ("limited", "size", "release", "quiet", "unchanged", "now", "schedule")  # no project state: transcripts or a file
+        stateless = args.action in ("limited", "stopped", "turn", "size", "release", "quiet", "unchanged", "now", "schedule")  # no project state: transcripts or a file
         path = registry_path(args.project, create=not stateless)
         no_rows = args.action in ("restart", "handoff", "mail") or (args.action == "fill" and args.self is not None)
         records = [] if no_rows or stateless else load(path)  # the handshakes and `fill --self` work with a broken registry too
         return {"add": cmd_add, "end": cmd_end, "archive": cmd_archive, "rekey": cmd_rekey, "list": cmd_list, "fill": cmd_fill, "restart": cmd_restart, "handoff": cmd_handoff,
                 "others": cmd_others, "state": cmd_state, "answers": cmd_answers, "watch": cmd_watch, "check": cmd_check, "mark": cmd_mark,
-                "size": cmd_size, "limited": cmd_limited, "release": cmd_release,
+                "size": cmd_size, "limited": cmd_limited, "stopped": cmd_stopped, "turn": cmd_turn, "release": cmd_release,
                 "quiet": cmd_quiet, "unchanged": cmd_unchanged, "now": cmd_now, "mail": cmd_mail, "schedule": cmd_schedule}[args.action](args, path, records)
     except Unreadable as exc:
         print(f"dev-kit-sessions: {exc}", file=sys.stderr)

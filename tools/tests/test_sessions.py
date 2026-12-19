@@ -877,6 +877,82 @@ class SessionsTestCase(unittest.TestCase):
             code, out = self.run_main("limited", "--id", "s1", "--id", "s2", "--id", "s3")
         self.assertEqual((0, "s1 | unknown | lim-1\n"), (code, out))
 
+    @staticmethod
+    def error_notice(uuid="err-1", text="API Error: 500 | server\nerror"):
+        return {"type": "assistant", "uuid": uuid, "isSidechain": False, "isApiErrorMessage": True,
+                "timestamp": "2026-12-18T22:00:00.500Z",
+                "message": {"role": "assistant", "model": "<synthetic>", "content": [{"type": "text", "text": text}]}}
+
+    # protects: Flow
+    def test_stopped_names_the_sessions_whose_last_entry_is_an_error(self):
+        error = self.error_notice()
+        line = "s1 | err-1 | 1797631200 | API Error: 500 / server error\n"
+        report = {"type": "user", "origin": {"kind": "task-notification"}, "message": {"role": "user", "content": "<task-notification>"}}
+        side = dict(self.reply("subagent text"), isSidechain=True)
+        for name, entries, expected in (
+                ("error last", [self.reply("x"), error], line),
+                ("limit last", [error, self.limit_notice()], ""),
+                ("a reply after", [error, self.reply("Back to work.")], ""),
+                ("an owner message after", [error, self.human("продовж")], ""),
+                ("a helper's report after", [error, report], line),
+                ("a side chain after", [error, side], line),
+                ("long text", [self.error_notice(text="e" * 200)], f"s1 | err-1 | 1797631200 | {'e' * 80}\n"),
+                ("no uuid", [{k: v for k, v in error.items() if k != "uuid"}], line.replace("err-1", error["timestamp"]))):
+            with self.subTest(name):
+                self.transcript("s1", entries)
+                self.assertEqual((0, expected), self.run_main("stopped", "--id", "s1", "--id", "missing"))
+
+    @staticmethod
+    def push(message, call="t1"):
+        return {"type": "assistant", "message": {"role": "assistant", "content": [
+            {"type": "tool_use", "id": call, "name": "PushNotification", "input": {"message": message}}]}}
+
+    @staticmethod
+    def tool_result(text, call="t1"):
+        return {"type": "user", "message": {"role": "user", "content": [
+            {"type": "tool_result", "tool_use_id": call, "content": text}]}}
+
+    @staticmethod
+    def event(text="[EVT-e1] Watcher:\nact"):  # a peer message as Claude Code writes it: a meta note with an origin
+        return {"type": "user", "isMeta": True, "origin": {"kind": "peer", "body": text},
+                "message": {"role": "user", "content": f"Another Claude session sent a message:\n{text}"}}
+
+    # protects: Flow
+    def test_turn_tells_what_became_of_an_event_message(self):
+        event, push, sent = self.event(), self.push("Lead is\n down"), self.tool_result("Mobile push requested.")
+        for name, entries, text, expected in (
+                ("absent", [self.event("[EVT-e2] other"), push, sent], None, "no | no | -"),
+                ("no push", [event, self.reply("Done.")], None, "yes | no | -"),
+                ("a push before", [push, sent, event], None, "yes | no | -"),
+                ("any push", [event, push, sent], None, "yes | yes | -"),
+                ("equal text", [event, push, sent], " Lead  is down", "yes | yes | -"),
+                ("another text", [event, push, sent], "Lead is up", "yes | no | -"),
+                ("no result", [event, push, self.tool_result("x", "t2")], None, "yes | no | -"),
+                ("error after", [event, push, sent, self.error_notice()], None, "yes | yes | err-1"),
+                ("error before", [self.error_notice(), event], None, "yes | no | -"),
+                ("error, then a reply", [event, self.error_notice(), self.reply("On it.")], None, "yes | no | -"),
+                ("limit after", [event, self.limit_notice()], None, "yes | no | limit")):
+            with self.subTest(name):
+                self.transcript("s1", entries)
+                extra = [] if text is None else ["--push-text", text]
+                self.assertEqual((0, expected + "\n"), self.run_main("turn", "--id", "s1", "--evt", "e1", *extra))
+        self.assertEqual((0, "no | no | -\n"), self.run_main("turn", "--id", "missing", "--evt", "e1"))
+
+    # protects: Edge
+    def test_turn_counts_a_delivered_message_not_a_mention_of_its_id(self):
+        text = "[EVT-e1] Watcher: act"
+        queued = {"type": "attachment", "attachment": {"type": "queued_command", "commandMode": "prompt", "prompt": text}}
+        hook = {"type": "attachment", "attachment": {"type": "hook_success", "stdout": text}}
+        summary = {"type": "user", "isCompactSummary": True, "message": {"role": "user", "content": text}}
+        waiting = {"type": "queue-operation", "operation": "enqueue", "content": text}
+        for name, entries, expected in (
+                ("taken mid-turn", [queued], "yes | no | -"),
+                ("only quoted", [waiting, self.tool_result(text), self.reply(text), hook, summary], "no | no | -"),
+                ("quoted after the push", [self.event(), self.push("x"), self.tool_result("ok"), summary], "yes | yes | -")):
+            with self.subTest(name):
+                self.transcript("s1", entries)
+                self.assertEqual((0, expected + "\n"), self.run_main("turn", "--id", "s1", "--evt", "e1"))
+
     # protects: Edge
     def test_usage_limit_reads_past_the_first_window(self):
         path = self.projects / "p1" / "s1.jsonl"
