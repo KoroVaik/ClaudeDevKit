@@ -1,4 +1,4 @@
-"""What a reply asks the user: the questions it shows, and its count line, «**Чекаю на тебе (3!):** приймаєш мої 3
+"""What a reply asks the user: the questions it shows, and its count line, «**Чекаю на тебе (3!):** <що чекає> - приймаєш мої 3
 поради?» (agent-kit's rules, "The count line").
 
 The one reader of both for the Stop hook `hooks/question-line.py`, the word caps hook, and dev-kit's session titles and

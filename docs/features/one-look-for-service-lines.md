@@ -41,7 +41,7 @@ Why: the label says what happened; the session name shows it is a session, not a
 | mistake | `**Помилка:** <що сталося>` |
 | news of a helper | `**Готово:** reviewer - перевірка плану`, `**Проблема:** coder - правка хука, тест падає` |
 | request to act | `**Зроби:** вхід у Console - вкладка Chrome` |
-| questions wait | `**Чекаю на тебе (3):** приймаєш мої 3 поради?`, the last line of the reply ([Session titles show open questions](session-titles-show-state.md)) |
+| questions wait | `**Чекаю на тебе (3):** <що чекає> - приймаєш мої 3 поради?`, the last line of the reply ([Session titles show open questions](session-titles-show-state.md)) |
 | nothing changed | `**Без змін:** з 14:05` (no time when there is none), `**Без змін:** нічого не працює і не чекає на тебе` |
 | push sent | `**Пуш:** надіслано (14:05)` |
 | restart | `**Перезапуск:** кастомний компакт - через 30 сек` |

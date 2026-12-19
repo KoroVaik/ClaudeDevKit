@@ -2,7 +2,8 @@
 questions is never lost (agent-kit's rules, "The count line"; the reader: `scripts/question_count.py`).
 
 Stop: a reply that shows a question (a question block, a request to act, a last line that ends with «?») and has no
-count line as its last line, or one whose number is below the questions it shows, is sent back once (`decision:
+count line as its last line, one whose number is below the questions it shows, or any reply whose count line has a
+number above 0 and does not name what waits before its « - », is sent back once (`decision:
 block`): the session sends only the missing line. Never a second time in a turn (`stop_hook_active`), never for a
 reply of service lines only, and only in a session that was given the rule: its transcript holds the heading of the
 rule, put there by `session-line.py`. So a session that still runs on older rules is left alone. The run also keeps
@@ -23,6 +24,7 @@ import agent_kit_values  # noqa: E402
 import question_count  # noqa: E402
 
 HEADING = "## The count line"  # the section of rules.md that a session on the new rules holds in its transcript
+NAMED_RE = re.compile(r":\*\*\s*[^\s-].*? - \S")  # «...:** <what waits> - <how to answer>»
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 BARE = {"так", "ні", "ага", "угу", "да", "ок", "окей", "добре", "yes", "yeah", "yep", "no", "nope", "ok", "okay", "+", "-"}
 NOT_USER = ("<task-notification", "<system-reminder", "<agent-message", "<cross-session-message", "<local-command",
@@ -69,6 +71,12 @@ def example(count):
     return str(templates.get(key) or "**Waiting on you (<N>):** ...").replace("<N>", str(count))
 
 
+def unnamed(text, line):
+    """Whether the reply's count line counts a question and does not say what waits."""
+    last = [row for row in question_count.visible_lines(text) if question_count.parse_line(row)][-1] if line else ""
+    return bool(line) and line.n > 0 and not NAMED_RE.search(last)
+
+
 def is_script_run(call):
     """Whether this is a `claude -p` run, whose last reply is a script's result: a send-back would replace it. PC
     Service runs the same way, in the home folder, and talks with the user."""
@@ -89,11 +97,13 @@ def on_stop(call):
         save(session, asks, asks)
     if text.lstrip().startswith("**Тест пушу:**"):  # a push test step has its own form (dev-kit's push test)
         return None
-    if again or not asks or (line and line.n >= asks) or is_script_run(call) or not has_rule(call["transcript_path"]):
+    bare = unnamed(text, line)
+    if again or not (bare or asks and not (line and line.n >= asks)) or is_script_run(call) or not has_rule(call["transcript_path"]):
         return None
-    why = (f"your reply shows {asks} question(s), and its last line counts {line.n}" if line
+    why = ("your count line does not say what waits on the user: name it in a few words before the \" - \"" if bare
+           else f"your reply shows {asks} question(s), and its last line counts {line.n}" if line
            else "your reply asks the user something and does not end with the count line")
-    return {"decision": "block", "reason": HINT.format(why=why, example=example(asks), none=example(0))}
+    return {"decision": "block", "reason": HINT.format(why=why, example=example(max(asks, line.n if line else 0)), none=example(0))}
 
 
 def on_prompt(call):

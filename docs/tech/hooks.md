@@ -89,11 +89,18 @@ rule: agent-kit's `rules.md`, "Process mistakes".
 
 `plugins/agent-kit/hooks/question-line.py` sends a reply back once when it asks the user something
 (`plugins/agent-kit/scripts/question_count.py`) and does not end with the count line, or counts fewer questions than it
-shows; the session then sends only the line. Service lines and push test steps pass, and so does every session whose transcript
+shows, and any reply whose count line has a number above 0 and no « - » with what waits before it; the session then sends only the line. Service lines and push test steps pass, and so does every session whose transcript
 does not hold the heading «The count line» from a SessionStart text, that is one on older rules. It keeps the session's count in
 `~/.claude/agent-kit/question-line/` (env AGENT_KIT_STATE_DIR); when the user writes while questions are open, the
 prompt run adds one note. An error lets the reply pass. The rule: agent-kit's `rules.md`, "The count line"; what the
 user sees: [Session titles show open questions](../features/session-titles-show-state.md).
+
+## Launch line once (agent-kit, PostToolUse on `Agent`)
+
+`plugins/agent-kit/hooks/launch-line-once.py` adds a note to the result of a background helper launch: the launch line is
+the only line about that helper, and when the host asks for visible output the whole reply is the «no change» line or the
+role's own line for a turn with no news. It never blocks: a Stop check would come after the second line is on the screen.
+No note for a launch by a helper or one that returned its report at once. The rule: agent-kit's `rules.md`, "Launch line".
 
 ## Puzzled marks (agent-kit, UserPromptSubmit)
 

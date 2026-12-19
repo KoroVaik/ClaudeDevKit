@@ -32,11 +32,12 @@ Why: owner, 2026-12-18: «одиничка більш інформативна, 
 
 ### The last line of a reply
 While any question to you is open, a session's reply ends with one line that counts them all:
-«**Чекаю на тебе (3):** приймаєш мої 3 поради?»; with one, «**Чекаю на тебе (1):** приймаєш мою пораду?». Questions with no
-advice: «**Чекаю на тебе (5):** приймаєш мої 3 поради? На 2 інші питання відповідай словами.», «**Чекаю на тебе (2):**
-відповідай словами.» or, for one yes/no question, «**Чекаю на тебе (1):** так чи ні?». A request to do something counts
-as one: «**Чекаю на тебе (1):** підтвердження "+"». An urgent question adds `!`: «(3!)».
-A Lead counts its whole queue: «**Чекаю на тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі.»
+«**Чекаю на тебе (3):** <що чекає> - приймаєш мої 3 поради?»; with one, «**Чекаю на тебе (1):** <що чекає> - приймаєш мою пораду?». Questions with no
+advice: «**Чекаю на тебе (5):** <що чекає> - приймаєш мої 3 поради? На 2 інші питання відповідай словами.», «**Чекаю на тебе (2):**
+<що чекає> - відповідай словами.» or, for one yes/no question, «**Чекаю на тебе (1):** <що чекає> - так чи ні?». A request to do something counts
+as one: «**Чекаю на тебе (1):** <що чекає> - підтвердження "+"». An urgent question adds `!`: «(3!)».
+A Lead counts its whole queue: «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі.»
+The line always names what waits before the « - »; a session that leaves it out is asked once to add it.
 No such line: nothing waits on you, except in a talk ("A talk that asks nothing"). A session that forgets the line is asked once to add it.
 Why: owner, 2026-12-18: «чи погоджуєшся ти з моїми 3 рекомендаціями».
 
@@ -116,8 +117,10 @@ Built as a trial; the owner looks at it in use and then keeps, changes or drops 
 Why: owner, 2026-12-18: «це буде пілотна спроба».
 
 ## Acceptance criteria
-- A session asks two questions with advice: its reply ends with «**Чекаю на тебе (2):** приймаєш мої 2 поради?» and its title
+- A session asks two questions with advice: its reply ends with «**Чекаю на тебе (2):** <що чекає> - приймаєш мої 2 поради?» and its title
   starts with «(2)» ("The last line of a reply").
+- A reply ends with «**Чекаю на тебе (1):** так чи ні?»: the session is sent back once and writes «**Чекаю на тебе (1):**
+  кінець розмови - так чи ні?» ("The last line of a reply").
 - The owner answers a Lead's only question with «так»: the title starts with «(>)» while it works, then with «(Z)» ("What changes the number").
 - The owner writes «Поки не біля пк»: the reply ends with «**Чекаю на тебе (0):** нічого», the title starts with «(Z)» ("What changes the number").
 - Five questions, three with advice, and a bare «так»: the title starts with «(>)» at once, then with «(2)» when the session
