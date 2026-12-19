@@ -1,3 +1,13 @@
+## Elevated errors for Claude Mythos 5.2 and Claude Fable 5.2
+Fri, 18 Dec 2026 15:59:24 +0000
+https://status.claude.com/incidents/2bh29nlrjdcv
+Dec 18, 15:59 UTC
+Resolved - The issue affecting Claude Fable 5.2 and Claude Mythos 5.2 has been resolved. Impact occurred from 07:08 PT / 15:08 UTC to 07:27 PT / 15:27 UTC.
+Dec 18, 15:32 UTC
+Monitoring - A fix has been deployed for the issue affecting Claude services and we are monitoring for recovery.
+Dec 18, 15:27 UTC
+Identified - We are investigating elevated errors on requests to Claude Fable 5.2 and Claude Mythos 5.2. We will provide an update as soon as possible.
+
 ## Elevated errors for Claude Fable 5.2, Claude Mythos 5.2 and Claude Opus 5.5 fast mode
 Fri, 11 Dec 2026 01:17:31 +0000
 https://status.claude.com/incidents/ny2cxjf1b0hr
@@ -256,13 +266,3 @@ Oct 27, 15:50 UTC
 Resolved - The issue affecting claude.ai, the Claude API, Claude Code, and Claude Cowork has been resolved. Impact occurred from 07:42 PT / 14:42 UTC to 08:17 PT / 15:17 UTC.
 Oct 27, 15:09 UTC
 Identified - We are investigating elevated errors on requests to Claude Sonnet 5.5. We will provide an update as soon as possible.
-
-## Elevated errors for Claude Sonnet 5.5
-Tue, 27 Oct 2026 09:56:46 +0000
-https://status.claude.com/incidents/0q89dylg9vjk
-Oct 27, 09:56 UTC
-Resolved - The issue affecting Claude services has been resolved.
-Oct 27, 09:38 UTC
-Monitoring - A fix has been deployed for the issue affecting Claude services and we are monitoring for recovery.
-Oct 27, 09:14 UTC
-Investigating - We are investigating elevated errors on requests to Claude Sonnet 5.5. We will provide an update as soon as possible.

@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1246 pages - /docs - Content included below
-- German (Deutsch) (de) - 499 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 499 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 499 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 499 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 499 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 499 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 499 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 499 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 499 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 499 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 499 pages - /docs/id - Visit website for content
+- English (en) - 1249 pages - /docs - Content included below
+- German (Deutsch) (de) - 502 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 502 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 502 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 502 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 502 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 502 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 502 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 502 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 502 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 502 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 502 pages - /docs/id - Visit website for content
 
 ---
 
@@ -343,10 +343,13 @@ The full documentation is available in the following languages on https://platfo
 - [Overview](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-with-claude.md) - Let people sign in with Claude (EAP)
 - [From your connector](https://platform.claude.com/docs/en/manage-claude/oauth-apps/sign-in-from-your-connector.md) - Let people sign up from your connector (EAP)
 - [Limit key to workspaces](https://platform.claude.com/docs/en/manage-claude/cmek-aws-kms-workspaces.md) - Limit an AWS KMS key to specific workspaces
+- [Setup](https://platform.claude.com/docs/en/manage-claude/linked-cloud-accounts/setup.md) - Link a cloud account
 - [Link and bill a customer](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/link-and-bill-a-customer.md)
 - [Buttons](https://platform.claude.com/docs/en/manage-claude/oauth-apps/buttons.md) - Link your Claude organization button
 - [Overview](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing.md) - Linked billing
 - [Errors](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/errors.md) - Linked billing errors
+- [Overview](https://platform.claude.com/docs/en/manage-claude/linked-cloud-accounts.md) - Linked cloud accounts
+- [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/linked-cloud-accounts/troubleshooting.md) - Linked cloud accounts troubleshooting
 - [Organizations, users, roles, groups, and settings](https://platform.claude.com/docs/en/manage-claude/compliance-org-data.md) - List organizations, users, roles, groups, and settings
 - [Bundle plugins](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-plugins.md) - Manage a Claude Tag Bundle's plugins
 - [Bundle repositories](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-repositories.md) - Manage a Claude Tag Bundle's repositories
