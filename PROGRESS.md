@@ -26,4 +26,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-19 · Lead: Записати: Lead не просить перевіряти те, чим ти вже користуєшся? (правила Lead, пряма правка) (раджу так, бо про поломку ти скажеш сам) [on «так»: small rule edit, project-lead SKILL.md "Owner queue and critical items", after «a product choice and any step on prod still enter the queue.» add «Nor does the Lead ever ask the owner, in the queue or an «Interaction:» session, to check something he already uses and would see broken: with no complaint it works, and the Lead removes the item.»; one matching line in docs/features/hand-work-to-the-project-lead.md, "What the Lead decides alone"]
