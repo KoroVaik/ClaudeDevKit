@@ -47,10 +47,3 @@ could not set its pushes. From «Discuss: Коли слати пуші», [Push 
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
-
-## The Lead looks at what waits before asking the owner for a hand step
-
-What: in `dev-kit:project-lead` (sections "Owner queue and critical items" and "A hand step in the Lead's chat" in interaction.md): before a question that asks the owner to do or answer something in an app, the Lead reads, read-only, the exact items that wait there (API, database or the feature file), names the screen they really stand on, and sorts them: data work goes to helpers, only product choices reach the owner. A Manager's phrase such as "18 drafts wait for an answer" is not enough ground for the question.
-Why: owner, 2026-12-19 (Zhratva, «L: Zhratva»): the Lead asked the owner to answer 18 draft lunches in «Перевірка» from a Manager's report. The owner asked how; the Lead then found that they stand in «Страви» - «Чернетки», and that most are matching ingredients to catalogue products, which helpers can do. The rule "hand work by the owner that an agent can do never enters the queue" existed but names no check that shows what the work is.
-Cheapest test: the next hand-step question of a Lead is preceded by a read of the waiting items in its transcript, and names the right screen.
-Owner said (2026-12-19): «Так».

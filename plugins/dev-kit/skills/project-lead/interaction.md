@@ -69,8 +69,8 @@ was still open, and that session asked the owner to forward its result by hand.
 ## A hand step in the Lead's chat
 
 A step the owner must do by hand is a question too: «Зробиш <what,
-where>?» (hand work an agent can do aside, see "Owner queue and critical items"), when it is short; a long or hard one goes to
-an «Interaction:» session instead (the short/long test: "Start an «Interaction:» session"). The owner's «так» answers it: the item leaves the queue and
+where>?» (hand work an agent can do aside, and after the look at what waits: "Owner queue and critical items"), when
+it is short; a long or hard one goes to an «Interaction:» session instead (the short/long test: "Start an «Interaction:» session"). The owner's «так» answers it: the item leaves the queue and
 the window at once; the Lead tracks the pending step in PROGRESS.md "In flight" (with its time, if any) and,
 for a timed step, sets a one-shot CronCreate reminder at that time (for a long step it opens the «Interaction:» session
 then, in place of the chat line); after a Lead restart the Lead first checks CronList and

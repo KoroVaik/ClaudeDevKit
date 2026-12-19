@@ -400,6 +400,13 @@ over time"), or does it itself when no Manager owns it, and decides a dispute th
 approved criteria; a product choice and any step on prod still enter the queue. Why: in a test copy an agent can do
 the step itself.
 
+Look at what waits first: before a question that asks the owner to do or answer something in an app, or an
+«Interaction:» session opened for it, the Lead reads, read-only, the exact items that wait there (the API, the database
+or the feature file), names the screen they really stand on, and sorts them: data work goes to agents as above, only
+product choices and steps no agent may or can do reach the owner. A Manager's phrase («18 drafts wait for an answer»)
+is not enough ground. Why: a Lead asked the owner to answer drafts on the wrong screen, and most of them were data work
+for agents.
+
 The Lead never asks the owner, in the queue or an «Interaction:» session, to check something he already uses and would
 see broken: with no complaint it works, and the Lead removes the item (a Manager who asked gets that as its
 `ВІДПОВІДЬ`). Why: he says himself when it breaks.
@@ -616,7 +623,7 @@ two owner messages and is not hard (the push test above; a one-answer «Зроб
 `ПИТАННЯ` that needs the owner's hands, for its own step, for a closed task's leftover step, and when the owner asks how
 to do a hand step («як це зробити?») or reports trouble with one. Three or more steps he reports back on (short checks gathered
 together, from one task or several, are counted together), or a failure that may take rounds, count as more than two
-messages (taps in one place are one step). Then the Lead opens the session itself, with no question first, and its reply
+messages (taps in one place are one step). Then, after the look at what waits ("Owner queue and critical items"), the Lead opens the session itself, with no question first, and its reply
 is only the «**Відкрий:**» line of [interaction.md](interaction.md), "Start an «Interaction:» session", and the window:
 no steps and no cause in its chat.
 This wins over agent-kit's direct answer («Answering») and over the «**Відповідь:**» line ("Message templates"). A short
