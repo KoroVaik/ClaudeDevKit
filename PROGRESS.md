@@ -20,7 +20,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-19 · A session that stops on a Claude error gets a message by itself, then a phone push; a push that was not sent goes through another session ([plans/discuss-pc-service-compact.md](plans/discuss-pc-service-compact.md)); next: the closing check of the talk, then the build
+- 2026-12-19 · A session that stops on a Claude error gets a message by itself, then a phone push; a push that was not sent goes through another session ([plans/discuss-pc-service-compact.md](plans/discuss-pc-service-compact.md)); built, waits for the merge
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
   ([the approved section](plans/talk-title-unknown.md)).
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked); next: steps 2-6 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md) once step 1 gives numbers.
