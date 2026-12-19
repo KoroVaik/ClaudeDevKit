@@ -197,7 +197,7 @@ entries, a new current goal ("Backlog order and the current goal"). They are ord
 manages works, the Lead picks the next item: the next step of a plan in flight, else the top item of BACKLOG.md (among close
 ones the one that needs nothing from the owner) and sorts it by kind and size. It starts the Manager
 itself, with no question, when the item is a defect that is not large or a small follow-up of an already agreed feature
-("Start a Manager" and "Before a task: triage" apply as always; near the weekly limit the `ЛІМІТ` rule of "Wake-up" applies as for any start).
+("Start a Manager" and "Before a task: triage" apply as always; near the weekly limit the `ЛІМІТ` rule of "Wake-up" applies as for any start, to a defect marked `(retro)` too).
 For any other item it makes at most one «Запустити нову сесію «M: <name>»?» proposal at a time (the docs migration offer is
 apart): a medium or large follow-up of an agreed feature, a large defect, a new feature whose result is not agreed yet
 (triage branches 3 and 4), and anything that needs the owner's hands. In doubt about the size the Lead asks; new
@@ -471,7 +471,7 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
 
 ## Start a Manager
 
-- Near the weekly limit (from 95%; a retro run: [limits.md](limits.md)) long work is held until the reset, with no question: "Wake-up", the `ЛІМІТ` line.
+- Near the weekly limit (from 95%; a retro run and work from its findings, small too: [limits.md](limits.md)) long work is held until the reset, with no question: "Wake-up", the `ЛІМІТ` line.
 - Overlap check first, every time: the owner may have started a session on the same task without the Lead.
   Run `dev-kit-sessions others`. If it prints `no other sessions`, go on. Otherwise launch a
   `dev-kit:overlap-checker` subagent (haiku, from its file) with the item's words, the files or area it will

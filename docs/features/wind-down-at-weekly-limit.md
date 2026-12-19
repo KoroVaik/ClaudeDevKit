@@ -36,12 +36,15 @@ More signs may be added over time, to the base list or by a project.
 ### Long work is held near the limit
 Until the weekly reset notice a lead holds long work and asks nothing: a Manager with several steps or helpers from
 95% of the weekly limit; a retro run from 90% when the reset is more than 24 hours away, from 95% when it is 24 hours
-away or less. It notes the held start in PROGRESS.md and starts it by itself on the reset notice; a held retro starts
-earlier, on a later `retro due` line, once the rule no longer holds it. Below its percent each starts as usual. Small
+away or less. Work from a retro's findings (a task or an unbuilt task it reports, a weak code spot it names, a backlog
+defect marked `(retro)`), small or not, is held like a retro run; a critical retro item is not held. The lead notes the
+held start in PROGRESS.md and starts it by itself on the reset notice; a held retro or work from its findings starts
+earlier, on a later `retro due` line, once the rule no longer holds it. Below its percent each starts as usual. Other small
 work, work the owner just told the lead to start («роби», «запускай»), and a refresh or restart of a running Manager
 start at once. This does not change which running sessions stop, a running retro included. Why a retro has its own
 threshold: owner, 2026-12-19: «Нехай і ретро на 10% стопається», then «Якщо більше ніж 1 день до скидання лімітів то 10%,
-а якщо сутки до скидання то 5%».
+а якщо сутки до скидання то 5%». Why work from its findings too: owner, 2026-12-19: «Чому зараз ретро щось там робить,
+якщо вже менше 10% лімітів?», «Ну, це я маю на увазі ці дефекти плагінів».
 
 ### A reserve at 98% of the weekly limit
 At 98% of the weekly limit, when
@@ -70,9 +73,9 @@ Why: owner, 2026-11-25: «Який сенс? Я маю ліміт і витра�
 - At 98% of the weekly limit every such lead gets one more notice with the reset time; when the reset is more
   than 6 hours away, the lead stops all its sessions at safe points and stays up itself.
 - Until the weekly reset a lead holds a Manager with several steps or helpers from 95% of the weekly limit, and a retro
-  run from 90% (from 95% when the reset is 24 hours away or less), with no question to the owner, keeps it in
-  PROGRESS.md and starts it on the reset notice; a held retro starts earlier, on a later `retro due` line, once the rule
-  no longer holds it; below its percent each starts as usual. Small work, work he just ordered, and a refresh or restart of a running Manager start at once.
+  run or work of any size from its findings (except a critical item) from 90% (from 95% when the reset is 24 hours away or less), with no question to the owner, keeps it in
+  PROGRESS.md and starts it on the reset notice; a held retro or work from its findings starts earlier, on a later `retro due` line, once the rule
+  no longer holds it; below its percent each starts as usual. Other small work, work he just ordered, and a refresh or restart of a running Manager start at once.
 - When the 5-hour limit reaches 90%, every such lead gets one notice, once per 5-hour window.
 - An idle lead with no working Manager gets nothing at a threshold, and one line, the newest, with its next wake or at the
   owner's next message to it; after the reset it gets no old notice.

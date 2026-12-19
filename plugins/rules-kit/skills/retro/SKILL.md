@@ -42,7 +42,8 @@ missed its real active time by 2 times or more; such a miss is a finding on the 
 sessions go to the rules-kit and dev-kit sets (reviewed by ClaudeDevKit), read by the next run, never by their own:
 - A cause in the files of a rule set this project reviews (`rules-kit items` lists them) is fixed here.
 - A bug in the project's code (a flaky test, a crash) is recorded as a defect where the project's
-  `dev-kit:documentation` says ("Where things go"); the item gets `status: handed`.
+  `dev-kit:documentation` says ("Where things go"), with the mark `(retro)` after its text: a Lead holds such a defect near
+  the weekly limit; the item gets `status: handed`.
 - A cause in a set another project reviews (`reviewed by` in its `rules-subscription.md`) is moved there with
   `rules-kit add --set <set> --text "<item line>" --from <project>`; the item gets `status: handed`.
 - A file with a special editor (`special editor` in the subscription) is never edited here: its findings go to it.
@@ -342,8 +343,8 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   by its name); with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the
   retro does not build itself; it ends with `(item <set>/<key>)`, which the Manager's first prompt passes on for
   `rules-kit change --item` and as a `Retro-Item: <set>/<key>` trailer line in each of its commits, so `rules-kit
-  link` ties the build to the item) becomes a Manager started with no owner ask (near the weekly limit: "Wake-up", the
-  `ЛІМІТ` line); so does each weak code spot it names. Each `unbuilt:` line (a handed task with no build after 7
+  link` ties the build to the item) becomes a Manager started with no owner ask (near the weekly limit: the hold of
+  retro work in `limits.md` of `dev-kit:project-lead`); so does each weak code spot it names. Each `unbuilt:` line (a handed task with no build after 7
   days): when no session in `dev-kit-sessions list` runs that task, it is started again as a Manager the same way, once. Each `question:` line goes into the queue under «Питання від
   ретро», as for `retro due: question` below. The Lead shows the owner nothing else about the retro unless he asks
   (on his ask, `rules-kit list` shows what it did).

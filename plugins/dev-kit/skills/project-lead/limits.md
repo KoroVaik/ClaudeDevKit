@@ -27,13 +27,15 @@ skill's `SKILL.md`.
   that stops no Manager gives the owner no text.
   Until the weekly reset notice (`ЛІМІТ: тижневий ліміт оновився`) the Lead holds long work: a Manager with several
   steps or helpers from 95% of the weekly limit; a retro run from 90% when the reset is more than 24 hours after the
-  current time (`date`), from 95% when it is 24 hours away or less. The percent and the reset time come from the last
-  weekly notice; unsure after a restart, or before a retro start (a newer notice may be held): the newest row of the
+  current time (`date`), from 95% when it is 24 hours away or less. Retro work, of any size, is held like a retro run: a
+  Manager for a `task:` or `unbuilt:` line of a retro's `ГОТОВО`, a weak code spot it names or a BACKLOG.md
+  defect marked `(retro)`; a critical retro item (`retro due: critical`) is not held. The percent and the reset time come from the last
+  weekly notice; unsure after a restart, or before a start of a retro or retro work (a newer notice may be held): the newest row of the
   store's `limits` view (`week_pct`, `week_resets_at` in UTC; `${CLAUDE_PLUGIN_ROOT}/records.md`). It asks the owner
   nothing: it writes each held start in PROGRESS.md "In flight" (its name, and that it starts on the reset) so a restart
-  keeps it, and starts it itself on the reset notice; a held retro also starts on a later `retro due` line once this
+  keeps it, and starts it itself on the reset notice; a held retro or held retro work also starts on a later `retro due` line once this
   rule no longer holds it, and its PROGRESS.md line goes. Below its percent each starts as usual (a Manager the limit cuts is woken by the watcher after the
-  reset). Small work, work the owner just told the Lead to start («роби», «запускай»; his «запускай» also releases a
+  reset). Small work (except retro work), work the owner just told the Lead to start («роби», «запускай»; his «запускай» also releases a
   held start at once), and a refresh or restart of a Manager already running start at once. This does not change which
   running sessions stop. Why: long work started near the limit may stop halfway, and the owner wants this decided
   without him.

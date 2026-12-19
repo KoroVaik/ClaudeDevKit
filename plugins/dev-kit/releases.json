@@ -1,4 +1,5 @@
 {
+  "0.1.312": {"kind": "routine", "date": "2026-12-19", "reason": "work from a retro's findings is held near the weekly limit like the retro run itself"},
   "0.1.311": {"kind": "routine", "date": "2026-12-19", "reason": "a retro run is held from 90% of the weekly limit, from 95% in the last day before the reset"},
   "0.1.310": {"kind": "routine", "date": "2026-12-19", "reason": "the Manager rule on helpers that start helpers names its real reason"},
   "0.1.309": {"kind": "routine", "date": "2026-12-19", "reason": "the Lead no longer asks the owner to check what he already uses"},

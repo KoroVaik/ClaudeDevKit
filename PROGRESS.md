@@ -26,4 +26,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-19 · Lead: Записати: роботу за знахідками ретро теж відкладати за межею ретро? (правила Lead, пряма правка) (раджу так, бо це не термінове і їсть той самий ліміт) [on «так»: small rule edit, project-lead limits.md + docs/features/wind-down-at-weekly-limit.md: a Manager started from the retro's `task:` / `unbuilt:` lines or a defect it found is held like a retro run (90%, 95% in the last 24 hours), except a critical item; retro SKILL.md "The Lead's part" points there]
+none
