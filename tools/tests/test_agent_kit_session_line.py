@@ -267,6 +267,8 @@ class AgentKitTests(unittest.TestCase):
             text = self.start_text("rules-kit:part-reader", f"a{n}")
             self.assertTrue(text.startswith("agent-kit: commit by yourself"))
             self.assertNotIn("## ", text)
+        for kind in ("rules-kit:approver", "web-kit:shot-taker"):
+            self.assertNotIn("## ", self.start_text(kind), kind)
         for kind in ("dev-kit:coder", "dev-kit:reviewer", "own-helper"):
             self.assertIn("## ", self.start_text(kind), kind)
 

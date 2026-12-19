@@ -46,6 +46,7 @@ CHUNK = 9000  # the host cuts one hook's additionalContext over 10,000 chars to 
 NARROW = {  # helper types with a fixed output that never talk to the user
     "dev-kit:overlap-checker", "dev-kit:question-reader", "dev-kit:records-reader", "dev-kit:mechanical-editor",
     "rules-kit:part-reader", "rules-kit:message-reader", "rules-kit:replayer", "rules-kit:talk-reader",
+    "rules-kit:approver", "web-kit:shot-taker",
     "spend-kit:run-reader", "spend-kit:console-reader",
 }
 SLOTS = 5  # hooks.json runs this file once per slot 0..4 for each event
