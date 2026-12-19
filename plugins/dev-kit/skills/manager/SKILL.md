@@ -238,8 +238,8 @@ the owner does not pick models per helper by hand (`docs/features/catch-wasted-w
   profile lists commands); a failed check does not end the work. Run `dev-kit-app start` in the background:
   it may wait up to 15 minutes while another session uses the app. On a queue timeout (exit 3) report
   yourself stuck, naming the holder. Always run `stop`, so the next session can start.
-- A subagent cannot start other subagents (`plugins/dev-kit/claude-facts.md`, "A subagent cannot start other subagents"). What it needs from another role, the Manager does
-  between their turns.
+- A dev-kit subagent cannot start other subagents (its agent file's tools hold no Agent). What it needs from another
+  role, the Manager does between their turns.
 - Continue a subagent that has the context (`SendMessage`) instead of starting a new one, for the same step
   (a coder's next step gets a new coder, "A brief").
 - Launch line and approval of an expensive model: agent-kit's rules («Launch line», «Helpers and models»).

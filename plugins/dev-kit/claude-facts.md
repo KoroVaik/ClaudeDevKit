@@ -7,7 +7,7 @@ How the Claude apps, models and API behave in practice, from official news and f
 Remote Control, background sessions, headless `claude -p`, plugins and hooks, subagents, the shell under Claude
 Code. Facts only, no rules: a rule that relies on a fact keeps what to do and links here.
 
-Last re-check: 2026-12-18 | Claude Code: 2.1.352
+Last re-check: 2026-12-19 | Claude Code: 2.1.353
 
 ## How to use
 
@@ -70,6 +70,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: desktop app | Claude Code: 2.1.346
 - Seen: 2026-11-15 | read of the folders ("Layout of the desktop app data checked on 2026-11-15"); re-check 2026-12-10 (2.1.341): `list-sessions.py` still lists the sessions with statuses (closed, idle, review_ready, completed, blocked); re-check 2026-12-13 (2.1.346): same folders and fields, statuses completed, blocked, review_ready; the script lists only sessions not marked `isArchived` (1 of 641 files that day); re-check 2026-12-15 (2.1.347): the script runs and lists a session as idle + review_ready; re-check 2026-12-16 (2.1.348): the same; re-check 2026-12-17 (2.1.351): the script runs, idle + review_ready | ClaudeDevKit, watcher
 - Seen: 2026-12-18 (2.1.352) | the script runs, lists closed + review_ready and idle + review_ready | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | the script runs, lists closed + blocked, closed + review_ready and idle + review_ready | ClaudeDevKit, retro
 - Re-check: `python -I -X utf8 <watcher plugin>/scripts/list-sessions.py` | safe
 - Status: checked
 
@@ -105,6 +106,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-15 | workaround checked live on Windows 11; the refusal as reported, not re-run by the keeper | project not stated
 - Re-check: `request_access` for "Claude" (needs the computer-use tool) | owner-only
 - Status: checked (2026-12-15)
+
+### Desktop notifications show the session's name and the start of Claude's reply
+- What happens: From 2.1.353 desktop notifications on most claude.ai accounts show the session's name and the start of Claude's reply. "Show previews in local notifications" in `/config` turns that off.
+- Workaround: none needed.
+- App: Claude Code desktop notifications | Claude Code: 2.1.353
+- Seen: 2026-12-19 | official changelog, not seen here | https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md, `docs/claude-news/claude-code-changelog.md`
+- Re-check: let a session finish a turn with notifications on and read the notification | owner-only
+- Status: checked
 
 ## Phone app
 
@@ -226,6 +235,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: run a short background Bash command in a session the owner watches on the phone, send an owner message a moment before it ends, look for the raw entry | owner-only
 - Status: doubtful
 
+### The phone app wraps some code blocks with no language tag; a `console` or `bash` one scrolls sideways
+- What happens: In the phone app some code blocks without a language tag wrap long lines, so the end of a long command reads as output. Blocks tagged `bash` or `console` scroll sideways.
+- Workaround: give a code block a language tag (`console`).
+- App: phone app | Claude Code: unknown
+- Seen: 2026-12-18 | the owner's test on the phone | Job, commit 82c3685
+- Re-check: send one long line in an untagged block and in a `console` block, look on the phone | owner-only
+- Status: checked (2026-12-18)
+
 ## claude.ai and the Console
 
 ### The Anthropic API gives no credit balance
@@ -235,6 +252,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-04 | docs re-read (the API reference for `get-cost-report` and the usage and cost API guide, platform.claude.com/docs/en/api/admin-api/usage-cost/get-cost-report and /docs/en/api/usage-cost-api) | ClaudeDevKit, API spend log
 - Re-check: look for a balance in the API reference and the Console | owner-only
 - Status: checked (2026-12-04)
+
+### Claude can connect more than one Google account
+- What happens: The official apps changelog announces "Connect multiple Google accounts". Only the title was in the news lines: which apps and connectors it covers is not stated, not tried.
+- Workaround: none needed.
+- App: claude.ai, connectors | Claude Code: unknown
+- Seen: 2026-12-17 | official news, title only | https://claude.com/changelog/connect-multiple-google-accounts, `docs/claude-news/apps-changelog.md`
+- Re-check: look at the Google connector settings on claude.ai | owner-only
+- Status: checked
 
 ## Remote Control
 
@@ -263,6 +288,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-13 and 2026-12-15 (2.1.347) | `claude agents --json` lists the home-folder `interactive` session as "korov-84" | ClaudeDevKit, retro
 - Seen: 2026-11-23 | live send (the set name failed, the system name worked) and a read of `claude agents --json`; re-check 2026-12-10 (2.1.341): `claude agents --json` lists the home-folder `interactive` session as "korov-ca", not "PC Service" (the suffix changes between server starts; the send was not re-tested) | ClaudeDevKit, PC Service session (then Pult); server started 2026-11-21 with the name Pult
 - Seen: 2026-12-18 (2.1.352) | `claude agents --json` still lists it as "korov-91" | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | `claude agents --json` lists the home-folder `interactive` session as "korov-e8" (the suffix differs from the earlier ones) | ClaudeDevKit, retro
 - Re-check: `claude agents --json` | safe
 - Status: checked
 - History: until 2026-11-23 the entry named only the list; `SendMessage` to the system name was not recorded (status doubtful, date not stated).
@@ -368,6 +394,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: background sessions | Claude Code: 2.1.351
 - Seen: 2026-11-15 | live, exit code; re-check 2026-12-10 (2.1.341), 2026-12-13 (2.1.346), 2026-12-15 (2.1.347), 2026-12-16 (2.1.348) and 2026-12-17 (2.1.351): `skipDangerousModePermissionPrompt` is present in `~/.claude/settings.json` | ClaudeDevKit, project-lead skill
 - Seen: 2026-12-18 (2.1.352) | `skipDangerousModePermissionPrompt` still present | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | `skipDangerousModePermissionPrompt` still present | ClaudeDevKit, retro
 - Re-check: look for `skipDangerousModePermissionPrompt` in `~/.claude/settings.json` | safe
 - Status: checked
 
@@ -450,6 +477,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: background sessions | Claude Code: unknown
 - Seen: date not stated | read of daemon.log, rule not tested | the watcher's scripts, the watcher's hub rules; 2026-12-10 (2.1.341) | daemon.log: many unpinned `bg retire <id>: ... idle 8h` lines (also `settled`, not only `idle-prompt`); no 1 h close without a low-memory mark was found, so the 1 h part stays unconfirmed; 2026-12-13 (2.1.346) | daemon.log: `idle 8h` retire lines up to 2026-12-12, still no 1 h close; 2026-12-15 (daemon 2.1.347) | daemon.log: `idle 8h` lines up to 2026-12-15; the only two `idle 60m` lines (2026-12-14) are `settled` closes of `(shell)` jobs, not of a session waiting for input; 2026-12-16 (2.1.348) | daemon.log: `idle 8h` lines up to 2026-12-16 (9692704f, `idle-prompt`), no new `idle 60m` line; 2026-12-17 (2.1.351) | daemon.log: the latest `idle 8h` line is still 2026-12-16, no new `idle 60m` line | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | daemon.log: latest `idle 8h` line 2026-12-16; `idle 60m` lines are `settled` closes (also 2026-12-18 00:13Z, 7bbd317d), still no 1 h close seen of a session waiting for input | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | daemon.log: latest `idle 8h` line 2026-12-16; the latest `idle 60m` lines are `settled` closes, still no 1 h close seen of a session waiting for input | ClaudeDevKit, retro
 - Re-check: `tail -n 200 ~/.claude/daemon.log | grep 'bg retire'` | safe
 - Status: doubtful
 
@@ -459,6 +487,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: background sessions | Claude Code: 2.1.341
 - Seen: 2026-11-16 | seen live; re-check 2026-12-10 (2.1.341): `daemon.log` holds lines like `bg retire e173b177: idle-prompt, idle 5m [low memory, pinned]` (2026-12-10 18:54Z; pinned sessions were closed too); re-check 2026-12-15: more `idle-prompt ... [low memory]` lines on 2026-12-13 22:42Z; re-check 2026-12-16 (2.1.348): those lines are still the latest `low memory` ones; the same on 2026-12-17 (2.1.351) | ClaudeDevKit, watcher
 - Seen: 2026-12-18 (2.1.352) | the latest `low memory` lines are still those of 2026-12-13 | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | the latest `low memory` lines are still those of 2026-12-13 | ClaudeDevKit, retro
 - Re-check: `tail -n 200 ~/.claude/daemon.log | grep 'bg retire'` | safe
 - Status: checked
 
@@ -468,6 +497,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: background Bash commands, Windows | Claude Code: 2.1.351
 - Seen: 2026-11-25 | Zhratva session records; code read in claude.exe 2.1.332; re-check 2026-12-10 (2.1.341), 2026-12-13 (2.1.346), 2026-12-15 (2.1.347), 2026-12-16 (2.1.348) and 2026-12-17 (2.1.351): `DISABLE_BG_SHELL_PRESSURE_REAP` and "running low on memory" still in claude.exe | Zhratva, `MyPC/docs/known-issues.md`
 - Seen: 2026-12-18 (2.1.352) | both strings still in claude.exe | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | both strings still in claude.exe | ClaudeDevKit, retro
 - Re-check: grep claude.exe for `DISABLE_BG_SHELL_PRESSURE_REAP`; next "stopped because the system is running low on memory" notice | safe
 - Status: checked
 
@@ -478,8 +508,9 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-13, 2026-12-15 (2.1.347), 2026-12-16 (2.1.348) and 2026-12-17 (2.1.351) | `pins.json` holds the leads' ids; no `bg retire` line marked `pinned` without `low memory` | ClaudeDevKit, retro
 - Seen: date not stated | check not stated | the watcher's scripts; 2026-12-10 | `pins.json` holds the leads' ids; every `bg retire` line in daemon.log marked `pinned` is also marked `low memory` (one lead, 9d8a1c43, was closed after 21 h idle only then); see "A low-memory spell closes idle background sessions" | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | `pins.json` holds the leads' ids; the grep for `pinned` without `low memory` prints nothing | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | `pins.json` holds the leads' ids; the grep for `pinned` without `low memory` prints nothing | ClaudeDevKit, retro
 - Re-check: read `~/.claude/jobs/pins.json`; `grep 'bg retire' ~/.claude/daemon.log | grep pinned | grep -v 'low memory'` should print nothing | safe
-- Status: checked (2026-12-18)
+- Status: checked (2026-12-19)
 
 ### In `claude agents --json`, `blocked` with status `idle` only means the turn ended
 - What happens: In `claude agents --json` the state `blocked` with status `idle` only means the turn ended. It is not a block or a denial.
@@ -487,6 +518,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: background sessions | Claude Code: 2.1.351
 - Seen: 2026-11-14 | check of the output ("Traps (checked 2026-11-14)") | the watcher's hub rules; re-check 2026-12-10 (2.1.341), 2026-12-13 (2.1.346), 2026-12-15 (2.1.347), 2026-12-16 (2.1.348) and 2026-12-17 (2.1.351): live idle leads listed `status` idle, `state` blocked | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | a live idle lead listed `status` idle, `state` blocked | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | live idle leads listed `status` idle, `state` blocked | ClaudeDevKit, retro
 - Re-check: `claude agents --json` | safe
 - Status: checked
 
@@ -536,6 +568,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: background sessions, Bash tool | Claude Code: unknown
 - Seen: 2026-11-15 | measured from transcripts and `servers.log` | ClaudeDevKit, `docs/findings/idle-wake-cost.md`; re-check 2026-12-16: the file holds the same measurement (a read of the record, not a new run) | ClaudeDevKit, retro
 - Seen: 2026-12-18 | the file holds the same measurement (a read of the record, not a new run) | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | the file holds the same measurement (a read of the record, not a new run) | ClaudeDevKit, retro
 - Re-check: read `docs/findings/idle-wake-cost.md` data | safe
 - Status: checked
 
@@ -545,8 +578,9 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: Bash tool, background commands | Claude Code: 2.1.351
 - Seen: 2026-12-08 | live test | ClaudeDevKit, retro session 16ac6b3d; 2026-12-10 (2.1.341), 2026-12-13 (2.1.346), 2026-12-15 (2.1.347), 2026-12-16 (2.1.348) and 2026-12-17 (2.1.351) | the same live test, line printed, exit code 0 | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | the same live test, exit code 0 | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | the same live test, line printed, exit code 0 | ClaudeDevKit, retro
 - Re-check: `sleep 30; echo "survived the limit"` in the Bash tool with `run_in_background: true` and `timeout: 5000`; the line should still be printed | safe
-- Status: checked (2026-12-18)
+- Status: checked (2026-12-19)
 
 ### A CronCreate job can outlive a lead restart
 - What happens: A job made with `CronCreate` can still exist after a lead is restarted; creating it again blindly made one reminder fire 4 times.
@@ -607,6 +641,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-13 | the text is still in claude.exe 2.1.346 (`grep -a -c` gives 1) | ClaudeDevKit, retro
 - Seen: 2026-11-18 | seen in Zhratva; a coder case on 2026-11-21 | Zhratva, ClaudeDevKit; 2026-11-27 | error text, and the same text found in claude.exe 2.1.332 (`grep -c "isolated its changes yet"` gives 2) | ClaudeDevKit, lead session a983566f; 2026-12-10 | the text is still in claude.exe 2.1.341 (`grep -a -c` gives 1) | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | the text is still in claude.exe (`grep -a -c` gives 1) | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | the text is still in claude.exe (`grep -a -c` gives 1) | ClaudeDevKit, retro
 - Re-check: `grep -c "isolated its changes yet" <claude.exe>` | safe
 - Status: checked
 - History: until 2026-11-28 the source of the guard was unknown (status doubtful).
@@ -680,8 +715,9 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-10 (2.1.341) | watcher log read (`servers.log` 2026-12-09/10) and 16 one-shot runs with a non-existing name | ClaudeDevKit, the plan lead-wake-fail (deleted, in commit 444c8940)
 - Seen: 2026-12-13 | watcher log read on 2026-12-15 (`servers.log`, lines of session 0b61f46b) | ClaudeDevKit, retro (Zhratva's lead)
 - Seen: 2026-12-17 (watcher log read on 2026-12-18, CLI then 2.1.352) | 2 `WAKE-FAILED` lines, both "L: Zhratva", "No agent named 'Zhratva' is reachable" | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | watcher log read: no `WAKE-FAILED` line after 2026-12-17 21:49 (a read of the record, not a new run) | ClaudeDevKit, retro
 - Re-check: `grep -h 'WAKE-FAILED' ~/.claude/<watcher plugin>/logs/servers.log*` | safe
-- Status: checked (2026-12-16)
+- Status: checked (2026-12-19)
 - History: until 2026-12-15 the entry held only the 2026-12-07..10 count, where L: Zhratva had no failure (26/0).
 
 ### `SendMessage` over the local pipe fails with ENOINBOX when no session registered an inbox
@@ -770,6 +806,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: send a `-p` message to a throwaway session | owner-only
 - Status: checked
 
+### `claude -p --output-format json` keeps earlier turns' answers in `earlier_results`
+- What happens: From 2.1.353, when background work starts another turn, the JSON output holds the answers of earlier turns in `earlier_results`. The same release fixed `structured_output` missing with `--json-schema` when background work or another session's message started a later turn, and an empty result when a reply switched to a fallback model partway.
+- Workaround: none needed.
+- App: headless `claude -p` | Claude Code: 2.1.353
+- Seen: 2026-12-19 | official changelog, not tried | https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md, `docs/claude-news/claude-code-changelog.md`
+- Re-check: run a `claude -p` whose background command ends after the first answer, read the JSON (starts a session) | owner-only
+- Status: checked
+
 ### A headless `claude -p` bills `ANTHROPIC_API_KEY` if it is set
 - What happens: A headless `claude -p` bills the key in `ANTHROPIC_API_KEY` if it is set, with no log line. Without it, `claude -p` runs on the subscription.
 - Workaround: leave `ANTHROPIC_API_KEY` unset in the environment of the `claude` process; a key for our own API calls goes under another name (`DEV_KIT_API_KEY`, read by the paid-api slot's command).
@@ -815,8 +859,9 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-13 | `claude plugin list --json`: dev-kit installs show `version` 0.1.10 or 0.1.1 with `folderVersion` 0.1.241 | ClaudeDevKit, retro
 - Seen: date not stated | check not stated | ClaudeDevKit README; 2026-12-10 | `claude plugin list --json`: dev-kit installs show `version` 0.1.10 or 0.1.1 with `readFromFolder` the repo and `folderVersion` 0.1.218 | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | `claude plugin list --json`: dev-kit installs show `version` 0.1.10 or 0.1.1 with `folderVersion` 0.1.278; agent-kit 0.1.3 with `folderVersion` 0.2.25 | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | `claude plugin list --json`: dev-kit installs show `version` 0.1.1 to 0.1.43 with `folderVersion` 0.1.309; agent-kit 0.1.3 with `folderVersion` 0.2.41 | ClaudeDevKit, retro
 - Re-check: `claude plugin list --json` | safe
-- Status: checked (2026-12-18)
+- Status: checked (2026-12-19)
 
 ### A running session sees a new agent or skill only after `/reload-plugins`
 - What happens: A session that was already running sees a new or edited agent or skill only after `/reload-plugins`, and the desktop app too. A session gets agent types only at its start, so one older than a plugin update may lack a newer type. A new session needs no `claude plugin update`.
@@ -833,6 +878,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: date not stated | check not stated | ClaudeDevKit README
 - Re-check: install a plugin in a throwaway project with a hook field, diff the file (changes the owner's installed plugins) | owner-only
 - Status: doubtful
+
+### Some safety settings in the user settings win over a project's `.claude/settings.json`
+- What happens: From 2.1.353 `disableAllHooks`, `disableSkillShellExecution` and `"skipWebFetchPreflight": false` in the user settings win over a project's `.claude/settings.json`, but not over `settings.local.json`.
+- Workaround: none needed.
+- App: settings, hooks, skills | Claude Code: 2.1.353
+- Seen: 2026-12-19 | official changelog, not tried | https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md, `docs/claude-news/claude-code-changelog.md`
+- Re-check: in a throwaway project set one of them against the user settings (starts a session) | owner-only
+- Status: checked
 
 ### Claude Code replaces `$1` and `$ARGUMENTS` in a skill or agent body
 - What happens: Claude Code replaces `$1`, `$ARGUMENTS` and the like in a skill or agent body with the call's arguments ("past $1" read "past plugin").
@@ -890,6 +943,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: status line | Claude Code: 2.1.351
 - Seen: date not stated | read in the Claude Code 2.1.330 bundle; re-check 2026-12-13 (2.1.346), 2026-12-15 (2.1.347) and 2026-12-16 (2.1.348): `usage-log.jsonl` still gets new lines (last 2026-12-16 15:11Z) with `week_pct`, `week_resets` and `five_hour_pct`; 2026-12-17 (2.1.351): last line 11:46Z, also `five_hour_resets` | ClaudeDevKit, `statusline.py` of the paid-api slot's plugin
 - Seen: 2026-12-18 (2.1.352) | `usage-log.jsonl` last line 08:03Z with `week_pct`, `week_resets`, `five_hour_pct`, `five_hour_resets` | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | `usage-log.jsonl` last line 17:47Z with `week_pct`, `week_resets`, `five_hour_pct`, `five_hour_resets` | ClaudeDevKit, retro
 - Re-check: pipe a sample JSON to the paid-api slot's statusline command, or read `~/.claude/<paid-api plugin>/usage-log.jsonl` | safe
 - Status: checked
 
@@ -951,13 +1005,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: start each type and read the first `usage` line of its transcript (starts subagents) | owner-only
 - Status: doubtful
 
-### A subagent cannot start other subagents
-- What happens: A subagent cannot start other subagents.
-- Workaround: the caller launches every agent of a chain.
-- App: subagents | Claude Code: unknown
-- Seen: date not stated | check not stated | manager skill
-- Re-check: ask a throwaway subagent to launch one (starts a subagent) | owner-only
-- Status: doubtful
+### A subagent can start another subagent
+- What happens: A subagent with the Agent tool can start a subagent of its own: an `other-repo-editor` subagent started `rules-kit:rule-reviewer`, which ran (its `meta.json` holds `spawnDepth` 2 and `parentAgentId`, its own transcript exists). The 2.1.353 changelog also names "a nested subagent's report". A type without the Agent tool cannot. Not checked: depth 3 or more.
+- Workaround: none needed; for a subagent type without the Agent tool the caller launches every agent of a chain.
+- App: subagents | Claude Code: 2.1.351
+- Seen: 2026-12-17 (2.1.351) | read of the two subagents' `meta.json` and transcripts (seen on 2026-12-19) | Zhratva, session 2476533a
+- Re-check: `grep -l '"spawnDepth":2' ~/.claude/projects/*/*/subagents/agent-*.meta.json` | safe
+- Status: checked (2026-12-19)
+- History: until 2026-12-19 "A subagent cannot start other subagents" (manager skill, check not stated), status doubtful.
 
 ### In a subagent a foreground Bash run is moved to the background at about 180 s
 - What happens: In a subagent a foreground Bash call that is still running at about 180 s is moved to the background: "Command was moved to the background (ID: ...) after running for 180s. Output is being written to: ...". It happened with a passed `timeout` far above 180 s (920000, 600000, 320000, 280000 ms), so the 180 s limit does not follow the call's `timeout`. A call with `timeout` 175000 or 200000 ms that ended sooner was not moved. This is a separate message from the one at the tool's own timeout ("Command did not complete within its 120s timeout and was moved to the background"), which was not seen in these transcripts. The subagent then has to poll the output file.
@@ -965,6 +1020,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: subagents, Bash tool | Claude Code: 2.1.332
 - Seen: 2026-11-29 | error text and the `timeout` of each tool call read from three subagent transcripts (five moved calls) | ClaudeDevKit, retro per project, session 2f54fb1e, subagents af72e9b23a4d472a3, a7c79ed7afd72570e, a56852a32288f1320
 - Seen: 2026-12-18 | the recorded transcripts still hold the message (a read of the record, not a new run) | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | the recorded transcript still holds the message (a read of the record, not a new run) | ClaudeDevKit, retro
 - Re-check: read `timeout` of the Bash tool_use before each "after running for 180s" result in a subagent transcript (`grep -o 'after running for 180s' agent-<id>.jsonl`) | safe
 - Status: checked
 
@@ -974,6 +1030,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: subagents | Claude Code: 2.1.332
 - Seen: 2026-11-29 | error text | ClaudeDevKit, retro per project, subagent a56852a32288f1320 (agentType dev-kit:coder)
 - Seen: 2026-12-18 | the recorded transcript still holds the error (a read of the record, not a new run) | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | the recorded transcript still holds the error (a read of the record, not a new run) | ClaudeDevKit, retro
 - Re-check: `grep -c 'No such tool available: Monitor' agent-a56852a32288f1320.jsonl` | safe
 - Status: checked
 
@@ -989,6 +1046,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-15 | transcripts of the last 3 days: subagents of 25 types wrote only 5-minute cache; no `core-engineer` run, so the 1-hour part was not re-seen | ClaudeDevKit, retro | Claude Code: 2.1.347
 - Seen: 2026-12-10 | transcripts of the last 13 days: subagents of the types without `cacheTtl: 1h` (the 15 most run) wrote only 5-minute cache; the last `core-engineer` runs, none newer than 2026-11-23, wrote only 1-hour cache | ClaudeDevKit, retro | Claude Code: 2.1.341
 - Seen: 2026-12-18 | transcripts of the last 36 hours: subagents of 27 types wrote no 1-hour cache; no `core-engineer` run, so the 1-hour part was not re-seen | ClaudeDevKit, retro | Claude Code: 2.1.352
+- Seen: 2026-12-19 (2.1.353) | transcripts of the last 36 hours: subagents of 28 types wrote no 1-hour cache; no `core-engineer` run, so the 1-hour part was not re-seen | ClaudeDevKit, retro
 - Re-check: pick the agent's transcripts by agentType: for each `~/.claude/projects/*/*/subagents/agent-<id>.meta.json` with `"agentType":"core-engineer"`, sum `ephemeral_5m_input_tokens` and `ephemeral_1h_input_tokens` in the matching `agent-<id>.jsonl` (`grep -h cache_creation`); runs after the agent file got `cacheTtl: 1h` should show only 1h writes | safe
 - Status: checked
 
@@ -998,6 +1056,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: Claude Code sessions | Claude Code: unknown
 - Seen: 2026-11-20 | measured from transcripts | ClaudeDevKit, `docs/findings/idle-wake-cost.md`; 2026-12-10 | main transcripts of the last 13 days: over 99% of cache write tokens are 1-hour (the cost figures were not re-measured) | ClaudeDevKit, retro; 2026-12-13 (2.1.346) | main transcripts of the last 3 days: all cache write tokens are 1-hour | ClaudeDevKit, retro; 2026-12-15 (2.1.347) | the same, all 1-hour | ClaudeDevKit, retro; 2026-12-16 (2.1.348) | the same, all 1-hour | ClaudeDevKit, retro; 2026-12-17 (2.1.351) | main transcripts of the last 36 hours, all 1-hour | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | main transcripts of the last 36 hours, all cache writes 1-hour | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | main transcripts of the last 36 hours, all cache writes 1-hour | ClaudeDevKit, retro
 - Re-check: read `usage` lines of a long-waiting session's transcript | safe
 - Status: checked
 
@@ -1030,6 +1089,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Workaround: count a line once (`retro.py` of the retro slot's plugin and the usage scripts de-duplicate).
 - App: Claude Code sessions | Claude Code: unknown
 - Seen: 2026-11-16 | measured from transcripts | ClaudeDevKit, `docs/findings/token-weights-and-weekly-limit.md`; 2026-12-10 | files c32e4ad1 and daae93a6 share 461 line uuids, all with the same timestamp; the same on 2026-12-15 and 2026-12-16 | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | files c32e4ad1 and daae93a6 still share 461 line uuids, all with the same timestamp (a read of the record, not a new run) | ClaudeDevKit, retro
 - Re-check: compare line ids of a resumed session's file with its parent | safe
 - Status: checked
 
@@ -1039,6 +1099,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: Claude Code sessions | Claude Code: unknown
 - Seen: 2026-11-16 | measured from transcripts | ClaudeDevKit, `docs/findings/token-weights-and-weekly-limit.md`; 2026-12-10 | 814 of 838 transcripts of the last 13 days repeat a message id; 2026-12-13 (2.1.346) | 134 of 140 main transcripts of the last 3 days repeat one; 2026-12-15 (2.1.347) | 143 of 144; 2026-12-16 (2.1.348) | 101 of 101; 2026-12-17 (2.1.351) | 73 of 73 | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | 88 of 88 main transcripts of the last 36 hours repeat a message id | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | 128 of 135 main transcripts of the last 36 hours repeat a message id | ClaudeDevKit, retro
 - Re-check: count equal message ids in one transcript | safe
 - Status: checked
 ### A `SessionStart` hook's `additionalContext` does not reach subagents; a `SubagentStart` hook's does
@@ -1082,6 +1143,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-13, 2026-12-15 (2.1.347), 2026-12-16 (2.1.348) and 2026-12-17 (2.1.351) | `which dev-kit-sessions` in the Bash tool found the plugin's `bin` file (the PowerShell run of a bin file was not re-run) | ClaudeDevKit, retro
 - Seen: 2026-11-26 | transcript read (two PowerShell calls of `dev-kit-app stop` at 10:58:20Z and 11:11:24Z) and the owner's screenshot of two «Pick an app» windows the same day | Prishch, lead session 7f750d10; earlier: date not stated | check not stated | project-lead skill
 - Seen: 2026-12-18 (2.1.352) | `which dev-kit-sessions` in the Bash tool found the plugin's `bin` file (the PowerShell part not re-run) | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | `which` in the Bash tool found the plugin's `bin` file; `Get-Command` in Windows PowerShell returned the same extensionless file (not run) | ClaudeDevKit, retro
 - Re-check: `which dev-kit-sessions` in the Bash tool, and `Get-Command dev-kit-sessions` in the PowerShell tool (a run of a bin file there opens «Pick an app», so do not run it) | safe
 - Status: checked
 - History: until 2026-11-26 the PowerShell part was not recorded (status doubtful, date not stated). The home-folder PATH part has no sighting yet.
@@ -1125,6 +1187,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: Python under the Bash tool | Claude Code: unknown
 - Seen: 2026-11-19 | retro; hook data of 2026-11-20 and 2026-11-21 | ClaudeDevKit; 2026-12-15 | plain run through `powershell.exe` ended in `UnicodeEncodeError`, the `-I -X utf8` run printed the letter | ClaudeDevKit, retro; 2026-12-16 | plain run through `powershell.exe` ended in `UnicodeEncodeError` again | ClaudeDevKit, retro; 2026-12-17 (2.1.351) | the same, and the `-I -X utf8` run printed the letter | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | plain run through `powershell.exe` ended in `UnicodeEncodeError`, the `-I -X utf8` run printed the letter | ClaudeDevKit, retro
+- Seen: 2026-12-19 (2.1.353) | plain run through `powershell.exe` ended in `UnicodeEncodeError`, the `-I -X utf8` run printed the letter | ClaudeDevKit, retro
 - Re-check: plain `python -c "print(chr(1111))"` (Cyrillic ї written in ASCII) should end in `UnicodeEncodeError`, and the same with `python -X utf8` prints it (`-I -X utf8` prints it too, but drops the script's folder from `sys.path`); from dev-kit 0.1.170 the windows-traps hook no longer refuses a python launch in the Bash tool but adds `-X utf8` to it, so an agent cannot check the plain form there; the hook's Python check is Bash-only, so an agent runs the plain form in the PowerShell tool | safe
 - Status: checked
 
