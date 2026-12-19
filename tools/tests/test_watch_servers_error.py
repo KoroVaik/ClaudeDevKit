@@ -106,6 +106,21 @@ class WatchServersErrorTest(WatchServersWakeHarness):
         self.assertEqual(1, len(self.to_task()), log)
         self.assertEqual([], self.pushes(), log)
 
+    # protects: Bug
+    def test_session_kept_busy_by_a_background_shell_gets_its_message_after_ten_minutes(self):
+        self.agents(task="busy")
+        self.stop(700)
+        log = self.run_watch(2)
+        self.assertEqual(1, len(self.to_task()), log)
+
+    # protects: Bug
+    def test_stopped_session_whose_message_is_still_due_is_no_relay(self):
+        self.stop(300, path=self.lead_transcript)
+        self.plan(fail=[LEAD])
+        log = self.run_watch(5, "-LimitRetrySec", "0")
+        self.assertEqual([], self.pushes(), log)
+        self.assertTrue([line for line in log if line.startswith("WAKE-FALLBACK-NONE")], log)
+
     # protects: Edge
     def test_message_the_sender_cannot_send_is_pushed_after_three_failures_and_still_goes_later(self):
         self.stop(300)

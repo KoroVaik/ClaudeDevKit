@@ -1262,7 +1262,9 @@ function Invoke-ErrorCheck {
         }
         if ($st.Phase -cne 'sent') { continue }
         # Claude Code often goes on by itself seconds after the notice: judged only idle in a list read after it.
-        if (-not $s.Idle -or $agentsAt -le $st.At) { Write-Decision $st.Name 'error_outcome' 'stopped_busy' $id; continue }
+        # A background shell shows as busy too, so busy holds the judgment for $PhoneRetrySec at most.
+        $since = [Math]::Max([double]$st.At, [double]$st.Sent)
+        if ($agentsAt -le $st.At -or (-not $s.Idle -and (Get-Age $since) -lt $PhoneRetrySec)) { Write-Decision $st.Name 'error_outcome' 'stopped_busy' $id; continue }
         # `stopped` prints the old notice until the session's first reply: only `turn` tells an error after the message.
         $o = if ($st.Evt) { Get-TurnOutcome $id $st.Evt } else { $null }
         if ($o -and $o.Taken -and $o.Error -cne '-') { Add-ErrorPush $id 'stopped with an error again' }
@@ -1286,7 +1288,8 @@ function Invoke-ErrorResume($Sessions, $Now) {
         if ($t -lt $st.At + $ErrorGraceSec -or $t -lt $st.NextTry) { Write-Decision $st.Name 'error_resume' 'not_due' $id; continue }
         # A send reported as failed (a sender stopped on its time) may still have arrived.
         if ($st.Evt -and (Test-TranscriptHas $id "[EVT-$($st.Evt)]")) { $st.Phase = 'sent'; $st.Sent = $t; continue }
-        if (-not $s.Idle) { Write-Decision $st.Name 'error_resume' 'stopped_busy' $id; continue }  # it may go on by itself
+        # It may go on by itself; a background shell shows as busy too, so not longer than $PhoneRetrySec.
+        if (-not $s.Idle -and $t - $st.At -lt $PhoneRetrySec) { Write-Decision $st.Name 'error_resume' 'stopped_busy' $id; continue }
         if ($st.Tries -and $t - $st.At -ge $LimitFailHours * 3600) { Add-ErrorPush $id 'message could not be sent'; continue }
         if (-not $s.Send) { Add-ErrorPush $id 'the session has no name'; continue }
         $same = @($agents | Where-Object { $_.pid -and ([string]$_.name -ceq $s.Send -or (Test-LeadEntryName ([string]$_.name) $st.Name)) }).Count
@@ -1999,6 +2002,7 @@ function Invoke-EventOutcome($Item, $Targets, $Handled) {
         if (-not $Item.DownSince) { $Item.DownSince = Get-Now; $script:wakeDirty = $true }
         if ((Get-Age $Item.DownSince) -lt $WakeDownSec) { return }
     }
+    if ($st) { Set-NoPush $Item.SessionId }  # its message may still come (wait): the push is not its work any more
     Invoke-WakeFallback $Item 'its turn ended by an error' $Targets $Handled
 }
 
@@ -2034,12 +2038,14 @@ function Send-WakeItem($Item, $T) {
 # The session that pushes a phone item: a live lead (an idle one first, any version, not one whose `restart status`
 # says ready), PC Service only when no such lead is live or a lead's send of this item failed ($Item.RelayFailed, set by
 # Send-PhoneItem: then PC Service first, the failed lead last); never the session that did not take the original message.
-# A session with an open error stop (Invoke-ErrorCheck) only when no other is left, also for the push of its own stop.
+# A session with an open error stop (Invoke-ErrorCheck) only when no other is left, also for the push of its own stop; never one
+# whose message is still due (wait): a plain end after the push would pass for "it went on", and its cut work would be forgotten.
 # $null: none.
 function Get-PushRelay($Item, $Targets) {
     $stopped = @($wakeState.ErrorStops.Keys | Where-Object { $wakeState.ErrorStops[$_].Phase -cne 'old' })
     $relay = Get-RelayAmong $Item $Targets { param($sid) $stopped -cnotcontains $sid }
-    if (-not $relay -and $stopped.Count) { $relay = Get-RelayAmong $Item $Targets { param($sid) $stopped -ccontains $sid } }
+    $told = @($stopped | Where-Object { $wakeState.ErrorStops[$_].Phase -cne 'wait' })
+    if (-not $relay -and $told.Count) { $relay = Get-RelayAmong $Item $Targets { param($sid) $told -ccontains $sid } }
     return $relay
 }
 
