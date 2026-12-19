@@ -34,10 +34,10 @@ def owner(minutes, text):
 
 def reply(mid, minutes, *blocks, tokens=1000, model="claude-sonnet-5-5", effort=None):
     """An assistant message of `tokens` output tokens (5 units each on Sonnet); a block is `("Agent", id, type,
-    description)`, `("Read", id, path)` or `("Bash", id, command)`."""
+    description[, prompt])`, `("Read", id, path)` or `("Bash", id, command)`."""
     content = []
     for name, ident, *rest in blocks:
-        given = ({"subagent_type": rest[0], "description": rest[1], "prompt": "p"} if name == "Agent"
+        given = ({"subagent_type": rest[0], "description": rest[1], "prompt": (*rest, "p")[2]} if name == "Agent"
                  else {"command": rest[0]} if name == "Bash" else {"file_path": rest[0]})
         content.append({"type": "tool_use", "id": ident, "name": name, "input": given})
     entry = {"type": "assistant", "timestamp": at(minutes),
@@ -331,6 +331,20 @@ class DuplicateTestCase(SignalsFixture):
         self.helper("sess10", "agent-b", "x:reader", "tu2", [reply("b1", 13, tokens=3000)])
         launches = self.events(main, "dup_launch")
         self.assertEqual([(event["key"], event["units"]) for event in launches], [("launch|tu2", 15000)])
+
+    # protects: Rule
+    def test_launches_with_the_same_description_but_other_prompts_are_neither_repeated_nor_redone(self):
+        first = "Check this question: move the save button under the photo on the phone?"
+        for session, second, expected in (
+                ("sess16", "Check this question: buy more API credit before the weekly report runs?", []),
+                ("sess17", first + " Read it again.", ["dup_launch", "redone"])):
+            main = self.write(f"proj/{session}.jsonl", [
+                owner(0, "start"), reply("m1", 1, ("Agent", "tu1", "x:reader", "Check one question", first)), result(6, "tu1"),
+                reply("m2", 8, ("Agent", "tu2", "x:reader", "Check one question", second)), result(14, "tu2"),
+                owner(60, "thanks")])
+            self.helper(session, "agent-a", "x:reader", "tu1", [reply("a1", 5)], "Check one question")
+            self.helper(session, "agent-b", "x:reader", "tu2", [reply("b1", 13)], "Check one question")
+            self.assertEqual(sorted(event["kind"] for event in self.events(main)), expected, session)
 
     # protects: Edge
     def test_the_same_launch_a_day_later_and_a_shared_rule_doc_are_not_duplicate_work(self):

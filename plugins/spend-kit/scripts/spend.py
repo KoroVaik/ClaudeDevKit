@@ -83,11 +83,11 @@ the scan counts an event once (`signal_keys`) and puts it on the day of its time
   `<data folder>/experiments.jsonl` (one JSON per line: `tool_use_id`, `type`, `variant`, `model`, `effort`, `time`,
   `session`; written by the experiment hook, `signals.read_experiments`) is left out. `cheap step redone`: a finished
   run on Sonnet or Haiku, or with effort low, after which the next owner message is a re-ask or another `Agent` call of
-  the same type with a description of Jaccard >= 0.6 comes before it and starts after the run's tool result (a parallel
+  the same type with a description and a prompt of Jaccard >= 0.6 each comes before it and starts after the run's tool result (a parallel
   launch is not a redo).
 - duplicated work (units are an estimate): (1) a file read (`Read` `file_path`, resolved, lowercase, forward slashes) by
   2 or more helper runs; (2) a file the main chain reads after a helper that read it has finished; (3) an `Agent` call
-  with the type and a description (Jaccard >= 0.6) of an earlier finished one. Units of (1) and (2): the duplicate read's
+  with the type, a description and a prompt (Jaccard >= 0.6 each) of an earlier finished one. Units of (1) and (2): the duplicate read's
   result size in characters / 4 as tokens, at the 5-minute cache write weight times the reader's model weight; of (3):
   the whole units of the repeated run. Reads of the files every agent is told to read (`CLAUDE.md`,
   `.claude/dev-kit.md`, any `SKILL.md`, `agents/*.md`, `rules-subscription.md`, `claude-facts.md`, `messages.md`) are

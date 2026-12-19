@@ -34,6 +34,7 @@ REPEAT_MIN_WORDS = 3  # a repeated question has at least this many words ...
 REPEAT_JACCARD = 0.6  # ... and shares this share of its words with one of the last REPEAT_LOOKBACK owner messages
 REPEAT_LOOKBACK = 3
 SAME_TASK_JACCARD = 0.6  # two `Agent` descriptions this alike are the same task
+SAME_PROMPT_JACCARD = 0.6  # ... when their prompts are this alike too
 REPEAT_WINDOW = datetime.timedelta(hours=12)  # a launch this long after the earlier one is a new (daily) run, no repeat
 TASK_PREFIXES = ("M:", "C:", "Discuss:", "Обговорення:", "Design:", "Interaction:")  # a session titled so starts with the task, not a reply
 AGENT_TOOLS = ("Agent", "Task")
@@ -128,6 +129,14 @@ def same_task(left, right):
     if numbers(left) != numbers(right):
         return False
     return jaccard(left, right) >= SAME_TASK_JACCARD
+
+
+def same_launch(left, right):
+    """True when two `Agent` calls of a trace give one type of helper the same task: `same_task` descriptions and prompts
+    that are equal or share SAME_PROMPT_JACCARD of their words. A standing description («Check one question») says
+    nothing about the task, its prompt does."""
+    return (left["type"] == right["type"] and same_task(left["description"], right["description"])
+            and (left["prompt"] == right["prompt"] or jaccard(left["prompt"], right["prompt"]) >= SAME_PROMPT_JACCARD))
 
 
 def norm_path(path):
@@ -269,7 +278,8 @@ def read_trace(entries, price, main_only=False):
             if block.get("name") in AGENT_TOOLS:
                 agents.append({"i": index, "line": line, "stamp": stamp, "id": block.get("id"),
                                "type": str(given.get("subagent_type") or ""),
-                               "description": str(given.get("description") or "")})
+                               "description": str(given.get("description") or ""),
+                               "prompt": str(given.get("prompt") or "")})
             elif block.get("name") in SHELL_TOOLS:
                 checks.append({"i": index, "line": line, "id": block.get("id"), "stamp": stamp,
                                "command": str(given.get("command") or "")})
@@ -484,17 +494,15 @@ def redone_events(trace, runs, reasks, calls, now):
     for run in runs:
         if not (is_finished(run, now) and is_cheap(run) and run["ended"]):
             continue
-        call = calls.get(run["tool_use_id"]) or {}
-        kind = call.get("type") or run["type"]
-        task = call.get("description") or run["description"]
+        call = calls.get(run["tool_use_id"])
         later = next_owner(trace["owners"], run["ended"])
         again = later is not None and later["i"] in asked
         returned = (trace["results"].get(run["tool_use_id"]) or {}).get("stamp") or run["ended"]
-        if not again:  # a launch counts only when it starts after the first run's tool result (not a parallel one)
-            again = any(other["id"] != run["tool_use_id"] and other["type"] == kind and other["stamp"]
+        if not again and call:  # a launch counts only when it starts after the first run's tool result (not a parallel one)
+            again = any(other["id"] != run["tool_use_id"] and other["stamp"]
                         and returned < other["stamp"] < returned + REPEAT_WINDOW
                         and (later is None or other["stamp"] < later["stamp"])
-                        and same_task(other["description"], task) for other in trace["agents"])
+                        and same_launch(other, call) for other in trace["agents"])
         if again:
             events.append({"kind": "redone", "key": f"redone|{run['id']}", "stamp": run["ended"],
                            "units": run["units"], "count": 1,
@@ -522,7 +530,7 @@ def read_units(chars, weight, price):
 
 def duplicate_events(trace, runs, price, now):
     """(1) files read by 2 or more helper runs, (2) files the main chain reads after a helper that read them returned,
-    (3) an `Agent` call repeating an earlier finished one (same type, `same_task` descriptions). The
+    (3) an `Agent` call repeating an earlier finished one (`same_launch`). The
     units are an estimate (see the module doc of `spend.py`)."""
     events = []
     done = sorted((run for run in runs if is_finished(run, now)),
@@ -556,8 +564,8 @@ def duplicate_events(trace, runs, price, now):
                 returned = before["ended"] if is_finished(before, now) else None
             else:
                 returned = (trace["results"].get(earlier["id"]) or {}).get("stamp")
-            if (earlier["type"] == call["type"] and returned and call["stamp"] and returned <= call["stamp"]
-                    and call["stamp"] - returned < REPEAT_WINDOW and same_task(earlier["description"], call["description"])):
+            if (returned and call["stamp"] and returned <= call["stamp"]
+                    and call["stamp"] - returned < REPEAT_WINDOW and same_launch(earlier, call)):
                 again = by_call.get(call["id"])
                 events.append({"kind": "dup_launch", "key": f"launch|{call['id']}", "stamp": call["stamp"],
                                "units": again["units"] if again else 0.0, "count": 1, "detail": call["type"]})

@@ -1006,7 +1006,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A subagent can start another subagent
-- What happens: A subagent with the Agent tool can start a subagent of its own: an `other-repo-editor` subagent started `rules-kit:rule-reviewer`, which ran (its `meta.json` holds `spawnDepth` 2 and `parentAgentId`, its own transcript exists). The 2.1.353 changelog also names "a nested subagent's report". A type without the Agent tool cannot. Not checked: depth 3 or more.
+- What happens: A subagent with the Agent tool can start a subagent of its own: an `other-repo-editor` subagent started a reviewer subagent of another plugin, which ran (its `meta.json` holds `spawnDepth` 2 and `parentAgentId`, its own transcript exists). The 2.1.353 changelog also names "a nested subagent's report". A type without the Agent tool cannot. Not checked: depth 3 or more.
 - Workaround: none needed; for a subagent type without the Agent tool the caller launches every agent of a chain.
 - App: subagents | Claude Code: 2.1.351
 - Seen: 2026-12-17 (2.1.351) | read of the two subagents' `meta.json` and transcripts (seen on 2026-12-19) | Zhratva, session 2476533a
