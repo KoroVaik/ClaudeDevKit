@@ -11,4 +11,9 @@ Both are the last two items of BACKLOG.md (remove each when fixed).
 
 ## Status
 
-- Not started.
+- Done. 1: `same_launch` in `signals.py` compares the prompts too (Jaccard >= 0.6), for repeated launches and redone steps.
+  The threshold rests on 1005 past pairs of launches with like descriptions: the question-reader pairs sampled
+  shared 0.0-0.3 of their words, sampled reruns over 0.9. Left: partitions of one big job with near-equal prompts still count. New test failed before the fix, passes after.
+- 2: the fact names no add-on; `test_no_addon` passes. Release: spend-kit 0.1.28 (a facts edit alone bumps nothing).
+- Checks: lint 0 errors; the spend and no-addon test files pass. The whole test run was not done (weekly limit).
+- Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
