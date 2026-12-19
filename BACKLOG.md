@@ -7,8 +7,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 
 - [ ] Check the built-screen review by replaying the Prishch review prompt (needs a Unity run there; not tested live).
   [Design a screen](docs/features/design-a-screen.md)
-- [ ] Check live that archiving a real retired task session removes it from the phone list (only the read was tried).
-  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
   live). [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check the credit helper's sign-in cycle and resuming a finished helper by `SendMessage` (not tested live).

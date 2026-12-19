@@ -400,6 +400,10 @@ over time"), or does it itself when no Manager owns it, and decides a dispute th
 approved criteria; a product choice and any step on prod still enter the queue. Why: in a test copy an agent can do
 the step itself.
 
+The Lead never asks the owner, in the queue or an «Interaction:» session, to check something he already uses and would
+see broken: with no complaint it works, and the Lead removes the item (a Manager who asked gets that as its
+`ВІДПОВІДЬ`). Why: he says himself when it breaks.
+
 One more item always enters the queue: «Взяти «<name>» під керування?» for each session the owner
 started that the Lead has not offered yet (see "Take over a session the owner started"). It is a normal
 item, never critical.

@@ -48,7 +48,8 @@ session you started
 ([Take over a session I started](take-over-a-session-i-started.md)) always enters the queue. A question a Manager put to you, unanswered
 since before today, whose answer lies in the Lead's own rights (a step the Manager may ask the Lead, a choice inside the
 criteria), the Lead no longer decides itself: it shows once as one line «**Вирішено:** <що> - <як>» and the Lead
-records the decision in the doc it came from and drops it.
+records the decision in the doc it came from and drops it. The Lead never asks you to check something you already use
+and would see broken: with no complaint from you it counts as working.
 
 ### The Lead sorts each task
 The Lead sorts each task and says the branch in one line: the Manager alone (a small change with no new screen or user
