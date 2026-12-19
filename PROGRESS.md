@@ -27,5 +27,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-19 · Lead: Записати: питання про нову сесію каже лише, навіщо вона, без переліку перевірок? (плагін, пряма правка) (раджу так, бо деталі потрібні лише в самій тій сесії) [on «так»: small rule edit of the project-lead skill, "The question form"]
+- 2026-12-19 · Lead: Записати: кілька дрібних перевірок разом Lead одразу відкриває окремою сесією, без питання? (правила Lead, пряма правка) (раджу так, бо в цьому чаті лишаться тільки рішення) [on «так»: small rule edit, project-lead SKILL.md "Start an «Interaction:» session": after «Three or more steps he reports back on» add «(short checks gathered from several tasks are counted together)»]
 - 2026-12-19 · Lead: Відкрити окрему сесію для коротких перевірок із тобою? (потрібні телефон і ПК) (раджу так, бо без тебе їх не перевірити) [on «так»: open «Interaction: Перевірки на телефоні й ПК» with the «+» check of "In flight" and the two BACKLOG.md items: the caption on a picture, the Lead names in the desktop app]
