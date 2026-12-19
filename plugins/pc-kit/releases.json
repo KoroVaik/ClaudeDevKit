@@ -1,4 +1,5 @@
 {
+  "0.1.99": {"kind": "routine", "date": "2026-12-19", "reason": "a lead told of 90% of the weekly limit gets the reset line at once: it may hold a retro run"},
   "0.1.98": {"kind": "routine", "date": "2026-12-19", "reason": "a session stopped on a Claude error is asked to go on, then pushed; a push not made goes through another session"},
   "0.1.96": {"kind": "routine", "date": "2026-12-18", "reason": "PC Service's auto compact window is 200000: with 100000 its starting context filled it and it stopped"},
   "0.1.95": {"kind": "routine", "date": "2026-12-18", "reason": "a usage limit line no longer wakes an idle lead with no working Manager; it goes with the lead's next wake"},

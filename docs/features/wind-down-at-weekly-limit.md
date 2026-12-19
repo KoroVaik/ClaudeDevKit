@@ -18,7 +18,7 @@ For the weekly limit a lead gets a notice at 90%, at 95% and at 98%; for the 5-h
 A notice never wakes a lead that is idle and has no working Manager, and a reset line wakes it only in the case below. The line waits, and the lead gets only
 the newest one with whatever wakes it next: a message, the owner's own message to it, or one of its Managers working again.
 A notice still waiting when the limit resets is dropped. The reset line goes to an idle lead at once when work may
-wait for it: the lead got the weekly notice of 95% or more (it may hold long work), or it has an open Manager (it may have
+wait for it: the lead got the weekly notice of 90% or more (it may hold a retro run or other long work), or it has an open Manager (it may have
 paused it). Why: notices woke idle leads with nothing to wind down, and each wake cost a share of the limit.
 
 ### Base stop rules and project additions
@@ -34,11 +34,14 @@ background script keeps running at the limit; a run driven by a helper is covere
 More signs may be added over time, to the base list or by a project.
 
 ### Long work is held near the limit
-From a weekly notice of 95%
-or more until the reset notice, a lead holds long work (a Manager with several steps or helpers, or a retro run) and
-asks nothing. It notes the held start in PROGRESS.md and starts it by itself on the reset notice. Below 95% it starts
-long work as usual. Small work, work the owner just told the lead to start («роби», «запускай»), and a refresh or
-restart of a running Manager start at once. This does not change which running sessions stop.
+Until the weekly reset notice a lead holds long work and asks nothing: a Manager with several steps or helpers from
+95% of the weekly limit; a retro run from 90% when the reset is more than 24 hours away, from 95% when it is 24 hours
+away or less. It notes the held start in PROGRESS.md and starts it by itself on the reset notice; a held retro starts
+earlier, on a later `retro due` line, once the rule no longer holds it. Below its percent each starts as usual. Small
+work, work the owner just told the lead to start («роби», «запускай»), and a refresh or restart of a running Manager
+start at once. This does not change which running sessions stop, a running retro included. Why a retro has its own
+threshold: owner, 2026-12-19: «Нехай і ретро на 10% стопається», then «Якщо більше ніж 1 день до скидання лімітів то 10%,
+а якщо сутки до скидання то 5%».
 
 ### A reserve at 98% of the weekly limit
 At 98% of the weekly limit, when
@@ -66,9 +69,10 @@ Why: owner, 2026-11-25: «Який сенс? Я маю ліміт і витра�
   time; at 95% one more; at 98% one more (next item); never again in that week. A jump straight past a threshold gives one notice, for the highest.
 - At 98% of the weekly limit every such lead gets one more notice with the reset time; when the reset is more
   than 6 hours away, the lead stops all its sessions at safe points and stays up itself.
-- From a weekly notice of 95% or more until the reset, a lead holds long work (a Manager with several steps or helpers,
-  or a retro run) with no question to the owner, keeps it in PROGRESS.md and starts it on the reset notice; below 95%
-  it starts as usual. Small work, work he just ordered, and a refresh or restart of a running Manager start at once.
+- Until the weekly reset a lead holds a Manager with several steps or helpers from 95% of the weekly limit, and a retro
+  run from 90% (from 95% when the reset is 24 hours away or less), with no question to the owner, keeps it in
+  PROGRESS.md and starts it on the reset notice; a held retro starts earlier, on a later `retro due` line, once the rule
+  no longer holds it; below its percent each starts as usual. Small work, work he just ordered, and a refresh or restart of a running Manager start at once.
 - When the 5-hour limit reaches 90%, every such lead gets one notice, once per 5-hour window.
 - An idle lead with no working Manager gets nothing at a threshold, and one line, the newest, with its next wake or at the
   owner's next message to it; after the reset it gets no old notice.
@@ -76,7 +80,7 @@ Why: owner, 2026-11-25: «Який сенс? Я маю ліміт і витра�
   the line above says), if the reset is still ahead; a lead that already had it (restarted under its name) is not told again. A lead that got a notice
   but is not live at the reset gets the reset line once it is live, idle or not as the next line says.
 - After a limit resets, the leads that got a notice for it are told once that it is back (an idle one at once only when it
-  got the weekly 95% or more or has an open Manager, else with its next wake); a lead that got no
+  got the weekly 90% or more or has an open Manager, else with its next wake); a lead that got no
   notice is told nothing.
 - Below 98%, or with 6 hours or less to the reset, a lead lets its sessions run to the limit unless it sees helpers running or a large change half done; then
   it stops that session at a safe point with its resume steps written and its work saved, and wakes it after

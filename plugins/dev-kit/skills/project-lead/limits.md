@@ -25,11 +25,14 @@ skill's `SKILL.md`.
   (this `ЧЕКАЮ` is ordered, though it waits on no other session). The task file's status line then names the
   limit stop, so the Lead finds its paused Manager sessions there after a «Restart the Lead». A paused Manager shows as `чекає`; a notice
   that stops no Manager gives the owner no text.
-  From a weekly notice of 95% or more until its reset notice (`ЛІМІТ: тижневий ліміт оновився`; unsure after a restart:
-  the store's `limits` view shows the week's percent, `${CLAUDE_PLUGIN_ROOT}/records.md`), the Lead holds long work (a
-  Manager with several steps or helpers, or a retro run) and asks the owner nothing: it writes each held start in
-  PROGRESS.md "In flight" (its name, and that it starts on the reset) so a restart keeps it, and starts it itself on
-  the reset notice. Below 95% it starts long work as usual (a Manager the limit cuts is woken by the watcher after the
+  Until the weekly reset notice (`ЛІМІТ: тижневий ліміт оновився`) the Lead holds long work: a Manager with several
+  steps or helpers from 95% of the weekly limit; a retro run from 90% when the reset is more than 24 hours after the
+  current time (`date`), from 95% when it is 24 hours away or less. The percent and the reset time come from the last
+  weekly notice; unsure after a restart, or before a retro start (a newer notice may be held): the newest row of the
+  store's `limits` view (`week_pct`, `week_resets_at` in UTC; `${CLAUDE_PLUGIN_ROOT}/records.md`). It asks the owner
+  nothing: it writes each held start in PROGRESS.md "In flight" (its name, and that it starts on the reset) so a restart
+  keeps it, and starts it itself on the reset notice; a held retro also starts on a later `retro due` line once this
+  rule no longer holds it, and its PROGRESS.md line goes. Below its percent each starts as usual (a Manager the limit cuts is woken by the watcher after the
   reset). Small work, work the owner just told the Lead to start («роби», «запускай»; his «запускай» also releases a
   held start at once), and a refresh or restart of a Manager already running start at once. This does not change which
   running sessions stop. Why: long work started near the limit may stop halfway, and the owner wants this decided

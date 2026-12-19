@@ -335,8 +335,8 @@ lost; it acts on each line it prints as on that event line, and after a `critica
 `rules-kit due --project <root> --mark <reason>` itself.
 
 - `retro due: retro`: the Lead runs `rules-kit start --project <root>` in the background (it checks the docs gate and a running retro
-  itself; a `not started: <why>` line needs nothing more; near the weekly limit: `dev-kit:project-lead`, "Wake-up", the
-  `ЛІМІТ` line). It starts the background session `Retro: <repo folder>`.
+  itself; a `not started: <why>` line needs nothing more; before it, also with no `ЛІМІТ` line seen, the Lead reads the
+  weekly limit hold of a retro run in `limits.md` of `dev-kit:project-lead`). It starts the background session `Retro: <repo folder>`.
 - `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in `dev-kit:project-lead`, "Acceptance and merge",
   with no «Approved design» check, then closes the session with `claude stop <id>` (its id from `claude agents --json`
   by its name); with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the

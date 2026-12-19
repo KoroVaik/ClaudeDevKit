@@ -26,4 +26,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+### Питання від ретро
+
+- 2026-12-19 · Ретро: Залишити три недавні виправлення, хоча ретро оцінило їх погано? (оцінку зіпсувало загальне подорожчання сесій) (раджу так, бо без них повернуться старі помилки) [items dev-kit/self-push-timer-costs-calls, dev-kit/timeout-hook-quoted-word, global/time-limit-vs-timeout-ban; on «ні»: rules-kit revert-request <key>]

@@ -205,8 +205,8 @@
 #     the lead works (Invoke-LimitCatchUp), or at the owner's next message: the held lines of each live lead are written to
 #     <registry folder>\limit-held.json ({<session id>: [{id, text, until}]}), dev-kit's hook lead-mail-inject.py shows them
 #     and notes the ids in limit-shown.json, which Read-LimitShown takes as told. A notice still held at the reset is
-#     dropped. A `back` line goes at once, also to an idle lead, when it got the weekly notice of $LimitHoldWorkAt (95) or
-#     more (it may hold work; LimitBack `Now` for one not live) or has an active Manager in its registry (it may have paused it).
+#     dropped. A `back` line goes at once, also to an idle lead, when it got the weekly notice of $LimitHoldWorkAt (90) or
+#     more (it may hold long work or a retro run; LimitBack `Now` for one not live) or has an active Manager in its registry (it may have paused it).
 #   - Retro due (docs/features/fix-agent-problems-in-the-retro.md): every $RetroDueSec s (900), while a lead of the list is live, one
 #     `<RulesKitDir>\scripts\retro.py due --run-signals` call (stopped after $RetroDueWaitSec s, 120). Each `due | <project
 #     folder> | <project root> | <reason> | <detail>` line (reason retro, critical, report or question) whose root is the
@@ -507,7 +507,7 @@ $WakeSendBudgetSec = 180   # the sends of one round stop after this; the rest wa
 $LimitFailHours = 12       # a usage-limit resume whose sender made no send this long after the reset gives up
 $ErrorMaxAgeHours = 1      # a stop on a Claude error older than this when first seen is only marked as handled
 $HandoffWakeQuietSec = 120 # a lead that saved a handoff (not go) is moved only when it was last sent a message at least this long ago (a just-sent one is not handled yet)
-$LimitHoldWorkAt = 95      # from this weekly notice on a lead holds long work: its reset line goes at once (docs/features/wind-down-at-weekly-limit.md)
+$LimitHoldWorkAt = 90      # from this weekly notice on a lead may hold long work or a retro run: its reset line goes at once (docs/features/wind-down-at-weekly-limit.md)
 $SizePushShare = 0.7       # a conversation at this share of its window gets one phone push
 $SizeLogMin = 10           # minutes between the SIZE lines
 $LimitNoticeSec = 300      # the limit notices script is called at least this often (its `back` lines are time based)
@@ -2327,8 +2327,8 @@ function Test-LimitOpen([string]$Name, $T) {
     return -not (Test-RoundTalk $Name $T)
 }
 
-# True when the reset line must go to the lead $Name at once, idle or not: it may hold long work ($Now: the leads told of the
-# weekly limit at $LimitHoldWorkAt or more), or a Manager of its registry may be paused until the reset.
+# True when the reset line must go to the lead $Name at once, idle or not: it may hold long work or a retro run ($Now: the leads
+# told of the weekly limit at $LimitHoldWorkAt or more), or a Manager of its registry may be paused until the reset.
 function Test-LimitBackNow([string]$Name, $Now, $T) {
     return (@($Now) -ccontains $Name) -or [bool](Get-BusyTask ([string]$T.Row.Path) -Managers -Any)
 }
