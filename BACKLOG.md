@@ -15,13 +15,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
 - [ ] Zhratva lists its whole-store court commands in its profile's `## long commands`; needs the owner's yes to a migration entry or a Zhratva task.
   [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)
-- [ ] Check on the owner's phone how a picture stamped by the caption hook looks (the strip with its caption shows; not tested live).
-  [Hooks](docs/tech/hooks.md#picture-caption-agent-kit-pretooluse-on-senduserfile)
 - [ ] Check a real PC reboot: the watcher brings the task sessions back (not tested live).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check a real limit stop: the stopped session goes on by itself after the reset (not tested live).
-  [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] The owner's one look at the session list of the Claude desktop app: the Lead names (`L: <project>`).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Run a 20-call batch of the catalogue judge in Zhratva with the hook on and count the failed shell calls, the live half of the check that the refusals cut the failures; needs a Zhratva run.
   [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
