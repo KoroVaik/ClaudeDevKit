@@ -27,4 +27,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-19 · Lead: Перевіримо в одній сесії ще й підпис на картинці та назви сесій? (разом із кнопкою «+» на телефоні) (раджу так, бо це короткі погляди, а без тебе їх не перевірити) [on «так»: open «Interaction: Перевірки на телефоні й ПК» with the «+» check of "In flight" and the two BACKLOG.md items: the caption on a picture, the Lead names in the desktop app]
+- 2026-12-19 · Lead: Записати: питання про нову сесію каже лише, навіщо вона, без переліку перевірок? (плагін, пряма правка) (раджу так, бо деталі потрібні лише в самій тій сесії) [on «так»: small rule edit of the project-lead skill, "The question form"]
+- 2026-12-19 · Lead: Відкрити окрему сесію для коротких перевірок із тобою? (потрібні телефон і ПК) (раджу так, бо без тебе їх не перевірити) [on «так»: open «Interaction: Перевірки на телефоні й ПК» with the «+» check of "In flight" and the two BACKLOG.md items: the caption on a picture, the Lead names in the desktop app]
