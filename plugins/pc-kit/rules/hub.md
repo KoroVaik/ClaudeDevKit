@@ -137,7 +137,8 @@ that did not take the message), PC Service only when no lead is live or the lead
 (it reached the session), WAKE-FAILED, WAKE-FALLBACK (its lines go to the phone instead), WAKE-FALLBACK-NONE
 (no live session to push them; tried again in 10 minutes), PUSH-SIZE and SIZE (each live session's
 conversation size, every 10 minutes), LIMIT-NOTICE and LIMIT-BACK (the `ЛІМІТ:` lines to the leads near a usage limit and after its reset), ERROR-STOP, ERROR-RESUME,
-ERROR-RESUME-FAILED, ERROR-PUSH and ERROR-END (a session stopped on a Claude error: asked once to go on, then pushed to the phone); PC Service shows them only when asked (a fallback already reached the
+ERROR-RESUME-FAILED, ERROR-PUSH and ERROR-END (a session stopped on a Claude error: asked once to go on, then pushed to the phone),
+PUSH-DROPPED (three sessions in a row ended their turn without making the push); PC Service shows them only when asked (a fallback already reached the
 phone), from the store (`log_events`, the `wakes` and `limits` views). Why: the
 owner's yes of 2026-11-20 (`docs/findings/idle-wake-cost.md` of the dev-kit repo): PC Service and the leads were woken
 every 2 hours only to arm their watchers again (`{DEVKIT}/claude-facts.md`, "The host kills a background Bash run after 2 hours").

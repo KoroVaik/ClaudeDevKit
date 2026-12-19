@@ -58,12 +58,13 @@
 # - Any live session of the list (PC Service and the owner's own ones too, not the one-shot senders) whose turn stopped on another
 #   Claude error (`sessions.py stopped`, one call per round; Invoke-ErrorCheck, not with -Once): ERROR-STOP <name>
 #   <session id> (<error>). A stop older than $ErrorMaxAgeHours h when first seen is only marked (`; old, only marked`).
+#   Claude Code often goes on by itself seconds after such a notice, so a session the list does not show idle is left alone.
 #   $ErrorGraceSec s after the stop it gets one message by the one-shot sender (ERROR-RESUME <name> <session id> <event id>);
 #   a send the sender could not make is no message: ERROR-RESUME-FAILED <reason> (again only when the reason changes), tried
-#   again after $WakeConfirmSec s, at most $WakeMaxTries times. Its turn ended with an error again (`sessions.py turn`), no
-#   reply began within $WakeConfirmSec s while the list shows it idle, or it could not be sent: one phone push through
-#   another session, ERROR-PUSH <name> <session id> (<why>). A session with no name, or with a name more than one live
-#   session has, gets only the push. Several waiting stops share one push; a session that went on leaves it. Later errors
+#   again every $LimitRetrySec s until $LimitFailHours h after the stop; the push below is queued beside it after the third.
+#   Its turn ended with an error again (`sessions.py turn`), or no reply began within $WakeConfirmSec s: one phone push
+#   through another session (a stopped one only when every relay is), ERROR-PUSH <name> <session id> (<why>). A session with
+#   no name, or with a name more than one live session has, gets only the push. Several waiting stops share one push; a session that went on leaves it. Later errors
 #   are the same stop (no message, no push) until a turn ended without one (not stopped and idle in two rounds in a row):
 #   ERROR-END <name> <session id>. Kept in wake-state.json ErrorStops, so a new watcher run sends nothing twice. Waits for
 #   a hold, a full start and a lead marked ready as the resume above; the usage limit keeps its own path.
@@ -286,8 +287,10 @@
 #   marked ready), PC Service only when no such lead is live or a lead's send of this item failed or was not taken
 #   within the confirm window (the item keeps that lead as RelayFailed: the next try goes to PC Service, else to another lead); never the session that did not take the
 #   original message (plugins/pc-kit/rules/hub.md, "Phone push"). Logged: WAKE-SENT / WAKE-FAILED phone <id> via <relay>, WAKE-TAKEN phone
-#   <id> via <relay> once the relay called PushNotification with that text and the call has a result (`sessions.py turn`;
-#   then the marks run). The relay's turn ended with no such call: WAKE-FAILED, and another session gets the request; a
+#   <id> via <relay> once the relay called PushNotification for it and the call has a result (`sessions.py turn`;
+#   then the marks run). The relay's turn ended with no such call: WAKE-FAILED, and another session gets the request; after
+#   $WakeMaxTries turns that ended plainly with no push it is dropped (the marks run): PUSH-DROPPED <id> <text>. A session with
+#   an open error stop (above) relays only when no other can. A
 #   relay that has the request and still works is waited for, at most $PhoneRetrySec s. No relay live: WAKE-FALLBACK-NONE, tried again
 #   after $PhoneRetrySec s. Not in the relay's transcript: sent again after $WakeConfirmSec s, after $WakeMaxTries sends every
 #   $PhoneRetrySec s (a size push too); events are never dropped. A move ask, a mail message or the PC Service note that is
@@ -1086,6 +1089,7 @@ function Invoke-LimitResume {
         $evt = New-WakeId
         $text = "[EVT-$evt] Watcher: the usage limit that stopped you has reset. Go on with your task " +
             "from where you stopped. If it was already done, answer with your usual status only."
+        if ($errorNoPush[$id]) { $text += $NoPushLine }
         $wakeState.LastWake[$st.Name] = Get-Now  # the move ask and the handoff "just woken" check see it
         Save-WakeState
         # A message names the session as it is called now: a lead may still have its old name (Test-LeadEntryName).
@@ -1098,6 +1102,7 @@ function Invoke-LimitResume {
             $st.NextTry = (Get-Now) + $LimitRetrySec
             continue
         }
+        $errorNoPush.Remove($id)
         $st.Tries++
         $st.EvtIds += $evt
         $st.Sent = Get-Now
@@ -1167,11 +1172,13 @@ function Remove-ErrorPush([string]$Id) {
     elseif (-not (Test-PhoneInFlight $item)) { Set-ErrorPushText $item }
 }
 
-# Queues the one push of a stop: into the push that still waits for a relay, else a new one. From is a stopped session, and
-# Get-PushRelay also leaves out every session in EventKeys.
-function Add-ErrorPush([string]$Id, [string]$Why) {
+# Queues the one push of a stop, once: into the push that still waits for a relay, else a new one. -Beside: its message is
+# still tried, so the phase stays.
+function Add-ErrorPush([string]$Id, [string]$Why, [switch]$Beside) {
     $st = $wakeState.ErrorStops[$Id]
-    $st.Phase = 'pushed'
+    if (-not $Beside) { $st.Phase = 'pushed' }
+    if ($st.Pushed) { return }
+    $st.Pushed = $true
     Write-Log "ERROR-PUSH $($st.Name) $Id ($Why)"
     $item = $wakePending | Where-Object { $_.Cause -ceq 'error' -and -not (Test-PhoneInFlight $_) } | Select-Object -First 1
     if (-not $item) {
@@ -1184,13 +1191,15 @@ function Add-ErrorPush([string]$Id, [string]$Why) {
 }
 
 # The stopped session $Id had a push request that now goes to another session: its message says not to send it.
+$NoPushLine = ' Do not send the phone push you were asked for: another session sends it.'
 function Set-NoPush([string]$Id) {
     if ($wakeState.ErrorStops.ContainsKey($Id)) { $wakeState.ErrorStops[$Id].NoPush = $true; Save-WakeState }
     else { $errorNoPush[$Id] = $true }
 }
 
 # The sessions stopped on a Claude error other than the usage limit (see the header). wake-state.json ErrorStops keeps
-# each stop: Phase wait (its message is due) -> sent (the outcome is awaited) -> pushed; old: only marked.
+# each stop: Phase wait (its message is due) -> sent (the outcome is awaited) -> pushed; old: only marked. Pushed: its push
+# was queued (also in wait: the message cannot be sent yet). Tries: the sends that failed.
 function Invoke-ErrorCheck {
     $script:wakeDirty = $false
     $sessions = Get-ErrorSessions
@@ -1212,7 +1221,7 @@ function Invoke-ErrorCheck {
         if ($stops.ContainsKey($id)) { continue }
         $old = (Get-Age $now[$id].At) -ge $ErrorMaxAgeHours * 3600
         $stops[$id] = @{ Key = $now[$id].Key; Name = $sessions[$id].Name; Text = $now[$id].Text; At = $now[$id].At
-            Phase = $(if ($old) { 'old' } else { 'wait' }); Evt = ''; Sent = 0.0; NextTry = 0.0; Tries = 0; LastFail = ''; NoPush = [bool]$errorNoPush[$id] }
+            Phase = $(if ($old) { 'old' } else { 'wait' }); Evt = ''; Sent = 0.0; NextTry = 0.0; Tries = 0; LastFail = ''; Pushed = $false; NoPush = [bool]$errorNoPush[$id] }
         $errorNoPush.Remove($id)
         Write-Log ("ERROR-STOP {0} {1} ({2}){3}" -f $stops[$id].Name, $id, $stops[$id].Text, $(if ($old) { '; old, only marked' } else { '' }))
     }
@@ -1230,7 +1239,11 @@ function Invoke-ErrorCheck {
         if (-not $cur) {
             # It went on: a push no relay has yet is taken back until that turn ends.
             $item = Get-ErrorItem $id
-            if ($item -and -not (Test-PhoneInFlight $item)) { Remove-ErrorPush $id; $st.Phase = 'sent' }
+            if ($item -and -not (Test-PhoneInFlight $item)) {
+                Remove-ErrorPush $id
+                $st.Pushed = $false; $st.Tries = 0
+                if ($st.Phase -ceq 'pushed') { $st.Phase = 'sent' }  # in wait it never got its message
+            }
             if (-not $s.Idle) { $errorCalm.Remove($id); continue }
             # Two rounds: the list is read before the transcript, so one idle round may be a turn that just began.
             $errorCalm[$id] = [int]$errorCalm[$id] + 1
@@ -1248,11 +1261,13 @@ function Invoke-ErrorCheck {
             if ($st.Phase -ceq 'old') { $st.Phase = 'wait' }  # it never got its message
         }
         if ($st.Phase -cne 'sent') { continue }
+        # Claude Code often goes on by itself seconds after the notice: judged only idle in a list read after it.
+        if (-not $s.Idle -or $agentsAt -le $st.At) { Write-Decision $st.Name 'error_outcome' 'stopped_busy' $id; continue }
         # `stopped` prints the old notice until the session's first reply: only `turn` tells an error after the message.
         $o = if ($st.Evt) { Get-TurnOutcome $id $st.Evt } else { $null }
         if ($o -and $o.Taken -and $o.Error -cne '-') { Add-ErrorPush $id 'stopped with an error again' }
         elseif ($again -and -not $st.Evt) { Add-ErrorPush $id 'stopped with an error again' }  # no message could be sent to it
-        elseif ($s.Idle -and (Get-Age $st.Sent) -ge $WakeConfirmSec) {
+        elseif ((Get-Age $st.Sent) -ge $WakeConfirmSec) {
             Add-ErrorPush $id $(if ($o -and $o.Taken) { 'no reply to the message' } else { 'message not taken' })
         }
     }
@@ -1271,7 +1286,8 @@ function Invoke-ErrorResume($Sessions, $Now) {
         if ($t -lt $st.At + $ErrorGraceSec -or $t -lt $st.NextTry) { Write-Decision $st.Name 'error_resume' 'not_due' $id; continue }
         # A send reported as failed (a sender stopped on its time) may still have arrived.
         if ($st.Evt -and (Test-TranscriptHas $id "[EVT-$($st.Evt)]")) { $st.Phase = 'sent'; $st.Sent = $t; continue }
-        if ($st.Tries -ge $WakeMaxTries) { Add-ErrorPush $id 'message could not be sent'; continue }
+        if (-not $s.Idle) { Write-Decision $st.Name 'error_resume' 'stopped_busy' $id; continue }  # it may go on by itself
+        if ($st.Tries -and $t - $st.At -ge $LimitFailHours * 3600) { Add-ErrorPush $id 'message could not be sent'; continue }
         if (-not $s.Send) { Add-ErrorPush $id 'the session has no name'; continue }
         $same = @($agents | Where-Object { $_.pid -and ([string]$_.name -ceq $s.Send -or (Test-LeadEntryName ([string]$_.name) $st.Name)) }).Count
         if ($same -gt 1) { Add-ErrorPush $id "$same live sessions have this name"; continue }
@@ -1285,11 +1301,12 @@ function Invoke-ErrorResume($Sessions, $Now) {
         if (-not $st.Evt) { $st.Evt = New-WakeId }
         $text = "[EVT-$($st.Evt)] Watcher: your last turn was cut by a Claude error: $($st.Text). Finish what was cut. " +
             "If nothing was left to do, answer with your usual status only."
-        $asked = @($wakePending | Where-Object { $_.Kind -eq 'phone' -and $_.Tries -and $_.SessionId -ceq $id }).Count
-        if ($st.NoPush -or $asked) { $text += ' Do not send the phone push you were asked for: another session sends it.' }
+        $asked = @($wakePending | Where-Object { $_.Kind -eq 'phone' -and $_.Tries -and $_.SessionId -ceq $id -and $_.Sent -le $st.At + 1 }).Count
+        if ($st.NoPush -or $asked) { $text += $NoPushLine }
         # Saved before the send: a watcher stopped in the middle of it does not send the message again.
         $st.Phase = 'sent'; $st.Sent = $t
         $wakeState.LastWake[$st.Name] = $t  # the move ask and the handoff "just woken" check see it
+        if ($wakeDirty) { Save-WakePending }  # before the state, as in Invoke-ErrorCheck
         Save-WakeState
         $mode = $(if ($st.Name -ceq 'PC Service') { $ServiceWakeMode } else { $WakeMode })
         $res = Send-Wake $s.Send $text $mode $id
@@ -1299,7 +1316,8 @@ function Invoke-ErrorResume($Sessions, $Now) {
             continue
         }
         if ($res.Reason -cne $st.LastFail) { Write-Log "ERROR-RESUME-FAILED $($st.Name) $id $($res.Reason)" }
-        $st.Phase = 'wait'; $st.LastFail = $res.Reason; $st.Tries++; $st.NextTry = (Get-Now) + $WakeConfirmSec
+        $st.Phase = 'wait'; $st.LastFail = $res.Reason; $st.Tries++; $st.NextTry = (Get-Now) + $LimitRetrySec
+        if ($st.Tries -ge $WakeMaxTries) { Add-ErrorPush $id 'message could not be sent yet' -Beside }
     }
 }
 
@@ -1733,7 +1751,7 @@ function Test-TranscriptHas([string]$SessionId, [string]$Text) {
 
 # What became of the message $Evt in a session (`sessions.py turn`): @{ Taken; Pushed; Error }, Error '-' for none, or $null
 # when the call failed (a WARN once). Taken: the session has read it (a queued message is not). Pushed: after it the session
-# called PushNotification, with exactly $PushText when that is given, and the call has a result.
+# called PushNotification and the call has a result; with $PushText in the turn of the message, or later with that text.
 function Get-TurnOutcome([string]$SessionId, [string]$Evt, [string]$PushText = '') {
     $words = @('turn', '--id', $SessionId, '--evt', $Evt)
     # Windows PowerShell passes a quote to a native program unescaped.
@@ -1757,7 +1775,7 @@ function Test-TurnOver([string]$SessionId, [double]$Since) {
 function New-WakeItem([string]$Target, [string]$Kind, [string]$Cause) {
     return @{ Id = (New-WakeId); Target = $Target; Kind = $Kind; Cause = $Cause; Mode = ''; Lines = @(); Kinds = @()
         EventKeys = @(); Marks = @(); Tries = 0; Created = (Get-Now); Sent = 0.0; FirstSent = 0.0; SessionId = ''
-        DownSince = 0.0; NextTry = 0.0; TakenAt = 0.0; Text = ''; From = ''; Relay = ''; RelayFailed = '' }
+        DownSince = 0.0; NextTry = 0.0; TakenAt = 0.0; NoPushTurns = 0; Text = ''; From = ''; Relay = ''; RelayFailed = '' }
 }
 
 function ConvertTo-WakeItem($o) {
@@ -1768,7 +1786,7 @@ function ConvertTo-WakeItem($o) {
     foreach ($k in 'Lines', 'Kinds', 'EventKeys') { $h[$k] = @(@($o.$k) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ }) }
     $h.Marks = @(@($o.Marks) | Where-Object { $null -ne $_ } |
         ForEach-Object { @{ Project = [string]$_.Project; Kind = [string]$_.Kind; Id = [string]$_.Id; Key = [string]$_.Key; Tool = [string]$_.Tool } })
-    $h.Tries = [int]$o.Tries
+    $h.Tries = [int]$o.Tries; $h.NoPushTurns = [int]$o.NoPushTurns
     return $h
 }
 
@@ -1941,9 +1959,19 @@ function Test-PhonePushed($Item) {
     $script:wakeDirty = $true
     if (-not $o.Taken) { return $false }  # queued, not read yet
     if (-not $Item.TakenAt) { $Item.TakenAt = Get-Now }
-    if ($o.Error -ceq '-' -and -not (Test-TurnOver $Item.SessionId $Item.TakenAt)) { return $false }
+    # After an error notice Claude Code often goes on by itself; a usage limit ends the turn at once.
+    if ($o.Error -cne 'limit' -and -not (Test-TurnOver $Item.SessionId $Item.TakenAt)) { return $false }
     Write-Log "WAKE-FAILED phone $($Item.Id) via $($Item.Relay) $(if ($o.Error -ceq '-') { 'its turn ended with no push' } else { 'its turn ended by an error with no push' })$(Get-IdSuffix $Item.SessionId)"
     if ($o.Error -cne '-') { Set-NoPush $Item.SessionId }
+    else {  # not counted for an error: in an outage every relay ends so, and the push must outlast it
+        $Item.NoPushTurns++
+        if ($Item.NoPushTurns -ge $WakeMaxTries) {
+            Write-Log "PUSH-DROPPED $($Item.Id) $($Item.Text)"
+            Invoke-WakeMarks $Item  # else its events are listed, and pushed, again
+            Remove-WakeItem $Item 'no relay made the push'
+            return $false
+        }
+    }
     $Item.RelayFailed = $Item.Relay
     $Item.SessionId = ''  # not looked at again
     if ($Item.Tries -lt $WakeMaxTries) { $Item.NextTry = 0.0 }
@@ -1964,7 +1992,7 @@ function Invoke-EventOutcome($Item, $Targets, $Handled) {
         if (-not $st -and (Test-TurnOver $Item.SessionId $Item.TakenAt)) { Remove-WakeItem $Item 'taken' }
         return
     }
-    $lost = $o.Error -ceq 'limit' -or ($st -and $st.Phase -ceq 'pushed' -and $st.Key -ceq $o.Error)
+    $lost = $o.Error -ceq 'limit' -or ($st -and ($st.Phase -ceq 'pushed' -or $st.Pushed) -and $st.Key -ceq $o.Error)
     if (-not $lost) {
         $t = $Targets['PC Service']
         if ($t -and $t.Live -and $t.SessionId -ceq $Item.SessionId) { $Item.DownSince = 0.0; return }  # Invoke-ErrorCheck is at it
@@ -2005,17 +2033,25 @@ function Send-WakeItem($Item, $T) {
 
 # The session that pushes a phone item: a live lead (an idle one first, any version, not one whose `restart status`
 # says ready), PC Service only when no such lead is live or a lead's send of this item failed ($Item.RelayFailed, set by
-# Send-PhoneItem: then PC Service first, the failed lead last); never the session that did not take the original message,
-# nor one whose own error stop the item tells of (its EventKeys then are session ids, Add-ErrorPush).
+# Send-PhoneItem: then PC Service first, the failed lead last); never the session that did not take the original message.
+# A session with an open error stop (Invoke-ErrorCheck) only when no other is left, also for the push of its own stop.
 # $null: none.
 function Get-PushRelay($Item, $Targets) {
+    $stopped = @($wakeState.ErrorStops.Keys | Where-Object { $wakeState.ErrorStops[$_].Phase -cne 'old' })
+    $relay = Get-RelayAmong $Item $Targets { param($sid) $stopped -cnotcontains $sid }
+    if (-not $relay -and $stopped.Count) { $relay = Get-RelayAmong $Item $Targets { param($sid) $stopped -ccontains $sid } }
+    return $relay
+}
+
+# Get-PushRelay among the live sessions whose id $Fits says yes to.
+function Get-RelayAmong($Item, $Targets, [scriptblock]$Fits) {
     $service = $Targets['PC Service']
-    $stopped = @(if ($Item.Cause -ceq 'error') { $Item.EventKeys })
-    $serviceOk = $service -and $service.Live -and $Item.From -cne 'PC Service' -and $stopped -cnotcontains $service.SessionId
+    $from = if ($Item.Cause -ceq 'error') { '' } else { [string]$Item.From }  # an error push: From is only its first stop
+    $serviceOk = $service -and $service.Live -and $from -cne 'PC Service' -and (& $Fits $service.SessionId)
     $failed = [string]$Item.RelayFailed
     if ($serviceOk -and $failed -and $failed -cne 'PC Service') { return 'PC Service' }
-    $leads = @($servers | Where-Object { $_.Lead -and $_.Session -cne $Item.From } | ForEach-Object { $_.Session } |
-        Where-Object { $Targets[$_] -and $Targets[$_].Live -and $stopped -cnotcontains $Targets[$_].SessionId })
+    $leads = @($servers | Where-Object { $_.Lead -and $_.Session -cne $from } | ForEach-Object { $_.Session } |
+        Where-Object { $Targets[$_] -and $Targets[$_].Live -and (& $Fits $Targets[$_].SessionId) })
     $order = @($leads | Where-Object { $Targets[$_].Idle -and $_ -cne $failed }) + @($leads | Where-Object { -not $Targets[$_].Idle -and $_ -cne $failed }) +
         @($leads | Where-Object { $_ -ceq $failed })
     foreach ($name in $order) {
@@ -2034,7 +2070,7 @@ function Get-PushRelay($Item, $Targets) {
 # session (Get-PushRelay) to push it: a fresh session's PushNotification is refused (plugins/dev-kit/claude-facts.md,
 # "A push from a fresh session is refused").
 # Done when the relay made the push (Test-PhonePushed), then the marks run. Not in its transcript: sent
-# again after $WakeConfirmSec s, after $WakeMaxTries sends every $PhoneRetrySec s; never dropped.
+# again after $WakeConfirmSec s, after $WakeMaxTries sends every $PhoneRetrySec s; dropped only by Test-PhonePushed.
 function Send-PhoneItem($Item, $Targets, $Handled) {
     if ($Item.NextTry -and (Get-Now) -lt $Item.NextTry) {
         Write-Decision 'phone' 'phone_send' 'retry_wait' -MemoKey "phone|phone_send|$($Item.Id)" -Extra @{ evt = $Item.Id; tries = $Item.Tries }
@@ -2098,7 +2134,7 @@ function Invoke-WakeFallback($Item, [string]$Why, $Targets, $Handled) {
     Write-PendingRecord 'fallback' $Item $Why
     $Item.From = $Item.Target; $Item.Target = 'phone'; $Item.Kind = 'phone'
     $Item.Text = Get-PhoneText $head $Item.Lines
-    $Item.Tries = 0; $Item.Sent = 0.0; $Item.NextTry = 0.0; $Item.SessionId = ''; $Item.RelayFailed = ''; $Item.TakenAt = 0.0
+    $Item.Tries = 0; $Item.Sent = 0.0; $Item.NextTry = 0.0; $Item.SessionId = ''; $Item.RelayFailed = ''; $Item.TakenAt = 0.0; $Item.NoPushTurns = 0
     $script:wakeDirty = $true
     Send-PhoneItem $Item $Targets $Handled
 }
@@ -3906,7 +3942,7 @@ try {
         }
         if ($saved.ErrorStops) {
             foreach ($q in $saved.ErrorStops.PSObject.Properties) {
-                $e = @{ Tries = [int]$q.Value.Tries; NoPush = [bool]$q.Value.NoPush }
+                $e = @{ Tries = [int]$q.Value.Tries; Pushed = [bool]$q.Value.Pushed; NoPush = [bool]$q.Value.NoPush }
                 foreach ($k in 'Key', 'Name', 'Text', 'Phase', 'Evt', 'LastFail') { $e[$k] = [string]$q.Value.$k }
                 foreach ($k in 'At', 'Sent', 'NextTry') { $e[$k] = [double]$q.Value.$k }
                 $wakeState.ErrorStops[$q.Name] = $e

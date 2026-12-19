@@ -35,10 +35,30 @@ class WatchServersPhoneOutcomeTest(WatchServersWakeHarness):
 
     # protects: Rule
     def test_relay_that_still_works_on_the_request_is_waited_for(self):
-        self.relay_plan(lead="busy", no_push=[LEAD])
-        log = self.run_watch(4, "-WakeConfirmSec", "0")
-        self.assertEqual([LEAD], self.pushed_by(), log)
-        self.assertFalse([line for line in log if line.startswith("WAKE-TAKEN phone")], log)
+        for plan in ({}, {"error": [LEAD]}):  # an error notice alone does not end its turn
+            with self.subTest(plan=plan):
+                self.reset_wakes()
+                self.relay_plan(lead="busy", no_push=[LEAD], **plan)
+                log = self.run_watch(4, "-WakeConfirmSec", "0")
+                self.assertEqual([LEAD], self.pushed_by(), log)
+                self.assertFalse([line for line in log if line.startswith("WAKE-TAKEN phone")], log)
+
+    # protects: Bug
+    def test_push_no_relay_makes_is_dropped_after_three_turns(self):
+        self.relay_plan(no_push=[LEAD, HUB], reply=[LEAD, HUB])
+        log = self.run_watch(7)
+        self.assertEqual(3, len(self.pushed_by()), log)
+        self.assertEqual(1, len([line for line in log if re.match(r"PUSH-DROPPED \S+ L: Lead: ", line)]), log)
+        self.assertEqual([], json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8")))
+
+    # protects: Rule
+    def test_session_stopped_on_an_error_relays_only_when_no_other_can(self):
+        self.relay_plan()
+        with open(self.lead_transcript, "a", encoding="utf-8") as f:
+            f.write(json.dumps({"type": "assistant", "uuid": "stop-1", "isApiErrorMessage": True,
+                                "message": {"role": "assistant", "content": [{"type": "text", "text": "API Error: 500"}]}}) + "\n")
+        log = self.run_watch(2, "-ErrorGraceSec", "9999")
+        self.assertEqual([HUB], self.pushed_by(), log)
 
     # protects: Bug
     def test_event_pc_service_lost_by_an_error_goes_to_the_phone_and_one_it_ended_plainly_does_not(self):

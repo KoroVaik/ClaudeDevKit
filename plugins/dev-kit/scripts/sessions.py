@@ -185,9 +185,9 @@ transcript ends with an error notice other than the usage limit (an API error, a
 for the others; the text is one line of at most STOP_TEXT_CHARS, the time is 0 when the notice has none. `turn` prints
 one line for the message with `[EVT-<event id>]` in the session `--id`: `<taken> | <pushed> | <error key or ->`. taken:
 `yes` when the message is in the transcript (a queued message not yet given to the session is not); pushed: `yes` when
-after it the session called PushNotification and that call has a result (with `--push-text` only a call with that
-message, runs of whitespace read as one space); the error key (`limit` for the usage limit) when the transcript now
-ends with a stop notice after the message. Both read transcripts only, as `limited`. Exit 0.
+after it the session called PushNotification and that call has a result (with `--push-text` only a call made before the
+next peer or owner message, or a later one with that text, runs of whitespace read as one space); the error key (`limit`
+for the usage limit) when the transcript now ends with a stop notice after the message. Both read transcripts only, as `limited`. Exit 0.
 
 `restart` is the file handshake for a lead's restart on a new dev-kit version (the watcher does the restart).
 `restart.json` in the project state folder holds `{"version": V, "asked": <epoch>, "ready": <epoch>, "notified":
@@ -1584,12 +1584,16 @@ def turn_result(path, event, push_text=None):
     """(taken, pushed, error) of the message with `[EVT-<event>]` in a transcript (see `turn` in the module doc), read
     from the end back to the newest such message."""
     last, pushed, results = None, False, set()
+    in_turn = False  # a push (any text) after the message being read towards, before the next one
     try:
         for entry in tail_entries(path, attachments=True):
             if delivers(entry, f"[EVT-{event}]"):
+                pushed = pushed or in_turn
                 if last is None:
                     return True, pushed, "-"
                 return True, pushed, "limit" if is_limit_notice(last) else notice_key(last) if is_error_notice(last) else "-"
+            if delivers(entry, ""):
+                in_turn = False
             if entry.get("isSidechain") or entry.get("type") == "attachment":
                 continue
             if last is None and counts_as_end(entry):
@@ -1600,6 +1604,7 @@ def turn_result(path, event, push_text=None):
             for call in content_parts(entry, "tool_use"):
                 if call.get("name") != "PushNotification" or call.get("id") not in results:
                     continue
+                in_turn = True
                 message = (call.get("input") or {}).get("message")
                 if push_text is None or one_line(message) == one_line(push_text):
                     pushed = True

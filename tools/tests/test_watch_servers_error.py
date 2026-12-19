@@ -93,21 +93,40 @@ class WatchServersErrorTest(WatchServersWakeHarness):
         self.assertEqual([(LEAD, PUSH)], self.pushes(), log)
 
     # protects: Rule
-    def test_session_still_busy_gives_no_push(self):
-        self.agents(task="busy")
+    def test_session_still_busy_gets_no_message_and_gives_no_push(self):
+        self.agents(task="busy")  # Claude Code goes on by itself after the notice
         self.stop(300)
+        self.plan(error=[NAME])
+        log = self.run_watch(3, "-WakeConfirmSec", "0")
+        self.assertEqual([], self.wakes(), log)
+        self.agents(task="idle")
+        self.run_watch(1, "-WakeConfirmSec", "0")
+        self.agents(task="busy")  # an error again in the turn of the message, and it goes on by itself
         log = self.run_watch(3, "-WakeConfirmSec", "0")
         self.assertEqual(1, len(self.to_task()), log)
         self.assertEqual([], self.pushes(), log)
 
     # protects: Edge
-    def test_message_the_sender_could_not_send_is_tried_three_times_then_pushed(self):
+    def test_message_the_sender_cannot_send_is_pushed_after_three_failures_and_still_goes_later(self):
         self.stop(300)
         self.plan(fail=[NAME])
-        log = self.run_watch(5, "-WakeConfirmSec", "0")
-        self.assertEqual(3, len(self.to_task()), log)
+        log = self.run_watch(5, "-LimitRetrySec", "0")
+        self.assertEqual(5, len(self.to_task()), log)
         self.assertEqual([(LEAD, PUSH)], self.pushes(), log)
         self.assertEqual(["ERROR-STOP", "ERROR-RESUME-FAILED", "ERROR-PUSH"], self.kinds(log))
+        self.plan(fail=[], reply=[NAME])  # sends work again
+        log = self.run_watch(3, "-LimitRetrySec", "0")
+        self.assertEqual(6, len(self.to_task()), log)
+        self.assertEqual(1, len(self.pushes()), log)
+        self.assertEqual(["ERROR-RESUME", "ERROR-END"], self.kinds(log)[-2:])
+
+    # protects: Rule
+    def test_stopped_session_pushes_its_own_stop_when_it_is_the_only_relay(self):
+        self.stop(300, path=self.lead_transcript)
+        self.plan(deliver=False)
+        log = self.run_watch(2, "-WakeConfirmSec", "0")
+        self.assertEqual([LEAD], [to for to, _ in self.pushes()], log)
+        self.assertFalse([line for line in log if line.startswith("WAKE-FALLBACK-NONE")], log)
 
     # protects: Rule
     def test_session_that_shares_its_name_gets_only_the_push(self):

@@ -27,6 +27,7 @@ for _kinds, *_forms in (
          " HEAL-TASK-TIMEOUT HEAL-TASK-FAILED GIVEUP-TASK COPY-REMOVED", WITH_ID, WITH_JOB),
         ("WAKE WAKE-SENT WAKE-TAKEN WAKE-FAILED WAKE-FALLBACK WAKE-FALLBACK-NONE",
          r"(?P<name>.+?) (?P<rest>\d{10}-[0-9a-f]{4}\b.*)"),
+        ("PUSH-DROPPED", r"(?P<rest>\d{10}-[0-9a-f]{4}\b.*)"),
         ("HANDOFF-WAIT HANDOFF-ASKED", r"(?P<name>.+?) (?P<rest>\S+\.md\b.*)"),
         ("STARTED", r"(?P<name>.+?) (?P<rest>handoff \S+\.md)$", r"(?P<name>.+)$"),
         ("STATE", r"(?P<name>.+): (?P<rest>(?:up|down)\b.*)"),
@@ -50,7 +51,7 @@ for _kinds, *_forms in (
 SUB_LINES = ("session", "event")  # indented lines under a DOWN line
 TOKEN_KINDS = ("SIZE", "MOVE-BASE", "PUSH-SIZE")
 # Kinds whose tail is what a `claude` run or a script that runs one answered: it may be a model's own words.
-TEXT_KINDS = set("WAKE-FAILED ERROR-RESUME-FAILED LIMIT-RESUME-FAILED LIMIT-RESUME-GIVEUP"
+TEXT_KINDS = set("WAKE-FAILED PUSH-DROPPED ERROR-RESUME-FAILED LIMIT-RESUME-FAILED LIMIT-RESUME-GIVEUP"
                  " MOVE-FAILED MOVE-FALLBACK HANDOFF-FAILED HANDOFF-FALLBACK"
                  " HANDOFF-TIMEOUT RESTART-LEAD-FAILED RESTART-LEAD-TIMEOUT HEAL-FAILED HEAL-TIMEOUT HEAL-TASK-FAILED"
                  " HEAL-TASK-TIMEOUT START-FAILED".split())

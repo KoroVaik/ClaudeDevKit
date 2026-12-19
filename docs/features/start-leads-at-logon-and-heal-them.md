@@ -43,12 +43,14 @@ Any live session (a lead, a task session, PC Service, one you started) that stop
 usage limit gets one message from the watcher 2 minutes later: which error cut it, and to finish what was cut. When
 the turn after it ends with an error again, or the session does not take the message, you get one phone push with its name and
 the error; several waiting stops share one push. There is one message and one push per stop, until a turn ends without
-an error. A session with no name, or with a name another live session has too, gets only the push. Why: owner, 2026-12-19: nobody noticed such
+an error. A session still working is left alone. While Claude itself is down the message is tried again every 15 minutes for up to 12 hours,
+and the push is asked for after three failed tries. A session with no name, or with a name another live session has too, gets only the push. Why: owner, 2026-12-19: nobody noticed such
 a stop, and a session without you stood silent.
 
 ### A phone push a session did not make goes through another session
 The watcher counts a push it asked for as done only when the session really made it. A session whose turn ended without the
-push is replaced by another one; a session still working on it is waited for, at most 10 minutes. An event PC Service lost because an
+push is replaced by another one; a session still working on it is waited for, at most 10 minutes. After three turns that ended plainly without the push it is dropped
+with a log line, so nothing is woken without end. An event PC Service lost because an
 error ended its turn goes to your phone the same way. Why: owner, 2026-12-19: on 2026-12-18 a push about L: Zhratva was
 lost with PC Service's stop.
 

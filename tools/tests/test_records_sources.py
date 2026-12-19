@@ -113,6 +113,7 @@ class ServerLogTests(SourcesFixture):
             f"ERROR-RESUME-FAILED M: Docs 2 {A} no answer in 60 s": ("ERROR-RESUME-FAILED", "M: Docs 2", A),
             f"ERROR-PUSH M: Docs 2 {A} (message not taken)": ("ERROR-PUSH", "M: Docs 2", A),
             f"ERROR-END M: Docs 2 {A}": ("ERROR-END", "M: Docs 2", A),
+            "PUSH-DROPPED 1120223325-e489 L: Alpha: 750 тис.": ("PUSH-DROPPED", None, None),
             "MODEL L: Alpha opus/medium/auto": ("MODEL", "L: Alpha", None),
             "MODE L: Alpha auto (no bans)": ("MODE", "L: Alpha", None),
             "MOVE-FAILED M: Два слова: why": ("MOVE-FAILED", "M: Два слова", None),
