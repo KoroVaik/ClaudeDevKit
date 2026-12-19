@@ -106,4 +106,6 @@ Live since 2026-12-18: merged into main, PC Service's server restarted alone, th
 5. Owner «Так.», 2026-12-19: a count over a period goes by the date of the records, not of the file (agent-kit `rules.md`,
    "Verify before you claim"). Built on this branch.
 
+Built on this branch, 2026-12-19: points 3 and 4 (pc-kit 0.1.98, dev-kit 0.1.307), point 5 (agent-kit 0.2.41).
+
 Who builds: this session (two briefs: `sessions.py` with its tests, `watch-servers.ps1` with its tests; then docs).

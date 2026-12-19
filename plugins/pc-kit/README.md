@@ -112,7 +112,7 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   PC Service only when no lead is live or the lead's send failed. PC Service's own session is listed by `claude agents` under a system name, not "PC Service", so the
   watcher finds it as the session in the home folder (of several, the one kept in `service-session.json`, else the one the PC Service server started) and sends to that name. Its
   messages go in default mode, since its session holds a message from a bypassPermissions sender. It logs each live session's size every 10 minutes (log WAKE, WAKE-SENT, WAKE-TAKEN,
-  WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; every WAKE* line, HANDOFF-ASKED and HANDOFF-WAIT end with
+  WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE, and for a session stopped on a Claude error ERROR-STOP, ERROR-RESUME, ERROR-RESUME-FAILED, ERROR-PUSH, ERROR-END ([the rule](../../docs/features/start-leads-at-logon-and-heal-them.md)); every WAKE* line, HANDOFF-ASKED and HANDOFF-WAIT end with
   ` [<session id>]` of the session the message goes to when it is known). Its files in `~/.claude/pc-kit`: `wake-pending.json`,
   `wake-state.json`, `size-state.json`, `limit-notices.json`.
 - It also writes live records for the one store of records (`dev-kit-records`): one JSON line each to `~/.claude/records/live.jsonl`

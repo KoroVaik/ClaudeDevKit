@@ -38,6 +38,20 @@ watcher gives up after those 3 sends or 12 hours after the reset with no luck. I
 on that give-up; then the lead's status shows `стоїть, скінчився ліміт`. Why: owner, 2026-11-23: sessions waited after the reset
 until he wrote to them.
 
+### A session stopped by a Claude error is asked to go on, then you hear of it
+Any live session (a lead, a task session, PC Service, one you started) that stopped on an error of Claude other than the
+usage limit gets one message from the watcher 2 minutes later: which error cut it, and to finish what was cut. When
+the turn after it ends with an error again, or the session does not take the message, you get one phone push with its name and
+the error; several waiting stops share one push. There is one message and one push per stop, until a turn ends without
+an error. A session with no name, or with a name another live session has too, gets only the push. Why: owner, 2026-12-19: nobody noticed such
+a stop, and a session without you stood silent.
+
+### A phone push a session did not make goes through another session
+The watcher counts a push it asked for as done only when the session really made it. A session whose turn ended without the
+push is replaced by another one; a session still working on it is waited for, at most 10 minutes. An event PC Service lost because an
+error ended its turn goes to your phone the same way. Why: owner, 2026-12-19: on 2026-12-18 a push about L: Zhratva was
+lost with PC Service's stop.
+
 ### A lead on an old version is restarted when the update allows
 Each dev-kit update is marked critical (agents cannot cope without it) or routine by the agent that makes
 it. A routine update reaches a lead once, on a later day, at its first quiet moment: the lead is idle, no task
@@ -100,6 +114,8 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - A lead's start hangs: after 5 minutes it is cut, logged, and the watcher goes on; the next try follows as usual.
 - A lead restart crashes halfway: at the watcher's next check the pause is lifted and the stopped leads come back.
 - A lead restart hangs: after 10 minutes it is cut, logged, the pause is lifted, and the watcher goes on.
+- A session stops on a Claude error while you are away: it goes on after the watcher's message, or you get one push with the error.
+- The session asked to push stops on an error: the push still comes, once, from another session.
 - A lead was renamed: after the next start of the leads the Claude app lists it under the new name.
 - PC Service was renamed: after its next start, or the next start of the leads, the Claude app lists it under the new name.
 - A lead's custom compact hangs: after 10 minutes it is cut, logged, the old lead comes back, and the watcher goes on.
@@ -117,6 +133,8 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - `plugins/pc-kit/scripts/sync-app-titles.py`
 - `tools/tests/test_sync_app_titles.py`
 - `tools/tests/test_server_bridge_id.py`
+- `tools/tests/test_watch_servers_error.py`
+- `tools/tests/test_watch_servers_phone_outcome.py`
 - `tools/tests/test_watch_servers_restart.py`
 - `tools/tests/test_watch_servers_limit.py`
 - `tools/tests/test_watch_servers_handoff.py`
