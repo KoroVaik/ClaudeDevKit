@@ -58,3 +58,11 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live from 2026-12-22 (pc-kit 0.1.98): read the ERROR-STOP, ERROR-PUSH and PUSH-DROPPED lines in `servers.log`; a real stop on a
   Claude error got one message, then at most one push ([plans/discuss-pc-service-compact.md](plans/discuss-pc-service-compact.md)).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
+- [ ] A rule that `rules-kit:edit-rules` proposes or writes must describe the whole class of mistake, not the single case
+  that triggered it, so other variants of the same mistake are caught too. Likely places: `plugins/rules-kit/skills/edit-rules/SKILL.md`
+  (steps 3 and 4) and the rule-reviewer's check; today neither asks for it. Approved by the owner 2026-12-20 (DevKit
+  works out the implementation). Case: project Job, session «Discuss: Технічна співбесіда Google»; the learner read
+  «його створює команда» as a team of people and the session proposed a rule about that one phrase. Owner: «Правило ти не
+  повинен вносити для якоїсь специфіки, це заборонено. Ти маєш абстрактно якось пояснити в правилі, щоб такого не було.
+  Щоб інші можливі варіанти відсікалися.»
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
