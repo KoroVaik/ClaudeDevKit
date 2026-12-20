@@ -41,6 +41,11 @@ units = the store's model weights):
 - Session 4490efb4 (2026-12-17): started by a move, 38 calls, 1.7M units, no owner message in it.
 - After a pause over an hour the whole context was written again: about 30 rewrites of over 50K tokens.
 
+Also consider that the retro gives more attention to automatic actions: what runs with no message of the owner (compacts
+and session moves, wakes by the watcher, scheduled runs, helpers started by a rule). Owner, 2026-12-20 (same talk): «І
+уточни там ще, щоб розглянув момент, що ретро має максимум уваги приділяти, не максимум, а більше уваги приділяти до
+автоматичних дій, бо я їх не замічаю, відповідно токени витрачаються незамітно.»
+
 ## Status
 
 - Not started; not now (owner).

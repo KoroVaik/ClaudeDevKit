@@ -67,7 +67,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Щоб інші можливі варіанти відсікалися.»
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] After an automatic compact the new session does not start by itself: it waits for the owner's first message, then loads
-  the handoff file and answers; also find why the retro saw no problem in it (owner, 2026-12-20; not now)
+  the handoff file and answers; also find why the retro saw no problem in it and have it look
+  more at automatic actions (owner, 2026-12-20; not now)
   ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md)).
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] In a talk with a stated goal (cheaper, faster, simpler) the agent weighs each idea of the owner against that goal.
