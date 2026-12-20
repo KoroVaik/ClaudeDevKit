@@ -69,3 +69,14 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] After an automatic compact the new session does not start by itself: it waits for the owner's first message, then loads
   the handoff file and answers (owner, 2026-12-20; not now) ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md)).
   [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] In a talk with a stated goal (cheaper, faster, simpler) the agent weighs each idea of the owner against that goal.
+  Likely place: `plugins/dev-kit/skills/discovery-round/SKILL.md`, step 4, after the paragraphs "Every idea of the owner ..."
+  and "An idea about how a mechanism works ..." (they cover screens, wording and mechanisms in code, not cost or process);
+  also the closing check in `plugins/dev-kit/skills/project-lead/discuss.md`, which returns open points but not points
+  accepted with no critical look. Proposed wording, to check: "An idea in a talk with a stated goal (cheaper, faster,
+  simpler) is also weighed against that goal: name what it costs or saves with a number or a counted example from the
+  project, or say "not measured", and what stays wrong or late because of it. «Згоден» with nothing added is a miss."
+  Owner, 2026-12-20 («Discuss: Здешевлення навчання», project Job): «Тепер хочеш, щоб ти критично подумав, де ти тупо
+  погодився на те, що я говорив, замість того, щоб проаналізувати і зробити це краще. Бо інколи в тебе таке трапляється.»;
+  «Так» to this backlog entry.
+  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
