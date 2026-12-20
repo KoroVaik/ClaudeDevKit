@@ -80,3 +80,11 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   погодився на те, що я говорив, замість того, щоб проаналізувати і зробити це краще. Бо інколи в тебе таке трапляється.»;
   «Так» to this backlog entry.
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] In a «Discuss:» session the question whether the talk is over goes away once the owner starts new work after it.
+  Likely place: `plugins/dev-kit/skills/project-lead/discuss.md`, "Short plan" (it says no topic question while a point
+  waits, but not that one already asked is withdrawn); agent-kit's "The count line" makes every reply count the open
+  question, so «кінець розмови - так чи ні?» stood under a helper's launch line. Proposed wording, to check: "An owner
+  message after the topic question that starts new work (a check, a fix, a new point) withdraws that question: it is not
+  counted or repeated, and is asked anew when the work is done."
+  Owner, 2026-12-20 («Discuss: Здешевлення навчання», project Job): «Чому кінець ти ж агента запустив?»; «Так» to this
+  backlog entry. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
