@@ -27,6 +27,20 @@ same turn.
 - A question to the owner that was open before the move stays visible without the new session's turn.
 - A message from another session wakes it the same way as the owner's.
 
+## Also: why the retro did not find it
+
+Owner, 2026-12-20 (same talk): «Ми там додали item, retro item, lead devkit, про те, що компакт криво працює. Додай
+також, що ретро чомусь не знайшло в цьому ніяких проблем. Також це хай також розгляне.»
+
+Find why the retro reported nothing here (no sign for it, a threshold, or seen and dropped; not checked) and make it see
+such waste. What the store of records held, as that session reported it (Job lesson session, 2026-12-10 to 2026-12-20;
+units = the store's model weights):
+
+- 16 moves, about 0.5M units each (about 0.1M the handoff, about 0.4M the fresh session before his first message), about
+  10% of the session's own cost.
+- Session 4490efb4 (2026-12-17): started by a move, 38 calls, 1.7M units, no owner message in it.
+- After a pause over an hour the whole context was written again: about 30 rewrites of over 50K tokens.
+
 ## Status
 
 - Not started; not now (owner).
