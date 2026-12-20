@@ -66,3 +66,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   повинен вносити для якоїсь специфіки, це заборонено. Ти маєш абстрактно якось пояснити в правилі, щоб такого не було.
   Щоб інші можливі варіанти відсікалися.»
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] After an automatic compact the new session does not start by itself: it waits for the owner's first message, then loads
+  the handoff file and answers (owner, 2026-12-20; not now) ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md)).
+  [Catch wasted work](docs/features/catch-wasted-work.md)
