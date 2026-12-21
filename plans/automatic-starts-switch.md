@@ -26,6 +26,17 @@ Owner, 2026-12-19 (chat of L: ClaudeDevKit): «Я хочу, щоб десь зб
 by themselves. To undo it earlier, put back `docs_started` from `docs.before-hold-2026-12-19.json` beside it. A critical
 retro finding still reaches the Lead.
 
+## Found on 2026-12-21: what the stopgap missed
+
+The Watcher still woke the leads. Claude closed the idle sessions on low PC memory (`daemon.log`, `bg retire ... [low
+memory, pinned]`, 2026-12-20 22:07 and 2026-12-21 11:36; at 22:42 on 2026-12-20 its background service had started anew),
+and the Watcher brought back three leads and a talk session each time (`servers.log`, HEAL). A lead brought back gets the
+prompt `resume: ...` (`resume-lib.ps1`, `$PlainResumeNote`) and runs its whole start: a paid turn with nothing to do.
+Also seen after the switch-off: idle moves, fill moves, `stale` and limit lines. The one pause that stops them all is the
+file `~/.claude/pc-kit/hold` (a full `start-servers.ps1` run removes it; `-Only <name>` still starts one lead).
+
+- To settle in the build: a lead brought back only stands ready, with no turn, until the owner or an event writes to it.
+
 ## Status
 
 - Waits for the reset.
