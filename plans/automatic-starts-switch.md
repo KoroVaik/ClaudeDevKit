@@ -56,12 +56,21 @@ So the switch also has:
 
 What was switched off by hand on 2026-12-21. The owner, the same day: «Навіть після перезапуску ПК. Коли поновляться
 ліміти, я сам в цю сесію напишу, що потрібно все назад увімкнути. Сам напишу. Тобто автоматики взагалі ніякої не потрібно.
-Прибери з автозапуску, там все, що треба.»; «А оці watchdoги всі потуши.» Nobody turns it back on before he writes. On his
-«увімкни» the Lead undoes every line:
+Прибери з автозапуску, там все, що треба.»; «А оці watchdoги всі потуши.» Later that day he changed how it comes back:
+«ну тоді лиши в автозапуску якусь дешеву сессію затичку на сонет, через яку я запитаю те що потрібно і потім стартону
+автомтику, або та сесія сама стартоне автоматику краше при поновлені лімітів».
+
+- After a PC restart only «Черговий» comes up: a Sonnet session (job f81bd162, low effort), brought back at logon by
+  `standby.ps1` through the shortcut «Claude standby.lnk» in the Startup folder, with no turn spent (rehearsed 2026-12-21).
+- Everything comes back by itself on 2026-12-23 16:10: the one-time Windows task «Claude automation on» runs
+  `enable-automation.ps1`, with no model. On his «увімкни» before that, a session runs the same script. Both scripts are in
+  `~/.claude/pc-kit/autostart-off/`; the switch-on script was run only dry.
+- After it the Lead checks the list below, reads `enable-automation.log`, then closes «Черговий».
+
+What was off, all undone by that script (step 6 by its letter to L: Job):
 
 1. Start at Windows logon: the shortcut «pc-kit - project servers.lnk» is in `~/.claude/pc-kit/autostart-off/`; move it back to
-   the Startup folder. A copy, «Увімкнути сесії Claude.lnk», is in the owner's `Desktop/Claude` folder for a PC restart
-   (it starts all sessions and the Watcher); delete it.
+   the Startup folder.
 2. The scheduled task «pc-kit watcher guard» is disabled: `Enable-ScheduledTask`.
 3. The Watcher (`watch-servers.ps1`) is stopped, and its pause file `~/.claude/pc-kit/hold` stays as a second lock: a full
    `start-servers.ps1` run removes the pause and starts the Watcher.
@@ -75,4 +84,4 @@ Left running: PC Service (no turn of its own) and the owner's other programs (PC
 
 ## Status
 
-- Waits for the owner's «увімкни»; no reset notice reaches the Lead before it.
+- Waits for the switch-on: 2026-12-23 16:10 by itself, or the owner's «увімкни» before it.
