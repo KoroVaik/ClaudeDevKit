@@ -37,6 +37,32 @@ file `~/.claude/pc-kit/hold` (a full `start-servers.ps1` run removes it; `-Only 
 
 - To settle in the build: a lead brought back only stands ready, with no turn, until the owner or an event writes to it.
 
+## The red stop button (owner, 2026-12-21)
+
+«Так, потрібно заборонити абсолютно любу автоматику, типу як красна кнопка стоп на такі випадки. Якась централізацію
+автоматики ми потім зробимо, це додай як воркайтами. І з перевірками, і з усім, що потрібно. А зараз просто все
+повимикай, що зможеш. Щоб нічого там не компактилось, не стартувало. На крайняк можна все нафіг архівувати, я думаю.
+Крім сесії з навчанням, з підготовкою до співбесіди, вона найважливіша.»
+
+So the switch also has:
+
+- one stop that covers every automatic start, with no exception by kind: moves, revivals, wakes, reminders, the retro, the
+  docs, schedules, timers inside sessions, the start at Windows logon;
+- a check that it works: after «стоп» the command lists every known starter and shows that each is off, and tells
+  every automatic turn that still came after it (from `servers.log` and the transcripts);
+- a check that a new automatic start cannot be added without being in the list;
+- a way to name sessions that must stay reachable: today a session Claude closes on low memory is not brought back
+  while the pause is on.
+
+What was switched off by hand on 2026-12-21, and how it comes back:
+
+- The Watcher's pause: `~/.claude/pc-kit/hold`, by hand (HOLD on, 14:39). Back: a full `start-servers.ps1` run. A Windows logon runs
+  it too, so a PC restart ends the pause.
+- Reminders of «Discuss: Технічна співбесіда Google»: `self_push.py off`. Back: remove `"off": true` in its file in
+  `~/.claude/dev-kit/self-push/` (there is no command for it).
+- L: Job has a one-shot timer in its session (2026-12-23 16:12) that turns its schedule back on; left as it is, since the
+  Watcher's pause also holds that schedule.
+
 ## Status
 
-- Waits for the reset.
+- Waits for the reset and the owner's «увімкни»: while the pause is on, no reset notice reaches the Lead.
