@@ -54,15 +54,25 @@ So the switch also has:
 - a way to name sessions that must stay reachable: today a session Claude closes on low memory is not brought back
   while the pause is on.
 
-What was switched off by hand on 2026-12-21, and how it comes back:
+What was switched off by hand on 2026-12-21. The owner, the same day: «Навіть після перезапуску ПК. Коли поновляться
+ліміти, я сам в цю сесію напишу, що потрібно все назад увімкнути. Сам напишу. Тобто автоматики взагалі ніякої не потрібно.
+Прибери з автозапуску, там все, що треба.»; «А оці watchdoги всі потуши.» Nobody turns it back on before he writes. On his
+«увімкни» the Lead undoes every line:
 
-- The Watcher's pause: `~/.claude/pc-kit/hold`, by hand (HOLD on, 14:39). Back: a full `start-servers.ps1` run. A Windows logon runs
-  it too, so a PC restart ends the pause.
-- Reminders of «Discuss: Технічна співбесіда Google»: `self_push.py off`. Back: remove `"off": true` in its file in
-  `~/.claude/dev-kit/self-push/` (there is no command for it).
-- L: Job has a one-shot timer in its session (2026-12-23 16:12) that turns its schedule back on; left as it is, since the
-  Watcher's pause also holds that schedule.
+1. Start at Windows logon: the shortcut «pc-kit - project servers.lnk» is in `~/.claude/pc-kit/autostart-off/`; move it back to
+   the Startup folder. A copy, «Увімкнути сесії Claude.lnk», is in the owner's `Desktop/Claude` folder for a PC restart
+   (it starts all sessions and the Watcher); delete it.
+2. The scheduled task «pc-kit watcher guard» is disabled: `Enable-ScheduledTask`.
+3. The Watcher (`watch-servers.ps1`) is stopped, and its pause file `~/.claude/pc-kit/hold` stays as a second lock: a full
+   `start-servers.ps1` run removes the pause and starts the Watcher.
+4. The weekly docs and the retro: `docs_started` in the four `docs.json` files is 2099-01-01; put back the value of
+   `docs.before-hold-2026-12-19.json` beside each (this replaces the end dates of "The stopgap").
+5. Reminders of «Discuss: Технічна співбесіда Google»: `self_push.py off`, its waiter stopped; remove `"off": true` in its
+   file in `~/.claude/dev-kit/self-push/` (there is no command for it).
+6. L: Job was asked to delete its timer of 2026-12-23 16:12; tell it to turn its schedule and alert-push back on.
+
+Left running: PC Service (no turn of its own) and the owner's other programs (PC logger, Zhratva app keeper), which spend no limit.
 
 ## Status
 
-- Waits for the reset and the owner's «увімкни»: while the pause is on, no reset notice reaches the Lead.
+- Waits for the owner's «увімкни»; no reset notice reaches the Lead before it.

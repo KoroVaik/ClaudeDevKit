@@ -23,7 +23,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
   ([the approved section](plans/talk-title-unknown.md)).
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked); next: steps 2-6 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md) once step 1 gives numbers.
-- 2026-12-21 · Everything automatic is off until the owner says «увімкни» (after 2026-12-23 16:00): the Watcher is paused, the retro and the weekly docs of all projects are off. Then the Lead ends the pause and starts «M: Один вимикач для автоматичних запусків» ([plans/automatic-starts-switch.md](plans/automatic-starts-switch.md), "The red stop button": what is off and how it comes back).
+- 2026-12-21 · Everything automatic is off until the owner says «увімкни» (after 2026-12-23 16:00): also after a PC restart; he writes it himself, nobody asks or turns it on before. Then the Lead undoes the numbered list of the plan and starts «M: Один вимикач для автоматичних запусків» ([plans/automatic-starts-switch.md](plans/automatic-starts-switch.md), "The red stop button": what is off and how it comes back).
 
 ## Open questions
 
