@@ -27,4 +27,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-21 · «Lead»: Записати: на «вимкни все» вимикати справді все одразу? (плагін agent-kit, пряма правка) (раджу так, бо сьогодні тобі довелося просити двічі)
