@@ -1391,6 +1391,30 @@ class SessionsTestCase(unittest.TestCase):
         self.assertRegex(self.run_main("handoff", "status", "--session", "f25655f8")[1], r"^go m-1\.md \d+\n$")
         self.assertEqual(1, self.run_main("handoff", "status", "--session", "deadbeef")[0], "unknown short id")
 
+    # protects: Bug
+    # Broke: each command resolved a session's ids itself, so one that took the full id missed a moved session's others
+    def test_every_id_of_a_moved_session_reaches_its_record_and_its_marker(self):
+        first, second = "aaaa1111-first", "bbbb2222-second"
+        self.job("aaaa1111", first, self.projects / "p1" / "x.jsonl", resume_id=second)
+        self.add(second, name="M: x")
+        self.live_list(second)
+        refusals = dev_kit_state.project_state_dir(self.project) / sessions.REFUSALS
+        for given in (first, second, "aaaa1111", "bbbb2222"):
+            with self.subTest(given=given):
+                code, out = self.run_main("handoff", "save", "--session", given, "--file", "m-1.md")
+                self.assertEqual(0, code, out)
+                self.assertTrue(self.session_marker(second).exists())
+                self.assertEqual(0, self.run_main("handoff", "go", "--session", given)[0])
+                self.assertRegex(self.run_main("handoff", "status", "--session", given)[1], r"^go m-1\.md")
+                self.assertEqual(0, self.run_main("handoff", "clear", "--session", given)[0])
+                self.assertFalse(self.session_marker(second).exists())
+                with mock.patch.object(sessions.slot_plugin, "run", return_value=None):
+                    self.assertEqual(0, self.run_main("handoff", "refuse", "--session", given, "--reason", "busy")[0])
+                last = json.loads(refusals.read_text(encoding="utf-8").splitlines()[-1])
+                self.assertEqual((second, "M: x"), (last["session"], last["name"]))
+        self.assertEqual(second, sessions.resolve(self.records(), "aaaa1111")["id"])
+        self.assertEqual(0, self.run_main("end", "--id", "aaaa1111")[0])
+
     # protects: Rule
     def test_handoff_session_id_must_be_a_plain_id(self):
         # It becomes part of a file name: no path may come in through it.

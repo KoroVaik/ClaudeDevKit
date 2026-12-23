@@ -526,11 +526,13 @@ def find(records, session_id):
 
 def resolve(records, session_id):
     """The record whose id is session_id, else the only one whose id starts with it (the 8-hex short id that
-    `claude --bg` prints, so at least 8 characters); None if there is none or several."""
+    `claude --bg` prints, so at least 8 characters), else the only one of the background job with that short id (`job`:
+    a `/clear` or a move gives the record a new id, the job keeps its own); None if there is none or several."""
     exact = find(records, session_id)
     if exact is not None or len(session_id) < 8:
         return exact
-    matches = [record for record in records if str(record.get("id", "")).startswith(session_id)]
+    matches = [record for record in records if str(record.get("id", "")).startswith(session_id)] \
+        or [record for record in records if record.get("job") == session_id]
     return matches[0] if len(matches) == 1 else None
 
 
@@ -1868,6 +1870,27 @@ def no_live_session(session_id):
                    for agent in agent_entries(agents, session_id))
 
 
+def marker_id(path, given):
+    """The id the watcher reads the handoff marker of session `given` under: the id of its active registry record, found
+    by that id, by a short id (`resolve`) or, for an id its job had before a move, by the job. A full id with no such
+    record stays as given; None for a short id that finds none or several. Raises Unreadable only for a short id."""
+    short = SHORT_ID.fullmatch(given)
+    try:
+        records = active(load(path.with_name(REGISTRY)))
+    except Unreadable:
+        if short:
+            raise
+        return given
+    record = resolve(records, given) if short else find(records, given)
+    if record is None and not short:
+        jobs = {job for job, _ in job_states(given)}
+        same = [entry for entry in records if entry.get("job") in jobs]
+        record = same[0] if len(same) == 1 else None
+    if record is not None:
+        return str(record["id"])
+    return None if short else given
+
+
 def cmd_handoff(args, path, records):
     if args.session and not SESSION_ID.fullmatch(args.session):
         print(f"dev-kit-sessions: {args.session!r} is not a session id (letters, digits and hyphens)", file=sys.stderr)
@@ -1878,17 +1901,21 @@ def cmd_handoff(args, path, records):
         print(f"dev-kit-sessions: {args.project!r} is in the Claude folder, not in a project: run this from the project "
               "folder or pass --project <project folder>", file=sys.stderr)
         return 1
-    if args.handoff_action == "refuse":
-        return cmd_refuse(args, path)
-    if args.session and SHORT_ID.fullmatch(args.session):
-        # Bug 2026-12-10: a short id was used as the marker name (handoff-f25655f8.json), a file the watcher never reads
-        # (it looks under the full id): the marker goes under the registry record's id.
-        record = resolve([r for r in load(path.with_name(REGISTRY)) if r.get("status") == "active"], args.session)
-        if record is None:
+    if args.session:
+        # Bug 2026-12-10: a short id was used as the marker name (handoff-f25655f8.json), a file the watcher never reads.
+        try:
+            found = marker_id(path, args.session)
+        except Unreadable:
+            if args.handoff_action != "refuse":
+                raise
+            found = None
+        if found is None and args.handoff_action != "refuse":  # a refusal is logged under any id
             print(f"dev-kit-sessions: no single registered session starts with {args.session!r} "
                   "(unknown or ambiguous): pass the full session id", file=sys.stderr)
             return 1
-        args.session = str(record["id"])
+        args.session = found or args.session
+    if args.handoff_action == "refuse":
+        return cmd_refuse(args, path)
     target = path.with_name(handoff_file_name(args.session))
     saved = read_handoff(path, args.session)
     if args.handoff_action == "save":
