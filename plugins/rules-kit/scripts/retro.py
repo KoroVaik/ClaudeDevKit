@@ -108,7 +108,8 @@ default one when it has no file, is reviewed by that project).
                                                   handed: <set>/<key> | <days> | <task note>`; --flag marks those
                                                   once (`fixes.py` module doc, "Handed links", "Stale handed")
     rules-kit check [--project DIR]               the post-change check of the fixed items of the sets the project
-                                                  reviews: in main since when, and the sessions started after that;
+                                                  reviews: in main since when, and the sessions started after that
+                                                  (title and id; one table at the end gives each id's transcript);
                                                   per item `returns:` and `figure:` lines (`fixes.py`, "Fix impact");
                                                   a `worked` item too when its problem came back after that verdict
     rules-kit revert --item KEY [--set S] [--dry-run] [--change TEXT --why TEXT ...]

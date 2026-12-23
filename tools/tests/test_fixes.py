@@ -153,6 +153,26 @@ class FixLoopTestCase(RetroFixture):
         self.assertEqual(out.count("(bbbb2222)"), 1)
         self.assertIn("the same sessions as repo/", out)
 
+    # protects: Bug - items with overlapping session lists printed the same start and path lines again and again
+    def test_the_check_prints_each_transcript_path_once_in_a_table_after_the_items(self):
+        fix = self.commit("CLAUDE.md", "fix")
+        now = retro.now_utc()
+        for name, minutes in (("aaaa1111", 5), ("bbbb2222", 6)):
+            self.write(f"proj/{name}-0.jsonl", [{"type": "user", "message": {"content": "y"},
+                                                 "timestamp": (now + datetime.timedelta(minutes=minutes)).isoformat()}])
+        for key in ("one", "two"):
+            self.item(key, f"# {key}\n- status: fixed\n- fix: {days_ago(0)} | repo | {fix} | CLAUDE.md\n")
+        real = fixes.check_detail
+
+        def detail(item, *args, **kwargs):  # item two sees one session fewer, so the lists differ
+            text, found, moment = real(item, *args, **kwargs)
+            return text, found[1:] if item.key == "two" else found, moment
+        with mock.patch.object(fixes, "check_detail", detail):
+            items, _, table = self.project_cmd("check").partition("## Sessions")
+        self.assertEqual(items.count("(aaaa1111)"), 2)
+        self.assertNotIn(".jsonl", items)
+        self.assertEqual((table.count("aaaa1111-0.jsonl"), table.count("bbbb2222-0.jsonl")), (1, 1), table)
+
     # protects: Bug - BACKLOG retro defects: another project's sessions and a Lead made by a custom compact started
     # empty retros ("check waits") for a project's own set
     def test_the_check_of_a_projects_own_set_counts_only_its_real_work_sessions(self):

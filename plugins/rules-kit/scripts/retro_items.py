@@ -547,6 +547,7 @@ def check_command(directory=None, out=None):
     names = reviewed_sets(registry, project)
     shown = 0
     listed = {}  # a session list already printed -> the item it was printed under
+    table = {}  # session id -> (start, transcript) of every session named: printed once, after the items
     mapper = Mapper()
     reads = fixes.Reads()  # shared by all items: each repository and transcript is read once
     store = fixes.open_store()  # read only; None: every figure says the store is unreadable
@@ -558,7 +559,8 @@ def check_command(directory=None, out=None):
         subscription = registry.sets.get(item.set)
         wanted = sessions_of_set(subscription, mapper)
         text, found, moment = fixes.check_detail(item, subscription, projects_dir(), wanted, reads)
-        sessions = [fixes.session_line(*row) for row in found]
+        sessions = [f"{title or '-'} ({main.stem[:8]})" for _, title, main in found]
+        table.update({main.stem: (begin, main) for begin, _, main in found})
         print(f"{item.set} | {item.key} | {text} | sessions after: {len(sessions)}", file=out)
         if returned:
             print(f"  {returned}", file=out)
@@ -566,14 +568,18 @@ def check_command(directory=None, out=None):
         if sessions and first != f"{item.set}/{item.key}":
             print(f"  the same sessions as {first}", file=out)  # one list per distinct set, not one per item
         else:
-            for line in sessions:
-                print(f"  {line}", file=out)
+            if sessions:
+                print("  sessions: " + "; ".join(sessions), file=out)
         if moment is not None:
             for line in fixes.impact_lines(store, item, projects_dir(), moment, found, wanted, reads):
                 print(f"  {line}", file=out)
         shown += 1
     if store is not None:
         store.close()
+    if table:
+        print("## Sessions (id | start | transcript)", file=out)
+        for begin, main in sorted(table.values(), key=lambda row: row[0], reverse=True):
+            print(f"{main.stem[:8]} | {begin.astimezone().strftime('%Y-%m-%d %H:%M')} | {main}", file=out)
     if not shown:
         print("no fixed items to check", file=out)
     return 0
