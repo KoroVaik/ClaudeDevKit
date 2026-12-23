@@ -16,7 +16,8 @@ What counts as a test run. A summary line has the runner's own fixed form (SUMMA
 call that either starts a runner (RUNNER) or reads a log of its own session (`own_log`): a log of another session, a
 document or a transcript may quote such a line. The same run is often shown twice (the run, then the tail of its log): a
 line whose time is a second or more names one run of its session, and so do a scenario line (it holds its measured numbers)
-and every line read from a log. A shorter run is told apart by its call.
+and every line read from a log. A shorter run is told apart by its call, and so is a dotnet
+or vitest run, whose time is not read: shown and then read from its log, it counts twice (about 1 in 100 of them).
 
 Each transcript is looked at from `files.quality_pos` on, so a store filled before this table existed gets its old runs too,
 at most BUDGET_S per import; a result's text is read from the transcript at `tool_calls.result_pos`, the store keeps none."""

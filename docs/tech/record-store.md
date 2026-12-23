@@ -40,7 +40,7 @@ folder (env `RECORDS_CLAUDE_DIR` for tests) and are never changed.
 Written to `live.jsonl` by `plugins/dev-kit/scripts/records/events.py` (sessions.py: registry, handoff, restart, size and
 outcome records), `plugins/pc-kit/scripts/records-lib.ps1` (the watcher's wake and size state, agent snapshots, decisions with
 their reason; the cost of each one-shot send), and `record_events.py` of spend-kit and of rules-kit (usage readings, problem
-points; a plugin never imports another's code). A throwaway run (a state folder set by env, no `RECORDS_DIR`) writes nothing.
+points, rules-kit's bugs after acceptance; a plugin never imports another's code). A throwaway run (a state folder set by env, no `RECORDS_DIR`) writes nothing.
 
 Record source `watcher`; older rows: `pult-watcher`.
 

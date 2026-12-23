@@ -34,8 +34,8 @@ have it on each side; the verdict then names it.
 Why: fewer problems for less money is no gain when the work itself got worse.
 
 ### A bug after acceptance needs proof in the code
-A bug fix counts against an accepted task only when most of the lines it changed were written by that task, at most 14
-days after the acceptance. The same file alone proves nothing, since many tasks touch it.
+A bug fix made at most 14 days after a task was accepted counts against it only when more than half of the code lines it
+changed or removed were written by that task. The same file alone proves nothing, since many tasks touch it.
 
 ### A problem that returns after `worked` reopens the check
 An item already judged `worked` is checked again when a problem of its kind and place comes after that verdict, and the
@@ -48,7 +48,7 @@ What the numbers do not show yet:
   The newest tasks had less time for a bug to show, so this sign can miss a loss.
 - A test run whose result line never reached the session is not counted.
 - Reviewer verdicts are not kept: their answers are free text in many shapes, and a script cannot tell the verdict
-  reliably. The projects' own sources are not kept either: they name no session or task.
+  reliably. The projects' own logs and feedback files are not read either: they name no session or task.
 - An item with no linked problems gets no before/after figure.
 
 Agreed by the owner on 2026-12-17, in this build order (point 1 is built); the steps and their facts are in "Owner's approval"
@@ -103,7 +103,10 @@ of the [discussion](../../plans/discuss-retro-architecture.md):
   problems (`returns:`), the before/after figure (`figure:`) and its verdict.
 - `plugins/rules-kit/scripts/retro_items.py`: the commands `rules-kit link` and `rules-kit check`; `plugins/rules-kit/scripts/retro.py`
   runs them.
+- `plugins/rules-kit/scripts/later_bugs.py`: the bugs fixed after a task was accepted (run by `rules-kit link`).
+- `plugins/dev-kit/scripts/records/quality.py`, `plugins/dev-kit/scripts/records/sources.py`: the test runs and the
+  owner's correcting messages in the store.
 - `plugins/rules-kit/skills/retro/SKILL.md`: the run of both commands (step 1), what a verdict leads to (step 3), the
   revert (step 5), and the Lead's part for `task:` and `unbuilt:` lines.
 - `plugins/dev-kit/skills/project-lead/SKILL.md` ("Start a Manager"): passes the `Retro-Item` line on to the Manager.
-- Tests: `tools/tests/test_fix_impact.py`.
+- Tests: `tools/tests/test_fix_impact.py`, `tools/tests/test_records_derive.py`, `tools/tests/test_records_sources.py`.

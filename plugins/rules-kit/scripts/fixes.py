@@ -79,7 +79,7 @@ A new line goes after the last `- ` line of the head (the lines before the first
   correcting messages, and bugs found after acceptance (of the accepted tasks among the sessions; `later_bugs.py`). A
   sign is worse (`got_worse`) when the mean of its share per session rose by WORSE_ERRORS standard errors or more, with
   QUALITY_MIN sessions that have it on each side: sessions, not single runs, are compared, since one long hunt for a
-  bug fails many runs. The bugs of the newest tasks may not be found yet, so that sign can miss a loss, never make one up.
+  bug fails many runs. The bugs of the newest tasks may not be found yet, so that sign can miss a loss.
 - Handed links (`trailer_commits`, run by `rules-kit link`): a main-branch commit of the last LINK_DAYS days with a
   line `Retro-Item: <set>/<key>` gives that item a `fix:` and `change:` line (source `handed`, `edit_item`) and status
   `fixed`, once per commit (`has_fix`).
