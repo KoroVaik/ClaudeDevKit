@@ -20,3 +20,19 @@ and `IDEAS.md` (5 raw ideas): «Запусти Disqus. Будемо обгово
 
 Each item has an outcome he agreed or that needed no word of his: build now, keep and wait for what, or drop. The ones to
 build have their points in builder detail, one section per task, so the Lead can start them apart.
+
+## Owner's approval
+
+### 1. After a compact for idleness the session stays paused (build now)
+
+Owner, 2026-12-23: «Так, все вірно ти зрозумів», to "it is time to build it: after an automatic compact the new session is
+silent until you write". Then his refinement: «коли я сам прошу скомпактити сесію, то дуже вірогідно, що я відразу і
+продовжу роботу. Тобто чекати не треба. А якщо сесія прокисла від бездіяльності і вона компактиться автоматично, тоді
+дійсно треба ставити на паузу відновлення сесії. І відновлювати її тільки тоді, коли робота дійсно має продовжуватися
+[...] якщо це якась сесія щось чекає, то навіть коли вона скомпактиться, їй немає сенсу відновлюватися, бо вона й далі може
+чекати. А має відновитися, коли з'являються якісь дані для продовження роботи.»
+
+- A compact he asks for: the new session starts and goes on at once, as today.
+- An automatic compact of an idle session: the new session makes no model call. It loads the handoff and goes on only when
+  there is something to go on with: his message, or new data it waits for.
+- Task and background: [compact-waits-for-owner.md](compact-waits-for-owner.md). Still open: how, and its "To settle" list.
