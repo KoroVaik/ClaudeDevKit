@@ -68,6 +68,14 @@ class SwitchTests(Env):
         self.assertFalse(autostart.stopped())
         self.assertEqual(self.run_cmd("list")[1].count("[увімкнено]"), len(autos))
 
+    # protects: Rule
+    def test_a_plain_stop_over_a_timed_one_has_no_end_and_keep_leaves_the_end(self):
+        self.run_cmd("stop", "--until", "2099-01-01 10:00")
+        self.run_cmd("keep", "L: Job")
+        self.assertIsNotNone(autostart.current()["until"])
+        self.run_cmd("stop")
+        self.assertEqual((None, ["L: Job"]), (autostart.current()["until"], autostart.current()["keep"]))
+
     def test_dry_run_changes_nothing(self):
         self.run_cmd("stop", "--dry-run")
         self.assertFalse(self.stop_file().exists())
@@ -173,6 +181,15 @@ class CheckTests(Env):
         self.assertEqual(len(found), 5, out)
         self.assertIn("| L: Job | таймер | alert-push", out)
 
+    # protects: Rule
+    def test_app_turn_is_named_and_allowed_messages_are_not(self):
+        self.turn("I hit my usage limit while you were working", "host_synthetic")
+        self.turn('<cross-session-message from="x" from-name="wake-1">\nДОРУЧЕННЯ - «x»', "peer")
+        out = self.run_cmd("check")[1]
+        self.assertEqual(1, out.count("ПРОЙШЛО"), out)
+        self.assertIn("запуск самого Claude", out)
+        self.assertIn("Дозволених повідомлень (твої прохання і сесії на зв'язку): 1", out)
+
     def test_watcher_that_did_not_see_the_stop_is_a_problem(self):
         (self.claude / "pc-kit" / "logs" / "servers.log").unlink()
         code, out = self.run_cmd("check")
@@ -200,9 +217,11 @@ class GateTests(Env):
     # protects: Rule
     def test_stop_blocks_timers_and_messages_but_never_the_owner(self):
         self.run_cmd("stop")
-        for prompt in ("TICK", self.peer("ГОТОВО"), self.peer("[EVT-1] Watcher: x"), "[SELF-PUSH] The owner"):
+        for prompt in ("TICK", self.peer("ГОТОВО"), self.peer("[EVT-1] Watcher: x"), "[SELF-PUSH] The owner",
+                       "I hit my usage limit while you were working, but it has reset now. Please continue"):
             self.assertEqual(self.call(prompt, fire="TICK")["decision"], "block", prompt)
-        for prompt in ("Так", "TICK tock", "<task-notification> done", "/clear", self.peer("ПРОХАННЯ - На прохання власника: x")):
+        for prompt in ("Так", "TICK tock", "<task-notification> done", "/clear", self.peer("ВКАЗІВКА - На прохання власника: x"),
+                       self.peer("ДОРУЧЕННЯ - «додай X»", sender="wake-a1")):
             self.assertIsNone(self.call(prompt, fire="TICK"), prompt)
 
     # protects: Rule
@@ -227,6 +246,16 @@ class GateTests(Env):
         self.assertNotIn("інше", text)
         self.assertIsNone(self.call("Так"))
         self.assertEqual(len(autostart.held()), 1)
+
+    # protects: Regression
+    def test_watcher_message_on_its_way_and_a_quoted_event_are_held_a_move_ask_is_not(self):
+        self.run_cmd("stop")
+        self.call(self.peer("[EVT-1] Watcher:\ngone: M: x"))
+        self.call(self.peer("[EVT-2] Watcher:\nMOVE idle: you have been idle"))
+        self.call(self.peer("ВІДПОВІДЬ - про [EVT-1] Watcher"))
+        self.assertEqual(["watcher", "peer"], [r["kind"] for r in autostart.held()])
+        self.run_cmd("stop", "--keep", "L: Job")
+        self.assertIsNone(self.call(self.peer("ВІДПОВІДЬ - про [EVT-1] Watcher")))
 
     # protects: Rule
     def test_no_new_timer_or_cloud_task_during_the_stop(self):

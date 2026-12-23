@@ -1,9 +1,11 @@
 """UserPromptSubmit and PreToolUse hook: the last lock of the owner's full stop (`scripts/autostart.py`).
 
 While the stop stands, a message that is not the owner's starts no turn: a timer set earlier in the session, a message
-of the Watcher, the self-push wake, a message of another session. The prompt is blocked before any model call, and its
-text is kept (`autostart.hold_message`), except the Watcher's, which it sends again itself. A message goes through when
-the receiver or the sender is a kept session, or it carries the owner's request. The end of a helper or a background
+of the Watcher, the self-push wake, a message of another session, a turn the Claude app starts by itself. The prompt is
+blocked before any model call, and its text is kept (`autostart.hold_message`): the Watcher's too, since one that was on
+its way when the stop began already counts there as taken; only its move ask is dropped (the cache it is about is cold
+after the stop). A message goes through when the receiver or the sender is a kept session, or it carries the owner's
+request (`autostart.peer_allowed`). The end of a helper or a background
 command goes through too: that work was already running. New timers and cloud tasks (CronCreate, ScheduleWakeup,
 RemoteTrigger create, update or run) are refused.
 
@@ -21,9 +23,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 PEER = ("<cross-session-message", "Another Claude session sent a message")
-FROM_NAME = re.compile(r'from-name="([^"]*)"')
-WATCHER = re.compile(r"\[EVT-|Scheduled wake \d{4}-|\[SELF-PUSH\]")
-OWNER_ASK = "На прохання власника"
+# The start of a message that a script sent, not a session: [EVT-..], a scheduled wake, the self-push.
+WATCHER = re.compile(r"(?:<cross-session-message[^>]*>\s*)?(?:\[EVT-|Scheduled wake \d{4}-|\[SELF-PUSH\])")
+MOVE_ASK = re.compile(r"\[EVT-[^\]]*\] Watcher:\s*MOVE idle:")
+# Turns the app starts itself (`turnOrigin` host_synthetic): after a limit reset, and news of linked sessions.
+APP = ("I hit my usage limit while you were working, but it has reset now.", '<system-reminder>\nThe session "',
+       "<system-reminder>\nLinked sessions now")
 FIRE_AGE_S = 60
 TAIL_BYTES = 200_000
 REFUSED = "Everything automatic is stopped by the owner (dev-kit-autostart): no timer or cloud task may be set now."
@@ -49,10 +54,13 @@ def fired(transcript, prompt, now):
 
 
 def kind_of(prompt, transcript, now):
-    """'watcher', 'peer', 'timer', or '' for the owner's message and the end of running work."""
+    """'watcher', 'peer', 'app', 'timer', or '' for the owner's message and the end of running work."""
     text = prompt.strip()
     if text.startswith(PEER) or text.startswith("[SELF-PUSH]"):
-        return "watcher" if WATCHER.search(text[:600]) else "peer"
+        tag = text.find("<cross-session-message")
+        return "watcher" if WATCHER.match(text[max(tag, 0):]) else "peer"
+    if text.startswith(APP):
+        return "app"
     try:
         return "timer" if fired(transcript, text, now) else ""
     except OSError:
@@ -83,11 +91,9 @@ def handle(call, now=None):
     kind = kind_of(prompt, str(call.get("transcript_path") or ""), now)
     if not kind:
         return None
-    if kind == "peer":
-        sender = FROM_NAME.search(prompt[:600])
-        if name in stop["keep"] or (sender and sender.group(1) in stop["keep"]) or OWNER_ASK in prompt[:900]:
-            return None
-    if kind != "watcher":
+    if kind == "peer" and autostart.peer_allowed(name, prompt, stop["keep"]):
+        return None
+    if not MOVE_ASK.search(prompt[:600]):
         autostart.hold_message(session, name, kind, prompt)
     return {"decision": "block", "reason": "Автоматику зупинено (dev-kit-autostart): хід не почато."}
 

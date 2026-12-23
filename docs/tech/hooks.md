@@ -139,9 +139,10 @@ message clears the wait. A talk that waits for another session (`talk_state.py`)
 ## Autostart gate (dev-kit, UserPromptSubmit; PreToolUse on `CronCreate`, `ScheduleWakeup` and `RemoteTrigger`)
 
 `plugins/dev-kit/hooks/autostart-gate.py` acts only while the owner's full stop stands (`plugins/dev-kit/scripts/autostart.py`):
-it blocks a prompt that is a timer's, the Watcher's, a self-push wake or another session's, before any model call, and
+it blocks a prompt that is a timer's, the Watcher's, a self-push wake, another session's or the Claude app's own, before any
+model call, and
 refuses new timers and cloud tasks. A kept session's messages, the owner's passed request and the end of running work go
-through. The blocked text is kept in `autostart-held.jsonl` (not the Watcher's, which it sends again) and shown at the
+through. The blocked text is kept in `autostart-held.jsonl` (not the Watcher's move ask) and shown at the
 session's next prompt after the stop. Any error lets the prompt through. The rule the user sees:
 [Stop everything automatic](../features/stop-everything-automatic.md).
 

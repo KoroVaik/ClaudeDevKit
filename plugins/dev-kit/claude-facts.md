@@ -609,12 +609,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked (2026-12-23)
 
 ### A CronCreate job can outlive a lead restart
-- What happens: A job made with `CronCreate` can still exist after a lead is restarted; creating it again blindly made one reminder fire 4 times.
+- What happens: A job made with `CronCreate` can still exist after a lead is restarted; creating it again blindly made one reminder fire 4 times. A timer also survived `claude stop` followed by `claude --bg --resume`.
 - Workaround: check `CronList` first and create the job only if it is gone.
-- App: background sessions | Claude Code: unknown
+- App: background sessions | Claude Code: 2.1.357
 - Seen: 2026-11-20 | seen (a reminder fired 4 times) | ClaudeDevKit
+- Seen: 2026-12-23 (2.1.357) | live test, a throwaway haiku background session on Windows, `claude stop` then `claude --bg --resume` | ClaudeDevKit, automatic-switch
 - Re-check: create a throwaway job, restart a throwaway session, run `CronList` | owner-only
-- Status: doubtful
+- Status: checked (2026-12-23)
+- History: until 2026-12-23 status doubtful (one sighting of a reminder firing 4 times).
 
 ### A fresh background Manager in an existing worktree loads a handoff from its first prompt
 - What happens: A fresh background Manager started in an existing worktree loads a handoff file named in its first prompt and can write there.
@@ -634,12 +636,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### `claude respawn <id>` brings back a session Claude Code closed
-- What happens: `claude respawn <id>` brings back a task session that Claude Code closed.
+- What happens: `claude respawn <id>` brings back a task session that Claude Code closed. `claude respawn <short id>` of a session stopped after a `/clear` ran no turn and kept the cleared context. A session stopped in mid-turn went on by itself after a respawn (one turn). Not checked: a Remote Control, pinned lead.
 - Workaround: none needed.
-- App: background sessions | Claude Code: unknown
+- App: background sessions, Windows | Claude Code: 2.1.357
 - Seen: date not stated | check not stated (used in practice) | the watcher's scripts
+- Seen: 2026-12-23 (2.1.357) | live test, a throwaway haiku background session (stopped with `claude stop`, not retired by Claude) | ClaudeDevKit, automatic-switch
 - Re-check: respawn a throwaway session that was retired | owner-only
-- Status: doubtful
+- Status: checked (2026-12-23)
+- History: until 2026-12-23 status doubtful (check not stated).
 
 ### A killed background session is not brought back: `failed` when mid-turn with its folder gone, `done` when idle
 - What happens: A background session whose process tree was killed in mid-turn and whose working folder is gone gets `state: failed` in its job file and is not brought back. A killed idle one (`state: done`) was not brought back within 30 s and keeps `state: done`.
@@ -717,6 +721,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-04 | live test, transcript lines | ClaudeDevKit, plan mailbox (write-up `merge-test.md` in the job's tmp folder); 2026-12-10 | live test, transcript lines (idle receiver) | ClaudeDevKit, plan shared-scheduler
 - Re-check: busy throwaway haiku session, send 2-3 messages with `claude -p`, read the transcript for `absorbed_mid_turn` | owner-only
 - Status: checked
+
+### User entries in a transcript carry `turnOrigin`
+- What happens: User entries in transcripts carry `turnOrigin`: `human`, `scheduled`, `peer`, `system`, `task_notification`, `sdk`. A prompt that our scripts pass on the command line shows as `human`, so `human` does not prove the owner typed it. The list may not be complete: `host_synthetic` was seen on 2.1.321 (see "A session stopped by the usage limit does not go on after the reset"). A message absorbed into a running turn is an attachment with no `turnOrigin` (see "A message to a busy session is absorbed into its running turn at the next tool-result boundary").
+- Workaround: tell our scripts' prompts apart by their text, not by `turnOrigin` (`plugins/dev-kit/scripts/autostart.py`).
+- App: Claude Code sessions, Windows | Claude Code: 2.1.357
+- Seen: 2026-12-23 | live test, a throwaway haiku background session, transcript read | ClaudeDevKit, automatic-switch
+- Re-check: `grep -o '"turnOrigin":"[a-z_]*"' <transcript>.jsonl` on a recent transcript | safe
+- Status: checked (2026-12-23)
 
 ### What the owner sees in a session's chat is not the whole transcript
 - What happens: A session's JSONL holds more than the chat shows. It has `type: "user"` lines for incoming cross-session messages («Another Claude session sent a message: <cross-session-message ...>», also the Watcher's `[EVT-...] Watcher: Mailbox: ...` event text), next to tool-call entries and hook or system text (see "A message to a busy session is absorbed into its running turn at the next tool-result boundary" for how such messages are recorded). The owner reports that in his chat (the desktop app, and Claude on the phone via Remote Control) he does not see incoming cross-session messages or their metadata; he sees the session's own text. Not checked: whether `SendMessage` tool-call summaries and hook output show in the chat.
@@ -1210,10 +1222,11 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### Git Bash rewrites a prompt that starts with `/` and `C:/` paths
-- What happens: Git Bash rewrites a prompt that starts with `/` and any `C:/...` path in it. A `claude -p "/compact"` argument became the Windows path `C:/Program Files/Git/compact`.
+- What happens: Git Bash rewrites a prompt that starts with `/` and any `C:/...` path in it. A `claude -p "/compact"` argument became the Windows path `C:/Program Files/Git/compact`. The same holds after `--`: `claude ... -- /clear` is turned into a Windows path.
 - Workaround: run `claude ...` from PowerShell, or set `MSYS_NO_PATHCONV=1` in Git Bash (it kept `/clear` a prompt on 2026-11-23).
-- App: Bash tool (Git Bash) | Claude Code: 2.1.341
+- App: Bash tool (Git Bash) | Claude Code: 2.1.357
 - Seen: date not stated | check not stated | project-lead skill; 2026-12-11 | live test: `claude -p "/compact"` in Git Bash, mangled without `MSYS_NO_PATHCONV=1` | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
+- Seen: 2026-12-23 (2.1.357) | live test: `claude ... -- /clear` from Git Bash, `MSYS_NO_PATHCONV=1` prevents it | ClaudeDevKit, automatic-switch
 - Re-check: run `claude -p '/help'` in the Bash tool, with and without `MSYS_NO_PATHCONV=1` | owner-only
 - Status: checked (2026-12-11)
 

@@ -1138,6 +1138,19 @@ class SessionsTestCase(unittest.TestCase):
         self.assertEqual((0, ""), self.run_main("check"))
         self.assertEqual({}, json.loads(closed.read_text()))
 
+    # protects: Regression
+    def test_a_session_closed_during_the_full_stop_gets_its_grace_after_it(self):
+        self.add("c1-session", name="C: x")
+        self.listing([{"sessionId": "c1-session", "state": "stopped"}])
+        closed = dev_kit_state.project_state_dir(self.project) / sessions.CLOSED
+        closed.write_text(json.dumps({"c1-session": time.time() - sessions.CLOSED_GRACE - 1}), encoding="utf-8")
+        stop = dev_kit_state.project_state_dir(self.project).parent / "autostart-stop.json"
+        stop.write_text(json.dumps({"since": 1, "until": None, "keep": []}), encoding="utf-8")
+        self.addCleanup(stop.unlink, missing_ok=True)
+        self.assertEqual((0, ""), self.run_main("check"))
+        stop.unlink()
+        self.assertEqual((0, ""), self.run_main("check"))  # the grace runs from the end of the stop
+
     # protects: Edge
     def test_check_with_an_unreadable_session_list_exits_3(self):
         self.add("c1-session")

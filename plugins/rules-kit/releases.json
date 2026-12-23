@@ -147,5 +147,6 @@
   "0.1.48": {"kind": "routine", "date": "2026-12-18", "reason": "the retro reads the count line as a question to the owner"},
   "0.1.52": {"kind": "routine", "date": "2026-12-18", "reason": "the weekly retro report keeps the offered changes after the mark and shows one change once"},
   "0.1.54": {"kind": "routine", "date": "2026-12-19", "reason": "the old set name pult is no longer taken as pc-kit"},
-  "0.1.55": {"kind": "routine", "date": "2026-12-19", "reason": "a fixed item's return counts only the same refusal or program, not any problem at that tool; headless browser steps are no repeated call"}
+  "0.1.55": {"kind": "routine", "date": "2026-12-19", "reason": "a fixed item's return counts only the same refusal or program, not any problem at that tool; headless browser steps are no repeated call"},
+  "0.1.59": {"kind": "routine", "date": "2026-12-23", "reason": "the retro does not start during the full stop"}
 }

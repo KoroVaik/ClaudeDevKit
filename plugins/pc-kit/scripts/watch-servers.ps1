@@ -842,6 +842,8 @@ function Clear-StaleHold {
 function Invoke-AutostartState {
     $s = Get-AutostartStop
     if ($s) {
+        $wakeState.LastStopped = Get-Now  # what fell due during the stop is judged from its end (Get-IdleInfo, Invoke-LimitResume)
+        Save-WakeState
         $until = if ($s.Until) { [DateTimeOffset]::FromUnixTimeSeconds([long]$s.Until).LocalDateTime.ToString('s') } else { 'the owner' }
         $text = "$((Get-Item -LiteralPath (Get-AutostartFile) -ErrorAction SilentlyContinue).LastWriteTimeUtc.Ticks)|until $until$(if ($s.Keep.Count) { "; keep $($s.Keep -join ', ')" })"
         if ($text -cne $script:stopLogged) { Write-Log "STOP-ALL on ($($text -replace '^\d*\|')): nothing automatic starts"; $script:stopLogged = $text }
@@ -1105,7 +1107,7 @@ function Invoke-LimitResume {
             $st.Done = $true; $st.GaveUp = $true
             continue
         }
-        if ($t - $st.Due -ge $LimitFailHours * 3600) {
+        if ($t - [Math]::Max([double]$st.Due, [double]$wakeState.LastStopped) -ge $LimitFailHours * 3600) {
             Write-Log ("LIMIT-RESUME-GIVEUP {0} {1} (still stopped {2} h after the reset; last failed send: {3})" -f $st.Name, $id, $LimitFailHours, $st.LastFail)
             $st.Done = $true; $st.GaveUp = $true
             continue
@@ -2808,6 +2810,11 @@ function Get-IdleInfo([string]$Key, [string]$SessionId) {
     $last = Get-LastRowTime $tr
     if (-not $last) { $last = $tr.LastWriteTimeUtc }
     $sinceWrite = ([datetime]::UtcNow - $last).TotalMinutes
+    # Its cache expired during the owner's full stop: a move now would only cost a turn.
+    if (([DateTimeOffset]$last).ToUnixTimeSeconds() + $MoveQuietMin * 60 -le [double]$wakeState.LastStopped) {
+        Write-Decision $Key 'idle_info' 'cold_after_stop' $SessionId -Gap $DecisionGapSec
+        return $null
+    }
     Write-Decision $Key 'idle_info' ('wake={0:N0} turn={1:N0} write={2:N0}' -f $sinceWake, $sinceWrite,
         ([datetime]::UtcNow - $tr.LastWriteTimeUtc).TotalMinutes) $SessionId -Gap $DecisionGapSec
     return @{ Minutes = [Math]::Min($sinceWake, $sinceWrite); Written = ([DateTimeOffset]$last).ToUnixTimeSeconds() }
@@ -3105,6 +3112,11 @@ function Test-MailStillDue($Item, $T, $Cache) {
 # moved it) refreshed the cache the ask was about, so the ask lapses: MOVE-LAPSED <target> <id>. MoveAsked keeps its
 # time, so Test-MoveAskDue asks again only after that work and a new idle period.
 function Test-MoveAskStillDue($Item, $T) {
+    if ([double]$Item.Created -le [double]$wakeState.LastStopped) {
+        Write-Log "MOVE-LAPSED $($Item.Target) $($Item.Id) (the full stop came after the ask)$(Get-IdSuffix $T.SessionId)"
+        Remove-WakeItem $Item 'full stop after the ask'
+        return $false
+    }
     $tr = Find-Transcript ([string]$T.SessionId)
     if (-not $tr) { return $true }
     $last = Get-LastRowTime $tr
@@ -3955,7 +3967,7 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
 # FillAsked: lead session id -> epoch its $FillLine was queued (once per id); a talk session's id -> epoch its fill ask was sent
 # ErrorStops: session id -> its stop on a Claude error (Invoke-ErrorCheck), until a turn ended without one
-$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; Schedule = @{}; ErrorStops = @{} }
+$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; Schedule = @{}; ErrorStops = @{}; LastStopped = 0.0 }
 $limitHeldText = @{}      # registry folder -> the limit-held.json text last written (Write-LimitHeld)
 $roundTalk = @{}          # lead or talk session -> the owner talks with it this round (Test-RoundTalk)
 $scheduleLast = @{}       # project folder key -> epoch of its last `schedule due` call (Invoke-Schedule)
@@ -3976,6 +3988,7 @@ try {
     if (Test-Path -LiteralPath $wakeStateFile) {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakeStateFile -ErrorAction Stop | ConvertFrom-Json
         $wakeState.ServiceNote = [bool]$saved.ServiceNote
+        $wakeState.LastStopped = [double]$saved.LastStopped
         foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked') {
             if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$q.Name] = [double]$q.Value } }
         }

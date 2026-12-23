@@ -78,7 +78,7 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   `restart-leads.ps1` pause it with a hold file (`~/.claude/pc-kit/hold`; log HOLD on, HOLD off) that a full
   `start-servers.ps1` run removes; a stale hold it removes itself (log HOLD-STALE; when: the feature, «A stop on
   purpose stays stopped»). The owner's full stop (`dev-kit-autostart`, read through `scripts/autostart-lib.ps1`; log
-  STOP-ALL on, STOP-ALL off, STOP-ALL not started) pauses the same and also holds for `start-servers.ps1` and
+  STOP-ALL on, STOP-ALL off, STOP-ALL not started) pauses the same, save that PC Service and the kept sessions still come back, and also holds for `start-servers.ps1` and
   `restart-leads.ps1`: [Stop everything automatic](../../docs/features/stop-everything-automatic.md). To retire one project, remove its row from `servers.psd1`.
 - No Claude session keeps a watcher of its own. Each minute the watcher also runs `dev-kit-sessions check`
   for every lead on dev-kit 0.1.78 or later and sends each new event (a task session gone, finished, on the

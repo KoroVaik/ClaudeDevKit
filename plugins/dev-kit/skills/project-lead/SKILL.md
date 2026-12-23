@@ -840,8 +840,8 @@ repeats its last one word for word, read [restarts.md](restarts.md), "Restart fo
 ## Switch everything automatic off or on
 
 On the owner's «вимкни все» run `dev-kit-autostart stop` (Bash tool; `--until "YYYY-MM-DD HH:MM"` when he names an end,
-`--keep "<session>"` per session he wants reachable), 3 minutes later `dev-kit-autostart check`, and tell him what still
-got through; on «увімкни» run `dev-kit-autostart start`. His words are the yes
+`--keep "<session>"` per session he wants reachable), then in one background command
+`sleep 180; dev-kit-autostart check` (a timer is refused during the stop), and tell him what still got through; on «увімкни» run `dev-kit-autostart start`. His words are the yes
 (`docs/features/stop-everything-automatic.md` of the plugin repo).
 
 ## Plugin backlog (plugin repo only)

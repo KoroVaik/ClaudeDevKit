@@ -22,8 +22,8 @@ Why: owner «так», 2026-11-23: a hung heal, handoff move or lead restart sta
 session found with no process stays `closed`, not `gone`, for 5 minutes so the watcher can bring it back. Why:
 owner «Так», 2026-11-25: after a PC reboot a fresh Lead ended two task sessions instead of letting them come back.
 
-A session brought back runs no turn of its own, and during your full stop only the sessions you keep come back:
-[Stop everything automatic](stop-everything-automatic.md).
+A session brought back normally runs no turn of its own (a lead with updated plugins or saved notes has work to do); during
+your full stop only PC Service and the sessions you keep come back: [Stop everything automatic](stop-everything-automatic.md).
 
 ### A dead watcher comes back
 A watcher that is gone is started again within 5 minutes by a Windows scheduled task, with a line in the log

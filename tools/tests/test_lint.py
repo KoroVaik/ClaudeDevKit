@@ -289,7 +289,7 @@ class AutostartTests(LintTestCase):
     # protects: Rule
     # Owner, 2026-12-21: a new automatic start cannot be added without being in the list of the full stop.
     def listed(self, **item):
-        starter = {"id": "a", "kind": "auto", "title": "T", "when": "W", "guard": "dev-kit/scripts/a.py#stopped(",
+        starter = {"id": "a", "kind": "auto", "title": "T", "when": "W", "guard": "dev-kit/scripts/a.py#stopped",
                    "sites": ["dev-kit/scripts/a.py#bg#1"], **item}
         write(self.root / "plugins" / "dev-kit" / "autostart.json", json.dumps({"starters": [starter]}))
 
@@ -314,8 +314,9 @@ class AutostartTests(LintTestCase):
 
     def test_automatic_start_that_lost_its_stop_check_fails(self):
         self.listed()
-        self.code('run(["claude", "--bg"])\n')
-        self.assertErrorContains(self.run_lint(), "its stop check 'stopped(' is not in")
+        for left in ("", "def stopped():\n    pass\n", "import lib  # stopped()\n", "not_stopped()\n"):
+            self.code(left + 'run(["claude", "--bg"])\n')
+            self.assertErrorContains(self.run_lint(), "its stop check 'stopped' is not in")
 
     def test_rule_text_that_sets_a_timer_must_be_named(self):
         self.listed()

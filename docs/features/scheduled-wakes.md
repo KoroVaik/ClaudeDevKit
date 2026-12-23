@@ -30,6 +30,8 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
   The Lead starts the session; the wake goes out as soon as it is up.
 - After a PC that was off, the newest slot that was never woken is due at once. Only the newest: a PC off for three days
   gets one wake, not three. The same holds for a new line: its newest past slot is woken in the first minute.
+- While the servers are stopped on purpose or [everything automatic is stopped](stop-everything-automatic.md), no wake
+  and no check runs; the newest slot goes once it ends.
 - One session may have several lines (two times a day); each slot keeps its own word and check delay.
 
 ### The check

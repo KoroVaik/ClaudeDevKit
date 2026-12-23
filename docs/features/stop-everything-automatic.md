@@ -22,8 +22,8 @@ retro and the docs alone still let the Watcher wake the leads at night, each tim
 
 ### It comes back on your word or by itself
 «Увімкни» ends the stop. A stop may also have an end time (for example the weekly reset); then it ends by itself. The
-Watcher then brings the closed sessions back. Messages between sessions that were held back are shown to their session at
-its next turn, once; the Watcher sends its own again.
+Watcher then brings the closed sessions back. Messages that were held back are shown to their session at its next
+turn, once; what the Watcher had not sent yet it sends then. A plain «вимкни все» over a stop with an end time drops the end.
 
 ### Sessions you keep reachable
 You may name sessions that must stay reachable. When Claude closes one, the Watcher brings it back with no turn, and
@@ -41,13 +41,15 @@ or when a start in the list does not look at the stop.
 
 ### A session brought back runs no turn
 A lead or task session the Watcher brings back only stands ready until you or an event writes to it, also with no stop. A
-turn that was cut goes on by itself. A lead whose plugins changed while it was down reloads its rules, which is one turn.
+turn that was cut goes on by itself. A lead whose plugins changed while it was down reloads its rules, and one that saved notes for
+a custom compact loads them: one turn each.
 Why: 2026-12-20: Claude closed idle leads on low memory, and each return cost a whole start with nothing to do.
 
 ### Known limits
 - Claude's cloud tasks are not visible to the command: the list says so. New ones are refused during a stop.
 - A session started before the release that brought the stop does not hold back its timers and messages until it restarts.
 - A kept lead brought back during a stop, after a plugin update, keeps its old rules until its next restart.
+- «Continue» after a limit reset, started by the Claude app itself, is held too; if you pressed it, write to the session.
 - Not checked live: a wake-up a session set for itself (ScheduleWakeup).
 
 ## Commands
@@ -67,5 +69,6 @@ Why: 2026-12-20: Claude closed idle leads on low memory, and each return cost a 
 - `plugins/dev-kit/hooks/autostart-gate.py` (timers and messages of other sessions)
 - `plugins/pc-kit/scripts/autostart-lib.ps1`, read by the pc-kit scripts; `plugins/rules-kit/scripts/retro.py`,
   `plugins/dev-kit/scripts/docs_weekly.py`, `plugins/dev-kit/scripts/self_push.py`
+- `plugins/dev-kit/skills/project-lead/SKILL.md` ("Switch everything automatic off or on"), `plugins/pc-kit/rules/hub.md`
 - `tools/lint.py` (the list against the code)
 - Tests: `tools/tests/test_autostart.py`, `test_lint.py`, `test_watch_servers_heal.py`, `test_start_servers_handoff.py`

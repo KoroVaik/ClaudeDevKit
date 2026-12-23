@@ -45,7 +45,10 @@ HELD_FILE = "autostart-held.jsonl"
 CREATE_NO_WINDOW = 0x08000000
 SEEN_WAIT_S = 180  # the Watcher's round is about 1 min
 LOG_LINES = 20000
-KINDS = {"scheduled": "таймер", "peer": "повідомлення іншої сесії", "system": "системний запуск"}
+KINDS = {"scheduled": "таймер", "peer": "повідомлення іншої сесії", "system": "системний запуск",
+         "host_synthetic": "запуск самого Claude"}
+FROM_NAME = re.compile(r'from-name="([^"]*)"')
+PEER_BODY = re.compile(r"<cross-session-message[^>]*>\s*")
 # The first prompts scripts send: the transcript calls them typed by a human.
 SCRIPT_PROMPT = re.compile(r"^(resume: you are still|/dev-kit:project-lead\s+(restart:|handoff:)"
                            r"|/dev-kit:maintain-project-docs weekly|/rules-kit:retro"
@@ -86,6 +89,15 @@ def current(now=None, folder=None):
 
 def stopped(now=None, folder=None):
     return current(now, folder) is not None
+
+
+def peer_allowed(receiver, text, keep):
+    """Whether another session's message may start a turn during a stop: one end of it is a kept session, or it carries the
+    owner's own request (a `ДОРУЧЕННЯ`, or «На прохання власника»; messages.md)."""
+    sender, tag = FROM_NAME.search(text[:600]), PEER_BODY.search(text[:900])
+    body = text[tag.end():] if tag else text
+    return (receiver in keep or bool(sender and sender.group(1) in keep) or body.startswith("ДОРУЧЕННЯ")
+            or "На прохання власника" in body[:300])
 
 
 def write(stop, folder):
@@ -297,9 +309,10 @@ def prompt_text(entry):
     return f"{command.group(1).strip()} {(command.group(2) or '').strip()}".strip() if command else text
 
 
-def turns_since(since):
-    """(automatic turns, count of helper or command ends) after `since`: turns [(epoch, session name, kind, text)]."""
-    turns, ends = [], 0
+def turns_since(since, keep=()):
+    """(automatic turns, count of helper or command ends, count of allowed messages: `peer_allowed`) after `since`:
+    turns [(epoch, session name, kind, text)]."""
+    turns, ends, allowed = [], 0, 0
     for path in (claude_home() / "projects").glob("*/*.jsonl"):
         try:
             if path.stat().st_mtime < since:
@@ -332,8 +345,12 @@ def turns_since(since):
                     found.append((at, KINDS[origin], text))
                 elif origin == "human" and SCRIPT_PROMPT.match(text):
                     found.append((at, "запуск скриптом", text))
-        turns += [(at, name or path.stem, kind, " ".join(text.split())[:100]) for at, kind, text in found]
-    return sorted(turns), ends
+        for at, kind, text in found:
+            if kind == KINDS["peer"] and peer_allowed(name, text, keep):
+                allowed += 1
+            else:
+                turns.append((at, name or path.stem, kind, " ".join(text.split())[:100]))
+    return sorted(turns), ends, allowed
 
 
 def watcher_log(since):
@@ -372,12 +389,14 @@ def check(out, now=None):
         problems.append("Watcher не підтвердив стоп: він не працює або на старому коді")
     elif not seen:
         print("Watcher ще не підтвердив стоп (до 3 хв): повтори перевірку.", file=out)
-    turns, ends = turns_since(stop["since"])
+    turns, ends, allowed = turns_since(stop["since"], stop["keep"])
     turns = sorted(turns + rows)
     for at, name, kind, text in turns:
         print(f"ПРОЙШЛО ПІСЛЯ СТОПУ: {clock(at)} | {name} | {kind} | {text}", file=out)
     if ends:
         print(f"Робота, що вже йшла, завершила фонових кроків: {ends}", file=out)
+    if allowed:
+        print(f"Дозволених повідомлень (твої прохання і сесії на зв'язку): {allowed}", file=out)
     blocked = len([r for r in held() if r.get("ts", 0) >= stop["since"]])
     if blocked:
         print(f"Затримано на вході повідомлень і таймерів: {blocked}", file=out)
@@ -413,6 +432,8 @@ def do_stop(until, keep, dry, out, now=None):
     old = current(now) or {}
     stop = {"since": old.get("since") or now, "until": end if until else old.get("until"),
             "keep": list(dict.fromkeys(old.get("keep", []) + keep))}
+    if not until and not keep:
+        stop["until"] = None  # a plain «вимкни все» over a timed stop has no end
     if dry:
         print("ПРОБА, нічого не змінено. Було б:", file=out)
     else:
@@ -455,7 +476,7 @@ def main(argv=None):
     out = sys.stdout
     parser = argparse.ArgumentParser(prog="dev-kit-autostart", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    stop = sub.add_parser("stop", help="switch every automatic start off (again: adds --keep names, changes --until)")
+    stop = sub.add_parser("stop", help="switch every automatic start off (again: --keep adds names, --until changes the end, neither drops the end)")
     stop.add_argument("--until", default="", help="local time it comes back by itself: HH:MM or 'YYYY-MM-DD HH:MM'")
     stop.add_argument("--keep", action="append", default=[], help="a session that stays reachable (may repeat)")
     start = sub.add_parser("start", help="switch it all back on")

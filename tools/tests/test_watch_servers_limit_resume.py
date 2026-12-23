@@ -43,6 +43,17 @@ class WatchServersLimitResumeTest(WatchServersWakeHarness):
         self.assertTrue(lines[1].startswith(f"LIMIT-RESUME C: task {TASK} ") and lines[1].endswith("(try 1)"), lines)
         self.assertTrue(lines[2].startswith(f"LIMIT-RESUME-TAKEN C: task {TASK} "), lines)
 
+    # protects: Regression
+    def test_reset_long_past_during_the_full_stop_still_gets_its_message(self):
+        self.limit_stop(-13 * 3600)
+        stop = self.state / "autostart-stop.json"
+        stop.write_text(json.dumps({"since": 1, "until": None, "keep": []}), encoding="utf-8")
+        log = self.run_watch(1)
+        self.assertEqual([], self.wakes(), log)
+        stop.unlink()
+        log = self.run_watch(2)
+        self.assertEqual(["C: task"], [self.to(w) for w in self.wakes()], log)
+
     # protects: Rule
     def test_session_before_its_limit_reset_gets_no_message(self):
         self.limit_stop(3600)

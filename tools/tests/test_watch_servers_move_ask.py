@@ -31,6 +31,18 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
         self.assertFalse([entry for entry in log if "cause=ping" in entry], log)
         self.assertEqual(1, len(self.move_asked(log)), log)
 
+    # protects: Regression
+    def test_session_whose_cache_expired_during_the_full_stop_gets_no_move_ask(self):
+        self.agents(lead="idle", task="busy")
+        self.registry_task()
+        self.age_transcript(60)
+        stop = self.state / "autostart-stop.json"
+        stop.write_text(json.dumps({"since": 1, "until": None, "keep": []}), encoding="utf-8")
+        self.run_watch(1)
+        stop.unlink()
+        log = self.run_watch(2)
+        self.assertEqual([], [w for w in self.wakes() if "MOVE idle" in self.message(w)], log)
+
     # protects: Rule
     def test_lead_with_a_handoff_marker_gets_no_move_ask(self):
         # It is about to be replaced (or its move failed): asking it again would only cost a turn.

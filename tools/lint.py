@@ -601,6 +601,13 @@ START_CODE = {".py", ".ps1", ".mjs", ".cjs", ".js", ".sh", ".cmd"}
 START_NOTES = re.compile(r"\b(?:CronCreate|ScheduleWakeup|RemoteTrigger)\b|\bclaude (?:--bg|respawn)\b|\brules-kit start\b")
 START_NOTES_SKIPPED = {"dev-kit/claude-facts.md"}  # it records how the apps behave, it tells no session to start one
 START_KINDS = ("auto", "owner", "calm")
+NOT_A_CHECK = re.compile(r"^\s*(?:function|def|import|from)\b|^\s*(?:#|//)")
+
+
+def looks_at_stop(text, check):
+    """Whether a code line uses the stop check: its definition, an import and a comment do not count."""
+    wanted = re.compile(r"(?<![\w-])" + re.escape(check) + r"(?![\w-])")
+    return any(wanted.search(re.split(r"\s#", line)[0]) for line in text.splitlines() if not NOT_A_CHECK.match(line))
 
 
 def start_calls(text):
@@ -637,7 +644,7 @@ def check_autostart(root, findings):
             file, _, check = str(item.get("guard") or "").partition("#")
             code = root / "plugins" / file
             text = code.read_text(encoding="utf-8-sig", errors="replace") if file and code.is_file() else ""
-            if not check or check not in text:
+            if not check or not looks_at_stop(text, check):
                 findings.error(where, f"starter '{name}': its stop check '{check}' is not in '{file}'")
     actual = {}
     for path in sorted((root / "plugins").rglob("*")):

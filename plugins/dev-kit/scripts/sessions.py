@@ -147,7 +147,7 @@ none; exit 0, exit 3 when the session list cannot be read, no lock. Watched: the
 active records. Kinds (detection is the same code as `watch`): `gone` (detail = state; key = the timestamp of the
 last transcript entry, or `none`, so a session that came back and went again reports again; the CLOSED_GRACE of a
 closed session works across calls: `check-closed.json` next to the registry keeps the epoch each closed session was
-first seen; besides it `check` writes only the registry, for follow_jobs and for the Remote Control ids
+first seen, moved on while the owner's full stop stands (autostart.py); besides it `check` writes only the registry, for follow_jobs and for the Remote Control ids
 fill_bridges stores; a call with `--id` keeps the clocks of the other ids); `finished` (owner
 sessions; key = timestamp of the last assistant reply); `limited` (detail `resets <time or unknown>`; key = the limit
 key; delivered when LIMITS holds it); `stale` (detail `waiting <N> min`; key = wait start, `#s<n>` added for the n-th push; delivered when STALE holds
@@ -357,6 +357,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dev_kit_state  # noqa: E402
 import session_mailbox as mailbox  # noqa: E402  the session mailbox (`mail`)
 import message_kinds  # noqa: E402  the message form shared with hooks/message-form.py
+import autostart  # noqa: E402  the owner's full stop
 import slot_plugin  # noqa: E402  the plugins that fill the retro, paid-api and watcher slots
 import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
 import push_schedule  # noqa: E402  when a waiting session is pushed
@@ -2093,6 +2094,8 @@ def cmd_check(args, path, records):
     gone = not_new([item for item in gone_sessions(watched, agents) if item[1] not in done], agents, records, at)
     closed = read_map(path.with_name(CLOSED))
     mine = {wanted: since for wanted, since in closed.items() if wanted in watched_ids}
+    if autostart.stopped(at):  # the watcher brings nothing back now: the grace starts when the full stop ends
+        mine.update({item[1]: at for item in gone if is_closed(agents, item[1])})
     gone = after_grace(gone, agents, mine, at)  # forgets the ids that are not closed any more
     others = {wanted: since for wanted, since in closed.items() if wanted not in watched_ids} if args.id else {}
     remembered = {**others, **mine}  # a call for some --id sessions keeps the clocks of the others
