@@ -1,8 +1,11 @@
-- https://www.anthropic.com/news/risk-report-updates
 - https://www.anthropic.com/news/joint-statement-cryptography
+- https://www.anthropic.com/news/updating-claudes-constitution
+- https://www.anthropic.com/news/piloting-a-speed-limit
+- https://www.anthropic.com/news/expanding-safeguards-ai-research
 - https://www.anthropic.com/news/model-hardware-standard-arm
 - https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia
 - https://www.anthropic.com/news/policy-principles-embedded-evaluators
+- https://www.anthropic.com/news/risk-report-updates
 - https://www.anthropic.com/news/joint-statement-post-quantum-cryptography
 - https://www.anthropic.com/news/ipo-close
 - https://www.anthropic.com/news/anthropic-prices-initial-public-offering
@@ -16,7 +19,3 @@
 - https://www.anthropic.com/news/public-benefit-fund
 - https://www.anthropic.com/news/an-update-on-independent-evaluators
 - https://www.anthropic.com/news/2026-us-midterms
-- https://www.anthropic.com/news/singapore-office-opening
-- https://www.anthropic.com/news/distillation-defenses
-- https://www.anthropic.com/news/anthropic-cyber-mission
-- https://www.anthropic.com/news/2026-usage-policy-update

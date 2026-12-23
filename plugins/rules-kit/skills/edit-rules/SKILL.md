@@ -89,8 +89,8 @@ files that now repeats or contradicts it (their agent files). A typo or broken l
 
 A `rules-kit:rule-reviewer` (sonnet) gets the diff, the read set, the step-2 list and the approved idea line. It
 checks for a duplicate, a conflict or a stale restatement left, a broken pointer, a reader left without its
-hint, a link from a base plugin (or the owner's global rules) to an add-on, and wording that says
-more, less or other than the approved idea. Fix its confirmed findings; a change of the idea goes back to
+hint, a link from a base plugin (or the owner's global rules) to an add-on, a rule that catches only the case that
+triggered it, and wording that says more, less or other than the approved idea. Fix its confirmed findings; a change of the idea goes back to
 step 3.
 
 After the review, an edit of the owner's global rules (`CLAUDE.md` and `docs/` in the owner's `.claude`

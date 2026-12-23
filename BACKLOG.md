@@ -58,38 +58,23 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live from 2026-12-22 (pc-kit 0.1.98): read the ERROR-STOP, ERROR-PUSH and PUSH-DROPPED lines in `servers.log`; a real stop on a
   Claude error got one message, then at most one push ([plans/discuss-pc-service-compact.md](plans/discuss-pc-service-compact.md)).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] A rule that `rules-kit:edit-rules` proposes or writes must describe the whole class of mistake, not the single case
-  that triggered it, so other variants of the same mistake are caught too. Likely places: `plugins/rules-kit/skills/edit-rules/SKILL.md`
-  (steps 3 and 4) and the rule-reviewer's check; today neither asks for it. Approved by the owner 2026-12-20 (DevKit
-  works out the implementation). Case: project Job, session «Discuss: Технічна співбесіда Google»; the learner read
-  «його створює команда» as a team of people and the session proposed a rule about that one phrase. Owner: «Правило ти не
-  повинен вносити для якоїсь специфіки, це заборонено. Ти маєш абстрактно якось пояснити в правилі, щоб такого не було.
-  Щоб інші можливі варіанти відсікалися.»
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] After an automatic compact the new session does not start by itself: it waits for the owner's first message, then loads
   the handoff file and answers; also find why the retro saw no problem in it and have it look
   more at automatic actions (owner, 2026-12-20; not now)
   ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md)).
   [Catch wasted work](docs/features/catch-wasted-work.md)
-- [ ] In a talk with a stated goal (cheaper, faster, simpler) the agent weighs each idea of the owner against that goal.
-  Likely place: `plugins/dev-kit/skills/discovery-round/SKILL.md`, step 4, after the paragraphs "Every idea of the owner ..."
-  and "An idea about how a mechanism works ..." (they cover screens, wording and mechanisms in code, not cost or process);
-  also the closing check in `plugins/dev-kit/skills/project-lead/discuss.md`, which returns open points but not points
-  accepted with no critical look. Proposed wording, to check: "An idea in a talk with a stated goal (cheaper, faster,
-  simpler) is also weighed against that goal: name what it costs or saves with a number or a counted example from the
-  project, or say "not measured", and what stays wrong or late because of it. «Згоден» with nothing added is a miss."
-  Owner, 2026-12-20 («Discuss: Здешевлення навчання», project Job): «Тепер хочеш, щоб ти критично подумав, де ти тупо
-  погодився на те, що я говорив, замість того, щоб проаналізувати і зробити це краще. Бо інколи в тебе таке трапляється.»;
-  «Так» to this backlog entry.
-  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
-- [ ] In a «Discuss:» session the question whether the talk is over goes away once the owner starts new work after it.
-  Likely place: `plugins/dev-kit/skills/project-lead/discuss.md`, "Short plan" (it says no topic question while a point
-  waits, but not that one already asked is withdrawn); agent-kit's "The count line" makes every reply count the open
-  question, so «кінець розмови - так чи ні?» stood under a helper's launch line. Proposed wording, to check: "An owner
-  message after the topic question that starts new work (a check, a fix, a new point) withdraws that question: it is not
-  counted or repeated, and is asked anew when the work is done."
-  Owner, 2026-12-20 («Discuss: Здешевлення навчання», project Job): «Чому кінець ти ж агента запустив?»; «Так» to this
-  backlog entry. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Defect: the dev-kit cap hint is lost: `plugins/dev-kit/hooks/word-caps.py:36` reads the transcript at Stop, where
+  the last reply may not be written yet; take `last_assistant_message` first, as the agent-kit hook does (cause
+  assumed). (retro) [Keep replies within the word caps](docs/features/keep-replies-within-the-word-caps.md)
+- [ ] Defect: the talk checks flag replies that are fine; `plugins/rules-kit/scripts/talk.py:203` lacks «окей» in
+  `LEADING`, and the no-example check at `talk.py:271` takes a status line as the answer (no `STATUS_START` guard, as
+  `:262` has). (retro) [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: the shell-trap hook refuses a correct scratch path built by adding a quoted suffix to the job folder variable;
+  (`plugins/agent-kit/hooks/windows-traps.py:44`), and its heredoc refusal tells a helper with no Write tool to use it
+  (`:97-98`). (retro) [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
+- [ ] Defect: `rules-kit check` prints the same session lines under many items, about half of its output
+  (`plugins/rules-kit/scripts/retro_items.py:565-570`); print id and title per item and one id-to-path table. (retro)
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Think over how the custom compact is organised: the session or its kind names what matters and what is secondary
   (owner, 2026-12-22, an idea: nothing is built before he agrees) ([plans/compact-by-session-kind.md](plans/compact-by-session-kind.md)).
   [Catch wasted work](docs/features/catch-wasted-work.md)
