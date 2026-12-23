@@ -102,3 +102,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect: `rules-kit check` prints the same session lines under many items, about half of its output
   (`plugins/rules-kit/scripts/retro_items.py:565-570`); print id and title per item and one id-to-path table. (retro)
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Think over how the custom compact is organised: the session or its kind names what matters and what is secondary
+  (owner, 2026-12-22, an idea: nothing is built before he agrees) ([plans/compact-by-session-kind.md](plans/compact-by-session-kind.md)).
+  [Catch wasted work](docs/features/catch-wasted-work.md)
