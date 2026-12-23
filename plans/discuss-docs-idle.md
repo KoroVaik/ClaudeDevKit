@@ -15,3 +15,19 @@ Owner, 2026-12-23 (chat of L: ClaudeDevKit): «Мені цікаво, зараз
 
 The owner knows what the session checked and what it found in a project with no changes, what it cost, and decides whether
 such a run should start at all. Nothing running is stopped.
+
+## Checked in the talk (2026-12-23)
+
+- The run compares the docs with the code; it is not about the week's changes. The code of Prishch last changed 2026-12-02,
+  yet the run found 8 open items, all old (one real defect: `prishch.py check` exits 0 on a failed build).
+- Cost, units of the store of records: this run 2.17 M (about 0.34 % of a weekly limit of 641 M), its Manager 1.9 M and
+  still running at 16:06; the runs of 2026-12-07 and 2026-12-15 0.32 M and 0.36 M: they looked only at the recent
+  commits, with no reviewer helpers. The skill sets no depth, so each session picks its own.
+- A feature's «Built in» section names its code paths, so changed code leads to the docs to check.
+
+## Owner's approval
+
+- No changes in the project since the last run: no run at all (owner, 2026-12-23: «Якщо нема змін, то взагалі ніякого
+  аналізу»).
+- The depth of a run follows the amount of changes since the last run (owner's idea, 2026-12-23: «в залежності від
+  кількості змін, має вирішуватися глибина аналізу»).
