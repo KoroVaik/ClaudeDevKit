@@ -120,6 +120,28 @@ class TrapTests(unittest.TestCase):
                            wt.TMP_FIX)
         self.assertBlocked("python -I -X utf8 -c \"open('/tmp/x.json')\"", wt.TMP_FIX)
 
+    # Bug: the job folder variable plus a quoted suffix is a correct path, yet it was refused (retro 2026-12-23).
+    def test_the_job_folder_variable_with_a_tmp_suffix_passes(self):
+        for code in ("open(os.environ['CLAUDE_JOB_DIR']+'/tmp/edit.py')",
+                     "d = os.environ[\"CLAUDE_JOB_DIR\"].replace('\\\\','/') + \"/tmp\"",
+                     "open(os.environ.get('CLAUDE_JOB_DIR') + '/tmp/a.json'); os.getenv('CLAUDE_JOB_DIR') + f'/tmp/{n}'"):
+            self.assertPasses("python -X utf8 - <<'E'\n" + code + "\nE")
+            self.assertPasses("cat > x.py <<'E'\n" + code + "\nE")
+        self.assertPasses("python -X utf8 -c \"open(os.environ['CLAUDE_JOB_DIR']+'/tmp/x')\"")
+
+    def test_a_real_slash_tmp_near_the_job_folder_variable_is_still_blocked(self):
+        for code in ("open(os.environ['CLAUDE_JOB_DIR']+'/tmp/a'); open('/tmp/b')",
+                     "os.path.join(os.environ['CLAUDE_JOB_DIR'], '/tmp/a')", "os.environ['HOME'] + '/tmp/a'",
+                     "os.environ.get('CLAUDE_JOB_DIR', '') + '/tmp/a'", "x = 'CLAUDE_JOB_DIR' + '/tmp/a'",
+                     "os.environ['CLAUDE_JOB_DIR'].replace('C:/j', '/tmp/x') + '/tmp/a'"):
+            self.assertBlocked("python -X utf8 - <<'E'\n" + code + "\nE", wt.TMP_FIX)
+
+    # Bug: a helper with no Write tool was told only to use it.
+    def test_the_large_heredoc_refusal_names_a_way_with_no_write_tool(self):
+        self.assertIn("with no Write tool", wt.HEREDOC_FIX)
+        part = "cat >> gen.py <<'EOF'\n" + BIG_BODY[:wt.HEREDOC_LIMIT - 1] + "\nEOF"
+        self.assertPasses(part)
+
     def test_tmp_as_a_shell_argument_passes(self):
         self.assertPasses("npm ci > /tmp/npmci.log 2>&1; tail -3 /tmp/npmci.log")
         self.assertPasses("python -I -X utf8 /tmp/sf01/dump.py in.json /tmp/sf01/dump.txt")

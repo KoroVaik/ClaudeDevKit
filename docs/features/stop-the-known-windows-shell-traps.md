@@ -24,13 +24,15 @@ Nothing inside a heredoc is changed, neither its body nor its closing line, what
 for the `py` launcher and became `PY -X utf8`, so the heredoc never closed and the commands after it did not run.
 
 ### A large heredoc
-A heredoc body over 7000 characters is refused with "write the file with the Write tool" ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A large heredoc
+A heredoc body over 7000 characters is refused with "write the file with the Write tool", or in
+smaller parts for a helper that has no Write tool ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A large heredoc
 in the shell fails with "unexpected EOF while looking for matching quote""). The size, not non-ASCII text, decides: in the
 2026-11-20/21 sessions every such failure was over that size, while hundreds of small heredocs and `python -c`
 strings with Cyrillic worked.
 
 ### /tmp inside Python code
 `/tmp` inside Python code (a heredoc fed to `python` or written to a `.py` file, or a `python -c` string) is refused ([Claude facts](../../plugins/dev-kit/claude-facts.md), "Git Bash's `/tmp` and Python's `/tmp` are different folders"). `/tmp` as a plain shell argument passes, since the shell maps it for every program.
+The job folder variable plus a suffix (`os.environ['CLAUDE_JOB_DIR'] + '/tmp/x'`) passes too: it is the job's own folder.
 
 ### A plugin command in the PowerShell tool
 A PowerShell tool call that runs a plugin `bin` command (`dev-kit-app`, `dev-kit-sessions`, `rules-kit`, `spend-kit-api`
@@ -71,6 +73,7 @@ How the hook works: [hooks](../tech/hooks.md).
 - `cat > run.py <<'PY'` closed by a line `PY`, then `python run.py`: only the last line changes, to `python -X utf8 run.py`.
 - `python -I -X utf8 - <<'EOF'` with Cyrillic in a short body: runs.
 - A `cat > gen.py <<'EOF'` body over 7000 characters: refused, the reason names the Write tool.
+- `open(os.environ['CLAUDE_JOB_DIR'] + '/tmp/x.json')` in a Python heredoc body: runs.
 - `open('/tmp/x.json')` in a Python heredoc body: refused; `npm ci > /tmp/npm.log`: runs.
 - `bash -c "cd /tmp && ls"` and `git commit -F - <<'EOF'` mentioning `/tmp`: run.
 - `dev-kit-app stop --project x` in a PowerShell call: refused, the reason names the Bash tool; the same in Bash: runs.

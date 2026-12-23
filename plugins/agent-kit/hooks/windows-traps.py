@@ -42,6 +42,11 @@ UTF8_ENV = re.compile(r'\bPYTHONUTF8=1\b')
 ISOLATED = re.compile(r'(?:^|\s)-[A-Za-z]*[IE][A-Za-z]*(?=\s|$)')
 # /tmp at the start of a path: not .../jobs/<id>/tmp, not C:/tmp, not tmp_unused.
 TMP = re.compile(r'(?:^|[\s\'"=(<>,;|&`])/tmp(?=/|[\s\'";|&)`]|$)')
+# The job folder read from the environment inside Python code, plus the quoted suffix: os.environ['CLAUDE_JOB_DIR'] +
+# '/tmp/x' is the job tmp folder, a correct path. Only the variable itself (a .replace() on it allowed) right before
+# the +: a default value, os.path.join (which drops the folder before '/tmp') and any other name stay refused.
+JOB_TMP = re.compile(r'''(?:environ\[|environ\.get\(|getenv\()\s*\\?['"]CLAUDE_JOB_DIR\\?['"]\s*[\])]'''
+                     r'''(?:\.replace\((?:(?!/tmp)[^()\n])*\))*[ \t]*\+[ \t]*[rf]{0,2}\\?['"]/tmp(?=/|\\?['"])''', re.IGNORECASE)
 # The code string of python ... -c '...' or -c "..." (only after a python launcher).
 INLINE_CODE = re.compile(r'(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?\b[^;&|\n]*?\s-c[ \t]+([\'"])(.*?)(?<!\\)\1',
                          re.DOTALL | re.IGNORECASE)
@@ -94,7 +99,8 @@ PS_HERE = re.compile(r"@(['\"])[ \t]*\r?\n.*?\r?\n\1@", re.DOTALL)
 PS_QUOTED = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"`]|`.)*\"")
 
 TMP_FIX = 'use the job tmp folder as a C:/ path ($CLAUDE_JOB_DIR/tmp), not /tmp: Python and the shell see different /tmp folders'
-HEREDOC_FIX = ('write the file with the Write tool, then run it: a heredoc this large fails with '
+HEREDOC_FIX = ('write the file with the Write tool (with no Write tool: in parts, cat >> file with heredocs under '
+               f'{HEREDOC_LIMIT} characters each), then run it: a heredoc this large fails with '
                '"unexpected EOF while looking for matching quote"')
 BIN_FIX = ('run {name} in the Bash tool, not PowerShell: plugin bin files have no extension, so Windows opens '
            'the "Pick an app" window instead of running them')
@@ -214,6 +220,11 @@ def without_timeout(tool_input):
     return dict(tool_input, command=command[:found.start('timeout')] + command[found.end():], timeout=limit)
 
 
+def slash_tmp(code):
+    """Whether Python code names a path in /tmp, the job tmp folder (JOB_TMP) left out."""
+    return bool(TMP.search(JOB_TMP.sub('JOB_TMP', code)))
+
+
 def trap(command):
     """The fix line for the first trap that is refused, or None. Python without UTF-8 mode is not refused: main() adds
     -X utf8 (with_utf8)."""
@@ -222,8 +233,8 @@ def trap(command):
     shell, bodies = strip_heredocs(command)
     # The shell maps /tmp in a command argument to its own folder for every program, Python included; /tmp breaks
     # only inside Python code: a heredoc fed to python or written to a .py file, or a python -c string.
-    if any(TMP.search(body) for opener, body in bodies if PYTHON.search(opener) or PY_FILE.search(opener)) \
-            or any(TMP.search(m.group(2)) for m in INLINE_CODE.finditer(shell)):
+    if any(slash_tmp(body) for opener, body in bodies if PYTHON.search(opener) or PY_FILE.search(opener)) \
+            or any(slash_tmp(m.group(2)) for m in INLINE_CODE.finditer(shell)):
         return TMP_FIX
     if any(len(body) > HEREDOC_LIMIT for _, body in bodies):
         return HEREDOC_FIX

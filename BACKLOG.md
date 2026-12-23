@@ -63,9 +63,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   more at automatic actions (owner, 2026-12-20; not now)
   ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md)).
   [Catch wasted work](docs/features/catch-wasted-work.md)
-- [ ] Defect: the shell-trap hook refuses a correct scratch path built by adding a quoted suffix to the job folder variable;
-  (`plugins/agent-kit/hooks/windows-traps.py:44`), and its heredoc refusal tells a helper with no Write tool to use it
-  (`:97-98`). (retro) [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Defect: `rules-kit check` prints the same session lines under many items, about half of its output
   (`plugins/rules-kit/scripts/retro_items.py:565-570`); print id and title per item and one id-to-path table. (retro)
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
