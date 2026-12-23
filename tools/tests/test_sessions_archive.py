@@ -190,6 +190,21 @@ class ArchiveTest(unittest.TestCase):
                       "--predecessor", old)
         self.assertEqual(("replaced", "cse_first"), (self.record(old)["status"], self.record(old)["bridge"]))
 
+    def test_check_refreshes_an_old_bridge_after_a_respawn(self):
+        """Bug: `check` filled only a missing id, so the link of a respawned session opened its old one."""
+        sid = "aeae1111-0000-0000-0000-000000000000"
+        self.job("aeae1111", sid, "cse_first")
+        self.run_main("add", "--id", sid, "--name", "M: y", "--worktree", "wt", "--task", "t.md")
+        self.job("aeae2222", sid, "cse_second", "2026-12-06T10:00:00Z")
+        with mock.patch.object(sessions, "agents_list", return_value=[]):
+            self.run_main("check")
+            rec = self.record(sid)
+            self.assertEqual(("cse_second", ["cse_first"]), (rec["bridge"], rec["bridges"]))
+            self.assertTrue(sessions.session_link(rec).endswith("/session_second"))
+            self.job("aeae3333", sid, "session_second", "2026-12-07T10:00:00Z")  # the same id in its other form
+            self.run_main("check")
+        self.assertEqual(rec, self.record(sid))
+
 
 if __name__ == "__main__":
     unittest.main()

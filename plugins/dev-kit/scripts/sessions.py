@@ -247,7 +247,8 @@ after the window's message it prints that window again in full, its title time n
 The id defaults to env CLAUDE_CODE_SESSION_ID (none: stderr, exit 1); no transcript: «**Без змін:**». The Lead writes
 exactly what it prints (dev-kit:project-lead, "Message templates"). The registry is not read.
 
-`add`, `check` (for each active record without one) and `end` store the session's Remote Control session id (`bridge`:
+`add`, `check` (for each active record without one or with an old one) and `end` store the session's Remote Control
+session id (`bridge`:
 the `bridgeSessionId` of its newest job state, else the newest `remote_session_change` url in its transcript) in the
 record, since `claude rm` deletes the job folder; `add --predecessor` stores the replaced record's too. A new id (a
 respawn, a move) keeps the earlier ones in `bridges`. `archive --id` (run after `claude rm`) archives every Remote Control
@@ -663,7 +664,7 @@ def session_link(record):
     bridge = record.get("bridge") or find_bridge(record["id"])
     if not bridge:
         return "no link"
-    return "https://claude.ai/code/session_" + bridge.split("_", 1)[-1]
+    return "https://claude.ai/code/session_" + bridge_key(bridge)
 
 
 def remember_bridge(record, bridge):
@@ -735,17 +736,22 @@ def find_bridge(session_id):
     return job_bridge(session_id) or transcript_bridge(session_id)
 
 
+def bridge_key(bridge):
+    """A Remote Control id without its `cse_` or `session_` prefix: both forms name one session."""
+    return bridge.split("_", 1)[-1] if bridge else None
+
+
 def fill_bridges(path, records):
-    """Store the Remote Control id of each active record that has none yet, so a later `archive` finds it after the job
-    is retired and removed. Reads only job states (cheap each round); `end` and `archive` also read the transcript.
+    """Store the Remote Control id of each active record that has none yet or a new one (a respawn), so its link opens the
+    live session and a later `archive` finds every id after the job is retired and removed. Reads only job states (cheap
+    each round); `end` and `archive` also read the transcript.
     Re-reads the registry before saving, as follow_jobs does, so an `end` or `add` run meanwhile is not overwritten."""
     found = {}
     for record in active(records):
-        if not record.get("bridge"):
-            bridge = job_bridge(record.get("id"))
-            if bridge:
-                found[record.get("id")] = bridge
-                remember_bridge(record, bridge)
+        bridge, old = job_bridge(record.get("id")), record.get("bridge")
+        if bridge and bridge_key(bridge) != bridge_key(old):
+            found[record.get("id")] = (old, bridge)
+            remember_bridge(record, bridge)
     if not found:
         return
     try:
@@ -753,8 +759,9 @@ def fill_bridges(path, records):
     except Unreadable:
         return
     for record in fresh:
-        if record.get("id") in found and not record.get("bridge"):
-            remember_bridge(record, found[record["id"]])
+        old, bridge = found.get(record.get("id"), (None, None))
+        if bridge and record.get("bridge") == old:  # else another run stored one meanwhile
+            remember_bridge(record, bridge)
     save(path, fresh)
 
 
