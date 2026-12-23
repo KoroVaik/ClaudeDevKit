@@ -392,7 +392,8 @@ dev-kit's registry `<state root>/<project folder name>/sessions.json` (read as a
 and per retro project from `rules-kit signals` (not the scan; `scripts/record_signs.py` holds what counts, the formats and
 the thresholds; written to `new/signals-<date>-<HHMMSS>.md` of the project's own set, recorded only, never fixed):
 - `weak code spot`: a file that bug-fix commits touched 3 or more times in the last 30 days of the project's git history
-  (a bug fix: the subject names a fix; no `retro-fix:` commit, no release bump, no docs, plans, tests or sweeps), one
+  (a bug fix: the subject says it fixes something, not only has the word; no `retro-fix:` commit, no
+  release bump, no docs, plans, tests or sweeps), one
   line per file, `<file>: x<N> bug-fix commits in 30 days, maybe weak code structure here; <hash7> <subject>; ...`;
 - `spend sign`, from the spend plugin's `stats --days N --project NAME --compare --json` (a spend plugin that is
   missing or fails: none): the project's share of the weekly limit when it rose against the N days before, each helper whose cost per run

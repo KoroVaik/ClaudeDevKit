@@ -72,10 +72,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live at the owner's next «вимкни все»: `dev-kit-autostart check` names no turn, ScheduleWakeup is held, and held
   messages show when the first turn after the stop is not the owner's.
   [Stop everything automatic](docs/features/stop-everything-automatic.md)
-- [ ] Defect: the weak code spot sign counts any commit whose subject has the word "fix" (`BUG_WORDS`,
-  `plugins/rules-kit/scripts/record_signs.py:41`): of 26 fixes it counted in six files on 2026-12-23 only 10 were bug fixes, the
-  rest features ("the retro fixes rules itself"), look changes and doc edits.
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Defect: a session's stored Remote Control id is never refreshed by `dev-kit-sessions check` (`fill_bridges`,
   `plugins/dev-kit/scripts/sessions.py`), so its link can be old after a respawn (seen in code, not met live).
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)

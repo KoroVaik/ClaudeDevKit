@@ -1835,6 +1835,22 @@ class SignalsTestCase(RetroFixture):
         self.assertIn(records[0], text)
         self.assertEqual(len(list((self.folder / "new").glob("signals-*.md"))), 1)  # in the project's own set
 
+    # protects: Bug - any subject with the word "fix" counted: 16 of 26 in six files were no bug fix (2026-12-23)
+    def test_a_bug_fix_subject_says_it_fixes_not_only_has_the_word(self):
+        for subject in ("fix: crash", "Fix four small defects of the retro; dev-kit 0.1.305", "fix(api): crash",
+                        "logging 1-4: move idle sessions once; fix lost handoff markers", "Hotfix: login",
+                        "rules-kit 0.1.30: retro scan defects - mail letter from its command", "Bug 12: crash",
+                        "Fixed the undo time line", "Виправлено падіння", "Меню: баг з прокруткою"):
+            self.assertTrue(retro.record_signs.is_bug_fix(subject), subject)
+        for subject in ("rules-kit: the retro fixes rules itself, behind two gates",
+                        "rules-kit: every reader of the main branch asks fixes.main_branch",
+                        "One look for service lines: every fixed chat line is a bold label",
+                        "In-app feedback: look fixes after the mockup check", "feedback: fixes after the checks",
+                        "Title marks: the session keeps its bare name, fixes of both reviews",
+                        "Docs items 2026-12-13: fix feature sections and names", "Backlog: four defects from the retro",
+                        "Ideas batch: 12 rules built, move-ask defect to backlog", "prefix: rename"):
+            self.assertFalse(retro.record_signs.is_bug_fix(subject), subject)
+
     # protects: Rule
     def test_a_weak_code_spot_is_recorded_once_until_a_new_fix_touches_the_file(self):
         for number in range(3):

@@ -9,7 +9,9 @@ Records only, never a fix.
                                     --json` object
 
 Weak code spot (owner, 2026-11-29, docs/features/fix-agent-problems-in-the-retro.md): a bug-fix commit is a non-merge commit whose
-subject names a fix (BUG_WORDS: fix, fixes, fixed, hotfix, bug, defect, `виправ...`, `баг...`) and does not start with
+subject says it is one (BUG_FIX: a clause that opens with fix, fixes, fixed, hotfix or bugfix, a label such as `retro
+defects: ...`, or `виправ...`, `баг...` anywhere), not one that only has the word (`the retro fixes rules itself`, `look
+fixes`, `fixes of the review`), does not open with a docs or plans label (NOTES), does not start with
 `retro-fix:` (the retro's own rule fix, `skills/retro/SKILL.md` step 4; `Revert "retro-fix: ..."` too) and does not name
 a `review` (a fix of what a pre-merge review found is no defect that shipped). Only the files that still exist and are
 code count: docs and notes (SKIP_SUFFIXES), test files (TEST_FILE) and the release files (SKIP_NAMES) are left out, so
@@ -38,10 +40,12 @@ WEAK_MIN = 3  # bug-fix commits of one file in the window that make a record
 SWEEP_FILES = 12  # a commit that touches more counted files than this is a sweep and counts nothing
 COMMITS_SHOWN = 5  # the commits a weak code spot line names
 SUBJECT_CHARS = 60  # each subject cut to this many characters
-BUG_WORDS = re.compile(r"\b(fix|fixes|fixed|fixing|bugfix|hotfix|bug|bugs|defect|defects)\b|виправ|\bбаг(?!ато)",
-                       re.IGNORECASE)
+# A clause opens at the subject's start or after `:`, `;`, `.` or ` - `. `fixes of/from/after ...` is a noun: what a check found.
+BUG_FIX = re.compile(r"(?:^|[:;.]\s+|\s-\s+)(?:(?:hot|bug)[ -]?)?fix(?:es|ed|ing)?\b(?!\s+(?:of|from|after)\b)"
+                     r"|\b(?:bug|defect)s?(?:\s+#?\d+)?(?::|\s-\s)|виправ|\bбаг(?!ато)", re.IGNORECASE)
+NOTES = re.compile(r"^(docs?|plans?|backlog|progress|ideas?|task file)\b[^:;]*:", re.IGNORECASE)  # words about work, no fix
 RETRO_FIX = re.compile(r'^(revert\s+")?retro-fix:', re.IGNORECASE)  # the retro's own commits (and their reverts)
-REVIEW = re.compile(r"\breview\b", re.IGNORECASE)  # a fix of what a review found before the merge is no defect that shipped
+REVIEW = re.compile(r"\breviews?\b", re.IGNORECASE)  # a fix of what a review found before the merge is no defect that shipped
 SKIP_SUFFIXES = (".md", ".txt", ".lock")  # docs and plans are not code
 TEST_FILE = re.compile(r"(^|/)(tests?/|test_[^/]*$|[^/]*\.tests?\.[^/]*$)", re.IGNORECASE)  # the source file is the spot
 SKIP_NAMES = {"releases.json", "plugin.json", "marketplace.json", "package-lock.json"}  # a release bump
@@ -57,7 +61,7 @@ PER_RUN_GROWTH = 1.2  # a helper costs more per run at this many times the previ
 def is_bug_fix(subject):
     """Whether a commit subject names a bug fix and is no retro fix (module doc)."""
     text = subject.strip()
-    return bool(BUG_WORDS.search(text)) and not RETRO_FIX.match(text) and not REVIEW.search(text)
+    return bool(BUG_FIX.search(text)) and not (NOTES.match(text) or RETRO_FIX.match(text) or REVIEW.search(text))
 
 
 def counts(path):
