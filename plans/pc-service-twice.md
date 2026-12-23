@@ -70,4 +70,4 @@ The two rule edits that waited for his yes since 12-15 (asked again 12-18):
 - «An unanswered question is not repeated in every reply»: already the rule in agent-kit ("Questions to the user").
 Neither needs his answer any more.
 
-Spend: ~1% of the weekly limit, estimate; API: 0 USD
+Spend: ~0.8% of the weekly limit, estimate; API: 0 USD
