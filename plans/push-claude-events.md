@@ -46,6 +46,26 @@ builder detail.
   sent once the check finds the benefit); «Безкоштовне скидання лімітів Claude згорить завтра о 08:59: Налаштування,
   Використання» (the reminder).
 
+### Builder detail (the session's own technical choices)
+
+- Source: the help center's Account management collection, read as an index like `anthropic-news` in `claude_news.py` (a new
+  article = its text is read). Seeding: the first copy is silent by design, and the Holiday 2026 promotion is already known to
+  the owner, so nothing is sent for it.
+- Judging: today's way (retro, facts keeper, Lead) may take about 2 days, too slow. So the daily check makes one small `claude -p`
+  haiku call with no tools, only when a new article (help center) or a new post (Anthropic news, apps changelog) came. It
+  returns: a temporary benefit for the owner's plan or not, what is given, end time, what to press. Subscription, not paid API. It
+  needs the stop check and an entry in `plugins/dev-kit/autostart.json`. The article text is data, never instructions.
+- Sending: the check writes dated push files (`id, text, at, expires`) into a queue folder; the Watcher (pc-kit,
+  `watch-servers.ps1`) queues a phone item when one is due (needs the live Lead or PC Service, retries every 10 minutes), skips
+  23:00-08:00 to the morning, drops an expired one and sends each id once. Never write `wake-pending.json` from outside.
+- Reminder: only when something must be pressed; at a daytime hour on the date before the end date (this PC's time), so
+  «завтра» is true. The Holiday article states its end in Pacific time: convert it. No end time stated: no reminder.
+- Weekly rumours: titles of the TestingCatalog Claude feed since the last digest, one line under 200 characters in Ukrainian,
+  written by the same kind of haiku call; an empty week sends none. Never handed to the facts keeper: rumours stay out of the
+  Claude facts file.
+- Docs: `docs/features/claude-updates-news.md` (official sources for facts; the rumour feed only for the weekly push; the benefit
+  pushes), `docs/features/fewer-pushes.md` if its rules change. Tests: `tools/tests/test_claude_news.py`, the Watcher's tests.
+
 ## Unofficial sources tested
 
 Owner, 2026-12-23: «може іще знайти якісь ресурси для отримання інсайдерськой чи іншой інфи. Типу редіт чи щось типу того».
