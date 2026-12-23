@@ -61,3 +61,20 @@ Why the retro missed it: its sign for moves (`plugins/rules-kit/scripts/retro_sp
 sessions the owner never wrote in, and only their first message; spend-kit's cold restart skips turns the owner started
 (`plugins/spend-kit/scripts/spend.py:352,542`). Smallest fix: one sign per move with the handoff cost, the cost before the first message
 and the gap to it.
+
+## What the look at the live checks found (2026-12-23, read-only; not decisions)
+
+Numbers are the order of the items in `BACKLOG.md`; ids are transcripts, their times UTC.
+
+- Settled, may be closed: 4 (Zhratva's profile has the list since 2026-11-23, commit `21fefe58`, 4 refusals), 8 (judge batches
+  of 63, 13 and 14 shell calls with 0 failed: `6e0c473f`, `22f5036a`), 13's main part (one «**Злито:**» line in a live talk,
+  `867ed2f4` 2026-12-23 17:54; its three doubts gave no new sign), 20 (`383025ce` 2026-12-18 22:03), 21 (one case of each mark;
+  the `(Z)` wait lasted only 2 min).
+- Broken, an agent can fix: 12 (of 34 helper waits over a minute 10 were within 2 times, 23 were said too long), 18 («Беру айтем»
+  comes before the fix, 5 of 5, but the reminder still fires 3-7 s after it), 9 in part (a forced move at 37 s works, but both
+  on 2026-12-23 fell back; one `/clear` did not end in 120 s, the new chat came about 2 min later; cause unknown).
+- An agent can finish with no owner: 10 (`(!?)`, a throwaway session), 14 (picks against the owner's corrections), 15 (read the
+  39 refusals), 19 (one popup screenshot), 26 in part (unsure).
+- Waits for an event: 5 (a PC break over 4 h), 6 (a reboot with no stop on), 7 (a limit stop), 16 (repeat push), 17 (a change of kind), 22 (a
+  Claude error), 25 (a logon), 26 (his «вимкни все»), 27 (Sunday 2026-12-27, 12:00), 3 (an expired sign-in), 2 (a real ask).
+- Needs a costly or owner step: 1 (a Unity run in Prishch), 11 (a button question answered on his phone).
