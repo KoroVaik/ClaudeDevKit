@@ -97,8 +97,7 @@ default one when it has no file, is reviewed by that project).
     rules-kit docs-finding [--project DIR] --from-item PATH
                                                   move an open docs item (`docs-items/<key>.md`) to the retro:
                                                   `moved: <path> -> <set>/<key>` or `kept: <path> (<why>)`
-    rules-kit benefits [--plan "Max 5x"]          the temporary Claude benefits already pushed to the owner's phone;
-                                                  sets his plan (`claude_benefits.py`)
+    rules-kit benefits [--plan "Max 5x"]          the temporary Claude benefits known; sets the plan (`claude_benefits.py`)
     rules-kit news-copies --into CHECKOUT         bring the saved Claude news copies into
                                                   `docs/claude-news/` of CHECKOUT, one commit per day of changes not
                                                   there yet (`claude_news.py`)
@@ -2319,8 +2318,7 @@ def main(argv=None):
     command.add_argument("--change", default="", help="the proposed change, plain")
     command.add_argument("--key", help="the item key (default: from the file and the passage)")
     command.add_argument("--from-item", dest="from_item", help="a docs item of the weekly run to move")
-    command = sub.add_parser("benefits")
-    command.add_argument("--plan", help="set the owner's Claude plan, e.g. \"Max 5x\"")
+    sub.add_parser("benefits").add_argument("--plan", help="set the owner's Claude plan, e.g. \"Max 5x\"")
     command = sub.add_parser("news-copies")
     command.add_argument("--into", required=True)
     command = sub.add_parser("sweep")
