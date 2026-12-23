@@ -55,9 +55,3 @@ answer that keeps the language of the previous reply.
 Why: Job, 2026-12-23, «Discuss: Технічна співбесіда Google»: the owner answered «Okay.» to a Ukrainian reply, the session switched to English;
 he: «Ого, а чому це ти на англійській заговорив?». He said yes to this rule («Okay.»). Dictation often writes his «окей» as "Okay".
 Cheapest test: a fresh session with a Ukrainian reply and the owner message «Okay.» answers in Ukrainian.
-
-## A picture caption with a sign the hook would drop is refused
-
-What: `plugins/agent-kit/hooks/picture-caption.py` refuses a `SendUserFile` call when its caption holds a sign the hook would drop or its font cannot draw, and names that sign, so the agent writes it as a word and sends again.
-Why: today its `EMOJI` pattern removes such signs without a word (all of U+2600-27BF, so ✕ too). On 2026-12-23 a caption ending with «з кнопкою «Підтвердити» і ✕» reached the owner as «...«Підтвердити» і», and he asked why the text was cut off. He said yes to this change in the chat of L: Zhratva («Перший, другий так.»).
-Cheapest test: a call with a caption that holds ✕ is refused and the reason names the sign; the same caption with the word «хрестик» passes.

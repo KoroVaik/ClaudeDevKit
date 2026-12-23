@@ -22,9 +22,10 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
   ([the approved section](plans/talk-title-unknown.md)).
-- 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked), its numbers came by 2026-12-23; «M: Ретро бачить якість роботи» builds point 1 of the build order ([plans/retro-quality-signals.md](plans/retro-quality-signals.md)); then the rest of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md).
+- 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked), its numbers came by 2026-12-23; point 1 of the build order (quality signals are kept) built 2026-12-23 ([plans/retro-quality-signals.md](plans/retro-quality-signals.md)); next, once its signals fill for a few retro runs: point 2 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md).
 - 2026-12-23 · The weekly docs run only when the project changed ([plans/discuss-docs-idle.md](plans/discuss-docs-idle.md), «Owner's approval»): built 2026-12-23; next: look at the first run of an active project (`dev-kit-docs scope`), then drop the plan.
+- 2026-12-23 · «M: Два PC Service і знаки в підписах» works on [plans/pc-service-twice.md](plans/pc-service-twice.md).
 
 ## Open questions
 
-none
+- 2026-12-23 · «Lead»: Прибрати зі списку порожній «PC Service»? (твоя стара розмова лишиться) (раджу так, бо в порожньому немає жодного повідомлення)
