@@ -100,6 +100,9 @@ class BenefitsTest(NewsFixture):
         self.assertTrue(timed)
         summer, _ = benefits.end_of({"end_date": "2026-07-01", "end_time": "12:00", "end_zone": "PT"})
         self.assertEqual(datetime.datetime(2026, 7, 1, 19, tzinfo=datetime.timezone.utc).timestamp(), summer)
+        winter = datetime.date(2026, 12, 24)
+        self.assertEqual([-8, -8, -8, -5, 0, 2, 5.5, None], [benefits.zone_hours(z, winter) for z in (
+            "PT (Pacific Time)", "Pacific Time", "America/Los_Angeles", "EST", "UTC", "UTC+2", "+05:30", "Mars")])
         texts = [p["text"] for p in benefits.pushes_of("k", {**RESET, "end": at("2098-12-25 08:59"), "timed": True},
                                                        at("2098-12-21 09:00"))]
         self.assertIn("Безкоштовне скидання лімітів Claude згорить завтра о 08:59, якщо ще не натиснув: "
@@ -139,9 +142,29 @@ class BenefitsTest(NewsFixture):
 
     # protects: Rule
     def test_the_same_benefit_from_a_second_source_is_not_pushed_again(self):
-        self.answers = [{"benefits": [DOUBLE]}, {"benefits": [DOUBLE]}]
+        self.answers = [{"benefits": [DOUBLE]}, {"benefits": [{**DOUBLE, "known": "20981221-usage-1"}]}]
         self.world("2098-12-21", ("2-holiday", "3-same", "1-old"))
+        self.assertIn("20981221-usage-1", self.asked[1][0])
         self.assertEqual(1, len(self.queued()))
+
+    # protects: Bug
+    def test_another_benefit_of_the_same_kind_and_end_gets_its_own_push(self):
+        self.answers = [{"benefits": [DOUBLE]}, {"benefits": [{**DOUBLE, "given": "Claude дає інше"}]}]
+        self.world("2098-12-21", ("2-holiday", "3-other", "1-old"))
+        self.assertEqual(2, len(self.queued()))
+
+    # protects: Bug
+    def test_an_offer_given_again_after_its_end_is_pushed_again(self):
+        self.answers = [{"benefits": [DOUBLE]}, {"benefits": [{**DOUBLE, "known": "20981221-usage-1", "end_date": "2099-01-20"}]}]
+        self.world("2098-12-21", ("2-holiday", "1-old"))
+        self.world("2099-01-10", ("3-again", "2-holiday", "1-old"))
+        self.assertIn("Claude дає вдвічі більше використання до 20 січня, натискати нічого не треба", self.due("2099-01-10 09:00"))
+
+    # protects: Bug
+    def test_a_press_that_is_only_a_link_is_not_told_as_nothing_to_press(self):
+        self.answers = [{"benefits": [{**RESET, "given": "Claude дає $100", "press": "https://claude.ai/offer"}]}]
+        self.world("2098-12-20", ("2-holiday", "1-old"))
+        self.assertEqual(["Claude дає $100 до 24 грудня, натисни: сторінка акції на сайті Claude"], self.due("2098-12-20 09:00"))
 
     # protects: Rule
     def test_rumours_come_as_one_push_on_sunday_noon(self):
@@ -166,7 +189,12 @@ class BenefitsTest(NewsFixture):
     def test_a_changed_index_layout_is_a_failed_fetch_not_twenty_new_articles(self):
         self.assertIn("news help-account: fetch failed", self.world("2098-12-21", ()))
         self.world("2098-12-22")
+        self.world("2098-12-23", ("1-old",))
         self.assertEqual([], self.asked)
+        self.answers = [{"benefits": []}]
+        self.world("2098-12-24", ("2-new",))  # served in part: the old article is missing
+        self.world("2098-12-25", ("2-new", "1-old"))
+        self.assertEqual(1, len(self.asked), "an article back in the list is not new")
 
     # protects: Bug
     def test_a_run_with_a_throwaway_folder_never_calls_the_model(self):

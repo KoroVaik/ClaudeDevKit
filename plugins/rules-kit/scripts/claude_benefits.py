@@ -133,8 +133,10 @@ def us_summer(day):
 def zone_hours(zone, day):
     """The UTC offset in hours of a zone as an article names it, or None (this PC has no time zone data)."""
     zone = zone.strip().upper()
-    names = {"PACIFIC": "PT", "MOUNTAIN": "MT", "CENTRAL": "CT", "EASTERN": "ET"}
-    zone = names.get(zone.split(" ")[0], zone) if zone else ""
+    names = {"PACIFIC": "PT", "MOUNTAIN": "MT", "CENTRAL": "CT", "EASTERN": "ET", "AMERICA/LOS_ANGELES": "PT",
+             "AMERICA/DENVER": "MT", "AMERICA/CHICAGO": "CT", "AMERICA/NEW_YORK": "ET", "US/PACIFIC": "PT", "US/EASTERN": "ET"}
+    word = zone.split(" ")[0].strip("(),")
+    zone = names.get(word, word if re.fullmatch(r"[PMCE][SD]?T|UTC|GMT|Z", word) and "+" not in zone and "-" not in zone else zone)
     match = re.fullmatch(r"([PMCE])(S|D)?T", zone)
     if match:
         summer = us_summer(day) if not match.group(2) else match.group(2) == "D"
@@ -166,7 +168,7 @@ def end_of(entry):
 def clean(text, limit):
     """One plain line: no control characters, markup or links (the text goes through a model and into a session)."""
     line = re.sub(r"https?://\S+", "", " ".join(str(text or "").split()))
-    line = re.sub(r"[^\w\s.,:;!?%'’«»()/+&-]", "", line).strip(" .,;:")
+    line = re.sub(r"[^\w\s.,:;!?%'’«»()/+&$€£₴-]", "", line).strip(" .,;:")
     return line if len(line) <= limit else line[:limit].rsplit(" ", 1)[0].strip(" .,;:")
 
 
@@ -247,12 +249,16 @@ def page_mark(text):
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:16]
 
 
-def same_benefit(state, entry, kind, end, url):
-    """The key of a benefit already known: the one the model names, else the same kind with the same end."""
-    if entry.get("known") in state["benefits"]:
-        return entry["known"]
+def same_benefit(state, entry, kind, end, url, taken, now):
+    """The key of a benefit already known: the one the model names, else one of the same page with the same kind and end.
+    A named one that is over is not it when this one goes on: the same offer given again is a new benefit."""
+    named = state["benefits"].get(entry.get("known"))
+    if named and entry["known"] not in taken:
+        over = named["end"] is not None and named["end"] <= now
+        if not over or (end <= now if end is not None else named["url"] == url):
+            return entry["known"]
     for key, old in state["benefits"].items():
-        if old["kind"] == kind and kind != "other" and end is not None and old["end"] == end:
+        if key not in taken and old["url"] == url and (old["kind"], old["end"]) == (kind, end):
             return key
     return None
 
@@ -269,9 +275,9 @@ def take_answer(folder, state, item, answer, day, now):
         fields = {name: clean(entry.get(name), limit) for name, limit in FIELD_MAX.items()}
         if not fields["given"]:
             raise ValueError("a benefit with no text")
-        key = same_benefit(state, entry, kind, end, item["url"])
-        if key in taken:  # two entries of one answer are two benefits
-            key = None
+        if str(entry.get("press") or "").strip() and not fields["press"]:  # only a link, which a push leaves out
+            fields["press"] = "сторінка акції на сайті Claude"
+        key = same_benefit(state, entry, kind, end, item["url"], taken, now)  # two entries are two benefits
         taken.add(key)
         found.append((key, {"kind": kind, **fields, "name": fields["name"] or fields["given"], "end": end, "timed": timed,
                             "day": day, "url": item["url"], "page": page}))

@@ -282,7 +282,7 @@ with `rules-kit add --set <its set> --text "facts changed: <title>: <file:line>"
 session decides alone whether the rule needs a change. When the keeper returns `big update: <line>` (a new model, or a
 feature that changes how the owner or the agents work), this session sends its Lead one `ПУШ` per big update with
 that line in plain Ukrainian, under 200 characters (`messages.md` of dev-kit), except for a temporary benefit that
-`rules-kit benefits` lists: the owner already got its push. Why the Lead: a push from a background session is
+`rules-kit benefits` lists: it has its own push. Why the Lead: a push from a background session is
 refused (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refused").
 
 ## 5. Revert and the second try

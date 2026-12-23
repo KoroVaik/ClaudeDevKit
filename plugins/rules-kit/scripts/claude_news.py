@@ -264,6 +264,9 @@ def check(folder, day=None, fetch=None, out=None, ask=None, now=None):
         try:
             page = fetch(url)
             text = to_text(kind, page)
+            index = copies / f"{name}.md"
+            if kind == "help" and index.exists():  # an article once listed stays: a page served in part makes none new later
+                text = "\n".join(dict.fromkeys(text.splitlines() + index.read_text(encoding="utf-8").splitlines()))
         except Exception as error:  # a failed source waits for tomorrow; the others go on
             print(f"news {name}: fetch failed: {str(error)[:120]}", file=out)
             continue
@@ -272,7 +275,7 @@ def check(folder, day=None, fetch=None, out=None, ask=None, now=None):
         if kind not in PAGES:
             report(name, new)
             if new and name in JUDGED:
-                fresh.append({"name": name, "url": url, "text": "\n".join(new)})
+                fresh.append({"name": f"{name} {day}", "url": url, "text": "\n".join(new)})
             continue
         for line in [] if first else new:  # a new page: its own copy, its whole text is the news
             slug = line.rsplit("/", 1)[-1]

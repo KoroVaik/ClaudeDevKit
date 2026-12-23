@@ -2246,10 +2246,16 @@ function Invoke-PushQueue {
     }
 }
 
-# Whether a queued push may be sent (again) now; one that expired while no session could push it is dropped.
+# Whether a queued push may be sent (again) now; one that expired while no session could push it is dropped. One a relay
+# may still push is waited for, at most $PhoneRetrySec s after the send; a request that reached the relay then counts as
+# sent, so the next wording of the same id does not double it.
 function Test-QueuedPushDue($Item) {
     if ($Item.NextTry -and (Get-Now) -lt $Item.NextTry) { return $false }
     if ($Item.Expires -le (Get-Now)) {
+        if (Test-PhoneInFlight $Item) {
+            if ((Get-Age $Item.Sent) -lt $PhoneRetrySec) { return $false }
+            if (Test-TranscriptHas $Item.SessionId "[EVT-$($Item.Id)]") { Invoke-WakeMarks $Item }
+        }
         Write-Log "PUSH-EXPIRED $(([string]@($Item.EventKeys)[0]).Substring(5))"
         Remove-WakeItem $Item 'expired'
         return $false

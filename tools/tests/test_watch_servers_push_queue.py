@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # also when run by module name, not only by discover
-from watch_servers_harness import LEAD, WatchServersWakeHarness  # noqa: E402
+from watch_servers_harness import LEAD, LEAD_SID, WatchServersWakeHarness  # noqa: E402
 
 DAY = ("-PushNightFrom", "0", "-PushNightTo", "0")  # no night, whatever the clock of the test run
 NIGHT = ("-PushNightFrom", "0", "-PushNightTo", "24")
@@ -84,6 +84,26 @@ class PushQueueTest(WatchServersWakeHarness):
         self.config(lead=True)
         log = self.run_watch(4, *DAY)
         self.assertEqual(["до сьогодні"], self.pushes(), log)
+
+    # protects: Bug
+    def test_expired_push_a_session_already_has_counts_as_sent(self):
+        self.put("d", "до завтра", expires=-1)
+        self.put("d", "до сьогодні", n=2)
+        now = time.time()
+        for sent, expected in ((now - 60, []), (now - 700, [])):  # still waited for; then taken as sent
+            (self.pult / "wake-pending.json").write_text(json.dumps([{
+                "Id": "x-1", "Target": "phone", "Kind": "phone", "Cause": "queued", "Text": "до завтра", "Tries": 1,
+                "Sent": sent, "NextTry": 0, "Expires": now - 1, "SessionId": LEAD_SID, "Relay": LEAD, "Created": sent,
+                "EventKeys": ["push|d"], "Kinds": ["queued"], "Lines": [], "Marks": [{"Tool": "push", "Id": "d"}]}]),
+                encoding="utf-8")
+            with open(self.lead_transcript, "a", encoding="utf-8") as out:
+                out.write(json.dumps({"type": "user", "isMeta": True, "origin": {"kind": "peer"},
+                                      "message": {"role": "user", "content": "[EVT-x-1] Watcher: ..."}}) + "\n")
+            self.agents(lead="busy")
+            log = self.run_watch(2, *DAY)
+            self.assertEqual(expected, self.pushes(), log)
+        state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
+        self.assertIn("d", state["PushSent"])
 
     # protects: Bug
     def test_unreadable_file_is_named_and_the_others_go(self):
