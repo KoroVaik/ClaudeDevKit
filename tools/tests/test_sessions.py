@@ -1985,7 +1985,7 @@ class MailSendOwnerAskTests(unittest.TestCase):
         # the mailbox, so its ДОРУЧЕННЯ is stored with --at-once and comes at once.
         import argparse
         text = "ДОРУЧЕННЯ - На прохання власника: «перевір прод»"
-        args = argparse.Namespace(text=text, text_file=None, to="L: Job", wait=None, why=None, at_once=True)
+        args = argparse.Namespace(text=text, text_file=None, to="L: Job", wait=None, why=None, at_once=True, project=".")
         setattr(args, "self", "me")
         agents = [{"pid": 1, "sessionId": "lead-1", "name": "L: Job"}]
         with tempfile.TemporaryDirectory() as tmp, \
