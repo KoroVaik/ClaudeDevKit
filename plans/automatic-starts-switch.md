@@ -91,5 +91,9 @@ Left running: PC Service (no turn of its own) and the owner's other programs (PC
   a gate hook blocks timers and other sessions' messages in every session; a lead brought back runs no turn.
 - Checked live on a throwaway haiku session: a blocked timer runs no turn, a timer survives a stop and resume, and
   `claude respawn` after a `/clear` runs no turn. Everything else: tests with throwaway state only.
-- Left: the docs and rule lines, an independent review, the whole test suite, versions, main merged in, `ГОТОВО`.
-- Spend: ~2% of the weekly limit, a guess, not measured; API: 0 USD.
+- Docs, rule lines, versions and main are in; an independent review found 8 problems, all fixed and checked again.
+- Rules and limits: `docs/features/stop-everything-automatic.md`. During a stop the Watcher and PC Service stay up on
+  purpose, unlike on 2026-12-21.
+- Not checked live: the real stop; a lead with Remote Control brought back by `claude respawn` (every logon after the
+  release does this); held messages shown when the first turn after a stop is not the owner's; ScheduleWakeup.
+- Spend: ~2.5% of the weekly limit, estimate; API: 0 USD.
