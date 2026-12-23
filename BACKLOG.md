@@ -93,10 +93,10 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect: the dev-kit cap hint is lost: `plugins/dev-kit/hooks/word-caps.py:36` reads the transcript at Stop, where
   the last reply may not be written yet; take `last_assistant_message` first, as the agent-kit hook does (cause
   assumed). (retro) [Keep replies within the word caps](docs/features/keep-replies-within-the-word-caps.md)
-- [ ] Defect: the talk checks flag replies that are fine: `plugins/rules-kit/scripts/talk.py:203` lacks «окей» in
+- [ ] Defect: the talk checks flag replies that are fine; `plugins/rules-kit/scripts/talk.py:203` lacks «окей» in
   `LEADING`, and the no-example check at `talk.py:271` takes a status line as the answer (no `STATUS_START` guard, as
   `:262` has). (retro) [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: the shell-trap hook refuses a correct path such as `os.environ['CLAUDE_JOB_DIR']+'/tmp/x.json'`
+- [ ] Defect: the shell-trap hook refuses a correct scratch path built by adding a quoted suffix to the job folder variable;
   (`plugins/agent-kit/hooks/windows-traps.py:44`), and its heredoc refusal tells a helper with no Write tool to use it
   (`:97-98`). (retro) [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
 - [ ] Defect: `rules-kit check` prints the same session lines under many items, about half of its output
