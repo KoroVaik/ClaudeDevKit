@@ -627,6 +627,7 @@ import session_titles  # noqa: E402  the new and the old session title prefixes
 import report_page  # noqa: E402  the HTML of the `report`
 import record_events  # noqa: E402  the problem lines for the store of records
 import record_signs  # noqa: E402  the weak code spot and spend sign records of `rules-kit signals` (not the spend plugin's)
+from autostart_stop import autostart_stopped  # noqa: E402  the owner's full stop
 import slot_plugin  # noqa: E402  runs the paid-api slot's command (token spend), no import of its code
 import subscriptions  # noqa: E402  the rule sets, their subscription files and who owns a file
 import talk  # noqa: E402  the talk rules checked on every reply to the owner
@@ -2117,20 +2118,6 @@ def retro_command(claude, project):
     """The command line of the retro session of `project` (module doc, "Start")."""
     return [claude, "--bg", "--name", f"{RETRO_TITLE} {project.name}", "--settings", str(NO_REMOTE_CONTROL),
             "--model", "sonnet", "--effort", "medium", "--permission-mode", "bypassPermissions", "--", "/rules-kit:retro"]
-
-
-def autostart_stopped():
-    """Whether the owner's full stop stands: dev-kit's `<state root>/autostart-stop.json` (its `scripts/autostart.py`
-    has the rules: a passed `until` is no stop, an unreadable file is one)."""
-    base = os.environ.get(STATE_ENV)
-    path = (Path(base) if base else Path.home() / ".claude" / "dev-kit") / "autostart-stop.json"
-    try:
-        until = json.loads(path.read_text(encoding="utf-8-sig")).get("until")
-        return until is None or float(until) > now_utc().timestamp()
-    except FileNotFoundError:
-        return False
-    except (OSError, ValueError, TypeError, AttributeError):
-        return True
 
 
 def start_command(directory=None, out=None):

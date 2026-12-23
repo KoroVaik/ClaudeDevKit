@@ -38,6 +38,9 @@ EVENTS = {
         ("Write", {"tool_input": {"file_path": "src/a.css", "content": "a"}}),
         ("SendMessage", {"tool_input": {"to": "L: project", "message": "ВЛАСНИК ВІДПОВІВ - так"}}),
         ("AskUserQuestion", {"tool_input": {"questions": [{"question": "Так?"}]}}),
+        ("CronCreate", {"tool_input": {"cron": "0 9 * * *", "prompt": "x"}}),
+        ("ScheduleWakeup", {"tool_input": {"delaySeconds": 60}}),
+        ("RemoteTrigger", {"tool_input": {"action": "create"}}),
     ],
     "PostToolUse": [("AskUserQuestion", {"tool_input": {"questions": [{"question": "Так?"}]}, "tool_response": {}})],
     "UserPromptSubmit": [(None, {"prompt": "Що далі?"})],
@@ -50,6 +53,7 @@ EVENTS = {
 COMMANDS = {
     "dev-kit-app": [["list", "--project", "{project}"], ["start", "--project", "{project}"],
                     ["stop", "--project", "{project}"]],
+    "dev-kit-autostart": [["start", "--dry-run"]],
     "dev-kit-bans": [["check", "{project}"]],
     "dev-kit-check-docs": [["--root", "{project}"]],
     "dev-kit-check-tests": [["--root", "{project}"]],
