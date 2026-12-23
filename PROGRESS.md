@@ -24,7 +24,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
   ([the approved section](plans/talk-title-unknown.md)).
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked); next: steps 2-6 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md) once step 1 gives numbers.
 - 2026-12-23 · The weekly docs run only when the project changed ([plans/discuss-docs-idle.md](plans/discuss-docs-idle.md), «Owner's approval»): built 2026-12-23; next: look at the first run of an active project (`dev-kit-docs scope`), then drop the plan.
-- 2026-12-23 · «M: Часті поломки скриптів» works on [plans/often-fixed-scripts.md](plans/often-fixed-scripts.md): why some scripts are fixed again and again (item ClaudeDevKit/weak-code-scripts).
+- 2026-12-23 · «M: Дрібні поломки від ретро» works on [plans/small-defects-1223.md](plans/small-defects-1223.md): six small defects of the backlog.
 
 ## Open questions
 
