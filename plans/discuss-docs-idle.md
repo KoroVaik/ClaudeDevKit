@@ -64,6 +64,9 @@ dev-kit; checked 2026-12-23: there is none (`dev-kit:documentation` and `check_d
   limits, findings, two homes, names, the other kinds of the standard; a rule-text finding met there goes to the retro as
   now. Whole project, every run: the docs check, files nothing links to, plans, status, backlog, ideas' format, leftovers.
   Reviewer helpers only when the docs for the changes, without the 5 old ones, are over 5.
+- Old items while no run starts: nothing new is built. An owner item is also a question in the project's `PROGRESS.md`,
+  «Open questions», which the Lead shows from its own queue with no docs run; the other open items are fixed by the
+  `M: Docs` Manager right after the run. The run's `old` list stays as an extra reminder on the next run.
 - Docs: `docs/features/tidy-the-docs-once-a-week.md` (rules and criteria). Tests: `tools/tests/test_docs_weekly.py`
   (an unknown commit, a failed git call and the trailer each have a test).
 - Builder: this session itself, through one `dev-kit:coder` (script and tests); the skill text through the `edit-rules` slot.
