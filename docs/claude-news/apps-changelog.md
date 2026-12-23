@@ -1,3 +1,15 @@
+## The experimental advisor in Claude Code turns off in January
+Tue, 22 Dec 2026 17:09:39 GMT
+https://claude.com/changelog/claude-code-advisor-turns-off-by-default
+
+## Console API keys can now only view and test telemetry destinations
+Tue, 22 Dec 2026 16:35:11 GMT
+https://claude.com/changelog/api-keys-view-telemetry-destinations
+
+## Projects can now message each other
+Tue, 22 Dec 2026 14:30:48 GMT
+https://claude.com/changelog/projects-can-message-each-other
+
 ## You can now choose a model and effort level in Claude Duet
 Mon, 21 Dec 2026 21:46:37 GMT
 https://claude.com/changelog/choose-claude-duet-model-on-more-plans
@@ -5,6 +17,10 @@ https://claude.com/changelog/choose-claude-duet-model-on-more-plans
 ## Better time estimates in Claude Opus 5.6 and Claude Sonnet 5.6
 Mon, 21 Dec 2026 20:54:13 GMT
 https://claude.com/changelog/better-time-estimates
+
+## Tune code review with /eval-builder
+Mon, 21 Dec 2026 20:38:38 GMT
+https://claude.com/changelog/eval-builder-for-code-review-beta
 
 ## Structured outputs change on Claude Opus 5.6 and Claude Sonnet 5.6
 Mon, 21 Dec 2026 20:25:48 GMT
@@ -18,7 +34,7 @@ https://claude.com/changelog/thinking-summaries-no-longer-stream
 Mon, 21 Dec 2026 20:20:38 GMT
 https://claude.com/changelog/claude-sonnet-5-6-thinking-always-on
 
-## Claude Opus 5.6 requires data retention by default
+## Claude Opus 5.6 and data retention
 Mon, 21 Dec 2026 20:20:30 GMT
 https://claude.com/changelog/claude-opus-5-6-data-retention
 
