@@ -242,6 +242,25 @@ def retro_done(conn, path):
     return each_line(conn, path, "retro-done", handle)
 
 
+def talk_scores(conn, path):
+    """The scored conversations: how many of the owner's messages were a correction (levels high and medium). The file names
+    a session by its first 8 characters; a line whose session is not known, or fits two, is left out."""
+    def handle(record, at):
+        short, levels = str(record.get("session") or ""), record.get("levels") or {}
+        total = int(record.get("messages") or 0)
+        if not re.fullmatch(r"[0-9a-f]{8}", short) or not total:
+            return 0
+        rows = conn.execute("SELECT session_id, project FROM sessions WHERE session_id >= ? AND session_id < ? LIMIT 2",
+                            (short, short + "g")).fetchall()
+        if len(rows) != 1:
+            return 0
+        return add(conn, "quality_signals", key=f"owner_level:{short}:{record['run']}", ts=db.utc(record["run"]),
+                   kind="owner_level", project=rows[0]["project"], session_id=rows[0]["session_id"],
+                   bad=int(levels.get("high") or 0) + int(levels.get("medium") or 0), total=total, place=record.get("kind"),
+                   detail={key: levels[key] for key in ("high", "medium", "low", "hint", "none") if key in levels}, **at)
+    return each_line(conn, path, "talk-scores", handle)
+
+
 # ---------------------------------------------------------------- jobs
 
 def job_state(conn, path):
@@ -356,6 +375,10 @@ def live_row(conn, record, ts, live_id, at):
         if kind == "estimate":
             return add(conn, "task_estimates", ts=ts, project=project, session_id=session, name=record.get("name"),
                        source=record.get("source"), minutes=record.get("minutes"), reason=record.get("reason"), live_id=live_id)
+        if kind == "quality":
+            return add(conn, "quality_signals", key=record["key"], ts=ts, kind=record.get("signal"), project=project,
+                       session_id=session, bad=record["bad"], total=record["total"], place=record.get("place"),
+                       detail=record.get("detail"), **at)
         if kind == "problem":
             if record.get("problem_kind") not in PROBLEM_KINDS:  # a word nobody lists: one import problem line, no row
                 notes.append(f"live.jsonl: problem {str(record.get('key'))[:60]!r} has a kind that is not in the list: "
@@ -427,6 +450,8 @@ def steps(conn, prices):
     yield root / "daemon.log", daemon_log
     if retro_name:
         yield root / retro_name / "done.jsonl", retro_done
+        for path in sorted((root / retro_name).glob("*/talk-scores.jsonl")):
+            yield path, talk_scores
     for name in ("queue.jsonl", "project.queue.jsonl"):
         yield tracker_dir() / name, usage_history
     yield db.data_dir() / db.LIVE_NAME, live

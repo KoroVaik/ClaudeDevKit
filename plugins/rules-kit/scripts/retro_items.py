@@ -801,7 +801,8 @@ def sweep_command(directory=None, out=None):
 def link_command(directory=None, flag=False, out=None):
     """`rules-kit link`: link handed items to the main-branch commits whose message names them (`Retro-Item:
     <set>/<key>`), then list the handed items left with no build (`fixes` module doc, "Handed links", "Stale
-    handed"); `flag`: mark each listed one so it is listed once."""
+    handed"); `flag`: mark each listed one so it is listed once. Also records the bugs found after a task was accepted
+    (`later_bugs.record`)."""
     out = out or sys.stdout
     project = project_for(directory)
     if not project:
@@ -835,6 +836,10 @@ def link_command(directory=None, flag=False, out=None):
                 made += 1
                 print(f"linked: {item.set}/{item.key} | {commit[:8]} | {subject}", file=out)
     print(f"link: {made} new link(s)", file=out)
+    store = fixes.open_store()
+    if store is not None:
+        with contextlib.closing(store), contextlib.suppress(sqlite3.Error):  # a store with no quality signs yet
+            print(f"bugs after acceptance: {len(later_bugs.record(project.root, store))} new", file=out)
     for item, days, note in fixes.stale_handed(sets_root, names):
         print(f"stale handed: {item.set}/{item.key} | {days} | {note}", file=out)
         if flag:

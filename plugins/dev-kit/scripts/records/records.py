@@ -15,7 +15,7 @@ view, waits.py), or nothing when the store has no run of that kind.
 `sql` first imports what is new (an import failure is shown above the answer and never stops it; another import that runs
 longer than `--wait` seconds is a note, and the answer comes from what is stored), then runs the query on a read-only
 connection that refuses anything but a read (INSERT, DROP, ATTACH, a changing PRAGMA). After the importers the store derives
-its own rows (derive.py: model rates, the spend rollup, new problem kinds). `schema` prints every table and view with its
+its own rows (derive.py: model rates, the spend rollup, new problem kinds; quality.py: the test runs). `schema` prints every table and view with its
 columns and an example query per view; with names it prints only those. `import` is what the watchdog's round runs: it
 always exits 0. `--max-seconds` stops it between two files; the next run goes on. `outcome`, `problem`, `problem-update` and `event` append one live record (facts only: no
 conversation text, no full command). Once a week an import also makes a copy of the store in `backups/` (the last 4 are
@@ -85,6 +85,12 @@ def run_import(max_seconds=None, wait=30.0):
                 except Exception as exc:  # a derive failure is an import problem line, the import still counts
                     conn.rollback()
                     problems.append(f"derive: {type(exc).__name__}: {exc}")
+                try:
+                    import quality
+                    rows += quality.fill_tests(conn, deadline)
+                except Exception as exc:
+                    conn.rollback()
+                    problems.append(f"quality: {type(exc).__name__}: {exc}")
                 if rows or problems:
                     conn.execute("INSERT INTO import_runs(started, seconds, rows, errors) VALUES(?,?,?,?)",
                                  (start, round(time.monotonic() - started, 2), rows, "\n".join(problems) or None))

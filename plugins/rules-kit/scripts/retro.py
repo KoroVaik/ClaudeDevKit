@@ -610,6 +610,7 @@ import re
 import secrets
 import shlex
 import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -621,6 +622,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # the launcher runs th
 import claude_news  # noqa: E402  the daily check of the official Claude news sources, no model
 import claude_path  # noqa: E402  the `claude` command (a copy of dev-kit's, no plugin imports another's code)
 import fixes  # noqa: E402  the fix loop on the item files: expiry, cap, replay, check, revert, done list
+import later_bugs  # noqa: E402  the bugs fixed after the task that made them was accepted, from git and the store
 import folder_naming  # noqa: E402  the project's folder name and main checkout (a copy of dev-kit's `dev_kit_state`)
 import packets  # noqa: E402  the parts with a sign and their packets for the part reader
 import parts  # noqa: E402  a transcript split into parts by the skill, agent or hook at work

@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS files (            -- every source file read, with ho
   size INTEGER, mtime REAL, head TEXT,        -- head: hash of the first bytes, tells a rotated or rewritten file
   imported_at TEXT, error TEXT,               -- error: why the last import of this file failed
   repo TEXT, cwd TEXT, agent_id TEXT,         -- transcripts: the paid-api plugin's repo name of the folder, first cwd, helper's agent id
-  bad_lines INTEGER NOT NULL DEFAULT 0);      -- transcripts: lines that were no JSON object, skipped
+  bad_lines INTEGER NOT NULL DEFAULT 0,       -- transcripts: lines that were no JSON object, skipped
+  quality_pos INTEGER NOT NULL DEFAULT 0);    -- transcripts: how far quality.py has looked for test runs
 
 CREATE TABLE IF NOT EXISTS sessions (         -- one row per session seen in a transcript
   session_id TEXT PRIMARY KEY, project TEXT, cwd TEXT, name TEXT,   -- name: the last title
@@ -181,6 +182,18 @@ CREATE TABLE IF NOT EXISTS problems (         -- one format for every sign of a 
   reason TEXT,
   cause TEXT, fix TEXT, status TEXT NOT NULL DEFAULT 'new', item TEXT, updated TEXT);
 CREATE INDEX IF NOT EXISTS problems_kind ON problems(kind, place);
+
+CREATE TABLE IF NOT EXISTS quality_signals (  -- signs of how good the work was, one format (kinds and rules: quality.py)
+  key TEXT PRIMARY KEY, ts TEXT,              -- key: the same sign found twice is one row
+  kind TEXT NOT NULL CHECK (kind IN ('test_run', 'owner_level', 'bug_after_accept')),
+  project TEXT, session_id TEXT, agent_id TEXT, -- the session whose work it judges
+  bad INTEGER NOT NULL, total INTEGER NOT NULL, -- test_run: failed (0 or 1) of 1; owner_level: high + medium messages of all;
+                                              -- bug_after_accept: 1 of 1
+  place TEXT,                                 -- the test runner, the kind of talk, the file with most of the fixed lines
+  detail TEXT,                                -- numbers, names and commit hashes only
+  file_id INTEGER, pos INTEGER);
+CREATE INDEX IF NOT EXISTS quality_session ON quality_signals(session_id, kind);
+CREATE INDEX IF NOT EXISTS quality_ts ON quality_signals(ts);
 
 CREATE TABLE IF NOT EXISTS import_runs (      -- the last import and its failures
   id INTEGER PRIMARY KEY, started TEXT, seconds REAL, rows INTEGER, errors TEXT);

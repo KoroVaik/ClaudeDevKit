@@ -71,8 +71,15 @@ A new line goes after the last `- ` line of the head (the lines before the first
   sessions, before = as many matching sessions started right before the moment; problems = rows of those sessions in
   the linked places (no linked problems: no `figure:` line, nothing to compare); cost = the mean `units` of
   the store view `session_overview`.
-  Verdict: `not met yet (<n>/FIGURE_MIN)` below FIGURE_MIN sessions after, `better` when problems per session dropped
-  and the cost per session did not rise over COST_RISE (an unknown cost is not counted as a rise), else `not better`.
+  Verdict: `not met yet (<n>/FIGURE_MIN)` below FIGURE_MIN sessions after, `better` when problems per session dropped,
+  the cost per session did not rise over COST_RISE (an unknown cost is not counted as a rise) and no quality sign got
+  worse, else `not better`, with `(worse: <signs>)` when only a quality sign spoke against it.
+- Quality signs (`quality_of`; the store's `quality_signals`), printed as `quality: <sign> <bad>/<total> in <n> sessions ->
+  ...; ...` beside the figure, a sign with no record on both sides left out: failed test runs, the owner's
+  correcting messages, and bugs found after acceptance (of the accepted tasks among the sessions; `later_bugs.py`). A
+  sign is worse (`got_worse`) when the mean of its share per session rose by WORSE_ERRORS standard errors or more, with
+  QUALITY_MIN sessions that have it on each side: sessions, not single runs, are compared, since one long hunt for a
+  bug fails many runs. The bugs of the newest tasks may not be found yet, so that sign can miss a loss, never make one up.
 - Handed links (`trailer_commits`, run by `rules-kit link`): a main-branch commit of the last LINK_DAYS days with a
   line `Retro-Item: <set>/<key>` gives that item a `fix:` and `change:` line (source `handed`, `edit_item`) and status
   `fixed`, once per commit (`has_fix`).
@@ -113,9 +120,11 @@ A new line goes after the last `- ` line of the head (the lines before the first
   refused; items of other sessions' edits (OTHERS_PREFIXES) are no self-fixes."""
 import datetime
 import json
+import math
 import os
 import re
 import sqlite3
+import statistics
 import subprocess
 from collections import namedtuple
 from pathlib import Path
@@ -137,6 +146,10 @@ FIGURE_MIN = 10  # sessions after the fix before the figure gives a verdict
 CAUSE_CHARS = 60  # the start of an error text that makes two problems at one tool the same problem
 SHELLS = ("Bash", "PowerShell")  # tools whose name says nothing about the call: its program does
 COST_RISE = 0.10  # a cost per session up by more than this share is not better
+QUALITY_MIN = 5  # sessions with a quality sign on each side before it can speak against a fix
+WORSE_ERRORS = 2.5  # standard errors a sign must rise by: three signs are looked at, and chance alone must not revert a fix
+QUALITY_SIGNS = (("test_run", "failed test runs"), ("owner_level", "owner corrections"),
+                 ("bug_after_accept", "bugs after acceptance"))
 STORE_FILE = "records.sqlite"
 LINK_DAYS = 60
 STALE_DAYS = 7
@@ -1093,14 +1106,54 @@ def side(conn, session_ids, places):
     return problems, len(session_ids), (sum(costs) / len(costs) if costs else None)
 
 
-def verdict(before, after):
-    """The figure's verdict (module doc, "Fix impact") from two `side` results."""
+def quality_of(conn, session_ids):
+    """`{kind: [(bad, total)]}`, a pair per session that has the sign (module doc, "Quality signs"); an accepted task with no
+    later bug counts as (0, 1). {} with no sessions or a store with no quality signs yet."""
+    if not session_ids:
+        return {}
+    marks = ",".join("?" * len(session_ids))
+    try:
+        rows = conn.execute("SELECT session_id, kind, SUM(bad), SUM(total) FROM quality_signals"
+                            f" WHERE session_id IN ({marks}) GROUP BY session_id, kind", list(session_ids)).fetchall()
+        accepted = {row[0] for row in conn.execute("SELECT session_id FROM task_outcomes WHERE outcome = 'accepted'"
+                                                   f" AND session_id IN ({marks})", list(session_ids))}
+    except sqlite3.OperationalError:
+        return {}
+    found = {}
+    bugs = {session: bad for session, kind, bad, _ in rows if kind == "bug_after_accept"}
+    for _, kind, bad, total in rows:
+        if kind != "bug_after_accept" and total:
+            found.setdefault(kind, []).append((bad, total))
+    if accepted:
+        found["bug_after_accept"] = [(min(bugs.get(session, 0), 1), 1) for session in sorted(accepted)]
+    return found
+
+
+def got_worse(before, after):
+    """Whether a quality sign rose more than chance explains (module doc, "Quality signs"); each side: `[(bad, total)]`."""
+    if min(len(before), len(after)) < QUALITY_MIN:
+        return False
+    old, new = ([bad / total for bad, total in pairs] for pairs in (before, after))
+    rise = statistics.fmean(new) - statistics.fmean(old)
+    error = math.sqrt(statistics.variance(old) / len(old) + statistics.variance(new) / len(new))
+    return rise > 0 and rise >= WORSE_ERRORS * error
+
+
+def quality_text(pairs):
+    return f"{sum(bad for bad, _ in pairs)}/{sum(total for _, total in pairs)} in {len(pairs)} sessions" if pairs else "-"
+
+
+def verdict(before, after, worse=()):
+    """The figure's verdict (module doc, "Fix impact") from two `side` results and the names of the quality signs that got
+    worse."""
     if after[1] < FIGURE_MIN:
         return f"not met yet ({after[1]}/{FIGURE_MIN})"
     if not before[1] or after[0] / after[1] >= before[0] / before[1]:
         return "not better"
     if before[2] is not None and after[2] is not None and after[2] > before[2] * (1 + COST_RISE):
         return "not better"
+    if worse:
+        return f"not better (worse: {', '.join(worse)})"
     return "better"
 
 
@@ -1109,14 +1162,21 @@ def cost_text(cost):
 
 
 def figure(conn, places, after_ids, before_ids):
-    """`figure: before ..., after ...; <verdict>` of one fixed item's linked `places` (module doc, "Fix impact")."""
+    """The lines `figure: before ..., after ...; <verdict>` and, when the store has quality signs of these sessions,
+    `quality: ...` of one fixed item's linked `places` (module doc, "Fix impact")."""
     before, after = side(conn, before_ids, places), side(conn, after_ids, places)
-    return (f"figure: before {before[0]}/{before[1]} ({cost_text(before[2])}), "
-            f"after {after[0]}/{after[1]} ({cost_text(after[2])}); {verdict(before, after)}")
+    old, new = quality_of(conn, before_ids), quality_of(conn, after_ids)
+    signs = [(name, old.get(kind, []), new.get(kind, [])) for kind, name in QUALITY_SIGNS if kind in old or kind in new]
+    worse = [name for name, was, now in signs if got_worse(was, now)]
+    lines = [f"figure: before {before[0]}/{before[1]} ({cost_text(before[2])}), "
+             f"after {after[0]}/{after[1]} ({cost_text(after[2])}); {verdict(before, after, worse)}"]
+    if signs:
+        lines.append("quality: " + "; ".join(f"{name} {quality_text(was)} -> {quality_text(now)}" for name, was, now in signs))
+    return lines
 
 
 def impact_lines(conn, item, projects_root, moment, after, wanted=None, reads=None):
-    """The `returns:` and `figure:` lines of one fixed item (no linked problems: no `figure:`, unrelated
+    """The `returns:`, `figure:` and `quality:` lines of one fixed item (no linked problems: no `figure:`, unrelated
     problems would judge the fix); `after`: the sessions `check_detail` found. Fails soft:
     a store that cannot be read gives `figure: store unreadable`."""
     if conn is None:
@@ -1127,7 +1187,7 @@ def impact_lines(conn, item, projects_root, moment, after, wanted=None, reads=No
         if places:
             before = matching_sessions(item, projects_root, moment, wanted, len(after), before=True,
                                        reads=reads) if after else []
-            lines.append(figure(conn, places, [main.stem for _, _, main in after], [main.stem for _, _, main in before]))
+            lines.extend(figure(conn, places, [main.stem for _, _, main in after], [main.stem for _, _, main in before]))
         return lines
     except sqlite3.Error:
         return ["figure: store unreadable"]

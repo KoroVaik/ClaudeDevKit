@@ -287,6 +287,14 @@ SELECT kind, place_kind, place, COALESCE(cause, '') AS cause, COUNT(*) AS n, COU
        SUM(cost_usd) AS cost_usd, MIN(ts) AS first_ts, MAX(ts) AS last_ts, SUM(status IN ('new', 'known')) AS open
 FROM problems GROUP BY kind, place_kind, place, COALESCE(cause, '') HAVING COUNT(*) > 1;
 
+-- VIEW session_quality: the signs of how good each session's work was, one row per session and kind of sign
+-- example: SELECT project, kind, COUNT(*) AS sessions, SUM(bad) AS bad, SUM(total) AS total FROM session_quality WHERE last_ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-14 day') GROUP BY project, kind
+-- kinds: test_run (failed runs of all runs with a known result), owner_level (the owner's messages that corrected the
+-- session, of all his scored ones), bug_after_accept (bugs fixed later in the lines of this accepted task; total equals bad).
+CREATE VIEW session_quality AS
+SELECT q.session_id, s.name, q.project, q.kind, SUM(q.bad) AS bad, SUM(q.total) AS total, MIN(q.ts) AS first_ts, MAX(q.ts) AS last_ts
+FROM quality_signals q LEFT JOIN sessions s ON s.session_id = q.session_id GROUP BY q.session_id, q.kind;
+
 -- VIEW task_results: how each closed task ended (accepted, redone, cancelled) with the cost of its session
 -- example: SELECT ts, project, name, task_id, outcome, attempts, ROUND(units / 1e6, 1) AS m_units, ROUND(usd, 2) AS usd FROM task_results ORDER BY ts DESC LIMIT 20
 -- attempts: how many outcomes the same task id has (a redone task has more than one). units / usd: the session's own spend.

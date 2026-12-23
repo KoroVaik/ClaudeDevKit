@@ -19,3 +19,32 @@ Not here: the retro's own cost, the cuts of big costs, the search for repeats (p
 
 Each kind of signal is filled from real past sessions of at least two projects, and a hand check of 10 stored signals
 against their transcripts finds none wrong; a signal that cannot be told reliably is left out, with the reason written.
+
+## Progress, 2026-12-23 (unfinished: no tests, lint, docs or review yet)
+
+All trials ran on a copy of the store; the counts are of that copy (test runs: transcripts changed since 2026-11-25 refilled
+with the last code, older rows from an earlier version of it).
+
+Kept signals:
+
+- **Test runs** (`test_run`, `plugins/dev-kit/scripts/records/quality.py`), runs / failed: ClaudeDevKit unittest 892/182,
+  run-tests 208/38; Zhratva dotnet 379/102, unittest 93/38, vitest 69/4; Prishch scenarios 76/10; Job 8/0. Hand check: 18 runs
+  read against their transcripts; 2 were wrong (a wrong module name or folder counted as a failed test), so such runs are now
+  skipped. 12 failed runs read after that: none of this kind. Not every excerpt showed the exact summary line, so a last
+  strict check of 10 signals on the final code is still due.
+- **Bugs after acceptance** (`bug_after_accept`, `plugins/rules-kit/scripts/later_bugs.py`): Zhratva 3, ClaudeDevKit 2, Job 0,
+  Prishch 0. All 5 diffs read: 4 fix what the named task wrote; 9ef582c8 in Zhratva is doubtful (it reworks the rule of the
+  earlier task and also adds new ones). It finds few: a fix that only adds lines, or a task merged without a fast-forward, is missed.
+- **Owner message levels** (`owner_level`, from the retro's `talk-scores.jsonl`): lines read: ClaudeDevKit 77, Job 69, Zhratva 66,
+  Prishch 2. 6 sessions looked at next to the owner's messages, the levels look plausible; the counts were not matched message by message.
+
+Left out:
+
+- **Reviewer verdicts:** 20 random past `dev-kit:reviewer` answers read; the type also does cause analyses, fact checks and
+  audits, and its answers are free text in many shapes, so a script cannot tell a verdict reliably.
+- **Projects' own sources:** Zhratva's phone feedback names no session or task; Prishch's look-check logs are few and name no session;
+  Job has none. Prishch's scenario results are kept as test runs.
+
+The figure: `rules-kit check` prints a `quality:` line under `figure:` (7 of 8 figures of ClaudeDevKit and Zhratva had one). The
+approved section says a change with a worse quality sign is not better, so quality moves the verdict: `not better (worse: <signs>)`
+when a sign rose beyond chance with 5 or more sessions on each side. None of the 8 was turned by it.
