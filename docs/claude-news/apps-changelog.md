@@ -1,3 +1,115 @@
+## The experimental advisor in Claude Code turns off in January
+Tue, 22 Dec 2026 17:09:39 GMT
+https://claude.com/changelog/claude-code-advisor-turns-off-by-default
+
+## Console API keys can now only view and test telemetry destinations
+Tue, 22 Dec 2026 16:35:11 GMT
+https://claude.com/changelog/api-keys-view-telemetry-destinations
+
+## Projects can now message each other
+Tue, 22 Dec 2026 14:30:48 GMT
+https://claude.com/changelog/projects-can-message-each-other
+
+## You can now choose a model and effort level in Claude Duet
+Mon, 21 Dec 2026 21:46:37 GMT
+https://claude.com/changelog/choose-claude-duet-model-on-more-plans
+
+## Better time estimates in Claude Opus 5.6 and Claude Sonnet 5.6
+Mon, 21 Dec 2026 20:54:13 GMT
+https://claude.com/changelog/better-time-estimates
+
+## Tune code review with /eval-builder
+Mon, 21 Dec 2026 20:38:38 GMT
+https://claude.com/changelog/eval-builder-for-code-review-beta
+
+## Structured outputs change on Claude Opus 5.6 and Claude Sonnet 5.6
+Mon, 21 Dec 2026 20:25:48 GMT
+https://claude.com/changelog/structured-outputs-v2
+
+## Thinking summaries no longer stream on Claude Opus 5.6 and Claude Sonnet 5.6
+Mon, 21 Dec 2026 20:20:46 GMT
+https://claude.com/changelog/thinking-summaries-no-longer-stream
+
+## Thinking is always on in Claude Sonnet 5.6
+Mon, 21 Dec 2026 20:20:38 GMT
+https://claude.com/changelog/claude-sonnet-5-6-thinking-always-on
+
+## Claude Opus 5.6 and data retention
+Mon, 21 Dec 2026 20:20:30 GMT
+https://claude.com/changelog/claude-opus-5-6-data-retention
+
+## Introducing Claude 3D Builds, now in beta
+Mon, 21 Dec 2026 18:29:11 GMT
+https://claude.com/changelog/design-3d-parts-in-claude
+
+## Claude Opus 5.6 and Claude Sonnet 5.6
+Mon, 21 Dec 2026 18:27:51 GMT
+https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6
+
+## Admin API now returns Claude Academy enrollments
+Mon, 21 Dec 2026 17:32:45 GMT
+https://claude.com/changelog/academy-enrollments-in-the-admin-api
+
+## Also shipped this week: December 14–18
+Sun, 20 Dec 2026 04:24:42 GMT
+https://claude.com/changelog/also-shipped-december-14-2026
+
+## Skills from MCP servers are now generally available
+Sat, 19 Dec 2026 16:09:41 GMT
+https://claude.com/changelog/skills-from-mcp-servers-are-generally-available
+
+## Privacy mode for Personal Finance is now available
+Sat, 19 Dec 2026 05:19:40 GMT
+https://claude.com/changelog/personal-finance-privacy-mode
+
+## The self-hosted Agent Proxy for Claude Code is now available in beta
+Fri, 18 Dec 2026 21:13:12 GMT
+https://claude.com/changelog/proxy-for-self-hosted-claude-code
+
+## Saved logins for Claude's browser tasks
+Fri, 18 Dec 2026 20:51:21 GMT
+https://claude.com/changelog/saved-logins-for-browser-tasks
+
+## Give Claude tasks in voice mode
+Fri, 18 Dec 2026 18:59:17 GMT
+https://claude.com/changelog/request-work-in-voice-mode
+
+## Auto mode changes on February 16, 2027
+Fri, 18 Dec 2026 18:54:06 GMT
+https://claude.com/changelog/auto-mode-changes-february-16
+
+## Web search turns on by default
+Fri, 18 Dec 2026 17:58:56 GMT
+https://claude.com/changelog/web-search-on-by-default
+
+## Usage and estimated spend views are now available in Claude for Government
+Fri, 18 Dec 2026 17:58:44 GMT
+https://claude.com/changelog/government-usage-and-spend-views
+
+## Your library is now available
+Fri, 18 Dec 2026 17:44:00 GMT
+https://claude.com/changelog/your-library
+
+## Have Claude find verification codes on Team plans
+Fri, 18 Dec 2026 12:00:00 GMT
+https://claude.com/changelog/claude-finds-verification-codes
+
+## Transfer files with connectors
+Fri, 18 Dec 2026 12:00:00 GMT
+https://claude.com/changelog/files-now-work-with-connectors
+
+## Claude can now see images returned through the MCP connector
+Fri, 18 Dec 2026 12:00:00 GMT
+https://claude.com/changelog/mcp-tool-images-on-the-messages-api
+
+## Project tags is now generally available
+Fri, 18 Dec 2026 12:00:00 GMT
+https://claude.com/changelog/project-tags-is-now-generally-available
+
+## You can now enter PINs and API keys in a secure form
+Fri, 18 Dec 2026 12:00:00 GMT
+https://claude.com/changelog/secure-form-pins-and-api-keys
+
 ## Claude Data certified queries and live sharing now generally available
 Thu, 17 Dec 2026 20:29:59 GMT
 https://claude.com/changelog/claude-data-certified-queries-live-sharing-ga
@@ -17,6 +129,14 @@ https://claude.com/changelog/enterprise-frontier-safeguards-for-platforms-beta
 ## Connect multiple Google accounts
 Thu, 17 Dec 2026 19:20:28 GMT
 https://claude.com/changelog/connect-multiple-google-accounts
+
+## More voice and dictation languages
+Thu, 17 Dec 2026 18:40:01 GMT
+https://claude.com/changelog/more-voice-and-dictation-languages
+
+## Claude can now translate conversations out loud
+Thu, 17 Dec 2026 18:11:10 GMT
+https://claude.com/changelog/claude-translates-face-to-face-conversations
 
 ## Dictate with quick write
 Thu, 17 Dec 2026 14:45:45 GMT
@@ -77,75 +197,3 @@ https://claude.com/changelog/buddy-is-now-available-in-claude-code
 ## Voice conversations in Claude Code
 Tue, 15 Dec 2026 20:40:19 GMT
 https://claude.com/changelog/voice-conversations-in-claude-code
-
-## Design and Slides are now generally available in Claude Desktop on 3P
-Tue, 15 Dec 2026 19:31:55 GMT
-https://claude.com/changelog/design-and-slides-desktop-3p-generally-available
-
-## Memory controls for Claude Desktop on third-party (3P)
-Tue, 15 Dec 2026 18:20:08 GMT
-https://claude.com/changelog/desktop-turn-off-memory
-
-## Salesforce in Claude is now generally available
-Tue, 15 Dec 2026 17:42:24 GMT
-https://claude.com/changelog/salesforce-in-claude-is-generally-available
-
-## SSH sessions in Claude Desktop are now generally available
-Tue, 15 Dec 2026 17:23:29 GMT
-https://claude.com/changelog/ssh-sessions-in-claude-desktop-are-generally-available
-
-## MCP events are now in beta in Claude Code
-Tue, 15 Dec 2026 17:17:31 GMT
-https://claude.com/changelog/mcp-event-subscriptions-in-claude-code
-
-## Claude Design is now built into Claude
-Tue, 15 Dec 2026 03:10:08 GMT
-https://claude.com/changelog/claude-design-built-into-claude
-
-## Home is now available in Organization settings
-Mon, 14 Dec 2026 21:37:25 GMT
-https://claude.com/changelog/home-in-organization-settings
-
-## Plugins API is now generally available
-Mon, 14 Dec 2026 20:16:09 GMT
-https://claude.com/changelog/plugins-api-is-generally-available
-
-## Tags on chats and sessions are now in beta
-Mon, 14 Dec 2026 19:43:27 GMT
-https://claude.com/changelog/tags-on-chats-and-sessions-beta
-
-## Mobile restrictions cover browsers, notifications, and calls
-Mon, 14 Dec 2026 19:38:16 GMT
-https://claude.com/changelog/mobile-restrictions-cover-browsers
-
-## Move chats into projects
-Mon, 14 Dec 2026 19:30:50 GMT
-https://claude.com/changelog/move-chats-into-projects
-
-## SharePoint lists and OneNote now in Claude Desktop on third-party (3P)
-Mon, 14 Dec 2026 19:20:01 GMT
-https://claude.com/changelog/desktop-sharepoint-onenote
-
-## Claude Desktop adds new AWS and Google Cloud providers
-Mon, 14 Dec 2026 19:05:45 GMT
-https://claude.com/changelog/desktop-two-new-inference-providers
-
-## MCP Tasks is now available in beta on Claude Managed Agents
-Mon, 14 Dec 2026 18:55:19 GMT
-https://claude.com/changelog/mcp-tasks-on-claude-managed-agents
-
-## Model router now available in beta
-Mon, 14 Dec 2026 16:19:29 GMT
-https://claude.com/changelog/auto-model-router-beta
-
-## Ask Claude for a Home Screen widget
-Mon, 14 Dec 2026 12:00:00 GMT
-https://claude.com/changelog/home-screen-widgets-from-claude
-
-## Ask about your VS Code terminal
-Mon, 14 Dec 2026 02:59:29 GMT
-https://claude.com/changelog/vs-code-reads-terminal-and-tabs
-
-## Also shipped this week: December 7–11
-Sun, 13 Dec 2026 21:43:47 GMT
-https://claude.com/changelog/also-shipped-december-7-2026
