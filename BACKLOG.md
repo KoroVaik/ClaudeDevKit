@@ -90,6 +90,18 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   counted or repeated, and is asked anew when the work is done."
   Owner, 2026-12-20 («Discuss: Здешевлення навчання», project Job): «Чому кінець ти ж агента запустив?»; «Так» to this
   backlog entry. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Defect: the dev-kit cap hint is lost: `plugins/dev-kit/hooks/word-caps.py:36` reads the transcript at Stop, where
+  the last reply may not be written yet; take `last_assistant_message` first, as the agent-kit hook does (cause
+  assumed). (retro) [Keep replies within the word caps](docs/features/keep-replies-within-the-word-caps.md)
+- [ ] Defect: the talk checks flag replies that are fine; `plugins/rules-kit/scripts/talk.py:203` lacks «окей» in
+  `LEADING`, and the no-example check at `talk.py:271` takes a status line as the answer (no `STATUS_START` guard, as
+  `:262` has). (retro) [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: the shell-trap hook refuses a correct scratch path built by adding a quoted suffix to the job folder variable;
+  (`plugins/agent-kit/hooks/windows-traps.py:44`), and its heredoc refusal tells a helper with no Write tool to use it
+  (`:97-98`). (retro) [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)
+- [ ] Defect: `rules-kit check` prints the same session lines under many items, about half of its output
+  (`plugins/rules-kit/scripts/retro_items.py:565-570`); print id and title per item and one id-to-path table. (retro)
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Think over how the custom compact is organised: the session or its kind names what matters and what is secondary
   (owner, 2026-12-22, an idea: nothing is built before he agrees) ([plans/compact-by-session-kind.md](plans/compact-by-session-kind.md)).
   [Catch wasted work](docs/features/catch-wasted-work.md)

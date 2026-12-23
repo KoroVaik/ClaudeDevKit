@@ -20,18 +20,18 @@ The latest version of each Anthropic SDK and of the ant CLI is at https://platfo
 
 The full documentation is available in the following languages on https://platform.claude.com/docs:
 
-- English (en) - 1249 pages - /docs - Content included below
-- German (Deutsch) (de) - 502 pages - /docs/de - Visit website for content
-- Spanish (Español) (es) - 502 pages - /docs/es - Visit website for content
-- French (Français) (fr) - 502 pages - /docs/fr - Visit website for content
-- Italian (Italiano) (it) - 502 pages - /docs/it - Visit website for content
-- Japanese (日本語) (ja) - 502 pages - /docs/ja - Visit website for content
-- Korean (한국어) (ko) - 502 pages - /docs/ko - Visit website for content
-- Portuguese (Português) (pt-BR) - 502 pages - /docs/pt-BR - Visit website for content
-- Russian (Русский) (ru) - 502 pages - /docs/ru - Visit website for content
-- Chinese Simplified (简体中文) (zh-CN) - 502 pages - /docs/zh-CN - Visit website for content
-- Chinese Traditional (繁體中文) (zh-TW) - 502 pages - /docs/zh-TW - Visit website for content
-- Indonesian (Bahasa Indonesia) (id) - 502 pages - /docs/id - Visit website for content
+- English (en) - 1352 pages - /docs - Content included below
+- German (Deutsch) (de) - 589 pages - /docs/de - Visit website for content
+- Spanish (Español) (es) - 589 pages - /docs/es - Visit website for content
+- French (Français) (fr) - 589 pages - /docs/fr - Visit website for content
+- Italian (Italiano) (it) - 589 pages - /docs/it - Visit website for content
+- Japanese (日本語) (ja) - 589 pages - /docs/ja - Visit website for content
+- Korean (한국어) (ko) - 589 pages - /docs/ko - Visit website for content
+- Portuguese (Português) (pt-BR) - 589 pages - /docs/pt-BR - Visit website for content
+- Russian (Русский) (ru) - 589 pages - /docs/ru - Visit website for content
+- Chinese Simplified (简体中文) (zh-CN) - 589 pages - /docs/zh-CN - Visit website for content
+- Chinese Traditional (繁體中文) (zh-TW) - 589 pages - /docs/zh-TW - Visit website for content
+- Indonesian (Bahasa Indonesia) (id) - 589 pages - /docs/id - Visit website for content
 
 ---
 
@@ -51,14 +51,14 @@ The full documentation is available in the following languages on https://platfo
 - [Overview](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/overview.md) - MCP tunnels
 - [How it works](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/overview.md) - MCP tunnels in Claude Enterprise
 - [How it works](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-platform/overview.md) - MCP tunnels on Claude Platform
-- [Quickstart](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/quickstart.md) - MCP tunnels quickstart
+- [Quickstart](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/quickstart.md) - MCP tunnels quickstart for Claude Platform
 - [Overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md) - Tool use with Claude
+- [Adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/adaptive.md)
 - [Add a server](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/add-a-server.md) - Add an MCP server to a tunnel in Claude Enterprise
 - [Your server certificate](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/manage-your-certificates.md) - Add, check, and renew your own MCP tunnel certificates in Claude Enterprise
 - [Advisor tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool.md)
 - [App Attest](https://platform.claude.com/docs/en/manage-claude/app-attest.md) - App Attest for iOS and macOS apps
 - [Apply a change](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/apply-a-change.md) - Apply a change to an MCP tunnel in Claude Enterprise
-- [Architecture and components](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/concepts.md)
 - [Async tool errors](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tool-errors.md)
 - [Overview](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools.md) - Async tools
 - [Async tools with other features](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools-with-other-features.md)
@@ -67,18 +67,23 @@ The full documentation is available in the following languages on https://platfo
 - [Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing.md)
 - [Browser and computer use (SDK)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-sdk.md) - Browser and computer use with the SDK toolsets
 - [Browser use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool.md)
+- [Think across tool calls](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/think-with-tools-across-turns.md) - Build an agent that thinks across tool calls
 - [Build an async tool loop](https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tool-loop.md)
 - [Build an orchestration mode](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-effort-example.md)
 - [Cache diagnostics](https://platform.claude.com/docs/en/build-with-claude/cache-diagnostics.md)
 - [Change tools or instructions](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/change-tools-or-instructions.md) - Change tools or instructions without failing the prefix check
 - [Check a tunnel](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/check-a-tunnel.md) - Check an MCP tunnel in Claude Enterprise
 - [Citations](https://platform.claude.com/docs/en/build-with-claude/citations.md)
+- [Classify content](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/classify-content.md) - Classifying content with structured outputs
 - [Amazon Bedrock (mantle)](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md) - Claude in Amazon Bedrock (bedrock-mantle)
 - [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry.md) - Claude in Microsoft Foundry
 - [Anthropic-managed](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed.md) - Claude Models on Google Cloud (Anthropic managed)
 - [Google-managed](https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/google-managed.md) - Claude Models on Google Cloud (Google managed)
 - [Amazon Bedrock (runtime)](https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy.md) - Claude on Amazon Bedrock (bedrock-runtime)
 - [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws.md)
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback.md) - Client-side fallback
+- [Client-side fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback/reference.md) - Client-side fallback reference
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/client-side-fallback/troubleshooting.md) - Client-side fallback troubleshooting
 - [Code execution tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool.md)
 - [Keep thinking blocks valid](https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks.md) - Compaction and preserved thinking
 - [Threshold compaction](https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md) - Compaction at a token threshold
@@ -86,33 +91,45 @@ The full documentation is available in the following languages on https://platfo
 - [Compact on demand](https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand.md) - Compaction on demand
 - [Compaction](https://platform.claude.com/docs/en/build-with-claude/compaction.md) - Compaction overview
 - [Keep recent turns](https://platform.claude.com/docs/en/build-with-claude/compaction-keep-recent-turns.md) - Compaction that keeps recent turns
+- [Compare effort levels](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/comparing-effort-levels.md) - Comparing effort levels
 - [Computer use tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool.md)
 - [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing.md)
 - [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows.md)
 - [Coordinates and bounding boxes](https://platform.claude.com/docs/en/build-with-claude/vision-coordinates.md)
 - [Define tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools.md)
-- [Deploy with Docker Compose](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/deploy-compose.md) - Deploy MCP tunnels with Docker Compose
-- [Deploy with Helm](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/deploy-helm.md) - Deploy MCP tunnels with Helm
+- [Deploy with Docker Compose](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/deploy-compose.md) - Deploy MCP tunnels for Claude Platform with Docker Compose
+- [Deploy with Helm](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/deploy-helm.md) - Deploy MCP tunnels for Claude Platform with Helm
 - [Overview](https://platform.claude.com/docs/en/manage-claude/api-keys.md) - Developer API keys
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/effort.md) - Effort
 - [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings.md)
-- [Extended thinking (legacy)](https://platform.claude.com/docs/en/build-with-claude/extended-thinking.md) - Extended thinking
-- [Fallback credit](https://platform.claude.com/docs/en/build-with-claude/fallback-credit.md)
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/extended-thinking.md) - Extended thinking
+- [Migration](https://platform.claude.com/docs/en/build-with-claude/extended-thinking/migration.md) - Extended thinking migration
+- [Extended thinking reference](https://platform.claude.com/docs/en/build-with-claude/extended-thinking/reference.md)
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/extended-thinking/troubleshooting.md) - Extended thinking troubleshooting
+- [Extract data](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/extract-data.md) - Extracting data with structured outputs
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/fallback-credit.md) - Fallback credit
+- [Pricing](https://platform.claude.com/docs/en/build-with-claude/fallback-credit/pricing.md) - Fallback credit pricing
+- [Credit redemption](https://platform.claude.com/docs/en/build-with-claude/fallback-credit/redemption.md) - Fallback credit redemption
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/fallback-credit/troubleshooting.md) - Fallback credit troubleshooting
+- [Fallback models](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/fallback-models.md)
+- [Fast mode](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/fast-mode.md) - Fallback with fast mode
 - [Fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode.md)
 - [Files API](https://platform.claude.com/docs/en/build-with-claude/files.md)
 - [Fine-grained tool streaming](https://platform.claude.com/docs/en/agents-and-tools/tool-use/fine-grained-tool-streaming.md)
 - [Fix the 400 error](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/fix-bound-to-a-different-conversation.md) - Fix a thinking block bound to a different conversation
+- [Format API responses](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/format-api-responses.md) - Formatting API responses with structured outputs
 - [Get your API key](https://platform.claude.com/docs/en/get-api-key.md) - Get your Claude API key
 - [Handle async tool output safely](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-async-tool-output-safely.md)
-- [Streaming refusals](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals.md) - Handle streaming refusals
 - [Handle tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls.md)
 - [How tool use works](https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works.md)
+- [Interleaved thinking](https://platform.claude.com/docs/en/build-with-claude/thinking/interleaved.md)
 - [Make tool calls async](https://platform.claude.com/docs/en/agents-and-tools/tool-use/make-tool-calls-async.md)
 - [Manage async tool calls](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-async-tool-calls.md)
+- [Manage in the Console](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/console.md) - Manage MCP tunnels on Claude Platform
 - [Manage tool context](https://platform.claude.com/docs/en/agents-and-tools/tool-use/manage-tool-context.md)
-- [Manage in the Console](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/console.md) - Manage tunnels in the Claude Console
 - [Manage with the Admin API](https://platform.claude.com/docs/en/manage-claude/wif-admin-api.md) - Manage WIF with the Admin API
 - [MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector.md)
+- [Architecture and components](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/concepts.md) - MCP tunnel architecture on Claude Platform
 - [Certificate requirements](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/certificate-requirements.md) - MCP tunnel certificate requirements in Claude Enterprise
 - [Expiry and renewal](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/maintain.md) - MCP tunnel expiry and renewal in Claude Enterprise
 - [Limits and credentials](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/limits.md) - MCP tunnel limits and credentials in Claude Enterprise
@@ -124,8 +141,8 @@ The full documentation is available in the following languages on https://platfo
 - [Configuration](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/configuration.md) - MCP tunnel stack configuration in Claude Enterprise
 - [Troubleshooting](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/troubleshooting.md) - MCP tunnel troubleshooting in Claude Enterprise
 - [Several clusters or hosts](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/several-installs.md) - MCP tunnels on several clusters or hosts in Claude Enterprise
-- [Reference](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/reference.md) - MCP tunnels reference
-- [Security](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/security.md) - MCP tunnels security
+- [Reference](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/reference.md) - MCP tunnels reference for Claude Platform
+- [Security](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/security.md) - MCP tunnels security on Claude Platform
 - [Memory tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool.md)
 - [Message threads](https://platform.claude.com/docs/en/build-with-claude/message-threads.md)
 - [Mid-conversation messages](https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages.md) - Mid-conversation system messages and tool changes
@@ -136,41 +153,82 @@ The full documentation is available in the following languages on https://platfo
 - [Prefix checks](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks.md) - Prefix checks on thinking blocks
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/preserved-thinking.md) - Preserved thinking
 - [Programmatic tool calling](https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling.md)
+- [Progress updates](https://platform.claude.com/docs/en/build-with-claude/thinking/progress-updates.md)
+- [Progress updates reference](https://platform.claude.com/docs/en/build-with-claude/thinking/progress-updates/reference.md)
 - [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md)
-- [Refusals and fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md)
+- [Read a tool loop](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/reading-the-requests-of-a-tool-loop.md) - Reading the requests of a Messages API tool loop
+- [Recover a rejected retry](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples/recovering-from-a-rejected-fallback-credit-retry.md) - Recovering from a rejected fallback credit retry
+- [Categories](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/categories.md) - Refusal categories
+- [Responses](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference/responses.md) - Refusal responses
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback.md) - Refusals and fallback
+- [All examples](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples.md) - Refusals and fallback examples
+- [Pricing](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/pricing.md) - Refusals and fallback pricing
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/reference.md) - Refusals and fallback reference
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/troubleshooting.md) - Refusals and fallback troubleshooting
+- [Resuming after a refusal](https://platform.claude.com/docs/en/build-with-claude/resumption-refusals.md) - Refusals and fallback with Resumable Messages
+- [Remind a quiet agent](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/reminding-a-quiet-agent-to-send-progress-updates.md) - Reminding a quiet agent to send progress updates
 - [Remote MCP servers](https://platform.claude.com/docs/en/agents-and-tools/remote-mcp-servers.md)
 - [Remove a tunnel](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/remove-a-tunnel.md) - Remove an MCP tunnel in Claude Enterprise
 - [CA](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/replace-the-ca.md) - Replace an MCP tunnel CA in Claude Enterprise
 - [Connect token](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/replace-a-connect-token.md) - Replace an MCP tunnel connect token in Claude Enterprise
 - [Compromised tunnel](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/respond-to-a-compromise.md) - Respond to a compromised MCP tunnel in Claude Enterprise
 - [Leaked credential](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/respond-to-a-leak.md) - Respond to a leaked MCP tunnel credential in Claude Enterprise
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/resumption.md) - Resumable Messages
+- [Pricing](https://platform.claude.com/docs/en/build-with-claude/resumption-pricing.md) - Resumable Messages pricing
+- [Requests and limits](https://platform.claude.com/docs/en/build-with-claude/resumption-requests.md) - Resumable Messages requests and limits
+- [Responses and streams](https://platform.claude.com/docs/en/build-with-claude/resumption-responses.md) - Resumable Messages responses and streams
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/resumption-troubleshooting.md) - Resumable Messages troubleshooting
+- [Other features](https://platform.claude.com/docs/en/build-with-claude/resumption-special-cases.md) - Resumable Messages with other features
+- [Retry on another model](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples/retrying-a-refused-request-on-another-model.md) - Retrying a refused request on another model
+- [Retry batch requests](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples/retrying-refused-batch-requests.md) - Retrying refused batch requests
 - [Search results](https://platform.claude.com/docs/en/build-with-claude/search-results.md)
 - [Server tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools.md)
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback.md) - Server-side fallback
+- [Pricing](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/pricing.md) - Server-side fallback pricing
+- [Server-side requests](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/requests.md) - Server-side fallback requests
+- [Server-side responses](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/responses.md) - Server-side fallback responses
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/server-side-fallback/troubleshooting.md) - Server-side fallback troubleshooting
 - [Forward proxy](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/forward-proxy.md) - Set up a forward proxy for an MCP tunnel in Claude Enterprise
 - [With Docker Compose](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/setup-docker-compose.md) - Set up an MCP tunnel in Claude Enterprise with Docker Compose
 - [With Helm](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/setup.md) - Set up an MCP tunnel in Claude Enterprise with Helm
 - [OAuth sign-in](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/claude-enterprise/oauth.md) - Set up OAuth sign-in through an MCP tunnel in Claude Enterprise
 - [Best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices.md) - Skill authoring best practices
 - [Skills for enterprise](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/enterprise.md)
-- [Steering and cost control](https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost.md) - Steering thinking
 - [Stop reasons and fallback](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons.md)
+- [Stream with fallback](https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback/examples/streaming-a-response-with-server-side-fallback.md) - Streaming a response with server-side fallback
 - [Streaming Messages](https://platform.claude.com/docs/en/build-with-claude/streaming.md) - Streaming messages
+- [Streaming refusals](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/handle-streaming-refusals.md)
+- [Stream summaries](https://platform.claude.com/docs/en/build-with-claude/thinking/examples/streaming-thinking-summaries.md) - Streaming thinking summaries
 - [Strict tool use](https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use.md)
-- [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md)
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/structured-outputs.md) - Structured outputs
+- [Claude 5.5 and earlier](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models.md) - Structured outputs on Claude 5.5 and earlier
+- [Schema rules](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules.md) - Structured outputs schema rules
+- [SDK helpers](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/sdk-helpers.md) - Structured outputs SDK helpers
 - [Task budgets (beta)](https://platform.claude.com/docs/en/build-with-claude/task-budgets.md) - Task budgets
 - [Text editor tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool.md)
 - [Text watermark](https://platform.claude.com/docs/en/build-with-claude/text-watermark.md)
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/thinking.md) - Thinking
-- [Tool and multi-turn workflows](https://platform.claude.com/docs/en/build-with-claude/thinking-tool-workflows.md) - Thinking in tool and multi-turn workflows
+- [Blocks](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks.md) - Thinking blocks
+- [Configuration](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/configuration.md) - Thinking configuration
+- [Context and caching](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/context-and-caching.md) - Thinking context and caching
+- [All examples](https://platform.claude.com/docs/en/build-with-claude/thinking/examples.md) - Thinking examples
+- [FAQ](https://platform.claude.com/docs/en/build-with-claude/thinking/faq.md) - Thinking FAQ
+- [Pricing](https://platform.claude.com/docs/en/build-with-claude/thinking/pricing.md) - Thinking pricing
+- [All reference pages](https://platform.claude.com/docs/en/build-with-claude/thinking/reference.md) - Thinking reference
+- [Thinking titles](https://platform.claude.com/docs/en/build-with-claude/thinking/titles.md)
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting.md) - Thinking troubleshooting
+- [With tool use](https://platform.claude.com/docs/en/build-with-claude/thinking/reference/tool-use.md) - Thinking with tool use
 - [Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting.md)
 - [Tool combinations](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-combinations.md)
 - [Tool reference](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference.md)
 - [Tool runner (SDK)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner.md)
 - [Tool search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md)
 - [Tool use with prompt caching](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching.md)
-- [Troubleshooting](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/troubleshooting.md) - Troubleshoot MCP tunnels
-- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting.md) - Troubleshooting thinking
+- [Troubleshooting](https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/troubleshooting.md) - Troubleshoot MCP tunnels on Claude Platform
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting.md) - Troubleshooting structured outputs
 - [Troubleshooting](https://platform.claude.com/docs/en/agents-and-tools/tool-use/troubleshooting-tool-use.md) - Troubleshooting tool use
+- [Overview](https://platform.claude.com/docs/en/build-with-claude/thinking/turn-off.md) - Turn off thinking
+- [Troubleshooting](https://platform.claude.com/docs/en/build-with-claude/thinking/turn-off/troubleshooting.md) - Turn off thinking troubleshooting
 - [Tutorial: Build a tool-using agent](https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent.md)
 - [AWS](https://platform.claude.com/docs/en/manage-claude/wif-providers/aws.md) - Use WIF with AWS
 - [GitHub Actions](https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions.md) - Use WIF with GitHub Actions
@@ -179,6 +237,7 @@ The full documentation is available in the following languages on https://platfo
 - [Microsoft Entra ID](https://platform.claude.com/docs/en/manage-claude/wif-providers/azure.md) - Use WIF with Microsoft Entra ID
 - [Okta](https://platform.claude.com/docs/en/manage-claude/wif-providers/okta.md) - Use WIF with Okta
 - [SPIFFE](https://platform.claude.com/docs/en/manage-claude/wif-providers/spiffe.md) - Use WIF with SPIFFE
+- [Raw JSON schema](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/raw-json-schema.md) - Using a raw JSON schema for structured outputs
 - [Skills in the API](https://platform.claude.com/docs/en/build-with-claude/skills-guide.md) - Using Agent Skills with the API
 - [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages.md)
 - [Overview](https://platform.claude.com/docs/en/build-with-claude/vision.md) - Vision
@@ -302,11 +361,26 @@ The full documentation is available in the following languages on https://platfo
 - [Apply for access](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/apply.md) - Apply for Enterprise Frontier Safeguards
 - [Apply from a vendor's link](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/apply-from-a-link.md)
 - [Retention and encryption](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/attestation-retention.md) - Attestation retention and encryption
+- [Audit settings](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/audit.md) - Audit Claude Tag settings
+- [Change settings](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/settings.md) - Change Claude Tag settings
 - [Check events against results](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/check-events-against-results.md) - Check stored Security posture events against current results
 - [Check eligibility](https://platform.claude.com/docs/en/manage-claude/user-profiles/check-eligibility.md) - Check which end customers are eligible
 - [Overview](https://platform.claude.com/docs/en/manage-claude/project-tags.md) - Classify Claude Enterprise usage and cost with project tags
+- [Fields and rules](https://platform.claude.com/docs/en/manage-claude/academy-enrollments/fields-and-rules.md) - Claude Academy enrollment fields and rules
 - [Claude Code Analytics API](https://platform.claude.com/docs/en/manage-claude/claude-code-analytics-api.md)
+- [Activity Feed events](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/activity-feed-events.md) - Claude Tag Activity Feed events
 - [Overview](https://platform.claude.com/docs/en/manage-claude/claude-tag-api.md) - Claude Tag API
+- [Rules and limits](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/rules-and-limits.md) - Claude Tag API rules and limits
+- [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/troubleshooting.md) - Claude Tag API troubleshooting
+- [Bundle rules and limits](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/bundle-rules-and-limits.md) - Claude Tag Bundle rules and limits
+- [Bundles](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/bundles.md) - Claude Tag Bundles
+- [Channel and workspace rules](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/channel-rules.md) - Claude Tag channel and workspace rules
+- [Credential fields and rules](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/credential-rules.md) - Claude Tag credential fields and rules
+- [Domain fields and rules](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/domain-rules.md) - Claude Tag domain fields and rules
+- [Read-only mode](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/read-only-mode.md) - Claude Tag read-only mode
+- [Read-only mode rules](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/read-only-mode-rules.md) - Claude Tag read-only mode rules
+- [Setting values](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/setting-values.md) - Claude Tag setting values and inheritance
+- [Terraform rules](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/terraform-rules.md) - Claude Tag Terraform rules
 - [Data retention and ZDR](https://platform.claude.com/docs/en/manage-claude/cmek-data-retention.md) - CMEK, data retention, and ZDR
 - [Overview](https://platform.claude.com/docs/en/manage-claude/compliance-api.md) - Compliance API
 - [FAQ](https://platform.claude.com/docs/en/manage-claude/compliance-faq.md) - Compliance API FAQ
@@ -351,8 +425,11 @@ The full documentation is available in the following languages on https://platfo
 - [Overview](https://platform.claude.com/docs/en/manage-claude/linked-cloud-accounts.md) - Linked cloud accounts
 - [Troubleshooting](https://platform.claude.com/docs/en/manage-claude/linked-cloud-accounts/troubleshooting.md) - Linked cloud accounts troubleshooting
 - [Organizations, users, roles, groups, and settings](https://platform.claude.com/docs/en/manage-claude/compliance-org-data.md) - List organizations, users, roles, groups, and settings
-- [Bundle plugins](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-plugins.md) - Manage a Claude Tag Bundle's plugins
-- [Bundle repositories](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-repositories.md) - Manage a Claude Tag Bundle's repositories
+- [Credentials](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/credentials.md) - Manage a Claude Tag Bundle's credentials
+- [Domains](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/domains.md) - Manage a Claude Tag Bundle's domains
+- [Plugins](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-plugins.md) - Manage a Claude Tag Bundle's plugins
+- [Repositories](https://platform.claude.com/docs/en/manage-claude/claude-tag-bundle-repositories.md) - Manage a Claude Tag Bundle's repositories
+- [Terraform](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/terraform.md) - Manage Claude Tag with Terraform
 - [Manage](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/external-storage-manage.md) - Manage customer-owned storage
 - [Manage EFS customers](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-manage-customers.md) - Manage customers on Enterprise Frontier Safeguards
 - [Manage customers](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing/manage-customers.md) - Manage linked customers
@@ -363,6 +440,7 @@ The full documentation is available in the following languages on https://platfo
 - [On Amazon Bedrock](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-amazon-bedrock.md) - Offer Enterprise Frontier Safeguards on Amazon Bedrock
 - [On Google Cloud (Google managed)](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-claude-on-google-cloud.md) - Offer Enterprise Frontier Safeguards on Claude Models on Google Cloud (Google managed)
 - [Overview](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms.md) - Offer Enterprise Frontier Safeguards to your customers
+- [Offer zero data retention](https://platform.claude.com/docs/en/manage-claude/user-profiles/offer-zero-data-retention.md) - Offer zero data retention to your end customers
 - [Onboard a customer](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/platforms-onboard.md) - Onboard a customer to Enterprise Frontier Safeguards
 - [Overview](https://platform.claude.com/docs/en/manage-claude/opentelemetry.md) - OpenTelemetry tracing for the Claude API
 - [Organization webhooks (beta)](https://platform.claude.com/docs/en/manage-claude/organization-webhooks.md) - Organization webhooks
@@ -373,7 +451,9 @@ The full documentation is available in the following languages on https://platfo
 - [Promptable offerings](https://platform.claude.com/docs/en/manage-claude/user-profiles/promptable-offerings.md) - Promptable and non-promptable offerings
 - [Activity Feed](https://platform.claude.com/docs/en/manage-claude/compliance-activity-feed.md) - Query the Activity Feed
 - [Rate Limits API](https://platform.claude.com/docs/en/manage-claude/rate-limits-api.md)
+- [Overview](https://platform.claude.com/docs/en/manage-claude/academy-enrollments.md) - Read Claude Academy enrollments with the Admin API
 - [Refused saves](https://platform.claude.com/docs/en/manage-claude/compliance-security-posture/refused-saves.md) - Refused saves on the Security posture page
+- [Remove a channel](https://platform.claude.com/docs/en/manage-claude/claude-tag-api/remove-a-channel.md) - Remove a channel from Claude Tag
 - [Overview](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags.md) - Report usage and cost by project and project tag
 - [Offering requirements](https://platform.claude.com/docs/en/manage-claude/user-profiles/promptable-offerings/requirements.md) - Requirements for promptable and non-promptable offerings
 - [Chats, files, and projects](https://platform.claude.com/docs/en/manage-claude/compliance-content-data.md) - Retrieve and delete chats, files, and projects
@@ -452,8 +532,10 @@ The full documentation is available in the following languages on https://platfo
 - [Prompting Claude Opus 4.8](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-4-8.md)
 - [Prompting Claude Opus 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5.md)
 - [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5.md)
+- [Prompting Claude Opus 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6.md)
 - [Prompting Claude Sonnet 5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5.md)
 - [Prompting Claude Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5.md)
+- [Prompting Claude Sonnet 5.6](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-6.md)
 - [Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations.md)
 - [Reduce prompt leak](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-prompt-leak.md)
 - [Reducing latency](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-latency.md)
@@ -475,9 +557,11 @@ The full documentation is available in the following languages on https://platfo
 - [Claude Opus 4.8](https://platform.claude.com/docs/en/models/opus-4-8/overview.md)
 - [Claude Opus 5](https://platform.claude.com/docs/en/models/opus-5/overview.md)
 - [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview.md)
+- [Claude Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/overview.md)
 - [Claude Sonnet 4.6](https://platform.claude.com/docs/en/models/sonnet-4-6/overview.md)
 - [Claude Sonnet 5](https://platform.claude.com/docs/en/models/sonnet-5/overview.md)
 - [Claude Sonnet 5.5](https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md)
+- [Claude Sonnet 5.6](https://platform.claude.com/docs/en/models/sonnet-5-6/overview.md)
 - [Model cards](https://platform.claude.com/docs/en/resources/overview.md)
 - [Models overview](https://platform.claude.com/docs/en/models/overview.md)
 - [Overview](https://platform.claude.com/docs/en/release-notes/system-prompts/overview.md) - System prompts
@@ -500,16 +584,18 @@ The full documentation is available in the following languages on https://platfo
 - [Claude Opus 4.7](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-opus-4-7.md) - Claude Opus 4.7 system prompts
 - [Claude Opus 4.8](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-opus-4-8.md) - Claude Opus 4.8 system prompts
 - [Claude Opus 5](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-opus-5.md) - Claude Opus 5 system prompts
-- [Migration guide](https://platform.claude.com/docs/en/models/opus-5-5/migration-guide.md) - Claude Opus 5.5 migration guide
 - [Claude Opus 5.5](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-opus-5-5.md) - Claude Opus 5.5 system prompts
+- [Migration guide](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide.md) - Claude Opus 5.6 migration guide
+- [Claude Opus 5.6](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-opus-5-6.md) - Claude Opus 5.6 system prompts
 - [Claude Sonnet 3.5](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-sonnet-3-5.md) - Claude Sonnet 3.5 system prompts
 - [Claude Sonnet 3.7](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-sonnet-3-7.md) - Claude Sonnet 3.7 system prompts
 - [Claude Sonnet 4](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-sonnet-4.md) - Claude Sonnet 4 system prompts
 - [Claude Sonnet 4.5](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-sonnet-4-5.md) - Claude Sonnet 4.5 system prompts
 - [Claude Sonnet 4.6](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-sonnet-4-6.md) - Claude Sonnet 4.6 system prompts
 - [Claude Sonnet 5](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-sonnet-5.md) - Claude Sonnet 5 system prompts
-- [Migration guide](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide.md) - Claude Sonnet 5.5 migration guide
 - [Claude Sonnet 5.5](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-sonnet-5-5.md) - Claude Sonnet 5.5 system prompts
+- [Migration guide](https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide.md) - Claude Sonnet 5.6 migration guide
+- [Claude Sonnet 5.6](https://platform.claude.com/docs/en/release-notes/system-prompts/claude-sonnet-5-6.md) - Claude Sonnet 5.6 system prompts
 - [Upgrade between model versions](https://platform.claude.com/docs/en/about-claude/models/migration-guide.md) - Migration guides
 - [Model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations.md)
 - [Model IDs and versioning](https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions.md)
@@ -517,8 +603,8 @@ The full documentation is available in the following languages on https://platfo
 - [Pricing](https://platform.claude.com/docs/en/about-claude/pricing.md)
 - [What's new](https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2.md) - What's new in Claude Fable 5.2
 - [What's new](https://platform.claude.com/docs/en/models/haiku-5-5/whats-new-haiku-5-5.md) - What's new in Claude Haiku 5.5
-- [What's new](https://platform.claude.com/docs/en/models/opus-5-5/whats-new-opus-5-5.md) - What's new in Claude Opus 5.5
-- [What's new](https://platform.claude.com/docs/en/models/sonnet-5-5/whats-new-sonnet-5-5.md) - What's new in Claude Sonnet 5.5
+- [What's new](https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6.md) - What's new in Claude Opus 5.6
+- [What's new](https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6.md) - What's new in Claude Sonnet 5.6
 
 ### SDKs, CLI, and libraries
 
@@ -572,6 +658,8 @@ The full documentation is available in the following languages on https://platfo
 
 ### API Reference
 
+- [Academy](https://platform.claude.com/docs/en/api/organization/academy.md)
+- [Academy (Beta)](https://platform.claude.com/docs/en/api/beta/organization/academy.md)
 - [Acknowledge Work (Beta)](https://platform.claude.com/docs/en/api/beta/environments/work/ack.md)
 - [Action URLs](https://platform.claude.com/docs/en/api/user_profiles/action_urls.md)
 - [Action URLs (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/action_urls.md)
@@ -680,6 +768,9 @@ The full documentation is available in the following languages on https://platfo
 - [Create Action URL (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/action_urls/create.md)
 - [Create Agent (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/agents/create.md)
 - [Create Agent (Beta)](https://platform.claude.com/docs/en/api/beta/agents/create.md)
+- [Create Bundle (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/create.md)
+- [Create Bundle Credential (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials/create.md)
+- [Create Bundle Domain (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains/create.md)
 - [Create Deployment (Beta)](https://platform.claude.com/docs/en/api/beta/deployments/create.md)
 - [Create Enrollment URL (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/create_enrollment_url.md)
 - [Create Environment (Beta)](https://platform.claude.com/docs/en/api/beta/environments/create.md)
@@ -719,6 +810,7 @@ The full documentation is available in the following languages on https://platfo
 - [Create Workspace Member](https://platform.claude.com/docs/en/api/organization/workspaces/members/add.md)
 - [Create Workspace Member (Beta)](https://platform.claude.com/docs/en/api/beta/organization/workspaces/members/add.md)
 - [Credentials (Beta)](https://platform.claude.com/docs/en/api/beta/vaults/credentials.md)
+- [Credentials (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials.md)
 - [Data Controls (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/providers/google/data_controls.md)
 - [Data Controls (Beta)](https://platform.claude.com/docs/en/api/beta/organization/providers/google/projects/data_controls.md)
 - [Delete a Credential (Beta)](https://platform.claude.com/docs/en/api/beta/vaults/credentials/delete.md)
@@ -731,8 +823,8 @@ The full documentation is available in the following languages on https://platfo
 - [Delete a Telemetry Destination](https://platform.claude.com/docs/en/api/organization/telemetry_destinations/delete.md)
 - [Delete a Telemetry Destination (Beta)](https://platform.claude.com/docs/en/api/beta/organization/telemetry_destinations/delete.md)
 - [Delete a Vault (Beta)](https://platform.claude.com/docs/en/api/beta/vaults/delete.md)
-- [Delete Admin API Key](https://platform.claude.com/docs/en/api/organization/api_keys/delete.md)
-- [Delete Admin API Key (Beta)](https://platform.claude.com/docs/en/api/beta/organization/api_keys/delete.md)
+- [Delete Bundle Credential (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials/delete.md)
+- [Delete Bundle Domain (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains/delete.md)
 - [Delete chat](https://platform.claude.com/docs/en/api/compliance/apps/chats/delete.md)
 - [Delete Code Artifact](https://platform.claude.com/docs/en/api/compliance/apps/code/artifacts/delete.md)
 - [Delete Connector Request Block (Beta)](https://platform.claude.com/docs/en/api/beta/organization/connector_request_blocks/delete.md)
@@ -774,6 +866,7 @@ The full documentation is available in the following languages on https://platfo
 - [Deployments (Beta)](https://platform.claude.com/docs/en/api/beta/deployments.md)
 - [Detach Bundle (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/targets/delete.md)
 - [Documents](https://platform.claude.com/docs/en/api/compliance/apps/projects/documents.md)
+- [Domains (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains.md)
 - [Download a Claude-generated file](https://platform.claude.com/docs/en/api/compliance/apps/chats/generated_files/download.md)
 - [Download artifact content](https://platform.claude.com/docs/en/api/compliance/apps/artifacts/download.md)
 - [Download Code Artifact Content](https://platform.claude.com/docs/en/api/compliance/apps/code/artifacts/download.md)
@@ -789,6 +882,8 @@ The full documentation is available in the following languages on https://platfo
 - [Effective](https://platform.claude.com/docs/en/api/organization/spend_limits/effective.md)
 - [Effective (Beta)](https://platform.claude.com/docs/en/api/beta/organization/spend_limits/effective.md)
 - [Eligibility Lists (Beta)](https://platform.claude.com/docs/en/api/beta/user_profiles/eligibility_lists.md)
+- [Enrollments](https://platform.claude.com/docs/en/api/organization/academy/enrollments.md)
+- [Enrollments (Beta)](https://platform.claude.com/docs/en/api/beta/organization/academy/enrollments.md)
 - [Environments (Beta)](https://platform.claude.com/docs/en/api/beta/environments.md)
 - [Events (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/sessions/events.md)
 - [Events (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/sessions/threads/events.md)
@@ -815,6 +910,8 @@ The full documentation is available in the following languages on https://platfo
 - [Get Artifact Activity (Beta)](https://platform.claude.com/docs/en/api/beta/organization/analytics/artifacts/list.md)
 - [Get artifact metadata](https://platform.claude.com/docs/en/api/compliance/apps/artifacts/retrieve.md)
 - [Get Bundle (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/retrieve.md)
+- [Get Bundle Credential (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials/retrieve.md)
+- [Get Bundle Domain (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains/retrieve.md)
 - [Get Bundle Plugins (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/plugins/retrieve.md)
 - [Get Bundle Repositories (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/repositories/retrieve.md)
 - [Get Bundle Target (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/targets/retrieve.md)
@@ -933,12 +1030,16 @@ The full documentation is available in the following languages on https://platfo
 - [Issuers](https://platform.claude.com/docs/en/api/organization/federation/issuers.md)
 - [Issuers (Beta)](https://platform.claude.com/docs/en/api/beta/organization/federation/issuers.md)
 - [Items (Beta)](https://platform.claude.com/docs/en/api/beta/compliance/review/items.md)
+- [List Academy Enrollments](https://platform.claude.com/docs/en/api/organization/academy/enrollments/list.md)
+- [List Academy Enrollments (Beta)](https://platform.claude.com/docs/en/api/beta/organization/academy/enrollments/list.md)
 - [List Agent Versions (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/agents/versions/list.md)
 - [List Agent Versions (Beta)](https://platform.claude.com/docs/en/api/beta/agents/versions/list.md)
 - [List Agents (Amazon Bedrock) (Beta)](https://platform.claude.com/docs/en/api/beta/bedrock/agents/list.md)
 - [List Agents (Beta)](https://platform.claude.com/docs/en/api/beta/agents/list.md)
 - [List API Keys](https://platform.claude.com/docs/en/api/organization/api_keys/list.md)
 - [List API Keys (Beta)](https://platform.claude.com/docs/en/api/beta/organization/api_keys/list.md)
+- [List Bundle Credentials (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials/list.md)
+- [List Bundle Domains (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains/list.md)
 - [List Bundle Targets (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/targets/list.md)
 - [List Bundles (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/list.md)
 - [List chats](https://platform.claude.com/docs/en/api/compliance/apps/chats/list.md)
@@ -1233,6 +1334,8 @@ The full documentation is available in the following languages on https://platfo
 - [Update API Key](https://platform.claude.com/docs/en/api/organization/api_keys/update.md)
 - [Update API Key (Beta)](https://platform.claude.com/docs/en/api/beta/organization/api_keys/update.md)
 - [Update Bundle (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/update.md)
+- [Update Bundle Credential (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/credentials/update.md)
+- [Update Bundle Domain (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/domains/update.md)
 - [Update Bundle Plugins (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/plugins/update.md)
 - [Update Bundle Repositories (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_tag/bundles/repositories/update.md)
 - [Update Claude Code Managed Settings Configuration (Beta)](https://platform.claude.com/docs/en/api/beta/organization/claude_code/managed_settings/configuration/update.md)

@@ -1,3 +1,17 @@
+## Some users unable to sign in with Apple on the Claude iOS app
+Mon, 21 Dec 2026 16:37:47 +0000
+https://status.claude.com/incidents/km1ylh66ddcx
+Dec 21, 16:37 UTC
+Resolved - The issue affecting Sign in with Apple on the Claude iOS app has been resolved. Impact occurred from 07:17 PT / 15:17 UTC on December 18 to 07:50 PT / 15:50 UTC on December 21.
+Dec 21, 16:26 UTC
+Monitoring - Sign in with Apple on the Claude iOS app has returned to normal. We are continuing to monitor.
+Dec 20, 04:11 UTC
+Update - Some attempts to sign in with Apple in the Claude iOS app are still failing, and trying again often works. We are continuing to investigate. We will post an update when this changes.
+Dec 19, 19:56 UTC
+Update - We are continuing to investigate an issue with Sign in with Apple on the Claude iOS app. Some sign-in attempts are still failing, and trying again often works. We will provide an update as soon as possible.
+Dec 19, 17:55 UTC
+Investigating - We are investigating an issue with Sign in with Apple on the Claude iOS app, which is causing some sign-in attempts to fail. Sign in with Apple on claude.ai in a web browser is not affected. We will provide an update as soon as possible.
+
 ## Elevated errors for Claude Mythos 5.2 and Claude Fable 5.2
 Fri, 18 Dec 2026 15:59:24 +0000
 https://status.claude.com/incidents/2bh29nlrjdcv
@@ -258,11 +272,3 @@ Oct 28, 04:00 UTC
 Update - We are investigating elevated errors when searching and reading email with the Gmail connector. This issue does not affect other connectors.
 Oct 28, 03:59 UTC
 Investigating - We are investigating elevated errors when searching and reading email with the Gmail connector. This issue does not affect other connectors. We will provide an update as soon as possible.
-
-## Elevated errors for Claude Sonnet 5.5
-Tue, 27 Oct 2026 15:50:17 +0000
-https://status.claude.com/incidents/lqhknfdjrcst
-Oct 27, 15:50 UTC
-Resolved - The issue affecting claude.ai, the Claude API, Claude Code, and Claude Cowork has been resolved. Impact occurred from 07:42 PT / 14:42 UTC to 08:17 PT / 15:17 UTC.
-Oct 27, 15:09 UTC
-Identified - We are investigating elevated errors on requests to Claude Sonnet 5.5. We will provide an update as soon as possible.
