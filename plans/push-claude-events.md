@@ -1,6 +1,6 @@
 # A push about Claude events the owner would miss
 
-Status: talk open. A talk with the owner; no screen, so agreed points go to a section «Owner's approval» here.
+Status: points agreed, waiting for the owner's closing «так»; not built. Builders work from «Owner's approval».
 
 Owner, 2026-12-23 18:04 (chat of L: ClaudeDevKit): «Запусти діскашен де обговтрим пуш сповіщення про подібні події. Бо якби я
 не гоянув то тупо пропустив би подію». Before it he sent a screenshot of the usage screen of Claude on the phone and asked «А що оо
@@ -65,6 +65,25 @@ builder detail.
   Claude facts file.
 - Docs: `docs/features/claude-updates-news.md` (official sources for facts; the rumour feed only for the weekly push; the benefit
   pushes), `docs/features/fewer-pushes.md` if its rules change. Tests: `tools/tests/test_claude_news.py`, the Watcher's tests.
+
+Settled after the closing check (2026-12-23):
+
+- One article may hold several benefits (Holiday 2026: double use and a free reset, with different ends): the call returns a
+  list; each benefit has its own key, end and reminder. The key also stops double pushes from several sources, and the retro
+  sends no big-update `ПУШ` for a benefit already sent.
+- An "unjudged" list keeps new articles until a successful answer, so a stop or a failed call loses none.
+- The article of each live benefit is read again daily; a changed end date moves its reminder.
+- Plan filter: leave out only a benefit whose text plainly excludes the owner's plan; in doubt, send. The plan is a setting.
+- End given as a date only: use that date. No end at all: the first push says «строк не вказано», no reminder.
+- Reminder at 12:00 on the date before the end, worded «якщо ще не натиснув» (a script cannot see the press). When the first
+  push goes out at that time or later, it says «завтра» or «сьогодні» and no reminder follows.
+- Rumours: titles saved daily, one push on Sunday 12:00, dropped after 2 days; listed in `autostart.json`.
+- An owner stop holds every one of these pushes too (`docs/features/stop-everything-automatic.md`); after the stop a benefit still
+  live is sent, an ended one is dropped.
+- Known limits: a benefit shown only inside an app is missed; the check needs a session start that day.
+- Also change in `docs/features/claude-updates-news.md`: "Claude runs only when a source changed" and its criterion (the weekly
+  rumour call), "A phone push for big updates only".
+- Builder: a new Manager started by the Lead (two plugins and the Watcher change).
 
 ## Unofficial sources tested
 
