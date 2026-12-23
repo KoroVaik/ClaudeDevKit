@@ -76,6 +76,7 @@ minutes late.
 - A session sends a report while nobody talks with the Lead: it arrives within about 10 seconds.
 - A Manager finishes while you talk with the Lead: the Lead merges it within about a minute and writes only the «**Злито:**» line.
 - The Manager's last line says «до HH:MM»; still not merged 5 minutes later, its chat shows one line with the reason.
+- A session sends a report from any folder, its temp folder included: it reaches the receiver, or the send fails with an error, never «sent» for a lost letter.
 - A message that carries your words or yes reaches the Lead at once, as before.
 - Claude Code forces a Lead reply and nothing changed: the reply names the time of the Lead's last real message, «**Без змін:** з 14:05».
 - A Lead stays silent overnight while a task session works: no hourly «**Без змін:**»; at most one кастомний компакт.

@@ -3,6 +3,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -100,6 +101,118 @@ class MailboxTestCase(unittest.TestCase):
         letter = json.loads((self.state / "mail" / "lead-1" / f"{match.group(2)}.json").read_text(encoding="utf-8"))
         self.assertEqual(("M: a", "m-1", "lead-1", None), (letter["from"], letter["from_id"], letter["to_id"],
                                                           letter["wait_min"]))
+
+    def elsewhere(self):
+        """Two git projects and a Claude folder that is a repository too, with a job's temp folder inside; the current
+        folder is that temp folder. Returns the two projects."""
+        base = self.project.parent
+        one, two, claude = base / "one", base / "two", base / "claude"
+        for repo in (one, two, claude):
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+        inside = claude / "jobs" / "a1" / "tmp"
+        inside.mkdir(parents=True)
+        env = mock.patch.dict(os.environ, {"CLAUDE_CONFIG_DIR": str(claude)})
+        env.start()
+        self.addCleanup(env.stop)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(inside)
+        return one, two
+
+    def bare(self, *argv):
+        """A command with no --project."""
+        out, err = io.StringIO(), io.StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            code = sessions.main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
+    def letters(self, project):
+        return mailbox.folders(dev_kit_state.project_state_dir(project, create=False))
+
+    def test_send_from_the_claude_folder_reaches_the_receivers_project(self):  # Bug: 2026-12-23, letters lay in ~/.claude's store
+        one, two = self.elsewhere()
+        state = Path(os.environ["DEV_KIT_STATE_DIR"])
+        before = {path.name for path in state.iterdir()}
+        self.agents([{**LEAD, "cwd": str(one)}, {**SENDER, "cwd": str(two)}])
+        code, out, err = self.bare("mail", "send", "--to", "L: Proj", "--text", "ГОТОВО - зроблено")
+        self.assertEqual(0, code, err)
+        self.assertEqual(["lead-1"], list(self.letters(one)))
+        self.assertEqual({dev_kit_state.folder_name(one)}, {path.name for path in state.iterdir()} - before)
+        code, out, _ = self.bare("mail", "read", "--self", "lead-1")
+        self.assertEqual(0, code)
+        self.assertIn("зроблено", out)
+        os.chdir(two)  # another project's folder: the same store
+        self.assertEqual(0, self.bare("mail", "send", "--to", "L: Proj", "--text", "ГОТОВО - друге")[0])
+        self.assertEqual((1, 0), (len(self.letters(one)["lead-1"]), len(self.letters(two))))
+
+    def test_send_refuses_when_the_receivers_project_cannot_be_told(self):  # Bug: 2026-12-23, never `mail sent` for a lost letter
+        one, two = self.elsewhere()
+        gone = str(one / "deleted")
+        for entries in ([LEAD], [{**LEAD, "cwd": gone}], [{**LEAD, "cwd": os.getcwd()}],
+                        [{**LEAD, "cwd": str(one)}, {**LEAD, "sessionId": "lead-2", "cwd": str(two)}]):
+            self.agents(entries)
+            code, out, err = self.bare("mail", "send", "--to", "L: Proj", "--text", "ГОТОВО - зроблено")
+            self.assertEqual((2, ""), (code, out), entries)
+            self.assertIn("nothing sent", err)
+        self.assertEqual([], list(Path(os.environ["DEV_KIT_STATE_DIR"]).rglob("mail")))
+        code = self.bare("--project", str(two), "mail", "send", "--to", "L: Proj", "--text", "ГОТОВО - зроблено")[0]
+        self.assertEqual((0, ["lead-2"]), (code, list(self.letters(two))))  # --project picks one of two
+
+    def test_send_to_the_lead_from_a_worktree(self):  # Flow: the usual send of a Manager
+        one, _ = self.elsewhere()
+        git = ["git", "-C", str(one), "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+        tree = one / ".claude" / "worktrees" / "a"
+        subprocess.run([*git, "worktree", "add", "-q", str(tree)], check=True, capture_output=True)
+        self.agents([{**LEAD, "cwd": str(one)}, {**SENDER, "cwd": str(tree)}])
+        for folder in (tree, one):
+            os.chdir(folder)
+            self.assertEqual(0, self.bare("mail", "send", "--to", "L: Proj", "--text", "ГОТОВО - зроблено")[0])
+        self.assertEqual(0, self.bare("--project", str(tree), "mail", "send", "--to", "L: Proj", "--text", "ГОТОВО - x")[0])
+        self.assertEqual(3, len(self.letters(one)["lead-1"]))
+
+    def test_progress_clock_and_handoff_from_the_claude_folder_use_the_sessions_project(self):  # Bug: 2026-12-23
+        one, _ = self.elsewhere()
+        self.agents([{**LEAD, "cwd": str(one)}, {**SENDER, "cwd": str(one)}])
+        self.assertEqual(0, self.bare("add", "--id", "m-1", "--name", "M: a", "--worktree", "wt", "--task", "t")[0])
+        code, out, err = self.bare("mail", "send", "--to", "L: Proj", "--text", "ПРОГРЕС - лишилось ~40 хв: тести")
+        self.assertEqual(0, code, err)
+        self.assertIn("next report due", out)
+        self.assertEqual(0, self.bare("handoff", "save", "--session", "m-1", "--file", "a.md")[0])
+        self.assertEqual(0, self.bare("handoff", "save", "--file", "b.md")[0])
+        store = dev_kit_state.project_state_dir(one, create=False)
+        for name in ("sessions.json", "report-clock.json", "handoff-m-1.json", "handoff.json"):
+            self.assertTrue((store / name).is_file(), name)
+
+    def test_state_writes_with_no_project_are_refused(self):  # Bug: 2026-12-23, state written where nobody reads it
+        self.elsewhere()
+        self.agents([])
+        loose = self.project.parent / "loose"  # in no repository
+        loose.mkdir()
+        before = sorted(Path(os.environ["DEV_KIT_STATE_DIR"]).rglob("*"))
+        for folder in (os.getcwd(), loose):
+            os.chdir(folder)
+            for argv in (["add", "--id", "x-1", "--name", "M: x", "--worktree", "w", "--task", "t"], ["end", "--id", "x-1"],
+                         ["rekey", "--old", "a", "--new", "b"], ["mark", "--kind", "gone", "--id", "x", "--key", "k"],
+                         ["restart", "request", "--version", "1"], ["handoff", "save", "--file", "a.md"], ["handoff", "clear"], ["mail", "read"]):
+                code, _, err = self.bare(*argv)
+                self.assertEqual(1, code, argv)
+                self.assertIn("not in a project", err, argv)
+        self.assertEqual(before, sorted(Path(os.environ["DEV_KIT_STATE_DIR"]).rglob("*")))
+
+    def test_a_repository_wins_over_the_plain_folder_a_session_started_in(self):  # Edge: a session started in the home folder
+        one, _ = self.elsewhere()
+        self.agents([{**SENDER, "cwd": str(self.project)}])
+        os.chdir(one)
+        self.assertEqual(0, self.bare("handoff", "save", "--file", "a.md")[0])
+        self.assertTrue((dev_kit_state.project_state_dir(one, create=False) / "handoff.json").is_file())
+
+    def test_archive_of_a_bridge_runs_from_any_folder(self):  # Rule: the watcher calls it with no --project
+        self.elsewhere()
+        self.agents([])
+        with mock.patch.object(sessions, "cmd_archive", return_value=0) as archive:
+            self.assertEqual(0, self.bare("archive", "--bridge", "b-1")[0])
+        archive.assert_called_once()
 
     def test_send_an_info_letter_with_no_wait(self):  # Rule: ДО ВІДОМА goes through the mailbox, takes no wait
         code, out, err = self.send("L: Proj", "ДО ВІДОМА - тест пройдено")

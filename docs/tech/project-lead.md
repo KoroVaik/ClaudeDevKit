@@ -48,8 +48,15 @@ watcher, which runs outside Claude Code, also brings back task sessions that Cla
 
 The rules the owner sees: [Messages between sessions through a mailbox](../features/session-mailbox.md). Logic in
 `plugins/dev-kit/scripts/session_mailbox.py`; all commands are `dev-kit-sessions [--project P] mail ...`. The state dir
-is the project's (`dev_kit_state.project_state_dir`, the same for every worktree of a repo), so a Manager's letter to
-its Lead lands in the folder the watcher reads for that Lead's project.
+is the project's (`dev_kit_state.project_state_dir`, the same for every worktree of a repo).
+
+- Which project: `mail send` stores the letter in the receiver's project (`receiver_store`: the sender's project when its
+  registry has the receiver, else the project of the receiver's folder in the session list), from whatever folder it runs;
+  the report clock stays in the sender's. When the receiver's project cannot be told, or two projects have a live session
+  of that name, exit 2 and nothing is stored. The other commands without `--project` (`project_of`): `handoff` and `mail`
+  take the session's own folder from the session list first, the rest the current repository first. `~/.claude` is a
+  repository of its own but never a project: a command that writes state refuses there with exit 1 when the
+  session's project is unknown.
 
 - Storage: `<state dir>/mail/<receiver session id>/<letter id>.json`, letter id `<UTC yyyymmddHHMMSS>-<4 hex>`;
   fields `id, sent, from, from_id, to, to_id, kind, text, wait_min (null = until the talk ends, 0 = at once), why`. One file per

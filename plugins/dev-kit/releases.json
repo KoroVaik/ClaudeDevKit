@@ -1,4 +1,5 @@
 {
+  "0.1.323": {"kind": "routine", "date": "2026-12-23", "reason": "a letter sent from any folder, such as a job's temp folder, reaches the receiver's project or the send fails; the scripts load from the repo, so it works with no restart"},
   "0.1.314": {"kind": "routine", "date": "2026-12-23", "reason": "a talk weighs each idea against its stated goal; new work from the owner withdraws the closing question of a talk"},
   "0.1.313": {"kind": "routine", "date": "2026-12-20", "reason": "the Lead reads what really waits in an app before it asks the owner for a hand step"},
   "0.1.312": {"kind": "routine", "date": "2026-12-19", "reason": "work from a retro's findings is held near the weekly limit like the retro run itself"},

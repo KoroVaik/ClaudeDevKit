@@ -221,9 +221,7 @@ when nothing is saved); `status` prints `none`, `saved NAME <seconds>` (since th
 `handoff ... --session <id>` is the same handshake for a registry session (a Manager, a `Discuss:` session), which the
 watcher moves to a fresh context when it has been idle about 50 minutes (the watcher asks it; docs/features/catch-wasted-work.md):
 the marker is `handoff-<id>.json` in the same state folder, the same fields; without `--session` everything is as above
-(the lead's `handoff.json`). `save`, `go`, `request` and `refuse` run from the user's Claude folder (env
-CLAUDE_CONFIG_DIR, else ~/.claude, or a folder inside it, such as its `handoffs`) without `--project` exit 1: the
-marker would land in the state folder of that folder, where the watcher never looks. The id is the session's own id, a full id of letters, digits and hyphens (else exit 1); `save` exits 1
+(the lead's `handoff.json`). The id is the session's own id, a full id of letters, digits and hyphens (else exit 1); `save` exits 1
 when no running session of the list has it (an unreadable list only warns). The
 watcher reads the marker under the registry id and under the id its session list shows. `request` and `go` work too.
 
@@ -299,8 +297,17 @@ example of the owner's question form); trailing recommendation lines (RECOMMENDA
 `(раджу так, бо ...)`, the old `Рекомендую:`, `Recommend:`, `немає рекомендації`, `no recommendation`, list marks allowed) are skipped first, since a question
 always ends with one; else `quiet`. At most ANSWER_ENTRIES entries are read back from the end. Exit 0.
 
+The project of a command (`project_of`): `--project`; without it, for `handoff` and `mail` the folder the session list
+gives for the session (`--session`, `--self`, else env CLAUDE_CODE_SESSION_ID; a repository before a plain folder), else the current folder when it is in a
+git repository; for the other commands the current folder first, then the session's. The user's Claude folder (env
+CLAUDE_CONFIG_DIR, else ~/.claude, a repository of its own) and any folder inside it is never a project: no watcher reads
+its state folder. With no project told, a command that writes project state, and `mail read`, exit 1 (`mail send`:
+below); the read-only ones go on with the folder given.
+
 `mail` is the session mailbox (session_mailbox.py; docs/tech/project-lead.md, "Mailbox"): letters live in `mail/<receiver
-session id>/` of the project state folder, and every `mail` call first deletes done letters older than 14 days. `send`
+session id>/` of the state folder of the receiver's project (`receiver_store`: the sender's project when its registry has the
+receiver, else the project of the folder the session list gives for the receiver; exit 2 when it cannot be told or two
+projects have a receiver of that name), and every `mail` call first deletes done letters older than 14 days. `send`
 checks the form as the SendMessage hook does (message_kinds.py; exit 2 also for a `--wait`/`--why` missing on ПИТАННЯ or
 ЗАСТРЯГ or given on another kind, a wait under 1 minute, a receiver with no live entry in the session list, a list or
 registry that cannot be read), then exits 3 with «send this with SendMessage: <why>» for a direct kind, a
@@ -1881,6 +1888,46 @@ def in_claude_folder(project):
     return where == root or root in where.parents
 
 
+def session_folder(agents, session_id):
+    """The folder the session list gives for a live session, when it is there and can be a project, else None."""
+    for agent in agent_entries(agents, session_id):
+        folder = agent.get("cwd")
+        if agent.get("pid") and folder and Path(folder).is_dir() and not in_claude_folder(folder):
+            return str(folder)
+    return None
+
+
+def project_of(args):
+    """The project folder a command works on, None when it cannot be told (see the module doc)."""
+    if args.project is not None:
+        return None if in_claude_folder(args.project) else args.project
+    here = "." if not in_claude_folder(".") and dev_kit_state.git_common_dir(".") else None
+    if here and args.action not in ("handoff", "mail"):
+        return here
+    wanted = getattr(args, "session", None) or getattr(args, "self", None) or os.environ.get("CLAUDE_CODE_SESSION_ID")
+    if not wanted:
+        return here
+    try:
+        own = session_folder(agents_list(), wanted)
+    except RuntimeError:
+        return here
+    # A session started in a plain folder (the home folder) that works in a repository: the repository is the project.
+    return here if here and own and not dev_kit_state.git_common_dir(own) else own or here
+
+
+def needs_project(args):
+    """Whether the command must not run on a folder that is no project: it writes state the watcher or the Lead reads, or
+    (`mail read`) would say `no letters` of the wrong mailbox. Not `archive`: it writes no state, and pc-kit's
+    service_session.py runs `archive --bridge` from any folder."""
+    if args.action == "handoff":
+        return args.handoff_action != "status"
+    if args.action == "restart":
+        return args.restart_action != "status"
+    if args.action == "mail":
+        return args.mail_action in ("read", "done", "late", "late-mark")
+    return args.action in ("add", "end", "rekey", "mark")
+
+
 # Bug 2026-12-09: a session kept polling after --go, stayed busy, and called the pending move a failure.
 GO_NOTE = ("the move starts within about 30-40 s of go (the watcher stops this session if it is still busy): "
            "tell the owner once (кастомний компакт), then end your turn now with no more calls; a pending move is not a failure")
@@ -1924,12 +1971,6 @@ def marker_id(path, given):
 def cmd_handoff(args, path, records):
     if args.session and not SESSION_ID.fullmatch(args.session):
         print(f"dev-kit-sessions: {args.session!r} is not a session id (letters, digits and hyphens)", file=sys.stderr)
-        return 1
-    if args.handoff_action in ("save", "go", "request", "refuse") and in_claude_folder(args.project):
-        # A session that writes its handoff file in ~/.claude/handoffs and runs this from there would leave the marker in
-        # the state folder of ~/.claude, where the watcher never looks (L: Zhratva, 2026-11-30): refuse, so it retries.
-        print(f"dev-kit-sessions: {args.project!r} is in the Claude folder, not in a project: run this from the project "
-              "folder or pass --project <project folder>", file=sys.stderr)
         return 1
     if args.session:
         # Bug 2026-12-10: a short id was used as the marker name (handoff-f25655f8.json), a file the watcher never reads.
@@ -2390,7 +2431,34 @@ def live_entries(agents):
     return [agent for agent in agents if agent.get("pid") and agent.get("sessionId")]
 
 
+def receiver_store(targets, name, state_dir, explicit):
+    """(live entry, state folder) of the receiver among the live sessions of its name, or (None, why). The sender's
+    `state_dir` (None when unknown) keeps a receiver its registry has, and one whose folder the list does not tell when
+    `--project` named that project. Any other goes to the project of its own folder.
+
+    Bug 2026-12-23: the store followed the sender's current folder, so letters sent from ~/.claude/jobs/<id>/tmp lay in
+    the state folder of ~/.claude, which no watcher reads, and the command said `mail sent`."""
+    record = mailbox.registry_session(name, mailbox.registry(state_dir)) if state_dir else None
+    if record:
+        return next((agent for agent in targets if str(agent.get("sessionId")) == str(record.get("id"))),
+                    targets[0]), state_dir
+    found = []
+    for agent in targets:
+        folder = session_folder([agent], str(agent["sessionId"]))
+        if folder:
+            found.append((agent, dev_kit_state.project_state_dir(folder, create=False)))
+        elif explicit and state_dir:
+            found.append((agent, state_dir))
+    if not found:
+        return None, f"the project of {name!r} cannot be told, nothing sent: pass --project <its project folder>"
+    own = [pair for pair in found if state_dir and pair[1] == state_dir]
+    if not own and len({str(store) for _, store in found}) > 1:
+        return None, f"sessions of several projects are named {name!r}, nothing sent: pass --project <the project folder>"
+    return (own or found)[0]
+
+
 def mail_send(args, state_dir, at):
+    """`state_dir`: the state folder of the sender's project (its registry and report clock), None when unknown."""
     def bad(why, code=2):
         if code == 2:
             print(f"dev-kit-sessions: {why}", file=sys.stderr)
@@ -2441,22 +2509,22 @@ def mail_send(args, state_dir, at):
         agents = agents_list()
     except RuntimeError as exc:
         return bad(f"the session list could not be read: {exc}")
-    try:
-        records = mailbox.registry(state_dir)
-    except (OSError, ValueError) as exc:
-        return bad(f"the registry is unreadable: {exc}")
     targets = [agent for agent in live_entries(agents) if agent.get("name") == args.to]
     if not targets:
         return bad(f"no live session is named {args.to!r}")
-    if not (mailbox.is_lead(args.to) or mailbox.registry_session(args.to, records)):
-        return bad(f"the watcher cannot wake {args.to!r} (not a lead and not a session of this project's registry)", 3)
-    record = mailbox.registry_session(args.to, records)
-    target = next((agent for agent in targets if record and str(agent.get("sessionId")) == str(record.get("id"))),
-                  targets[0])
+    try:
+        records = mailbox.registry(state_dir) if state_dir else []
+        target, store = receiver_store(targets, args.to, state_dir, args.project is not None)
+        if target is None:
+            return bad(store)
+        if not mailbox.wakeable(args.to, store):
+            return bad(f"the watcher cannot wake {args.to!r} (not a lead and not a session of its project's registry)", 3)
+    except (OSError, ValueError) as exc:
+        return bad(f"the registry is unreadable: {exc}")
     sender = next((str(agent.get("name") or "") for agent in agents if me and str(agent.get("sessionId")) == me), "")
     sender = sender or next((str(r.get("name") or "") for r in records if me and r.get("id") == me), "") or "?"
-    clock_file = Path(state_dir) / report_clock.FILE
-    clock = report_clock.read(clock_file) if progress else {}
+    clock_file = Path(state_dir) / report_clock.FILE if state_dir else None
+    clock = report_clock.read(clock_file) if progress and clock_file else {}
     own = None
     if progress:
         own = next((r for r in records if me and str(r.get("id")) == me and r.get("status") == "active"), None)
@@ -2469,7 +2537,7 @@ def mail_send(args, state_dir, at):
                                 "sent at once by a session whose SendMessage cannot reach the receiver" if args.at_once
                                 else "the estimate grew: the owner sees the new time left at once" if grown
                                 else args.why.strip() if waits else None)
-    mailbox.store(state_dir, letter)
+    mailbox.store(store, letter)
     print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={'-' if wait is None else wait}")
     for line in letter["text"].splitlines():
         print(line)
@@ -2477,7 +2545,7 @@ def mail_send(args, state_dir, at):
         merge_by = time.strftime("%H:%M", time.localtime(at + 300))
         print(f"closing line: «**Готово:** Lead - зіллє роботу і закриє сесію (до {merge_by})»")
     if progress:
-        live("estimate", getattr(args, "project", None), session=own_id or me or None, name=sender, source="manager", minutes=left,
+        live("estimate", args.sender_project, session=own_id or me or None, name=sender, source="manager", minutes=left,
              reason=reason or None)
         if own_id:
             clock = report_clock.read(clock_file)  # the newest copy: a check may have written it meanwhile
@@ -2607,9 +2675,10 @@ def mail_read(args, state_dir, at):
 
 
 def cmd_mail(args, path, records):
-    state_dir = path.parent
+    state_dir = path.parent if path else None  # None: `mail send` with the sender's project unknown
     at = time.time()
-    mailbox.cleanup(state_dir, at)
+    if state_dir:
+        mailbox.cleanup(state_dir, at)
     if args.mail_action == "send":
         return mail_send(args, state_dir, at)
     if args.mail_action == "due":
@@ -2813,7 +2882,7 @@ def main(argv=None):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="dev-kit-sessions", description=__doc__.splitlines()[0])
-    parser.add_argument("--project", default=".", help="the project folder or a folder inside it (default: current)")
+    parser.add_argument("--project", help="the project folder or a folder inside it (default: the current one, or the session's own)")
     sub = parser.add_subparsers(dest="action", required=True)
     add = sub.add_parser("add")
     for flag in ("--id", "--name", "--worktree", "--task"):
@@ -2957,9 +3026,20 @@ def main(argv=None):
             setattr(args, key, [item.strip() for item in value])
     try:
         if args.action == "estimate-basis":
+            args.project = args.project or "."
             return cmd_estimate_basis(args)
         stateless = args.action in ("limited", "stopped", "turn", "size", "release", "quiet", "unchanged", "now", "schedule")  # no project state: transcripts or a file
-        path = registry_path(args.project, create=not stateless)
+        project = (args.project or ".") if stateless else project_of(args)
+        if project is None and needs_project(args):
+            print(f"dev-kit-sessions: {args.project or os.getcwd()!r} is in the Claude folder or in no repository, not in a "
+                  "project: run this from the project folder or pass --project <project folder>", file=sys.stderr)
+            return 1
+        if args.action == "mail" and args.mail_action == "send":  # the receiver's project is told apart from the sender's
+            args.sender_project = project
+            path = registry_path(project, create=False) if project else None
+        else:
+            args.project = project or args.project or "."
+            path = registry_path(args.project, create=not stateless)
         no_rows = args.action in ("restart", "handoff", "mail") or (args.action == "fill" and args.self is not None)
         records = [] if no_rows or stateless else load(path)  # the handshakes and `fill --self` work with a broken registry too
         return {"add": cmd_add, "end": cmd_end, "archive": cmd_archive, "rekey": cmd_rekey, "list": cmd_list, "fill": cmd_fill, "restart": cmd_restart, "handoff": cmd_handoff,
