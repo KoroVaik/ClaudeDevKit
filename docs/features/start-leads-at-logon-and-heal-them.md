@@ -78,8 +78,8 @@ of a talk.
 A lead that saved its notes at a third of its context is stopped and resumed with an empty context in the same
 session (no phone push), when it is quiet as for a release restart, or 30 seconds after its warning in a talk, or
 after your «перезапускай». If that resume fails, a fresh session of the same name loads the notes (one push). A
-failed move, or one that hangs and is cut after 10 minutes, is shown in PC Service and pushed to your phone; the old
-lead comes back.
+failed move, or one that hangs and is cut after 10 minutes, is only logged: the lead comes back by itself. You get a
+push when it does not come back, or when it may be running with an empty context.
 Why: owner «так», 2026-11-23, to moving a long session at a third instead of half: «менше витрат на довгі сесії».
 
 ### Your own sessions are never touched
@@ -102,6 +102,14 @@ Why: owner, 2026-11-26: «доречі назви лідів лишились с
 Control connect, so a local rename does not reach it ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
 Owner, 2026-12-05: the phone still listed «Pult» after the rename to PC Service.
 
+### One PC Service in the phone's list
+After the PC was off for more than about 4 hours the server opens a new, empty PC Service, while your old talk stays in the
+list. When you write in the old one and wrote nothing in the new one, the old one is PC Service again and the watcher takes
+the empty one off the list at its next check. A PC Service conversation that holds a message of yours is never taken off by a script, and the command that takes
+sessions off the list refuses the live PC Service.
+Why: owner, 2026-12-23: «Суть в тому що я взагалі не маю на нього увагу звертать»; two entries stood in the list, and the
+next messages went to the wrong one.
+
 ### pc-kit stays linked to dev-kit
 `pc-kit` is its own plugin, but the Watcher and PC Service's rules keep using dev-kit parts (the sessions registry, lead rules, events to
 leads); the "no plugin imports another's code" rule of rules-kit and spend-kit does not apply between them.
@@ -123,6 +131,8 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - The session asked to push stops on an error: the push still comes, once, from another session.
 - A lead was renamed: after the next start of the leads the Claude app lists it under the new name.
 - PC Service was renamed: after its next start, or the next start of the leads, the Claude app lists it under the new name.
+- The PC was off for two days and you write in the old PC Service talk: it answers as PC Service, and the empty second entry leaves the list.
+- You wrote in both PC Service entries: both stay, and the new one is PC Service.
 - A lead's custom compact hangs: after 10 minutes it is cut, logged, the old lead comes back, and the watcher goes on.
 
 ## Built in
@@ -136,6 +146,10 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - `plugins/pc-kit/scripts/servers.psd1`
 - `plugins/pc-kit/scripts/resume-lib.ps1`
 - `plugins/pc-kit/scripts/sync-app-titles.py`
+- `plugins/pc-kit/hooks/hub-rules.py`
+- `plugins/pc-kit/scripts/service_session.py`
+- `tools/tests/test_hub_rules.py`
+- `tools/tests/test_service_session.py`
 - `tools/tests/test_sync_app_titles.py`
 - `tools/tests/test_server_bridge_id.py`
 - `tools/tests/test_watch_servers_error.py`

@@ -15,7 +15,9 @@ session is PC Service only if its id is the one kept in `~/.claude/pc-kit/servic
 is not among the server's live sessions (first start, or the PC was off past the ~4 h window and the server
 pre-created a fresh session), the server's oldest live session is PC Service (weak spot: a «+» session brought back
 before the kept one after a restart would take over; the owner then ends it with «Завершити»): its id is kept and a line SERVICE-SESSION
-goes to `logs/servers.log`. A home-folder session not under that server (a plain `claude` in the home folder) gets the
+goes to `logs/servers.log`. The conversation kept before that comes back when the owner writes in it: it is PC Service
+again when the kept one holds no owner message (line SERVICE-SESSION ... earlier conversation), and the watcher takes the
+empty one off the phone's list (`scripts/service_session.py`). A home-folder session not under that server (a plain `claude` in the home folder) gets the
 rules as before. Tests set env PC_KIT_TEST_PROCS to a JSON file of process rows.
 Never fails: any error ends it with exit code 0 and no output."""
 import datetime
@@ -30,6 +32,7 @@ PLUGIN = Path(__file__).resolve().parents[1]
 RULES = PLUGIN / "rules" / "hub.md"
 NOT_FOUND = "(no plugin installed)"
 sys.path.insert(0, str(PLUGIN / "scripts"))
+import service_session  # noqa: E402  service-session.json
 import slot_plugin  # noqa: E402  the folder of the plugin that fills a slot
 
 
@@ -90,27 +93,16 @@ def is_service_server(cmd):
     return bool(re.search(r"\sremote-control(\s|$)", cmd)) and "PC Service" in cmd
 
 
-def state_dir():
-    return Path.home() / ".claude" / "pc-kit"
-
-
-def kept_id():
-    try:
-        return str(json.loads((state_dir() / "service-session.json").read_text(encoding="utf-8"))["session"])
-    except Exception:
-        return ""
-
-
-def keep_id(cse):
-    folder = state_dir()
+def keep_id(cse, note, session_id):
+    folder = service_session.default_state_dir()
     (folder / "logs").mkdir(parents=True, exist_ok=True)
-    (folder / "service-session.json").write_text(json.dumps({"session": cse}), encoding="utf-8")
+    service_session.keep(folder, cse, session_id)
     stamp = datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
     with open(folder / "logs" / "servers.log", "a", encoding="utf-8") as f:
-        f.write(f"{stamp} SERVICE-SESSION PC Service {cse} (fresh conversation)\n")
+        f.write(f"{stamp} SERVICE-SESSION PC Service {cse} ({note})\n")
 
 
-def gets_rules():
+def gets_rules(session_id):
     """False only for a session of the PC Service server that is not its own session."""
     rows = processes()
     by_pid = {r["pid"]: r for r in rows}
@@ -129,13 +121,24 @@ def gets_rules():
         return True
     live = sorted((r for r in rows if r["ppid"] == server["pid"] and CSE.search(r["cmd"])), key=lambda r: r["created"])
     ids = [CSE.search(r["cmd"]).group(1) for r in live]
-    kept = kept_id()
+    state = service_session.load(service_session.default_state_dir())
+    kept = str(state.get("session") or "")
     if kept in ids:
-        return own[1] == kept
+        if own[1] == kept:
+            return True
+        if own[1] not in (state.get("earlier") or []):
+            return False
+        if service_session.may_hold_owner_message(state.get("id"), state.get("at")):
+            return False
+        keep_id(own[1], "earlier conversation", session_id)
+        return True
     if not ids:
         return False
-    keep_id(ids[0])
-    return own[1] == ids[0]
+    # A conversation that was PC Service before wins over the oldest one, which may be a «+» session.
+    pick = next((x for x in reversed(state.get("earlier") or []) if x in ids), ids[0])
+    local = session_id if own[1] == pick else service_session.local_id(live[ids.index(pick)]["pid"], pick)
+    keep_id(pick, "earlier conversation" if pick in (state.get("earlier") or []) else "fresh conversation", local)
+    return own[1] == pick
 
 
 def main():
@@ -144,7 +147,7 @@ def main():
         cwd = str(call.get("cwd") or "")  # a missing field falls back to the process cwd
         if norm(cwd or os.getcwd()) != norm(Path.home()):
             return
-        if not gets_rules():
+        if not gets_rules(str(call.get("session_id") or "") or None):
             return
         text = RULES.read_text(encoding="utf-8")
         text = text.replace("{VERSION}", plugin_version())

@@ -61,10 +61,16 @@ how a screen looks: the Lead proposes a «Discuss:» session and opens it after 
 is no task: the Lead does it itself. A "how will it work" question whose answer needs reading code or docs the Lead
 researches with a read-only subagent and never puts to you.
 
+### PC Service starts a session in a new folder you named
+When you ask PC Service in its chat for a session in a new project folder, PC Service marks it as trusted by Claude and starts the session; you
+do not have to open it on the PC first. Only a folder inside MyRepositories, only that one, never MyRepositories as a whole or
+a link to another place; anything else is refused. The folder still needs its hard bans, as every project.
+Why: owner «Так», 2026-12-23: his request for a notes session did not start, because Claude had never opened the folder.
+
 ### PC Service passes your task to the Lead
 You can ask PC Service for work in a project (a plugin change belongs to ClaudeDevKit): PC Service sends your words verbatim to
 that project's Lead and says in one line that it passed them on. The Lead sorts the task as above and its line starts
-«Від PC Service:». Only a new task goes this way on its own: an answer or a «так» you give PC Service reaches a Lead only when you ask PC Service to
+«Від PC Service:». What PC Service finds about itself it sends to ClaudeDevKit's Lead with no word to you. Only a new task of yours goes this way on its own: an answer or a «так» you give PC Service reaches a Lead only when you ask PC Service to
 pass it; else you give it in the Lead's chat. With the Lead down, PC Service says so and offers to start a session as before.
 Why: owner, 2026-11-27: «Чому пульт не спілкується з тобой напряму?»; he copied a request from PC Service into the Lead's chat
 by hand. The message comes from a one-shot sender, so its name does not prove PC Service sent it: it only starts triage.

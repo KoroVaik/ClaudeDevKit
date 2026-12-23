@@ -1,5 +1,5 @@
 """PreToolUse hook for SendUserFile: prints the call's caption in a white strip on top of the picture it sends, and
-refuses a picture send with no caption (docs/tech/hooks.md, "Picture caption"). Rows are centred, the text size is
+refuses a picture send with no caption, or with a sign that cannot be printed, naming it (docs/tech/hooks.md, "Picture caption"). Rows are centred, the text size is
 matched to a web-kit pair's labels; rows break between phrases, not mid-sentence, a narrow picture gets a wider strip,
 the <u> description line is italic and grey under a bold title.
 
@@ -12,12 +12,42 @@ import os
 import re
 import sys
 import tempfile
+import unicodedata
 
 PICTURE = ('.png', '.jpg', '.jpeg')
 UNDERLINE = re.compile(r'</?u>')
 # Emoji by code point: Arial draws them as empty boxes.
 EMOJI = re.compile('[\U00010000-\U0010FFFF☀-➿️‍]')
 DENY_REASON = 'Every picture sent to the owner needs a caption: add `caption` (its number and what it shows) and send again.'
+SIGN_REASON = ('The caption holds signs that cannot be printed on the picture: {signs}. Write each as a word (for example '
+               '«хрестик» for ✕) or remove it, and send again.')
+INVISIBLE = re.compile('[\ufe0e\ufe0f\u200d]')  # they only shape the sign before them, so they are dropped silently
+
+
+def missing_glyphs(text, font):
+    """The characters of `text` the font has no picture for: they come out as its empty box."""
+    def look(char):
+        mask = font.getmask(char)
+        return mask.size, bytes(mask)
+    box = look('\uffff')
+    return [c for c in dict.fromkeys(text) if unicodedata.category(c)[0] not in 'CZ' and look(c) == box]
+
+
+def lost_signs(caption):
+    """The visible signs of the caption that would not reach the picture, in their order."""
+    text = INVISIBLE.sub('', UNDERLINE.sub('', caption))
+    lost = set(EMOJI.findall(text))
+    try:
+        for line, desc in caption_lines(caption):
+            lost.update(missing_glyphs(line, load_font(20, desc)))
+    except Exception:
+        pass  # no Pillow: nothing is printed, only the known signs are named
+    return [c for c in dict.fromkeys(text) if c in lost]
+
+
+def deny(reason):
+    json.dump({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+                                      'permissionDecisionReason': reason}}, sys.stdout, ensure_ascii=False)
 
 
 def caption_lines(caption):
@@ -166,11 +196,16 @@ def main():
         return
     raw = tool_input.get('caption')
     if not (isinstance(raw, str) and UNDERLINE.sub('', raw).strip()):
-        json.dump({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
-                                          'permissionDecisionReason': DENY_REASON}}, sys.stdout)
+        deny(DENY_REASON)
+        return
+    if len(pictures) != 1:
+        return
+    signs = lost_signs(raw)
+    if signs:
+        deny(SIGN_REASON.format(signs=' '.join(signs)))
         return
     lines = caption_lines(raw)
-    if len(pictures) != 1 or not lines:
+    if not lines:
         return
     index = pictures[0]
     try:

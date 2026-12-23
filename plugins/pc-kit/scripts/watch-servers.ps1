@@ -150,7 +150,7 @@
 #     it, `<kind>: <name> | <id> | <detail>`, or `restart requested: <V>` (`<V> clean` for a clean request), or
 #     `handoff requested: <file>`) with a
 #     `sessions.py mark` call run after delivery. A lead below that version keeps its own watcher and is skipped.
-#   - PC Service events: each GIVEUP, GIVEUP-TASK, RETIRED-IDLE, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT and MOVE-FAILED line also goes to PC Service (the session list entry
+#   - PC Service events: each GIVEUP, GIVEUP-TASK, RETIRED-IDLE, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT and MOVE-FAILED line (and a HANDOFF-FAILED or HANDOFF-TIMEOUT whose lead may be live with an empty context) also goes to PC Service (the session list entry
 #     named exactly PC Service, kind interactive). Once ever (wake-state.json), when PC Service is live, it is told that its
 #     log watcher (watch-log.py) is retired and must not be armed again.
 #   - Move ask (docs/features/catch-wasted-work.md): every live session the watcher knows (not PC Service, see below) is asked to move to a fresh context when it has been idle
@@ -344,10 +344,10 @@
 #   its pending messages dropped, sent but not seen ones too (Remove-RequestLines; the `restart requested` lines too), then HANDOFF-CLEAR <name> <session id before the move> <file> (moved; the
 #   size push mark of that id is dropped, the list shows a new id from now on) or HANDOFF <name> <old session id> <file>
 #   (fresh). Lookups by the list's sessionId (transcripts, size, quiet, limits) follow the new id through the job state.
-#   `NO-BANS <name> `: Register-NoBans. Any other output: Write-Critical HANDOFF-FAILED <name>: <output> (PC Service gets it);
+#   `NO-BANS <name> `: Register-NoBans. Any other output: HANDOFF-FAILED <name>: <output> (Write-MoveProblem);
 #   a stop that did not finish in time: HANDOFF-FAILED <name>: still running after the stop. A start-servers.ps1 run
 #   still going after $HandoffMoveWaitSec s (a hung /clear, resume or fresh start) is stopped with its child processes
-#   (Invoke-Bounded) and logged by Write-Critical as HANDOFF-TIMEOUT <name> (PC Service gets it); it is a failed move.
+#   (Invoke-Bounded) and logged as HANDOFF-TIMEOUT <name> (Write-MoveProblem); it is a failed move.
 #   A timed-out or failed run (not NO-BANS) may have been cut after its /clear, with the lead live in an empty
 #   context: it gets one recovery (Invoke-HandoffRecover): every live entry of the lead is stopped and waited for,
 #   then `start-servers.ps1 -Only <name> -Handoff <file>` (no session id: a fresh lead with the handoff prompt, same
@@ -399,6 +399,10 @@
 #   no model. Its `TITLE <old> -> <new> <bridge id>` lines go to the log; `TITLE-FAILED <name> <bridge id>: <reason>` and a
 #   run that failed as a whole are a WARN once, until it succeeds again. No script there (an older dev-kit), or a test run
 #   with no DEV_KIT_SESSIONS_API: nothing. A failure never breaks the round.
+# - An empty PC Service session (service_session.py): hooks/hub-rules.py leaves one in service-session.json (`empty`) when
+#   the old conversation came back. After the title sweep, at most every $ServiceTidySec s, `service_session.py tidy`
+#   archives it, so the phone lists one PC Service; never one with an owner message. Its SERVICE-EMPTY-* lines go to the
+#   log, a failure as a WARN once. A test run with no DEV_KIT_SESSIONS_API: nothing.
 # - Its own code and its list: it takes a fingerprint (SHA-256) of this script, the scripts it dot-sources
 #   (plugin-versions.ps1, resume-lib.ps1, send-lib.ps1, records-lib.ps1, state-lib.ps1, proc-lib.ps1) and -ConfigFile (servers.psd1) at start. When the fingerprint differs and was the same in the previous round
 #   (the file is stable, not in the middle of a git merge), the new files are parse-checked (the list
@@ -519,6 +523,7 @@ $SizeLogMin = 10           # minutes between the SIZE lines
 $LimitNoticeSec = 300      # the limit notices script is called at least this often (its `back` lines are time based)
 $RetroMarkWaitSec = 60     # the longest one `retro.py due --mark` call may take
 $DecisionGapSec = 600      # a wait that flips with every turn (Write-Decision -Gap) is written at most this often per target
+$ServiceTidySec = 600      # the time between two tries to archive an empty PC Service session
 $TitleSweepWaitSec = 50    # the longest one title sweep may take (it stops itself after 43 s)
 $RecordsLogShare = 0.9    # the import runs every round while servers.log is at this share of its rotation size or more
 # A session idle this long is asked to move to a fresh context before its one-hour prompt cache expires (plugins/dev-kit/
@@ -683,6 +688,27 @@ function Invoke-RecordsImport {
     $warnedOnce.Remove('records import')
 }
 
+# Archives the empty PC Service session the old conversation took over from (see the header). The caller catches errors.
+function Invoke-ServiceTidy {
+    $file = Join-Path $StateDir 'service-session.json'
+    if (-not (Test-Path -LiteralPath $file)) { return }
+    # A test run must never archive a real session.
+    if ($RecordsOff -and -not $env:DEV_KIT_SESSIONS_API) { return }
+    if ((Get-Age $script:lastServiceTidy) -lt $ServiceTidySec) { return }
+    if (-not @((Get-Content -LiteralPath $file -Raw -Encoding UTF8 | ConvertFrom-Json).empty | Where-Object { $_ }).Count) { return }
+    $script:lastServiceTidy = Get-Now
+    $r = Invoke-Bounded 'python' @('-I', '-X', 'utf8', (Join-Path $PSScriptRoot 'service_session.py'), 'tidy',
+        '--dev-kit', $DevKitDir, '--state-dir', $StateDir) 50
+    foreach ($line in @($r.Out -split '\r?\n')) {
+        if ($line -cmatch '^SERVICE-EMPTY-(ARCHIVED|KEPT) ') { Write-Log (Get-CleanLine $line 300) }
+    }
+    if ($r.TimedOut -or $r.Code -ne 0) {
+        # Once until it works again: the reason may differ each time.
+        if (-not $warnedOnce.ContainsKey('service tidy')) { Write-WarnOnce 'service tidy' "empty PC Service session not archived: $(Get-CleanLine $r.Out 300)" }
+    }
+    else { $warnedOnce.Remove('service tidy') }
+}
+
 # WARN <text> once per $Key until Invoke-TitleSweep clears the key: the reason may differ each minute, so the text is
 # not compared (Write-WarnOnce would log every new reason).
 function Write-TitleWarn([string]$Key, [string]$Text) {
@@ -730,10 +756,16 @@ function Invoke-TitleSweep {
     foreach ($k in @($warnedOnce.Keys | Where-Object { $_ -clike 'title *' })) { $warnedOnce.Remove($k) }
 }
 
-# Logs a critical line (GIVEUP, GIVEUP-TASK, RETIRED-IDLE, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED); the wake pass of the round sends it to PC Service.
+# Logs a critical line (GIVEUP, GIVEUP-TASK, RETIRED-IDLE, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, MOVE-FAILED, and a HANDOFF-FAILED or HANDOFF-TIMEOUT by Write-MoveProblem); the wake pass of the round sends it to PC Service.
 function Write-Critical([string]$Msg) {
     Write-Log $Msg
     [void]$serviceEvents.Add($Msg)
+}
+
+# Logs a failed handoff move of a lead. It is critical only when the recovery could not stop the lead: it may then be live
+# with an empty context. Else HEAL brings the lead back, and a GIVEUP is the critical line when it cannot.
+function Write-MoveProblem([string]$Recovery, [string]$Msg) {
+    if ($Recovery -clike 'not run*') { Write-Critical $Msg } else { Write-Log $Msg }
 }
 
 # A lead blocked because its project has no hard-ban lines on main (start-servers.ps1 and restart-leads.ps1 print
@@ -3487,14 +3519,14 @@ function Invoke-HandoffCheck($s, $m) {
             elseif ($moved) { Write-Log "HANDOFF-CLEAR $name $sid $file" } else { Write-Log "HANDOFF $name $sid $file" }
         } elseif ($res.TimedOut) {
             # The marker and the tried mark stay, as for a failed move; a lead left down comes back by HEAL (with the handoff).
-            Write-Critical ("HANDOFF-TIMEOUT {0} (no end in {1} s, stopped): {2}; recovery: {3}" -f $name, $HandoffMoveWaitSec, $said, $recovered)
+            Write-MoveProblem $recovered ("HANDOFF-TIMEOUT {0} (no end in {1} s, stopped): {2}; recovery: {3}" -f $name, $HandoffMoveWaitSec, $said, $recovered)
         } elseif (-not $cut) {
             Register-NoBans $name $said
         } else {
-            Write-Critical "HANDOFF-FAILED ${name}: $said; recovery: $recovered"
+            Write-MoveProblem $recovered "HANDOFF-FAILED ${name}: $said; recovery: $recovered"
         }
     } else {
-        Write-Critical "HANDOFF-FAILED ${name}: still running after the stop"
+        Write-Log "HANDOFF-FAILED ${name}: still running after the stop"
     }
     # The list of the round is out of date now: the old lead is gone and a new one may run.
     $script:agents = Get-Agents -All
@@ -3981,6 +4013,7 @@ $decisionMemo = @{}   # "<target>|<decision>" -> @{ Reason; At }: the last reaso
 $agentsPrev = $null   # job short id -> the last session list's entry, for the agent_state records (Write-AgentRecords)
 $wakeFlatPrev = $null # wake-state.json as last seen, flat (Get-WakeFlat), for the wake_state records
 $lastRecordsImport = 0.0  # epoch of the last records import (Invoke-RecordsImport)
+$lastServiceTidy = 0.0    # epoch of the last run of Invoke-ServiceTidy
 $lastTitleSweep = 0.0     # epoch of the last session title sweep (Invoke-TitleSweep)
 try {
     if (Test-Path -LiteralPath $wakePendingFile) {
@@ -4177,6 +4210,7 @@ while ($true) {
     if (-not $Once) {
         try { Invoke-WakePass } catch { Write-Log "WARN wake pass failed: $_" }
         try { Invoke-TitleSweep } catch { Write-TitleWarn 'sweep' "title sweep failed: $_" }
+        try { Invoke-ServiceTidy } catch { Write-WarnOnce 'service tidy' "service session tidy failed: $_" }
         # The records import runs last: a message or a heal is never held up by it (bounded, and a failure only warns).
         try { Invoke-RecordsImport } catch { Write-WarnOnce 'records import' "records import failed: $_" }
     }

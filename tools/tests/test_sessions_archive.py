@@ -178,6 +178,17 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual((0, "archived"), (code, FakeApi.status["session_rctest"]), out)
         self.assertEqual(1, self.run_main("archive")[0])
 
+    def test_live_pc_service_conversation_is_refused(self):
+        """Bug: on 2026-12-11 the live PC Service conversation was archived with test entries and its server ended."""
+        home = self.project.parent / "home"
+        (home / ".claude" / "pc-kit").mkdir(parents=True)
+        (home / ".claude" / "pc-kit" / "service-session.json").write_text('{"session": "cse_hub"}', encoding="utf-8")
+        FakeApi.status["session_hub"] = "active"
+        with mock.patch.object(sessions.Path, "home", return_value=home):
+            code, out = self.run_main("archive", "--bridge", "session_hub")
+        self.assertEqual((1, "active"), (code, FakeApi.status["session_hub"]), out)
+        self.assertIn("ARCHIVE-REFUSED", out)
+
     def test_check_fills_a_missing_bridge_and_predecessor_keeps_its_own(self):
         old, new = "acac8888-0000-0000-0000-000000000000", "adad9999-0000-0000-0000-000000000000"
         self.run_main("add", "--id", old, "--name", "Discuss: y", "--worktree", "wt", "--task", "t.md")
