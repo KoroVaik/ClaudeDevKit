@@ -1,7 +1,8 @@
 """Start the weekly «Docs:» session of a project and keep its state (the session itself is the skill
 `dev-kit:maintain-project-docs`, "Weekly background run").
 
-    dev-kit-docs done [--project DIR]     stamp the end of the weekly docs run (`docs_done`)
+    dev-kit-docs scope [--project DIR]    print what the weekly docs run checks, see below
+    dev-kit-docs done [--project DIR] [--checked PATH ...]   stamp the end of the weekly docs run, see below
     dev-kit-docs items [--project DIR]    print the project's docs folder and its docs items, see below
     dev-kit-docs items --task FILE [--project DIR]   the Lead's merge check of an `M: Docs <date>` Manager, see below
     dev-kit-docs hook-start               SessionStart hook of the plugin (JSON on stdin); never fails, exit 0
@@ -11,10 +12,17 @@ main checkout has `.claude/dev-kit.md` with a line `## project-lead`; any other 
 stays silent).
 
 Docs folder: `<state root>/<repo-folder-name>-<10 hex>/` of `dev_kit_state.py` (env DEV_KIT_STATE_DIR, else
-`~/.claude/dev-kit`; local, outside any repository). It holds `docs.json` with `docs_started` and `docs_done` (ISO
-times, written atomically while the lock file `docs.lock` exists: stale after LOCK_STALE_S, wait up to LOCK_WAIT_S; a
-hook that cannot get it starts nothing) and `docs-items/<key>.md`, one file per docs item written by the weekly docs
-session. An item file has the lines `- status: owner | open | fixed | rejected` (`owner`: the owner decides), one or more
+`~/.claude/dev-kit`; local, outside any repository). It holds `docs.json`, written atomically while the lock file
+`docs.lock` exists (stale after LOCK_STALE_S, wait up to LOCK_WAIT_S; a hook that cannot get it starts nothing), and
+`docs-items/<key>.md`, one file per docs item written by the weekly docs session. The keys of `docs.json`:
+- `docs_started`, `docs_done`: ISO times of the last start and the last end.
+- `docs_commit`: the main checkout's HEAD when the last finished run started; the changes are counted from it. `""`: no
+  such commit is known (see "Base").
+- `docs_start_commit`: HEAD when the present run started (the hook writes it; `scope` does when none is stored, for a
+  run started by hand); `done` moves it to `docs_commit`.
+- `docs_checked`: doc path -> date (YYYY-MM-DD) of its last check; `done` writes it and drops the docs that are gone.
+
+An item file has the lines `- status: owner | open | fixed | rejected` (`owner`: the owner decides), one or more
 `- seen: <YYYY-MM-DD> | <file and passage>`, and optionally `- waiting: <YYYY-MM-DD> | <what: an owner question in
 PROGRESS.md, an outside event, another plan>`, set by whoever parks the item and removed when it moves.
 
@@ -29,6 +37,34 @@ PROGRESS.md, an outside event, another plan>`, set by whoever parks the item and
 (`missing` when its file is gone) and exits 3, naming the ones not `fixed` or `rejected`, while any is; 0 when all are; 2
 when FILE cannot be read or names no item.
 
+Changes: the files named by the commits between the base and the main checkout's HEAD, without the commits that carry
+the trailer `Docs-run: <date>` (the docs run's own fixes, its Manager's too). A file counts unless it is a document or
+rule text: `docs/`, `plans/`, `ideas-evidence/`, the root `PROGRESS.md`, `BACKLOG.md` and `IDEAS.md`, any
+`README.md`, `CLAUDE.md` or `claude-facts.md`, any `.claude/`.
+
+Base: `docs_commit`. When it is missing or git does not know it, a stand-in: where HEAD stood at `docs_started`, else
+at `docs_done`, by the reflog, or the last commit before that time when the reflog does not reach it. With neither stamp, or no commit that old, there is no base: the run starts, and `scope` gives only
+the old docs, since nothing tells what changed.
+
+`scope` prints, `(none)` for an empty part:
+
+    Since: <commit>                    or: Since: no earlier run known
+    ## Changed files (<n>)             the files that count, one path per line
+    ## Docs for the changes (<n>)      `<doc> | changed`, `<doc> | names <path>, ...` or `<doc> | changed | names ...`
+    ## Old docs (<n>)                  `<doc> | checked <date>` or `<doc> | never checked`
+
+A doc names a file when its text has the file's path, or a feature's "Built in" has a path, folder or glob that covers
+it; at most NAMED_SHOWN paths are shown, then `+<n> more`. Old docs: the OLD_DOCS docs not in the part above with the
+oldest check date, the never checked first. Docs are the `.md` files the docs check (`check_docs.py`) scans, without
+rule text (`CLAUDE.md`, `.claude/`, `docs/standards/`, folders `skills`, `agents`, `rules`; in a plugin also its `docs/`,
+`rules.md`, `slots.md` and `messages.md`), index files (`README.md`, `index.md`), `plans/`, `PROGRESS.md`, `BACKLOG.md`
+and `IDEAS.md`. Exit 1 when git fails or the docs cannot be listed.
+
+`done` writes `docs_done`, moves `docs_start_commit` to `docs_commit` and deletes it. With none stored (a run started by
+hand) it takes the commit the session's worktree (DIR) branched from, in the main checkout HEAD. `--checked` writes
+today as the check date of these docs (paths from the repository root); a path that is no doc of the project is
+reported and skipped, exit 0.
+
 The docs stamps and items used to live in the retro folder (`~/.claude/dev-kit/retro/<folder>/`, env
 DEV_KIT_OLD_RETRO_DIR); the first run copies the two stamps and the item files from there once (the old ones stay).
 With DEV_KIT_STATE_DIR set and DEV_KIT_OLD_RETRO_DIR not, there is no old folder (tests never read the real `~/.claude`).
@@ -39,10 +75,13 @@ does nothing; otherwise it starts the background session `Docs: <repo folder>` r
 the stamp) when all hold: `docs_done` is older than DOCS_DAYS (or missing); `docs_started` is older than
 DOCS_GUARD_HOURS (or missing), so a run that ended with no `done` is retried once a day, not at every session start;
 the retro's run file (below) shows no retro session that may still run (`retro_started` younger than
-START_GUARD_HOURS and newer than `last_review`) and no retro due (`retro_due`: the retro session starts first); and
+START_GUARD_HOURS and newer than `last_review`) and no retro due (`retro_due`: the retro session starts first);
 the retro's `retro_branch` is merged into the main checkout's HEAD (or gone) or `last_review` is older than
-DOCS_MERGE_WAIT_HOURS. So the docs session runs on the rules the week's retro just fixed, or on its own in a week with
-no retro. It stamps `docs_started`.
+DOCS_MERGE_WAIT_HOURS; and a file that counts changed since the base ("Changes" above), or there is no base. So the docs
+session runs on the rules the week's retro just fixed, or on its own in a week with no retro, and never in a project
+where only documents changed. A start stamps `docs_started`, `docs_start_commit` and the base as `docs_commit`, so a
+run that crashed is retried with the same changes. Nothing that counts, or a git call for the changes that failed or
+took over GIT_TIMEOUT_S: nothing is stamped, and the next session start looks again.
 
 The retro's run file is read as a file, never through an import of the retro slot's plugin: `<its data folder>/runs/
 <project folder name>.json` (the data folder: slot_plugin.data_dir("retro"); the writer and the keys: the module doc of
@@ -83,6 +122,19 @@ LOCK_NAME = "docs.lock"
 LOCK_STALE_S = 60
 LOCK_WAIT_S = 2
 GIT_TIMEOUT_S = 2  # each git call of the SessionStart hook (its limit is 10 s)
+COMMAND_GIT_TIMEOUT_S = 60  # each git call of `scope` and `done`, which no hook runs
+RUN_TRAILER = "Docs-run:"  # the trailer of the docs run's own commits
+COMMIT_RX = re.compile(r"[0-9a-fA-F]{4,64}")
+REFLOG_RX = re.compile(r"([0-9a-f]{40,64}) .*@\{(\d+)\}")  # `<commit> HEAD@{<unix time>}`
+NOT_COUNTED_DIRS = ("docs/", "plans/", "ideas-evidence/")  # a change here starts no run
+NOT_COUNTED_FILES = ("PROGRESS.md", "BACKLOG.md", "IDEAS.md")  # at the root
+NOT_COUNTED_NAMES = ("CLAUDE.md", "README.md", "claude-facts.md")  # rule text and documents in any folder
+WORK_LISTS = ("PROGRESS.md", "BACKLOG.md", "IDEAS.md")  # at the root; no docs of `scope`
+INDEX_NAMES = ("readme.md", "index.md")
+RULE_DIRS = ("skills", "agents", "rules")  # outside the root docs/: rule text
+PLUGIN_RULE_NAMES = ("rules.md", "slots.md", "messages.md")
+OLD_DOCS = 5  # `scope` adds this many of the docs unchecked for the longest time
+NAMED_SHOWN = 3
 WINDOWS = os.name == "nt"
 CREATE_NO_WINDOW = 0x08000000
 CREATE_NEW_PROCESS_GROUP = 0x00000200
@@ -238,9 +290,72 @@ def merged(root, branch):
                                                                                 ref, "HEAD")
 
 
+class GitError(Exception):
+    """A git call that failed or timed out: nothing is known about the changes."""
+
+
+class DocsError(Exception):
+    """The docs of the project cannot be listed."""
+
+
+def git_out(root, *args, timeout=GIT_TIMEOUT_S, allowed=(0,)):
+    """`(exit code, output)` of a git command; GitError on a timeout, a failed start or an exit code not in `allowed`."""
+    try:
+        result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, timeout=timeout,
+                                creationflags=CREATE_NO_WINDOW if WINDOWS else 0)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise GitError(f"git {args[0]}: {exc}") from exc
+    if result.returncode not in allowed:
+        error = result.stderr.decode("utf-8", errors="replace").strip()
+        raise GitError(f"git {args[0]}: exit {result.returncode} {error}")
+    return result.returncode, result.stdout.decode("utf-8", errors="replace")
+
+
+def head_commit(root, timeout=GIT_TIMEOUT_S):
+    return git_out(root, "rev-parse", "--verify", "HEAD^{commit}", timeout=timeout)[1].strip()
+
+
+def base_commit(root, state, timeout=GIT_TIMEOUT_S):
+    """The commit the changes are counted from, `""` when there is none (module doc, "Base")."""
+    stored = state.get("docs_commit")
+    if stored == "":
+        return ""
+    if isinstance(stored, str) and COMMIT_RX.fullmatch(stored):
+        # exit 1: git works and does not know the commit; any other failure raises
+        code, out = git_out(root, "rev-parse", "--verify", "--quiet", stored + "^{commit}", timeout=timeout,
+                            allowed=(0, 1))
+        if code == 0:
+            return out.strip()
+    stamp = parse_time(state.get("docs_started")) or parse_time(state.get("docs_done"))
+    if not stamp:
+        return ""
+    # what HEAD was then, by the reflog: a branch commit made before the stamp but merged after it must not be the base
+    for line in git_out(root, "reflog", "show", "--date=unix", "--format=%H %gd", "HEAD",
+                        timeout=timeout)[1].splitlines():
+        moved = REFLOG_RX.fullmatch(line.strip())
+        if moved and int(moved.group(2)) <= stamp.timestamp():
+            return moved.group(1)
+    before = stamp.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+    return git_out(root, "rev-list", "-1", f"--before={before}", "HEAD", timeout=timeout)[1].strip()
+
+
+def changed_files(root, base, timeout=GIT_TIMEOUT_S):
+    """Every path the commits after `base` name, without the docs run's own commits; sorted. A rename gives both names."""
+    out = git_out(root, "log", "-z", "--no-renames", "--no-show-signature", "--basic-regexp", "--invert-grep",
+                  f"--grep=^{RUN_TRAILER}", "--name-only", "--format=", f"{base}..HEAD", "--", timeout=timeout)[1]
+    return sorted({path for path in (part.strip("\r\n") for part in out.split("\0")) if path})
+
+
+def counts(path):
+    """Whether a change of this file starts a docs run (module doc, "Changes")."""
+    parts = path.split("/")
+    return not (path.startswith(NOT_COUNTED_DIRS) or path in NOT_COUNTED_FILES or parts[-1] in NOT_COUNTED_NAMES
+                or ".claude" in parts[:-1])
+
+
 def docs_start_command(root, folder, state, run):
-    """The command that starts the weekly docs session when it is due (module doc, `hook-start`); it stamps
-    `docs_started` (the caller holds the lock). None otherwise, and with env DEV_KIT_DOCS_NO_START=1."""
+    """The command that starts the weekly docs session when it is due (module doc, `hook-start`); it stamps the start
+    (the caller holds the lock). None otherwise, and with env DEV_KIT_DOCS_NO_START=1."""
     if not older(state, "docs_done", DOCS_DAYS * 24) or not older(state, "docs_started", DOCS_GUARD_HOURS):
         return None
     started, reviewed = parse_time(run.get("retro_started", "")), parse_time(run.get("last_review", ""))
@@ -252,11 +367,17 @@ def docs_start_command(root, folder, state, run):
     if isinstance(branch, str) and branch and not older(run, "last_review", DOCS_MERGE_WAIT_HOURS) \
             and not merged(root, branch):
         return None  # the retro's fixes are not on main yet
+    try:
+        head, base = head_commit(root), base_commit(root, state)
+        if base and not any(counts(path) for path in changed_files(root, base)):
+            return None  # nothing to check the docs against
+    except GitError:
+        return None  # unknown: the next session start looks again
     import sessions  # late: only a start needs it
     claude = sessions.find_claude()
     if not claude:
         return None
-    state["docs_started"] = now_utc().isoformat()
+    state.update(docs_started=now_utc().isoformat(), docs_start_commit=head, docs_commit=base)
     write_json(folder / "docs.json", state)
     if os.environ.get(NO_START_ENV) == "1":
         return None
@@ -318,21 +439,167 @@ def no_project(directory, err=None):
     return 2
 
 
-def done(directory=None, out=None):
-    """Stamp the end of the weekly docs session (`docs_done`)."""
+def is_rule_text(root, path):
+    """Whether a scanned `.md` file is rule text, which the retro keeps (module doc, `scope`)."""
+    parts = path.split("/")
+    folders = parts[:-1]
+    if parts[-1] == "CLAUDE.md" or ".claude" in folders or path.startswith("docs/standards/"):
+        return True
+    if path.startswith("docs/"):
+        return False
+    if any(name in RULE_DIRS for name in folders):
+        return True
+    in_plugin = any((Path(root, *folders[:depth]) / ".claude-plugin" / "plugin.json").is_file()
+                    for depth in range(1, len(folders) + 1))
+    return in_plugin and ("docs" in folders or parts[-1] in PLUGIN_RULE_NAMES)
+
+
+def project_docs(root):
+    """`(checker, {path: Doc})`: the docs of the project (module doc, `scope`); DocsError when they cannot be listed."""
+    import check_docs  # late: the hook never needs it
+    try:
+        checker = check_docs.Checker(str(root), check_docs.load_settings(str(root))[0])
+        docs = {}
+        for full in checker.scan_plan():
+            path = checker.rel(full)
+            if not full.lower().endswith(".md") or path in WORK_LISTS or path.startswith("plans/") \
+                    or path.rsplit("/", 1)[-1].lower() in INDEX_NAMES or is_rule_text(root, path):
+                continue
+            docs[path] = checker.doc(full)
+    except (OSError, SystemExit) as exc:  # SystemExit: the docs check stops on a broken skills lock
+        raise DocsError(f"cannot list the docs: {exc}") from exc
+    return checker, docs
+
+
+def docs_naming(checker, docs, files):
+    """`{doc path: [changed files it names]}` (module doc, `scope`)."""
+    import check_docs
+    entries = {feature.doc.rel: feature.entries for feature in checker.features()}
+    # a path, also after `../`, that is not a part of a longer path
+    patterns = [(path, path.lower(), re.compile(r"(?<![\w/\\.-])(?:\.{1,2}/)*" + re.escape(path) + r"(?![\w/-]|\.\w)",
+                                                re.I)) for path in files]
+    named = {}
+    for doc_path, doc in docs.items():
+        text = doc.text.replace("\\", "/")
+        text += "\n" + check_docs.unescape(text)  # a link target may hold %20
+        lowered = text.lower()
+        built = entries.get(doc_path, [])
+        found = [path for path, low, rx in patterns
+                 if any(check_docs.entry_match(entry, path) >= 0 for entry in built)
+                 or (low in lowered and rx.search(text))]
+        if found:
+            named[doc_path] = found
+    return named
+
+
+def checked_dates(state):
+    """`docs_checked` of the state: only its valid dates."""
+    stored = state.get("docs_checked")
+    dates = {}
+    for path, value in stored.items() if isinstance(stored, dict) else ():
+        with contextlib.suppress(TypeError, ValueError):
+            dates[path] = datetime.date.fromisoformat(value).isoformat()
+    return dates
+
+
+def print_part(title, lines, out):
+    print(f"\n## {title} ({len(lines)})", file=out)
+    print("\n".join(lines) or "(none)", file=out)
+
+
+def scope(directory=None, out=None):
+    """Print the changed files, the docs to check for them and the old docs (module doc, `scope`)."""
     out = out or sys.stdout
     project = project_of(directory)
     if not project:
         return no_project(directory)
+    root = project[0]
     folder = docs_folder(*project)
+    try:
+        head = head_commit(root, COMMAND_GIT_TIMEOUT_S)
+        with docs_lock(folder) as held:
+            state = read_json(folder / "docs.json")
+            if held and not state.get("docs_start_commit"):  # a run started by hand
+                state["docs_start_commit"] = head
+                write_json(folder / "docs.json", state)
+        base = base_commit(root, state, COMMAND_GIT_TIMEOUT_S)
+        changed = changed_files(root, base, COMMAND_GIT_TIMEOUT_S) if base else []
+        checker, docs = project_docs(root)
+    except (GitError, DocsError) as exc:
+        print(f"dev-kit-docs scope: {exc}", file=sys.stderr)
+        return 1
+    files = [path for path in changed if counts(path)]
+    named = docs_naming(checker, docs, files)
+    current = []
+    for path in sorted(docs):
+        parts = ["changed"] if path in changed else []
+        if path in named:
+            more = len(named[path]) - NAMED_SHOWN
+            parts.append(f"names {', '.join(named[path][:NAMED_SHOWN])}" + (f" +{more} more" if more > 0 else ""))
+        if parts:
+            current.append((path, parts))
+    dates = checked_dates(state)
+    listed = {path for path, _ in current}
+    old = sorted((path for path in docs if path not in listed), key=lambda path: (dates.get(path, ""), path))
+    print(f"Since: {base or 'no earlier run known'}", file=out)
+    print_part("Changed files", files, out)
+    print_part("Docs for the changes", [" | ".join([path, *parts]) for path, parts in current], out)
+    print_part("Old docs", [f"{path} | checked {dates[path]}" if path in dates else f"{path} | never checked"
+                            for path in old[:OLD_DOCS]], out)
+    return 0
+
+
+def hand_start_commit(root, directory):
+    """The start commit of a run started by hand: where the worktree of `directory` branched from the main checkout's
+    HEAD, which is HEAD itself in the main checkout; None when git fails."""
+    try:
+        head = head_commit(root, COMMAND_GIT_TIMEOUT_S)
+        code, out = git_out(Path(directory or Path.cwd()).resolve(), "merge-base", "HEAD", head,
+                            timeout=COMMAND_GIT_TIMEOUT_S, allowed=(0, 1))
+    except GitError:
+        return None
+    return out.strip() if code == 0 else head
+
+
+def done(directory=None, out=None, checked=()):
+    """Stamp the end of the weekly docs session and the check dates of the docs `checked` (module doc, `done`)."""
+    out = out or sys.stdout
+    project = project_of(directory)
+    if not project:
+        return no_project(directory)
+    root = project[0]
+    folder = docs_folder(*project)
+    notes = []
+    try:
+        docs = project_docs(root)[1]
+    except DocsError as exc:  # the end is stamped all the same: else the run starts again tomorrow
+        docs = None
+        notes.append(f"{exc}; no check date written")
+    hand_commit = hand_start_commit(root, directory)  # before the lock: git may be slow
     with docs_lock(folder) as held:
         if not held:
             print("the docs state is locked by another command; run this again", file=sys.stderr)
             return 1
         state = read_json(folder / "docs.json")
         state["docs_done"] = now_utc().isoformat()
+        commit = state.pop("docs_start_commit", None) or hand_commit
+        if commit:
+            state["docs_commit"] = commit
+        else:
+            notes.append("git did not give the start commit; `docs_commit` stays as it was")
+        if docs is not None:
+            dates = {path: date for path, date in checked_dates(state).items() if path in docs}
+            by_name = {path.lower(): path for path in docs}
+            for given in checked:
+                name = given.strip().replace("\\", "/")
+                path = by_name.get(name[2:].lower() if name.startswith("./") else name.lower())
+                if path:
+                    dates[path] = datetime.date.today().isoformat()
+                else:
+                    notes.append(f"not a doc of this project, skipped: {given}")
+            state["docs_checked"] = dates
         write_json(folder / "docs.json", state)
-    print("docs run stamped", file=out)
+    print("\n".join(["docs run stamped", *notes]), file=out)
     return 0
 
 
@@ -444,9 +711,12 @@ def main(argv=None):
             stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(prog="dev-kit-docs")
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("done", "items"):
+    for name in ("scope", "done", "items"):
         command = sub.add_parser(name)
         command.add_argument("--project", help="any folder of the project (default: the current folder)")
+        if name == "done":
+            command.add_argument("--checked", metavar="PATH", nargs="*", action="extend", default=[],
+                                 help="docs this run checked, as paths from the repository root")
         if name == "items":
             command.add_argument("--task", metavar="FILE", help="merge check: exit 3 while an item this task file "
                                                                 "names is not fixed or rejected")
@@ -456,7 +726,9 @@ def main(argv=None):
         return hook_main()
     if args.command == "items":
         return items(args.project, task=args.task)
-    return done(args.project)
+    if args.command == "scope":
+        return scope(args.project)
+    return done(args.project, checked=args.checked)
 
 
 if __name__ == "__main__":

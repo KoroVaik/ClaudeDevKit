@@ -44,16 +44,15 @@ dev-kit; checked 2026-12-23: there is none (`dev-kit:documentation` and `check_d
 
 - `docs_weekly.py`, `hook-start`: one more condition after the present ones. `docs.json` keeps `docs_commit`, the main
   checkout's HEAD when the last finished run started: the hook stores HEAD under `docs_start_commit` with `docs_started`,
-  and `done` moves it to `docs_commit` and deletes the key (a run started by hand, with nothing stored: `done` takes the last commit before
-  the session's worktree, else HEAD). A run starts only when `git log --name-only <docs_commit>..HEAD` names a file that
-  counts. Not counted: `docs/`, `plans/`, `ideas-evidence/`, `PROGRESS.md`, `BACKLOG.md`, `IDEAS.md`, the root `README.md`,
+  and `done` moves it to `docs_commit` and deletes the key (a run started by hand: `scope` stores it). A run starts only when `git log --name-only <docs_commit>..HEAD` names a file that
+  counts. Not counted: `docs/`, `plans/`, `ideas-evidence/`, `PROGRESS.md`, `BACKLOG.md`, `IDEAS.md`, any `README.md` or `claude-facts.md`,
   and rule text (`CLAUDE.md` files, `.claude/`), which is the retro's.
 - The run's own fixes never count, code fixes too (the owner agreed to the reason «інакше перевірка щотижня запускалась
   би через власні виправлення»): the commits of the docs session and of its `M: Docs <date>` Manager carry the trailer
   `Docs-run: <date>`, and the hook leaves out commits with it. The rule goes into
   `maintain-project-docs/SKILL.md` (the session's own commits) and `project-lead/background.md` (the Manager's brief).
-- No `docs_commit` yet (the first time after the release): the last commit before `docs_started`, else before `docs_done`,
-  stands for it; with neither stamp the run starts.
+- No `docs_commit` yet (the first time after the release): where HEAD stood at `docs_started`, else at
+  `docs_done` (the reflog, else the last commit before that time), stands for it; with neither stamp the run starts.
   The hook writes the stand-in as `docs_commit` together with `docs_started`, so a crashed first run is still retried. A commit git does not know: the same stand-in. A git call that failed
   or timed out: no start, tried again at the next session start. With nothing counted the hook stamps nothing, so the
   first session start after a real change starts the run if the last one is over 7 days old.

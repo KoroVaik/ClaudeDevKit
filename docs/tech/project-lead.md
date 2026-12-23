@@ -111,7 +111,7 @@ runs: rules-kit hooks scan, with no model, each ending session's transcript (and
 findings into the project's local item folder. When a retro is due (`rules-kit due`, which the watcher runs and sends to
 the Lead), the project's Lead launches a background «Retro: <project>» session with `rules-kit start` and closes it on its
 `ГОТОВО`. `rules-kit list` shows what it did, `rules-kit report` the changes made. Once a
-week, after the retro's branch is merged (or on its own in a week with no retro), a dev-kit hook (`dev-kit-docs`,
+week, after the retro's branch is merged (or on its own in a week with no retro) and only when the project's work changed, a dev-kit hook (`dev-kit-docs`,
 `docs_weekly.py`) launches a background
 «Docs: <project>» session (`dev-kit:maintain-project-docs`, "Weekly background run"): it fixes trivial docs
 problems, hands rule-text findings to the retro (`rules-kit docs-finding`), writes the rest as local docs items and ends; the Lead asks the owner its important items after it reports. The
