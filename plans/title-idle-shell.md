@@ -1,6 +1,6 @@
 # A session that only keeps a server running is not shown as working
 
-Status: defect, to build.
+Status: built, waits for the merge (dev-kit 0.1.321, routine).
 
 Owner, 2026-12-23 18:37 (chat of L: ClaudeDevKit, with a screenshot of the phone): «Серія позначена як та, що виконує якусь
 роботу, але ці фонові сесії це просто ніякої роботи не виконують.» («Серія» is a dictated «сесія».) The title was «(5>) Discuss: Навчальна ...»; its two
@@ -25,3 +25,17 @@ on 2026-12-19 (`docs/features/session-titles-show-state.md`, "`>` comes after ab
   are checked: they do not hold back or fire wrongly because of it.
 - The feature doc says the new rule; tests hold both kinds; replay on the real session's data (read only):
   `~/.claude/projects/C--Users-korov-MyRepositories-Job--claude-worktrees-learning-game/9ebac052-2737-4f38-b69c-5483503d1cb2.jsonl`.
+
+## Outcome
+
+- `plugins/dev-kit/scripts/standing_runs.py` judges a background command by its text and description: servers and waits for the
+  owner only stand, anything in doubt is work. Claude Code gives no kind of a command: the Stop call holds command and
+  description, the job file only the command cut at about 200 signs, so the transcript fills the rest by the run's id.
+- Readers changed: the title (Stop hook and the minute check), `dev-kit-sessions` state, late waits and the progress clock (the
+  session list says «busy» for a server too, so its pushes were held back), and the refusal of a ЧЕКАЮ during an own run.
+- Checked, left as is: the self-push does not read the sign; the Watcher's restarts and moves treat such a session as busy, as
+  a move would stop its server.
+- Replay: the real session gives «no work» with its two commands; of about 1310 past background commands of 3 weeks, 64 are
+  judged as standing, all of them servers or waits for the owner.
+- An independent review found six ways real work was taken for a server; fixed, with a test case each.
+- Known limit: a server under an unusual script name with no telling description still shows `>`.

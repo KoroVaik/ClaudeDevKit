@@ -22,28 +22,36 @@ REDIRECT = re.compile(r"\s*(?:\d|&|\*)?>{1,2}\s*(?:&\d|\"[^\"]*\"|'[^']*'|[^\s\"
 # What may stand before the program: a time limit, a variable, a runner.
 PREFIX = re.compile(r"^(?:timeout\s+(?:-\S+\s+)*\d+\w?\s+|nohup\s+|exec\s+|env\s+|[A-Za-z_]\w*=(?:\"[^\"]*\"|'[^']*'|[^\s\"']*)\s+"
                     r"|npx\s+(?:-\S+\s+)*|bunx\s+|(?:pnpm|yarn)\s+(?:exec|dlx)\s+|(?:uv|poetry|pipenv)\s+run\s+)+")
-# A part that only prepares or shows; one with a command inside it (`$(...)`) may hide work.
-SETUP = re.compile(r"^(?!.*(?:\$\(|`))(?:(?:cd|pushd|export|set|source|\.|mkdir|echo|sleep|set-location|start-sleep|tee|"
+# A part that only prepares or shows; one with a command inside it (`$(...)`, `<(...)`) may hide work.
+SETUP = re.compile(r"^(?!.*(?:[$<>]\(|`))(?:(?:cd|pushd|export|set|source|\.|mkdir|echo|sleep|set-location|start-sleep|tee|"
                    r"tail|cat|true)(?:\s.*)?|\$?[\w:]+\s*=\s*\S*|)$", re.IGNORECASE | re.DOTALL)
 SERVER = re.compile(r"""^(?:
-    (?:npm|pnpm|yarn|bun)(?:\.cmd)? (?:\s+-\S+)* (?:\s+run)? \s+ (?:start|(?:dev|serve|preview|watch|storybook)(?::[\w-]+)?) (?=\s|$)
+    (?:npm|pnpm|yarn|bun)(?:\.cmd)? (?:\s+-\S+)* (?:\s+run)? \s+ (?:start|(?:dev|serve|preview|watch|storybook)
+        (?::(?:web|app|api|client|server|frontend|backend|ui|site|docs|all|local|host|lan|admin|mobile))?) (?=\s|$)
   | (?:vite|astro|nuxt|nuxi|next)(?:\s+(?:dev|serve|preview|start))? (?=\s+-|\s*$)
   | ng\s+serve | webpack(?:-dev-server|\s+serve) | (?:http|live|json)-server | serve | storybook\s+dev
   | (?:\S*[\\/])?(?:python|py)[\d.]*(?:\.exe)? (?:\s+-(?:[^m\s]\S*)(?:\s+utf8)?)* \s+ (?:
-        -m\s+(?:http\.server|uvicorn|gunicorn|hypercorn|flask|streamlit)\b | \S*manage\.py\s+runserver\b )
-  | uvicorn | gunicorn | hypercorn | flask\s.*\brun | streamlit\s+run | jupyter[\s-](?:lab|notebook)
+        -m\s+(?:http\.server|uvicorn|gunicorn|hypercorn|streamlit\s+run|flask(?:\s+(?:--app|-A)\s+\S+|\s+--debug)*\s+run)\b | \S*manage\.py\s+runserver\b )
+  | uvicorn | gunicorn | hypercorn | flask(?:\s+(?:--app|-A)\s+\S+|\s+--debug)*\s+run | streamlit\s+run | jupyter[\s-](?:lab|notebook)
   | dotnet\s+watch | (?:bin/)?rails\s+(?:s|server) | php\s.*-S | ngrok | cloudflared\s+tunnel | claude\s+remote-control
   | (?:(?:\S*[\\/])?(?:node|deno|bun|python|py|tsx|ts-node|ruby|php)[\d.]*(?:\.exe)? (?:\s+(?:-\S+|run|utf8))* \s+)
-        [\"']?(?:[^\s\"']*[\\/])?(?:[\w.-]*[-_.])?(?:server|serve)\.\w+[\"']?
+        [\"']?(?:[^\s\"']*[\\/])?(?:(?:dev|web|api|app|http|static|file|mock|preview|local|game)[-_.]?)?(?:server|serve)\.\w+[\"']?
   )(?=\s|$)""", re.IGNORECASE | re.VERBOSE)
 # A run of a server that ends by itself.
 ENDS = re.compile(r"(?:^|\s)(?:build|test|tests|--?(?:test|check|once|help|version|build|dry-run))(?=\s|$)", re.IGNORECASE)
 
-SERVES = re.compile(r"^(?:serv(?:e|es|ing)|host(?:s|ing)?)\s|^(?:start|run|launch|keep)\s+(?:(?:the|a|an|my|our)\s+)?"
-                    r"(?:(?!(?:on|to|from|against|with|via|in|for|of)\b)[\w.-]+\s+){0,4}server\b", re.IGNORECASE)
+SERVES = re.compile(r"^serv(?:e|es|ing)\s|^host(?:s|ing)?\s+(?:the|a|an|my|our)\s|"
+                    r"^(?:start|run|launch|keep)\s+(?:(?:the|a|an|my|our)\s+)?"
+                    r"(?:(?!(?:on|to|from|against|with|via|in|for|of)\b)[\w.'’-]+\s+){0,4}server"
+                    r"(?=\s*$|[.,(]|\s+(?:on|in|for|at|as|with|from|again|locally|up|running)\b)", re.IGNORECASE)
+# What the wait is for must be the owner's own act: «the owner's CI run» is work.
 WAITS = re.compile(r"^(?:keep\s+)?(?:wait|watch|listen)(?:s|ing)?\s+(?:\w+\s+)?(?:for|until|till|on)\s+(?:the\s+)?"
-                   r"(?:owner|user|he|she|him|her)(?:'s|’s)?(?=\s|$|[.,])(?!\s+(?:service|table|list|data|api|session))",
-                   re.IGNORECASE)
+                   r"(?:(?:he|she|him|her)\b|(?:owner|user)(?=\s*\.?$|\s+(?:to|in|on|at|before|is|has|says?|press\w*|"
+                   r"click\w*|taps?|answers?|repl\w+|opens?|plays?|cho\w+|decides?|confirms?|input|feedback)\b)"
+                   r"|(?:owner|user)['’]s\s+(?:\w+\s+)?(?:done|answers?|reply|replies|press|click|tap|choice|decision|input|"
+                   r"feedback|word|yes|confirmation|verdict|message)\b)[^,;]*$", re.IGNORECASE)
+# How a description of a known server command may begin when it also names work (what the server is for).
+STARTS = re.compile(r"^(?:(?:re)?start|serv|host|launch|keep|open)", re.IGNORECASE)
 # A description that also names work.
 WORKS = re.compile(r"\b(?:and|then|build\w*|tests?|testing|check\w*|finish\w*|complet\w*|ends?|import\w*|crawl\w*|"
                    r"download\w*|upload\w*|deploy\w*|install\w*|migrat\w*|jobs?|runs?\s+out)\b", re.IGNORECASE)
@@ -61,7 +69,7 @@ def stands(command, description=""):
     if not parts or any(ENDS.search(part) for part in parts):
         return False
     if all(SERVER.match(part) for part in parts):
-        return True
+        return bool(STARTS.match(description)) or not WORKS.search(description)
     return len(parts) == 1 and bool(SERVES.match(description)) and not WORKS.search(description)
 
 

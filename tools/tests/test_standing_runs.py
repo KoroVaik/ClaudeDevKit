@@ -17,6 +17,8 @@ class StandsTests(unittest.TestCase):
                 ("cd api; .venv/Scripts/python -m uvicorn app:app --reload", ""), ("npm start", ""),
                 ("Set-Location C:\\x; npm run dev", ""), ("npm run dev | tee dev.log", ""),
                 ("./tools/app --port 80", "Start the app's dev server"), ("./app", "Serve the mockups"),
+                ("npm run dev:web", "Start the app for the visual check"), ("node dev-server.js", ""),
+                ("flask --app x run", ""), ("node wait.mjs", "Wait for the owner to press Done"),
                 ("claude remote-control --name \"MyPC server\"", "Start the MyPC server"),
                 ("until [ -f done ]; do sleep 5; done", "Wait for the owner's answer in the form")):
             self.assertTrue(standing_runs.stands(command, about), (command, about))
@@ -27,6 +29,14 @@ class StandsTests(unittest.TestCase):
                 ("npm test", "Run the tests"), ("npm run build", ""), ("vite build", ""), ("npx vite build", ""),
                 ("npm run dev & npm test", "Start the dev server"), ("npm run dev && npm run import", ""),
                 ("npm run dev & .venv/Scripts/python crawl.py", ""), ("npm run dev & echo $(python crawl.py)", ""),
+                ("python tests/test_server.py", ""), ("node scripts/build-server.js", ""),
+                ("python migrate_server.py", ""), ("npm start", "Run the import"), ("npm run dev:seed", ""),
+                ("npm run dev:test", ""), ("npm run serve:build", ""), ("./x", "Run server benchmark"),
+                ("./x", "Run the server lint"), ("./x", "Host scan of the network"),
+                ("gh run watch 5", "Wait for the owner's CI run"), ("python s.py", "Wait for user sync script"),
+                ("python c.py", "Wait for the owner's login, scrape the pages"),
+                ("python -m flask db upgrade", ""), ("flask --app x db run", ""),
+                ("cat <(python crawl.py) & npm run dev", ""),
                 ("npm run build && ./app", "Serve the app"), ("curl -O http://x/big.zip", "Download from the server"),
                 ("python tools/import.py", "Run the import on the dev server"), ("", ""), (None, None),
                 ("python tools/server_tests.py", ""), ("node server.mjs --test", ""),
