@@ -41,6 +41,10 @@ builder detail.
   to press. Owner, 2026-12-23: «Так».
 - Rumours about Claude (not released yet) come as one push a week, apart from the benefit pushes, e.g. «Чутки про Claude за
   тиждень: чат і Code хочуть об'єднати; тестують нову модель». Source: the TestingCatalog Claude feed. Owner, 2026-12-23: «Ок».
+- A benefit that must be pressed by hand gets a second push a day before it ends; one that works by itself gets none. Owner,
+  2026-12-23: «Так.». Samples he saw: «Claude дає вдвічі більше використання до 4 січня, натискати нічого не треба» (first push,
+  sent once the check finds the benefit); «Безкоштовне скидання лімітів Claude згорить завтра о 08:59: Налаштування,
+  Використання» (the reminder).
 
 ## Unofficial sources tested
 
