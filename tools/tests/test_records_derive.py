@@ -195,5 +195,73 @@ class RateAndRollupTests(DeriveCase):
         self.assertEqual(self.one("SELECT priced, units, usd FROM message_cost"), (0, 90.5 * 1.5, None))
 
 
+class QualityTests(DeriveCase):
+    """The test runs quality.py finds in the shell results."""
+
+    def shell(self, number, command, text, tool="Bash"):
+        call = f"c{number}"
+        return [assistant(S, f"m{number}", at(number * 10), blocks=[tool_use(call, tool, command=command)]),
+                result(S, at(number * 10 + 5), call, text)]
+
+    def signs(self, *calls, mode="w"):
+        self.transcript(*[entry for call in calls for entry in call], mode=mode)
+        self.imported()
+        return self.stored()
+
+    def stored(self):
+        with contextlib.closing(db.connect_read()) as conn:
+            return [tuple(item) for item in conn.execute(
+                "SELECT place, bad, total, detail FROM quality_signals WHERE kind = 'test_run' ORDER BY ts, key")]
+
+    # protects: Flow - the result of a test run of each known runner reaches the store
+    def test_each_runner_gives_one_row_with_its_result(self):
+        found = self.signs(
+            self.shell(1, "python -m unittest test_a", "..\nRan 2 tests in 1.500s\n\nOK"),
+            self.shell(2, "python -m unittest test_a", "Ran 5 tests in 2.500s\n\nFAILED (failures=1, errors=2)"),
+            self.shell(3, "python tools/run-tests.py",
+                       "Ran 9 tests in 3.100s\n\nFAILED (failures=1)\n64 files in 90s - FAILED: test_a.py"),
+            self.shell(4, "dotnet test", "Failed!  - Failed:     2, Passed:    10, Skipped:     0, Total:    12, Duration: 3 s",
+                       "PowerShell"),
+            self.shell(5, "npx vitest run", "\x1b[2m      Tests \x1b[22m 1 failed | 6 passed (7)"))
+        self.assertEqual(found, [("unittest", 0, 1, '{"tests": 2}'), ("unittest", 1, 1, '{"failed": 3, "tests": 5}'),
+                                 ("run-tests", 1, 1, '{"tests": 64}'), ("dotnet", 1, 1, '{"failed": 2, "tests": 12}'),
+                                 ("vitest", 1, 1, '{"failed": 1, "tests": 7}')])
+
+    # protects: Bug
+    # Broke: a wrong module name or folder (every test an error, no time spent) counted as a failed test run
+    def test_a_run_that_never_reached_a_test_is_no_failed_run(self):
+        self.assertEqual(self.signs(
+            self.shell(1, "python -m unittest test_nope", "Ran 1 test in 0.000s\n\nFAILED (errors=1)"),
+            self.shell(2, "python -m unittest test_a", "Ran 0 tests in 0.000s\n\nOK")), [])
+        self.assertEqual(len(self.signs(  # Edge: a quick real failure still counts
+            self.shell(3, "python -m unittest test_a", "Ran 1 test in 0.001s\n\nFAILED (failures=1)"), mode="a")), 1)
+
+    # protects: Rule - only a run of this session counts, not a summary line quoted from elsewhere
+    def test_a_quoted_summary_line_of_another_source_is_no_run(self):
+        text = "Ran 2 tests in 1.500s\n\nOK"
+        self.assertEqual(self.signs(self.shell(1, "cat plans/notes.md", text)), [])
+        self.assertEqual(len(self.signs(self.shell(2, 'tail "$CLAUDE_JOB_DIR/tmp/out.log"', text), mode="a")), 1)
+
+    # protects: Rule - a run shown again from its log is one run; two short runs with equal lines are two
+    def test_a_run_shown_twice_counts_once(self):
+        long, short = "Ran 2 tests in 1.500s\n\nOK", "Ran 2 tests in 0.200s\n\nOK"
+        self.assertEqual(len(self.signs(
+            self.shell(1, "python -m unittest test_a", long), self.shell(2, "tail $CLAUDE_JOB_DIR/tmp/out.log", long),
+            self.shell(3, "python -m unittest test_b", short), self.shell(4, "python -m unittest test_b", short))), 3)
+
+    # protects: Rule - a second import adds only new runs, and a store that never looked for runs gets the old ones
+    def test_runs_are_added_once_and_filled_back(self):
+        first = self.signs(self.shell(1, "python -m unittest test_a", "Ran 2 tests in 1.500s\n\nOK"))
+        self.imported()
+        self.assertEqual((len(first), self.stored()), (1, first))
+        with contextlib.closing(db.connect()) as conn:
+            conn.execute("DROP VIEW IF EXISTS session_quality")
+            conn.execute("DROP TABLE quality_signals")
+            conn.execute("UPDATE files SET quality_pos = 0")  # what the new column holds in an old store
+            conn.commit()
+        self.imported()
+        self.assertEqual(self.stored(), first)
+
+
 if __name__ == "__main__":
     unittest.main()

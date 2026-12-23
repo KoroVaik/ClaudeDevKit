@@ -110,8 +110,10 @@ def find(root, conn, now=None):
     code, text = fixes.git(root, "log", f"refs/heads/{branch}", f"--since={since}", "--no-merges", "--no-renames", "--name-only",
                            "--format=%x1e%H%x1f%ct%x1f%s")
     repairs = []
-    for chunk in text.split("\x1e")[1:] if code == 0 else []:
-        head, *names = [line for line in chunk.splitlines() if line.strip()]
+    for chunk in text.split("\x1e") if code == 0 else []:  # `fixes.git` strips the text, its first \x1e included
+        if not chunk.strip():
+            continue
+        head, *names = [line for line in chunk.split("\n") if line.strip()]
         commit, stamp, subject = head.split("\x1f", 2)
         paths = [name for name in names if record_signs.counts(name)]
         if paths and len(paths) <= record_signs.SWEEP_FILES and record_signs.is_bug_fix(subject):

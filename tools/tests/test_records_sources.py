@@ -499,5 +499,31 @@ class UsageTests(SourcesFixture):
         self.assertEqual(self.all("SELECT count(*) FROM usage_readings WHERE unexplained=1"), [(0,)])
 
 
+class QualityTests(SourcesFixture):
+    # protects: Flow - the owner's correcting messages of a scored talk reach the store under the full session id
+    def test_scored_talks_give_owner_levels_of_known_sessions_only(self):
+        twin = A[:8] + "-9999-2222-3333-444444444444"
+        for session in (A, B, twin):
+            self.conn.execute("INSERT INTO sessions(session_id, project) VALUES(?, 'Alpha')", (session,))
+        self.conn.commit()
+        talk = {"run": "2026-11-20T10:00:00+00:00", "kind": "lead", "messages": 9,
+                "levels": {"high": 1, "medium": 2, "low": 3, "hint": 0, "none": 3}}
+        self.lines("rules-kit/alpha-0123456789/talk-scores.jsonl", {**talk, "session": B[:8]}, {**talk, "session": C[:8]},
+                   {**talk, "session": A[:8]}, {**talk, "session": B[:8], "messages": 0, "run": "2026-11-21T10:00:00+00:00"})
+        self.run_import()
+        self.run_import()
+        self.assertEqual(self.all("SELECT kind, project, session_id, bad, total, place FROM quality_signals"),
+                         [("owner_level", "Alpha", B, 3, 9, "lead")])  # C is unknown, A fits two sessions
+
+    # protects: Flow - a bug the retro found after acceptance reaches the store once
+    def test_a_live_quality_line_is_one_row(self):
+        line = {"ts": "2026-11-20T10:00:00.500Z", "session": A, "kind": "quality", "signal": "bug_after_accept", "key": "k",
+                "project": "Alpha", "bad": 1, "total": 1, "place": "a.py", "detail": {"fix": "abc"}}
+        self.lines(self.records / db.LIVE_NAME, line, line)
+        self.run_import()
+        self.assertEqual(self.all("SELECT key, kind, session_id, bad, total, place FROM quality_signals"),
+                         [("k", "bug_after_accept", A, 1, 1, "a.py")])
+
+
 if __name__ == "__main__":
     unittest.main()

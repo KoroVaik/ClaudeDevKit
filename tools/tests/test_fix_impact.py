@@ -248,6 +248,95 @@ class FixImpactTestCase(FixLoopTestCase):
         self.store.unlink()
         self.assertIn("figure: store unreadable", self.project_cmd("check"))
 
+    def quality(self, side, bad, total=4, count=10):
+        """A `test_run` sign of the first `count` sessions of a side (`b` or `a`)."""
+        with self.db() as conn:
+            for index in range(count):
+                conn.execute("INSERT INTO quality_signals (key, kind, session_id, bad, total) VALUES (?, 'test_run', ?, ?, ?)",
+                             (f"{side}{index}", f"{side}{index:07d}-0", bad, total))
+
+    # protects: Rule - a change that made the work worse is not better, however few problems and tokens it left
+    def test_a_worse_quality_sign_turns_better_into_not_better(self):
+        self.fixed_item()
+        self.sides(5, 1, 1e6, 1e6)
+        self.quality("b", 0)
+        self.quality("a", 3)
+        out = self.project_cmd("check")
+        self.assertIn("; not better (worse: failed test runs)", out)
+        self.assertIn("quality: failed test runs 0/40 in 10 sessions -> 30/40 in 10 sessions", out)
+
+    # protects: Rule - too few sessions with a sign never speak against a fix
+    def test_a_quality_sign_of_few_sessions_is_shown_and_moves_nothing(self):
+        self.fixed_item()
+        self.sides(5, 1, 1e6, 1e6)
+        self.quality("b", 0, count=4)
+        self.quality("a", 3)
+        out = self.project_cmd("check")
+        self.assertIn("(1.00M units); better", out)
+        self.assertIn("quality: failed test runs 0/16 in 4 sessions ->", out)
+
+    # protects: Rule - one session's long bug hunt is chance, not a loss of quality
+    def test_a_rise_in_one_session_is_not_worse(self):
+        self.assertFalse(fixes.got_worse([(0, 4)] * 10, [(0, 4)] * 9 + [(30, 30)]))
+        self.assertTrue(fixes.got_worse([(0, 4)] * 10, [(2, 4)] * 10))
+        self.assertFalse(fixes.got_worse([(2, 4)] * 10, [(0, 4)] * 10))
+
+    # protects: Edge - a store made before the quality signs existed gives the same figure as before
+    def test_an_old_store_with_no_quality_table_still_gives_the_figure(self):
+        self.fixed_item()
+        self.sides(5, 1, 1e6, 1e6)
+        with self.db() as conn:
+            conn.execute("DROP VIEW session_quality")
+            conn.execute("DROP TABLE quality_signals")
+        out = self.project_cmd("check")
+        self.assertIn("after 1/10 (1.00M units); better", out)
+        self.assertNotIn("quality:", out)
+        self.assertIn("link: 0 new link(s)", self.project_cmd("link"))
+
+    def merged_task(self, name, rel, text, message, accepted=True):
+        """A task session that wrote `rel` in its worktree branch, merged into main by a fast-forward."""
+        test_fixes.git(self.repo, "checkout", "-q", "-b", f"c/{name}")
+        commit = self.commit(rel, text, message=message)
+        test_fixes.git(self.repo, "checkout", "-q", "main")
+        test_fixes.git(self.repo, "merge", "-q", "--ff-only", f"c/{name}")
+        with self.db() as conn:
+            conn.execute("INSERT INTO registry (session_id, project_dir, project, name, worktree, started) VALUES"
+                         " (?, 'x', 'repo', ?, ?, ?)", (name, f"M: {name}", f"{self.repo}/.claude/worktrees/{name}", utc(-1)))
+            if accepted:
+                conn.execute("INSERT INTO task_outcomes (ts, project, session_id, name, outcome) VALUES (?, 'repo', ?, ?,"
+                             " 'accepted')", (utc(-0.01), name, f"M: {name}"))
+        return commit
+
+    def bug_lines(self):
+        live = self.store.parent / "live.jsonl"
+        rows = [json.loads(line) for line in live.read_text(encoding="utf-8").splitlines()] if live.exists() else []
+        return [row for row in rows if row["kind"] == "quality"]
+
+    # protects: Flow - a bug fixed in an accepted task's lines is recorded against the session of that task
+    def test_link_records_a_bug_found_after_acceptance(self):
+        made = self.merged_task("one", "src/app.py", "a = 1\nb = 2\nc = 3\n", "Add the app")
+        self.merged_task("two", "src/other.py", "z = 1\n", "Add another part")
+        fix = self.commit("src/app.py", "a = 1\nb = 20\nc = 3\n", message="Fix: b was wrong")
+        self.assertIn("bugs after acceptance: 1 new", self.project_cmd("link"))
+        [line] = self.bug_lines()
+        self.assertEqual((line["signal"], line["session"], line["place"], line["bad"], line["total"]),
+                         ("bug_after_accept", "one", "src/app.py", 1, 1))
+        self.assertEqual(line["detail"], {"fix": fix[:8], "made_by": made[:8], "lines": 1, "of": 1})
+        with self.db() as conn:  # the store took the line: the next run records nothing
+            conn.execute("INSERT INTO quality_signals (key, kind, session_id, bad, total) VALUES (?, ?, 'one', 1, 1)",
+                         (line["key"], line["signal"]))
+        self.assertIn("bugs after acceptance: 0 new", self.project_cmd("link"))
+
+    # protects: Rule - only a bug fix that changed lines of an accepted task counts, never the same file alone
+    def test_link_records_no_bug_without_proof(self):
+        self.merged_task("one", "src/app.py", "a = 1\nb = 2\n", "Add the app")
+        self.merged_task("open", "src/open.py", "a = 1\n", "Add the open part", accepted=False)
+        self.commit("src/app.py", "a = 1\nb = 2\nc = 3\n", message="Fix: c was missing")  # only adds a line
+        self.commit("src/app.py", "a = 5\nb = 2\nc = 3\n", message="Change a")  # no bug fix
+        self.commit("src/open.py", "a = 2\n", message="Fix: a was wrong")  # its task was never accepted
+        self.assertIn("bugs after acceptance: 0 new", self.project_cmd("link"))
+        self.assertEqual(self.bug_lines(), [])
+
 
 if __name__ == "__main__":
     unittest.main()
