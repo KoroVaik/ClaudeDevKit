@@ -26,3 +26,23 @@ Owner, 2026-12-23 18:04 (chat of L: ClaudeDevKit): «Запусти діскаш
 
 The owner agreed which events reach him by a push, when and with what words, and which do not; the points are written in
 builder detail.
+
+## Cause (checked 2026-12-23)
+
+- The daily check ran on 2026-12-22 19:00 and 2026-12-23 15:00, after the promotion began, and none of its sources named
+  it: the help center (support.claude.com) is not among them.
+- A plain script can see it: the article is linked on
+  https://support.claude.com/en/collections/9811145-account-management and listed in https://support.claude.com/sitemap.xml
+  (10.6 MB). It is not in the apps changelog.
+
+## Owner's approval
+
+- A push comes for every temporary benefit from Claude, also when nothing has to be pressed: what is given, until when, what
+  to press. Owner, 2026-12-23: «Так».
+
+## Open: unofficial sources
+
+Owner, 2026-12-23: «може іще знайти якісь ресурси для отримання інсайдерськой чи іншой інфи. Типу редіт чи щось типу того».
+Tested with a plain script that day: https://www.testingcatalog.com/tag/claude/rss/ works (leaks and tests of Claude
+features; its latest titles did not name the promotion); Reddit RSS refused (404, 429); Hacker News search works, but the
+popular posts are mostly opinions. Today's rule in `docs/features/claude-updates-news.md` allows official sources only.
