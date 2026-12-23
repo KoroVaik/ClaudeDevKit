@@ -97,7 +97,7 @@ and a lead must not end it on `state` alone; `limited` when its transcript ends 
 Claude Code's usage-limit notice (see `usage_limit`; the gist then starts with `resets <YYYY-MM-DD HH:MM>;`, local
 time, or `resets unknown;`): the session list cannot tell it (plugins/dev-kit/claude-facts.md, "Other sessions
 listed as `blocked` or `done` in `claude agents --json`");
-`working` when the status is busy; else `waiting`. Exit 3 when the list cannot be read.
+`working` when the status is busy (not when only a server or a wait for the owner runs, agent_busy); else `waiting`. Exit 3 when the list cannot be read.
 
 `answers` shows, per active registry record (or per `--id`, as in `state`), what the owner wrote in that session
 since its last question or report to a peer: the owner's own messages (peer messages left out) after the session's
@@ -357,6 +357,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dev_kit_state  # noqa: E402
 import session_mailbox as mailbox  # noqa: E402  the session mailbox (`mail`)
+import standing_runs  # noqa: E402  the background commands that are no work
 import message_kinds  # noqa: E402  the message form shared with hooks/message-form.py
 import autostart  # noqa: E402  the owner's full stop
 import slot_plugin  # noqa: E402  the plugins that fill the retro, paid-api and watcher slots
@@ -1210,6 +1211,16 @@ def matches(agent_id, wanted):
     return agent_id == wanted or (len(wanted) >= 8 and agent_id.startswith(wanted))
 
 
+def agent_busy(agent):
+    """Whether an entry of the session list works. The list says busy also when only a background command runs: one that
+    serves something or waits for the owner is no work (standing_runs.py)."""
+    if "busy" not in (agent.get("status"), agent.get("state")) and agent.get("state") != "working":
+        return False
+    session_id = str(agent.get("sessionId") or "")
+    return not (session_id and agent.get("pid") and any(
+        standing_runs.turn_over(agent, data) for _, data in job_states(session_id)))
+
+
 def agent_entries(agents, wanted):
     """The entries of the session list for a registry id: its `id` or `sessionId` is the wanted id or starts with it.
     When none of them is live, also the entries of the session's background job (see job_states): after a `/clear`
@@ -1291,8 +1302,7 @@ def session_state(agents, wanted, owner):
     limit = usage_limit(transcript) if transcript else None
     if limit:
         return "limited", f"resets {reset_text(limit[1])}; {gist}"
-    busy = any("busy" in (agent.get("status"), agent.get("state")) or agent.get("state") == "working"
-               for agent in entries)
+    busy = any(agent_busy(agent) for agent in entries)
     return ("working" if busy else "waiting"), gist
 
 
@@ -1520,8 +1530,7 @@ def stale_sessions(watched, agents, minutes, at):
         entries = agent_entries(agents, wanted)
         if not any(agent.get("pid") for agent in entries):
             continue
-        if any("busy" in (agent.get("status"), agent.get("state")) or agent.get("state") == "working"
-               for agent in entries):
+        if any(agent_busy(agent) for agent in entries):
             continue
         session_id = next((str(agent["sessionId"]) for agent in entries if agent.get("sessionId")), wanted)
         transcript = find_transcript(session_id)
@@ -2047,7 +2056,7 @@ def session_works(agents, wanted, name, state_dir):
         return False
     if mailbox.handoff_saved(state_dir, name or "", [wanted, session_id]):
         return False
-    if any("busy" in (agent.get("status"), agent.get("state")) or agent.get("state") == "working" for agent in entries):
+    if any(agent_busy(agent) for agent in entries):
         return True
     if not transcript:
         return False
@@ -2547,8 +2556,7 @@ def mail_late(args, state_dir, at):
         lead_id, lead_name = str(letter.get("to_id") or ""), str(letter.get("to") or "")
         entries = [agent for agent in agents if agent.get("pid") and (str(agent.get("sessionId")) == lead_id
                                                                       or agent.get("name") == lead_name)]
-        busy = any("busy" in (agent.get("status"), agent.get("state")) or agent.get("state") == "working"
-                   for agent in entries)
+        busy = any(agent_busy(agent) for agent in entries)
         lead_sid = next((str(agent["sessionId"]) for agent in entries if agent.get("sessionId")), lead_id)
         transcript = find_transcript(lead_sid)
         owner_since = busy_since = None

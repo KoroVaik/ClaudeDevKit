@@ -657,5 +657,6 @@
   "0.1.318": {"kind": "routine", "date": "2026-12-23", "reason": "a lead gets the note on an over-long reply every time; a respawned session's link opens the live session"},
   "0.1.319": {"kind": "routine", "date": "2026-12-23", "reason": "the store of records keeps test runs, owner corrections and bugs after acceptance as signs of quality"},
   "0.1.320": {"kind": "routine", "date": "2026-12-23", "reason": "the archive command refuses the live PC Service conversation"},
-  "0.1.321": {"kind": "routine", "date": "2026-12-23", "reason": "the list of automatic starts names the benefit check and the weekly rumours"}
+  "0.1.321": {"kind": "routine", "date": "2026-12-23", "reason": "a session that only keeps a server running or waits for the owner is no longer shown as working"},
+  "0.1.322": {"kind": "routine", "date": "2026-12-23", "reason": "the list of automatic starts names the benefit check and the weekly rumours"}
 }

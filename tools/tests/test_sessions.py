@@ -1016,6 +1016,25 @@ class SessionsTestCase(unittest.TestCase):
         code, out = self.run_main("watch", "--interval", "0", "--stale-minutes", "20")  # a new wait reports again
         self.assertEqual((0, "stale: C: wait | c1-session | waiting 20 min\n"), (code, out))
 
+    # protects: Bug
+    def test_a_server_alone_does_not_hold_a_wait_back(self):
+        # The list says busy also while only a background command runs, so a session with a dev server never got a push.
+        self.add("c1-session", name="C: wait")
+        self.listing([{"sessionId": "c1-session", "pid": 5, "status": "busy", "state": "blocked"}])
+        self.transcript("c1-session", [self.human("go"), self.reply("Question?", timestamp=self.ago(21))])
+        (self.tmp / "sessions").mkdir()
+        (self.jobs / "j1").mkdir(parents=True)
+        for command, status, stale in (("npm test", "shell", False), ("npm run dev", "busy", False),
+                                       ("npm run dev", "shell", True)):
+            (self.tmp / "sessions" / "5.json").write_text(json.dumps({"pid": 5, "status": status}), encoding="utf-8")
+            (self.jobs / "j1" / "state.json").write_text(json.dumps({
+                "sessionId": "c1-session", "inFlight": {"tasks": 1, "kinds": ["local_bash"]},
+                "fan": [{"id": "b1", "kind": "shell", "label": command}]}), encoding="utf-8")
+            _, out = self.run_main("state", "--id", "c1-session")
+            self.assertIn("| waiting |" if stale else "| working |", out, (command, status))
+            _, out = self.run_main("watch", "--interval", "60", "--max-minutes", "0.5", "--stale-minutes", "20")
+            self.assertEqual(stale, out.startswith("stale: C: wait"), (command, status, out))
+
     # protects: Rule
     def test_a_manager_is_reported_at_40_minutes_and_a_talk_at_5_hours(self):
         names = {"c1-session": "Interaction: тест", "c2-session": "Discuss: тема", "c3-session": "M: task"}

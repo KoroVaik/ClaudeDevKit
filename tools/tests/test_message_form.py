@@ -203,6 +203,11 @@ class OwnRunWaitTests(unittest.TestCase):
         self.assertEqual(["t1", "a1"], mf.own_runs(both + failed))
         self.assertIsNone(self.send(shell + stop("k1", "bqpwgaku8"), "ЧЕКАЮ - мало пам'яті, повтор о 14:30"))
 
+    def test_a_server_is_no_own_run(self):  # Bug: a ЧЕКАЮ was refused while the session only kept a server running
+        lines = [_use("t1", "Bash", {"command": "npm run dev", "run_in_background": True}),
+                 _result("t1", "Command running in background with ID: b1")]
+        self.assertIsNone(self.send(lines, "ЧЕКАЮ - мало пам'яті, повтор о 14:30"))
+
     def test_other_kinds_pass_during_own_run(self):
         lines = [_use("t1", "Bash", {"command": "npm test", "run_in_background": True})]
         self.assertIsNone(self.send(lines, "ПИТАННЯ - зливати гілку?"))
