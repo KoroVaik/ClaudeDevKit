@@ -1,3 +1,55 @@
+## Privacy mode for Personal Finance is now available
+Sat, 19 Dec 2026 05:19:40 GMT
+https://claude.com/changelog/personal-finance-privacy-mode
+
+## The self-hosted Agent Proxy for Claude Code is now available in beta
+Fri, 18 Dec 2026 21:13:12 GMT
+https://claude.com/changelog/proxy-for-self-hosted-claude-code
+
+## Saved logins for Claude's browser tasks
+Fri, 18 Dec 2026 20:51:21 GMT
+https://claude.com/changelog/saved-logins-for-browser-tasks
+
+## Give Claude tasks in voice mode
+Fri, 18 Dec 2026 18:59:17 GMT
+https://claude.com/changelog/request-work-in-voice-mode
+
+## Auto mode changes on February 16, 2027
+Fri, 18 Dec 2026 18:54:06 GMT
+https://claude.com/changelog/auto-mode-changes-february-16
+
+## Web search turns on by default
+Fri, 18 Dec 2026 17:58:56 GMT
+https://claude.com/changelog/web-search-on-by-default
+
+## Usage and estimated spend views are now available in Claude for Government
+Fri, 18 Dec 2026 17:58:44 GMT
+https://claude.com/changelog/government-usage-and-spend-views
+
+## Your library is now available
+Fri, 18 Dec 2026 17:44:00 GMT
+https://claude.com/changelog/your-library
+
+## Have Claude find verification codes on Team plans
+Fri, 18 Dec 2026 12:00:00 GMT
+https://claude.com/changelog/claude-finds-verification-codes
+
+## Transfer files with connectors
+Fri, 18 Dec 2026 12:00:00 GMT
+https://claude.com/changelog/files-now-work-with-connectors
+
+## Claude can now see images returned through the MCP connector
+Fri, 18 Dec 2026 12:00:00 GMT
+https://claude.com/changelog/mcp-tool-images-on-the-messages-api
+
+## Project tags is now generally available
+Fri, 18 Dec 2026 12:00:00 GMT
+https://claude.com/changelog/project-tags-is-now-generally-available
+
+## You can now enter PINs and API keys in a secure form
+Fri, 18 Dec 2026 12:00:00 GMT
+https://claude.com/changelog/secure-form-pins-and-api-keys
+
 ## Claude Data certified queries and live sharing now generally available
 Thu, 17 Dec 2026 20:29:59 GMT
 https://claude.com/changelog/claude-data-certified-queries-live-sharing-ga
@@ -17,6 +69,14 @@ https://claude.com/changelog/enterprise-frontier-safeguards-for-platforms-beta
 ## Connect multiple Google accounts
 Thu, 17 Dec 2026 19:20:28 GMT
 https://claude.com/changelog/connect-multiple-google-accounts
+
+## More voice and dictation languages
+Thu, 17 Dec 2026 18:40:01 GMT
+https://claude.com/changelog/more-voice-and-dictation-languages
+
+## Claude can now translate conversations out loud
+Thu, 17 Dec 2026 18:11:10 GMT
+https://claude.com/changelog/claude-translates-face-to-face-conversations
 
 ## Dictate with quick write
 Thu, 17 Dec 2026 14:45:45 GMT
@@ -133,19 +193,3 @@ https://claude.com/changelog/desktop-two-new-inference-providers
 ## MCP Tasks is now available in beta on Claude Managed Agents
 Mon, 14 Dec 2026 18:55:19 GMT
 https://claude.com/changelog/mcp-tasks-on-claude-managed-agents
-
-## Model router now available in beta
-Mon, 14 Dec 2026 16:19:29 GMT
-https://claude.com/changelog/auto-model-router-beta
-
-## Ask Claude for a Home Screen widget
-Mon, 14 Dec 2026 12:00:00 GMT
-https://claude.com/changelog/home-screen-widgets-from-claude
-
-## Ask about your VS Code terminal
-Mon, 14 Dec 2026 02:59:29 GMT
-https://claude.com/changelog/vs-code-reads-terminal-and-tabs
-
-## Also shipped this week: December 7–11
-Sun, 13 Dec 2026 21:43:47 GMT
-https://claude.com/changelog/also-shipped-december-7-2026

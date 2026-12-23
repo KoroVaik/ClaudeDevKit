@@ -1,5 +1,6 @@
 - https://www.anthropic.com/news/risk-report-updates
 - https://www.anthropic.com/news/joint-statement-cryptography
+- https://www.anthropic.com/news/expanding-safeguards-ai-research
 - https://www.anthropic.com/news/model-hardware-standard-arm
 - https://www.anthropic.com/news/disrupting-deceptive-recruitment-russia
 - https://www.anthropic.com/news/policy-principles-embedded-evaluators
@@ -19,4 +20,3 @@
 - https://www.anthropic.com/news/singapore-office-opening
 - https://www.anthropic.com/news/distillation-defenses
 - https://www.anthropic.com/news/anthropic-cyber-mission
-- https://www.anthropic.com/news/2026-usage-policy-update
