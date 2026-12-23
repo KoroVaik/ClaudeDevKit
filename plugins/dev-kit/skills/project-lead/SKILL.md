@@ -837,6 +837,13 @@ Before restarting the machine's servers, read [restarts.md](restarts.md), "Resta
 On a `restart requested:` line, a first prompt `/dev-kit:project-lead restart: plugin update`, or a session's message that
 repeats its last one word for word, read [restarts.md](restarts.md), "Restart for a plugin update".
 
+## Switch everything automatic off or on
+
+On the owner's «вимкни все» run `dev-kit-autostart stop` (Bash tool; `--until "YYYY-MM-DD HH:MM"` when he names an end,
+`--keep "<session>"` per session he wants reachable), 3 minutes later `dev-kit-autostart check`, and tell him what still
+got through; on «увімкни» run `dev-kit-autostart start`. His words are the yes
+(`docs/features/stop-everything-automatic.md` of the plugin repo).
+
 ## Plugin backlog (plugin repo only)
 
 In the plugin repo the Lead checks `IDEAS.md` on start (a restart included) and at every message to the owner; a new

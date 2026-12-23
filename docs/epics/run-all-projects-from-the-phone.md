@@ -50,6 +50,7 @@ The commands behind step 6 (`list-sessions.py`, `restart-leads.ps1`) are in the 
 ## Features
 
 - [Start leads at logon and heal them](../features/start-leads-at-logon-and-heal-them.md)
+- [Stop everything automatic](../features/stop-everything-automatic.md)
 
 ## Not written yet
 

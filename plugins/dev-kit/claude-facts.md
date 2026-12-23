@@ -959,12 +959,20 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked (2026-12-18)
 
 ### A `UserPromptSubmit` hook note reaches a session only at the owner's next message
-- What happens: The note of a `UserPromptSubmit` hook reaches a session only at the owner's next message to it, so a session that was already idle may never get it.
+- What happens: The note of a `UserPromptSubmit` hook reaches a session only at the owner's next message to it, so a session that was already idle may never get it. The hook itself also runs on a timer's prompt and on a cross-session message (see "A `UserPromptSubmit` hook can block a timer's turn"), so "only the owner's message" may not hold; whether a note (`additionalContext`) reaches the model on those turns was not checked.
 - Workaround: none; named a known limit.
 - App: hooks | Claude Code: unknown
 - Seen: date not stated | check not stated | project-lead skill
 - Re-check: none cheap | owner-only
 - Status: doubtful
+
+### A `UserPromptSubmit` hook can block a timer's turn
+- What happens: The prompt of a `CronCreate` timer passes the `UserPromptSubmit` hook with no mark of its own. The transcript already holds a `scheduled_task_fire` line with the same prompt just before it. `{"decision":"block"}` from the hook stops the turn with no model call. A cross-session message passes the same hook and is blocked the same way. Not checked: a `ScheduleWakeup` turn.
+- Workaround: to tell a timer's prompt from others, look for the `scheduled_task_fire` line with the same prompt at the end of the transcript (`plugins/dev-kit/hooks/autostart-gate.py`).
+- App: hooks, background sessions, Windows | Claude Code: 2.1.357
+- Seen: 2026-12-23 | live test, a throwaway haiku background session | ClaudeDevKit, automatic-switch
+- Re-check: a throwaway background session with a blocking `UserPromptSubmit` hook, a `CronCreate` timer and a message from another session, read the transcript (starts a session) | owner-only
+- Status: checked (2026-12-23)
 
 ### A `SessionStart` hook of a user-scope plugin runs in every session on the machine
 - What happens: A plugin enabled at user scope runs its `SessionStart` hook in every session on the machine. A resumed session runs it again at the resume (`claude -p --resume` fired it with source `resume`, 2026-12-11). The owner's report says a long-lived resumed session (PC Service resumes the same conversation for days) gets the hook's output only at its start; the probe does not show which holds in the app.

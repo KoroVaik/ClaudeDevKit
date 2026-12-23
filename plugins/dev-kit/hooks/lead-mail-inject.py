@@ -97,11 +97,13 @@ def main():
         transcript = str(call.get("transcript_path") or "")
         if not session_id or not cwd or not transcript or not Path(transcript).is_file():
             return
+        import autostart
         import session_titles
         if not session_title(transcript).startswith(session_titles.LEAD_PREFIXES):
             return
         letters = part(letters_text, cwd, session_id)
-        limits = part(limit_text, cwd, session_id, time.time())
+        # During the owner's full stop the gate hook may block this very prompt: a line shown on it would be lost.
+        limits = "" if autostart.stopped() else part(limit_text, cwd, session_id, time.time())
         text = "\n\n".join(t for t in (letters and letters + "\n" + HINT, limits) if t)
         if not text:
             return

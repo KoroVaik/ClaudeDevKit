@@ -83,6 +83,16 @@ class LeadMailInjectTests(unittest.TestCase):
         self.assertIn("оновився", self.run_hook())
         self.assertEqual({LEAD_ID: ["week|99|back"]}, self.shown())  # an id no longer held is dropped
 
+    # protects: Regression
+    def test_during_the_full_stop_a_limit_line_waits(self):
+        self.title("L: Proj")
+        self.held({"id": "week|99|back", "text": "x", "until": 0})
+        stop = Path(self.env["DEV_KIT_STATE_DIR"]) / "autostart-stop.json"
+        stop.write_text(json.dumps({"since": 1, "until": None, "keep": []}), encoding="utf-8")
+        self.assertEqual("", self.run_hook())
+        stop.unlink()
+        self.assertIn("x", self.run_hook())
+
     # protects: Edge
     def test_limit_line_past_its_reset_of_another_session_or_for_a_non_lead_is_not_shown(self):
         self.title("L: Proj")

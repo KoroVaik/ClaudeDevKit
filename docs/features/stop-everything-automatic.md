@@ -1,0 +1,71 @@
+# Stop everything automatic
+
+Epic: [Run all projects from the phone](../epics/run-all-projects-from-the-phone.md)
+
+## Purpose
+One word from you switches off everything on this PC that starts a paid Claude turn by itself, and one word switches it
+back. One list shows every such start, so nobody has to search for them.
+
+## Rules
+### One stop for every automatic start
+You tell a Lead or PC Service «вимкни все»; it runs one command. From then on no lead or session is started, moved,
+restarted or woken by a script, no reminder, retro, weekly docs run or schedule begins, and a timer set inside a session
+or a message of another session starts no turn. There is no exception by kind. The stop also holds after a PC restart.
+Why: owner, 2026-12-21: «заборонити абсолютно любу автоматику, типу як красна кнопка стоп на такі випадки»: a pause of the
+retro and the docs alone still let the Watcher wake the leads at night, each time for a paid turn with nothing to do.
+
+### What still works during a stop
+- Your own message to any live session, and your request passed through PC Service.
+- Work that was already running: its helpers and background commands end as usual.
+- The Watcher and PC Service stay up. Neither runs a turn of its own: the Watcher ends a timed stop and brings back the
+  sessions you keep, PC Service waits for your message from the phone.
+
+### It comes back on your word or by itself
+«Увімкни» ends the stop. A stop may also have an end time (for example the weekly reset); then it ends by itself. The
+Watcher then brings the closed sessions back. Messages between sessions that were held back are shown to their session at
+its next turn, once; the Watcher sends its own again.
+
+### Sessions you keep reachable
+You may name sessions that must stay reachable. When Claude closes one, the Watcher brings it back with no turn, and
+messages between it and other sessions arrive. Its timers and the Watcher's messages stay off. A named session that is
+neither a lead nor an active task session of one gets a warning: the Watcher cannot bring it back.
+
+### A check after the stop
+The check shows each known start and that it is off, then every automatic turn that still came after the stop, with its
+session, time and first words. It says so when the Watcher has not confirmed the stop, or when Windows starts something
+of Claude that the list does not know. It finds no turn: «ПЕРЕВІРЕНО: після стопу жоден автоматичний хід не пройшов.»
+
+### A new automatic start must be in the list
+The repo check fails when a plugin script gains a call that starts or messages a session and the list does not name it,
+or when a start in the list does not look at the stop.
+
+### A session brought back runs no turn
+A lead or task session the Watcher brings back only stands ready until you or an event writes to it, also with no stop. A
+turn that was cut goes on by itself. A lead whose plugins changed while it was down reloads its rules, which is one turn.
+Why: 2026-12-20: Claude closed idle leads on low memory, and each return cost a whole start with nothing to do.
+
+### Known limits
+- Claude's cloud tasks are not visible to the command: the list says so. New ones are refused during a stop.
+- A session started before the release that brought the stop does not hold back its timers and messages until it restarts.
+- A kept lead brought back during a stop, after a plugin update, keeps its old rules until its next restart.
+- Not checked live: a wake-up a session set for itself (ScheduleWakeup).
+
+## Commands
+`dev-kit-autostart stop [--until "HH:MM" | "YYYY-MM-DD HH:MM"] [--keep "<session>"]`, `start`, `keep "<session>"`, `list`,
+`check`; `--dry-run` with `stop` and `start` only shows what would change.
+
+## Acceptance criteria
+- You say «вимкни все»: the answer lists every automatic start as off; the check a few minutes later names no turn.
+- The PC restarts during a stop: no lead starts; PC Service answers from the phone.
+- A stop with an end time passes it: everything works again without you.
+- A timer inside a session fires during a stop: no turn runs.
+- Claude closes a kept session during a stop: it comes back and runs no turn.
+- An agent adds a script that starts a session and leaves it out of the list: the repo check fails.
+
+## Built in
+- `plugins/dev-kit/scripts/autostart.py` (the command `dev-kit-autostart`), `plugins/dev-kit/autostart.json` (the list)
+- `plugins/dev-kit/hooks/autostart-gate.py` (timers and messages of other sessions)
+- `plugins/pc-kit/scripts/autostart-lib.ps1`, read by the pc-kit scripts; `plugins/rules-kit/scripts/retro.py`,
+  `plugins/dev-kit/scripts/docs_weekly.py`, `plugins/dev-kit/scripts/self_push.py`
+- `tools/lint.py` (the list against the code)
+- Tests: `tools/tests/test_autostart.py`, `test_lint.py`, `test_watch_servers_heal.py`, `test_start_servers_handoff.py`

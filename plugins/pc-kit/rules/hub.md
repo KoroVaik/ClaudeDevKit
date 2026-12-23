@@ -49,9 +49,16 @@ explicit yes. `stop-servers.ps1` refuses, `-Force` included, to stop the session
 a server in its process chain), since its start would then never run; such a session restarts the servers only with
 `-Restart`: after the busy check (no `-Force`) a runner outside the caller stops and then starts them (log
 `~/.claude/pc-kit/logs/restart.log`). A Lead may run `-Restart` itself on the rule of `dev-kit:project-lead`, "Restart
-the servers"; any other session than PC Service and the Lead never runs these scripts and asks the owner. A lead is resumed, not started fresh: `start-servers.ps1` takes the newest background
-session with the lead's name and folder (`claude agents --json --all`) and runs
-`claude --bg --resume <sessionId> -- '/dev-kit:project-lead'` (helpers in `{PLUGIN}/scripts/resume-lib.ps1`;
+the servers"; any other session than PC Service and the Lead never runs these scripts and asks the owner.
+
+On the owner's «вимкни все» (everything automatic off) and «увімкни» follow `dev-kit:project-lead`, "Switch everything
+automatic off or on"; his words are the yes. During such a stop no start script brings a lead up; to start one he
+needs, first run `dev-kit-autostart keep "<its name>"`.
+
+A lead is resumed, not started fresh: `start-servers.ps1` takes the newest background
+session with the lead's name and folder (`claude agents --json --all`) and runs `claude respawn <short id>`, which
+runs no turn (log RESUMED ... no turn). When that fails, or the lead's plugins changed while it was down, it runs
+`claude --bg --resume <sessionId> -- '<first prompt>'` (helpers in `{PLUGIN}/scripts/resume-lib.ps1`;
 the log gets RESUMED instead of STARTED). No other flag may be added to that command (`{DEVKIT}/claude-facts.md`, "`claude --bg --resume <id>` with any other
 flag starts a copy"), so before resuming it rewrites `--model` / `--effort` / `--permission-mode` in the job's saved
 options (`~/.claude/jobs/<short id>/state.json`, "respawnFlags"; log MODEL): leads run on Opus,
