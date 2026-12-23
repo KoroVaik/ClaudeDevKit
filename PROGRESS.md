@@ -22,10 +22,9 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
   ([the approved section](plans/talk-title-unknown.md)).
-- 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked); next: steps 2-6 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md) once step 1 gives numbers.
+- 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked), its numbers came by 2026-12-23; next: point 1 of the build order (quality signals are kept), asked below, then the rest: steps 2-6 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md) 
 - 2026-12-23 · The weekly docs run only when the project changed ([plans/discuss-docs-idle.md](plans/discuss-docs-idle.md), «Owner's approval»): built 2026-12-23; next: look at the first run of an active project (`dev-kit-docs scope`), then drop the plan.
-- 2026-12-23 · «M: Дрібні поломки від ретро» works on [plans/small-defects-1223.md](plans/small-defects-1223.md): six small defects of the backlog.
 
 ## Open questions
 
-none
+- 2026-12-23 · «Lead»: Запустити нову сесію «M: Ретро бачить якість роботи»? (ретро знатиме, чи робота вийшла добре) (раджу так, бо без цього ретро бачить лише витрати)
