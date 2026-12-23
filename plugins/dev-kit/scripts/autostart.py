@@ -1,0 +1,488 @@
+"""One switch for everything that starts a paid Claude turn by itself on this PC (docs/features/stop-everything-automatic.md).
+
+    dev-kit-autostart stop [--until "HH:MM" | "YYYY-MM-DD HH:MM"] [--keep "<session>"]... [--dry-run]
+    dev-kit-autostart start [--dry-run]
+    dev-kit-autostart keep "<session>"
+    dev-kit-autostart list
+    dev-kit-autostart check
+    dev-kit-autostart expire       (the Watcher, each round while a stop whose end has passed is still on disk)
+
+`stop` writes one file, `<root>/autostart-stop.json` = {"since": <epoch s>, "until": <epoch s or null>, "keep": [names]};
+`start` removes it. `<root>` is env DEV_KIT_STATE_DIR if set, else `~/.claude/dev-kit`. The file is the whole switch: every
+starter looks at it right before it starts something (`stopped`; pc-kit's `scripts/autostart-lib.ps1` and rules-kit's
+`retro.py` read it by the same rule), so it also holds after a PC restart. A stop whose `until` passed counts as over at
+once, whoever reads it. A file that cannot be read counts as a stop with no end: a broken switch must not spend.
+
+keep: sessions that must stay reachable for the owner. The Watcher brings a closed one back with no turn, and messages
+between a kept session and any other still arrive. Its timers and the Watcher's messages stay off.
+
+The list of starters is `autostart.json` of this plugin; `tools/lint.py` refuses a start call it does not name.
+`list` shows each with its state now, and what only this PC knows: timers set in live sessions, the projects' schedules,
+Windows tasks and logon entries that name Claude. Exit 0. `check` prints the same list, then whether the Watcher has seen
+the stop, then every automatic turn that began after it (the transcripts' `turnOrigin`, script prompts, the Watcher's log).
+Exit 0 when nothing got through, 1 otherwise. No model call anywhere.
+
+Messages the gate hook (`hooks/autostart-gate.py`) held back are kept in `<root>/autostart-held.jsonl`; after the stop the
+hook shows them to their session at its next message, and `start` names those sessions.
+For tests: env AUTOSTART_CLAUDE_DIR (in place of `~/.claude`) and AUTOSTART_WINDOWS_FILE (a JSON list in place of Windows).
+"""
+import argparse
+import base64
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script's own folder out
+
+PLUGIN = Path(__file__).resolve().parents[1]
+STOP_FILE = "autostart-stop.json"
+HELD_FILE = "autostart-held.jsonl"
+CREATE_NO_WINDOW = 0x08000000
+SEEN_WAIT_S = 180  # the Watcher's round is about 1 min
+LOG_LINES = 20000
+KINDS = {"scheduled": "таймер", "peer": "повідомлення іншої сесії", "system": "системний запуск"}
+# The first prompts scripts send: the transcript calls them typed by a human.
+SCRIPT_PROMPT = re.compile(r"^(resume: you are still|/dev-kit:project-lead\s+(restart:|handoff:)"
+                           r"|/dev-kit:maintain-project-docs weekly|/rules-kit:retro"
+                           r"|/continue-work-in-another-context load )")
+COMMAND = re.compile(r"<command-name>(.*?)</command-name>.*?(?:<command-args>(.*?)</command-args>|$)", re.S)
+LOG_TURN = re.compile(r"^\S+ (WAKE-SENT|SCHEDULE-WAKE|LIMIT-RESUME|ERROR-RESUME|MOVE|RESTART-LEAD|STARTED|RESUMED) (.*)$")
+FOREIGN = re.compile(r"\bclaude(\.exe|\.cmd)?\b|pc-kit|dev-kit", re.I)
+KNOWN_TASK, KNOWN_LINK = "pc-kit watcher guard", "pc-kit - project servers.lnk"
+
+
+def root():
+    base = os.environ.get("DEV_KIT_STATE_DIR")
+    return Path(base) if base else Path.home() / ".claude" / "dev-kit"
+
+
+def claude_home():
+    return Path(os.environ.get("AUTOSTART_CLAUDE_DIR") or Path.home() / ".claude")
+
+
+def current(now=None, folder=None):
+    """The stop that stands now ({"since", "until", "keep"}), or None."""
+    path = Path(folder or root()) / STOP_FILE
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError):
+        return {"since": 0.0, "until": None, "keep": []}
+    try:
+        data = json.loads(text)
+        until = data.get("until")
+        until = None if until is None else float(until)
+        stop = {"since": float(data.get("since") or 0), "until": until, "keep": [str(n) for n in data.get("keep") or []]}
+    except (ValueError, TypeError, AttributeError):
+        return {"since": 0.0, "until": None, "keep": []}
+    return None if until is not None and until <= (time.time() if now is None else now) else stop
+
+
+def stopped(now=None, folder=None):
+    return current(now, folder) is not None
+
+
+def write(stop, folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    temp = folder / f"{STOP_FILE}.{os.getpid()}.tmp"
+    temp.write_text(json.dumps(stop, ensure_ascii=False), encoding="utf-8")
+    os.replace(temp, folder / STOP_FILE)
+
+
+def parse_until(text, now):
+    """The epoch time of `HH:MM` (the next one) or `YYYY-MM-DD HH:MM`, local time; ValueError when unreadable or past."""
+    text = text.strip()
+    here = datetime.fromtimestamp(now)
+    if re.fullmatch(r"\d{1,2}:\d{2}", text):
+        hour, minute = map(int, text.split(":"))
+        moment = here.replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if moment <= here:
+            moment += timedelta(days=1)
+    else:
+        moment = datetime.strptime(text.replace("T", " "), "%Y-%m-%d %H:%M")
+    if moment <= here:
+        raise ValueError(f"the time has passed: {text}")
+    return moment.timestamp()
+
+
+def clock(epoch_s):
+    return datetime.fromtimestamp(epoch_s).strftime("%Y-%m-%d %H:%M")
+
+
+# --- Messages held by the gate hook ---------------------------------------------------------------------------------
+
+def hold_message(session, name, kind, text, folder=None):
+    folder = Path(folder or root())
+    folder.mkdir(parents=True, exist_ok=True)
+    row = {"ts": time.time(), "session": session, "name": name, "kind": kind, "text": text}
+    with open(folder / HELD_FILE, "a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def held(folder=None):
+    try:
+        lines = (Path(folder or root()) / HELD_FILE).read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return []
+    rows = []
+    for line in lines:
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    return rows
+
+
+def take_held(session, name, folder=None):
+    """The messages held for this session (its id or its name: a `/clear` changes the id), removed from the file."""
+    folder = Path(folder or root())
+    rows = held(folder)
+    mine = [r for r in rows if r.get("session") == session or (name and r.get("name") == name)]
+    if mine:
+        temp = folder / f"{HELD_FILE}.{os.getpid()}.tmp"
+        temp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows if r not in mine),
+                        encoding="utf-8")
+        os.replace(temp, folder / HELD_FILE)
+    return mine
+
+
+# --- What this PC has ------------------------------------------------------------------------------------------------
+
+def starters():
+    return json.loads((PLUGIN / "autostart.json").read_text(encoding="utf-8"))["starters"]
+
+
+def live_jobs():
+    """The short ids of the sessions that run now, or None when the list cannot be read."""
+    if os.environ.get("AUTOSTART_CLAUDE_DIR"):
+        return None
+    import sessions
+    try:
+        out = subprocess.run([sessions.find_claude() or "claude", "agents", "--json"], capture_output=True, timeout=30,
+                             creationflags=CREATE_NO_WINDOW if os.name == "nt" else 0)
+        return {str(a.get("id")) for a in json.loads(out.stdout.decode("utf-8", "replace")) if a.get("pid")}
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
+        return None
+
+
+def session_timers():
+    """The names of the live sessions that hold a timer now (`inFlight.kinds` of the job state)."""
+    names, live = set(), live_jobs()
+    for path in (claude_home() / "jobs").glob("*/state.json"):
+        if live is not None and path.parent.name not in live:
+            continue
+        try:
+            state = json.loads(path.read_text(encoding="utf-8"))
+            if state.get("state") != "stopped" and "session_cron" in ((state.get("inFlight") or {}).get("kinds") or []):
+                names.add(str(state.get("name") or path.parent.name))
+        except (OSError, ValueError, AttributeError):
+            continue
+    return sorted(names)
+
+
+def lead_paths():
+    """{lead name: project folder} from pc-kit's server list, {} without pc-kit."""
+    try:
+        text = (PLUGIN.parent / "pc-kit" / "scripts" / "servers.psd1").read_text(encoding="utf-8-sig")
+    except OSError:
+        return {}
+    return dict(re.findall(r"Session = '([^']+)'; Lead = \$true; Path = '([^']+)'", text))
+
+
+def schedules():
+    import scheduled_wakes
+    rows = []
+    for path in lead_paths().values():
+        entries, _bad = scheduled_wakes.parse(scheduled_wakes.read_profile(path))
+        rows += [f"{e.session}, щодня о {e.hour:02d}:{e.minute:02d}" for e in entries]
+    return rows
+
+
+WINDOWS_PROBE = r"""
+[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$o = @()
+foreach ($t in Get-ScheduledTask) { foreach ($a in $t.Actions) { if ($a.Execute) {
+  $o += @{ where = 'task'; name = $t.TaskName; on = ($t.State -ne 'Disabled'); run = "$($a.Execute) $($a.Arguments)" } } } }
+$sh = New-Object -ComObject WScript.Shell
+foreach ($d in [Environment]::GetFolderPath('Startup'), [Environment]::GetFolderPath('CommonStartup')) {
+  foreach ($f in Get-ChildItem -LiteralPath $d -File -ErrorAction SilentlyContinue) {
+    $run = $f.FullName
+    if ($f.Extension -eq '.lnk') { $l = $sh.CreateShortcut($f.FullName); $run = "$($l.TargetPath) $($l.Arguments)" }
+    $o += @{ where = 'logon'; name = $f.Name; on = $true; run = $run } } }
+foreach ($k in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Run') {
+  $r = Get-ItemProperty $k -ErrorAction SilentlyContinue
+  if ($r) { foreach ($p in $r.PSObject.Properties) { if ($p.Name -notlike 'PS*') {
+    $o += @{ where = 'logon'; name = $p.Name; on = $true; run = [string]$p.Value } } } } }
+ConvertTo-Json -InputObject $o -Compress
+"""
+
+
+def windows_entries():
+    """The Windows tasks and logon entries as [{where, name, on, run}]; None when they cannot be read."""
+    fake = os.environ.get("AUTOSTART_WINDOWS_FILE")
+    try:
+        if fake:
+            return json.loads(Path(fake).read_text(encoding="utf-8"))
+        if os.name != "nt":
+            return []
+        encoded = base64.b64encode(WINDOWS_PROBE.encode("utf-16-le")).decode("ascii")
+        out = subprocess.run(["powershell.exe", "-NoProfile", "-EncodedCommand", encoded], capture_output=True,
+                             timeout=60, creationflags=CREATE_NO_WINDOW)
+        return json.loads(out.stdout.decode("utf-8", "replace"))
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def foreign(entries):
+    """The Windows entries that name Claude or our plugins and are not in the list of starters."""
+    return [e for e in entries if e.get("on") and e.get("name") not in (KNOWN_TASK, KNOWN_LINK)
+            and FOREIGN.search(re.sub(r"[\\/]\.claude[\\/]", "/", str(e.get("run") or "")))]
+
+
+def show_list(stop, out):
+    """Print the list; returns the problems (an entry the list does not know, or one that cannot be read)."""
+    problems = []
+    if stop:
+        until = f"до {clock(stop['until'])}" if stop["until"] else "доки не скажеш «увімкни»"
+        print(f"ЗУПИНЕНО з {clock(stop['since'])}, {until}", file=out)
+        if stop["keep"]:
+            print(f"Лишаються на зв'язку: {', '.join(stop['keep'])}", file=out)
+    else:
+        print("УВІМКНЕНО: усе автоматичне працює", file=out)
+    print("", file=out)
+    entries = windows_entries()
+    names = {e.get("name") for e in entries or [] if e.get("on")}
+    needs = {"watcher-guard": KNOWN_TASK, "logon": KNOWN_LINK}
+    details = {"session-timers": session_timers, "watcher-messages": schedules}
+    for item in starters():
+        if item["kind"] == "auto":
+            mark = "вимкнено" if stop else "увімкнено"
+        else:
+            mark = "без витрат" if item["kind"] == "calm" else "лише на твоє слово"
+        if entries is not None and not stop and item["id"] in needs and needs[item["id"]] not in names:
+            mark = "НЕ ВСТАНОВЛЕНО"
+        print(f"[{mark}] {item['title']} ({item['when']})", file=out)
+        for row in details[item["id"]]() if item["id"] in details else []:
+            print(f"    - {row}", file=out)
+    print("[не видно звідси] Хмарні завдання акаунта (RemoteTrigger list)", file=out)
+    if entries is None:
+        problems.append("не прочитано завдання й автозапуск Windows")
+    problems += [f"невідомий автозапуск Windows: {entry['name']}" for entry in foreign(entries or [])]
+    return problems
+
+
+# --- Turns after the stop ---------------------------------------------------------------------------------------------
+
+def epoch(text):
+    try:
+        return datetime.fromisoformat(str(text).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def prompt_text(entry):
+    content = (entry.get("message") or {}).get("content")
+    if isinstance(content, list):
+        if any(isinstance(b, dict) and b.get("type") == "tool_result" for b in content):
+            return ""
+        content = " ".join(str(b.get("text") or "") for b in content if isinstance(b, dict))
+    text = str(content or "").strip()
+    command = COMMAND.search(text)
+    return f"{command.group(1).strip()} {(command.group(2) or '').strip()}".strip() if command else text
+
+
+def turns_since(since):
+    """(automatic turns, count of helper or command ends) after `since`: turns [(epoch, session name, kind, text)]."""
+    turns, ends = [], 0
+    for path in (claude_home() / "projects").glob("*/*.jsonl"):
+        try:
+            if path.stat().st_mtime < since:
+                continue
+            handle = open(path, encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        name, found = "", []
+        with handle:
+            for line in handle:
+                titled = '"custom-title"' in line or '"agent-name"' in line
+                if not titled and '"turnOrigin"' not in line:
+                    continue
+                try:
+                    entry = json.loads(line)
+                except ValueError:
+                    continue
+                if entry.get("type") in ("custom-title", "agent-name"):
+                    name = str(entry.get("customTitle") or entry.get("agentName") or name)
+                    continue
+                at = epoch(entry.get("timestamp"))
+                if entry.get("type") != "user" or entry.get("isSidechain") or at <= since:
+                    continue
+                text, origin = prompt_text(entry), entry.get("turnOrigin")
+                if not text:
+                    continue
+                if origin == "task_notification":
+                    ends += 1
+                elif origin in KINDS:
+                    found.append((at, KINDS[origin], text))
+                elif origin == "human" and SCRIPT_PROMPT.match(text):
+                    found.append((at, "запуск скриптом", text))
+        turns += [(at, name or path.stem, kind, " ".join(text.split())[:100]) for at, kind, text in found]
+    return sorted(turns), ends
+
+
+def watcher_log(since):
+    """(whether the Watcher logged the stop, its log lines of messages, moves and lead starts after `since`)."""
+    path = claude_home() / "pc-kit" / "logs" / "servers.log"
+    try:
+        lines = path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+    except OSError:
+        return False, []
+    seen, rows = False, []
+    for line in lines[-LOG_LINES:]:
+        try:
+            at = datetime.fromisoformat(line.split(" ", 1)[0]).timestamp()
+        except ValueError:
+            continue
+        if at < int(since):
+            continue
+        if " STOP-ALL on" in line:
+            seen = True
+        match = LOG_TURN.match(line)
+        if match and at > since and not match.group(2).startswith("PC Service") and "no turn" not in line:
+            rows.append((at, "Watcher", match.group(1), match.group(2)[:100]))
+    return seen, rows
+
+
+def check(out, now=None):
+    now = time.time() if now is None else now
+    stop = current(now)
+    problems = show_list(stop, out)
+    print("", file=out)
+    if not stop:
+        print("Стопу немає: перевіряти нема чого.", file=out)
+        return 1
+    seen, rows = watcher_log(stop["since"])
+    if not seen and now - stop["since"] >= SEEN_WAIT_S:
+        problems.append("Watcher не підтвердив стоп: він не працює або на старому коді")
+    elif not seen:
+        print("Watcher ще не підтвердив стоп (до 3 хв): повтори перевірку.", file=out)
+    turns, ends = turns_since(stop["since"])
+    turns = sorted(turns + rows)
+    for at, name, kind, text in turns:
+        print(f"ПРОЙШЛО ПІСЛЯ СТОПУ: {clock(at)} | {name} | {kind} | {text}", file=out)
+    if ends:
+        print(f"Робота, що вже йшла, завершила фонових кроків: {ends}", file=out)
+    blocked = len([r for r in held() if r.get("ts", 0) >= stop["since"]])
+    if blocked:
+        print(f"Затримано на вході повідомлень і таймерів: {blocked}", file=out)
+    for problem in problems:
+        print(f"ПРОБЛЕМА: {problem}", file=out)
+    if not turns and not problems and seen:
+        print("ПЕРЕВІРЕНО: після стопу жоден автоматичний хід не пройшов.", file=out)
+        return 0
+    return 1
+
+
+# --- Commands ---------------------------------------------------------------------------------------------------------
+
+def unknown_names(names):
+    """Of `names`, those no lead and no active task session has: the Watcher cannot bring them back."""
+    known = set(lead_paths()) | {"PC Service"}
+    for path in root().glob("*/sessions.json"):
+        try:
+            records = json.loads(path.read_text(encoding="utf-8-sig"))
+            known |= {str(r.get("name")) for r in records if r.get("status") == "active"}
+        except (OSError, ValueError, AttributeError):
+            continue
+    return [n for n in names if n not in known]
+
+
+def do_stop(until, keep, dry, out, now=None):
+    now = time.time() if now is None else now
+    try:
+        end = parse_until(until, now) if until else None
+    except ValueError as error:
+        print(f"dev-kit-autostart: --until: {error}", file=sys.stderr)
+        return 2
+    old = current(now) or {}
+    stop = {"since": old.get("since") or now, "until": end if until else old.get("until"),
+            "keep": list(dict.fromkeys(old.get("keep", []) + keep))}
+    if dry:
+        print("ПРОБА, нічого не змінено. Було б:", file=out)
+    else:
+        write(stop, root())
+    for problem in show_list(stop, out):
+        print(f"ПРОБЛЕМА: {problem}", file=out)
+    for name in unknown_names(stop["keep"]):
+        print(f"УВАГА: «{name}» не керівник і не активна сесія керівника: якщо Claude її закриє, вона сама не підніметься",
+              file=out)
+    return 0
+
+
+def do_start(dry, out, why=""):
+    path = root() / STOP_FILE
+    if not path.exists():
+        print("Стопу немає: усе вже увімкнено.", file=out)
+        return 0
+    if dry:
+        print("ПРОБА: стоп було б знято.", file=out)
+        return 0
+    path.unlink(missing_ok=True)
+    print(f"УВІМКНЕНО{why}: Watcher сам підніме закриті сесії за кілька хвилин.", file=out)
+    names = sorted({str(r.get("name") or r.get("session")) for r in held()})
+    if names:
+        print(f"Під час стопу затримано повідомлення для: {', '.join(names)}. Кожна сесія побачить їх у своєму "
+              "наступному ході.", file=out)
+    return 0
+
+
+def do_expire(out, now=None):
+    if not (root() / STOP_FILE).exists() or current(now):
+        return 0
+    return do_start(False, out, " за часом")
+
+
+def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    out = sys.stdout
+    parser = argparse.ArgumentParser(prog="dev-kit-autostart", description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    stop = sub.add_parser("stop", help="switch every automatic start off (again: adds --keep names, changes --until)")
+    stop.add_argument("--until", default="", help="local time it comes back by itself: HH:MM or 'YYYY-MM-DD HH:MM'")
+    stop.add_argument("--keep", action="append", default=[], help="a session that stays reachable (may repeat)")
+    start = sub.add_parser("start", help="switch it all back on")
+    for command in (stop, start):
+        command.add_argument("--dry-run", action="store_true")
+    sub.add_parser("keep", help="keep one more session reachable during the stop").add_argument("name")
+    sub.add_parser("list", help="every starter and whether it is on")
+    sub.add_parser("check", help="the list, and every automatic turn that came after the stop")
+    sub.add_parser("expire", help="end a stop whose time has passed (the Watcher)")
+    args = parser.parse_args(argv)
+    if args.command == "stop":
+        return do_stop(args.until, args.keep, args.dry_run, out)
+    if args.command == "start":
+        return do_start(args.dry_run, out)
+    if args.command == "keep":
+        if not current():
+            print("Стопу немає: нічого тримати.", file=out)
+            return 1
+        return do_stop("", [args.name], False, out)
+    if args.command == "check":
+        return check(out)
+    if args.command == "expire":
+        return do_expire(out)
+    for problem in show_list(current(), out):
+        print(f"ПРОБЛЕМА: {problem}", file=out)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

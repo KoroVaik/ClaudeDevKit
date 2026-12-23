@@ -120,6 +120,25 @@ class SelfPushTests(unittest.TestCase):
         self.assertIn("`**Пуш:** надіслано (<HH:MM>)`", sent[0])
         self.assertIn("`**Без змін:**`", sent[0])
 
+    def test_full_stop_sends_no_push_and_it_goes_after_the_stop(self):
+        # Rule: during the owner's full stop no reminder is sent or counted as sent.
+        self.call("Stop")
+        since = self_push.load(self.folder, "abc-1")["since"]
+        stop = self.dir / "autostart-stop.json"
+        stop.write_text('{"since": 1, "until": null}', encoding="utf-8")
+        slept, sent = [], []
+
+        def sleep(_seconds):
+            slept.append(self_push.load(self.folder, "abc-1")["sent"])
+            stop.unlink()
+
+        def sender(*_args):
+            sent.append(1)
+            self_push.clear(self.folder, "abc-1")
+            return True
+        self_push.wait(self.folder, "abc-1", sleep=sleep, clock=lambda: since + 6 * 3600, sender=sender)
+        self.assertEqual((slept, sent), ([0], [1]))
+
     def test_daily_push_asks_to_finish_and_off_stops_it(self):
         # Rule: the daily reminder asks to finish or turn pushes off; «off» ends the pushes for this talk.
         self.call("Stop")

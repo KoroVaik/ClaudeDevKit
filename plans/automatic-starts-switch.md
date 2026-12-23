@@ -86,4 +86,10 @@ Left running: PC Service (no turn of its own) and the owner's other programs (PC
 
 - Everything was switched back on 2026-12-23 15:46 by `enable-automation.ps1`, run by «Черговий» on the owner's word; every
   step went well, and «Черговий» is closed. After the PC restart of 2026-12-21 14:53 only «Черговий» came up.
-- The build waits for the weekly reset (2026-12-23 16:00).
+- 2026-12-23: built on `c/automatic-switch`, not released and never run for real. Command `dev-kit-autostart stop | start |
+  keep | list | check`; one stop file every starter looks at; the list `plugins/dev-kit/autostart.json`, held by the lint;
+  a gate hook blocks timers and other sessions' messages in every session; a lead brought back runs no turn.
+- Checked live on a throwaway haiku session: a blocked timer runs no turn, a timer survives a stop and resume, and
+  `claude respawn` after a `/clear` runs no turn. Everything else: tests with throwaway state only.
+- Left: the docs and rule lines, an independent review, the whole test suite, versions, main merged in, `ГОТОВО`.
+- Spend: ~2% of the weekly limit, a guess, not measured; API: 0 USD.

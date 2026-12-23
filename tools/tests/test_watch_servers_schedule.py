@@ -158,6 +158,18 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.assertIn(f"SCHEDULE-WAKE {SCHED} ({self.today}T00:00)", " ".join(log))
 
     # protects: Rule
+    def test_full_stop_and_hold_keep_the_wake_until_they_end(self):
+        # 2026-12-21: the scheduled wake was the one Watcher start the pause file did not stop.
+        stop = self.state / "autostart-stop.json"
+        for block in (stop, self.pult / "hold"):
+            block.write_text(json.dumps({"since": 1, "until": None, "keep": [SCHED]}), encoding="utf-8")
+            self.run_watch(2)
+            self.assertEqual([], self.sent())
+            block.unlink()
+        self.run_watch(2)
+        self.assertEqual(1, len(self.to_session()))
+
+    # protects: Rule
     def test_busy_session_keeps_the_slot_and_is_woken_when_idle(self):
         self.agents(lead_live=True, sched="busy")
         self.run_watch(2)

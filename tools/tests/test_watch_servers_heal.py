@@ -202,6 +202,32 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         log, _ = self.run_rounds(2)
         self.assertEqual(1, len([l for l in log if " HEAL-TASK " in l]), log)
 
+    def stop_all(self, **stop):
+        (self.state / "autostart-stop.json").write_text(json.dumps({"since": 1, "until": None, "keep": [], **stop}),
+                                                        encoding="utf-8")
+
+    # protects: Rule
+    def test_full_stop_brings_nothing_back_but_the_kept_session(self):
+        # Owner, 2026-12-21: during his full stop no session is revived, save the ones he keeps reachable.
+        self.task_closed()
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        (self.bin / "agents.json").write_text(json.dumps(listed[1:]), encoding="utf-8")  # the lead is down too
+        self.stop_all()
+        log, _ = self.run_rounds(3)
+        self.assertFalse([l for l in log if " HEAL" in l], log)
+        self.assertEqual(1, len([l for l in log if " STOP-ALL on (until the owner)" in l]), log)
+        self.stop_all(keep=[TASK])
+        log, _ = self.run_rounds(2)
+        self.assertEqual(1, len([l for l in log if " HEAL-TASK " in l]), log)
+        self.assertFalse([l for l in log if " HEAL " in l], log)
+
+    # protects: Rule
+    def test_full_stop_whose_time_passed_ends_and_the_lead_comes_back(self):
+        self.stop_all(until=2)
+        log, _ = self.run_rounds(2)
+        self.assertEqual(1, len([l for l in log if " HEAL " in l]), log)
+        self.assertFalse((self.state / "autostart-stop.json").exists(), log)
+
     def test_hold_of_a_crashed_restart_leads_run_is_removed(self):
         text = f"restart-leads.ps1 {datetime.now():%Y-%m-%dT%H:%M:%S} pid {dead_pid()}"
         self.write_hold(text)

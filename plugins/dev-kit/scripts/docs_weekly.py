@@ -241,6 +241,9 @@ def merged(root, branch):
 def docs_start_command(root, folder, state, run):
     """The command that starts the weekly docs session when it is due (module doc, `hook-start`); it stamps
     `docs_started` (the caller holds the lock). None otherwise, and with env DEV_KIT_DOCS_NO_START=1."""
+    import autostart
+    if autostart.stopped():  # the owner's full stop: not stamped, so it starts once the stop ends
+        return None
     if not older(state, "docs_done", DOCS_DAYS * 24) or not older(state, "docs_started", DOCS_GUARD_HOURS):
         return None
     started, reviewed = parse_time(run.get("retro_started", "")), parse_time(run.get("last_review", ""))

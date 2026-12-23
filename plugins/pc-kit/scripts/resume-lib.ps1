@@ -115,6 +115,24 @@ $RestartNote = 'restart: plugin update'
 # (`L: `, lead-reply-form.py, spend attribution) and the retro by its earlier skill line in the same transcript.
 $PlainResumeNote = 'resume: you are still the Lead of this project; run the start steps of your skill again'
 
+# True when a plugin the lead $Name had loaded (<StateDir>\lead-versions.json, kept by the watcher: dev-kit and the
+# project's extensions) has another version now ($PluginsDir\<name>\.claude-plugin\plugin.json): its conversation holds
+# the old rules. Anything unreadable counts as no.
+function Test-LeadBehind([string]$Name, [string]$StateDir, [string]$PluginsDir = (Join-Path $PSScriptRoot '..\..')) {
+    try {
+        $e = (Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $StateDir 'lead-versions.json') -ErrorAction Stop | ConvertFrom-Json).$Name
+        if (-not $e) { return $false }
+        $had = @{ 'dev-kit' = [string]$e.version }
+        if ($e.ext) { foreach ($q in $e.ext.PSObject.Properties) { $had[$q.Name] = [string]$q.Value } }
+        foreach ($k in $had.Keys) {
+            $f = Join-Path $PluginsDir "$k\.claude-plugin\plugin.json"
+            if (-not $had[$k] -or -not (Test-Path -LiteralPath $f)) { continue }
+            if ([string](Get-Content -Raw -Encoding UTF8 -LiteralPath $f | ConvertFrom-Json).version -cne $had[$k]) { return $true }
+        }
+    } catch { }
+    return $false
+}
+
 # The word that, followed by the handoff file name, ends the first prompt of a lead started for a handoff (the
 # project-lead skill, "Restart the Lead"; the watcher does this, watch-servers.ps1 Invoke-HandoffCheck).
 # Same rule as sessions.py HANDOFF_NAME: a bare file name that goes on a command line, so no space or quote.

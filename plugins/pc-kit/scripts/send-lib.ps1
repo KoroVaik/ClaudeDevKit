@@ -8,6 +8,7 @@
 # target_session = the optional $TargetId, evt = the event id of the message. Never the text of the message.
 . (Join-Path $PSScriptRoot 'records-lib.ps1')  # Write-Record
 . (Join-Path $PSScriptRoot 'proc-lib.ps1')  # Stop-ProcessTree
+. (Join-Path $PSScriptRoot 'autostart-lib.ps1')  # Test-AutostartStopped
 
 # One line of a message: no control characters, at most $Max characters.
 function Get-CleanLine([string]$Text, [int]$Max = 300) {
@@ -41,6 +42,8 @@ function Write-SendRecord([string]$Target, [string]$TargetId, [string]$Text, [st
 # $TargetId (optional): its session id, for the live record only.
 # Returns @{ Ok; Reason }.
 function Send-Wake([string]$Target, [string]$Text, [string]$Mode, [string]$TargetId = '') {
+    # The owner's full stop: nothing automatic is sent; $OwnerAsk of the caller marks his own request (send-to-lead.ps1).
+    if (-not $OwnerAsk -and (Test-AutostartStopped)) { return @{ Ok = $false; Reason = 'autostart stopped' } }
     if (-not $WakeExe) { return @{ Ok = $false; Reason = 'no claude program found' } }
     $dir = Join-Path $StateDir 'wake'  # its own folder: never home, where the hub rules would load
     New-Item -ItemType Directory -Force $dir | Out-Null

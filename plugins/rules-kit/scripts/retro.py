@@ -2119,10 +2119,27 @@ def retro_command(claude, project):
             "--model", "sonnet", "--effort", "medium", "--permission-mode", "bypassPermissions", "--", "/rules-kit:retro"]
 
 
+def autostart_stopped():
+    """Whether the owner's full stop stands: dev-kit's `<state root>/autostart-stop.json` (its `scripts/autostart.py`
+    has the rules: a passed `until` is no stop, an unreadable file is one)."""
+    base = os.environ.get(STATE_ENV)
+    path = (Path(base) if base else Path.home() / ".claude" / "dev-kit") / "autostart-stop.json"
+    try:
+        until = json.loads(path.read_text(encoding="utf-8-sig")).get("until")
+        return until is None or float(until) > now_utc().timestamp()
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError, TypeError, AttributeError):
+        return True
+
+
 def start_command(directory=None, out=None):
     """`rules-kit start`: the Lead starts its project's retro session now (module doc, "Start"). Exit 1 with the reason
     when a docs session may still run, a retro still runs, no `claude` command is found or the state stays locked."""
     out = out or sys.stdout
+    if autostart_stopped():
+        print("not started: the owner stopped everything automatic (dev-kit-autostart); not stamped, it stays due", file=out)
+        return 1
     project = project_for(directory)
     if not project:
         return no_project(directory)

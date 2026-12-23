@@ -45,6 +45,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import autostart  # noqa: E402
 import push_schedule  # noqa: E402
 import session_titles  # noqa: E402
 import talk_state  # noqa: E402
@@ -356,6 +357,9 @@ def wait(folder, session_id, sleep=time.sleep, clock=time.time, sender=send):
             return kind
         if kind == "wait":
             sleep(min(left + 1, RECHECK_SEC))
+            continue
+        if autostart.stopped(now, Path(folder).parent):  # the owner's full stop: nothing is recorded, the push goes once the stop ends
+            sleep(RECHECK_SEC)
             continue
         if not path_of(folder, session_id).exists():  # a new id of the talk took the record over: its waiter pushes
             return "gone"

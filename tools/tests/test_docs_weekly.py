@@ -120,6 +120,15 @@ class DocsWeeklyTestCase(unittest.TestCase):
         self.assertEqual(self.start(), started)
 
     # protects: Rule
+    def test_the_owners_full_stop_starts_no_docs_session_and_stamps_nothing(self):
+        self.state.mkdir(exist_ok=True)
+        stop = self.state / "autostart-stop.json"
+        stop.write_text('{"since": 1, "until": null}', encoding="utf-8")
+        self.assertEqual(self.start(), [])
+        stop.unlink()
+        self.assertEqual(len(self.start()), 1, "still due once the stop ended")
+
+    # protects: Rule
     def test_the_docs_session_waits_for_the_merge_of_the_retro_branch_at_most_two_days(self):
         git(self.repo, "branch", "retro-x")
         git(self.repo, "checkout", "-q", "retro-x")

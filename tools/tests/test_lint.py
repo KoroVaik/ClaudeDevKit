@@ -285,6 +285,45 @@ class AgentTests(LintTestCase):
         self.assertErrorContains(self.run_lint(), "agents/coder.md: missing or unclosed frontmatter")
 
 
+class AutostartTests(LintTestCase):
+    # protects: Rule
+    # Owner, 2026-12-21: a new automatic start cannot be added without being in the list of the full stop.
+    def listed(self, **item):
+        starter = {"id": "a", "kind": "auto", "title": "T", "when": "W", "guard": "dev-kit/scripts/a.py#stopped(",
+                   "sites": ["dev-kit/scripts/a.py#bg#1"], **item}
+        write(self.root / "plugins" / "dev-kit" / "autostart.json", json.dumps({"starters": [starter]}))
+
+    def code(self, text):
+        write(self.root / "plugins" / "dev-kit" / "scripts" / "a.py", text)
+
+    def test_listed_start_with_its_stop_check_passes(self):
+        self.listed()
+        self.code('# claude --bg in a comment\nif not stopped():\n    run(["claude", "--bg"])  # `claude -p`\n')
+        self.assertClean(self.run_lint())
+
+    def test_second_start_in_a_listed_file_fails(self):
+        self.listed()
+        self.code('stopped()\nrun(["claude", "--bg"])\nrun(["claude", "--bg"])\n')
+        self.assertErrorContains(self.run_lint(), "2 start call(s) of kind 'bg', autostart.json lists 1")
+
+    def test_start_in_an_unlisted_file_fails(self):
+        self.listed()
+        self.code('stopped()\nrun(["claude", "--bg"])\n')
+        write(self.root / "plugins" / "web-kit" / "scripts" / "b.ps1", "claude respawn $id\n")
+        self.assertErrorContains(self.run_lint(), "1 start call(s) of kind 'respawn', autostart.json lists 0")
+
+    def test_automatic_start_that_lost_its_stop_check_fails(self):
+        self.listed()
+        self.code('run(["claude", "--bg"])\n')
+        self.assertErrorContains(self.run_lint(), "its stop check 'stopped(' is not in")
+
+    def test_rule_text_that_sets_a_timer_must_be_named(self):
+        self.listed()
+        self.code('stopped()\nrun(["claude", "--bg"])\n')
+        write(self.root / "plugins" / "web-kit" / "timer.md", "Set a CronCreate job.\n")
+        self.assertErrorContains(self.run_lint(), "`notes` of a starter")
+
+
 class HookTests(LintTestCase):
     def test_valid_hooks_json_passes(self):
         write(self.root / "plugins" / "dev-kit" / "hooks" / "hooks.json", json.dumps({"hooks": {}}))

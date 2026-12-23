@@ -35,6 +35,12 @@ if argv[:1] == ["stop"]:
     if not plan.get("stop_keeps"):
         live(False)
     print("stopped")
+elif argv[:1] == ["respawn"]:
+    if plan.get("respawn") == "fail":
+        print("error: boom")
+        raise SystemExit(1)
+    live(True)
+    print("restarted " + argv[1])
 elif argv[:1] == ["rm"]:
     print("removed")
 elif "--resume" in argv:
@@ -67,7 +73,7 @@ else:
     print("started")
 '''
 SID = "11111111-aaaa-bbbb-cccc-000000000001"
-# The whole prompt of a plain resume (resume-lib.ps1 $PlainResumeNote): no skill line.
+# The whole prompt of a plain resume when `claude respawn` failed (resume-lib.ps1 $PlainResumeNote): no skill line.
 PLAIN_RESUME = "resume: you are still the Lead of this project; run the start steps of your skill again"
 NEW = "99999999-aaaa-bbbb-cccc-000000000009"  # the id of the transcript an earlier move's /clear wrote
 
@@ -103,7 +109,7 @@ class StartServersHandoffTest(unittest.TestCase):
         self.state = self.tmp / "pult"
 
     def run_start(self, *extra):
-        env = dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""), USERPROFILE=str(self.user))
+        env = dict(os.environ, DEV_KIT_STATE_DIR="", PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""), USERPROFILE=str(self.user))
         out = subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                               str(self.scripts / "start-servers.ps1"), "-ConfigFile", str(self.config),
                               "-StateDir", str(self.state), *extra],
@@ -152,8 +158,8 @@ class StartServersHandoffTest(unittest.TestCase):
         code, out = self.run_start("-Only", LEAD)
         self.assertEqual(0, code, out)
         self.assertIn(f"Resumed lead: {LEAD}", out)
-        # The resume keeps no extra flag (a resume with any flag starts a copy): the saved options carry the name.
-        self.assertEqual([["--bg", "--resume", SID, "--", PLAIN_RESUME]], self.claude_calls())
+        # No turn, and the saved options carry the name.
+        self.assertEqual([["respawn", SID[:8]]], self.claude_calls())
         job = self.job_state()
         self.assertEqual(LEAD, job["name"])
         self.assertEqual(["--remote-control", LEAD, "--name", LEAD, "--model", "opus", "--effort", "medium",
@@ -258,7 +264,63 @@ class StartServersHandoffTest(unittest.TestCase):
         self.moved_before()
         code, out = self.run_start("-Only", LEAD)
         self.assertEqual(0, code, out)
-        self.assertEqual([["--bg", "--resume", SID, "--", PLAIN_RESUME]], self.claude_calls())
+        self.assertEqual([["respawn", SID[:8]]], self.claude_calls())
+
+    # protects: Rule
+    def test_failed_respawn_falls_back_to_the_resume(self):
+        self.stopped_lead({"respawn": "fail"})
+        code, out = self.run_start("-Only", LEAD)
+        self.assertEqual(0, code, out)
+        self.assertEqual([["respawn", SID[:8]], ["--bg", "--resume", SID, "--", PLAIN_RESUME]], self.claude_calls())
+        self.assertIn(f"RESPAWN-FAILED {LEAD} {SID}", self.log())
+
+    # protects: Rule
+    def test_lead_is_behind_when_a_plugin_it_loaded_changed(self):
+        out = subprocess.run([POWERSHELL, "-NoProfile", "-Command",
+                              f". '{self.scripts / 'resume-lib.ps1'}'; "
+                              f"Test-LeadBehind '{LEAD}' '{self.versions('1.0')}' '{self.plugins('1.0')}'; "
+                              f"Test-LeadBehind '{LEAD}' '{self.versions('1.0')}' '{self.plugins('1.1')}'"],
+                             capture_output=True, text=True, timeout=60)
+        self.assertEqual(["False", "True"], out.stdout.split(), out.stderr)
+
+    def versions(self, version):
+        folder = self.tmp / "versions"
+        folder.mkdir(exist_ok=True)
+        (folder / "lead-versions.json").write_text(json.dumps({LEAD: {"version": "2.0", "ext": {"web-kit": version}}}))
+        return folder
+
+    def plugins(self, version):
+        folder = self.tmp / f"plugins-{version}"
+        for name, value in (("dev-kit", "2.0"), ("web-kit", version)):
+            f = folder / name / ".claude-plugin" / "plugin.json"
+            f.parent.mkdir(parents=True)
+            f.write_text(json.dumps({"version": value}))
+        return folder
+
+    def stop_all(self, keep=(), until=None):
+        folder = self.user / ".claude" / "dev-kit"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "autostart-stop.json").write_text(json.dumps({"since": 1, "until": until, "keep": list(keep)}))
+
+    # protects: Rule
+    def test_full_stop_starts_no_lead_and_a_passed_end_is_no_stop(self):
+        # Owner, 2026-12-21: nothing automatic starts, also after a PC restart.
+        self.stopped_lead({})
+        self.stop_all()
+        for extra in ((), ("-Handoff", "h.md")):
+            code, out = self.run_start("-Only", LEAD, *extra)
+            self.assertIn("everything automatic is stopped", out)
+        self.assertEqual([], self.claude_calls())
+        self.stop_all(until=2)
+        self.run_start("-Only", LEAD)
+        self.assertEqual([["respawn", SID[:8]]], self.claude_calls())
+
+    # protects: Rule
+    def test_full_stop_brings_a_kept_lead_back_with_no_turn_only(self):
+        self.stopped_lead({"respawn": "fail"})
+        self.stop_all(keep=[LEAD])
+        self.run_start("-Only", LEAD)
+        self.assertEqual([["respawn", SID[:8]]], self.claude_calls(), "no fallback that would run a turn")
 
     def assert_fresh_fallback(self, out, reason):
         self.assertIn(f"Started lead: {LEAD}", out)

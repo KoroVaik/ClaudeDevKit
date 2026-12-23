@@ -18,6 +18,9 @@
 #   (started after the hold was written), is stale: the script crashed before its full start-servers.ps1 run. The
 #   watcher removes it at the start of a round (not with -Once, not while a full start runs) and logs HOLD-STALE
 #   (<its text>). A hold file of stop-servers.ps1, or one with no pid, stays until a full start as before.
+#   The owner's full stop (dev-kit's scripts/autostart.py, `dev-kit-autostart stop`; autostart-lib.ps1) pauses all that
+#   a hold file does, and no start script ends it: STOP-ALL on (...), STOP-ALL off. During it only PC Service and the
+#   sessions it names as kept are brought back, with no turn, and Send-Wake sends nothing.
 #   Other sessions it touches only as the next item says; never an owner session.
 #   A lead whose project has no hard-ban lines on main is never started (start-servers.ps1 prints NO-BANS): no
 #   HEAL try is counted, no HEAL-FAILED or GIVEUP; the watcher logs NO-BANS <name> (<reason>) once and sends it to
@@ -469,10 +472,12 @@ $RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.
 . (Join-Path $PSScriptRoot 'send-lib.ps1')  # Get-CleanLine, New-WakeId, Send-Wake
 . (Join-Path $PSScriptRoot 'state-lib.ps1')  # Get-PcKitStateDir
 . (Join-Path $PSScriptRoot 'proc-lib.ps1')  # Stop-ProcessTree, Start-Detached, Get-WatcherCommandLine
+. (Join-Path $PSScriptRoot 'autostart-lib.ps1')  # Get-AutostartStop, Test-AutostartStopped, Test-AutostartBlocks
 $scriptParams = @{} + $PSBoundParameters  # what the new copy gets on a WATCH-RESTART
 $CodeFiles = @($PSCommandPath, (Join-Path $PSScriptRoot 'plugin-versions.ps1'), (Join-Path $PSScriptRoot 'resume-lib.ps1'),
     (Join-Path $PSScriptRoot 'records-lib.ps1'), (Join-Path $PSScriptRoot 'send-lib.ps1'),
-    (Join-Path $PSScriptRoot 'state-lib.ps1'), (Join-Path $PSScriptRoot 'proc-lib.ps1'))  # this script and what it dot-sources
+    (Join-Path $PSScriptRoot 'state-lib.ps1'), (Join-Path $PSScriptRoot 'proc-lib.ps1'),
+    (Join-Path $PSScriptRoot 'autostart-lib.ps1'))  # this script and what it dot-sources
 
 if (-not $DaemonLog) { $DaemonLog = Join-Path $env:USERPROFILE '.claude\daemon.log' }
 if (-not $DevKitDir) { $DevKitDir = Join-Path $PSScriptRoot '..\..\dev-kit' }
@@ -552,6 +557,17 @@ $logDir = Join-Path $StateDir 'logs'
 New-Item -ItemType Directory -Force $logDir | Out-Null
 $log = Join-Path $logDir 'servers.log'
 $hold = Join-Path $StateDir 'hold'
+$AutostartRoot = $DevKitStateDir  # autostart-lib.ps1: where the owner's full stop is
+
+# True while nothing may be started, sent or moved: the hold file, or the owner's full stop (see the header, STOP-ALL).
+function Test-Held { return [bool]((Test-Path -LiteralPath $hold) -or (Test-AutostartStopped)) }
+
+# The same for bringing back the session $Name with no turn: during a full stop a kept session and a server ($Server: PC
+# Service, which runs no turn of its own) still come back.
+function Test-HeldFor([string]$Name, [bool]$Server = $false) {
+    if (Test-Path -LiteralPath $hold) { return $true }
+    return [bool](-not $Server -and (Test-AutostartBlocks $Name))
+}
 
 function Write-Log($msg) {
     if ((Test-Path $log) -and (Get-Item $log).Length -gt 1MB) {
@@ -684,7 +700,7 @@ function Invoke-TitleSweep {
     $oldState = $env:DEV_KIT_STATE_DIR; $oldEnc = $null; $oldHold = $env:DEV_KIT_HOLD
     $env:DEV_KIT_STATE_DIR = $DevKitStateDir
     # On hold no dead session is brought back, so the sweep must not call one broken.
-    $env:DEV_KIT_HOLD = $(if (Test-Path -LiteralPath $hold) { '1' } else { $null })
+    $env:DEV_KIT_HOLD = $(if (Test-Held) { '1' } else { $null })
     try { $oldEnc = [Console]::OutputEncoding; [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
     try { $r = Invoke-Bounded 'python' @('-I', '-X', 'utf8', $py, 'sweep') $TitleSweepWaitSec }
     finally {
@@ -820,6 +836,26 @@ function Clear-StaleHold {
     if (-not (Test-Path -LiteralPath $hold)) { Write-Log "HOLD-STALE ($text): removed, its restart-leads.ps1 run is gone" }
 }
 
+# The owner's full stop (dev-kit's autostart.py): STOP-ALL on (until <time | the owner>[; keep <names>]) once per stop seen,
+# which `dev-kit-autostart check` reads as this watcher's answer; a stop whose end has passed is ended with
+# `autostart.py expire`. STOP-ALL off when none stands any more.
+function Invoke-AutostartState {
+    $s = Get-AutostartStop
+    if ($s) {
+        $until = if ($s.Until) { [DateTimeOffset]::FromUnixTimeSeconds([long]$s.Until).LocalDateTime.ToString('s') } else { 'the owner' }
+        $text = "$((Get-Item -LiteralPath (Get-AutostartFile) -ErrorAction SilentlyContinue).LastWriteTimeUtc.Ticks)|until $until$(if ($s.Keep.Count) { "; keep $($s.Keep -join ', ')" })"
+        if ($text -cne $script:stopLogged) { Write-Log "STOP-ALL on ($($text -replace '^\d*\|')): nothing automatic starts"; $script:stopLogged = $text }
+        return
+    }
+    if (Test-Path -LiteralPath (Get-AutostartFile)) {
+        $old = $env:DEV_KIT_STATE_DIR
+        $env:DEV_KIT_STATE_DIR = $DevKitStateDir
+        try { $r = Invoke-Python @((Join-Path $DevKitDir 'scripts\autostart.py'), 'expire') } finally { $env:DEV_KIT_STATE_DIR = $old }
+        if ($r.Code -ne 0) { Write-WarnOnce 'autostart expire' "autostart expire failed: $($r.Out -replace '\s+', ' ')" }
+    }
+    if ($script:stopLogged) { Write-Log 'STOP-ALL off'; $script:stopLogged = '' }
+}
+
 # Lock files dev-kit leaves in <DevKitStateDir>\<repo>-<hash>\ (dev_kit_state.py). Each is removed
 # only when its owner is surely gone; the dev-kit code itself takes most of them over later anyway.
 # - watch.lock {"pid", "beat"} (sessions.py watch): its python process is gone and the beat is older
@@ -939,7 +975,8 @@ function Invoke-TaskHeal {
             }
             # Retired by Claude and still closed $RetiredTellMin minutes later (a hold, failed respawns): the owner is
             # told once (PC Service), so he can resume it himself; the app's stopped list does not show a retired job.
-            if ($retiredByClaude) {
+            if (Test-AutostartBlocks ([string]$r.name)) { $taskRetiredSeen.Remove($wid) }  # closed for the owner's full stop: nothing to tell
+            elseif ($retiredByClaude) {
                 if (-not $taskRetiredSeen[$wid]) { $taskRetiredSeen[$wid] = Get-Date }
                 if (-not $taskRetiredTold[$wid] -and ((Get-Date) - $taskRetiredSeen[$wid]).TotalMinutes -ge $RetiredTellMin) {
                     Write-Critical "RETIRED-IDLE $($r.name) $shortId (Claude closed it after idle hours and it is still closed; resume it: claude respawn $shortId)"
@@ -947,13 +984,13 @@ function Invoke-TaskHeal {
                 }
             }
             # A hold keeps the closed-round count: zeroing it left a session retired during a hold closed for good (2026-12-15).
-            if ($onHold -or $Once) { if (-not $Once) { Write-Decision $r.name 'heal_task' 'hold' $wid -MemoKey $hk }; continue }
+            if ((Test-HeldFor ([string]$r.name)) -or $Once) { if (-not $Once) { Write-Decision $r.name 'heal_task' 'hold' $wid -MemoKey $hk }; continue }
             $taskClosed[$wid] = [int]$taskClosed[$wid] + 1
             if ($taskClosed[$wid] -lt 2 -or $taskGaveUp[$wid]) {
                 Write-Decision $r.name 'heal_task' $(if ($taskGaveUp[$wid]) { 'gave_up' } else { 'waiting_second_round' }) $wid -MemoKey $hk -Extra @{ rounds = $taskClosed[$wid] }
                 continue
             }
-            if (Test-Path -LiteralPath $hold) { Write-Decision $r.name 'heal_task' 'hold_file' $wid -MemoKey $hk; continue }  # a stop began during this round
+            if (Test-HeldFor ([string]$r.name)) { Write-Decision $r.name 'heal_task' 'hold_file' $wid -MemoKey $hk; continue }  # a stop began during this round
             $tries = @($taskHeals[$wid] | Where-Object { $_ -and ((Get-Date) - $_).TotalHours -lt 1 })
             if ($tries.Count -ge $MaxHeals) {
                 Write-Critical "GIVEUP-TASK $($r.name) $wid ($MaxHeals respawns in the last hour did not keep it up; respawn it by hand)"
@@ -1076,8 +1113,8 @@ function Invoke-LimitResume {
         # A lead that marked itself ready is about to be restarted, which would cut the turn: wait (as Invoke-WakePass).
         $row = $servers | Where-Object { $_.Lead -and $_.Session -ceq $st.Name } | Select-Object -First 1
         if ($row -and $row.Path -and (Invoke-LeadRestartFile $row.Path @('status')) -match '^ready ') { Write-Decision $st.Name 'limit_resume' 'lead_ready' $id; continue }
-        if ($t - $passStart -ge $WakeSendBudgetSec -or (Test-Path -LiteralPath $hold)) {
-            Write-Decision $st.Name 'limit_resume' $(if (Test-Path -LiteralPath $hold) { 'hold' } else { 'budget' }) $id
+        if ($t - $passStart -ge $WakeSendBudgetSec -or (Test-Held)) {
+            Write-Decision $st.Name 'limit_resume' $(if (Test-Held) { 'hold' } else { 'budget' }) $id
             break
         }
         $same = @($agents | Where-Object { $_.pid -and (Test-LeadEntryName ([string]$_.name) $st.Name) }).Count
@@ -1297,8 +1334,8 @@ function Invoke-ErrorResume($Sessions, $Now) {
         # A lead that marked itself ready is about to be restarted, which would cut the turn: wait (as Invoke-WakePass).
         $row = $servers | Where-Object { $_.Lead -and $_.Session -ceq $st.Name } | Select-Object -First 1
         if ($row -and $row.Path -and (Invoke-LeadRestartFile $row.Path @('status')) -match '^ready ') { Write-Decision $st.Name 'error_resume' 'lead_ready' $id; continue }
-        if ($t - $passStart -ge $WakeSendBudgetSec -or (Test-Path -LiteralPath $hold)) {
-            Write-Decision $st.Name 'error_resume' $(if (Test-Path -LiteralPath $hold) { 'hold' } else { 'budget' }) $id
+        if ($t - $passStart -ge $WakeSendBudgetSec -or (Test-Held)) {
+            Write-Decision $st.Name 'error_resume' $(if (Test-Held) { 'hold' } else { 'budget' }) $id
             break
         }
         if (-not $st.Evt) { $st.Evt = New-WakeId }
@@ -1615,7 +1652,7 @@ function Invoke-LeadVersionCheck($s, $m, [string]$V) {
         return
     }
     $msid = [string]$m.sessionId
-    if ($onHold -or $starting -or (Test-Path -LiteralPath $hold)) {
+    if ($onHold -or $starting -or (Test-Held)) {
         Write-Decision $name 'restart' $(if ($starting) { 'starting' } else { 'hold' }) $msid -Extra @{ version = $V }
         return
     }
@@ -2602,7 +2639,7 @@ function Invoke-Schedule($Targets) {
                     # slot, the wake goes in a later round once it is live (SCHEDULE-RESPAWN, -FAILED on an error).
                     $c = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $session -and -not $_.pid -and ($_.id -or $_.sessionId) }) |
                         Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1
-                    if ($c -and -not $rec.Respawned -and -not $Once -and -not (Test-Path -LiteralPath $hold)) {
+                    if ($c -and -not $rec.Respawned -and -not $Once -and -not (Test-Held)) {
                         $rec.Respawned = $true; $changed = $true
                         $rid = if ($c.id) { [string]$c.id } else { [string]$c.sessionId }
                         Write-Log "SCHEDULE-RESPAWN $session ($slot) $rid status=$($c.status)"
@@ -3198,7 +3235,8 @@ function Invoke-WakePass {
         try { Invoke-LimitCatchUp $targets } catch { Write-Log "WARN limit catch-up failed: $_" }
         try { Write-LimitHeld $targets } catch { Write-Log "WARN limit lines held failed: $_" }
         try { Invoke-RetroDue $targets } catch { Write-Log "WARN retro due failed: $_" }
-        try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" }
+        # Not on hold: the wake goes once the hold ends (the newest slot only).
+        if (-not $onHold) { try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" } }
     }
 
     # Sends: one sender at a time; per target only its oldest message, at most one per round. The pass stops after
@@ -3208,8 +3246,8 @@ function Invoke-WakePass {
         $mailIds = @{}  # project -> the letters still waiting (Test-MailStillDue, once per project per round)
         $passStart = Get-Now
         foreach ($item in @($wakePending)) {
-            if ((Get-Now) - $passStart -ge $WakeSendBudgetSec -or (Test-Path -LiteralPath $hold)) {
-                Write-Decision 'watcher' 'send_pass' $(if (Test-Path -LiteralPath $hold) { 'hold' } else { 'budget' }) -Extra @{ pending = $wakePending.Count } -Gap $DecisionGapSec
+            if ((Get-Now) - $passStart -ge $WakeSendBudgetSec -or (Test-Held)) {
+                Write-Decision 'watcher' 'send_pass' $(if (Test-Held) { 'hold' } else { 'budget' }) -Extra @{ pending = $wakePending.Count } -Gap $DecisionGapSec
                 break
             }
             if (-not $wakePending.Contains($item)) { continue }
@@ -3344,7 +3382,7 @@ function Invoke-HandoffCheck($s, $m) {
     if ($Once -or -not $s.Path -or -not (Test-Path -LiteralPath $s.Path)) { return }
     $hsid = [string]$m.sessionId
     # Not looked at (a marker may be waiting; the status is not read while the gate is shut).
-    if ($onHold -or $starting -or (Test-Path -LiteralPath $hold)) { Write-Decision $name 'handoff' $(if ($starting) { 'not_looked_starting' } else { 'not_looked_hold' }) $hsid; return }
+    if ($onHold -or $starting -or (Test-Held)) { Write-Decision $name 'handoff' $(if ($starting) { 'not_looked_starting' } else { 'not_looked_hold' }) $hsid; return }
     if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { Write-Decision $name 'handoff' 'not_looked_no_bans' $hsid; return }
     $r = Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')
     if ($r.Code -eq 0 -and $r.Out -ceq 'none') {
@@ -3669,7 +3707,7 @@ function Invoke-TaskMove($X, $Mk) {
 # try per marker (registry id and file) in this run.
 function Invoke-TaskMoveCheck {
     if ($null -eq $agents -or $Once) { return }
-    if ($onHold -or $starting -or (Test-Path -LiteralPath $hold)) {
+    if ($onHold -or $starting -or (Test-Held)) {
         Write-Decision 'watcher' 'task_move' $(if ($starting) { 'not_looked_starting' } else { 'not_looked_hold' })
         return
     }
@@ -3897,6 +3935,7 @@ $errorCalm = @{}    # session id -> rounds in a row an error-stopped session was
 $errorNoPush = @{}  # session id -> $true: its push request went to another session before its ERROR-STOP (Set-NoPush)
 $agentsAt = 0.0     # epoch the last read of the session list began (Get-Agents)
 $holdLogged = $false
+$stopLogged = ''           # the last STOP-ALL on line, '' when no full stop stands
 $lastCheck = Get-Date
 $round = 0
 $warnedOnce = @{}   # key -> the last WARN text logged for it (Write-WarnOnce)
@@ -3988,13 +4027,15 @@ while ($true) {
     $starting = [bool](Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
         Where-Object { ([string]$_.CommandLine).Replace('/', '\') -like $ownStartPattern -and $_.CommandLine -notlike '*-Only*' })
     if (-not $Once -and -not $starting) { try { Clear-StaleHold } catch { Write-Log "WARN stale hold check failed: $_" } }
-    $onHold = Test-Path -LiteralPath $hold
-    if ($onHold -and -not $holdLogged) {
+    Invoke-AutostartState
+    $fileHold = Test-Path -LiteralPath $hold
+    $onHold = Test-Held
+    if ($fileHold -and -not $holdLogged) {
         Write-Log "HOLD on ($((Get-Content -Raw -LiteralPath $hold).Trim())): no restarts until start-servers.ps1 runs"
-    } elseif (-not $onHold -and $holdLogged) {
+    } elseif (-not $fileHold -and $holdLogged) {
         Write-Log 'HOLD off'
     }
-    $holdLogged = $onHold
+    $holdLogged = $fileHold
     $devKitVersion = Get-DevKitVersion
     $liveSessions = @{}  # session id -> name of each live lead and task session this round (for Invoke-LimitCheck)
     if ($devKitVersion -and $devKitVersion -cne $lastVersion) { $leadTried.Clear(); $lastVersion = $devKitVersion }
@@ -4048,7 +4089,7 @@ while ($true) {
         # Bring back an entry that is down for two rounds in a row (one round may be a start or a
         # restart in progress).
         # A planned stop or a running start resets the count, so the two rounds start after it.
-        if ($alive -or $onHold -or $starting) {
+        if ($alive -or (Test-HeldFor $name (-not $s.Lead)) -or $starting) {
             if ($alive) { $decisionMemo.Remove("$name|heal") } else { Write-Decision $name 'heal' $(if ($starting) { 'starting' } else { 'hold' }) }
             $downRounds[$name] = 0; if ($alive) { $gaveUp.Remove($name) }; continue
         }
@@ -4057,7 +4098,7 @@ while ($true) {
             if (-not $Once) { Write-Decision $name 'heal' $(if ($gaveUp[$name]) { 'gave_up' } else { 'waiting_second_round' }) -Extra @{ rounds = $downRounds[$name] } }
             continue
         }
-        if (Test-Path -LiteralPath $hold) { Write-Decision $name 'heal' 'hold_file'; continue }  # a stop began during this round
+        if (Test-HeldFor $name (-not $s.Lead)) { Write-Decision $name 'heal' 'hold_file'; continue }  # a stop began during this round
         if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { Write-Decision $name 'heal' 'no_bans'; $downRounds[$name] = 0; continue }  # blocked, not broken
         $tries = @($heals[$name] | Where-Object { $_ -and ((Get-Date) - $_).TotalHours -lt 1 })
         if ($tries.Count -ge $MaxHeals) {
@@ -4069,7 +4110,8 @@ while ($true) {
         Write-Decision $name 'heal' 'healing' -Extra @{ rounds = $downRounds[$name]; attempt = ($tries.Count + 1) }
         # A lead left with a handoff marker (a cut move) starts fresh with the handoff, not by a resume of its emptied job.
         $healFile = ''
-        if ($s.Lead -and $s.Path -and (Test-Path -LiteralPath $s.Path)) {
+        # Not during the owner's full stop: a kept lead then comes back with no turn, and its handoff waits for the end.
+        if ($s.Lead -and $s.Path -and (Test-Path -LiteralPath $s.Path) -and -not (Test-AutostartStopped)) {
             $hs = Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')
             if ($hs.Code -eq 0 -and $hs.Out -cmatch '^(saved|go) (\S+) (\d+)$') {
                 $f = $Matches[2]

@@ -22,6 +22,9 @@
 # ends" fact (plugins/dev-kit/claude-facts.md) does not touch the watcher it starts.
 # Every start and every server exit (with its exit code) goes to ~\.claude\pc-kit\logs\servers.log.
 # Keep this file saved as UTF-8 with BOM (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 misreads Cyrillic in a script saved without a BOM").
+# A plain start of a lead that has a session runs no turn (`claude respawn`, log RESUMED <name> <id> no turn); one whose
+# plugins changed since its last start gets the restart note. During the owner's full stop (dev-kit's
+# scripts/autostart.py) the watcher and PC Service start, a kept lead comes back with no turn, no other lead starts.
 # -Restarted: names of leads that restart-leads.ps1 stopped for a plugin update; when resumed, their
 # first prompt carries the restart note (resume-lib.ps1, $RestartNote).
 # -Only: start only these entries and nothing else (no watcher start, hold kept); watch-servers.ps1
@@ -60,6 +63,7 @@ if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
 if (-not $StateDir) { $StateDir = Get-PcKitStateDir }  # outside the plugin folder
 . (Join-Path $PSScriptRoot 'resume-lib.ps1')
 . (Join-Path $PSScriptRoot 'proc-lib.ps1')  # Start-Detached, Get-WatcherCommandLine
+. (Join-Path $PSScriptRoot 'autostart-lib.ps1')  # Test-AutostartStopped, Test-AutostartBlocks
 if ($Handoff) {
     if ($Only.Count -ne 1) { Write-Output 'Error: -Handoff needs exactly one -Only name.'; exit 1 }
     if ($Handoff -cnotmatch $HandoffNamePattern) { Write-Output "Error: -Handoff is not a bare .md file name: $Handoff"; exit 1 }
@@ -153,6 +157,17 @@ function Invoke-HandoffClear([string]$Name, [string]$JobId, [string[]]$KnownIds,
     return ''
 }
 
+# Brings a stopped lead back with no turn: `claude respawn <short id>` (plugins/dev-kit/claude-facts.md, "`claude respawn
+# <id>` brings back a session Claude Code closed"). '' when it was, else why not.
+function Invoke-LeadRespawn([string]$SessionId) {
+    $job = Get-JobState $SessionId
+    if (-not $job) { return 'no job state for the session' }
+    $short = [string]$job.jobShort
+    $said = @(claude respawn $short 2>&1 | ForEach-Object { "$_" })
+    if ($LASTEXITCODE) { return "exit $LASTEXITCODE ($($said | Where-Object { $_.Trim() } | Select-Object -First 1))" }
+    return ''
+}
+
 # The watcher restarts a dead entry of the list (watch-servers.ps1).
 $watching = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" |
     Where-Object { $_.CommandLine -like '*watch-servers.ps1*' }
@@ -231,6 +246,13 @@ foreach ($p in $projects) {
                 Where-Object { $_.kind -eq 'background' -and $_.pid -and (Test-LeadEntryName ([string]$_.name) $sessionName) })
             if ($now) { Write-Output "Already running: $sessionName"; continue }
         } catch { }
+        # The owner's full stop (dev-kit's autostart.py): only a kept lead comes back, and with no turn (below).
+        $stopAll = Test-AutostartStopped
+        if ((Test-AutostartBlocks $sessionName) -or ($stopAll -and $Handoff)) {
+            Write-Log "STOP-ALL not started: $sessionName"
+            Write-Output "Not started, everything automatic is stopped (dev-kit-autostart): $sessionName"
+            continue
+        }
         if (-not (Test-Path $p.Path)) { Write-Output "Folder missing, skipped: $($p.Path)"; continue }
         Push-Location $p.Path
         # Continue the previous conversation of this lead when one exists (stopped or finished).
@@ -293,7 +315,24 @@ foreach ($p in $projects) {
             try { if (Set-LeadRespawnModel $sessionName $resumeId @model) { Write-Log "MODEL $sessionName $(if ($p.Model) { $p.Model } else { $LeadModel })/$(if ($p.Effort) { $p.Effort } else { $LeadEffort })/$($perm.Mode)" } }
             catch { Write-Output "Could not set the lead's model: $_" }
         }
-        $leadArgs = Get-LeadStartArgs $sessionName $resumeId -Restarted:($Restarted -ccontains $sessionName) -Handoff $Handoff @opt
+        # A plain start brings the session back with no turn (Invoke-LeadRespawn): it stands ready until the owner or an
+        # event writes to it, and a turn that was cut goes on by itself. A lead whose plugins changed while it was down
+        # has something to do: it gets the restart note, as after a restart for an update.
+        $reload = $Restarted -ccontains $sessionName
+        if ($resumeId -and -not $reload) {
+            if ($stopAll -or -not (Test-LeadBehind $sessionName $StateDir)) {
+                $why = Invoke-LeadRespawn $resumeId
+                if (-not $why) {
+                    Pop-Location
+                    Write-Log "RESUMED $sessionName $resumeId no turn"
+                    Write-Output "Resumed lead: $sessionName"
+                    continue
+                }
+                Write-Log "RESPAWN-FAILED $sessionName $resumeId ($why)"
+            } else { $reload = $true }
+        }
+        if ($stopAll) { Pop-Location; Write-Output "Not started, a start would run a turn during the full stop: $sessionName"; continue }
+        $leadArgs = Get-LeadStartArgs $sessionName $resumeId -Restarted:$reload -Handoff $Handoff @opt
         $copyLeft = $null
         $exitCode = 0
         for ($try = 1; $try -le 2; $try++) {

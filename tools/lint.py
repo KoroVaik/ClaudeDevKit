@@ -588,6 +588,76 @@ def load_projects(root, findings):
     return {name: folder for name, folder in data.items() if name not in bad}
 
 
+# A call that starts a Claude session or turn, by kind; a match right after a backtick is prose.
+START_CALLS = {
+    "bg": re.compile(r"""(?<!`)(?:['"]--bg['"]|\bclaude\s+--bg\b)"""),
+    "respawn": re.compile(r"""(?<!`)(?:['"]respawn['"]|\bclaude\s+(?:respawn|attach|remote-control)\b)"""),
+    "print": re.compile(r"""(?<!`)(?:['"]-p['"]\s*,\s*['"]--|\bclaude(?:\.exe|\.cmd)?\s+-p\b)"""),
+    "args": re.compile(r"""\bclaude\s+@\w+|(?:Invoke-Bounded|Start-Process\s+-FilePath|&)\s+\$(?:ClaudeExe|WakeExe)\b"""),
+    "send": re.compile(r"""\bSend-Wake\s+[($]"""),
+    "task": re.compile(r"""\bRegister-ScheduledTask\s+-|\bschtasks\b.*/create""", re.I),
+}
+START_CODE = {".py", ".ps1", ".mjs", ".cjs", ".js", ".sh", ".cmd"}
+START_NOTES = re.compile(r"\b(?:CronCreate|ScheduleWakeup|RemoteTrigger)\b|\bclaude (?:--bg|respawn)\b|\brules-kit start\b")
+START_NOTES_SKIPPED = {"dev-kit/claude-facts.md"}  # it records how the apps behave, it tells no session to start one
+START_KINDS = ("auto", "owner", "calm")
+
+
+def start_calls(text):
+    """{kind: count} of the start calls in a code file, comment lines left out."""
+    found = {}
+    for line in text.splitlines():
+        if line.lstrip().startswith(("#", "//")):
+            continue
+        for kind, pattern in START_CALLS.items():
+            hits = len(pattern.findall(line))
+            if hits:
+                found[kind] = found.get(kind, 0) + hits
+    return found
+
+
+def check_autostart(root, findings):
+    """Every start of a Claude session or turn in the plugins is named in dev-kit's autostart.json, and each automatic
+    one holds its stop check, so the owner's full stop (`dev-kit-autostart stop`) misses none."""
+    path = root / "plugins" / CORE_PLUGIN / "autostart.json"
+    if not path.is_file():
+        return
+    where = rel(root, path)
+    data = read_json(root, path, findings) or {}
+    listed, notes = {}, set()
+    for item in data.get("starters") or []:
+        name = item.get("id")
+        if item.get("kind") not in START_KINDS or not item.get("title") or not item.get("when"):
+            findings.error(where, f"starter '{name}': needs kind ({', '.join(START_KINDS)}), title and when")
+        for site in item.get("sites") or []:
+            file, kind, count = site.split("#")
+            listed[(file, kind)] = listed.get((file, kind), 0) + int(count)
+        notes.update(item.get("notes") or [])
+        if item.get("kind") == "auto":
+            file, _, check = str(item.get("guard") or "").partition("#")
+            code = root / "plugins" / file
+            text = code.read_text(encoding="utf-8-sig", errors="replace") if file and code.is_file() else ""
+            if not check or check not in text:
+                findings.error(where, f"starter '{name}': its stop check '{check}' is not in '{file}'")
+    actual = {}
+    for path in sorted((root / "plugins").rglob("*")):
+        if not path.is_file() or "__pycache__" in path.parts or "node_modules" in path.parts:
+            continue
+        file = path.relative_to(root / "plugins").as_posix()
+        if path.suffix in START_CODE or path.parent.name == "bin" or path.name == "hooks.json":
+            for kind, count in start_calls(path.read_text(encoding="utf-8-sig", errors="replace")).items():
+                actual[(file, kind)] = count
+        elif path.suffix == ".md" and file not in START_NOTES_SKIPPED | notes \
+                and START_NOTES.search(path.read_text(encoding="utf-8-sig", errors="replace")):
+            findings.error(f"plugins/{file}", "tells a session to set a timer or start a session: name the file in the "
+                                              "`notes` of a starter in plugins/dev-kit/autostart.json")
+    for key in sorted(set(actual) | set(listed)):
+        have, said = actual.get(key, 0), listed.get(key, 0)
+        if have != said:
+            findings.error(f"plugins/{key[0]}", f"{have} start call(s) of kind '{key[1]}', autostart.json lists {said}: an "
+                           "automatic start must be in that list and look at the owner's stop before it runs")
+
+
 def lint(root, projects=None):
     """Run every check; projects maps a project name to its folder (None reads tools/projects.json)."""
     root = Path(root)
@@ -596,6 +666,7 @@ def lint(root, projects=None):
         projects = load_projects(root, findings)
     plugins = check_marketplace(root, findings)
     check_hooks(root, findings)
+    check_autostart(root, findings)
     check_subscriptions(root, plugins, findings)
     check_migrations(root, findings)
     check_skills(root, findings)
