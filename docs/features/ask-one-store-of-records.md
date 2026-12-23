@@ -23,6 +23,9 @@ question gets its answer from one place by any filter, not by collecting parts f
 - Every sign of a problem goes into the store in one format: kind, session, place, cost, cause, fix. The retro looks for
   patterns and causes in it, from repeats the store counts, not from single cases.
 - A rise of the limit that this PC's records do not explain is marked.
+- Signs of how good the work was are kept too, in one format of their own: test runs, the owner's correcting messages,
+  bugs found after a task was accepted. How they are used: [the retro](retro-finds-patterns.md), "The figure shows how good
+  the work was".
 - The Lead records the outcome of a task when it closes it: accepted, redone or cancelled.
 Why: owner, 2026-12-02: «повинні бути стандартизовані точки з проблемами які потім розбиратиме модель і шукатиме
 патерни і причини цих проблем».
@@ -46,7 +49,7 @@ Known limits: what no file kept before the store existed cannot be restored.
 
 ## Built in
 - The command and the importers: `plugins/dev-kit/scripts/records` (`records.py`, `transcripts.py`, `sources.py`,
-  `derive.py`), `plugins/dev-kit/bin/dev-kit-records`.
+  `derive.py`, `quality.py`), `plugins/dev-kit/bin/dev-kit-records`.
 - How a session asks and records a gap: `plugins/dev-kit/records.md`.
 - Live records: `plugins/pc-kit/scripts/records-lib.ps1`, `plugins/pc-kit/scripts/watch-servers.ps1`, `plugins/dev-kit/scripts/sessions.py`,
   `plugins/spend-kit/scripts/statusline.py`.

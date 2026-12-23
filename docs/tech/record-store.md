@@ -14,7 +14,7 @@ folder (env `RECORDS_CLAUDE_DIR` for tests) and are never changed.
 ## Import
 
 - `records.py` `run_import`: one importer at a time (a lock file; a dead process's lock is taken over), then
-  `transcripts.py`, `sources.py` (with `serverlog.py` and `usage.py`) and `derive.py`. It runs before every `sql` and in
+  `transcripts.py`, `sources.py` (with `serverlog.py` and `usage.py`), `derive.py` and `quality.py`. It runs before every `sql` and in
   the watcher's round (every 5 minutes, every round when `servers.log` is near its rotation; at most 60 s). A
   failure is a line `import problem: ...` above the answer and never breaks a round.
 - Every source has a row in `files` with the byte offset read so far; rows and offset are stored in one transaction. A
@@ -29,6 +29,10 @@ folder (env `RECORDS_CLAUDE_DIR` for tests) and are never changed.
   stands in several files (a resumed session copies rows) counts once: `dup = 0`.
 - `files.repo` is spend-kit's project (from the transcript folder); `project` is the main repository of the working folder.
 - `usage_readings.unexplained`: the rule and the measured 11 USD list price per weekly 1% are in `usage.py`.
+- `quality_signals` holds the signs of how good the work was, one format for all: test runs (`quality.py`, read from the
+  shell results of the transcripts, up to 20 s per import), owner message levels (`sources.py`, from the retro's
+  `talk-scores.jsonl`) and bugs after acceptance (live lines of the retro's `rules-kit link`). `files.quality_pos` is how
+  far a transcript was looked at.
 - `spend_rollup` and `model_rates` are derived tables, kept by `derive.py` so the views answer at once.
 
 ## Live records

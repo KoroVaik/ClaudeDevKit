@@ -129,10 +129,11 @@ reader: <file>:<line> | <why> | <session and part from the printed line>" --pack
 dropped. Then run `rules-kit sweep --project .` (a check item for each rule commit made since the last review
 that has none, step 3), `rules-kit items` (it also expires one-offs, lists revert requests and marks `possible breakage`),
 `rules-kit link --project . --flag` (links each handed item to the commits on main whose `Retro-Item: <set>/<key>`
-trailer names it, and lists `stale handed` items with no build after 7 days, each once: they go into the closing
-`ГОТОВО` as `unbuilt: <set>/<key> | <task>` lines) and `rules-kit check` (the fixed items, whether each reached main, the sessions started
+trailer names it, lists `stale handed` items with no build after 7 days, each once: they go into the closing
+`ГОТОВО` as `unbuilt: <set>/<key> | <task>` lines, and stores the bugs found in accepted tasks) and `rules-kit check` (the fixed items, whether each reached main, the sessions started
 after that, and per item `returns:`, the problems of its kind and place after the fix, and `figure:`, problems and
-cost per session before and after the fix, judged from 10 sessions; a `worked` item whose problem came back since that
+cost per session before and after the fix, judged from 10 sessions, with a `quality:` line of the same sessions (failed
+test runs, owner corrections, bugs after acceptance) where the store has these signs; a `worked` item whose problem came back since that
 verdict is listed again with a `returned after worked:` line and gets a new verdict like a fixed one).
 
 One `rules-kit:rule-reviewer` (model sonnet) checks the new findings and the `check` output (in ClaudeDevKit not the
@@ -197,7 +198,7 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   the closing `ГОТОВО`, then `rules-kit mark --item <key> --status handed --note "<task>"`.
 - `sign-gap`: the fix is a new row in that set's Signs table, through step 4 like any fix (`fixed --sign`).
 - `check` verdicts: `worked` -> `rules-kit mark --item <key> --status worked`; `did not work`, a breakage the
-  reviewer lays to that fix, or a `figure:` line `not better` -> step 5; `not met yet` changes nothing. `worked`
+  reviewer lays to that fix, or a `figure:` line `not better` (also `not better (worse: <signs>)`: only the quality got worse) -> step 5; `not met yet` changes nothing. `worked`
   needs the item's `figure:` `better` once it has one (not `not met yet`); returns after the fix count against it.
   Why: the retro could not tell whether its changes helped (`docs/features/retro-finds-patterns.md`).
 - The report's texts, once the verdicts are marked: `rules-kit report --project . --days 8 --out <scratch file>.html`

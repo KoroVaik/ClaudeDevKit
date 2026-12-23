@@ -23,8 +23,19 @@ on main. A handed task with no build after 7 days is listed once, and the Lead s
 ### A change is judged by numbers from 10 sessions
 For each fixed item the retro counts the problems of the same kind and place that came after the fix, and compares
 problems and cost per session before and after it. The verdict comes from 10 sessions after the fix: better only when
-problems per session dropped and the cost per session did not rise by more than 10%. A change that is not better is
+problems per session dropped, the cost per session did not rise by more than 10% and no quality sign got worse. A change that is not better is
 reverted with no owner ask: a rule edit by the retro itself, a build by a Manager on a revert `task:` line.
+
+### The figure shows how good the work was
+Beside problems and cost the figure shows three quality signs of the same sessions: failed test runs, the owner's
+correcting messages, and bugs found after a task was accepted. Scripts take them from records that exist already, with no
+model turns. A sign speaks against a change only when it rose more than chance explains, with at least 5 sessions that
+have it on each side; the verdict then names it.
+Why: fewer problems for less money is no gain when the work itself got worse.
+
+### A bug after acceptance needs proof in the code
+A bug fix counts against an accepted task only when most of the lines it changed were written by that task, at most 14
+days after the acceptance. The same file alone proves nothing, since many tasks touch it.
 
 ### A problem that returns after `worked` reopens the check
 An item already judged `worked` is checked again when a problem of its kind and place comes after that verdict, and the
@@ -32,15 +43,17 @@ retro gives it a new verdict. With no return it stays `worked` and is not listed
 
 ### Known limits
 What the numbers do not show yet:
-- The cost is the mean cost of the whole sessions, not of the kind of work the change targets, and the only quality
-  signal is the number of problems.
+- The cost is the mean cost of the whole sessions, not of the kind of work the change targets.
+- Few bugs after acceptance are found: a fix that only adds lines, or a task merged without a fast-forward, is missed.
+  The newest tasks had less time for a bug to show, so this sign can miss a loss.
+- A test run whose result line never reached the session is not counted.
+- Reviewer verdicts are not kept: their answers are free text in many shapes, and a script cannot tell the verdict
+  reliably. The projects' own sources are not kept either: they name no session or task.
 - An item with no linked problems gets no before/after figure.
 
-Agreed by the owner on 2026-12-17 and not built, in this build order; the steps and their facts are in "Owner's approval"
+Agreed by the owner on 2026-12-17, in this build order (point 1 is built); the steps and their facts are in "Owner's approval"
 of the [discussion](../../plans/discuss-retro-architecture.md):
-1. **Quality signals are kept (agreed, not built).** Signals produced today but thrown away are stored: first test
-   results and a bug found after a task was accepted, then owner message levels, reviewer verdicts and each project's
-   own source.
+1. **Quality signals are kept (built):** "The figure shows how good the work was" above.
 2. **The retro's own cost is judged like any other work (agreed, not built).**
 3. **The largest measured costs are cut (agreed, not built):** cold cache, the Zhratva catalogue work, turns where an
    agent wakes by itself and does nothing.
@@ -80,6 +93,8 @@ of the [discussion](../../plans/discuss-retro-architecture.md):
   problem that returns after `worked` reopens the check).
 - Fewer than 10 sessions met the fix: the check says `not met yet` and gives no verdict (A change is judged by numbers
   from 10 sessions).
+- Problems and cost dropped but far more test runs failed: the verdict is `not better (worse: failed test runs)` (The
+  figure shows how good the work was).
 - Problems per session dropped but the cost per session rose by 20%: the verdict is `not better`, and the change is
   reverted with no question to the owner (A change is judged by numbers from 10 sessions).
 
