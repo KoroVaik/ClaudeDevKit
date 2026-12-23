@@ -1,6 +1,6 @@
 # A push about Claude events the owner would miss
 
-Status: points agreed, waiting for the owner's closing «так»; not built. Builders work from «Owner's approval».
+Status: approved by the owner 2026-12-23, not built. Builders work from «Owner's approval».
 
 Owner, 2026-12-23 18:04 (chat of L: ClaudeDevKit): «Запусти діскашен де обговтрим пуш сповіщення про подібні події. Бо якби я
 не гоянув то тупо пропустив би подію». Before it he sent a screenshot of the usage screen of Claude on the phone and asked «А що оо
