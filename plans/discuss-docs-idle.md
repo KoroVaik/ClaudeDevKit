@@ -31,3 +31,6 @@ such a run should start at all. Nothing running is stopped.
   аналізу»).
 - The depth of a run follows the amount of changes since the last run (owner's idea, 2026-12-23: «в залежності від
   кількості змін, має вирішуватися глибина аналізу»).
+- A run that starts also checks one part of the old docs, those no run has checked for the longest time; a record of which
+  doc was checked when is kept, so the runs go through all of them bit by bit, never all at once (owner, 2026-12-23: «є
+  сенс вести облік», «їх потроху перевіряти»).
