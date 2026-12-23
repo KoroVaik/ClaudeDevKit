@@ -29,4 +29,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-23 · «Lead»: Дозволити PC Service самому запускати сесії в нових папках, які ти назвав? (лише в MyRepositories; інакше сесія для нотаток не стартує) (раджу так, бо папку щоразу називаєш ти сам)
