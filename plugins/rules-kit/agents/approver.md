@@ -18,7 +18,7 @@ topic). Read all of them, and the transcript lines a sighting names when the ite
 Approve only when all hold:
 - the item is real and its cause is the rule text the diff changes: the sightings show the agent going wrong because
   of that text, or for lack of it;
-- the diff is the smallest change that removes that cause, and it removes or merges as much as it adds: the rules do
+- the diff is the smallest change that removes that cause in every case of it, not only the sighted one, and it removes or merges as much as it adds: the rules do
   not grow;
 - it keeps every other rule of the read set true: no duplicate, no clash, no pointer to a file, skill, agent or
   section that does not exist, nothing it silently drops, no reader left without its hint and no link from a

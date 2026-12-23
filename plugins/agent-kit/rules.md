@@ -268,6 +268,8 @@ fewer than it shows; then send only the line, or `{{templates.count_none}}` when
 <!-- to: session -->
 ## Rule edits
 
+A rule you propose or write covers every case with the same cause, not only the one that triggered it (any sentence that reads
+two ways, not the one misread word), and stays concrete enough to check on a given output.
 Before proposing a rule edit, show one short example of what the user will see once it applies (a sample reply line or
 output the new rule produces) as a list item of one sentence before the question, never a paragraph; then say where it
 will live (the user's global rules, a plugin, the project) and whether it is a direct edit or a backlog entry in another project, as «{{templates.rule_edit}}». Apply it only after an explicit yes word

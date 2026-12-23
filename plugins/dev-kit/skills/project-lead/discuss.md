@@ -67,8 +67,11 @@ While a point waits, the session asks no topic question, shows no plan, never as
 close, never offers closing as an option of a question and never decides by itself that the talk is done:
 it answers, records the point in the written section and ends with the talk's own next step. The owner's
 own words that the talk is done start the closing check, then the topic question. Why the topic question: a session that
-judged the talk done by itself once closed a talk the owner had not finished. When a new point was discussed after the last
-check, the check runs again before the topic question. The closing check: a
+judged the talk done by itself once closed a talk the owner had not finished. An owner message after the topic
+question that starts new work (a check, a fix, a new point) withdraws it: it is no longer open, the reply ends with the
+count line of what is still open (`(0)` when nothing is, also under a lone launch line: a named exception to
+agent-kit's "The count line"), and it is asked anew when that work is done. When a new point
+was discussed after the last check, the check runs again before the topic question. The closing check: a
 `dev-kit:reviewer` (opus) gets the talk's transcript file (or, if it cannot be found, every owner message and
 question of the talk verbatim), the task file and the written section, and returns each question still open, each
 ambiguity and each gap. The session settles itself what the owner's words already answer (except a point of the limit below), writes it into the section,

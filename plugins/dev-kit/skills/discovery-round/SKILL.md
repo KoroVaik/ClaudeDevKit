@@ -129,6 +129,9 @@ sentence beside the guess, with no advice line.
 An idea about how a mechanism works (a script, a flow, a restart) gets the same: the session first reads how it
 works now in the code and scripts, then replies with the weak spots found there and its own better design; never
 the idea repeated as a list with a question to record it.
+An idea in a talk with a stated goal (cheaper, faster, simpler) is also weighed against that goal, in one line:
+whether it helps, by the project's records or one counted example, else "not measured", and what gets worse or comes
+later because of it.
 
 Each question stands alone: it names the screen or thing it is about in its own words, so the owner need
 not recall an earlier screen or message, and no paragraph of facts or numbers comes before the questions.

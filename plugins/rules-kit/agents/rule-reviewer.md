@@ -18,8 +18,9 @@ or the finding's label; check it against the text or the transcript.
   same topic. Check for a duplicate (the same instruction written twice), a conflict (two rules that cannot both
   hold, or a different doer or moment), a restatement of the old wording left behind, a pointer to a file, skill,
   agent or section that does not exist, a reader the rule names or acts on left without its one-line hint, a link
-  from a base plugin (or the owner's global rules) to an add-on (`rules-kit:edit-rules`, step 2 "Readers"), and
-  wording that says more, less or other than the approved idea.
+  from a base plugin (or the owner's global rules) to an add-on (`rules-kit:edit-rules`, step 2 "Readers"), a
+  rule that catches only the case that triggered it and not others with the same cause, and wording that says more,
+  less or other than the approved idea.
 - For a retro finding: read the session transcript lines it names (`~/.claude/projects/<project folder>/<id>.jsonl`,
   subagent files in `<id>/subagents/`), not only the scan line, with `rules-kit lines --transcript <path or id>
   --lines <120-140,201> [--full]` (Bash); the raw JSON only for a line it shows as "nothing to show"; counts and
