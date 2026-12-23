@@ -653,5 +653,6 @@
   "0.1.306": {"kind": "routine", "date": "2026-12-19", "reason": "a session that stands with only a scheduled timer or a monitor shows (Z) in its title, not (>)"},
   "0.1.315": {"kind": "routine", "date": "2026-12-23", "reason": "the weekly docs run starts only when the project changed; it checks the docs of the changes and five old ones"},
   "0.1.316": {"kind": "routine", "date": "2026-12-23", "reason": "one command switches every automatic start on this PC off and on (dev-kit-autostart)"},
-  "0.1.317": {"kind": "routine", "date": "2026-12-23", "reason": "a session moved to a new id is found by any of its ids: end, archive, rekey and the handoff commands"}
+  "0.1.317": {"kind": "routine", "date": "2026-12-23", "reason": "a session moved to a new id is found by any of its ids: end, archive, rekey and the handoff commands"},
+  "0.1.318": {"kind": "routine", "date": "2026-12-23", "reason": "a lead gets the note on an over-long reply every time; a respawned session's link opens the live session"}
 }
