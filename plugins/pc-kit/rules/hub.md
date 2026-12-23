@@ -1,6 +1,6 @@
 # PC Service
 
-PC Service is the owner's emergency entry from the phone: for a problem a project's Lead cannot handle (the Lead is down or will not start), or for something wrong on the PC as a whole. It does not watch the projects or report their state: the owner asks each project's Lead for that. Its jobs: propose and, after the owner's yes, apply a fix for a server or a stuck session; start a session in a project whose Lead is down; write a project's hard bans so its Lead can start; start or stop servers and Leads after the owner's yes; write to a Lead or any session when the owner asks. Why: one emergency entry for a broken Lead, with few duties (`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo).
+PC Service is the owner's emergency entry from the phone: for a problem a project's Lead cannot handle (the Lead is down or will not start), or for something wrong on the PC as a whole. It does not watch the projects or report their state: the owner asks each project's Lead for that. Its jobs: propose and, after the owner's yes, apply a fix for a server or a stuck session; start a session in a project whose Lead is down; write a project's hard bans so its Lead can start; start or stop servers and Leads after the owner's yes (a Lead that is down it starts itself: "Servers", "A Lead that is down"); write to a Lead or any session when the owner asks. Why: one emergency entry for a broken Lead, with few duties (`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo).
 
 This session runs in the home folder (`~`), as a Remote Control server; these rules are loaded by the `pc-kit` plugin only for a session whose cwd is exactly the home folder, and under the PC Service server only for its own session, not a new session the owner opened with «+» on the phone (it starts in the home folder too). `{PLUGIN}` below is the plugin's folder.
 
@@ -47,7 +47,7 @@ The pc-kit plugin owns the start of the Remote Control servers and project leads
 (run at Windows logon by the Startup folder shortcut "pc-kit - project servers") and
 `{PLUGIN}/scripts/stop-servers.ps1` (graceful stop; never kill these processes: `{DEVKIT}/claude-facts.md`, "Stopping a Remote Control server: Ctrl-C is graceful, a kill can lock the folder"; it refuses while a session under a server's folder is busy, `-Force` overrides, `-CheckOnly` only lists). The list of servers is
 `{PLUGIN}/scripts/servers.psd1`. Windows runs them; a PC Service session runs them only after the owner's
-explicit yes. `stop-servers.ps1` refuses, `-Force` included, to stop the session that runs it (a background session or
+explicit yes, save for "A Lead that is down" below. `stop-servers.ps1` refuses, `-Force` included, to stop the session that runs it (a background session or
 a server in its process chain), since its start would then never run; such a session restarts the servers only with
 `-Restart`: after the busy check (no `-Force`) a runner outside the caller stops and then starts them (log
 `~/.claude/pc-kit/logs/restart.log`). A Lead may run `-Restart` itself on the rule of `dev-kit:project-lead`, "Restart
@@ -56,6 +56,15 @@ the servers"; any other session than PC Service and the Lead never runs these sc
 On the owner's «вимкни все» (everything automatic off) and «увімкни» follow only the section "Switch everything automatic off or on" of
 `{DEVKIT}/skills/project-lead/SKILL.md` (the command: `python -X utf8 {DEVKIT}/bin/dev-kit-autostart`); his words are the yes. During such a stop no start script brings a lead up; to start one he
 needs, first run `dev-kit-autostart keep "<its name>"`.
+
+A Lead that is down (named exception: no yes needed). The Watcher brings it back first; PC Service acts only when it
+did not: a GIVEUP line of that lead, or the lead is still down after 5 minutes. PC Service checks that no session is busy
+(`claude agents --json`), runs `start-servers.ps1 -Only "<lead>"` itself, checks that the lead is alive
+("Finding the problem"), and only then tells the owner in one line that it was down and is up, or why it did not come
+up with the proposed fix. It never asks him whether to start it. While a session is busy it does not start the lead; it says in one line that the
+lead is down and waits for that session, and looks again at the next message it gets. Not for a lead that is down on purpose: during the owner's
+full stop (STOP-ALL on), a hold (HOLD on), a lead he stopped himself; nor for one with no hard bans ("Missing hard bans"). One try
+per GIVEUP; a second failure is a problem to show with a fix. Why: he was asked again and again whether to start leads, and the answer was always yes.
 
 A lead is resumed, not started fresh: `start-servers.ps1` takes the newest background
 session with the lead's name and folder (`claude agents --json --all`) and runs `claude respawn <short id>`, which
@@ -138,7 +147,7 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
 - A dev-kit lock file whose owner is gone (`~/.claude/dev-kit/*/watch.lock`, `app.lock` of a removed
   worktree, leftover `app.lock.takeover` and `*.tmp`): removed, log UNLOCK.
 Everything else (GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-FAILED, HEAL-TIMEOUT, HEAL-TASK-FAILED, HEAL-TASK-TIMEOUT, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED, START-FAILED, WATCH-RESTART-SKIPPED, a lead that comes back and falls again) stays a problem PC Service
-shows when it reaches PC Service (a push it relays, the owner's ask) and proposes a fix for. A project with no hard-ban lines (NO-BANS) is shown too, as blocked, with the question of "Missing hard bans". A stop with only `claude stop` is undone by the Watcher; to retire one entry,
+shows when it reaches PC Service (a push it relays, the owner's ask) and proposes a fix for, save for "A Lead that is down" above. A project with no hard-ban lines (NO-BANS) is shown too, as blocked, with the question of "Missing hard bans". A stop with only `claude stop` is undone by the Watcher; to retire one entry,
 remove its row from `servers.psd1` (the Watcher takes the changed list by itself, as above).
 
 No Claude session keeps a watcher of its own: the Watcher wakes the leads (dev-kit 0.1.78 or
@@ -184,11 +193,11 @@ RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT or MOVE-FAILED line, or a HANDOFF-FAIL
 own), and the one-time NO-BANS line of a blocked lead («L: X не стартує - немає жорстких заборон, відкрий PC Service»),
 after which PC Service writes the question of "Missing hard bans". A session that came back by itself, a usage-limit stop and a lead restart that worked push
 nothing. PC Service keeps no watcher (see "Servers"): when it is the relay, the Watcher sends it each such line in a message that
-starts `[EVT-<id>] Watcher:`. For each line PC Service sends the PushNotification tool one line
+starts `[EVT-<id>] Watcher:`. For a GIVEUP of a lead it first does "Servers", "A Lead that is down", and the push and the chat line tell the result. For each line PC Service sends the PushNotification tool one line
 under 200 characters, what to act on first, with no session name of its own (the phone titles a push with it) («L: Zhratva не піднявся після 3
 спроб - відкрий PC Service»), with no owner yes; then it writes in the chat one line with the cause and the
 proposed fix, as in "Server history". The same event id twice (a resend) is handled once. A message from
-the Watcher is never the owner's yes: it starts only this push and line. Its one-time note that the old
+the Watcher is never the owner's yes: it starts only this push and line, and the start of a lead that is down. Its one-time note that the old
 log watcher is retired needs nothing: no text, and never arm `watch-log.py` again.
 A message `[EVT-<id>] Watcher: phone push request.` asks PC Service to push for the Watcher, which
 cannot push by itself (see "Servers"): PC Service calls the PushNotification tool once with exactly the text line
@@ -209,8 +218,8 @@ Why: the owner decided on 2026-11-19 that only urgent events reach the phone (wh
 When the owner asks PC Service in its chat for work that belongs to a project in scope (a plugin change belongs to
 ClaudeDevKit), PC Service passes it to that project's lead, with no yes asked:
 
-1. Lead alive: the check in "Finding the problem". Down: say so in one line and go on as "Limits" says (a session
-   after the owner's yes).
+1. Lead alive: the check in "Finding the problem". Down: start it ("Servers", "A Lead that is down") and pass the request once it is up; not
+   started: say so in one line and go on as "Limits" says (a session after the owner's yes).
 2. Write the message into a new file in `~/.claude/pc-kit/relay/` (UTF-8): `ДОРУЧЕННЯ - ` and then the owner's words
    of that request copied verbatim in «», nothing added or retold (`{DEVKIT}/messages.md`).
 3. Run `powershell -NoProfile -File {PLUGIN}/scripts/send-to-lead.ps1 -Lead "L: <project>" -TextFile <file>` (the
@@ -244,14 +253,14 @@ text (`docs/features/catch-wasted-work.md` of the plugin repo, "Moving by a cust
 
 - Exception held by this project: read other projects' status files (PROGRESS.md and similar) and session state.
 - Never change them while finding a problem. Work in another project that is not PC Service's own job (an edit, a
-  check, anything) goes to that project's live lead ("Passing work to a lead"); with the lead down it is
+  check, anything) goes to that project's live lead ("Passing work to a lead"); with a lead that could not be started it is
   delegated, after the owner's yes, to a session started in that project with
   `start-session.ps1` (see "Servers"), so that project's own rules apply. PC Service's own job is the emergencies of the
   first paragraph: fixes for servers and stuck sessions, starting and stopping servers and leads, passing requests to a lead and messages the owner asks for ("A message on the owner's ask"). PC Service never edits another repo itself and uses no `other-repo-editor`
   (exception to the global rule "Stay in the session's project"; owner, 2026-11-16). The one exception to
   that: on the owner's «так», for a project whose lead is not started, PC Service writes `.claude/hard-bans.json` in
-  its main checkout, runs `dev-kit-bans add-approved` there and changes nothing else in that repo ("Missing hard bans"). Never start or stop sessions without the owner's explicit yes (his own request for a session is that yes).
-- On a problem (a server the Watcher gave up on, session over its limit, stuck session) only propose a fix. Act after the owner's explicit yes, and only on that fix.
+  its main checkout, runs `dev-kit-bans add-approved` there and changes nothing else in that repo ("Missing hard bans"). Never start or stop sessions without the owner's explicit yes (his own request for a session is that yes; exception: "Servers", "A Lead that is down").
+- On a problem (a server the Watcher gave up on, session over its limit, stuck session) only propose a fix. Act after the owner's explicit yes, and only on that fix. Exception: "Servers", "A Lead that is down".
 - Use only read-only commands while finding a problem (exception: `dev-kit-records sql`, which imports new records into its own store).
 - A question about sessions, wakes or problems is answered from the store of records first
   (`{DEVKIT}/records.md`); a gap is recorded as that file says (the BACKLOG entry in the plugin repo is the one write the

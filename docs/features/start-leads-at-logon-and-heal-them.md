@@ -25,6 +25,12 @@ owner «Так», 2026-11-25: after a PC reboot a fresh Lead ended two task sess
 A session brought back normally runs no turn of its own (a lead with updated plugins or saved notes has work to do); during
 your full stop only PC Service and the sessions you keep come back: [Stop everything automatic](stop-everything-automatic.md).
 
+### PC Service starts a lead the watcher did not bring back
+When the watcher gave up on a lead, or a lead is still down after 5 minutes when you write to PC Service, PC Service starts it itself once no
+session is busy, and only then tells you the result; it does not ask. Not during your full stop, not for a lead you stopped
+yourself, and not for one with no hard-ban lines.
+Why: owner «Так.», 2026-12-23: on 2026-12-15 it asked «Увімкнути ліди?» several times («Звичайно!!!!!»).
+
 ### A dead watcher comes back
 A watcher that is gone is started again within 5 minutes by a Windows scheduled task, with a line in the log
 (WATCH-REVIVED); one that runs but stopped writing its state for 10 minutes is logged once as silent, not stopped.
@@ -120,6 +126,7 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 ## Acceptance criteria
 - Windows starts: each project's lead and the PC Service server are running without you starting them.
 - A lead is killed: after about two checks it is back.
+- The watcher gave up on a lead: PC Service starts it and tells you it was down and is up, with no question.
 - dev-kit gets a routine update: the leads keep running on the old version that day and restart once on a later day.
 - dev-kit gets a critical update: a quiet lead restarts the same day; a lead in a talk writes the 30-second warning first.
 - You stop the servers on purpose: nothing is brought back until the next full start.
