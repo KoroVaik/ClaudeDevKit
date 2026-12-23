@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 
+import standing_runs
+
 MESSAGES = Path(__file__).resolve().parents[1] / 'messages.md'
 
 # Used only when messages.md cannot be read or holds no kind table.
@@ -134,7 +136,8 @@ def _texts(content):
 
 
 def own_runs(lines):
-    """Ids of the session's own background runs (shell or async helper) with no finish notice yet. A run stopped with
+    """Ids of the session's own background runs (shell or async helper) with no finish notice yet. A command that only
+    serves something or waits for the owner is no run of its work (standing_runs.py). A run stopped with
     TaskStop is finished too: a stopped shell run gives no notice, only the TaskStop result."""
     started, results, done, stops, stopped = {}, {}, set(), set(), set()
     for raw in lines:
@@ -155,7 +158,8 @@ def own_runs(lines):
                 given = block.get('input') if isinstance(block.get('input'), dict) else {}
                 name = block.get('name')
                 if name in SHELLS and given.get('run_in_background') is True:
-                    if not TIMER.match(str(given.get('command', ''))):
+                    if not (TIMER.match(str(given.get('command', '')))
+                            or standing_runs.stands(given.get('command'), given.get('description'))):
                         started[block.get('id')] = 'shell'
                 elif name == 'Agent':
                     started[block.get('id')] = 'agent'

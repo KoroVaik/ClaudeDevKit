@@ -1,0 +1,42 @@
+"""Which background commands only stand (plugins/dev-kit/scripts/standing_runs.py)."""
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "plugins" / "dev-kit" / "scripts"))
+import standing_runs  # noqa: E402
+
+
+class StandsTests(unittest.TestCase):
+    # protects: Rule
+    def test_servers_and_waits_for_the_owner_stand(self):
+        for command, about in (
+                ("node learning-game/server.mjs", ""), ("node learning-game/watch.mjs", "Wait until he presses Done"),
+                ("cd /c/x && timeout 5400 npm run dev --prefix frontend > \"/c/a b/vite.log\" 2>&1", ""),
+                ("PORT=5390 npx vite --port 5175 --strictPort", ""), ("python -I -m http.server 8765", ""),
+                ("cd api; .venv/Scripts/python -m uvicorn app:app --reload", ""), ("npm start", ""),
+                ("Set-Location C:\\x; npm run dev", ""), ("npm run dev | tee dev.log", ""),
+                ("./tools/app --port 80", "Start the app's dev server"), ("./app", "Serve the mockups"),
+                ("claude remote-control --name \"MyPC server\"", "Start the MyPC server"),
+                ("until [ -f done ]; do sleep 5; done", "Wait for the owner's answer in the form")):
+            self.assertTrue(standing_runs.stands(command, about), (command, about))
+
+    # protects: Rule
+    def test_work_and_doubt_do_not_stand(self):
+        for command, about in (
+                ("npm test", "Run the tests"), ("npm run build", ""), ("vite build", ""), ("npx vite build", ""),
+                ("npm run dev & npm test", "Start the dev server"), ("npm run dev && npm run import", ""),
+                ("npm run dev & .venv/Scripts/python crawl.py", ""), ("npm run dev & echo $(python crawl.py)", ""),
+                ("npm run build && ./app", "Serve the app"), ("curl -O http://x/big.zip", "Download from the server"),
+                ("python tools/import.py", "Run the import on the dev server"), ("", ""), (None, None),
+                ("python tools/server_tests.py", ""), ("node server.mjs --test", ""),
+                ("gh run watch 1", "Wait for the CI run"), ("node watch.mjs", ""),
+                ("python crawl.py", "Wait for the owner's import to finish"),
+                ("powershell -File tools/dev.ps1 restart -Api", "Restart the API server"),
+                ("until curl localhost; do sleep 2; done", "Wait until the server answers"),
+                ("python - <<'E'\nimport x\nE", "Start the server")):
+            self.assertFalse(standing_runs.stands(command, about), (command, about))
+
+
+if __name__ == "__main__":
+    unittest.main()

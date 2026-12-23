@@ -822,6 +822,33 @@ class SweepTests(Base):
                 self.assertEqual(self.stop("**Без змін:** з 00:02"), mark)  # the Stop hook
                 self.assertEqual(self.mark(), mark)  # the regular check
 
+    def test_server_alone_is_not_work(self):
+        # Bug: «Discuss: Навчальна гра» stood with five questions and showed «(5>)» for its game server and a wait for the
+        # owner. The records are those Claude Code 2.1.357 writes.
+        serve = ("b1", "node game/server.mjs", "Serve the game from this worktree")
+        wait = ("b2", "node game/watch.mjs", "Wait for the owner's Done in the game")
+        tests = ("b3", "npm test", "Run the tests")
+        cut = ("b4", "npm run dev && " + "x" * 200, "Start the dev server")
+        self.process(status="shell")
+        for runs, extra, mark in (([serve], [], "1"), ([serve, wait], [], "1"), ([serve, wait], ["session_cron"], "1"),
+                                  ([serve, tests], [], "1>"), ([serve], ["local_agent"], "1>"), ([tests], [], "1>"),
+                                  ([cut], [], "1>")):
+            with self.subTest(runs=runs, extra=extra):
+                self.transcript.write_text("", encoding="utf-8")
+                for run, command, about in runs:
+                    self.entry({"type": "assistant", "message": {"id": run, "content": [
+                        {"type": "tool_use", "id": f"t{run}", "name": "Bash", "input": {
+                            "command": command, "description": about, "run_in_background": True}}]}})
+                    self.result(f"Command running in background with ID: {run}. Output is being written to: x", f"t{run}")
+                self.job("L: Job", inFlight={"tasks": len(runs) + len(extra), "kinds": ["local_bash", *extra]}, fan=[
+                    {"id": run, "kind": "shell", "label": command if len(command) < 200 else command[:199] + "…"}
+                    for run, command, _about in runs])
+                named = [{"id": run, "type": "shell", "status": "running", "command": command, "description": about}
+                         for run, command, about in runs]
+                self.assertEqual(self.hook("Stop", last_assistant_message=ONE, background_tasks=named), mark)
+                self.says(ONE)
+                self.assertEqual(self.mark(), mark)  # the regular check
+
     def test_claude_error_breaks_the_session(self):
         # Rule ("When `(!?)` shows"): the safeguards at once, another error after 10 minutes, never the usage limit.
         self.process()

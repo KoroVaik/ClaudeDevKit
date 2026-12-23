@@ -83,6 +83,14 @@ does not. A scheduled timer or a monitor alone is no work either: a Lead that st
 Why: owner, 2026-12-19: «Lead job чомусь має статус, що він чогось з чимось працює, замість того, щоб чекати ... Хоча там
 ніякої роботи не виконується взагалі».
 
+A background command that only serves something (an app, a dev server) or waits for you is no work either: a talk that stands with
+five questions while its game server runs shows `(5)`. Tests, a build, a download, a long script and a helper show `>`, however
+long they run, also beside a server. The script tells the two apart by the command and its description; in doubt it shows `>`. The
+reminders about a long wait, a session's state for the Lead and the clock of progress reports go by the same rule. A session with a
+server still counts as busy for a restart or a move to a fresh context, since those would stop the server.
+Why: owner, 2026-12-23: «Серія позначена як та, що виконує якусь роботу, але ці фонові сесії це просто ніякої роботи не
+виконують» («серія»: the session).
+
 ### When `(!?)` shows
 In exactly these cases: the session crashed and did not come back in 10 minutes; Claude refused to go on with this talk
 (the safeguards stop); the session stands on an error of Claude for over 10 minutes. Not for the usage limit, nor for a
@@ -137,16 +145,19 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
 - A session titled «(2) M: Меню» is restarted: its own name is still «M: Меню» ("It changes by itself").
 - «L: Job» stands with only its hourly timer set: the title starts with «(Z)»; with a helper running beside the timer, with
   «(>)» ("`>` comes after about 10 seconds").
+- A «Discuss:» session with five questions stands while its dev server and a wait for the owner's «Done» run: the title starts
+  with «(5)»; with a test run beside them, with «(5>)» ("`>` comes after about 10 seconds").
 - The owner opens a session in the desktop app: in the phone's list its title starts with «(M)» ("Your own sessions").
 - A push of a session with two open questions shows «(2)» once, in its title ("A push does not repeat the count").
 
 ## Built in
 - `plugins/agent-kit/rules.md` ("The count line"), `plugins/agent-kit/values.json` (its wording)
 - `plugins/agent-kit/scripts/question_count.py` (reads a reply), `plugins/agent-kit/hooks/question-line.py` (a forgotten line)
-- `plugins/dev-kit/scripts/title_count.py`, `plugins/dev-kit/scripts/talk_state.py` (what a talk waits for)
+- `plugins/dev-kit/scripts/title_count.py`, `plugins/dev-kit/scripts/talk_state.py` (what a talk waits for),
+  `plugins/dev-kit/scripts/standing_runs.py` (which background commands are no work)
 - `plugins/dev-kit/hooks/title-count.py`, `plugins/dev-kit/hooks/hooks.json`
 - `plugins/dev-kit/scripts/self_push.py` (the question a push names)
 - `plugins/pc-kit/scripts/watch-servers.ps1` (the check every minute)
 - `plugins/pc-kit/scripts/sync-app-titles.py`
-- Tests: `tools/tests/test_title_count.py`, `test_talk_state.py`, `test_question_line.py`, `test_watch_servers_titles.py`, `test_sync_app_titles.py`,
+- Tests: `tools/tests/test_title_count.py`, `test_standing_runs.py`, `test_talk_state.py`, `test_question_line.py`, `test_watch_servers_titles.py`, `test_sync_app_titles.py`,
   `test_self_push.py`

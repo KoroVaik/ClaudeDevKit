@@ -49,6 +49,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent_kit_path  # noqa: E402
 import session_titles  # noqa: E402
+import standing_runs  # noqa: E402
 import unchanged_line  # noqa: E402
 
 question_count = agent_kit_path.load(Path("scripts") / "question_count.py", "question_count")  # the reader of replies
@@ -69,7 +70,7 @@ AWAY_SEC = 300  # a pause this long between two checks: the PC was off
 OWN_NAME_SEC = 600  # how long a session of the owner may wait for its real name
 BUSY = ("busy", "shell")  # a process entry's status while the session, or its background command, works
 CRASHED = ("crashed", "failed")  # a job's state when its process ended by itself
-NO_WORK = ("session_cron", "monitor")  # the kinds of a job's tasks in flight that are no work
+NO_WORK = standing_runs.NO_WORK
 PAUSES = (2, 5, 15, 45, 120)  # seconds between the sender's attempts
 MARK_RE = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # every mark; also in pc-kit/scripts/sync-app-titles.py
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
@@ -511,7 +512,7 @@ def _tasks(data):
 
 def read_jobs():
     """(jobs with a bridge id, whether every job file could be read). A job: {"job", "name", "bridge", "ids",
-    "transcript", "updated", "created", "state", "tasks"}; one per bridge id, the newest."""
+    "transcript", "updated", "created", "state", "tasks", "data"}; one per bridge id, the newest."""
     jobs, complete = {}, jobs_dir().is_dir()
     for path in jobs_dir().glob("*/state.json"):
         try:
@@ -529,7 +530,8 @@ def read_jobs():
         job = {"job": path.parent.name, "name": bare(name), "bridge": bridge, "transcript": data.get("linkScanPath"),
                "ids": [sid for sid in (data.get("resumeSessionId"), data.get("sessionId")) if sid],
                "updated": str(data.get("updatedAt") or ""), "created": _epoch(data.get("createdAt")),
-               "state": data.get("state"), "tasks": _tasks(data)}
+               "state": data.get("state"), "tasks": _tasks(data),
+               "data": {key: data.get(key) for key in ("inFlight", "fan")}}
         if bridge not in jobs or job["updated"] > jobs[bridge]["updated"]:
             jobs[bridge] = job
     return list(jobs.values()), complete
@@ -735,12 +737,21 @@ def event_of(hook_call, now):
     return None
 
 
-def still_runs(hook_call):
-    """Whether a Stop call names a helper or command that still runs: the job file may not list a new one yet. A monitor
-    may run for days, so it is no sign."""
+def goes_on(hook_call, job, path):
+    """Whether a helper or command of the session still works at a Stop call: the call names it, or the job file does. The
+    job file may not list a new one yet. A monitor may run for days and a server only stands (`standing_runs.py`), so
+    neither is a sign."""
     tasks = hook_call.get("background_tasks")
-    return isinstance(tasks, list) and any(
-        isinstance(task, dict) and task.get("status") == "running" and task.get("type") != "monitor" for task in tasks)
+    runs = [task for task in (tasks if isinstance(tasks, list) else ())
+            if isinstance(task, dict) and task.get("status") == "running" and task.get("type") != "monitor"]
+    if not all(standing_runs.task_stands(task) for task in runs):
+        return True
+    if not job["tasks"] > 0:
+        return False
+    kinds = (job["data"].get("inFlight") or {}).get("kinds")
+    if runs and isinstance(kinds, list) and not set(kinds) - {*NO_WORK, "local_bash"}:
+        return False  # the commands the job file counts are the standing ones the call names
+    return not standing_runs.only_stands(job["data"], path)
 
 
 def on_start(hook_call, folder=None, now=None):
@@ -804,7 +815,7 @@ def handle(hook_call, folder=None, start=start_sender, now=None):
             if changed and (record["hidden"] or not record["n"]):
                 record["work"], turn = True, None  # the title changes now anyway: one change, not two
         elif name == "Stop":
-            record.update(turn=None, work=job["tasks"] > 0 or still_runs(hook_call), broken=False)
+            record.update(turn=None, work=goes_on(hook_call, job, path), broken=False)
             if not record["work"]:
                 show(record, now)
         else:  # a question with buttons: the session stands while it is open
@@ -877,6 +888,9 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
                 record.update(result, seen=None if result["lost"] else seen, transcript=path)  # lost: read again next time
         record.update(count_of(record), name=job["name"], job=job["job"])
         record.setdefault("set", None)
+        if process and process.get("status") != "busy" and job["tasks"] > 0 and standing_runs.only_stands(job["data"], path):
+            # Only a server or the like runs, so the session stands: its status is "shell" for that alone.
+            job, process = dict(job, tasks=0), dict(process, status="idle")
         record["down"] = None if process or hold else record.get("down") or now
         record["work"] = is_working(job, record, process, now, young)
         # It stands with no word of questions. After an error of Claude the owner's answer is given: it stays hidden.
