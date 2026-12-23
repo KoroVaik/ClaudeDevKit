@@ -87,6 +87,7 @@ class WatchServersMailTest(WatchServersWakeHarness):
         pending = json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8"))
         (self.pult / "wake-pending.json").write_text(json.dumps([p for p in pending if p["Cause"] == "mail"]), encoding="utf-8")
         self.mail_due()
+        (self.bin / "mail-ids.txt").write_text("L1\n", encoding="utf-8")  # still in the mailbox
         (self.bin / "talk.txt").write_text("talk\n", encoding="utf-8")
         log = self.run_watch(1)
         self.assertEqual(1, len(self.wakes()), log)
@@ -96,6 +97,30 @@ class WatchServersMailTest(WatchServersWakeHarness):
         wakes = self.wakes()
         self.assertEqual(2, len(wakes), log)
         self.assertIn("ГОТОВО from «C: task» (10:00): done", self.message(wakes[1]))
+
+    # protects: Bug
+    def test_queued_mail_batch_is_dropped_once_its_letters_are_read_or_its_receiver_moved(self):
+        # Retro 2026-12-23 (dev-kit/lead-context-grows-long): a letter the lead read itself is never due again, so the
+        # queued message stayed for ten days and no idle move was asked of the lead ('message_pending').
+        for ids, session, logged in (("", LEAD_SID, "MAIL-READ"), ("L1\n", "old-session-id", "MAIL-MOVED")):
+            with self.subTest(logged):
+                self.wake_plan(deliver=False)
+                (self.bin / "check.txt").write_text(STALE_LINE + "\n", encoding="utf-8")
+                self.mail_due((LEAD, LEAD_SID, ["L1"], "Mailbox: 1 letter(s)\nГОТОВО from «C: task» (10:00): done"))
+                self.run_watch(1)
+                (self.bin / "check.txt").write_text("", encoding="utf-8")
+                pending = json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8"))
+                mail = [dict(p, SessionId=session) for p in pending if p["Cause"] == "mail"]
+                self.assertEqual(1, len(mail), pending)
+                (self.pult / "wake-pending.json").write_text(json.dumps(mail), encoding="utf-8")
+                self.mail_due()
+                (self.bin / "mail-ids.txt").write_text(ids, encoding="utf-8")
+                sent = len(self.wakes())
+                log = self.run_watch(1)
+                self.assertEqual(sent, len(self.wakes()), log)
+                self.assertTrue(any(line.startswith(f"{logged} {LEAD} ") for line in log), log)
+                self.assertEqual([], json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8")))
+                (self.bin / "mail-ids.txt").unlink()
 
     # protects: Rule
     def test_ready_mail_skips_the_wake_cooldown_and_other_mail_keeps_it(self):

@@ -233,8 +233,9 @@
 #     and one mark that runs `sessions.py --project <Path> mail done --ids <ids>` after delivery. A letter already queued
 #     (key mail|<letter id>) is not queued again; a grown batch replaces its unsent message, one in flight waits until
 #     taken. An unsent mail message is held (kept) while this round's `mail due` does not list all its ids for its
-#     receiver (a talk began, a handoff marker was saved), and none goes in a round whose `mail due` failed. Before the first send of a mail message, `mail ids` (once per project per round) must still list all its
-#     ids, else it is dropped (MAIL-READ <target> <id>: the receiver read them itself); a message whose receiver now has
+#     receiver (a talk began, a handoff marker was saved), and none goes in a round whose `mail due` failed. Before the
+#     first send of a mail message, and in each round that holds it, `mail ids` (once per project per round) must still
+#     list all its ids, else it is dropped (MAIL-READ <target> <id>: the receiver read them itself); a message whose receiver now has
 #     another session id is dropped too (MAIL-MOVED; the letters come again under the new id). A mail message not taken
 #     is dropped, never pushed to the phone: its letters stay in the mailbox and come with the next `mail due`. A failing
 #     call is logged once as a WARN. The talk rule of the letters is applied by dev-kit itself. A `next-due <epoch>` line
@@ -3226,11 +3227,14 @@ function Invoke-WakePass {
                 if (Test-RoundTalk $item.Target $t) { Write-Decision $item.Target 'send' 'owner_talk' $isid -Extra $sx -Gap $DecisionGapSec; continue }
             }
             # A queued mail message goes only while this round's `mail due` still lists all its letters for that
-            # receiver (dev-kit's talk rule and handoff skip); held, not dropped. `mail due` failed: none goes.
+            # receiver (dev-kit's talk rule and handoff skip); held, not dropped. `mail due` failed: none goes. One whose
+            # letters are read or whose receiver has a new session id is dropped here too: left queued, it blocked the
+            # idle move ask of its receiver ('message_pending') for good.
             if ($item.Cause -eq 'mail' -and -not $item.Tries) {
                 $mp = [string]@($item.Marks)[0].Project
                 $now = @($mailDueNow["$mp|$($item.SessionId)"])
                 if ($mailDueFailed[$mp] -or @($item.EventKeys | Where-Object { $now -cnotcontains ([string]$_).Substring(5) }).Count) {
+                    if (-not $mailDueFailed[$mp] -and $isid -and $t.Live -and -not (Test-MailStillDue $item $t $mailIds)) { continue }
                     Write-Decision $item.Target 'send' 'mail_not_due' $isid -Extra $sx -Gap $DecisionGapSec
                     continue
                 }
