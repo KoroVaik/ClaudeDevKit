@@ -39,3 +39,5 @@ on 2026-12-19 (`docs/features/session-titles-show-state.md`, "`>` comes after ab
   judged as standing, all of them servers or waits for the owner.
 - An independent review found six ways real work was taken for a server; fixed, with a test case each.
 - Known limit: a server under an unusual script name with no telling description still shows `>`.
+
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD.
