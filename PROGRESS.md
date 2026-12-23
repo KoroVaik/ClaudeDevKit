@@ -24,6 +24,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
   ([the approved section](plans/talk-title-unknown.md)).
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked); next: steps 2-6 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md) once step 1 gives numbers.
 - 2026-12-23 · «M: Один вимикач для автоматичних запусків» works on [plans/automatic-starts-switch.md](plans/automatic-starts-switch.md).
+- 2026-12-23 · «Discuss: Перевірка документів без активності» talks with the owner in its own chat: what the weekly docs check does in a project with no changes.
+- 2026-12-23 · «M: Борги від ретро» builds or closes the retro's handed tasks (plans/retro-debts.md on its branch). After its merge the Lead starts a Manager on the structure of the often-fixed scripts: rules-kit `retro.py`, `fixes.py`; dev-kit `sessions.py`, `self_push.py`, `unchanged_line.py`; agent-kit `values.json` (3-7 fixes in 30 days) (item ClaudeDevKit/weak-code-scripts).
 
 ## Open questions
 
