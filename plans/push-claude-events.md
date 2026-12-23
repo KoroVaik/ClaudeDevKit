@@ -1,6 +1,6 @@
 # A push about Claude events the owner would miss
 
-Status: approved by the owner 2026-12-23, not built. Builders work from «Owner's approval».
+Status: built 2026-12-23 on c/claude-benefit-push, waits for the merge. The result: «Built» at the end.
 
 Owner, 2026-12-23 18:04 (chat of L: ClaudeDevKit): «Запусти діскашен де обговтрим пуш сповіщення про подібні події. Бо якби я
 не гоянув то тупо пропустив би подію». Before it he sent a screenshot of the usage screen of Claude on the phone and asked «А що оо
@@ -91,3 +91,17 @@ Owner, 2026-12-23: «може іще знайти якісь ресурси дл
 Tested with a plain script that day: https://www.testingcatalog.com/tag/claude/rss/ works (leaks and tests of Claude
 features; its latest titles did not name the promotion); Reddit RSS refused (404, 429); Hacker News search works, but the
 popular posts are mostly opinions. Today's rule in `docs/features/claude-updates-news.md` allows official sources only.
+
+## Built
+
+- The daily check reads the help center; `plugins/rules-kit/scripts/claude_benefits.py` judges new texts and writes the dated push
+  files; the Watcher sends them (`Invoke-PushQueue`). Rules and places: `docs/features/claude-updates-news.md`.
+- Checked live in a throwaway folder: haiku read the real Holiday 2026 article and gave the double use (until 4 January) and the
+  reset (25 December 08:59 on this PC), 2-9 s a call. From the same article it also gave the guest pass and the free stickers as
+  benefits of their own, so one article may bring 3-4 pushes.
+- Not checked live: a real push through the live Watcher to the phone.
+- After the merge, once: `rules-kit benefits --plan "Max 5x"` (the plan `claude auth status` shows). Until then nothing is left out by plan.
+- The first daily check after the merge only stores the help center's list, so the Holiday offer brings no push from it.
+- On the Lead's order the same pc-kit release carries one more rule: PC Service starts a Lead that is down itself (`hub.md`, "A Lead that is down").
+
+Spend: ~0.5% of the weekly limit, estimate; API: 0 USD.
