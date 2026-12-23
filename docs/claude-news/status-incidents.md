@@ -1,6 +1,10 @@
 ## Some users unable to sign in with Apple on the Claude iOS app
-Sun, 20 Dec 2026 04:11:30 +0000
+Mon, 21 Dec 2026 16:37:47 +0000
 https://status.claude.com/incidents/km1ylh66ddcx
+Dec 21, 16:37 UTC
+Resolved - The issue affecting Sign in with Apple on the Claude iOS app has been resolved. Impact occurred from 07:17 PT / 15:17 UTC on December 18 to 07:50 PT / 15:50 UTC on December 21.
+Dec 21, 16:26 UTC
+Monitoring - Sign in with Apple on the Claude iOS app has returned to normal. We are continuing to monitor.
 Dec 20, 04:11 UTC
 Update - Some attempts to sign in with Apple in the Claude iOS app are still failing, and trying again often works. We are continuing to investigate. We will post an update when this changes.
 Dec 19, 19:56 UTC
