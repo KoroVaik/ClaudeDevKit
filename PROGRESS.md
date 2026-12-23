@@ -24,9 +24,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
   ([the approved section](plans/talk-title-unknown.md)).
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked), its numbers came by 2026-12-23; point 1 of the build order (quality signals are kept) built 2026-12-23 ([plans/retro-quality-signals.md](plans/retro-quality-signals.md)); next, once its signals fill for a few retro runs: point 2 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md).
 - 2026-12-23 · The weekly docs run only when the project changed ([plans/discuss-docs-idle.md](plans/discuss-docs-idle.md), «Owner's approval»): built 2026-12-23; next: look at the first run of an active project (`dev-kit-docs scope`), then drop the plan.
-- 2026-12-23 · «M: Два PC Service і знаки в підписах» works on [plans/pc-service-twice.md](plans/pc-service-twice.md); its measure (owner, 2026-12-23): «я взагалі не маю на нього увагу звертать».
+- 2026-12-23 · «M: Два PC Service і знаки в підписах» works on [plans/pc-service-twice.md](plans/pc-service-twice.md); its measure (owner, 2026-12-23): «я взагалі не маю на нього увагу звертать». It also builds the owner's yes of 2026-12-23: PC Service starts sessions in new folders he named, only inside MyRepositories.
 - 2026-12-23 · «Discuss: Пуш про події Claude» talks with the owner in its own chat: which Claude events (a promotion, a free limit reset) reach him by a push.
 
 ## Open questions
-
-- 2026-12-23 · «Lead»: Дозволити PC Service самому запускати сесії в нових папках, які ти назвав? (лише в MyRepositories; інакше сесія для нотаток не стартує) (раджу так, бо папку щоразу називаєш ти сам)

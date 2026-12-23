@@ -47,11 +47,3 @@ could not set its pushes. From «Discuss: Коли слати пуші», [Push 
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
-
-## "Okay" does not switch the chat language
-
-What: in the owner's global rules, "Reply language", add «Okay» and «ок» (with or without a full stop) to the examples of a one-word owner
-answer that keeps the language of the previous reply.
-Why: Job, 2026-12-23, «Discuss: Технічна співбесіда Google»: the owner answered «Okay.» to a Ukrainian reply, the session switched to English;
-he: «Ого, а чому це ти на англійській заговорив?». He said yes to this rule («Okay.»). Dictation often writes his «окей» as "Okay".
-Cheapest test: a fresh session with a Ukrainian reply and the owner message «Okay.» answers in Ukrainian.
