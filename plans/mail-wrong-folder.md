@@ -59,3 +59,5 @@ loop is in Zhratva's `IDEAS.md`, the sandbox guide is on main. Two of the four o
 advised to keep both. Nothing is needed if they stay.
 
 The two handoff markers in that folder are from 2026-11-30, both of moves long past.
+
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD
