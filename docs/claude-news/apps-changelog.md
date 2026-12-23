@@ -1,3 +1,11 @@
+## Also shipped this week: December 14–18
+Sun, 20 Dec 2026 04:24:42 GMT
+https://claude.com/changelog/also-shipped-december-14-2026
+
+## Skills from MCP servers are now generally available
+Sat, 19 Dec 2026 16:09:41 GMT
+https://claude.com/changelog/skills-from-mcp-servers-are-generally-available
+
 ## Privacy mode for Personal Finance is now available
 Sat, 19 Dec 2026 05:19:40 GMT
 https://claude.com/changelog/personal-finance-privacy-mode
@@ -189,7 +197,3 @@ https://claude.com/changelog/desktop-sharepoint-onenote
 ## Claude Desktop adds new AWS and Google Cloud providers
 Mon, 14 Dec 2026 19:05:45 GMT
 https://claude.com/changelog/desktop-two-new-inference-providers
-
-## MCP Tasks is now available in beta on Claude Managed Agents
-Mon, 14 Dec 2026 18:55:19 GMT
-https://claude.com/changelog/mcp-tasks-on-claude-managed-agents
