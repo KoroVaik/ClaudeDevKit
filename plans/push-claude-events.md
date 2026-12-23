@@ -39,8 +39,10 @@ builder detail.
 
 - A push comes for every temporary benefit from Claude, also when nothing has to be pressed: what is given, until when, what
   to press. Owner, 2026-12-23: «Так».
+- Rumours about Claude (not released yet) come as one push a week, apart from the benefit pushes, e.g. «Чутки про Claude за
+  тиждень: чат і Code хочуть об'єднати; тестують нову модель». Source: the TestingCatalog Claude feed. Owner, 2026-12-23: «Ок».
 
-## Open: unofficial sources
+## Unofficial sources tested
 
 Owner, 2026-12-23: «може іще знайти якісь ресурси для отримання інсайдерськой чи іншой інфи. Типу редіт чи щось типу того».
 Tested with a plain script that day: https://www.testingcatalog.com/tag/claude/rss/ works (leaks and tests of Claude
