@@ -9,7 +9,8 @@ A source that cannot be fetched is skipped for the day (a `news <source>: fetch 
 a source seen for the first time stores its copy with no finding, so no first-day flood.
 
 The news index (anthropic.com/news) is a list of posts: each new post is fetched and kept as its own copy
-(`news-<slug>.md`), its whole text is the added text. The GitHub issues source keeps only bug issues of claude-code
+(`news-<slug>.md`), its whole text is the added text. The help center's Account management collection, where Anthropic
+puts its promotions, is read the same way (`help-<id>-<slug>.md`). An index page with no link counts as a failed fetch. The GitHub issues source keeps only bug issues of claude-code
 with ISSUE_VOTES or more reactions, and the confirmed ones (label `oncall`: Anthropic staff took it), one line each
 (the narrow filter; never the whole stream). The news index's category pages (NEWS_CATEGORIES) are not posts.
 
@@ -20,7 +21,8 @@ not committed there yet (message `Claude news copies <day>`, found again in the 
 `docs/claude-news/` of that checkout (the retro's worktree), then writes the current copies, so git keeps the version
 of every day, also when days passed between two retros, and a facts entry can cite its copy file. Env RULES_KIT_NEWS: `off` skips the check; a folder path reads `<source>.txt` files
 from it instead of the network (tests). With RULES_KIT_DIR set (a throwaway retro folder, as `record_events.THROWAWAY`)
-and no RULES_KIT_NEWS, the check is skipped too, so no test reaches the network. No model call.
+and no RULES_KIT_NEWS, the check is skipped too, so no test reaches the network. No model call here; the new texts of JUDGED sources go to `claude_benefits.run`, which asks a small
+model whether they give the owner a temporary benefit and queues the phone pushes.
 """
 
 import datetime
@@ -36,6 +38,8 @@ import urllib.request
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
+import claude_benefits
+
 NEWS_ENV = "RULES_KIT_NEWS"
 COPIES_INTO = Path("docs") / "claude-news"  # where `news-copies` puts them in a checkout (not in a plugin: the changelog alone is 1.7 MB)
 ISSUE_VOTES = 50  # the reactions an open claude-code bug issue needs to count as a known defect
@@ -45,13 +49,15 @@ COMMIT_TITLE = "Claude news copies"  # `<title> <day>`: the commit of one day's 
 TIMEOUT = 30
 AGENT = "Mozilla/5.0 (compatible; claude-news-check)"
 NEWS_SITE = "https://www.anthropic.com"
+HELP_ARTICLES = "https://support.claude.com/en/articles"
 
-# name -> (url, kind); kind: text (Markdown or plain), rss, news (the news index), issues (GitHub search JSON)
+# name -> (url, kind); kind: text (Markdown or plain), rss, news and help (an index of pages), issues (GitHub search JSON)
 SOURCES = {
     "claude-code-changelog": ("https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md", "text"),
     "apps-changelog": ("https://claude.com/changelog/rss.xml", "rss"),
     "api-release-notes": ("https://platform.claude.com/docs/en/release-notes/overview.md", "text"),
     "anthropic-news": (NEWS_SITE + "/news", "news"),
+    "help-account": ("https://support.claude.com/en/collections/9811145-account-management", "help"),
     "models-overview": ("https://platform.claude.com/docs/en/about-claude/models/overview.md", "text"),
     "model-deprecations": ("https://platform.claude.com/docs/en/about-claude/model-deprecations.md", "text"),
     "status-incidents": ("https://status.claude.com/history.rss", "rss"),
@@ -64,6 +70,8 @@ SOURCES = {
         "repo:anthropics/claude-code is:issue is:open label:bug label:oncall")
         + "&sort=created&order=desc&per_page=100", "issues"),
 }
+PAGES = {"news": NEWS_SITE + "/news/", "help": HELP_ARTICLES + "/"}  # index kind (its copies' prefix) -> its pages
+JUDGED = {"apps-changelog", "anthropic-news", "help-account"}  # sources that may announce a temporary benefit
 NEWS_CATEGORIES = {"announcements", "features", "security", "policy", "partnerships", "product", "safeguards",
                    "societal-impacts", "economic-research", "research", "interpretability", "alignment"}
 
@@ -75,11 +83,13 @@ def fetch_url(url):
 
 
 def fixture_fetch(folder):
-    """A fetch that reads `<folder>/<name>.txt`, the name being the source name or, for a news post, `news-<slug>`."""
+    """A fetch that reads `<folder>/<name>.txt`, the name being the source name, `news-<slug>` or `help-<slug>`
+    for a page of an index, or `rumours`."""
     names = {url: name for name, (url, _) in SOURCES.items()}
+    names[claude_benefits.RUMOUR_FEED] = "rumours"
 
     def fetch(url):
-        name = names.get(url) or "news-" + url.rstrip("/").rsplit("/", 1)[-1]
+        name = names.get(url) or page_name(url)
         return (Path(folder) / f"{name}.txt").read_text(encoding="utf-8")
     return fetch
 
@@ -153,13 +163,43 @@ def news_slugs(page):
     return seen
 
 
+def help_slugs(page):
+    """The `<id>-<slug>` of the articles a help center collection links to, in page order, each once."""
+    found = (re.match(r"^(?:https://support\.claude\.com)?/en/articles/(\d+[a-z0-9-]*)/?$", href)
+             for href in html_links(page))
+    return list(dict.fromkeys(match.group(1) for match in found if match))
+
+
+def page_name(url):
+    """The copy name of a page of an index: `news-<slug>` or `help-<slug>`; None for another address."""
+    for kind, start in PAGES.items():
+        if url.startswith(start):
+            return f"{kind}-{url[len(start):].strip('/')}"
+    return None
+
+
+def page_text(kind, page):
+    """The text of a page of an index; a help article without what follows it (feedback, related articles)."""
+    text = html_text(page)
+    return text.split("\nDid this answer your question?")[0] if kind == "help" else text
+
+
+def feed_titles(page):
+    """[(link, title)] of an RSS feed."""
+    return [((item.findtext("link") or "").strip(), (item.findtext("title") or "").strip())
+            for item in ElementTree.fromstring(page).iter("item")]
+
+
 def to_text(kind, page):
     if kind == "rss":
         return rss_text(page)
     if kind == "issues":
         return issues_text(page)
-    if kind == "news":
-        return "\n".join(f"- {NEWS_SITE}/news/{slug}" for slug in news_slugs(page))
+    if kind in PAGES:
+        slugs = news_slugs(page) if kind == "news" else help_slugs(page)
+        if not slugs:  # a changed layout: an empty copy would make every page new the next day
+            raise ValueError("no page links in the index")
+        return "\n".join(f"- {PAGES[kind]}{slug}" for slug in slugs)
     return page
 
 
@@ -176,8 +216,9 @@ def added_lines(old, new):
     return added
 
 
-def check(folder, day=None, fetch=None, out=None):
-    """Fetch every source, overwrite its copy, write the added text; return the finding lines."""
+def check(folder, day=None, fetch=None, out=None, ask=None, now=None):
+    """Fetch every source, overwrite its copy, write the added text; return the finding lines. `ask`, `now`: for tests
+    of the benefit pushes (`claude_benefits.run`)."""
     setting = os.environ.get(NEWS_ENV, "")
     if setting == "off" or not setting and os.environ.get("RULES_KIT_DIR"):
         return []  # off, or a throwaway retro folder (tests) with no fixture folder: never the network
@@ -189,7 +230,7 @@ def check(folder, day=None, fetch=None, out=None):
     for old_day in versions.iterdir() if versions.is_dir() else []:
         if old_day.name < (datetime.date.fromisoformat(day) - datetime.timedelta(days=VERSION_DAYS)).isoformat():
             shutil.rmtree(old_day, ignore_errors=True)
-    lines = []
+    lines, fresh = [], []
 
     def compare(name, text):
         """Overwrite the copy of `name`; return the added lines (None: a first copy, never news)."""
@@ -228,27 +269,46 @@ def check(folder, day=None, fetch=None, out=None):
             continue
         first = not (copies / f"{name}.md").exists()
         new = compare(name, text)
-        if kind != "news":
+        if kind not in PAGES:
             report(name, new)
+            if new and name in JUDGED:
+                fresh.append({"name": name, "url": url, "text": "\n".join(new)})
             continue
-        for line in [] if first else new:  # a new post: its own copy, its whole text is the news
+        for line in [] if first else new:  # a new page: its own copy, its whole text is the news
             slug = line.rsplit("/", 1)[-1]
+            page_url, copy = PAGES[kind] + slug, f"{kind}-{slug}"
             try:
-                post = html_text(fetch(f"{NEWS_SITE}/news/{slug}"))
+                post = page_text(kind, fetch(page_url))
             except Exception as error:  # out of the index copy again, so tomorrow it is new once more
-                print(f"news news-{slug}: fetch failed: {str(error)[:120]}", file=out)
+                print(f"news {copy}: fetch failed: {str(error)[:120]}", file=out)
                 index = copies / f"{name}.md"
                 index.write_text("\n".join(kept for kept in index.read_text(encoding="utf-8").splitlines()
                                            if kept != line), encoding="utf-8")
                 continue
-            (copies / f"news-{slug}.md").touch()  # a first copy of a post is still news: start from an empty copy
-            report(f"news-{slug}", compare(f"news-{slug}", post))
+            (copies / f"{copy}.md").touch()  # a first copy of a page is still news: start from an empty copy
+            new_lines = compare(copy, post)
+            report(copy, new_lines)
+            if new_lines and name in JUDGED:
+                fresh.append({"name": copy, "url": page_url, "text": post, "whole": True})
+
+    def read_page(url):
+        kind = (page_name(url) or "").split("-")[0]
+        return page_text(kind, fetch(url)) if kind else None
+
+    try:
+        claude_benefits.run(folder, day, fresh, read_page, lambda: feed_titles(fetch(claude_benefits.RUMOUR_FEED)),
+                            ask=ask, now=now, out=out)
+    except Exception as error:  # the pushes never cost the facts their news
+        print(f"benefit check failed: {str(error)[:160]}", file=out)
     return lines
 
 
 def source_url(name):
     """The page of a copy file name (without `.md`)."""
-    return SOURCES[name][0] if name in SOURCES else f"{NEWS_SITE}/news/{name[len('news-'):]}"
+    if name in SOURCES:
+        return SOURCES[name][0]
+    kind, _, slug = name.partition("-")
+    return PAGES[kind] + slug
 
 
 def git(checkout, *args):

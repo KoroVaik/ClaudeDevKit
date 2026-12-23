@@ -97,6 +97,8 @@ default one when it has no file, is reviewed by that project).
     rules-kit docs-finding [--project DIR] --from-item PATH
                                                   move an open docs item (`docs-items/<key>.md`) to the retro:
                                                   `moved: <path> -> <set>/<key>` or `kept: <path> (<why>)`
+    rules-kit benefits [--plan "Max 5x"]          the temporary Claude benefits already pushed to the owner's phone;
+                                                  sets his plan (`claude_benefits.py`)
     rules-kit news-copies --into CHECKOUT         bring the saved Claude news copies into
                                                   `docs/claude-news/` of CHECKOUT, one commit per day of changes not
                                                   there yet (`claude_news.py`)
@@ -619,6 +621,7 @@ from collections import Counter, defaultdict, namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the launcher runs this file with runpy, which adds nothing
+import claude_benefits  # noqa: E402  the phone pushes about temporary Claude benefits
 import claude_news  # noqa: E402  the daily check of the official Claude news sources, no model
 import claude_path  # noqa: E402  the `claude` command (a copy of dev-kit's, no plugin imports another's code)
 import fixes  # noqa: E402  the fix loop on the item files: expiry, cap, replay, check, revert, done list
@@ -2316,6 +2319,8 @@ def main(argv=None):
     command.add_argument("--change", default="", help="the proposed change, plain")
     command.add_argument("--key", help="the item key (default: from the file and the passage)")
     command.add_argument("--from-item", dest="from_item", help="a docs item of the weekly run to move")
+    command = sub.add_parser("benefits")
+    command.add_argument("--plan", help="set the owner's Claude plan, e.g. \"Max 5x\"")
     command = sub.add_parser("news-copies")
     command.add_argument("--into", required=True)
     command = sub.add_parser("sweep")
@@ -2429,6 +2434,8 @@ def main(argv=None):
         return change_command(args.project, args.files, args.commit, change_of(args), args.item, args.set_name)
     if args.command == "news-copies":
         return claude_news.copy_into(retro_dir(), args.into)
+    if args.command == "benefits":
+        return claude_benefits.command(retro_dir(), args.plan)
     if args.command == "sweep":
         return sweep_command(args.project)
     if args.command == "link":

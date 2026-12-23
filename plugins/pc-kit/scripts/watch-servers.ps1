@@ -299,6 +299,12 @@
 #   after $PhoneRetrySec s. Not in the relay's transcript: sent again after $WakeConfirmSec s, after $WakeMaxTries sends every
 #   $PhoneRetrySec s (a size push too); events are never dropped. A move ask, a mail message or the PC Service note that is
 #   not taken is dropped (WAKE-FAILED).
+#   Dated pushes of other plugins (Invoke-PushQueue): `<dev-kit state folder>\push-queue\*.json` = { id, text, at, expires
+#   (epoch s), needs, covers }. A file whose time came becomes a phone item (cause queued), sent as above; its id and the
+#   ids it covers are then in wake-state.json PushSent and never sent again, and their files are removed. Several files may
+#   hold one id, each with the wording of its own stretch of time. One whose `needs` id was not sent waits. Nothing goes
+#   from $PushNightFrom to $PushNightTo o'clock or while on hold or during the full stop; a file past `expires` is dropped.
+#   Logged: PUSH-QUEUED <push id> <evt id>, PUSH-EXPIRED <push id>. Written by rules-kit's claude_benefits.py.
 #   An event message PC Service took is kept until its turn on it ends (Invoke-EventOutcome): a turn ended by an error with
 #   no PushNotification call, which the error message above did not cure, is lost, so its lines go to the phone
 #   (WAKE-FALLBACK); a plain end drops it.
@@ -458,6 +464,7 @@
 # -RulesKitDir: the folder of the plugin that fills the retro slot (default: Get-SlotPlugin); it holds scripts\retro.py
 # (its command; its plugin name is the Tool of a retro mark), which the retro due check runs. -RetroDueSec: the time between those checks (default 900); -RetroDueWaitSec: the longest one may take
 # (default 120; both for tests). -ScheduleSec: the time between the scheduled-wake calls per project (default 60; for tests).
+# -PushNightFrom / -PushNightTo: the hours with no queued push (defaults 23 and 8; the same number twice: none; for tests).
 # Keep this file saved as UTF-8 with BOM (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 misreads
 # Cyrillic in a script saved without a BOM").
 param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 3,
@@ -467,7 +474,8 @@ param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 
     [int]$WakeConfirmSec = 120, [int]$WakeUnreachableRetrySec = 30, [int]$WakeCooldownSec = 120, [int]$WakeDownSec = 600, [int]$HandoffStopWaitSec = 60,
     [int]$ReadyWarnSec = 30, [int]$HandoffClearWaitSec = 120, [int]$HealWaitSec = 300, [int]$LeadRestartWaitSec = 600,
     [int]$HandoffMoveWaitSec = 600, [int]$LimitGraceSec = 180, [int]$LimitRetrySec = 900, [int]$ErrorGraceSec = 120, [int]$CleanWaitSec = 600,
-    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60, [int]$TitleSweepSec = 60, [int]$GoPollSec = 5, [string]$PinFile, [int]$RetiredTellMin = 30)
+    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60, [int]$TitleSweepSec = 60, [int]$GoPollSec = 5, [string]$PinFile, [int]$RetiredTellMin = 30,
+    [int]$PushNightFrom = 23, [int]$PushNightTo = 8)
 
 # A run with its own state folder is a test: its live records go nowhere unless env RECORDS_DIR says (records-lib.ps1).
 $RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.ContainsKey('DevKitStateDir')
@@ -1850,13 +1858,13 @@ function Test-TurnOver([string]$SessionId, [double]$Since) {
 function New-WakeItem([string]$Target, [string]$Kind, [string]$Cause) {
     return @{ Id = (New-WakeId); Target = $Target; Kind = $Kind; Cause = $Cause; Mode = ''; Lines = @(); Kinds = @()
         EventKeys = @(); Marks = @(); Tries = 0; Created = (Get-Now); Sent = 0.0; FirstSent = 0.0; SessionId = ''
-        DownSince = 0.0; NextTry = 0.0; TakenAt = 0.0; NoPushTurns = 0; Text = ''; From = ''; Relay = ''; RelayFailed = '' }
+        DownSince = 0.0; NextTry = 0.0; TakenAt = 0.0; Expires = 0.0; NoPushTurns = 0; Text = ''; From = ''; Relay = ''; RelayFailed = '' }
 }
 
 function ConvertTo-WakeItem($o) {
     $h = @{}
     foreach ($k in 'Id', 'Target', 'Kind', 'Cause', 'Mode', 'SessionId', 'Text', 'From', 'Relay', 'RelayFailed') { $h[$k] = [string]$o.$k }
-    foreach ($k in 'Created', 'Sent', 'FirstSent', 'DownSince', 'NextTry', 'TakenAt') { $h[$k] = [double]$o.$k }
+    foreach ($k in 'Created', 'Sent', 'FirstSent', 'DownSince', 'NextTry', 'TakenAt', 'Expires') { $h[$k] = [double]$o.$k }
     # Not named "Keys": a hashtable's own Keys property would win over such an entry.
     foreach ($k in 'Lines', 'Kinds', 'EventKeys') { $h[$k] = @(@($o.$k) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ }) }
     $h.Marks = @(@($o.Marks) | Where-Object { $null -ne $_ } |
@@ -1884,7 +1892,7 @@ function Save-WakeState {
 # wake-state.json as one flat table for the live records: "<map>|<key>" -> the value as compact json (ServiceNote: "ServiceNote|PC Service").
 function Get-WakeFlat {
     $flat = @{ 'ServiceNote|PC Service' = (ConvertTo-Json -InputObject ([bool]$wakeState.ServiceNote) -Compress) }
-    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'Schedule', 'ErrorStops') {
+    foreach ($map in 'SizePushed', 'LastWake', 'LimitNotified', 'LimitLast', 'LimitTold', 'LimitBack', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'PushSent', 'Schedule', 'ErrorStops') {
         foreach ($k in @($wakeState[$map].Keys)) { $flat["$map|$k"] = (ConvertTo-Json -InputObject $wakeState[$map][$k] -Compress) }
     }
     return $flat
@@ -1983,6 +1991,11 @@ function Invoke-WakeMarks($Item) {
         }
         if ($mk.Tool -ceq 'limit') {  # a held limit line that went with a mail message (Add-HeldLimitLines)
             Set-LimitTold $mk.Id @{ Key = $mk.Key; T = $mk.Kind }
+            Save-WakeState
+            continue
+        }
+        if ($mk.Tool -ceq 'push') {  # a queued push (Invoke-PushQueue): its id is never sent again
+            $wakeState.PushSent[$mk.Id] = Get-Now
             Save-WakeState
             continue
         }
@@ -2189,6 +2202,59 @@ function Send-PhoneItem($Item, $Targets, $Handled) {
     $Item.RelayFailed = ''  # in flight (Test-PhoneInFlight)
     Write-Log "WAKE-SENT phone $($Item.Id) via $relay (try $($Item.Tries), mode $($Item.Mode))$(Get-IdSuffix $Item.SessionId)"
     $null = Test-WakeTaken $Item
+}
+
+# True in the hours with no queued push.
+function Test-PushNight {
+    $h = (Get-Date).Hour
+    if ($PushNightFrom -le $PushNightTo) { return $h -ge $PushNightFrom -and $h -lt $PushNightTo }
+    return $h -ge $PushNightFrom -or $h -lt $PushNightTo
+}
+
+# The dated pushes other plugins left in the queue folder (see the header): the due ones become phone items.
+function Invoke-PushQueue {
+    $dir = Join-Path $DevKitStateDir 'push-queue'
+    if (-not (Test-Path -LiteralPath $dir)) { return }
+    $old = @($wakeState.PushSent.Keys | Where-Object { (Get-Age ([double]$wakeState.PushSent[$_])) -gt 400 * 86400 })
+    if ($old.Count) { foreach ($id in $old) { $wakeState.PushSent.Remove($id) }; Save-WakeState }
+    $now = Get-Now
+    foreach ($file in @(Get-ChildItem -LiteralPath $dir -Filter '*.json' -File | Sort-Object Name)) {
+        try {
+            $push = [IO.File]::ReadAllText($file.FullName, [Text.Encoding]::UTF8) | ConvertFrom-Json
+            $id = [string]$push.id; $at = [double]$push.at; $expires = [double]$push.expires
+            $text = Get-PhoneText '' @([string]$push.text)
+            if ($id -cnotmatch '^[A-Za-z0-9_-]{1,100}$' -or -not $text -or $expires -le 0) { throw 'no id, text or expires' }
+        } catch {
+            if (Test-Path -LiteralPath $file.FullName) { Write-WarnOnce "push $($file.Name)" "queued push $($file.Name) unreadable: $_" }
+            continue
+        }
+        if ($wakePending | Where-Object { $_.EventKeys -ccontains "push|$id" }) { continue }
+        $sent = $wakeState.PushSent.ContainsKey($id)
+        if ($sent -or $expires -le $now) {
+            if (-not $sent) { Write-Log "PUSH-EXPIRED $id" }
+            Remove-Item -LiteralPath $file.FullName -Force -ErrorAction SilentlyContinue
+            continue
+        }
+        if ($at -gt $now -or (Test-PushNight)) { continue }
+        if ($push.needs -and -not $wakeState.PushSent.ContainsKey([string]$push.needs)) { continue }
+        $item = New-WakeItem 'phone' 'phone' 'queued'
+        $item.Kinds = @('queued'); $item.Text = $text; $item.Expires = $expires; $item.EventKeys = @("push|$id")
+        $item.Marks = @(@($id) + @($push.covers) | Where-Object { $_ } | ForEach-Object { @{ Project = ''; Kind = 'queued'; Id = [string]$_; Key = ''; Tool = 'push' } })
+        Add-PendingItem $item
+        $script:wakeDirty = $true
+        Write-Log "PUSH-QUEUED $id $($item.Id)"
+    }
+}
+
+# Whether a queued push may be sent (again) now; one that expired while no session could push it is dropped.
+function Test-QueuedPushDue($Item) {
+    if ($Item.NextTry -and (Get-Now) -lt $Item.NextTry) { return $false }
+    if ($Item.Expires -le (Get-Now)) {
+        Write-Log "PUSH-EXPIRED $(([string]@($Item.EventKeys)[0]).Substring(5))"
+        Remove-WakeItem $Item 'expired'
+        return $false
+    }
+    return -not (Test-PushNight)
 }
 
 function Get-PhoneText([string]$Head, [string[]]$Lines) {
@@ -3280,6 +3346,7 @@ function Invoke-WakePass {
         try { Invoke-LimitCatchUp $targets } catch { Write-Log "WARN limit catch-up failed: $_" }
         try { Write-LimitHeld $targets } catch { Write-Log "WARN limit lines held failed: $_" }
         try { Invoke-RetroDue $targets } catch { Write-Log "WARN retro due failed: $_" }
+        if (-not $onHold) { try { Invoke-PushQueue } catch { Write-Log "WARN push queue failed: $_" } }
         # Not on hold: the wake goes once the hold ends (the newest slot only).
         if (-not $onHold) { try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" } }
     }
@@ -3296,6 +3363,7 @@ function Invoke-WakePass {
                 break
             }
             if (-not $wakePending.Contains($item)) { continue }
+            if ($item.Cause -ceq 'queued' -and -not (Test-QueuedPushDue $item)) { continue }
             if ($item.Kind -eq 'phone') { Send-PhoneItem $item $targets $handled; continue }
             if ($item.TakenAt) { Invoke-EventOutcome $item $targets $handled; continue }  # holds up no later message
             $isid = [string]$targets[$item.Target].SessionId
@@ -4003,7 +4071,8 @@ $lastRetroCall = 0.0      # epoch of the last retro due call (Invoke-RetroDue)
 # RetroDue: "retrodue|<project folder>|<reason>|<day>" -> epoch queued; MoveBase: session id -> its baseline tokens ($MoveGrowTokens)
 # FillAsked: lead session id -> epoch its $FillLine was queued (once per id); a talk session's id -> epoch its fill ask was sent
 # ErrorStops: session id -> its stop on a Claude error (Invoke-ErrorCheck), until a turn ended without one
-$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; Schedule = @{}; ErrorStops = @{}; LastStopped = 0.0 }
+# PushSent: id of a queued push -> epoch it was sent (Invoke-PushQueue)
+$wakeState = @{ ServiceNote = $false; SizePushed = @{}; LastWake = @{}; LimitNotified = @{}; LimitLast = @{}; LimitTold = @{}; LimitBack = @{}; MoveAsked = @{}; RetroDue = @{}; MoveBase = @{}; FillAsked = @{}; PushSent = @{}; Schedule = @{}; ErrorStops = @{}; LastStopped = 0.0 }
 $limitHeldText = @{}      # registry folder -> the limit-held.json text last written (Write-LimitHeld)
 $roundTalk = @{}          # lead or talk session -> the owner talks with it this round (Test-RoundTalk)
 $scheduleLast = @{}       # project folder key -> epoch of its last `schedule due` call (Invoke-Schedule)
@@ -4026,7 +4095,7 @@ try {
         $saved = Get-Content -Raw -Encoding UTF8 -LiteralPath $wakeStateFile -ErrorAction Stop | ConvertFrom-Json
         $wakeState.ServiceNote = [bool]$saved.ServiceNote
         $wakeState.LastStopped = [double]$saved.LastStopped
-        foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked') {
+        foreach ($k in 'SizePushed', 'LastWake', 'LimitTold', 'MoveAsked', 'RetroDue', 'MoveBase', 'FillAsked', 'PushSent') {
             if ($saved.$k) { foreach ($q in $saved.$k.PSObject.Properties) { $wakeState[$k][$q.Name] = [double]$q.Value } }
         }
         if ($saved.Schedule) {

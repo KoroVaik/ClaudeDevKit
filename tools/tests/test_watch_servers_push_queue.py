@@ -1,0 +1,98 @@
+"""The Watcher (plugins/pc-kit/scripts/watch-servers.ps1). Dated pushes other plugins leave in the push queue folder
+(Invoke-PushQueue; docs/features/claude-updates-news.md). Uses the harness of watch_servers_harness.py."""
+import json
+import sys
+import time
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # also when run by module name, not only by discover
+from watch_servers_harness import LEAD, WatchServersWakeHarness  # noqa: E402
+
+DAY = ("-PushNightFrom", "0", "-PushNightTo", "0")  # no night, whatever the clock of the test run
+NIGHT = ("-PushNightFrom", "0", "-PushNightTo", "24")
+
+
+class PushQueueTest(WatchServersWakeHarness):
+    def put(self, push_id, text, at=-60, expires=3600, n=1, **more):
+        folder = self.state / "push-queue"
+        folder.mkdir(exist_ok=True)
+        now = time.time()
+        (folder / f"{push_id}--{n}.json").write_text(json.dumps(
+            {"id": push_id, "text": text, "at": now + at, "expires": now + expires, **more}, ensure_ascii=False),
+            encoding="utf-8")
+
+    def left(self):
+        return sorted(f.name for f in (self.state / "push-queue").glob("*.json"))
+
+    def pushes(self):
+        return [self.push(w) for w in self.wakes()]
+
+    # protects: Flow
+    def test_due_push_goes_once_and_its_other_wordings_and_covered_reminder_never(self):
+        self.put("a", "Claude дає подарунок до завтра", covers=["a-end"])
+        self.put("a", "Claude дає подарунок до сьогодні", n=2)
+        self.put("a-end", "Подарунок згорить завтра", needs="a")
+        self.put("later", "ще не час", at=3000)
+        log = self.run_watch(4, *DAY)
+        self.assertEqual(["Claude дає подарунок до завтра"], self.pushes(), log)
+        self.assertEqual(LEAD, self.to(self.wakes()[0]))
+        self.assertEqual(["later--1.json"], self.left())
+        self.put("a", "Claude дає подарунок до завтра")
+        self.run_watch(2, *DAY)  # a new Watcher run remembers the id
+        self.assertEqual(1, len(self.wakes()))
+
+    # protects: Flow
+    def test_reminder_waits_for_its_first_push(self):
+        self.put("b-end", "Подарунок згорить завтра", needs="b")
+        self.run_watch(2, *DAY)
+        self.assertEqual([], self.pushes())
+        self.put("b", "Claude дає подарунок")
+        self.run_watch(5, *DAY)
+        self.assertEqual(["Claude дає подарунок", "Подарунок згорить завтра"], self.pushes())
+
+    # protects: Rule
+    def test_night_and_full_stop_hold_a_push_and_an_expired_one_is_dropped(self):
+        self.put("live", "Claude дає подарунок")
+        self.put("over", "старе", at=-900, expires=-10)
+        stop = self.state / "autostart-stop.json"
+        stop.write_text(json.dumps({"since": 1, "until": None, "keep": []}), encoding="utf-8")
+        self.run_watch(2, *DAY)
+        self.assertEqual([], self.wakes())
+        self.assertEqual(["live--1.json", "over--1.json"], self.left())
+        stop.unlink()
+        log = self.run_watch(2, *NIGHT)
+        self.assertEqual([], self.wakes())
+        self.assertIn("PUSH-EXPIRED over", log)
+        self.run_watch(3, *DAY)
+        self.assertEqual(["Claude дає подарунок"], self.pushes())
+
+    # protects: Rule
+    def test_push_with_no_live_session_expires_and_the_next_wording_is_still_sent(self):
+        self.config(lead=False, server=True)
+        self.put("c", "до завтра", expires=3600)
+        self.put("c", "до сьогодні", at=3600, expires=7200, n=2)
+        self.run_watch(2, "-MaxHeals", "0", "-WakeDownSec", "9999", *DAY)
+        pending = self.pult / "wake-pending.json"
+        items = json.loads(pending.read_text(encoding="utf-8"))
+        held = [i for i in items if i["Cause"] == "queued"]
+        self.assertEqual(1, len(held), items)
+        held[0].update(Expires=time.time() - 1, NextTry=0)  # the time of the first wording passed
+        pending.write_text(json.dumps(held), encoding="utf-8")
+        self.put("c", "до завтра", expires=-1)
+        self.put("c", "до сьогодні", at=-1, n=2)
+        self.config(lead=True)
+        log = self.run_watch(4, *DAY)
+        self.assertEqual(["до сьогодні"], self.pushes(), log)
+
+    # protects: Bug
+    def test_unreadable_file_is_named_and_the_others_go(self):
+        self.put("good", "Claude дає подарунок")
+        (self.state / "push-queue" / "bad.json").write_text("{", encoding="utf-8")
+        log = self.run_watch(3, *DAY)
+        self.assertEqual(["Claude дає подарунок"], self.pushes())
+        self.assertEqual(1, len([line for line in log if "queued push bad.json unreadable" in line]), log)
+
+
+if __name__ == "__main__":
+    unittest.main()

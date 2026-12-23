@@ -152,5 +152,6 @@
   "0.1.59": {"kind": "routine", "date": "2026-12-23", "reason": "the retro does not start during the full stop"},
   "0.1.60": {"kind": "routine", "date": "2026-12-23", "reason": "part packets no longer mark plan updates or doubled entries; sweep, link and stopped Managers follow the real main branch, master too"},
   "0.1.61": {"kind": "routine", "date": "2026-12-23", "reason": "fewer false talk hits and weak code spots; check prints each session's transcript once"},
-  "0.1.62": {"kind": "routine", "date": "2026-12-23", "reason": "the retro's before/after figure shows quality signs, and a change that made the work worse is not better"}
+  "0.1.62": {"kind": "routine", "date": "2026-12-23", "reason": "the retro's before/after figure shows quality signs, and a change that made the work worse is not better"},
+  "0.1.63": {"kind": "routine", "date": "2026-12-23", "reason": "the daily Claude news check reads the help center and queues phone pushes about temporary benefits and weekly rumours"}
 }

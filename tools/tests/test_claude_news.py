@@ -24,7 +24,7 @@ ISSUE = '{{"number": {0}, "title": "Bug {0}", "labels": [{{"name": "bug"}}], ' \
 INDEX = '<html><body><nav><a href="/news/announcements">All</a></nav>{}</body></html>'
 
 
-class NewsCheck(RetroFixture):
+class NewsFixture(RetroFixture):
     """A fixture folder with every source; `pages(...)` rewrites it for the next day."""
 
     def setUp(self):
@@ -37,7 +37,8 @@ class NewsCheck(RetroFixture):
         for name, (_, kind) in claude_news.SOURCES.items():
             text = {"text": f"# {name}\nline one", "rss": RSS.format("".join(ITEM.format(i) for i in items)),
                     "issues": ISSUES.format(", ".join(ISSUE.format(n) for n in issues)),
-                    "news": INDEX.format("".join(f'<a href="/news/{p}">{p}</a>' for p in posts))}[kind]
+                    "news": INDEX.format("".join(f'<a href="/news/{p}">{p}</a>' for p in posts)),
+                    "help": '<a href="/en/articles/1-old">x</a>'}[kind]
             (self.pages_dir / f"{name}.txt").write_text(text, encoding="utf-8")
         (self.pages_dir / "claude-code-changelog.txt").write_text(changelog, encoding="utf-8")
         for post in posts:
@@ -47,6 +48,8 @@ class NewsCheck(RetroFixture):
     def check(self, day):
         return claude_news.check(self.retro, day=day, out=io.StringIO())
 
+
+class NewsCheck(NewsFixture):
     # protects: Flow
     def test_the_first_day_stores_copies_and_reports_nothing(self):
         self.pages()

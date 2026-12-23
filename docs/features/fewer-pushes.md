@@ -56,7 +56,8 @@ After a real push the chat says «**Пуш:** надіслано (14:20)»; when
 If a session's own push call fails, the Lead pushes for it.
 
 ### Unchanged
-The watcher's pushes, projects' own push kinds, the shared minimum push format.
+The watcher's pushes, projects' own push kinds, the shared minimum push format. Pushes about Claude itself (big updates, temporary
+benefits, weekly rumours): [Claude updates news](claude-updates-news.md).
 
 
 ## Acceptance criteria
