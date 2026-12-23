@@ -19,6 +19,15 @@ Find the smallest place (the hook, the start script or the watcher). A session t
 archived by a script. Tests with throwaway state only: the live server and both entries are not touched (the Lead asks
 the owner about today's empty one).
 
+Item 1 grew (Lead, 2026-12-23): the owner wants the cause. His words, 17:45: «Так. Але мене більше цікавить причинв проблеми,
+цей сервіс постійно падає, треба це пофіксить» («Так» was to removing the empty entry; the Lead archived it). 17:49, the
+success criterion: «Суть в тому що я взагалі не маю на нього увагу звертать, а сьодні і за останні тидні я хвертав увагу».
+So the measure is «the owner never had to notice it», not «the server did not crash». To do: (a) after more than ~4 h off the same
+talk comes back, or the new one takes over and one entry stays; (b) every time since 2026-11-25 he had to deal with PC Service,
+grouped by cause with counts, each fixed (commit) or open; small open causes fixed here, a larger one goes to the Lead
+as a ПИТАННЯ; (c) the archived empty session does not come back at the next server start. Live server restarts only with the
+Lead's yes.
+
 ## 2. A caption with a sign the hook would drop is refused
 
 `plugins/agent-kit/hooks/picture-caption.py` refuses a `SendUserFile` call when its caption holds a sign the hook would drop

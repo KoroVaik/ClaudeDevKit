@@ -95,7 +95,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   state. Every picture's caption says what it is and why it is shown, in the user's words (for example «1. Варіант А:
   як зараз»); never a bare picture, never only an analysis of it. Context the picture needs (a complaint, a proposed
   fix) goes in the caption, since the phone app shows no captions and a picture replaces the text written just before
-  it; a hook prints the caption on the picture and refuses a picture with no caption. The picture's own description
+  it; a hook prints the caption on the picture and refuses a picture with no caption or with a sign it cannot print (✕, an emoji: write the word). The picture's own description
   is the caption's last line, as underlined text (`<u>...</u>`), not bold. The final text does not repeat the
   captions. Before a mockup, a set of samples or a mockup-and-result pair goes to the user, a cheap read-only helper
   looks at each picture for cut, clipped or overlapping text; fix it before sending. To look at a picture before sending it, have a subagent open it, never your

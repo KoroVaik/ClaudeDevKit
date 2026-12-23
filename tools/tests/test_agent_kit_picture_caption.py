@@ -68,6 +68,18 @@ class PictureCaptionTests(unittest.TestCase):
         self.assertEqual(["1. Готово", "next line"],
                          [t for t, _ in pc.caption_lines("1. <u>Готово</u> ✅️ \U0001F600\n\n next ‍line ")])
 
+    def test_sign_that_would_vanish_is_refused_by_name(self):
+        """Rule: a caption never loses a sign silently; the refusal names it, the word passes."""
+        for caption, sign in (("1. Кнопка «Підтвердити» і ✕", "✕"), ("1. Готово ✅\ufe0f", "✅"), ("1. Час \u23f1", "\u23f1"),
+                              ("1. x\n<u>далі \U0001F600</u>", "\U0001F600")):
+            out = run({"files": [self.picture()], "caption": caption})
+            self.assertEqual("deny", out["permissionDecision"], caption)
+            self.assertIn(f"picture: {sign}. ", out["permissionDecisionReason"])
+        for caption in ("1. Кнопка «Підтвердити» і хрестик", "№ 2 → «їжа» - 5 °C, 3 × 4 ≥ 10 грн… ’ґ’"):
+            out = run({"files": [self.picture()], "caption": caption})
+            self.assertIn("updatedInput", out, caption)
+            self.addCleanup(shutil.rmtree, str(Path(out["updatedInput"]["files"][0]).parent), True)
+
     def test_two_pictures_pass_unchanged(self):
         """Rule: one caption per call, so several pictures are left as they are."""
         self.assertIsNone(run({"files": [self.picture("a.png"), self.picture("b.jpg")], "caption": "1. x"}))
