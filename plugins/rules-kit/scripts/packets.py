@@ -8,7 +8,7 @@ call inside one counts for it, and their sets join its candidates. A part has a 
   REPEAT_LOOKBACK messages, `repeated_question`; the three are copied by the paid-api slot's plugin, kept equal by a test),
   `failed calls` (ERRORS_MIN error results in a main session; in a subagent's file one error repeated ERRORS_MIN
   times, `failed_calls`), `repeated call` (one tool with one input REPEAT_MIN times; background
-  calls, steps in the headless browser and the plugins' own commands left out, as in the scan), `hook refusal` (REFUSALS_MIN hook refusals),
+  calls, steps in the headless browser, plan updates and the plugins' own commands left out: `repeatable`, the scan's rule too), `hook refusal` (REFUSALS_MIN hook refusals),
   `slow call` (a result SLOW_CALL_MIN minutes after its call, WAITING_TOOLS left out), `many calls` (MANY_CALLS);
   the thresholds are the scan's (`retro.py`, "Kinds");
 - or a sign of a candidate set fires: a Signs row of kind `process` or `technical` whose Pattern has a regular
@@ -46,6 +46,7 @@ WAITING_TOOLS = {"AskUserQuestion"}
 # The plugins' own commands: dev-kit's, this plugin's and the paid-api slot's plugin's (its `bin` command is its name).
 OWN_COMMAND = ("dev-kit-", "rules-kit", *filter(None, [slot_plugin.name("paid-api")]))
 HEADLESS_STEP = "headless__browser_"  # in the tool name of a headless browser server: a tester repeats steps by design
+PLAN_TOOL = "update_plan"  # the end of the plan tool's name (`mcp__ccd_turn__update_plan`): a plan update is progress
 GENERAL = ("owner correction", "failed calls", "repeated call", "hook refusal", "slow call", "many calls")
 # The re-ask check (the sign `owner correction`): the paid-api slot's plugin keeps the same pattern, keep equal
 # (tools/tests/test_parts.py compares them). The owner re-asks when he repeats himself, which means the reply before
@@ -89,6 +90,13 @@ def browser_step(name):
     return HEADLESS_STEP in name
 
 
+def repeatable(name, tool_input):
+    """Whether the same call made again counts for `repeated call`, here and in the scan (`retro_analyse.py`). Left out by
+    design: a background call (a re-armed watcher), own checks, plan updates and headless browser steps."""
+    return not (tool_input.get("run_in_background") or own_call(name, tool_input) or name.endswith(PLAN_TOOL)
+                or browser_step(name))
+
+
 def parse_time(value):
     try:
         return datetime.datetime.fromisoformat(str(value).replace("Z", "+00:00"))
@@ -110,10 +118,12 @@ class Marks:
 
 
 def collect(entries, found):
-    """Per body part: owner messages, agent text, tool inputs, error results, refusals, calls (by line)."""
+    """Per body part: owner messages, agent text, tool inputs, error results, refusals, calls (by line). A
+    tool_use or tool_result written twice in the transcript counts once, as in the scan."""
     data = defaultdict(lambda: {"owner": [], "text": [], "inputs": [], "errors": [], "refusals": [], "calls": Counter(),
                                 "first": {}, "count": 0, "slow": [], "inner": {}})
     calls = {}
+    results_seen = set()
     for number, entry in entries:
         at = parts.innermost(found, number)
         if at is None:
@@ -133,13 +143,14 @@ def collect(entries, found):
                 if block.get("type") == "text":
                     home["text"].append((number, str(block.get("text") or "")))
                 elif block.get("type") == "tool_use":
+                    if block.get("id") and block.get("id") in calls:
+                        continue
                     name = block.get("name") or "?"
                     tool_input = block.get("input") if isinstance(block.get("input"), dict) else {}
                     home["count"] += 1
                     home["inputs"].append((number, json.dumps(tool_input, ensure_ascii=False)))
                     calls[block.get("id")] = (name, stamp)
-                    if not tool_input.get("run_in_background") and not own_call(name, tool_input) \
-                            and not browser_step(name):
+                    if repeatable(name, tool_input):
                         key = call_key(name, tool_input)
                         home["calls"][key] += 1
                         home["first"].setdefault(key, (number, name, tool_input))
@@ -147,6 +158,10 @@ def collect(entries, found):
             for block in content:
                 if not isinstance(block, dict) or block.get("type") != "tool_result":
                     continue
+                use_id = block.get("tool_use_id")
+                if use_id and use_id in results_seen:
+                    continue
+                results_seen.add(use_id)
                 name, called = calls.get(block.get("tool_use_id"), ("?", None))
                 text = parts.result_text(block)
                 if block.get("is_error"):

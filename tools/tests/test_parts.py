@@ -401,6 +401,29 @@ class PacketTestCase(unittest.TestCase):
         self.assertEqual(marked("mcp__plugin_web-kit_headless__browser_click", {"ref": "e5"}), [])
         self.assertEqual(marked("Read", {"file_path": "a.md"}), [["repeated call"]])
 
+    # protects: Bug
+    # Broke: the scan left out plan updates and calls written twice, the packets did not and marked parts for them
+    def test_the_scan_and_the_packets_count_the_same_repeated_calls_and_errors(self):
+        def signs(name, tool_input, times, error=False, copies=1):
+            """(the scan's kinds, the packets' signs) of the call made `times` times, each entry written `copies` times."""
+            made = [owner("Зроби.")]
+            for n in range(times):
+                for entry in (use(f"c{n}", name, tool_input), done(f"c{n}", "boom" if error else "ok", error)):
+                    made += [entry] * copies
+            entries = numbered(made)
+            scan = {kind for kind, _ in retro.findings_of(retro.analyse([json.dumps(entry) for _, entry in entries]))}
+            marks = packets.mark(entries, parts.split(entries, hooks=self.hooks))
+            return scan & {"repeated call", "failed calls"}, {sign for m in marks for sign in m.general}
+        for name, tool_input in (("mcp__ccd_turn__update_plan", {"items": ["a"]}),
+                                 ("mcp__plugin_web-kit_headless__browser_click", {"ref": "e5"}),
+                                 ("Bash", {"command": "make watch", "run_in_background": True}),
+                                 ("Bash", {"command": "dev-kit-sessions check"})):
+            with self.subTest(name=name, tool_input=tool_input):
+                self.assertEqual(signs(name, tool_input, 4), (set(), set()))
+        read = ("Read", {"file_path": "a.md"})
+        self.assertEqual(signs(*read, 4), ({"repeated call"}, {"repeated call"}))
+        self.assertEqual(signs(*read, 2, error=True, copies=2), (set(), set()))  # two calls, each written twice
+
     # protects: Flow
     def test_a_part_with_a_sign_gets_a_packet_with_its_excerpt_and_only_the_matching_process_rule_lines(self):
         entries = self.session()

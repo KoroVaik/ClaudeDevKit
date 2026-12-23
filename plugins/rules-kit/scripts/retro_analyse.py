@@ -188,12 +188,11 @@ def analyse(lines, since=None, first_line=1, at_start=True, hooks=None):
                     continue  # the same tool_use written twice: counted once
                 name = block.get("name") or "?"
                 tool_input = block.get("input") or {}
-                key = name + " " + json.dumps(tool_input, sort_keys=True, ensure_ascii=False)
-                own = name == "Bash" and isinstance(tool_input, dict) and any(
-                    own_command in str(tool_input.get("command")) for own_command in OWN_COMMAND)
-                if not (isinstance(tool_input, dict) and tool_input.get("run_in_background")) and not own \
-                        and not name.endswith(PLAN_TOOL) and not packets.browser_step(name):
-                    repeats[key] += 1  # left out by design: a re-armed watcher, own checks, plan updates, browser test steps
+                key = packets.call_key(name, tool_input)
+                fields = tool_input if isinstance(tool_input, dict) else {}
+                own = packets.own_call(name, fields)
+                if packets.repeatable(name, fields):
+                    repeats[key] += 1
                     first_line_of.setdefault(key, number)
                 first_input.setdefault(key, (name, tool_input))
                 calls[block.get("id")] = (name, stamp)

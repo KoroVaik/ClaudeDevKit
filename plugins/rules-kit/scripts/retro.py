@@ -343,8 +343,8 @@ DETACHED_PROCESS, which makes the console children, git, open windows); when the
 Kinds, per transcript and per scan window (each subagent run, its own file, counts alone, never summed with another run
 of its type; thresholds below):
 - `repeated call`: the same tool with the same input, REPEAT_MIN or more times (`run_in_background` calls left out:
-  a watcher a lead on dev-kit before 0.1.78 re-arms after each exit is by design; plan updates, PLAN_TOOL, and headless browser steps,
-  `packets.browser_step`, too);
+  a watcher a lead on dev-kit before 0.1.78 re-arms after each exit is by design; plan updates and headless browser steps too:
+  `packets.repeatable`);
 - `failed calls`: ERRORS_MIN or more tool results marked as an error;
 - `many calls`: MANY_CALLS or more tool calls;
 - `slow call`: a tool result that came SLOW_CALL_MIN or more minutes after its call (tools that wait on the owner
@@ -780,7 +780,6 @@ DETAIL_CHARS = 160
 CLAUDE_APP_KIND = "claude app"  # a finding about the Claude app itself, not about the session: routed to DEVKIT_NAME
 NEWS_LINE = f" | {CLAUDE_APP_KIND} | news "  # in a finding line of the daily Claude news check (claude_news.py)
 DEVKIT_NAME = "claudedevkit"  # the retro project (lower-case repository folder name) that gets every `claude app` line
-PLAN_TOOL = "update_plan"  # the end of the plan tool's name (`mcp__ccd_turn__update_plan`): a plan update is progress
 MAIL_SHELLS = {"Bash", "PowerShell"}  # the tools a `dev-kit-sessions mail send` letter is sent with
 MAIL_COMMAND = "mail send"  # in the call's command
 LETTER_UNSEEN = "(the letter was sent, its text is not in the transcript)"  # never shown as an empty message
