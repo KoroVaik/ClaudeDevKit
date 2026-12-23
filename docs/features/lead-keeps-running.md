@@ -18,6 +18,8 @@ usage limit](wind-down-at-weekly-limit.md)), a due retro or its critical finding
 plugin update or the Lead's own move waits for a safe point to restart the Lead. The Lead keeps no watcher of its own. A
 Lead silent 50 minutes, also while a task session works, gets one кастомний компакт when its conversation grew since its
 last one; otherwise it is left alone, since a small context costs little to read again.
+A letter the Lead already read itself does not hold this back. Why: retro, 2026-12-23: read letters stayed in the
+watcher's queue from 2026-12-13 on, so the Lead was not compacted in long pauses and its whole context was paid for again.
 Why: owner, 2026-11-20: the Lead and PC Service were woken every 2 hours only to re-arm a watcher
 ([measured](../findings/idle-wake-cost.md); [Claude facts](../../plugins/dev-kit/claude-facts.md), "The host kills a
 background Bash run after 2 hours"). An hourly keep-warm ping held the Lead's cache warm until 2026-12-04; owner, that day

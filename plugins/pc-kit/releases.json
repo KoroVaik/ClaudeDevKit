@@ -237,5 +237,6 @@
   "0.1.90": {"kind": "routine", "date": "2026-12-18", "reason": "the watcher repairs session titles with a question count once a minute"},
   "0.1.91": {"kind": "routine", "date": "2026-12-18", "reason": "the title check knows every mark, and no session is called broken while the watcher is on hold"},
   "0.1.97": {"kind": "routine", "date": "2026-12-19", "reason": "the old pult state folder, saved names and message form are no longer accepted; the finished move script is gone"},
+  "0.1.100": {"kind": "routine", "date": "2026-12-23", "reason": "a queued mailbox message whose letters were read, or whose receiver has a new session id, no longer blocks the idle move of a lead"},
   "0.1.101": {"kind": "routine", "date": "2026-12-23", "reason": "the watcher and the start scripts obey the full stop; a lead brought back runs no turn"}
 }

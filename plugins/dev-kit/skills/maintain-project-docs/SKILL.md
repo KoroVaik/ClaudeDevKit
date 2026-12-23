@@ -92,11 +92,26 @@ uncertain, and the checks actually run. Do not claim a check, status or acceptan
 
 Started with the argument `weekly`: a dev-kit hook starts the session «Docs: <project>» in the main
 checkout of a project with a lead once a week, after that week's retro («Retro: <project>») ended and its branch was
-merged, or on its own in a week with no retro (`dev-kit-docs`, the docstring of `scripts/docs_weekly.py`). It never asks
+merged, or on its own in a week with no retro, and only when the project's work changed since the last run (`dev-kit-docs`, the
+docstring of `scripts/docs_weekly.py`). It never asks
 the owner and never uses `AskUserQuestion`; it sends its Lead, `L: <project>` (the repo folder name), only one `ГОТОВО`
 through the mailbox (`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»), plus any message the owner asks for if he writes in its chat
-(that file, "On the owner's ask"). It runs steps 1-2 and 4 as above; every "after the owner's
-yes" and "proposed" in them becomes an item below, never a wait. Step 3 becomes:
+(that file, "On the owner's ask"). It runs steps 1-2 and 4 as above, step 2 within «Scope» below; every "after the owner's
+yes" and "proposed" in them becomes an item below, never a wait.
+
+Scope: run `dev-kit-docs scope` first. It prints the docs that belong to what changed since the last run, and a few old
+docs no run has checked for the longest time. Why: with no set depth one run read only the last commits and
+missed errors months old, the next one read half the project.
+
+- Only the docs of the scope get the points of step 2 that need reading: against the code, Known limits, tech files,
+  findings, names, two homes (the other home may be any file), the other kinds of the standard.
+- Every run, for the whole project: step 1, files nothing links to, plans, status, backlog items, ideas' format, leftovers,
+  and what the standard says of a folder `CLAUDE.md` and `README.md` (`scope` never lists these files).
+- When `scope` fails (exit 1), say so in the `ГОТОВО`, do only the whole-project part and do not run `dev-kit-docs done`:
+  the run is tried again the next day.
+- `dev-kit:reviewer` helpers only when the docs of the changes, without the old ones, are more than 5; fewer you read yourself.
+
+Step 3 becomes:
 
 - **Trivial**, fixed now: a docs edit that changes no meaning (a broken link, path or anchor, a stale "Built in"
   path, a typo, a backlog item whose work the code plainly has, an idea entry's format). Before the first edit call
@@ -131,7 +146,8 @@ since, so the owner is never asked the same thing twice. The key is a short keba
 No other status is used. Whoever parks an item on the owner or an outside event writes its `waiting:` line and removes
 it when the item moves.
 
-Then commit the trivial fixes in the worktree, run `dev-kit-docs done`, and send the Lead one `ГОТОВО` in 3 lines:
+Then commit the trivial fixes in the worktree, each commit with the trailer line `Docs-run: <YYYY-MM-DD>` (such commits
+never start the next run), run `dev-kit-docs done --checked <each doc of the scope you checked>`, and send the Lead one `ГОТОВО` in 3 lines:
 state, result (trivial fixes made, open and owner items written, rule findings handed to the retro), what is needed
 (merge branch `<branch>`, or nothing to merge, and the items `dev-kit-docs items` marks `old`, each with its
 `waiting:` reason, for the Lead to raise again). The session then waits; the Lead closes it.

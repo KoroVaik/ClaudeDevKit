@@ -84,6 +84,38 @@ class DocsWeeklyTestCase(unittest.TestCase):
                 str(docs_weekly.NO_REMOTE_CONTROL), "--model", "opus", "--effort", "medium", "--permission-mode",
                 "bypassPermissions", "--", "/dev-kit:maintain-project-docs weekly"]
 
+    def commit(self, *paths, message="work", age=0, repo=None, text="x\n"):
+        """Commit a new text into these files, `age` hours ago; returns the commit."""
+        repo = repo or self.repo
+        for path in paths:
+            (repo / path).parent.mkdir(parents=True, exist_ok=True)
+            with open(repo / path, "a", encoding="utf-8", newline="") as handle:
+                handle.write(text)
+        git(repo, "add", "--", *paths)
+        date = (docs_weekly.now_utc() - datetime.timedelta(hours=age)).strftime("%Y-%m-%dT%H:%M:%S+00:00")
+        with mock.patch.dict(os.environ, {"GIT_COMMITTER_DATE": date, "GIT_AUTHOR_DATE": date}):
+            git(repo, "commit", "-q", "-m", message)
+        return docs_weekly.head_commit(repo)
+
+    def due(self, commit, **values):
+        """The last run ended over a week ago and started at `commit`; returns the stamps."""
+        values = {"docs_done": hours(docs_weekly.DOCS_DAYS * 24 + 1), "docs_commit": commit, **values}
+        self.stamps(**values)
+        return values
+
+    def scope(self):
+        """`{part title: lines}` of `dev-kit-docs scope`, with the `Since:` value."""
+        code, out, err = self.cli("scope", "--project", str(self.repo))
+        self.assertEqual((code, err), (0, ""))
+        since, *parts = out.rstrip("\n").split("\n\n## ")
+        result = {"since": since.removeprefix("Since: ")}
+        for part in parts:
+            title, *lines = part.split("\n")
+            name, count = title.rsplit(" ", 1)
+            result[name] = [] if lines == ["(none)"] else lines
+            self.assertEqual(count, f"({len(result[name])})")
+        return result
+
     def cli(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with mock.patch("sys.stdout", out), mock.patch("sys.stderr", err):
@@ -160,6 +192,150 @@ class DocsWeeklyTestCase(unittest.TestCase):
         (self.rules / "runs").mkdir(parents=True)
         (self.rules / "runs" / f"{self.name}.json").write_text("{nope", encoding="utf-8")
         self.assertEqual(len(self.start()), 1)  # an unreadable file means no retro to wait for
+
+    # protects: Rule
+    def test_only_a_changed_file_that_counts_starts_a_run(self):
+        # Rule (docs/features/tidy-the-docs-once-a-week.md): no changes or only documents changed: no run at all; the
+        # run's own fixes carry the trailer and never count, else the check would start itself every week.
+        base = self.commit("src/a.py")
+        stamps = self.due(base)
+        self.assertEqual(self.start(), [])  # nothing changed
+        self.commit("docs/a.md", "plans/p.md", "ideas-evidence/e.txt", "PROGRESS.md", "BACKLOG.md", "IDEAS.md",
+                    "README.md", "CLAUDE.md", "src/CLAUDE.md", ".claude/rules/r.md", "lib/claude-facts.md")
+        self.assertEqual(self.start(), [])  # documents and rule text only
+        self.commit("src/a.py", message="fix\n\nDocs-run: 2026-12-23")
+        self.assertEqual(self.start(), [])  # the docs run's own fix
+        self.assertEqual(self.read_stamps(), stamps)  # nothing stamped, so the first real change starts the run
+        head = self.commit("src/мій файл.py")
+        self.assertEqual(len(self.start()), 1)
+        self.assertEqual((self.read_stamps()["docs_commit"], self.read_stamps()["docs_start_commit"]), (base, head))
+
+    # protects: Edge
+    def test_a_missing_or_unknown_base_commit_is_replaced_by_the_last_commit_before_the_last_run(self):
+        week = docs_weekly.DOCS_DAYS * 24
+        self.commit("src/old.py", age=week + 9)
+        stand_in = self.commit("docs/a.md", age=week + 5)
+        for unknown in (None, "e" * 40, "--all"):
+            with self.subTest(unknown=unknown):
+                self.due(unknown, docs_started=hours(week + 2))
+                self.assertEqual(self.start(), [])  # the code changed before the last run only
+        self.commit("src/new.py", age=week)
+        self.due("e" * 40, docs_started=hours(week + 2))
+        self.assertEqual(len(self.start()), 1)
+        self.assertEqual(self.read_stamps()["docs_commit"], stand_in)
+
+    # protects: Edge
+    def test_work_merged_after_the_last_run_counts_even_when_its_commit_is_older(self):
+        week = docs_weekly.DOCS_DAYS * 24
+        base = self.commit("src/a.py", age=week + 9)
+        worktree = self.tmp / "wt"
+        git(self.repo, "worktree", "add", "-q", "-b", "task", str(worktree))
+        self.commit("src/b.py", age=week + 5, repo=worktree)  # made before the last run ...
+        with mock.patch.dict(os.environ, {"GIT_COMMITTER_DATE": hours(week)}):
+            git(self.repo, "merge", "-q", "--ff-only", "task")  # ... and merged after it
+        self.due(None, docs_started=hours(week + 2))
+        self.assertEqual(len(self.start()), 1)
+        self.assertEqual(self.read_stamps()["docs_commit"], base)
+
+    # protects: Edge
+    def test_a_run_by_hand_keeps_what_came_after_its_scope(self):
+        head = self.commit("src/a.py")
+        self.scope()
+        self.commit("src/b.py")
+        self.assertEqual(self.cli("done", "--project", str(self.repo))[0], 0)
+        self.assertEqual(self.read_stamps()["docs_commit"], head)
+
+    # protects: Edge
+    def test_a_failed_or_slow_git_call_starts_nothing_and_stamps_nothing(self):
+        base = self.commit("src/a.py")
+        self.commit("src/a.py")
+        stamps = self.due(base)
+        real = subprocess.run
+        for call in ("HEAD^{commit}", base + "^{commit}", "log"):
+            for failure in ("exit", "timeout"):
+                def run(argv, *args, call=call, failure=failure, **kwargs):
+                    if call in argv:
+                        if failure == "timeout":
+                            raise subprocess.TimeoutExpired(argv, 2)
+                        return subprocess.CompletedProcess(argv, 128, b"", b"fatal")
+                    return real(argv, *args, **kwargs)
+                with self.subTest(call=call, failure=failure), mock.patch.object(subprocess, "run", run):
+                    self.assertEqual(self.start(), [])
+                    self.assertEqual(self.read_stamps(), stamps)
+        self.assertEqual(len(self.start()), 1)  # git works again: the next session start
+
+    # protects: Edge
+    def test_a_crashed_run_is_retried_after_a_day_with_the_same_changes(self):
+        week = docs_weekly.DOCS_DAYS * 24
+        base = self.commit("src/a.py", age=week + 5)
+        self.commit("src/a.py", age=30)
+        for first in ({"docs_done": hours(week + 1)}, {}):  # the first run after the release; the first one ever
+            with self.subTest(first=first):
+                self.stamps(**first)
+                self.assertEqual(len(self.start()), 1)
+                stamps = self.read_stamps()
+                self.assertEqual(stamps["docs_commit"], base if first else "")
+                self.assertEqual(self.start(), [])  # a moment later
+                self.stamps(**{**stamps, "docs_started": hours(docs_weekly.DOCS_GUARD_HOURS + 1)})
+                self.assertEqual(len(self.start()), 1)
+
+    # protects: Rule
+    def test_done_moves_the_start_commit_and_a_run_by_hand_takes_the_commit_of_its_worktree(self):
+        started = self.commit("src/a.py")
+        self.assertEqual(len(self.start()), 1)
+        branched = self.commit("src/a.py")
+        worktree = self.tmp / "wt"
+        git(self.repo, "worktree", "add", "-q", "-b", "docs-x", str(worktree))
+        self.commit("docs/a.md", repo=worktree)
+        head = self.commit("src/a.py")
+        for project, commit in ((worktree, started), (worktree, branched), (self.repo, head)):
+            self.assertEqual(self.cli("done", "--project", str(project))[0], 0)
+            self.assertEqual(self.read_stamps()["docs_commit"], commit)
+            self.assertNotIn("docs_start_commit", self.read_stamps())  # a leftover would give a later run a wrong base
+
+    # protects: Flow
+    def test_scope_names_the_docs_of_the_changes_and_five_old_ones_and_done_moves_the_old_part_on(self):
+        self.commit("docs/features/built.md", text="# Built\r\n\r\n## Built in\r\n- `src/app`\r\n")
+        self.commit("docs/tech/text.md", text="see [it](../../src/app/my%20файл.py)\n")
+        self.commit("docs/tech/other.md", text="lib/src/app/my файл.py and src/app/my файл.pyc\n")
+        self.commit(*(f"docs/tech/old{n}.md" for n in range(12)))
+        self.commit("docs/README.md", "docs/standards/s.md", "CLAUDE.md", "BACKLOG.md", "plans/p.md")  # no docs of scope
+        base = self.commit("docs/tech/gone.md")
+        self.commit("src/app/my файл.py", "docs/tech/старий опис.md")
+        self.commit("src/own.py", "docs/tech/old11.md", message="fix\n\nDocs-run: 2026-12-23")
+        git(self.repo, "rm", "-q", "docs/tech/gone.md")
+        git(self.repo, "commit", "-q", "-m", "drop")
+        self.due(base, docs_checked={"docs/tech/gone.md": "2026-01-01", "docs/tech/old0.md": "2026-01-02"})
+        first = self.scope()
+        self.assertEqual(first["since"], base)
+        self.assertEqual(first["Changed files"], ["src/app/my файл.py"])
+        docs = ["docs/features/built.md | names src/app/my файл.py", "docs/tech/text.md | names src/app/my файл.py",
+                "docs/tech/старий опис.md | changed"]
+        self.assertEqual(first["Docs for the changes"], docs)
+        self.assertEqual(first["Old docs"], [f"docs/tech/{name}.md | never checked"
+                                             for name in ("old1", "old10", "old11", "old2", "old3")])
+        old = [line.split(" | ")[0] for line in first["Old docs"]]
+        new = [line.split(" | ")[0] for line in docs]
+        code, out, _ = self.cli("done", "--project", str(self.repo), "--checked", old[0].replace("/", "\\"), *old[1:],
+                                *new, "docs/none.md")
+        self.assertEqual((code, out), (0, "docs run stamped\nnot a doc of this project, skipped: docs/none.md\n"))
+        self.assertEqual(sorted(self.read_stamps()["docs_checked"]),
+                         sorted([*old, *new, "docs/tech/old0.md"]))  # gone.md left the record
+        second = self.scope()
+        self.assertEqual((second["Changed files"], second["Docs for the changes"]), ([], []))
+        self.assertFalse(set(old) & {line.split(" | ")[0] for line in second["Old docs"]})
+        self.cli("done", "--project", str(self.repo), "--checked",
+                 *(line.split(" | ")[0] for line in second["Old docs"]))
+        self.assertIn("docs/tech/old0.md | checked 2026-01-02", self.scope()["Old docs"])  # after the never checked
+
+    # protects: Rule
+    def test_scope_with_no_earlier_run_gives_only_the_old_part(self):
+        # Rule: the old docs are checked bit by bit, never all at once.
+        self.commit("src/a.py", *(f"docs/tech/d{n}.md" for n in range(7)))
+        result = self.scope()
+        self.assertEqual((result["since"], result["Changed files"], result["Docs for the changes"]),
+                         ("no earlier run known", [], []))
+        self.assertEqual(len(result["Old docs"]), docs_weekly.OLD_DOCS)
 
     # protects: Rule
     def test_no_start_env_stamps_but_does_not_spawn(self):

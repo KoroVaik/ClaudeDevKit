@@ -9,11 +9,25 @@ really yours.
 
 ## Rules
 ### One run a week, on the freshly fixed rules
-Once a week, after the project's retro session has ended and its branch is merged (or 48 hours after it), a
+Once a week, when the project changed (next rule), after the project's retro session has ended and its branch is merged (or 48 hours after it), a
 background session «Docs: <project>» runs `dev-kit:maintain-project-docs` in its weekly mode. With no retro
 that week it starts on its own after 7 days. A SessionStart hook of dev-kit starts it (it reads the retro's run
 file in the rules-kit folder to wait for the retro and its merge); there is no PC Service task and no scheduled task. It runs for every project that has a lead.
 Why: owner, 2026-11-22: run the docs upkeep after the retro, so it uses the updated rules, and by itself, not by hand.
+
+### Only when the project changed
+No run starts while nothing in the project changed since the last run. Changes only in the docs, plans, status, backlog,
+ideas or the project's own rules start none either (in the plugin repo the plugins' skills and rule files are the work itself, so they do count), and neither do the fixes the run itself brought, in code too; the next run
+looks at the changed docs. An item that waits on an outside event then waits for the next run; a question to you stays in the
+Lead's own list and does not depend on the run.
+Why: owner, 2026-12-23: in a project nobody touches for half a year the sessions would start forever for nothing.
+
+### As deep as the changes, plus a few old docs
+A run checks against the code the docs of the changed parts and the docs that changed, so few changes make a small run.
+Each run also takes 5 old docs that were not checked for the longest time; a record keeps which doc was checked when, so
+the runs go through all of them bit by bit. The cheap checks (links, plans, status, backlog) cover the whole project every time.
+Why: owner, 2026-12-23: the depth follows the amount of changes, and the old docs are not urgent but worth checking little
+by little.
 
 ### It ends and does not stay open
 The session fixes trivial problems in a worktree, writes every other problem as an item file (local, in the
@@ -44,8 +58,11 @@ already fixed or rejected is not reopened unless its passage changed.
 Why: owner, 2026-11-22: only truly important items are brought up.
 
 ## Acceptance criteria
-- A project with a lead has had a retro that is merged: within a day a «Docs:» session starts, fixes a wrong link and ends.
-- A week passes with no retro: the docs session starts on its own.
+- A project with a lead has had a retro that is merged, and its code changed: within a day a «Docs:» session starts, fixes a wrong link and ends.
+- A week passes with no retro and the project's code changed: the docs session starts on its own.
+- A project stands untouched, or only its docs changed: no docs session starts, however long it is.
+- One code file changed: the run checks the docs that name it and 5 old ones, and the next run takes other old ones.
+- The run's findings led to a code fix: that fix alone starts no new run.
 - The session finds a rule that contradicts another: it hands it to the retro and does not edit the rule.
 - An item left open for over a week shows in the session's report, with what it waits for.
 - A task session fixed a docs item but left its file open: the Lead does not merge it.

@@ -9,7 +9,9 @@ skill's `SKILL.md`.
 - `ГОТОВО` from `Docs: <project>` (the weekly docs session, `dev-kit:maintain-project-docs`, "Weekly
   background run"): the Lead merges its branch as in "Acceptance and merge" (with no «Approved design» check) and closes it. When its run wrote `open` docs items, the Lead starts one Manager
   `M: Docs <YYYY-MM-DD>` whose task file lists those item files, one `docs-items/<key>.md` per line, each with «set
-  `status:` when done»; that Manager fixes them and sets each one's `status:` to `fixed` (or `rejected`). The Lead
+  `status:` when done»; that Manager fixes them and sets each one's `status:` to `fixed` (or `rejected`). The task file also says: every commit of the
+  task carries the trailer line `Docs-run: <YYYY-MM-DD>` (the run's date). Why: without it the run's own fixes count as
+  project work and start the next run. The Lead
   merges that Manager only when `dev-kit-docs items --task <its task file>` exits 0 (exit 3 names the items still
   open). The items the `ГОТОВО` lists as `old` the Lead raises again: owner ones as queue questions, open ones into the
   next `M: Docs`. Whoever parks an item on the owner or an outside event (the Lead or that Manager) writes its

@@ -283,7 +283,8 @@ Any error gives no output. Run by hand: `dev-kit-install-check`.
 `plugins/dev-kit/hooks/docs-start.py` calls `docs_weekly.hook_main()` in `plugins/dev-kit/scripts/docs_weekly.py`.
 In a project that has a lead it starts the background «Docs:» session once a week: when the last docs
 run is over 7 days old, no start in the last day, the retro's run file shows no retro running or due and its
-branch is merged (or 48 hours old). It reads the run file as a file, never through an import of rules-kit; the
+branch is merged (or 48 hours old), and git shows a commit since the last run that changed the project's work (what
+counts: the module doc). It reads the run file as a file, never through an import of rules-kit; the
 state (`docs.json` and the `docs-items` folder) is in the project's dev-kit state folder. It prints nothing and
 always exits 0.
 
