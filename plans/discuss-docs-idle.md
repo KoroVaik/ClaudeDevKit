@@ -44,15 +44,17 @@ dev-kit; checked 2026-12-23: there is none (`dev-kit:documentation` and `check_d
 
 - `docs_weekly.py`, `hook-start`: one more condition after the present ones. `docs.json` keeps `docs_commit`, the main
   checkout's HEAD when the last finished run started: the hook stores HEAD under `docs_start_commit` with `docs_started`,
-  and `done` copies it to `docs_commit` (a run started by hand, with nothing stored: `done` takes the last commit before
+  and `done` moves it to `docs_commit` and deletes the key (a run started by hand, with nothing stored: `done` takes the last commit before
   the session's worktree, else HEAD). A run starts only when `git log --name-only <docs_commit>..HEAD` names a file that
   counts. Not counted: `docs/`, `plans/`, `ideas-evidence/`, `PROGRESS.md`, `BACKLOG.md`, `IDEAS.md`, the root `README.md`,
   and rule text (`CLAUDE.md` files, `.claude/`), which is the retro's.
 - The run's own fixes never count, code fixes too (the owner agreed to the reason «інакше перевірка щотижня запускалась
   би через власні виправлення»): the commits of the docs session and of its `M: Docs <date>` Manager carry the trailer
-  `Docs-run: <date>`, and the hook leaves out commits with it. The Lead's brief for that Manager says so.
+  `Docs-run: <date>`, and the hook leaves out commits with it. The rule goes into
+  `maintain-project-docs/SKILL.md` (the session's own commits) and `project-lead/background.md` (the Manager's brief).
 - No `docs_commit` yet (the first time after the release): the last commit before `docs_started`, else before `docs_done`,
-  stands for it; with neither stamp the run starts. A commit git does not know: the same stand-in. A git call that failed
+  stands for it; with neither stamp the run starts.
+  The hook writes the stand-in as `docs_commit` together with `docs_started`, so a crashed first run is still retried. A commit git does not know: the same stand-in. A git call that failed
   or timed out: no start, tried again at the next session start. With nothing counted the hook stamps nothing, so the
   first session start after a real change starts the run if the last one is over 7 days old.
 - New `dev-kit-docs scope`: prints the changed files since `docs_commit`, the docs to check for them (a doc whose «Built in»
@@ -66,9 +68,11 @@ dev-kit; checked 2026-12-23: there is none (`dev-kit:documentation` and `check_d
   Reviewer helpers only when the docs for the changes, without the 5 old ones, are over 5.
 - Old items while no run starts: nothing new is built. An owner item is also a question in the project's `PROGRESS.md`,
   «Open questions», which the Lead shows from its own queue with no docs run; the other open items are fixed by the
-  `M: Docs` Manager right after the run. The run's `old` list stays as an extra reminder on the next run.
+  `M: Docs` Manager right after the run, and one parked on an outside event waits for the next run (say so in the feature file). The run's `old` list stays as an extra reminder on the next run.
+- At the release, once: set `docs_commit` in each project's `docs.json` to the last commit of its latest docs Manager made
+  before the trailer existed (Prishch: e9e91a4 or a later one of «M: Docs 2026-12-23»), so those fixes start no run.
 - Docs: `docs/features/tidy-the-docs-once-a-week.md` (rules and criteria). Tests: `tools/tests/test_docs_weekly.py`
-  (an unknown commit, a failed git call and the trailer each have a test).
+  (an unknown commit, a failed git call and the trailer, a crashed first run and a leftover start commit each have a test).
 - Builder: this session itself, through one `dev-kit:coder` (script and tests); the skill text through the `edit-rules` slot.
 
 Success: with only docs changed since the last run the hook starts nothing; with one code file changed it starts a run, and
