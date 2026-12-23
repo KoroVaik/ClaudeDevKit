@@ -249,6 +249,15 @@ class TalkTestCase(unittest.TestCase):
             self.assertTrue(talk.is_yes_no(question), question)
         self.assertEqual(self.hits("Тести зелені?", "**Працює:** перевіряю відповідь (~1 хв)"), [])
 
+    # protects: Bug
+    # Broke: «Окей, що ...?» was read as yes/no, and a status line as an answer with no example
+    def test_okay_before_a_question_word_and_a_status_line_to_a_lost_owner_raise_no_hit(self):
+        for question in ("Окей, що далі робимо з тестами?", "Okay, як це працює на телефоні?"):
+            self.assertFalse(talk.is_yes_no(question), question)
+        self.assertTrue(talk.is_yes_no("Окей, тести зелені?"))
+        self.assertEqual(self.hits("Не розумію", "**Працює:** шукаю причину (~1 хв)"), [])
+        self.assertEqual(self.hits("Не розумію", "Хук читає запис."), ["no example"])
+
     # protects: Edge
     def test_text_that_is_not_the_agents_own_prose_and_the_allowed_extras_raise_nothing(self):
         cases = [

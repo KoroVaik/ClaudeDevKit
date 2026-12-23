@@ -63,9 +63,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   more at automatic actions (owner, 2026-12-20; not now)
   ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md)).
   [Catch wasted work](docs/features/catch-wasted-work.md)
-- [ ] Defect: the talk checks flag replies that are fine; `plugins/rules-kit/scripts/talk.py:203` lacks «окей» in
-  `LEADING`, and the no-example check at `talk.py:271` takes a status line as the answer (no `STATUS_START` guard, as
-  `:262` has). (retro) [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Defect: the shell-trap hook refuses a correct scratch path built by adding a quoted suffix to the job folder variable;
   (`plugins/agent-kit/hooks/windows-traps.py:44`), and its heredoc refusal tells a helper with no Write tool to use it
   (`:97-98`). (retro) [Stop the known Windows shell traps](docs/features/stop-the-known-windows-shell-traps.md)

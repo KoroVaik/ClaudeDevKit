@@ -27,7 +27,8 @@ The caps (MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS) come from the
 - `why no cause`: the owner asked «чому» (WHY_WORDS first, after a leading filler word) and the reply has a
   «Питання:» block (or the old «Відкриті питання») with no cause word (CAUSE) in its text before that block;
 - `no example`: the owner said he is lost (LOST) and the reply has no example (EXAMPLE: «наприклад», «Ти мав на
-  увазі», their English forms). Only a «Discuss:» session's hits count: the caller drops it in others (DISCUSS_ONLY).
+  увазі», their English forms); a status or launch line (STATUS_START) is no answer yet here too. Only a
+  «Discuss:» session's hits count: the caller drops it in others (DISCUSS_ONLY).
 
 `rule_refs` finds the rule line of each check in the rule sets: the talk-typed Files rows of the subscriptions (their
 Section, else the whole file; then the whole files of those rows) searched for the words of PROBES, the owner's global
@@ -104,7 +105,7 @@ configure()
 SENTENCE_END = re.compile(r"(?<=[.!?…])[\"'»)\]*_]*\s+(?=[\"'«(\[*_]*[^\W_a-zа-яіїєґ])")
 LETTER = re.compile(r"[^\W\d_]")
 YES_NO = re.compile(r"^(так|ні|yes|no)\b", re.IGNORECASE)
-LEADING = {"а", "і", "й", "ну", "так", "and", "so", "but", "ok", "ок"}
+LEADING = {"а", "і", "й", "ну", "так", "and", "so", "but", "ok", "ок", "okay", "окей"}
 QUESTION_WORDS = {
     "що", "шо", "як", "яка", "яке", "які", "який", "якого", "якій", "якої", "якому", "яким", "якими", "якою", "яку", "чому", "чого", "навіщо", "нащо",
     "де", "куди", "звідки", "коли", "хто", "кого", "кому", "ким", "скільки", "котрий", "котра", "котре", "чий", "чия",
@@ -268,7 +269,7 @@ def check_reply(owner_text, reply):
     block = QUESTION_BLOCK.search(prose)
     if first and first[0] in WHY_WORDS and block and not CAUSE.search(prose[:block.start()]):
         hits.append(("why no cause", excerpt(" ".join(owner_own.split()), 0) + " -> " + excerpt(reply_start(prose), 0)))
-    if LOST.search(owner_own) and not EXAMPLE.search(reply):
+    if LOST.search(owner_own) and not EXAMPLE.search(reply) and not STATUS_START.match(reply_start(reply)):
         hits.append(("no example", excerpt(" ".join(owner_own.split()), 0) + " -> " + excerpt(reply_start(prose), 0)))
     seen = set()
     return [hit for hit in hits if not (hit[0] in seen or seen.add(hit[0]))]
