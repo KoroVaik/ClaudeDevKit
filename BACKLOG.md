@@ -78,3 +78,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Think over how the custom compact is organised: the session or its kind names what matters and what is secondary
   (owner, 2026-12-22, an idea: nothing is built before he agrees) ([plans/compact-by-session-kind.md](plans/compact-by-session-kind.md)).
   [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Check live after the next logon with pc-kit 0.1.101 or later: a lead brought back by `claude respawn` is seen in the
+  phone app and runs no turn; if it is not seen, the return goes back to the old way.
+  [Stop everything automatic](docs/features/stop-everything-automatic.md)
+- [ ] Check live at the owner's next «вимкни все»: `dev-kit-autostart check` names no turn, ScheduleWakeup is held, and held
+  messages show when the first turn after the stop is not the owner's.
+  [Stop everything automatic](docs/features/stop-everything-automatic.md)
