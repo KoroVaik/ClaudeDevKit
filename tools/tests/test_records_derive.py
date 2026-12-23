@@ -236,6 +236,16 @@ class QualityTests(DeriveCase):
         self.assertEqual(len(self.signs(  # Edge: a quick real failure still counts
             self.shell(3, "python -m unittest test_a", "Ran 1 test in 0.001s\n\nFAILED (failures=1)"), mode="a")), 1)
 
+    # protects: Bug
+    # Broke: a run started in a subfolder was filed under the folder's name, not under the session's project
+    def test_a_run_in_a_subfolder_belongs_to_the_project_of_the_session(self):
+        calls = self.shell(1, "python -m unittest test_a", "Ran 2 tests in 1.500s\n\nOK")
+        for entry in calls:
+            entry["cwd"] += "\\tools\\tests"
+        self.signs([assistant(S, "m0", at(0))], calls)
+        with contextlib.closing(db.connect_read()) as conn:
+            self.assertEqual([tuple(item) for item in conn.execute("SELECT project FROM quality_signals")], [("Alpha",)])
+
     # protects: Rule - only a run of this session counts, not a summary line quoted from elsewhere
     def test_a_quoted_summary_line_of_another_source_is_no_run(self):
         text = "Ran 2 tests in 1.500s\n\nOK"

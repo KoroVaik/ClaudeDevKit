@@ -144,9 +144,11 @@ def fill_tests(conn, deadline=None):
         if time.monotonic() > end:
             break
         calls = conn.execute(
-            "SELECT file_id, call_id, session_id, agent_id, project, ts, result_ts, pos, result_pos FROM tool_calls"
-            f" WHERE file_id=? AND result_pos >= ? AND dup=0 AND result_chars > 0 AND tool IN ({','.join('?' * len(SHELLS))})"
-            " ORDER BY result_pos", (file["id"], file["quality_pos"], *SHELLS)).fetchall()
+            "SELECT t.file_id, t.call_id, t.session_id, t.agent_id, COALESCE(s.project, t.project) AS project, t.ts,"
+            " t.result_ts, t.pos, t.result_pos FROM tool_calls t LEFT JOIN sessions s ON s.session_id = t.session_id"
+            f" WHERE t.file_id=? AND t.result_pos >= ? AND t.dup=0 AND t.result_chars > 0"
+            f" AND t.tool IN ({','.join('?' * len(SHELLS))})"
+            " ORDER BY t.result_pos", (file["id"], file["quality_pos"], *SHELLS)).fetchall()
         if calls:
             try:
                 with open(file["path"], "rb") as handle:
