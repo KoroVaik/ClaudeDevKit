@@ -57,7 +57,7 @@ archiving the empty one at once could leave him with no phone entry, if the old 
 | Its own move or compact broke | 3 | fixed: c1887864, e8cfb79a, 68f9f667 |
 | Sessions did not come back by themselves | 3 | fixed: e91f160e, 6549e6c1; the one of 11-25 not checked |
 | Automation spent the limit, or he had to switch it off | 3 | the full stop exists (0b70ba04) |
-| His request through it failed | 2 | «Максимум сесій» fixed (3c39b948); a folder with no trust: OPEN, waits for the owner's decision |
+| His request through it failed | 2 | «Максимум сесій» fixed (3c39b948); a folder with no trust: this branch, `start-session.ps1 -TrustFolder`, owner's «Так» 2026-12-23 through the Lead |
 | How it talked to him (repeated or unclear questions) | 2 | covered by the two rows below and the new `hub.md` rule |
 | It acted as a manager of projects | 2 | fixed: 959d43ee, b4b69828 |
 
@@ -70,4 +70,4 @@ The two rule edits that waited for his yes since 12-15 (asked again 12-18):
 - «An unanswered question is not repeated in every reply»: already the rule in agent-kit ("Questions to the user").
 Neither needs his answer any more.
 
-Spend: ~0.6% of the weekly limit, estimate; API: 0 USD
+Spend: ~1% of the weekly limit, estimate; API: 0 USD

@@ -105,7 +105,7 @@ Owner, 2026-12-05: the phone still listed «Pult» after the rename to PC Servic
 ### One PC Service in the phone's list
 After the PC was off for more than about 4 hours the server opens a new, empty PC Service, while your old talk stays in the
 list. When you write in the old one and wrote nothing in the new one, the old one is PC Service again and the watcher takes
-the empty one off the list at its next check. A conversation that holds a message of yours is never taken off by a script, and the command that takes
+the empty one off the list at its next check. A PC Service conversation that holds a message of yours is never taken off by a script, and the command that takes
 sessions off the list refuses the live PC Service.
 Why: owner, 2026-12-23: «Суть в тому що я взагалі не маю на нього увагу звертать»; two entries stood in the list, and the
 next messages went to the wrong one.

@@ -486,11 +486,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### "Workspace not trusted" blocks a background session in a new folder
-- What happens: A background session in a folder never opened with `claude` stops with "Workspace not trusted". `claude remote-control` in such a folder fails with the same text (seen 2026-12-11, ClaudeDevKit, discuss-phone-sessions).
-- Workaround: the owner runs `claude` once in that folder and accepts the prompt.
-- App: background sessions | Claude Code: unknown
+- What happens: A background session in a folder never opened with `claude` stops with "Workspace not trusted". `claude remote-control` in such a folder fails with the same text (seen 2026-12-11, ClaudeDevKit, discuss-phone-sessions). The full text of `claude --bg` in a never-opened git folder: "Workspace not trusted. Run `claude` in <path> once and accept the trust prompt, then retry.". The trust is stored in `~/.claude.json` as `projects["<path with />"].hasTrustDialogAccepted: true`; with it written there, the same command started the session. A trusted parent folder does not cover a nested git repository (changelog). The docs say trust is keyed on the repository root, and in a worktree on the main checkout's root (read through a summary, not tried). `~/.claude.json` is saved under a lock folder `~/.claude.json.lock`; with that folder left there, `claude mcp add` waited about 10 s, took it over and saved.
+- Workaround: for a folder the owner named, `start-session.ps1 -TrustFolder` of the watcher slot's plugin; else the owner runs `claude` once in that folder and accepts the prompt.
+- App: background sessions, Remote Control, `claude` CLI | Claude Code: 2.1.357
 - Seen: date not stated | error text | project-lead skill; 2026-12-04 | refusal of a test folder under `~/.claude/jobs` as a session folder | ClaudeDevKit, plan mailbox
-- Re-check: `claude --bg` in a fresh folder | owner-only
+- Seen: 2026-12-23 (2.1.357) | live test in a throwaway home (`USERPROFILE` set to a temp folder, no login): the error text, the key, the lock folder | ClaudeDevKit, task session «Два PC Service»
+- Seen: 2026-12-23 | official changelog, names the same key and "Fixed nested git repositories inheriting trust from a parent directory" | `docs/claude-news/claude-code-changelog.md` (about lines 996 and 8691)
+- Seen: 2026-12-23 | docs, read through a summary | https://code.claude.com/docs/en/permissions
+- Re-check: in a throwaway `USERPROFILE`, `claude --bg` in a never-opened git folder, then write the key and run it again (starts a session) | owner-only
 - Status: checked
 
 ### `claude --bg --resume <id>` with any other flag starts a copy
