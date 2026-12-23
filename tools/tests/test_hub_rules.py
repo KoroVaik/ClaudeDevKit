@@ -81,7 +81,7 @@ class ServiceSessionTests(HubRulesTests):
         f = self.home.parent / "procs.json"
         f.write_text(json.dumps(rows), encoding="utf-8")
         self.env["PC_KIT_TEST_PROCS"] = str(f)
-        return self.run_hook({"cwd": str(self.home)})
+        return self.run_hook({"cwd": str(self.home), "session_id": f"local-{own_pid}"})
 
     def kept(self):
         return json.loads((self.home / ".claude" / "pc-kit" / "service-session.json").read_text(encoding="utf-8"))["session"]
@@ -110,6 +110,64 @@ class ServiceSessionTests(HubRulesTests):
         self.run_in(11, self.two())
         fresh = [self.session(15, "cse_new", "2026-12-12T09:00")]
         self.assertIn("SessionStart", self.run_in(15, fresh))
+        self.assertEqual("cse_new", self.kept())
+
+    OWNER = {"type": "user", "origin": {"kind": "human"}, "message": {"content": "Привіт"}}
+
+    def transcript(self, pid, entries):
+        folder = self.home / ".claude" / "projects" / "home"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f"local-{pid}.jsonl").write_text("\n".join(map(json.dumps, entries)), encoding="utf-8")
+
+    def state(self):
+        return json.loads((self.home / ".claude" / "pc-kit" / "service-session.json").read_text(encoding="utf-8"))
+
+    def after_a_long_time_off(self, fresh_entries=None):
+        """The kept talk did not come back, the server's fresh session was kept; then the owner wrote in the old one."""
+        self.run_in(11, [self.session(11, "cse_own", "2026-12-11T00:01")])
+        self.transcript(11, [self.OWNER])
+        fresh = self.session(15, "cse_new", "2026-12-13T09:00")
+        self.run_in(15, [fresh])
+        self.assertEqual("cse_new", self.kept())
+        if fresh_entries is not None:
+            self.transcript(15, fresh_entries)
+        return [fresh, self.session(16, "cse_own", "2026-12-13T09:10"), self.session(17, "cse_plus", "2026-12-13T09:20")]
+
+    def test_old_talk_takes_over_from_an_empty_fresh_session(self):  # Flow
+        peer = {"type": "user", "origin": {"kind": "peer"}, "message": {"content": "watcher line"}}
+        for entries in (None, [peer]):
+            rows = self.after_a_long_time_off(entries)
+            self.assertEqual("", self.run_in(17, rows), "a «+» session never takes over")
+            self.assertIn("SessionStart", self.run_in(16, rows))
+            self.assertEqual("cse_own", self.kept())
+            self.assertEqual("", self.run_in(15, rows), "the empty one is not PC Service any more")
+            self.assertEqual([("cse_new", "local-15")], [(x["session"], x["id"]) for x in self.state()["empty"]])
+            shutil.rmtree(self.home / ".claude")
+
+    def test_many_long_breaks_lose_no_talk_and_leave_no_entry(self):  # Edge
+        self.after_a_long_time_off()
+        for n in range(20, 28):
+            self.run_in(n, [self.session(n, f"cse_{n}", "2026-12-14T09:00")])
+        self.assertEqual(["cse_own"], self.state()["earlier"])
+        rows = [self.session(27, "cse_27", "2026-12-14T09:00"), self.session(30, "cse_own", "2026-12-14T09:10")]
+        self.assertIn("SessionStart", self.run_in(30, rows))
+        self.assertEqual({"cse_new", *(f"cse_{n}" for n in range(20, 28))}, {x["session"] for x in self.state()["empty"]})
+
+    def test_talk_with_a_deleted_transcript_is_not_called_empty(self):  # Edge
+        self.run_in(11, [self.session(11, "cse_own", "2026-12-11T00:01")])
+        file = self.home / ".claude" / "pc-kit" / "service-session.json"
+        file.write_text(json.dumps({**self.state(), "at": 1.0}), encoding="utf-8")
+        self.run_in(15, [self.session(15, "cse_new", "2026-12-13T09:00")])
+        self.assertEqual((["cse_own"], []), (self.state()["earlier"], self.state()["empty"]))
+
+    def test_fresh_session_the_owner_wrote_in_stays(self):  # Rule
+        rows = self.after_a_long_time_off([self.OWNER])
+        self.assertEqual("", self.run_in(16, rows))
+        self.assertEqual("cse_new", self.kept())
+
+    def test_unreadable_fresh_session_counts_as_written_in(self):  # Edge
+        rows = self.after_a_long_time_off(["not an entry"])
+        self.assertEqual("", self.run_in(16, rows))
         self.assertEqual("cse_new", self.kept())
 
     def test_session_of_another_server_or_plain_home_session_keeps_rules(self):  # Rule

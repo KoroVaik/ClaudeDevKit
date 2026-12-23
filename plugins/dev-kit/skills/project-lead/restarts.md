@@ -37,7 +37,7 @@ handoff prompt of step 4; if any of that fails it starts a fresh Lead with the s
    first prompt after a plugin-update restart ("Restart for a plugin update": read this SKILL.md, note the
    version, fill, others, state, the migrations check) and sends the full start status, which ends with the
    question window from PROGRESS.md "Open questions". A clean release moves the Lead the same way ("Restart for a plugin update", "Clean release").
-5. A failed move: the watcher logs HANDOFF-FAILED (pushed to the phone), tries that handoff file only once and
+5. A failed move: the watcher logs HANDOFF-FAILED (pushed to the phone only when the Lead may be live with an empty context), tries that handoff file only once and
    brings the old Lead back. At any start whose first prompt has no `handoff:`, a `handoff status` other than
    `none` means that failure: the Lead runs `dev-kit-sessions handoff clear` and does not start step 1 again by
    itself; only the owner's «перезапускай» does (step 1 with a new file, then `handoff go`).

@@ -1,6 +1,6 @@
 # Two small fixes: PC Service twice in the phone list; signs dropped from a picture caption
 
-Status: open. Two independent items, one commit each.
+Status: built, waits for the merge. Two independent items, one commit each.
 
 ## 1. PC Service stands twice in the phone's session list
 
@@ -38,3 +38,36 @@ reached the owner as «...«Підтвердити» і», and he asked why the 
 
 Check: a caption with ✕ is refused and the reason names the sign; the same caption with the word «хрестик» passes. A rule or
 doc that tells how captions work gets the change too.
+
+## Result
+
+(a) After more than ~4 h off Claude does not bring the talk back by itself (docs); it revives when the owner writes in it
+(changelog 2.1.323: the server keeps its identity up to 30 days; seen once, 2026-12-23 15:56). Then the hook gives it
+the PC Service role back and the watcher archives the empty one. Until his first message two entries stand in the list:
+archiving the empty one at once could leave him with no phone entry, if the old talk did not revive (Lead agreed).
+(c) An archived session is not reopened at a server start since Claude Code 2.1.348 (changelog; here 2.1.357), not tested live.
+
+(b) What made the owner deal with PC Service since 2026-11-25: 26 incidents (+-3, own grouping), no crash of the server found.
+
+| Cause | Times | State |
+|---|---|---|
+| Watcher pushes about its own delivery or lead moves | 4 | fixed: fb3ad37b, f5c822f5, e74b1b62; a failed move that heals itself is only logged now (this branch) |
+| Asked him to test or decide things about itself | 4 | this branch: rule in `hub.md`, it goes to L: ClaudeDevKit |
+| Extra or misnamed entries in the phone list | 3 | fixed: d886e3d1, 3c39b948; the double entry of 12-23 in this branch |
+| Its own move or compact broke | 3 | fixed: c1887864, e8cfb79a, 68f9f667 |
+| Sessions did not come back by themselves | 3 | fixed: e91f160e, 6549e6c1; the one of 11-25 not checked |
+| Automation spent the limit, or he had to switch it off | 3 | the full stop exists (0b70ba04) |
+| His request through it failed | 2 | «Максимум сесій» fixed (3c39b948); a folder with no trust: OPEN, waits for the owner's decision |
+| How it talked to him (repeated or unclear questions) | 2 | covered by the two rows below and the new `hub.md` rule |
+| It acted as a manager of projects | 2 | fixed: 959d43ee, b4b69828 |
+
+Not in the count: on 2026-12-11 00:56 the Lead archived the live PC Service with test entries and its server ended; the
+archive command refuses that now.
+
+The two rule edits that waited for his yes since 12-15 (asked again 12-18):
+- «PC Service starts dead Leads itself»: advice no. The watcher does it; the case of 12-15 was our own stop command
+  (fixed, e91f160e), and a Lead down after the owner's full stop is down on purpose.
+- «An unanswered question is not repeated in every reply»: already the rule in agent-kit ("Questions to the user").
+Neither needs his answer any more.
+
+Spend: ~0.6% of the weekly limit, estimate; API: 0 USD

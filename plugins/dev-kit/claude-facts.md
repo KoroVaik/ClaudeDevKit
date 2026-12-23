@@ -281,12 +281,31 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A `claude remote-control --spawn` server brings back its sessions when started again
-- What happens: A server started with `claude remote-control --name 'RC Test' --spawn same-dir --capacity 4`, stopped gracefully with Ctrl-C (`stop-servers.ps1 -TargetPid` of the watcher) and started again with the exact same command in the same folder, brought back its earlier session: same claude.ai session id (session_0118yroFEwZeV22ZuBC1gqNd), same local sessionId (5097a27e-...), output "Capacity: 1/4". Docs (https://code.claude.com/docs/en/remote-control): a plain re-run "brings back every session the server was serving"; it works about four hours after the stop (the same window as `--continue`); not when the server was started with `--no-create-session-in-dir` (its sessions are archived on stop). A spawn server also pre-creates one session in its folder by default (the phone picker shows "1 сесія"). `claude remote-control` in a folder never trusted fails with "Workspace not trusted". Not checked: a reboot (only a stop and start), a session with real messages, more than one session.
+- What happens: A server started with `claude remote-control --name 'RC Test' --spawn same-dir --capacity 4`, stopped gracefully with Ctrl-C (`stop-servers.ps1 -TargetPid` of the watcher) and started again with the exact same command in the same folder, brought back its earlier session: same claude.ai session id (session_0118yroFEwZeV22ZuBC1gqNd), same local sessionId (5097a27e-...), output "Capacity: 1/4". Docs (https://code.claude.com/docs/en/remote-control): a plain re-run "brings back every session the server was serving"; it works about four hours after the stop (the same window as `--continue`); not when the server was started with `--no-create-session-in-dir` (its sessions are archived on stop). Past the window (seen once, 2 days after the stop, same command): the server came back with no old session and pre-created a new empty one; when the owner then wrote in the old conversation from the phone, it came back as a child process of the same server with the same claude.ai id (about 11 min after the start). Probable reason, not proven (changelog 2.1.323): a server restarted in the same folder more than 4 hours after it stopped "now keeps its identity for up to 30 days"; `bridge-pointer.json` in the folder's project dir then holds `environmentRevivedAt`. Not checked: a gap over 30 days. Changelog 2.1.348 (not tried): fixed `claude remote-control` reopening an archived session at each start. A spawn server also pre-creates one session in its folder by default (the phone picker shows "1 сесія"). `claude remote-control` in a folder never trusted fails with "Workspace not trusted". Not checked: a reboot (only a stop and start), a session with real messages, more than one session.
 - Workaround: none needed; start the server again with the same command (no `--continue`, see "`claude remote-control --continue` cannot be combined with `--spawn`").
-- App: Remote Control | Claude Code: current on 2026-12-11 (version number not recorded)
+- App: Remote Control | Claude Code: 2.1.357
 - Seen: 2026-12-11 | live test on this PC, ids and the "Capacity: 1/4" output read; docs re-read | ClaudeDevKit, discuss-phone-sessions
+- Seen: 2026-12-23 (2.1.357) | the late return, seen once: `servers.log`, `~/.claude/sessions/*.json`, `bridge-pointer.json`; docs re-read | ClaudeDevKit, «Два PC Service»
+- Seen: 2026-12-23 | official changelog 2.1.323 and 2.1.348 | https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md, `docs/claude-news/claude-code-changelog.md`
 - Re-check: start a throwaway `claude remote-control --spawn same-dir --capacity 4` server in a trusted folder, stop it with Ctrl-C, start it again with the same command, compare the session ids (starts a server and a session) | owner-only
 - Status: checked
+
+### Archiving a served session ends its process; a single-session server ends with it
+- What happens: A session served by a `--spawn` server was archived through the API: its child process was gone when looked at minutes later, while the server and its other session kept running. Archiving the only session of a `--continue` server (single session, which the docs say exits when that session ends) ended the server itself within 1-2 s (inferred from timing, not from a log line that names the cause).
+- Workaround: none needed.
+- App: Remote Control | Claude Code: 2.1.357
+- Seen: 2026-12-11 | timing read in transcript e949ce6e and `servers.log` (the `--continue` case) | ClaudeDevKit, «Два PC Service»
+- Seen: 2026-12-23 (2.1.357) | live, the processes looked at after the archive (the `--spawn` case) | ClaudeDevKit, «Два PC Service»
+- Re-check: archive one session of a throwaway server, look at its processes (starts a server and a session, uses the owner's login token) | owner-only
+- Status: checked
+
+### A Remote Control server stops by itself after a long network outage
+- What happens: Docs (https://code.claude.com/docs/en/remote-control): when the machine is awake but cannot reach the network, a server gives up after roughly 10 minutes and the `claude remote-control` process exits. Changelog 2.1.325: it exits with status 4 when it stops by itself (single-session runs still exit 0) and 69 when it cannot register. Not tried here.
+- Workaround: start the server again (see "A `claude remote-control --spawn` server brings back its sessions when started again").
+- App: Remote Control | Claude Code: 2.1.325
+- Seen: 2026-12-23 | docs and official changelog, not tried | the docs page above; `docs/claude-news/claude-code-changelog.md`
+- Re-check: read the docs page, "Extended network outage" | safe
+- Status: checked (2026-12-23)
 
 ### The Remote Control server's own session has a system name
 - What happens: The session of a Remote Control server (cwd = the home folder) has a system name like "<user>-e9" in `claude agents --json` (kind `interactive`). The app shows the name the server sets ("PC Service"). `SendMessage` to the name the server sets does not resolve; to the system name it does.

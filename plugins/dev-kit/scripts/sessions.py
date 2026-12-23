@@ -765,6 +765,15 @@ def fill_bridges(path, records):
     save(path, fresh)
 
 
+def service_bridge_key():
+    """The key of the live PC Service conversation (pc-kit's service-session.json), or None."""
+    try:
+        file = Path.home() / ".claude" / "pc-kit" / "service-session.json"
+        return bridge_key(json.loads(file.read_text(encoding="utf-8-sig")).get("session"))
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
 SESSIONS_API_ENV = "DEV_KIT_SESSIONS_API"
 CREDENTIALS_ENV = "DEV_KIT_CREDENTIALS_FILE"
 
@@ -793,7 +802,8 @@ def cmd_archive(args, path, records):
     the record's (`add`, `check` and `end` store it, earlier ones in `bridges`), its jobs' and its transcript's, so a
     respawn or a move leaves no old entry. `--bridge <id>` archives one Remote Control id with no record (a test
     `claude remote-control` server's session). Exit 0 all archived or already archived, 1 one failed, 4 no id found
-    (the session may stay in the app's list: the Lead tells the owner)."""
+    (the session may stay in the app's list: the Lead tells the owner). The PC Service conversation itself is refused with
+    exit 1: archiving it once ended the live server and lost the owner his phone entry."""
     if args.bridge:
         name, bridges = args.bridge, [args.bridge]
     else:
@@ -805,6 +815,10 @@ def cmd_archive(args, path, records):
             print(f"dev-kit-sessions: id {args.id} is not registered (or the short id fits several)", file=sys.stderr)
             return 1
         name, bridges = record["name"], all_bridges(record)
+    service = service_bridge_key()
+    if service and service in [bridge_key(b) for b in bridges]:
+        print(f"ARCHIVE-REFUSED {name}: this is the live PC Service conversation")
+        return 1
     if not bridges:
         print(f"ARCHIVE-SKIP {name}: no Remote Control session id in the record, the job or the transcript")
         return 4

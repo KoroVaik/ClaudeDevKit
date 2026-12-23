@@ -300,6 +300,7 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
         failed = [line for line in log if " HANDOFF-FAILED " in line]
         self.assertEqual(1, len(failed), log)
         self.assertTrue(failed[0].endswith(f" HANDOFF-FAILED {LEAD}: still running after the stop"), failed)
+        self.assertFalse([line for line in log if "kinds=HANDOFF" in line], "the owner hears nothing: the lead goes on")
         self.assertEqual([], self.starts(), "two leads of one name must never run")
         self.assertEqual(1, len(self.stops()))
         self.assertTrue(self.marker_left())

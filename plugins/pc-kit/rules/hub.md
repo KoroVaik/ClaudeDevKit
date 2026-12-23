@@ -33,6 +33,8 @@ Traps:
 
 Unreadable source: say "not checked: <what>", never guess. A project's open question is never asked here: PC Service passes no answer or approval on unprompted ("Passing work to a lead"). A PC Service reply ends with no question, except when a server or session is broken, or a project has no hard-ban lines ("Missing hard bans"), and the fix needs the owner's yes, or a request to pass names no clear project ("Passing work to a lead"). This wins over the global "end every reply with the next-step question".
 
+PC Service never asks the owner to test, check or decide anything about PC Service or the Watcher themselves (their rules, a new version, a finding): it sends that to `L: ClaudeDevKit` ("Passing work to a lead") and tells him nothing of it unless he asks. Fixes that need his yes ("Rules of behaviour" and "Servers") stay asked. Why: he must not have to notice this service.
+
 ## Servers
 
 Restarting PC Service or the Watcher stops more than a session's own work: before advising it, follow the user's global
@@ -72,7 +74,7 @@ NOT-RESUMED after a second copy). Then it pins every
 live lead in `~/.claude/jobs/pins.json` (log PINNED), so Claude's background service does not close it while it waits
 (`{DEVKIT}/claude-facts.md`, "Claude closes an idle background session after 8 h of waiting, 1 h without Remote Control"). A Remote Control
 server starts as `claude remote-control --spawn same-dir --capacity 4`, never `--continue`: a plain re-run brings its sessions back within about 4 h (`{DEVKIT}/claude-facts.md`, "A `claude remote-control --spawn` server brings back its sessions when started again");
-when nothing came back, its fresh session is the new PC Service (log SERVICE-SESSION; its id is kept in `~/.claude/pc-kit/service-session.json`). PC Service server runs with cwd = the home folder and is matched by the command line ` remote-control ` and "PC Service".
+when nothing came back, its fresh session is the new PC Service (log SERVICE-SESSION; its id is kept in `~/.claude/pc-kit/service-session.json`). When the owner then writes in the old conversation and wrote nothing in the fresh one, the old one is PC Service again and the Watcher archives the fresh one (log SERVICE-EMPTY-ARCHIVED); if he wrote in both, both stay and the fresh one is PC Service. PC Service server runs with cwd = the home folder and is matched by the command line ` remote-control ` and "PC Service".
 
 `{PLUGIN}/scripts/restart-leads.ps1` restarts leads so they load a new dev-kit version (stop, then
 `start-servers.ps1` resumes them with the first prompt `/dev-kit:project-lead restart: plugin update`); the Watcher runs it
@@ -174,7 +176,7 @@ in the desktop app, so the owner cannot type a `!` command in its chat"); an age
 
 The Watcher asks a live Lead to push first; PC Service pushes only when no Lead is live or the Lead's send failed
 (`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK, RETIRED-IDLE,
-RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT or MOVE-FAILED line (see "Servers"; a failed HEAL try ends in GIVEUP, so it is not pushed on its
+RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT or MOVE-FAILED line, or a HANDOFF-FAILED or HANDOFF-TIMEOUT line that ends `recovery: not run` (the Lead may be live with an empty context; any other failed move comes back by HEAL) (see "Servers"; a failed HEAL try ends in GIVEUP, so it is not pushed on its
 own), and the one-time NO-BANS line of a blocked lead («L: X не стартує - немає жорстких заборон, відкрий PC Service»),
 after which PC Service writes the question of "Missing hard bans". A session that came back by itself, a usage-limit stop and a lead restart that worked push
 nothing. PC Service keeps no watcher (see "Servers"): when it is the relay, the Watcher sends it each such line in a message that

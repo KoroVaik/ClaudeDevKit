@@ -655,5 +655,6 @@
   "0.1.316": {"kind": "routine", "date": "2026-12-23", "reason": "one command switches every automatic start on this PC off and on (dev-kit-autostart)"},
   "0.1.317": {"kind": "routine", "date": "2026-12-23", "reason": "a session moved to a new id is found by any of its ids: end, archive, rekey and the handoff commands"},
   "0.1.318": {"kind": "routine", "date": "2026-12-23", "reason": "a lead gets the note on an over-long reply every time; a respawned session's link opens the live session"},
-  "0.1.319": {"kind": "routine", "date": "2026-12-23", "reason": "the store of records keeps test runs, owner corrections and bugs after acceptance as signs of quality"}
+  "0.1.319": {"kind": "routine", "date": "2026-12-23", "reason": "the store of records keeps test runs, owner corrections and bugs after acceptance as signs of quality"},
+  "0.1.320": {"kind": "routine", "date": "2026-12-23", "reason": "the archive command refuses the live PC Service conversation"}
 }
