@@ -193,6 +193,13 @@ class HookTest(unittest.TestCase):
     def test_host_last_message_wins_over_older_transcript_reply(self):
         self.assertIsNone(hint([title("M: Хук"), OWNER, reply(LONG_ITEM)], {"last_assistant_message": GOOD_REPORT}))
 
+    # protects: Bug
+    # Broke: dev-kit's lead check read only the transcript, where the last reply was not written yet
+    def test_a_leads_last_reply_not_yet_in_transcript_gets_hint(self):
+        lead = [title("L: Kit"), OWNER]
+        self.assertIn("16 слів", hint(lead, {"last_assistant_message": LONG_ITEM}))
+        self.assertIsNone(hint([*lead, reply(LONG_ITEM)], {"last_assistant_message": GOOD_REPORT}))
+
     def test_captions_read_from_the_turns_picture_sends(self):
         # Flow: the captions come from the turn's SendUserFile calls in the transcript.
         sends = [{"type": "assistant", "message": {"id": f"p{n}", "role": "assistant", "content": [

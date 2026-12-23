@@ -63,9 +63,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   more at automatic actions (owner, 2026-12-20; not now)
   ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md)).
   [Catch wasted work](docs/features/catch-wasted-work.md)
-- [ ] Defect: the dev-kit cap hint is lost: `plugins/dev-kit/hooks/word-caps.py:36` reads the transcript at Stop, where
-  the last reply may not be written yet; take `last_assistant_message` first, as the agent-kit hook does (cause
-  assumed). (retro) [Keep replies within the word caps](docs/features/keep-replies-within-the-word-caps.md)
 - [ ] Defect: the talk checks flag replies that are fine; `plugins/rules-kit/scripts/talk.py:203` lacks «окей» in
   `LEADING`, and the no-example check at `talk.py:271` takes a status line as the answer (no `STATUS_START` guard, as
   `:262` has). (retro) [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)

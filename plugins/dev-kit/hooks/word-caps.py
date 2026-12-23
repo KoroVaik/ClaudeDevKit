@@ -33,7 +33,10 @@ def lead_hint(caps, call):
     start = form.turn_start(entries)
     if call.get("stop_hook_active") or start is None or not form.woken_by_owner(entries[start]):
         return True, None
-    text = form.final_text(entries, start)
+    text = call.get("last_assistant_message")
+    if not isinstance(text, str) or not text:
+        # the host may write the last reply to the transcript after Stop runs; its own copy comes first
+        text = form.final_text(entries, start)
     if form.LAUNCH_RE.sub("", text).strip() and form.form_problem(text) is None:
         return True, None  # a lead's message in its own template form: the skill's format wins over the caps
     return True, caps.hint_for(text, call.get("cwd"))
