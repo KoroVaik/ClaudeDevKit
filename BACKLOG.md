@@ -90,3 +90,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   counted or repeated, and is asked anew when the work is done."
   Owner, 2026-12-20 («Discuss: Здешевлення навчання», project Job): «Чому кінець ти ж агента запустив?»; «Так» to this
   backlog entry. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Think over how the custom compact is organised: the session or its kind names what matters and what is secondary
+  (owner, 2026-12-22, an idea: nothing is built before he agrees) ([plans/compact-by-session-kind.md](plans/compact-by-session-kind.md)).
+  [Catch wasted work](docs/features/catch-wasted-work.md)

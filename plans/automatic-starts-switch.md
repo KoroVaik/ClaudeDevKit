@@ -84,4 +84,6 @@ Left running: PC Service (no turn of its own) and the owner's other programs (PC
 
 ## Status
 
-- Waits for the switch-on: 2026-12-23 16:10 by itself, or the owner's «увімкни» before it.
+- Everything was switched back on 2026-12-23 15:46 by `enable-automation.ps1`, run by «Черговий» on the owner's word; every
+  step went well, and «Черговий» is closed. After the PC restart of 2026-12-21 14:53 only «Черговий» came up.
+- The build waits for the weekly reset (2026-12-23 16:00).
