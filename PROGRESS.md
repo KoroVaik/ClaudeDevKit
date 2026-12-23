@@ -24,6 +24,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
   ([the approved section](plans/talk-title-unknown.md)).
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked), its numbers came by 2026-12-23; point 1 of the build order (quality signals are kept) built 2026-12-23 ([plans/retro-quality-signals.md](plans/retro-quality-signals.md)); next, once its signals fill for a few retro runs: point 2 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md).
 - 2026-12-23 · The weekly docs run only when the project changed ([plans/discuss-docs-idle.md](plans/discuss-docs-idle.md), «Owner's approval»): built 2026-12-23; next: look at the first run of an active project (`dev-kit-docs scope`), then drop the plan.
-- 2026-12-23 · Pushes about temporary Claude benefits and a weekly push of rumours ([plans/push-claude-events.md](plans/push-claude-events.md), «Owner's approval»): agreed in a talk; «M: Пуш про вигоди Claude» builds it.
 
 ## Open questions

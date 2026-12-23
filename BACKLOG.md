@@ -73,3 +73,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live at the owner's next «вимкни все»: `dev-kit-autostart check` names no turn, ScheduleWakeup is held, and held
   messages show when the first turn after the stop is not the owner's.
   [Stop everything automatic](docs/features/stop-everything-automatic.md)
+- [ ] Check live: a real benefit or rumour push reaches the phone through the Watcher (the first weekly one is due on Sunday 2026-12-27, 12:00),
+  and one help center article does not bring several pushes the owner finds needless (Holiday 2026 would have brought 3-4).
+  [Claude updates news](docs/features/claude-updates-news.md)
