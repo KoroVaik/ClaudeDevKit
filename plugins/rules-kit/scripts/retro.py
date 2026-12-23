@@ -403,7 +403,7 @@ the thresholds; written to `new/signals-<date>-<HHMMSS>.md` of the project's own
 and across transcripts:
 - `script candidate`: the same Bash command of SCRIPT_MIN_CHARS or more in SCRIPT_SESSIONS or more sessions (subagents
   count with their session).
-The plugin's own commands (containing OWN_COMMAND) count for neither repeats nor script candidates: rules run them.
+The plugin's own commands (`packets.own_call`) count for neither repeats nor script candidates: rules run them.
 
 Token findings (owner, 2026-11-20, docs/features/fix-agent-problems-in-the-retro.md): `long session`, `opus coder`,
 `token spend` and `token waste` come from the spend plugin (its `findings`, its module doc, "Findings", holds the
@@ -766,7 +766,6 @@ QUOTES_MAX = 3  # the owner's messages an `owner correction` line quotes
 QUOTE_CHARS = 80  # each cut to this many characters
 NO_RESULT_KIND = "session without result"
 SESSIONS_FILE = "sessions.json"  # dev-kit's registry of the Managers in its project state folder (read as a file)
-MAIN_BRANCH = "main"  # the branch a Manager's work is merged into
 TASK_PLACEHOLDERS = {"", "none", "-", "0"}  # registry tasks that name no task: never a repeat
 NO_RESULT_SEEN ="no_result_seen"  # the project state key: the `stopped:<id>` and `repeat:<id>` marks already recorded
 SIGNALS_SEEN = "signals_seen"  # the project state key: mark -> day of each `rules-kit signals` record already made
@@ -774,7 +773,6 @@ SIGNALS_DAYS = 3  # the default spend window of `signals`, and how often the wat
 SIGNALS_KEEP_DAYS = 60  # a mark older than this is dropped (a weak code spot looks back only 30 days)
 SPEND_STATS_TIMEOUT_S = 120  # the spend plugin's `stats` call of `signals`
 WAITING_TOOLS = {"AskUserQuestion"}
-OWN_COMMAND = packets.OWN_COMMAND  # the plugins' own commands, run by rules at fixed moments (the Lead's checks)
 SCRIPT_MIN_CHARS = 30  # shorter Bash commands (git status, ls) are not worth a script
 DETAIL_CHARS = 160
 CLAUDE_APP_KIND = "claude app"  # a finding about the Claude app itself, not about the session: routed to DEVKIT_NAME

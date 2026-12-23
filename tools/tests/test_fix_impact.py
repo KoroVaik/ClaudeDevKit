@@ -141,6 +141,21 @@ class FixImpactTestCase(FixLoopTestCase):
         self.assertEqual(self.status("old"), "handed")
         self.assertNotIn("stale handed", self.project_cmd("link"))  # flagged once
 
+    # protects: Bug
+    # Broke: each command found the main branch its own way, so in a `master` repo unmerged work counted as merged
+    def test_sweep_and_link_take_no_unmerged_commit_of_a_master_repo(self):
+        test_fixes.git(self.repo, "branch", "-q", "-m", "main", "master")
+        self.item("built", "# Збудоване\n- status: handed\n")
+        test_fixes.git(self.repo, "checkout", "-q", "-b", "work")
+        self.commit("CLAUDE.md", "rule\n", message="New rule\n\nRetro-Item: repo/built")
+        self.assertIn("sweep: 0 new item(s)", self.project_cmd("sweep"))
+        self.assertIn("link: 0 new link(s)", self.project_cmd("link"))
+        test_fixes.git(self.repo, "checkout", "-q", "master")
+        test_fixes.git(self.repo, "merge", "-q", "--ff-only", "work")
+        test_fixes.git(self.repo, "checkout", "-q", "-b", "next")
+        self.assertIn("sweep: 1 new item(s)", self.project_cmd("sweep"))
+        self.assertIn("link: 1 new link(s)", self.project_cmd("link"))
+
     # protects: Rule - a problem that comes back after its item's fix is counted against the fix
     def test_check_counts_problems_of_the_linked_place_that_came_back_after_the_fix(self):
         self.fixed_item()

@@ -1137,9 +1137,9 @@ def impact_lines(conn, item, projects_root, moment, after, wanted=None, reads=No
 
 
 def trailer_commits(folder, since):
-    """`[(hash, YYYY-MM-DD, subject, [(set, key)])]` of the commits of the main branch (else HEAD) since `since` whose
+    """`[(hash, YYYY-MM-DD, subject, [(set, key)])]` of the commits of the `main_branch` (else HEAD) since `since` whose
     message has `Retro-Item: <set>/<key>` lines."""
-    ref = "main" if git(folder, "rev-parse", "--verify", "--quiet", "main")[0] == 0 else "HEAD"
+    ref = main_branch(folder) or "HEAD"
     code, log = git(folder, "log", ref, f"--since={since.isoformat()}", "--format=%x1e%H%x1f%cs%x1f%s%x1f%B")
     found = []
     for block in (log.split("\x1e") if code == 0 else []):

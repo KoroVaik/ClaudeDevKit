@@ -1775,6 +1775,15 @@ class SessionRecordsTestCase(RetroFixture):
         self.run_cmd("scan", "--force")
         self.assertEqual(self.new_text(), before)  # the marks in the project state: never again
 
+    # protects: Bug
+    # Broke: the branch name `main` was fixed here, so a stopped Manager of a `master` repo was never recorded
+    def test_a_stopped_manager_of_a_master_repo_is_recorded(self):
+        self.managers()
+        git(self.repo, "branch", "-q", "-m", "main", "master")
+        self.run_cmd("scan")
+        self.assertIn("M: open (aaaa1111) | session without result | stopped, branch c/open not merged into master",
+                      self.new_text())
+
 
 class SignalsTestCase(RetroFixture):
     """`rules-kit signals`: the weak code spot and spend sign records of a project (scripts/record_signs.py)."""

@@ -764,8 +764,7 @@ def sweep_command(directory=None, out=None):
         if folder is None:
             made += sweep_dates(found, since, sets_root, out)
             continue
-        # main when the repo has it (a worktree or a branch checkout would add unmerged commits), else HEAD
-        ref = "main" if fixes.git(folder, "rev-parse", "--verify", "--quiet", "main")[0] == 0 else "HEAD"
+        ref = fixes.main_branch(folder) or "HEAD"  # not the checked-out branch: it would add unmerged commits
         code, log = fixes.git(folder, "log", ref, f"--since={since.isoformat()}", "--no-merges",
                               "--format=%x1e%H%x1f%cs%x1f%s", "--name-only", "--", ".")
         for block in (log.split("\x1e") if code == 0 else []):

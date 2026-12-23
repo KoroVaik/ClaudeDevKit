@@ -308,9 +308,11 @@ def worktree_branches(root):
     return found
 
 
-def merged_branches(root):
-    """The branches merged into MAIN_BRANCH, or None when git fails (no such branch)."""
-    code, text = fixes.git(root, "branch", "--merged", MAIN_BRANCH, "--format=%(refname:short)")
+def merged_branches(root, main):
+    """The branches merged into the main branch `main`, or None when there is none (`main` None) or git fails."""
+    if not main:
+        return None
+    code, text = fixes.git(root, "branch", "--merged", main, "--format=%(refname:short)")
     return {line.strip() for line in text.splitlines() if line.strip()} if code == 0 else None
 
 
@@ -332,7 +334,7 @@ def no_result_records(project):
 
     found = []
     failed = {}  # task -> the first Manager of it that ended without result
-    branches = merged = None
+    branches = merged = main = None
     for record in managers:
         task = task_key(record.get("task"))
         if task and task in failed:
@@ -343,16 +345,17 @@ def no_result_records(project):
         if record.get("status") != "stopped" or record["id"] in successors:
             continue
         if branches is None:
-            branches, merged = worktree_branches(project.root) or {}, merged_branches(project.root)
+            main = fixes.main_branch(project.root)
+            branches, merged = worktree_branches(project.root) or {}, merged_branches(project.root, main)
         branch = branches.get(path_key(record.get("worktree") or ""))
-        if not branch or branch == MAIN_BRANCH or merged is None or branch in merged:
+        if not branch or branch == main or merged is None or branch in merged:
             continue  # a gone worktree or branch is unknown: skipped
         if task:
             failed.setdefault(task, record)
         mark = f"stopped:{record['id']}"
         if mark not in seen:
             found.append((mark, f"- {project.name} | {label(record)} | {NO_RESULT_KIND} | stopped, branch {branch} "
-                                f"not merged into {MAIN_BRANCH}, no successor; task: {short(record.get('task') or '-')}"))
+                                f"not merged into {main}, no successor; task: {short(record.get('task') or '-')}"))
     return found
 
 
