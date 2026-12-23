@@ -8,7 +8,7 @@ The `pc-kit` plugin holds the machinery of this PC: it starts the project leads 
 Watcher that brings sessions back, and runs one Remote Control server, "PC Service": on the phone the PC has one entry, which holds the PC Service session, and «+» there opens a new session on the PC (in the home folder; you say where to work and close it yourself with «Завершити»). PC Service
 is the emergency entry from the phone: for a problem a Lead cannot handle (the Lead is down or will not start) or
 something wrong on the PC as a whole. The state of a project you ask its Lead. PC Service reads other projects' status
-files and session state; on a problem it proposes a fix and acts after an explicit yes. A request you give it for
+files and session state; on a problem it proposes a fix and acts after an explicit yes (a Lead that is down it starts itself and then tells you). A request you give it for
 work in a project it passes to that project's lead (the Lead's rules: Hand work to the project lead). Its PC Service rules
 act only in a session whose cwd is exactly the home folder; everywhere else they print nothing. How to operate it:
 [the plugin README](../../plugins/pc-kit/README.md); the PC Service rules:

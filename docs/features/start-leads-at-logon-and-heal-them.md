@@ -26,9 +26,9 @@ A session brought back normally runs no turn of its own (a lead with updated plu
 your full stop only PC Service and the sessions you keep come back: [Stop everything automatic](stop-everything-automatic.md).
 
 ### PC Service starts a lead the watcher did not bring back
-When the watcher gave up on a lead, or a lead is still down after 5 minutes when you write to PC Service, PC Service starts it itself once no
-session is busy, and only then tells you the result; it does not ask. Not during your full stop, not for a lead you stopped
-yourself, and not for one with no hard-ban lines.
+When the watcher gave up on a lead, or a lead is still down after 15 minutes when you write to PC Service, PC Service starts it itself once no
+session is busy, and only then tells you the result; it does not ask. Not during your full stop, not for a lead you asked
+to have stopped, and not for one with no hard-ban lines.
 Why: owner «Так.», 2026-12-23: on 2026-12-15 it asked «Увімкнути ліди?» several times («Звичайно!!!!!»).
 
 ### A dead watcher comes back

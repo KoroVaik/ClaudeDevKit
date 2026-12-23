@@ -7,7 +7,7 @@ runs the Watcher (`scripts/watch-servers.ps1`, which brings sessions back and wa
 sessions, and runs the PC Service session: one Remote Control server you open from the phone in an
 emergency, when a project's Lead is down or will not start, or something is wrong on the PC as a whole. For the
 state of a project ask its Lead. PC Service reads other projects' status files and session state; on a problem it
-proposes a fix and acts after an explicit yes. A request you give it for work in a project it passes to that
+proposes a fix and acts after an explicit yes (a Lead that is down it starts itself and then tells you). A request you give it for work in a project it passes to that
 project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes to any live session the same way.
 
 ## How it works

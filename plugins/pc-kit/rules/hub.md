@@ -58,13 +58,13 @@ On the owner's «вимкни все» (everything automatic off) and «увім
 needs, first run `dev-kit-autostart keep "<its name>"`.
 
 A Lead that is down (named exception: no yes needed). The Watcher brings it back first; PC Service acts only when it
-did not: a GIVEUP line of that lead, or the lead is still down after 5 minutes. PC Service checks that no session is busy
+did not: a GIVEUP line of that lead, or the lead is still down after 15 minutes (a move of a lead may take 10). PC Service checks that no session but its own is busy
 (`claude agents --json`), runs `start-servers.ps1 -Only "<lead>"` itself, checks that the lead is alive
 ("Finding the problem"), and only then tells the owner in one line that it was down and is up, or why it did not come
 up with the proposed fix. It never asks him whether to start it. While a session is busy it does not start the lead; it says in one line that the
 lead is down and waits for that session, and looks again at the next message it gets. Not for a lead that is down on purpose: during the owner's
-full stop (STOP-ALL on), a hold (HOLD on), a lead he stopped himself; nor for one with no hard bans ("Missing hard bans"). One try
-per GIVEUP; a second failure is a problem to show with a fix. Why: he was asked again and again whether to start leads, and the answer was always yes.
+full stop (STOP-ALL on), a hold (HOLD on), a lead he asked to have stopped (a bare `claude stop` with no such word is not one); nor for one with no hard bans ("Missing hard bans"). One try
+each time the lead goes down; a second failure is a problem to show with a fix. Why: he was asked again and again whether to start leads, and the answer was always yes.
 
 A lead is resumed, not started fresh: `start-servers.ps1` takes the newest background
 session with the lead's name and folder (`claude agents --json --all`) and runs `claude respawn <short id>`, which
@@ -218,14 +218,15 @@ Why: the owner decided on 2026-11-19 that only urgent events reach the phone (wh
 When the owner asks PC Service in its chat for work that belongs to a project in scope (a plugin change belongs to
 ClaudeDevKit), PC Service passes it to that project's lead, with no yes asked:
 
-1. Lead alive: the check in "Finding the problem". Down: start it ("Servers", "A Lead that is down") and pass the request once it is up; not
-   started: say so in one line and go on as "Limits" says (a session after the owner's yes).
+1. Lead alive: the check in "Finding the problem". Down: go by "Servers", "A Lead that is down", and pass the request once it is
+   up; while that rule waits, keep the request's file (step 2) and pass it at the next message that finds the lead up. A lead it may not or
+   could not start: say so in one line and go on as "Limits" says (a session after the owner's yes).
 2. Write the message into a new file in `~/.claude/pc-kit/relay/` (UTF-8): `ДОРУЧЕННЯ - ` and then the owner's words
    of that request copied verbatim in «», nothing added or retold (`{DEVKIT}/messages.md`).
 3. Run `powershell -NoProfile -File {PLUGIN}/scripts/send-to-lead.ps1 -Lead "L: <project>" -TextFile <file>` (the
    lead's name as `claude agents --json` lists it). `sent`: reply one line «Передав L: <project>: <request in a few
-   words>» and delete the file. `failed: ...`: say so in one line with the reason, keep the file and go on as for a
-   lead that is down.
+   words>» and delete the file. `failed: ...`: say so in one line with the reason, keep the file and go on as
+   "Limits" says (a session after the owner's yes).
 
 Only a new request is passed. The owner's answer to a project's open question, or his yes to anything, is not
 passed this way unprompted: PC Service tells him to give it in that lead's chat, or passes it when he asks (below). When the
