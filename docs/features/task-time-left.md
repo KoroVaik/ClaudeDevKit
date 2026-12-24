@@ -18,12 +18,12 @@ Why: owner, 2026-12-13, approved in «Discuss: Час виконання зад�
   background run or helper counts as work, a command that only serves something (an app, a dev server) does not
   ([Session titles show open questions](session-titles-show-state.md)).
 - Every estimate is stored with the task's real active time: the Manager's own turns, helper runs and background runs,
-  with time covered twice counted once. The retro compares them and fixes the estimate rules when one misses by 2 times
+  with time covered twice counted once. A helper continued later counts only while it works, not the idle time between.
+  The retro compares them and fixes the estimate rules when one misses by 2 times
   or more.
 
 Known limits: the stored real time does not know a wait on the owner, so a background run that goes on during one counts
-in it; the clock of the progress reports leaves that time out when the Manager's last message says it waits. The stored
-real time, and so the median, also counts the idle time of a helper that is continued later (a defect in the backlog).
+in it; the clock of the progress reports leaves that time out when the Manager's last message says it waits.
 
 ### Progress reports
 - A task past 10 minutes of work: the Manager sends the Lead a «ПРОГРЕС» report with what it does and its own time

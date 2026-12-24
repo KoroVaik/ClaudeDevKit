@@ -47,17 +47,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Claude updates news](docs/features/claude-updates-news.md)
 - [ ] Check what `claude respawn` does to a session that is listed without a pid but still runs (a scheduled wake brings
   such a session back). [Schedule wakes for project sessions](docs/features/scheduled-wakes.md)
-- [ ] Defect: the stored active time of a task counts a helper from its launch to its last message, so one continued hours
-  later adds the idle hours between (one Manager got 14 hours); the third part of the view `active_spans` in
-  `plugins/dev-kit/scripts/records/views.sql`. [Time left on each running task](docs/features/task-time-left.md)
-- [ ] Defect: the weekly API credit check tells the Lead to record every `not logged` key as a defect, with no exception for
-  the known key «Factorio»; `plugins/spend-kit/skills/spend/SKILL.md`, the weekly check.
-  [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
 - [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests.
   [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)
-- [ ] Defect: the word cap hook counts each sentence of a list item apart, so an item of two 15-word sentences passes; the
-  rule is one sentence of at most 15 words per item, so it should count the whole item; `plugins/agent-kit/hooks/word-caps.py`.
-  [Keep replies within the word caps](docs/features/keep-replies-within-the-word-caps.md)
 - [ ] Check live: a session PC Service starts with `start-session.ps1` is pinned at once and still open after 8 h of waiting.
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check live: the next weekly retro offer opens a report with the changes the offer named, not «Змін немає».
@@ -66,11 +57,3 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   next scope names 5 other old docs. [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
 - [ ] Check live: after the owner's answer in words the title shows `>` at once; after a reply of only a launch line it stays `>`
   while the helper runs, then the number returns. [Session titles show open questions](docs/features/session-titles-show-state.md)
-- [ ] agent-kit rule: weigh a recommendation between approaches on every quality of the project's goal. New bullet in
-  `plugins/agent-kit/rules.md`, "Check before you act or agree": a keep, replace, drop or test advice is weighed on every
-  quality the goal names, not only the one in the user's question; the reply gives one short line per quality on how the
-  approaches differ, or "not compared", and the advice reason names the deciding quality. Why: Prishch, session
-  «Discuss: Підхід до фізики шкіри», 2026-12-24: the goal is natural, stable and fast enough, yet the session advised
-  closing the alternative only because the present approach does not slow the game; owner: «Тобто для тебе показником
-  якості є те чи це гальмує гру? Дивний куоліті гейт». Idea approved by the owner («3 так»). Open doubt: also say "an
-  approach is not closed while a main quality is not compared"? It may be too strict when a comparison is costly.

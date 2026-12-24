@@ -310,8 +310,10 @@ FROM task_outcomes o;
 -- Time covered twice (a helper inside a turn, a `turn_duration` that covers the one before it) counts once, so SUM(minutes)
 -- is the active time. A background run counts while it goes; a command that only serves something or waits for the owner
 -- (tool_calls.stands, the live clock's rule) and a plain sleep timer (every call whose program is a sleep) do not. A run
--- with no known end is left out. A
--- helper's end: its finish notice, else the result's duration, else its last message when its meta says finished. The
+-- with no known end is left out. A helper counts from its launch to its first finish notice (or for the result's
+-- duration), and one whose meta says finished also by its own stretches: a message that continues it opens a new one, so
+-- the idle time before it is left out. A notice of its own background run opens a new one only after a pause of over an
+-- hour: a shorter one is the wait for that run, a longer one was a helper woken much later (seen up to 54 hours). The
 -- store does not know a wait on the owner, so a run that goes on during one counts. start_day, end_day: julian days.
 CREATE VIEW active_spans AS
 SELECT strftime('%Y-%m-%dT%H:%M:%fZ', m.start_day) AS ts, strftime('%Y-%m-%dT%H:%M:%fZ', m.end_day) AS end_ts, s.project,
@@ -327,10 +329,20 @@ FROM (SELECT session_id, MIN(start_day) AS start_day, MAX(end_day) AS end_day
                         FROM tool_calls WHERE dup = 0 AND agent_id = '' AND (tool IN ('Agent', 'Task') OR (background = 1
                              AND tool IN ('Bash', 'PowerShell') AND COALESCE(stands, 0) = 0 AND lower(COALESCE(target, '')) NOT IN ('sleep', 'start-sleep', 'timeout')))
                         UNION
-                        SELECT t.session_id, julianday(t.ts), julianday(h.last_ts)
-                        FROM helpers h CROSS JOIN tool_calls t ON t.call_id = h.call_id  -- CROSS: the other order scans helpers per call
-                        WHERE t.session_id = h.session_id AND h.finished = 1 AND t.dup = 0 AND t.agent_id = ''
-                              AND t.end_ts IS NULL AND t.total_ms IS NULL AND t.tool IN ('Agent', 'Task'))
+                        SELECT session_id, day, COALESCE(LEAD(before) OVER (PARTITION BY session_id, agent_id ORDER BY day), last_day)
+                        FROM (SELECT h.session_id, h.agent_id, julianday(t.ts) AS day, NULL AS before, julianday(h.last_ts) AS last_day
+                              FROM helpers h CROSS JOIN tool_calls t ON t.call_id = h.call_id  -- CROSS: the other order scans helpers per call
+                              WHERE t.session_id = h.session_id AND h.finished = 1 AND t.dup = 0 AND t.agent_id = '' AND t.tool IN ('Agent', 'Task')
+                              UNION
+                              SELECT w.session_id, w.agent_id, w.day, w.before, julianday(h.last_ts)
+                              FROM (SELECT u.session_id, u.agent_id, u.origin, julianday(u.ts) AS day,  -- before: the helper's last message until then
+                                           (SELECT julianday(COALESCE(m.last_ts, m.ts)) FROM messages m WHERE m.session_id = u.session_id
+                                            AND m.agent_id = u.agent_id AND m.ts < u.ts ORDER BY m.ts DESC LIMIT 1) AS before
+                                    FROM turns u WHERE u.agent_id <> '' AND u.dup = 0 AND u.is_result = 0 AND u.origin IS NOT NULL) w
+                              JOIN helpers h ON h.agent_id = w.agent_id AND h.session_id = w.session_id AND h.finished = 1
+                              WHERE w.before IS NOT NULL AND (w.origin <> 'task-notification' OR w.day - w.before > 1 / 24.0)
+                                    AND EXISTS (SELECT 1 FROM tool_calls t WHERE t.call_id = h.call_id AND t.session_id = h.session_id
+                                                AND t.dup = 0 AND t.agent_id = '' AND t.tool IN ('Agent', 'Task'))))
                   WHERE end_day > start_day))
       GROUP BY session_id, span) m
 LEFT JOIN sessions s ON s.session_id = m.session_id;

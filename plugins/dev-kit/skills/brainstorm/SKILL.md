@@ -21,7 +21,8 @@ The project's rules are in its `CLAUDE.md`. Read the profile section `## brainst
 - Every message is short: at most 3 sentences, ONE new idea (or one twist of the owner's
   idea) and at most one short question at the end. No lists of ideas or tables unless asked. The idea is
   the concrete example the project's rules ask for (the owner's global rules); a bare yes/no
-  guess needs none.
+  guess needs none. The lines per quality of advice on an approach (agent-kit's rules, "Check before you act or agree") stand
+  outside these caps.
 - A visual idea (a screen, a header, a layout, a scene) is shown, not described: use the `show-idea`
   slot (the manager's slot tables name the skill) and send the result, following that skill's rules for
   temporary pictures and for the approved mockup.

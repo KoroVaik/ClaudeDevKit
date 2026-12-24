@@ -9,7 +9,7 @@ words after the agent too; the rules still tell agents to count by hand before s
 
 ## Rules
 ### What is counted
-Only the turn's final reply. A list item has at most 15 words; a question in «**Питання:**» may add a bracket of
+Only the turn's final reply. A list item has at most 15 words, all its sentences together; a question in «**Питання:**» may add a bracket of
 at most 6 words; its advice line, «(бо ...)» or «(раджу так, бо ...)», has at most 12 words. A paragraph has at most 5 sentences, each
 at most 15 words. The whole reply has at most 5 list items and at most 5 sentences outside a list; with
 `### ` blocks (one per question you asked) these caps count per block, and «**Питання:**» is not counted in

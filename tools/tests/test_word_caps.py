@@ -81,6 +81,14 @@ class CapsTest(unittest.TestCase):
     def test_long_item_refused(self):
         self.assertIn("16 слів", caps.caps_problem(LONG_ITEM))
 
+    # protects: Bug
+    def test_item_of_two_sentences_is_counted_whole(self):
+        # Each sentence of an item was counted apart, so an item of two 15-word sentences passed.
+        sentence = " ".join(["слово"] * 15) + "."
+        self.assertIn("30 слів", caps.caps_problem(f"- {sentence} {sentence}"))
+        self.assertIn("30 слів", caps.caps_problem(f"- {sentence}\n  {sentence}"))
+        self.assertIsNone(caps.caps_problem(f"- {sentence}"))
+
     def test_good_report_and_questions_pass(self):
         self.assertIsNone(caps.caps_problem(GOOD_REPORT + "\n\n" + QUESTIONS))
 
