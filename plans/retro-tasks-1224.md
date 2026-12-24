@@ -22,3 +22,17 @@ handing in.
 Success: the rule line stands; both experiments run by themselves in the existing machinery (`spend-kit experiment`), each with its
 end condition and what is compared; the tests cover the changed code; lint is green. An experiment that turns out not worth
 its cost is dropped with the figure, and that is a result too.
+
+## Results
+
+1. Done: the rule line stands in agent-kit "Answering", joined with the point on a lost user; `dev-kit:discovery-round` points to it.
+2. Dropped before building: the common rules are about 1.6% of a rule reviewer's own units and 0.18% of all helpers';
+   showing that saving would take about 110,000 runs per variant.
+3. Dropped before building. Cause: the 1M compaction window saved for Opus 5.5 does not carry over to Opus 5.6 (the host's
+   is about 400K), and Opus 5.6 coders fill the context four times faster per turn. How much of that speed is the model and how much
+   the bigger tasks is not checked. An earlier compaction saves 1.6% at best (300K) and costs 10% more at 200K; a
+   fresh coder costs 375K units before its first edit, against 102K for the first turn after a compaction.
+
+Figures of 2 and 3: `docs/findings/model-choice-experiments.md`.
+
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD
