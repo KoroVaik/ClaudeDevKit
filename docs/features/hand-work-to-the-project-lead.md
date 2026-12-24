@@ -181,4 +181,8 @@ session no longer hangs in the phone's session list. Why: owner, 2026-12-05, on 
 - `plugins/pc-kit/rules/hub.md`
 - `plugins/pc-kit/scripts/send-to-lead.ps1`
 - `plugins/pc-kit/scripts/send-lib.ps1`
+- `plugins/pc-kit/scripts/start-session.ps1`
+- `plugins/pc-kit/scripts/trust_folder.py`
+- `tools/tests/test_start_session_trust.py`
+- `tools/tests/test_trust_folder.py`
 - `tools/tests/test_watch_servers_handoff.py`

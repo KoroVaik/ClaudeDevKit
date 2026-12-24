@@ -54,3 +54,4 @@ matching section before relying on how a Claude app behaves.
 - `plugins/dev-kit/agents/facts-keeper.md`
 - `plugins/rules-kit/scripts/retro.py`
 - `plugins/rules-kit/skills/retro/SKILL.md`
+- `plugins/dev-kit/scripts/install_check.py`

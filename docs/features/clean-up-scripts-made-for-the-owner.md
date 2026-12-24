@@ -3,8 +3,8 @@
 Epic: [Run a task through the process](../epics/run-a-task.md)
 
 ## Purpose
-When a step needs the console, an agent writes a ready `.cmd` file for the owner to run (the owner's global rules,
-«Chat replies»). The agent deletes it after the owner's «Готово», but a session that ends first leaves the file
+When a step needs the console, an agent writes a ready `.cmd` file for the owner to run (agent-kit's rules,
+"Questions to the user"). The agent deletes it after the owner's «Готово», but a session that ends first leaves the file
 behind, and an old file confuses the owner when he looks for a new one. Such files land in one folder and vanish by
 themselves a day later; the owner never cleans them up.
 
@@ -42,5 +42,5 @@ How the hook works: [hooks](../tech/hooks.md).
 
 ## Built in
 - `plugins/agent-kit/hooks/owner-scripts.py`
-- `plugins/pc-kit/hooks/hooks.json`
+- `plugins/agent-kit/hooks/hooks.json`
 - `tools/tests/test_owner_scripts.py`

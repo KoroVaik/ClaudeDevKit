@@ -76,7 +76,7 @@ and no `stats` run within 21 days after it is lost.
   helpers and skills with runs, cost per run with the grown helpers marked against the N days before, and the biggest consumer.
 
 ## Approved design
-Mockup (the chat reply; numbers are made up):
+Mockup: the chat reply below (numbers are made up)
 
 ```
 Тиждень ліміту: 18.11 - 25.11, витрачено 95%
@@ -113,4 +113,4 @@ State: built
 ## Built in
 - The table, `--detail`, `--week` and `--json`: `plugins/spend-kit/scripts/spend.py` (`stats`, `render_stats`).
 - The never-cut weekly totals: `plugins/spend-kit/scripts/spend.py` (`write-session --archive`, `weekly.jsonl`).
-- What the Lead runs: `plugins/dev-kit/skills/project-lead/SKILL.md` («покажи статистику витрат»).
+- What the Lead runs: `plugins/spend-kit/skills/spend/SKILL.md`, "Spend statistics".

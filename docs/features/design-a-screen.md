@@ -90,12 +90,19 @@ Why: owner, 2026-12-17: «Коли дизайнер повертає свої в
 ## Built in
 - `plugins/web-kit/skills/design-screen`
 - `plugins/dev-kit/skills/project-lead/design.md`
+- `plugins/dev-kit/skills/project-lead/designed-screen.md`
+- `plugins/dev-kit/hooks/design-start.py`
+- `plugins/dev-kit/hooks/lead-reply-form.py`
 - `plugins/dev-kit/scripts/design_shots.py`
 - `tools/tests/test_design_shots.py`
 - `plugins/web-kit/scripts/build-mockups.mjs`
 - `plugins/web-kit/bin/web-kit-mockups`
+- `plugins/web-kit/scripts/pair.mjs`
+- `plugins/web-kit/bin/web-kit-pair`
 - `plugins/web-kit/agents/designer.md`
 - `plugins/web-kit/agents/user.md`
 - `plugins/web-kit/agents/sandbox-builder.md`
 - `plugins/web-kit/agents/shot-taker.md`
 - `tools/tests/test_build_mockups.py`
+- `tools/tests/test_design_start.py`
+- `tools/tests/test_pair.py`

@@ -34,3 +34,5 @@ Why: owner's yes, Zhratva, 2026-12-16: a spec written anew for each request was 
 ## Built in
 - `plugins/web-kit/scripts/capture.mjs`
 - `plugins/web-kit/bin/web-kit-shot`
+- `plugins/web-kit/browser-checks.md`
+- `plugins/web-kit/agents/shot-taker.md`
