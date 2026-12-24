@@ -1,6 +1,6 @@
 # A session PC Service started for the owner comes back after Claude closes it
 
-Status: started 2026-12-24.
+Status: built 2026-12-24, waits for the merge.
 
 Owner's words, 2026-12-24, passed by PC Service: «Ідеї знову потухли. Що ти можеш вже нарешті це пофіксити?»
 
@@ -42,3 +42,12 @@ Owner's words, 2026-12-24, passed by PC Service: «Ідеї знову поту�
 - Proof (the Lead agreed): no process comes back; state `stopped` only with a `bg retire` line after the last `bg spawned`.
 - Report only: can the Watcher free something of ours before the floor. PC logger overflow: fixed in MyPC be0c8db, needs `pc-logger-setup.ps1 -Restart`.
 - No setting stops or moves the low-memory close (docs, changelog, program strings).
+
+## Result
+
+- Built as the grown scope says; a waiting session's `gone` line is held back from its Lead, who would end it for good.
+- Closing finished sessions of ours before the floor: not worth it (frees about 0.1-0.35 GB; the drops are 2-4 GB in minutes, and at 02:25Z closing five sessions
+  was not enough). Two idle Unity import workers of Prishch hold about 4.8 GB: L: Prishch's question on standby workers is the useful lever.
+- Not checked live: whether a respawn makes a session archived by `claude stop` active again in the app; whether 1536 MB leaves enough margin.
+
+Spend: ~1% of the weekly limit, estimate; API: 0 USD

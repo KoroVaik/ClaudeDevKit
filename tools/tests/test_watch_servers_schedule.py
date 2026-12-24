@@ -320,6 +320,19 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.assertEqual(1, len([l for l in log if l.startswith(f"HEAL-TASK {SCHED} ")]), log)
         self.assertFalse([l for l in log if l.startswith("SCHEDULE-RESPAWN")], log)
 
+    # protects: Rule
+    def test_kept_scheduled_session_comes_back_during_a_full_stop_and_is_not_woken(self):
+        self.agents(lead_live=True, sched=None)
+        (self.tmp / "daemon.log").write_text(
+            f"2026-12-24T02:00:00Z [bg] bg retire {SCHED_SID[:8]}: idle 13m [low memory, pinned]\n", encoding="utf-8")
+        for keep, heals in (([], 0), ([SCHED], 1)):
+            with self.subTest(keep=keep):
+                (self.state / "autostart-stop.json").write_text(json.dumps({"since": 1, "until": None, "keep": keep}),
+                                                                encoding="utf-8")
+                log = self.run_watch(4)
+                self.assertEqual(heals, len([l for l in log if l.startswith(f"HEAL-TASK {SCHED} ")]), log)
+                self.assertFalse([l for l in log if l.startswith("SCHEDULE-")], log)
+
 
 if __name__ == "__main__":
     unittest.main()

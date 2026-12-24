@@ -283,13 +283,6 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
 
     # protects: Rule
-    def test_session_with_no_process_and_no_retire_line_is_brought_back(self):
-        # A PC reboot ends the processes; Claude writes no retire line and the state is not `stopped`.
-        self.started_closed(reason=None, state="blocked")
-        said = self.watch_started(2)
-        self.assertEqual(1, len([l for l in said if " HEAL-TASK " in l]), said)
-
-    # protects: Rule
     def test_pinned_task_stopped_on_purpose_stays_closed(self):
         self.task_closed()
         listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
@@ -330,6 +323,29 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.assertEqual(1, len([l for l in log if f" HEAL-WAIT-LONG {LEAD} (" in l]), log)
         self.assertEqual(1, len([l for l in log if f" HEAL-WAIT {TASK} 22222222 (" in l]), log)
         self.assertFalse([l for l in log if " HEAL " in l or " HEAL-TASK " in l or "GIVEUP" in l], log)
+
+    # protects: Rule
+    def test_task_waiting_after_a_pc_reboot_is_told_once(self):
+        self.task_closed()  # no retire line
+        log = self.run_watch(4, "-MinFreeMB", "99999999", "-RetiredTellMin", "0")
+        told = [l for l in log if f" RETIRED-IDLE {TASK} 22222222 (" in l]
+        self.assertEqual(1, len(told), log)
+        self.assertIn("it comes back by itself once memory allows", told[0])
+
+    # protects: Rule
+    def test_lead_closed_again_on_low_memory_is_not_given_up(self):
+        (self.bin / "agents.json").write_text(json.dumps([
+            {"kind": "background", "name": LEAD, "id": "11111111", "sessionId": "11111111-aaaa-bbbb-cccc-000000000001",
+             "state": "done", "startedAt": 1}]), encoding="utf-8")
+        for reason, waits, gave_up in (("idle 13m [low memory, pinned]", 1, 0), ("settled, idle 8h", 0, 1)):
+            with self.subTest(reason=reason):
+                (self.tmp / "pult" / "logs" / "servers.log").unlink(missing_ok=True)
+                (self.tmp / "daemon.log").write_text(f"2026-12-24T13:40:50Z [bg] bg retire 11111111: {reason}\n",
+                                                     encoding="utf-8")
+                log = self.run_watch(6, "-MaxHeals", "1")
+                self.assertEqual(1, len([l for l in log if f" HEAL {LEAD} " in l]), log)
+                self.assertEqual(waits, len([l for l in log if f" HEAL-WAIT {LEAD} (" in l and "tries in the last hour" in l]), log)
+                self.assertEqual(gave_up, len([l for l in log if f" GIVEUP {LEAD} " in l]), log)
 
     # protects: Rule
     def test_started_session_waits_for_free_memory_and_comes_back_then(self):

@@ -86,7 +86,7 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   usage limit, a waiting session's reminder moment ([Push fewer times](../../docs/features/fewer-pushes.md)), past a third of its context, or a restart request) to the lead (a `Discuss:`,
   `Design:` or `Interaction:` session past a third of its context is told itself instead) as a
   cross-session message `[EVT-<id>] Watcher: ...`, by a one-shot `claude -p` (haiku, safe mode,
-  only the SendMessage tool, `bypassPermissions`; `plugins/dev-kit/claude-facts.md`, "A one-shot `claude -p` delivers a message into a running session"). GIVEUP, GIVEUP-TASK, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, MOVE-FAILED, and a HANDOFF-FAILED or HANDOFF-TIMEOUT whose lead may be live with an empty context, go to
+  only the SendMessage tool, `bypassPermissions`; `plugins/dev-kit/claude-facts.md`, "A one-shot `claude -p` delivers a message into a running session"). GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-WAIT-LONG, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, MOVE-FAILED, and a HANDOFF-FAILED or HANDOFF-TIMEOUT whose lead may be live with an empty context, go to
   your phone by a relay push (below). Every live session (a Manager, a
   `Discuss:` session, a lead, also while its task sessions work; not PC Service) idle 50 minutes, before its one-hour cache
   expires, is asked for a custom compact (log MOVE-ASKED; it is a message and is dropped, not pushed, when not taken): at a safe point it saves a

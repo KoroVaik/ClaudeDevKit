@@ -13,13 +13,13 @@ At Windows logon each project's lead and the Remote Control server are started; 
 
 ### A dead lead comes back
 A lead or server that is down for two checks of the watcher is brought back, at most 3 tries an hour, then
-the watcher gives up until that lead or server is seen up again. A task session a project lead registered,
+the watcher gives up until that lead or server is seen up again (not after a close on low memory: «A session Claude closed comes back once memory allows»). A task session a project lead registered,
 closed by Claude Code and not stopped on purpose, comes back too, after two checks and with the same
 limit of 3 tries an hour. A lead whose project has no hard-ban lines on main is not brought back: it is
 blocked, not broken. A try that hangs is cut after 5 minutes and counts as a failed try; then the watcher goes
 on with its other checks.
 Why: owner «так», 2026-11-23: a hung heal, handoff move or lead restart stalled the whole watcher loop. A task
-session found with no process stays `closed`, not `gone`, for 5 minutes so the watcher can bring it back. Why:
+session found with no process stays `closed`, not `gone`, for 5 minutes, and longer while the watcher still means to bring it back. Why:
 owner «Так», 2026-11-25: after a PC reboot a fresh Lead ended two task sessions instead of letting them come back.
 
 A session brought back normally runs no turn of its own (a lead with updated plugins or saved notes has work to do); during
@@ -27,7 +27,7 @@ your full stop only PC Service and the sessions you keep come back: [Stop everyt
 
 ### PC Service starts a lead the watcher did not bring back
 When the watcher gave up on a lead, or a lead is still down after 15 minutes when you write to PC Service, PC Service starts it itself once no
-session is busy, and only then tells you the result; it does not ask. Not during your full stop, not for a lead you asked
+session is busy, and only then tells you the result; it does not ask. Not during your full stop, not while the lead waits for free memory, not for a lead you asked
 to have stopped, and not for one with no hard-ban lines.
 Why: owner «Так.», 2026-12-23: on 2026-12-15 it asked «Увімкнути ліди?» several times («Звичайно!!!!!»).
 
@@ -88,7 +88,7 @@ When and how a lead moves, and what happens when a move breaks off: [The Lead ke
 Lead moves itself by a custom compact».
 
 ### Your own sessions are never touched
-The watcher never restarts, moves, closes or brings back the sessions you started yourself, taken-over ones included. It writes to one only
+The watcher never restarts, moves, closes or brings back the sessions you started yourself, taken-over ones included, save one you ask PC Service to keep. It writes to one only
 when it stopped on a Claude error («A session stopped by a Claude error is asked to go on, then you hear of it»).
 
 ### A session PC Service starts for you stays open while it waits
@@ -103,8 +103,8 @@ its line on the phone. It waits until 1.5 GB of memory is free and brings back o
 the others: leads first, then the sessions you talk in, then the rest. A session that low memory closes again is tried up to 3 times an hour and never
 given up. The log names the programs that hold the most memory; a lead or session still down after 30 minutes gets a phone push.
 
-A session stopped on purpose, removed, or closed during your full stop stays closed; so does a session PC Service started that you archived in the Claude app.
-One exception: a stop of a session Claude had already closed is not seen; PC Service takes such a session off its list instead. PC Service can also add
+A session stopped on purpose or removed stays closed (a scheduled one until its next slot); so does a session PC Service started that you archived in the
+Claude app. One closed during your full stop stays closed until the stop ends. One exception: a stop of a session Claude had already closed is not seen; PC Service takes such a session off its list instead. PC Service can also add
 a session that already runs to that list.
 Why: owner, 2026-12-24: «Ідеї знову потухли», «Все частіше бачу, що сесії відпадають»: Claude closed 13 idle sessions on low memory that day; the watcher
 knew only leads and task sessions, and brought several back at once.

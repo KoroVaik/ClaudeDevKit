@@ -211,6 +211,27 @@ class WatchServersEventsTest(WatchServersWakeHarness):
         self.assertEqual([], self.sessions_calls("talk"))
         self.assertEqual([f"missed|{TASK}|start:x#m2"], self.marks())
 
+    # protects: Bug
+    def test_gone_line_of_a_session_the_watcher_still_brings_back_waits_until_it_gives_up(self):
+        # The lead ends a `gone` session for good, so one that waits for its turn or for memory would never come back.
+        other = "77777777-aaaa-bbbb-cccc-000000000007"
+        rows = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))[:1]
+        rows += [{"kind": "background", "name": name, "sessionId": sid, "id": sid[:8], "state": "done"}
+                 for name, sid in (("C: task", TASK), ("C: other", other))]
+        (self.bin / "agents.json").write_text(json.dumps(rows), encoding="utf-8")
+        (self.registry / "sessions.json").write_text(json.dumps(
+            [{"id": sid, "name": name, "worktree": str(self.project), "task": "t", "status": "active"}
+             for name, sid in (("C: task", TASK), ("C: other", other))]), encoding="utf-8")
+        (self.bin / "check.txt").write_text("".join(f"gone | {name} | {sid} | closed | {sid}\n" for name, sid in
+                                                    (("C: task", TASK), ("C: other", other))), encoding="utf-8")
+        for extra in ((), ("-MinFreeMB", "99999999", "-RetiredTellMin", "0")):
+            with self.subTest(extra=extra):
+                log = self.run_watch(4, *extra)
+                self.assertFalse([w for w in self.wakes() if "gone:" in self.message(w)], log)
+        log = self.run_watch(8, "-MaxHeals", "1")
+        self.assertEqual(2, len([line for line in log if line.startswith("GIVEUP-TASK ")]), log)
+        self.assertEqual(2, sum(self.message(w).count("gone: ") for w in self.wakes()), log)
+
 
 if __name__ == "__main__":
     unittest.main()

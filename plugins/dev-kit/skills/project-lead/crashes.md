@@ -21,8 +21,8 @@ line the Lead checks its task file and branch for a finished result, since its "
 ## A Manager with no process
 
 A Manager still in the session list but with no process (Claude Code closed it, or it crashed) is reported
-`gone` only after 5 minutes: meanwhile the Watcher brings it back with `claude respawn`. Such a
-`gone` means that failed; handle it as above. `dev-kit-sessions state` shows it as `closed` meanwhile.
+`gone` only after 5 minutes: meanwhile the Watcher brings it back with `claude respawn`; while it waits for free
+memory no `gone` line comes at all. Such a `gone` means that failed; handle it as above. `dev-kit-sessions state` shows it as `closed` meanwhile.
 The Lead never ends a Manager on `state` or `claude agents --json` alone, at a start after a PC
 reboot too: only the `gone:` event line ends it, since an ended record is not respawned. Why: owner,
 2026-11-25 (`docs/features/start-leads-at-logon-and-heal-them.md` of the plugin repo): after a reboot a fresh Lead ended two Manager sessions
