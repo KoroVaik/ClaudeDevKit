@@ -58,7 +58,7 @@ helper woke the Lead (not your own message, and not while the Lead still owes yo
 one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the merge note «**Злито:** «<name>» - <що> в main» during your talk) or only the blocks.
 The text allowed above the blocks: when the Lead finishes or fails something you asked for in its chat, the reply
 opens with «**Готово:** <result>» or «**Не вийшло:** <why>», so the result is not lost among the status lines; when you
-complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent; when it needs you to act outside the
+complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent, and the answer to a short question first names what it is about («**Відповідь:** про знімок екрана: він не бреше.»); when it needs you to act outside the
 chat (a sign-in), it opens with «**Зроби:** <what> - <where>», which you answer with «+» or «-», never through a window with buttons
 (a long hand step gets only the «**Відкрий:**» line instead).
 A launch line («**Помічник:** ...» / «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text. On free
