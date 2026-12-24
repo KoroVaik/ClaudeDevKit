@@ -54,3 +54,26 @@ Half of the runs of the helpers with a fixed output got agent-kit's settings lin
   `narrow_helpers` always get the line alone. The types with no run in one half (`dev-kit:records-reader`,
   `dev-kit:mechanical-editor`, `spend-kit:run-reader`, `spend-kit:console-reader`) follow the group.
   `dev-kit:reviewer` works on judgment and keeps the full rules.
+- Claim: a trial of the line alone for `rules-kit:rule-reviewer` was dropped before it was built. In 118 runs
+  (2026-12-17 to 2026-12-24) the rules text was about 1.6% of its own units and 0.18% of all helpers' units. Its runs
+  differ so much in size (standard deviation 1.35 times the mean) that showing a 1.6% saving would take about 110,000
+  runs per variant.
+- Consequence: `rules-kit:rule-reviewer`, whose work is judgment too, keeps the full rules.
+
+## Coder: the compaction window stays at the host's 400K
+
+- Claim: on 2026-12-23 `dev-kit:coder` compacted 42 times, in 16 of 31 runs, at 336-396K of context; no coder run since
+  2026-11-07 had compacted before. Two causes are seen in the transcripts and settings:
+  - the 1M window saved for Opus 5.5 does not carry over to Opus 5.6, so the host's window of about 400K applies. Six
+    earlier coder runs passed 337K, one of them reached 438K, with no compaction;
+  - Opus 5.6 coders fill the context faster: 14.5K tokens a turn against 3.4K on Opus 5.5 (since 2026-12-10), with 5.6 tool calls
+    a turn against 1.9. The median brief grew only from 2.5K to 3.8K characters.
+- Not checked: how much of the faster growth is the model and how much the larger tasks of that day.
+- Claim: an earlier compaction saves almost nothing. All 42 Opus 5.6 runs of 2026-12-22 to
+  2026-12-24 were replayed by a script at other windows (at 400K it gives 80.1M units and 43 compactions, the real runs 79.3M and 42): 300K saves 1.6%, 250K 0.2%,
+  200K costs 10% more, 150K 53% more, 1M 25% more.
+- Claim: smaller steps cost more than a compaction. An Opus 5.6 coder spends a median of 375K units before its first edit
+  and holds 175K of context by then; the first turn after a compaction costs 102K units and holds 82K.
+- Not checked: whether a coder works worse after a compaction.
+- Consequence: no experiment, no `autoCompactWindow` in `plugins/dev-kit/agents/coder.md`, the coder's step size stays.
+  Setting the window back to 1M for Opus 5.6 would make coders dearer.

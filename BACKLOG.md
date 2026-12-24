@@ -24,10 +24,10 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   the owner's later messages verbatim (tested only by replay, 2026-12-10).
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live that a background session whose process died shows `(!?)` after 10 minutes, and its earlier mark again
-  after it comes back. [Session titles show state](docs/features/session-titles-show-state.md)
+  after it comes back. [Session titles show open questions](docs/features/session-titles-show-state.md)
 - [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
   the answer.
-  [Session titles show state](docs/features/session-titles-show-state.md)
+  [Session titles show open questions](docs/features/session-titles-show-state.md)
 - [ ] Check in Zhratva, on a few helper waits in sessions started with dev-kit 0.1.295 or later, that the stated time is
   within about 2 times of the real one ([plans/wait-estimates.md](plans/wait-estimates.md), point 5). On 2026-12-18 shell
   waits were, helper waits were said 2-16 times too long: they got no hint (fixed in 0.1.295).
@@ -55,7 +55,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   rules or the owner's own work: the owner is asked about it. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live (dev-kit 0.1.303): a talk session that showed a result and asks nothing has «(1)» in its title; one that
   waits for another session has «(Z)» and sends no reminder ([plans/discuss-verdict-mark.md](plans/discuss-verdict-mark.md)).
-  [Session titles show state](docs/features/session-titles-show-state.md)
+  [Session titles show open questions](docs/features/session-titles-show-state.md)
 - [ ] Check live from 2026-12-22 (pc-kit 0.1.98): read the ERROR-STOP, ERROR-PUSH and PUSH-DROPPED lines in `servers.log`; a real stop on a
   Claude error got one message, then at most one push ([plans/discuss-pc-service-compact.md](plans/discuss-pc-service-compact.md)).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)

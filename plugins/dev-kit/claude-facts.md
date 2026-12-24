@@ -1193,12 +1193,30 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### Claude Opus 5.6 and Sonnet 5.6 are the default Opus and Sonnet from Claude Code 2.1.354
-- What happens: From 2.1.354 `opus` and `sonnet` mean `claude-opus-5-6` and `claude-sonnet-5-6` on most plans (1M context; 4 / 20 USD and 2 / 10 USD per MTok). Effort starts at medium on both, and a level or auto-compact window saved for Opus 5.5 or Sonnet 5.5 does not carry over (set again with `/effort` or `/autocompact`). Picks of 5.5 saved to the account move to 5.6; model IDs in settings stay (`/model claude-opus-5-5` goes back). Sonnet 5.6 has thinking always on, its default effort is medium (5.5 had high), and it errors if `CLAUDE_CODE_EXTRA_BODY` sets thinking to `disabled` or `between_tools`. Opus 5.6 needs 30-day data retention. Anthropic announces better time estimates for both (title only). Seen here: a subagent ran as `claude-sonnet-5-6`; `modelSettings` in `~/.claude/settings.json` holds `autoCompactWindow` for the 5.5 and older models, none for the 5.6 ones.
+- What happens: From 2.1.354 `opus` and `sonnet` mean `claude-opus-5-6` and `claude-sonnet-5-6` on most plans (1M context; 4 / 20 USD and 2 / 10 USD per MTok). Effort starts at medium on both, and a level or auto-compact window saved for Opus 5.5 or Sonnet 5.5 does not carry over (set again with `/effort` or `/autocompact`). Picks of 5.5 saved to the account move to 5.6; model IDs in settings stay (`/model claude-opus-5-5` goes back). Sonnet 5.6 has thinking always on, its default effort is medium (5.5 had high), and it errors if `CLAUDE_CODE_EXTRA_BODY` sets thinking to `disabled` or `between_tools`. Opus 5.6 needs 30-day data retention. Anthropic announces better time estimates for both (title only). Seen here: a subagent ran as `claude-sonnet-5-6`; `modelSettings` in `~/.claude/settings.json` holds `autoCompactWindow` for the 5.5 and older models, none for the 5.6 ones. What such a model then does: "Without a saved window, Opus 5.6 subagents auto-compact below 400K, not near 1M".
 - Workaround: none needed.
 - App: models, Claude Code, API | Claude Code: 2.1.354
 - Seen: 2026-12-23 | official changelog and news, only the model id and the settings file read here | https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md, `docs/claude-news/claude-code-changelog.md`; https://platform.claude.com/docs/en/release-notes/overview.md, `docs/claude-news/api-release-notes.md`; https://claude.com/changelog/rss.xml, `docs/claude-news/apps-changelog.md`
 - Re-check: `claude --version`, then `/model` and `/effort` in a new session (starts a session) | owner-only
 - Status: checked (2026-12-23)
+
+### Without a saved window, Opus 5.6 subagents auto-compact below 400K, not near 1M
+- What happens: With no `modelSettings` window for `claude-opus-5-6` in `~/.claude/settings.json` (only the 5.5 and older models had one, each 1000000), Opus 5.6 `dev-kit:coder` subagents auto-compacted 42 times in 16 of 31 runs on 2026-12-23 (`compactMetadata.preTokens` 336924 to 396644, trigger `auto`). Opus 5.5 subagents with the saved 1M window reached 438K with no compaction. The docs say the `auto` window is 400K on current models, compaction at about 367K (Opus 5.6 is not named there); changelog 2.1.334 says the per-model auto setting moved to near 400K. That `modelSettings` applies to subagents is inferred from this data, not documented.
+- Workaround: none tried. A window saved for the model (`/autocompact`) is the expected way to raise it.
+- App: subagents, models | Claude Code: 2.1.357
+- Seen: 2026-12-23 (2.1.357) | compact_boundary entries of subagent transcripts, read on 2026-12-24 | local `~/.claude/projects/*/*/subagents/`, retro
+- Seen: 2026-11-26 (2.1.332) | Opus 5.5 subagents with the 1M window reached 438K, no compaction (transcripts) | retro
+- Seen: 2026-12-24 | official docs, read through a page summary | https://code.claude.com/docs/en/model-config.md; changelog 2.1.334, `docs/claude-news/claude-code-changelog.md`
+- Re-check: `grep -l '"model":"claude-opus-5-6"' ~/.claude/projects/*/*/subagents/agent-*.jsonl | xargs grep -ho '"trigger":"auto","preTokens":[0-9]*'`, and read `modelSettings` in `~/.claude/settings.json` | safe
+- Status: checked (2026-12-24)
+
+### A subagent's frontmatter can set `autoCompactWindow`, which only lowers the window
+- What happens: A subagent's frontmatter and `--agents` definitions may hold `autoCompactWindow` (integer, minimum 100000, from 2.1.296), so the subagent auto-compacts earlier than the main conversation's window. From 2.1.312 it also lowers a window set by `CLAUDE_CODE_AUTO_COMPACT_WINDOW`; it never raises it. Whether it works for a plugin's agents is not documented and not tried.
+- Workaround: none needed.
+- App: subagents | Claude Code: 2.1.312
+- Seen: 2026-12-24 | official docs and changelog, not tried | https://code.claude.com/docs/en/sub-agents.md; `docs/claude-news/claude-code-changelog.md` (2.1.296, 2.1.312)
+- Re-check: read `autoCompactWindow` on the sub-agents page of the docs | safe
+- Status: checked (2026-12-24)
 
 ### API calls written for the 5.5 models can break on the 5.6 models
 - What happens: On Opus 5.6 and Sonnet 5.6, code that edits a conversation's system prompt, tools or earlier messages can break; thinking summaries arrive after the reasoning ends, not as a stream; a response with structured outputs or strict tool use can stop with the new stop reason `schema_enforcement_failed`. Sonnet 4.5 is retired on the Claude API; Opus 4.5 retires on 2027-01-22; fast mode is gone for Opus 4.8.
