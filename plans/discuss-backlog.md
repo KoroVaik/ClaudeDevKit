@@ -170,7 +170,10 @@ How (technical, settled by the session):
   shows only a launch's short description (`scripts/retro_talk.py`, about 305-307).
 - The kinds are those of point 3 plus `misread report`; the reader is `rules-kit:message-reader`, as for the letters. Leave out the retro's own
   helpers and one-line checks such as `dev-kit:question-reader`, except in the random part.
-- A cap on items per run, so a busy week does not grow the cost; what the cap left out is counted in the report, never silent.
+- A cap on items per run, so a busy week does not grow the cost: to start, 10 random ones, their places kept first, and up to 20 with a sign,
+  newest first. What the cap left out is counted in the report, never silent.
+- A task launched again has no ready sign (a new id, often a new description): try to find such launches on 2026-12-23; if a script cannot, leave
+  this sign out and say so.
 
 Success: on 2026-12-23 the picked set holds the sent-back coders («Storage commands», «System, services, logs, processes», «Republish over
 human values»), the reader marks no plain defect of the code as a loss of the talk, and a random talk is in the set.
@@ -185,9 +188,11 @@ runs, helpers started by a rule.
 
 How (technical, settled by the session):
 
-- Point 1's sign covers the moves. First list which of the other three kinds have a sign today and which have none; build only what is missing.
-- Same way as point 5: every action with a sign (a turn that ended with no result, a cost far above the usual one of its kind) plus a few at
-  random of each kind, with a cap and an honest count.
+- Already in main, do not build a second one: `rules-kit spend-table` sums what ran with no message of his by cause (the Watcher, timers, letters,
+  ended helpers, automatic compacts), and `plugins/rules-kit/skills/retro/SKILL.md`, "Spend no session reads as talk", sends the largest
+  cause to a reviewer; see `docs/features/fix-agent-problems-in-the-retro.md`, lines 186-192.
+- Missing, build only this: a few actions of each kind picked at random and read for need, also when the kind is not the largest cause, with a
+  cap and an honest count; and a row for scheduled runs and for helpers started by a rule, if the table has none (not checked).
 
 Success: on the week of 2026-12-17 the retro names the kinds with their counts and cost, and at least one random action of each kind was read.
 
