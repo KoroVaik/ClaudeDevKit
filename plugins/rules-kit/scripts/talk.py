@@ -49,8 +49,8 @@ import user_values
 
 CHECKS = ("dash", "long reply", "long list", "long item", "not ukrainian", "yes-no first", "why no cause", "no example")
 DISCUSS_ONLY = ("no example",)
-HINT_ONLY = ("no example",)
-HINT_NOTE = "a hint, not a problem yet: read the reply, an example may stand there without the word"
+HINT_ONLY = {  # check -> the note after its line
+    "no example": " (a hint, not a problem yet: read the reply, an example may stand there without the word)"}
 DISCUSS_PREFIXES = session_titles.DISCUSS_PREFIXES
 QUESTION_WORDS_MAX = 25
 STARTED_BY_SESSION = session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES
