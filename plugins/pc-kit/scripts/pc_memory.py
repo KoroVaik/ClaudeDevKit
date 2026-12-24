@@ -75,6 +75,7 @@ RANK_OWNER, RANK_RETURN, RANK_NEW, RANK_PROGRAM = 0, 1, 2, 3
 # Sessions where the owner talks, and Leads: a copy of LEAD_PREFIXES and TALK_PREFIXES of dev-kit's
 # scripts/session_titles.py (no plugin imports another's code; test_pc_memory.py compares them).
 OWNER_PREFIXES = ("L:", "P:", "Discuss:", "Обговорення:", "Design:", "Interaction:")
+MARK = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # the marks of dev-kit's session_titles.py (its MARK_RE; test_pc_memory.py compares them)
 SENDER = "пам'ять ПК"
 # Windows itself and the sessions: never named to the owner as something to close.
 SYSTEM = {"system", "svchost", "memory compression", "dwm", "explorer", "msmpeng", "registry", "csrss", "wininit", "services",
@@ -304,11 +305,19 @@ def sessions():
         pid = data.get("pid") or (int(path.stem) if path.stem.isdigit() else None)
         if not pid or not (process_info(pid) or os.environ.get("PC_MEMORY_TEST_ALL_ALIVE")):
             continue
-        found.append({"pid": pid, "id": str(data.get("sessionId") or ""), "name": str(data.get("name") or ""),
+        found.append({"pid": pid, "id": str(data.get("sessionId") or ""), "name": bare(data.get("name")),
                       "cwd": str(data.get("cwd") or ""), "status": str(data.get("status") or "unknown"),
                       "short": str(data.get("jobId") or ""), "kind": str(data.get("kind") or ""),
                       "started": float(data.get("startedAt") or 0) / 1000})
     return found
+
+
+def bare(name):
+    """A session's name without marks, as `bare` of dev-kit's session_titles.py: a session brought back carries its app title's."""
+    name = str(name or "").strip()
+    while MARK.match(name):
+        name = MARK.sub("", name).strip()
+    return name
 
 
 def me():

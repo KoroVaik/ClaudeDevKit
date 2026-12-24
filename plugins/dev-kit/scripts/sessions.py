@@ -1204,7 +1204,8 @@ def find_claude():
 
 
 def agents_list(include_ended=False):
-    """The parsed `claude agents --json` array (`--all` adds ended sessions); RuntimeError when it cannot be read."""
+    """The parsed `claude agents --json` array (`--all` adds ended sessions), each name without marks: a session brought
+    back carries its app title's mark until its next prompt. RuntimeError when it cannot be read."""
     source = os.environ.get(AGENTS_ENV)
     try:
         if source:
@@ -1224,7 +1225,8 @@ def agents_list(include_ended=False):
         raise RuntimeError(str(exc))
     if not isinstance(data, list):
         raise RuntimeError("the session list is not an array")
-    return [item for item in data if isinstance(item, dict)]
+    return [{**item, "name": session_titles.bare(item["name"])} if item.get("name") else item
+            for item in data if isinstance(item, dict)]
 
 
 def run_git(cwd, *args):
@@ -2686,6 +2688,7 @@ def mail_send(args, state_dir, at):
         agents = agents_list()
     except RuntimeError as exc:
         return bad(f"the session list could not be read: {exc}")
+    args.to = session_titles.bare(args.to)
     targets = [agent for agent in live_entries(agents) if agent.get("name") == args.to]
     if not targets:
         return bad(f"no live session is named {args.to!r}")
@@ -2746,7 +2749,7 @@ def mail_post(args, state_dir, at):
         why = message_kinds.problem(text, words)
         if why:
             raise ValueError(why)
-        receiver = args.to_id
+        receiver, args.to = args.to_id, session_titles.bare(args.to)
         if not receiver:
             live = [agent for agent in live_entries(agents_list()) if agent.get("name") == args.to]
             receiver = next((str(agent["sessionId"]) for agent in live), "")

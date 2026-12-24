@@ -262,7 +262,7 @@ def session_timers():
         try:
             state = json.loads(path.read_text(encoding="utf-8"))
             if state.get("state") != "stopped" and "session_cron" in ((state.get("inFlight") or {}).get("kinds") or []):
-                names.add(str(state.get("name") or path.parent.name))
+                names.add(session_titles.bare(state.get("name")) or path.parent.name)
         except (OSError, ValueError, AttributeError):
             continue
     return sorted(names)
@@ -401,7 +401,7 @@ def turns_since(since, keep=()):
                 except ValueError:
                     continue
                 if entry.get("type") in ("custom-title", "agent-name"):
-                    name = str(entry.get("customTitle") or entry.get("agentName") or name)
+                    name = session_titles.bare(entry.get("customTitle") or entry.get("agentName") or name)
                     continue
                 at = epoch(entry.get("timestamp"))
                 if entry.get("type") != "user" or entry.get("isSidechain") or at <= since:

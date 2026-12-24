@@ -1,4 +1,5 @@
 {
+  "0.1.114": {"kind": "routine", "date": "2026-12-25", "reason": "a lead brought back with a mark before its name, «(Z) L: X», counts as running: no second one is started, messages and stops find it"},
   "0.1.113": {"kind": "routine", "date": "2026-12-24", "reason": "a session that is moving to a fresh context counts as working, so its project's program is not closed meanwhile"},
   "0.1.112": {"kind": "routine", "date": "2026-12-24", "reason": "pc-memory: one queue for the PC's memory, for session starts, sessions coming back and projects' heavy programs"},
   "0.1.111": {"kind": "routine", "date": "2026-12-24", "reason": "the Watcher sends a Manager past a third of its context the order to save a handoff itself"},

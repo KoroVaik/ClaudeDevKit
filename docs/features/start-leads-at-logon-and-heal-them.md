@@ -12,6 +12,8 @@ checks, log lines and files): [the plugin README](../../plugins/pc-kit/README.md
 At Windows logon each project's lead and the Remote Control server are started; you do not start them.
 
 ### A dead lead comes back
+A lead that runs counts as running whatever mark stands before its name ([Session titles show open questions](session-titles-show-state.md)),
+so no second one is started beside it.
 A lead or server that is down for two checks of the watcher is brought back, at most 3 tries an hour, then
 the watcher gives up until that lead or server is seen up again (not after a close on low memory: «A session Claude closed comes back once memory allows»). A task session a project lead registered,
 closed by Claude Code and not stopped on purpose, comes back too, after two checks and with the same

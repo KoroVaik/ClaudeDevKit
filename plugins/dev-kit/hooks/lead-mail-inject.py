@@ -100,7 +100,7 @@ def main():
         import autostart
         import compact_pause
         import session_titles
-        if not session_title(transcript).startswith(session_titles.LEAD_PREFIXES):
+        if not session_titles.bare(session_title(transcript)).startswith(session_titles.LEAD_PREFIXES):
             return
         # The gate hook holds this prompt for the pause: a limit line shown on it would be lost.
         if not autostart.stopped() and compact_pause.holds(session_id, call.get("prompt")):

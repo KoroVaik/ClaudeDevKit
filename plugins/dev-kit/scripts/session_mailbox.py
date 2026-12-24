@@ -90,13 +90,14 @@ def registry(state_dir):
 
 
 def registry_session(name, records):
-    """The active non-owner registry record with this name, else None."""
+    """The active non-owner registry record with this name (a mark before it aside), else None."""
+    name = session_titles.bare(name)
     return next((record for record in records if record.get("name") == name and record.get("status") == "active"
                  and not record.get("owner")), None)
 
 
 def is_lead(name):
-    return isinstance(name, str) and name.startswith(session_titles.LEAD_PREFIXES)
+    return isinstance(name, str) and session_titles.bare(name).startswith(session_titles.LEAD_PREFIXES)
 
 
 def wakeable(name, state_dir):

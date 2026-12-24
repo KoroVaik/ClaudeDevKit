@@ -116,7 +116,7 @@ def pid_alive(pid):
 
 
 def session_title(transcript):
-    """The latest custom title or agent name in a transcript file ('' when unreadable)."""
+    """The latest custom title or agent name in a transcript file, without marks ('' when unreadable)."""
     title = ""
     try:
         with open(transcript, encoding="utf-8") as handle:
@@ -133,7 +133,7 @@ def session_title(transcript):
                     title = str(entry.get("agentName") or title)
     except OSError:
         return ""
-    return title
+    return session_titles.bare(title)
 
 
 def is_discussion(title):
@@ -368,8 +368,9 @@ def send(name, text, folder):
 
 
 def detached(args):
-    """Start a process that outlives the hook; returns it. `title_count.py` starts its sender with it too."""
-    common = dict(stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
+    """Start a process that outlives the hook; returns it. `title_count.py` starts its sender with it too. It runs in the
+    home folder: in the session's own one it would keep Windows from renaming or deleting that folder."""
+    common = dict(cwd=str(Path.home()), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
     if os.name != "nt":
         return subprocess.Popen(args, start_new_session=True, **common)
     flags = DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP

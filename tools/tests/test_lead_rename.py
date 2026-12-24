@@ -2,14 +2,19 @@
 (plugins/pc-kit/scripts/resume-lib.ps1: Get-LegacyLeadName, Test-LeadName, Test-LeadEntryName, Get-LeadResumeEntry,
 Set-LeadStateName). Dot-sources resume-lib.ps1 in Windows PowerShell with throwaway jobs folders; starts no session."""
 import json
+import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 LIB = ROOT / "plugins" / "pc-kit" / "scripts" / "resume-lib.ps1"
+sys.path.insert(0, str(ROOT / "plugins" / "dev-kit" / "scripts"))
+import session_titles  # noqa: E402
+
 POWERSHELL = shutil.which("powershell.exe") or shutil.which("powershell")
 
 
@@ -50,9 +55,53 @@ class LeadRenameTest(unittest.TestCase):
             ("Test-LeadEntryName 'P: Y' 'L: X'", "False"),
             ("Test-LeadEntryName 'L: X' 'P: X'", "False"),  # the old name never gets the new one's sessions
             ("Test-AnyLeadEntryName 'P: X' @('L: Y', 'L: X')", "True"),
+            ("Test-LeadEntryName '(Z) L: Y' 'L: X'", "False"),
+            ("Test-LeadEntryName '(x) L: X' 'L: X'", "False"),  # no mark of dev-kit
         ]
         got = ps("; ".join(f"Write-Output ({call})" for call, _ in rows))
         self.assertEqual([want for _, want in rows], got.split("\n") if got else [])
+
+    # protects: Bug - a lead brought back by `claude respawn` was named «(Z) L: X» and a second one was started
+    def test_a_title_mark_does_not_hide_a_lead(self):
+        marks = ("(2) ", "(13) ", "(3!) ", "(2>) ", "(3!>) ", "(>) ", "(Z) ", "(?) ", "(!?) ", "(M) ", "(Z) (2) ")
+        calls = []
+        for mark in marks:
+            self.assertEqual("L: X", session_titles.bare(mark + "L: X"), mark)  # the same marks as dev-kit's
+            calls += [f"Write-Output (Test-LeadEntryName '{mark}{lead}: X' 'L: X')" for lead in "LP"]
+            calls += [f"Write-Output (Test-LeadName '{mark}L: X')"]
+        self.assertEqual(["True"] * len(calls), ps("; ".join(calls)).split("\n"))
+
+    # protects: Bug
+    def test_resume_lookup_and_rename_take_a_marked_name(self):
+        folder = self.tmp / "proj"
+        folder.mkdir()
+        f = self.tmp / "agents.json"
+        f.write_text(json.dumps([{"kind": "background", "name": "(Z) L: X", "sessionId": "s1", "cwd": str(folder),
+                                  "startedAt": 5}]), encoding="utf-8")
+        self.assertEqual("s1 L: X", ps(f"$e = Get-LeadResumeEntry 'L: X' '{folder}' (Get-Content -Raw '{f}' | "
+                                       "ConvertFrom-Json); \"$($e.SessionId) $($e.Name)\""))
+        state = self.job("abc", '{"name": "(Z) P: X", "sessionId": "s1", "respawnFlags": ["--name", "(Z) P: X"]}')
+        self.assertEqual("True", ps(f"Set-LeadStateName 'L: X' 's1' '{self.jobs}'"))
+        self.assertEqual({"name": "L: X", "sessionId": "s1", "respawnFlags": ["--name", "L: X"]},
+                         json.loads(state.read_text(encoding="utf-8")))
+
+    # protects: Bug
+    def test_a_message_names_the_live_lead_as_it_is_called_now(self):
+        (self.tmp / "claude.cmd").write_text('@type "%~dp0agents.json"\r\n', encoding="ascii")
+        (self.tmp / "agents.json").write_text(json.dumps([{"name": "(Z) L: X", "pid": 5}]), encoding="utf-8")
+        (self.tmp / "wake.py").write_text("import sys\nfrom pathlib import Path\n"
+                                          "Path(__file__).with_name('sent.txt').write_bytes(sys.stdin.buffer.read())\n"
+                                          "print('{\"result\": \"sent\"}')\n", encoding="ascii")
+        (self.tmp / "wake.cmd").write_text(f'@"{sys.executable}" "%~dp0wake.py"\r\n', encoding="ascii")
+        text = self.tmp / "text.txt"
+        text.write_text("ДОРУЧЕННЯ - x", encoding="utf-8")
+        out = subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                              str(LIB.with_name("send-to-lead.ps1")), "-Lead", "L: X", "-TextFile", str(text),
+                              "-WakeExe", str(self.tmp / "wake.cmd"), "-StateDir", str(self.tmp / "state")],
+                             capture_output=True, text=True, timeout=60,
+                             env={**os.environ, "PATH": f"{self.tmp}{os.pathsep}{os.environ['PATH']}"})
+        self.assertEqual("sent", out.stdout.strip(), out.stderr)
+        self.assertIn("(Z) L: X", (self.tmp / "sent.txt").read_text(encoding="utf-8").splitlines()[0])
 
     # protects: Bug - start-servers.ps1 took any server whose command line merely held the name as already running
     def test_server_counts_as_running_only_by_its_exact_name(self):

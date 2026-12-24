@@ -102,6 +102,13 @@ class MailboxTestCase(unittest.TestCase):
         self.assertEqual(("M: a", "m-1", "lead-1", None), (letter["from"], letter["from_id"], letter["to_id"],
                                                           letter["wait_min"]))
 
+    def test_a_letter_reaches_a_lead_that_carries_a_title_mark(self):  # Bug: 2026-12-25, a lead after `claude respawn`
+        self.agents([{**LEAD, "name": "(Z) L: Proj"}, SENDER])
+        for to in ("L: Proj", "(Z) L: Proj"):
+            code, _out, err = self.send(to, "ГОТОВО - зроблено")
+            self.assertEqual(0, code, err)
+        self.assertEqual(["L: Proj"], [item["to"] for item in self.due()])
+
     def elsewhere(self):
         """Two git projects and a Claude folder that is a repository too, with a job's temp folder inside; the current
         folder is that temp folder. Returns the two projects."""

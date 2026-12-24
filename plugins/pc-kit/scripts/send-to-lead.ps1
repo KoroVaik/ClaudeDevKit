@@ -26,11 +26,14 @@ if (-not (Test-LeadName $Lead)) {
     if (-not ($text -cmatch ('^\p{Lu}[\p{Lu} ]* - ' +[regex]::Escape($ask)))) {
         Write-Output "failed: not a lead name, and the text does not open with the owner-ask words: $Lead"; exit 1
     }
-    $live = @()
-    try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }  # else the list is read in the console code page and Cyrillic names never match
-    try { $live = @((claude agents --json | Out-String | ConvertFrom-Json) | ForEach-Object { [string]$_.name }) } catch { }
-    if ($live -cnotcontains $Lead) { Write-Output "failed: no live session named $Lead"; exit 1 }
 }
+# The session as it is called now: one brought back keeps the mark of its app title before the name (resume-lib.ps1, Get-BareName).
+$live = @()
+try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch { }  # else the list is read in the console code page and Cyrillic names never match
+try { $live = @((claude agents --json | Out-String | ConvertFrom-Json) | Where-Object { $_.pid } | ForEach-Object { [string]$_.name }) } catch { }
+$called = @(@($live | Where-Object { $_ -ceq $Lead }) + @($live | Where-Object { (Get-BareName $_) -ceq (Get-BareName $Lead) }))
+if ($called.Count) { $Lead = $called[0] }
+elseif (-not (Test-LeadName $Lead)) { Write-Output "failed: no live session named $Lead"; exit 1 }
 if (-not $WakeExe) {  # an Application: claude.exe or claude.cmd, never the npm claude.ps1 that Start-Process cannot run
     $WakeExe = [string](Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 }

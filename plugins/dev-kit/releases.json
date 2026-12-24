@@ -1,4 +1,5 @@
 {
+  "0.1.351": {"kind": "routine", "date": "2026-12-25", "reason": "a talk's waiting process no longer keeps the session's folder from being renamed or deleted; letters and hooks know a session with a mark before its name"},
   "0.1.350": {"kind": "routine", "date": "2026-12-24", "reason": "a «Design:» session keeps to one screen until the owner's «так» to it and checks what a shot shows before sending; a question with a known answer is not asked, the rest go on one example"},
   "0.1.349": {"kind": "routine", "date": "2026-12-24", "clean": true, "reason": "a Lead tells the owner a step to do by hand in one plain line, «Можна зробити», and asks no question with one sensible answer; its title loses the old number after it opens a talk"},
   "0.1.348": {"kind": "routine", "date": "2026-12-24", "clean": true, "reason": "the Lead names sessions that wait in their own chat under «Відкриті розмови» and says nothing waits on the owner when it asks nothing, so the app puts fewer false dots on it"},

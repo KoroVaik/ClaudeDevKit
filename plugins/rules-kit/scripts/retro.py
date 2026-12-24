@@ -2054,7 +2054,7 @@ def hook_end(payload):
 def hook_start(payload):
     """SessionStart in a retro project: record the root, start the daily scan, write the run file (module doc)."""
     project = Mapper().project_of_cwd(payload.get("cwd"))
-    title = str(payload.get("session_title") or "").strip()
+    title = session_titles.bare(payload.get("session_title"))
     if title.startswith(SKIP_TITLES) or not project:
         return
     folder = project_folder(project)
@@ -2072,7 +2072,7 @@ def hook_start(payload):
 
 
 def retro_session_alive(project):
-    """Whether a session named `Retro: <project>` is in `claude agents --json` (live sessions only); None when the
+    """Whether a session named `Retro: <project>` (a mark before the name aside) is in `claude agents --json` (live sessions only); None when the
     list cannot be read."""
     try:
         source = os.environ.get(AGENTS_ENV)
@@ -2093,7 +2093,7 @@ def retro_session_alive(project):
     if not isinstance(data, list):
         return None
     name = f"{RETRO_TITLE} {project.name}"
-    return any(isinstance(item, dict) and str(item.get("name") or "").strip() == name for item in data)
+    return any(isinstance(item, dict) and session_titles.bare(item.get("name")) == name for item in data)
 
 
 def retro_running(state, project=None):

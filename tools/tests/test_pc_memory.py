@@ -577,6 +577,7 @@ class PcMemoryTest(unittest.TestCase):
             with mock.patch.object(sys, "path", [str(path.parent), *sys.path]):
                 spec.loader.exec_module(module)
             found.append(module)
+        self.assertEqual(found[0].MARK.pattern, found[1].MARK_RE.pattern)
         self.assertEqual(sorted(found[0].OWNER_PREFIXES), sorted(found[1].LEAD_PREFIXES + found[1].TALK_PREFIXES))
 
 

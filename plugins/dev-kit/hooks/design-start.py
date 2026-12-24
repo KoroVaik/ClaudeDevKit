@@ -61,7 +61,7 @@ def check(call):
             title = str(entry.get("customTitle") or entry.get("agentName") or title) if entry.get("type") in (
                 "custom-title", "agent-name") else title
             entries.append(entry)
-    if not title.startswith(session_titles.DESIGN_PREFIXES):
+    if not session_titles.bare(title).startswith(session_titles.DESIGN_PREFIXES):
         return None
     return design_shots.start_missing(entries, call.get("tool_use_id"), noted_shots(call))
 

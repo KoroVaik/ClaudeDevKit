@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 import unittest.mock
 from pathlib import Path
@@ -47,6 +48,30 @@ class SelfPushTests(unittest.TestCase):
         self_push.set_waiter(self.folder, "abc-1", self_push.os.getpid())  # a live waiter
         self.assertEqual(self.call("Stop"), "armed")
         self.assertEqual(self.started, ["abc-1"])
+
+    def test_a_waiting_process_does_not_keep_the_folder_it_was_started_in(self):
+        # Bug: 2026-12-25, a waiter outlived its stopped session in the session's folder; Windows refused to rename it.
+        here, folder = os.getcwd(), self.dir / "talk"
+        folder.mkdir()
+        self.addCleanup(os.chdir, here)
+        os.chdir(folder)
+        ready = self.dir / "ready"
+        waiter = self_push.detached([sys.executable, "-I", "-c", "import pathlib, sys, time; "
+                                     "pathlib.Path(sys.argv[1]).touch(); time.sleep(60)", str(ready)])
+        self.addCleanup(waiter.wait)
+        self.addCleanup(waiter.kill)
+        os.chdir(here)
+        until = time.monotonic() + 30
+        while not ready.exists() and time.monotonic() < until:  # before it runs it holds no folder
+            time.sleep(0.05)
+        self.assertTrue(ready.exists())
+        folder.rename(self.dir / "renamed")
+        self.assertIsNone(waiter.poll())
+
+    def test_a_title_mark_does_not_hide_a_talk(self):
+        # Bug: a session brought back carries its app title's mark in the transcript.
+        self.assertEqual(self.call("Stop", title="(Z) Discuss: Меню"), "armed+waiter")
+        self.assertEqual(self_push.load(self.folder, "abc-1")["name"], "Discuss: Меню")
 
     def test_other_sessions_are_not_armed(self):
         # Rule: only discussion sessions push the owner.

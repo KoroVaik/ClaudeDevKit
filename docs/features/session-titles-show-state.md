@@ -123,8 +123,9 @@ title with no manual refresh, and a title change raises no notification. No mode
 Why: owner, 2026-12-18: «Подумай як зробити все надійно і щоб не витрачати лишні токени на цей механізм»; «щуб були
 актуальні числа завжди».
 
-Known limits: with the PC off or offline the phone keeps the last title; a background session in a project that does not
-enable dev-kit may take the marked title as its own name after a restart.
+Known limits: with the PC off or offline the phone keeps the last title; a session brought back may take the marked title as its
+own name: until its next message, or for good in a project that does not enable dev-kit. The scripts that look a session up by
+its name leave the mark out, so it counts as the same session.
 
 ### The log of the marks
 Every change of a mark is one line in a log on the PC, `changes.log` in the `title-count` folder of dev-kit's state

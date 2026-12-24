@@ -11,13 +11,25 @@ function Get-LegacyLeadName([string]$Name) {
     return $null
 }
 
-# True when $Name is a lead name, the new "L: " or the old "P: " one.
-function Test-LeadName([string]$Name) {
-    return [bool]($Name -cmatch '^[LP]: ')
+# A session's name without the marks dev-kit puts before its app title (`(2) `, `(>) `, `(Z) `; the same pattern as MARK_RE of
+# dev-kit's session_titles.py): a stopped session that is brought back takes the app title as its own name and keeps it until
+# its next prompt (plugins/dev-kit/claude-facts.md, "A woken session takes the app's title as its own name"). Compare names
+# with it; a message to the session still names it with the mark.
+function Get-BareName([string]$Name) {
+    $n = $Name.Trim()
+    while ($n -cmatch '^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ') { $n = $n.Substring($Matches[0].Length).Trim() }
+    return $n
 }
 
-# True when a session named $EntryName is the lead $LeadName: its own name or its old name (Get-LegacyLeadName).
+# True when $Name is a lead name, the new "L: " or the old "P: " one, with or without a mark (Get-BareName).
+function Test-LeadName([string]$Name) {
+    return [bool]((Get-BareName $Name) -cmatch '^[LP]: ')
+}
+
+# True when a session named $EntryName is the lead $LeadName: its own name or its old name (Get-LegacyLeadName), with or
+# without a mark (Get-BareName).
 function Test-LeadEntryName([string]$EntryName, [string]$LeadName) {
+    $EntryName = Get-BareName $EntryName
     if ($EntryName -ceq $LeadName) { return $true }
     $old = Get-LegacyLeadName $LeadName
     return [bool]($old -and $EntryName -ceq $old)
@@ -70,7 +82,7 @@ function Get-ServerBridgeId($Processes, [string]$Name, [string]$Kept = (Get-Kept
     return $null
 }
 
-# Full sessionId of the newest background session with this exact name and folder, or $null.
+# Full sessionId of the newest background session with this exact name (a mark aside, Get-BareName) and folder, or $null.
 # Works for stopped and finished sessions: `claude --bg --resume <sessionId>` wakes it under the same id
 # (plugins/dev-kit/claude-facts.md, "`claude --bg --resume <id>` with any other flag starts a copy"). After a /clear
 # this is the new transcript's id; start-servers.ps1 resumes by Get-JobResumeId of it.
@@ -81,7 +93,7 @@ function Get-ResumeSessionId([string]$Name, [string]$Path, $Sessions) {
     $want = ([IO.Path]::GetFullPath($Path)).TrimEnd('\').ToLowerInvariant()
     $Sessions |
         Where-Object {
-            $_.kind -eq 'background' -and $_.name -ceq $Name -and $_.sessionId -and $_.cwd -and
+            $_.kind -eq 'background' -and (Get-BareName $_.name) -ceq $Name -and $_.sessionId -and $_.cwd -and
             ([IO.Path]::GetFullPath($_.cwd)).TrimEnd('\').ToLowerInvariant() -eq $want
         } |
         Sort-Object { [int64]$_.startedAt } -Descending |
@@ -89,7 +101,7 @@ function Get-ResumeSessionId([string]$Name, [string]$Path, $Sessions) {
 }
 
 # The session to resume for the lead $Name: @{ SessionId; Name } of the newest background session named $Name in $Path,
-# else of the one with its old name (Get-LegacyLeadName); $null when there is none. Name is the name the session has now.
+# else of the one with its old name (Get-LegacyLeadName); $null when there is none. Name is the session's name without a mark.
 # $Sessions: a parsed session list (default: `claude agents --json --all`, read once).
 function Get-LeadResumeEntry([string]$Name, [string]$Path, $Sessions) {
     if ($null -eq $Sessions) {
@@ -360,14 +372,14 @@ function Set-LeadStateName([string]$SessionName, [string]$SessionId, [string]$Jo
     foreach ($f in Get-ChildItem $JobsDir -Filter state.json -Recurse -Depth 1 -ErrorAction SilentlyContinue) {
         $text = [IO.File]::ReadAllText($f.FullName, $utf8)
         try { $s = $text | ConvertFrom-Json } catch { continue }
-        if ($s.name -cne $old) { continue }
+        if ((Get-BareName $s.name) -cne $old) { continue }
         if ($s.sessionId -ne $SessionId -and $s.resumeSessionId -ne $SessionId) { continue }
         $newJson = ConvertTo-Json ([string]$SessionName)
         $new = [regex]::Replace($text, '("name"\s*:\s*)"((?:[^"\\]|\\.)*)"', {
-            param($m) if ([regex]::Unescape($m.Groups[2].Value) -ceq $old) { $m.Groups[1].Value + $newJson } else { $m.Value } })
+            param($m) if ((Get-BareName ([regex]::Unescape($m.Groups[2].Value))) -ceq $old) { $m.Groups[1].Value + $newJson } else { $m.Value } })
         $flags = @($s.respawnFlags)
-        if ($flags -ccontains $old) {
-            $arr = '[' + (($flags | ForEach-Object { ConvertTo-Json ([string]$(if ([string]$_ -ceq $old) { $SessionName } else { $_ })) }) -join ', ') + ']'
+        if (@($flags | Where-Object { (Get-BareName $_) -ceq $old }).Count) {
+            $arr = '[' + (($flags | ForEach-Object { ConvertTo-Json ([string]$(if ((Get-BareName $_) -ceq $old) { $SessionName } else { $_ })) }) -join ', ') + ']'
             $new = [regex]::Replace($new, '"respawnFlags"\s*:\s*\[[^\]]*\]', { param($m) '"respawnFlags": ' + $arr })
         }
         if ($new -ne $text) { [IO.File]::WriteAllText($f.FullName, $new, $utf8); return $true }

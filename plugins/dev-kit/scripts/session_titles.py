@@ -29,7 +29,7 @@ TALK_PREFIXES = DISCUSS_PREFIXES + DESIGN_PREFIXES + INTERACTION_PREFIXES  # ses
 RETRO_PREFIXES = (RETRO, LEGACY_RETRO)
 DOCS_PREFIXES = (DOCS, LEGACY_DOCS)
 
-MARK_RE = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # every mark; also in pc-kit/scripts/sync-app-titles.py
+MARK_RE = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # every mark; copies: pc-kit's sync-app-titles.py, pc_memory.py, resume-lib.ps1
 
 
 def bare(name):

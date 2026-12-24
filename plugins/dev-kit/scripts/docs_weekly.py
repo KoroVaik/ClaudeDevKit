@@ -412,7 +412,7 @@ def spawn(argv, cwd=None):
 
 def hook_start(payload):
     """SessionStart in a project with a lead: start the weekly docs session when it is due (module doc)."""
-    title = str(payload.get("session_title") or "").strip()
+    title = session_titles.bare(payload.get("session_title"))
     if title.startswith(SKIP_TITLES):
         return
     cwd = payload.get("cwd")

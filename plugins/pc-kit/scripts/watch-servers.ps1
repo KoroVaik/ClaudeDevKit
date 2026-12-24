@@ -1105,7 +1105,7 @@ function Test-RegistryHolds($Known, [string]$Id) {
 function Get-ScheduledRecords($Known) {
     foreach ($name in @($scheduleMove.Keys)) {
         if ((Get-Age $scheduleMove[$name].At) -gt 5 * $ScheduleSec + 120) { continue }  # no longer in the section
-        $e = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $name -and $_.id }) |
+        $e = @($agents | Where-Object { $_.kind -eq 'background' -and (Get-BareName $_.name) -ceq $name -and $_.id }) |
             Sort-Object { [bool]$_.pid }, { [int64]$_.startedAt } -Descending | Select-Object -First 1
         if (-not $e -or (Test-RegistryHolds $Known ([string]$e.id))) { continue }
         [pscustomobject]@{ id = [string]$e.id; job = [string]$e.id; name = $name; status = 'active'; owner = $false; ByScheduled = $true }
@@ -1408,7 +1408,7 @@ function Get-ErrorSessions {
     foreach ($a in @($agents)) {
         if (-not $a -or -not $a.pid -or -not $a.sessionId -or ($a.cwd -and (Get-FolderKey $a.cwd) -ceq $own)) { continue }
         $id = [string]$a.sessionId
-        $name = if ($id -ceq $serviceId) { 'PC Service' } elseif ($liveSessions[$id]) { $liveSessions[$id] } elseif ($a.name) { [string]$a.name }
+        $name = if ($id -ceq $serviceId) { 'PC Service' } elseif ($liveSessions[$id]) { $liveSessions[$id] } elseif ($a.name) { Get-BareName $a.name }
             else { "Сесія $($id.Substring(0, [Math]::Min(8, $id.Length)))" }
         $found[$id] = @{ Name = $name; Send = [string]$a.name; Idle = ($a.status -eq 'idle') }
     }
@@ -1563,7 +1563,7 @@ function Invoke-ErrorResume($Sessions, $Now) {
         if (-not $s.Idle -and $t - $st.At -lt $PhoneRetrySec) { Write-Decision $st.Name 'error_resume' 'stopped_busy' $id; continue }
         if ($st.Tries -and $t - $st.At -ge $LimitFailHours * 3600) { Add-ErrorPush $id 'message could not be sent'; continue }
         if (-not $s.Send) { Add-ErrorPush $id 'the session has no name'; continue }
-        $same = @($agents | Where-Object { $_.pid -and ([string]$_.name -ceq $s.Send -or (Test-LeadEntryName ([string]$_.name) $st.Name)) }).Count
+        $same = @($agents | Where-Object { $_.pid -and ((Get-BareName $_.name) -ceq (Get-BareName $s.Send) -or (Test-LeadEntryName ([string]$_.name) $st.Name)) }).Count
         if ($same -gt 1) { Add-ErrorPush $id "$same live sessions have this name"; continue }
         # A lead that marked itself ready is about to be restarted, which would cut the turn: wait (as Invoke-WakePass).
         $row = $servers | Where-Object { $_.Lead -and $_.Session -ceq $st.Name } | Select-Object -First 1
@@ -2905,16 +2905,16 @@ function Invoke-RetroDue($Targets) {
     if ($changed) { Save-WakeState }
 }
 
-# The live background entry named $Name in the round's session list (with a pid), else $null.
+# The live background entry named $Name (a mark before the name aside, Get-BareName) in the round's session list (with a pid), else $null.
 function Find-LiveEntry([string]$Name) {
-    return @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $Name -and $_.pid }) | Select-Object -First 1
+    return @($agents | Where-Object { $_.kind -eq 'background' -and (Get-BareName $_.name) -ceq $Name -and $_.pid }) | Select-Object -First 1
 }
 
 # The session id whose transcript holds the answers of the scheduled session $Name: the live one, else the newest listed.
 function Get-ScheduleSessionId([string]$Name) {
     $live = Find-LiveEntry $Name
     if ($live) { return [string]$live.sessionId }
-    $e = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $Name -and $_.sessionId }) |
+    $e = @($agents | Where-Object { $_.kind -eq 'background' -and (Get-BareName $_.name) -ceq $Name -and $_.sessionId }) |
         Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1
     return $(if ($e) { [string]$e.sessionId } else { '' })
 }
@@ -2987,7 +2987,7 @@ function Invoke-Schedule($Targets, [switch]$MoveOnly) {
                 if (-not $e) {
                     # Closed by Claude (no pid: a respawn left it unlisted-alive, or the 8 h idle retire): respawned once per
                     # slot, the wake goes in a later round once it is live (SCHEDULE-RESPAWN, -FAILED on an error).
-                    $c = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $session -and -not $_.pid -and ($_.id -or $_.sessionId) }) |
+                    $c = @($agents | Where-Object { $_.kind -eq 'background' -and (Get-BareName $_.name) -ceq $session -and -not $_.pid -and ($_.id -or $_.sessionId) }) |
                         Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1
                     if ($c -and -not $rec.Respawned -and -not $Once -and -not (Test-Held)) {
                         # The slot stays due: tried again next round.
@@ -3007,7 +3007,7 @@ function Invoke-Schedule($Targets, [switch]$MoveOnly) {
                         $rec.Told = $true
                         $rec.Out = @($rec.Out) + @("schedule: $session не запущена ($slot)")
                         # Why no live entry: the newest entry of that name (kind, status, pid), or none at all.
-                        $n = @($agents | Where-Object { [string]$_.name -ceq $session }) | Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1
+                        $n = @($agents | Where-Object { (Get-BareName $_.name) -ceq $session }) | Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1
                         $why = if ($n) { "kind=$($n.kind) status=$($n.status) pid=$(if ($n.pid) { $n.pid } else { 'none' })" } else { 'no entry' }
                         Write-Log "SCHEDULE-NOT-RUNNING $session ($slot) $why"
                     }
@@ -3019,12 +3019,12 @@ function Invoke-Schedule($Targets, [switch]$MoveOnly) {
                     Write-Decision $session 'schedule_wake' 'busy' ([string]$e.sessionId) -Gap $DecisionGapSec; continue
                 }
                 # A paused session is moved first; the slot stays due and is sent after the move.
-                $t = $Targets[[string]$e.name]
+                $t = $Targets[$session]
                 if (-not $t) {  # not in the round's targets: its `move` line is not known yet in this run
                     $t = @{ Kind = 'task'; X = @{ Id = [string]$e.sessionId; Entry = $e; Dir = (Get-RegistryDir ([string]$s.Path)); Record = @{ worktree = [string]$s.Path } } }
                 }
-                $pause = Get-Pause ([string]$e.name) $t
-                if ($pause) { Invoke-PauseWake ([string]$e.name) $pause 'schedule' ([string]$e.sessionId); continue }
+                $pause = Get-Pause $session $t
+                if ($pause) { Invoke-PauseWake $session $pause 'schedule' ([string]$e.sessionId); continue }
                 $res = Send-Wake ([string]$e.name) (Get-CleanLine "Scheduled wake ${slot}: $text" 1000) $WakeMode ([string]$e.sessionId)
                 if (-not $res.Ok) { Write-Log "SCHEDULE-WAKE-FAILED $session ($slot) $($res.Reason)"; continue }
                 $rec.Woke = Get-Now; $changed = $true
@@ -3084,7 +3084,7 @@ function Get-FolderKey($Path) {
 # Name is what a message must name as its target.
 function Find-ServiceAgent($List) {
     $live = @($List | Where-Object { $_.kind -eq 'interactive' -and $_.pid })
-    $named = $live | Where-Object { $_.name -ceq 'PC Service' } | Select-Object -First 1
+    $named = $live | Where-Object { (Get-BareName $_.name) -ceq 'PC Service' } | Select-Object -First 1
     if ($named) { return @{ Agent = $named; Name = [string]$named.name } }
     $home1 = Get-FolderKey $(if ($env:USERPROFILE) { $env:USERPROFILE } else { [Environment]::GetFolderPath('UserProfile') })
     if (-not $home1) { return $null }
@@ -3321,7 +3321,7 @@ function Get-RegistrySessions {
             $entry = Get-RegistryEntries $wid ([string]$r.job) |
                 Where-Object { $_.kind -eq 'background' -and $_.pid -and $_.sessionId } | Select-Object -First 1
             if (-not $entry) { continue }
-            $found += @{ Record = $r; Dir = $dir.FullName; Id = $wid; Entry = $entry; Name = [string]$entry.name }
+            $found += @{ Record = $r; Dir = $dir.FullName; Id = $wid; Entry = $entry; Name = (Get-BareName $entry.name) }
         }
     }
     return $found
@@ -3338,7 +3338,7 @@ function Get-ScheduleSessions($Registry) {
     $taken = @($Registry | ForEach-Object { [string]$_.Entry.sessionId })
     foreach ($name in @($scheduleMove.Keys)) {
         $m = $scheduleMove[$name]
-        $entry = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $name -and $_.pid -and $_.sessionId }) | Select-Object -First 1
+        $entry = @($agents | Where-Object { $_.kind -eq 'background' -and (Get-BareName $_.name) -ceq $name -and $_.pid -and $_.sessionId }) | Select-Object -First 1
         if (-not $entry -or $taken -ccontains [string]$entry.sessionId) { continue }
         $dir = Get-RegistryDir $m.Project
         if (-not $dir) { continue }
@@ -3387,7 +3387,7 @@ function Get-TaskMarker($X) {
 # The sessions of `## schedule` slots (Get-ScheduleSessions) go the same way, and only while their slot allows (MoveOk).
 function Invoke-TaskMoveAsks($Targets) {
     foreach ($x in @(Get-MoveSessions)) {
-        $same = @($agents | Where-Object { $_.pid -and $_.kind -eq 'background' -and [string]$_.name -ceq $x.Name }).Count
+        $same = @($agents | Where-Object { $_.pid -and $_.kind -eq 'background' -and (Get-BareName $_.name) -ceq $x.Name }).Count
         if ($same -gt 1) {
             if ($taskMoveSkipped[$x.Id] -cne $x.Name) {
                 $taskMoveSkipped[$x.Id] = $x.Name
@@ -3397,7 +3397,7 @@ function Invoke-TaskMoveAsks($Targets) {
         }
         $taskMoveSkipped.Remove($x.Id)
         $Targets[$x.Name] = @{ Kind = 'task'; Live = $true; SessionId = [string]$x.Entry.sessionId; Idle = ($x.Entry.status -eq 'idle')
-            Row = $null; Agent = $x.Entry; Name = $x.Name; X = $x }
+            Row = $null; Agent = $x.Entry; Name = [string]$x.Entry.name; X = $x }
         $tsid = [string]$x.Entry.sessionId
         $tx = @{ registry_id = $x.Id }
         if ($x.Entry.status -ne 'idle') { Write-Decision $x.Name 'move_ask' 'not_idle' $tsid -Extra $tx -Gap $DecisionGapSec; continue }

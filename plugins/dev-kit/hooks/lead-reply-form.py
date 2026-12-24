@@ -92,14 +92,14 @@ def read_entries(path):
 
 
 def session_title(entries):
-    """The latest custom title or agent name in the transcript."""
+    """The latest custom title or agent name in the transcript, without marks."""
     title = ""
     for entry in entries:
         if entry.get("type") == "custom-title":
             title = str(entry.get("customTitle") or title)
         elif entry.get("type") == "agent-name":
             title = str(entry.get("agentName") or title)
-    return title
+    return session_titles.bare(title)
 
 
 def is_tool_result(entry):

@@ -13,13 +13,25 @@ OLD_LEAD = "P: Lead"
 
 
 class WatchServersRenameTest(WatcherEnv, unittest.TestCase):
+    def lead(self, name):
+        (self.bin / "agents.json").write_text(json.dumps([
+            {"pid": os.getpid(), "kind": "background", "name": name, "sessionId": LEAD_SID, "id": "11111111",
+             "state": "blocked", "status": "idle"}]), encoding="utf-8")
+
     def setUp(self):
         super().setUp()
         (self.scripts / "start-servers.ps1").write_text(STUB_START, encoding="ascii")
         (self.bin / "fake_claude.py").write_text(FAKE_CLAUDE, encoding="ascii")
-        (self.bin / "agents.json").write_text(json.dumps([
-            {"pid": os.getpid(), "kind": "background", "name": OLD_LEAD, "sessionId": LEAD_SID, "id": "11111111",
-             "state": "blocked", "status": "idle"}]), encoding="utf-8")
+        self.lead(OLD_LEAD)
+
+    # protects: Bug - 2026-12-25: a lead brought back by `claude respawn` kept the mark of its app title, and the Watcher
+    # started a second lead beside it
+    def test_running_lead_with_a_title_mark_is_up_and_never_healed(self):
+        self.lead("(Z) " + LEAD)
+        log = self.run_watch(3)
+        self.assertIn(True, [f"STATE {LEAD}: up, pid {os.getpid()}" in line for line in log], log)
+        self.assertFalse([line for line in log if " HEAL " in line or " DOWN " in line], log)
+        self.assertEqual([], self.starts())
 
     # protects: Rule
     def test_running_lead_with_the_old_name_is_up_and_never_healed(self):
