@@ -59,14 +59,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live from 2026-12-22 (pc-kit 0.1.98): read the ERROR-STOP, ERROR-PUSH and PUSH-DROPPED lines in `servers.log`; a real stop on a
   Claude error got one message, then at most one push ([plans/discuss-pc-service-compact.md](plans/discuss-pc-service-compact.md)).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] After an automatic compact the new session does not start by itself: it waits for the owner's first message, then loads
-  the handoff file and answers; also find why the retro saw no problem in it and have it look
-  more at automatic actions (owner, 2026-12-20; not now)
-  ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md)).
-  [Catch wasted work](docs/features/catch-wasted-work.md)
-- [ ] Think over how the custom compact is organised: the session or its kind names what matters and what is secondary
-  (owner, 2026-12-22, an idea: nothing is built before he agrees) ([plans/compact-by-session-kind.md](plans/compact-by-session-kind.md)).
-  [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Check live (dev-kit 0.1.326, pc-kit 0.1.106 or later): an idle session that stands paused gets the owner's message from the phone, with a photo:
+  the line about the compact comes at once, then an answer that knows the message and the photo; a paused Lead moves on a letter
+  ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md), «Status»). [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live after the next logon with pc-kit 0.1.101 or later: a lead brought back by `claude respawn` is seen in the
   phone app and runs no turn; if it is not seen, the return goes back to the old way.
   [Stop everything automatic](docs/features/stop-everything-automatic.md)

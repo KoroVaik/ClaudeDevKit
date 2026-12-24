@@ -26,10 +26,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 - 2026-12-23 · The weekly docs run only when the project changed ([plans/discuss-docs-idle.md](plans/discuss-docs-idle.md), «Owner's approval»): built 2026-12-23; next: look at the first run of an active project (`dev-kit-docs scope`), then drop the plan.
 - 2026-12-23 · «Discuss: Увесь беклог» talks the backlog and the ideas over with the owner in its own chat ([plans/discuss-backlog.md](plans/discuss-backlog.md)).
 
-- 2026-12-24 · «M: Пауза після компакту» builds the pause after an automatic compact ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md)).
-- 2026-12-24 · Held until that merge, since both edit the same rule files: a Manager for the lists of what a compact must keep, by kind of
-  session. Approved by the owner; the text for the builder is point 2 of «Owner's approval» in `plans/discuss-backlog.md` on the branch
-  `c/discuss-backlog`. It closes the backlog item of [plans/compact-by-session-kind.md](plans/compact-by-session-kind.md); the part for learning sessions goes to L: Job.
+- 2026-12-24 · «M: Що зберігає компакт» builds the lists of what a compact must keep, by kind of session
+  ([plans/compact-by-session-kind.md](plans/compact-by-session-kind.md)). After its merge the part for learning sessions goes to L: Job.
 
 ## Open questions
 
