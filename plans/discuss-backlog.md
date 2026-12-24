@@ -71,6 +71,22 @@ With it, the retro sees such waste (owner, 2026-12-20, in the linked file). It m
 message; spend-kit's cold restart skips turns he started (`plugins/spend-kit/scripts/spend.py:352,542`). Smallest fix: one sign per move
 with the handoff cost, the cost before the first message and the gap to it.
 
+### 2. What a compact must keep, by kind of session (in talk, not approved)
+
+His doubt, 2026-12-24, to "start with learning sessions only": «Втрата могла бути іще десь, просто не звернули уваги. Обдумай
+добре». Checked on 21 past moves (since 2026-12-05): 8 lost something that changed the work. Old -> new transcripts:
+
+| Kind | Lost | Case | In the common template |
+|---|---|---|---|
+| Learning talk | what was already asked, where he slipped; his weak spots | `9bb257e4` -> `bebcb3c1`; the known Google talk | no |
+| Design | an idea put off («decide later») | `32978b0e` -> `fc85facd` | unclear |
+| Lead | what was left on on purpose; a cause found by a helper | `5631186d` -> `c044d28b`; `f4dce54e` -> `3d374bba` | no; yes, not followed |
+| Manager | a trap in a tmp script; the chat language (2 cases) | `45759a0a` -> `9692704f`; `a171f30a` -> `4235c510` | yes, not followed; no |
+| Scheduled | the count of the current week; an open form in a browser tab | `47cc75b3` -> `7ec1aea6`; `0d320e03` -> `328e22f2` | no |
+
+Ordinary «Discuss:» talks: 0 of 5 lost a fact. Never lost: his decisions, open questions, running sessions. In 3 moves his wish was kept
+word for word and still not followed: a list does not fix that. Samples per kind are small.
+
 ## What the look at the live checks found (2026-12-23, read-only; not decisions)
 
 Numbers are the order of the items in `BACKLOG.md`; ids are transcripts, their times UTC.
