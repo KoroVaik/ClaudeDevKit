@@ -99,3 +99,15 @@ Owner, 2026-12-24: «Ок» to clearing the chat only when he writes or new data
 holds his message, the Watcher clears the chat and starts the session with the summary and his message word for word; if the
 clear fails, the message is not lost and is answered in the old chat. Check the whole chain from the phone in the build.
 The talk on what a compact keeps (a list for learning sessions first) waits until this point is done: «Давай по черзі вирішувать проблеми».
+
+Checked 2026-12-24 at his question: a message held by the hook reads and writes no cache. In `5fb9ce54` the four model calls before two
+held messages sum to exactly the session's own token counters after them (235576 read, 42209 written).
+
+Automatic sessions (told to him, 2026-12-24): the same, woken by their event. A scheduled one clears at its next slot's wake, a
+Lead at its next letter; with no event there is no new start.
+
+Owner, 2026-12-24: «Коли сесія створить файл контексту і чекатиме на те щоб я написав, то вона має вказать що наступне моє
+повідомлення запустить компакт, капсом бажано, щоб я чітко розумів це». The last text of the handoff turn is one fixed line; his wish
+for capitals is a named exception to agent-kit's "no ALL CAPS in a fixed line" ("Message forms"):
+
+> **Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ - відповідь прийде трохи пізніше
