@@ -46,7 +46,7 @@ Why: owner, 2026-12-24: «в тупу тушити процес також по�
 ### A push only for a real wait
 - A session has waited over 10 minutes: one push with the waiting sessions and what you can close. The next one comes only after the
   queue has been empty. None from 23 to 8.
-- A lead that worked in the last 50 minutes sends it, an idle one first, else `L: MyPC`. Its chat gets the longer text: who waits and how
+- A lead that worked in the last 50 minutes sends it, an idle one first, else `L: MyLife`. Its chat gets the longer text: who waits and how
   long, how much is free and needed, what was freed, what was not closed and why, what only you can close.
 
 ## Out of scope

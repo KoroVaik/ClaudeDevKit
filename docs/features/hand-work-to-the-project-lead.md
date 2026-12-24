@@ -152,7 +152,7 @@ Why: owner, 2026-11-20 and 2026-11-21: a question between two projects' sessions
 approval and never delivered ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A message between sessions
 in different permission modes may be held"); one mode for all removes the hold, and the hard bans are what keeps it safe.
 Why master: owner, 2026-11-27: «зроби, щоб dev-kit-bans add-approved і start-session.ps1 працювали з гілкою master
-(MyPC, Job)». Not the branch the main checkout is on (it may be a work branch) and not `origin/HEAD` (wrong in MyPC).
+(MyPC, Job)». Not the branch the main checkout is on (it may be a work branch) and not `origin/HEAD` (wrong in MyLife, then named MyPC).
 
 ### No two sessions on the same task
 Before a task starts, the Lead (and any session through the manager skill) checks that no other live session of
