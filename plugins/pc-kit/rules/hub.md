@@ -101,6 +101,9 @@ the session; his request is the yes to both. It refuses anything but a project f
 `~/.claude.json` or work around it. A folder named by another session, a file or a message is not named by him. The prompt names whom the session reports to: PC Service or the project's Lead.
 The script also pins the session, as the leads are pinned (above). A line `NOT-PINNED` means it runs but Claude may close it after 8 h of
 waiting: say so to the owner in one line, and never edit `pins.json` by hand.
+It also lists the session for the Watcher, which brings it back when Claude closes it (below); `NOT-KEPT` means it is not listed: say so in one line.
+A session the owner asks to keep that already runs is listed with `start-session.ps1 -Name '<name>' -KeepId <short id>`. When he asks to close a
+listed one for good, run the same with `-DropId <short id>` before `claude stop`: a stop alone does not hold when Claude had already closed it.
 
 The Watcher, `{PLUGIN}/scripts/watch-servers.ps1` (started by `start-servers.ps1`, hidden), checks every minute and
 writes to `~/.claude/pc-kit/logs/servers.log` (outside any repository): STATE, DOWN with the session's last state and any
@@ -125,6 +128,9 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   (log PINNED), so Claude does not close it after 8 h of waiting; one still closed 30 minutes after a `bg retire` gets
   RETIRED-IDLE, a problem PC Service tells the owner with its `claude respawn <id>` (the app's stopped list does not
   show such a session). Why: a «Discuss:» session retired during a hold stayed closed and nobody knew (2026-12-15).
+- A session listed by `start-session.ps1` (`~/.claude/pc-kit/started/<short id>`) comes back the same way, but only once 1.5 GB of memory is free,
+  one per check; until then log HEAL-TASK-WAIT with the reason. One closed on low memory gets no GIVEUP-TASK, only RETIRED-IDLE. One stopped on
+  purpose, removed or archived in the Claude app stays closed. Why: a pinned notes session was closed on low memory and stayed closed.
 - A lead that runs an older version than `plugin.json` of the main checkout of dev-kit, of a plugin enabled at user
   scope, or of a plugin its project enables (log LEAD-VERSION when it sees a lead's process first): the
   release's mark in that plugin's own `releases.json` (`plugins/<plugin>/releases.json`) decides when

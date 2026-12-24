@@ -38,6 +38,12 @@
 #   most $MaxHeals respawns per hour per session, then GIVEUP-TASK (once, until it is seen alive again).
 #   A hold keeps the closed count. Every live such session is pinned (~\.claude\jobs\pins.json, -PinFile; PINNED), and one
 #   still closed $RetiredTellMin minutes after a `bg retire` gets RETIRED-IDLE (once, a PC Service event).
+#   A session PC Service started for the owner (a file <StateDir>\started\<short id>, its text the name; start-session.ps1)
+#   is brought back and pinned the same way, with these differences. It waits until $MinFreeMB MB of memory are free
+#   (Claude closes sessions below about 1024), one session per round: HEAL-TASK-WAIT <name> <id> (<why>), once per wait.
+#   Closed on low memory it is never given up: after $MaxHeals tries in an hour the next one waits for the hour to pass.
+#   Archived in the Claude app, it stays closed (sync-app-titles.py --status; an unknown status does not hold it back).
+#   One a registry holds is the lead's business, not this list's (a taken-over active one is this list's).
 #   The lead's own watcher (dev-kit-sessions watch) waits 300 s before it calls such a session gone,
 #   so this watcher gets its chance first.
 # - A live lead of the list or active task session that stopped on the usage limit (5-hour or weekly) keeps
@@ -479,6 +485,7 @@
 # (its command; its plugin name is the Tool of a retro mark), which the retro due check runs. -RetroDueSec: the time between those checks (default 900); -RetroDueWaitSec: the longest one may take
 # (default 120; both for tests). -ScheduleSec: the time between the scheduled-wake calls per project (default 60; for tests).
 # -PushNightFrom / -PushNightTo: the hours with no queued push (defaults 23 and 8; the same number twice: none; for tests).
+# -MinFreeMB: the free memory a session PC Service started needs before it is brought back (default 1536).
 # Keep this file saved as UTF-8 with BOM (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 misreads
 # Cyrillic in a script saved without a BOM").
 param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 3,
@@ -488,7 +495,7 @@ param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 
     [int]$WakeConfirmSec = 120, [int]$WakeUnreachableRetrySec = 30, [int]$WakeCooldownSec = 120, [int]$WakeDownSec = 600, [int]$HandoffStopWaitSec = 60,
     [int]$ReadyWarnSec = 30, [int]$HandoffClearWaitSec = 120, [int]$HealWaitSec = 300, [int]$LeadRestartWaitSec = 600,
     [int]$HandoffMoveWaitSec = 600, [int]$LimitGraceSec = 180, [int]$LimitRetrySec = 900, [int]$ErrorGraceSec = 120, [int]$CleanWaitSec = 600,
-    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60, [int]$TitleSweepSec = 60, [int]$GoPollSec = 5, [string]$PinFile, [int]$RetiredTellMin = 30,
+    [int]$TaskResumeWaitSec = 120, [int]$TaskComeBackWaitSec = 30, [int]$RecordsImportSec = 300, [int]$RecordsImportWaitSec = 60, [int]$TitleSweepSec = 60, [int]$GoPollSec = 5, [string]$PinFile, [int]$RetiredTellMin = 30, [int]$MinFreeMB = 1536,
     [int]$PushNightFrom = 23, [int]$PushNightTo = 8)
 
 # A run with its own state folder is a test: its live records go nowhere unless env RECORDS_DIR says (records-lib.ps1).
@@ -988,89 +995,148 @@ function Get-RegistryEntries([string]$Wanted, [string]$JobShort = '') {
                 ($ids -ccontains [string]$_.sessionId)) })
 }
 
+# Free physical memory in MB; -1 when it cannot be read.
+function Get-FreeMB {
+    try { return [int]((Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).FreePhysicalMemory / 1024) } catch { return -1 }
+}
+
+# True when the session of the job $ShortId was archived in the Claude app; kept until it is seen alive. An unknown
+# status is not archived.
+function Test-AppArchived([string]$ShortId) {
+    if ($taskArchived[$ShortId]) { return $true }
+    try {
+        $job = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Get-JobsDir) "$ShortId\state.json") -ErrorAction Stop | ConvertFrom-Json
+        if (-not $job.bridgeSessionId) { return $false }
+        $r = Invoke-Python @((Join-Path $PSScriptRoot 'sync-app-titles.py'), '--status', [string]$job.bridgeSessionId)
+        if ($r.Out -cmatch '(?m)^STATUS archived\s*$') { $taskArchived[$ShortId] = $true; return $true }
+    } catch { }
+    return $false
+}
+
+# The sessions PC Service started for the owner (see the header), shaped as registry records with Started = $true.
+# $Known: every registry record.
+function Get-StartedRecords($Known) {
+    foreach ($f in Get-ChildItem -LiteralPath (Join-Path $StateDir 'started') -File -ErrorAction SilentlyContinue) {
+        $id = $f.Name
+        if ($id -cnotmatch '^[0-9a-f]{8}$') { continue }
+        if ($Known | Where-Object { (([string]$_.id).Trim().StartsWith($id, [StringComparison]::Ordinal) -or [string]$_.job -ceq $id) -and
+                -not ($_.owner -eq $true -and $_.status -ceq 'active') }) { continue }
+        $name = ''
+        try { $name = [IO.File]::ReadAllText($f.FullName).Trim() } catch { }
+        [pscustomobject]@{ id = $id; job = $id; name = $(if ($name) { $name } else { $id }); status = 'active'; owner = $false; Started = $true }
+    }
+}
+
+# Logs why a closed started session is not brought back yet, once per reason.
+function Write-HealWait([string]$Name, [string]$Id, [string]$Kind, [string]$Why) {
+    if ($taskWaits[$Id] -ceq $Kind) { return }
+    $taskWaits[$Id] = $Kind
+    Write-Log "HEAL-TASK-WAIT $Name $Id ($Why)"
+}
+
 # Respawns the task sessions (see the header) that Claude Code closed. Uses $agents of the round
 # (claude agents --json --all); nothing is done when that list is unknown.
 function Invoke-TaskHeal {
     if ($null -eq $agents -or -not (Test-Path -LiteralPath $DevKitStateDir)) { return }
     # Line numbers of the last `bg retire <id>` and `bg spawned <id>` in the tail of the daemon log.
-    $retired = @{}; $spawned = @{}
+    $retired = @{}; $spawned = @{}; $lowMemory = @{}  # $lowMemory: that retire was for low memory
     if (Test-Path -LiteralPath $DaemonLog) {
         $n = 0
         try {
             foreach ($line in (Get-Content -LiteralPath $DaemonLog -Tail 2000 -Encoding UTF8)) {
                 $n++
                 if ($line -match '\[bg\] bg (retire|spawned) ([0-9a-f]{8})\b') {
-                    if ($Matches[1] -eq 'retire') { $retired[$Matches[2]] = $n } else { $spawned[$Matches[2]] = $n }
+                    if ($Matches[1] -eq 'retire') { $retired[$Matches[2]] = $n; $lowMemory[$Matches[2]] = $line.Contains('[low memory') } else { $spawned[$Matches[2]] = $n }
                 }
             }
         } catch { Write-Log "WARN cannot read $DaemonLog : $_" }
     }
     $seen = @{}
     $pinIds = @()  # short ids of the live active task sessions: pinned below, so Claude does not retire them when idle
+    $registry = @()
     foreach ($dir in Get-ChildItem -LiteralPath $DevKitStateDir -Directory -ErrorAction SilentlyContinue) {
         $f = Join-Path $dir.FullName 'sessions.json'
         if (-not (Test-Path -LiteralPath $f)) { continue }
         try {
-            $records = @(Get-Content -Raw -Encoding UTF8 -LiteralPath $f | ConvertFrom-Json | ForEach-Object { $_ })
-        } catch { Write-Log "WARN cannot read $f : $_"; continue }
-        foreach ($r in $records) {
-            if ($r.status -cne 'active' -or -not $r.id -or $r.owner -eq $true -or (Test-LeadName ([string]$r.name))) { continue }
-            $wid = ([string]$r.id).Trim()  # an id pasted with a CR would match no session
-            $seen[$wid] = $true
-            $entries = @(Get-RegistryEntries $wid ([string]$r.job))
-            $states = @($entries | ForEach-Object { if ($_.state) { $_.state } else { $_.status } })
-            $live = $entries | Where-Object { $_.pid -and $_.sessionId } | Select-Object -First 1
-            if ($live) { $liveSessions[[string]$live.sessionId] = [string]$r.name }
-            if ($entries | Where-Object { $_.pid }) {  # alive
-                $pinIds += @($entries | Where-Object { $_.pid -and $_.id } | ForEach-Object { [string]$_.id })
-                $taskClosed.Remove($wid); $taskRetiredTold.Remove($wid); $taskGaveUp.Remove($wid); $decisionMemo.Remove("$($r.name)|heal_task|$wid"); continue
-            }
-            $hk = "$($r.name)|heal_task|$wid"
-            $shortId = ($entries | Where-Object { $_.id } | Select-Object -First 1).id
-            if (-not $shortId -and $wid.Length -ge 8) { $shortId = $wid.Substring(0, 8) }
-            $shortId = [string]$shortId
-            # Stopped is also what a deliberate `claude stop` leaves: closed only if the daemon log shows a retire.
-            $retiredByClaude = $retired.ContainsKey($shortId) -and $retired[$shortId] -gt [int]$spawned[$shortId]
-            if ($entries.Count -eq 0 -or ($states -contains 'stopped' -and -not $retiredByClaude)) {
-                Write-Decision $r.name 'heal_task' $(if ($entries.Count -eq 0) { 'not_listed' } else { 'stopped_on_purpose' }) $wid -MemoKey $hk -Gap $DecisionGapSec
-                $taskClosed.Remove($wid); continue  # not in the list, or stopped on purpose: not ours to bring back
-            }
-            # Retired by Claude and still closed $RetiredTellMin minutes later (a hold, failed respawns): the owner is
-            # told once (PC Service), so he can resume it himself; the app's stopped list does not show a retired job.
-            if (Test-AutostartBlocks ([string]$r.name)) { $taskRetiredSeen.Remove($wid) }  # closed for the owner's full stop: nothing to tell
-            elseif ($retiredByClaude) {
-                if (-not $taskRetiredSeen[$wid]) { $taskRetiredSeen[$wid] = Get-Date }
-                if (-not $taskRetiredTold[$wid] -and ((Get-Date) - $taskRetiredSeen[$wid]).TotalMinutes -ge $RetiredTellMin) {
-                    Write-Critical "RETIRED-IDLE $($r.name) $shortId (Claude closed it after idle hours and it is still closed; resume it: claude respawn $shortId)"
-                    $taskRetiredTold[$wid] = $true
-                }
-            }
-            # A hold keeps the closed-round count: zeroing it left a session retired during a hold closed for good (2026-12-15).
-            if ((Test-HeldFor ([string]$r.name)) -or $Once) { if (-not $Once) { Write-Decision $r.name 'heal_task' 'hold' $wid -MemoKey $hk }; continue }
-            $taskClosed[$wid] = [int]$taskClosed[$wid] + 1
-            if ($taskClosed[$wid] -lt 2 -or $taskGaveUp[$wid]) {
-                Write-Decision $r.name 'heal_task' $(if ($taskGaveUp[$wid]) { 'gave_up' } else { 'waiting_second_round' }) $wid -MemoKey $hk -Extra @{ rounds = $taskClosed[$wid] }
-                continue
-            }
-            if (Test-HeldFor ([string]$r.name)) { Write-Decision $r.name 'heal_task' 'hold_file' $wid -MemoKey $hk; continue }  # a stop began during this round
-            $tries = @($taskHeals[$wid] | Where-Object { $_ -and ((Get-Date) - $_).TotalHours -lt 1 })
-            if ($tries.Count -ge $MaxHeals) {
-                Write-Critical "GIVEUP-TASK $($r.name) $wid ($MaxHeals respawns in the last hour did not keep it up; respawn it by hand)"
-                $taskGaveUp[$wid] = $true
-                continue
-            }
-            $taskHeals[$wid] = $tries + @(Get-Date)
-            $rid = if ($entries[0].id) { [string]$entries[0].id } else { $wid }
-            Write-Decision $r.name 'heal_task' 'healing' $wid -MemoKey $hk -Extra @{ state = [string]$states[0]; attempt = ($tries.Count + 1) }
-            Write-Log ("HEAL-TASK {0} {1} (closed for {2} rounds, state {3}, try {4} of {5})" -f $r.name, $rid, $taskClosed[$wid], $states[0], ($tries.Count + 1), $MaxHeals)
-            $res = Invoke-Bounded $ClaudeExe @('respawn', $rid) $HealWaitSec
-            if ($res.TimedOut) {
-                Write-Log ("HEAL-TASK-TIMEOUT {0} {1} (no end in {2} s, stopped): {3}" -f $r.name, $rid, $HealWaitSec, ($res.Out.Trim() -replace '\s+', ' '))
-            } elseif ($res.Code -ne 0) {
-                Write-Log ("HEAL-TASK-FAILED {0} {1} (exit {2}): {3}" -f $r.name, $rid, $res.Code, ($res.Out.Trim() -replace '\s+', ' '))
-            }
-            $taskClosed[$wid] = 0  # give the respawn two rounds before the next try
+            $registry += @(Get-Content -Raw -Encoding UTF8 -LiteralPath $f | ConvertFrom-Json | ForEach-Object { $_ })
+        } catch { Write-Log "WARN cannot read $f : $_" }
+    }
+    $startedHealed = $false  # one started session per round: the next one sees the memory this one took
+    foreach ($r in @($registry) + @(Get-StartedRecords $registry)) {
+        if ($r.status -cne 'active' -or -not $r.id -or $r.owner -eq $true -or (Test-LeadName ([string]$r.name))) { continue }
+        $wid = ([string]$r.id).Trim()  # an id pasted with a CR would match no session
+        $seen[$wid] = $true
+        $entries = @(Get-RegistryEntries $wid ([string]$r.job))
+        $states = @($entries | ForEach-Object { if ($_.state) { $_.state } else { $_.status } })
+        $live = $entries | Where-Object { $_.pid -and $_.sessionId } | Select-Object -First 1
+        if ($live -and -not $r.Started) { $liveSessions[[string]$live.sessionId] = [string]$r.name }
+        if ($entries | Where-Object { $_.pid }) {  # alive
+            $pinIds += @($entries | Where-Object { $_.pid -and $_.id } | ForEach-Object { [string]$_.id })
+            $taskClosed.Remove($wid); $taskRetiredTold.Remove($wid); $taskGaveUp.Remove($wid); $taskWaits.Remove($wid); $taskArchived.Remove($wid); $decisionMemo.Remove("$($r.name)|heal_task|$wid"); continue
         }
+        if ($r.Started -and $entries.Count -eq 0) { $taskClosed.Remove($wid); continue }  # removed with `claude rm`
+        $hk = "$($r.name)|heal_task|$wid"
+        $shortId = ($entries | Where-Object { $_.id } | Select-Object -First 1).id
+        if (-not $shortId -and $wid.Length -ge 8) { $shortId = $wid.Substring(0, 8) }
+        $shortId = [string]$shortId
+        # Stopped is also what a deliberate `claude stop` leaves: closed only if the daemon log shows a retire.
+        $retiredByClaude = $retired.ContainsKey($shortId) -and $retired[$shortId] -gt [int]$spawned[$shortId]
+        if ($entries.Count -eq 0 -or ($states -contains 'stopped' -and -not $retiredByClaude)) {
+            Write-Decision $r.name 'heal_task' $(if ($entries.Count -eq 0) { 'not_listed' } else { 'stopped_on_purpose' }) $wid -MemoKey $hk -Gap $DecisionGapSec
+            $taskClosed.Remove($wid); continue  # not in the list, or stopped on purpose: not ours to bring back
+        }
+        # Retired by Claude and still closed $RetiredTellMin minutes later (a hold, failed respawns): the owner is
+        # told once (PC Service), so he can resume it himself; the app's stopped list does not show a retired job.
+        if (Test-AutostartBlocks ([string]$r.name)) { $taskRetiredSeen.Remove($wid) }  # closed for the owner's full stop: nothing to tell
+        elseif ($retiredByClaude) {
+            if (-not $taskRetiredSeen[$wid]) { $taskRetiredSeen[$wid] = Get-Date }
+            if (-not $taskRetiredTold[$wid] -and ((Get-Date) - $taskRetiredSeen[$wid]).TotalMinutes -ge $RetiredTellMin -and
+                -not ($r.Started -and (Test-AppArchived $wid))) {
+                $whyClosed = if ($lowMemory[$shortId]) { 'on low memory' } else { 'after idle hours' }
+                Write-Critical "RETIRED-IDLE $($r.name) $shortId (Claude closed it $whyClosed and it is still closed; resume it: claude respawn $shortId)"
+                $taskRetiredTold[$wid] = $true
+            }
+        }
+        # A hold keeps the closed-round count: zeroing it left a session retired during a hold closed for good (2026-12-15).
+        if ((Test-HeldFor ([string]$r.name)) -or $Once) { if (-not $Once) { Write-Decision $r.name 'heal_task' 'hold' $wid -MemoKey $hk }; continue }
+        $taskClosed[$wid] = [int]$taskClosed[$wid] + 1
+        if ($taskClosed[$wid] -lt 2 -or $taskGaveUp[$wid]) {
+            Write-Decision $r.name 'heal_task' $(if ($taskGaveUp[$wid]) { 'gave_up' } else { 'waiting_second_round' }) $wid -MemoKey $hk -Extra @{ rounds = $taskClosed[$wid] }
+            continue
+        }
+        if (Test-HeldFor ([string]$r.name)) { Write-Decision $r.name 'heal_task' 'hold_file' $wid -MemoKey $hk; continue }  # a stop began during this round
+        $tries = @($taskHeals[$wid] | Where-Object { $_ -and ((Get-Date) - $_).TotalHours -lt 1 })
+        if ($r.Started) {
+            if ($startedHealed) { continue }
+            $free = Get-FreeMB
+            if ($free -ge 0 -and $free -lt $MinFreeMB) {
+                Write-HealWait $r.name $wid 'memory' "$free MB of memory free, needs $MinFreeMB"
+                continue
+            }
+            if ($tries.Count -ge $MaxHeals -and $retiredByClaude -and $lowMemory[$shortId]) {
+                Write-HealWait $r.name $wid 'tries' "closed on low memory again after $MaxHeals tries in the last hour"
+                continue
+            }
+            if (Test-AppArchived $wid) { Write-HealWait $r.name $wid 'archived' 'archived in the Claude app: it stays closed'; continue }
+        }
+        if ($tries.Count -ge $MaxHeals) {
+            Write-Critical "GIVEUP-TASK $($r.name) $wid ($MaxHeals respawns in the last hour did not keep it up; respawn it by hand)"
+            $taskGaveUp[$wid] = $true
+            continue
+        }
+        $taskHeals[$wid] = $tries + @(Get-Date)
+        $taskWaits.Remove($wid)
+        if ($r.Started) { $startedHealed = $true }
+        $rid = if ($entries[0].id) { [string]$entries[0].id } else { $wid }
+        Write-Decision $r.name 'heal_task' 'healing' $wid -MemoKey $hk -Extra @{ state = [string]$states[0]; attempt = ($tries.Count + 1) }
+        Write-Log ("HEAL-TASK {0} {1} (closed for {2} rounds, state {3}, try {4} of {5})" -f $r.name, $rid, $taskClosed[$wid], $states[0], ($tries.Count + 1), $MaxHeals)
+        $res = Invoke-Bounded $ClaudeExe @('respawn', $rid) $HealWaitSec
+        if ($res.TimedOut) {
+            Write-Log ("HEAL-TASK-TIMEOUT {0} {1} (no end in {2} s, stopped): {3}" -f $r.name, $rid, $HealWaitSec, ($res.Out.Trim() -replace '\s+', ' '))
+        } elseif ($res.Code -ne 0) {
+            Write-Log ("HEAL-TASK-FAILED {0} {1} (exit {2}): {3}" -f $r.name, $rid, $res.Code, ($res.Out.Trim() -replace '\s+', ' '))
+        }
+        $taskClosed[$wid] = 0  # give the respawn two rounds before the next try
     }
     foreach ($k in @($taskClosed.Keys)) { if (-not $seen[$k]) { $taskClosed.Remove($k) } }  # no longer active
     foreach ($k in @($taskRetiredSeen.Keys)) { if (-not $seen[$k] -or -not $taskClosed.ContainsKey($k)) { $taskRetiredSeen.Remove($k) } }
@@ -4249,6 +4315,8 @@ $taskClosed = @{}   # task session id -> rounds in a row seen closed
 $taskHeals = @{}    # task session id -> times of HEAL-TASK tries in the last hour
 $taskGaveUp = @{}   # task session id -> $true after GIVEUP-TASK, until seen alive
 $taskRetiredSeen = @{}  # task session id -> when the watcher first saw it retired by Claude and closed
+$taskWaits = @{}     # started session id -> why it waits (HEAL-TASK-WAIT), until its next try or seen alive
+$taskArchived = @{}  # started session id -> $true once seen archived in the Claude app, until seen alive
 $taskRetiredTold = @{}  # task session id -> $true once RETIRED-IDLE was sent, until seen alive
 $limitSeen = @{}    # session id -> key of the usage-limit stop already logged (LIMIT)
 $limitResume = @{}  # session id -> resume state of that stop (Invoke-LimitResume)

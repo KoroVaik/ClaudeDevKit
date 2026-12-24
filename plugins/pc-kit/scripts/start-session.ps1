@@ -5,13 +5,20 @@
 #        [-TrustFolder "<the owner's words that name the folder>"]  (only for a folder he named himself: trust_folder.py
 #        marks it as trusted by Claude first, inside MyRepositories only; refused: exit 3, no session)
 #        [-Model opus] [-Effort medium]   (sessions the owner talks with run on Opus, medium)
+#        start-session.ps1 -Name '<session name>' -KeepId <short id>   puts a session that already runs on the same lists
+#        start-session.ps1 -Name '<session name>' -DropId <short id>   takes it off: once closed, it stays closed
 # The started session is pinned, so Claude does not close it while it waits (plugins/dev-kit/claude-facts.md, "Pinned
 # sessions are not closed when idle"). A failed pin prints NOT-PINNED and the start still counts (exit 0).
+# It also gets a file ~/.claude/pc-kit/started/<short id> (its text: the name), so the watcher brings it back when Claude
+# closes it all the same (watch-servers.ps1, Invoke-TaskHeal). A failed write prints NOT-KEPT, exit 0 too.
 
+[CmdletBinding(DefaultParameterSetName = 'Start')]
 param(
     [Parameter(Mandatory)] [string]$Name,
-    [Parameter(Mandatory)] [string]$Path,
-    [Parameter(Mandatory)] [string]$PromptFile,
+    [Parameter(Mandatory, ParameterSetName = 'Start')] [string]$Path,
+    [Parameter(Mandatory, ParameterSetName = 'Start')] [string]$PromptFile,
+    [Parameter(Mandatory, ParameterSetName = 'Keep')] [ValidatePattern('^[0-9a-f]{8}$')] [string]$KeepId,
+    [Parameter(Mandatory, ParameterSetName = 'Drop')] [ValidatePattern('^[0-9a-f]{8}$')] [string]$DropId,
     [string]$TrustFolder,
     [string]$Model = 'opus',
     [string]$Effort = 'medium'
@@ -56,6 +63,33 @@ function Add-SessionPin([string]$Id) {
     return $why
 }
 
+. (Join-Path $PSScriptRoot 'state-lib.ps1')  # Get-PcKitStateDir
+$startedDir = Join-Path (Get-PcKitStateDir) 'started'
+
+# Puts a short id on the list of sessions the watcher brings back; returns '' or why it could not.
+function Add-StartedSession([string]$Id) {
+    try {
+        $null = New-Item -ItemType Directory -Force -Path $startedDir -ErrorAction Stop
+        [IO.File]::WriteAllText((Join-Path $startedDir $Id), $Name, (New-Object System.Text.UTF8Encoding $false))
+        return ''
+    } catch { return $_.Exception.Message }
+}
+
+if ($KeepId) {
+    $why = Add-StartedSession $KeepId
+    if ($why) { Write-Output "NOT-KEPT ${Name}: $why"; exit 1 }
+    $why = Add-SessionPin $KeepId
+    if ($why) { Write-Output "NOT-PINNED ${Name}: $why" }
+    Write-Output "KEPT $Name $KeepId"
+    exit 0
+}
+if ($DropId) {
+    $f = Join-Path $startedDir $DropId
+    if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force -ErrorAction Stop }
+    Write-Output "DROPPED $Name $DropId"
+    exit 0
+}
+
 $prompt = [IO.File]::ReadAllText((Resolve-Path $PromptFile), (New-Object System.Text.UTF8Encoding $false))
 if (-not $prompt.Trim()) { Write-Output 'Empty prompt file.'; exit 1 }
 # The one mode is bypassPermissions, only in a project with hard bans on its trunk branch (resume-lib.ps1): no fallback.
@@ -88,8 +122,13 @@ if ($said -match 'backgrounded') {
     $said | Select-Object -First 1
     # "backgrounded <dot> <short id> <dot> <name>", maybe with colour codes; only the id's own place counts, not the name.
     $plain = ($said -join "`n") -replace '\x1b\[[0-9;]*m', ''
-    $why = 'no session id in the output of claude'
-    if ($plain -match 'backgrounded[^0-9A-Za-z\n]+([0-9a-f]{8})\b') { $why = Add-SessionPin $Matches[1] }
+    $why = $notKept = 'no session id in the output of claude'
+    if ($plain -match 'backgrounded[^0-9A-Za-z\n]+([0-9a-f]{8})\b') {
+        $id = $Matches[1]
+        $notKept = Add-StartedSession $id
+        $why = Add-SessionPin $id
+    }
+    if ($notKept) { Write-Output "NOT-KEPT ${Name}: $notKept. The session runs, but the watcher will not bring it back if Claude closes it." }
     if ($why) { Write-Output "NOT-PINNED ${Name}: $why. The session runs, but Claude may close it after 8 h of waiting." }
     exit 0
 }

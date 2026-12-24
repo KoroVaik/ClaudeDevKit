@@ -14,6 +14,8 @@ that has no job: the PC Service server's own session (start-servers.ps1, Sync-Se
 session made at the server's first start, with that start's title (the server was once named Pult), and `--name`
 does not change it. In the output its <job> is the bridge id. Auth: the owner's Claude login
 (~/.claude/.credentials.json, claudeAiOauth.accessToken). Nothing is written locally.
+`--status <bridge session id>` changes nothing and prints `STATUS <status>` (`active`, `archived`) of that session, or
+`STATUS-FAILED <reason>`: the watcher does not bring back a session archived in the app.
 
 One line per name: `TITLE <old> -> <new> <job>` (changed), `TITLE-OK <name> <job>` (already right,
 also when the title is the name after a mark in brackets, `(2) `, `(>) ` or `(Z) `, that dev-kit's title_count.py sets),
@@ -80,6 +82,14 @@ def main(argv):
     except (OSError, ValueError, KeyError, TypeError) as e:
         print(f"TITLE-FAILED *: no login token ({type(e).__name__})")
         return 1
+    if argv[:1] == ["--status"] and len(argv) == 2:
+        try:
+            d = call("GET", argv[1], token)
+            print(f"STATUS {(d.get('response_shape') or d).get('status')}")
+            return 0
+        except Exception as e:  # network, HTTP status, bad JSON
+            print(f"STATUS-FAILED {e}")
+            return 1
     jobs, failed = newest_jobs(), False
     for name, job, bridge in parse(argv):
         if bridge is None:

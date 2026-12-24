@@ -88,13 +88,21 @@ When and how a lead moves, and what happens when a move breaks off: [The Lead ke
 Lead moves itself by a custom compact».
 
 ### Your own sessions are never touched
-The watcher never restarts, moves, closes or brings back your own sessions, taken-over ones included. It writes to one only
+The watcher never restarts, moves, closes or brings back the sessions you started yourself, taken-over ones included. It writes to one only
 when it stopped on a Claude error («A session stopped by a Claude error is asked to go on, then you hear of it»).
 
 ### A session PC Service starts for you stays open while it waits
 A session you asked PC Service to start is pinned at its start, so Claude does not close it after 8 hours of waiting for
-you. A pin that fails does not stop the start: the start script says it. A session stopped on purpose stays stopped: the pin
-only keeps a running session open. When memory runs low, Claude may still close a pinned session. Why: 2026-12-24: the notes session «Ідеї» was closed overnight and the phone said Claude Code did not answer.
+you. A pin that fails does not stop the start: the start script says it. When memory runs low, Claude may still close a pinned session.
+Why: 2026-12-24: the notes session «Ідеї» was closed overnight and the phone said Claude Code did not answer.
+
+### A session PC Service started comes back after Claude closes it
+The watcher brings back such a session, with the same conversation and its line on the phone, after two checks. It waits until
+1.5 GB of memory is free and brings back one session per check. When low memory closes it again, it is tried up to 3 times an hour and never given up;
+still closed after 30 minutes, you get one push. It stays closed when it was stopped on purpose, removed, archived in the Claude app, or during
+your full stop. A session that already runs can be added to the list, and one taken off it. Your own sessions are not on it.
+Why: owner, 2026-12-24: «Ідеї знову потухли. Що ти можеш вже нарешті це пофіксити?»: Claude closed the pinned notes session on low memory twice that
+day, and the watcher knew only leads and the task sessions of a lead.
 
 ### A stop on purpose stays stopped
 After you stop the servers on purpose (`stop-servers.ps1`), the watcher brings nothing back until the next
@@ -135,6 +143,8 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - dev-kit gets a routine update: the leads keep running on the old version that day and restart once on a later day.
 - dev-kit gets a critical update: a quiet lead restarts the same day; a lead in a talk writes the 30-second warning first.
 - You ask PC Service for a session and write in it the next day: it answers.
+- Claude closes that session on low memory: once memory is free it is back by itself, with the same conversation.
+- That session is stopped on purpose or archived in the app: it stays closed.
 - You stop the servers on purpose: nothing is brought back until the next full start.
 - You restart the leads on purpose: they come back through the restart itself, and the watcher goes on as usual.
 - A lead's start hangs: after 5 minutes it is cut, logged, and the watcher goes on; the next try follows as usual.
