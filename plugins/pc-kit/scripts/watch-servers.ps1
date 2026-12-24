@@ -1058,18 +1058,18 @@ function Test-RegistryHolds($Known, [string]$Id) {
 }
 
 # The sessions of the `## schedule` sections (the `move` lines of Invoke-Schedule, from the second round on), shaped as
-# registry records with Scheduled = $true: the live entry of that name, else the newest one.
+# registry records with ByScheduled = $true: the live entry of that name, else the newest one.
 function Get-ScheduledRecords($Known) {
     foreach ($name in @($scheduleMove.Keys)) {
         if ((Get-Age $scheduleMove[$name].At) -gt 5 * $ScheduleSec + 120) { continue }  # no longer in the section
         $e = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $name -and $_.id }) |
             Sort-Object { [bool]$_.pid }, { [int64]$_.startedAt } -Descending | Select-Object -First 1
         if (-not $e -or (Test-RegistryHolds $Known ([string]$e.id))) { continue }
-        [pscustomobject]@{ id = [string]$e.id; job = [string]$e.id; name = $name; status = 'active'; owner = $false; Scheduled = $true }
+        [pscustomobject]@{ id = [string]$e.id; job = [string]$e.id; name = $name; status = 'active'; owner = $false; ByScheduled = $true }
     }
 }
 
-# The sessions PC Service started for the owner (see the header), shaped as registry records with Started = $true.
+# The sessions PC Service started for the owner (see the header), shaped as registry records with ByStarted = $true. Not named Started: a registry record has its own `started` (the names ignore case).
 function Get-StartedRecords($Known) {
     foreach ($f in Get-ChildItem -LiteralPath (Join-Path $StateDir 'started') -File -ErrorAction SilentlyContinue) {
         $id = $f.Name
@@ -1077,7 +1077,7 @@ function Get-StartedRecords($Known) {
         if (Test-RegistryHolds $Known $id) { continue }
         $name = ''
         try { $name = [IO.File]::ReadAllText($f.FullName).Trim() } catch { }
-        [pscustomobject]@{ id = $id; job = $id; name = $(if ($name) { $name } else { $id }); status = 'active'; owner = $false; Started = $true }
+        [pscustomobject]@{ id = $id; job = $id; name = $(if ($name) { $name } else { $id }); status = 'active'; owner = $false; ByStarted = $true }
     }
 }
 
@@ -1134,12 +1134,12 @@ function Invoke-TaskHeal {
         $entries = @(Get-RegistryEntries $wid ([string]$r.job))
         $states = @($entries | ForEach-Object { if ($_.state) { $_.state } else { $_.status } })
         $live = $entries | Where-Object { $_.pid -and $_.sessionId } | Select-Object -First 1
-        if ($live -and -not $r.Started -and -not $r.Scheduled) { $liveSessions[[string]$live.sessionId] = [string]$r.name }
+        if ($live -and -not $r.ByStarted -and -not $r.ByScheduled) { $liveSessions[[string]$live.sessionId] = [string]$r.name }
         if ($entries | Where-Object { $_.pid }) {  # alive
             $pinIds += @($entries | Where-Object { $_.pid -and $_.id } | ForEach-Object { [string]$_.id })
             $taskClosed.Remove($wid); $taskRetiredTold.Remove($wid); $taskGaveUp.Remove($wid); $taskWaits.Remove($wid); $taskArchived.Remove($wid); $decisionMemo.Remove("$($r.name)|heal_task|$wid"); continue
         }
-        if ($r.Started -and $entries.Count -eq 0) { $taskClosed.Remove($wid); $taskWaits.Remove($wid); continue }  # removed with `claude rm`
+        if ($r.ByStarted -and $entries.Count -eq 0) { $taskClosed.Remove($wid); $taskWaits.Remove($wid); continue }  # removed with `claude rm`
         $hk = "$($r.name)|heal_task|$wid"
         $shortId = ($entries | Where-Object { $_.id } | Select-Object -First 1).id
         if (-not $shortId -and $wid.Length -ge 8) { $shortId = $wid.Substring(0, 8) }
@@ -1156,7 +1156,7 @@ function Invoke-TaskHeal {
         elseif ($retiredByClaude -or $taskWaits[$wid]) {
             if (-not $taskRetiredSeen[$wid]) { $taskRetiredSeen[$wid] = Get-Date }
             if (-not $taskRetiredTold[$wid] -and ((Get-Date) - $taskRetiredSeen[$wid]).TotalMinutes -ge $RetiredTellMin -and
-                -not ($r.Started -and (Test-AppArchived $wid))) {
+                -not ($r.ByStarted -and (Test-AppArchived $wid))) {
                 $whyClosed = if (-not $retiredByClaude) { 'its process ended' } elseif ($lowMemory[$shortId]) { 'Claude closed it on low memory' } else { 'Claude closed it after idle hours' }
                 $next = if ($taskWaits[$wid]) { "it comes back by itself once memory allows: $(Get-FreeMB) MB free, needs $MinFreeMB; most used by $(Get-MemoryUsers)" } else { "resume it: claude respawn $shortId" }
                 Write-Critical "RETIRED-IDLE $($r.name) $shortId ($whyClosed and it is still closed; $next)"
@@ -1184,7 +1184,7 @@ function Invoke-TaskHeal {
             continue
         }
         if (Test-RespawnWait $wid $label) { continue }
-        if ($r.Started -and (Test-AppArchived $wid)) { Write-HealWait $wid $label 'archived' 'archived in the Claude app: it stays closed'; continue }
+        if ($r.ByStarted -and (Test-AppArchived $wid)) { Write-HealWait $wid $label 'archived' 'archived in the Claude app: it stays closed'; continue }
         $taskHeals[$wid] = $tries + @(Get-Date)
         $taskWaits[$wid] = 'tried'  # this round's list still shows it closed: its `gone` line stays held back
         $script:roundHealed = $true
@@ -2918,6 +2918,8 @@ function Invoke-Schedule($Targets, [switch]$MoveOnly) {
                         $cid = if ($c.id) { [string]$c.id } else { [string]$c.sessionId }
                         if (Test-RespawnWait $cid "$session $cid") { continue }
                         $script:roundHealed = $true; $taskWaits.Remove($cid)
+                        # It counts as a try of Invoke-TaskHeal too, which goes on when this one does not bring it back.
+                        $taskHeals[$cid] = @($taskHeals[$cid] | Where-Object { $_ }) + @(Get-Date); $taskClosed[$cid] = 0
                         $rec.Respawned = $true; $changed = $true
                         $rid = if ($c.id) { [string]$c.id } else { [string]$c.sessionId }
                         Write-Log "SCHEDULE-RESPAWN $session ($slot) $rid status=$($c.status)"

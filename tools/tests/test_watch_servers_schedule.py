@@ -213,14 +213,16 @@ class WatchServersScheduleTest(unittest.TestCase):
         rows[1]["state"] = rows[1]["status"] = "working"
         (self.bin / "agents.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
         log = self.run_watch(3)
-        self.assertEqual(["respawn " + SCHED_SID[:8]], [l.strip() for l in (self.bin / "respawn.txt").read_text(encoding="ascii").splitlines()])
-        self.assertIn(f"SCHEDULE-RESPAWN {SCHED} ({self.today}T00:00) {SCHED_SID[:8]} status=working", " ".join(log))
+        # Later tries are the heal's own (HEAL-TASK), as for any session Claude closed.
+        self.assertEqual([f"SCHEDULE-RESPAWN {SCHED} ({self.today}T00:00) {SCHED_SID[:8]} status=working"],
+                         [l for l in log if l.startswith("SCHEDULE-RESPAWN")], log)
+        self.assertEqual("respawn " + SCHED_SID[:8], (self.bin / "respawn.txt").read_text(encoding="ascii").splitlines()[0].strip())
         self.assertEqual([], self.to_session())
         self.assertEqual(f"schedule: {SCHED} не запущена ({self.today}T00:00)", self.to_lead()[0])
         self.agents(lead_live=True, sched="idle")  # the respawn took
-        self.run_watch(2)
+        log = self.run_watch(2)
         self.assertEqual(1, len(self.to_session()))
-        self.assertEqual(1, len((self.bin / "respawn.txt").read_text(encoding="ascii").splitlines()))  # once per slot
+        self.assertEqual(1, len([l for l in log if l.startswith("SCHEDULE-RESPAWN")]), log)  # once per slot
 
     # protects: Bug
     def test_session_with_a_cyrillic_name_is_woken(self):
