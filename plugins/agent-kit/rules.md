@@ -103,7 +103,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   state. Every picture has a caption of one line: its number, the subject, the value that differs and, in brackets, your
   opinion in a few words, in the user's words (for example
   «{{labels.caption_example}}»); a part that does not apply is left out. Nothing on why the picture is shown and no
-  separate description. A form of captions a skill names as its own wins. A hook prints the caption on the picture and
+  separate description. Where a skill bars a verdict, the caption and the conclusion only describe. A form of captions a skill names as its own wins. A hook prints the caption on the picture and
   refuses a picture with no caption or with a sign it cannot print (✕, an emoji: write the word). Other context a
   picture needs (a complaint, a proposed fix) goes in the final text, since a picture replaces the text written just
   before it in the phone app. Under a set of pictures stands one `{{templates.conclusion}}` of 2-3 short sentences on the
@@ -239,7 +239,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   question the skill says stands alone (such as whether to close the talk): it waits until no other is open.
   Exception: the first reply after a session move (a handoff load, a custom compact) re-asks it once in full question
   form, with the context the user needs (their own quote, the picture), never as prose or a waiting line.
-  Only a question the current step depends on, or one of no step: a question about a later step, while an earlier step is
+  Not a question that waits for its step: a question about a later step, while an earlier step is
   not finished, is left out of that reply, and is asked in full when its step comes. Why: a question
   about work not yet reached only fills the chat.
   Exception: a reply that re-sends pictures of an open question (say, regenerated on the user's ask) re-asks that

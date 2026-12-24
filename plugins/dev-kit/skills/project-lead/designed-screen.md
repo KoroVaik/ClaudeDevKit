@@ -22,7 +22,7 @@ one from the feature file, with no question. Only approved mockups are built.
    project gives (its profile section names it), at a resolution enough to read what is judged; a project with no clip tool says so.
 4. Then the session shows the owner each state's shot of the built screen next to its mockup, by the show-idea slot's show
    rules (load its skill first), and asks «екран прийнято?» («так» / «є питання») in a message of its own: only those
-   pictures and that one question. Every other question comes in a later message, one at a time; a «так» to a batch never
+   pictures, their one conclusion line and that one question. Every other question comes in a later message, one at a time; a «так» to a batch never
    accepts the screen.
 5. A remark is fixed and shown again until his «так» to the result. A remark that needs a structure no mockup draws is
    drawn first (the show-idea slot's mockup stage and his «так»). When a remark changed the design, update «Approved

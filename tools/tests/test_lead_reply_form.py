@@ -550,6 +550,14 @@ class LeadReplyFormTests(unittest.TestCase):
         self.assertEqual("**Без змін:** з 12:04", unchanged_line.line([OWNER, old, PEER]))
         for launch in ("**Запущено:** «M: Х» · opus - пошук\n", "сесія: M: Х · модель: opus · reasoning: medium\n"):
             self.assertEqual("12:04", unchanged_line.title_time(launch + SINGLE.replace("14:05", "12:04", 1)))
+        # Rule: a message that opens with the conclusion under pictures is still a block message with its window and time.
+        shown = dict(assistant("**Висновок:** А легше.\n\n" + SINGLE.replace("14:05", "12:10", 1), "m1"),
+                     timestamp="2026-12-04T12:10:30Z")
+        self.assertEqual("12:10", unchanged_line.title_time("**Висновок:** А легше.\n\n" + SINGLE.replace("14:05", "12:10", 1)))
+        self.assertIn("12:10", unchanged_line.line([OWNER, plain, PEER, shown, PEER]))
+        self.assertIn("**Чекаю на тебе", unchanged_line.line([OWNER, plain, PEER, shown, PEER]))
+        alone = dict(assistant("**Висновок:** А легше.", "m2"), timestamp="2026-12-04T12:20:30Z")
+        self.assertIn("**Чекаю на тебе", unchanged_line.line([OWNER, real, PEER, alone, PEER]))
         self.assertIsNone(unchanged_line.title_time("**Статуси сесій:**\n\n- x"))
         self.assertRegex(unchanged_line.now(), r"^\d{2}:\d{2}$")
 

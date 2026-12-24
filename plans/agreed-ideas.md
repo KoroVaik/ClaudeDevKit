@@ -1,7 +1,7 @@
 # Four agreed ideas of IDEAS.md
 
 Status: in work since 2026-12-24
-Spend: not stated yet
+Spend: ~1% of the weekly limit, estimate; API: 0 USD
 
 Source: the four entries of `IDEAS.md` with no `Verdict:` line (what, why, cheapest test); the owner said yes to each on 2026-12-24.
 An entry leaves `IDEAS.md` when it is built.
@@ -22,6 +22,6 @@ An entry leaves `IDEAS.md` when it is built.
 ## Steps
 
 1. [x] spend-kit (handed in alone as a part), 2026-12-24
-2. [ ] agent-kit and the global handoff skill
-3. [ ] agent-kit captions and side lines
-4. [ ] web-kit look variants
+2. [x] agent-kit and the global handoff skill: replayed on two sample handoffs (sonnet), a later step's question stayed out, the current step's was asked
+3. [x] agent-kit captions and side lines: replayed on one sample reply (three pictures and a helper launch), all in the new form
+4. [x] web-kit look variants: not tried live; the next stage 2 show with three or more variants is its check

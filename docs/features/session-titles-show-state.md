@@ -72,6 +72,9 @@ session before it replied, the title shows `(Z)`, since you have answered; `(!?)
 
 A question you postpone («потім», «поки не біля пк») is no longer counted or asked; the session says how to return to it
 and, with nothing else open, ends with «**Чекаю на тебе (0):** нічого».
+After a session move (a handoff load, a custom compact) an open question about a later step, whose earlier step is not
+finished, is neither asked nor counted until its step comes; one the current step needs is asked at once.
+Why: owner, 2026-12-24: «Нащо ти мене зараз це питаєш, ми ж ще не закінчили подачі. Не забивай чат лишнім текстом.»
 A message of another session changes no number.
 Why: owner, 2026-12-18: «чому там число лишається, а не стрілочка, йде робота?».
 

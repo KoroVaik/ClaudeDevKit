@@ -157,7 +157,7 @@ remarks outrank the mockup walk.
   defects are fixed first.
 - **The text** does not repeat the picture captions: it is, under a set of pictures, agent-kit's one conclusion line, then one question, with the advice line «(раджу так, бо
   <reason>)» under it in the question form of the user's rules; never a recommendation line above the question.
-  A look choice is at most four pictures of one screen (browser-checks.md, "A look choice").
+  A look choice of stage 2 is at most four pictures of one screen (browser-checks.md, "A look choice").
   Weak spots of the recommendation go into that advice line; a note that the pick
   changes a feature rule goes into the question's brackets. This is stricter than the global report list
   and wins over it: no other items, notes or arguments, no process words (built, sent, committed).

@@ -538,7 +538,7 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   `medium`, every other task while that experiment runs; `medium` when it prints nothing or fails). Why: `docs/features/catch-wasted-work.md` of
   the plugin repo. `sonnet` or `haiku` only for a mechanical batch with no
   decisions; a Fable model only after the owner's yes. Without the flags the Manager inherits the default
-  model, which may be the most expensive one. The launch line names the same model and level.
+  model, which may be the most expensive one. The launch line, in its full form, names the same model and level.
 - A fresh worktree has only tracked files. Before starting the Manager, bring in from the main checkout the
   git-ignored local setup the project needs to run. If the profile section `## project-lead` has a
   `| Path | How |` table, do exactly the rows of that table (paths relative to the repo root; the section's `| Setting | Value |` table is not paths): `copy` copies the file

@@ -54,7 +54,7 @@ following the project's process rules. The session never writes the CSS: `web-ki
    two more passed ones (browser-checks.md, "A look choice"; [SKILL.md](SKILL.md), "Show to the owner"). The rest stay in
    the sandbox. An image of an earlier message is never pointed to: send it again in the new set. When no variant
    passed, say so in one line and what you try next. When the pick would go into the real page, the set also
-   holds, as one of the four, in place of the last variant, one whole-page shot of the recommended variant (app frame, `fitHeight`; at a phone width `screen` shots), passed by the designer
+   holds one whole-page shot, in place of the last variant when the set is full, of the recommended variant (app frame, `fitHeight`; at a phone width `screen` shots), passed by the designer
    (owner's standing instruction: a build-in or merge question comes with a whole-page shot).
 6. **Apply** the pick: the builder in mode `apply` moves it into the real component, removes the trial flags
    and their CSS, updates the tech doc that describes the look and runs the project's type check, lint and

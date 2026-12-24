@@ -158,7 +158,8 @@ uses the board only to say where each fix belongs.
     2026-11-13). The rule holds from the next delivery. When the owner gives it (or a "fix yourself" /
     "виправся" after it) about a delivery already sent, write the rule down and send nothing again; a
     re-send needs the owner's explicit ask.
-  - **A look choice: at most four pictures of one screen.** The choice between looks is shown as one set of one and the
+  - **A look choice: at most four pictures of one screen.** The choice between looks of a built screen or of real
+    components (not between mockups that differ in structure) is shown as one set of one and the
     same screen, shot at the same state, size and piece: first how it was, then the recommended look, then at most two
     more variants. The other variants and the other screens stay in the live sandbox (its popup or their URLs) and are
     shown only when he asks. With nothing before it (a new screen) the set starts with the recommended look. Why: a dozen

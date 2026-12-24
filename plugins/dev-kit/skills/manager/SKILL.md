@@ -247,7 +247,7 @@ The project's own types come from its `## manager` section.
 An extension plugin's hook on every helper launch may change a helper's model; launch it as usual
 (`docs/features/catch-wasted-work.md` in the plugin repo). For `dev-kit:coder`, `dev-kit:reviewer` and
 the rule reviewer of the edit-rules slot it may set the model and reasoning of a running experiment, unless you chose a
-model dearer than the one in the table (a cheaper one is overridden); the launch line names the model the helper runs on (agent-kit's "Launch line"). A choice of Opus or Fable for a helper whose work fills a large context but is not hard
+model dearer than the one in the table (a cheaper one is overridden); the launch line, in its full form, names the model the helper runs on (agent-kit's "Launch line"). A choice of Opus or Fable for a helper whose work fills a large context but is not hard
 (overlap checks, question reads, mechanical edits, part reads, replays) goes back to the helper's own model. Why:
 the owner does not pick models per helper by hand (`docs/features/catch-wasted-work.md` of the plugin repo).
 
