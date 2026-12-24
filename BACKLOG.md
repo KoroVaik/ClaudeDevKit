@@ -67,3 +67,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   exit code 75 and opens no editor when memory is really short; agreed with the Lead first. [Share the PC's memory between projects](docs/features/share-pc-memory-between-projects.md)
 - [ ] Check live (dev-kit 0.1.343 or later): a «Discuss:» session talks, builds through helpers, shows the result and closes in one chat; the Lead merges
   its parts and starts no Manager for them. L: Prishch reports on its own try. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Check live (web-kit 0.4.35 or later): the next stage 2 show with three or more look variants sends at most four pictures of one screen, today's look
+  first, each with a one-line caption. [Design a screen](docs/features/design-a-screen.md)

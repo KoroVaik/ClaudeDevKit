@@ -203,6 +203,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   words, checked, not guessed. With no basis the question has no advice line. A reason
   about what another agent or session will do is checked in its rules and the repo first; an action the question
   offers (a tool call, a screenshot, a launch) is first checked read-only to be one the tool allows.
+- Before advising to drop, merge or replace a thing because another already covers it, compare the two part by part.
+  The question's bracket names what the user would lose, or says nothing is lost; a batch item says it in the question
+  itself. When something is lost, "it repeats" is not a valid reason. Why: a seeming repeat may hold parts shown nowhere else.
 - Word a question as a yes/no decision ("Keep X?"); never open with a hedge. Never ask either-or ("Discuss more or
   close?"): a bare yes cannot answer it; ask the one decision you recommend ("Close the talk?"). Advice "no" is never
   written: reword the question so the advice is yes. A reading check carries no advice line.

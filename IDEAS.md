@@ -24,8 +24,3 @@ What: a project's profile names its own session kind and which push level it fol
 Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind could not set its pushes. From «Discuss: Коли слати пуші», [Push fewer times](docs/features/fewer-pushes.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11: «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»).
-
-## agent-kit: advice to remove or merge a "repeat" first compares the two part by part
-What: (`plugins/agent-kit/rules.md`, "Questions to the user", right after "checked, not guessed") before advising to remove or merge something because it "repeats" another thing, the session compares the two part by part, and the question's bracket names what the user would lose: «Прибрати стрічку? (зникнуть SSH і HTTPS)», not a bare «Прибрати стрічку?». If something would be lost, "it repeats the same" is not a valid reason.
-Why: project Job, session «Discuss: Навчальна гра», 2026-12-24: the owner wanted a line over a console with the full way of a connection and its kinds (SSH, HTTPS). The session advised to drop it "because it would repeat the tab", though the tab does not show the kinds; his «Окей, виглядає добре» was taken as a yes, the line was removed and he had to ask why it was gone. "Checked, not guessed" does not say how to check that two things are the same. He approved the idea that day: «Окей, імплементуй».
-Cheapest test: replay that advice with the new wording: the question's bracket names SSH and HTTPS as lost, and "it repeats the tab" is not given as the reason.
