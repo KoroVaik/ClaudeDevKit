@@ -68,6 +68,7 @@ Why: 2026-12-20: Claude closed idle leads on low memory, and each return cost a 
 - `plugins/dev-kit/scripts/autostart.py` (the command `dev-kit-autostart`), `plugins/dev-kit/autostart.json` (the list)
 - `plugins/dev-kit/hooks/autostart-gate.py` (timers and messages of other sessions)
 - `plugins/pc-kit/scripts/autostart-lib.ps1`, read by the pc-kit scripts; `plugins/rules-kit/scripts/retro.py`,
+  `plugins/rules-kit/scripts/autostart_stop.py`, `plugins/rules-kit/scripts/claude_benefits.py`,
   `plugins/dev-kit/scripts/docs_weekly.py`, `plugins/dev-kit/scripts/self_push.py`
 - `plugins/dev-kit/skills/project-lead/SKILL.md` ("Switch everything automatic off or on"), `plugins/pc-kit/rules/hub.md`
 - `tools/lint.py` (the list against the code)

@@ -40,10 +40,7 @@ Verdict (2026-12-09): keep as an idea; owner: yes («Поки що це дода
 
 ## A project's own session kind picks its push level
 
-What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a
-work session the Lead pushes for); dev-kit runs the pushes the same way.
-Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind
-could not set its pushes. From «Discuss: Коли слати пуші», [Push fewer times](docs/features/fewer-pushes.md).
+What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a work session the Lead pushes for); dev-kit runs the pushes the same way.
+Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind could not set its pushes. From «Discuss: Коли слати пуші», [Push fewer times](docs/features/fewer-pushes.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
-Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
-Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
+Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11: «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»).
