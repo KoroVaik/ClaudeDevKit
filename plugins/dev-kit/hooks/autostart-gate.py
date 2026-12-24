@@ -157,6 +157,8 @@ def handle(call, now=None):
         paused_at = compact_pause.number(marker[1].get("paused_at")) if marker else None
         return give(autostart.load_held(session, name, paused_at, pause_only=bool(stop)), True)
     marker = compact_pause.find(session) or compact_pause.of_cleared(name, transcript, now)
+    if not marker:
+        compact_pause.drop_stray(name, now)
     if not stop:
         if marker:
             out = hold_for_pause(session, name, prompt, transcript, marker, now) if compact_pause.keeps(marker[1], now) else None

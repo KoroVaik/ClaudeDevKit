@@ -142,6 +142,30 @@ class WatchServersMailTest(WatchServersWakeHarness):
         self.assertEqual([LEAD], [self.to(w) for w in self.wakes()], log)
         self.assertIn("done", self.message(self.wakes()[0]))
 
+    # protects: Edge
+    def test_failed_move_of_a_paused_session_gets_one_message_that_frees_the_kept_ones(self):
+        # Without it the owner's kept message waits until someone writes to the session again.
+        def woken(ago):
+            data = {k: v for k, v in json.loads(marker.read_text(encoding="utf-8")).items() if k != "paused"}
+            marker.write_text(json.dumps({**data, "go": True, "go_at": time.time() - ago, "woken": time.time() - ago}), encoding="utf-8")
+
+        for session, name in ((None, LEAD), (TASK, "C: task")):
+            with self.subTest(name):
+                self.reset_wakes()
+                self.registry_task()
+                self.agents(task="idle")
+                self.task_chat(1)
+                marker = self.pause(session)
+                self.run_watch(1)
+                woken(200)
+                self.run_watch(1)
+                self.assertEqual([], self.wakes(), "the move may still come")
+                woken(400)
+                log = self.run_watch(3)
+                self.assertEqual([name], [self.to(w) for w in self.wakes()], log)
+                self.assertIn("(handoff file: pause-1.md)", self.message(self.wakes()[0]))
+                marker.unlink()
+
     # protects: Rule
     def test_ready_mail_skips_the_wake_cooldown_and_other_mail_keeps_it(self):
         # Owner, 2026-12-13 (docs/features/session-mailbox.md, "When a letter is read"): a ГОТОВО reaches a Lead

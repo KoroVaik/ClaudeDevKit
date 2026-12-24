@@ -327,7 +327,9 @@
 #   line, schedule slot, phone push with no other relay) does the same right before its send, with `handoff go`:
 #   MOVE-WOKEN <name> <file> (<cause>), Invoke-PauseWake. It stays queued with no try counted and goes after the move, which
 #   the next round makes at once (`go_at` lies 30 s back; no wait for idle, Read-Marker `woken`); a letter is then queued
-#   anew for the new session id. Not woken for a move, fill, handoff or restart ask.
+#   anew for the new session id. Not woken for a move, fill, handoff or restart ask. A woken marker that still stands after
+#   $PauseHoldSec s is a move that failed or never began: a live session with no other message on its way gets one
+#   message ($UnmovedLine, cause unmoved), so dev-kit's hook gives it the kept messages in its old chat (Invoke-Unmoved).
 # - A lead whose context is a third full saves a handoff file and a marker (`sessions.py handoff save --file <name.md>
 #   [--go]`, handoff.json next to its registry; the project-lead skill's "Restart the Lead"). A pass after its version check
 #   each round (Invoke-HandoffCheck; not with -Once, not while the hold file or a full start runs, not while NO-BANS
@@ -561,6 +563,7 @@ $MoveGrowTokens = 50000
 $MoveWaitTellSec = 900  # a go that waits this long is told once (Send-MoveWaits)
 $MoveGoAnswerSec = 900  # a go within this long after a move ask of the watcher answers that ask (Test-WatcherAskedGo)
 $PauseHoldSec = 300  # after the wake of a paused session dev-kit's hook still keeps its messages this long (compact_pause.py)
+$UnmovedLine = 'The compact of your pause did not happen (handoff file: {0}). The messages written to you meanwhile were kept and come with this one: answer them now. Only if this chat is empty, first run continue-work-in-another-context load {0}.'
 $PauseAskKinds = @('fillself', 'handoff', 'restart')  # event kinds that only ask a lead to move or restart: they do not wake a paused one
 $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --pause, and end the turn with exactly the line that command prints: the watcher moves you at your next message, not now. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
 # A lead whose context reaches this share of its window is told once per session id to save a handoff ($FillLine,
@@ -2944,20 +2947,23 @@ function Read-Marker([string]$Dir, [string]$Id) {
     } catch { return $null }
 }
 
+# Where the marker of the wake target $T may lie: @{ Dir; Id ('' for a lead's own); Project } each.
+function Get-PauseSpots($T) {
+    if ($T.Kind -eq 'lead' -and $T.Row.Path) {
+        @{ Dir = (Get-RegistryDir ([string]$T.Row.Path)); Id = ''; Project = [string]$T.Row.Path }
+    } elseif ($T.Kind -eq 'task' -and $T.X) {
+        @($T.X.Id, [string]$T.X.Entry.sessionId) | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { @{ Dir = $T.X.Dir; Id = [string]$_; Project = [string]$T.X.Record.worktree } }
+    }
+}
+
 # Whether the wake target $T ($Name: its key in the round's targets) is paused: @{ State; File; Id (the marker's, '' for a
 # lead); Project }, else $null. State: paused, or woken for $PauseHoldSec s after its wake (dev-kit's hook still keeps
 # every message to it, so none is sent before the move). Read once per target and round ($roundPause).
 function Get-Pause([string]$Name, $T) {
     if ($roundPause.ContainsKey($Name)) { return $roundPause[$Name] }
-    $spots = @()
-    if ($T.Kind -eq 'lead' -and $T.Row.Path) {
-        $spots = @(@{ Dir = (Get-RegistryDir ([string]$T.Row.Path)); Id = ''; Project = [string]$T.Row.Path })
-    } elseif ($T.Kind -eq 'task' -and $T.X) {
-        $spots = @(@($T.X.Id, [string]$T.X.Entry.sessionId) | Where-Object { $_ } | Select-Object -Unique |
-            ForEach-Object { @{ Dir = $T.X.Dir; Id = [string]$_; Project = [string]$T.X.Record.worktree } })
-    }
     $found = $null
-    foreach ($p in $spots) {
+    foreach ($p in @(Get-PauseSpots $T)) {
         $mk = Read-Marker $p.Dir $p.Id
         if (-not $mk) { continue }
         $state = if ($mk.Paused) { 'paused' } elseif ($mk.Woken -gt 0 -and (Get-Age $mk.Woken) -lt $PauseHoldSec) { 'woken' } else { '' }
@@ -2979,6 +2985,34 @@ function Invoke-PauseWake([string]$Name, $Pause, [string]$Cause, [string]$Sessio
     $warnedOnce.Remove("pause wake $Name")
     $Pause.State = 'woken'
     Write-Log "MOVE-WOKEN $Name $($Pause.File) ($Cause)"
+}
+
+# The file of the handoff whose move out of a pause did not happen: the target's marker is still woken after $PauseHoldSec
+# s (dev-kit's hook takes `woken` away when the load prompt comes, the move clears the marker). '' when there is none.
+function Get-UnmovedFile($T) {
+    foreach ($p in @(Get-PauseSpots $T)) {
+        $mk = Read-Marker $p.Dir $p.Id
+        if ($mk -and $mk.Woken -gt 0 -and (Get-Age $mk.Woken) -ge $PauseHoldSec -and $mk.File -cmatch $HandoffNamePattern) { return $mk.File }
+    }
+    return ''
+}
+
+# The message that ends a failed move out of a pause (see the header, "Pause"), once per target and handoff file in this
+# run. Any other message on its way does the same, so none is added beside it.
+function Invoke-Unmoved($Targets) {
+    foreach ($name in @($Targets.Keys)) {
+        $t = $Targets[$name]
+        if (-not $t.Live -or -not $t.SessionId) { continue }
+        $file = Get-UnmovedFile $t
+        if (-not $file -or $unmovedTold[$name] -ceq $file) { continue }
+        if ($wakePending | Where-Object { $_.Target -ceq $name }) { continue }
+        $unmovedTold[$name] = $file
+        $item = New-WakeItem $name $t.Kind 'unmoved'
+        $item.Lines = @($UnmovedLine.Replace('{0}', $file)); $item.Kinds = @('unmoved')
+        Add-PendingItem $item
+        $script:wakeDirty = $true
+        Write-Log "MOVE-UNMOVED $name $file$(Get-IdSuffix $t.SessionId)"
+    }
 }
 
 # The wake item $Item, about to be sent to the target $T whose pause $Pause stands: never sent now. A move or fill ask is
@@ -3476,6 +3510,8 @@ function Invoke-WakePass {
         if (-not $onHold) { try { Invoke-PushQueue } catch { Write-Log "WARN push queue failed: $_" } }
         # Not on hold: the wake goes once the hold ends (the newest slot only).
         if (-not $onHold) { try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" } }
+        # Last: any message queued above does its work.
+        if (-not $onHold) { try { Invoke-Unmoved $targets } catch { Write-Log "WARN failed pause moves not told: $_" } }
     }
 
     # Sends: one sender at a time; per target only its oldest message, at most one per round. The pass stops after
@@ -3537,6 +3573,7 @@ function Invoke-WakePass {
             if ($item.Cause -eq 'mail' -and -not $item.Tries -and -not (Test-MailStillDue $item $t $mailIds)) { continue }
             if ($item.Cause -eq 'move' -and -not $item.Tries -and -not (Test-MoveAskStillDue $item $t)) { continue }
             if ($item.Cause -eq 'fill' -and -not (Test-FillAskStillDue $item $t)) { continue }
+            if ($item.Cause -eq 'unmoved' -and -not (Get-UnmovedFile $t)) { Remove-WakeItem $item 'pause over'; continue }
             $pause = Get-Pause $item.Target $t
             if ($pause) {
                 if (Invoke-PausedItem $item $t $pause) { $handled.Remove($item.Target) }
@@ -4193,6 +4230,7 @@ $moveFailedTold = @{}  # task session registry id -> "<id>|<file>" of the marker
 $moveFailedEvents = New-Object System.Collections.ArrayList  # @{ Lead; Kind; Text; Key } of this round, for the wake pass (Write-MoveFailed, Send-MoveWaits)
 $moveWaitTold = @{}    # task session registry id or lead name -> "<id>|<file>" of the go marker its `move waits:` line was queued for
 $movePausedTold = @{}  # task session registry id or lead name -> "<id>|<file>" of the marker MOVE-PAUSED was logged for
+$unmovedTold = @{}     # wake target -> the handoff file its failed move was told for (Invoke-Unmoved)
 $roundPause = @{}      # wake target -> its pause this round, $null: none (Get-Pause)
 $lastVersion = $null
 $versionWarned = $null

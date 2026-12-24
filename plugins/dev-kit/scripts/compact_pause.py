@@ -117,6 +117,25 @@ def of_cleared(name, transcript, now, folder=None):
     return found
 
 
+def drop_stray(name, now, folder=None):
+    """Remove the markers of this session's name whose pause belongs to a chat it no longer has (the owner's own `/clear`, a
+    Lead started afresh): a later wake would load that old handoff over the chat of now. Only for a session with no marker
+    of its own; one that moves now is left alone."""
+    def ended(data):
+        return state_of(data) and not moving(data, now)
+    if not latest(folder, lambda _path, data: ended(data)):
+        return
+    import title_count
+    own = title_count.bare(name)
+    while own:
+        found = latest(folder, lambda _path, data: ended(data) and data.get("name") == own)
+        if not found:
+            return
+        clear(found[0])
+        if found[0].exists():
+            return
+
+
 def standing(paused_at, folder=None):
     """Whether the marker of this very pause is still there: its move is not finished."""
     return latest(folder, lambda _path, data: number(data.get("paused_at")) == paused_at) is not None

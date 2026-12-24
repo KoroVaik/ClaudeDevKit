@@ -43,8 +43,8 @@ class PauseTests(unittest.TestCase):
         env.start()
         self.addCleanup(env.stop)
 
-    def marker(self, name=f"handoff-{SID}.json", **fields):
-        path = self.project / name
+    def marker(self, at=f"handoff-{SID}.json", **fields):
+        path = self.project / at
         data = {"file": "h.md", "saved": time.time() - 60, "go": False, "paused": True, "paused_at": time.time() - 60,
                 "session": SID, **fields}
         path.write_text(json.dumps(data), encoding="utf-8")
@@ -89,12 +89,13 @@ class PauseTests(unittest.TestCase):
                 self.assertTrue(context.startswith(gate.LOAD_HEAD))
                 self.assertIn("[owner] " + text, context)
                 self.assertNotIn("stopped", context)
+                data = json.loads(path.read_text(encoding="utf-8"))
+                self.assertTrue(data["go"])
+                self.assertNotIn("woken", data)
+                self.assertIsNone(self.call("Так", session=session))  # the pause is over, nothing is given twice
+                path.unlink()  # the Watcher ends the move
+                self.assertIsNone(self.call("Так", session=session))
                 self.assertEqual([], autostart.held())
-                if session == SID:
-                    data = json.loads(path.read_text(encoding="utf-8"))
-                    self.assertTrue(data["go"])
-                    self.assertFalse({"woken", "paused_at"} & set(data))
-                    self.assertIsNone(self.call("Так"))  # the pause is over
 
     # protects: Flow - run as the real hook: UTF-8 in and out
     def test_the_hook_process_keeps_cyrillic(self):
@@ -124,6 +125,48 @@ class PauseTests(unittest.TestCase):
         self.assertIn("[owner] Перше", context)
         self.assertNotIn("Друге", context)
         self.assertFalse(path.exists())
+
+    # protects: Edge - the move failed after its load prompt: the handoff loaded again brings the messages again
+    def test_a_second_load_of_the_same_handoff_gets_the_messages_again(self):
+        path = self.marker()
+        self.call("Перше")
+        for session in (SID, NEW, NEW):
+            self.assertIn("[owner] Перше", self.context(self.call(LOAD, session=session)))
+        path.unlink()
+        self.marker(file="other.md")
+        self.assertIsNone(self.call("/continue-work-in-another-context load other.md"))
+        self.assertEqual([], autostart.held())
+
+    # protects: Edge - between `/clear` and the load prompt the chat is empty and has a new id
+    def test_message_in_the_just_cleared_chat_waits_for_the_load_prompt(self):
+        self.moving(name=NAME)
+        call = self.payload("Друге", session=NEW)
+        transcript = Path(call["transcript_path"])
+        transcript.write_text('{"type":"user"}\n', encoding="utf-8")
+        self.assertEqual({"decision": "block", "reason": gate.MOVING}, gate.handle(call))
+        self.assertIn("[owner] Друге", self.context(self.call(LOAD, session=NEW)))
+        for change in ({"session_title": "Discuss: Інше"}, {"transcript_path": str(self.tmp / "none.jsonl")}):
+            self.moving(name=NAME)
+            self.assertIsNone(gate.handle({**call, **change}))
+        self.moving(name=NAME)
+        transcript.write_text('{"type":"assistant"}\n', encoding="utf-8")  # a chat at work that only shares the name
+        self.assertIsNone(gate.handle(call))
+
+    # protects: Edge - the owner cleared the chat himself: a later letter must not load the old handoff over the new one
+    def test_marker_of_a_chat_the_session_no_longer_has_is_removed(self):
+        for make in (self.marker, lambda **fields: self.moving(ago=301, **fields)):
+            for name, stays in ((NAME, False), ("Discuss: Інше", True), ("", True)):
+                with self.subTest(name, make=make):
+                    path = make(name=name)
+                    self.assertIsNone(self.call("Так", session=NEW))
+                    self.assertEqual(stays, path.exists())
+
+    # protects: Rule - a lead back after a PC restart: its move brings the new versions, so the note is no news
+    def test_restart_note_does_not_wake_a_paused_lead(self):
+        path = self.marker("handoff.json")
+        self.assertEqual(gate.STAYS, self.call("/dev-kit:project-lead restart: dev-kit 0.1.1 -> 0.1.2")["reason"])
+        self.assertEqual("paused", compact_pause.state_of(compact_pause.read(path)))
+        self.assertEqual([], autostart.held())
 
     # protects: Rule - each kind of message, by the contract
     def test_kinds(self):
