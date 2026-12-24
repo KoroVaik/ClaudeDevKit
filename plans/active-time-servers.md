@@ -17,4 +17,7 @@ line of the feature file and the view's comment say what is true after the fix; 
 
 Out of scope: a wait on the owner during a background run (the other known limit).
 
-Status: not started.
+Status: fixed on the branch; the whole test run goes on. On a copy of the real store the medians did not change (ClaudeDevKit 9.1 min, Zhratva 9.2 min):
+no finished server run belongs to a Manager; 8 ended runs in "Discuss:" and probe sessions are now left out. The view reads in 0.24 s, as before; the one-time
+marking of old calls takes 2 s. The long times come from helpers continued hours later: a new BACKLOG.md defect.
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD

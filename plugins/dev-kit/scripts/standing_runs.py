@@ -3,7 +3,8 @@ and so are no work of the session (docs/features/session-titles-show-state.md, "
 
 Claude Code tells nothing of the kind of a command, only its text and the description the session gave it, so `stands`
 judges those two, for any project. In doubt it says no: the command counts as work. Readers: the title
-(`title_count.py`), the waits and the report clock (`sessions.py`), the check of a ЧЕКАЮ (`message_kinds.own_runs`).
+(`title_count.py`), the waits and the report clock (`sessions.py`), the check of a ЧЕКАЮ (`message_kinds.own_runs`), the store of
+records (`records/transcripts.py`).
 
 Where the two texts come from: a Stop call's `background_tasks` holds both. A job file's `fan` holds only the command,
 cut at about 200 signs; `only_stands` finds the rest in the transcript by the run's id.

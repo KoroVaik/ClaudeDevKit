@@ -23,7 +23,7 @@ Why: owner, 2026-12-13, approved in «Discuss: Час виконання зад�
 
 Known limits: the stored real time does not know a wait on the owner, so a background run that goes on during one counts
 in it; the clock of the progress reports leaves that time out when the Manager's last message says it waits. The stored
-real time, and so the median, also counts a server left running in the background.
+real time, and so the median, also counts the idle time of a helper that is continued later (a defect in the backlog).
 
 ### Progress reports
 - A task past 10 minutes of work: the Manager sends the Lead a «ПРОГРЕС» report with what it does and its own time
@@ -57,9 +57,11 @@ real time, and so the median, also counts a server left running in the backgroun
 - `plugins/dev-kit/scripts/report_clock.py`: when the next report is due, and what counts as a big growth.
 - `plugins/dev-kit/scripts/message_kinds.py`: the «ПРОГРЕС» kind, its time left and the reason of a growth.
 - `plugins/dev-kit/scripts/records/schema.sql` (table `task_estimates`), `plugins/dev-kit/scripts/records/views.sql`
-  (views `active_spans`, `estimate_misses`), `plugins/dev-kit/scripts/records/sources.py` (the import of estimates).
+  (views `active_spans`, `estimate_misses`), `plugins/dev-kit/scripts/records/sources.py` (the import of estimates),
+  `plugins/dev-kit/scripts/records/transcripts.py` (marks a command that only serves something, by `standing_runs.py`).
 - `plugins/pc-kit/scripts/watch-servers.ps1`: wakes the Lead on a `missed` line.
 - Rules: `plugins/dev-kit/skills/manager/SKILL.md` ("Progress reports"), `plugins/dev-kit/skills/project-lead/SKILL.md`
   ("States", "Start a Manager", "Wake-up"), `plugins/dev-kit/messages.md`, `plugins/rules-kit/skills/retro/SKILL.md`
   ("Scope").
-- Tests: `tools/tests/test_sessions.py`, `tools/tests/test_records_sources.py`, `tools/tests/test_watch_servers_events.py`.
+- Tests: `tools/tests/test_sessions.py`, `tools/tests/test_records_sources.py`, `tools/tests/test_records_transcripts.py`,
+  `tools/tests/test_watch_servers_events.py`.

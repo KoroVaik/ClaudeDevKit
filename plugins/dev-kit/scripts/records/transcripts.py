@@ -8,7 +8,9 @@ keeps its tool name, the file path, the program name (and one subcommand word fo
 host (see `describe`; a shell call whose result echoes a sent letter, MAIL_ECHO, keeps the receiver), and the size of its input and result. One named exception (owner, 2026-12-04): an Agent call and a
 background shell call keep a 2-3 word label of their description (`waits.make_label`), and a background call gets the time
 and status of its finish notice (`<task-notification>` with its `<tool-use-id>`), so the store knows how long each kind of
-wait took.
+wait took. A background shell call also gets `stands`: whether its command only serves something or waits for the owner
+(`standing_runs.stands`), judged here because the store keeps no command; `fill_stands` judges once the calls stored before
+that column.
 
 The rules that keep the numbers equal to the readers of the paid-api slot's plugin (its spend command):
 - A message is the rows with one `message.id` in one file. Its usage columns are the first row WITH usage (`usage_message`,
@@ -40,6 +42,7 @@ from urllib.parse import urlsplit
 import db
 import waits
 from usage import slot_plugin  # dev-kit's scripts/slot_plugin.py (usage.py puts its folder on the path)
+import standing_runs  # the same folder
 
 COMMIT_ROWS = 40000  # rows after which a batch of files is committed
 COMMIT_FILES = 50
@@ -281,10 +284,10 @@ MESSAGE_SQL = (
     f", last_pos=CASE WHEN {FRESH} THEN excluded.last_pos ELSE messages.last_pos END")
 CALL_SQL = (
     "INSERT INTO tool_calls(file_id, call_id, session_id, agent_id, message_id, ts, project, tool, target, sub, input_chars,"
-    " input_hash, background, pos, label) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(file_id, call_id) DO UPDATE SET "
+    " input_hash, background, pos, label, stands) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(file_id, call_id) DO UPDATE SET "
     "message_id=excluded.message_id, ts=excluded.ts, project=excluded.project, tool=excluded.tool, target=excluded.target, "
     "sub=excluded.sub, input_chars=excluded.input_chars, input_hash=excluded.input_hash, background=excluded.background, "
-    "pos=excluded.pos, label=excluded.label")
+    "pos=excluded.pos, label=excluded.label, stands=excluded.stands")
 # The earliest finish notice wins (the queue entry comes before the row that delivers it); every copy of the call gets it.
 # A helper call runs in the background without saying so; one that returned its own duration ran in the foreground.
 END_SQL = ("UPDATE tool_calls SET end_ts=?, end_status=? WHERE call_id=? "
@@ -527,7 +530,7 @@ class Lines:
         label = (waits.make_label(given.get("description"))
                  if name in ("Agent", "Task") or (name in SHELLS and background) else None)
         self.calls.append((self.file_id, call_id, self.session, agent, mid, stamp, project, name, target, sub, len(canonical),
-                           db.short_hash(canonical), background, pos, label))
+                           db.short_hash(canonical), background, pos, label, stands(name, given)))
 
     def user(self, entry, pos, stamp):
         message = entry.get("message") if isinstance(entry.get("message"), dict) else {}
@@ -688,6 +691,45 @@ def write(conn, lines, keys):
             + len(lines.loads) + len(lines.names) + len(lines.costs) + len(lines.apis))
 
 
+def stands(name, given):
+    """The `stands` column of a call from its tool name and input: 1 or 0 for a background shell call, else None."""
+    if name not in SHELLS or not given.get("run_in_background"):
+        return None
+    return int(standing_runs.stands(given.get("command"), given.get("description")))
+
+
+def fill_stands(conn):
+    """Judge once the background shell calls stored before the column `stands`, from their transcript lines. A call whose
+    line is gone counts as work (0)."""
+    if conn.execute("SELECT 1 FROM derive_state WHERE name='stands_filled'").fetchone():
+        return
+    calls = {}
+    for path, pos, file_id, call_id in conn.execute(
+            "SELECT f.path, t.pos, t.file_id, t.call_id FROM tool_calls t JOIN files f ON f.id = t.file_id "
+            "WHERE t.background = 1 AND t.stands IS NULL AND t.tool IN ('Bash', 'PowerShell')"):
+        calls.setdefault(path, []).append((pos, file_id, call_id))
+    found = []
+    for path, wanted in calls.items():
+        try:
+            with open(path, "rb") as handle:
+                found += [(stands_at(handle, pos, call_id), file_id, call_id) for pos, file_id, call_id in wanted]
+        except OSError:
+            found += [(0, file_id, call_id) for _, file_id, call_id in wanted]
+    conn.executemany("UPDATE tool_calls SET stands=? WHERE file_id=? AND call_id=?", found)
+    conn.execute("INSERT INTO derive_state(name, value) VALUES('stands_filled', ?)", (db.now(),))
+
+
+def stands_at(handle, pos, call_id):
+    """`stands` of the call on the transcript line at the byte offset `pos`; 0 when the line does not hold it."""
+    handle.seek(pos or 0)
+    try:
+        content = json.loads(handle.readline())["message"]["content"]
+        given = next(block for block in content if block.get("id") == call_id)
+        return stands(given["name"], given["input"]) or 0
+    except (ValueError, KeyError, TypeError, AttributeError, StopIteration):
+        return 0
+
+
 def import_file(conn, path, root, keys, projects):
     """Import the new lines of one transcript; the number of rows written (0 when nothing is new)."""
     folder, session, agent, kind = label(path, root)
@@ -767,6 +809,8 @@ def import_all(conn, deadline=None):
         conn.commit()
         conn.isolation_level = None  # explicit transactions: one savepoint per file inside a batch
         rows = run(conn, root, deadline, errors)
+        conn.execute("BEGIN")
+        fill_stands(conn)
     except Exception as exc:  # the importer never breaks its caller
         errors.append(f"transcripts: {type(exc).__name__}: {str(exc)[:200]}")
     finally:

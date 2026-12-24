@@ -64,6 +64,8 @@ CREATE TABLE IF NOT EXISTS tool_calls (       -- one row per tool call
   pos INTEGER, result_pos INTEGER,
   label TEXT,                                 -- Agent and background shell calls: 2-3 lower-case words of the description,
                                               -- the one text kept (owner, 2026-12-04; waits.py); NULL before 2026-12-04
+  stands INTEGER,                             -- background shell calls: 1 when the command only serves something or waits for
+                                              -- the owner (standing_runs.py), else 0; NULL on every other call
   end_ts TEXT, end_status TEXT,               -- background calls: time and status (completed, failed, killed) of the
                                               -- finish notice; the run's time is end_ts - ts
   PRIMARY KEY (file_id, call_id)) WITHOUT ROWID;

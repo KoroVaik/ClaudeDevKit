@@ -383,6 +383,57 @@ class ImportTestCase(RecordsTestCase):
         self.assertEqual(rows, {"c1": ("L: repo", None), "c2": ("M: task", "mail"), "c3": ("dev-kit-sessions", "mail")})
 
 
+class ServerRunTestCase(RecordsTestCase):
+    SPANS = [("10:00", "10:01"), ("10:05", "10:15"), ("11:00", "11:10")]  # the turn, the tests, the helper
+
+    def write_session(self):
+        """A 1-minute turn that leaves a server running for 5 hours, then a test run and a helper of 10 minutes each."""
+        s = "s1"
+
+        def notice(call, stamp):
+            return user(s, stamp, f"<task-notification><tool-use-id>{call}</tool-use-id><status>completed</status>"
+                                  "</task-notification>", origin={"kind": "task-notification"})
+        self.write("s1.jsonl", lines(
+            user(s, "2026-12-01T10:00:00.000Z", "go"),
+            assistant(s, "m1", "2026-12-01T10:00:30.000Z", blocks=[
+                tool_use("server", "Bash", command="npm run dev", description="Start the dev server", run_in_background=True)]),
+            row("system", "2026-12-01T10:01:00.000Z", s, subtype="turn_duration", durationMs=60000),
+            assistant(s, "m2", "2026-12-01T10:05:00.000Z", blocks=[
+                tool_use("tests", "Bash", command="npm test", description="Run the tests", run_in_background=True)]),
+            notice("tests", "2026-12-01T10:15:00.000Z"),
+            assistant(s, "m3", "2026-12-01T11:00:00.000Z", blocks=[tool_use("helper", "Agent", subagent_type="coder")]),
+            notice("helper", "2026-12-01T11:10:00.000Z"),
+            notice("server", "2026-12-01T15:00:00.000Z")))
+
+    def spans(self):
+        records.make_views(self.conn)
+        return [tuple(found) for found in self.conn.execute(
+            "SELECT substr(ts, 12, 5), substr(end_ts, 12, 5) FROM active_spans ORDER BY ts")]
+
+    # protects: Bug
+    def test_a_server_left_running_is_no_active_time_and_a_test_run_is(self):
+        # 2026-12-24: the view counted a dev server left in the background as work (docs/features/task-time-left.md).
+        self.write_session()
+        self.assertEqual(self.run_import()[1], [])
+        self.assertEqual(self.spans(), self.SPANS)
+
+    # protects: Bug
+    def test_calls_stored_before_the_column_are_judged_once_from_their_lines(self):
+        # 2026-12-24: the past tasks make the median, so the calls already stored need the mark too.
+        self.write_session()
+        self.run_import()
+        self.conn.execute("UPDATE tool_calls SET stands=NULL")
+        self.conn.execute("DELETE FROM derive_state")
+        self.conn.execute("INSERT INTO files(id, path, kind) VALUES(99, 'gone.jsonl', 'session')")
+        self.conn.execute("INSERT INTO tool_calls(file_id, call_id, session_id, tool, background, pos)"
+                          " VALUES(99, 'lost', 's9', 'Bash', 1, 0)")
+        self.conn.commit()
+        self.assertEqual(self.run_import()[1], [])
+        self.assertEqual(self.spans(), self.SPANS)
+        self.assertEqual([tuple(found) for found in self.conn.execute("SELECT call_id, stands FROM tool_calls ORDER BY call_id")],
+                         [("helper", None), ("lost", 0), ("server", 1), ("tests", 0)])
+
+
 class ToolTargetTestCase(unittest.TestCase):
     # protects: Rule
     def test_a_shell_command_keeps_only_the_program_and_a_known_subcommand(self):

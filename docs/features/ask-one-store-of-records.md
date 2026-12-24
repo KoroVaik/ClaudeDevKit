@@ -33,7 +33,8 @@ Why: owner, 2026-12-02: «повинні бути стандартизовані
 ### What it keeps
 - All spend data the records of this PC hold: tokens by kind, model, effort, skill, helper, sizes, causes of a cold cache.
 - Facts only, no conversation texts: who, when, what, how much, and a pointer to the conversation. One exception: a helper's
-  launch and a background command keep 2-3 words of their description, so waits of one kind can be compared.
+  launch and a background command keep 2-3 words of their description, so waits of one kind can be compared;
+  a background command also keeps a yes/no mark whether it only serves something or waits for the owner.
 - Kept forever; a copy on this PC once a week.
 - A local file outside any repository; nothing is sent anywhere.
 Why: owner, 2026-12-02, «Окей» to: no conversation texts, only facts and a pointer; kept forever; a weekly copy on this PC.

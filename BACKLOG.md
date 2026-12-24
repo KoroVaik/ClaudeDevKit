@@ -50,10 +50,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Claude updates news](docs/features/claude-updates-news.md)
 - [ ] Check what `claude respawn` does to a session that is listed without a pid but still runs (a scheduled wake brings
   such a session back). [Schedule wakes for project sessions](docs/features/scheduled-wakes.md)
-- [ ] Defect: the stored active time of a task counts a server left running in the background as work, while every clock
-  should count the Manager's own work only, so the median estimate and the misses the retro sees come out too long; the
-  view `active_spans` in `plugins/dev-kit/scripts/records/views.sql`.
-  [Time left on each running task](docs/features/task-time-left.md)
+- [ ] Defect: the stored active time of a task counts a helper from its launch to its last message, so one continued hours
+  later adds the idle hours between (one Manager got 14 hours); the third part of the view `active_spans` in
+  `plugins/dev-kit/scripts/records/views.sql`. [Time left on each running task](docs/features/task-time-left.md)
 - [ ] Defect: the weekly API credit check tells the Lead to record every `not logged` key as a defect, with no exception for
   the known key «Factorio»; `plugins/spend-kit/skills/spend/SKILL.md`, the weekly check.
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
