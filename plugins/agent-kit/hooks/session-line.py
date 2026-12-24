@@ -7,7 +7,7 @@ text is printed on every SessionStart source and on SubagentStart (docs/features
 resolved line, no placeholders").
 While `commit` or `push` is unset in every settings file, the session's line asks the agent to ask the user once and
 store the answers; a helper never asks the user, so its line keeps only the resolved values. The scripts-folder part
-is on Windows only, as are the two shell bans (SHELL_BANS).
+is on Windows only.
 
 Rules: a section of rules.md is given when its marker `<!-- to: ... -->` names `session` (sessions only) or `all`
 (sessions and helpers); `windows` in the marker keeps it to Windows. `{{key.path}}` takes the merged value (a number
@@ -50,10 +50,6 @@ NARROW = {  # helper types with a fixed output that never talk to the user
     "spend-kit:run-reader", "spend-kit:console-reader",
 }
 SLOTS = 5  # hooks.json runs this file once per slot 0..4 for each event
-# The bans of hooks/windows-traps.py that agents break most, said before the command is written; the number is its
-# HEREDOC_LIMIT. The full rule: docs/windows-tools.md.
-SHELL_BANS = ("never a shell heredoc over 7000 characters (use the Write tool) or a /tmp path in Python code "
-              "(use $CLAUDE_JOB_DIR/tmp as a C:/ path)")
 OVERFLOW = "The rest of agent-kit's rules did not fit here: read {path} now (sections after this point)."
 
 
@@ -78,8 +74,6 @@ def line(settings, event, windows):
     if windows and settings.get("scripts_folder"):
         folder = agent_kit_settings.expand(settings["scripts_folder"]).as_posix()
         parts.append(f"console steps for the user go as script files in {folder}, deleted and their window closed after the user confirms")
-    if windows:
-        parts.append(SHELL_BANS)
     return "agent-kit: " + "; ".join(parts) + "." if parts else ""
 
 
