@@ -2111,9 +2111,9 @@ def retro_running(state, project=None):
     return retro_session_alive(project) is not False
 
 
-def retro_command(claude, project):
-    """The command line of the retro session of `project` (module doc, "Start"); through the PC's memory queue if any."""
-    name, memory = f"{RETRO_TITLE} {project.name}", slot_plugin.command("pc-memory")
+def retro_command(claude, project, memory=None):
+    """The command line of the retro session of `project` (module doc, "Start"); through `memory`, the pc-memory slot's argv, if any."""
+    name = f"{RETRO_TITLE} {project.name}"
     if memory:
         return [*memory, "session", "--name", name, "--cwd", str(project.root), "--arg=--settings",
                 f"--arg={NO_REMOTE_CONTROL}", "--model", "sonnet", "--effort", "medium", "--prompt", "/rules-kit:retro"]
@@ -2135,6 +2135,7 @@ def start_command(directory=None, out=None):
     if docs_may_run(project):
         print(f"not started: the docs session of {project.name} may still run; try again after it ends", file=out)
         return 1
+    name = f"{RETRO_TITLE} {project.name}"
     claude = claude_path.find_claude()
     if not claude:
         print("not started: no claude command found", file=out)
@@ -2147,17 +2148,20 @@ def start_command(directory=None, out=None):
             print(f"not started: the retro of {project.name} started at {state.get('retro_started')} still runs",
                   file=out)
             return 1
+        if retro_session_alive(project):  # one that waited long for memory starts long after its stamp
+            print(f"not started: a session «{name}» is open; close it first when it is done", file=out)
+            return 1
         state["root"] = str(project.root)
         state["retro_started"] = now_utc().isoformat()
         save_project(folder, state)
         registry = load_registry(roots=[project.root])
         write_run_file(project, state, reviewed_sets(registry, project), registry)  # dev-kit's docs session reads it
-    name = f"{RETRO_TITLE} {project.name}"
     if os.environ.get(NO_START_ENV) == "1":
         print(f"not started: {NO_START_ENV}=1 (stamped)", file=out)
         return 0
-    spawn(retro_command(claude, project), cwd=str(project.root))
-    print(f"started: {name}", file=out)
+    memory = slot_plugin.command("pc-memory")
+    spawn(retro_command(claude, project, memory), cwd=str(project.root))
+    print(f"started: {name}" + (" (or it waits for the PC's memory: pc-memory status)" if memory else ""), file=out)
     return 0
 
 

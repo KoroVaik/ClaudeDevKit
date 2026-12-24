@@ -867,6 +867,10 @@ class RetroCommandsTestCase(RetroFixture):
         code, spawned, out = self.retro_start()
         self.assertEqual((code, spawned), (1, []))  # its session is live: it still runs
         self.assertIn("still runs", out)
+        self.retro_state(retro_started=(retro.now_utc() - datetime.timedelta(hours=retro.START_GUARD_HOURS + 1)).isoformat())
+        code, spawned, out = self.retro_start()
+        self.assertEqual((code, spawned), (1, []))  # it waited long for memory: no second one beside it
+        self.assertIn("is open", out)
 
     # protects: Flow
     def test_the_run_file_tells_the_docs_session_what_the_retro_did(self):

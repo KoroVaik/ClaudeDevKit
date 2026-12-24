@@ -576,6 +576,11 @@ def start_now(item):
     said = re.sub(r"\x1b\[[0-9;]*m", "", said)
     found = re.search(r"backgrounded[^0-9A-Za-z\n]+([0-9a-f]{8})\b", said)
     twin = None if found else twin_of(item, begun - 2)  # it started, and only its answer was lost
+    for _ in range(20 if code is None and said.startswith("no end in") else 0):  # a slow start may show up a little later
+        if twin:
+            break
+        time.sleep(1)
+        twin = twin_of(item, begun - 2)
     if not found and not twin:
         return False, "", "", said[:500] or f"exit code {code}"
     return (True, *finish(item, found.group(1) if found else twin["short"]))
@@ -965,6 +970,11 @@ def refresh_programs(state, procs, at):
                         "program", "folder", "project", "session", "session_name", "why", "started", "peak")} | {"ended": at},
                         ensure_ascii=False) + "\n")
             log(f"ENDED {record['program']} of {record['project']} (peak {record['peak']} MB)")
+            if driven and record["state"] == "running":  # a command of ours starts it again: the record waits for it
+                for key in ("born", "now"):
+                    record.pop(key, None)
+                record.update(state="granted", granted=record["last_use"], started=None, pids=[], peak=0)
+                kept.append(record)
             continue
         seen, todo = {}, list(own)
         while todo:
@@ -1030,6 +1040,12 @@ def tidy_queue(state, live, at):
     return letters
 
 
+def tell_waiting(item, text):
+    """The letter `text` to every session that waits for the queued program."""
+    for person in [{"session": item["session"], "name": item["session_name"]}, *item["others"]]:
+        letter(item["folder"], text, to=person["name"] or None, to_id=person["session"] or None)
+
+
 def start_waiting(floor):
     """Start the queued sessions that fit now, and tell the sessions whose program fits."""
     tried = set()  # a failed start is tried again in the next round
@@ -1037,6 +1053,16 @@ def start_waiting(floor):
         if stopped():
             return
         at = time.time()
+        with locked() as state:
+            ready = fitting(state, floor, at)
+            back = next((q for q in state["queue"] if q["kind"] == "program" and q["state"] == "waiting" and (
+                record_of(state, q["name"], q["folder"]) or {}).get("state") in ("running", "lowering")), None)
+            if back:  # it was queued during a close that was called off: the program is up and needs no memory
+                state["queue"].remove(back)
+        if back:
+            log(f"BACK {back['name']} of {back['project']}: its close was called off")
+            tell_waiting(back, f"ДО ВІДОМА - {back['name']} не закрито, вона працює: запусти ту саму команду ще раз.")
+            continue
         with locked() as state:
             ready = fitting(state, floor, at)
             item = next((q for q in state["queue"] if q["id"] in ready and q["kind"] != "return"
@@ -1051,16 +1077,16 @@ def start_waiting(floor):
             else:
                 item["state"] = "starting"
                 item["tries"] += 1
+                item.setdefault("tried", at)
                 reserve(state, item["key"], item["mb"], at)
             item = dict(item)
         if item["kind"] == "program":
             log(f"GRANTED {item['name']} of {item['project']} to {item['session_name']}")
-            for person in [{"session": item["session"], "name": item["session_name"]}, *item["others"]]:
-                letter(item["folder"], f"ДО ВІДОМА - пам'ять для {item['name']} є: запусти ту саму команду ще раз. "
-                                       f"Місце тримається до {clock(at + GRANT_HOLD_SEC)}.",
-                       to=person["name"] or None, to_id=person["session"] or None)
+            tell_waiting(item, f"ДО ВІДОМА - пам'ять для {item['name']} є: запусти ту саму команду ще раз. "
+                               f"Місце тримається до {clock(at + GRANT_HOLD_SEC)}.")
             continue
-        twin = twin_of(item, item["asked"])  # an earlier try did start it
+        # An earlier try did start it. Not looked for before the first try: a predecessor of the same name may have come back.
+        twin = twin_of(item, item["tried"]) if item["tries"] > 1 else None
         ok, short, full, message = (True, *finish(item, twin["short"])) if twin else start_now(item)
         with locked() as state:
             stored = next((q for q in state["queue"] if q["id"] == item["id"]), None)
@@ -1133,9 +1159,11 @@ def act(record, known, word, agreed):
         if not why:
             with locked() as state:  # the check took a while: a mark or a command may have come meanwhile
                 stored = record_of(state, record["program"], record["folder"])
-                mark = is_critical(state, record, time.time())
+                mark, busy = is_critical(state, record, time.time()), stored and not agreed and working(stored, sessions())
                 why = ("it is gone" if not stored else f"critical until {clock(mark['until'])}" if mark else
-                       "a command of the project runs in it" if any(runs(r) for r in stored.get("runners") or []) else "")
+                       "a command of the project runs in it" if any(runs(r) for r in stored.get("runners") or []) else
+                       "a session of the project works now" if busy or busy is None else "")
+        why = why or owner_used(known["processes"], time.time()) or ("the full stop" if stopped() else "")
         if not why:
             ran = True
             code, out = run(known[word], record["folder"], 120)
@@ -1195,7 +1223,8 @@ def free_some(at):
         if not word or people is None or is_critical(view, record, at):
             continue
         ask = next((a for a in view["asks"] if same(a, record)), None)
-        if not people or (ask and ask["answer"] == "yes"):
+        # An ask holds until its time also when the session it went to ended its turn: «no» and silence stop nothing.
+        if not people and not ask or ask and ask["answer"] == "yes":
             idle.append((word == "close", -record.get("now", 0), record, known, word, bool(people)))
         elif not ask:
             busy.append((record, known, people))

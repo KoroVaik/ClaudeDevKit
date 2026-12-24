@@ -252,10 +252,23 @@ class PcMemoryTest(unittest.TestCase):
         self.start("M: Нова", "--task", "plans/x.md")
         (self.tmp / "sessions" / "x.json").write_text(json.dumps({"pid": 5, "sessionId": "x-full", "jobId": "12345678", "name": "M: Нова",
             "cwd": str(self.site), "status": "busy", "startedAt": (time.time() + 1) * 1000}), encoding="utf-8")
+        state = self.state()
+        state["queue"][0].update(tries=1, tried=time.time() - 1)  # its first try was cut off
+        (self.tmp / "state" / "state.json").write_text(json.dumps(state), encoding="utf-8")
         self.free(9000)
         self.serve()
         self.assertEqual(([], []), (self.started(), self.state()["queue"]))
         self.assertTrue([row for row in self.rows("devkit.jsonl") if "add" in row["args"] and "x-full" in row["args"]])
+
+    # protects: Rule
+    def test_predecessor_that_came_back_is_not_taken_for_the_queued_session(self):
+        self.free(1600)
+        self.start("M: Нова")
+        (self.tmp / "sessions" / "x.json").write_text(json.dumps({"pid": 5, "sessionId": "x-full", "jobId": "12345678", "name": "M: Нова",
+            "cwd": str(self.site), "status": "busy", "startedAt": (time.time() + 1) * 1000}), encoding="utf-8")
+        self.free(9000)
+        self.serve()
+        self.assertEqual((["M: Нова"], []), (self.started(), self.state()["queue"]))
 
     # ---- programs ----
 
@@ -286,6 +299,39 @@ class PcMemoryTest(unittest.TestCase):
         self.serve()
         self.assertFalse((self.game / "closed").exists(), self.log())
         self.assertIn("KEPT Unity", self.log())
+
+    # protects: Rule
+    def test_session_that_starts_to_work_while_the_use_is_checked_stops_the_close_and_a_queued_start_is_told(self):
+        self.unity(close="open('closed','w')")
+        self.running_unity()
+        self.session(TASK_SID, "M: Гра", self.game, "idle")
+        self.one_waits()
+        # The «in use» check itself wakes the session, which asks for the program and is queued: the close is on.
+        busy = json.dumps({"pid": 1, "sessionId": TASK_SID, "name": "M: Гра", "cwd": str(self.game), "status": "busy"})
+        (self.game / "wake.py").write_text(
+            f"import subprocess, sys\nopen({str(self.tmp / 'sessions' / (TASK_SID + '.json'))!r}, 'w', encoding='utf-8').write({busy!r})\n"
+            f"import os\nos.environ['CLAUDE_CODE_SESSION_ID'] = {TASK_SID!r}\n"
+            f"r = subprocess.run([sys.executable, '-X', 'utf8', {str(SCRIPT)!r}, 'program', '--program', 'Unity'])\n"
+            "open('asked', 'w').write(str(r.returncode))\n", encoding="utf-8")
+        self.unity(in_use="exec(open('wake.py', encoding='utf-8').read())", close="open('closed','w')")
+        self.serve()
+        self.assertEqual((False, "75"), ((self.game / "closed").exists(), (self.game / "asked").read_text()), self.log())
+        self.serve()
+        self.assertTrue([row for row in self.letters() if "не закрито" in row["text"] and TASK_SID in row["args"]], self.log())
+        self.assertEqual(["M: Нова"], [q["name"] for q in self.state()["queue"]])
+
+    # protects: Rule
+    def test_program_started_again_by_our_command_keeps_its_record(self):
+        self.unity()
+        self.running_unity()
+        self.assertEqual(0, self.call("program", "--program", "Unity", "--pid", str(os.getpid()), cwd=self.game, sid=TASK_SID)[0])
+        self.procs()  # the first run ended, the second does not show yet
+        self.serve()
+        self.assertEqual("granted", self.state()["programs"][0]["state"], self.log())
+        self.assertEqual(1, len(self.rows("state/uses.jsonl")))
+        self.procs((60, "Unity.exe", f"Unity.exe -projectPath {self.game}", 4000))
+        self.serve()
+        self.assertEqual(("running", 4000), tuple(self.state()["programs"][0][k] for k in ("state", "peak")), self.log())
 
     # protects: Contract
     def test_mark_on_an_undeclared_program_is_refused(self):
@@ -446,6 +492,8 @@ class PcMemoryTest(unittest.TestCase):
                 else:
                     self.call("answer", "no", cwd=self.game, sid=TASK_SID)
                 self.serve()
+                self.session(TASK_SID, "M: Гра", self.game, "idle")  # it answered, or not, and ended its turn
+                self.session(LEAD_SID, "L: game", self.game, "idle")
                 self.serve()
                 self.assertFalse((self.game / "closed").exists())
                 self.assertEqual(1, len([row for row in self.letters() if row["text"].startswith("ПИТАННЯ")]))
