@@ -26,9 +26,11 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 - 2026-12-23 · «Discuss: Увесь беклог» talks the backlog and the ideas over with the owner in its own chat ([plans/discuss-backlog.md](plans/discuss-backlog.md)).
 - 2026-12-24 · For the talk above when it comes to the live checks: 9 of the 11 that needed no owner are closed, with their evidence, in
   [plans/backlog-checks.md](plans/backlog-checks.md); both compact builds are in main. The rest of the backlog waits for an event or the owner.
-- 2026-12-24 · «M: Прибирання тестових сесій» ([plans/clean-test-sessions.md](plans/clean-test-sessions.md)), agreed by the owner: starts once «M: Нагадування перед паузою» is merged (same files).
+- 2026-12-24 · «M: Прибирання тестових сесій» ([plans/clean-test-sessions.md](plans/clean-test-sessions.md)), agreed by the owner.
 
 ## Open questions
 
-- 2026-12-24 · Lead: Записати: на твій знімок екрана я спершу перевіряю, чи екран показує правду? (правила Lead у плагіні dev-kit, пряма правка) (раджу так, бо знімок часто означає помилку на екрані) ([Lead messages to the owner](docs/features/lead-messages-to-the-owner.md))
+- 2026-12-24 · Lead: Записати: на твій знімок екрана я спершу шукаю, чи нема на ньому помилки? (правила Lead у плагіні dev-kit, пряма правка) (раджу так, бо знімок часто показує саме помилку) ([Lead messages to the owner](docs/features/lead-messages-to-the-owner.md))
   Owner, 2026-12-24, on a screenshot of «(1>) Discuss: Навчальна гра»: «Яка ткт активна задача?»; the Lead named the background programs and missed that the `>` was wrong; then «Ну і?», «Я питав про індикатор стану сесії». Place: `plugins/dev-kit/skills/project-lead/SKILL.md`, the third exception of "Message templates" («**Відповідь:**»).
+- 2026-12-24 · Lead: Записувати в журнал на ПК кожну зміну позначки в назві сесії разом з причиною? (додам до задачі про стрілку) (раджу так, бо зараз журнал пише лише частину змін і без причин) ([Session titles show open questions](docs/features/session-titles-show-state.md))
+  Owner, 2026-12-24: «То може додати логування до змін станів із вказанням причини зміну стану?». Checked: `servers.log` gets `TITLE <old> -> <new>` only from the Watcher's check, with no reason; a change sent by the hook (`title_count.py`, `send`) is not logged. On «так»: a `ВКАЗІВКА` to «M: Стрілка в назві сесії».
