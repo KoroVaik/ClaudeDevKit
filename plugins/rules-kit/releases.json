@@ -156,5 +156,6 @@
   "0.1.63": {"kind": "routine", "date": "2026-12-23", "reason": "the daily Claude news check reads the help center and queues phone pushes about temporary benefits and weekly rumours"},
   "0.1.64": {"kind": "routine", "date": "2026-12-24", "reason": "the retro reports each automatic session move with nothing to answer, and the spend of turns with no owner message by cause"},
   "0.1.65": {"kind": "routine", "date": "2026-12-24", "reason": "a lost user with no example word is a hint for the reader, not a counted problem; a closed retro's worktree is removed"},
-  "0.1.66": {"kind": "routine", "date": "2026-12-24", "reason": "pick leaves out other projects' ordinary sessions; deep-cost counts the findings the retro wrote with no suffix"}
+  "0.1.66": {"kind": "routine", "date": "2026-12-24", "reason": "pick leaves out other projects' ordinary sessions; deep-cost counts the findings the retro wrote with no suffix"},
+  "0.1.67": {"kind": "routine", "date": "2026-12-24", "reason": "the retro marks unclear, incomplete and replaced orders between sessions; both directions of a pair share a batch"}
 }

@@ -71,7 +71,7 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   copy keeps running). A full `start-servers.ps1` run also registers the scheduled task "pc-kit watcher guard"
   (current user, every 5 minutes, hidden; log GUARD-TASK registered): it runs `ensure-watcher.ps1`, which starts a
   watcher that is gone (log WATCH-REVIVED, with the time of the last state write) and logs WARN watcher pid N silent
-  since <time> once when one runs but its state files stopped changing for 10 minutes. Every watcher start (logon,
+  since <time> once when one runs but its state files stopped changing for 10 minutes (it writes the file `heartbeat` there every round, also a quiet one). Every watcher start (logon,
   self-restart, guard) goes through WMI, so the watcher is never the child of a shell or a task. `stop-servers.ps1` and
   `restart-leads.ps1` pause it with a hold file (`~/.claude/pc-kit/hold`; log HOLD on, HOLD off) that a full
   `start-servers.ps1` run removes; a stale hold it removes itself (log HOLD-STALE; when: the feature, «A stop on

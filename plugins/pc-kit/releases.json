@@ -245,5 +245,6 @@
   "0.1.105": {"kind": "routine", "date": "2026-12-24", "reason": "a session or lead that only keeps a background server running is moved to a fresh context, which is told what still runs; a go that waits 15 minutes is told to the lead"},
   "0.1.106": {"kind": "routine", "date": "2026-12-24", "reason": "the watcher asks an idle session to pause instead of moving it at once, and moves it when a message, a letter or a schedule slot comes"},
   "0.1.107": {"kind": "routine", "date": "2026-12-24", "reason": "README: which sessions get the PC Service rules"},
-  "0.1.108": {"kind": "routine", "date": "2026-12-24", "reason": "the idle move ask names the last text of the pause command, one line or two; a forced move asks to quote the owner's carried messages until they are answered"}
+  "0.1.108": {"kind": "routine", "date": "2026-12-24", "reason": "the idle move ask names the last text of the pause command, one line or two; a forced move asks to quote the owner's carried messages until they are answered"},
+  "0.1.109": {"kind": "routine", "date": "2026-12-24", "reason": "the Watcher writes a sign of life every round, so a quiet one no longer counts as dead and a paused session keeps its pause"}
 }
