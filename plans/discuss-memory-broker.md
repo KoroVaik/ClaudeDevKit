@@ -35,3 +35,20 @@ The first point (sessions come back by themselves) is built by «M: Ідеї н�
 - A program the owner uses right now must not be closed for an agent's request.
 - The current goal is the same quality for less limit: the mechanism itself should run as a script.
 - Whether a simpler step is enough: a rule per project for what stops when idle, plus a check of free memory before a heavy start.
+
+## Checked in the talk (2026-12-24, 16:33 and later)
+
+- The java process is the owner's Project Zomboid game server (1.2 GB, since 12-21), not a project's program.
+- Unity's two import workers hold about 2.5 GB each since 03:26. Prishch's rule forbids agents to close the editor, and
+  `uloop launch --quit` is a forced kill that loses unsaved work.
+- Zhratva has one stop command (`tools/app.ps1 stop -By agent`) and an idle stop after 120 minutes, but both do nothing while the
+  app is marked as the owner's; the main app and the design sandbox are both marked so now. A running worker job would fail on a stop.
+- Job holds memory only during short crawls; it has a lock but no stop command.
+- No project checks free memory before a heavy start.
+- PC logger, 11-24 to 12-24: free memory below 2 GB in 0.5% of rows, 47 spells on 11 days. An undercount: about 210 of 737 hours
+  have no rows. Claude closed sessions on low memory 63 times on 13 days since 11-14.
+- In the top 3 holders while below 2 GB: claude 95% of rows (3.3 GB on average), chrome 53%, Unity 38% (4.5 GB), WSL 28%.
+- To build on: the Watcher's round every 60 s; a free-memory check on the unmerged branch `c/bring-back-ideas` (for returning sessions
+  only, 1536 MB); the PreToolUse hook `long-commands.py`, which can refuse a command with a reason. The app lock is per project, with
+  no real queue. A message to a lead costs a model call plus the lead's turn.
+- Hooks see only the agents' own commands, not the owner's starts and not a script's child processes.
