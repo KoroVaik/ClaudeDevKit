@@ -24,11 +24,10 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
   ([the approved section](plans/talk-title-unknown.md)).
 - 2026-12-17 · The retro judges cost and quality together and first knows whether each change helped ([plans/discuss-retro-architecture.md](plans/discuss-retro-architecture.md), «Owner's approval»): step 1 built 2026-12-17 (how well a change worked), its numbers came by 2026-12-23; point 1 of the build order (quality signals are kept) built 2026-12-23; next, once its signals fill for a few retro runs: point 2 of [docs/features/retro-finds-patterns.md](docs/features/retro-finds-patterns.md).
 - 2026-12-23 · «Discuss: Увесь беклог» talks the backlog and the ideas over with the owner in its own chat ([plans/discuss-backlog.md](plans/discuss-backlog.md)).
-
-- 2026-12-24 · «M: Що зберігає компакт» builds the lists of what a compact must keep, by kind of session
-  ([plans/compact-by-session-kind.md](plans/compact-by-session-kind.md)). After its merge the part for learning sessions goes to L: Job.
+- 2026-12-24 · «M: Перевірки беклогу без тебе» takes the 11 live checks that need no owner (`plans/backlog-checks.md` on `c/backlog-checks`); when the
+  talk above comes to the live checks, tell it which are done.
 
 ## Open questions
 
-- 2026-12-24 · Lead: Видалити на ПК 11 старих робочих папок закритих задач? (усі файли збережені в git) (раджу так, бо вони лише захаращують проєкт і плутають пошук)
+- 2026-12-24 · Lead: Видалити на ПК 11 старих робочих папок закритих задач? (усі файли збережені в git) (раджу так, бо вони лише захаращують проєкт і плутають пошук) ([Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md))
   Folders of `.claude/worktrees` (checked by content, 2026-12-24): plain copies discuss-english-labels, pc-service-compact, relayed-status-line, docs-2026-11-29; worktrees retro-2026-12-02, -14, -15, -17, -18, -18-b, -19.
