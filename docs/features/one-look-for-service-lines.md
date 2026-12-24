@@ -48,7 +48,7 @@ Why: the label says what happened; the session name shows it is a session, not a
 | session paused | `**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)`, the one line in capitals; the count line stands above it while a question is open ([A paused session](catch-wasted-work.md)) |
 | open a session | `**Відкрий:** «Discuss: Меню» - там обговориш усе по задачі` |
 | session closed | `**Сесію закрито:** далі можна <крок>` |
-| talk closed | `**План:** «<тема>»` with its points, then `**Обговорення закрито:** будову запускає Lead`; a design talk: `**Дизайн закрито:** зупинила пісочницю` |
+| talk closed | `**Обговорення закрито:** решту вливає Lead` (`усе вже в main`, `без будови`); before its build `**План:** «<тема>»` with its points; a design talk: `**Дизайн закрито:** зупинила пісочницю` |
 | hand test closed | `**Критерії не виконані:**`, `**Критерії виконані:**`, each with a list |
 | task session done | `**Готово:** Lead - зіллє роботу і закриє сесію (до 14:30)` |
 | merge | `**Злито:** «M: Кошик» - меню в main`, `**Не злито:** <причина>` |

@@ -88,14 +88,14 @@ Why: an idea put off was lost at a compact.
 - **One cause, every screen.** Before it fixes a remark about one screen, it looks whether the same cause shows on other
   screens, and fixes the cause on all of them in that step; the «**Пофіксив:**» line names the places where it is still missing:
   «**Пофіксив:** кнопка відгуку є на всіх екранах, крім входу, бо її мав лише один екран». Why: the owner met the same gap again on the next screen.
-- **What it finishes itself.** A look-only change, or a light change: no change to the shape of stored data, no
+- **What it finishes itself.** While no bigger part waits on its branch: a look-only change, or a light change: no change to the shape of stored data, no
   migration, no background job or worker change. Before the merge it runs the tests `dev-kit:test-change` picks (no
   separate ask) and a `dev-kit:reviewer` over the diff, a helper that did not write it; it fixes their confident
   findings, commits, pulls main and resolves conflicts, merges its branch into main itself with `--ff-only` (with the
   main checkout not on `main` or holding uncommitted changes, it does not merge and sends the Lead `ЗАСТРЯГ`) and sends the Lead `ДО ВІДОМА` «Злито в main: <що змінилось>».
   Prod goes only after the owner's «так» to the push, which the Lead asks ("Acceptance and merge").
 - **A bigger change.** Every change outside that light bound it builds itself too, through helpers, and the Lead merges it part by
-  part: [discuss.md](discuss.md), "Build in the talk", with the sandbox as the place where he sees a part.
+  part: [discuss.md](discuss.md), "Build in the talk" (what he agrees is first written into the task file's «Owner's approval»), with the sandbox as the place where he sees a part.
 - **Another kind.** When he wants this session to become another kind («переробимо це в Discuss»), it follows
   [discuss.md](discuss.md), "Change a session's kind", in place of "The end".
 - **The end.** When the owner says the work is done, it stops the sandbox and sends the Lead `ЗАКРИТО` naming what is

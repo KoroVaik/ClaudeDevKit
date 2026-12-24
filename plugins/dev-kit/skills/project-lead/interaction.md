@@ -23,7 +23,7 @@ open talk does its hand steps there. Start it as a «Discuss:» session ("Start 
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the label «**Критерії не виконані:**» and a list of
   what did not work and why; then the label «**Критерії виконані:**» and a list; last «Закриваємо?» alone under
   «**Питання:**», with no advice line, and the count line «**Чекаю на тебе (1):** кінець перевірки - так чи ні?» under it. With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more
-  steps. When he starts to talk over an idea or wants something built or changed, or names another kind of session, follow `${CLAUDE_PLUGIN_ROOT}/skills/project-lead/discuss.md`, "Change a session's kind". After his «так», send the Lead `ГОТОВО` with the result." Example of the last message:
+  steps. When he starts to talk over an idea or wants something built or changed that is no finding about the work under test (that goes to its Manager), or names another kind of session, follow `${CLAUDE_PLUGIN_ROOT}/skills/project-lead/discuss.md`, "Change a session's kind". After his «так», send the Lead `ГОТОВО` with the result." Example of the last message:
 
   > **Критерії не виконані:**
   >

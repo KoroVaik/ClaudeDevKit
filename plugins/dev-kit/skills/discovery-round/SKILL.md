@@ -142,4 +142,4 @@ Why: questions that came after a long block of facts and pointed at a screen sho
 
 No code and no scaffolding in this skill. When discovery for an area is done, offer to move
 to a plan in `plans/` and let the owner choose. In a session named «Discuss: ...» the end follows
-`dev-kit:project-lead`, "Start a «Discuss:» session".
+`dev-kit:project-lead`, [discuss.md](../project-lead/discuss.md), "The end of the talk".

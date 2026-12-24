@@ -70,9 +70,10 @@ numbered block.
     - the finished series is committed as the project's rules say about commits: the spec, the generated
       HTML, `index.html`, any `mockups.css` or config change and the two doc edits above. Temporary boards
       whose outcome is settled are deleted first;
-    - then the done report to the project lead, or to the owner where the project has no lead.
-    Without the «Approved design» section the session does not report done. The owner's «так» to the mockup
-    is also consent for the build session's checks of that screen (`check-look`, `check-ui`,
+    - then a «Discuss:» talk goes on to the build (`dev-kit:project-lead`, `discuss.md`, "Build in the talk"); any other session
+      reports done to its lead, or to the owner where the project has none.
+    Without the «Approved design» section nothing is built or reported done. The owner's «так» to the mockup
+    is also consent for the checks of that built screen (`check-look`, `check-ui`,
     `check-usability`; rule: `dev-kit:test-change`). A series still being iterated on with the owner is not
     finished work: commit it when the owner accepts it or ends the session.
 

@@ -805,13 +805,13 @@ sends the branch back. On a file overlap the Lead sends it back («ВКАЗІВ�
 resolve anything itself. Why: a send-back for the Lead's own plan edits only added messages, and a send-back for
 non-overlapping main commits let main move again and the finished «Discuss:» session hung open.
 
-The Lead's own edits (PROGRESS.md, the order of BACKLOG.md, IDEAS.md `Verdict:` lines, a feature's design state) never go into the main
+The Lead's own edits (PROGRESS.md, the order of BACKLOG.md, IDEAS.md `Verdict:` lines) never go into the main
 checkout directly: the host blocks them (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to
 the main checkout from another worktree"). They are made in a throwaway worktree and merged `--ff-only` as a rule edit
 is ([small-rule-edit.md](small-rule-edit.md)); never a Python or shell script around the guard.
 
 Before acting on a Manager's `ГОТОВО` that an «Interaction:» session of the Lead names in «May message», read
-[interaction.md](interaction.md). Before merging a part of a «Discuss:» session or closing it, read [discuss.md](discuss.md); before closing a «Design:» session,
+[interaction.md](interaction.md); after merging a Manager that builds a part of a talk, send that talk «Частина в main» ([discuss.md](discuss.md), "Build in the talk"). Before merging a part of a «Discuss:» session or closing it, read [discuss.md](discuss.md); before closing a «Design:» session,
 read [design.md](design.md).
 
 After a merge, without asking the owner, run in the Bash tool (in PowerShell these extensionless plugin files open the

@@ -1,7 +1,9 @@
 # One idea stays in one session
 
-Status: to build, right after step 1 of [the memory task](discuss-memory-broker.md) is merged (both change
+Status: built on `c/one-session`, reviewed; waits for the merge. Built after step 1 of [the memory task](discuss-memory-broker.md) (both change
 `plugins/dev-kit/skills/project-lead/`). Asked by the owner on 2026-12-24 in the chat «L: Prishch», passed on by that Lead.
+
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD.
 
 ## The owner's words (2026-12-24)
 

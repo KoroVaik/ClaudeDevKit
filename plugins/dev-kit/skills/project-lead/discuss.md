@@ -11,7 +11,7 @@ day, and his decisions passed between them by letters.
 
 ## Start a «Discuss:» session
 
-For a task of branch 4 in "Before a task: triage", after the owner's «так» to the proposal. Start it as a Manager (overlap check, worktree, folder
+For a task of branch 4 in "Before a task: triage", after the owner's «так» to the proposal (none needed for an approved screen whose talk is closed: [designed-screen.md](designed-screen.md)). Start it as a Manager (overlap check, worktree, folder
 setup, registration) with these differences:
 
 - Name `Discuss: <feature>` (no guillemets in the name) (in the command of "Start a Manager", use `--name` only, no
@@ -53,7 +53,8 @@ setup, registration) with these differences:
   the session's (why: a talk once settled such a point itself). The order and the parts in which agreed work is built are
   such a "how": never ask them, also when a new fact changes them, unless the choice changes what he gets, costs money or
   is hard to undo (why: he cares only for the result).
-- What a Manager asks its Lead ("Ask-the-Lead list") the session decides itself inside the agreed points; money over the
+- What a Manager asks its Lead ("Ask-the-Lead list") the session decides itself inside the agreed points, except
+  loosening a validation or safety guard (a `ПИТАННЯ` to the Lead: the builder never approves that itself); money over the
   threshold, a hard-to-undo step and a product choice it asks him, in this chat.
 - When he answers here something the Lead may ask him (a question the Lead put to him, a change of scope), send the Lead
   a `ВЛАСНИК ВІДПОВІВ` message with his words.
@@ -63,8 +64,8 @@ setup, registration) with these differences:
   push text; only then send that one push (PushNotification) and do what the message says; set no timer yourself. When he
   says plainly he wants no pushes for this talk, run `dev-kit-self-push off --name "<your session name>"`.
 - Waiting on something outside the talk (another session or project, a result that comes in days): when no `ПИТАННЯ`,
-  `ЗАСТРЯГ`, `ГОТОВО` or `ЗАКРИТО` of yours waits there, send the session you wait for, or the Lead when it is none, one
-  `ЧЕКАЮ` (`${CLAUDE_PLUGIN_ROOT}/messages.md`) and stand still. The talk stays open: no closing, no question about it,
+  `ЗАСТРЯГ`, `ГОТОВО` or `ЗАКРИТО` of yours waits there, send the Lead one `ЧЕКАЮ` that names in «»
+  the session it waits for, if any (`${CLAUDE_PLUGIN_ROOT}/messages.md`), and stand still. The talk stays open: no closing, no question about it,
   no second session for the rest.
 
 ## Build in the talk
@@ -76,6 +77,8 @@ context and turned his decisions into letters.
 - **What.** Only points that have his «так» and stand in the written section; the helpers' briefs are cut from that
   section, never from the talk, so dropped ideas never reach them. His «так» to the points is the yes to build: no
   separate question. A point found undecided is asked first; the rest goes on.
+- **The plan** is information, never a question: before the first build one message «**План:** «<topic>»» with 3-5 numbered
+  points, each one plain sentence on what he gets.
 - **The section check**, before the first build and again before the topic question when points were added since: a
   `dev-kit:reviewer` (opus) gets the talk's transcript file (or, if it cannot be found, every owner message and question of
   the talk verbatim), the task file and the written section, and returns each question still open, each ambiguity and each
@@ -92,11 +95,15 @@ context and turned his decisions into letters.
   `run-app` slot there, or the build made there), so his «так» does not depend on the merge. The message names what to
   open. Only after that «так» is the part merged; a part with nothing for him to judge waits for no word of his.
 - **Merge of a part.** Commit, pull main, resolve conflicts, push as the project's git rules say, and send the Lead
-  `ДО ВІДОМА` «Частина готова: <що>, гілка <branch>». The Lead merges it and the talk goes on, on the same branch. Commit
-  nothing of the next part before main holds this one.
+  `ДО ВІДОМА` «Частина готова: <що>, гілка <branch>». The Lead merges it and the talk goes on, on the same branch. After
+  the letter commit nothing of the next part before main holds this one (`git merge-base --is-ancestor <commit> main`).
 - **For the Lead instead.** An independent part he need not take part in, or work in the files of a running Manager, goes
-  to the Lead as a `ДОРУЧЕННЯ` with the written section's path; the Lead starts a Manager or hands it to the running one, and names this
-  talk in its «May message» line, so the Manager's questions on the idea come here.
+  to the Lead as a `ДОРУЧЕННЯ` with the written section's path; the Lead starts a Manager or hands it to the running one, and names each
+  to the other in a «May message» line, so his new words reach the Manager from here (`ВКАЗІВКА`); its questions go to the Lead as always. Once that
+  part is merged the Lead sends the talk a `ВКАЗІВКА` «Частина в main: <що>».
+- **Near the weekly limit.** Before each long build read the newest `week_pct` and `week_resets_at` of the store's `limits` view
+  (`${CLAUDE_PLUGIN_ROOT}/records.md`): from 95% the build waits for the reset, unless he says «запускай»; say it to him in one line. The
+  talk itself goes on.
 - A session that cannot go on sends `ЗАСТРЯГ`, as a Manager does. The task's spend line is kept as a Manager keeps it.
 
 ## The end of the talk
@@ -123,7 +130,8 @@ a `ВЛАСНИК ВІДПОВІВ` with his words and closes again on a new «�
 ## Merge and close a «Discuss:» session
 
 - On `ДО ВІДОМА` «Частина готова» the Lead merges the branch as in "Acceptance and merge", runs none of its closing steps
-  and writes only the line «**Злито:** «<session name>» - <що> в main». A merge it cannot do goes back as a `ВКАЗІВКА` with the reason.
+  and writes only the line «**Злито:** «<session name>» - <що> в main». A merge it cannot do, or a
+  part with a new screen whose feature file has no «Approved design», goes back as a `ВКАЗІВКА` with the reason.
 - On `ЗАКРИТО`, before the merge and before `claude rm`, the Lead reads the transcript and finds the owner's «так» to
   «Це все, що хотів обговорити?». If an owner message follows it, the Lead does not
   merge or close the session and sends it back: «ВКАЗІВКА - Власник писав після «так»: дообговори і закрий
@@ -135,7 +143,7 @@ a `ВЛАСНИК ВІДПОВІВ` with his words and closes again on a new «�
 
 Hand steps, a build or a screen are no reason to change the kind: they belong to the talk. An «Interaction:» session that turns into an idea goes on in the
 same chat, by "The talk", "Build in the talk" and "The end of the talk": it gives the test's result, as far as it got, to its Manager, if any,
-and sends the Lead `ДО ВІДОМА` «Далі розмова про ідею: <тема>»; from then on it holds no Manager's merge and ends with `ЗАКРИТО`. A new chat is opened only on the owner's word for a
+and sends the Lead `ДО ВІДОМА` «Далі розмова про ідею: <тема>»; from then on it holds no Manager's merge, ends with `ЗАКРИТО`, and every rule and message kind for a «Discuss:» session holds for it, whatever its name. A new chat is opened only on the owner's word for a
 «Design:» session («переробимо це в Design») or from one to a «Discuss:» or «Interaction:», and, with no word of his, for an «Interaction:» session on Sonnet that turned into an
 idea (it becomes a «Discuss:»). Nobody asks him again. The kind then never changes in place: a fresh session loads a handoff and the old one closes. Why: the new
 kind needs its own folder, model and rules, and a resumed session goes back to its old folder.
