@@ -15,7 +15,8 @@ stay), `read_all_lines` in `api_client.py` reads both files. With env `DEV_KIT_A
 
 `spend-kit-api balance` reads the last `- <date> | balance ...` line of `credits.md` (purchased plus promotional),
 subtracts a credit past its expiry and the log's spend from 00:00 UTC of that date, and prints the estimate with
-the read's age; `--min USD` exits 3 below it, and no read exits 1.
+the read's age; `--min USD` exits 3 below it, and no read exits 1. `bonus_credit` adds the line that compares the credit
+expiring next with an even spend ([the rule](../features/log-and-reconcile-api-spend.md)).
 
 ## The spend line
 

@@ -460,6 +460,9 @@ read): it asks before the run (a Manager asks its Lead, the Lead asks the owner)
 paid runs, so it is asked once per task. The 1 USD per task rule above still
 holds. Why: one central balance check replaces asking before every paid run.
 
+Before any session recommends paying for work from the weekly limit or from the API, it picks the side as the slot's
+skill says (its section on the weekly limit or the API).
+
 ## A question about records
 
 A question about sessions, wakes, spend, limits or problems (the owner's, the Lead's or your own), the cost of a proposed step

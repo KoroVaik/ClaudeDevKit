@@ -885,7 +885,8 @@ included, is answered from the store of records first, and a gap is recorded at 
 The retro of session problems (its start check, the `retro due` event lines, the `Retro: <project>` session) is the
 retro slot's skill (`${CLAUDE_PLUGIN_ROOT}/slots.md`; the manager's slot tables name the skill), section «The Lead's
 part»: the Lead follows it at every start and on each such line. Spend statistics and the weekly API credit check are
-the paid-api slot's skill, section «The Lead's part». A slot nobody fills: the Lead skips that duty.
+the paid-api slot's skill, section «The Lead's part». Advice to pay for work from the weekly limit or from the API follows
+`dev-kit:manager`, "Claude API calls". A slot nobody fills: the Lead skips that duty.
 
 On `ГОТОВО` from `Docs: <project>` (the weekly docs session), read [background.md](background.md).
 

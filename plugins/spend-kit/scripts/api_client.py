@@ -471,6 +471,36 @@ def balance(today=None, path=None, lines=None, prices=None):
             "expired_usd": expired, "left_usd": max(0.0, total - expired - spent), "unpriced": unpriced}
 
 
+def bonus_credit(today=None, path=None, spent=0.0):
+    """The bonus credit that expires next, against an even spend up to its expiry date, or None when the last Console
+    read holds no credit that is still valid. The full sum and the start of the term are those of the first line of
+    credits.md with that expiry date. The logged spend since the last read is taken off this credit (assumed: it is spent
+    before purchased money)."""
+    path = path or credits_path()
+    if not path.exists():
+        return None
+    day = (today or now_utc()).date()
+    first, last = {}, {}
+    for text in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"- (\d{4}-\d\d-\d\d) \| (.*balance \$.*)", text)
+        if not m:
+            continue
+        last = {}
+        for left, expires in re.findall(r"\$([\d,]+(?:\.\d+)?) left\b[^|$]*(?:\$[^|$]*)?expires (\d{4}-\d\d-\d\d)", m[2]):
+            last[expires] = float(left.replace(",", ""))
+            first.setdefault(expires, (datetime.date.fromisoformat(m[1]), last[expires]))
+    valid = sorted(e for e in last if e >= day.isoformat())
+    if not valid:
+        return None
+    expires = valid[0]
+    start, full = first[expires]
+    end = datetime.date.fromisoformat(expires)
+    days_left = (end - day).days
+    even = full * min(1.0, days_left / max(1, (end - start).days))
+    left = max(0.0, last[expires] - spent)
+    return {"expires": expires, "days_left": days_left, "left_usd": left, "even_usd": even, "use_api": left > even}
+
+
 def cmd_balance(args, out):
     got = balance()
     if got is None:
@@ -483,6 +513,13 @@ def cmd_balance(args, out):
         print("  the Console read is over 7 days old: the estimate may be off", file=out)
     if got["unpriced"]:
         print(f"  models with no price, counted as 0: {', '.join(sorted(map(str, got['unpriced'])))}", file=out)
+    bonus = bonus_credit(spent=got["spent_since_usd"])
+    if bonus is None:
+        print("  no valid bonus credit in the last Console read: recommend the weekly limit", file=out)
+    else:
+        print(f"  bonus credit: about {bonus['left_usd']:.2f} USD left, expires {bonus['expires']} ({bonus['days_left']} "
+              f"days); an even spend would leave {bonus['even_usd']:.2f} USD today: recommend "
+              + ("the API, for work this credit covers" if bonus["use_api"] else "the weekly limit"), file=out)
     if args.min is not None and got["left_usd"] < args.min:
         print(f"  below {args.min:.2f} USD", file=out)
         return 3

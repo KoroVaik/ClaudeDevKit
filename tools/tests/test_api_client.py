@@ -339,6 +339,27 @@ class BalanceTest(unittest.TestCase):
         got = api_client.balance(datetime.datetime(2026, 12, 6, tzinfo=UTC), self.credits, [], PRICES)
         self.assertAlmostEqual(got["left_usd"], 3.00)
 
+    def test_bonus_credit_against_an_even_spend(self):
+        """Protects: work goes to the API while more bonus credit is left than an even spend up to its expiry."""
+        self.credits.write_text(
+            "- 2026-11-29 | balance $0.00 purchased, $6.23 promotional | API credit (Max): $6.23 left of $100, expires 2026-12-05\n"
+            "- 2026-12-06 | balance $0.00 purchased, $100.00 promotional | API credit (Max): $100.00 left, expires 2027-01-02\n"
+            "- 2026-12-23 | balance $0.00 purchased, $98.41 promotional | API credit (Max): $98.41 left, expires 2027-01-02"
+            " | spent 30d $64.86 by A\n", encoding="utf-8")
+        day = datetime.datetime(2026, 12, 24, tzinfo=UTC)
+        got = api_client.bonus_credit(day, self.credits)
+        self.assertAlmostEqual(got["even_usd"], 100 * 9 / 27)
+        self.assertEqual((got["days_left"], got["left_usd"], got["use_api"]), (9, 98.41, True))
+        self.assertFalse(api_client.bonus_credit(day, self.credits, spent=70)["use_api"])
+        self.assertTrue(api_client.bonus_credit(datetime.datetime(2027, 1, 2, tzinfo=UTC), self.credits)["use_api"])
+        self.assertIsNone(api_client.bonus_credit(datetime.datetime(2027, 1, 3, tzinfo=UTC), self.credits))
+
+    def test_bonus_credit_reads_a_line_that_names_the_full_sum(self):
+        """Protects: a credits.md line written as «$6.23 left of $100, expires ...» is still read."""
+        got = api_client.bonus_credit(datetime.datetime(2026, 11, 30, tzinfo=UTC), self.credits)
+        self.assertEqual((got["expires"], got["left_usd"]), ("2026-12-05", 6.23))
+        self.assertAlmostEqual(got["even_usd"], 89.95 * 5 / 15)
+
     def test_min_exit_code_and_no_read(self):
         with mock.patch.object(api_client, "credits_path", return_value=self.credits), \
                 mock.patch.object(api_client, "read_all_lines", return_value=([], 0)):

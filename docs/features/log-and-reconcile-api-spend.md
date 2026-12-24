@@ -68,7 +68,19 @@ under 10 USD or no Console read asks the Lead (rule: `dev-kit:manager`, "Claude 
 Why: owner, 2026-12-03: «має буть один централізований апі який видає остачу коштів ... бо фігня якась з цими
 перепитуваннями».
 
+### Bonus credit is spent evenly up to its expiry
+`spend-kit-api balance` also compares the bonus credit left with an even spend up to its expiry date (full sum x days
+left / days of the term; the sum and the start are those of the first `credits.md` line with that date) and names the
+side to recommend: more left, the API; less, or no bonus credit, the weekly limit. Sessions follow it when they recommend
+who pays for work (rule: `spend-kit:spend`, "The weekly limit or the API").
+Why: owner, 2026-12-24: «чим ближче до дати згоряння, тим менше доступних доларів бонусних має бути на рахунку. Якщо їх
+більше, то має пропонуватися використання API коштів, а не лімітів. І навпаки».
+
+Known limits: the logged spend since the last Console read is taken off the bonus credit first, before purchased money
+(assumed, not checked).
+
 ## Acceptance criteria
+- With 98.41 USD left of 100 and an expiry on 2027-01-02, `spend-kit-api balance` on 2026-12-24 names an even-spend sum of 33.33 USD and recommends the API.
 - `spend-kit-api balance --min 10` prints the credit left with the date of its Console read; it exits 3 under 10 USD.
 - `spend-kit-api call` gets an answer: the log gains one line with the project, the key name, the model, the tokens and the cost.
 - A call that fails with a 400 writes no line; a 529 is retried and writes one line.

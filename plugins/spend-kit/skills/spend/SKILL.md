@@ -1,6 +1,6 @@
 ---
 name: spend
-description: Use when a session makes a paid Claude API call, checks the API credit left, states a session's share of the weekly limit, or when a project lead is asked for spend statistics or runs the weekly API credit check.
+description: Use when a session makes a paid Claude API call, checks the API credit left, recommends paying for work from the weekly limit or from the API, states a session's share of the weekly limit, or when a project lead is asked for spend statistics or runs the weekly API credit check.
 ---
 
 # Spend
@@ -12,6 +12,16 @@ calls" and "Stating the cost of work", hold the rules on when). The spend line a
 docstring of `scripts/api_client.py` in this plugin. This plugin's hook on every helper launch may change the model
 and reasoning of a running experiment (`dev-kit:manager`, "Which subagent type"); `spend-kit experiment next` gives a
 Manager's effort (`dev-kit:project-lead`, "Start a Manager").
+
+## The weekly limit or the API
+
+Before any session recommends paying for work from the weekly limit or from the API, it runs `spend-kit-api balance` and
+recommends the side its bonus credit line names; the API only when that credit covers the work's estimate, else the weekly
+limit. The line compares the bonus credit left with an even spend up to its expiry date (full sum x days left / days of
+the term): more left means the API, less the weekly limit. The offer names the sum left, the even-spend sum and the
+expiry date. No Console read (exit 1): say that the credit is unknown. This picks only the recommendation: the consent
+and balance rules of a paid run stay (`dev-kit:manager`, "Claude API calls"). Why: unused bonus credit is lost on its
+date, and credit spent ahead of time is missing later.
 
 ## The Lead's part
 
