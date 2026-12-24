@@ -68,7 +68,9 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   reply to an owner's complaint or question (not a bare answer to the window, nor one that opens an «Interaction:»
   session: "Start an «Interaction:» session") opens with «**Відповідь:** <the answer in
   plain words: the cause, what changes>», an empty line, then the blocks; this wins over agent-kit's «after a correction:
-  no explanation». Why: a complaint fixed only silently read as ignored. The fourth: a request for the owner to act that a
+  no explanation». Why: a complaint fixed only silently read as ignored. The answer to a short question first names what it is about:
+  «**Відповідь:** про знімок екрана: він не бреше.»; this wins over agent-kit's «no restating the question» («Reply style»). Why: the Lead guessed
+  what short questions were about and answered another one. The fourth: a request for the owner to act that a
   skill words as «**Зроби:** <what> - <where>» opens the message with that line,
   an empty line, then the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** <що зробити> - підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
   queue question «Зробиш ...?» ("A hand step in the Lead's chat"). A block with nothing to show is left
