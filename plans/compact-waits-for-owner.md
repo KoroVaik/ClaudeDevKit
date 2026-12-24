@@ -106,3 +106,9 @@ Where the approval and the older sections above differ, the approval holds (the 
 ## Status
 
 - In work since 2026-12-24.
+- Riskiest link, proven 2026-12-24 on a throwaway haiku background session (2.1.357), all steps done by hand: a cross-session
+  message to the paused session was blocked by the hook with no assistant line in the transcript (0 model calls), its text
+  (Cyrillic, line break, quotes) was whole in the hook's input; then stop, `/clear`, stop and a load resume with that text
+  answered it in the new context. `/clear` as a resume prompt does not pass `UserPromptSubmit`; the load prompt does, so the
+  pause must be lifted before it. Chain: 13 s to the load resume, 20 s to the answer (small context, haiku, no handoff skill).
+  Not tested: a message typed by the owner (phone, desktop) and its attached files.
