@@ -154,6 +154,10 @@ class CapsTest(unittest.TestCase):
         for line in ("**Помічник:** reviewer · sonnet · reasoning **high** - " + tail + " (~5 хв)",
                      "**Запущено:** «Discuss: Меню» · opus - " + tail):
             self.assertIsNone(caps.caps_problem("Раз.\n\n" + line), line)
+        # Rule: the short launch line beside a long reply is not counted either: five full sentences still pass.
+        full = "Раз. Два. Три. Чотири. Пять."
+        self.assertIsNone(caps.caps_problem(full + "\n**Помічник:** готує гру (~7 хв)"))
+        self.assertIsNotNone(caps.caps_problem("**Помічник:** " + tail))
         # Edge: the old launch form is prose now that the values hold the new templates.
         self.assertIsNotNone(caps.caps_problem("помічник: coder · модель: opus · скіл: " + tail))
 

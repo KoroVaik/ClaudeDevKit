@@ -63,6 +63,12 @@ class PictureCaptionTests(unittest.TestCase):
             self.assertEqual(600, im.width)
             self.assertGreater(im.height, 400)
 
+    def test_short_one_line_caption_passes(self):
+        """Rule: the caption form of the rules (subject, value, opinion in brackets) is printed as it is."""
+        out = run({"files": [self.picture()], "caption": "1. Щипок, деталізація 6,6 мм (складка широка й м'яка)"})
+        self.assertIn("updatedInput", out)
+        self.addCleanup(shutil.rmtree, str(Path(out["updatedInput"]["files"][0]).parent), True)
+
     def test_underline_marks_and_emoji_are_dropped(self):
         """Edge: emoji and <u> marks render as boxes or raw tags on the picture."""
         self.assertEqual(["1. Готово", "next line"],

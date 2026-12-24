@@ -1,7 +1,7 @@
 """PreToolUse hook for SendUserFile: prints the call's caption in a white strip on top of the picture it sends, and
 refuses a picture send with no caption, or with a sign that cannot be printed, naming it (docs/tech/hooks.md, "Picture caption"). Rows are centred, the text size is
 matched to a web-kit pair's labels; rows break between phrases, not mid-sentence, a narrow picture gets a wider strip,
-the <u> description line is italic and grey under a bold title.
+a <u> line (the old form, sessions on older rules) is italic and grey under a bold title.
 
 The stamped copy goes into a new temp folder per call and replaces the file in `updatedInput` with no permission
 decision. Only a call with exactly one picture file is stamped (one call has one caption). Any failure while drawing
@@ -18,7 +18,7 @@ PICTURE = ('.png', '.jpg', '.jpeg')
 UNDERLINE = re.compile(r'</?u>')
 # Emoji by code point: Arial draws them as empty boxes.
 EMOJI = re.compile('[\U00010000-\U0010FFFF☀-➿️‍]')
-DENY_REASON = 'Every picture sent to the owner needs a caption: add `caption` (its number and what it shows) and send again.'
+DENY_REASON = 'Every picture sent to the owner needs a caption: add `caption` (one line: its number, the subject, the value that differs, your opinion in a few words in brackets) and send again.'
 SIGN_REASON = ('The caption holds signs that cannot be printed on the picture: {signs}. Write each as a word (for example '
                '«хрестик» for ✕) or remove it, and send again.')
 INVISIBLE = re.compile('[\ufe0e\ufe0f\u200d]')  # they only shape the sign before them, so they are dropped silently

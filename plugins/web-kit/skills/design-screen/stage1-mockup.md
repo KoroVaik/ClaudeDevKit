@@ -97,7 +97,7 @@ Screen text is the least that keeps the screen clear; explanations go in the boa
   board, each a `branch` row titled with the variant («Варіант А: ...») and the same `given`, its screens
   below it. Variants differ in structure (which blocks, their order, where an action sits), not only in
   color or wording, and each stays within the project's design standard. Exact sizes, line breaks and
-  spacing are not decided on a mockup. Once the owner picks, the chosen variant goes into the flow's board
+  spacing are not decided on a mockup. The show is one set of one screen (browser-checks.md, "A look choice"). Once the owner picks, the chosen variant goes into the flow's board
   and the variants board is deleted.
 - Low fidelity: grey boxes, bars, placeholder photos. A value may show which kind of mark it gets (plain
   text, a chip, an icon, a tone by meaning); sizes, fonts, spacing and exact shades are left to the real

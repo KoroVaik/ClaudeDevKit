@@ -64,7 +64,7 @@ opens with «**Готово:** <result>» or «**Не вийшло:** <why>», s
 complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent, and the answer to a short question first names what it is about («**Відповідь:** про знімок екрана: він не бреше.»); when it needs you to act outside the
 chat (a sign-in), it opens with «**Зроби:** <what> - <where>», which you answer with «+» or «-», never through a window with buttons
 (a long hand step gets only the «**Відкрий:**» line instead).
-A launch line («**Помічник:** ...» / «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text. On free
+A launch line («**Помічник:** ...» / «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text; nor is the one-line «**Висновок:** ...» under a set of pictures. On free
 text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
 Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks; owner, 2026-11-25, after

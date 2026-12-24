@@ -229,7 +229,7 @@ sees: [The Lead's messages to the owner](../features/lead-messages-to-the-owner.
 
 `plugins/agent-kit/hooks/picture-caption.py` prints the call's caption in a white strip on top of a sent picture (one
 picture per call, through `updatedInput`) and denies a picture send with no caption, or with a sign it cannot print
-(an emoji, ✕, a character the font lacks), naming the sign; a drawing failure leaves the call unchanged. The title is bold black, the `<u>` line italic grey, rows centred. Rows break between phrases: the text first
+(an emoji, ✕, a character the font lacks), naming the sign; a drawing failure leaves the call unchanged. The caption is bold black; a `<u>` line (the old form with a description, still sent by sessions on older rules) is italic grey; rows centred. Rows break between phrases: the text first
 shrinks, then a picture under 640 px gets a 640 px strip, and only then a phrase is cut. On a web-kit pair the text is
 1-1.25x the pair's label size, which `pair.mjs` writes into the PNG (`pair-label-px`).
 

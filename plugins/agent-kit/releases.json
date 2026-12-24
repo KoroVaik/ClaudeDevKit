@@ -1,4 +1,5 @@
 {
+  "0.2.56": {"kind": "routine", "date": "2026-12-24", "clean": true, "reason": "a picture caption is one line with a short opinion, one conclusion stands under a set, side lines shrink beside a long reply; after a session move a question about a later step waits for its step"},
   "0.2.55": {"kind": "routine", "date": "2026-12-24", "reason": "whatever the user starts or picks by hand waits in the scripts folder, as a copy or a shortcut"},
   "0.2.54": {"kind": "routine", "date": "2026-12-24", "reason": "pc-memory called in PowerShell is refused with the way to run it, as other plugin commands"},
   "0.2.53": {"kind": "routine", "date": "2026-12-24", "reason": "all rule sections reach a session at its start; a large quoted heredoc is moved into a file instead of refused, and the start line names no shell bans"},

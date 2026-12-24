@@ -49,14 +49,17 @@ BLOCK_TITLES = ("Статуси сесій", "Стан проєкту", "Пит�
 # The allowed first lines of a Lead message before its blocks (project-lead «Message templates»): such a message is in the
 # block form too, so a later «**Готово:** ...» with no window ends the wait on an earlier window (docs/features/lead-messages-to-the-owner.md).
 LEAD_LINE_RE = re.compile(r"^\*\*(?:Готово|Не вийшло|Відповідь|Зроби):\*\*")
+# The one conclusion under a set of pictures (agent-kit's rules, "Answering"), above the blocks of a Lead message.
+CONCLUSION_RE = re.compile(r"^\*\*(?:Висновок|Conclusion):\*\* \S")
 CONFIRM_RE = re.compile(r"^(?:Чекаю на підтвердження\b|\*\*Чекаю на тебе \(\d+!?\):\*\* (?:[^\n]*? - )?підтвердження\b)")  # the line under «**Зроби:** ...»
 WINDOW_TITLES = ("Питання", "Відкриті питання", "Раджу погодитись")
 ITEM_RE = re.compile(r"^\d+\.\s")  # a numbered window item
 # An item's advice line: «(бо ...)», «(раджу так, бо ...)», or the old «Рекомендую: ...».
 ADVICE_RE = re.compile(r"^\s*(\((бо|раджу так, бо|because|I advise yes, because)(?!\w)"
                        r"|Рекомендую:|немає рекомендації:|Recommend:|no recommendation:)")
-# A launch line: «**Помічник:** coder · opus - ...», «**Запущено:** «M: X» · opus - ...», or the old «помічник: ... · модель: ...».
-LAUNCH_RE = re.compile(r"^\s*(?:\*\*(?:Помічник|Запущено|Helper|Launched):\*\* .+ · .*"
+# A launch line: «**Помічник:** coder · opus - ...», «**Запущено:** «M: X» · opus - ...», its short form beside a long reply
+# («**Помічник:** готує гру (~7 хв)», at most 80 characters), or the old «помічник: ... · модель: ...».
+LAUNCH_RE = re.compile(r"^\s*(?:\*\*(?:Помічник|Запущено|Helper|Launched):\*\* (?:.+ · .*|.{1,80})"
                        r"|(помічник|сесія|helper|session): .+ · (модель|model): .*)$\n?", re.MULTILINE)
 
 # The owner's message a reply opens with as a quote, after a custom compact (hooks/autostart-gate.py, LOAD_HEAD).
@@ -127,6 +130,8 @@ def title_time(text):
         lines = lines[1:]
         if lines and CONFIRM_RE.match(lines[0].strip()):
             lines = lines[1:]
+    if lines and CONCLUSION_RE.match(lines[0].strip()):
+        lines = lines[1:]
     title = parse_title(lines[0]) if lines else None
     return title[1] if title and title[0] in BLOCK_TITLES and title[1] else None
 

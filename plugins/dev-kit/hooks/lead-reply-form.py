@@ -15,7 +15,7 @@ free text before, between or after them (block lines are bold-label lines in the
 docs/features/one-look-for-service-lines.md: «**Працює:** «M: X» - що (~15 хв)»; the old list line «- працює - ...»,
 «✅ Вирішено: ...» or a time left with «лишилось» is a miss; a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
 the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, or «**Зроби:** ...», a request for him to act with its
-«Чекаю на підтвердження "+"» line, may open the reply or be all of it; the window's count line ends the message; a window of older rules, with a closing question or one item with its «(бо ...)» line, passes too). The launch lines the owner's global
+«Чекаю на підтвердження "+"» line, may open the reply or be all of it, and so may the one-line «**Висновок:** ...» under a set of pictures, after it; the window's count line ends the message; a window of older rules, with a closing question or one item with its «(бо ...)» line, passes too). The launch lines the owner's global
 rules demand («**Помічник:** ...», «**Запущено:** ...») are left out before the check: the Lead writes one between tool calls,
 and the transcript may not hold the turn's last message yet when the hook reads it, so that one comes with the call. A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
@@ -262,8 +262,10 @@ def form_problem(text, expected="", moment=None):
         paragraphs = paragraphs[1:]
         if request and paragraphs and unchanged_line.CONFIRM_RE.match(paragraphs[0]) and "\n" not in paragraphs[0]:
             paragraphs = paragraphs[1:]  # its «Чекаю на підтвердження "+"» line set apart
-        if not paragraphs:
-            return None
+    if paragraphs and unchanged_line.CONCLUSION_RE.match(paragraphs[0]) and "\n" not in paragraphs[0]:
+        paragraphs = paragraphs[1:]  # the one conclusion under a set of pictures
+    if not paragraphs:
+        return None
     first = unchanged_line.parse_title(paragraphs[0].splitlines()[0])
     if not first or first[0] not in TITLES:
         return "текст перед блоками або замість них"

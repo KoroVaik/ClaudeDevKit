@@ -53,9 +53,9 @@ Without that section, tell the owner which facts are missing; never guess a comm
 
 ## Hand over
 
-- Send the file to the owner with `SendUserFile` (`display: render`) and a one-line caption: what moment
-  and what area it shows, and what the owner is asked to look at. No verdict on the look. A
-  graphic-detail clip's caption also says the resolution used and why it is enough to read the detail.
+- Send the file to the owner with `SendUserFile` (`display: render`) and a one-line caption: the moment
+  and the area it shows, with the resolution of a graphic-detail clip. No verdict on the look. What the owner is asked to
+  look at goes in the final text.
   A built screen's clip is instead saved where the session that shows the owner the built screen can read it, with the same caption
   facts (`dev-kit:project-lead`, "Build a designed screen").
 - The GIF is temporary: it stays where the script wrote it unless the owner asks to keep it somewhere;

@@ -50,10 +50,11 @@ following the project's process rules. The session never writes the CSS: `web-ki
    designer's defect lines as they are; then shoot and review again. After two rounds drop the variant with
    one line. A line marked `board breaks it` is not a variant defect: tell the owner and redraw the board in
    stage 1.
-5. **Show:** one turn with one set: today's look and every passed variant ([SKILL.md](SKILL.md), "Show to the
-   owner"). An image of an earlier message is never pointed to: send it again in the new set. When no variant
+5. **Show:** one turn with one set of one screen, at most four pictures: today's look, the recommended variant and up to
+   two more passed ones (browser-checks.md, "A look choice"; [SKILL.md](SKILL.md), "Show to the owner"). The rest stay in
+   the sandbox. An image of an earlier message is never pointed to: send it again in the new set. When no variant
    passed, say so in one line and what you try next. When the pick would go into the real page, the set also
-   holds one whole-page shot of the recommended variant (app frame, `fitHeight`; at a phone width `screen` shots), passed by the designer
+   holds, as one of the four, in place of the last variant, one whole-page shot of the recommended variant (app frame, `fitHeight`; at a phone width `screen` shots), passed by the designer
    (owner's standing instruction: a build-in or merge question comes with a whole-page shot).
 6. **Apply** the pick: the builder in mode `apply` moves it into the real component, removes the trial flags
    and their CSS, updates the tech doc that describes the look and runs the project's type check, lint and

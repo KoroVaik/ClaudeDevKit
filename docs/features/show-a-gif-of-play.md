@@ -14,7 +14,7 @@ manager makes the GIF with `unity-kit-gif` (Python and Pillow) and sends it; the
 ### Window and crop
 The GIF is cut to a time window and, preferably, cropped around what moves. A small graphic detail
 (a faint redness, a tear) gets a tight crop at the game's real pixel density or higher, about 600-800 px
-wide, never an upscale; its caption says the resolution and why it is enough.
+wide, never an upscale; its caption says the resolution.
 
 The project's frame-recording command and where the frames land go in its profile
 ([sections](../tech/project-profile.md)).

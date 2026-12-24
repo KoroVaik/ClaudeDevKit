@@ -137,8 +137,8 @@ uses the board only to say where each fix belongs.
   - **Send** every image so it can be told apart on its own (`display: render`), in logical blocks (the
     owner's global rule on pictures): a block is one item (a question, a scenario, a board branch, the states
     of a check-look report). Every image goes in its own `SendUserFile` call (one call has one caption, which a
-    hook prints on the picture), each caption naming its variant, state or scenario step ("Variant A: component on
-    a second line under the ingredient"), never one shared caption over several images; a close-up also names
+    hook prints on the picture), each caption in the one-line form of agent-kit's rules ("Answering"), naming its variant, state or scenario step
+    ("2. Варіант А, компонент другим рядком (легше читати)"), never one shared caption over several images; a close-up also names
     what it zooms on and its variant. The chat reply does not repeat the captions; the screenshots carry the
     detail.
   - **Mockup and result: one picture.** A mockup shot and the app's shot of the same state go as one image,
@@ -146,18 +146,23 @@ uses the board only to say where each fix belongs.
     (equal height, each half one whole window, «Мокап» bold and centred over the left half, «Зроблено» over
     the right, no title line; format at the top of `scripts/pair.mjs`). The `SendUserFile` caption, which
     the agent-kit hook prints on top at the labels' size, says the state in the owner's words and,
-    when the designer found a defect on it, what is wrong there; never "mockup" or "built" (the half labels say that). Shoot the built half at the mockup's frame
+    when the designer found a defect on it, what is wrong there, in brackets; never "mockup" or "built" (the half labels say that). Shoot the built half at the mockup's frame
     extent, never cropped to one block (a lone block reads as an empty screen). Pairs go one `SendUserFile`
     call per picture. Never write a one-off image
     script for this.
   - **More than two items: one message per item.** When a result has more than two separate items with
-    screenshots (branches of a board, variants, defects, scenarios), each item is its own message: a
+    screenshots (branches of a board, defects, scenarios; the variants of one look choice are one item), each item is its own message: a
     short heading and its own lines, then its own `SendUserFile` calls, one per picture, then the next item. No text or
     image of one item sits in another item's message; a closing question comes after the last item.
     Why: with all images at once the owner cannot tell which text belongs to which picture (owner,
     2026-11-13). The rule holds from the next delivery. When the owner gives it (or a "fix yourself" /
     "виправся" after it) about a delivery already sent, write the rule down and send nothing again; a
     re-send needs the owner's explicit ask.
+  - **A look choice: at most four pictures of one screen.** The choice between looks is shown as one set of one and the
+    same screen, shot at the same state, size and piece: first how it was, then the recommended look, then at most two
+    more variants. The other variants and the other screens stay in the live sandbox (its popup or their URLs) and are
+    shown only when he asks. With nothing before it (a new screen) the set starts with the recommended look. Why: a dozen
+    pictures in one turn were spam, and one look alone gave nothing to compare.
   - **One set per answer.** Every image has a caption. All images of one answer are sent in that
     answer's turn, after every one of them is ready (and reviewed, where the designer applies), never one now
     and another later. Captions are numbered in the order the reply names them ("1. Table close-up"), except

@@ -99,12 +99,15 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - Pictures go as separate files, one picture per `SendUserFile` call (one call has one caption), in logical blocks,
   never one stitched sheet. A
   mockup and its result of one state are one picture side by side, with «{{labels.mockup_pair.0}}» bold and centred
-  over the left half, «{{labels.mockup_pair.1}}» over the right; the caption, which the hook prints on top, names the
-  state. Every picture's caption says what it is and why it is shown, in the user's words (for example
-  «{{labels.caption_example}}»); never a bare picture, never only an analysis of it. Context the picture needs (a complaint, a proposed
-  fix) goes in the caption, since the phone app shows no captions and a picture replaces the text written just before
-  it; a hook prints the caption on the picture and refuses a picture with no caption or with a sign it cannot print (✕, an emoji: write the word). The picture's own description
-  is the caption's last line, as underlined text (`<u>...</u>`), not bold. The final text does not repeat the
+  over the left half, «{{labels.mockup_pair.1}}» over the right; the caption names the
+  state. Every picture has a caption of one line: its number, the subject, the value that differs and, in brackets, your
+  opinion in a few words, in the user's words (for example
+  «{{labels.caption_example}}»); a part that does not apply is left out. Nothing on why the picture is shown and no
+  separate description. A form of captions a skill names as its own wins. A hook prints the caption on the picture and
+  refuses a picture with no caption or with a sign it cannot print (✕, an emoji: write the word). Other context a
+  picture needs (a complaint, a proposed fix) goes in the final text, since a picture replaces the text written just
+  before it in the phone app. Under a set of pictures stands one `{{templates.conclusion}}` of 2-3 short sentences on the
+  whole set, above the question if there is one. The final text does not repeat the
   captions. Before a mockup, a set of samples or a mockup-and-result pair goes to the user, a cheap read-only helper
   looks at each picture for cut, clipped or overlapping text; fix it before sending. To look at a picture before sending it, have a subagent open it, never your
   own `Read`: it shows the picture to the user as a duplicate.
@@ -236,6 +239,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   question the skill says stands alone (such as whether to close the talk): it waits until no other is open.
   Exception: the first reply after a session move (a handoff load, a custom compact) re-asks it once in full question
   form, with the context the user needs (their own quote, the picture), never as prose or a waiting line.
+  Only a question the current step depends on, or one of no step: a question about a later step, while an earlier step is
+  not finished, is left out of that reply, and is asked in full when its step comes. Why: a question
+  about work not yet reached only fills the chat.
   Exception: a reply that re-sends pictures of an open question (say, regenerated on the user's ask) re-asks that
   question in full in the same reply, never the pictures alone.
 - The next step is never "commit?" or "push?" unless the git rules say to ask, and never upkeep that follows from the
@@ -272,7 +278,8 @@ It counts every question still open: those of earlier replies, the next-step one
 `!` after the number, `(3!)`, only when the work stands until the user answers. A bare yes to the line accepts every
 advice; a question to be answered in words stays open. A question the user postpones ("later") is no longer open: do
 not count or ask it again, say in plain text how the user can return to it, and with nothing else open end that
-reply with `{{templates.count_none}}`. Any other reply with nothing open: no line.
+reply with `{{templates.count_none}}`. A question that waits for its step after a session move ("Questions to the user") is not
+counted until it is asked. Any other reply with nothing open: no line.
 The line goes also under a reply that repeats no open question, under «{{templates.no_change}}», under a lone rule-edit
 question and under `{{templates.scheduled_answer}}`; it wins over the rules on those forms. A reply of only a launch, status, news, restart or pause line needs
 none, but a pause line stands under the count line while a question is open. A question with buttons has none. A hook sends back a reply that asks something without the line, or counts
@@ -364,7 +371,7 @@ The type is short, with no plugin prefix (coder, reviewer), the model short (opu
 the helper runs on: the one passed, else its own file's, never "default".
 A session launch is `{{templates.launch_session}}`. Reasoning is shown only when above medium, as `· reasoning **<level>**` between the
 model and the hyphen; the level is the one passed, else the agent file's `effort:`, never a guess. The starting skill
-is not shown.
+is not shown. Beside a long reply or pictures both lines take their short form ("Message forms", "Side lines").
 
 <!-- to: all -->
 ## Stay in the session's project
@@ -456,14 +463,22 @@ brackets when there is one; parts that do not apply are left out. No emoji and n
 🚨 at the start of an alert the user must not miss, which a project names. Lines between sessions and watcher lines
 are not for the user and keep their own form.
 
+Side lines: a line about something beside the reply's own subject (a launch, a status, news, a line a project adds, such as what
+is on the screen) gets shorter the more text the reply already holds. When the turn sends a picture or the reply holds more
+than 3 sentences or list items besides, a side line is the label and at most 5 words, plus the time: `{{templates.launch_short}}`,
+with no type, model or reasoning; `{{templates.launch_session_short}}` for a session. A problem still says what broke. A
+`{{templates.done}}` that is the reply's own result, the count line, a request to act, a mistake and the lines of a
+status list a role's rules set are not side lines. Why: several full lines under a long reply blur what the user must read.
+
 | Kind | First line |
 |---|---|
 | question | {{templates.question}} (with a rule proposal: {{templates.topic}}, "Rule edits") |
 | done / result | {{templates.done}} |
 | questions wait on the user | last line, not the first: {{templates.count_line}} ("The count line") |
 | status while work runs | {{templates.status}} |
-| helper launched | {{templates.launch}} |
-| session launched | {{templates.launch_session}} |
+| helper launched | {{templates.launch}}; beside a long reply {{templates.launch_short}} |
+| session launched | {{templates.launch_session}}; beside a long reply {{templates.launch_session_short}} |
+| conclusion under a set of pictures | {{templates.conclusion}} ("Answering") |
 | news from a helper or session | {{templates.news_done}} or {{templates.news_problem}} |
 | no change | {{templates.no_change}} |
 | request to act | {{templates.request}} |

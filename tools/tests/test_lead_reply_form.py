@@ -128,6 +128,9 @@ EXCEPTIONS = [
     WINDOW.replace("**Раджу погодитись:**", "**Питання:**").replace("(бо ", "(раджу так, бо "),  # Rule: the mixed title
     LAUNCH,  # Edge: the transcript does not hold the turn's last message yet
     LAUNCH + "\n\n" + WINDOW,
+    "**Помічник:** готує гру (~7 хв)\n\n" + WINDOW,  # Rule: the short launch line beside a long reply
+    "**Висновок:** А читається легше. Б тісний.\n\n" + WINDOW,  # Rule: one conclusion under a set of pictures
+    "**Готово:** зразки\n\n**Висновок:** А читається легше.\n\n" + WINDOW,
     "**Помічник:** reviewer · sonnet · reasoning **high** - перевіряє план (~5 хв)\n\n" + WINDOW,
     "**Запущено:** «M: Пошук» · opus - пошук у журналі\n" + SINGLE,
     "помічник: dev-kit:reviewer · модель: sonnet · reasoning: стандартний · скіл: немає\n\n" + WINDOW,  # Edge: an old launch line is still left out
@@ -136,7 +139,9 @@ EXCEPTIONS = [
 
 BAD = [
     LAUNCH + "\n\nПеревіряю питання.",  # Edge: only the launch line is let through
-    "**Помічник:** читає питання",  # Edge: not a launch line
+    "**Помічник:** " + "читає питання " * 8,  # Edge: too long for the short launch line and names no model
+    "**Висновок:** А читається легше.\n\nЩе текст.\n\n" + WINDOW,  # Edge: only the conclusion itself is let through
+    "**Висновок:** А читається легше.\nЩе текст.\n\n" + WINDOW,
     "**Без змін:** з 14:05 Чекаю на «M: Пошук».",  # Edge: the no-change line takes nothing after it
     "**Без змін:**\nПриймаєш мої поради до обох?",  # Edge: only the waiting line takes the closing question
     "**Без змін:** з 14:05\nПриймаєш мої поради до обох?",

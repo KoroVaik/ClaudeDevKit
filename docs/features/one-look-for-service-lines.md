@@ -30,6 +30,20 @@ the model and the hyphen: «**Помічник:** reviewer · sonnet · reasonin
 A session launch: «**Запущено:** «Discuss: Меню» · opus - обговорення меню», with reasoning shown the same way.
 Why: the label says what happened; the session name shows it is a session, not a helper.
 
+### Side lines shrink beside a long reply
+A line about something beside the reply's own subject (a launch, a status, news, what is on the screen) gets shorter the
+more text the reply holds: with pictures, or more than 3 sentences or list items, it is the label, at most 5 words and the
+time, «**Помічник:** готує гру (~7 хв)», with no type or model; a session is «**Запущено:** «M: Кошик»». A problem still
+says what broke. The Lead's status list keeps its lines.
+Why: owner, 2026-12-24: «кількість їхніх тексту має прямо залежати від того, скільки в твоїй відповіді вже тексту».
+
+### A picture's caption
+One line: number, subject, the value that differs and a few words of opinion in brackets, «1. Щипок, деталізація 6,6 мм
+(складка широка й м'яка)». Nothing on why it is shown, no separate description. Under a set of pictures stands one
+«**Висновок:**» of 2-3 short sentences. A «Design:» session keeps its own item captions.
+Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже мішає. [...] Це все дуже розмиває мій фокус.», «в дужках можна
+писати, що ти про це думаєш коротенько».
+
 ### The lines
 
 | Kind | Line |
@@ -54,6 +68,7 @@ Why: the label says what happened; the session name shows it is a session, not a
 | merge | `**Злито:** «M: Кошик» - меню в main`, `**Не злито:** <причина>` |
 | taken-over session done | `**Готово:** роботу завершено` |
 | request from PC Service | `**Від PC Service:** <запит>` |
+| under a set of pictures | `**Висновок:** <що видно з усіх картинок разом>` |
 | cost | `**Вартість:** ~2% тижневого ліміту (оцінка)` |
 | push test | `**Тест пушу:** напиши + ...` |
 | part of a long reply | `**Де ми:**`, `**Що далі:**` |
@@ -89,13 +104,15 @@ The same template without bold (the phone does not render it):
 A sample of formatted chat text is shown inside a blockquote, never a code block (agent-kit rules, "Answering").
 
 Known limits: messages between sessions (`ГОТОВО - ...`, `ПРОГРЕС - ...`) and watcher lines keep their own form, since the
-owner does not read them; so do picture captions (agent-kit rules, "Answering").
+owner does not read them; picture captions have their own form ("A picture's caption").
 
 ## Acceptance criteria
 - The owner sees a helper launch as one line «**Помічник:** coder · opus - виправляє варіанти (~15 хв)»; no separate
   launch and status lines ("Helper and session launch").
+- Three pictures to compare and a helper launch in one reply: each caption is one line, one «**Висновок:**» stands below, and the
+  helper line has at most five words ("Side lines shrink beside a long reply", "A picture's caption").
 - A helper with reasoning above medium shows «reasoning **high**»; at medium or below the word is absent ("Helper and
-  session launch").
+  session launch"); the short line of a long reply never shows it.
 - The Lead's session list, results, waits, «no change», closing and merge lines all start with a bold label and
   follow «who - what (time)» ("The lines").
 - A yes/no batch with advice comes under «**Раджу погодитись:**», each reason in brackets on the next line; an open

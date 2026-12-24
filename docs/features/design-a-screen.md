@@ -53,6 +53,12 @@ Why: owner, 2026-12-18: «Тут купа лишнього тексту»; «п�
 підсекція, чому ти скіпаєш цей айтем, щоб було зрозуміло, що ти його реально скіпаєш». The hook: the written rule alone
 did not hold, «Чому ти ігнориш правила?».
 
+### A look choice is one small set of one screen
+You get at most four pictures of one and the same screen: how it was, the recommended look, two more variants. The other
+variants and screens stay in the live sandbox and come only when you ask.
+Why: owner, 2026-12-24: «Щось багато ти мені наспамив картинок. Давай по черзі.», then on one look alone: «показуй фото,
+як було, який варіант є, і ще пару варіантів. Бо що я тут маю тобі сказати, я не знаю.»
+
 ### The values set on the screen are the ones that go into code
 In a «Design:» session the values set in the tweak popup when you write are the ones that go into code, whatever your
 message is about; values read earlier or the defaults never do.
@@ -77,6 +83,7 @@ Why: owner, 2026-12-17: «Коли дизайнер повертає свої в
 ## Acceptance criteria
 - Outside a «Design:» session the owner is shown a mockup of the screen before any build and approves it; the approval is in the feature file.
 - Then the owner is shown shots of the screen on real components from the design sandbox.
+- A choice between three or more variants comes as at most four pictures of one screen, the first one today's look.
 - You ask a «Design:» session for a new screen: you get a live page to open, not a drawn board.
 - You name two things to fix in a «Design:» session: you get four messages, each with a picture, and no helper lines.
 - A «Design:» session skips an item: you see what the item is with its picture, and apart from it why it is skipped.
@@ -88,6 +95,7 @@ Why: owner, 2026-12-17: «Коли дизайнер повертає свої в
 
 ## Built in
 - `plugins/web-kit/skills/design-screen`
+- `plugins/web-kit/browser-checks.md`
 - `plugins/dev-kit/skills/project-lead/design.md`
 - `plugins/dev-kit/skills/project-lead/designed-screen.md`
 - `plugins/dev-kit/hooks/design-start.py`

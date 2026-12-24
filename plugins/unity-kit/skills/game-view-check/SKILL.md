@@ -25,7 +25,7 @@ the owner the command is missing; never guess one.
 
 ## Hand over
 
-- Send the file to the owner with `SendUserFile` (`display: render`) and a one-line caption: what moment
-  it shows and what the owner is asked to look at. No verdict on the look.
+- Send the file to the owner with `SendUserFile` (`display: render`) and a one-line caption: the moment
+  it shows. No verdict on the look. What the owner is asked to look at goes in the final text.
 - The screenshot is temporary: it stays where the command wrote it unless the owner asks to keep it
   somewhere; old output is deleted only at the owner's request.

@@ -42,7 +42,8 @@ BOLD_LABEL_RE = re.compile(r"^\s*(\*\*[^*]+:\*\*)")
 
 def launch_pattern(sources):
     """A launch line, from `templates.launch` and `templates.launch_session` of each values source (the user's and the
-    plugin's defaults): `**<label>:** <type> · <model> - ...` with the template's bold label. Values still in the old
+    plugin's defaults): `**<label>:** <type> · <model> - ...` with the template's bold label, or its short form beside a long reply,
+    `**<label>:** <what> (~N min)`, of at most 80 characters. Values still in the old
     form (`<lead label>: ... · <model label>: ...` and `templates.launch_session_prefix`) give the old line."""
     bold, leads, models = set(), set(), set()
     for values in sources:
@@ -65,7 +66,7 @@ def launch_pattern(sources):
     models.discard("")
     forms = []
     if bold:
-        forms.append(r"^\s*(?:" + "|".join(map(re.escape, sorted(bold))) + r")\s.+ · .*$\n?")
+        forms.append(r"^\s*(?:" + "|".join(map(re.escape, sorted(bold))) + r")\s(?:.+ · .*|.{1,80})$\n?")
     if leads and models:
         forms.append(r"^\s*(?:" + "|".join(map(re.escape, sorted(leads))) + r"): .+ · (?:"
                      + "|".join(map(re.escape, sorted(models))) + r"): .*$\n?")

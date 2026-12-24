@@ -73,7 +73,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   what short questions were about and answered another one. The fourth: a request for the owner to act that a
   skill words as «**Зроби:** <what> - <where>» opens the message with that line,
   an empty line, then the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** <що зробити> - підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
-  queue question «Зробиш ...?» ("A hand step in the Lead's chat"). A block with nothing to show is left
+  queue question «Зробиш ...?» ("A hand step in the Lead's chat"). The fifth: a message that sends a set of pictures has
+  agent-kit's «**Висновок:** ...» ("Answering"), on one line, above the blocks, with an empty line after it. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,
   «**Статуси сесій:** на 14:05»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
