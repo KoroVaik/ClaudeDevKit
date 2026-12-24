@@ -139,8 +139,8 @@ message clears the wait. A talk that waits for another session (`talk_state.py`)
 
 ## Autostart gate (dev-kit, UserPromptSubmit; PreToolUse on `CronCreate`, `ScheduleWakeup` and `RemoteTrigger`)
 
-`plugins/dev-kit/hooks/autostart-gate.py` acts while the session is paused after an automatic compact (below) or the owner's full stop stands (`plugins/dev-kit/scripts/autostart.py`):
-it blocks a prompt that is a timer's, the Watcher's, a self-push wake, another session's or the Claude app's own, before any
+`plugins/dev-kit/hooks/autostart-gate.py` acts while the session is paused before its automatic compact (below) or the owner's full stop stands (`plugins/dev-kit/scripts/autostart.py`).
+During the stop it blocks a prompt that is a timer's, the Watcher's, a self-push wake, another session's or the Claude app's own, before any
 model call, and
 refuses new timers and cloud tasks. A kept session's messages, the owner's passed request and the end of running work go
 through. The blocked text is kept in `autostart-held.jsonl` (not the Watcher's move ask) and shown at the
@@ -150,7 +150,9 @@ session's next prompt after the stop. Any error lets the prompt through. The rul
 For a paused session (`plugins/dev-kit/scripts/compact_pause.py`; the marker is its `handoff*.json` with `paused`) the hook keeps
 the prompt's text and the paths of files uploaded since the pause in the same `autostart-held.jsonl`, turns the marker into a go
 and blocks the prompt; the Watcher then moves the session, and the load prompt gets the kept texts as added context. A self-push
-wake is blocked and dropped. The load prompts pass and end the pause. With `~/.claude/dev-kit/compact-pause-off`, a silent Watcher
+wake is blocked and dropped. The load prompts pass and end the pause. The kept texts stay in the file, marked `given`, until the
+Watcher clears the marker, so a second load after a failed move gets them again. A marker of the session's name whose chat is gone
+(the owner's own `/clear`) is removed. With `~/.claude/dev-kit/compact-pause-off`, a silent Watcher
 (10 minutes) or a hold, the message passes to the old chat. The rule the user sees: [A paused
 session](../features/catch-wasted-work.md).
 

@@ -156,8 +156,8 @@ No Claude session keeps a watcher of its own: the Watcher wakes the leads (dev-k
 later) and PC Service by a cross-session message that starts `[EVT-<id>] Watcher:`, only when something needs
 them (the lead's side: the project-lead skill, "Wake-up"; PC Service's side: "Phone push"). It resends a message
 whose id does not show in the target's transcript, then has its lines pushed to the phone. It cannot push by
-itself: a fresh session's PushNotification is refused (`{DEVKIT}/claude-facts.md`, "A push from a fresh session is refused"), so it asks a relay session by message: a live lead first (an idle one first, never the session
-that did not take the message), PC Service only when no lead is live or the lead's send failed. Its log lines: WAKE (a message queued, with its cause), WAKE-SENT, WAKE-TAKEN
+itself: a fresh session's PushNotification is refused (`{DEVKIT}/claude-facts.md`, "A push from a fresh session is refused"), so it asks a relay session by message: a live lead that is not paused first (an idle one first, never the session
+that did not take the message), then PC Service (also when the lead's send failed), then a paused lead. Its log lines: WAKE (a message queued, with its cause), WAKE-SENT, WAKE-TAKEN
 (it reached the session), WAKE-FAILED, WAKE-FALLBACK (its lines go to the phone instead), WAKE-FALLBACK-NONE
 (no live session to push them; tried again in 10 minutes), PUSH-SIZE and SIZE (each live session's
 conversation size, every 10 minutes), LIMIT-NOTICE and LIMIT-BACK (the `ЛІМІТ:` lines to the leads near a usage limit and after its reset), ERROR-STOP, ERROR-RESUME,
@@ -189,7 +189,7 @@ in the desktop app, so the owner cannot type a `!` command in its chat"); an age
 
 ## Phone push
 
-The Watcher asks a live Lead to push first; PC Service pushes only when no Lead is live or the Lead's send failed
+The Watcher asks a live Lead to push first; PC Service pushes only when no Lead is live, every live one is paused or the Lead's send failed; a paused Lead is asked last
 (`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK, RETIRED-IDLE,
 RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT or MOVE-FAILED line, or a HANDOFF-FAILED or HANDOFF-TIMEOUT line that ends `recovery: not run` (the Lead may be live with an empty context; any other failed move comes back by HEAL) (see "Servers"; a failed HEAL try ends in GIVEUP, so it is not pushed on its
 own), and the one-time NO-BANS line of a blocked lead («L: X не стартує - немає жорстких заборон, відкрий PC Service»),

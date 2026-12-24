@@ -54,7 +54,7 @@ only under the condition set there (the host's own reminder asks the Lead to tel
 ## Push request
 
 Push request: an `[EVT-<id>]` message whose first line ends with `phone push request.` asks the Lead to push for the
-Watcher (a live Lead is asked first, PC Service only when no Lead is live or the Lead's send failed; a size push comes the same way). The Lead calls the PushNotification tool once with
+Watcher (a live Lead that is not paused is asked first, then PC Service, then a paused Lead; a size push comes the same way). The Lead calls the PushNotification tool once with
 exactly the text line of the message, with no owner yes, and writes nothing else: the named exception to
 "Phone push" and to the forced-output state. The same id twice is pushed once. Why: a fresh session's push is refused, so the
 watcher asks a running one (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refused").

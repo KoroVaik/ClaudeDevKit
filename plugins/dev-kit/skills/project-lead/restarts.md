@@ -69,7 +69,7 @@ and hooks (the owner's request of 2026-11-16). It notices the bump itself: it co
 process started on with `plugin.json` of the main checkout, and reads the release's mark in the plugin's own
 `releases.json` (`plugins/<plugin>/releases.json`; critical or routine; `.claude/dev-kit.md` of the plugin repo says who
 marks it). A routine release waits: the Lead restarts once on a later day, at its first quiet moment, onto the
-newest version. A critical one restarts the Lead the same day. Quiet means the Lead is idle with no working Manager (a restart
+newest version. A critical one restarts the Lead the same day, but never a paused Lead: its move loads the new version. Quiet means the Lead is idle with no working Manager (a restart
 would lose that Manager's reports), its last message to the owner is not an open question and the owner has
 written nothing to it for 5 minutes; then the watcher restarts the Lead silently. A critical release when the Lead is not
 quiet gets the event line `restart requested: <version>` ("Wake-up"); so does every busy Lead when the owner

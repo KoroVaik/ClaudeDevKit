@@ -42,7 +42,7 @@ or when a start in the list does not look at the stop.
 ### A session brought back runs no turn
 A lead or task session the Watcher brings back only stands ready until you or an event writes to it, also with no stop. A
 turn that was cut goes on by itself. A lead whose plugins changed while it was down reloads its rules, and one that saved notes for
-a custom compact loads them: one turn each.
+a custom compact loads them: one turn each. A paused one comes back in its old chat and stays [paused](catch-wasted-work.md).
 Why: 2026-12-20: Claude closed idle leads on low memory, and each return cost a whole start with nothing to do.
 
 ### Known limits

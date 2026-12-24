@@ -15,7 +15,7 @@ Why: owner, 2026-12-11: «ліду потрібно там комусь відд
 роботу».
 
 ### When a quiet talk pushes
-A quiet talk sends no 40-minute push, whatever its size (the watcher moves a big idle talk by a custom compact
+A quiet talk sends no 40-minute push, whatever its size (the watcher pauses a big idle talk
 anyway). It pushes 5 hours after its last activity, then about every 24 hours from it, spread, until you close it or
 say you want no pushes for it. While the talk is [paused](catch-wasted-work.md), its Lead sends the due push for it, so the
 talk is not started for it; a Lead that is paused itself is started by it.

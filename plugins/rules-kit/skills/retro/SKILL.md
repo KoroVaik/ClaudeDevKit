@@ -120,9 +120,9 @@ off against its cost. When its findings that landed do not justify the cost over
 change, `rules-kit:edit-rules` step 7); that line is a change of the report; run it more often again the same way when a rarer run misses what pays.
 
 Spend no session reads as talk (wakes, hooks' per-turn context, context moves, «Retro:» and «Docs:» sessions, paid
-API calls): `rules-kit spend-table --project .`. Only its `top` consumer goes to the reviewer below, which looks for one
-saving there; it becomes an item like a `spend sign`. What runs with no message of the owner gets more attention, since he does
-not see it: the reviewer also gets the largest cause of the line `без повідомлення власника`, and an `automatic session move`
+API calls): `rules-kit spend-table --project .`. Two things go to the reviewer below, which looks for one saving in
+each: its `top` consumer and the largest cause of its line `без повідомлення власника`; a saving becomes an item like a `spend sign`. What
+runs with no message of the owner gets more attention, since he does not see it: an `automatic session move`
 sign is worked before the other spend signs.
 
 Run `rules-kit parts --project .`. One `rules-kit:part-reader` (model haiku) gets up to 5 of the packet paths that it

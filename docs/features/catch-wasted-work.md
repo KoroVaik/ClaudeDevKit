@@ -78,7 +78,7 @@ Claude Code's idle compaction never fired in a CLI session (two live tests, 2026
 The idle clock counts from the last transcript row's time, not the file's write time, which may move later with no new
 turn.
 A «Discuss:», «Design:» or «Interaction:» session whose context passes a third of its window is told so itself, once and not
-while the owner talks in it, and moves the same way once its turn is over; its Lead gets no message about it. A Manager's notice still
+while the owner talks in it, and moves at once when its turn is over, with no pause; its Lead gets no message about it. A Manager's notice still
 goes to its Lead, which starts a fresh one. Why: retro finding from Job, 2026-12-10: the Lead only passed the notice on.
 A move the owner asked for does not wait for an idle session: about 30 seconds after the go a busy session is stopped and
 moved, and the new one gets his later messages word for word.
@@ -96,7 +96,7 @@ An idle session that wrote its handoff does nothing more. Its chat is not cleare
 text is «**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)». Your next message, or new data (a letter from a
 session, an event, a schedule slot), clears the chat, loads the handoff and is answered in the same go; with none of them there is
 no new start. A due reminder push still comes, and does not wake the paused session. A compact you ask for, and one of a session
-past a third of its context, goes on at once. If the clear fails, the message is answered in the old chat. While the Watcher does not run, or while everything
+past a third of its context, goes on at once. If the clear fails, the message is answered in the old chat; a move that did not come in 5 minutes frees the kept message there by itself. While the Watcher does not run, or while everything
 automatic is stopped, your message is simply answered in the old chat.
 Why: owner, 2026-12-20 and 2026-12-24: the new session cost tokens to start and went cold again before he wrote («після clear
 нічого не відбувалося. І чекалось, поки я щось напишу»; «Мені треба щоб в сесії була інфа про останню розмову»; the capitals:

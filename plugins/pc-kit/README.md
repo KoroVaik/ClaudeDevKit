@@ -90,7 +90,7 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   `Discuss:` session, a lead, also while its task sessions work; not PC Service) idle 50 minutes, before its one-hour cache
   expires, is asked for a custom compact (log MOVE-ASKED; it is a message and is dropped, not pushed, when not taken): at a safe point it saves a
   handoff and runs `dev-kit-sessions handoff save --pause` (a task session with `--session <its id>`), then stays paused with its chat kept
-  (MOVE-PAUSED) until a message, a due letter or a schedule slot starts the move (MOVE-WOKEN; [A paused session](../../docs/features/catch-wasted-work.md)), or refuses with
+  (MOVE-PAUSED) until a message, a due letter or a schedule slot starts the move (MOVE-WOKEN; a move that did not come in 5 minutes: MOVE-UNMOVED, one message that has it answer in its old chat; [A paused session](../../docs/features/catch-wasted-work.md)), or refuses with
   `dev-kit-sessions handoff refuse --reason "<critical reason>"`, which is logged and reported to the retro as critical. A lead past a third of its own context that saved a handoff
   (`dev-kit-sessions handoff save`) is moved by a custom compact in the same session, a resume with `/clear`
   and then the handoff prompt, so no phone push; if that fails, a fresh session of the same name loads it (when:
@@ -114,8 +114,8 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   запусти його на комп'ютері»). A push also goes once per session when a conversation passes 0.7 of its
   window, and for each dated push another plugin left in `push-queue` of the dev-kit state folder when its time comes (log PUSH-QUEUED, PUSH-EXPIRED; not at night;
   [Claude updates news](../../docs/features/claude-updates-news.md)). Every live lead that works, or has a working Manager, gets a `ЛІМІТ:` line at each limit threshold, and the leads told get one more when that limit resets; a lead that was not live then gets the last notice, or the reset line, once it is, and an idle one with its next wake (the reset line at once when it got the weekly 90% or has an open Manager; [An idle lead is not woken](../../docs/features/wind-down-at-weekly-limit.md)) (log LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; mark `limit-notices.json`; thresholds: [Wind down work near a usage limit](../../docs/features/wind-down-at-weekly-limit.md), «Thresholds»). The watcher cannot push by itself (a fresh session's push is refused: `plugins/dev-kit/claude-facts.md`,
-  "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: a live lead first (an idle one first),
-  PC Service only when no lead is live or the lead's send failed. PC Service's own session is listed by `claude agents` under a system name, not "PC Service", so the
+  "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: a live lead that is not paused first (an idle one first),
+  then PC Service (also when the lead's send failed), then a paused lead. PC Service's own session is listed by `claude agents` under a system name, not "PC Service", so the
   watcher finds it as the session in the home folder (of several, the one kept in `service-session.json`, else the one the PC Service server started) and sends to that name. Its
   messages go in default mode, since its session holds a message from a bypassPermissions sender. It logs each live session's size every 10 minutes (log WAKE, WAKE-SENT, WAKE-TAKEN,
   WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE, and for a session stopped on a Claude error ERROR-STOP, ERROR-RESUME, ERROR-RESUME-FAILED, ERROR-PUSH, ERROR-END, PUSH-DROPPED ([the rule](../../docs/features/start-leads-at-logon-and-heal-them.md)); every WAKE* line, HANDOFF-ASKED and HANDOFF-WAIT end with
