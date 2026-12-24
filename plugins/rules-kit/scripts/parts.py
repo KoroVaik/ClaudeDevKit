@@ -56,6 +56,9 @@ INDEX_SUFFIXES = (".py", ".ps1", ".psm1", ".mjs", ".js", ".sh", ".md")
 CHUNK = re.compile(r"[\"'`()\[\]{}:;,.!?\n«»]+")
 GLOB_CHARS = re.compile(r"[*?\[]")
 MAX_FILES = 200  # the files one Files row may expand to (a project's `.claude/**/*.md`)
+HOOK_CONTEXT = "hook_additional_context"  # the attachment type of a hook's added context in a transcript
+PAUSE_HEADING = "Written to this session during its pause"  # over the messages dev-kit's autostart-gate.py held in a pause
+CARRY_HEADING = "=== OWNER MESSAGES SENT AFTER THE COMPACT WAS ASKED"  # in the load prompt of a move the Watcher forced
 
 
 class Part:
@@ -172,6 +175,16 @@ def prompt_kind(entry):
     if "<local-command-" in text:
         return None
     return "owner" if isinstance(origin, dict) and origin.get("kind") == "human" else "other"
+
+
+def carries_message(entry):
+    """Whether a line brings a message written to the session before its context was moved: a hook's added context with
+    PAUSE_HEADING, or a load prompt with CARRY_HEADING."""
+    attachment = entry.get("attachment") if entry.get("type") == "attachment" else None
+    if isinstance(attachment, dict) and attachment.get("type") == HOOK_CONTEXT:
+        content = attachment.get("content")
+        return PAUSE_HEADING in ("\n".join(map(str, content)) if isinstance(content, list) else str(content or ""))
+    return prompt_kind(entry) == "command" and CARRY_HEADING in text_of((entry.get("message") or {}).get("content"))
 
 
 def hook_refusal(text):

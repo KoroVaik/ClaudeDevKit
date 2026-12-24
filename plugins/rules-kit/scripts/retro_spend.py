@@ -1,10 +1,178 @@
 """The retro's spend and report stage: the table of the spend no session reads as talk (`rules-kit spend-table`) and
 the per-project report of changes (`rules-kit report`). A stage of `retro.py`: it binds these functions and constants
-to its own names (the stage loop there), so the shared helpers come from `retro.py`."""
+to its own names (the stage loop there), so the shared helpers come from `retro.py`.
 
-# Spend table (module doc, "Spend table")
+Session moves (`session_moves`): a custom compact clears a session's chat and loads its handoff file in a new session
+id. All figures come from dev-kit's store of records (read only, `fixes.open_store`), in its units (the tokens by the
+model weights, helpers included). A move is a `MOVE` or `HANDOFF-CLEAR` line of the Watcher's log; its new session is the
+one whose load prompt near that line names the same handoff file (read in the transcript: the store keeps no text).
+- automatic: a `MOVE idle` ask to the old session before the move, with no message of the owner after the ask;
+- handoff: the old session's units from that ask to the move (None for a move the owner asked for);
+- before: the new session's units from its load prompt to the first message of the owner, another session, a timer or
+  the Watcher, or to the next idle ask or move when none came; 0 when the load itself carried a message
+  (`parts.carries_message`);
+- gap: the minutes from the load prompt to that message, None when none came.
+`move_records` gives `rules-kit signals` one `spend sign` line per automatic move whose `before` is at least
+MOVE_WASTE_UNITS and whose first message came later than MOVE_WOKEN_MIN: a letter that wakes a paused session is sent
+right after the load, so that move had something to answer. A move the owner asked for goes on with his work: no waste.
 
-HOOK_CONTEXT = "hook_additional_context"  # the attachment type of a hook's added context in a transcript
+Units with no owner message (`unattended_units`): each message of the project's sessions counts for what opened its
+turn. A first prompt a rule or a schedule gives to a new session is marked as the owner's in the transcript, and a
+helper does not say whether a rule asked for it: both stay in the owner's turns and are not counted."""
+import collections  # the module: a function imported by name would be bound to `retro.py`'s names too
+
+# Session moves and units with no owner message (module doc)
+
+MOVE_WASTE_UNITS = 100_000  # under the cheapest whole load seen (162K, December 2026): less means a message came during it
+MOVE_WOKEN_MIN = 10  # a first message this soon after the load is what started the move of a paused session
+MOVE_DAYS = 7  # at least this far back: `signals` runs every 3 days, a late run must not miss a move (marks: once each)
+MOVE_SETTLED_H = 24  # a move with no message yet is judged after this many hours
+LOAD_BEFORE_S, LOAD_AFTER_S = 300, 120  # the load prompt lies this near the move's log line (a Lead's line comes later)
+WAKE_SENDER = "wake-"  # the Watcher's messages come from a throwaway session named `wake-<xx>`
+Move = collections.namedtuple("Move", "name new at automatic handoff before gap settled")
+CAUSES = ("сторож", "таймери", "листи інших сесій", "кінець помічників і фонових команд", "запуски зі скриптів",
+          "автоматичні переїзди")
+WATCHER_CAUSE, TIMER_CAUSE, LETTER_CAUSE, END_CAUSE, PRINT_CAUSE, MOVE_CAUSE = CAUSES
+
+
+def turn_cause(origin, turn_origin, from_name, is_meta):
+    """What opened a turn: one of CAUSES, "owner", or None for a row that opens none (a loaded skill text, `/clear`)."""
+    if turn_origin == "scheduled":
+        return TIMER_CAUSE
+    if origin == "peer" or turn_origin == "peer":
+        return WATCHER_CAUSE if str(from_name or "").startswith(WAKE_SENDER) else LETTER_CAUSE
+    if origin == "task-notification" or turn_origin == "task_notification":
+        return END_CAUSE
+    if turn_origin == "sdk":
+        return PRINT_CAUSE
+    return "owner" if (origin == "human" or turn_origin == "human") and not is_meta else None
+
+
+def turns_of(conn, session):
+    """`[(ts, cause)]` of the rows that open a turn of a session's main transcript, oldest first."""
+    rows = conn.execute("SELECT ts, origin, turn_origin, from_name, is_meta FROM turns WHERE session_id = ? AND agent_id = ''"
+                        " AND is_result = 0 AND dup = 0 AND ts IS NOT NULL ORDER BY ts, pos", (session,))
+    return [(ts, cause) for ts, *row in rows if (cause := turn_cause(*row))]
+
+
+def units_between(conn, session, start, end=None):
+    """The units of a session and its helpers from the store time `start` to before `end` (None: to its last message)."""
+    return conn.execute("SELECT COALESCE(SUM(units), 0) FROM message_units WHERE session_id = ? AND ts >= ?"
+                        " AND ts < ?", (session, start, end or "9999")).fetchone()[0]
+
+
+def load_prompt(conn, moved_at, old, file):
+    """`(new session, load time, transcript path)` of the load prompt nearest to the move's log line that names the handoff
+    `file`, or None. Leads of several projects may give their files one name: the nearest one is the move's."""
+    start = fixes.store_time(moved_at - datetime.timedelta(seconds=LOAD_BEFORE_S))
+    end = fixes.store_time(moved_at + datetime.timedelta(seconds=LOAD_AFTER_S))
+    rows = conn.execute("SELECT t.session_id, t.ts, t.pos, f.path FROM turns t JOIN files f ON f.id = t.file_id"
+                        " WHERE t.ts BETWEEN ? AND ? AND t.agent_id = '' AND t.origin = 'human' AND t.is_meta = 0"
+                        " AND t.command IS NOT NULL AND t.dup = 0 AND t.session_id <> ?", (start, end, old)).fetchall()
+    for session, ts, pos, path in sorted(rows, key=lambda row: abs(parse_time(row[1]) - moved_at)):
+        with contextlib.suppress(OSError):
+            with open(path, "rb") as handle:
+                handle.seek(pos or 0)
+                if file.encode("utf-8") in handle.readline():
+                    return session, ts, path
+    return None
+
+
+def load_carries_message(path):
+    """Whether a message came with the load: a line up to the transcript's first assistant message brings one."""
+    with contextlib.suppress(OSError):
+        with open(path, "rb") as handle:
+            for raw in handle:
+                for _, entry in parts.read_entries([raw]):
+                    if entry.get("type") == "assistant":
+                        return False
+                    if parts.carries_message(entry):
+                        return True
+    return False
+
+
+def session_moves(conn, project, since):
+    """The session moves of a project since `since` as `[Move]`, oldest first (module doc, "Session moves"); one whose load
+    prompt is not found is left out."""
+    found = []
+    moved = conn.execute("SELECT l.ts, l.name, l.session_id, l.detail FROM log_events l"
+                         " LEFT JOIN sessions s ON s.session_id = l.session_id"
+                         " WHERE l.kind IN ('MOVE', 'HANDOFF-CLEAR') AND l.ts >= ? AND l.detail IS NOT NULL"
+                         " AND lower(COALESCE(l.project, s.project)) = ? ORDER BY l.ts",  # an unregistered session: no l.project
+                         (fixes.store_time(since), project.name.lower())).fetchall()
+    for ts, name, old, file in moved:
+        at = parse_time(ts)
+        load = load_prompt(conn, at, old, file)
+        if not load:
+            continue
+        new, loaded, path = load
+        ask, = conn.execute("SELECT MAX(ts) FROM log_events WHERE kind = 'MOVE-ASKED' AND session_id = ? AND ts <= ?",
+                            (old, ts)).fetchone()
+        automatic = bool(ask) and not any(cause == "owner" and ask[:19] <= when < ts for when, cause in turns_of(conn, old))
+        closed, = conn.execute("SELECT MIN(ts) FROM log_events WHERE kind IN ('MOVE-ASKED', 'MOVE', 'HANDOFF-CLEAR')"
+                               " AND session_id = ? AND ts > ?", (new, loaded)).fetchone()
+        closed = closed and closed[:19]  # the log has whole seconds: compared as the start of that second
+        first = next((when for when, cause in turns_of(conn, new)
+                      if when > loaded and cause not in (END_CAUSE, PRINT_CAUSE)), None)
+        if first and closed and first >= closed:
+            first = None  # the idle ask itself, or what came after it
+        carried = load_carries_message(path)
+        found.append(Move(
+            name, new, at, automatic,
+            units_between(conn, old, ask[:19], ts) if automatic else None,
+            0 if carried else units_between(conn, new, loaded, first or closed),
+            0 if carried else (parse_time(first) - parse_time(loaded)).total_seconds() / 60 if first else None,
+            bool(carried or first or closed) or now_utc() - at > datetime.timedelta(hours=MOVE_SETTLED_H)))
+    return found
+
+
+def move_records(project, days):
+    """`(mark, lines)` per automatic move whose cost before any message is waste (module doc, "Session moves")."""
+    conn = fixes.open_store()
+    if conn is None:
+        return []
+    since = now_utc() - datetime.timedelta(days=max(days, MOVE_DAYS))
+    try:
+        with contextlib.closing(conn):
+            moves = session_moves(conn, project, since)
+    except sqlite3.Error as error:
+        print(f"the store of records gave no session moves: {error}", file=sys.stderr)
+        return []
+    return [(f"move:{move.new}",
+             [f"- {project.name} | {record_signs.clean(move.name)} ({move.new[:8]}) | spend sign | automatic session move "
+              f"with no message to answer: {move.before / 1000:.0f}K units before the first message, "
+              f"{move.handoff / 1000:.0f}K for the handoff; first message: "
+              + ("none" if move.gap is None else f"after {move.gap:.0f} min")])
+            for move in moves if move.automatic and move.settled and move.before >= MOVE_WASTE_UNITS
+            and (move.gap is None or move.gap > MOVE_WOKEN_MIN)]
+
+
+def unattended_units(conn, project, since, moves):
+    """The project's units since `since` by what opened their turn, `Counter` with CAUSES and "owner" (module doc, "Units
+    with no owner message"). Its «Retro:» and «Docs:» sessions are left out: they have their own row. `moves`: its
+    `session_moves`; the load turn of an automatic one is a cause of its own."""
+    start = fixes.store_time(since)
+    rows = conn.execute("SELECT m.session_id, m.ts, m.units, s.name FROM message_units m"
+                        " LEFT JOIN sessions s ON s.session_id = m.session_id"
+                        " WHERE m.ts >= ? AND lower(m.project) = ?", (start, project.name.lower())).fetchall()
+    automatic = {move.new for move in moves if move.automatic and move.gap != 0}
+    openers, total = {}, Counter()
+    for session, ts, units, name in rows:
+        if str(name or "").startswith(SKIP_TITLES):
+            continue
+        if session not in openers:
+            turns = turns_of(conn, session)
+            if session in automatic and turns:
+                turns[0] = (turns[0][0], MOVE_CAUSE)  # the load prompt is the new session's first turn
+            openers[session] = turns[::-1]
+        cause = next((cause for when, cause in openers[session] if when <= ts), None)
+        if cause:
+            total[cause] += units or 0
+    return total
+
+
+# Spend table (module doc of `retro.py`, "Spend table")
+
 UNKNOWN = "невідомо"
 
 
@@ -51,7 +219,7 @@ def hook_context_tokens(entries):
     chars, total, seen = 0, 0, set()
     for _, entry in entries:
         attachment = entry.get("attachment") if entry.get("type") == "attachment" else None
-        if isinstance(attachment, dict) and attachment.get("type") == HOOK_CONTEXT:
+        if isinstance(attachment, dict) and attachment.get("type") == parts.HOOK_CONTEXT:
             content = attachment.get("content")
             chars += sum(len(str(part)) for part in content) if isinstance(content, list) else len(str(content or ""))
         elif entry.get("type") == "assistant":
@@ -67,6 +235,20 @@ def context_move(entries):
     a slash command and it has no owner prompt before it (`fixes.real_work` is false)."""
     first = next((parts.prompt_kind(entry) for _, entry in entries if parts.prompt_kind(entry)), None)
     return first == "command" and not fixes.real_work(entries)
+
+
+def stored_spend(project, since):
+    """`(units of the session moves, unattended_units)` of a project since `since`; None with no store."""
+    conn = fixes.open_store()
+    if conn is None:
+        return None
+    try:
+        with contextlib.closing(conn):
+            moves = session_moves(conn, project, since)
+            return sum((move.handoff or 0) + move.before for move in moves), unattended_units(conn, project, since, moves)
+    except sqlite3.Error as error:
+        print(f"the store of records gave no spend: {error}", file=sys.stderr)
+        return None
 
 
 def spend_table_command(directory=None, days=None, out=None):
@@ -105,12 +287,25 @@ def spend_table_command(directory=None, days=None, out=None):
             ("кастомний компакт, переїзди", str(moves), share_of(moves), "-", "first-turn input of resumed sessions"),
             ("сесії Retro: і Docs:", "-", background if background_known else None, "-", "spend plugin session share"),
             ("платні виклики API", "-", None, UNKNOWN if usd is None else f"{usd:.2f}", "USD, not in the limit")]
+    stored = stored_spend(project, since)
+    if stored:
+        moved, causes = stored
+        wakes = causes[WATCHER_CAUSE] + causes[TIMER_CAUSE]
+        rows[0] = ("пробудження", f"{wakes:.0f}", share_of(wakes), "-", "units of the turns the Watcher or a timer opened")
+        rows[2] = ("кастомний компакт, переїзди", f"{moved:.0f}", share_of(moved), "-",
+                   "units of the handoff and of the new session before its first message")
     rows.sort(key=lambda row: (row[2] is None, -(row[2] or 0)))
     print(f"spend-table | {project.name} | since {since.astimezone().date().isoformat()} | source | tokens | share of "
           f"the weekly limit | USD | note", file=out)
     for source, tokens, share, money, note in rows:
         print(f"{source} | {tokens} | {UNKNOWN if share is None and money == '-' else '-' if share is None else f'~{share:.2g}%'}"
               f" | {money} | {note}", file=out)
+    if stored:
+        alone = sum(causes[cause] for cause in CAUSES)
+        named = ", ".join(f"{cause} ~{share_of(causes[cause]):.2g}%"
+                          for cause in sorted(CAUSES, key=lambda cause: -causes[cause]) if causes[cause])
+        print(f"без повідомлення власника | {alone:.0f} | ~{share_of(alone):.2g}% | "
+              f"{alone / (alone + causes['owner'] or 1) * 100:.0f}% of the units with a known cause | {named or '-'}", file=out)
     top = next((row for row in rows if row[2] is not None), None)
     print(f"top | {top[0]} | ~{top[2]:.2g}%" if top else f"top | {UNKNOWN}", file=out)
     return 0
