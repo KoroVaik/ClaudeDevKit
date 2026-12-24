@@ -110,4 +110,7 @@ Owner, 2026-12-24: «Коли сесія створить файл контек�
 повідомлення запустить компакт, капсом бажано, щоб я чітко розумів це». The last text of the handoff turn is one fixed line; his wish
 for capitals is a named exception to agent-kit's "no ALL CAPS in a fixed line" ("Message forms"):
 
-> **Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ - відповідь прийде трохи пізніше
+> **Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)
+
+The time in brackets is his wish (2026-12-24: «вкажи в дужках просто час приблизно»): 102 past moves since 2026-12-12 took a
+median of 35 s from the `/clear` to the answer (most 15-80 s), plus the stop. The build measures the new chain and corrects it.
