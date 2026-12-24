@@ -91,6 +91,11 @@ cannot carry would be lost); a refusal is logged as a critical record for the Le
 Why: owner, 2026-11-27: «Але чистку треба зробить розумнішой, щоб відбувалась без втрати проміжних данних, якщо іде якась
 робота»; «Зроби відразу що відмова від стискання має чітко пояснюватись і мати критичний ефект. Все інше стискається.»
 
+A handoff also holds what sessions of its kind lost at past compacts: a short list per kind (Lead, Manager, «Design:»,
+scheduled), and a project adds its own kinds in its profile, such as learning talks. The language of the talk is kept for
+every kind. Why: owner, 2026-12-22: «Для типу сесії має бути вказано, що важливе в цих сесіях»; of 21 moves checked, 8 lost
+something that changed the work.
+
 ### A paused session
 An idle session that wrote its handoff does nothing more. Its chat is not cleared, so the whole talk stays readable, and its last
 text is «**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)». Your next message, or new data (a letter from a
@@ -111,6 +116,7 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - A `dev-kit:coder` launch runs on Opus with low reasoning, its agent file's model (the experiment is decided).
 - An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
 - An idle session that grew 50 thousand tokens since its start or last move writes its handoff before its cache expires and is paused with its chat kept, or its refusal is logged with the reason.
+- A handoff of a Lead, Manager, «Design:» or scheduled session names what its kind's list asks for, and the language of the owner's last message.
 - A paused session costs nothing until a message, a letter, an event or a schedule slot comes; that one clears the chat and is answered in the same go, and its text is not lost when the clear fails.
 - A paused session is not told to the Lead as waiting, is not asked again, and survives a PC restart paused.
 - A paused talk's due reminder push comes to the phone and starts no turn in the paused session.

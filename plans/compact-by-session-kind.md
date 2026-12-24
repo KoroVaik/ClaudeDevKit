@@ -66,6 +66,28 @@ Owner, 2026-12-24: «Ок. І», then «Нічого» (nothing to add), to "giv
 Success criterion: for each kind of the table, the rules a session of that kind reads at its save name the lost thing; shown on at least two of the
 listed old transcripts by a dry save (a cheap helper writes a handoff from the old transcript's end by the new rules, and the lost item is in it).
 
+## Text for Job (`.claude/dev-kit.md`; the Lead passes it to L: Job after the merge)
+
+```markdown
+## What a compact keeps: learning session
+
+For any session that teaches or examines him (the `learning` skill, an interview prep talk), whatever its name. Before the save:
+
+- Write the next lesson from what this session knows, into the file its skill keeps the plan or progress in (an
+  interview prep: the prep pack of that application), and name that file in the handoff.
+- In the handoff: every task or question already asked, with his result on each (right, wrong, with a hint).
+- His weak spots: where he hesitated, asked again or mixed up terms, each with its example, also when it is in no learning file yet.
+```
+
 ## Status
 
-- In work since 2026-12-24.
+- In work since 2026-12-24. Built: the lists, the language line, the handoff skill's step 4.
+- Dry saves (2026-12-24, blind: the helper got the old talk up to its save and the new rules, not what was lost):
+  - Design `32978b0e`: «one font for the whole app, after he settles the notices' font» is in the handoff; the real one lacked it, and he had to raise it himself.
+  - Scheduled `47cc75b3`: «Joblog 0 of 2, week 51» is in it; the real session said after its move that the week had 2 of 2.
+  - Learning `9bb257e4` (with the text for Job): the questions asked with his result per round, his weak spots with examples and the next lesson are in it.
+  - Lead and Manager lists: not run on an old transcript, only read by the rule reviewer.
+- Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
+- The handoff skill (`~/.claude/skills/continue-work-in-another-context/SKILL.md`: step 4, "Load" step 2, the template) is already edited in place; the owner's
+  global folder does not track `skills/` in git. Until the merge its Grep finds no lists and it works as before.
+- Handed in 2026-12-24 (dev-kit 0.1.327): lint 0 errors, all tests pass, the rule reviewer's findings fixed.

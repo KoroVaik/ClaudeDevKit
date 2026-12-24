@@ -47,6 +47,15 @@ Why: leads often missed the moment their own context grew; a bloated lead re-rea
 (`docs/features/lead-keeps-running.md`, "The Lead moves itself by a custom compact"). The move works like a
 release restart, with no question and no push; a resume of the same session with `/clear` keeps the phone link.
 
+## What a compact keeps: Lead
+
+Read at the handoff skill's save, besides its template and the extra items of "Restart the Lead" step 1:
+
+- What is left on, left running or not done on purpose, each with its reason and until when.
+- Causes helpers found, each with its proof (`file:line`, a log line), also of a problem not fixed yet.
+
+Why: a Lead after a compact took a thing left on on purpose for a leftover, and looked again for a cause already found.
+
 ## Restart the servers
 
 The Lead never runs a plain stop and start of the machine's servers in one go: the stop ends the Lead before the start

@@ -131,6 +131,16 @@ Why: the owner decided on 2026-11-15 to be the CEO who takes only global and irr
 the Lead is the single channel, so a Manager's questions do not scatter over its own chat, and a yes the Lead relays is
 not lost to a permission check.
 
+## What a compact keeps: Manager
+
+Read at the handoff skill's save, besides its template:
+
+- Every trap or finding a helper's report or a scratch script holds that the next steps need, written out in full.
+- No pointer into a job's tmp folder (`$CLAUDE_JOB_DIR/tmp`): what is needed goes into the handoff as text, a file still
+  needed is first copied out of it to a lasting place.
+
+Why: a trap known only to a tmp script was lost at a compact.
+
 ## Overlap check at task start
 
 Before any work on a new task, small ones included, check that no other live session of this
