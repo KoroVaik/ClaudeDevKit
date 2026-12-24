@@ -68,3 +68,11 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live: a session Claude closed for low memory comes back through the Watcher that brings back started sessions, and one closed by
   `claude stop` and opened again is active in the app. [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
+- [ ] Everything the owner must start by hand (a program, a game build, a script) sits in the scripts folder of `agent-kit.json`
+  (`Desktop/Claude`): the file itself, or a `.lnk` with its working directory set when the file must stay where it is. The request
+  names that folder and the file, never a deep path, e.g. «**Зроби:** відкрий ярлик `Prishch` - робочий стіл, папка `Claude`».
+  The shortcut is removed after the user confirms the work with it is over, like scripts. Where: `plugins/agent-kit/rules.md`,
+  «Questions to the user», the bullet «A console step for the user is never a command to type» (today only scripts and files
+  picked in a dialog). Why: owner agreed 2026-12-24 («Так»); in Prishch he was sent to `Builds/two-physics` to start Prishch.exe:
+  «Щоб я не шукав по комп'ютеру, де там цей файлик лежить. Тобто в даному випадку ти можеш просто ярлик туди якийсь помістити.»
+  [Common rules for every project](docs/features/global-rules-plugin.md)
