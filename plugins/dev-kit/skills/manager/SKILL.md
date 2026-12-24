@@ -101,7 +101,8 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   cold again before anyone wrote. A refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
   --reason "<that reason>"`). A
   «Discuss:», «Design:» or «Interaction:» session does the same; on a `FILL self: ...` line (its context passed a third
-  of its window; a Manager gets no such line, its Lead refreshes it) it saves with `--go` and moves at once. Why:
+  of its window) it saves with `--go` and moves at once. A Manager gets `FILL save: ...` from the watcher instead and does what it
+  says as its Lead's order: it saves with no `handoff save` and sends the Lead the file name; the Lead starts the fresh Manager. Why:
   `docs/features/catch-wasted-work.md` of the plugin repo.
   `--go` also ends an owner-asked compact («скомпактся») of a background session. After its own `--go` the session (not the Lead: its move is in `dev-kit:project-lead`, "Restart the Lead")
   tells the owner once «Кастомний компакт буде менш ніж за хвилину», then ends its turn with no more calls (no status
@@ -236,7 +237,7 @@ Why: the Zhratva lead could not launch `dev-kit:overlap-checker` on 2026-11-15 a
 | `dev-kit:coder` | opus (reasoning low, from its file) | a step with a lot of code to read or write | the change, rationale, risks, checks to run |
 | `dev-kit:second-opinion` | opus (reasoning low, from its file) | the owner writes «Друга думка» (one run) or «Друга думка хN» (N runs in parallel): brief it with the current question and the files it touches, and the path of a scratch file holding the session's proposal, never the proposal itself; the session merges the ideas it takes into its answer and says in one line which | its own answer, then the ideas worth taking with evidence, or `nothing to add` |
 | `dev-kit:overlap-checker` | haiku | at task start, when `dev-kit-sessions others` lists sessions (see "Overlap check at task start") | "no overlap" or the overlapping sessions with the reason |
-| `dev-kit:question-reader` | haiku | the project lead or a «Discuss:» session, before it first writes new questions to the owner in full (`dev-kit:project-lead`, "The reader check") | per question `ok`, the flagged words and a plain rewrite, or `без картинки` |
+| `dev-kit:question-reader` | haiku | the project lead or a «Discuss:» session, before it first writes new questions to the owner in full (`dev-kit:project-lead`, "The reader check") | per question `ok`, the flagged words and a plain rewrite, `без картинки`, or `без міри` (an advice reason «не знайдено» with no word on how much was looked at) |
 | `dev-kit:records-reader` | haiku | a question about past spend or the cost of a proposed step needs more than one ready view query of the store (`records.md`, "The cost of a proposed step") | the figure with its past cases and query, in a few lines |
 | `dev-kit:mechanical-editor` | haiku | a fully specified edit across named files (rename, replace references, move a block) | files and edit counts, skipped places, a Grep proving nothing is left |
 | `dev-kit:core-engineer` | fable (in its file) | only in a project whose profile has a `## core-engineer` section, and only after the owner's yes for that launch (see "A core engineer and its helpers") | the change or an approach described without code, its rationale, risks, checks to run, helper questions |

@@ -15,7 +15,7 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
   feature, section "No two sessions on the same task").
 - `check` is one round of the watch, run by the watcher each minute for each lead: one line per event
   not delivered yet (gone, finished, limited, stale, fill, restart, missed, handoff), marks nothing. The watcher sends the
-  lines (a `fill` line of a «Discuss:», «Design:» or «Interaction:» session goes to that session instead) to the lead as a cross-session message and, once the message reached the lead, runs `mark` for each
+  lines (a `fill` line of a «Discuss:», «Design:» or «Interaction:» session or of a Manager goes to that session instead, a Manager's as the order to save a handoff) to the lead as a cross-session message and, once the message reached the lead, runs `mark` for each
   (`delivered.json`, `limits.json`, `stale.json` or the restart file beside the registry). When the Lead wakes: [Lead keeps running](../features/lead-keeps-running.md),
   section "The Lead wakes only when needed".
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
@@ -65,7 +65,7 @@ is the project's (`dev_kit_state.project_state_dir`, the same for every worktree
   moves to `mail/<id>/done/`; done letters older than 14 days are deleted by any `mail` call.
 - `mail send --to <name> (--text <t> | --text-file <path> | --text -) [--wait <min> --why <reason> | --at-once] [--self <id>]`.
   Sender: `--self` or env CLAUDE_CODE_SESSION_ID, name from `agents_list`. The kind check is shared with the hook
-  `message-form.py` (`message_kinds.py`). Mailbox kinds: ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ, ПРОГРЕС (no wait; a grown ПРОГРЕС comes at once, [Time left on each running task](../features/task-time-left.md)), ПИТАННЯ and ЗАСТРЯГ
+  `message-form.py` (`message_kinds.py`). Mailbox kinds: ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ, ПРОГРЕС (no wait, held by `due_ids` until another letter comes; a grown ПРОГРЕС comes at once, [Time left on each running task](../features/task-time-left.md)), ПИТАННЯ and ЗАСТРЯГ
   (`--wait` and `--why` required). Exit 0 with the echo `mail sent | to=<name> | id=<letter id> | kind=<KIND> |
   wait=<min or ->` then a line per text line (the readers parse it); exit 2 bad form or receiver not live; exit 3
   «send this with SendMessage: <why>» for a direct kind (ВЛАСНИК ВІДПОВІВ, ДОРУЧЕННЯ, ЗАКРИТО, ВІДПОВІДЬ, ВКАЗІВКА), a
@@ -102,7 +102,7 @@ is the project's (`dev_kit_state.project_state_dir`, the same for every worktree
   folders (no Python) and starts the round at once when the stored `next-due` passed or a letter file is newer than
   the round's start. A batch with a `ГОТОВО` skips the 120 s wake cooldown. Each round it runs `mail late` per lead
   project and sends each line to that Manager as a wake item (cause `late`), then `mail late-mark`. While `mail talk` says `talk` it also holds its own non-urgent events (finished,
-  limited, fill, limit notices, retro due) and the fill ask of a talk session (cause `fill`); gone, stale, restart, handoff, move and size go at once.
+  limited, fill, limit notices, retro due) and the fill ask of a talk session or a Manager (cause `fill`); gone, stale, restart, handoff, move and size go at once.
 - Readers: the retro (`named_send`, `count_messages`), the `answers` relay and `records/transcripts.py` take a
   Bash/PowerShell call holding `mail send` with its echo line as a sent message.
 

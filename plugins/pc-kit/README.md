@@ -83,7 +83,7 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   `restart-leads.ps1`: [Stop everything automatic](../../docs/features/stop-everything-automatic.md). To retire one project, remove its row from `servers.psd1`.
 - No Claude session keeps a watcher of its own. Each minute the watcher also runs `dev-kit-sessions check`
   for every lead on dev-kit 0.1.78 or later and sends each new event (a task session gone, finished, on the
-  usage limit, a waiting session's reminder moment ([Push fewer times](../../docs/features/fewer-pushes.md)), past a third of its context, or a restart request) to the lead (a `Discuss:`,
+  usage limit, a waiting session's reminder moment ([Push fewer times](../../docs/features/fewer-pushes.md)), past a third of its context, or a restart request) to the lead (a Manager or a `Discuss:`,
   `Design:` or `Interaction:` session past a third of its context is told itself instead) as a
   cross-session message `[EVT-<id>] Watcher: ...`, by a one-shot `claude -p` (haiku, safe mode,
   only the SendMessage tool, `bypassPermissions`; `plugins/dev-kit/claude-facts.md`, "A one-shot `claude -p` delivers a message into a running session"). GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-WAIT-LONG, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, MOVE-FAILED, and a HANDOFF-FAILED or HANDOFF-TIMEOUT whose lead may be live with an empty context, go to

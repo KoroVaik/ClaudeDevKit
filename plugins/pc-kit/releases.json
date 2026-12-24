@@ -1,4 +1,5 @@
 {
+  "0.1.111": {"kind": "routine", "date": "2026-12-24", "reason": "the Watcher sends a Manager past a third of its context the order to save a handoff itself"},
   "0.1.103": {"kind": "routine", "date": "2026-12-23", "reason": "the Watcher sends dated phone pushes from a queue folder; PC Service starts a Lead that is down itself"},
   "0.1.99": {"kind": "routine", "date": "2026-12-19", "reason": "a lead told of 90% of the weekly limit gets the reset line at once: it may hold a retro run"},
   "0.1.98": {"kind": "routine", "date": "2026-12-19", "reason": "a session stopped on a Claude error is asked to go on, then pushed; a push not made goes through another session"},

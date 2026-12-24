@@ -323,9 +323,11 @@
 #   and that has no handoff marker (`handoff status` none), once per session id (wake-state.json FillAsked: session id ->
 #   epoch; ids no longer live are dropped, a move gives a new id). Logged FILL-ASKED <name> <id> <tokens>. The lead then
 #   saves a handoff (no --go) and the move below runs; so the move no longer depends on its own `fill --self`.
-#   A session the owner talks in ($TalkNamePattern: `Discuss:`, `Design:`, `Interaction:`) is told itself too: the `fill`
-#   line that `sessions.py check` prints for it becomes a message to that session (cause fill, `$TalkFillLine`,
-#   Invoke-TalkFillAsks), never a line for its lead; a Manager's `fill:` line still goes to the lead. Held while the owner
+#   A session the owner talks in ($TalkNamePattern: `Discuss:`, `Design:`, `Interaction:`) and a Manager
+#   ($ManagerNamePattern: `M:`) are told themselves too: the `fill` line that `sessions.py check` prints for one becomes a
+#   message to that session (cause fill, `$TalkFillLine` or `$ManagerFillLine`, Invoke-SessionFillAsks), never a line for
+#   its lead; a Manager answers its lead with the handoff file's name, and the lead starts the fresh one. The `fill:` line
+#   of a registry session with any other name still goes to the lead. Held while the owner
 #   talks in it, dropped when it moved or saved a handoff meanwhile, and marked only once taken, so one that is not
 #   taken is queued again, never pushed to the phone. Its own go then waits until it is at rest (Test-WatcherAskedGo, Test-SessionAtRest).
 #   Logged FILL-ASKED <name> <registry id> <percent> of <window>.
@@ -588,6 +590,11 @@ $FillLine = 'FILL self: your context passed a third of its window ({0}% of {1}).
 # TALK_PREFIXES), which moves by its own marker. {0}: `<percent> of <window>`; {P}, {S}: as in $MoveLine.
 $TalkNamePattern = '^(Discuss|Обговорення|Design|Interaction):'
 $TalkFillLine = 'FILL self: your context passed a third of its window ({0}). At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Your Lead is not told of this line.'
+# The same for a Manager (its prefixes: MANAGER_PREFIXES there), which its lead replaces by a fresh one: the save order the
+# lead wrote by hand before (dev-kit:project-lead, restarts.md, "Refresh an overfull Manager"). No `handoff save`: that
+# marker would make the watcher move the session itself. {0}: `<percent> of <window>`.
+$ManagerNamePattern = '^(M|C):'
+$ManagerFillLine = 'FILL save: your context passed a third of its window ({0}). If you sent ГОТОВО and nothing is left for you (no review of your screen going on, no branch sent back), do nothing. This stands for your Lead''s order: at the nearest checkpoint between steps (never mid-step) commit your work, run continue-work-in-another-context save, send your Lead by SendMessage "ВІДПОВІДЬ - контекст заповнений, handoff: <its file name>" and end the turn. Do not run dev-kit-sessions handoff save. Your Lead then starts a fresh Manager from that file in this worktree.'
 $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive as messages from the server watcher, like this one, so do not arm it again.'
 
 if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
@@ -3347,10 +3354,10 @@ function Invoke-TaskMoveAsks($Targets) {
     }
 }
 
-# The fill asks of the sessions the owner talks in (see the header, "FILL ask"). $Fills: this round's `fill` lines of
+# The fill asks of the sessions the owner talks in and of the Managers (see the header, "FILL ask"). $Fills: this round's `fill` lines of
 # `check` for them, each @{ Name; Id (registry id); Detail; Mark }. A session with no target of its own (not live, or its
 # name shared) or with a handoff marker is passed over; `check` prints the line again next round, as nothing was marked.
-function Invoke-TalkFillAsks($Targets, $Fills) {
+function Invoke-SessionFillAsks($Targets, $Fills) {
     if (-not @($Fills).Count) { return }
     $live = @(Get-RegistrySessions)
     foreach ($f in $Fills) {
@@ -3360,7 +3367,8 @@ function Invoke-TalkFillAsks($Targets, $Fills) {
         if ($wakePending | Where-Object { $_.Target -ceq $x.Name -and $_.Cause -in 'fill', 'move' }) { Write-Decision $x.Name 'fill_ask' 'already_pending' $sid -Gap $DecisionGapSec; continue }
         if (Get-TaskMarker $x) { Write-Decision $x.Name 'fill_ask' 'marker_exists' $sid -Gap $DecisionGapSec; continue }
         $item = New-WakeItem $x.Name 'task' 'fill'
-        $item.Lines = @((Get-MoveLine ([string]$x.Record.worktree) $sid $TalkFillLine).Replace('{0}', $f.Detail)); $item.Kinds = @('fill')
+        $template = if ($f.Name -cmatch $ManagerNamePattern) { $ManagerFillLine } else { $TalkFillLine }
+        $item.Lines = @((Get-MoveLine ([string]$x.Record.worktree) $sid $template).Replace('{0}', $f.Detail)); $item.Kinds = @('fill')
         $item.SessionId = $sid
         $item.Marks = @($f.Mark)
         Add-PendingItem $item
@@ -3563,7 +3571,7 @@ function Invoke-WakePass {
         try { Invoke-SizeCheck $targets } catch { Write-Log "WARN size check failed: $_" }
         $agentsFile = $null
         $mailProjects = @()
-        $talkFills = @()  # the `fill` lines of sessions the owner talks in: told to the session itself (Invoke-TalkFillAsks)
+        $ownFills = @()  # the `fill` lines of talk sessions and Managers: told to the session itself (Invoke-SessionFillAsks)
         $mailDueNow.Clear(); $mailDueFailed.Clear(); $script:mailNextDue = 0.0
         foreach ($s in $servers) {
             if (-not $s.Lead -or -not $s.Path -or -not (Test-Path -LiteralPath $s.Path)) { continue }
@@ -3600,8 +3608,8 @@ function Invoke-WakePass {
                     Write-Decision $name 'gone_event' 'waits_for_memory' $p[2] -MemoKey "$name|gone_event|$key"
                     continue
                 }
-                if ($kind -eq 'fill' -and $p[1] -cmatch $TalkNamePattern) {
-                    $talkFills += @{ Name = $p[1]; Id = $p[2]; Detail = $detail; Mark = @{ Project = $s.Path; Kind = $kind; Id = $p[2]; Key = $key } }
+                if ($kind -eq 'fill' -and ($p[1] -cmatch $TalkNamePattern -or $p[1] -cmatch $ManagerNamePattern)) {
+                    $ownFills += @{ Name = $p[1]; Id = $p[2]; Detail = $detail; Mark = @{ Project = $s.Path; Kind = $kind; Id = $p[2]; Key = $key } }
                     continue
                 }
                 $text = if ($kind -in 'restart', 'handoff') { "$kind requested: $detail" } else { "${kind}: $($p[1]) | $($p[2]) | $detail" }
@@ -3633,7 +3641,7 @@ function Invoke-WakePass {
         }
         try { Invoke-TaskMoveAsks $targets } catch { Write-Log "WARN move asks failed: $_" }
         # After the move asks: they add the registry sessions to the targets.
-        try { Invoke-TalkFillAsks $targets $talkFills } catch { Write-Log "WARN fill asks failed: $_" }
+        try { Invoke-SessionFillAsks $targets $ownFills } catch { Write-Log "WARN fill asks failed: $_" }
         try { Invoke-MailDue $targets $mailProjects $agentsFile } catch { Write-Log "WARN mail delivery failed: $_" }
         try { Invoke-MailLate $targets $mailProjects $agentsFile } catch { Write-Log "WARN mail late failed: $_" }
         if ($targets['PC Service'].Live -and -not $wakeState.ServiceNote) {
@@ -3726,7 +3734,8 @@ function Invoke-WakePass {
             Write-Decision $item.Target 'send' 'sending' $isid -Extra $sx
             try { Add-HeldLimitLines $item $targets } catch { Write-Log "WARN held limit lines failed: $_" }
             Send-WakeItem $item $t
-            if ($item.Cause -eq 'fill') { $wakeState.FillAsked[[string]$t.SessionId] = Get-Now; Save-WakeState }  # for Test-WatcherAskedGo
+            # For Test-WatcherAskedGo; a Manager's order asks for no go, so its later go (the owner's compact) answers none.
+            if ($item.Cause -eq 'fill' -and -not @($item.Lines | Where-Object { ([string]$_).StartsWith('FILL save:') }).Count) { $wakeState.FillAsked[[string]$t.SessionId] = Get-Now; Save-WakeState }
         }
     }
     if ($wakeDirty) { Save-WakePending }

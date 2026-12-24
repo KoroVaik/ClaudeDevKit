@@ -265,7 +265,8 @@ The reader check. Before a question is first shown in the window (shown again, o
 questions that enter the window for the first time, numbered, in one call to a `dev-kit:question-reader` subagent (haiku, from its file), with the approved goal (the settled
 decisions of the talk or task) and the picture file or link each question carries, and no other context. A question it
 answers `вже вирішено` is dropped from the window and the queue, not shown; on `без картинки` the picture is drawn
-first (the `show-idea` slot) and sent with the question. It shows each `plain` rewrite in place of its question (or the original on `ok`; on `unclear`
+first (the `show-idea` slot) and sent with the question; on `без міри` the Lead adds to the advice line how much was looked at
+(«бо за місяць у 40 сесіях не знайдено»), looks first when nothing was, or drops the advice line. It shows each `plain` rewrite in place of its question (or the original on `ok`; on `unclear`
 the Lead adds the missing fact in plain words) and overwrites the queue item in PROGRESS.md with the shown
 text before sending, so later windows reuse it unchecked. The reader is not mentioned in the message. If the Lead's session lacks
 that agent type, follow `dev-kit:manager`, "Which subagent type", for the stand-in. Why: the plain-words rule
@@ -293,7 +294,7 @@ the Lead manages: the Lead never lists it, not even after restarting it for the 
 Why: a Lead listed it in many status messages after restarting it. States:
 
 - `працює` - the session works; with the time left of its latest estimate (the Lead's first one, then each
-  `ПРОГРЕС`) in brackets: «- **Працює:** «M: Тести хуків» - прогін тестів (~15 хв)». A `ПРОГРЕС` whose time left grew to
+  `ПРОГРЕС`; one with no growth waits in the mailbox, so run `dev-kit-sessions mail read` before writing the line) in brackets: «- **Працює:** «M: Тести хуків» - прогін тестів (~15 хв)». A `ПРОГРЕС` whose time left grew to
   1.5 times the previous estimate or more adds its reason and is sent to the owner at once, not held for the next
   message: «- **Працює:** «M: Тести хуків» - прогін тестів (~2 год: запустив усі тести репозиторію)». The time counts only
   the Manager's own work; while it waits on the owner the line is `чекає на тебе`, with no time. Why: the owner sees
@@ -721,9 +722,10 @@ Event lines:
   [restarts.md](restarts.md), "Refresh an overfull Manager", steps 2-3, say, and tell the owner at once in a status line. Needless work: a
   `ВКАЗІВКА` with what to drop, and at once a `працює` line with the reason for the owner. Working as planned: nothing,
   no text.
-- `fill: <name> | <id> | <percent> of <window>`: that Manager passed the fill limit below; refresh it ("Refresh an
-  overfull Manager"). Each Manager is reported once. A «Discuss:», «Design:» or «Interaction:» session gets its own
-  `FILL self: ...` line from the watcher and moves itself; the Lead gets no `fill:` line for it.
+- `fill: <name> | <id> | <percent> of <window>`: a registered session with no Manager or talk prefix passed
+  the fill limit below; refresh it ("Refresh an overfull Manager", the order of step 1 sent by the Lead). A Manager past the limit gets
+  the save-a-handoff order from the watcher itself (`FILL save: ...`), and the Lead gets only its answer with the handoff
+  file. A «Discuss:», «Design:» or «Interaction:» session gets `FILL self: ...` and moves itself.
 - `restart requested: <version>`: the handshake of "Restart for a plugin update"; with a trailing ` clean`, its
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
@@ -752,12 +754,13 @@ On an owner message or a Manager report run `dev-kit-sessions fill` and, for the
 
 The fill limit is 0.33 (a third of the context window; owner, 2026-11-23: less spend on long sessions). The script takes the window from the Manager's model as Claude Code runs it
 (`plugins/dev-kit/claude-facts.md`, "Context window by model"); `--window` overrides it. For each
-line marked OVER, refresh that Manager; an OVER line of a «Discuss:», «Design:» or «Interaction:» session needs nothing from the
+line marked OVER of a Manager, do nothing while its handoff file name has not come: the watcher sent it the order; still OVER with no
+file name at its next report, send the order yourself. An OVER line of a «Discuss:», «Design:» or «Interaction:» session needs nothing from the
 Lead (it moves itself, [restarts.md](restarts.md), "A full talk session moves itself").
 
 ## Refresh an overfull Manager
 
-On a `fill:` line or an OVER line for a Manager, read [restarts.md](restarts.md), "Refresh an overfull Manager".
+On a Manager's `ВІДПОВІДЬ` with its handoff file, a `fill:` line, or an OVER line that needs your order, read [restarts.md](restarts.md), "Refresh an overfull Manager".
 
 ## Shared app
 

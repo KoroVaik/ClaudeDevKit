@@ -11,8 +11,7 @@ rules: [Hand work to the project lead](hand-work-to-the-project-lead.md).
 ### The Lead wakes only when needed
 The Lead wakes only on a task session's report, your message, or a message from the watcher when a session
 ends, writes the line «**Готово:** роботу завершено», stops on the usage limit, waits on a push of the reminder schedule
-([Push fewer times](fewer-pushes.md)), passes a third of its context (a Manager only: a session you talk in [moves
-itself](catch-wasted-work.md)), or is overdue with its progress report
+([Push fewer times](fewer-pushes.md)), or is overdue with its progress report
 ([Time left on each running task](task-time-left.md)); on a notice that a usage limit is near or back ([Wind down work near a
 usage limit](wind-down-at-weekly-limit.md)), a due retro or its critical finding, a scheduled wake that failed, a session's move that failed or waits 15 minutes, or a
 push the Watcher or a session asks it to send; or when a
