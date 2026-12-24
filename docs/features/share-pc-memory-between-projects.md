@@ -32,7 +32,7 @@ Why: owner, 2026-12-24, «Discuss: Спільна пам'ять ПК»: «сфо
 
 ### Memory is freed only when somebody waits
 - First a program of a project where nobody works is lowered, then closed, one action a minute.
-- «Nobody works» means all of this: no session of the project is in a turn or runs a command; no command of the project runs in the
+- «Nobody works» means all of this: no session of the project is in a turn, runs a command or is moving to a fresh context; no command of the project runs in the
   program; you had it in front, with a key or the mouse, over 30 minutes ago; the project's own check says it is free; it is
   not marked critical. Anything unknown counts as «in use».
 - When a session of that project works, the script asks the session that used the program last, or, when that one does not work now, the lead or another working session. It answers with one command. «No»

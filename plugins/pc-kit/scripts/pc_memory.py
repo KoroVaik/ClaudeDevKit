@@ -62,6 +62,7 @@ PUSH_AFTER_SEC = 600
 ASK_SEC = 600
 NO_SEC = 1800  # a «no» without --until, and no answer, hold this long
 YES_SEC = 900
+MOVE_SEC = 180  # a session whose process went away this lately may be moving to a fresh context, so it may be at work
 RETRY_SEC = 1800  # a lowering or a close is tried again after this
 IN_USE_SEC = 300  # a program found in use is looked at again after this
 OWNER_SEC = 1800  # «lately» for the owner
@@ -123,7 +124,8 @@ def inside(folder, root):
 
 # ---- the state, under one lock ----
 
-EMPTY = {"queue": [], "reservations": [], "programs": [], "critical": [], "asks": [], "shortage": {}, "sizes": {}}
+EMPTY = {"queue": [], "reservations": [], "programs": [], "critical": [], "asks": [], "shortage": {}, "sizes": {},
+         "seen": []}
 
 
 def write_json(path, data):
@@ -315,13 +317,28 @@ def me():
     return sid, next((s["name"] for s in sessions() or [] if sid and s["id"] == sid), "")
 
 
-def working(record, live):
-    """The sessions in a turn, or with a command of theirs running, that belong to the program's project by their folder, and
-    the one that used it last wherever it sits. `live` None (unreadable): None."""
+def keep_seen(state, live, at):
+    """Remember the live sessions: a move or a restart ends the process of a session at work for some seconds."""
     if live is None:
+        return
+    now = [{"short": s["short"], "id": s["id"], "name": s["name"], "cwd": s["cwd"], "at": at} for s in live]
+    state["seen"] = now + [s for s in state["seen"] if at - s["at"] < MOVE_SEC and not is_live(s, live)]
+
+
+def is_live(known, live):
+    return any(s["id"] == known["id"] or known["short"] and s["short"] == known["short"]
+               or s["name"] == known["name"] and norm(s["cwd"]) == norm(known["cwd"]) for s in live)
+
+
+def working(record, live, state, at):
+    """The sessions in a turn, or with a command of theirs running, that belong to the program's project by their folder, and
+    the one that used it last wherever it sits. None when that is not known: `live` is unreadable, or a session of the
+    project was there a moment ago and is not now."""
+    def of_project(session):
+        return not session["cwd"] or inside(session["cwd"], record["project"]) or session["id"] == (record.get("last_session") or None)
+    if live is None or any(at - s["at"] < MOVE_SEC and of_project(s) and not is_live(s, live) for s in state["seen"]):
         return None
-    return [s for s in live if s["status"] != "idle" and (
-        not s["cwd"] or inside(s["cwd"], record["project"]) or s["id"] == (record.get("last_session") or None))]
+    return [s for s in live if s["status"] != "idle" and of_project(s)]
 
 
 def stopped():
@@ -1147,7 +1164,7 @@ def act(record, known, word, agreed):
         stored = record_of(state, record["program"], record["folder"])
         if not stored or stored["state"] != "running":
             return False
-        busy = working(stored, sessions())
+        busy = working(stored, sessions(), state, at)
         if (busy or busy is None) and not agreed:
             return False
         stored["state"], stored["closing"] = "closing" if word == "close" else "lowering", at
@@ -1159,7 +1176,8 @@ def act(record, known, word, agreed):
         if not why:
             with locked() as state:  # the check took a while: a mark or a command may have come meanwhile
                 stored = record_of(state, record["program"], record["folder"])
-                mark, busy = is_critical(state, record, time.time()), stored and not agreed and working(stored, sessions())
+                mark, busy = is_critical(state, record, time.time()), stored and not agreed and working(
+                    stored, sessions(), state, time.time())
                 why = ("it is gone" if not stored else f"critical until {clock(mark['until'])}" if mark else
                        "a command of the project runs in it" if any(runs(r) for r in stored.get("runners") or []) else
                        "a session of the project works now" if busy or busy is None else "")
@@ -1219,7 +1237,7 @@ def free_some(at):
         known = declared(record["folder"]).get(record["program"].lower())
         if record["state"] != "running" or not known or f"program|{record['program']}|{norm(record['folder'])}" == waiter["key"]:
             continue
-        word, people = action_for(record, known, at), working(record, live)
+        word, people = action_for(record, known, at), working(record, live, view, at)
         if not word or people is None or is_critical(view, record, at):
             continue
         ask = next((a for a in view["asks"] if same(a, record)), None)
@@ -1336,6 +1354,7 @@ def cmd_serve(args):
                 if procs is not None:
                     refresh_programs(state, procs, at)
                     session_sizes(state, live, procs, at)
+                keep_seen(state, live, at)
                 letters = tidy_queue(state, live, at)
                 fitting(state, args.min_free, at)
             for project, text in letters:

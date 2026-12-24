@@ -333,6 +333,31 @@ class PcMemoryTest(unittest.TestCase):
         self.serve()
         self.assertEqual(("running", 4000), tuple(self.state()["programs"][0][k] for k in ("state", "peak")), self.log())
 
+    # protects: Bug (2026-12-24: a working session was missing from the list for the seconds of its custom compact)
+    def test_session_in_a_worktree_that_moves_to_a_fresh_context_keeps_the_program(self):
+        self.unity(close="open('closed','w')")
+        self.running_unity()
+        self.session(TASK_SID, "M: Гра", self.game, "idle")
+        tree = self.game / ".claude" / "worktrees" / "skin"
+        self.session(OTHER_SID, "Interaction: Шкіра", tree, "idle")
+        self.serve()
+        self.one_waits()
+        (self.tmp / "sessions" / f"{OTHER_SID}.json").unlink()  # its process ended, the new one is not there yet
+        self.serve()
+        self.assertFalse((self.game / "closed").exists(), self.log())
+        self.session("dddddddd-4", "Interaction: Шкіра", tree)  # back under a new id, at work: asked, not closed
+        self.serve()
+        self.assertFalse((self.game / "closed").exists(), self.log())
+        self.assertIn("ASK Interaction: Шкіра", self.log())
+        (self.tmp / "sessions" / "dddddddd-4.json").unlink()  # this one really ended
+        state = self.state()
+        state["asks"] = []
+        for seen in state["seen"]:
+            seen["at"] -= 200
+        (self.tmp / "state" / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        self.serve()
+        self.assertTrue((self.game / "closed").exists(), self.log())
+
     # protects: Contract
     def test_mark_on_an_undeclared_program_is_refused(self):
         self.unity()

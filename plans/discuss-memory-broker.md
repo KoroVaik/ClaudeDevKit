@@ -1,8 +1,8 @@
 # Sharing the PC's memory between the projects
 
-Status: closed by the owner's «Так.» 2026-12-24; being built by «M: Спільна пам'ять ПК» on `c/pc-memory`: step 1 built, reviewed twice and checked with one live start; step 2 waits for Prishch's one-call close (section «Texts for the other projects»). Builders read «Owner's approval» first.
+Status: closed by the owner's «Так.» 2026-12-24; built by «M: Спільна пам'ять ПК» on `c/pc-memory`, both steps: Prishch's one-call close is in its main and the ban is lifted for the script. Left: the live checks in `BACKLOG.md` (the first close by the queue, exit code 75 in `prishch.py`).
 
-Spend: ~1% of the weekly limit, estimate; API: 0 USD.
+Spend: ~2% of the weekly limit, estimate; API: 0 USD.
 
 Owner's words, 2026-12-24, in the Lead's chat:
 

@@ -84,5 +84,7 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   session could read them from the saved settings, and he could not find the button: «Подивись сам, нащо ти мене заставляєш це
   робити?», «Чому ти не міг просто додати А і Б, після чого я потестував би і ти сказав би, що є що?»
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Check live: the first time the queue itself closes a Unity nobody uses in Prishch (all saved, a letter to its Lead), and `prishch.py` ends with
+  exit code 75 and opens no editor when memory is really short; agreed with the Lead first. [Share the PC's memory between projects](docs/features/share-pc-memory-between-projects.md)
 - [ ] Check live (dev-kit 0.1.343 or later): a «Discuss:» session talks, builds through helpers, shows the result and closes in one chat; the Lead merges
   its parts and starts no Manager for them. L: Prishch reports on its own try. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
