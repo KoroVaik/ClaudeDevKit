@@ -19,7 +19,7 @@
     {"id": "docs", "kind": "auto", "title": "Щотижнева сесія документації", "when": "раз на тиждень, зі стартом будь-якої сесії проєкту",
      "guard": "dev-kit/scripts/docs_weekly.py#autostart.stopped", "sites": ["dev-kit/scripts/docs_weekly.py#bg#1"]},
     {"id": "retro", "kind": "auto", "title": "Ретро проєкту", "when": "коли назбиралось проблем",
-     "guard": "rules-kit/scripts/retro.py#autostart_stopped", "sites": ["rules-kit/scripts/retro.py#bg#1"]},
+     "guard": "rules-kit/scripts/retro.py#autostart_stopped", "sites": ["rules-kit/scripts/retro_items.py#bg#1"]},
     {"id": "claude-benefits", "kind": "auto", "title": "Перевірка новин Claude на тимчасові вигоди", "when": "раз на день, коли з'явилась нова стаття чи допис",
      "guard": "rules-kit/scripts/claude_benefits.py#autostart_stopped", "sites": ["rules-kit/scripts/claude_benefits.py#print#1"]},
     {"id": "claude-rumours", "kind": "auto", "title": "Чутки про Claude за тиждень, один пуш", "when": "щонеділі о 12:00",

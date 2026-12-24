@@ -99,7 +99,7 @@ PS_TIMEOUT = re.compile(
 # operator &; optionally quoted and with a folder before it. The names are the extensionless files in plugins/*/bin.
 PS_BIN = re.compile(
     r'(?:^|[;|&({=\n])[ \t]*(?:&[ \t]*)?[\'"]?(?:[^\s\'";|&]*[/\\])?'
-    r'((?:dev-kit|spend-kit|rules-kit|web-kit|unity-kit)(?:-[a-z]+)*)(?=[\'"]?(?:[ \t;|&)}\n]|$))',
+    r'((?:dev-kit|spend-kit|rules-kit|web-kit|unity-kit)(?:-[a-z]+)*|pc-memory)(?=[\'"]?(?:[ \t;|&)}\n]|$))',
     re.IGNORECASE)
 # A bash -c (or sh -c) call with its quoted script, anywhere in the raw PowerShell text, so one nested inside
 # Invoke-Expression '...' counts too. PowerShell may find WSL's bash.exe first, which fails without a word

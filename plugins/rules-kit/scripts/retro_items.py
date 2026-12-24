@@ -981,3 +981,13 @@ def list_command(days=None, out=None):
     lines = fixes.list_lines(retro_dir(create=False), days)
     print("\n".join(lines) if lines else "(nothing)", file=out)
     return 0
+
+
+def retro_command(claude, project, memory=None):
+    """The command line of the retro session of `project` (module doc, "Start"); through `memory`, the pc-memory slot's argv, if any."""
+    name = f"{RETRO_TITLE} {project.name}"
+    if memory:
+        return [*memory, "session", "--name", name, "--cwd", str(project.root), "--arg=--settings",
+                f"--arg={NO_REMOTE_CONTROL}", "--model", "sonnet", "--effort", "medium", "--prompt", "/rules-kit:retro"]
+    return [claude, "--bg", "--name", name, "--settings", str(NO_REMOTE_CONTROL),
+            "--model", "sonnet", "--effort", "medium", "--permission-mode", "bypassPermissions", "--", "/rules-kit:retro"]
