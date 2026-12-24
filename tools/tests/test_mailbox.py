@@ -438,8 +438,9 @@ class MailboxTestCase(unittest.TestCase):
         self.assertEqual(1, len(self.late()), "not delivered yet: listed again")
         self.assertEqual(0, self.run_main("mail", "late-mark", "--id", "m-1", "--key", f"{letter}|unknown")[0])
         self.assertEqual([], self.late(), "the same reason after the new deadline sends nothing")
-        rows = self.late("--wake-failed", str(time.time() - 120))
-        self.assertEqual([(f"{letter}|down", mailbox.LATE_HEAD + f"**Не злито:** Лід - не відповідає, PC Service пробує ще (з {self.hhmm(120)})")],
+        failed = time.time() - 120
+        rows = self.late("--wake-failed", str(failed))
+        self.assertEqual([(f"{letter}|down", mailbox.LATE_HEAD + f"**Не злито:** Лід - не відповідає, PC Service пробує ще (з {mailbox.clock(failed)})")],
                          [(r["key"], r["text"]) for r in rows])
 
     def test_late_busy_and_owner_reasons(self):  # Rule: the Lead's running turn, on other work or answering the owner
@@ -468,6 +469,28 @@ class MailboxTestCase(unittest.TestCase):
         self.run_main("add", "--id", "m-1", "--name", "M: a", "--worktree", "wt", "--task", "t")
         self.put("L: Proj", "lead-1", "ГОТОВО - ще", ago=60, token="0009")
         self.assertEqual([], self.late(), "under 5 minutes")
+
+    def test_late_nothing_when_the_part_is_on_main(self):  # Bug: 2026-12-24, «Не злито» after the merge of a task's part
+        def git(*args, ago=None):
+            when = {} if ago is None else {"GIT_COMMITTER_DATE": stamp(ago), "GIT_AUTHOR_DATE": stamp(ago)}
+            subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=self.project, check=True,
+                           capture_output=True, env={**os.environ, **when})
+        git("init", "-b", "main")
+        git("commit", "--allow-empty", "-m", "old", ago=9000)
+        git("worktree", "add", "-b", "c/a", "wt")
+        self.state = dev_kit_state.project_state_dir(self.project)  # a repository now: another key
+        letter = self.late_setup()
+        registry = self.state / mailbox.REGISTRY
+        text = registry.read_text(encoding="utf-8")
+        started = next(r["started"] for r in mailbox.registry(self.state) if r["id"] == "m-1")
+        registry.write_text(text.replace(started, stamp(3000)), encoding="utf-8")
+        self.assertEqual(1, len(self.late()), "no commit of its own: main holds only the old one")
+        git("-C", "wt", "commit", "--allow-empty", "-m", "part 1", ago=600)
+        self.assertEqual(1, len(self.late()), "not on main yet")
+        git("merge", "--ff-only", "c/a")
+        git("-C", "wt", "commit", "--allow-empty", "-m", "part 2 goes on", ago=100)
+        self.assertEqual([], self.late())
+        self.assertEqual({"m-1": f"{letter}|merged"}, mailbox.late_state(self.state))
 
     def test_wakeable(self):  # Rule: which receivers the hook and send route to the mailbox
         self.run_main("add", "--id", "m-2", "--name", "M: b", "--worktree", "wt", "--task", "t")

@@ -447,13 +447,17 @@ def clock(at):
     return datetime.fromtimestamp(at).strftime("%H:%M")
 
 
-def late_reason(letter, waiting, at, busy, owner_since=None, busy_since=None, answered_it=False, down_since=None):
+def late_reason(letter, waiting, at, busy, owner_since=None, busy_since=None, answered_it=False, down_since=None,
+                merged=False):
     """(key, line) of a ГОТОВО not merged LATE_MIN minutes after it was sent; line None: nothing to show. `waiting`: the
     letter is not read yet; `busy`: the Lead's turn runs; `owner_since`: that turn answers an owner message sent then;
     `busy_since`: when the turn began; `answered_it`: the Lead sent the sender a ВКАЗІВКА after the letter; `down_since`:
-    the last wake send to the Lead failed, failing since then."""
+    the last wake send to the Lead failed, failing since then; `merged`: the sender's work is on main (a merged part of a
+    task that goes on keeps its session open)."""
     sent = epoch(letter.get("sent")) or at
     deadline = clock(at + LATE_MIN * 60)
+    if merged:
+        return "merged", None
     if answered_it:
         return "answered", None
     if down_since is not None:

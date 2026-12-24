@@ -54,6 +54,7 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
   12:08 (новий строк 12:18)», «**Не злито:** Лід - не відповідає, PC Service пробує ще (з 12:08)», «**Не злито:** Лід не
   зливає, бо в головній копії твої незбережені зміни. Чекає на тебе.», «**Не злито:** Лід - лист у нього, причина
   невідома (з 12:08)». A new line comes only when the reason changes.
+- A merged part of a task that goes on is not called late, though its session stays open.
 - Why: owner, 2026-12-13, «Discuss: Чому сесії чекають у скриньці»: he saw a finished Manager while the Lead said
   nothing and could not tell what it waited for.
 

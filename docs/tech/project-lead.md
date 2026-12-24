@@ -91,7 +91,7 @@ is the project's (`dev_kit_state.project_state_dir`, the same for every worktree
   <min> min | no wait)` and a last line `Read them whole: dev-kit-sessions mail read`.
 - `mail late [--wake-failed <epoch>] [--now <ISO>]`: one JSON line `{"to","to_id","key","text"}` per active registry
   sender whose newest `ГОТОВО` is 5 min old or more and whose reason key changed since `mail-late.json` of the state
-  folder. Keys in order: `answered` (the Lead sent it any `ВКАЗІВКА` after the letter; recorded, nothing printed),
+  folder. Keys in order: `merged` (the sender's last commit before the letter is on main; recorded, nothing printed), `answered` (the Lead sent it any `ВКАЗІВКА` after the letter; recorded, nothing printed),
   `down` (`--wake-failed`), `owner` (the Lead's running turn answers the owner), `busy` (its turn runs, letter unread),
   `unknown`. `text` is «PC Service, причина затримки злиття - покажи власнику один рядок: » plus the reason line of
   `docs/features/session-mailbox.md`. `mail late-mark --id <sender id> --key <key>` records the key after delivery.

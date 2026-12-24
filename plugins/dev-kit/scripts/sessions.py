@@ -343,8 +343,8 @@ waiting letter id; `done --ids` moves letters to done; `talk --id` prints `talk`
 JSON line `{"to", "to_id", "key", "text"}` per sender whose reason key `<letter id>|<reason>` differs from the one
 `mail-late.json` keeps; text = LATE_HEAD + the reason line (session_mailbox.late_reason: `down` when `--wake-failed`
 is given, `owner` when the Lead's running turn answers an owner message, `busy` when it runs and the letter is unread,
-else `unknown`); `answered` (the Lead sent that sender a ВКАЗІВКА after the letter) prints nothing and is recorded at
-once. Senders no longer active are dropped from the file. `late-mark` records a key after the watcher delivered its
+else `unknown`); `merged` (the sender's last commit before the letter is on main: a part of a task that goes on) and
+`answered` (the Lead sent that sender a ВКАЗІВКА after the letter) print nothing and are recorded at once. Senders no longer active are dropped from the file. `late-mark` records a key after the watcher delivered its
 line. Exit 0 unless named above.
 
 `schedule` is the scheduled wakes (scheduled_wakes.py; docs/features/scheduled-wakes.md), needs no registry. `due` reads the
@@ -2809,6 +2809,19 @@ def mail_due(args, state_dir, at):
     return 0
 
 
+def work_merged(record, project, sent):
+    """Whether the session's last commit made before its ГОТОВО (epoch `sent`) is on main. False when it made no commit of
+    its own since it was registered, or git does not say."""
+    folder = Path(project or ".") / str(record.get("worktree") or "")
+    started = mailbox.epoch(record.get("started"))
+    if not record.get("worktree") or not folder.is_dir() or started is None:
+        return False
+    last = (run_git(folder, "log", "-1", f"--before={int(sent)}", "--format=%H %ct", "HEAD") or "").split()
+    base = base_branch(folder)
+    return bool(len(last) == 2 and base and int(last[1]) >= int(started)
+                and run_git(folder, "merge-base", "--is-ancestor", last[0], base) is not None)
+
+
 def mail_late(args, state_dir, at):
     try:
         agents = agents_list()
@@ -2844,7 +2857,7 @@ def mail_late(args, state_dir, at):
             except OSError:
                 pass
         key, line = mailbox.late_reason(letter, waiting, at, busy, owner_since, busy_since, answered_it,
-                                        args.wake_failed)
+                                        args.wake_failed, work_merged(active_ids[sender], args.project, sent))
         key = f"{letter['id']}|{key}"
         if kept.get(sender) == key:
             continue
