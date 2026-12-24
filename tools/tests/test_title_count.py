@@ -682,6 +682,96 @@ class HookTests(Base):
         self.assertEqual(self.stop("**Працює:** coder - меню"), ">")  # its helper still works
 
 
+class LogTests(Base):
+    """Every mark the app got leaves one line with its reason (scripts/title_log.py)."""
+
+    def lines(self):
+        """The new lines, without the time and the name."""
+        path = self.folder / "changes.log"
+        rows = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+        new, self.read = rows[getattr(self, "read", 0):], len(rows)
+        for row in new:
+            self.assertRegex(row, r"^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d «[^»]+»: ")
+        return [row.split("»: ", 1)[1] for row in new]
+
+    def sent(self):
+        self.assertTrue(title_count.send(self.folder, BRIDGE, sleep=lambda seconds: None))
+        return self.lines()
+
+    def work(self):
+        self.assertTrue(title_count.mark_work(self.folder, BRIDGE, self.record()["turn"], sleep=lambda seconds: None))
+        return self.sent()
+
+    # protects: Rule
+    def test_changes_of_the_hook_name_their_reason(self):
+        self.stop(TWO)
+        self.assertEqual(self.sent(), ["без позначки -> (2), бо позначки ще не було; відкритих питань у відповіді сесії: 2"])
+        self.assertEqual(self.sent(), [])  # nothing changed
+        self.prompt("А чому перше?")
+        self.assertEqual(self.sent(), ["(2) -> (>), бо твоє повідомлення «А чому перше?»"])
+        self.hook("Stop", last_assistant_message=ONE, background_tasks=[
+            {"id": "b1", "type": "shell", "status": "running", "command": "npm test", "description": "Run the tests"},
+            {"id": "b2", "type": "shell", "status": "running", "command": "npm run dev", "description": "Start the server"}])
+        self.says(ONE)
+        self.assertEqual(self.sent(), ["(>) -> (1>), бо відкритих питань у відповіді сесії: 1"])
+        self.hook("Stop", last_assistant_message=ONE)
+        self.assertEqual(self.sent(), ["(1>) -> (1), бо робота закінчилась"])
+        self.hook("Stop", last_assistant_message=ONE, background_tasks=[
+            {"id": "b1", "type": "shell", "status": "running", "command": "npm test", "description": "Run the tests"}])
+        self.assertEqual(self.sent(), ["(1) -> (1>), бо працює «Run the tests»"])
+        self.hook("Stop", last_assistant_message=ONE)
+        self.sent()
+        self.hook("UserPromptSubmit", prompt='<cross-session-message from="x" from-name="L: Proj">\nВКАЗІВКА - a')
+        self.assertEqual(self.work(), ["(1) -> (1>), бо прийшло повідомлення сесії «L: Proj»"])
+
+    # protects: Rule
+    def test_changes_of_the_check_name_their_reason(self):
+        self.stop(ONE)
+        self.sent()
+        self.process(status="shell")
+        self.entry({"type": "assistant", "message": {"id": "b1", "content": [
+            {"type": "tool_use", "id": "tb1", "name": "Bash", "input": {
+                "command": "npm test", "description": "Run the tests", "run_in_background": True}}]}})
+        self.result("Command running in background with ID: b1. Output is being written to: x", "tb1")
+        self.job(inFlight={"tasks": 1, "kinds": ["local_bash"]}, fan=[{"id": "b1", "kind": "shell", "label": "npm test"}])
+        self.assertEqual(self.sweep()[0], 0)
+        self.assertEqual(self.lines(), ["(1) -> (1>), бо працює «Run the tests»"])
+        Api.titles[BRIDGE] = NAME
+        title_count.change(self.folder, BRIDGE, checked=0)
+        self.assertEqual(self.sweep()[0], 0)
+        self.assertEqual(self.lines(), ["без позначки -> (1>), бо у застосунку стояла інша назва, її виправлено"])
+        self.job()
+        self.process(status="idle")
+        self.error("invalid_request", "safeguards stopped this")
+        self.assertEqual(self.sweep()[0], 0)
+        self.assertEqual(self.lines(), ["(1>) -> (!?), бо Claude відмовився вести цю розмову далі"])
+
+    # protects: Edge
+    def test_failed_call_and_wake_keep_the_mark_before(self):
+        self.stop(ONE)
+        self.sent()
+        self.prompt("Так")
+        Api.fail = 2
+        self.assertEqual(self.sent(), ["(1) -> (>), бо твоє повідомлення «Так»"])  # one line, though three calls
+        title_count.on_start({"session_id": "s-1", "source": "resume"}, now=time.time() - 60)
+        self.assertEqual(self.lines(), ["(>) -> без позначки, бо сесія прокидається, позначка зараз повернеться"])
+
+    # protects: Edge
+    def test_log_stays_bounded_and_its_failure_keeps_the_title(self):
+        self.stop(ONE)
+        with unittest.mock.patch.object(title_count.title_log, "LIMIT", 10):
+            self.sent()
+            self.prompt("Так")
+            title_count.send(self.folder, BRIDGE)
+        self.assertEqual(len((self.folder / "changes.log").read_text(encoding="utf-8").splitlines()), 1)
+        self.assertTrue((self.folder / "changes.log.old").exists())
+        (self.folder / "changes.log").unlink()
+        (self.folder / "changes.log").mkdir()
+        self.stop(ONE)
+        self.assertTrue(title_count.send(self.folder, BRIDGE))
+        self.assertEqual(Api.titles[BRIDGE], f"(1) {NAME}")
+
+
 class SweepTests(Base):
     def settled(self, text=TWO):
         self.says(text)

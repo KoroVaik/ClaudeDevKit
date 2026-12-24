@@ -23,6 +23,23 @@ class StandsTests(unittest.TestCase):
                 ("until [ -f done ]; do sleep 5; done", "Wait for the owner's answer in the form")):
             self.assertTrue(standing_runs.stands(command, about), (command, about))
 
+    # Bug: a wait for the owner's press whose description did not name him kept `>` in the title
+    def test_a_wait_for_a_press_that_names_nobody_stands(self):
+        for about in ('Wait for the next "Done" in the game', "Wait for Done in the game", "Wait for the «Done» button",
+                      "Wait for the next press of Done", "Wait for a tap on the phone", "Wait for a click in the mockup",
+                      "Wait for the next answer in the form", "Watch for the next choice on the page",
+                      "Wait until Done is pressed", "Wait until the button is clicked in the game"):
+            self.assertTrue(standing_runs.stands("node learning-game/watch.mjs", about), about)
+        for about in ('Wait for "Done" in the log', "Wait for the next Done in the build output", "Wait for the build",
+                      "Wait for the Lead's answer", "Wait for the answer of the server", "Wait for the tests to be done",
+                      "Wait for the CI run", "Wait until API and Vite answer", "Wait for the session's answer in the chat",
+                      "Wait for the next answer in the mailbox", "Wait for the page", "Wait for the app to answer",
+                      "Wait for the crawler's click on the page", "Wait until the script is done in the app",
+                      "Wait for the click test in the game", "Wait for the answer in the app log",
+                      'Wait for "Done" in the game log', "Wait for the next answer from the API on the page",
+                      "Wait for the press release", "Wait for a tap on the phone in the emulator run"):
+            self.assertFalse(standing_runs.stands("node x/watch.mjs", about), about)
+
     # protects: Rule
     def test_work_and_doubt_do_not_stand(self):
         for command, about in (

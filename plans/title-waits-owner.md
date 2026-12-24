@@ -17,4 +17,10 @@ description names the owner is the surer half, and where it would be read.
 
 Out of scope: the reminder's own turns, the pause.
 
-Status: not started.
+Status: both parts built on c/title-waits-owner; the last review and the whole test run remain.
+
+## A log of the mark changes (owner, 2026-12-24)
+
+«То може додати логування до змін станів із вказанням причини зміну стану?»; «Так» to «Записувати в журнал на ПК кожну зміну
+позначки сесії разом з причиною?». Every change of a mark, from the hook and the Watcher, gives one log line: time, session, old and
+new mark, reason in plain words. Approved sample: 04:12 «Discuss: Навчальна гра»: (1) -> (1>), бо працює «Wait for the next Done in the game».

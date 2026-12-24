@@ -24,11 +24,13 @@ nothing waits for his verdict, an implied 1, unless it waits for something else 
 
 Only a session whose job (`~/.claude/jobs/*/state.json`) has a `bridgeSessionId` has a counted mark. The name is the
 job's `name` without a mark (`bare`), never the app's title, so a mark is never doubled.
+Every mark the app got, from the sender or the check, is one line with its reason in `changes.log` there (`title_log.py`).
 State: `<root>/title-count/<bridge id>.json` = {"name", "job", "mark" (what stands in the brackets), "n", "urgent",
 "advice", "buttons", "hidden", "implied" (see `fold`), "waits", "state" (see `talk_state.read`), "shown" (when the hidden number last came back), "work", "broken", "lost"
 (`>`, `!?`, `?`), "turn" (when the running turn began),
 "error" (the Claude error the transcript ends with), "down" (since when no process of it was seen),
 "woken" (when the session last woke), "set" (the last title set, null when unknown), "event" (digest of the last event handled), "at" (its time, epoch s),
+"was" (the last title known to stand, while "set" is null), "last", "prompt", "runs" (for the reason: `title_log.py`),
 "transcript", "seen" (the transcript's path, size and time at the last check), "checked" (the last GET), "tried"};
 `since` (when the check first ran), `own/marked.json` (the owner's sessions already titled), `own/awake.json`
 (`turned_on`), `own/gone.json` (`load_gone`). `<root>` is env
@@ -50,6 +52,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import agent_kit_path  # noqa: E402
 import session_titles  # noqa: E402
 import standing_runs  # noqa: E402
+import title_log  # noqa: E402
 import unchanged_line  # noqa: E402
 
 question_count = agent_kit_path.load(Path("scripts") / "question_count.py", "question_count")  # the reader of replies
@@ -406,7 +409,9 @@ def compute(path, record, lead, extra=None, talk=False):
         start = None
     out = dict(fold(events, start, lead, record.get("shown"), talk), error=error, lost=lost)
     if events:
-        out.update(event=digest(events[-1]), at=extra["at"] if extra else events[-1]["at"], kind=events[-1]["k"])
+        out.update(event=digest(events[-1]), at=extra["at"] if extra else events[-1]["at"], kind=events[-1]["k"],
+                   last={"k": events[-1]["k"], "text": title_log.short(own_words(events[-1]["text"]))
+                         if events[-1]["k"] == "owner" else ""})
     return out
 
 
@@ -680,7 +685,7 @@ def put_title(folder, bridge, verify=False, wait=60.0, timeout=15):
         record = load(folder, bridge)
         if record is None:
             return None
-        old = record.get("set")
+        old = ours = record.get("set")
         if verify:
             data = call("GET", bridge, timeout=timeout)
             data = data.get("response_shape") or data
@@ -696,10 +701,14 @@ def put_title(folder, bridge, verify=False, wait=60.0, timeout=15):
         if old == new:
             return None
         # Unknown until the call succeeds: a call that timed out may still have set it.
-        if change(folder, bridge, set=None) is None:
+        stood = record.get("was", "") if old is None else old  # neither: its first mark
+        if change(folder, bridge, set=None, was=stood) is None:
             return None
         call("PUT", bridge, {"title": new}, timeout)
         change(folder, bridge, set=new)
+        marks = title_log.mark_in(stood), mark_of(record)
+        title_log.add(folder, record["name"], *marks, "у застосунку стояла інша назва, її виправлено" if ours == new
+                      else title_log.reason(*marks, record))
         return old, new
 
 
@@ -791,10 +800,13 @@ def on_start(hook_call, folder=None, now=None):
         return False
     job = max(jobs, key=lambda found: found["updated"])
     folder, bridge = folder or root(), job["bridge"]
-    if change(folder, bridge, woken=time.time() if now is None else now, set=None) is None:
+    record = load(folder, bridge) or {}
+    stood = record.get("was", "") if record.get("set") is None else record["set"]
+    if change(folder, bridge, woken=time.time() if now is None else now, set=None, was=stood) is None:
         return False  # it never had a mark
     call("PUT", bridge, {"title": job["name"]}, timeout=5)
     change(folder, bridge, set=job["name"])
+    title_log.add(folder, job["name"], title_log.mark_in(stood), "", "сесія прокидається, позначка зараз повернеться")
     return True
 
 
@@ -838,10 +850,15 @@ def handle(hook_call, folder=None, start=start_sender, now=None):
         changed = count_of(record) != before
         if name == "UserPromptSubmit":  # any prompt, another session's letter too, starts a turn
             record["turn"] = turn = now
+            own, record["runs"] = event["text"] if event else None, []
+            record["prompt"] = title_log.prompt_words(hook_call.get("prompt"), None if own is None else own_words(own))
             if changed and (record["hidden"] or not record["n"]):
                 record["work"], turn = True, None  # the title changes now anyway: one change, not two
         elif name == "Stop":
             record.update(turn=None, work=goes_on(hook_call, job, path), broken=False)
+            tasks = hook_call.get("background_tasks")
+            record["runs"] = record["work"] and (title_log.named_runs(tasks if isinstance(tasks, list) else ())
+                                                 or title_log.job_runs(job["data"])) or []
             if not record["work"]:
                 show(record, now)
         else:  # a question with buttons: the session stands while it is open
@@ -922,6 +939,10 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
         # It stands with no word of questions. After an error of Claude the owner's answer is given: it stays hidden.
         if not (record["work"] or young or record.get("error")):
             show(record, now)
+        if not record["work"]:
+            record["runs"] = []
+        elif not record.get("runs") and not young and process.get("status") != "busy":
+            record["runs"] = title_log.job_runs(job["data"], path)
         record["broken"] = is_broken(job, record, process, known, hold, now, awake)
         record["mark"] = mark_of(record)
         if json.dumps(record, sort_keys=True) != before:
@@ -991,6 +1012,7 @@ def mark_own(folder, others, jobs, now, left, out):
             if new != old:
                 call("PUT", bridge, {"title": new}, timeout=min(10, max(left(), 1)))
                 out(f"TITLE {old or name} -> {new} {bridge}")
+                title_log.add(folder, bare(new), title_log.mark_in(old), "M", "цю сесію відкрито вручну")
         except Gone:
             pass
         except Exception as exc:
