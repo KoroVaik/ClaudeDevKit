@@ -54,3 +54,8 @@ Half of the runs of the helpers with a fixed output got agent-kit's settings lin
   `narrow_helpers` always get the line alone. The types with no run in one half (`dev-kit:records-reader`,
   `dev-kit:mechanical-editor`, `spend-kit:run-reader`, `spend-kit:console-reader`) follow the group.
   `dev-kit:reviewer` works on judgment and keeps the full rules.
+- Claim: a trial of the line alone for `rules-kit:rule-reviewer` was dropped before it was built. In 118 runs
+  (2026-12-17 to 2026-12-24) the rules text was about 1.6% of its own units and 0.18% of all helpers' units. Its runs
+  differ so much in size (standard deviation 1.35 times the mean) that showing a 1.6% saving would take about 110,000
+  runs per variant.
+- Consequence: `rules-kit:rule-reviewer`, whose work is judgment too, keeps the full rules.
