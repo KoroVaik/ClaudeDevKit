@@ -18,7 +18,7 @@ Manager's effort (`dev-kit:project-lead`, "Start a Manager").
 Before any session recommends paying for work from the weekly limit or from the API, it runs `spend-kit-api balance` and
 recommends the side its bonus credit line names; the API only when that credit covers the work's estimate, else the weekly
 limit. The line compares the bonus credit left with an even spend up to its expiry date (full sum x days left / days of
-the term): more left means the API, less the weekly limit. The offer names the sum left, the even-spend sum and the
+the term, both taken from the first Console read that shows the credit): more left means the API, less the weekly limit. The offer names the sum left, the even-spend sum and the
 expiry date. No Console read (exit 1): say that the credit is unknown. This picks only the recommendation: the consent
 and balance rules of a paid run stay (`dev-kit:manager`, "Claude API calls"). Why: unused bonus credit is lost on its
 date, and credit spent ahead of time is missing later.

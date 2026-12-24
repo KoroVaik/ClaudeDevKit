@@ -486,7 +486,7 @@ def bonus_credit(today=None, path=None, spent=0.0):
         if not m:
             continue
         last = {}
-        for left, expires in re.findall(r"\$([\d,]+(?:\.\d+)?) left\b[^|$]*(?:\$[^|$]*)?expires (\d{4}-\d\d-\d\d)", m[2]):
+        for left, expires in re.findall(r"\$([\d,]+(?:\.\d+)?) left\b[^|$]*?(?:\$[^|$]*?)?expires (\d{4}-\d\d-\d\d)", m[2]):
             last[expires] = float(left.replace(",", ""))
             first.setdefault(expires, (datetime.date.fromisoformat(m[1]), last[expires]))
     valid = sorted(e for e in last if e >= day.isoformat())

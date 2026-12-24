@@ -360,6 +360,13 @@ class BalanceTest(unittest.TestCase):
         self.assertEqual((got["expires"], got["left_usd"]), ("2026-12-05", 6.23))
         self.assertAlmostEqual(got["even_usd"], 89.95 * 5 / 15)
 
+    def test_two_credits_on_one_line_keep_their_own_dates(self):
+        """Protects: the credit that expires first is judged by its own sum, also when one log part names two credits."""
+        self.credits.write_text("- 2026-12-23 | balance $0.00 purchased, $105.00 promotional | A: $5.00 left, expires "
+                                "2027-01-02; B: $100.00 left, expires 2027-02-01\n", encoding="utf-8")
+        got = api_client.bonus_credit(datetime.datetime(2026, 12, 24, tzinfo=UTC), self.credits)
+        self.assertEqual((got["expires"], got["left_usd"]), ("2027-01-02", 5.0))
+
     def test_min_exit_code_and_no_read(self):
         with mock.patch.object(api_client, "credits_path", return_value=self.credits), \
                 mock.patch.object(api_client, "read_all_lines", return_value=([], 0)):

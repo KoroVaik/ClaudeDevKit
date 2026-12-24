@@ -21,7 +21,7 @@ An entry leaves `IDEAS.md` when it is built.
 
 ## Steps
 
-1. [ ] spend-kit (handed in alone as a part)
+1. [x] spend-kit (handed in alone as a part), 2026-12-24
 2. [ ] agent-kit and the global handoff skill
 3. [ ] agent-kit captions and side lines
 4. [ ] web-kit look variants

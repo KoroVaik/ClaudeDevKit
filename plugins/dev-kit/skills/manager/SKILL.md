@@ -207,7 +207,7 @@ A slot nobody fills is told to the owner; do not guess a command for it.
 | Step | Slot |
 |---|---|
 | Editing rule text: `CLAUDE.md`, `.claude/`, skills, agents, rule docs, the owner's global rules, notes | `edit-rules` |
-| A paid Claude API call, the credit left, a session's share of the weekly limit | `paid-api` |
+| A paid Claude API call, the credit left, the weekly limit or the API for a piece of work, a session's share of the weekly limit | `paid-api` |
 | Run the tests a change affects | `run-tests` |
 | Start or restart the application for a check | `run-app` |
 | Stop what `run-app` started, when the owner says the work is done | `stop-app` |
