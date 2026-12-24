@@ -18,7 +18,7 @@ KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 REFERENCE = re.compile(r"^([\w-]+):([\w.-]+)$")
 SEPARATOR = re.compile(r"^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$")
 BLOCK_SCALARS = {">", "|", ">-", "|-"}
-PROFILE_SECTIONS_SKIPPED = {"All agents", "Slots", "long commands", "schedule"}
+PROFILE_SECTIONS_SKIPPED = {"All agents", "Slots", "long commands", "memory", "schedule"}
 CORE_HEADER = ["Slot", "What it must do"]
 EXTENSION_HEADER = ["Slot", "Skill"]
 # The long form: also the plugin-relative script of the slot's command and the data folder under ~/.claude/ (or `-`),

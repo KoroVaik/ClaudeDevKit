@@ -506,6 +506,10 @@ class ProfileTests(LintTestCase):
     def test_profile_without_slots_section_is_fine(self):
         self.assertClean(self.run_lint(self.add_profile("## All agents\n\nRead the docs.\n")))
 
+    def test_the_memory_section_of_a_profile_needs_no_role(self):
+        profile = "# profile\n\n## memory\n\n| Program | Size MB |\n|---|---|\n| Unity | 3000 |\n"
+        self.assertClean(self.run_lint(self.add_profile(profile)))
+
     def test_unknown_section_fails(self):
         profile = PROFILE + "\n## ghost\n\nRules.\n"
         self.assertErrorContains(self.run_lint(self.add_profile(profile)), "section 'ghost' names no agent or skill")
