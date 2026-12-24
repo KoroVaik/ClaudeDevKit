@@ -87,3 +87,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
 - [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests.
   [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)
+- [ ] Defect: the word cap hook counts each sentence of a list item apart, so an item of two 15-word sentences passes; the
+  rule is one sentence of at most 15 words per item, so it should count the whole item; `plugins/agent-kit/hooks/word-caps.py`.
+  [Keep replies within the word caps](docs/features/keep-replies-within-the-word-caps.md)

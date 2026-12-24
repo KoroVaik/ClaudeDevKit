@@ -58,7 +58,7 @@ After the limit resets, the Watcher tells each lead that got a notice that the l
 back, and the lead itself wakes the sessions it paused. The Watcher itself wakes only sessions cut by
 the limit; a session paused on purpose is the lead's to wake.
 
-### PC Service does not miss a limit stop
+### The Watcher does not miss a limit stop
 The Watcher sees a session cut by the limit even when reports of its cut helpers arrive after the limit
 notice. Why: a session once slept about a day after a 5-hour stop the watcher did not see.
 

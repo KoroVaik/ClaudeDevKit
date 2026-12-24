@@ -370,7 +370,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: After a `PUT` of a running background session's title on the sessions API (see "The app's session title is set once, at the first Remote Control connect"): (1) the new title shows in the Claude phone app's session list with no manual refresh; (2) with the phone app closed, the title change raised no phone notification; (3) a `PushNotification` sent from that session is titled on the phone with the changed app title, cut at its end (screenshot: «(2) Discuss: Стан у назва...»), not with the local session name; (4) the PUT leaves the local name alone (the job's `state.json` `name`, the transcript's `custom-title`). Not tested: whether renaming a session in the phone app changes the local name.
 - Workaround: none needed; to change what a push is titled with, change the app title with PUT.
 - App: phone app, Remote Control, background sessions | Claude Code: unknown
-- Seen: 2026-12-17 and 2026-12-18 | live tests with the owner on the phone (Android or iPhone not recorded) | ClaudeDevKit
+- Seen: 2026-12-17 and 2026-12-18 | live tests with the owner on the phone (Android or iPhone not recorded) | ClaudeDevKit, `plans/discuss-session-titles.md` (deleted, in commit 4d0fcfd3)
 - Re-check: PUT a new title on a throwaway running session, look at the phone list, send a push from it (a phone push) | owner-only
 - Status: checked
 
@@ -597,7 +597,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Workaround: read the process file (as the watcher does).
 - App: background sessions, Windows | Claude Code: 2.1.357
 - Seen: 2026-11-20 | measured from transcripts | ClaudeDevKit, `docs/findings/idle-wake-cost.md`
-- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), files polled every 0.5 s | ClaudeDevKit
+- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), files polled every 0.5 s | ClaudeDevKit, `plans/move-with-shell.md` (deleted, in commit 0d4f527e)
 - Re-check: `claude agents --json` and the process file while a throwaway session runs a background shell (starts a session) | owner-only
 - Status: checked (2026-12-24)
 - History: until 2026-12-24 the entry said only that such a session shows as busy and one with none as idle, with no workaround.
@@ -606,7 +606,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: A background shell started by the Bash tool kept running through `claude stop`, the resume with `/clear` and a further stop and resume: the same process (same pid). The resumed job listed it in `inFlight` and `fan` with the same id within about 1-5 s, and TaskStop with that id in the twice resumed session stopped the process. A shell started by the PowerShell tool was not taken through a stop and resume. So after the `/clear` resume the session shows `busy`, never `idle`, in `claude agents` (its process file says `shell`, see "A session with a background shell shows as busy"), and a wait for `idle` runs out. `servers.log` 2026-12-23 18:54:44 MOVE-FALLBACK "the /clear turn did not end in 120 s", of a session with two background servers, fits this (not reproduced for that session).
 - Workaround: do not wait for `idle` after the `/clear` resume; read the process file. Stop a shell that must not stay with TaskStop and its id.
 - App: background sessions, Windows | Claude Code: 2.1.357
-- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), files polled every 0.5 s; the `servers.log` line was not part of the test | ClaudeDevKit
+- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), files polled every 0.5 s; the `servers.log` line was not part of the test | ClaudeDevKit, `plans/move-with-shell.md` (deleted, in commit 0d4f527e)
 - Re-check: a throwaway session with a background shell, `claude stop`, resume with `/clear`, check the shell's pid and the job's `fan` (starts a session) | owner-only
 - Status: checked (2026-12-24)
 
@@ -622,7 +622,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - What happens: In `~/.claude/jobs/<short id>/state.json` the field `fan` holds one item per background task: `{id, kind: "shell"|"agent", label, startedAt, doneAt}`. The label of a shell is its command text (seen for Bash and PowerShell), `id` is the task id TaskStop takes, and a finished item may stay in the list with `doneAt`. When a helper ended its turn while a background command of its own still ran, `inFlight.kinds` listed only `local_bash` (no `local_agent`), with the job's `state` still `working`, for about 37 s until that command ended and the helper went on.
 - Workaround: none needed; read `fan` for the single tasks (`inFlight` has only a count and kinds, see "A job's `inFlight.tasks` counts scheduled timers and monitors too, and `kinds` lists each kind once").
 - App: background sessions, Windows | Claude Code: 2.1.357
-- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), `state.json` polled every 0.5 s | ClaudeDevKit
+- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), `state.json` polled every 0.5 s | ClaudeDevKit, `plans/move-with-shell.md` (deleted, in commit 0d4f527e)
 - Re-check: a throwaway session with a background shell and a helper, read `fan` in its `state.json` (starts a session) | owner-only
 - Status: checked (2026-12-24)
 
@@ -1041,7 +1041,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Workaround: print the context again on source `compact`, so the session keeps it after a `/compact`. On source `resume` the old text is kept, so printing there only repeats it (unless a compaction came after the last print).
 - App: hooks, `claude` CLI | Claude Code: 2.1.341
 - Seen: 2026-12-11 | live test: headless `claude -p --plugin-dir` with a throwaway plugin, `/compact` in the prompt, model haiku | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
-- Seen: 2026-12-18 | read two resumed transcripts: the first request after a resume still carried the old `additionalContext` text, so a resume keeps it | Manager of agent-kit
+- Seen: 2026-12-18 | read two resumed transcripts: the first request after a resume still carried the old `additionalContext` text, so a resume keeps it | Manager of agent-kit, `git show 444c8940:plans/retro-tasks-agent-kit.md`, "resume-reprints-rules"
 - Re-check: `claude -p --plugin-dir <throwaway plugin>` with a `SessionStart` hook printing a marker, then `/compact`, then ask for the marker (starts a session) | owner-only
 - Status: checked (2026-12-18)
 
