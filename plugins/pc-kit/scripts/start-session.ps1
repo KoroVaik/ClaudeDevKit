@@ -5,6 +5,8 @@
 #        [-TrustFolder "<the owner's words that name the folder>"]  (only for a folder he named himself: trust_folder.py
 #        marks it as trusted by Claude first, inside MyRepositories only; refused: exit 3, no session)
 #        [-Model opus] [-Effort medium]   (sessions the owner talks with run on Opus, medium)
+# The started session is pinned, so Claude does not close it while it waits (plugins/dev-kit/claude-facts.md, "Pinned
+# sessions are not closed when idle"). A failed pin prints NOT-PINNED and the start still counts (exit 0).
 
 param(
     [Parameter(Mandatory)] [string]$Name,
@@ -20,6 +22,38 @@ function ConvertTo-NativeArg([string]$s) {
     $s = [regex]::Replace($s, '(\\*)"', { param($m) ($m.Groups[1].Value * 2) + '\"' })
     # Backslashes at the very end would escape the closing quote PowerShell adds.
     return [regex]::Replace($s, '(\\+)$', { param($m) $m.Groups[1].Value * 2 })
+}
+
+# Adds a short id to ~/.claude/jobs/pins.json and returns '' or why it could not. The watcher and start-servers.ps1
+# write the same list: an empty or broken read is another write in progress, never "no pins", so it is tried again, and
+# the id is read back, since a write from an older read drops it.
+function Add-SessionPin([string]$Id) {
+    $pinFile = Join-Path $env:USERPROFILE '.claude\jobs\pins.json'
+    $why = 'another write kept dropping it'
+    foreach ($try in 1..6) {
+        $tmp = "$pinFile.$PID.tmp"
+        try {
+            $pins = @()
+            if (Test-Path -LiteralPath $pinFile) {
+                $raw = [IO.File]::ReadAllText($pinFile)
+                if (-not $raw.Trim().StartsWith('[')) { throw 'pins.json is not a list' }
+                $pins = @(ConvertFrom-Json $raw -ErrorAction Stop | ForEach-Object { $_ } | Where-Object { $_ })
+            }
+            if ($pins -contains $Id) { return '' }
+            if ($try -eq 6) { break }  # the last round only reads back
+            $json = '[' + ((@($pins) + $Id | ForEach-Object { '"' + $_ + '"' }) -join ',') + ']'
+            $null = New-Item -ItemType Directory -Force -Path (Split-Path $pinFile) -ErrorAction Stop
+            [IO.File]::WriteAllText($tmp, $json, (New-Object System.Text.UTF8Encoding $false))
+            # Swapped in whole, so no other writer reads a half-written list.
+            if (Test-Path -LiteralPath $pinFile) { [IO.File]::Replace($tmp, $pinFile, [NullString]::Value) }
+            else { [IO.File]::Move($tmp, $pinFile) }
+        } catch {
+            $why = $_.Exception.Message
+            Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+        }
+        Start-Sleep -Milliseconds 400
+    }
+    return $why
 }
 
 $prompt = [IO.File]::ReadAllText((Resolve-Path $PromptFile), (New-Object System.Text.UTF8Encoding $false))
@@ -50,6 +84,14 @@ try {
         --effort $Effort -- (ConvertTo-NativeArg $prompt) 2>&1 | ForEach-Object { "$_" })
     $code = $LASTEXITCODE
 } finally { Pop-Location }
-if ($said -match 'backgrounded') { $said | Select-Object -First 1; exit 0 }
+if ($said -match 'backgrounded') {
+    $said | Select-Object -First 1
+    # "backgrounded <dot> <short id> <dot> <name>", maybe with colour codes; only the id's own place counts, not the name.
+    $plain = ($said -join "`n") -replace '\x1b\[[0-9;]*m', ''
+    $why = 'no session id in the output of claude'
+    if ($plain -match 'backgrounded[^0-9A-Za-z\n]+([0-9a-f]{8})\b') { $why = Add-SessionPin $Matches[1] }
+    if ($why) { Write-Output "NOT-PINNED ${Name}: $why. The session runs, but Claude may close it after 8 h of waiting." }
+    exit 0
+}
 $said
 exit $(if ($code) { $code } else { 1 })

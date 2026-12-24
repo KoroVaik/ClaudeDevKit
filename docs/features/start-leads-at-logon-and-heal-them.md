@@ -91,6 +91,11 @@ Why: owner «так», 2026-11-23, to moving a long session at a third instead o
 ### Your own sessions are never touched
 The watcher never touches your own sessions, taken-over ones included.
 
+### A session PC Service starts for you stays open while it waits
+A session you asked PC Service to start is pinned at its start, so Claude does not close it after 8 hours of waiting for
+you. A pin that fails does not stop the start: the start script says it. A session stopped on purpose stays stopped: the pin
+only keeps a running session open. When memory runs low, Claude may still close a pinned session. Why: 2026-12-24: the notes session «Ідеї» was closed overnight and the phone said Claude Code did not answer.
+
 ### A stop on purpose stays stopped
 After you stop the servers on purpose (`stop-servers.ps1`), the watcher brings nothing back until the next
 full start. Restarting the leads (`restart-leads.ps1`) pauses the watcher only while the restart runs: the
@@ -129,6 +134,7 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - The watcher gave up on a lead: PC Service starts it and tells you it was down and is up, with no question.
 - dev-kit gets a routine update: the leads keep running on the old version that day and restart once on a later day.
 - dev-kit gets a critical update: a quiet lead restarts the same day; a lead in a talk writes the 30-second warning first.
+- You ask PC Service for a session and write in it the next day: it answers.
 - You stop the servers on purpose: nothing is brought back until the next full start.
 - You restart the leads on purpose: they come back through the restart itself, and the watcher goes on as usual.
 - A lead's start hangs: after 5 minutes it is cut, logged, and the watcher goes on; the next try follows as usual.
@@ -144,6 +150,8 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 
 ## Built in
 - `plugins/pc-kit/scripts/start-servers.ps1`
+- `plugins/pc-kit/scripts/start-session.ps1`
+- `tools/tests/test_start_session_pin.py`
 - `plugins/pc-kit/scripts/stop-servers.ps1`
 - `plugins/pc-kit/scripts/restart-leads.ps1`
 - `plugins/pc-kit/scripts/watch-servers.ps1`
