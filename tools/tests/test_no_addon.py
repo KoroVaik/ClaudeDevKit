@@ -68,6 +68,7 @@ COMMANDS = {
                          ["list"], ["others"], ["state"], ["check"], ["fill"],
                          ["size", "--id", SESSION, "--wakes", "{home}/wakes.json"],
                          ["handoff", "refuse", "--session", SESSION, "--reason", "half-done edit"]],
+    "dev-kit-worktree": [["sweep", "--dry-run"]],
 }
 FIGURES = "dev-kit-sessions size"  # its units come from the add-on itself: only its exit code and errors are compared
 TELLS = "dev-kit-sessions handoff"  # the one run that says in a line that its slot is empty; any other line is a defect
