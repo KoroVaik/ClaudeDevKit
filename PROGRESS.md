@@ -29,4 +29,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-24 · Lead: Записати: після компакту сесія одразу цитує твоє питання, навіть коли відповідь ще шукає? (плагін dev-kit, та сама сесія) (раджу так, бо видно, що питання не загубилось) ([A paused session](docs/features/catch-wasted-work.md))
+  Owner, 2026-12-24, on screenshots of «Discuss: Увесь беклог»: «Сесія проігнорувала питання після автокомпакта». Checked in transcript 57ed4e73: the hook gave it the message, it started a scan for the answer, but its first text was a status line with no quote. On «так»: a `ВКАЗІВКА` to «M: Нагадування перед паузою», the hook's text for kept messages.
