@@ -128,6 +128,11 @@ same ask with their own `--session <id>` and move the same way; the event line `
 session stopped and did not come back) has the Lead start a fresh one from that handoff as in "Refresh an overfull
 Manager" step 2, with no owner ask.
 
+The event line `move waits: <name> | <file> | <N> min, <why>` comes once for a `--go` that has waited 15 minutes: a turn or
+a helper still runs in that session (a background server or watcher does not hold a move). Look at what it does. At real work:
+leave it, the watcher moves it when it ends. Stuck: a `ВКАЗІВКА` to stop what hangs, bring the handoff file up to date
+and end its turn. When the line names the Lead itself, it does the same with its own helper. No owner ask.
+
 ## A full talk session moves itself
 
 A «Discuss:», «Design:» or «Interaction:» session past the fill limit gets the watcher's line `FILL self: ...` itself, once, held

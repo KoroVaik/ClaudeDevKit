@@ -240,5 +240,6 @@
   "0.1.97": {"kind": "routine", "date": "2026-12-19", "reason": "the old pult state folder, saved names and message form are no longer accepted; the finished move script is gone"},
   "0.1.100": {"kind": "routine", "date": "2026-12-23", "reason": "a queued mailbox message whose letters were read, or whose receiver has a new session id, no longer blocks the idle move of a lead"},
   "0.1.101": {"kind": "routine", "date": "2026-12-23", "reason": "the watcher and the start scripts obey the full stop; a lead brought back runs no turn"},
-  "0.1.102": {"kind": "routine", "date": "2026-12-23", "reason": "the old PC Service talk takes its role back when the owner writes in it, and the empty second entry leaves the phone list; it starts a session in a new folder the owner named; a lead move that heals itself is not pushed"}
+  "0.1.102": {"kind": "routine", "date": "2026-12-23", "reason": "the old PC Service talk takes its role back when the owner writes in it, and the empty second entry leaves the phone list; it starts a session in a new folder the owner named; a lead move that heals itself is not pushed"},
+  "0.1.104": {"kind": "routine", "date": "2026-12-24", "reason": "a session or lead that only keeps a background server running is moved to a fresh context, which is told what still runs; a go that waits 15 minutes is told to the lead"}
 }

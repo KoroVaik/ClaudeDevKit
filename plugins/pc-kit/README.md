@@ -97,7 +97,8 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   minutes is stopped as HANDOFF-TIMEOUT and the old lead comes back by HEAL). A task session that saved a handoff
   (`handoff save --session <id>`) is moved the same way as a plain background job, no 30-second warning: stop, `/clear`,
   stop, resume with `/continue-work-in-another-context load <file>`, then its registry record takes the new session id
-  (MOVE in the log); a failing `/clear` falls back to the load resume alone (MOVE-FALLBACK, nothing is lost). A move
+  (MOVE in the log). A session with only background commands running counts as idle for a move; they outlive it, and the
+  load prompt names them. A go that waits 15 minutes is logged once as MOVE-WAITS and told to the lead (`move waits: <name> | <file> | <N> min, <why>`); a failing `/clear` falls back to the load resume alone (MOVE-FALLBACK, nothing is lost). A move
   that fails (the stop does not finish, the load resume fails, the job does not come back) is MOVE-FAILED: a problem
   that goes to PC Service and, as the event line `move failed: <session name> | <handoff file>`, to the session's lead, which
   starts a fresh session from that handoff. Letters between sessions (`dev-kit-sessions mail`, [Session mailbox](../../docs/features/session-mailbox.md)):

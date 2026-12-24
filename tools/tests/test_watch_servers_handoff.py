@@ -225,6 +225,22 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
         self.assertTrue(self.marker_left())
         self.assertFalse([line for line in log if "HANDOFF-FAILED" in line], log)
 
+    # protects: Bug
+    def test_lead_with_only_a_background_command_is_moved(self):
+        # The list shows it busy for ever: neither a saved handoff nor a go that answers the idle ask may wait for idle.
+        for words in (("save", "--file", FILE), ("save", "--file", FILE, "--go")):
+            with self.subTest(words):
+                (self.bin / "stops.txt").unlink(missing_ok=True)
+                (self.tmp / "pult").mkdir(exist_ok=True)
+                (self.tmp / "pult" / "wake-state.json").write_text(
+                    json.dumps({"ServiceNote": True, "MoveAsked": {LEAD: time.time() - 60}}), encoding="utf-8")
+                self.agents("busy")
+                self.shell_job(os.getpid(), "11111111", SID)
+                self.handoff(*words)
+                log = self.run_watch(1, "-ReadyWarnSec", "0")
+                self.assertEqual(["11111111"], self.stops(), log)
+                self.assertFalse([line for line in log if "MOVE-FORCED" in line], log)
+
     # protects: Rule
     def test_lead_that_was_just_sent_a_message_is_not_stopped_or_asked(self):
         # A message sent a moment ago is not handled yet: stopping would lose it.

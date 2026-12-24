@@ -62,7 +62,7 @@ Why: owner, 2026-12-12 («Discuss: Ретро і його сповіщення»
 problems and limit tables meant nothing out of context, «не треба перечисляти весь смітник».
 
 ### Moving by a custom compact
-Sessions move by a custom compact through the handoff route at a safe point (no helper, background job or build
+Sessions move by a custom compact through the handoff route at a safe point (no helper or build
 running; the work's state written into the handoff). A live session idle about 50 minutes, before its cache expires,
 is moved, but only when its conversation grew at least 50 thousand tokens since it started or last moved: one move per
 growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. An ask
@@ -82,6 +82,10 @@ while the owner talks in it, and moves the same way once it is idle; its Lead ge
 goes to its Lead, which starts a fresh one. Why: retro finding from Job, 2026-12-10: the Lead only passed the notice on.
 A move the owner asked for does not wait for an idle session: about 30 seconds after the go a busy session is stopped and
 moved, and the new one gets his later messages word for word.
+A background command that only keeps running (a server, a file watcher) does not hold a move: it goes on running through it,
+and the session's fresh context is told which commands still run, so it starts no second copy. A turn or a helper still
+holds it. A session's or the Lead's go that has waited 15 minutes is told to the Lead once. Why: 2026-12-23, a «Discuss:» session of Job
+with a local server waited 5 hours for its move and nobody was told; Claude Code shows such a session as busy for ever.
 A session may refuse only with a written reason whose effect is critical (work or a decision the handoff
 cannot carry would be lost); a refusal is logged as a critical record for the Lead.
 Why: owner, 2026-11-27: «Але чистку треба зробить розумнішой, щоб відбувалась без втрати проміжних данних, якщо іде якась
@@ -96,6 +100,8 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
 - An idle session that grew 50 thousand tokens since its start or last move is moved by a custom compact before its cache expires, or its refusal is logged with the reason.
 - A session just moved by a custom compact that stays idle is not asked to move again.
+- A session whose turn is over and that only keeps a server running is moved like an idle one; its fresh context names that server.
+- A session with a running helper is not moved on a watcher's ask; after 15 minutes its Lead gets one line about it.
 - A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
 - A «Discuss:», «Design:» or «Interaction:» session passes a third of its context: it gets the notice itself after the talk pauses, its Lead gets none; for a Manager the Lead gets it.
 - PC Service is never asked to move; its server process runs with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`, and no other server or lead does.

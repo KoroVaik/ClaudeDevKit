@@ -143,6 +143,8 @@ function Invoke-HandoffClear([string]$Name, [string]$JobId, [string[]]$KnownIds,
     $job = Get-JobState $JobId
     if (-not $job) { return 'no job state for the session' }
     $scanBefore = [string]$job.linkScanPath
+    # `claude` may be the npm .cmd wrapper, which cuts an argument at a quote and expands %.
+    $note = (Get-ShellNote $JobId) -replace '"', "'" -replace '%', 'pct'
     $why = Invoke-HandoffResume $Name (Get-LeadClearArgs $JobId)
     if ($why) { return "the /clear resume failed: $why" }
     $until = (Get-Date).AddSeconds($HandoffClearWaitSec)
@@ -152,7 +154,7 @@ function Invoke-HandoffClear([string]$Name, [string]$JobId, [string[]]$KnownIds,
     }
     $why = Stop-HandoffSession $Name $JobId $KnownIds
     if ($why) { return "after the /clear: $why" }
-    $why = Invoke-HandoffResume $Name (Get-LeadStartArgs $Name $JobId -Handoff $File -ResumeHandoff @Opt)
+    $why = Invoke-HandoffResume $Name (Get-LeadStartArgs $Name $JobId -Handoff $File -ResumeHandoff -Extra $note @Opt)
     if ($why) { return "the handoff resume failed: $why" }
     return ''
 }

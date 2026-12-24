@@ -349,7 +349,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### A resume with `/clear` as its prompt clears the context and keeps the job and the Remote Control link
-- What happens: `claude --bg --resume <id> -- "/clear"` clears the context: same job (same short id), same `sessionId` in the job's `state.json` (it keeps the OLD id and gains `resumeSessionId` = the new id), same `bridgeSessionId` (the Remote Control link), no phone push. A later question showed the old context gone. The live transcript moves to a NEW `.jsonl` file (`linkScanPath` in the job's `state.json` points at it); `--resume <old id>` still wakes the job. But `claude agents --json --all` lists the job (status idle) with `sessionId` = the NEW id, so the two sources differ. Later sightings: the list may show EITHER id and may flip between them while the session lives (job 92c722d7: the Lead saw the OLD id 92c722d7-... at 2026-11-30 21:34, then the NEW id 54cde1f3-... (about 21:37), then the old id again (2026-12-01 04:38); cause unknown); `state.json` of that job on disk (read 2026-12-02) holds `sessionId` 92c722d7-... and `resumeSessionId` 54cde1f3-.... Both processes (pty host and worker) keep the OLD id in their command line (`--resume ...<old id>.jsonl ... -- /clear`). `claude stop <short id>` stops it at once. `/compact` as the resume prompt works the same way but keeps the same transcript. `/remote-control` as a resume prompt was not retested.
+- What happens: `claude --bg --resume <id> -- "/clear"` clears the context: same job (same short id), same `sessionId` in the job's `state.json` (it keeps the OLD id and gains `resumeSessionId` = the new id), same `bridgeSessionId` (the Remote Control link), no phone push. A later question showed the old context gone. The live transcript moves to a NEW `.jsonl` file (`linkScanPath` in the job's `state.json` points at it); `--resume <old id>` still wakes the job. But `claude agents --json --all` lists the job (status idle) with `sessionId` = the NEW id, so the two sources differ. Later sightings: the list may show EITHER id and may flip between them while the session lives (job 92c722d7: the Lead saw the OLD id 92c722d7-... at 2026-11-30 21:34, then the NEW id 54cde1f3-... (about 21:37), then the old id again (2026-12-01 04:38); cause unknown); `state.json` of that job on disk (read 2026-12-02) holds `sessionId` 92c722d7-... and `resumeSessionId` 54cde1f3-.... Both processes (pty host and worker) keep the OLD id in their command line (`--resume ...<old id>.jsonl ... -- /clear`). `claude stop <short id>` stops it at once. `/compact` as the resume prompt works the same way but keeps the same transcript. `/remote-control` as a resume prompt was not retested. A running background shell survives the stop and this resume (see "A background shell outlives `claude stop` and a resume with `/clear`").
 - Workaround: in Git Bash set `MSYS_NO_PATHCONV=1`, or `/clear` becomes a path (from PowerShell it needs nothing). Match a job by its short id or by either id, never by the list's `sessionId` alone (`agent_entries` in `plugins/dev-kit/scripts/sessions.py` does).
 - App: Remote Control, background sessions | Claude Code: unknown
 - Seen: 2026-11-23 | live test, the owner watched the phone; later a throwaway job without Remote Control, `claude stop` then resume with `/clear`, `state.json` and `claude agents --json --all` compared | ClaudeDevKit, the plan push-noise (deleted, in commit 4856803); 2026-11-30 and 2026-12-01 | the Lead's list readings, `state.json` read 2026-12-02 | ClaudeDevKit, `BACKLOG.md` "False `gone` for a moved Manager after the session list switches ids" (deleted, in commit 533b4c4)
@@ -593,12 +593,22 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### A session with a background shell shows as busy
-- What happens: A session that has a background shell running shows as busy; one with none shows as idle.
-- Workaround: none.
-- App: background sessions | Claude Code: unknown
+- What happens: `claude agents --json` shows `status: busy` while a background shell runs, also after the turn ended. The session's own process file `~/.claude/sessions/<pid>.json` says `status: shell` then (within about 0.5 s of the turn's end), `busy` during a turn or while a helper runs, `idle` with no shell, turn or helper. The same for a shell started by the Bash tool and by the PowerShell tool (both kind `local_bash` in the job's `inFlight.kinds`).
+- Workaround: read the process file (`Test-ShellStatus`, `Test-SessionAtRest` in `plugins/pc-kit/scripts/resume-lib.ps1`).
+- App: background sessions, Windows | Claude Code: 2.1.357
 - Seen: 2026-11-20 | measured from transcripts | ClaudeDevKit, `docs/findings/idle-wake-cost.md`
-- Re-check: `claude agents --json` while a throwaway session runs a background shell (starts a session) | owner-only
-- Status: checked
+- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), files polled every 0.5 s | ClaudeDevKit, `plans/move-with-shell.md`
+- Re-check: `claude agents --json` and the process file while a throwaway session runs a background shell (starts a session) | owner-only
+- Status: checked (2026-12-24)
+- History: until 2026-12-24 the entry said only that such a session shows as busy and one with none as idle, with no workaround.
+
+### A background shell outlives `claude stop` and a resume with `/clear`
+- What happens: A background shell started by the Bash tool kept running through `claude stop`, the resume with `/clear` and a further stop and resume: the same process (same pid). The resumed job listed it in `inFlight` and `fan` with the same id within about 1-5 s, and TaskStop with that id in the twice resumed session stopped the process. A shell started by the PowerShell tool was not taken through a stop and resume. So after the `/clear` resume the session shows `busy`, never `idle`, in `claude agents` (its process file says `shell`, see "A session with a background shell shows as busy"), and a wait for `idle` runs out. `servers.log` 2026-12-23 18:54:44 MOVE-FALLBACK "the /clear turn did not end in 120 s", of a session with two background servers, fits this (not reproduced for that session).
+- Workaround: do not wait for `idle` after the `/clear` resume; read the process file. Stop a shell that must not stay with TaskStop and its id.
+- App: background sessions, Windows | Claude Code: 2.1.357
+- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), files polled every 0.5 s; the `servers.log` line was not part of the test | ClaudeDevKit, `plans/move-with-shell.md`
+- Re-check: a throwaway session with a background shell, `claude stop`, resume with `/clear`, check the shell's pid and the job's `fan` (starts a session) | owner-only
+- Status: checked (2026-12-24)
 
 ### A job's `inFlight.tasks` counts scheduled timers and monitors too, and `kinds` lists each kind once
 - What happens: In `~/.claude/jobs/<id>/state.json` the field `inFlight` holds `tasks` (a count) and `kinds` (a list of kinds). `tasks` counts scheduled timers (`CronCreate`, kind `session_cron`) and monitors (kind `monitor`) as well as helpers (kind `local_agent`) and background commands (kind `local_bash`). `kinds` names each kind once, not per task. Polled every second: a timer and two background Bash commands gave `{"tasks":3,"queued":0,"kinds":["local_bash","session_cron"],"drainableMonitors":0}`, and when the commands ended `{"tasks":1,"queued":2,"kinds":["session_cron"]}`; a timer and a Monitor gave `{"tasks":2,"kinds":["monitor","session_cron"],"drainableMonitors":0}`; an idle lead with only an hourly cron gave `{"tasks":1,"kinds":["session_cron"]}` with process status idle. `local_agent` was seen in other sessions' files, not in this test. So `tasks > 0` is no sign of work; a kind other than `session_cron` and `monitor` is.
@@ -607,6 +617,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-19 | live test on this PC, `state.json` polled every second | ClaudeDevKit, title-timer worktree
 - Re-check: start a throwaway background session with a `CronCreate` timer, read `inFlight` in its `state.json` (starts a session) | owner-only
 - Status: checked (2026-12-19)
+
+### A job's `fan` lists its background tasks one by one
+- What happens: In `~/.claude/jobs/<short id>/state.json` the field `fan` holds one item per background task: `{id, kind: "shell"|"agent", label, startedAt, doneAt}`. The label of a shell is its command text (seen for Bash and PowerShell), `id` is the task id TaskStop takes, and a finished item may stay in the list with `doneAt`. When a helper ended its turn while a background command of its own still ran, `inFlight.kinds` listed only `local_bash` (no `local_agent`), with the job's `state` still `working`, for about 37 s until that command ended and the helper went on.
+- Workaround: none needed; read `fan` for the single tasks (`inFlight` has only a count and kinds, see "A job's `inFlight.tasks` counts scheduled timers and monitors too, and `kinds` lists each kind once").
+- App: background sessions, Windows | Claude Code: 2.1.357
+- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), `state.json` polled every 0.5 s | ClaudeDevKit, `plans/move-with-shell.md`
+- Re-check: a throwaway session with a background shell and a helper, read `fan` in its `state.json` (starts a session) | owner-only
+- Status: checked (2026-12-24)
 
 ### The host kills a background Bash run after 2 hours
 - What happens: The host kills a background Bash run after 2 hours (a 125-minute run was killed at 120). The Monitor tool caps at 30 minutes. So a watcher inside a session cannot stay armed without re-arming, and each re-arm was a paid cold turn.

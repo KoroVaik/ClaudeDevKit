@@ -144,14 +144,15 @@ $HandoffNamePattern = '^[A-Za-z0-9][A-Za-z0-9._-]*\.md\z'
 # come from the lead's servers.psd1 row when it has them (a throwaway test lead uses a cheap model).
 # -Handoff <file>: the prompt ends with `handoff: <file>`; a name that is not a bare .md file name throws. A fresh start,
 # even with a SessionId (a resume would bring back the full context), unless -ResumeHandoff: then the session is resumed
-# (start-servers.ps1 does that only right after it emptied the session's context with /clear, Get-LeadClearArgs).
+# (start-servers.ps1 does that only right after it emptied the session's context with /clear, Get-LeadClearArgs), with
+# -Extra (Get-ShellNote) after the file name.
 function Get-LeadStartArgs([string]$SessionName, [string]$SessionId, [switch]$Restarted,
         [string]$Prompt = '/dev-kit:project-lead', [string]$Model = $LeadModel, [string]$Effort = $LeadEffort,
-        [string]$Handoff, [switch]$ResumeHandoff) {
+        [string]$Handoff, [switch]$ResumeHandoff, [string]$Extra) {
     if ($Handoff) {
         if ($Handoff -cnotmatch $HandoffNamePattern) { throw "the handoff file name is not a bare .md file name: $Handoff" }
         $Prompt += ' ' + $HandoffNote + ' ' + $Handoff
-        if (-not $ResumeHandoff) { $SessionId = $null }
+        if (-not $ResumeHandoff) { $SessionId = $null } elseif ($Extra) { $Prompt += ' ' + $Extra }
     }
     if ($SessionId) {
         if ($Restarted) { $Prompt += ' ' + $RestartNote }
@@ -249,12 +250,53 @@ function Get-JobSessionIds([string]$SessionId, [string]$JobsDir) {
 
 # True when the /clear resume of a session has ended its turn: its job's linkScanPath is set and is not $ScanBefore (the
 # value before the resume: /clear writes a new transcript file) and the live entry of the session in $Agents (a parsed
-# session list; Get-SessionEntries, whose sessionId is the new transcript's id by then) has status idle.
+# session list; Get-SessionEntries, whose sessionId is the new transcript's id by then) has status idle, or is busy only
+# because a background command of the old context still runs (it outlives the stop, Test-ShellStatus).
 function Test-ClearEnded([string]$Name, [string]$SessionId, [string]$ScanBefore, $Agents, [string]$JobsDir) {
     $job = Get-JobState $SessionId $JobsDir
     if (-not $job -or -not $job.linkScanPath -or [string]$job.linkScanPath -eq $ScanBefore) { return $false }
     $m = @(Get-SessionEntries $Agents $Name $SessionId $JobsDir) | Select-Object -First 1
-    return [bool]($m -and $m.status -eq 'idle')
+    return [bool]($m -and ($m.status -eq 'idle' -or (Test-ShellStatus $m)))
+}
+
+# A session with a background command running shows as `busy` in `claude agents` even when its turn is over
+# (plugins/dev-kit/claude-facts.md, "A session with a background shell shows as busy"); its own process file
+# `<sessions>\<pid>.json` says `shell` then. True when it does, for this very job (env DEV_KIT_CLI_SESSIONS_DIR in tests).
+function Test-ShellStatus($Entry) {
+    if (-not $Entry -or -not $Entry.pid) { return $false }
+    $dir = if ($env:DEV_KIT_CLI_SESSIONS_DIR) { $env:DEV_KIT_CLI_SESSIONS_DIR } else { Join-Path $env:USERPROFILE '.claude\sessions' }
+    try { $p = [IO.File]::ReadAllText((Join-Path $dir "$($Entry.pid).json")) | ConvertFrom-Json } catch { return $false }
+    return ([string]$p.jobId -ceq [string]$Entry.id -and [string]$p.status -ceq 'shell')
+}
+
+# True when nothing of the session would be cut by a stop: the list shows it idle, or its turn is over and only
+# background commands run (they outlive the stop and stay in the job). A helper that still runs, or one of a session
+# that says it is still at work (a helper may wait for a command of its own), is not at rest.
+function Test-SessionAtRest($Entry, [string]$JobsDir) {
+    if (-not $Entry) { return $false }
+    if ($Entry.status -eq 'idle') { return $true }
+    if (-not (Test-ShellStatus $Entry)) { return $false }
+    $job = Get-JobState ([string]$Entry.sessionId) $JobsDir
+    if (-not $job -or -not $job.inFlight) { return $false }
+    $kinds = @($job.inFlight.kinds | Where-Object { $_ })
+    if (-not $kinds.Count -or @($kinds | Where-Object { $_ -cnotin 'local_bash', 'session_cron', 'monitor' }).Count) { return $false }
+    $others = @($job.fan | Where-Object { $_ -and $_.kind -cne 'shell' })
+    return -not @($others | Where-Object { -not $_.doneAt -or $job.state -ceq 'working' }).Count
+}
+
+# The note for the fresh context of a moved session about the background commands that go on running in it, '' when there
+# are none: a stop and a /clear end none of them, and the new context does not know them. Read before the stop.
+function Get-ShellNote([string]$SessionId, [string]$JobsDir) {
+    $job = Get-JobState $SessionId $JobsDir
+    if (-not $job -or @($job.inFlight.kinds) -cnotcontains 'local_bash') { return '' }
+    $shells = @($job.fan | Where-Object { $_ -and $_.kind -ceq 'shell' -and -not $_.doneAt })
+    if (-not $shells.Count) { return '' }
+    $list = @($shells | ForEach-Object {
+            $label = ([string]$_.label -replace '\s+', ' ').Trim()
+            if ($label.Length -gt 200) { $label = $label.Substring(0, 200) + '...' }
+            "[$($_.id)] $label"
+        }) -join '; '
+    return "NOTE FROM THE WATCHER: background commands started before this move still run in this session: $list. Do not start a second copy; check one before you rely on it, and stop one with TaskStop and its id."
 }
 
 # Process ids of a background session that still runs: its pty host and its worker. Both command lines

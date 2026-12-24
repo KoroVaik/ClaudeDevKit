@@ -32,3 +32,22 @@ the go marker still stood.
 
 «Discuss: Увесь беклог» (branch `c/discuss-backlog`, `plans/discuss-backlog.md`, point 1) plans a later change of `Invoke-TaskMove`:
 the new session stays paused after an automatic compact. Not part of this task; do not build it, and keep this change small.
+
+## Checked
+
+- The cause holds: `servers.log` has FILL-ASKED 19:56:46, HANDOFF-WAIT (busy) 21:34:23, no move until a new go at 02:41:48
+  on 2026-12-24 (moved 02:42:08, when the session was idle). A throwaway session with a background command stays `busy` in
+  `claude agents` after its turn; its process file says `shell`.
+- A second defect beside it: background commands outlive `claude stop`, so after the `/clear` the list never says `idle`
+  either. The move then waited 120 s and fell back with the old context kept (that session, 18:54:44, MOVE-FALLBACK).
+- The Lead is hit the same way: a go that answers the idle ask, and a saved handoff. The idle ask itself is sent only to a
+  session the list shows idle, so one with a server never gets it (not changed: it costs a cold wake, nothing is stuck).
+
+## Built
+
+- At rest = idle, or the turn is over and only background commands run (`Test-SessionAtRest` in `resume-lib.ps1`); used
+  by both moves. The end of the `/clear` turn is seen with a command running too.
+- The commands go on running in the moved session; the load prompt names each with its id (`Get-ShellNote`). Live: the
+  moved session stopped its command by that id.
+- A go that waits 15 minutes: MOVE-WAITS in the log and one line `move waits: ...` to the Lead (its own move: itself).
+- The two asks say that a running server is no reason to wait.

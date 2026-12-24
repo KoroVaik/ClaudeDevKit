@@ -47,7 +47,8 @@ safe point and is moved 30 seconds later. While you keep writing, the move waits
 any time ([the wait](start-leads-at-logon-and-heal-them.md)); you type nothing else. It stays the same session
 in the phone app. If a move breaks off halfway (it hangs or fails), the watcher stops the Lead once more and starts
 a fresh Lead with its saved notes, so it never stays running with an empty context; a Lead found down with saved
-notes is brought back the same way.
+notes is brought back the same way. A server or watcher the Lead keeps running in the background does not hold its move
+([why](catch-wasted-work.md)).
 Why: owner, 2026-11-23: the restart question and the push of a new session were noise; a move is a stop and a
 resume with `/clear` in the same session, so no new session and no push ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
 

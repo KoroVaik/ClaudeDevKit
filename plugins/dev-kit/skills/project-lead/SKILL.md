@@ -718,14 +718,14 @@ Event lines:
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
 - `FILL self: ...`: the Lead's own context passed the fill limit; step 1 of "Restart the Lead" at once.
-- `MOVE idle: ...` and `move failed: <name> | <file>`: "Move ask" below.
+- `MOVE idle: ...`, `move failed: <name> | <file>` and `move waits: <name> | <file> | <N> min, <why>`: "Move ask" below.
 - `retro due: <reason> - <detail>`: "Background sessions and add-on duties". PC Service marks a delivered `critical`, `report` or
   `question` line itself.
 - `schedule: ...` and `schedule missed: ...` lines: read [background.md](background.md), "Schedule lines".
 - A Manager still in the session list but with no process: never end it on `state` or `claude agents --json`
   alone; read [crashes.md](crashes.md), "A Manager with no process".
 
-Move ask: on `MOVE idle: ...` or `move failed: <name> | <file>`, read [restarts.md](restarts.md), "Move ask".
+Move ask: on `MOVE idle: ...`, `move failed: ...` or `move waits: ...`, read [restarts.md](restarts.md), "Move ask".
 
 Push request: on an `[EVT-<id>]` message whose first line ends with `phone push request.`, read [pushes.md](pushes.md), "Push request".
 
