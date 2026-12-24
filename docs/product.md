@@ -1,6 +1,6 @@
 # ClaudeDevKit
 
-Поточна ціль: Чат Lead лише для рішень (agreed 2026-12-08): the owner answers only questions in the Lead chat; tests and hand steps run in their own sessions, news is one line.
+Поточна ціль: Та сама якість роботи за менше ліміту (agreed 2026-12-24): each kind of work gets a cost and a quality figure, the retro first, and the largest costs are cut only where quality does not drop.
 
 Seven plugins for [Claude Code](https://claude.com/claude-code) that give AI coding agents a fixed
 development process: plan, code, review, test, update the docs. It is a personal tool for solo
