@@ -152,6 +152,19 @@ class PauseTests(unittest.TestCase):
         transcript.write_text('{"type":"assistant"}\n', encoding="utf-8")  # a chat at work that only shares the name
         self.assertIsNone(gate.handle(call))
 
+    # protects: Edge - after `/clear` the name is the only link, and a woken session may carry its title mark in it
+    def test_kept_message_is_found_when_the_name_carries_a_mark(self):
+        for ends in ("load", "message"):
+            with self.subTest(ends):
+                self.marker(name=NAME)
+                self.call("Перше")
+                path = self.moving(ago=301, name=NAME)
+                if ends == "load":
+                    path.unlink()  # the Watcher cleared the marker before the load prompt came
+                call = {**self.payload(LOAD if ends == "load" else "Друге", session=NEW), "session_title": "(Z) " + NAME}
+                self.assertIn("[owner] Перше", self.context(gate.handle(call)))
+                self.assertFalse(path.exists())
+
     # protects: Edge - the owner cleared the chat himself: a later letter must not load the old handoff over the new one
     def test_marker_of_a_chat_the_session_no_longer_has_is_removed(self):
         for make in (self.marker, lambda **fields: self.moving(ago=301, **fields)):

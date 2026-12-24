@@ -40,6 +40,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script's own folder out
 import compact_pause  # noqa: E402
+import session_titles  # noqa: E402
 
 PLUGIN = Path(__file__).resolve().parents[1]
 STOP_FILE = "autostart-stop.json"
@@ -201,8 +202,9 @@ def take_rows(wanted, folder, stays=lambda row: None):
 
 
 def held_for(row, session, name):
-    """Whether a row is this session's, by its id or its name: a `/clear` changes the id."""
-    return row.get("session") == session or bool(name and row.get("name") == name)
+    """Whether a row is this session's, by its id or its name without marks: a `/clear` changes the id."""
+    own = session_titles.bare(name)
+    return row.get("session") == session or bool(own and session_titles.bare(row.get("name")) == own)
 
 
 def take_held(session, name, folder=None, pause_only=False):

@@ -203,7 +203,7 @@ the Watcher is never the owner's yes: it starts only this push and line, and the
 log watcher is retired needs nothing: no text, and never arm `watch-log.py` again.
 A message `[EVT-<id>] Watcher: phone push request.` asks PC Service to push for the Watcher, which
 cannot push by itself (see "Servers"): PC Service calls the PushNotification tool once with exactly the text line
-of the message and writes nothing else (no cause line, no status). It comes to PC Service only when no lead is live or a lead's
+of the message and writes nothing else (no cause line, no status). It comes to PC Service only when no lead is live, every live one is paused or a lead's
 send failed: a lead did not take its event lines («<lead> не взяв повідомлення» or «<lead> не на зв'язку» and
 the events), or a conversation passed 0.7 of its window (once per session; move it to a new
 session). When PC Service is down or does not take a message either, the push is lost until the next try («PC Service не піднявся - запусти його на комп'ютері»

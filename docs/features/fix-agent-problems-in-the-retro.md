@@ -178,15 +178,15 @@ your «?» and «не зрозумів», most launches), and every part where a
 since there you pointed at a problem. A token cap per run bounds the reading. Its finds become fixes the usual way, so
 the retro itself may, for example, shorten replies. The retro keeps a standing check whether this reading pays off
 against its cost and runs it rarer when it does not. The spend no session reads as talk (wakes, hooks' context,
-context moves, the retro's own sessions, paid API calls) is one token table, and a model looks only at its biggest
-consumer. The table also sums what ran with no message of yours, by cause (the watcher, timers, letters, ended helpers, automatic
-compacts), and that part gets more attention, since you do not see it. Each automatic compact of an idle session that started a new chat with
-nothing to answer and cost 100 thousand units or more is a finding of its own, with what the handoff and the start cost and how long it waited for a message.
+context moves, the retro's own sessions, paid API calls) is one token table, and a model looks at two things only: its biggest
+consumer and the largest cause of what ran with no message of yours. The table also sums what ran with no message of yours, by cause (the watcher, timers, letters, ended helpers, automatic
+compacts), and that part gets more attention, since you do not see it. Each automatic compact of an idle session whose new chat had
+nothing to answer and spent 100 thousand units or more before any message is a finding of its own, with what the handoff and the start cost and how long it waited for a message.
 Why: owner, 2026-12-13: «абсолютно все, що витрачає токени» is reviewed; the four kinds and the sample by counts are
 his picks.
 
 ## Acceptance criteria
-- An idle session's automatic compact of 100 thousand units or more whose new chat had no message to answer gives one finding with its cost; one started by a message, or one you asked for, gives none.
+- An idle session's automatic compact whose new chat had no message to answer and spent 100 thousand units or more before any gives one finding with its cost; one started by a message, or one you asked for, gives none.
 - A session of a project with a lead ends: its problems reach that project's own rule set folder; one of another folder does not.
 - A cause seen in one session waits; seen in a second session, a fix that the approver and the replay pass lands and shows in the Lead's retro list.
 - A cause seen once and not again in 2 weeks closes by itself and shows in the Lead's retro list.

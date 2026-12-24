@@ -43,7 +43,7 @@ The lead's rules (queue, task sessions, merge) are in the epic
    then daily; a push also comes when the Watcher gave up on a
    server or session. You also get one push when a session's conversation grows past 0.7 of its window, so you
    move it to a new session. The Watcher cannot push by itself (a new session's push is refused: [Claude facts](../../plugins/dev-kit/claude-facts.md), "A push from a fresh session is refused"), so it asks a
-   running Lead to send each push, and PC Service only when no Lead is running or the Lead's send failed. Nothing is shown while the Claude app is open on screen ("No push shows while the Claude app is open on the phone").
+   running Lead to send each push, and PC Service only when no Lead is running, every running one is paused or the Lead's send failed; a paused Lead is asked last. Nothing is shown while the Claude app is open on screen ("No push shows while the Claude app is open on the phone").
 
 The commands behind step 6 (`list-sessions.py`, `restart-leads.ps1`) are in the plugin README.
 

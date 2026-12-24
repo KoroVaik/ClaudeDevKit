@@ -11,8 +11,12 @@ For tests: env AUTOSTART_CLAUDE_DIR in place of `~/.claude`. Standard library on
 import json
 import os
 import re
+import sys
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script's own folder out
+import session_titles  # noqa: E402
 
 OFF_FILE = "compact-pause-off"
 WARNED_S = 30  # the Watcher waits this long after `go_at` for the owner to read a warning; a wake has none
@@ -103,8 +107,7 @@ def of_cleared(name, transcript, now, folder=None):
     new id): one that moves now, with this session's name, while the transcript has no reply of the model."""
     if not latest(folder, lambda _path, data: moving(data, now)):
         return None
-    import title_count  # only here: a session with no marker must stay fast
-    own = title_count.bare(name)
+    own = session_titles.bare(name)
     found = latest(folder, lambda _path, data: own and moving(data, now) and data.get("name") == own)
     if not found:
         return None
@@ -125,8 +128,7 @@ def drop_stray(name, now, folder=None):
         return state_of(data) and not moving(data, now)
     if not latest(folder, lambda _path, data: ended(data)):
         return
-    import title_count
-    own = title_count.bare(name)
+    own = session_titles.bare(name)
     while own:
         found = latest(folder, lambda _path, data: ended(data) and data.get("name") == own)
         if not found:
@@ -208,7 +210,7 @@ def end(path):
     data = read(path)
     if state_of(data) == "paused":
         clear(path)
-    elif data:
+    elif data and Path(path).exists():  # the Watcher may have cleared it meanwhile: a write would bring the go back
         try:
             write(path, {key: value for key, value in data.items() if key != "woken"})
         except OSError:

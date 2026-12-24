@@ -563,6 +563,7 @@ $MoveGrowTokens = 50000
 $MoveWaitTellSec = 900  # a go that waits this long is told once (Send-MoveWaits)
 $MoveGoAnswerSec = 900  # a go within this long after a move ask of the watcher answers that ask (Test-WatcherAskedGo)
 $PauseHoldSec = 300  # after the wake of a paused session dev-kit's hook still keeps its messages this long (compact_pause.py)
+$UnmovedAgainSec = 1800
 $UnmovedLine = 'The compact of your pause did not happen (handoff file: {0}). The messages written to you meanwhile were kept and come with this one: answer them now. Only if this chat is empty, first run continue-work-in-another-context load {0}.'
 $PauseAskKinds = @('fillself', 'handoff', 'restart')  # event kinds that only ask a lead to move or restart: they do not wake a paused one
 $MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --pause, and end the turn with exactly the line that command prints: the watcher moves you at your next message, not now. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
@@ -2997,16 +2998,18 @@ function Get-UnmovedFile($T) {
     return ''
 }
 
-# The message that ends a failed move out of a pause (see the header, "Pause"), once per target and handoff file in this
-# run. Any other message on its way does the same, so none is added beside it.
+# The message that ends a failed move out of a pause (see the header, "Pause"): dev-kit's hook clears the marker when it
+# comes, so a marker that still stands after $UnmovedAgainSec s means it was lost, and one more is sent. Any other message
+# on its way does the same, so none is added beside it.
 function Invoke-Unmoved($Targets) {
     foreach ($name in @($Targets.Keys)) {
         $t = $Targets[$name]
         if (-not $t.Live -or -not $t.SessionId) { continue }
         $file = Get-UnmovedFile $t
-        if (-not $file -or $unmovedTold[$name] -ceq $file) { continue }
+        if (-not $file) { $unmovedTold.Remove($name); continue }
+        if ($unmovedTold.ContainsKey($name) -and (Get-Age $unmovedTold[$name]) -lt $UnmovedAgainSec) { continue }
         if ($wakePending | Where-Object { $_.Target -ceq $name }) { continue }
-        $unmovedTold[$name] = $file
+        $unmovedTold[$name] = Get-Now
         $item = New-WakeItem $name $t.Kind 'unmoved'
         $item.Lines = @($UnmovedLine.Replace('{0}', $file)); $item.Kinds = @('unmoved')
         Add-PendingItem $item
@@ -4230,7 +4233,7 @@ $moveFailedTold = @{}  # task session registry id -> "<id>|<file>" of the marker
 $moveFailedEvents = New-Object System.Collections.ArrayList  # @{ Lead; Kind; Text; Key } of this round, for the wake pass (Write-MoveFailed, Send-MoveWaits)
 $moveWaitTold = @{}    # task session registry id or lead name -> "<id>|<file>" of the go marker its `move waits:` line was queued for
 $movePausedTold = @{}  # task session registry id or lead name -> "<id>|<file>" of the marker MOVE-PAUSED was logged for
-$unmovedTold = @{}     # wake target -> the handoff file its failed move was told for (Invoke-Unmoved)
+$unmovedTold = @{}     # wake target -> when the message on its failed move was queued (epoch s; Invoke-Unmoved)
 $roundPause = @{}      # wake target -> its pause this round, $null: none (Get-Pause)
 $lastVersion = $null
 $versionWarned = $null

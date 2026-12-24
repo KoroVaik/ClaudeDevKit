@@ -69,7 +69,8 @@ it. A routine update reaches a lead once, on a later day, at its first quiet mom
 session of it works, its last message to you is not an open question and you wrote nothing to it for 5 minutes.
 A critical update restarts a quiet lead the same day with no warning; a lead in a talk with you first finishes its step,
 writes «**Перезапуск:** оновлення інструментів - через 30 сек» and restarts 30 seconds later; a
-message you send in those 30 seconds is answered after the restart. A lead's «ready» older than 10 minutes is
+message you send in those 30 seconds is answered after the restart. A [paused](catch-wasted-work.md) lead is not
+restarted: its move loads the new version. A lead's «ready» older than 10 minutes is
 dropped with no restart. A lead on dev-kit before 0.1.78 is restarted only when quiet. Each lead gets one restart
 try per version. Any restart takes every waiting
 update with it. An update that renames things moves the lead to a clean context instead, with the warning even
