@@ -47,7 +47,8 @@ With the numbers the Lead reconciles the Console against the local spend log, pe
 --console "<key name>=<USD>"`, one `--console` per key the Cost page lists. A key marked `gap`, `not logged` or
 `not in Console`, or a model with no price, is spend the log missed or misplaced: the Lead records it as a defect of
 this repo (the key, both sums, the likely cause: a project that calls the API around the client, a key with no
-log line, a price missing in `api-prices.json`), as "Where things go" in `dev-kit:documentation` says. It appends one line to the
+log line, a price missing in `api-prices.json`), as "Where things go" in `dev-kit:documentation` says. The key «Factorio»
+marked `not logged` is no defect: a known source outside the client spends it. The Lead appends one line to the
 log: `- <YYYY-MM-DD> | balance <$> | <credit>: <$> left, expires <date> | spent 30d <$> by <keys> |
 <the reconcile command's "line:" text>`. Why (`docs/features/log-and-reconcile-api-spend.md`): the API gives no
 balance (`plugins/dev-kit/claude-facts.md`, "The Anthropic API gives no credit balance"), so the Console check stays, now as a reconciliation against the log; its line is the base of `spend-kit-api balance`. It pushes (PushNotification, one line) when the balance is under 20 USD, or when

@@ -2,7 +2,7 @@
 
 The caps, labels and texts come from `agent_kit_values.load()` (agent-kit's values.json with the user's and the
 project's values): `caps`, `labels.questions_titles`, `labels.advice`, `texts.word_caps_hint` and
-`texts.word_caps_reasons`. It counts, in the final text only: each list item (at most `item_words`; a question item
+`texts.word_caps_reasons`. It counts, in the final text only: each list item (at most `item_words` in the whole item, however many sentences; a question item
 under a questions title may add a bracket of at most `bracket_words`; an advice line at most `advice_words` after the
 label), and each prose paragraph (at most `paragraph_sentences` sentences, each at most `item_words`). The whole reply,
 or each `### ` block of it, has at most `list_items` list items and at most `reply_sentences` prose sentences outside
@@ -247,10 +247,9 @@ def item_problem(body, in_questions):
         if extra > BRACKET_CAP:
             return REASONS["bracket"].format(count=extra, cap=BRACKET_CAP)
         body = body[:bracket.start()]
-    for sentence in SENTENCE_RE.split(body):  # report item 1 may be two sentences: the cap counts per sentence
-        count = len(words(sentence))
-        if count > ITEM_CAP:
-            return REASONS["item"].format(start=" ".join(words(sentence)[:4]), count=count, cap=ITEM_CAP)
+    found = words(body)  # the whole item, not each sentence: an item is one sentence
+    if len(found) > ITEM_CAP:
+        return REASONS["item"].format(start=" ".join(found[:4]), count=len(found), cap=ITEM_CAP)
     return None
 
 

@@ -101,5 +101,6 @@
   "0.1.24": {"kind": "routine", "date": "2026-12-17", "reason": "one look for service lines: every fixed chat line is a bold label, who - what (time)", "clean": true},
   "0.1.27": {"kind": "routine", "date": "2026-12-19", "reason": "helper rounds numbered by a word (batch one, batch two) are no longer counted as redone work"},
   "0.1.28": {"kind": "routine", "date": "2026-12-19", "reason": "helper launches with the same description but different prompts are no longer counted as repeated or redone work"},
-  "0.1.29": {"kind": "routine", "date": "2026-12-23", "reason": "API prices of Opus 5.6 and Sonnet 5.6"}
+  "0.1.29": {"kind": "routine", "date": "2026-12-23", "reason": "API prices of Opus 5.6 and Sonnet 5.6"},
+  "0.1.30": {"kind": "routine", "date": "2026-12-24", "reason": "the weekly API credit check no longer records the known key Factorio as a defect"}
 }

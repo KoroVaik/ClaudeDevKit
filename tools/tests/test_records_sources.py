@@ -416,6 +416,35 @@ class LiveTests(SourcesFixture):
         # The report at 10:21 falls inside a span, so it counts from 10:21 on; nothing follows the one at 11:05.
         self.assertEqual(self.all("SELECT real_min, miss_2x FROM estimate_misses ORDER BY ts"), [(46, 0), (25, 1), (None, None)])
 
+    # protects: Bug
+    def test_a_continued_helper_counts_only_its_active_stretches(self):
+        # A helper counted from its launch to its last message, so one continued hours later added the idle hours between
+        # (one Manager got 14 hours); and one with a finish notice lost the work done after it was continued.
+        import records as records_cli
+
+        def day(clock):
+            return f"2026-11-20T{clock}:00.000Z"
+        # ag1 has no notice, ag2 has one; both work 10 minutes, are continued hours later and work 5 more. ag3 waits 30 minutes
+        # for its own background run (work), then is woken by a notice 5 hours later (idle).
+        runs = (("ag1", None, ("01:00", "01:10"), (("06:00", "coordinator", "06:05"),)),
+                ("ag2", "02:10", ("02:00", "02:10"), (("08:00", "coordinator", "08:05"),)),
+                ("ag3", None, ("10:00", "10:05"), (("10:35", "task-notification", "10:40"), ("15:40", "task-notification", "15:45"))))
+        for agent, notice, (start, first_end), wakes in runs:
+            self.conn.execute("INSERT INTO tool_calls(file_id, call_id, session_id, tool, target, ts, end_ts) VALUES(1,?,?,?,?,?,?)",
+                              (f"c-{agent}", A, "Agent", "coder", day(start), notice and day(notice)))
+            self.conn.execute("INSERT INTO helpers(agent_id, session_id, call_id, last_ts, finished) VALUES(?,?,?,?,1)",
+                              (agent, A, f"c-{agent}", day(wakes[-1][2])))
+            for clock in (start, first_end, *(end for _, _, end in wakes)):
+                self.conn.execute("INSERT INTO messages(file_id, message_id, session_id, agent_id, ts, last_ts) VALUES(1,?,?,?,?,?)",
+                                  (f"{agent}-{clock}", A, agent, day(clock), day(clock)))
+            for clock, origin, _ in wakes:
+                self.conn.execute("INSERT INTO turns(file_id, uuid, session_id, agent_id, ts, origin, is_result) VALUES(1,?,?,?,?,?,0)",
+                                  (f"{agent}-{clock}", A, agent, day(clock), origin))
+        records_cli.make_views(self.conn)
+        self.assertEqual(self.all("SELECT substr(ts, 12, 5), substr(end_ts, 12, 5) FROM active_spans ORDER BY ts"),
+                         [("01:00", "01:10"), ("02:00", "02:10"), ("06:00", "06:05"), ("08:00", "08:05"), ("10:00", "10:40"),
+                          ("15:40", "15:45")])
+
     def test_a_problem_of_an_unlisted_kind_is_no_row_and_one_import_line(self):  # Rule: the kinds are a fixed list
         at = {"ts": "2026-11-20T10:00:00.500Z", "kind": "problem", "source": "lead", "key": "k9"}
         self.lines(self.records / db.LIVE_NAME, {**at, "problem_kind": "made_up"},

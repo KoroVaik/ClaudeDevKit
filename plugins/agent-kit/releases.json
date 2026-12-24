@@ -51,5 +51,6 @@
   "0.2.47": {"kind": "routine", "date": "2026-12-24", "reason": "the count-line check knows the pause line"},
   "0.2.48": {"kind": "routine", "date": "2026-12-24", "reason": "the sample labels of the rules are settings now, English by default; the text of a user who sets them does not change"},
   "0.2.49": {"kind": "routine", "date": "2026-12-24", "reason": "the launch line of a helper comes right after the call, with the time of the hint"},
-  "0.2.50": {"kind": "routine", "date": "2026-12-24", "reason": "the count line is read when a pause line stands under it"}
+  "0.2.50": {"kind": "routine", "date": "2026-12-24", "reason": "the count line is read when a pause line stands under it"},
+  "0.2.51": {"kind": "routine", "date": "2026-12-24", "reason": "advice between approaches is weighed on every quality of the project's goal; the word cap counts a whole list item, not each sentence"}
 }

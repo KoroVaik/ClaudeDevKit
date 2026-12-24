@@ -671,5 +671,6 @@
   "0.1.332": {"kind": "routine", "date": "2026-12-24", "reason": "the Lead's answer to a short question first names what it is about"},
   "0.1.333": {"kind": "routine", "date": "2026-12-24", "reason": "the Lead rechecks the reason of an old question before it shows it"},
   "0.1.334": {"kind": "routine", "date": "2026-12-24", "reason": "a throwaway test session leaves no line in the phone list: archive --id finds every entry it had, also with no record"},
-  "0.1.335": {"kind": "routine", "date": "2026-12-24", "reason": "a session that only waits for the owner's press shows no work mark also when the wait's description does not name them; every change of a session's mark is logged with its reason"}
+  "0.1.335": {"kind": "routine", "date": "2026-12-24", "reason": "a session that only waits for the owner's press shows no work mark also when the wait's description does not name them; every change of a session's mark is logged with its reason"},
+  "0.1.336": {"kind": "routine", "date": "2026-12-24", "reason": "a helper continued later counts in a task's active time only while it works, not the idle hours between; the lines per quality of advice on an approach stand outside the caps of the talk skills"}
 }
