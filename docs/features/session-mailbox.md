@@ -58,9 +58,8 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 - After a batch the Lead writes the owner one message with only what needs him; the rest it handles silently.
 - A reply the host forces with nothing new shows the time of the last real change: «**Без змін:** з 14:05», or
   the waiting line with its time when a question is open ([Lead messages](lead-messages-to-the-owner.md)).
-- A Lead silent 50 minutes, also while one of its Manager sessions works, saves its notes and
-  [pauses](catch-wasted-work.md), only when its conversation grew since the last compact; the кастомний компакт comes with
-  its next message; no hourly ping.
+- A quiet Lead gets no hourly ping; when it saves its notes and pauses instead: [The Lead keeps running](lead-keeps-running.md),
+  «The Lead wakes only when needed».
 
 Known limits: a wake of an idle Lead now and then fails because the send tool does not find that live session (cause
 inside Claude Code unknown); the Watcher sends it once more after 30 seconds, and a letter may then come up to 45

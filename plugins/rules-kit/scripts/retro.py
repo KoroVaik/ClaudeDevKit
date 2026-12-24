@@ -370,7 +370,7 @@ of its type; thresholds below):
 - `hook refusal`: one hook's reason HOOK_REFUSALS_MIN or more times (an error result `<Event>:<Tool> hook error:
   <reason>`), detail `<event> x<N> (<plugin>): <reason>`;
 - `talk <check>` (not for a subagent's file; `scripts/talk.py`): the replies to the owner that break a talk rule, one
-  line per check and window, detail `<set>: <file>:<line> (<section>): x<N>; L<reply line>: <excerpt>`;
+  line per check and window, detail `<set>: <file>:<line> (<section>): x<N>; L<reply line>: <excerpt>` (`talk.HINT_ONLY`: not recorded);
 - `owner correction` (not for a subagent's file): the owner's messages that are a re-ask (`packets.reask`, the same
   check as the sign of `parts`; the first owner message of an `M:`, `Discuss:` or `Interaction:` session is its brief and left out;
   messages older than the previous scan are compared with, not counted), one line per window, detail `x<N>; L<line>:
@@ -1658,13 +1658,13 @@ def scan_locked(folder, days, force, out, transcript):
         if hits and not sub:
             refs = refs or talk.rule_refs(registry)
             for check in talk.CHECKS:
-                found = [hit for hit in hits if hit["check"] == check]
-                if found:
+                if found := [hit for hit in hits if hit["check"] == check]:
                     ref = refs[check]
                     line = (f"- {project} | {label} | talk {check} | {ref.set}: {talk.ref_text(ref)}: x{len(found)}; "
-                            f"L{found[0]['line']}: {short(found[0]['excerpt'])}")
+                            f"L{found[0]['line']}: {short(found[0]['excerpt'])}{talk.HINT_ONLY.get(check, '')}")
                     route_to(project, session, line, ref.set)
-                    record_talk(found, ref, name, session, result["times"])
+                    if check not in talk.HINT_ONLY:
+                        record_talk(found, ref, name, session, result["times"])
         for command in result["bash"]:
             commands[command].add((project, session))
         if sub:

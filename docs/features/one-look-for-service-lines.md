@@ -59,11 +59,11 @@ Why: the label says what happened; the session name shows it is a session, not a
 | part of a long reply | `**Де ми:**`, `**Що далі:**` |
 
 The Lead's list: `**Статуси сесій:** на 14:05`, then `**Працює:** «M: Тести» - прогін тестів (~15 хв)`,
-`**Чекає на тебе:** «M: Імпорт» - питання про видалення`, `**Вирішено:** запис у main - дозволено`, and
+`**Чекає на тебе:** «M: Імпорт» - питання про видалення`, `**Чекає:** «M: Меню» - бракує пам'яті (повтор о 14:30)`, `**Вирішено:** запис у main - дозволено`, and
 `**Стан проєкту:**` ([The Lead's messages to the owner](lead-messages-to-the-owner.md)).
 
-Two waiting labels stay on purpose: «Чекає на тебе:» in the Lead's list (a session waits) and «Чекаю на тебе» from the
-session itself. The waiting label has no number only in a push.
+Three waiting labels stay on purpose: «Чекає на тебе:» in the Lead's list (a session waits on the owner), «Чекає:» there (it
+waits on something else) and «Чекаю на тебе» from the session itself. The waiting label has no number only in a push.
 
 ### Questions
 - «**Раджу погодитись:**» when every item is a yes/no question whose advice is «так». Each item is the question in

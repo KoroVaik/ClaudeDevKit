@@ -51,15 +51,15 @@ At 98% of the weekly limit, when
 the reset is more than 6 hours away, every lead stops all its sessions at a safe point, signs or not, and the
 leads themselves stay up for the owner's urgent requests. Below 98%, or with 6 hours or less to the reset,
 the default above holds. Why: owner, 2026-11-25: «щоб мати
-ліміти на рандомні термінові запити». Not checked: whether 2% of the weekly limit is enough for an urgent request.
+ліміти на рандомні термінові запити».
 
 ### After the reset
-After the limit resets, PC Service tells each lead the limit is
-back, and the lead itself wakes the sessions it paused. PC Service's watcher itself wakes only sessions cut by
+After the limit resets, the Watcher tells each lead that got a notice that the limit is
+back, and the lead itself wakes the sessions it paused. The Watcher itself wakes only sessions cut by
 the limit; a session paused on purpose is the lead's to wake.
 
-### PC Service does not miss a limit stop
-PC Service's watcher sees a session cut by the limit even when reports of its cut helpers arrive after the limit
+### The Watcher does not miss a limit stop
+The Watcher sees a session cut by the limit even when reports of its cut helpers arrive after the limit
 notice. Why: a session once slept about a day after a 5-hour stop the watcher did not see.
 
 ### No weekly forecast push to the owner
@@ -88,7 +88,7 @@ Why: owner, 2026-11-25: «Який сенс? Я маю ліміт і витра�
 - Below 98%, or with 6 hours or less to the reset, a lead lets its sessions run to the limit unless it sees helpers running or a large change half done; then
   it stops that session at a safe point with its resume steps written and its work saved, and wakes it after
   the reset.
-- A session cut by the limit whose helpers report after the limit notice is still seen as stopped by PC Service and
+- A session cut by the limit whose helpers report after the limit notice is still seen as stopped by the Watcher and
   woken after the reset.
 - The owner's phone gets no weekly limit forecast push.
 

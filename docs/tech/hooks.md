@@ -48,7 +48,7 @@ with `-X utf8` added as `updatedInput` and no `permissionDecision`, so the sessi
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). The insert offsets come from a copy of the command with heredoc
 bodies, their closing lines and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. It reads the shell text with heredoc bodies cut out, so a `python`
 written inside a file body is not a launch. A heredoc body or a `python -c` string counts only for the `/tmp`
-and size checks. The `timeout` utility in command position is denied in both tools, save a leading one in a foreground Bash call, which moves into the call's `timeout` through `updatedInput`. A PowerShell call gets otherwise only the plugin `bin` command check; both PowerShell checks read its text with here-strings and quoted strings
+and size checks. The `timeout` utility in command position is denied in both tools, save a leading one in a foreground Bash call, which moves into the call's `timeout` through `updatedInput`. A PowerShell call gets otherwise only two checks: a plugin `bin` command wrapped in `bash -c`, and one run directly; the `timeout` and the direct check read its text with here-strings and quoted strings
 blanked unless a quoted path stands in command position. Any error in the hook lets the command run (no `onFailure: block`), so a hook bug never stops
 the shell. On other systems it does nothing. The rule the user sees:
 [Stop the known Windows shell traps](../features/stop-the-known-windows-shell-traps.md).
@@ -59,7 +59,8 @@ the shell. On other systems it does nothing. The rule the user sees:
 call sets `run_in_background`. It adds up the waits (`sleep`, `Start-Sleep`, `timeout /t`) in command position, reads
 the setting `long_commands` of agent-kit.json (a list of `{"pattern", "why"}`) and the rows of dev-kit's profile
 section `## long commands`. It cuts heredoc bodies out with its own copy of the windows-traps reader, so text in a file
-body or a commit message is not a command. Any error lets the command run. The rule the user sees:
+body or a commit message is not a command. A wait together with a read of a background task's output is denied with its own
+reason: the host tells when the task ends. Any error lets the command run. The rule the user sees:
 [Run long commands in the background](../features/run-long-commands-in-the-background.md).
 
 ## Word caps (agent-kit, Stop and UserPromptSubmit; dev-kit, Stop)
@@ -188,7 +189,8 @@ new kind needs no hook change. It also denies a mailbox kind (ГОТОВО, ДО
 marked «терміново») to a session the watcher can wake (a lead title or an active non-owner record of the
 registry of the call's cwd) and names the `mail send` command ([Messages between sessions through a mailbox](../features/session-mailbox.md)). A
 mailbox kind whose text passes the owner's ask (`owner_ask` in `message_kinds.py`) is denied to any receiver, with a
-pointer to a ДОРУЧЕННЯ. A message that is not text (a protocol object) passes.
+pointer to a ДОРУЧЕННЯ. A ЧЕКАЮ is denied while the sender's own background run or helper goes on (`own_run_problem`): that is
+no outside wait. A message that is not text (a protocol object) passes.
 It reads stdin as UTF-8 (Cyrillic otherwise arrives garbled on Windows). Any error lets the send go. The rule the
 user sees: [Fix agent problems in the retro](../features/fix-agent-problems-in-the-retro.md).
 
@@ -308,8 +310,8 @@ when it is not there yet (`spend-kit stats`). It runs in every project, prints n
 
 ## Hub rules (pc-kit, SessionStart)
 
-`plugins/pc-kit/hooks/hub-rules.py` adds the PC Service rules to a session whose cwd is exactly the home folder and
-prints nothing elsewhere; see [the plugin README](../../plugins/pc-kit/README.md).
+`plugins/pc-kit/hooks/hub-rules.py` adds the PC Service rules to a session whose cwd is exactly the home folder, but not
+to one opened with «+» on the phone under the PC Service server, and prints nothing elsewhere; see [the plugin README](../../plugins/pc-kit/README.md).
 
 ## Scripts made for the owner (agent-kit, PreToolUse, PostToolUse, SessionStart)
 

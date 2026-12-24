@@ -50,7 +50,6 @@ Why: 2026-12-20: Claude closed idle leads on low memory, and each return cost a 
 - A session started before the release that brought the stop does not hold back its timers and messages until it restarts.
 - A kept lead brought back during a stop, after a plugin update, keeps its old rules until its next restart.
 - «Continue» after a limit reset, started by the Claude app itself, is held too; if you pressed it, write to the session.
-- Not checked live: a wake-up a session set for itself (ScheduleWakeup).
 
 ## Commands
 `dev-kit-autostart stop [--until "HH:MM" | "YYYY-MM-DD HH:MM"] [--keep "<session>"]`, `start`, `keep "<session>"`, `list`,

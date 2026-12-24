@@ -11,6 +11,8 @@ screen is polished on real components.
 The `design-screen` skill first makes a mockup that the owner approves. The approval is recorded in the
 feature file. The exception is a «Design:» session: it builds a new screen at once as a live page on the owner's data,
 and his «так» to that page, saved as its shots, is the approved design.
+A page with no server part yet starts as a live draft page on made-up data and gets real data when its server part
+appears. Why: owner, 2026-12-17: «окей, нехай так».
 
 ### Stage 2: polish in the design sandbox
 Then the screen is polished on real components in the design sandbox. Each show is prepared by

@@ -20,8 +20,8 @@ split across projects, tasks, agents and skills, with past weeks kept for compar
 - Before the groups, the spend by cause with last week's share: [Catch wasted work](catch-wasted-work.md).
 - Projects: every project with a share, largest first.
 - Tasks: the top 5 sessions by share, as «project · session title».
-- Agents: subagent type and model, share and number of runs.
-- Skills: marked «приблизно»; a skill's share is the units of the session turns from its launch to the
+- Agents: the top 5 by share, as subagent type and model, share and number of runs.
+- Skills: the top 5 by share, marked «приблизно»; a skill's share is the units of the session turns from its launch to the
   turn's end. A skill works inside a session, so an exact split is not possible.
 
 ### Detailed report on request

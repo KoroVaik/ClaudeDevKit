@@ -4,22 +4,20 @@ The plugin `pc-kit` and the session "PC Service" are different things: the plugi
 
 The machinery of this PC, a plugin of the `korov-dev` marketplace: it starts the project leads at Windows logon,
 runs the Watcher (`scripts/watch-servers.ps1`, which brings sessions back and wakes the leads), starts and stops
-sessions, and runs the PC Service session: one Remote Control server you open from the phone in an
-emergency, when a project's Lead is down or will not start, or something is wrong on the PC as a whole. For the
-state of a project ask its Lead. PC Service reads other projects' status files and session state; on a problem it
-proposes a fix and acts after an explicit yes (a Lead that is down it starts itself and then tells you). A request you give it for work in a project it passes to that
-project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes to any live session the same way.
+sessions, and runs the PC Service session, one Remote Control server. When you open it and what it does for you:
+[Run all projects from the phone](../../docs/epics/run-all-projects-from-the-phone.md). It passes a request to a project's lead, and
+on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
 
 ## How it works
 
-- The plugin is enabled at user scope, so it loads in every session on the machine. Its PC Service rules act only in a
-  session whose cwd is exactly the home folder: the SessionStart hook `hooks/hub-rules.py` then adds the
-  PC Service rules (`rules/hub.md`) to the context. Everywhere else (any project folder, including those under
+- The plugin is enabled at user scope, so it loads in every session on the machine. Its PC Service rules act only in
+  the PC Service session and in a session you start by hand in the home folder: the SessionStart hook `hooks/hub-rules.py` adds
+  them (`rules/hub.md`) to the context. In a session opened with «+» on the phone and everywhere else (any project folder, including those under
   home) the hook prints nothing.
 - The hook that keeps the `.cmd` files agents write for you in the folder `Claude` on your desktop moved to the
   `agent-kit` plugin (`plugins/agent-kit/hooks/owner-scripts.py`; rules:
   [Clean up scripts made for the owner](../../docs/features/clean-up-scripts-made-for-the-owner.md)).
-- The Remote Control server "PC Service" runs with cwd = the home folder, so its sessions get these rules.
+- The Remote Control server "PC Service" runs with cwd = the home folder, so its own session gets these rules.
 - The project list is the lead entries of `scripts/servers.psd1`. To add a project, add one row there.
 - One permission mode: every session the plugin starts (leads, PC Service, `start-session.ps1`) is started in
   `bypassPermissions`. Claude Code runs PC Service's own session in `auto` all the same

@@ -19,7 +19,7 @@ folder (env `RECORDS_CLAUDE_DIR` for tests) and are never changed.
   failure is a line `import problem: ...` above the answer and never breaks a round.
 - Every source has a row in `files` with the byte offset read so far; rows and offset are stored in one transaction. A
   rotated log's rest is read from the old file first. A rewritten transcript's old rows stay under a renamed `files` row.
-- The first import of all history takes about a minute, a later one about a second. The store is about 450 MB (2026-12-02), so with 4 copies about 2 GB.
+- The first import of all history takes about a minute, a later one about a second. The store is about 760 MB (2026-12-24), with its 4 copies about 3 GB, and grows by about 100 MB a week.
 - A store made by an older schema gains new columns by `add_columns` (`db.py`); it is never rebuilt.
 
 ## Numbers

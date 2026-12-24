@@ -315,7 +315,7 @@ class TalkTestCase(unittest.TestCase):
                          ["no example"])
         lost_good = "Ось як це йде. Лишаються товари без складу (наприклад, борошно). Так стало зрозуміліше?"
         self.assertEqual(self.hits("поясни простими словами, бо щось я заплутався", lost_good), [])
-        self.assertEqual(self.hits("Не зрозумів.", "Ти мав на увазі «кнопку Зберегти»?"), [])
+        self.assertEqual(self.hits("Не зрозумів.", "Ти мав на увазі «кнопку Зберегти»?"), ["no example"])
 
     # protects: Rule
     def test_only_turns_the_owner_opened_are_checked_on_their_last_reply(self):
@@ -591,6 +591,7 @@ class ScanPartsTestCase(RetroFixture):
         talk_lines = [text for text in self.new_lines("repo") if "| talk " in text]
         self.assertEqual(len(talk_lines), 1, talk_lines)
         self.assertIn("Discuss: Topic (s1) | talk no example | agent-kit: rules.md", talk_lines[0])
+        self.assertIn("a hint, not a problem yet", talk_lines[0])
 
     # protects: Rule
     def test_parts_never_drops_a_re_ask_for_the_limit_and_the_limit_counts_only_the_other_packets(self):

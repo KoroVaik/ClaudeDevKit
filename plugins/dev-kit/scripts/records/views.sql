@@ -308,8 +308,8 @@ FROM task_outcomes o;
 -- VIEW active_spans: when each session worked: its own turns, helper runs and background shell runs joined into spans that never overlap
 -- example: SELECT name, COUNT(*) AS spans, ROUND(SUM(minutes), 1) AS active_min FROM active_spans WHERE project = 'ClaudeDevKit' AND ts >= strftime('%Y-%m-%dT00:00:00Z', 'now', '-7 day') GROUP BY session_id ORDER BY active_min DESC LIMIT 20
 -- Time covered twice (a helper inside a turn, a `turn_duration` that covers the one before it) counts once, so SUM(minutes)
--- is the active time. As in the live clock (sessions.py, session_works) a background run counts while it goes, a server too,
--- and a plain sleep timer does not (here: every call whose program is a sleep). A run with no known end is left out. A
+-- is the active time. A background run counts while it goes, a server too (the live clock, sessions.py session_works, leaves
+-- out a command that only serves or waits for the owner), and a plain sleep timer does not (every call whose program is a sleep). A run with no known end is left out. A
 -- helper's end: its finish notice, else the result's duration, else its last message when its meta says finished. The
 -- store does not know a wait on the owner, so a run that goes on during one counts. start_day, end_day: julian days.
 CREATE VIEW active_spans AS

@@ -90,4 +90,4 @@ For any session that teaches or examines him (the `learning` skill, an interview
 - Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
 - The handoff skill (`~/.claude/skills/continue-work-in-another-context/SKILL.md`: step 4, "Load" step 2, the template) is already edited in place; the owner's
   global folder does not track `skills/` in git. Until the merge its Grep finds no lists and it works as before.
-- Handed in 2026-12-24 (dev-kit 0.1.327): lint 0 errors, all tests pass, the rule reviewer's findings fixed.
+- Handed in 2026-12-24 (dev-kit 0.1.328): lint 0 errors, all tests pass, the rule reviewer's findings fixed.

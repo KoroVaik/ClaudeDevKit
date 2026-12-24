@@ -663,5 +663,6 @@
   "0.1.324": {"kind": "routine", "date": "2026-12-24", "reason": "the Lead knows the line about a move that waits; the store of records reads it"},
   "0.1.325": {"kind": "routine", "date": "2026-12-24", "reason": "the discussion rule on a worked example points to the common rule for an unclear reading; compaction facts for Opus 5.6"},
   "0.1.326": {"kind": "routine", "date": "2026-12-24", "reason": "an idle session that saved its handoff stays paused with its chat kept; its next message, a letter or an event starts the compact and is answered in it", "clean": true},
-  "0.1.327": {"kind": "routine", "date": "2026-12-24", "reason": "each kind of session has its own short list of what its handoff must keep at a custom compact"}
+  "0.1.327": {"kind": "routine", "date": "2026-12-24", "reason": "dev-kit-worktree removes a closed task's worktree and the empty folder Windows leaves; Claude facts corrected"},
+  "0.1.328": {"kind": "routine", "date": "2026-12-24", "reason": "each kind of session has its own short list of what its handoff must keep at a custom compact"}
 }

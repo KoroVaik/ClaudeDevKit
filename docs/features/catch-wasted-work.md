@@ -5,8 +5,8 @@ Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 ## Purpose
 The owner cares about tokens spent against the quality of the work, not the type of limit. Owner: «Мені пофігу на тип
 ліміту, головне це кількість потрачених токенів і якість виконаной роботи»; «Потрібно різними шляхами відловлювати
-лишню роботу». Several signals catch work that was wasted, the retro fixes the costliest causes first, and once a week
-the owner sees where the tokens went.
+лишню роботу». Several signals catch work that was wasted, the retro fixes the costliest causes first, and the
+Lead shows where the tokens went when the owner asks.
 
 ## Rules
 ### Re-asks and rework
@@ -69,11 +69,12 @@ growth, so a session that sits idle with nothing new is left alone until an even
 not yet delivered is dropped once the session works again (the owner talks with it), so it is never moved mid-talk. A session of a
 `## schedule` slot is paused the same way, outside its slot's work ([schedule wakes](scheduled-wakes.md)). PC Service
 is never moved: Claude Code's built-in auto compact keeps it short instead, since its server starts with
-`CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` (only that server; its sessions inherit it). The window counts the whole
-context, about 87 thousand tokens of it taken at the start; with 100000 PC Service stopped on 2026-12-18 with
-«Autocompact is thrashing» (owner «Так», 2026-12-18, to 200000). Why a built-in compact: nothing can type `/clear`
-into its session (`/clear` it schedules into itself by `send_later` arrives as plain text, live test 2026-12-13), and
-Claude Code's idle compaction never fired in a CLI session (two live tests, 2026-12-14). Owner, 2026-12-15: «я не хочу
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` (only that server; its sessions inherit it). Why this window (owner «Так», 2026-12-18): a smaller one stopped PC Service
+([Claude facts](../../plugins/dev-kit/claude-facts.md), "`CLAUDE_CODE_AUTO_COMPACT_WINDOW` counts the whole context, and a
+window near the starting size makes autocompact thrash"). Why a built-in compact: nothing can type `/clear` into its session, and
+Claude Code's idle compaction never fired in a CLI session (the same file, "A message a Remote Control server session schedules into itself
+with `send_later` arrives as plain text, not as a command" and "Claude Code's built-in idle compaction did not fire in a `--bg`
+session"). Owner, 2026-12-15: «я не хочу
 щоб мені треба було думати про те, як воно там чиститься, все має бути автоматично».
 The idle clock counts from the last transcript row's time, not the file's write time, which may move later with no new
 turn.
@@ -84,7 +85,8 @@ A move the owner asked for does not wait for an idle session: about 30 seconds a
 moved, and the new one gets his later messages word for word.
 A background command that only keeps running (a server, a file watcher) does not hold a move: it goes on running through it,
 and the session's fresh context is told which commands still run, so it starts no second copy. A turn or a helper still
-holds it. A session's or the Lead's go that has waited 15 minutes is told to the Lead once. Why: 2026-12-23, a «Discuss:» session of Job
+holds it. Such a session gets no 50-minute ask, only its own or your go moves it. Why: skipping the ask costs one cold start later,
+and nothing gets stuck. A session's or the Lead's go that has waited 15 minutes is told to the Lead once. Why: 2026-12-23, a «Discuss:» session of Job
 with a local server waited 5 hours for its move and nobody was told; Claude Code shows such a session as busy for ever.
 A session may refuse only with a written reason whose effect is critical (work or a decision the handoff
 cannot carry would be lost); a refusal is logged as a critical record for the Lead.
@@ -121,7 +123,7 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - A paused session is not told to the Lead as waiting, is not asked again, and survives a PC restart paused.
 - A paused talk's due reminder push comes to the phone and starts no turn in the paused session.
 - A session just moved by a custom compact that stays idle is not asked to move again.
-- A session whose turn is over and that only keeps a server running is paused and moved like an idle one; its fresh context names that server.
+- A session whose turn is over and that only keeps a server running gets no 50-minute ask, but its go moves it like an idle one; its fresh context names that server.
 - A session with a running helper is not moved on a watcher's ask; after 15 minutes its Lead gets one line about it.
 - A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
 - A «Discuss:», «Design:» or «Interaction:» session passes a third of its context: it gets the notice itself after the talk pauses, its Lead gets no such notice; for a Manager the Lead gets it.

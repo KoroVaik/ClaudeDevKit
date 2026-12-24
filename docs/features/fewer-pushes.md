@@ -29,7 +29,11 @@ Why: owner, 2026-12-18: «Z значить, що від мене нічого н
 A critical talk pushes after 40 minutes of your silence, then 5 hours after, then daily.
 
 ### A waiting Manager
-A Manager waiting on you never pushes itself; the Lead pushes for it after 40 minutes, 5 hours, then daily, naming it.
+A Manager waiting on you never pushes itself; the Lead pushes for it after 40 minutes, 5 hours, then daily, naming it. A
+Manager waits on you when its question stands in the Lead's queue; a taken-over session of yours, when it shows
+«чекає на тебе». Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». Each push goes
+once, also across restarts. A Manager that waits on the Lead pushes nothing, and sessions outside the Lead's registry are not
+covered.
 
 ### Night
 Night 23:00-08:00: a 40-minute or 5-hour push moves to the morning; a daily one comes earlier, about 22:00.
@@ -38,13 +42,14 @@ on him after the night (owner, 2026-12-14: «зранку непогано не�
 
 ### Every critical item gets its own push
 Every critical item (a crash, an urgent question, a risk to data or money) gets its own Lead push, even before you
-answered the earlier one.
+answered the earlier one. The one exception: a question for a blocked merge brings no such push
+([Lead messages](lead-messages-to-the-owner.md), «Critical items reach your phone»).
 Why: owner: «на кожну проблему свій пуш від ліда».
 
 ### One format
 agent-kit's line template without bold (`plugins/agent-kit/rules.md`, "Message forms"); a session about itself:
 `Чекаю на тебе: питання про видалення (5 год)`; the Lead about another session:
-`Чекає на тебе: «M: Каталог» - питання про видалення (5 год)`. No «відкрий Lead» tail: the push opens the sender.
+`Чекає на тебе: «M: Каталог» - питання про видалення (5 год)`, `Впала: «M: Кошик» (2 хв тому)`. No «відкрий Lead» tail: the push opens the sender.
 A talk's own push names the question it waits on, taken by the script from the talk's last question; with
 no question found it says «відповідь». With several questions it names the first and no number: the count stands in the
 push's title ([Session titles show open questions](session-titles-show-state.md)).
@@ -56,10 +61,10 @@ After a real push the chat says «**Пуш:** надіслано (14:20)»; when
 ### A failed push
 If a session's own push call fails, the Lead pushes for it.
 
-### Unchanged
-The watcher's pushes, projects' own push kinds, the shared minimum push format. Pushes about Claude itself (big updates, temporary
-benefits, weekly rumours): [Claude updates news](claude-updates-news.md).
-
+### Pushes with their own rules
+Pushes about Claude itself (big updates, temporary benefits, weekly rumours): [Claude updates news](claude-updates-news.md). The
+watcher's pushes: [Start leads at logon and heal them](start-leads-at-logon-and-heal-them.md). A project may name its own push
+kinds in its profile.
 
 ## Acceptance criteria
 - A talk sends the Lead a question and stops with none to you: no push comes; the Lead answers and the talk shows you a result: a

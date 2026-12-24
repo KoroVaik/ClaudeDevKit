@@ -26,9 +26,11 @@ The caps (MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS) come from the
   yet and is not checked;
 - `why no cause`: the owner asked «чому» (WHY_WORDS first, after a leading filler word) and the reply has a
   «Питання:» block (or the old «Відкриті питання») with no cause word (CAUSE) in its text before that block;
-- `no example`: the owner said he is lost (LOST) and the reply has no example (EXAMPLE: «наприклад», «Ти мав на
-  увазі», their English forms); a status or launch line (STATUS_START) is no answer yet here too. Only a
-  «Discuss:» session's hits count: the caller drops it in others (DISCUSS_ONLY).
+- `no example`: the owner said he is lost (LOST) and the reply names no example (EXAMPLE: «наприклад», «приклад», their
+  English forms; a reading check «Ти мав на увазі ...?» is none, it stands only when it is unclear in what he is lost);
+  a status or launch line (STATUS_START) is no answer yet here too. Only a «Discuss:» session's hits count: the caller
+  drops it in others (DISCUSS_ONLY). Only a hint for the reader, never recorded as a problem (HINT_ONLY): a script
+  cannot see an example given without such a word.
 
 `rule_refs` finds the rule line of each check in the rule sets: the talk-typed Files rows of the subscriptions (their
 Section, else the whole file; then the whole files of those rows) searched for the words of PROBES, the owner's global
@@ -47,6 +49,8 @@ import user_values
 
 CHECKS = ("dash", "long reply", "long list", "long item", "not ukrainian", "yes-no first", "why no cause", "no example")
 DISCUSS_ONLY = ("no example",)
+HINT_ONLY = {  # check -> the note after its line
+    "no example": " (a hint, not a problem yet: read the reply, an example may stand there without the word)"}
 DISCUSS_PREFIXES = session_titles.DISCUSS_PREFIXES
 QUESTION_WORDS_MAX = 25
 STARTED_BY_SESSION = session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES
@@ -66,7 +70,7 @@ QUESTION_BLOCK = re.compile(r"^\W*(((Відкриті\s+)?питання|(Open\s
                             re.IGNORECASE | re.MULTILINE)  # the topic title stands for it beside a rule proposal
 CAUSE = re.compile(r"(?<!\w)(бо|тому|через|причин\w*|because|since|cause\w*)(?!\w)", re.IGNORECASE)
 LOST = re.compile(r"не\s+зрозумі\w*|не\s+розумі\w*|заплута\w*|don'?t\s+understand|(?<!\w)i'?m\s+lost", re.IGNORECASE)
-EXAMPLE = re.compile(r"наприклад|приклад|ти мав на увазі|for example|for instance|e\.g\.|did you mean", re.IGNORECASE)
+EXAMPLE = re.compile(r"наприклад|приклад|for example|for instance|e\.g\.", re.IGNORECASE)
 FALLBACK_FILE = "CLAUDE.md"
 DASH = re.compile(r"[—–]")
 ECHO = re.compile(r"^\s*\[SYSTEM NOTIFICATION|<task-notification>")  # the model echoed a host notice: no reply of its own
