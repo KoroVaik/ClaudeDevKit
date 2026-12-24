@@ -65,7 +65,8 @@ A new line goes after the last `- ` line of the head (the lines before the first
   item's linked problems are the store rows whose `item` column names it (`names_item`), their places the
   (kind, place_kind, place) triples. A place that is only a tool (`Bash`) says nothing about the problem, so there a row
   counts only with the cause of a linked one (`cause_of`: the start of the error text, else the program of a shell
-  call). `returns: <n> problems after the fix` counts other rows of those places created after the fix moment. A `worked` item is checked again only when such rows came after its last `worked` mark: it
+  call). `returns: <n> problems after the fix` counts other rows of those places created after the fix moment,
+  for the item of a project's own set only that project's rows (`returned_count`). A `worked` item is checked again only when such rows came after its last `worked` mark: it
   then also gets `returned after worked: <n> problems since <time>` (`returned_after_worked`); a new `worked` mark
   starts the count anew. `figure: before <problems>/<sessions> (<cost>), after ...; <verdict>`: after = the check's
   sessions, before = as many matching sessions started right before the moment; problems = rows of those sessions in
@@ -1060,34 +1061,43 @@ def is_return(conn, places, key, kind, place_kind, place, session, ts):
     return any(same_cause(cause, linked) for linked in causes)
 
 
-def returned_count(conn, item, moment):
-    """The problems like the item's linked ones (`is_return`) created after `moment`; None: no linked problems."""
+def store_project(root):
+    """The name the store gives the project of a main checkout (dev-kit's `records/db.py`, `project_name`)."""
+    return "~" if Path(root).resolve() == Path.home().resolve() else Path(root).name
+
+
+def returned_count(conn, item, moment, project=None):
+    """The problems like the item's linked ones (`is_return`) created after `moment`; None: no linked problems. `project`: the
+    store's project name whose sessions' problems alone count, for the item of a project's own set (None: every
+    project's). A row's own `project` is the folder of that call, a subfolder too, so the session's comes first."""
     keys, places = linked_problems(conn, item)
     if not places:
         return None
     count = 0
     for kind, place_kind, place in places:
         rows = conn.execute("SELECT key, kind, place_kind, place, session_id, ts FROM problems"
-                            " WHERE kind = ? AND place_kind IS ? AND place IS ? AND ts > ?",
-                            (kind, place_kind, place, store_time(moment))).fetchall()
+                            " WHERE kind = ? AND place_kind IS ? AND place IS ? AND ts > ?"
+                            " AND (? IS NULL OR ? = COALESCE((SELECT s.project FROM sessions s"
+                            " WHERE s.session_id = problems.session_id), project) COLLATE NOCASE)",
+                            (kind, place_kind, place, store_time(moment), project, project)).fetchall()
         count += sum(row[0] not in keys and is_return(conn, places, *row) for row in rows)
     return count
 
 
-def returns(conn, item, moment):
+def returns(conn, item, moment, project=None):
     """`returns: ...` of one fixed item (`returned_count` after the fix)."""
-    count = returned_count(conn, item, moment)
+    count = returned_count(conn, item, moment, project)
     return "returns: no linked problems" if count is None else f"returns: {count} problems after the fix"
 
 
-def returned_after_worked(conn, item):
+def returned_after_worked(conn, item, project=None):
     """`returned after worked: ...` of a `worked` item whose problem came back after that verdict, else None (also with
     no store or no `mark:` line of the verdict)."""
     moment = item.worked_at()
     if conn is None or moment is None:
         return None
     try:
-        count = returned_count(conn, item, moment)
+        count = returned_count(conn, item, moment, project)
     except sqlite3.Error:
         return None
     return f"returned after worked: {count} problems since {moment.strftime('%Y-%m-%d %H:%M')}" if count else None
@@ -1176,14 +1186,15 @@ def figure(conn, places, after_ids, before_ids):
     return lines
 
 
-def impact_lines(conn, item, projects_root, moment, after, wanted=None, reads=None):
+def impact_lines(conn, item, projects_root, moment, after, wanted=None, reads=None, project=None):
     """The `returns:`, `figure:` and `quality:` lines of one fixed item (no linked problems: no `figure:`, unrelated
-    problems would judge the fix); `after`: the sessions `check_detail` found. Fails soft:
+    problems would judge the fix); `after`: the sessions `check_detail` found; `project`: as in
+    `returned_count`. Fails soft:
     a store that cannot be read gives `figure: store unreadable`."""
     if conn is None:
         return ["figure: store unreadable"]
     try:
-        lines = [returns(conn, item, moment)]
+        lines = [returns(conn, item, moment, project)]
         _, places = linked_problems(conn, item)
         if places:
             before = matching_sessions(item, projects_root, moment, wanted, len(after), before=True,

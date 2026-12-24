@@ -14,6 +14,7 @@ from unittest import mock
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
 from test_retro import RetroFixture, make_repo  # noqa: E402
+import fixes  # noqa: E402
 import owner_values  # noqa: E402
 
 PLUGIN = TESTS.parent.parent / "plugins" / "rules-kit"
@@ -114,6 +115,23 @@ def plugins_with_demo(folder):
         "# Lead\n\n## Deploy\n\nAsk the owner before a deploy of the build.\n", encoding="utf-8")
     (folder / "demo" / "skills" / "build" / "SKILL.md").write_text(
         "# Build\n\n## Steps\n\nRun the build and check the deploy target.\n", encoding="utf-8")
+
+
+class ResumeNoteTestCase(unittest.TestCase):
+    # protects: Bug
+    # Broke: the note pc-kit resumes a Lead with was recorded as three corrections by the owner
+    def test_the_resume_note_of_pc_kit_is_no_owner_message(self):
+        script = Path(parts.__file__).resolve().parents[2] / "pc-kit" / "scripts" / "resume-lib.ps1"
+        note = re.search(r"^\$PlainResumeNote = '([^']+)'", script.read_text(encoding="utf-8-sig"), re.M).group(1)
+        self.assertEqual(parts.prompt_kind(owner(note)), "command")
+        self.assertTrue(packets.render(1, owner(note)).startswith("L1 message (script): resume:"), packets.render(1, owner(note)))
+        self.assertFalse(fixes.real_work(numbered([owner(note), said("ok")])))  # the resume alone is no work to check
+        path = Path(parts.__file__).resolve().parents[2] / "spend-kit" / "scripts" / "signals.py"
+        spec = importlib.util.spec_from_file_location("spend_kit_signals_note", path)
+        signals = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(signals)
+        self.assertIsNone(signals.owner_text(owner(note)))  # its copy of the owner-message test
+        self.assertEqual(parts.prompt_kind(owner("resume: ти ще Lead?")), "owner")  # Edge: the owner's own words
 
 
 class SplitTestCase(unittest.TestCase):

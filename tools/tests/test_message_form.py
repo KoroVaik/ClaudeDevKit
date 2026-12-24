@@ -90,6 +90,17 @@ class MailboxRouteTests(unittest.TestCase):
         why = self.deny_reason(run({"to": "L: ClaudeDevKit", "message": "ПИТАННЯ - зливати гілку?"}))
         self.assertIn('--wait <хв> --why "<чому>"', why)
 
+    # Bug: a letter was refused twice in a row, for the kind word and then for the mailbox
+    def test_a_missing_kind_word_to_a_wakeable_session_names_the_mailbox_too(self):
+        why = self.deny_reason(run({"to": "L: ClaudeDevKit", "message": "Гілка готова"}))
+        self.assertIn("kind word", why)
+        self.assertIn('dev-kit-sessions mail send --to "L: ClaudeDevKit" --text-file <file>', why)
+        self.assertIn("ПИТАННЯ, ЗАСТРЯГ add --wait", why)
+        self.assertNotIn("mail send", self.deny_reason(run({"to": OWN, "message": "Гілка готова"})))
+        why = self.deny_reason(run({"to": "L: ClaudeDevKit", "message": "На прохання власника: «запиши»"}))
+        self.assertIn("ДОРУЧЕННЯ", why.split("kind word", 1)[1])
+        self.assertNotIn("--text-file", why)
+
     def test_registry_session_is_wakeable_from_the_call_cwd(self):  # Rule
         sys.path.insert(0, str(SCRIPT.parents[1] / "scripts"))
         import dev_kit_state

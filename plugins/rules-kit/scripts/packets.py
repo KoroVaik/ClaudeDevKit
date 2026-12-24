@@ -308,7 +308,9 @@ def render(number, entry, width=LINE_CHARS):
     content = (entry.get("message") or {}).get("content")
     out = []
     prompt = parts.prompt_kind(entry)
-    if prompt in ("owner", "command"):
+    if prompt == "command" and parts.resume_note(parts.text_of(content)):
+        out.append(f"message (script): {parts.text_of(content)}")
+    elif prompt in ("owner", "command"):
         out.append(f"owner: {parts.text_of(content)}")
     elif prompt == "other":
         origin = entry.get("origin") if isinstance(entry.get("origin"), dict) else {}

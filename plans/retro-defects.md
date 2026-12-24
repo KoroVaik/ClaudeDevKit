@@ -1,6 +1,6 @@
 # Four small defects the retro found
 
-Status: to build. Started by the Lead with no owner ask (defects marked `(retro)` in BACKLOG.md, not large).
+Status: built 2026-12-24, waits for the merge. Started by the Lead with no owner ask (defects marked `(retro)` in BACKLOG.md, not large).
 
 ## Defects
 
@@ -26,3 +26,17 @@ Status: to build. Started by the Lead with no owner ask (defects marked `(retro)
 ## Bounds
 
 - Start no real retro run; do not stop or restart live sessions or the PC's servers.
+
+## Result
+
+- Defect 1: confirmed on the real store (an item of Prishch: 48 counted, 0 its own). A project's own item now counts only its project's
+  problems (by the session's project); an item of a plugin or the global rules still counts every project's.
+- Defect 2: the transcript calls the note typed by a human. It is now no owner message, shows to the readers as `message (script)`, and a
+  session that holds only it is no work to check. The same fix is in spend-kit's
+  copy of the test. A test ties the texts to pc-kit's own.
+- Defect 3: a waiting check is named only beside another reason; `rules-kit check` still reads every fixed item in each run. A project
+  with no other reason gets its check at the latest with the 3 days since the review, once there is a message.
+- Defect 4: the first refusal to a session with a mailbox names the kind words and the send command (for the owner's ask: ДОРУЧЕННЯ).
+- Each has a test that fails on the old code.
+
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD

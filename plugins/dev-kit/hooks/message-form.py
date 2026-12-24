@@ -9,7 +9,8 @@ waiting on their own runs, though dev-kit:manager and messages.md say not to.
 
 A message of a mailbox kind (ГОТОВО, ЧЕКАЮ, ПРОДОВЖУЮ, ДО ВІДОМА, ПРОГРЕС; ПИТАННЯ and ЗАСТРЯГ unless the text starts
 `<KIND> терміново - `) to a receiver the watcher can wake (`mailbox.wakeable`, in the state folder of the call's
-`cwd`) is refused with the mailbox send command. Any error in that lookup lets the message through. Why: owner,
+`cwd`) is refused with the mailbox send command. A message with no kind word to such a receiver is refused once for both:
+the refusal names the kind words and the mailbox command (NO_KIND_HINT), so the next send is right. Any error in that lookup lets the message through. Why: owner,
 2026-12-04 (`docs/features/session-mailbox.md`, "Every session has a mailbox").
 
 The form checks live in `scripts/message_kinds.py`, shared with `dev-kit-sessions mail send`.
@@ -23,11 +24,40 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from message_kinds import (ACKS, FALLBACK_KINDS, KIND_ROW, MAILBOX_KINDS, MESSAGES, SHELLS, SUBAGENT_ID, TIMER,  # noqa: E402,F401
-                           OWNER_ASK_HINT, checked, kinds, mailbox_kind, owner_ask, own_run_problem, own_runs,
+                           OWNER_ASK_HINT, WAIT_KINDS, checked, kind_of, kinds, mailbox_kind, owner_ask, own_run_problem, own_runs,
                            problem)
 
 MAILBOX_HINT = ('Цей лист іде через скриньку: dev-kit-sessions mail send --to "{to}" --text-file <file>'
                 '{wait}. Write the text to a file and run that command instead of SendMessage.')
+
+NO_KIND_HINT = (' With {mailbox} (and {wait} not marked «терміново») do not use SendMessage: write the text to a file and run '
+                'dev-kit-sessions mail send --to "{to}" --text-file <file> (for {wait} add --wait <хв> --why "<чому>").')
+
+
+def sentence(text):
+    return text[0].upper() + text[1:] + '.'
+
+
+def wakeable(to, cwd):
+    """Whether the watcher can wake the receiver, so its letters go through the mailbox; False on any lookup error."""
+    try:
+        import dev_kit_state
+        import session_mailbox as mailbox
+        return bool(mailbox.wakeable(to.strip(), dev_kit_state.project_state_dir(cwd or os.getcwd(), create=False)))
+    except Exception:  # never block a message on an error of the lookup
+        return False
+
+
+def form_problem(message, to, cwd):
+    """The refusal of `problem`; with no kind word it also says how the message goes once it has one."""
+    why = problem(message, kinds())
+    if why is None or kind_of(message, kinds()) is not None:
+        return why
+    if owner_ask(message, kinds()):
+        return why + ' ' + sentence(OWNER_ASK_HINT)
+    if wakeable(to, cwd):
+        return why + NO_KIND_HINT.format(mailbox=', '.join(MAILBOX_KINDS), wait=', '.join(WAIT_KINDS), to=to.strip())
+    return why
 
 
 def mailbox_problem(message, to, cwd):
@@ -36,14 +66,8 @@ def mailbox_problem(message, to, cwd):
     if kind is None:
         return None
     if owner_ask(message, kinds()):  # the owner's ask goes as ДОРУЧЕННЯ, to every receiver
-        return OWNER_ASK_HINT[0].upper() + OWNER_ASK_HINT[1:] + '.'
-    try:
-        import dev_kit_state
-        import session_mailbox as mailbox
-        state_dir = dev_kit_state.project_state_dir(cwd or os.getcwd(), create=False)
-        if not mailbox.wakeable(to.strip(), state_dir):
-            return None
-    except Exception:  # never block a message on an error of the lookup
+        return sentence(OWNER_ASK_HINT)
+    if not wakeable(to, cwd):
         return None
     wait = '' if kind in MAILBOX_KINDS else ' --wait <хв> --why "<чому>"'
     return MAILBOX_HINT.format(to=to.strip(), wait=wait)
@@ -61,8 +85,9 @@ def main():
     message = tool_input.get('message')
     if not isinstance(message, str) or not checked(tool_input.get('to')):
         return
-    why = (problem(message, kinds()) or own_run_problem(message, call.get('transcript_path'))
-           or mailbox_problem(message, tool_input.get('to'), call.get('cwd')))
+    to, cwd = tool_input.get('to'), call.get('cwd')
+    why = (form_problem(message, to, cwd) or own_run_problem(message, call.get('transcript_path'))
+           or mailbox_problem(message, to, cwd))
     if why:
         json.dump({'hookSpecificOutput': {
             'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',

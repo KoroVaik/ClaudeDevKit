@@ -191,6 +191,7 @@ are read from that table (`plugins/dev-kit/scripts/message_kinds.py`, shared wit
 new kind needs no hook change. It also denies a mailbox kind (ГОТОВО, ДО ВІДОМА, ЧЕКАЮ, ПРОДОВЖУЮ, ПРОГРЕС, and ПИТАННЯ or ЗАСТРЯГ not
 marked «терміново») to a session the watcher can wake (a lead title or an active non-owner record of the
 registry of the call's cwd) and names the `mail send` command ([Messages between sessions through a mailbox](../features/session-mailbox.md)). A
+text with no kind word to such a session is denied once with both: the kind words and that command. A
 mailbox kind whose text passes the owner's ask (`owner_ask` in `message_kinds.py`) is denied to any receiver, with a
 pointer to a ДОРУЧЕННЯ. A ЧЕКАЮ is denied while the sender's own background run or helper goes on (`own_run_problem`): that is
 no outside wait. A message that is not text (a protocol object) passes.

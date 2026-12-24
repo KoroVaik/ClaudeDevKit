@@ -184,12 +184,9 @@ def retro_reasons(names, state, registry=None):
     """Why a retro is due, one short English text per reason (empty: not due): the last review is at least
     REVIEW_HOURS old (or none) and, in the sets (`names`) the project reviews, RETRO_ENOUGH or more finding lines wait
     in `new/`, or one Claude news line does (its facts are promised within a day,
-    docs/features/claude-updates-news.md), or a revert request waits, or a `reverted` item waits for its second try, or a `fixed` item of the
-    retro's own fixes (not `Item.others_edit`: those are checked whenever the retro runs, and reading every project's
-    sessions for each of them made `due` slow) has sessions
-    started since its fix and the last review that its check has not read yet (`registry`: to place the fix in its
-    repository; without it that last case is skipped). The messages details (`<N> new messages`, `3 days since
-    review`, module doc "Due") need no REVIEW_HOURS wait."""
+    docs/features/claude-updates-news.md), or a revert request waits, or a `reverted` item waits for its second try. The checks that
+    wait (`waiting_checks`) are named only beside another reason. The messages details (`<N> new messages`,
+    `3 days since review`, module doc "Due") need no REVIEW_HOURS wait."""
     found = []
     messages = message_total(state)
     if messages >= DUE_MESSAGES:
@@ -204,16 +201,25 @@ def retro_reasons(names, state, registry=None):
     elif news_waits(names):
         found.append("Claude news waits")
     found += [f"revert request {name}/{key}" for name, key in fixes.requests(retro_dir(), names)]
+    items_now = list(fixes.items_of(retro_dir() / SETS_FOLDER, names))  # a generator, read twice below
+    found += [f"second try waits {item.set}/{item.key}" for item in items_now if item.status.lower() == "reverted"]
+    return found + waiting_checks(items_now, state, registry) if found else []
+
+
+def waiting_checks(items_now, state, registry=None):
+    """`check waits <set>/<key>` for each `fixed` item of the retro's own fixes (not `Item.others_edit`: reading every
+    project's sessions for each of them made `due` slow) with sessions started since its fix and the last review that its
+    check has not read yet (`registry`: to place the fix in its repository; without it none is found). No reason of its
+    own: `rules-kit check` reads every fixed item in each run, so the check waits for a retro due for another reason,
+    and a retro started only for it was a needless wake of the Lead."""
     since = parse_time(state.get("last_review", ""))
     mapper = Mapper()
     reads = fixes.Reads()
-    for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
-        status = item.status.lower()
+    found = []
+    for item in items_now:
         subscription = registry.sets.get(item.set) if registry else None
-        if status == "reverted":
-            found.append(f"second try waits {item.set}/{item.key}")
-        elif status == "fixed" and not item.others_edit and fixes.has_new_sessions(item, subscription, projects_dir(), since,
-                                                          sessions_of_set(subscription, mapper), reads):
+        if item.status.lower() == "fixed" and not item.others_edit and fixes.has_new_sessions(
+                item, subscription, projects_dir(), since, sessions_of_set(subscription, mapper), reads):
             found.append(f"check waits {item.set}/{item.key}")
     return found
 
@@ -553,11 +559,14 @@ def check_command(directory=None, out=None):
     store = fixes.open_store()  # read only; None: every figure says the store is unreadable
     for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
         status = item.status.lower()
-        returned = fixes.returned_after_worked(store, item) if status == "worked" else None
-        if status != "fixed" and not returned:
+        if status not in ("fixed", "worked"):
             continue
         subscription = registry.sets.get(item.set)
         wanted = sessions_of_set(subscription, mapper)
+        own = fixes.store_project(subscription.root) if wanted is not None else None
+        returned = fixes.returned_after_worked(store, item, own) if status == "worked" else None
+        if status != "fixed" and not returned:
+            continue
         text, found, moment = fixes.check_detail(item, subscription, projects_dir(), wanted, reads)
         sessions = [f"{title or '-'} ({main.stem[:8]})" for _, title, main in found]
         table.update({main.stem: (begin, main) for begin, _, main in found})
@@ -571,7 +580,7 @@ def check_command(directory=None, out=None):
             if sessions:
                 print("  sessions: " + "; ".join(sessions), file=out)
         if moment is not None:
-            for line in fixes.impact_lines(store, item, projects_dir(), moment, found, wanted, reads):
+            for line in fixes.impact_lines(store, item, projects_dir(), moment, found, wanted, reads, own):
                 print(f"  {line}", file=out)
         shown += 1
     if store is not None:

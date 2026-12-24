@@ -150,9 +150,13 @@ def norm_path(path):
 
 # ---------------------------------------------------------------- A. re-asks
 
+# The start of the prompt pc-kit resumes a Lead with: typed by a script, not the owner (rules-kit's `parts.RESUME_NOTE`).
+RESUME_NOTE = "resume: you are still the Lead of this project"
+
+
 def owner_text(entry):
     """The text of an owner message, or None for any other line: a `user` line that is not meta, holds no tool result,
-    no slash command or local command output, and came from the human (`origin.kind` is `human`)."""
+    no slash command, local command output or resume note of a script, and came from the human (`origin.kind` is `human`)."""
     if entry.get("type") != "user" or entry.get("isMeta"):
         return None
     content = (entry.get("message") or {}).get("content")
@@ -160,7 +164,7 @@ def owner_text(entry):
                                          for block in content):
         return None
     text = text_of(content)
-    if "<command-name>" in text or "<local-command-" in text:
+    if "<command-name>" in text or "<local-command-" in text or text.lstrip().startswith(RESUME_NOTE):
         return None
     origin = entry.get("origin")
     return text if isinstance(origin, dict) and origin.get("kind") == "human" else None

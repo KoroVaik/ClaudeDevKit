@@ -25,7 +25,7 @@ a line, `body` the session, skill or subagent part around it. A part's candidate
 then those of its parents, then the owner's global set and the session's project set (`subscriptions.py`).
 
 An owner message (`prompt_kind` "owner") is a `user` line with `origin.kind: "human"` that is no slash command, tool
-result or loaded skill text (`isMeta`); a message of another session (`origin.kind: "peer"`), a background task
+result, loaded skill text (`isMeta`) or the resume note a pc-kit script sends (`resume_note`, a "command"); a message of another session (`origin.kind: "peer"`), a background task
 (`task-notification`) or a coordinator is "other", also when the line is `isMeta` (an event wake opens its own turn)."""
 import json
 import re
@@ -58,6 +58,9 @@ GLOB_CHARS = re.compile(r"[*?\[]")
 MAX_FILES = 200  # the files one Files row may expand to (a project's `.claude/**/*.md`)
 HOOK_CONTEXT = "hook_additional_context"  # the attachment type of a hook's added context in a transcript
 PAUSE_HEADING = "Written to this session during its pause"  # over the messages dev-kit's autostart-gate.py held in a pause
+# The start of the prompt pc-kit sends a Lead it resumes (`$PlainResumeNote`, resume-lib.ps1): the transcript calls it typed
+# by a human, but no owner wrote it.
+RESUME_NOTE = "resume: you are still the Lead of this project"
 CARRY_HEADING = "=== OWNER MESSAGES SENT AFTER THE COMPACT WAS ASKED"  # in the load prompt of a move the Watcher forced
 
 
@@ -155,8 +158,13 @@ def slash_command(text):
     return match.group(1).strip().lstrip("/") if match else None
 
 
+def resume_note(text):
+    """Whether a prompt is the note a pc-kit script resumes a Lead with (RESUME_NOTE)."""
+    return (text or "").lstrip().startswith(RESUME_NOTE)
+
+
 def prompt_kind(entry):
-    """For a `user` line: "owner", "command" (a slash command), "other" (another session, a background task, a
+    """For a `user` line: "owner", "command" (a slash command or the resume note of a script), "other" (another session, a background task, a
     coordinator); None for a line that opens no turn (a tool result, a loaded skill text, other meta lines)."""
     if entry.get("type") != "user":
         return None
@@ -170,7 +178,7 @@ def prompt_kind(entry):
                                          for block in content):
         return None
     text = text_of(content)
-    if "<command-name>" in text:
+    if "<command-name>" in text or resume_note(text):
         return "command"
     if "<local-command-" in text:
         return None
