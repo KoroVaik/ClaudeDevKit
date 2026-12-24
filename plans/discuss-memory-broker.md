@@ -1,6 +1,6 @@
 # Sharing the PC's memory between the projects
 
-Status: talk opened 2026-12-24.
+Status: every point decided 2026-12-24; build not started. Builders read «Owner's approval» first.
 
 Owner's words, 2026-12-24, in the Lead's chat:
 
@@ -132,8 +132,8 @@ queue and frees memory. The only model turns are the ask of a working session an
    turn on waiting. Unity: the wrapper ends with a «queued» exit code and the text «do not retry, you will get a message». A queued item has a
    deadline and is dropped when its requester is gone. Reservation: the usual size counts as used until the program has grown or 3 minutes passed.
    Order: sessions where the owner talks, sessions coming back, the rest by time.
-4. Freeing, only when somebody waits, cheapest first: spare parts nobody uses (import workers); a program of a project where nobody works, lowered,
-   then closed; then the ask.
+4. Freeing, only when somebody waits, cheapest first: a program of a project where nobody works is lowered (Unity: its import workers), then closed;
+   then the ask of a project where somebody works.
 5. «Nobody works with it» means all of: no session of the project is in a turn or runs its command (`~/.claude/sessions/<pid>.json`: `busy` against
    `shell`; the script's own waiters do not count); the wrapper holds no «command running» mark; the owner has not used it lately (the PC logger already
    records the foreground program and idle seconds every 10 s); not in Play Mode, not compiling or importing; no critical mark. Anything unknown means «in use».
@@ -148,4 +148,41 @@ queue and frees memory. The only model turns are the ask of a working session an
 10. The script fails or its state is unreadable: every start goes through (fail open). The Watcher dies: `ensure-watcher.ps1` revives it within 5 minutes and the
     queue goes on from the file.
 
-Open: build in two steps - first the queue with reservations, the push and lowering Unity; then the ask, critical marks and the whole-Unity close.
+The cited places were read again by this session on 2026-12-24 (`prishch.py:78-84`, `launch.go:198-207`, `ScenarioTool.cs:95-101`,
+`watch-servers.ps1:1026-1038`, `session_mailbox.py:382-386`, the `busy` and `shell` fact in `claude-facts.md`).
+
+## Owner's approval
+
+What he gets, each point from his own words above («Owner's decisions», by number):
+
+1. One central mechanism on the PC decides about memory. Every heavy start by an agent (a session of any Lead, Unity, Zhratva's app) goes
+   through it: enough memory, it starts; not enough, it waits in a queue. A queued session is started by the script itself (5, 6, 11).
+2. First in the queue: sessions where he talks. The rest wait (1).
+3. The mechanism records each heavy program an agent started: project, session, what for. His own programs (Chrome, games, Discord) are never
+   stopped, only named to him (5).
+4. All sessions being able to work matters more than Unity's speed: Unity lowers its load when somebody waits, unless the work is marked
+   critical; the mark has an end time (6).
+5. Nobody works in the project that holds the memory: the script frees it with no question. A session works there: it is asked first; «no» or
+   silence for 10 minutes means nothing is stopped (8).
+6. The whole Unity may be closed when nobody works with it, he has not used it lately himself, all is saved and no critical process is recorded (9).
+7. After a close, a letter in that project's Lead's mailbox names what was closed; it waits for the Lead's next turn (10).
+8. A session has waited over 10 minutes: a short push, and the detailed text in the chat of the Lead that sent it. The sender: a Lead with a warm
+   cache, else `L: MyPC` (2, 3, 4, 7). No such push from 23 to 8, as for the Watcher's other queued pushes.
+
+Two steps (owner, 2026-12-24: «Так.» to «Спершу зробити чергу, пуш і зменшення навантаження Unity, а закриття всієї Unity - другим кроком? (питання до сесій
+теж другим)»):
+
+- Step 1: `pc-memory` with its lock, records, reservations and queue; all start places go through it; lowering a program of a project where nobody
+  works (Unity's import workers), with the critical mark; the letter; the push and the detailed text. While a session of that project works,
+  its program is left alone.
+- Step 2: the ask of a working session (`pc-memory answer`), the safe one-call close in Prishch's Unity bridge, then the close of the whole Unity and the
+  change of the ban in `unity-editor/SKILL.md:55` and Prishch's profile. It follows step 1 with no new yes needed.
+
+For the builders: the section above («How the Watcher, the Lead and a task session work together») is the design. The memory kept free after
+a start is the Watcher's `$MinFreeMB` (1536); a session counts as 400 MB, Unity as 3000 MB, corrected from the records of real use. «Lately» for the
+owner in Unity: Unity was in front with input within the last 30 minutes. Changes in Prishch and Zhratva are made by those projects' own sessions, by a
+`ДОРУЧЕННЯ` through the Leads. The feature file `docs/features/share-pc-memory-between-projects.md` is written by the builder with step 1: the
+documentation standard keeps unbuilt behaviour out of feature files.
+
+Success of step 1: with little memory free (a test value of `$MinFreeMB`), three session starts at once give one start and two in the queue; they start by
+themselves when memory frees up; after 10 minutes one push comes with the named programs; no session of a busy project loses a program.
