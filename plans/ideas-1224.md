@@ -23,6 +23,21 @@ question-reader: word each pair together, with no clash and no repeat.
 - The six entries are gone from IDEAS.md; the two older ones with a verdict stay.
 - The repository's checks and tests pass; plugin versions and release marks are set as the profile says.
 
+## Results
+
+Homes, where they differ from the entry:
+- Idea 2 also reaches `web-kit:designer` (subject "asked by pictures") and `web-kit:visual-check`: the check-look slot led nowhere otherwise.
+- Idea 3 also reaches the Lead's reader check (`project-lead/SKILL.md`); a question that asks a consent a rule requires is still shown.
+- Idea 5: the «так» that closes a screen is one that it stays as it is, asked with its latest shot; when only other screens are left, the session asks that.
+
+Replays (a helper judged the real talk parts against the new text; no live session was run):
+- 1 cause, 2 mix, 4 empty shot, 5 second screen, 5 «так» to another question, 6 one picture: all covered; 1, 2 and 5 judged again after
+  the wording was tightened, 4 and 6 not repeated.
+- 3, the question-reader run on the two real questions: the first came back `загальне`, the second `вже вирішено`. Controls: a rule question
+  is not called general, a question with both pictures passes, one with only the present picture is sent back.
+- Known limit: the reader still asks for pictures on some questions with no look in them (a release to прод, how a list behaves), against its text. It
+  costs a needless drawing, not a wrong answer.
+
 ## Spend
 
-None yet.
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD

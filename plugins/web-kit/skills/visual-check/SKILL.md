@@ -15,6 +15,9 @@ browser check (consent, the single environment, test data, cleanup, one browser)
 Two agents, model sonnet (the table in browser-checks.md): `web-kit:designer` for the mockup comparison,
 from headless shots, and `web-kit:layout-checker` for the layout, with the layout profile the project names
 for the app (phone app or admin). Whether the screens are clear to a user is `web-kit:user-walk`.
+A result the owner asked for by pictures he already saw (a mix of two, «like the second but ...») goes to
+`web-kit:designer`, subject "asked by pictures", with the shots of the named pictures, the result's shot and his words;
+it needs no separate yes (`web-kit:design-screen`, "The loop before each show").
 
 They are separate calls: one mockup board or one layout profile per call, one call after another. When
 both are asked for, run the mockup comparison first.

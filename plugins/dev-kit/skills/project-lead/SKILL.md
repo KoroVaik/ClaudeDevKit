@@ -264,9 +264,9 @@ The question form. Each question stands alone:
 
 The reader check. Before a question is first shown in the window (shown again, or a «**Вирішено:** ...» line: no check), the Lead sends all the
 questions that enter the window for the first time, numbered, in one call to a `dev-kit:question-reader` subagent (haiku, from its file), with the approved goal (the settled
-decisions of the talk or task) and the picture file or link each question carries, and no other context. A question it
-answers `вже вирішено` is dropped from the window and the queue, not shown (one relayed from a session gets that point as a `ВІДПОВІДЬ`); on `без картинки` the picture is drawn
-first (the `show-idea` slot) and sent with the question; on `без міри` the Lead adds to the advice line how much was looked at
+decisions of the talk or task) and the picture files or links each question carries, each marked as the look now or the proposed one, and no other context. A question it
+answers `вже вирішено` is dropped from the window and the queue, not shown (one relayed from a session gets that point as a `ВІДПОВІДЬ`), except one asking a consent a rule requires that the approved goal does not already hold: it is shown. On `загальне` the question is asked on that one case (or one the Lead finds), in plain words, its brackets saying the same goes for the rest; this wins over a `plain` rewrite. On `без картинки` the missing picture is made
+first (the look now is shot, the proposed one drawn with the `show-idea` slot) and sent with the question; on `без міри` the Lead adds to the advice line how much was looked at
 («бо за місяць у 40 сесіях не знайдено»), looks first when nothing was, or drops the advice line. It shows each `plain` rewrite in place of its question (or the original on `ok`; on `unclear`
 the Lead adds the missing fact in plain words) and overwrites the queue item in PROGRESS.md with the shown
 text before sending, so later windows reuse it unchecked. The reader is not mentioned in the message. If the Lead's session lacks

@@ -48,6 +48,10 @@ a question about it too, comes with its picture and one plain sentence on what i
 lines and no picture sent in that turn is sent back to the session by a hook.
 «Беру айтем» comes before the session starts changing the screen; a hook reminds the session once when it forgot. While
 you tune an item already taken, no new «Беру айтем» comes.
+A helper first confirms that the picture shows the thing the message is about; when your data has none, you get an example
+marked as made up. One screen at a time: another screen comes only after your «так» to a question about the current one,
+and a «так» to another question does not count. Why: owner, 2026-12-24: «І не треба мені наступний скрін показувати,
+поки ми з одним розбираємось»; an empty «Історія» was sent for an item about ratings.
 Why: owner, 2026-12-18: «Тут купа лишнього тексту»; «пишеш там, типу, беру роботу айтем такий-то, фікситиму це і
 скріншот. Далі пишеш, пофіксив ось це, тому що то-то»; «Не просто беру, а беру айтем»; «має бути логічно окрема
 підсекція, чому ти скіпаєш цей айтем, щоб було зрозуміло, що ти його реально скіпаєш». The hook: the written rule alone
@@ -58,6 +62,11 @@ You get at most four pictures of one and the same screen: how it was, the recomm
 variants and screens stay in the live sandbox and come only when you ask.
 Why: owner, 2026-12-24: «Щось багато ти мені наспамив картинок. Давай по черзі.», then on one look alone: «показуй фото,
 як було, який варіант є, і ще пару варіантів. Бо що я тут маю тобі сказати, я не знаю.»
+
+### A mix of pictures you saw is judged by eye
+When you ask for something between two pictures, or like one of them with a change, the designer compares the result with
+those pictures and your words before you get it. A mix that looks like only one of them is redone.
+Why: owner, 2026-12-24: «Я ж попросив щось середнє взяти, а ти взяв коричневе.»
 
 ### The values set on the screen are the ones that go into code
 In a «Design:» session the values set in the tweak popup when you write are the ones that go into code, whatever your
@@ -85,7 +94,10 @@ Why: owner, 2026-12-17: «Коли дизайнер повертає свої в
 - Then the owner is shown shots of the screen on real components from the design sandbox.
 - A choice between three or more variants comes as at most four pictures of one screen, the first one today's look.
 - You ask a «Design:» session for a new screen: you get a live page to open, not a drawn board.
-- You name two things to fix in a «Design:» session: you get four messages, each with a picture, and no helper lines.
+- You ask a «Design:» session for a mix of two palettes: the result you get visibly takes from both.
+- An item is about a mark your data does not have: the picture shows an example with the mark, called made up.
+- An item on another screen waits: you are asked whether the current screen stays, and the next one comes after your «так» to that.
+- You name two things to fix on one screen in a «Design:» session: you get four messages, each with a picture, and no helper lines.
 - A «Design:» session skips an item: you see what the item is with its picture, and apart from it why it is skipped.
 - You move a slider in a «Design:» session and write about something else: the code gets the moved value.
 - A second place gets sliders in a «Design:» session: the popup shows only its sliders, and the first place keeps its look.

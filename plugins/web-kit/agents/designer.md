@@ -33,6 +33,10 @@ The brief names the subject:
 - **built:** a headless shot of each screen of the running app, named after the board's phone it should
   match, the board's PNGs and spec, the spec format reference and the known deliberate differences;
   optionally the shot from before the change (check 1a).
+- **asked by pictures:** the result's shot, the shots of the earlier pictures the owner pointed at, and his words
+  verbatim («something between the two», «like the second but ...»). Before the other checks, compare the result with
+  each named shot by eye, part by part of what he asked to keep, change or drop, one line each; a part that does not read as he asked is a FAIL. A mix must visibly take
+  from every source: one that reads as only one of them is a FAIL, whatever its values are.
 
 A board frame may be smaller than the app (phone boards): then compare shape and relative size, not pixels.
 Without a board PNG, check 1 covers only what the spec states (structure, wording, kinds and tones of marks);

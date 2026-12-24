@@ -91,7 +91,8 @@ quick «так». It never asks him to restate what his words already say (goal,
 sources do not say what he wants does it ask one open question on what is still unknown instead; that question
 asks his view, not a decision, so it has no advice line either and its count line says «відповідай словами».
 When the guess is about how a screen looks or should change, it comes with a picture: a screenshot of the screen
-as it is now and, when the task already holds a clear proposal, a mockup of it drawn with the `show-idea` slot.
+as it is now and, when the guess proposes a change of the look, that proposal drawn with the `show-idea` slot. With no
+clear proposal yet, the guess is only about what bothers him there.
 The first reply never holds a numbered question. Questions with recommendations start once the direction is
 confirmed, or when he asks for them; until then each reply is one plain sentence on what he said plus one more
 guess or open question of the same kind. Why: talks that opened with a flood of numbered questions, or
@@ -99,14 +100,15 @@ made the owner restate his task, stalled; he wants the session to read what he w
 
 Every other reply: one line on what was recorded, then **one question**, numbered 1 as the block below sets:
 the most critical point still open. Before asking, settle yourself what the owner's words, the task file and
-the backlog entry already answer; ask only what they leave open, since one answer often settles the next point. In a
+the backlog entry already answer, and what has only one sensible answer: record that answer without asking (a step that needs his consent by a rule is still asked). Ask only what
+is left open, since one answer often settles the next point. In a
 «Discuss:» session a change to the rules or to the owner's own work is asked, not settled so: `dev-kit:project-lead`,
 [discuss.md](../project-lead/discuss.md), "The talk". The
 question stands in the questions block of agent-kit's rules ("Questions to the user"). Why: rounds of several
 questions confused the owner, and one answer often settles the next point. Each question is at most 30 words: the question, its example (one real example
 from the project, within the question form of the user's rules) and
 the **recommendation** with its reason. This skill's questions are its own exception to the owner's global reply cap. A
-question about how a screen looks or changes has its picture in place of the word example. A question about how a
+question about how a screen looks or changes has its pictures (agent-kit's rules, "Answering") in place of the word example. A question about how a
 message or text format looks (a chat line, a report, a status line) shows full example lines of the proposed form
 above it as its picture, as many as the session finds best; the bracket keeps only the short form. Advice on an approach has its lines per quality above the question, outside its
 word cap (agent-kit's rules, "Check before you act or agree"). For a screen: draw it first with the
@@ -114,6 +116,10 @@ word cap (agent-kit's rules, "Check before you act or agree"). For a screen: dra
 shown, even if it was sent before; that skill's show rules decide the form of such a question. With no skill filling
 `show-idea`, draw a short ASCII sketch in the message (as `dev-kit:new-feature`, step 2). No long
 explanations unless asked.
+
+A question is asked on one concrete example, never as a general case over several: when the answer holds for more cases,
+the question asks about one of them and its bracket says the same goes for the rest. A rule-edit question keeps its own
+form, with its example line. Why: the owner could not picture a question about several cases at once.
 
 When the owner says in a «Discuss:» session that he does not understand a term, a question or an answer («не розумію»,
 «що це означає?»), the next reply is one worked example: one real case from the project, told step by step in his words,

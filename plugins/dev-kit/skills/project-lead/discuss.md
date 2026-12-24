@@ -42,8 +42,8 @@ setup, registration) with these differences:
 
 - Run `dev-kit:discovery-round` for the meaning and the show-idea slot for the look.
 - Before a question is first shown to the owner (not the fixed topic question), send it to a `dev-kit:question-reader`
-  subagent (haiku, from its file) with only the points he already decided in the talk and the picture file or link each
-  question carries, and act on its answer as the Lead does ("The reader check"). Why: the plain-words rule alone left
+  subagent (haiku, from its file) with only the points he already decided in the talk and the picture files or links each
+  question carries, each marked as the look now or the proposed one, and act on its answer as the Lead does ("The reader check"). Why: the plain-words rule alone left
   owners not understanding a talk's questions.
 - On his «так» to a mockup, in the same turn, write the «Approved design» section in the feature file
   (`dev-kit:documentation`, "Feature file"); every other agreed point goes into the «Owner's approval» section of the task

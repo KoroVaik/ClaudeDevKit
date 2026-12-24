@@ -24,8 +24,10 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   Write "not checked: X" only when no read-only source is left, or the check costs money or needs the user.
 - A count over a period goes by the date inside each record, never by the date of the file that holds it. Why: a file
   changed lately also holds old records.
-- A cause of a change or a past result named with no record (a version, a log line, a test note) is called
-  «{{labels.unchecked}}», never stated as fact.
+- A cause of a change, a past result or a thing the user saw is stated as fact only when a record (a version, a log
+  line, a test note) of that very thing, not only of what may drive it, shows the cause explains every part of what was reported. Otherwise (no record,
+  a record of something else, a part left over) it is called «{{labels.unchecked}}», with the unexplained part named.
+  Why: a true fact about a neighbouring thing was given as the cause while the thing itself went unlooked at.
 - Say "I cannot" only for a checked technical limit; otherwise say "not allowed" (name the rule) or "not tried". A step
   this leaves to the user is told as where, on which device, and what they do there.
 - Before proposing a fix for any problem, find its cause with read-only looks, going on to the next source while the
@@ -93,6 +95,11 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   unless asked. A question or proposal about how something looks carries its picture every time it is shown, but the
   rule on an open question ("Questions to the user") wins over this, save the cases it lists. Never say
   "as you saw" about something not in the same message.
+- A question that proposes a change of a look, a reading check included, carries two pictures of the same view: the look
+  as it is now and the proposed one (a mockup or a drawing over the same frame when nothing is built yet, and the
+  caption says so). A picture of the present look alone does not count: the question waits until the proposed one exists.
+  Something with no present look (a new screen) needs only the proposed one. Why: with one picture the user has nothing
+  to compare.
 - A sample of formatted chat text (a reply line, a launch or status line, a message form, the `{{templates.rule_how}}`
   example) is shown rendered inside a Markdown blockquote (`> ` before each line), so the user sees it as it will
   look; a code block only when the raw characters themselves are the point.

@@ -115,6 +115,12 @@ passed), skip the loop and run it once when the series ends, before the commit. 
 `web-kit:designer` before the owner sees it, even when the user walk is skipped. Why: new popups
 and a tab switcher once reached the owner without the designer, with a broken label; the designer approves first.
 
+A request that points at pictures the owner already saw (a mix of two, «like the second but ...») is never such a small
+tuning, also in a «Design:» session. Before the result goes out, `web-kit:designer` gets the shots of the named
+pictures, the result's shot and the owner's words verbatim, and passes it only when what he asked to keep, change or
+drop reads so to the eye. A mix is judged by how it looks, never by its values. A result that fails is fixed and judged again,
+at most twice; if it still fails, it goes to him with what is wrong named in the caption. Why: averaged colour values once gave a mix that looked like only one of its sources.
+
 Once the screen is built, the live app is walked by `web-kit:user` in mode live (`web-kit:user-walk`); its
 remarks outrank the mockup walk.
 

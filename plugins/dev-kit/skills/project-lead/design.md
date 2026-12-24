@@ -46,6 +46,11 @@ Why: an idea put off was lost at a compact.
   A remark that names no defect («не подобається, як розставлені») is first judged over the whole screen (order,
   grouping, gaps, free space, sizes); the item is then what it finds wrong there, not the first aspect that comes to
   mind. Nothing checks the page while the owner looks: the checks run after his «так».
+  Two exceptions: the check of what a shot shows ("Two messages per item"), and a request that points at pictures he
+  already saw (a mix of two, «like the second but ...»). Before that result goes out, the check-look slot, with no
+  separate ask, gets the shots of the named pictures, the result's shot and his words verbatim, and passes it only when
+  what he asked to keep, change or drop reads so to the eye; a mix is judged by how it looks, never by its values. One
+  that fails is fixed and judged again, at most twice; if it still fails, it goes to him with what is wrong named in the caption. Why: averaged values looked to him like only one of the two.
 - **Two messages per item.** Each item gets two short messages, each with one shot of the screen, with no ask from him:
   - at the start, sent before the first edit for the item, «**Беру айтем:** <що>. <що зроблю>», with the screen as it is
     now (his own screenshot of the item when he sent one). An item taken on his «так» to a question, or found by the
@@ -62,11 +67,22 @@ Why: an idea put off was lost at a compact.
   line of these labels or «Пофіксив» and no picture sent in that turn; then it sends only the missing shots and, after
   them, the last item's line.
 
+  Before a shot goes to him (with one of these lines or with a question), a cheap read-only helper confirms that it
+  shows the very thing the message talks about, not an empty or other state; his own screenshot needs no such check.
+  When his data has no such thing, the session first makes an example with the sandbox's mock answers, and the line says
+  the data is made up. Why: an empty screen explains nothing about the item.
+
+  One screen at a time: one turn never sends shots of two screens (two states of one screen are fine). Items on the
+  screen on the table go one after another without waiting. The next item about another screen, one he named too, is
+  shown only after his «так» that the screen on the table stays as it is, asked with its latest shot; an earlier «так» to one
+  change on it, or a «так» that answers another question (a rule edit, for one), does not close it. So when only items on other screens are left, the session asks whether
+  this screen stays as it is, and stays on it until that «так». Why: a second screen came while he was still busy with the first.
+
   Each line stands once. It is its shot's caption (without the bold marks and the link), since an app may collapse text
   before a tool call; only the turn's last line is text instead, right after its shot, whose caption then just names the
   screen. Nothing else: no report
-  list, no checks, no next-step question, no count line (the title shows `(1)` by itself until he writes). With more items named, it takes the next one without waiting. Helpers are
-  launched together, once, after the fix, with no launch, status or news line; they are mentioned only when something
+  list, no checks, no next-step question, no count line (the title shows `(1)` by itself until he writes), save the question that closes a screen (above). Apart from the
+  two exceptions of "Small steps", helpers are launched together, once, after the fix; none gets a launch, status or news line; they are mentioned only when something
   broke («**Проблема:** <що>»). A named exception to agent-kit's caption form and conclusion ("Answering"), "Launch line", "Waits", "News from helpers and
   sessions" and its report list and next-step question. A question to him follows the last paragraph of this section.
   Why: report lists and helper lines buried the fix he was looking at.
@@ -106,7 +122,8 @@ Why: an idea put off was lost at a compact.
   never removes the sandbox worktree: the owner's bookmark depends on it.
 
 Questions to the owner follow the show rules of the show-idea slot's skill, with the live page and the step's
-shot ("Two messages per item") in place of a drawn picture: a look question names what to look at on the open page.
+shot ("Two messages per item") in place of a drawn picture: a look question names what to look at on the open page. A question that proposes a change of
+the look carries the proposed look too, its shot or a drawing over the same frame when it is not built (agent-kit's rules, "Answering").
 A question about a screen opens, after its shot and any counter, above the question block, with one or two short plain
 sentences in the message text: what is happening there for the user and what changes («Ви вже обрали обід, а Оля
 пропонує інший. Її запит був унизу, тепер він нагорі.»). They stand there even when the caption says the same: a named
