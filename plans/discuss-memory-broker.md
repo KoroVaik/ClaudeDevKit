@@ -1,6 +1,6 @@
 # Sharing the PC's memory between the projects
 
-Status: every point decided 2026-12-24; build not started. Builders read «Owner's approval» first.
+Status: closed by the owner's «Так.» 2026-12-24; build not started. Builders read «Owner's approval» first.
 
 Owner's words, 2026-12-24, in the Lead's chat:
 
