@@ -26,8 +26,8 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 - 2026-12-23 · «Discuss: Увесь беклог» talks the backlog and the ideas over with the owner in its own chat ([plans/discuss-backlog.md](plans/discuss-backlog.md)).
 - 2026-12-24 · For the talk above when it comes to the live checks: 9 of the 11 that needed no owner are closed, with their evidence, in
   [plans/backlog-checks.md](plans/backlog-checks.md); both compact builds are in main. The rest of the backlog waits for an event or the owner.
+- 2026-12-24 · «M: Прибирання тестових сесій» ([plans/clean-test-sessions.md](plans/clean-test-sessions.md)), agreed by the owner: starts once «M: Нагадування перед паузою» is merged (same files).
 
 ## Open questions
 
-- 2026-12-24 · Lead: Записати: тестова сесія після перевірки прибирає всі свої рядки зі списку на телефоні? (плагін dev-kit, окрема сесія) (раджу так, бо зараз прибирається лише останній рядок) ([Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md))
-  Owner, 2026-12-24, on a screenshot of the phone list with 4 dead «M: Probe broken» lines (now archived): «Хтось наплодив смітника і не прибрав за собою». Cause: «M: Перевірки беклогу без тебе» killed and resumed two throwaway sessions; each new process made a new Remote Control entry, the job state keeps only the last id. `GET /v1/code/sessions?limit=100` lists the open entries with title and connection, so `dev-kit-sessions archive` can find a session's dead entries by title; the rule (`dev-kit:manager`, «A Manager that starts a test `claude remote-control` server») covers only test servers.
+none
