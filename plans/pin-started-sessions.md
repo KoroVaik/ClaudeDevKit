@@ -42,3 +42,5 @@ fix cannot do without that file, ask the Lead first.
 PC Service can bring it back: `claude respawn 29ca2aad`. Its job folder, saved options (name, Remote Control, Opus, medium) and
 transcript are all there; not tried. The respawn does not pin it, so it would be closed again after 8 h of waiting: the owner pins it
 with Ctrl+T in `claude agents` (no script pins an already existing session).
+
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
