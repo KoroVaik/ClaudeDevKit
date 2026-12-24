@@ -1,7 +1,7 @@
 # Four agreed ideas of IDEAS.md
 
-Status: in work since 2026-12-24
-Spend: ~1% of the weekly limit, estimate; API: 0 USD
+Status: built 2026-12-24, full test run passed, waits for the merge
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD
 
 Source: the four entries of `IDEAS.md` with no `Verdict:` line (what, why, cheapest test); the owner said yes to each on 2026-12-24.
 An entry leaves `IDEAS.md` when it is built.
