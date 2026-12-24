@@ -37,8 +37,8 @@ default one when it has no file, is reviewed by that project).
                                                   sign for the part reader (see "Parts"); --project: only the
                                                   sessions of that project (default: every project's)
     rules-kit messages [--project DIR] [--batch N]
-                                                  the batch files of the owner messages and the messages between
-                                                  sessions added since the last run, for `rules-kit:message-reader`;
+                                                  the batch files of the owner messages, the messages between
+                                                  sessions and the talks with helpers since the last run, for `rules-kit:message-reader`;
                                                   N: items per file (see "Messages")
     rules-kit message-finds [--project DIR] --file ANSWERS
                                                   the readers' finds as findings, records and part packets (see
@@ -54,8 +54,10 @@ default one when it has no file, is reviewed by that project).
                                                   the cost check of the deep analysis over the last pick runs; with
                                                   --every: `pick` every N retro runs and a change line (see "Pick")
     rules-kit spend-table [--project DIR] [--days N]
-                                                  the token table of the spend no session reads as talk (see "Spend
-                                                  table")
+                                                  the token table of the spend outside the talks with the owner
+                                                  (see "Spend table")
+    rules-kit auto-picks [--project DIR] [--days N]
+                                                  random automatic actions for the reader (`retro_samples.py`)
     rules-kit sets                                the sets found, their reviewers, and subscription files that fail
     rules-kit signals [--project DIR] [--days N]  the project's `weak code spot` and `spend sign` records (see Kinds),
                                                   N (default 3) the spend window; for the watcher, every 3 days
@@ -377,7 +379,7 @@ of its type; thresholds below):
   <his words>; ...` (the first QUOTES_MAX, each cut to QUOTE_CHARS, `|` made `/`). Recorded only, never fixed. A
   model's find in his messages comes as the same kind from `message-finds` (see "Messages");
 - `needless message` (from `message-finds` only, see "Messages"): a message to a named session that a model judged
-  needless, or an order in it badly given (the find kind in the detail says which); routed to the project's own set;
+  needless, an order in it or in a helper's brief badly given, a misread report or an automatic action (the detail says which); routed to the project's own set;
 and per retro project (the projects of the transcripts read; the full scan also every known retro project), from
 dev-kit's registry `<state root>/<project folder name>/sessions.json` (read as a file; state root as for `docs.json`):
 - `session without result`: a Manager (title `M:`, the old `C:` too) with status `stopped` that no record names as
@@ -461,7 +463,7 @@ written here: its own scan writes them.
 
 Messages (owner, 2026-12-04, docs/features/fix-agent-problems-in-the-retro.md: «важливіше нічого не пропустить»): a model
 reads every owner message and every message between sessions; this script only lays them out and records the finds.
-`rules-kit messages` reads the main transcripts of the project (no subagent files; «Retro:» and «Docs:» sessions left
+`rules-kit messages` reads the main transcripts of the project (subagent files only for the talks with helpers; «Retro:» and «Docs:» sessions left
 out, the old titles too) changed since `message_since` (the last reviewed `messages`, `messages_at`, else
 `last_review`, else DUE_DAYS days back): a transcript in `messages_cursor` (`{path: line count}`) from the line after
 its count, another one from the lines dated since that time (a line with no time is read). It collects each owner
@@ -489,10 +491,10 @@ It also writes `helpers-<n>.md` with its own count line before that one: talks w
 backticks around a field are allowed; `none`, `<ref> | ok`, `<ref> | none[ | <why>]` and blank lines skipped; a find ending in `| noted`, which a
 notes line of the batch already holds, is only counted; any other line is malformed: counted on stderr). Find kinds:
 the owner levels OWNER_LEVELS (`high`, `medium`, `low`, `hint`; `none` is recorded nowhere) and the old OWNER_FINDS
-make an `owner correction` finding, a level of IMPROVEMENT_SIGNS shown as `<level> (improvement sign)`; SEND_FINDS a
+make an `owner correction` finding, a level of IMPROVEMENT_SIGNS shown as `<level> (improvement sign)`; SEND_FINDS, HELPER_FINDS and AUTO_FINDS a
 `needless message`. The ref is
-resolved by its `(<id8>) L<line>` to the main transcript (of the project when several match) and its owner message
-or named send. A find is skipped when the transcript cannot be resolved, when its record key is in the project
+resolved by its `(<id8>) L<line>` to the main transcript (of the project when several match) and its owner message,
+named send, helper's brief or (AUTO_FINDS) the line that opened a turn. A find is skipped when the transcript cannot be resolved, when its record key is in the project
 state's `message_finds_seen` (key -> day, kept SEEN_DAYS days) or twice in the file, and an owner find when the scan
 counts that message as a re-ask (`scan_reask_at`: the scan's own `owner correction` line and record have it). Each
 other find becomes the line `- <project folder> | <title> (<id8>) | <kind> | L<line>: <find kind>: <why>; owner:

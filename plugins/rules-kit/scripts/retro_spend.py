@@ -1,4 +1,4 @@
-"""The retro's spend and report stage: the table of the spend no session reads as talk (`rules-kit spend-table`) and
+"""The retro's spend and report stage: the table of the spend outside the talks with the owner (`rules-kit spend-table`) and
 the per-project report of changes (`rules-kit report`). A stage of `retro.py`: it binds these functions and constants
 to its own names (the stage loop there), so the shared helpers come from `retro.py`.
 
@@ -290,7 +290,7 @@ def stored_spend(project, since):
 
 
 def spend_table_command(directory=None, days=None, out=None):
-    """`rules-kit spend-table`: the token table of the spend no session reads as talk (module doc, "Spend table")."""
+    """`rules-kit spend-table`: the token table of the spend outside the talks with the owner (module doc, "Spend table")."""
     out = out or sys.stdout
     project = project_for(directory)
     if not project:

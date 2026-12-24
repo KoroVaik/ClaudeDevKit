@@ -8,7 +8,7 @@ Helper talks. A talk is one Agent call of a main transcript whose helper has a t
 agent-<id>.meta.json` holds the call's `toolUseId`): its brief, the helper's last text before each send-back and at the end
 (its reports), each send-back (a SendMessage to the helper's id or name) and what the session said and did right after the
 last report (AFTER_BLOCKS texts and calls). It counts once a report came back (the notice of the ended helper, or the call's
-own result) and the report or a send-back is new since the cursor of `messages`; until then it is only counted as running.
+own result) after the last send-back and is new since the cursor of `messages`; until then it is only counted as running.
 Picked (`choose_talks`):
 - random: HELPER_RANDOM talks of those with no sign, a coder first, then one per helper type in turn; their places are
   kept before the signed ones;
@@ -22,8 +22,8 @@ many talks were read of how many and what the cap left out.
 
 Automatic picks. `rules-kit auto-picks` takes AUTO_PER_KIND random actions of each kind of work no message of the owner
 opened (`unattended_actions` in `retro_spend.py`, plus the ended «Retro:» and «Docs:» sessions of the project) and lays
-them out in `auto-1.md`: what opened the action, what it did, its cost. Printed: per kind `auto | <kind> | <N> actions |
-<units> units | ~<share of the weekly limit> | read <n>`, the batch path, a total. Without the store: one line, exit 0.
+them out in `auto-<n>.md`: what opened the action, what it did, its cost. Printed: per kind `auto | <kind> | <N> actions |
+<units> units | ~<share of the weekly limit> | read <n>`, the batch paths, a total. Without the store: one line, exit 0.
 Window: `--days`, else as `spend-table`. The answers to both kinds of batch go to `rules-kit message-finds`."""
 import re
 import textwrap
@@ -44,7 +44,14 @@ AFTER_BLOCKS = 8
 AUTO_PER_KIND = 2
 AUTO_BLOCKS = 16  # the texts and calls shown of an automatic action: the first and the last ones
 TASK_ID = re.compile(r"<task-id>\s*([\w-]+)\s*</task-id>")
+BACKGROUND_MARGIN_S = 86400  # a «Retro:» or «Docs:» session one run left as still running is found again this far back
 LAUNCHED_ASYNC = "Async agent launched"  # the result of a background Agent call: no report yet
+
+
+def finished(helper_talk):
+    """Whether a report came back after the last send-back."""
+    return helper_talk["report_line"] is not None and all(line < helper_talk["report_line"]
+                                                          for line, _, _ in helper_talk["sends"])
 
 
 def cut_text(text, limit):
@@ -187,11 +194,11 @@ def batch_text(lines):
 
 def background_transcripts(project, registry, floor):
     """`[(path, entries, title, ended)]` of the «Retro:» and «Docs:» transcripts of every project whose set `project`
-    reviews, changed at or after `floor`."""
+    reviews, changed at or after `floor` less BACKGROUND_MARGIN_S (one already read gives nothing new: its cursor)."""
     takes = background_sets_of(registry, project)
     run_start = run_start_of(project)
     found = []
-    for mtime, path in fixes.main_transcripts(projects_dir(), floor) if takes else []:
+    for mtime, path in fixes.main_transcripts(projects_dir(), floor - BACKGROUND_MARGIN_S) if takes else []:
         try:
             raw = path.read_bytes()
         except OSError:
@@ -206,37 +213,46 @@ def background_transcripts(project, registry, floor):
     return found
 
 
-def write_helper_batches(project, folder, talks, running, rng=None):
-    """Write the `helpers-<n>.md` files of a `messages` run; `(paths, count line)`."""
-    drawn, signed, left = choose_talks(talks, rng)
-    picked = sorted(drawn + signed, key=lambda found: (str(found["path"]), found["line"]))
-    entries, written, groups, size = {}, [], [], 0
-    for found in picked:
-        if found["path"] not in entries:
-            entries[found["path"]] = parts.read_file(found["path"])
-        text = batch_text(talk_text(found, entries[found["path"]]))
+def write_batches(folder, stem, texts, head):
+    """Write the item texts as `<stem>-<n>.md` files of at most HELPERS_BATCH items and BATCH_CHARS characters (one longer
+    item is alone), each under `head(n, count)`; returns the paths."""
+    groups, size, written = [], 0, []
+    for text in texts:
         if not groups or len(groups[-1]) == HELPERS_BATCH or size + len(text) > BATCH_CHARS:
             groups.append([])
             size = 0
         groups[-1].append(text)
         size += len(text)
     for number, group in enumerate(groups, 1):
-        lines = [f"# Helpers batch {number} of {len(groups)}: {project.name}",
-                 "Each item is one talk of a session with its helper: the brief, each report, each send-back, and what the "
-                 "session said and did right after the last report.", "", *group]
-        path = folder / f"helpers-{number}.md"
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        path = folder / f"{stem}-{number}.md"
+        path.write_text("\n".join([head(number, len(groups)), "", *group]) + "\n", encoding="utf-8")
         written.append(path)
+    return written
+
+
+def write_helper_batches(project, folder, talks, running, rng=None):
+    """Write the `helpers-<n>.md` files of a `messages` run; `(paths, count line)`."""
+    drawn, signed, left = choose_talks(talks, rng)
+    picked = sorted(drawn + signed, key=lambda found: (str(found["path"]), found["line"]))
+    entries, texts = {}, []
+    for found in picked:
+        if found["path"] not in entries:
+            entries[found["path"]] = parts.read_file(found["path"])
+        texts.append(batch_text(talk_text(found, entries[found["path"]])))
+    written = write_batches(folder, "helpers", texts, lambda number, count: (
+        f"# Helpers batch {number} of {count}: {project.name}\nEach item is one talk of a session with its helper: the "
+        "brief, each report, each send-back, and what the session said and did right after the last report."))
     return written, (f"helper talks: read {len(picked)} of {len(talks)} ({len(signed)} sent back, {len(drawn)} at random); "
                      f"not read: {left} sent back (over the cap), {len(talks) - len(picked) - left} with no sign; "
                      f"still running: {running}; batches: {len(written)}")
 
 
 def background_actions(conn, project, since):
-    """`{(session, first message time, ""): units}` of the project's «Retro:» and «Docs:» sessions."""
+    """`{(session, first message time, ""): units}` of the project's «Retro:» and «Docs:» sessions at work since `since`,
+    each with its whole cost: a retro stamps its review near its own end."""
     rows = conn.execute("SELECT m.session_id, MIN(m.ts), SUM(m.units), s.name FROM message_units m JOIN sessions s"
-                        " ON s.session_id = m.session_id WHERE m.ts >= ? AND lower(m.project) = ? GROUP BY m.session_id",
-                        (fixes.store_time(since), project.name.lower())).fetchall()
+                        " ON s.session_id = m.session_id WHERE lower(m.project) = ? GROUP BY m.session_id HAVING MAX(m.ts) >= ?",
+                        (project.name.lower(), fixes.store_time(since))).fetchall()
     return {(session, first, ""): units or 0 for session, first, units, name in rows
             if str(name or "").startswith(SKIP_TITLES)}
 
@@ -256,7 +272,7 @@ def auto_item(kind, action, units, run_start):
     cost = f"kind: {kind} | cost: {units / 1000:.0f}K units"
     if agent:
         found = next((found for found in helper_talks(path, entries, label)
-                      if found["file"].stem == f"agent-{agent}" and found["report_line"]), None)
+                      if found["file"].stem == f"agent-{agent}" and finished(found)), None)
         if found is None:
             return None
         ref, *rest = talk_text(found, entries)
@@ -288,10 +304,14 @@ def auto_picks_command(directory=None, days=None, out=None, rng=None):
         print("auto-picks: no store of records, nothing picked", file=out)
         return 0
     since = spend_since(project, days)
-    with contextlib.closing(conn):
-        kinds = unattended_actions(conn, project, since, session_moves(conn, project, since))
-        kinds.pop("owner", None)
-        kinds[BACKGROUND_CAUSE] = background_actions(conn, project, since)
+    try:
+        with contextlib.closing(conn):
+            kinds = unattended_actions(conn, project, since, session_moves(conn, project, since))
+            kinds.pop("owner", None)
+            kinds[BACKGROUND_CAUSE] = background_actions(conn, project, since)
+    except sqlite3.Error as error:
+        print(f"auto-picks: the store of records gave no actions: {error}", file=out)
+        return 0
     lines, read, total = [], 0, 0
     run_start = run_start_of(project)
     for kind, actions in sorted(kinds.items(), key=lambda row: -sum(row[1].values())):
@@ -312,11 +332,9 @@ def auto_picks_command(directory=None, days=None, out=None, rng=None):
     if lines:
         folder = retro_dir() / MESSAGES_FOLDER / f"{project.folder}-auto-{datetime.datetime.now():%Y%m%d-%H%M%S}"
         folder.mkdir(parents=True, exist_ok=True)
-        path = folder / "auto-1.md"
-        path.write_text("\n".join([
-            f"# Automatic actions batch: {project.name}",
-            "Each item is one piece of work no message of the owner opened, picked at random: its kind and cost, what "
-            "opened it, what the session said and did.", "", *lines]) + "\n", encoding="utf-8")
-        print(path, file=out)
+        for path in write_batches(folder, "auto", lines, lambda number, count: (
+                f"# Automatic actions batch {number} of {count}: {project.name}\nEach item is one piece of work no message "
+                "of the owner opened, picked at random: its kind and cost, what opened it, what the session said and did.")):
+            print(path, file=out)
     print(f"auto-picks: read {read} of {total} actions since {since.astimezone().date().isoformat()}", file=out)
     return 0

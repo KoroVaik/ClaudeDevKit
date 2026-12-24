@@ -170,8 +170,8 @@ session did next. It takes up to 20 talks whose helper was sent back, the newest
 coder among them and the rest spread over the kinds of helper. A find is a loss that came from the talk itself: an unclear
 order, a missing fact or ban, an order replaced after the launch, a report read wrong; a plain defect in a helper's work is
 none. It also reads 2 random actions of each kind of work that ran with no message of yours (wakes by the Watcher, timers,
-letters, ended helpers, automatic compacts, scheduled runs, helpers a rule starts, the «Retro:» and «Docs:» sessions) and
-asks whether each was needed. The run's report says how many were read of how many, what the cap left out, and each kind's
+letters, ended helpers, automatic compacts, launches from scripts, scheduled runs, helpers a rule starts, the «Retro:» and «Docs:» sessions) and
+asks whether each was needed. The run's closing message to the Lead says how many were read of how many, what the cap left out, and each kind's
 count and cost. A task given again to a new helper gives no sign: a script cannot tell it from the parts of one job.
 Why: owner, 2026-12-24: «ретро має покривати усе. І відкидати перевірку тільки за те, що проблеми не сталося, це помилка
 вижившого.»
@@ -196,10 +196,10 @@ script would do). Each kind takes its own 2 sessions by a cheap count with no mo
 your «?» and «не зрозумів», most launches), and every part where a rule was changed in its own session is read too,
 since there you pointed at a problem. A token cap per run bounds the reading. Its finds become fixes the usual way, so
 the retro itself may, for example, shorten replies. The retro keeps a standing check whether this reading pays off
-against its cost and runs it rarer when it does not. The spend no session reads as talk (wakes, hooks' context,
-context moves, the retro's own sessions, paid API calls) is one token table, and a model looks at two things only: its biggest
+against its cost and runs it rarer when it does not. The spend outside your talks (wakes, hooks' context,
+context moves, the retro's own sessions, paid API calls) is one token table, and besides the random actions above a model looks at two things in it: its biggest
 consumer and the largest cause of what ran with no message of yours. The table also sums what ran with no message of yours, by cause (the watcher, timers, letters, ended helpers, automatic
-compacts, scheduled runs, helpers a rule starts), and that part gets more attention, since you do not see it. Each automatic compact of an idle session whose new chat had
+compacts, launches from scripts, scheduled runs, helpers a rule starts), and that part gets more attention, since you do not see it. Each automatic compact of an idle session whose new chat had
 nothing to answer and spent 100 thousand units or more before any message is a finding of its own, with what the handoff and the start cost and how long it waited for a message.
 Why: owner, 2026-12-13: «абсолютно все, що витрачає токени» is reviewed; the four kinds and the sample by counts are
 his picks.
@@ -222,9 +222,9 @@ his picks.
   retro run has it as a record. A Lead that held a step back until your answer and then allowed it: no record.
 - A helper is sent back with a fact its order lacked: the next retro run has it as a record. A helper sent back for a
   plain bug in its code: no record of the talk.
-- 35 talks with helpers were sent back since the last run: 20 of them and 10 random others are read, and the report says 15
+- 35 talks with helpers were sent back since the last run: 20 of them and 10 random others are read, and the closing message says 15
   were left out.
-- A retro run ends: its report names each kind of automatic work with its count and cost, and a random action of each kind
+- A retro run ends: its closing message to the Lead names each kind of automatic work with its count and cost, and a random action of each kind
   was read.
 - 100 new messages since the last retro: the Lead is told a retro is due.
 - A session sends another a bare «ок»: the send is refused.

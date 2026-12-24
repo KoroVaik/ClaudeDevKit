@@ -70,12 +70,11 @@ did right after the last report. Find a loss that came from the talk itself:
   brief could be read so;
 - `missing fact`: the brief left out a fact or a ban the session had or could have looked up, and the helper then ran
   into it or its work was redone;
-- `reversed order`: the session replaced or took back the brief, or a part of it, after the launch, with no new words of
-  the owner behind it;
+- `reversed order`: the session replaced or took back the brief, or a part of it, after the launch; when the owner's new
+  words caused it, a find only as in the sends batch (its own question to him on that point was open or about to be asked);
 - `misread report`: the session did or said something the report does not support, or missed what the report plainly says.
 No loss of the talk, so `ok`: a plain defect in the helper's work that a clear brief had asked to do right, a next step
-or a planned round given to the same helper, a send-back that passes on new words of the owner or what a later check
-found. A text marked `[cut by the script ...]` is whole in the real talk: what it seems to lack is no `missing fact`. The
+or a planned round given to the same helper, a send-back that passes on what a later check found. A text marked `[cut by the script ...]` is whole in the real talk: what it seems to lack is no `missing fact`. The
 why quotes the brief or the report and what shows the harm; with no harm shown there is no find.
 
 ## Automatic actions batch

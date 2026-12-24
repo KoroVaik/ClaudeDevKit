@@ -434,11 +434,12 @@ def messages_command(directory=None, batch=None, out=None):
     def take_talks(found):
         nonlocal running
         for item in found:
-            events = [(item["report_line"], item["report_time"]), *(send[:2] for send in item["sends"])]
-            if not item["report_line"]:
-                running += fresh(item)
-            elif any(fresh({"line": line, "time": stamp}) for line, stamp in events):
-                talks.append(item)
+            if finished(item):
+                if fresh({"line": item["report_line"], "time": item["report_time"]}):
+                    talks.append(item)
+                continue
+            line, stamp = item["sends"][-1][:2] if item["sends"] else (item["line"], item["time"])
+            running += fresh({"line": line, "time": stamp})
 
     for path in project_transcripts(project, Mapper(), since.timestamp() - MTIME_MARGIN_S):
         entries, count = complete_entries(path)

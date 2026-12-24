@@ -1,11 +1,14 @@
 """The sample stage of the retro (`retro_samples.py`): the talks with helpers in `rules-kit messages`, their finds, and
 `rules-kit auto-picks`. Synthetic transcripts and a store built from dev-kit's schema, in temp folders."""
-import io
+import datetime
 import json
+import os
 import random
 import sys
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 TESTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TESTS))
@@ -86,6 +89,28 @@ class HelperTalksTestCase(MessagesFixture):
         self.assertIn("missing fact: the colour was left out; to helper dev-kit:coder: «build the button»", self.new_text())
 
 
+    # protects: Bug - a helper sent back and still at work was read with its interim text as the report
+    def test_a_talk_sent_back_with_no_new_report_is_still_running(self):
+        self.helper("c1", AGENT, ("first report", ago(hours=4)), ("looking again", ago(minutes=5)))
+        self.write(f"proj/{self.LEAD}.jsonl", [
+            {"type": "custom-title", "customTitle": "M: task"}, launch("c1", "dev-kit:coder", "build it", ago(hours=5)),
+            notice(AGENT, ago(hours=4)), send("s1", AGENT, "make it blue", ago(minutes=6))])
+        self.assertIn("helper talks: read 0 of 0 (0 sent back, 0 at random); not read: 0 sent back (over the cap), 0 with "
+                      "no sign; still running: 1", self.project_cmd("messages"))
+
+    # protects: Bug - a «Docs:» session that ended minutes before a run was left as running and never read
+    def test_a_background_session_left_as_running_is_found_by_the_next_run(self):
+        path = self.write("proj/dddd0001-0000-0000-0000-000000000000.jsonl", [
+            {"type": "custom-title", "customTitle": "Docs: other"}, says("done", ago(minutes=70))])
+        project = retro.project_for(str(self.repo))
+        ended = []
+        with mock.patch.object(retro, "background_sets_of", return_value={retro.DOCS_SET}):
+            for age in (300, 3600):  # the first run, then the next one, whose floor lies after the session's last line
+                os.utime(path, (time.time() - age,) * 2)
+                ended.append([row[3] for row in retro.background_transcripts(project, None, time.time() - 120)])
+        self.assertEqual(ended, [[False], [True]])
+
+
 class ChooseTalksTestCase(unittest.TestCase):
     # protects: Rule
     def test_the_cap_keeps_the_random_places_and_counts_what_it_left_out(self):
@@ -127,6 +152,14 @@ class AutoPicksTestCase(SessionMovesTestCase):
         self.assertIn("said: nothing to do", text)
         self.assertNotIn("next", text.split("nothing to do")[1])
         self.assertIn("read 1 of 2 actions", lines[3])
+
+    # protects: Bug - a retro was judged by the cost of its last words, after its own review stamp
+    def test_a_background_session_shows_its_whole_cost(self):
+        self.session("aaaa0001", (0, "human", ""), (1, 90_000), (100, 500))
+        self.conn.execute("UPDATE sessions SET name = 'Retro: repo'")
+        found = retro.background_actions(self.conn, retro.project_for(str(self.repo)),
+                                         self.start + datetime.timedelta(minutes=50))
+        self.assertEqual(list(found.values()), [90_500])
 
     # protects: Rule
     def test_a_scheduled_first_prompt_is_a_cause_of_its_own_and_a_load_under_that_title_is_not(self):

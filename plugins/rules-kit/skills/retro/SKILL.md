@@ -57,8 +57,8 @@ Other record kinds:
 - `owner correction`, `needless message` and `session without result` are ordinary items. A `needless message` whose detail
   says `unclear order`, `missing fact` or `reversed order` is a badly given order (to a session or to a helper): look for
   the rule that let the sender give it so; `misread report`: for the rule on taking a helper's report. A `needless
-  action` or `costly action` is automatic work: look for the rule, timer or hook that starts it. A `needless message` the
-  receiver could have got from a script or a flag (a mechanical ping) is fixed by a `task:` line, like `ignored rule`.
+  action` or `costly action` is automatic work: look for the rule, timer or hook that starts it. What a script or a flag could have
+  done with no model (a mechanical ping, a `needless action`) is fixed by a `task:` line, like `ignored rule`.
 - `spend sign`: find one concrete saving on the biggest consumer it names and test it with the existing two-variant
   experiments (`<spend> experiment`, below), never by a plain rule edit.
 - `weak code spot`: no rule fix; a `task:` line for the closing `ГОТОВО` (the Lead starts a Manager for it), then
@@ -125,7 +125,7 @@ off against its cost. When its findings that landed do not justify the cost over
 `rules-kit deep-cost --project . --every <N> --why "<the numbers in plain words>" --saves <pct>` (and the other texts of a
 change, `rules-kit:edit-rules` step 7); that line is a change of the report; run it more often again the same way when a rarer run misses what pays.
 
-Spend no session reads as talk (wakes, hooks' per-turn context, context moves, «Retro:» and «Docs:» sessions, paid
+Spend outside the talks with the owner (wakes, hooks' per-turn context, context moves, «Retro:» and «Docs:» sessions, paid
 API calls): `rules-kit spend-table --project .`. Two things go to the reviewer below, which looks for one saving in
 each: its `top` consumer and the largest cause of its line `без повідомлення власника`; a saving becomes an item like a `spend sign`. What
 runs with no message of the owner gets more attention, since he does not see it: an `automatic session move`
@@ -312,8 +312,8 @@ reason and never asked.
 Run `rules-kit done --branch <branch>` (plain `rules-kit done` when nothing was committed): the weekly docs session
 waits for that branch's merge. Then send the Lead one `ГОТОВО` in 3 lines: state, result (fixes landed, reverted, parked),
 what is needed (merge branch `<branch>`, the `task:` lines, `unbuilt:` lines, `question:` lines, or nothing); the result line also
-carries the two count lines `messages` printed (owner messages and sends; helper talks read of how many) and the `auto`
-lines, each kind with its count and cost. A decision the run needs (whether to start or merge something included) is
+carries the two count lines `messages` printed (owner messages and sends; helper talks read of how many) and, on the same line, each
+kind of automatic work with its count and share of the limit. A decision the run needs (whether to start or merge something included) is
 a `question: <yes/no question> (раджу так, бо <reason>)` line there, never a question in its own chat: its last
 turn is that `ГОТОВО`. The session then waits; the Lead closes it
 (`claude stop`). Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): a retro session nobody closed hung.

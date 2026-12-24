@@ -5,8 +5,8 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
-- [ ] Check the built-screen review by replaying the Prishch review prompt (needs a Unity run there; not tested live).
-  [Design a screen](docs/features/design-a-screen.md)
+- [ ] Check the built-screen review at the next designed screen in Prishch (game shots, clips of moving states). It works on web screens: Zhratva,
+  2026-12-17 and 2026-12-24. No Unity run only for this check (owner, 2026-12-24). [Design a screen](docs/features/design-a-screen.md)
 - [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
   live). [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check the credit helper's sign-in cycle and resuming a finished helper by `SendMessage` (not tested live).
@@ -22,9 +22,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live that a background session whose process died shows `(!?)` after 10 minutes, and its earlier mark again
   after it comes back. Waits for a real crash that nothing brings back: Claude restarted a killed throwaway session within seconds
   ([plans/backlog-checks.md](plans/backlog-checks.md), item 8). [Session titles show open questions](docs/features/session-titles-show-state.md)
-- [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
-  the answer.
-  [Session titles show open questions](docs/features/session-titles-show-state.md)
 - [ ] Check in Zhratva, from sessions started with dev-kit 0.1.329 and agent-kit 0.2.49 or later, that the time told for helper waits
   over a minute is within about 2 times of the real one ([plans/wait-estimates.md](plans/wait-estimates.md), «Check of 2026-12-24»); waits for about 20 such waits.
   [Run long commands in the background](docs/features/run-long-commands-in-the-background.md)
@@ -36,8 +33,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live from 2026-12-22 (pc-kit 0.1.98): read the ERROR-STOP, ERROR-PUSH and PUSH-DROPPED lines in `servers.log`; a real stop on a
   Claude error got one message, then at most one push ([plans/discuss-pc-service-compact.md](plans/discuss-pc-service-compact.md)).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] Check live (dev-kit 0.1.326, pc-kit 0.1.106 or later): an idle session that stands paused gets the owner's message from the phone, with a photo:
-  the line about the compact comes at once, then an answer that knows the message and the photo; a paused Lead moves on a letter
+- [ ] Check live (dev-kit 0.1.326, pc-kit 0.1.106 or later): a photo sent to a session that stands paused is known to its answer, and a paused Lead
+  moves on a letter. Seen 2026-12-24: the owner's text gets the line about the compact at once, then its answer in the new chat
   ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md), «Status»). [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live after the next logon with pc-kit 0.1.101 or later: a lead brought back by `claude respawn` is seen in the
   phone app and runs no turn; if it is not seen, the return goes back to the old way.
