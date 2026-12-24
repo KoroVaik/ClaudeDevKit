@@ -594,7 +594,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A session with a background shell shows as busy
 - What happens: `claude agents --json` shows `status: busy` while a background shell runs, also after the turn ended. The session's own process file `~/.claude/sessions/<pid>.json` says `status: shell` then (within about 0.5 s of the turn's end), `busy` during a turn or while a helper runs, `idle` with no shell, turn or helper. The same for a shell started by the Bash tool and by the PowerShell tool (both kind `local_bash` in the job's `inFlight.kinds`).
-- Workaround: read the process file (`Test-ShellStatus`, `Test-SessionAtRest` in `plugins/pc-kit/scripts/resume-lib.ps1`).
+- Workaround: read the process file (as the watcher does).
 - App: background sessions, Windows | Claude Code: 2.1.357
 - Seen: 2026-11-20 | measured from transcripts | ClaudeDevKit, `docs/findings/idle-wake-cost.md`
 - Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), files polled every 0.5 s | ClaudeDevKit, `plans/move-with-shell.md`

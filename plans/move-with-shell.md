@@ -1,6 +1,8 @@
 # A session with a background shell is moved after its go
 
-Status: in work.
+Status: done, handed in 2026-12-24.
+
+Spend: ~0.4% of the weekly limit, estimate; API: 0 USD
 
 Defect, reported by L: Job, 2026-12-24. The owner noticed it himself in «Discuss: Навчальна гра» (Job,
 019e2e80-a439-4cc7-9ec8-d8951ef8a3a3) and asked why its compact never came.
