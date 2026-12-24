@@ -223,6 +223,23 @@ class CountTests(unittest.TestCase):
         self.assertEqual(self.count(LEAD_WINDOW, lead=True), 5)
         self.assertEqual(self.count(LEAD_WINDOW), 2)
 
+    # protects: Rule - a Lead writes «Відкрий:» alone only when no question is open
+    def test_lone_open_line_of_a_lead_means_no_question(self):
+        link = "**Відкрий:** [«Discuss: Меню»](https://claude.ai/x) - там обговориш усе по задачі"
+        plain = "**Відкрий:** «Interaction: Вхід» - там пройдемо вхід"
+        for text, lead, count in (
+                (link, True, 0), (plain, True, 0), ("**Open:** «Discuss: Menu» - talk there", True, 0),
+                ("**Запущено:** «Discuss: Меню» · opus - меню\n\n" + link, True, 0),
+                (link, False, None), (plain, False, None),
+                (link + "\n\n" + ONE + "\n\n" + LEAD_LINE, True, 6),
+                (link + "\n\n**Злито:** «M: X» - меню в main", True, None),
+                ("**Злито:** «M: X» - меню в main", True, None), ("**Без змін:**", True, None),
+                ("**Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю", True, 0),
+                ("**Статуси сесій:** на 14:05\n\n- **Ще працюють:** «M: X»\n- **Можна зробити:** 4 картки - у «Перевірці»\n\n"
+                 + ONE + "\n\n**Чекаю на тебе (1):** файли - приймаєш мою пораду?", True, 1)):
+            with self.subTest(text=text, lead=lead):
+                self.assertEqual(self.count(text, lead=lead), count)
+
     def test_numbered_lines_that_are_no_questions(self):
         # Bug (review): a plan or a list of options under one question raised the count, and the push named an option.
         for text, count, first in (
@@ -290,6 +307,9 @@ class MarkTests(Base):
                         ("session", joblog + "\n\n**Чекаю на тебе (0):** нічого")], "0"),
                 (task, [("session", ONE), ("owner", "Поки не біля пк"), ("session", joblog)], "0"),
                 # A talk's reply that asks nothing waits for his verdict; a bare yes takes no such 1 off before the reply.
+                # Bug: the Lead's answered question came back after it opened a talk.
+                (lead, [("session", ONE), ("owner", "так"), ("session", "**Відкрий:** [«Discuss: X»](https://c/x) - там")], "0"),
+                (task, [("session", ONE), ("owner", "А що це?"), ("session", "**Відкрий:** «Discuss: X» - там")], "1"),
                 (talk, [("session", "**Пофіксив:** кнопка вища")], "1"),
                 ("Design: Меню", [("session", "Раз."), ("owner", "так"), ("session", "**Пофіксив:** два")], "1"),
                 ("Interaction: Тест", [("session", "Крок."), ("owner", "так")], "1"),

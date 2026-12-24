@@ -15,7 +15,7 @@ The first bold title of a Lead message carries the message's time, «**Стат�
 the owner finds the message by it (docs/features/lead-messages-to-the-owner.md); else the message's own timestamp.
 
 The waiting form: the last real Lead message in the block form (its first line a block title, or the «**Готово:**»,
-«**Не вийшло:**», «**Відповідь:**» or «**Зроби:**» line that opens a message before its blocks) decides. When it ends
+«**Не вийшло:**», «**Відповідь:**», «**Відкрий:**» or «**Зроби:**» line that opens a message before its blocks) decides. When it ends
 with a question window (a «Питання:», «Раджу погодитись:» or old «Відкриті питання» block with open items), the line is that
 window's count line (agent-kit's rules, "The count line"; its number is the whole queue) with that message's
 time. A window with no count line, of a Lead that still runs on older rules, gets the old line, «**Чекаю на тебе:** відповідь
@@ -48,7 +48,9 @@ TITLE_LINE_RE = re.compile(r"^\*\*(?P<name>[^*]+?)(?P<colon>:)?\*\*"
 BLOCK_TITLES = ("Статуси сесій", "Стан проєкту", "Питання", "Відкриті питання", "Раджу погодитись")
 # The allowed first lines of a Lead message before its blocks (project-lead «Message templates»): such a message is in the
 # block form too, so a later «**Готово:** ...» with no window ends the wait on an earlier window (docs/features/lead-messages-to-the-owner.md).
-LEAD_LINE_RE = re.compile(r"^\*\*(?:Готово|Не вийшло|Відповідь|Зроби):\*\*")
+# «**Відкрий:** ...» too: the Lead writes it alone only when no question is open, else the window follows it (discuss.md).
+LEAD_LINE_RE = re.compile(r"^\*\*(?:Готово|Не вийшло|Відповідь|Зроби|Відкрий|Open):\*\*")
+OPEN_RE = re.compile(r"^\*\*(?:Відкрий|Open):\*\* ")  # the line that sends the owner to a talk
 # The one conclusion under a set of pictures (agent-kit's rules, "Answering"), above the blocks of a Lead message.
 CONCLUSION_RE = re.compile(r"^\*\*(?:Висновок|Conclusion):\*\* \S")
 CONFIRM_RE = re.compile(r"^(?:Чекаю на підтвердження\b|\*\*Чекаю на тебе \(\d+!?\):\*\* (?:[^\n]*? - )?підтвердження\b)")  # the line under «**Зроби:** ...»

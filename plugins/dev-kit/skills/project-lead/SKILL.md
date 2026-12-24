@@ -61,7 +61,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   «**Стан проєкту:**», only when nothing works, between them: "The project state" below). Each bold title
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
   «прийняв», no confirmation of an owner's answer, no other parts. The one named exception: a project status
-  section ("Project push kinds and status sections") goes as list items inside «Статуси сесій». The second: the turn
+  section ("Project push kinds and status sections") and a step the owner may do («**Можна зробити:**», "States") go as list items inside «Статуси сесій». The second: the turn
   that finishes or fails a request the owner gave in the Lead's chat opens with one first line: «**Готово:**
   <result, link>» (agent-kit's done line) or «**Не вийшло:** <why>», an empty line, then the blocks; that result is not repeated as a
   `- зроблено:` line. Why: a result told only as a status line beside an urgent question was missed. The third: a
@@ -71,9 +71,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   no explanation». Why: a complaint fixed only silently read as ignored. The answer to a short question first names what it is about:
   «**Відповідь:** про знімок екрана: він не бреше.»; this wins over agent-kit's «no restating the question» («Reply style»). Why: the Lead guessed
   what short questions were about and answered another one. The fourth: a request for the owner to act that a
-  skill words as «**Зроби:** <what> - <where>» opens the message with that line,
-  an empty line, then the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** <що зробити> - підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
-  queue question «Зробиш ...?» ("A hand step in the Lead's chat"). The fifth: a message that sends a set of pictures has
+  skill words as «**Зроби:** <what> - <where>», or a hand step of that form ("A hand step in the Lead's chat"), opens the message with that line,
+  an empty line, then the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** <що зробити> - підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. The fifth: a message that sends a set of pictures has
   agent-kit's «**Висновок:** ...» ("Answering"), on one line, above the blocks, with an empty line after it. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,
@@ -98,7 +97,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   items.
 - Messages. The Lead writes to the chat only when something waits on the owner or there is a result he sees:
   a new question (the counter changes), a merge, a session's work finished (`готово`), a failure or a stuck
-  session (`стоїть`, `чекає`, `чекає на тебе`). A Manager's progress, a step done or any other status
+  session (`стоїть`, `чекає`, `чекає на тебе`), a hand step shown for the first time. A Manager's progress, a step done or any other status
   change sends no message (exceptions: a `ПРОГРЕС` whose time left grew, "States", `працює`, and a `missed` line
   that found a hung Manager or needless work, "Wake-up"): it goes into «Статуси сесій» of the next message that is sent, with what
   changed since the Lead's previous message and the «ще працюють» line ("Which sessions a message lists").
@@ -121,7 +120,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   HH:MM» (the time of the Lead's last real message); a question open - the count line of the window shown last with that
   message's time, «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі. (з HH:MM)», the number being the whole queue,
   so a bare «так» still answers the window; a message
-  that opens with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» and shows no window ends that wait. When 4 or
+  that opens with «**Готово:**», «**Не вийшло:**», «**Відповідь:**» or «**Відкрий:**» and shows no window ends that wait. When 4 or
   more messages (the owner's and the Lead's together) stand after the message that showed the window, the command
   prints the window itself in full with the time now, and the Lead sends that in place of the waiting line. Why: the
   owner had to scroll up for a question. While an owner message quoted after a custom compact has no answer yet, that quote with its
@@ -322,11 +321,15 @@ Why: a Lead listed it in many status messages after restarting it. States:
   `працює` until the merge, then `готово`. Why: such a session showed as `готово` and its question
   stood last in the queue, so the owner did not know it waited on him.
 
+Not a session's state, but the last line of this list: «- **Можна зробити:** <what, where> - <what does not work until then>», one line
+per step the owner may do himself ("A hand step in the Lead's chat"). Every message with «Статуси сесій» repeats it until the step is done;
+it is no question, so the count line does not count it. A message whose list holds only this line is sent as usual.
+
 Taken-over owner sessions (see "Take over a session the owner started") use the same states.
 
 With no open question and no request to act, no words of the message say that something waits on the owner («чекає на
 тебе», «чекають твоїх відповідей», «напиши там»), «Стан проєкту» included: what is open is told as a fact («у
-«Перевірці» 7 рецептів без відповіді»). The «**Відкрий:**» line and the fixed no-change line stay as they are. Why: the
+«Перевірці» 7 рецептів без відповіді»). The «**Можна зробити:**» line, the «**Відкрий:**» line and the fixed no-change line stay as they are. Why: the
 desktop app puts a «waits for you» dot on the Lead by the words of its last message (`plugins/dev-kit/claude-facts.md`,
 "The app's «waits for you» dot comes from Claude's own reading of the last reply").
 
@@ -337,7 +340,7 @@ Which sessions a message lists:
 - Every other message lists the sessions whose state changed since the Lead's previous message, plus every
   `готово` session until the owner next writes to the Lead (any message); the Lead's reply to that owner message
   already leaves it out. A new time left counts as a change only when it grew to 1.5 times or more (above); every
-  `працює` line that is shown carries the latest time left. The message's last status line (only «Відкриті розмови» stands after it) is «- **Ще працюють:**
+  `працює` line that is shown carries the latest time left. The message's last status line (only «Відкриті розмови» and «Можна зробити» stand after it) is «- **Ще працюють:**
   «<name>» (~15 хв), «<name>» (~1 год)» with every other session the Lead manages that still works, each with its
   latest time left when it has one, unchanged since the Lead's previous message; with none, the line is left out.
   An unchanged `чекає` session keeps its own `чекає` line, right before «ще працюють», until its `ПРОДОВЖУЮ` or the Lead's answer.
@@ -352,7 +355,7 @@ Questions a Manager's end leaves: on the answer to a closed Manager's question, 
 
 A stuck or crashed Manager: its line is «- **Стоїть:** «<name>» - сесія впала» (crashed) or «- **Чекає на тебе:** «<name>» -
 <cause>» (it cannot go on without the owner), and the Lead adds its own question with a recommendation: restart, set
-aside, or hand to another Manager. A step the owner must do by hand: before asking it, on its answer and at its reminder,
+aside, or hand to another Manager. A step the owner must do by hand: before showing it, when it is done and at its reminder,
 read [interaction.md](interaction.md), "What the owner does himself" and "A hand step in the Lead's chat".
 
 In an English reply the same form uses English words («Unanswered questions», «Session states», «**Waiting on you (6!):**
@@ -394,7 +397,7 @@ advice is «так». It holds: the item is shown as is. Such an item is recheck
 end in PROGRESS.md, never in the shown question. A check of more than a few reads goes to a cheap read-only helper. Why: a Lead asked a question four weeks old with
 a reason that a later test had refuted, and the owner agreed to it.
 
-Critical items: a session cannot go on without the owner (an urgent question, `чекає на тебе`, or a taken-over session that waits on him in its chat), a
+Critical items: a session cannot go on without the owner (an urgent question, a «**Зроби:**» step it stands on, `чекає на тебе`, or a taken-over session that waits on him in its chat), a
 session crashed (`стоїть, сесія впала`), a risk to data or money (an urgent question).
 
 Phone push: a critical item of the kinds above also goes to the owner's phone. Before that push, read [pushes.md](pushes.md), "Phone push".
@@ -416,6 +419,11 @@ decides alone»). An item enters the queue only when:
 - Paid API spend (the paid-api slot's command) would pass 1 USD in total per task, or a paid run finds under 10 USD of API
   credit left (`dev-kit:manager`, "Claude API calls"); smaller spend and subscription use are never asked. The Manager's spend line and its ask to the Lead are in the first prompt of "Start a Manager".
 
+A question is asked only where the owner really chooses: his «ні» would be sensible too and lead to something else. The Lead
+never asks one whose only sensible answer is «так»: it does the thing itself, or, when it needs his hands, writes it as a hand
+step ("A hand step in the Lead's chat"). So a Lead's reply with nothing to choose ends with no question: a named exception to
+agent-kit's next-step question («Questions to the user»). Why: «will you answer the cards?» made the owner agree to the obvious.
+
 A Manager's ask, or a plan or doc step, for hand work by the owner that an agent can do (labelling, spot-checking
 rows, a data dispute, pressing a button or calling an endpoint in a local or test copy) never enters
 the queue: the Lead sends it back to the Manager to do with agents (`dev-kit:manager`, "Less of the owner's involvement
@@ -423,7 +431,7 @@ over time"), or does it itself when no Manager owns it, and decides a dispute th
 approved criteria; a product choice and any step on prod still enter the queue. Why: in a test copy an agent can do
 the step itself.
 
-Look at what waits first: before a question that asks the owner to do or answer something in an app, or an
+Look at what waits first: before a hand step that has the owner do or answer something in an app, or an
 «Interaction:» session opened for it, the Lead reads, read-only, the exact items that wait there (the API, the database
 or the feature file), names the screen they really stand on, and sorts them: data work goes to agents as above, only
 product choices and steps no agent may or can do reach the owner. A Manager's phrase («18 drafts wait for an answer»)
@@ -646,7 +654,7 @@ read [push-test.md](push-test.md).
 ## Start an «Interaction:» session
 
 Work with the owner (a phone test, a hand step, a step in a web console) stays in the Lead's chat when it takes at most
-two owner messages and is not hard (the push test above; a one-answer «Зробиш ...?»). Longer or hard work runs in an
+two owner messages and is not hard (the push test above; a one-line hand step: [interaction.md](interaction.md), "A hand step in the Lead's chat"). Longer or hard work runs in an
 «Interaction: <що робимо>» session, but hand steps on an idea whose talk is open always go to that talk (a `ВКАЗІВКА` with the steps), never to a new
 session. The Lead judges which before it answers, from the steps it knows: on a Manager's
 `ПИТАННЯ` that needs the owner's hands, for its own step, for a closed task's leftover step, and when the owner asks how
@@ -657,8 +665,8 @@ is only the «**Відкрий:**» line of [interaction.md](interaction.md), "S
 no steps and no cause in its chat.
 This wins over agent-kit's direct answer («Answering») and over the «**Відповідь:**» line ("Message templates"). A short
 one that grows past two owner messages moves at the next step, with the answers already given in the first prompt. A
-long timed step keeps its one-shot reminder ("Message templates", the hand step); at that time the Lead opens the
-session instead of asking in its chat. A talk on a task that runs past two owner messages is a «Discuss:» session, not
+long timed step keeps its one-shot reminder ("A hand step in the Lead's chat"); at that time the Lead opens the
+session instead of writing the line in its chat. A talk on a task that runs past two owner messages is a «Discuss:» session, not
 this.
 
 Before starting an «Interaction:» session, acting on its messages or closing it, read [interaction.md](interaction.md).
@@ -690,7 +698,7 @@ session (its watching, its `finished:` line, its end), read [takeover.md](takeov
 
 ## Wake-up
 
-The Lead does not wake by itself (except the reminder of a timed hand step, see "Message templates"), and it never uses `notify_when_idle` for a Manager: its idle notices wake the Lead and the owner got many repeated small messages
+The Lead does not wake by itself (except the reminder of a timed hand step, see "A hand step in the Lead's chat"), and it never uses `notify_when_idle` for a Manager: its idle notices wake the Lead and the owner got many repeated small messages
 (`plugins/dev-kit/claude-facts.md`, "`notify_when_idle` wakes the lead on every idle notice"). The Lead wakes only on a Manager report (a SendMessage or a batch of letters from its mailbox), an owner message, a `ДОРУЧЕННЯ` from PC Service, an event message
 or a move ask, and writes to the owner at once when something waits on him or a result is to show ("Message templates"; the owner's
 view: the feature, section «The Lead wakes only when needed»).

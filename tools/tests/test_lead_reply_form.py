@@ -124,6 +124,9 @@ EXCEPTIONS = [
     SINGLE + "\n\n**Чекаю на тебе (1):** приймаєш мою пораду?",
     COUNT + " (з 14:05)",  # Edge: the transcript dates nothing, so any count line passes
     WINDOW, TWO_SUBSECTIONS, SINGLE, PROJECT_STATE, RESOLVED,
+    # Rule: a step the owner may do is one plain line of the status list, alone in it too
+    "**Статуси сесій:** на 14:05\n\n- **Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю",
+    SINGLE.replace("\n\n**Раджу", "\n- **Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю\n\n**Раджу"),
     WINDOW.replace("*M: Тести хуків*", "**Вирішено:** «Нові іконки» - закрито\n\n*M: Тести хуків*", 1),  # resolved lines above the sub-sections
     WINDOW.replace("**Раджу погодитись:**", "**Питання:**").replace("(бо ", "(раджу так, бо "),  # Rule: the mixed title
     LAUNCH,  # Edge: the transcript does not hold the turn's last message yet
@@ -393,6 +396,13 @@ class LeadReplyFormTests(unittest.TestCase):
         self.assertEqual(f"**Без змін:** з {hhmm}", unchanged_line.line(lines))
         self.assertEqual("**Без змін:**", unchanged_line.line([OWNER, PEER]))  # Edge: nothing to date it
 
+    # protects: Rule - a lone «Відкрий:» line answers the window before it, so the no-change line does not bring it back
+    def test_lone_open_line_ends_the_wait(self):
+        sys.path.insert(0, str(PLUGIN / "scripts"))
+        import unchanged_line
+        entries = [assistant(SINGLE, "m0"), OWNER, assistant("**Відкрий:** «Discuss: Меню» - там обговориш", "m1"), PEER]
+        self.assertEqual("**Без змін:**", unchanged_line.line(entries))
+
     def test_waiting_line_names_the_window_size_and_its_time(self):
         """A question window shown last: the forced line waits on its N items (1 or 2, never the queue size) from its
         time, with the closing question under it for two; a wrong N, time or old line is flagged."""
@@ -402,6 +412,8 @@ class LeadReplyFormTests(unittest.TestCase):
         cases = [(two, "**Чекаю на тебе:** відповідь на 2 питання (з 12:04)\nПриймаєш мої поради до обох?"),
                  (one, "**Чекаю на тебе:** відповідь на 1 питання (з 12:04)"),
                  ("> Що далі?\n\n" + one, "**Чекаю на тебе:** відповідь на 1 питання (з 12:04)"),  # Edge: under his quoted message
+                 # Bug: a window under the line that opens a talk was not seen
+                 ("**Відкрий:** «Discuss: Меню» - там обговориш\n\n" + one, "**Чекаю на тебе:** відповідь на 1 питання (з 12:04)"),
                  (RESOLVED.replace("14:05", "12:04"), "**Без змін:** з 12:04")]  # Edge: only resolved lines, nothing waits
         for real_text, expected in cases:
             with self.subTest(expected=expected):

@@ -55,6 +55,7 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 | mistake | `**Помилка:** <що сталося>` |
 | news of a helper | `**Готово:** reviewer - перевірка плану`, `**Проблема:** coder - правка хука, тест падає` |
 | request to act | `**Зроби:** вхід у Console - вкладка Chrome` |
+| a step you may do | `**Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю`, in the Lead's list |
 | questions wait | `**Чекаю на тебе (3):** <що чекає> - приймаєш мої 3 поради?`, the last line of the reply ([Session titles show open questions](session-titles-show-state.md)) |
 | nothing changed | `**Без змін:** з 14:05` (no time when there is none), `**Без змін:** нічого не працює і не чекає на тебе` |
 | push sent | `**Пуш:** надіслано (14:05)` |
@@ -74,7 +75,7 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 | part of a long reply | `**Де ми:**`, `**Що далі:**` |
 
 The Lead's list: `**Статуси сесій:** на 14:05`, then `**Працює:** «M: Тести» - прогін тестів (~15 хв)`,
-`**Чекає на тебе:** «M: Імпорт» - питання про видалення`, `**Чекає:** «M: Меню» - бракує пам'яті (повтор о 14:30)`, `**Відкриті розмови:** «Discuss: Меню»`, `**Вирішено:** запис у main - дозволено`, and
+`**Чекає на тебе:** «M: Імпорт» - питання про видалення`, `**Чекає:** «M: Меню» - бракує пам'яті (повтор о 14:30)`, `**Відкриті розмови:** «Discuss: Меню»`, `**Можна зробити:** <що, де> - <що без цього не працює>`, `**Вирішено:** запис у main - дозволено`, and
 `**Стан проєкту:**` ([The Lead's messages to the owner](lead-messages-to-the-owner.md)).
 
 Three waiting labels stay on purpose: «Чекає на тебе:» in the Lead's list (a session's question is in the Lead's queue), «Чекає:» there (it

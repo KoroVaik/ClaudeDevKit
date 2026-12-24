@@ -34,7 +34,7 @@ setup, registration) with these differences:
 - After the launch the Lead writes the line «**Відкрий:** «Discuss:
   <feature>» - там обговориш усе по задачі», with the exact name from the launch. When a question is open,
   the «Питання:» block of the window ("The question window") follows in the same message, so the owner's
-  answer is at once followed by the next queued question; with none open, the line stands alone. No push, no
+  answer is at once followed by the next queued question; with none open, the line stands alone (the session title reads a lone line as no open question). No push, no
   status. Why: with the launch line alone the next queued question waited. When the owner
   answers «так» or similar to the launch line, the Lead writes nothing more about opening it.
 
@@ -172,7 +172,7 @@ kind needs its own folder, model and rules, and a resumed session goes back to i
    list`). The old session writes its last line, «**Відкрий:** [«<new name>»](<link>) - там продовжимо», with no
    question and in place of its kind's closing line, and replies `ВІДПОВІДЬ` with any words the owner wrote there after the handoff, verbatim; the Lead passes
    those to the new session as a `ВКАЗІВКА`. The Lead writes the owner the same line in its own
-   chat, in place of the new kind's usual launch line.
+   chat, in place of the new kind's usual launch line, with the window under it when a question is open.
 7. Then the Lead retires the old session ("Acceptance and merge", the paragraph «A Manager replaced by a fresh one»)
    and merges nothing. An old worktree the new session does not use is removed as in the close step there, never the
    sandbox copy; the Lead deletes the old branch when it closes the new session and that work is merged.

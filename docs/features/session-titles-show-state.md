@@ -67,7 +67,8 @@ number again: `(1)` when one question is still open; when none is, `(Z)`, in a t
 
 If the session stops working and its reply said nothing of questions (only a status, a helper's news or a no-change line),
 or you interrupted it, the number comes back. A plain «так» or «ні» has then taken off the questions with advice, and
-those to answer in words come back; to a Lead it takes off none, so its whole queue comes back. While a helper or
+those to answer in words come back; to a Lead it takes off none, so its whole queue comes back. One such line does speak of questions: a Lead that only sends you to a
+talk («**Відкрий:** «Discuss: Меню» - ...») has no question open, or its questions would stand under that line, so the title shows `(Z)`. While a helper or
 background command of the session still runs, the title stays `(>)`. If the usage limit or an error of Claude stopped the
 session before it replied, the title shows `(Z)`, since you have answered; `(!?)` still shows as below.
 
@@ -76,6 +77,8 @@ and, with nothing else open, ends with «**Чекаю на тебе (0):** ні�
 After a session move (a handoff load, a custom compact) an open question about a later step, whose earlier step is not
 finished, is neither asked nor counted until its step comes; one the current step needs is asked at once.
 Why: owner, 2026-12-24: «Нащо ти мене зараз це питаєш, ми ж ще не закінчили подачі. Не забивай чат лишнім текстом.»
+A step a Lead only tells you about («**Можна зробити:** ...») is not counted; its request «**Зроби:** ...» counts as one
+([The Lead's messages](lead-messages-to-the-owner.md), «A step you do by hand»).
 A message of another session changes no number.
 Why: owner, 2026-12-18: «чому там число лишається, а не стрілочка, йде робота?».
 
@@ -153,6 +156,8 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
   changes the number").
 - A Lead with «(6!)» gets «так» and replies only that nothing changed: «(>)» at once, then «(6!)» again ("What changes the
   number").
+- A Lead with «(1)» gets the answer and replies only with «**Відкрий:** «Discuss: Меню» - ...»: the title ends on «(Z)»; with questions
+  and a count line under that line, on their number ("What changes the number").
 - A «Design:» session ends on «Пофіксив»: the title starts with «(1)»; the owner writes: «(>)» at once ("A talk that asks
   nothing").
 - A «Discuss:» session sends the Lead a question and stops with none to the owner: «(Z)»; the Lead answers and the session shows

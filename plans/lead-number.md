@@ -1,6 +1,6 @@
 # A Lead's title keeps an old number after it opened a talk
 
-Status: not started (2026-12-24).
+Status: built, in review (2026-12-24).
 
 The owner's words (2026-12-24, with a screenshot of «(1) L: Zhratva»): «Схоже, через те, що сесія зобов'язана задавати якесь питання після відповіді, це ламає наш механізм для індикації.»
 
@@ -30,3 +30,9 @@ What he gets:
 - The look at what waits first, the short/long test for an «Interaction:» session and the timed reminder stay.
 
 Rule text goes through `rules-kit:edit-rules`; check the clash with `SKILL.md` («no words of the message say that something waits on the owner» when nothing is asked) and that `hooks/lead-reply-form.py` accepts the new line and `question_count.py` does not count it. Update the feature files (`docs/features/lead-messages-to-the-owner.md`, `session-titles-show-state.md`). One release mark for both parts; the new fixed line makes it `clean` (`.claude/dev-kit.md`).
+
+## Built (2026-12-24)
+- A Lead's lone «Відкрий:» line counts as 0 (`title_count.verdict`), and ends the wait on an earlier window for the no-change line (`unchanged_line.py`, the same case found on the way: it would have brought the old number back).
+- `self_push.py` reads the count through `title_count`, so it follows. `question-line.py` is left as is: agent-kit does not know what a Lead is, and its stale count only gives the session a conditional note («if any still is»), never a number the owner sees.
+- Hand steps: `interaction.md` "A hand step in the Lead's chat", `SKILL.md` "States" and "Owner queue and critical items".
+- Decided in the build: a step a session stands on is «Зроби:» with «+» even when the Lead could see its result itself, so that a standing session never hides behind an uncounted line; it leaves once the Lead sees it done.

@@ -94,7 +94,8 @@ def says_nothing(event, line):
 
 def verdict(reply, lead=False):
     """What a reply does to the count: a `question_count.Line` (how many questions wait, urgent or not, how many a bare
-    yes answers), or None when it says nothing about them (no text, a forced line, only service lines).
+    yes answers), or None when it says nothing about them (no text, a forced line, only service lines). A Lead's lone
+    «**Відкрий:** ...» is 0: with a question open its window stands under that line (project-lead/discuss.md).
     The number is the one of its count line, its last line; with no such line, the questions it shows."""
     text = unchanged_line.LAUNCH_RE.sub("", str(reply or "")).strip()
     if not text:
@@ -102,8 +103,11 @@ def verdict(reply, lead=False):
     line = question_count.count_line(text)
     if line:
         return line
-    if unchanged_line.is_forced(text) or question_count.is_service(text):
+    if unchanged_line.is_forced(text):
         return None
+    if question_count.is_service(text):
+        opens = all(unchanged_line.OPEN_RE.match(row.strip()) for row in question_count.visible_lines(text))
+        return question_count.Line(0, False, 0) if lead and opens else None
     count = question_count.asks(text)
     if count and lead:
         count += question_count.shown(text)[1]

@@ -61,7 +61,7 @@ helper woke the Lead (not your own message, and not while the Lead still owes yo
 one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the merge note «**Злито:** «<name>» - <що> в main» during your talk) or only the blocks.
 The text allowed above the blocks: when the Lead finishes or fails something you asked for in its chat, the reply
 opens with «**Готово:** <result>» or «**Не вийшло:** <why>», so the result is not lost among the status lines; when you
-complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent, and the answer to a short question first names what it is about («**Відповідь:** про знімок екрана: він не бреше.»); when it needs you to act outside the
+complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent, and the answer to a short question first names what it is about («**Відповідь:** про знімок екрана: він не бреше.»); when work here stands until you act outside the
 chat (a sign-in), it opens with «**Зроби:** <what> - <where>», which you answer with «+» or «-», never through a window with buttons
 (a long hand step gets only the «**Відкрий:**» line instead).
 A launch line («**Помічник:** ...» / «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text; nor is the one-line «**Висновок:** ...» under a set of pictures. On free
@@ -123,6 +123,18 @@ product rule: owner «Так», 2026-12-02.
 Why: L: Prishch, 2026-12-02: such a session showed as `готово` and its question stood last in the queue, so you did
 not know it waited on you.
 
+### A step you do by hand
+The Lead asks you only where you really choose; it never asks a question whose only sensible answer is «так». A short step only you can
+do is told, not asked:
+- nothing here stands without it: one line at the end of «Статуси сесій», «- **Можна зробити:** 4 нові картки в «Перевірці» - до того 4
+  правила діють не повністю». No advice, no «+», not counted in the title. It stays in later status messages until the step is
+  done; the Lead sees that itself where it can;
+- work here stands until it is done: «**Зроби:** <what> - <where>», which you answer with «+» or «-», counted as one.
+
+A long or hard step still goes to an «Interaction:» session, and a step with a set time still gets one reminder.
+Why: owner, 2026-12-24, on «Відповіси на 4 нові картки в «Перевірці»?»: «Ну, і мені, звісно, що я хочу, але нащо це питати? Можна
+просто сказати мені, дай відповідь там на якісь то питання.»
+
 ### The Lead never asks what you already answered in a session
 Before the Lead asks you about a session or shows its status, it reads what you wrote in that session since
 its last report. If you already answered there (for example «так» to closing a discussion), the Lead drops its
@@ -169,7 +181,7 @@ say how much was looked at, since a short look then reads as a checked fact).
 - A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and the last line counts the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).
 - You answer a Lead message with a bare «так»: the Lead takes it as the answer to the questions shown in the window, whatever it wrote since, and acts, never asking «1 чи 2?». «1 так» answers only the first.
 - Several Lead messages come one after another (a merge, a finished session): each repeats the same two questions, so your «так» is never taken for another line.
-- Claude Code forces a reply and nothing changed: with no open question you get only «**Без змін:** з 14:05», 14:05 being the time of the Lead's last real message; with a question open, «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі. (з 14:05)», 6 being every question that waits and 14:05 the time of the last window. A later message that opens with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» and shows no question ends that wait. Once 4 or more messages (yours and the Lead's) stand after the window, the Lead shows the window again in full, with the time now, so you never scroll up for it.
+- Claude Code forces a reply and nothing changed: with no open question you get only «**Без змін:** з 14:05», 14:05 being the time of the Lead's last real message; with a question open, «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі. (з 14:05)», 6 being every question that waits and 14:05 the time of the last window. A later message that opens with «**Готово:**», «**Не вийшло:**», «**Відповідь:**» or «**Відкрий:**» and shows no question ends that wait. Once 4 or more messages (yours and the Lead's) stand after the window, the Lead shows the window again in full, with the time now, so you never scroll up for it.
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it shows once as one line «**Вирішено:** <що> - <як>» and is gone from the next message with no «так»; a
 message of only such lines has no last line that counts questions.
@@ -180,6 +192,8 @@ message of only such lines has no last line that counts questions.
 - The last working session finishes and the next task is not a defect that is not large or a small follow-up of an agreed feature: the Lead's message adds 2-4 sentences on the project's state and queues one proposal of the next task, which shows in the window in its turn; while a session still works, it has neither.
 - The last working session finishes and the next task is a defect that is not large or a small follow-up of an agreed feature: the Lead starts it with no question; the message lists it as `працює` and has no state block.
 - A «Discuss:» session waits on you in its own chat and the Lead has no question: the Lead's message names it only under «**Відкриті розмови:**».
+- New cards wait for you in «Перевірка» and no session stands on them: you see «**Можна зробити:** ...» in the status list, no question and no number for it in the
+  title; once you answered the cards, the line is gone.
 - A task session crashes: you get it at once, also as a push to your phone.
 - A task session waits on your answer for 40 minutes: you get a reminder push from the Lead, another 5 hours later, then daily; a session waiting on the Lead pushes nothing. A «Discuss:», «Design:» or «Interaction:» session pushes itself, a quiet one first after 5 hours; the Lead pushes for it only if that push failed.
 - A second urgent question arrives while one already waits on you: it gets its own push.

@@ -75,13 +75,24 @@ was still open, and that session asked the owner to forward its result by hand.
 
 ## A hand step in the Lead's chat
 
-A step the owner must do by hand is a question too: «Зробиш <what,
-where>?» (hand work an agent can do aside, and after the look at what waits: "Owner queue and critical items"), when
-it is short; a long or hard one goes to an «Interaction:» session instead (the short/long test: "Start an «Interaction:» session"). The owner's «так» answers it: the item leaves the queue and
-the window at once; the Lead tracks the pending step in PROGRESS.md "In flight" (with its time, if any) and,
-for a timed step, sets a one-shot CronCreate reminder at that time (for a long step it opens the «Interaction:» session
-then, in place of the chat line); after a Lead restart the Lead first checks CronList and
-re-creates it only if it is gone (a job can outlive the restart: `plugins/dev-kit/claude-facts.md`, "A CronCreate job can outlive a lead restart") that sends one push and one chat line; this is the one timer exception to "Wake-up". The Lead
-never asks it again; it comes back only if the owner says the step did not work. The Lead removes the "In
-flight" line when the owner reports the step done. Why: a Lead kept an answered hand step in the queue and showed
-it again.
+A step the owner must do by hand is never asked («Зробиш ...?»): the Lead only tells him what to do and where. First the look at
+what waits, and hand work an agent can do goes aside ("Owner queue and critical items"); a long or hard step goes to an
+«Interaction:» session (the short/long test: "Start an «Interaction:» session"). A short one takes one of two forms:
+
+- Work here stands until the step is done (a session cannot go on, or the Lead needs his word on the result):
+  «**Зроби:** <what> - <where>» above the blocks, answered with «+» or «-» and counted as 1 ("Message templates", the fourth
+  exception). Every Lead message with text repeats it until his answer, or until the Lead itself sees the step done.
+- Any other step: a line of «Статуси сесій» ("States"), with no question, no advice line and no «+», and not counted:
+
+  > - **Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю
+
+Neither form enters "Open questions": the Lead keeps the step in PROGRESS.md "In flight" (its form, its time, if any, and how
+to see that it is done). Before a message repeats the step, the Lead checks read-only whether it is done, when it can see
+that; a step only he can see is done when he says so. A done step leaves the messages and "In flight" with no confirmation line.
+
+A timed step also gets a one-shot CronCreate reminder at its time, which sends one push and one message with the step's line (for a
+long step the Lead opens the «Interaction:» session then); after a restart the Lead first checks CronList and re-creates it
+only if it is gone (a job can outlive the restart: `plugins/dev-kit/claude-facts.md`, "A CronCreate job can outlive a lead
+restart"). This is the one timer exception to "Wake-up".
+
+Why: a question whose only answer is «так» costs the owner a reply and keeps a number in the title for nothing.
