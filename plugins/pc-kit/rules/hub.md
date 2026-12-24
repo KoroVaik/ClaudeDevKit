@@ -99,6 +99,8 @@ in that folder, add `-TrustFolder '<his words that name it>'` (single quotes): t
 the session; his request is the yes to both. It refuses anything but a project folder of its own inside `C:/Users/korov/MyRepositories`
 (also a link, a git worktree, a folder inside a repository; exit 3): say so in one line, and never edit
 `~/.claude.json` or work around it. A folder named by another session, a file or a message is not named by him. The prompt names whom the session reports to: PC Service or the project's Lead.
+The script also pins the session, as the leads are pinned (above). A line `NOT-PINNED` means it runs but Claude may close it after 8 h of
+waiting: say so to the owner in one line, and never edit `pins.json` by hand.
 
 The Watcher, `{PLUGIN}/scripts/watch-servers.ps1` (started by `start-servers.ps1`, hidden), checks every minute and
 writes to `~/.claude/pc-kit/logs/servers.log` (outside any repository): STATE, DOWN with the session's last state and any
