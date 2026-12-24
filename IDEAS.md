@@ -24,3 +24,8 @@ What: a project's profile names its own session kind and which push level it fol
 Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind could not set its pushes. From «Discuss: Коли слати пуші», [Push fewer times](docs/features/fewer-pushes.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11: «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»).
+
+## A named cause must explain everything the user reported
+What: in `plugins/agent-kit/rules.md`, "Verify before you claim", replace the bullet "A cause of a change or a past result named with no record ..." with: "A cause of a change, a past result or a thing the user saw is stated as fact only when a record of that very thing shows the cause explains every part of what was reported. Otherwise (no record, a record of something else, a part left over) it is called «не перевірено», with the unexplained part named." The owner approved the idea on 2026-12-24 («Так.»).
+Why: Prishch, 2026-12-24, «Interaction: Розробка додавання точок»: the owner said the skin's fold does not turn when he brings the fingers together. The session found in the record that the hand still pulled down and told him this four times as the cause; he answered that the finger already moved sideways. Only then was the skin itself looked at in the same record: it was glued to the finger and carried 17 mm down.
+Cheapest test: replay that talk with the new bullet: the first answer must either name the skin's own record or say «не перевірено».
