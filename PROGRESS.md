@@ -26,6 +26,7 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 - 2026-12-23 · «Discuss: Увесь беклог» talks the backlog and the ideas over with the owner in its own chat ([plans/discuss-backlog.md](plans/discuss-backlog.md)).
 - 2026-12-24 · For the talk above when it comes to the live checks: 9 of the 11 that needed no owner are closed, with their evidence, in
   [plans/backlog-checks.md](plans/backlog-checks.md); both compact builds are in main. The rest of the backlog waits for an event or the owner.
+- 2026-12-24 · «M: Ретро покриває все» ([plans/retro-covers-all.md](plans/retro-covers-all.md)): the retro reads talks with helpers and looks at what runs by itself, agreed by the owner.
 
 ## Open questions
 
