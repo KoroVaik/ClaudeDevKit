@@ -755,6 +755,37 @@ class LogTests(Base):
         self.assertEqual(self.sent(), ["(1) -> (>), бо твоє повідомлення «Так»"])  # one line, though three calls
         title_count.on_start({"session_id": "s-1", "source": "resume"}, now=time.time() - 60)
         self.assertEqual(self.lines(), ["(>) -> без позначки, бо сесія прокидається, позначка зараз повернеться"])
+        self.assertEqual(self.sent(), ["без позначки -> (>), бо сесія прокинулась, позначка повернулась"])
+        self.stop(ONE)
+        real = title_count.call
+
+        def lost(method, *args, **more):  # the app takes the title, but the answer never comes
+            real(method, *args, **more)
+            raise TimeoutError
+        with unittest.mock.patch.object(title_count, "call", lost), self.assertRaises(TimeoutError):
+            title_count.put_title(self.folder, BRIDGE)
+        self.assertEqual(self.lines(), [])
+        self.process()
+        self.assertEqual(self.sweep()[0], 0)
+        self.assertEqual(self.lines(), ["(>) -> (1), бо відкритих питань у відповіді сесії: 1; робота закінчилась"])
+
+    # protects: Edge
+    def test_reasons_of_a_crash_an_interrupted_turn_and_buttons(self):
+        def reason(old, new, **record):
+            return title_count.title_log.reason(old, new, record)
+        self.assertEqual(reason("1>", "1", down=5.0), "процес сесії зупинився")
+        self.assertEqual(reason("1>", "1", error={"kind": "limit"}), "сесію зупинив ліміт Claude")
+        self.assertEqual(reason("!?", "Z", down=5.0), "процесу сесії немає, відлік до поломки почався спочатку")
+        self.assertEqual(reason(">", "2", last={"k": "owner", "text": "Ні"}, shown=9, at=5),
+                         "хід перервано без відповіді, питання знову чекають: 2; робота закінчилась")
+        self.assertEqual(reason(">", "2", buttons=True), "питання з кнопками: 2")
+
+    # protects: Edge
+    def test_half_an_emoji_does_not_stop_the_mark(self):
+        self.stop(ONE)
+        self.sent()
+        self.assertEqual(self.hook("UserPromptSubmit", prompt="Ні \ud83d далі"), ">")
+        self.assertEqual(self.sent(), ["(1) -> (>), бо твоє повідомлення «Ні ? далі»"])
 
     # protects: Edge
     def test_log_stays_bounded_and_its_failure_keeps_the_title(self):

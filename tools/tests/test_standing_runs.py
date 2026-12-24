@@ -37,7 +37,8 @@ class StandsTests(unittest.TestCase):
                       "Wait for the crawler's click on the page", "Wait until the script is done in the app",
                       "Wait for the click test in the game", "Wait for the answer in the app log",
                       'Wait for "Done" in the game log', "Wait for the next answer from the API on the page",
-                      "Wait for the press release", "Wait for a tap on the phone in the emulator run"):
+                      "Wait for the press release", 'Wait for "Done" in the log window',
+                      "Wait for Done in the terminal window", "Wait for ready in the app", "Wait for start on the page", "Wait for a tap on the phone in the emulator run"):
             self.assertFalse(standing_runs.stands("node x/watch.mjs", about), about)
 
     # protects: Rule

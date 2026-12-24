@@ -30,7 +30,7 @@ State: `<root>/title-count/<bridge id>.json` = {"name", "job", "mark" (what stan
 (`>`, `!?`, `?`), "turn" (when the running turn began),
 "error" (the Claude error the transcript ends with), "down" (since when no process of it was seen),
 "woken" (when the session last woke), "set" (the last title set, null when unknown), "event" (digest of the last event handled), "at" (its time, epoch s),
-"was" (the last title known to stand, while "set" is null), "last", "prompt", "runs" (for the reason: `title_log.py`),
+"was" (the last title known to stand, while "set" is null), "woke" (the mark before a wake), "last", "prompt", "runs" (for the reason: `title_log.py`),
 "transcript", "seen" (the transcript's path, size and time at the last check), "checked" (the last GET), "tried"};
 `since` (when the check first ran), `own/marked.json` (the owner's sessions already titled), `own/awake.json`
 (`turned_on`), `own/gone.json` (`load_gone`). `<root>` is env
@@ -675,6 +675,20 @@ def call(method, bridge, body=None, timeout=15):
         raise
 
 
+def log_change(folder, bridge, record, stood, repaired=False):
+    """The log line of the title the app got in place of `stood`; repaired = something else had changed ours."""
+    old, new, woke = title_log.mark_in(stood), mark_of(record), record.get("woke")
+    if repaired:
+        why = "у застосунку стояла інша назва, її виправлено"
+    elif not old and woke:  # the bare name of `on_start` stood since
+        why = "сесія прокинулась" + (", позначка повернулась" if woke == new else "; " + title_log.reason(woke, new, record))
+    else:
+        why = title_log.reason(old, new, record)
+    title_log.add(folder, record["name"], old, new, why)
+    if woke:
+        change(folder, bridge, woke=None)
+
+
 def put_title(folder, bridge, verify=False, wait=60.0, timeout=15):
     """Make the app show the wanted title. Returns (old, new) when it was set, None when nothing was to do.
     One caller at a time per bridge id, and the wanted title is read after the lock is taken: so of two senders the
@@ -699,6 +713,9 @@ def put_title(folder, bridge, verify=False, wait=60.0, timeout=15):
             raise Busy("the session is just waking")
         new = title_of(record)
         if old == new:
+            if ours is None and "was" in record:  # an earlier call did set it, though it seemed to fail
+                log_change(folder, bridge, record, record["was"])
+                change(folder, bridge, was=new)
             return None
         # Unknown until the call succeeds: a call that timed out may still have set it.
         stood = record.get("was", "") if old is None else old  # neither: its first mark
@@ -706,9 +723,7 @@ def put_title(folder, bridge, verify=False, wait=60.0, timeout=15):
             return None
         call("PUT", bridge, {"title": new}, timeout)
         change(folder, bridge, set=new)
-        marks = title_log.mark_in(stood), mark_of(record)
-        title_log.add(folder, record["name"], *marks, "у застосунку стояла інша назва, її виправлено" if ours == new
-                      else title_log.reason(*marks, record))
+        log_change(folder, bridge, record, stood, ours == new)
         return old, new
 
 
@@ -802,7 +817,8 @@ def on_start(hook_call, folder=None, now=None):
     folder, bridge = folder or root(), job["bridge"]
     record = load(folder, bridge) or {}
     stood = record.get("was", "") if record.get("set") is None else record["set"]
-    if change(folder, bridge, woken=time.time() if now is None else now, set=None, was=stood) is None:
+    if change(folder, bridge, woken=time.time() if now is None else now, set=None, was=stood,
+              woke=title_log.mark_in(stood) or record.get("woke")) is None:
         return False  # it never had a mark
     call("PUT", bridge, {"title": job["name"]}, timeout=5)
     change(folder, bridge, set=job["name"])

@@ -23,7 +23,8 @@ UNKNOWN = "невідомо"
 
 
 def short(text):
-    text = " ".join(str(text or "").split())
+    # Half an emoji cannot be written to a file.
+    text = " ".join(str(text or "").encode("utf-8", "replace").decode("utf-8").split())
     return text if len(text) <= WORDS else text[:WORDS - 1].rstrip() + "…"
 
 
@@ -87,7 +88,8 @@ def reason(old, new, record):
     if not old:
         said.append("позначки ще не було" if old == "" else "попередня позначка невідома")
     elif old in ("!?", "?"):
-        said.append("сесія знову працює" if old == "!?" else "сесію знову можна прочитати")
+        said.append("сесію знову можна прочитати" if old == "?" else "сесія знову працює" if not record.get("down")
+                    else "процесу сесії немає, відлік до поломки почався спочатку")
     before, after = re.sub(r"[>Z?]|!\?", "", old or ""), re.sub(r"[>Z]", "", new)
     his = f"твоє повідомлення «{short(last.get('text'))}»" if last.get("text") else "твоє повідомлення"
     if before != after:
@@ -96,6 +98,8 @@ def reason(old, new, record):
                 said.append(f"питання з кнопками: {after}")
             elif record.get("implied"):
                 said.append("розмова чекає на твоє слово")
+            elif last.get("k") == "owner":
+                said.append(f"хід перервано без відповіді, питання знову чекають: {after}")
             elif record.get("shown") and record["shown"] >= record.get("at", 0):
                 said.append(f"відповідь сесії не змінила питань, відкритих лишилось {after}")
             else:
@@ -117,8 +121,8 @@ def reason(old, new, record):
             said.append(record.get("prompt") or "почався новий хід")
         else:
             said.append("сесія працює")
-    elif (old or "").endswith(">") and not new.endswith(">"):
-        said.append({"limit": "сесію зупинив ліміт Claude", None: "робота закінчилась"}.get(error, "сесію зупинила помилка Claude"))
+    elif (old or "").endswith(">") and not new.endswith(">") and not record.get("buttons"):
+        said.append("процес сесії зупинився" if record.get("down") else {"limit": "сесію зупинив ліміт Claude", None: "робота закінчилась"}.get(error, "сесію зупинила помилка Claude"))
     return "; ".join(dict.fromkeys(said)) or "змінився стан сесії"
 
 
@@ -137,5 +141,5 @@ def add(folder, name, old, new, why):
                 os.replace(path, path.with_suffix(".log.old"))
             with open(path, "a", encoding="utf-8", newline="\n") as handle:
                 handle.write(line)
-    except OSError:
+    except (OSError, ValueError):
         pass

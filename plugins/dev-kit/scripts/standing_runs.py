@@ -52,15 +52,16 @@ WAITS = re.compile(r"^(?:keep\s+)?(?:wait|watch|listen)(?:s|ing)?\s+(?:\w+\s+)?(
                    r"|(?:owner|user)['’]s\s+(?:\w+\s+)?(?:done|answers?|reply|replies|press|click|tap|choice|decision|input|"
                    r"feedback|word|yes|confirmation|verdict|message)\b)[^,;]*$", re.IGNORECASE)
 # The same wait with nobody named: for a press («the next "Done" in the game»), which only a person makes. An answer or a
-# choice counts only on a screen, since a server or another session answers too; the text ends there («in the game log» is work).
-SCREEN = (r"\s+(?:in|on)\s+(?:the|his|her|their|a|an)\s+(?:[\w-]+\s+)?"
+# choice counts only on a screen, since a server or another session answers too, and so does a bare «Done»; the text ends there («in the game log» is work).
+SCREEN = (r"\s+(?:in|on)\s+(?:the|his|her|their|a|an)\s+(?:(?:game|web|phone|mobile|quiz|mockup)\s+)?"
           r"(?:game|form|page|app|mockup|browser|phone|screen|window|dialog|quiz|survey)")
-BUTTON = r"[\"'«“]?(?:done|ok|yes|next|submit|save|send|start|stop|ready)[\"'»”]?"
+LABEL = r"(?:done|ok|yes|next|submit|save|send|start|stop|ready)"
+BUTTON = rf"[\"'«“]?{LABEL}[\"'»”]?"
 PRESSED = re.compile(r"^(?:keep\s+)?(?:wait|watch|listen)(?:s|ing)?\s+(?:"
                      r"for\s+(?:(?:the|a|an)\s+)?(?:(?:next|first|second|last|new|another)\s+)?(?:"
                      rf"(?:press|tap|click)(?:\s+(?:of|on)\s+(?:the\s+)?{BUTTON}(?:\s+button)?)?(?:{SCREEN})?"
                      rf"|{BUTTON}\s+(?:button|press|tap|click)(?:{SCREEN})?"
-                     rf"|(?:{BUTTON}|answer|reply|choice|pick|feedback){SCREEN})"
+                     rf"|(?:done|[\"'«“]{LABEL}[\"'»”]|answer|reply|choice|pick|feedback){SCREEN})"
                      rf"|(?:until|till)\s+(?:the\s+)?(?:{BUTTON}|button|{BUTTON}\s+button)\s+is\s+"
                      rf"(?:pressed|tapped|clicked)(?:{SCREEN})?)\s*\.?$", re.IGNORECASE)
 # How a description of a known server command may begin when it also names work (what the server is for).
