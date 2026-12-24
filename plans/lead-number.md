@@ -17,4 +17,16 @@ The owner's words (2026-12-24, with a screenshot of «(1) L: Zhratva»): «Сх�
 - A failing test first, in `tools/tests/test_title_count.py`; then the feature file `docs/features/session-titles-show-state.md` ("What changes the number") says it.
 - Check the other readers of `is_service` (the Stop hook `question-line.py`, `self_push.py`) for the same case.
 
-Out of scope: how a Lead words a request to act (the owner is asked about that apart).
+## Part 2: a Lead asks for a hand step without a question
+
+The owner's words (2026-12-24, on the Lead's «Відповіси на 4 нові картки в «Перевірці»? (раджу так, бо ...)»): «Тобто воно задає питання, чи хоче відповісти. Ну, і мені, звісно, що я хочу, але нащо це питати? Можна просто сказати мені, дай відповідь там на якісь то питання. Тобто це правило потрібно якось зробити не таким грубим, що іноді, наприклад, в лід-сесіях питання задавати особливо сенсу немає.» This is his request for the rule change.
+
+Cause: `interaction.md`, "A hand step in the Lead's chat" («Зробиш <what, where>?» as a queue question with advice), and the places in `SKILL.md` that point at it ("Message templates", the fourth exception; "Start an «Interaction:» session").
+
+What he gets:
+- A step he does himself elsewhere and whose result the Lead or a script sees by itself (cards answered in an app): one plain line that says what to do and where, no question, no advice line, no "+", not counted in the title. Sample: «**Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю». It stays as one line in later status messages until the step is done (tracked in PROGRESS.md "In flight"), and never sits in "Open questions".
+- A step the work here stands on and whose result only he can tell: the existing «**Зроби:** ...» with "+", counted as 1.
+- A question stays only where he really chooses (a yes and a no lead to different things). In general a Lead never asks a question whose only sensible answer is yes.
+- The look at what waits first, the short/long test for an «Interaction:» session and the timed reminder stay.
+
+Rule text goes through `rules-kit:edit-rules`; check the clash with `SKILL.md` («no words of the message say that something waits on the owner» when nothing is asked) and that `hooks/lead-reply-form.py` accepts the new line and `question_count.py` does not count it. Update the feature files (`docs/features/lead-messages-to-the-owner.md`, `session-titles-show-state.md`). One release mark for both parts; the new fixed line makes it `clean` (`.claude/dev-kit.md`).
