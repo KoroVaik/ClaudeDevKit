@@ -1,0 +1,37 @@
+# Sharing the PC's memory between the projects
+
+Status: talk opened 2026-12-24.
+
+Owner's words, 2026-12-24, in the Lead's chat:
+
+> Отже, потрібно зробити автовідновлення сесій, це перше. І друге, треба сформувати якийсь механізм, який буде контролити, скільки
+> кому пам'яті можна виділяти. Тобто проекти будуть запрошувати пам'ять, а механізм буде вирішувати, чи можна надати цю пам'ять, чи
+> ні, чи почекати, чи попросити когось іншого зменшити навантаження. Тобто зробити це гнучким механізмом. Бо Unity іноді потрібна ця
+> пам'ять, а іноді можна її почистити. І так само інші проекти можуть тримати пам'ять без потреби.
+
+> Запусти дискашн стосовно цього.
+
+The first point (sessions come back by themselves) is built by «M: Ідеї не гаснуть» (branch `c/bring-back-ideas`). This talk is about the second.
+
+## Facts so far (checked by the Lead, 2026-12-24)
+
+- Claude closes idle background sessions, pinned ones too, when free memory is low (daemon.log: 13 closes on 2026-12-24, in spells at
+  02:25Z and 13:40Z). The floor is about 1024 MB by a public bug report, not verified; no documented setting changes it.
+- The PC has 32 GB; 1.7-2.1 GB were free from 16:26 to 16:32.
+- Largest holders at 16:26 (working set): Unity of Prishch 7.6 GB in 3 processes, two of them idle import workers with ~2.5 GB each;
+  all `claude` processes 4.1 GB (one background session about 0.4-0.5 GB); chrome 1.8; WSL 1.3; a java process running since 12-21 1.2;
+  dotnet 1.2 (Zhratva's API, worker and a design sandbox); Discord 0.7; the Prishch game 0.65.
+- The 02:25Z spell began 45 s after the Unity editor started. What took the memory before 13:40Z is not known: the PC logger was broken
+  (fixed in MyPC be0c8db, needs its restart).
+- L: Prishch asks the owner in its own chat whether to set Unity's standby import workers from 2 to 0.
+- No mechanism that shares memory exists in the plugins. The nearest: the shared-app lock with a queue (`dev-kit-app`), the Watcher's
+  round every minute (`plugins/pc-kit/scripts/watch-servers.ps1`), messages between sessions (`plugins/dev-kit/messages.md`).
+
+## Weak spots to weigh in the talk
+
+- Windows gives memory without asking: the mechanism can only rule those who ask it (agents, scripts, leads), not the owner's own programs.
+- A grant is a guess: Unity grows after its start. Real use must be measured, not only promised.
+- Asking an agent to free memory costs a turn of the weekly limit; a ready script per project (what can be stopped, how) costs none.
+- A program the owner uses right now must not be closed for an agent's request.
+- The current goal is the same quality for less limit: the mechanism itself should run as a script.
+- Whether a simpler step is enough: a rule per project for what stops when idle, plus a check of free memory before a heavy start.
