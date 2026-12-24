@@ -78,3 +78,17 @@ Owner, 2026-12-24 (idea under discussion, not yet a decision):
    beside the push call (today a relay writes nothing else: `pushes.md`, "Push request", changes for this kind). Content: which sessions
    wait and how long, how much memory is free and how much is needed, who holds the most, what the script already freed, what only the owner
    can close and how much each gives. Example shown to him 2026-12-24.
+5. The central mechanism keeps a record of every heavy program an agent started: which project, what for. The owner's own programs (Chrome,
+   Project Zomboid) are never closed by it, only named to him. (2026-12-24, his own words: «це дійсно ти не маєш права сам тушити. А от Unity
+   ... запустив Claude, якийсь агент. І, відповідно, про це має бути запис у централізованому механізмі роботи з пам'яттю».)
+6. All sessions being able to work matters more than Unity working faster: when memory is short, the project that started Unity lowers its load
+   (one instance less, less in parallel), unless its Lead has a word that this work is critical and must be done as fast as possible; then
+   it is told «cannot reduce for now» and the rest wait until it ends. («Бо пріоритетніше, щоб сесії всі працювали, аніж там в Unity
+   пришвидшена була робота. Або ж ... лід Unity має вказівку, що це критично максимально швидко зробити ... Треба дочекатися і потім вже
+   можна виділити пам'яті. Тобто має бути якийсь центр прийняття рішень по пам'яті».)
+   Open: whether the script lowers it by a ready command, or asks that project's Lead each time (his words: «запит до ліда того проєкту»).
+
+Checked 2026-12-24 about 17:20: this Unity was started by an agent's tool (`-ignorecompilererrors` is added only by `uloop launch`,
+`unity-cli-loop/cli/dispatcher/internal/dispatcher/launch.go:317`). The same editor (pid 40456) now runs with no import workers, and free
+memory rose from 2.0 to 6.1 GB: workers can go while the editor stays open. The text in point 4 names such spare parts under «звільнено», so its
+example «зайвого не знайшлося» was wrong.
