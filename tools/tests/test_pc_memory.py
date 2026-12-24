@@ -93,7 +93,7 @@ class PcMemoryTest(unittest.TestCase):
 
     def env(self, sid=""):
         env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
-        return dict(env, PC_MEMORY_DIR=str(self.tmp / "state"), PC_MEMORY_TEST_FREE=str(self.tmp / "free.txt"),
+        return dict(env, PC_MEMORY_DIR=str(self.tmp / "state"), DEV_KIT_STATE_DIR=str(self.tmp), PC_MEMORY_TEST_FREE=str(self.tmp / "free.txt"),
                     PC_MEMORY_TEST_PROCS=str(self.tmp / "procs.json"), PC_MEMORY_SESSIONS_DIR=str(self.tmp / "sessions"),
                     PC_MEMORY_TEST_ALL_ALIVE="1", PC_MEMORY_PCLOGS=str(self.tmp / "logs"), PC_MEMORY_MIN_FREE_MB="1500",
                     PC_MEMORY_CLAUDE=str(self.tmp / "claude.py"), PC_MEMORY_SESSIONS_PY=str(self.tmp / "devkit.py"),
@@ -234,7 +234,76 @@ class PcMemoryTest(unittest.TestCase):
         self.assertEqual(0, self.call("cancel", "--name", "M: Нова")[0])
         self.assertEqual([], self.state()["queue"])
 
+    # protects: Rule
+    def test_nothing_starts_during_a_hold_or_the_full_stop(self):
+        self.one_waits()
+        self.free(9000)
+        for name, text in (("hold", ""), ("autostart-stop.json", '{"since": 1, "until": null}')):
+            (self.tmp / name).write_text(text, encoding="utf-8")
+            self.serve()
+            self.assertEqual([], self.started(), name)
+            (self.tmp / name).unlink()
+        self.serve()
+        self.assertEqual(["M: Нова"], self.started())
+
+    # protects: Edge
+    def test_start_whose_answer_was_lost_is_not_made_twice(self):
+        self.free(1600)
+        self.start("M: Нова", "--task", "plans/x.md")
+        (self.tmp / "sessions" / "x.json").write_text(json.dumps({"pid": 5, "sessionId": "x-full", "jobId": "12345678", "name": "M: Нова",
+            "cwd": str(self.site), "status": "busy", "startedAt": (time.time() + 1) * 1000}), encoding="utf-8")
+        self.free(9000)
+        self.serve()
+        self.assertEqual(([], []), (self.started(), self.state()["queue"]))
+        self.assertTrue([row for row in self.rows("devkit.jsonl") if "add" in row["args"] and "x-full" in row["args"]])
+
     # ---- programs ----
+
+    # protects: Rule
+    def test_program_the_owner_opened_after_ours_ended_is_never_closed(self):
+        self.unity(close="open('closed','w')")
+        self.running_unity()
+        self.session(TASK_SID, "M: Гра", self.game, "idle")
+        self.one_waits()
+        self.procs((77, "Unity.exe", f"Unity.exe -projectPath {self.game}", 5000))
+        self.serve()
+        self.assertEqual([], self.state()["programs"], self.log())
+        self.assertFalse((self.game / "closed").exists())
+
+    # protects: Rule
+    def test_critical_mark_set_while_the_use_is_checked_stops_the_close(self):
+        until = datetime.datetime.now() + datetime.timedelta(hours=1)
+        self.unity(close="open('closed','w')")
+        self.running_unity()
+        self.session(TASK_SID, "M: Гра", self.game, "idle")
+        self.one_waits()
+        # The «in use» check itself writes the mark, as a session would in that moment.
+        (self.game / "mark.py").write_text(
+            "import json, os\np = os.path.join(os.environ['PC_MEMORY_DIR'], 'state.json')\ns = json.load(open(p, encoding='utf-8'))\n"
+            f"s['critical'].append(dict(program='Unity', project={str(self.game)!r}, until={until.timestamp()}, why='x'))\n"
+            "json.dump(s, open(p, 'w', encoding='utf-8'))\n", encoding="utf-8")
+        self.unity(in_use="exec(open('mark.py').read())", close="open('closed','w')")
+        self.serve()
+        self.assertFalse((self.game / "closed").exists(), self.log())
+        self.assertIn("KEPT Unity", self.log())
+
+    # protects: Contract
+    def test_mark_on_an_undeclared_program_is_refused(self):
+        self.unity()
+        self.assertEqual(2, self.call("critical", "--program", "Untiy", "--until", "10:00", "--why", "x", cwd=self.game)[0])
+
+    # protects: Flow
+    def test_every_session_that_waits_for_one_program_is_told(self):
+        self.unity()
+        self.free(2000)
+        for sid, name in ((TASK_SID, "M: Гра"), (OTHER_SID, "M: Друга")):
+            self.session(sid, name, self.game)
+            self.assertEqual(75, self.call("program", "--program", "Unity", cwd=self.game, sid=sid)[0])
+        self.free(9000)
+        self.serve()
+        self.assertEqual({TASK_SID, OTHER_SID}, {row["args"][row["args"].index("--to-id") + 1] for row in self.letters()})
+        for _ in range(2):  # asked twice before the program shows up: no second place
+            self.assertEqual(0, self.call("program", "--program", "Unity", cwd=self.game, sid=TASK_SID)[0])
 
     # protects: Contract
     def test_queued_program_tells_its_session_and_holds_the_memory_until_it_comes(self):

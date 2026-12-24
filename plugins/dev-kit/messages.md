@@ -24,6 +24,8 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
 - A letter from «пам'ять ПК» comes from a script (the `pc-memory` slot's), not from a session: nothing is sent back to it. A `ПИТАННЯ` from
   it asks whether a program of the project may be lowered or closed for sessions that wait for memory: any receiver answers itself, with
   the command the letter names, and never asks its Lead or the owner. `yes` only when nothing of its work runs in the program or is unsaved.
+  Before a long run in such a program that must not be cut, the session that starts it marks it: `pc-memory critical --program <name>
+  --until HH:MM --why "..."` (`--off` when it ends).
 - On the owner's ask: every session type (a Lead, a Manager, a «Discuss:», «Interaction:», «Retro:» or «Docs:»
   session, PC Service, a session the owner started) messages the session the owner names when he asks for it in
   its chat, whatever its skill says about whom it messages. The text after the kind word opens with «На прохання

@@ -168,7 +168,7 @@ goes back to its old folder.
 3. The Lead checks the new kind's start conditions (for «Design:» the four sandbox slots and no other «Design:» session
    registered: [design.md](design.md), "Start a «Design:» session"). If one fails, it answers the old session with a
    `ВКАЗІВКА` «Вид не міняю: <причина>»; that session, not the Lead, tells the owner the reason in one line and goes on as it was.
-4. The Lead starts the new session as its kind's start section says, skipping the overlap check, in the folder that
+4. The Lead starts the new session as its kind's start section says, but without `--task` (step 5 registers it), skipping the overlap check, in the folder that
    kind needs: for «Design:» the project's sandbox copy; for the other kinds the old worktree, or, after a «Design:»
    session, a fresh worktree whose new branch starts from the old branch. The first prompt is
    `/continue-work-in-another-context load <file>`, then that kind's usual first prompt (the handoff stands

@@ -14,7 +14,8 @@ Why: owner, 2026-12-24, «Discuss: Спільна пам'ять ПК»: «сфо
 
 ### Every heavy start by an agent asks first
 - A new session of any lead, a session the watcher brings back, and a program a project declared (Unity, a local app) start only
-  when 1.5 GB stays free after the start. A move or restart of a running session never asks: it carries its own memory over.
+  when 1.5 GB stays free after the start. A restart or a custom compact of a running session never asks: it carries its own memory over. A fresh session
+  that takes over from an old one asks as any new one.
 - A start counts with its usual size (a session 0.4 GB, a program what its project says) until it has grown, at most
   3 minutes, so several starts at once do not all pass. The sizes follow what past runs really held.
 - Programs you started yourself are never lowered or closed, only named to you. So is any program the script has no start record of.
@@ -34,7 +35,7 @@ Why: owner, 2026-12-24, «Discuss: Спільна пам'ять ПК»: «сфо
 - «Nobody works» means all of this: no session of the project is in a turn or runs a command; no command of the project runs in the
   program; you had it in front, with a key or the mouse, over 30 minutes ago; the project's own check says it is free; it is
   not marked critical. Anything unknown counts as «in use».
-- When a session of that project works, the script asks the session that used the program last. It answers with one command. «No»
+- When a session of that project works, the script asks the session that used the program last, or, when that one does not work now, the lead or another working session. It answers with one command. «No»
   or 10 minutes of silence stops nothing, and it is not asked again before the time it named (30 minutes when it named none).
 - A lead or a session may mark a program critical until a set time; until then it is neither touched nor asked about.
 - The use is checked again right before each close. A start that meets a program being closed waits in the queue.

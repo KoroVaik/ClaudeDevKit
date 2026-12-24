@@ -41,6 +41,7 @@ import shutil
 import statistics
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from pathlib import Path
@@ -56,14 +57,16 @@ RETURN_GONE_SEC = 300  # a bring-back the Watcher no longer asks for is dropped
 PROGRAM_WAIT_SEC = 2 * 3600
 STARTING_SEC = 300  # a start cut by a crash goes back to the queue after this
 CLOSING_SEC = 600
-UNSEEN_SEC = 1800  # a granted program whose process never showed up
+UNSEEN_SEC = 600  # a granted program whose process never showed up
 PUSH_AFTER_SEC = 600
 ASK_SEC = 600
 NO_SEC = 1800  # a «no» without --until, and no answer, hold this long
 YES_SEC = 900
 RETRY_SEC = 1800  # a lowering or a close is tried again after this
+IN_USE_SEC = 300  # a program found in use is looked at again after this
 OWNER_SEC = 1800  # «lately» for the owner
 INPUT_SEC = 15
+ROUND_SEC = 1200  # a longer `serve` is logged as hung
 LOG_GAP_SEC = 300
 STARTS_PER_ROUND = 3
 START_TRIES = 3
@@ -312,11 +315,27 @@ def me():
     return sid, next((s["name"] for s in sessions() or [] if sid and s["id"] == sid), "")
 
 
-def working(project, live):
-    """The sessions of the project in a turn or with a command of theirs running. `live` None (unreadable): None."""
+def working(record, live):
+    """The sessions in a turn, or with a command of theirs running, that belong to the program's project by their folder, and
+    the one that used it last wherever it sits. `live` None (unreadable): None."""
     if live is None:
         return None
-    return [s for s in live if (not s["cwd"] or inside(s["cwd"], project)) and s["status"] != "idle"]
+    return [s for s in live if s["status"] != "idle" and (
+        not s["cwd"] or inside(s["cwd"], record["project"]) or s["id"] == (record.get("last_session") or None))]
+
+
+def stopped():
+    """True while the Watcher is on hold or the owner's full stop stands: nothing is started or freed then."""
+    if (state_dir().parent / "hold").exists():
+        return True
+    base = Path(os.environ.get("DEV_KIT_STATE_DIR") or Path.home() / ".claude" / "dev-kit")
+    try:
+        stop = json.loads((base / "autostart-stop.json").read_text(encoding="utf-8-sig"))
+        return not stop.get("until") or float(stop["until"]) > time.time()
+    except FileNotFoundError:
+        return False
+    except (OSError, ValueError, TypeError, AttributeError):
+        return True  # a stop that cannot be read still stands
 
 
 def owner_used(names, at):
@@ -349,20 +368,30 @@ def owner_used(names, at):
 
 def run(command, folder, seconds):
     """Exit code and output of a declared command; code None on a time-out (its processes are stopped) or no start."""
-    try:
-        proc = subprocess.Popen(command, shell=True, cwd=folder, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
-    except OSError as exc:
-        return None, str(exc)
-    try:
-        out, _ = proc.communicate(timeout=seconds)
-        return proc.returncode, out.decode("utf-8", "replace").strip()
-    except subprocess.TimeoutExpired:
-        if WINDOWS:
-            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, creationflags=NO_WINDOW)
-        else:
-            proc.kill()
-        return None, f"no end in {seconds} s"
+    return execute(command, folder, seconds, shell=True, tree=True)
+
+
+def execute(command, folder, seconds, shell=False, tree=False):
+    """Exit code and output. The output goes to a file, not a pipe: a child that outlives the command and holds a pipe open would
+    block the wait. On a time-out the command is stopped, with `tree` its children too (never for `claude`: Claude's own service,
+    which holds every session, may be among them)."""
+    with tempfile.TemporaryFile() as sink:
+        try:
+            proc = subprocess.Popen(command, shell=shell, cwd=folder, stdin=subprocess.DEVNULL, stdout=sink,
+                                    stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
+        except OSError as exc:
+            return None, str(exc)
+        try:
+            code = proc.wait(timeout=seconds)
+        except subprocess.TimeoutExpired:
+            if tree and WINDOWS:
+                subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                               stderr=subprocess.DEVNULL, creationflags=NO_WINDOW)
+            else:
+                proc.kill()
+            return None, f"no end in {seconds} s"
+        sink.seek(0)
+        return code, sink.read().decode("utf-8", "replace").strip()
 
 
 # ---- what a project declares ----
@@ -449,7 +478,7 @@ def new_item(kind, name, folder, mb, rank, at, **more):
     sid, own = me()
     return {"id": uuid.uuid4().hex[:8], "kind": kind, "name": name, "folder": folder, "project": project_root(folder),
             "mb": mb, "rank": rank, "asked": at, "seen": at, "state": "waiting", "short": None, "tries": 0,
-            "session": sid, "session_name": own, **more}
+            "session": sid, "session_name": own, "others": [], **more}
 
 
 def ask_for(state, item, floor, at):
@@ -458,6 +487,8 @@ def ask_for(state, item, floor, at):
     old = next((q for q in state["queue"] if q["key"] == item["key"]), None)
     if old:
         old["seen"] = at
+        if item["session"] not in [old["session"], *(other["session"] for other in old["others"])]:
+            old["others"].append({"session": item["session"], "name": item["session_name"]})
         item = old
     else:
         state["queue"].append(item)
@@ -534,19 +565,31 @@ def start_now(item):
         claude = find_claude()
         if not claude:
             return False, "", "", "no claude command found"
-        prompt = Path(job["prompt"]).read_text(encoding="utf-8-sig")
+        try:
+            prompt = Path(job["prompt"]).read_text(encoding="utf-8-sig")
+        except (OSError, ValueError) as exc:
+            return False, "", "", f"its prompt cannot be read: {exc}"
         argv = [*claude, "--bg", "--name", item["name"], "--permission-mode", "bypassPermissions", "--model", job["model"],
                 "--effort", job["effort"], *job["args"], "--", prompt]
-    try:
-        done = subprocess.run(argv, cwd=item["folder"], capture_output=True, stdin=subprocess.DEVNULL, timeout=150,
-                              creationflags=NO_WINDOW)
-    except (OSError, subprocess.SubprocessError) as exc:
-        return False, "", "", f"claude did not start: {exc}"
-    said = re.sub(r"\x1b\[[0-9;]*m", "", (done.stdout + done.stderr).decode("utf-8", "replace")).strip()
+    begun = time.time()
+    code, said = execute(argv, item["folder"], 150)
+    said = re.sub(r"\x1b\[[0-9;]*m", "", said)
     found = re.search(r"backgrounded[^0-9A-Za-z\n]+([0-9a-f]{8})\b", said)
-    if not found:
-        return False, "", "", said[:500] or f"exit code {done.returncode}"
-    short, full = found.group(1), ""
+    twin = None if found else twin_of(item, begun - 2)  # it started, and only its answer was lost
+    if not found and not twin:
+        return False, "", "", said[:500] or f"exit code {code}"
+    return (True, *finish(item, found.group(1) if found else twin["short"]))
+
+
+def twin_of(item, since):
+    """The live session an earlier try of this item started, else None."""
+    return next((s for s in sessions() or [] if s["name"] == item["name"] and norm(s["cwd"]) == norm(item["folder"])
+                 and s["short"] and s["started"] > since), None)
+
+
+def finish(item, short):
+    """After the start: (short id, full id, message). Ties the reserved memory to the process and registers the session."""
+    job, full = item["run"], ""
     for _ in range(40):  # the session writes its file a moment after the command returns
         entry = next((s for s in sessions() or [] if s["short"] == short), None)
         if entry and entry["id"]:
@@ -562,10 +605,10 @@ def start_now(item):
         if full:
             ok, out = dev_kit("--project", item["folder"], "add", "--id", full, "--name", item["name"], "--worktree",
                               item["folder"], *job["register"])
-            message = "registered" if ok else f"NOT registered ({out[:300]}): run dev-kit-sessions add"
+            message = "registered" if ok or "already registered" in out else f"NOT registered ({out[:300]}): run dev-kit-sessions add"
         else:
             message = "NOT registered (its full id is not known yet): run dev-kit-sessions add"
-    return True, short, full, message
+    return short, full, message
 
 
 def keep_prompt(item, prompt):
@@ -714,10 +757,11 @@ def cmd_program(args):
     with locked() as state:
         record = record_of(state, known["name"], folder)
         closing = is_closing(record, at)
-        if record and not closing and record["state"] == "running":
+        key = f"program|{known['name']}|{norm(folder)}"
+        if record and not closing and (record["state"] != "granted" or at - record["granted"] < RESERVE_SEC):
+            state["queue"] = [q for q in state["queue"] if q["key"] != key]
             stamp_use(record, args, at)
             return 0
-        key = f"program|{known['name']}|{norm(folder)}"
         item = new_item("program", known["name"], folder, usual(state, key, known["size"]), RANK_PROGRAM, at, key=key,
                         why=args.why or "")
         if closing:
@@ -725,6 +769,8 @@ def cmd_program(args):
             if not old:
                 state["queue"].append(item)
             go, item = False, old or item
+            if item["state"] == "granted":
+                item["state"] = "waiting"
         else:
             go, item = ask_for(state, item, args.min_free, at)
         if not go:
@@ -776,7 +822,16 @@ def cmd_critical(args):
         print("pc-memory: critical needs --until HH:MM and --why, or --off", file=sys.stderr)
         return 2
     until = None if args.off else parse_until(args.until, at)
+    known = declared(checkout(os.getcwd())) or declared(project)
+    if args.program.lower() not in known:
+        print(f"pc-memory: no program {args.program!r} in the `## memory` table of {project}: "
+              f"{', '.join(row['name'] for row in known.values()) or 'none there'}", file=sys.stderr)
+        return 2
     with locked() as state:
+        if not args.off and any(is_closing(r, at) and r["program"].lower() == args.program.lower()
+                                and norm(r["project"]) == norm(project) for r in state["programs"]):
+            print(f"{args.program} is being closed right now: start it again, then mark it")
+            return WAIT
         state["critical"] = [c for c in state["critical"] if c["until"] > at and not (
             c["program"].lower() == args.program.lower() and norm(c["project"]) == norm(project))]
         if not args.off:
@@ -866,6 +921,12 @@ def letter(project, text, to=None, to_id=None, quiet=False):
 
 # ---- one round (the Watcher runs it) ----
 
+def runs(runner):
+    """Whether the process of a `--pid` still lives."""
+    info = process_info(runner["pid"])
+    return bool(info) and abs(info[0] - runner["created"]) < 2
+
+
 def refresh_programs(state, procs, at):
     """Match the records with the running processes. A record whose processes are gone is written to uses.jsonl and ends."""
     kept = []
@@ -882,11 +943,19 @@ def refresh_programs(state, procs, at):
             if (proc["name"] or "").lower() in names and re.search(re.escape(folder) + r"(?![\w.-])", text) \
                     and trees + "\\" not in text:
                 own.append(proc)
+        driven = any(runs(runner) for runner in record.get("runners") or [])
         if own and record["state"] == "granted" and min(p["created"] for p in own) < record["granted"] - 5:
             log(f"{record['program']} of {record['project']} ran before the ask: it counts as the owner's")
             continue
+        known_ones = record.get("born") or {}
+        if own and known_ones and not driven and not any(
+                abs(known_ones.get(str(p["pid"]), 0) - p["created"]) < 2 for p in own):
+            # Ours ended, and nobody of ours started this one: the owner did.
+            log(f"{record['program']} of {record['project']} was started anew by somebody else: it counts as the owner's")
+            own = []
         if not own:
-            if record["state"] == "granted" and at - record["granted"] < UNSEEN_SEC:
+            # Not seen yet: waited for while its starter lives; a starter that ended without it failed to start it.
+            if record["state"] == "granted" and (driven or not record.get("runners") and at - record["granted"] < UNSEEN_SEC):
                 kept.append(record)
                 continue
             if record["started"]:
@@ -905,11 +974,12 @@ def refresh_programs(state, procs, at):
             seen[proc["pid"]] = proc
             todo += [c for c in children.get(proc["pid"], []) if c["created"] >= proc["created"]]
         record["pids"] = sorted(seen)
+        record["born"] = {str(proc["pid"]): proc["created"] for proc in seen.values()}
         record["now"] = sum(proc["mb"] for proc in seen.values())
         record["peak"] = max(record["peak"], record["now"])
         if record["state"] == "granted":
             record.update(state="running", started=at)
-        if record["state"] == "closing" and at - record.get("closing", 0) >= CLOSING_SEC:
+        if record["state"] in ("closing", "lowering") and at - record.get("closing", 0) >= CLOSING_SEC:
             record["state"] = "running"
         for item in state["reservations"]:
             if item["key"] == f"program|{record['program']}|{folder}":
@@ -946,7 +1016,8 @@ def tidy_queue(state, live, at):
             why = f"сесія «{item['session_name']}» не запустила її за {GRANT_HOLD_SEC // 60} хв після дозволу"
         elif item["kind"] == "return" and at - item["seen"] >= RETURN_GONE_SEC:
             continue
-        elif item["kind"] == "program" and ids is not None and item["session"] and item["session"] not in ids:
+        elif item["kind"] == "program" and ids is not None and item["session"] and not ids & {
+                item["session"], *(other["session"] for other in item["others"])}:
             why = f"сесії «{item['session_name']}», що її просила, вже немає"
         elif item["kind"] == "program" and at - item["asked"] >= PROGRAM_WAIT_SEC:
             why = "пам'ять не звільнилась за 2 години"
@@ -963,6 +1034,8 @@ def start_waiting(floor):
     """Start the queued sessions that fit now, and tell the sessions whose program fits."""
     tried = set()  # a failed start is tried again in the next round
     for _ in range(STARTS_PER_ROUND):
+        if stopped():
+            return
         at = time.time()
         with locked() as state:
             ready = fitting(state, floor, at)
@@ -982,13 +1055,13 @@ def start_waiting(floor):
             item = dict(item)
         if item["kind"] == "program":
             log(f"GRANTED {item['name']} of {item['project']} to {item['session_name']}")
-            letter(item["folder"], f"ДО ВІДОМА - пам'ять для {item['name']} є: запусти ту саму команду ще раз. "
-                                   f"Місце тримається до {clock(at + GRANT_HOLD_SEC)}.",
-                   to=item["session_name"] or None, to_id=item["session"] or None)
+            for person in [{"session": item["session"], "name": item["session_name"]}, *item["others"]]:
+                letter(item["folder"], f"ДО ВІДОМА - пам'ять для {item['name']} є: запусти ту саму команду ще раз. "
+                                       f"Місце тримається до {clock(at + GRANT_HOLD_SEC)}.",
+                       to=person["name"] or None, to_id=person["session"] or None)
             continue
-        twin = next((s for s in sessions() or [] if s["name"] == item["name"] and norm(s["cwd"]) == norm(item["folder"])
-                     and s["started"] > item["asked"]), None)  # an earlier try did start it
-        ok, short, full, message = (True, twin["short"], twin["id"], "") if twin else start_now(item)
+        twin = twin_of(item, item["asked"])  # an earlier try did start it
+        ok, short, full, message = (True, *finish(item, twin["short"])) if twin else start_now(item)
         with locked() as state:
             stored = next((q for q in state["queue"] if q["id"] == item["id"]), None)
             if stored and (ok or stored["tries"] >= START_TRIES):
@@ -1000,7 +1073,7 @@ def start_waiting(floor):
             log(f"STARTED session {item['name']} {short} after {round((at - item['asked']) / 60)} min")
             note = "" if not item["run"].get("register") else ", внесено в реєстр" if message == "registered" else f"; {message}"
             letter(item["folder"], f"ДО ВІДОМА - сесію «{item['name']}» запущено з черги за пам'яттю ({short}, {full or '?'})"
-                                   f"{note}.", quiet="NOT" not in message)
+                                   f"{note}.", quiet="NOT" not in message and item["rank"] != RANK_OWNER)  # a talk: the owner waits for its link
         else:
             log(f"WARN session {item['name']} did not start: {message}")
             if item["tries"] >= START_TRIES:
@@ -1015,8 +1088,7 @@ def in_use(record, known, state, at):
     if mark:
         return f"critical until {clock(mark['until'])}: {mark['why']}"
     for runner in record.get("runners") or []:
-        info = process_info(runner["pid"])
-        if info and abs(info[0] - runner["created"]) < 2:
+        if runs(runner):
             return "a command of the project runs in it"
     why = owner_used(known["processes"], at)
     if why:
@@ -1029,7 +1101,10 @@ def in_use(record, known, state, at):
 
 
 def action_for(record, known, at):
-    """What to do with the program now: 'lower' first, then 'close'; None when neither is declared or both failed lately."""
+    """What to do with the program now: 'lower' first, then 'close'; None when it was in use a moment ago, or neither is
+    declared, or both were tried lately."""
+    if at - record.get("busy_at", 0) < IN_USE_SEC:
+        return None
     for word in ("lower", "close"):
         if known[word] and at - record.get(word + "_at", 0) >= RETRY_SEC:
             return word
@@ -1037,22 +1112,32 @@ def action_for(record, known, at):
 
 
 def act(record, known, word, agreed):
-    """Lower or close one program: the state `closing` first, use looked at again, then the command."""
+    """Lower or close one program: the state `closing` (`lowering`: it goes on running, so a start is not held) first, use
+    looked at again, then the command."""
     at = time.time()
+    if stopped():
+        return False
     with locked() as state:
         stored = record_of(state, record["program"], record["folder"])
         if not stored or stored["state"] != "running":
             return False
-        busy = working(stored["project"], sessions())
+        busy = working(stored, sessions())
         if (busy or busy is None) and not agreed:
             return False
-        stored["state"], stored["closing"] = "closing", at
+        stored["state"], stored["closing"] = "closing" if word == "close" else "lowering", at
         view = json.loads(json.dumps(state))
-    done, why, out = False, "", ""
+    done, ran, why = False, False, ""
     before = free_mb()
     try:
         why = in_use(record, known, view, at)
         if not why:
+            with locked() as state:  # the check took a while: a mark or a command may have come meanwhile
+                stored = record_of(state, record["program"], record["folder"])
+                mark = is_critical(state, record, time.time())
+                why = ("it is gone" if not stored else f"critical until {clock(mark['until'])}" if mark else
+                       "a command of the project runs in it" if any(runs(r) for r in stored.get("runners") or []) else "")
+        if not why:
+            ran = True
             code, out = run(known[word], record["folder"], 120)
             done = code == 0
             why = "" if done else (out.splitlines() or [f"exit code {code}"])[-1][:200]
@@ -1063,7 +1148,7 @@ def act(record, known, word, agreed):
             stored = record_of(state, record["program"], record["folder"])
             if stored:
                 stored["state"] = "running"  # a closed one ends in the next round, when its processes are gone
-                stored[word + "_at"] = at
+                stored[word + "_at" if ran else "busy_at"] = at
                 if done and word == "close":
                     stored["state"], stored["closing"] = "closing", time.time()
             if done:
@@ -1106,7 +1191,7 @@ def free_some(at):
         known = declared(record["folder"]).get(record["program"].lower())
         if record["state"] != "running" or not known or f"program|{record['program']}|{norm(record['folder'])}" == waiter["key"]:
             continue
-        word, people = action_for(record, known, at), working(record["project"], live)
+        word, people = action_for(record, known, at), working(record, live)
         if not word or people is None or is_critical(view, record, at):
             continue
         ask = next((a for a in view["asks"] if same(a, record)), None)
@@ -1209,6 +1294,7 @@ def cmd_serve(args):
     try:
         with file_lock("serve.lock", 0):
             at = time.time()
+            (state_dir() / "round").write_text(str(at))
             with file_lock("lock", 10):
                 state = load()
             if not state["queue"] and not state["programs"]:
@@ -1226,11 +1312,16 @@ def cmd_serve(args):
             for project, text in letters:
                 letter(project, text, quiet=True)
             start_waiting(args.min_free)
-            free_some(time.time())
+            if not stopped():
+                free_some(time.time())
             make_push(args.min_free, procs, time.time())
     except TimeoutError as exc:
-        if str(exc) != "serve.lock":  # else the last round still runs
+        if str(exc) != "serve.lock":
             raise
+        with contextlib.suppress(OSError, ValueError):  # the last round still runs
+            since = float((state_dir() / "round").read_text())
+            if time.time() - since > ROUND_SEC:
+                log(f"WARN a round has been running since {clock(since)}")
     return 0
 
 

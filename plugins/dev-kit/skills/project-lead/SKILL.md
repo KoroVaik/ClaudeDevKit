@@ -512,8 +512,8 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   `pc-memory` slot's command (Bash tool)
   `pc-memory session --name "M: <feature>" --cwd <worktree> --model <model> --effort <level> --prompt-file <file> --task <file> --task-id <plan file or BACKLOG title> --reason new [--estimate <min>] [--parent <the Lead's own session id, if known>]`;
   one more `claude` flag goes as `--arg=<flag>`. `started | ...`: it runs and is in the registry (`NOT registered`: do "Register every
-  Manager" below). `queued | ...` (exit 75): the PC has too little memory; the session starts and is registered by itself later, a
-  quiet letter tells it. Never start it a second time or another way; show it as waiting for memory; `pc-memory cancel --name "<name>"`
+  Manager" below). `queued | ...` (exit 75): the PC has too little memory; the session starts and is registered by itself later, and a
+  letter tells it: then write its launch line. Never start it a second time or another way; show it as waiting for memory; `pc-memory cancel --name "<name>"`
   takes it off, `pc-memory status` lists the queue. Why: starts of several Leads at once made Claude close idle sessions.
   Only when no plugin fills that slot, in one PowerShell call:
   `Push-Location <worktree>; claude --bg --name "M: <feature>" --permission-mode bypassPermissions --model <model> --effort <level> -- "<first prompt>"; Pop-Location`.

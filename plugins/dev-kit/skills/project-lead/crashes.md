@@ -13,7 +13,7 @@ exists. With no such job or no `pid` it crashed or quit: run `dev-kit-sessions e
 and the Lead's restart question, see "Message templates"). Recommend a fresh Manager in the same worktree,
 same name and flags, whose
 first prompt adds: "a previous Manager left unfinished work here; read `git status`, `git log main..` and
-the task file first". Register it with `--predecessor <old id> --reason fresh` and retire the old one ("Acceptance and merge", the paragraph «A Manager replaced by a fresh one»).
+the task file first". Register it with `--predecessor <old id> --reason fresh` (given in the start command itself, in place of `--reason new`) and retire the old one ("Acceptance and merge", the paragraph «A Manager replaced by a fresh one»).
 
 A Manager that ended during a stop of the Lead (a restart or a move) arrives as a `gone` event line; before the crash
 line the Lead checks its task file and branch for a finished result, since its "done" report may have failed.

@@ -1041,7 +1041,8 @@ function Invoke-Memory([string[]]$Words) {
     return Invoke-Python (@($MemoryPy) + $Words + @('--min-free', [string]$MinFreeMB))
 }
 
-# One round of pc_memory.py `serve`, not waited for: it starts queued sessions, frees memory and leaves push.json. A round that
+# One round of pc_memory.py `serve`, not waited for: it starts queued sessions, frees memory and leaves push.json; during a hold or
+# the full stop, which it looks at itself before each step, it only keeps its records. A round that
 # still runs makes the next one end at once.
 function Start-MemoryRound {
     if ($MinFreeMB -le 0) { return }
@@ -1226,8 +1227,9 @@ function Invoke-TaskHeal {
             $taskGaveUp[$wid] = $true; $taskWaits.Remove($wid)
             continue
         }
-        if (Test-RespawnWait $wid $label ([string]$r.name) -Owner:([bool]$r.ByStarted)) { continue }
+        # Before the ask for memory: one that stays closed must not hold a place in the queue.
         if ($r.ByStarted -and (Test-AppArchived $wid)) { Write-HealWait $wid $label 'archived' 'archived in the Claude app: it stays closed'; continue }
+        if (Test-RespawnWait $wid $label ([string]$r.name) -Owner:([bool]$r.ByStarted)) { continue }
         $taskHeals[$wid] = $tries + @(Get-Date)
         $taskWaits[$wid] = 'tried'  # this round's list still shows it closed: its `gone` line stays held back
         $script:roundHealed = $true
@@ -4725,7 +4727,7 @@ while ($true) {
         try { Invoke-LimitCheck } catch { Write-Log "WARN usage-limit check failed: $_" }
         if (-not $Once) { try { Invoke-ErrorCheck } catch { Write-Log "WARN error-stop check failed: $_" } }
     }
-    if (-not $Once -and -not $onHold -and -not $starting) { try { Start-MemoryRound } catch { Write-WarnOnce 'memory round' "pc_memory.py serve did not start: $_" } }
+    if (-not $Once -and -not $starting) { try { Start-MemoryRound } catch { Write-WarnOnce 'memory round' "pc_memory.py serve did not start: $_" } }
     try { Clear-StaleLocks } catch { Write-Log "WARN lock check failed: $_" }
     # The wakes (see the header): after the heal work, so a message never holds up a heal.
     if (-not $Once) {
