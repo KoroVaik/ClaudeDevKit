@@ -51,9 +51,12 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - Advice to keep, replace, drop or test an approach is weighed on every quality the project's goal names, not only the
   one in the user's question. The reply gives one line per quality: how the approaches differ, or "not compared"; the
   advice reason names the deciding quality. Why: advice weighed only on speed passed over how natural the result looked.
-- A point a reviewer, reader or checker raises twice is a hypothesis to check. Before keeping what it objects to, find
-  what that thing does and who uses it. A doc line that states current behaviour is no reason to keep it in a redesign;
-  when no reason is found, say so with the check.
+- A point a reviewer, reader or checker raises twice, or the user's own doubt about why a thing in a product or text is
+  there ("why is this here?", "unclear what X is for"), is a hypothesis to check: the thing may not be needed. Before
+  keeping or explaining it, find what it does, who uses it and what breaks without it. The user gets that verdict as the
+  answer, with its removal proposed when it is not needed; never a label or explanation added to the thing in its place.
+  A doc line that states current behaviour is no reason to keep it in a redesign; when no reason is found, say so with
+  the check. Why: an unneeded thing got a name and explanations when the user asked what it was for.
 - A choice the user stated or accepted is settled: never ask it again or re-offer it. A hesitant remark is not
   acceptance: ask a yes/no first. A concrete risk is still flagged once, in one line.
 - The user's own request to do a named thing is the yes: never ask it back.
