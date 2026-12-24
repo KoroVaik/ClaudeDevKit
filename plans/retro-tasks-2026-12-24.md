@@ -1,6 +1,6 @@
 # Retro tasks of 2026-12-24
 
-Status: to build. Started by the Lead with no owner ask (retro `task:` lines, the top item of BACKLOG.md).
+Status: built 2026-12-24, waits for the merge. Started by the Lead with no owner ask (retro `task:` lines, the top item of BACKLOG.md).
 
 ## Tasks
 
@@ -35,3 +35,17 @@ Status: to build. Started by the Lead with no owner ask (retro `task:` lines, th
 
 - Do not stop, restart or respawn live sessions, leads or the PC's servers; test with stubs and temporary folders.
 - `c/memory-broker` (a talk on sharing the PC's memory) is not this topic.
+
+## Result
+
+- Task 1: neither the text nor the test was at fault: the parts were packed strictly in order and stood half empty. Whole sections now fill
+  them (about 5,800 characters spare); no rule was shortened, the test stands and a new one checks every section.
+- Task 2: the move works only in a `bypassPermissions` session (elsewhere a prompt would hide the code) and never for a body a shell runs.
+  Not checked live: the hook inside a running session (tested by the hook's output run in Git Bash).
+- Task 3: held letters come with the next other letter; the Lead runs `mail read` before writing a time left.
+- Task 4: a Manager gets `FILL save: ...` and sends its Lead the handoff file name; the Lead starts the fresh one as before.
+  Not checked live: a real Manager past a third of its context.
+- Task 5: the reader's new line `без міри`.
+- Checks: full test set 112 files OK, lint 0 errors, a code and a rule review with their findings fixed.
+
+Spend: ~0.4% of the weekly limit, estimate; API: 0 USD
