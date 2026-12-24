@@ -24,3 +24,9 @@ What: a project's profile names its own session kind and which push level it fol
 Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind could not set its pushes. From «Discuss: Коли слати пуші», [Push fewer times](docs/features/fewer-pushes.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11: «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»).
+
+## Spend expiring API credit evenly up to its expiry date
+
+What: (home: spend-kit) before any session recommends paying for work from the weekly limit or from the API, compare the bonus credit left with an even linear spend up to its expiry date (full sum x days left / days of the term): more left, recommend the API; less, the weekly limit. `spend-kit-api balance` could print the even-spend sum and the side to recommend, so no session computes it by hand.
+Why: on 2026-12-24 Zhratva's Lead recommended the weekly limit for a recipe analysis while about 98 of 100 USD would expire on 2027-01-02. The owner approved the rule for all projects («Так.», 2026-12-24): «чим ближче до дати згоряння, тим менше доступних доларів бонусних має бути на рахунку. Якщо їх більше, то має пропонуватися використання API коштів, а не лімітів. І навпаки». Zhratva has it in its recipe-analysis skill, step 2, "Choosing the executor"; once spend-kit has it, that text can become a pointer.
+Cheapest test: with the credit log line of 2026-12-23 (98.41 USD left, expires 2027-01-02), `balance` on 2026-12-24 prints about 33 USD as the even-spend sum and recommends the API.
