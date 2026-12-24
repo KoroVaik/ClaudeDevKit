@@ -1,5 +1,5 @@
 {
-  "0.1.338": {"kind": "routine", "date": "2026-12-24", "reason": "a talk no longer asks the owner in which order or parts agreed work is built"},
+  "0.1.340": {"kind": "routine", "date": "2026-12-24", "reason": "a talk no longer asks the owner in which order or parts agreed work is built"},
   "0.1.323": {"kind": "routine", "date": "2026-12-23", "reason": "a letter sent from any folder, such as a job's temp folder, reaches the receiver's project or the send fails; the scripts load from the repo, so it works with no restart"},
   "0.1.314": {"kind": "routine", "date": "2026-12-23", "reason": "a talk weighs each idea against its stated goal; new work from the owner withdraws the closing question of a talk"},
   "0.1.313": {"kind": "routine", "date": "2026-12-20", "reason": "the Lead reads what really waits in an app before it asks the owner for a hand step"},
