@@ -176,9 +176,10 @@ class SelfPushTests(unittest.TestCase):
         self.assertEqual(self.call("UserPromptSubmit", prompt='<cross-session-message from="x">\n[EVT-1] Watcher: MOVE idle: x'),
                          "skip")
         self.pause()
-        self.call("Stop", reply=self_push.compact_pause.PAUSE_LINE)
-        record = self_push.load(self.folder, "abc-1")
-        self.assertEqual((record["since"], record["question"]), (1000, "Беремо синю?"))
+        for waits in ("", "**Чекаю на тебе (1):** колір кнопки - приймаєш мою пораду?\n\n"):
+            self.call("Stop", reply=waits + self_push.compact_pause.PAUSE_LINE)
+            record = self_push.load(self.folder, "abc-1")
+            self.assertEqual((record["since"], record["question"]), (1000, "Беремо синю?"))
 
     def test_push_line_stays_short(self):
         # Edge: a long name and a long question of a paused talk still fit one push.

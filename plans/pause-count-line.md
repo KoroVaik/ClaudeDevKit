@@ -30,4 +30,13 @@ Success criterion: a test where a session with an open question gets both lines 
 gets the pause line alone; the hooks accept both; the title still counts the question after the pause; the reminder push still
 names the right question.
 
-Status: not started.
+## Second point (Lead, 2026-12-24)
+
+Owner, on screenshots of «Discuss: Увесь беклог» right after its move from a pause: «Сесія проігнорувала питання після
+автокомпакта»; «Так» to «Записати: після кастомного компакту сесія одразу цитує твоє питання, навіть коли відповідь ще шукає?».
+The first text after the load opens with his message as a one-line quote, a status line included, and says the answer is being
+looked for; a later «Без змін» or count line does not hide it. The same for each kept [owner] message and for a forced move's
+carried ones. Done in `LOAD_HEAD` (`autostart-gate.py`) and `Get-GoCarryOver` (`watch-servers.ps1`); the Lead's reply check
+lets the quote with a status line through.
+
+Status: built; reviewed, the whole test run is left.

@@ -80,7 +80,7 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
         line = self.message(wakes[0]).split("\n")[1]
         self.assertTrue(line.startswith("MOVE idle: you have been idle 50 min and your cache expires at 60."), line)
         project = f'--project "{self.project}"'  # never the cwd: a lead in its handoffs folder missed the marker
-        self.assertIn(f"dev-kit-sessions {project} handoff save --file <its file name> --pause, and end the turn with exactly the line that command prints", line)
+        self.assertIn(f"dev-kit-sessions {project} handoff save --file <its file name> --pause, and end the turn with exactly the last text that command prints", line)
         self.assertIn(f'dev-kit-sessions {project} handoff refuse --reason "<that reason>"', line)
         self.assertNotIn("--session", line, "a lead has the project's own marker")
         self.assertTrue(any(re.match(rf"WAKE {LEAD} \S+ cause=move kinds=move \[{LEAD_SID}\]$", entry) for entry in log), log)

@@ -560,6 +560,41 @@ def registered():
     return ids
 
 
+def open_line(session, path=None):
+    """The count line of the questions a session has open now, for the end of its pause («» with none): the one its last
+    reply had. A reply without one (older rules, a part answered since) gives a line that names the question or says only
+    that it waits. `path` is the transcript of a session that has no job here."""
+    import self_push  # here: they import this module
+    import talk_state
+    jobs = [job for job in read_jobs()[0] if session in job["ids"]]
+    if jobs:
+        job = max(jobs, key=lambda found: found["updated"])
+        record = load(root(), job["bridge"]) or earlier(root(), job)
+        name, path = job["name"], transcript_of(job, record) or path
+    else:
+        name, record = bare(self_push.session_title(str(path or ""))), {}
+    if not path:
+        return ""
+    count = talk_state.read(str(path), record, name)
+    if count["lost"] or count["implied"] or not count["n"]:
+        return ""
+    what = "питання без відповіді"
+    for event in reversed(read_events(str(path), is_lead(name))[0]):
+        said = verdict(event["text"], is_lead(name)) if event["k"] == "reply" else None
+        if said is None or said.n != count["n"]:
+            continue
+        lines = [line.strip() for line in question_count.visible_lines(event["text"])]
+        own = [line for line in lines if question_count.parse_line(line)]
+        if own and question_count.count_line(event["text"]):
+            return unchanged_line.TIME_END_RE.sub("", own[-1])
+        if said.n == 1:
+            what = self_push.question_of(event["text"]) or what
+        break
+    urgent = "!" if count["urgent"] else ""
+    how = "так чи ні?" if count["n"] == count["advice"] == 1 else "відповідай словами."
+    return f"**Чекаю на тебе ({count['n']}{urgent}):** {what} - {how}"
+
+
 def transcript_of(job, record):
     """The session's newest transcript: the one the job names or the one a hook named last, else by its ids."""
     found = [path for path in (job["transcript"], record.get("transcript")) if path and os.path.isfile(path)]

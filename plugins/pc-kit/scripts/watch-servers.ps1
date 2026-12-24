@@ -566,7 +566,7 @@ $PauseHoldSec = 300  # after the wake of a paused session dev-kit's hook still k
 $UnmovedAgainSec = 1800
 $UnmovedLine = 'The compact of your pause did not happen (handoff file: {0}). The messages written to you meanwhile were kept and come with this one: answer them now. Only if this chat is empty, first run continue-work-in-another-context load {0}.'
 $PauseAskKinds = @('fillself', 'handoff', 'restart')  # event kinds that only ask a lead to move or restart: they do not wake a paused one
-$MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --pause, and end the turn with exactly the line that command prints: the watcher moves you at your next message, not now. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
+$MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --pause, and end the turn with exactly the last text that command prints (one line or two): the watcher moves you at your next message, not now. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
 # A lead whose context reaches this share of its window is told once per session id to save a handoff ($FillLine,
 # Invoke-SizeCheck), so its move no longer waits for the lead's own `dev-kit-sessions fill --self` (owner, 2026-11-23:
 # past a third a long session costs more than a fresh one). {0}: percent, {1}: window, {P}: as in $MoveLine.
@@ -3843,6 +3843,7 @@ function Get-GoCarryOver([string]$SessionId, [double]$GoAt) {
     $out = @('NOTE FROM THE WATCHER: this move was forced while the old session was still working, so the handoff file may miss what follows. It is given verbatim.')
     if ($owner.Count) {
         $out += '=== OWNER MESSAGES SENT AFTER THE COMPACT WAS ASKED (the old session may not have answered them; answer them now) ==='
+        $out += 'The chat was cleared and no longer shows them, so the first text you write after the load, even if it is only a status line, opens with each of them you still have to answer as a one-line Markdown quote (a long one shortened). If the answer takes longer, a status line under the quote says that you look for it. Every later text of yours opens with that quote too, up to and including the answer; before the answer that status line stands under it, and a count line, if one is due, below. This wins over a no-change line or a count line alone.'
         $out += ($owner | ForEach-Object { "--- owner message ---`n$_" })
     }
     if ($lastReply) { $out += "=== LAST REPLY OF THE OLD SESSION AFTER THAT (may be cut off by the stop) ===`n$lastReply" }

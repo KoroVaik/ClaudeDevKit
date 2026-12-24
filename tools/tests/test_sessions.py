@@ -1353,6 +1353,50 @@ class SessionsTestCase(unittest.TestCase):
         with self.assertRaises(SystemExit):
             self.run_main("handoff", "save", "--file", "a.md", "--go", "--pause")
 
+    # protects: Flow - the owner sees what waits without scrolling up (docs/features/catch-wasted-work.md, "A paused session")
+    def test_pause_shows_the_count_line_of_an_open_question(self):
+        self.own_id("me-1")
+        pause = sessions.compact_pause.PAUSE_LINE
+        one = "**Чекаю на тебе (1):** доля ідеї - приймаєш мою пораду?"
+        ask = "**Раджу погодитись:**\n\n1. Лишити ідею?\n   (бо так)"
+        mixed = "**Чекаю на тебе (3!):** назви - приймаєш мої 2 поради? На 1 інше питання відповідай словами."
+        noise = "**Без змін:**"  # a service line after it changes nothing
+        cases = (("open", (ask + "\n\n" + one, noise), one), ("no question", ("Готово.",), ""),
+                 ("closed by a yes", (ask + "\n\n" + one, "так"), ""), ("nothing waits", ("**Чекаю на тебе (0):** нічого",), ""),
+                 ("urgent, dated", (one.replace("(1)", "(1!)") + " (з 14:05)",), one.replace("(1)", "(1!)")),
+                 ("already paused once", (one + "\n\n" + pause,), one),
+                 ("no count line", (ask,), "**Чекаю на тебе (1):** Лишити ідею? - так чи ні?"),
+                 ("partly answered", (mixed, "так"), "**Чекаю на тебе (1!):** питання без відповіді - відповідай словами."), ("no transcript", None, ""))
+        for case, texts, waits in cases:
+            for title in ("Discuss: Меню", "M: Меню", "L: Work"):
+                with self.subTest(case, title=title):
+                    path = self.projects / "p1" / "me-1.jsonl"
+                    path.unlink(missing_ok=True)
+                    if texts:
+                        rows = [{"type": "custom-title", "customTitle": title}, self.human("Почнімо")]
+                        for number, text in enumerate(texts):
+                            row = self.human(text) if text == "так" else self.reply(text, timestamp=self.ago(60 - number))
+                            if text != "так":
+                                row["message"].update(id=f"r{number}", stop_reason="end_turn")
+                            rows.append(row)
+                        self.transcript("me-1", rows)
+                    expected = waits
+                    if title.startswith("L: ") and "так" in (texts or ()):  # a bare yes to a Lead takes nothing off
+                        expected = texts[0].splitlines()[-1]
+                    out = self.run_main("handoff", "save", "--file", "a.md", "--pause")[1]
+                    self.assertEqual((expected + "\n\n" if expected else "") + pause,
+                                     out.partition("exactly what stands below:\n")[2].rstrip("\n"))
+                    self.run_main("handoff", "clear")
+
+    # protects: Edge - a broken transcript must not stop the pause
+    def test_pause_line_stands_alone_when_the_questions_cannot_be_read(self):
+        import title_count
+        self.own_id("me-1")
+        with mock.patch.object(title_count, "open_line", side_effect=ValueError):
+            code, out = self.run_main("handoff", "save", "--file", "a.md", "--pause")
+        self.assertEqual((0, "exactly what stands below:", sessions.compact_pause.PAUSE_LINE),
+                         (code, out.splitlines()[-2][-26:], out.splitlines()[-1]))
+
     # protects: Rule - with the switch off, or no own id for the hook to know the session by, a pause is a move
     def test_handoff_save_pause_acts_as_go_when_off_or_without_an_own_id(self):
         for own, off in (("me-1", True), ("", False)):

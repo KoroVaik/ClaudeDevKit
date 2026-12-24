@@ -111,6 +111,12 @@ EXCEPTIONS = [
     "**Злито:** «M: Значок відгуку» - значок у main",  # Rule: the one-line merge note of a ГОТОВО during the owner's talk
     "Пуш «Тест 3» надіслано. Прийшов? + або -",
     "**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)",  # Rule: the last line of a paused session
+    "> І як сесія вирішила проблему?\n\n**Працює:** шукаю відповідь у записах помічників (~8 хв)",  # Rule: his message, not answered yet after a compact
+    "> І як сесія вирішила проблему?\n\n**Працює:** шукаю відповідь у записах помічників (~8 хв)\n\n" + COUNT,
+    "> І як сесія вирішила проблему?\n\n**Відповідь:** через новий запис",  # Rule: the answer itself, on an event turn
+    "> І як сесія вирішила проблему?\n\n" + COUNT_WINDOW,
+    "**Waiting on you (1):** the colour - yes or no?\n\n**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)",
+    COUNT + "\n\n**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)",  # Rule: with a question open
     "**Перезапуск:** кастомний компакт - через 30 сек",
     "**Перезапуск:** оновлення інструментів - через 30 сек",
     "**Обговорення закрито:** будову запускає Lead",
@@ -138,6 +144,10 @@ BAD = [
     "Сесія працює.\n\n**Без змін:**",
     COUNT_WINDOW + "\n\nПеревірю ще раз за 10 хвилин.",  # Edge: the count line is the last line
     "Прийняв.\n\n" + COUNT,
+    "> І як сесія вирішила проблему?\n\n**Працює:** шукаю відповідь у записах помічників (~8 хв)\n\nЩе текст.",
+    "> І як?\n\nЩе шукаю.",
+    "**Працює:** шукаю відповідь (~8 хв)",  # Edge: no quote above it
+    "Прийняв.\n\n" + COUNT + "\n\n**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)",  # Edge: no other text above them
     COUNT + " (з 14:05)\nЧекаю на «M: Пошук».",
     "**Без змін:** з 9:30",  # Edge: two-digit hours only
     "**Чекаю на тебе:** відповідь на 2 питання (з 14:05) Приймаєш мої поради до обох?",  # Edge: two lines, not one
@@ -386,6 +396,7 @@ class LeadReplyFormTests(unittest.TestCase):
         two, one = WINDOW.replace("14:05", "12:04", 1), SINGLE.replace("14:05", "12:04", 1)
         cases = [(two, "**Чекаю на тебе:** відповідь на 2 питання (з 12:04)\nПриймаєш мої поради до обох?"),
                  (one, "**Чекаю на тебе:** відповідь на 1 питання (з 12:04)"),
+                 ("> Що далі?\n\n" + one, "**Чекаю на тебе:** відповідь на 1 питання (з 12:04)"),  # Edge: under his quoted message
                  (RESOLVED.replace("14:05", "12:04"), "**Без змін:** з 12:04")]  # Edge: only resolved lines, nothing waits
         for real_text, expected in cases:
             with self.subTest(expected=expected):
