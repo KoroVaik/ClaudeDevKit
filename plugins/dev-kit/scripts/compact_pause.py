@@ -21,7 +21,8 @@ SILENT_S = 600  # the Watcher writes its state each round, about once a minute
 GUARD_FILE, HOLD_FILE = "guard-state.json", "hold"  # of pc-kit's state folder; the guard's file is not the Watcher's
 PAUSE_LINE = "**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)"
 # The prompts that load a handoff (pc-kit/scripts/resume-lib.ps1).
-LOAD_RE = re.compile(r"\s*/(?:\S*continue-work-in-another-context\s+load\b|\S+\s+handoff:\s*\S+\.md\b)")
+LOAD_RE = re.compile(r"\s*/(?:\S*continue-work-in-another-context\s+load\b(?:\s+(\S+\.md)\b)?|\S+\s+handoff:\s*(\S+\.md)\b)")
+FRESH_BYTES = 2_000_000  # the transcript of a chat just cleared holds only what the start hooks printed
 FILE_LINE = "Attached file: "
 
 
@@ -71,15 +72,54 @@ def find(session, folder=None):
     The latest pause wins when an old marker was left behind."""
     if not session:
         return None
+    return latest(folder, lambda path, data: state_of(data) and (data.get("session") == session
+                                                                 or path.stem == f"handoff-{session}"))
+
+
+def latest(folder, wanted):
+    """(path, data) of the marker of the latest pause that `wanted(path, data)` picks, else None."""
     found = []
     for path in Path(folder or root()).glob("*/handoff*.json"):
         data = read(path)
-        if state_of(data) and (data.get("session") == session or path.stem == f"handoff-{session}"):
+        if data and wanted(path, data):
             found.append((number(data.get("paused_at")), str(path), data))
     if not found:
         return None
     _at, path, data = max(found, key=lambda item: item[:2])
     return Path(path), data
+
+
+def of_load(prompt, session, folder=None):
+    """The marker a load prompt belongs to: the session's own, else (a `/clear` gave the session a new id) the one that names
+    the prompt's handoff file, also when an earlier load prompt already took it out of its pause."""
+    match = LOAD_RE.match(prompt)
+    file = match and (match[1] or match[2])
+    return find(session, folder) or (latest(folder, lambda _path, data: number(data.get("paused_at"))
+                                            and data["file"] == file) if file else None)
+
+
+def of_cleared(name, transcript, now, folder=None):
+    """The marker of a move that already emptied this chat but did not load the handoff yet (a message in that gap has the
+    new id): one that moves now, with this session's name, while the transcript has no reply of the model."""
+    if not latest(folder, lambda _path, data: moving(data, now)):
+        return None
+    import title_count  # only here: a session with no marker must stay fast
+    own = title_count.bare(name)
+    found = latest(folder, lambda _path, data: own and moving(data, now) and data.get("name") == own)
+    if not found:
+        return None
+    try:
+        path = Path(transcript)
+        if path.stat().st_size > FRESH_BYTES or b'"type":"assistant"' in path.read_bytes():
+            return None
+    except OSError:
+        return None
+    return found
+
+
+def standing(paused_at, folder=None):
+    """Whether the marker of this very pause is still there: its move is not finished."""
+    return latest(folder, lambda _path, data: number(data.get("paused_at")) == paused_at) is not None
 
 
 def moving(data, now):
@@ -93,7 +133,7 @@ def is_paused(session, now=None, folder=None):
     return bool(marker) and (state_of(marker[1]) == "paused" or moving(marker[1], time.time() if now is None else now))
 
 
-def _retry(action):
+def retry(action):
     """On Windows a reader that has the file open makes a replace or a delete fail for a moment."""
     for attempt in range(6):
         try:
@@ -108,7 +148,7 @@ def write(path, data):
     temp = Path(path).with_name(f"{Path(path).name}.{os.getpid()}.tmp")
     temp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     try:
-        _retry(lambda: os.replace(temp, path))
+        retry(lambda: os.replace(temp, path))
     except OSError:
         temp.unlink(missing_ok=True)
         raise
@@ -138,19 +178,20 @@ def clear(path):
     """Remove a marker that is in a pause: the session goes on in its old chat."""
     if state_of(read(path)):
         try:
-            _retry(lambda: Path(path).unlink(missing_ok=True))
+            retry(lambda: Path(path).unlink(missing_ok=True))
         except OSError:
             pass
 
 
 def end(path):
-    """The load prompt came. A paused marker is removed; a woken one stays the Watcher's go, only out of the pause."""
+    """The load prompt came. A paused marker is removed; a woken one stays the Watcher's go, only out of the pause
+    (`paused_at` stays: the kept messages belong to it until the Watcher clears the marker)."""
     data = read(path)
     if state_of(data) == "paused":
         clear(path)
     elif data:
         try:
-            write(path, {key: value for key, value in data.items() if key not in ("paused_at", "woken")})
+            write(path, {key: value for key, value in data.items() if key != "woken"})
         except OSError:
             pass
 

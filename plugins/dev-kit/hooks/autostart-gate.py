@@ -36,6 +36,8 @@ APP = ("I hit my usage limit while you were working, but it has reset now.", '<s
 FIRE_AGE_S = 60
 TAIL_BYTES = 200_000
 REFUSED = "Everything automatic is stopped by the owner (dev-kit-autostart): no timer or cloud task may be set now."
+# A lead back after a PC restart with newer plugins: its move brings the new versions, so this wakes nothing.
+RESTART_NOTE = re.compile(r"/dev-kit:project-lead\s+restart:")
 SELF_PUSH = re.compile(r"(?:<cross-session-message[^>]*>\s*)?\[SELF-PUSH\]")
 TASK = ("<task-notification", "<system-reminder", "<agent-message", "[SYSTEM NOTIFICATION")
 MOVING = "**Працює:** компакт (~40 с), потім відповідь на це повідомлення"
@@ -102,12 +104,14 @@ def hold_for_pause(session, name, prompt, transcript, marker, now):
     kind = pause_kind(prompt, transcript, now)
     if kind == "watcher" and (MOVE_ASK.search(prompt[:600]) or SELF_PUSH.match(prompt[max(prompt.find("<cross-session"), 0):].strip())):
         return {"decision": "block", "reason": STAYS}
+    if kind == "script" and RESTART_NOTE.match(prompt.strip()):
+        return {"decision": "block", "reason": STAYS}
     text = prompt
     if kind == "owner":
         kept = [r.get("text") for r in autostart.held() if autostart.held_for(r, session, name)]
         text = compact_pause.with_uploads(prompt, session, path, data, kept)
     # Kept before the wake: the move takes what is in the file when its load prompt comes.
-    row = autostart.hold_message(session, name, kind, text, pause=True)
+    row = autostart.hold_message(session, name, kind, text, pause=compact_pause.number(data.get("paused_at")))
     if kind == "app":
         if compact_pause.state_of(compact_pause.read(path)):
             return {"decision": "block", "reason": STAYS}
@@ -146,11 +150,13 @@ def handle(call, now=None):
     session, name = str(call.get("session_id") or ""), str(call.get("session_title") or "")
     prompt, transcript = str(call.get("prompt") or ""), str(call.get("transcript_path") or "")
     import compact_pause
-    marker, load = compact_pause.find(session), compact_pause.is_load(prompt)
-    if load:
+    if compact_pause.is_load(prompt):
+        marker = compact_pause.of_load(prompt, session)
         if marker:
             compact_pause.end(marker[0])
-        return give(autostart.take_held(session, name, pause_only=bool(stop)), True)
+        paused_at = compact_pause.number(marker[1].get("paused_at")) if marker else None
+        return give(autostart.load_held(session, name, paused_at, pause_only=bool(stop)), True)
+    marker = compact_pause.find(session) or compact_pause.of_cleared(name, transcript, now)
     if not stop:
         if marker:
             out = hold_for_pause(session, name, prompt, transcript, marker, now) if compact_pause.keeps(marker[1], now) else None

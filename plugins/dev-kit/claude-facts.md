@@ -244,6 +244,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: send one long line in an untagged block and in a `console` block, look on the phone | owner-only
 - Status: checked (2026-12-18)
 
+### A picture sent from the phone to a background session is saved as a file under `~/.claude/uploads`
+- What happens: A picture the owner sends from the phone to a background session arrives in the prompt row as an image block, with the text apart. The file is saved as `~/.claude/uploads/<session id>/<8 hex>-image.jpg` and is named in an `inlined_image_paths` attachment of the transcript. Not checked: whether a `UserPromptSubmit` hook's input names it.
+- Workaround: none needed; take the file's path from the attachment.
+- App: phone app, background sessions | Claude Code: unknown
+- Seen: 2026-12-23 and 2026-12-24 | two owner transcripts read | ClaudeDevKit, «M: Пауза після компакту» (`plans/compact-waits-for-owner.md`)
+- Re-check: read a transcript that holds a phone picture, look for `inlined_image_paths` and the file | safe
+- Status: checked (2026-12-24)
+
 ## claude.ai and the Console
 
 ### The Anthropic API gives no credit balance
@@ -349,11 +357,12 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### A resume with `/clear` as its prompt clears the context and keeps the job and the Remote Control link
-- What happens: `claude --bg --resume <id> -- "/clear"` clears the context: same job (same short id), same `sessionId` in the job's `state.json` (it keeps the OLD id and gains `resumeSessionId` = the new id), same `bridgeSessionId` (the Remote Control link), no phone push. A later question showed the old context gone. The live transcript moves to a NEW `.jsonl` file (`linkScanPath` in the job's `state.json` points at it); `--resume <old id>` still wakes the job. But `claude agents --json --all` lists the job (status idle) with `sessionId` = the NEW id, so the two sources differ. Later sightings: the list may show EITHER id and may flip between them while the session lives (job 92c722d7: the Lead saw the OLD id 92c722d7-... at 2026-11-30 21:34, then the NEW id 54cde1f3-... (about 21:37), then the old id again (2026-12-01 04:38); cause unknown); `state.json` of that job on disk (read 2026-12-02) holds `sessionId` 92c722d7-... and `resumeSessionId` 54cde1f3-.... Both processes (pty host and worker) keep the OLD id in their command line (`--resume ...<old id>.jsonl ... -- /clear`). `claude stop <short id>` stops it at once. `/compact` as the resume prompt works the same way but keeps the same transcript. `/remote-control` as a resume prompt was not retested. A running background shell survives the stop and this resume (see "A background shell outlives `claude stop` and a resume with `/clear`").
+- What happens: `claude --bg --resume <id> -- "/clear"` clears the context: same job (same short id), same `sessionId` in the job's `state.json` (it keeps the OLD id and gains `resumeSessionId` = the new id), same `bridgeSessionId` (the Remote Control link), no phone push. A later question showed the old context gone. The live transcript moves to a NEW `.jsonl` file (`linkScanPath` in the job's `state.json` points at it); `--resume <old id>` still wakes the job. But `claude agents --json --all` lists the job (status idle) with `sessionId` = the NEW id, so the two sources differ. Later sightings: the list may show EITHER id and may flip between them while the session lives (job 92c722d7: the Lead saw the OLD id 92c722d7-... at 2026-11-30 21:34, then the NEW id 54cde1f3-... (about 21:37), then the old id again (2026-12-01 04:38); cause unknown); `state.json` of that job on disk (read 2026-12-02) holds `sessionId` 92c722d7-... and `resumeSessionId` 54cde1f3-.... Both processes (pty host and worker) keep the OLD id in their command line (`--resume ...<old id>.jsonl ... -- /clear`). `claude stop <short id>` stops it at once. `/compact` as the resume prompt works the same way but keeps the same transcript. `/remote-control` as a resume prompt was not retested. A running background shell survives the stop and this resume (see "A background shell outlives `claude stop` and a resume with `/clear`"). Inside the moved session, both the hooks' `session_id` and the env `CLAUDE_CODE_SESSION_ID` of its commands are the NEW id, also after a later stop and resume by the job's first id.
 - Workaround: in Git Bash set `MSYS_NO_PATHCONV=1`, or `/clear` becomes a path (from PowerShell it needs nothing). Match a job by its short id or by either id, never by the list's `sessionId` alone (`agent_entries` in `plugins/dev-kit/scripts/sessions.py` does).
 - App: Remote Control, background sessions | Claude Code: unknown
 - Seen: 2026-11-23 | live test, the owner watched the phone; later a throwaway job without Remote Control, `claude stop` then resume with `/clear`, `state.json` and `claude agents --json --all` compared | ClaudeDevKit, the plan push-noise (deleted, in commit 4856803); 2026-11-30 and 2026-12-01 | the Lead's list readings, `state.json` read 2026-12-02 | ClaudeDevKit, `BACKLOG.md` "False `gone` for a moved Manager after the session list switches ids" (deleted, in commit 533b4c4)
 - Seen: 2026-12-17 | a moved background session kept its job id and had a new session id; no live session had the old full id | Job
+- Seen: 2026-12-24 (2.1.357) | live test, throwaway haiku `claude --bg` sessions: the hook input's and the env's session id after `/clear` | ClaudeDevKit, «M: Пауза після компакту» (`plans/compact-waits-for-owner.md`)
 - Re-check: throwaway background session with Remote Control, `claude stop`, then resume with `/clear`, read its `state.json` and watch the phone | owner-only
 - Status: checked
 
@@ -1019,12 +1028,21 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A `UserPromptSubmit` hook can block a timer's turn
-- What happens: The prompt of a `CronCreate` timer passes the `UserPromptSubmit` hook with no mark of its own. The transcript already holds a `scheduled_task_fire` line with the same prompt just before it. `{"decision":"block"}` from the hook stops the turn with no model call. A cross-session message passes the same hook and is blocked the same way. Not checked: a `ScheduleWakeup` turn.
+- What happens: The prompt of a `CronCreate` timer passes the `UserPromptSubmit` hook with no mark of its own. The transcript already holds a `scheduled_task_fire` line with the same prompt just before it. `{"decision":"block"}` from the hook stops the turn with no model call. A cross-session message passes the same hook and is blocked the same way. A blocked prompt costs no model call (no assistant line follows), and the transcript gets only a `system`/`informational` line "UserPromptSubmit operation blocked by hook:\n<reason>" with `promptSubmitEnding.promptKept: false`. The text of another session's message still stands in the `queue-operation` enqueue line, and the hook's input holds it whole. The session stays idle and takes the next message. Not checked: a `ScheduleWakeup` turn.
 - Workaround: to tell a timer's prompt from others, look for the `scheduled_task_fire` line with the same prompt at the end of the transcript (`plugins/dev-kit/hooks/autostart-gate.py`).
 - App: hooks, background sessions, Windows | Claude Code: 2.1.357
 - Seen: 2026-12-23 | live test, a throwaway haiku background session | ClaudeDevKit, automatic-switch
+- Seen: 2026-12-24 (2.1.357) | live tests, throwaway haiku `claude --bg` sessions, transcript read | ClaudeDevKit, «M: Пауза після компакту» (`plans/compact-waits-for-owner.md`)
 - Re-check: a throwaway background session with a blocking `UserPromptSubmit` hook, a `CronCreate` timer and a message from another session, read the transcript (starts a session) | owner-only
-- Status: checked (2026-12-23)
+- Status: checked (2026-12-24)
+
+### `/clear` as a resume prompt skips the `UserPromptSubmit` hook; a skill's slash command passes it
+- What happens: `/clear` given as the prompt of `claude --bg --resume <id>` does not pass the `UserPromptSubmit` hook. A skill's slash command given as the resume prompt does: the hook's input holds the raw text `/skill args`, and the hook's `additionalContext` reaches that same turn.
+- Workaround: none.
+- App: hooks, background sessions | Claude Code: 2.1.357
+- Seen: 2026-12-24 | live tests, throwaway haiku `claude --bg` sessions | ClaudeDevKit, «M: Пауза після компакту» (`plans/compact-waits-for-owner.md`)
+- Re-check: a throwaway background session with a logging `UserPromptSubmit` hook, resume once with `/clear` and once with a skill's slash command (starts a session) | owner-only
+- Status: checked (2026-12-24)
 
 ### A `SessionStart` hook of a user-scope plugin runs in every session on the machine
 - What happens: A plugin enabled at user scope runs its `SessionStart` hook in every session on the machine. A resumed session runs it again at the resume (`claude -p --resume` fired it with source `resume`, 2026-12-11). The owner's report says a long-lived resumed session (PC Service resumes the same conversation for days) gets the hook's output only at its start; the probe does not show which holds in the app.

@@ -39,6 +39,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python -I leaves the script's own folder out
+import compact_pause  # noqa: E402
 
 PLUGIN = Path(__file__).resolve().parents[1]
 STOP_FILE = "autostart-stop.json"
@@ -157,20 +158,22 @@ def held_lock(folder):
 
 
 def hold_message(session, name, kind, text, folder=None, pause=False):
-    """Keep a message; returns its row. pause: held by the session's own pause (compact_pause.py), not by the stop."""
+    """Keep a message; returns its row. pause: the `paused_at` of the session's own pause that holds it (compact_pause.py),
+    not the stop."""
     folder = Path(folder or root())
     folder.mkdir(parents=True, exist_ok=True)
     row = {"ts": time.time(), "session": session, "name": name, "kind": kind, "text": text}
     if pause:
-        row["pause"] = True
+        row["pause"] = pause
     with held_lock(folder), open(folder / HELD_FILE, "a", encoding="utf-8") as handle:
         handle.write(json.dumps(row, ensure_ascii=False) + "\n")
     return row
 
 
 def held(folder=None):
+    path = Path(folder or root()) / HELD_FILE
     try:
-        lines = (Path(folder or root()) / HELD_FILE).read_text(encoding="utf-8").splitlines()
+        lines = compact_pause.retry(lambda: path.read_text(encoding="utf-8")).splitlines()
     except OSError:
         return []
     rows = []
@@ -182,8 +185,8 @@ def held(folder=None):
     return rows
 
 
-def take_rows(wanted, folder):
-    """The held rows `wanted(row)` picks, removed from the file."""
+def take_rows(wanted, folder, stays=lambda row: None):
+    """The held rows `wanted(row)` picks, removed from the file; `stays(row)` may give a row to keep there in its place."""
     if not any(wanted(r) for r in held(folder)):
         return []
     with held_lock(folder):
@@ -191,9 +194,9 @@ def take_rows(wanted, folder):
         mine = [r for r in rows if wanted(r)]
         if mine:
             temp = folder / f"{HELD_FILE}.{os.getpid()}.tmp"
-            temp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows if r not in mine),
-                            encoding="utf-8")
-            os.replace(temp, folder / HELD_FILE)
+            left = [stays(r) if r in mine else r for r in rows]
+            temp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in left if r), encoding="utf-8")
+            compact_pause.retry(lambda: os.replace(temp, folder / HELD_FILE))
     return mine
 
 
@@ -203,8 +206,25 @@ def held_for(row, session, name):
 
 
 def take_held(session, name, folder=None, pause_only=False):
-    """The messages held for this session, removed from the file. pause_only: only those of its own pause."""
-    return take_rows(lambda r: held_for(r, session, name) and (r.get("pause") or not pause_only), Path(folder or root()))
+    """The messages held for this session, removed from the file. pause_only: only those of its own pause. One that a load
+    prompt already got (`given`) is not given again."""
+    rows = take_rows(lambda r: held_for(r, session, name) and (r.get("pause") or not pause_only)
+                     and not (r.get("given") and compact_pause.standing(r["pause"], folder)), Path(folder or root()))
+    return [r for r in rows if not r.get("given")]
+
+
+def load_held(session, name, paused_at, folder=None, pause_only=False):
+    """The messages for a load prompt. Those of a pause stay in the file as `given` while its marker (`paused_at`) stands: when
+    the move fails after its load prompt, the next load of the same handoff gets them again. The Watcher clears the marker
+    at the end of the move; then they are removed at the next look."""
+    def wanted(row):
+        return bool(row.get("pause") and row["pause"] == paused_at) or (
+            held_for(row, session, name) and bool(row.get("pause") or not pause_only))
+
+    def stays(row):
+        return {**row, "given": True} if row.get("pause") and compact_pause.standing(row["pause"], folder) else None
+    rows = take_rows(wanted, Path(folder or root()), stays)
+    return [r for r in rows if not r.get("given") or r["pause"] == paused_at]
 
 
 def drop_held(row, folder=None):

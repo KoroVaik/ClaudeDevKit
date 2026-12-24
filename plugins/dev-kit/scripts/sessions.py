@@ -374,6 +374,7 @@ import standing_runs  # noqa: E402  the background commands that are no work
 import message_kinds  # noqa: E402  the message form shared with hooks/message-form.py
 import autostart  # noqa: E402  the owner's full stop
 import compact_pause  # noqa: E402  the pause after an idle handoff (`handoff save --pause`)
+import title_count  # noqa: E402  the session name without its marks
 import slot_plugin  # noqa: E402  the plugins that fill the retro, paid-api and watcher slots
 import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
 import push_schedule  # noqa: E402  when a waiting session is pushed
@@ -2041,7 +2042,8 @@ def cmd_handoff(args, path, records):
             data["go_at"] = data["saved"]
         if pause:
             data.pop("go_at", None)
-            data.update(paused=True, paused_at=data["saved"], session=own)
+            job = next((state for _short, state in job_states(own)), {})
+            data.update(paused=True, paused_at=data["saved"], session=own, name=title_count.bare(str(job.get("name") or "")))
         save(target, data)
         live("handoff", args.project, action="save", session=args.session or os.environ.get("CLAUDE_CODE_SESSION_ID"),
              marker_session=args.session or None, file=args.file, go=data["go"])
