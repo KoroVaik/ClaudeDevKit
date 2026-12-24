@@ -108,7 +108,8 @@ from the project, within the question form of the user's rules) and
 the **recommendation** with its reason. This skill's questions are its own exception to the owner's global reply cap. A
 question about how a screen looks or changes has its picture in place of the word example. A question about how a
 message or text format looks (a chat line, a report, a status line) shows full example lines of the proposed form
-above it as its picture, as many as the session finds best; the bracket keeps only the short form. For a screen: draw it first with the
+above it as its picture, as many as the session finds best; the bracket keeps only the short form. Advice on an approach has its lines per quality above the question, outside its
+word cap (agent-kit's rules, "Check before you act or agree"). For a screen: draw it first with the
 `show-idea` slot (the manager's slot tables name the skill) and send it with the question every time the question is
 shown, even if it was sent before; that skill's show rules decide the form of such a question. With no skill filling
 `show-idea`, draw a short ASCII sketch in the message (as `dev-kit:new-feature`, step 2). No long
