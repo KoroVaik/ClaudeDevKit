@@ -29,6 +29,6 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-24 · Lead: Записати: перед рядком паузи повторювати відкрите питання, а без нього - тему розмови? (плагін dev-kit, окрема сесія) (раджу так, бо не треба гортати вгору) ([A paused session](docs/features/catch-wasted-work.md))
-  Owner, 2026-12-24, on a screenshot of «Discuss: Увесь беклог»: «Гадаю тут ще варто повторювать напоминадку про останнє питання чи те про що говорили, щоб не гортать вгору і перевірять суть».
+- 2026-12-24 · Lead: Записати: перед рядком паузи стоїть рядок «Чекаю на тебе», якщо питання відкрите? (плагін dev-kit, окрема сесія) (раджу так, бо не треба гортати вгору) ([A paused session](docs/features/catch-wasted-work.md))
+  Owner, 2026-12-24, on a screenshot of «Discuss: Увесь беклог»: «Гадаю тут ще варто повторювать напоминадку про останнє питання чи те про що говорили, щоб не гортать вгору і перевірять суть»; then, to the whole question repeated there: «Та ні, просто стандартний запис про питання яке чекає».
   Place: `PAUSE_LINE` in `plugins/dev-kit/scripts/compact_pause.py`, printed by `handoff save --pause` (`sessions.py`); the pause line stays last.
