@@ -160,6 +160,14 @@ Success: a Lead given a queue with one question whose reason a later decision re
 - Retro decisions shared across projects (an idea of 2026-11-21): dropped by the owner, 2026-12-24 («Ок»). Checked on the 367
   decisions of 2026-11-24 to 2026-12-24: one real case, a weak one (Python calls without UTF-8: Prishch 2026-12-02, Job
   2026-12-07). Causes in shared plugins already go to the one retro that reviews them.
+- The live check of a button question's count in the session title: dropped by the owner, 2026-12-24 («Так, поки нема там ніяких
+  макапів в Бресті, наскільки я пам'ятаю.», a yes to both questions; «Бресті» is a dictated Prishch). No button question came since 2026-12-18.
+- The Unity run in Prishch only for the built-screen review: not done (the same answer); the check waits for the next designed screen there.
+
+## What is left of the live checks (2026-12-24)
+
+Nine were closed by the Lead's task ([backlog-checks.md](backlog-checks.md)). The others stay in `BACKLOG.md`, each waits for an ordinary event and
+needs no step of the owner; the defects there are built in the queue's order.
 
 ## What the look at the live checks found (2026-12-23, read-only; not decisions)
 
