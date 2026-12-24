@@ -89,7 +89,7 @@ the text from before the `/clear`: he is asked to look at a session moved at 02:
 His look, 2026-12-24: «Ні» with a phone screenshot: the chat starts at `/clear`, the talk before it is gone. So the message
 before the `/clear` would be lost, and the design in "How" above (clear at once, pause after) shows an empty chat.
 
-New proposal (waits for his yes): do not clear until there is something to go on with. The warm session writes the handoff and
+Settled by the session from his words (told to him, 2026-12-24); it replaces the first three points of "How": do not clear until there is something to go on with. The warm session writes the handoff and
 stays as it is, chat whole, no turn. His next message or new data is stopped by a `UserPromptSubmit` hook with no model call
 (works live for messages between sessions and timers: `claude-facts.md`, "A `UserPromptSubmit` hook can block a timer's
 turn"), then the forced-move path runs: `/clear`, load the handoff, the held message verbatim (`Get-GoCarryOver` reads only
