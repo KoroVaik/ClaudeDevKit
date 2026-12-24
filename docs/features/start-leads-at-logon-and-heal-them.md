@@ -33,7 +33,8 @@ Why: owner «Так.», 2026-12-23: on 2026-12-15 it asked «Увімкнути 
 
 ### A dead watcher comes back
 A watcher that is gone is started again within 5 minutes by a Windows scheduled task, with a line in the log
-(WATCH-REVIVED); one that runs but stopped writing its state for 10 minutes is logged once as silent, not stopped.
+(WATCH-REVIVED); one that runs but gave no sign of life for 10 minutes is logged once as silent, not stopped. It gives
+one every round, so a quiet one is never logged.
 A run the watcher cuts on its time limit takes only its own child processes with it, never the watcher.
 Why: 2026-12-11: the watcher died with no log line and a finished task waited
 46 minutes for its Lead.

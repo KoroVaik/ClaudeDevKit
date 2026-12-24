@@ -6,12 +6,18 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path[:0] = [str(ROOT / "tools" / "tests"), str(ROOT / "plugins" / "dev-kit" / "scripts")]
+import compact_pause  # noqa: E402
+import watch_servers_harness  # noqa: E402
+
 SCRIPTS = ROOT / "plugins" / "pc-kit" / "scripts"
 POWERSHELL = shutil.which("powershell.exe") or shutil.which("powershell")
 
@@ -98,6 +104,38 @@ class EnsureWatcherTest(unittest.TestCase):
         since = out.split(" ", 2)[2]
         (self.state / "guard-state.json").write_text(json.dumps({"pid": 42, "since": since}), encoding="ascii")
         self.assertEqual(f"stale-logged 42 {since}", self.run_guard([self.watcher(42)]))
+
+
+@unittest.skipUnless(os.name == "nt" and POWERSHELL, "the pc-kit scripts run on Windows PowerShell")
+class QuietWatcherTest(watch_servers_harness.WatchServersWakeHarness):
+    # protects: Bug - a round with nothing to save left no sign of life, so a live Watcher counted as dead and a
+    # paused session's next message ran in its old chat (2026-12-24)
+    def test_a_quiet_round_is_a_sign_of_life_and_a_dead_watcher_is_not(self):
+        self.agents()
+        self.run_watch(2)  # the first rounds save what they learn
+        claude = self.tmp / "claude-home"
+        claude.mkdir()
+        state = self.pult.rename(claude / "pc-kit")
+        self.pult = state
+        old = time.time() - 1200
+
+        def age():
+            for file in state.iterdir():
+                if file.is_file():
+                    os.utime(file, (old, old))
+
+        def ready():
+            with mock.patch.dict(os.environ, {"AUTOSTART_CLAUDE_DIR": str(claude)}):
+                return compact_pause.watcher_ready()
+
+        age()
+        self.assertFalse(ready())
+        self.run_watch(1)
+        fresh = [f.name for f in state.iterdir() if f.is_file() and f.stat().st_mtime > old + 600]
+        self.assertEqual(["heartbeat"], fresh)
+        self.assertTrue(ready())
+        age()
+        self.assertFalse(ready())
 
 
 if __name__ == "__main__":

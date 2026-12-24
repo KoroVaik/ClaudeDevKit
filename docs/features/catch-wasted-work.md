@@ -113,7 +113,7 @@ is there; the same after a forced move, for the messages it carried:
 
 Why: owner, 2026-12-24: «Сесія проігнорувала питання після автокомпакта»: its first text was only a status line. With no message and no new data there is
 no new start. A due reminder push still comes, and does not wake the paused session. A compact you ask for, and one of a session
-past a third of its context, goes on at once. If the clear fails, the message is answered in the old chat; a move that did not come in 5 minutes frees the kept message there by itself. While the Watcher does not run, or while everything
+past a third of its context, goes on at once. If the clear fails, the message is answered in the old chat; a move that did not come in 5 minutes frees the kept message there by itself. While the Watcher does not run (no sign of life for 10 minutes; it gives one every round, also a quiet one), or while everything
 automatic is stopped, your message is simply answered in the old chat.
 Why: owner, 2026-12-20 and 2026-12-24: the new session cost tokens to start and went cold again before he wrote («після clear
 нічого не відбувалося. І чекалось, поки я щось напишу»; «Мені треба щоб в сесії була інфа про останню розмову»; the capitals:
