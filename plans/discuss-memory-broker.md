@@ -1,6 +1,6 @@
 # Sharing the PC's memory between the projects
 
-Status: closed by the owner's «Так.» 2026-12-24; build not started. Builders read «Owner's approval» first.
+Status: closed by the owner's «Так.» 2026-12-24; being built by «M: Спільна пам'ять ПК» on `c/pc-memory`: step 1 built, in review; step 2 waits for Prishch's one-call close. Builders read «Owner's approval» first.
 
 Owner's words, 2026-12-24, in the Lead's chat:
 
@@ -198,3 +198,55 @@ Found by the closing check, 2026-12-24: L: Prishch set Unity's standby import wo
 the owner's yes in its chat. So the 4 GB are already free without this mechanism, and lowering Unity in step 1 frees little; real freeing of Unity comes with
 step 2. The order of the steps is the builders' choice (owner, 2026-12-24: «Яка мені різниця? Якими частинами ти це робитимеш? Мені головне результат»): it
 stays as above, one task from start to end, done only when both steps work.
+
+## Texts for the other projects (sent through the Lead)
+
+Common to both. Call the script by its full path: `python -X utf8 C:/Users/korov/MyRepositories/ClaudeDevKit/plugins/pc-kit/scripts/pc_memory.py <command>`, with the working folder inside the
+checkout. Its exit code 75 means «wait»; every other code, a missing file or a time-out (allow 20 s) means «go on». On 75 print its output and end the
+command with exit code 75, no retry. Fields: `docs/tech/project-profile.md` of ClaudeDevKit, `## memory`.
+
+### Prishch
+
+1. `Tools/agent/prishch.py`, `open_editor()`: right before `uloop launch`, after the worktree check, call `program --program Unity --pid <os.getpid()>
+   --why "<the prishch.py command line, short>"`.
+2. `uloop()`: once per process, before its first bridge call, call `use --program Unity --pid <os.getpid()>`. The mark «a command runs» lives as long as this pid.
+3. A new command `prishch.py memory-in-use`. It never opens a closed editor (`uloop_once`, not `uloop`) and does not call `use`. Exit 0: no editor, or the editor is
+   in Edit Mode and neither compiles nor imports. Exit 3 with one line why: Play Mode, compiling, importing, a build, or no answer in 40 s.
+4. A new command `prishch.py memory-lower`: takes down Unity's idle import workers in the open editor with no restart, if the Unity API allows it (check
+   `AssetDatabase.DesiredWorkerCount` and `ForceToDesiredWorkerCount` in the docs of the version in use). Exit 0 done, 3 not now or none to take down. If there is
+   no safe way, leave `-` in the table: standby workers are 0 since 2026-12-24.
+5. A new bridge command and `prishch.py memory-close` on it. In ONE call, on the editor's main thread: refuse when in Play Mode, compiling, importing or building; refuse when
+   any open scene is dirty, a prefab stage is open with changes, or any loaded asset is dirty and unsaved; else `EditorApplication.Exit(0)`. It saves nothing itself
+   and shows no dialog. Exit 0: it exits (wait up to 90 s until the process is gone); 3 with the reason: refused. Never `uloop launch --quit`, never a kill.
+   Test: a dirty scene, a dirty material and an open changed prefab each refuse, a clean editor exits; on a test project or with the owner's yes for his editor.
+6. `.claude/dev-kit.md`, a new section:
+
+       ## memory
+
+       | Program | Size MB | Processes | In use | Lower | Close |
+       |---|---|---|---|---|---|
+       | Unity | 3000 | Unity.exe | `python -I -X utf8 Tools/agent/prishch.py memory-in-use` | `python -I -X utf8 Tools/agent/prishch.py memory-lower` | `-` |
+
+   In Close put `python -I -X utf8 Tools/agent/prishch.py memory-close` only after point 5 passed its test.
+7. The ban in `.claude/dev-kit.md` (`## unity-editor`, «the editor is never restarted, closed or killed») gets, together with that Close cell: «Exception: the
+   script `pc-memory` closes it with `prishch.py memory-close` when nobody works with it and all is saved; agents still never close it.»
+8. Long work that must not be disturbed: `python -X utf8 C:/Users/korov/MyRepositories/ClaudeDevKit/plugins/pc-kit/scripts/pc_memory.py critical --program Unity --until HH:MM --why "..."` (`--off` ends it). Only on the owner's word that the work is critical.
+
+### Zhratva
+
+1. `tools/app.ps1 start`: when the owner of the record will be `agent` and the API or the worker is not running, right before `docker.ps1 start`, call `program --program App
+   --pid $PID --why "<session or branch>"`. On 75: write no `App.json` (move the call before `Write-AppRecord`, or undo it), print the output, exit 75. An owner's start never asks.
+2. `tools/dev.ps1 restart` by an agent, while the app's record says `agent`: call `use --program App --pid $PID`.
+3. A new action `app.ps1 memory-in-use`. Exit 3 with one line why when: `App.json` is missing or says `owner`; `Get-RunningJobCount` is above 0, or is -1 while the worker listens;
+   the last interaction (`Get-LastInteraction`) is under 30 minutes old. Else exit 0. It starts nothing.
+4. A new action `app.ps1 memory-close`: runs the check of point 3 again, then the same as `stop -By agent`. Exit 0 only when the app was really stopped, 3 with the reason when
+   not (today `stop -By agent` exits 0 also when it stops nothing).
+5. `.claude/dev-kit.md`, a new section (check the process names on a running app; each must have the checkout's folder in its path or command line):
+
+       ## memory
+
+       | Program | Size MB | Processes | In use | Lower | Close |
+       |---|---|---|---|---|---|
+       | App | 1200 | dotnet.exe, Zhratva.Api.exe, Zhratva.Worker.exe, node.exe | `powershell -NoProfile -File tools/app.ps1 memory-in-use` | `-` | `powershell -NoProfile -File tools/app.ps1 memory-close` |
+
+6. Check in a worktree: an agent start is recorded (`pc-memory status`), `memory-close` stops it, an app of the owner is refused with 3.
