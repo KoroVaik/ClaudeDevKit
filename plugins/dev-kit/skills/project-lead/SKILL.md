@@ -701,7 +701,7 @@ Event lines:
   "Finished" step of "Take over a session the owner started" (`end --id`, try `claude stop`, ask
   nothing), and write its `готово` line at once.
 - `limited: <name> | <id> | resets <time>` and `ЛІМІТ: ...` lines: read [limits.md](limits.md) and follow it.
-- `stale: <name> | <id> | waiting <N> min` (one line per due push of a wait): if the session waits on the
+- `stale: <name> | <id> | waiting <N> min` (one line per due push of a wait): if the line ends with `| push: <text>`, or the session waits on the
   owner and is not a «Discuss:», «Design:» or «Interaction:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
   No text. Each push is reported once.
 - `missed: <name> | <id> | <detail>`: a Manager's `ПРОГРЕС` is overdue by its work time (night included; each due

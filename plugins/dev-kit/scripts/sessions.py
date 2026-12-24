@@ -19,7 +19,7 @@ full their context is.
     dev-kit-sessions stopped --id <id> [--id <id> ...]
     dev-kit-sessions turn --id <id> --evt <event id> [--push-text <text>]
     dev-kit-sessions restart request --version <V> [--clean] | ready [--version <V>] | status | clear
-    dev-kit-sessions handoff save --file <name.md> [--go] | go | request | status | clear  [--session <id>]
+    dev-kit-sessions handoff save --file <name.md> [--go | --pause] | go | request | status | clear  [--session <id>]
     dev-kit-sessions handoff refuse --reason "<text>" [--session <id>]
     dev-kit-sessions rekey --old <session id> --new <session id>
     dev-kit-sessions unchanged [--self <id>]
@@ -126,8 +126,9 @@ goes on and stops again) and `stale: <name> | <id> | waiting <N> min` (one per l
 assistant entry, see `wait_started`, began long enough ago that a push is due by `push_schedule.py`: for a
 Manager `--stale-minutes` (default 40), then 5 hours after, then about daily; for a `Discuss:`, `Design:` or `Interaction:`
 session (which pushes itself) 5 hours, then daily; each push is reported once, key `<wait start>` for the first and
-`<wait start>#s<n>` for the n-th, for the lead to push; the schedule moves a push off the night hours (23:00-08:00
-local) by itself; each wait is reported once:
+`<wait start>#s<n>` for the n-th, for the lead to push; the line of a paused talk whose own push waits (self_push.py
+`pause_push`) ends with ` | push: <the text to push>`, here and in the detail of `check`, and that push counts as sent; the
+schedule moves a push off the night hours (23:00-08:00 local) by itself; each wait is reported once:
 STALE in the state folder keeps the wait start already reported, so the re-armed watcher stays quiet until the
 session answers again and a new wait passes the threshold; the lead decides whether the wait is on the owner and
 pushes a reminder, since the cache of a waiting session runs out: plugins/dev-kit/claude-facts.md, "A main session's prompt cache lives about one hour") exit 0; `time limit: <N> min,
@@ -217,6 +218,11 @@ wrote its 30-second warning just before; exit 1 when nothing is saved); `request
 quiet) sets `asked` and prints `handoff asked: NAME`, or `handoff already asked: NAME` when it was set before (exit 1
 when nothing is saved); `status` prints `none`, `saved NAME <seconds>` (since the save) or `go NAME <seconds>` (since
 `go_at`, else since the save); `clear` removes the file (fine when absent).
+`save --pause` (the watcher's idle ask) leaves the session paused until its next message (compact_pause.py): the marker gets
+`"go": false, "paused": true, "paused_at": <epoch>, "session": <env CLAUDE_CODE_SESSION_ID>`, and the command prints the
+line the session ends with. With no such env, or with the file `compact-pause-off` in the state root, it acts as `--go`.
+`status` prints `paused NAME <seconds>` (since `paused_at`); `go` on a paused marker wakes it as a message does; a save
+with no `--pause` ends the pause.
 
 `handoff ... --session <id>` is the same handshake for a registry session (a Manager, a `Discuss:` session), which the
 watcher moves to a fresh context when it has been idle about 50 minutes (the watcher asks it; docs/features/catch-wasted-work.md):
@@ -367,6 +373,7 @@ import session_mailbox as mailbox  # noqa: E402  the session mailbox (`mail`)
 import standing_runs  # noqa: E402  the background commands that are no work
 import message_kinds  # noqa: E402  the message form shared with hooks/message-form.py
 import autostart  # noqa: E402  the owner's full stop
+import compact_pause  # noqa: E402  the pause after an idle handoff (`handoff save --pause`)
 import slot_plugin  # noqa: E402  the plugins that fill the retro, paid-api and watcher slots
 import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
 import push_schedule  # noqa: E402  when a waiting session is pushed
@@ -1556,6 +1563,19 @@ def stale_sessions(watched, agents, minutes, at):
     return found
 
 
+def waiting_detail(name, wanted, waited, agents, at):
+    """The detail of a stale line: `waiting <N> min`, with ` | push: <text>` for a paused talk (self_push.pause_push)."""
+    detail = f"waiting {waited} min"
+    try:
+        import self_push  # here only: few calls need it
+        ids = [wanted] + [str(agent["sessionId"]) for agent in agent_entries(agents, wanted) if agent.get("sessionId")]
+        text = self_push.pause_push(name or "", list(dict.fromkeys(ids)), at)
+    except Exception as exc:  # the line itself must still come
+        print(f"dev-kit-sessions: warning: no push text for {wanted}: {exc}", file=sys.stderr)
+        text = ""
+    return f"{detail} | push: {text}" if text else detail
+
+
 is_night = push_schedule.is_night
 NIGHT_ENV = push_schedule.NIGHT_ENV
 
@@ -1933,6 +1953,17 @@ GO_NOTE = ("the move starts within about 30-40 s of go (the watcher stops this s
            "tell the owner once (кастомний компакт), then end your turn now with no more calls; a pending move is not a failure")
 
 
+PAUSE_OFF_NOTE = "the pause is off or this session's own id is unknown: the move starts now, as with --go"
+
+
+def pause_note(session):
+    """What a session does after a `save --pause` that paused it."""
+    clear = "dev-kit-sessions handoff clear" + (f" --session {session}" if session else "")
+    return ("this session is paused: its chat is not cleared, and its next message starts the move. If a message came during "
+            f"this turn, answer it first, then run `{clear}` and do not write the line below. Otherwise end your turn now "
+            f"with no more calls; its last text is exactly this line:\n{compact_pause.PAUSE_LINE}")
+
+
 def no_live_session(session_id):
     """Whether the session list was read and shows no running session under this id. An unreadable list says nothing
     about the id: a warning, and the save goes on."""
@@ -1998,25 +2029,38 @@ def cmd_handoff(args, path, records):
             print(f"dev-kit-sessions: no live session has the id {args.session}: nothing saved, the move would never run. "
                   "Pass your own session id (env CLAUDE_CODE_SESSION_ID)", file=sys.stderr)
             return 1
-        data = {"file": args.file, "saved": time.time(), "go": bool(args.go or (saved and saved.get("go")))}
+        own = os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
+        pause = args.pause and bool(own) and not compact_pause.is_off()
+        go = args.go or (args.pause and not pause)
+        data = {"file": args.file, "saved": time.time(), "go": not pause and bool(go or (saved and saved.get("go")))}
         for key in ("go_at", "asked", "notified"):  # the move's marks outlive a new file name
             if saved and saved.get(key) is not None:
                 data[key] = saved[key]
-        if args.go and not (saved and saved.get("go")):
+        if go and not (saved and saved.get("go")):
             data["go_at"] = data["saved"]
+        if pause:
+            data.pop("go_at", None)
+            data.update(paused=True, paused_at=data["saved"], session=own)
         save(target, data)
         live("handoff", args.project, action="save", session=args.session or os.environ.get("CLAUDE_CODE_SESSION_ID"),
              marker_session=args.session or None, file=args.file, go=data["go"])
         print(f"handoff saved: {args.file}")
-        if args.go and args.session:  # not the Lead: its move has its own warning flow
+        if pause:
+            print(pause_note(args.session))
+        elif go and (args.session or args.pause):  # a Lead's own --go has its own warning flow
             print(GO_NOTE)
+            if args.pause:
+                print(PAUSE_OFF_NOTE)
     elif args.handoff_action in ("go", "request"):
         if saved is None:
             print("dev-kit-sessions: no handoff is saved", file=sys.stderr)
             return 1
         if args.handoff_action == "go":
-            saved["go"] = True
-            saved["go_at"] = time.time()
+            if saved.get("paused"):
+                saved = compact_pause.woken(saved, time.time())
+            else:
+                saved["go"] = True
+                saved["go_at"] = time.time()
             save(target, saved)
             live("handoff", args.project, action="go", session=args.session or os.environ.get("CLAUDE_CODE_SESSION_ID"),
                  marker_session=args.session or None, file=saved["file"])
@@ -2034,10 +2078,11 @@ def cmd_handoff(args, path, records):
         if saved is None:
             print("none")
         else:
-            go = bool(saved.get("go"))
-            since = saved.get("go_at") if go and isinstance(saved.get("go_at"), (int, float)) else saved.get("saved")
+            word = "paused" if saved.get("paused") else "go" if saved.get("go") else "saved"
+            since = saved.get({"paused": "paused_at", "go": "go_at"}.get(word, "saved"))
+            since = since if isinstance(since, (int, float)) else saved.get("saved")
             age = int(max(0, time.time() - float(since))) if isinstance(since, (int, float)) else 0
-            print(f"{'go' if go else 'saved'} {saved['file']} {age}")
+            print(f"{word} {saved['file']} {age}")
     else:
         try:
             target.unlink()
@@ -2095,7 +2140,7 @@ def session_works(agents, wanted, name, state_dir):
     transcript = find_transcript(session_id)
     if transcript and usage_limit(transcript):
         return False
-    if mailbox.handoff_saved(state_dir, name or "", [wanted, session_id]):
+    if mailbox.handoff_saved(state_dir, name or "", [wanted, session_id], paused=True):
         return False
     if any(agent_busy(agent) for agent in entries):
         return True
@@ -2185,7 +2230,8 @@ def cmd_check(args, path, records):
         clean = " clean" if request.get("clean") is True else ""
         lines.append(f"restart | - | - | {request['version']}{clean} | {request['version']}")
     handoff = read_handoff(path)
-    if handoff is not None and handoff.get("asked") and not handoff.get("go") and not handoff.get("notified"):
+    if (handoff is not None and handoff.get("asked") and not handoff.get("go") and not handoff.get("notified")
+            and not handoff.get("paused")):
         lines.append(f"handoff | - | - | {handoff['file']} | {handoff['file']}")
     finished = finished_sessions(watched, agents, records)
     done = {wanted for _, wanted in finished}
@@ -2217,7 +2263,7 @@ def cmd_check(args, path, records):
     ended |= {item[1] for item in limited}
     for name, wanted, key, waited in stale_sessions(watched, agents, args.stale_minutes, at):
         if wanted not in ended and waits.get(wanted) != key:
-            lines.append(event_line("stale", name, wanted, f"waiting {waited} min", key))
+            lines.append(event_line("stale", name, wanted, waiting_detail(name, wanted, waited, agents, at), key))
     for name, wanted, detail, key in missed_reports(records, agents, path, watched_ids, bool(args.id), ended, at):
         lines.append(event_line("missed", name, wanted, detail, key))
     for record in active(records):
@@ -2860,7 +2906,8 @@ def cmd_watch(args, path, records):
                 for name, wanted, _key, resets in limited:
                     print(f"limited: {name or '(no name)'} | {wanted} | resets {reset_text(resets)}")
                 for name, wanted, _key, waited in stale:
-                    print(f"stale: {name or '(no name)'} | {wanted} | waiting {waited} min")
+                    detail = waiting_detail(name, wanted, waited, agents, time.time())
+                    print(f"stale: {name or '(no name)'} | {wanted} | {detail}")
                 return 0
             if time.monotonic() + args.interval > deadline:
                 if not watched:
@@ -2955,7 +3002,9 @@ def main(argv=None):
     handoff_sub = handoff.add_subparsers(dest="handoff_action", required=True)
     handoff_save = handoff_sub.add_parser("save")
     handoff_save.add_argument("--file", required=True, help="the handoff file name (bare, ends in .md)")
-    handoff_save.add_argument("--go", action="store_true", help="move now: skip the quiet wait")
+    handoff_when = handoff_save.add_mutually_exclusive_group()
+    handoff_when.add_argument("--go", action="store_true", help="move now: skip the quiet wait")
+    handoff_when.add_argument("--pause", action="store_true", help="stand paused: the next message starts the move")
     handoff_refuse = handoff_sub.add_parser("refuse", help="refuse the move with a reason (logged, reported as critical)")
     handoff_refuse.add_argument("--reason", required=True, help="why the move would lose work or a decision")
     for action in ("go", "request", "status", "clear"):

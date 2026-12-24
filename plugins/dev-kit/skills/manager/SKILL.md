@@ -87,13 +87,16 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   or does needless work (`docs/features/task-time-left.md` of the plugin repo).
 - A `MOVE idle: ...` line from the watcher (the session idle 50 minutes, its cache about to expire) is done as
   it says, at a safe point, with no message to the Lead: `continue-work-in-another-context save`, then `dev-kit-sessions
-  handoff save --session <id> --file <file> --go`; the watcher resumes the session with `/clear` and that handoff. A
-  refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
+  handoff save --session <id> --file <file> --pause`. The session is then paused: its chat stays, and its turn ends with
+  the line the command prints, «**Пауза:** ...», whose capitals are a named exception to agent-kit's "Message forms". The next message (the
+  owner's, a session's, a timer's or a schedule slot's) starts the move: the watcher resumes the session with `/clear` and
+  that handoff, and it answers the message in the same turn. Why: a session moved in advance paid for a new start and went
+  cold again before anyone wrote. A refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
   --reason "<that reason>"`). A
-  «Discuss:», «Design:» or «Interaction:» session does the same, also on a `FILL self: ...` line (its context passed a third
-  of its window; a Manager gets no such line, its Lead refreshes it). Why:
+  «Discuss:», «Design:» or «Interaction:» session does the same; on a `FILL self: ...` line (its context passed a third
+  of its window; a Manager gets no such line, its Lead refreshes it) it saves with `--go` and moves at once. Why:
   `docs/features/catch-wasted-work.md` of the plugin repo.
-  The same `--go` ends an owner-asked compact («скомпактся») of a background session. After its own `--go` the session (not the Lead: its move is in `dev-kit:project-lead`, "Restart the Lead")
+  `--go` also ends an owner-asked compact («скомпактся») of a background session. After its own `--go` the session (not the Lead: its move is in `dev-kit:project-lead`, "Restart the Lead")
   tells the owner once «Кастомний компакт буде менш ніж за хвилину», then ends its turn with no more calls (no status
   polls): the watcher moves a session only when its turn is over and no helper runs (a server left running does not hold it and survives the move, so it is not stopped for one), and a pending move is never called a failure. Why: a
   session that kept polling after `--go` held off the move and told the owner the compact failed.

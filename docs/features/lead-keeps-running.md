@@ -17,7 +17,7 @@ itself](catch-wasted-work.md)), or is overdue with its progress report
 usage limit](wind-down-at-weekly-limit.md)), a due retro or its critical finding, or a scheduled wake that failed; or when a
 plugin update or the Lead's own move waits for a safe point to restart the Lead. The Lead keeps no watcher of its own. A
 Lead silent 50 minutes, also while a task session works, gets one кастомний компакт when its conversation grew since its
-last one; otherwise it is left alone, since a small context costs little to read again.
+last one: it writes its handoff and is [paused](catch-wasted-work.md) until your message, a letter or an event; otherwise it is left alone, since a small context costs little to read again.
 A letter the Lead already read itself does not hold this back. Why: retro, 2026-12-23: read letters stayed in the
 watcher's queue from 2026-12-13 on, so the Lead was not compacted in long pauses and its whole context was paid for again.
 Why: owner, 2026-11-20: the Lead and PC Service were woken every 2 hours only to re-arm a watcher
@@ -65,7 +65,7 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 ## Acceptance criteria
 - A task session reports while the Lead restarts: the report is not lost; the session sends it again by itself; a repeat that does reach the Lead twice is handled once.
 - The Lead's context is a third full: it moves by a custom compact with no question to you and no push; in a talk with you it warns 30 seconds ahead.
-- Nothing needs the Lead for a long time: after 50 minutes of silence it gets at most one кастомний компакт per stretch of growth, never an hourly ping, also while a task session works.
+- Nothing needs the Lead for a long time: after 50 minutes of silence it gets at most one кастомний компакт per stretch of growth, which starts only with the next message, letter or event; never an hourly ping, also while a task session works.
 - A plugin update renames a session prefix: the restarted Lead starts its next session with the new prefix; after a small fix the Lead keeps its conversation.
 
 ## Built in

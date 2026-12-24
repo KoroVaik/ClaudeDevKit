@@ -21,7 +21,8 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
   live, it exits when one ends, writes the line «**Готово:** роботу завершено», stops on the usage limit, or has waited
   a push moment of `scripts/push_schedule.py` since its last reply (the moments: [Push fewer times](../features/fewer-pushes.md)).
-- `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear`
+- `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear` (`save --pause`: the move waits for the
+  session's next message, status `paused <file> <age>`)
   keeps the lead's handoff marker that the watcher acts on (`request` is the watcher's ask that reaches the lead
   as `handoff requested: <file>`); `save --session <id>` refuses an id no running session has. `restart request --version V --clean` asks for a move to a clean context (a release marked
   `"clean": true`; the event line ends with ` clean`), and `release` prints a second line `clean` for such a range.
@@ -83,7 +84,7 @@ is the project's (`dev_kit_state.project_state_dir`, the same for every worktree
   "text"}`, and one line `next-due <epoch seconds>` when a letter is still held (the earliest moment a held letter's
   wait runs out or the talk ends). Due: talk free; during a talk every `ГОТОВО`, plus the oldest letter whose wait is
   3 min or less or ran out. Skips a
-  receiver that is not live or has a saved or go handoff marker. A folder whose id is no longer live, while its
+  receiver that is not live or has a saved or go handoff marker (a paused one does not count: the letter wakes it). A folder whose id is no longer live, while its
   letters name a receiver live under a new id, moves to the new id first (a `/clear` move gives a new id).
 - Delivery text: `Mailbox: N letter(s) (read them like messages from those sessions).`, then per letter `<KIND> from
   «<name>» (<HH:MM local>): <text>`; over 1400 characters, per letter `<KIND> from «<name>»: <first 80 chars>... (wait

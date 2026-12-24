@@ -137,3 +137,10 @@ Where the approval and the older sections above differ, the approval holds (the 
 - Attached files: the hook's `prompt` holds only the text. The app saves a phone attachment under `~/.claude/uploads/<session id>/`
   (seen in two owner transcripts of 2026-12-23/24, `inlined_image_paths`), so the hook adds the paths of the files there newer than `paused_at` that no
   kept message names yet. That the file is there before the hook runs is not checked: the owner's phone step shows it.
+- Reminder pushes hold through a pause (Lead, 2026-12-24: the owner approved them apart; a quiet talk's first one comes only after 5 hours):
+  the paused session is not woken for its own push, its `self_push.py` waiter only waits. `sessions.py watch` ends the `stale:` line of a
+  paused talk session whose self-push wait stands (not `off`, not waiting for another session) with ` | push: <ready text>`,
+  `Чекає на тебе: «<session name>» - <question or відповідь> (<N год>)`, under 200 characters. The Lead pushes that text as it is.
+- A paused Lead is no relay of a phone push while another live Lead or PC Service can do it. A `stale:` line wakes a paused Lead as new
+  data, and it pushes itself (Lead, 2026-12-24: a push opens its sender's chat, so no other session sends it; a way with no model
+  turn does not exist, a script's own push is refused).

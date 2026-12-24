@@ -28,6 +28,7 @@ For tests: env AUTOSTART_CLAUDE_DIR (in place of `~/.claude`) and AUTOSTART_WIND
 """
 import argparse
 import base64
+import contextlib
 import json
 import os
 import re
@@ -129,12 +130,42 @@ def clock(epoch_s):
 
 # --- Messages held by the gate hook ---------------------------------------------------------------------------------
 
-def hold_message(session, name, kind, text, folder=None):
+@contextlib.contextmanager
+def held_lock(folder):
+    """One writer of the held file at a time: a message added while another hook rewrites the file would be lost. After
+    2 s it goes on without the lock: a hook must not hang."""
+    path, mine, limit = Path(folder) / f"{HELD_FILE}.lock", False, time.monotonic() + 2
+    while not mine and time.monotonic() < limit:
+        try:
+            os.close(os.open(path, os.O_CREAT | os.O_EXCL))
+            mine = True
+        except OSError:
+            try:
+                if time.time() - path.stat().st_mtime > 10:  # its owner was killed
+                    path.unlink()
+            except OSError:
+                pass
+            time.sleep(0.02)
+    try:
+        yield
+    finally:
+        if mine:
+            try:
+                path.unlink()
+            except OSError:
+                pass
+
+
+def hold_message(session, name, kind, text, folder=None, pause=False):
+    """Keep a message; returns its row. pause: held by the session's own pause (compact_pause.py), not by the stop."""
     folder = Path(folder or root())
     folder.mkdir(parents=True, exist_ok=True)
     row = {"ts": time.time(), "session": session, "name": name, "kind": kind, "text": text}
-    with open(folder / HELD_FILE, "a", encoding="utf-8") as handle:
+    if pause:
+        row["pause"] = True
+    with held_lock(folder), open(folder / HELD_FILE, "a", encoding="utf-8") as handle:
         handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return row
 
 
 def held(folder=None):
@@ -151,17 +182,34 @@ def held(folder=None):
     return rows
 
 
-def take_held(session, name, folder=None):
-    """The messages held for this session (its id or its name: a `/clear` changes the id), removed from the file."""
-    folder = Path(folder or root())
-    rows = held(folder)
-    mine = [r for r in rows if r.get("session") == session or (name and r.get("name") == name)]
-    if mine:
-        temp = folder / f"{HELD_FILE}.{os.getpid()}.tmp"
-        temp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows if r not in mine),
-                        encoding="utf-8")
-        os.replace(temp, folder / HELD_FILE)
+def take_rows(wanted, folder):
+    """The held rows `wanted(row)` picks, removed from the file."""
+    if not any(wanted(r) for r in held(folder)):
+        return []
+    with held_lock(folder):
+        rows = held(folder)
+        mine = [r for r in rows if wanted(r)]
+        if mine:
+            temp = folder / f"{HELD_FILE}.{os.getpid()}.tmp"
+            temp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows if r not in mine),
+                            encoding="utf-8")
+            os.replace(temp, folder / HELD_FILE)
     return mine
+
+
+def held_for(row, session, name):
+    """Whether a row is this session's, by its id or its name: a `/clear` changes the id."""
+    return row.get("session") == session or bool(name and row.get("name") == name)
+
+
+def take_held(session, name, folder=None, pause_only=False):
+    """The messages held for this session, removed from the file. pause_only: only those of its own pause."""
+    return take_rows(lambda r: held_for(r, session, name) and (r.get("pause") or not pause_only), Path(folder or root()))
+
+
+def drop_held(row, folder=None):
+    """Take one kept message back out; False when it is not there any more (its session got it)."""
+    return bool(take_rows(lambda r: r == row, Path(folder or root())))
 
 
 # --- What this PC has ------------------------------------------------------------------------------------------------
@@ -397,7 +445,7 @@ def check(out, now=None):
         print(f"Робота, що вже йшла, завершила фонових кроків: {ends}", file=out)
     if allowed:
         print(f"Дозволених повідомлень (твої прохання і сесії на зв'язку): {allowed}", file=out)
-    blocked = len([r for r in held() if r.get("ts", 0) >= stop["since"]])
+    blocked = len([r for r in held() if r.get("ts", 0) >= stop["since"] and not r.get("pause")])
     if blocked:
         print(f"Затримано на вході повідомлень і таймерів: {blocked}", file=out)
     for problem in problems:
@@ -456,7 +504,7 @@ def do_start(dry, out, why=""):
         return 0
     path.unlink(missing_ok=True)
     print(f"УВІМКНЕНО{why}: Watcher сам підніме закриті сесії за кілька хвилин.", file=out)
-    names = sorted({str(r.get("name") or r.get("session")) for r in held()})
+    names = sorted({str(r.get("name") or r.get("session")) for r in held() if not r.get("pause")})
     if names:
         print(f"Під час стопу затримано повідомлення для: {', '.join(names)}. Кожна сесія побачить їх у своєму "
               "наступному ході.", file=out)

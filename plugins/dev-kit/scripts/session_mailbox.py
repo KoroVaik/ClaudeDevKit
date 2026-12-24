@@ -219,16 +219,17 @@ def rekey(state_dir, old, new):
         path.unlink()
 
 
-def handoff_saved(state_dir, name, ids):
+def handoff_saved(state_dir, name, ids, paused=False):
     """Whether a handoff marker (saved or go) stands for the receiver: the lead's `handoff.json` for a lead title, else
-    `handoff-<id>.json` for any of its ids. An unreadable marker counts as none."""
+    `handoff-<id>.json` for any of its ids. An unreadable marker counts as none, and so does a paused one
+    (compact_pause.py: a letter must wake that session) unless `paused` is given."""
     files = [HANDOFF] if is_lead(name) else [f"handoff-{i}.json" for i in ids if i and FOLDER_ID.match(i)]
     for file in files:
         try:
             data = json.loads((Path(state_dir) / file).read_text(encoding="utf-8-sig"))
         except (OSError, ValueError):
             continue
-        if isinstance(data, dict) and isinstance(data.get("file"), str):
+        if isinstance(data, dict) and isinstance(data.get("file"), str) and (paused or data.get("paused") is not True):
             return True
     return False
 

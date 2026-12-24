@@ -64,10 +64,10 @@ problems and limit tables meant nothing out of context, «не треба пер
 ### Moving by a custom compact
 Sessions move by a custom compact through the handoff route at a safe point (no helper or build
 running; the work's state written into the handoff). A live session idle about 50 minutes, before its cache expires,
-is moved, but only when its conversation grew at least 50 thousand tokens since it started or last moved: one move per
+writes its handoff and is paused ("A paused session"), but only when its conversation grew at least 50 thousand tokens since it started or last moved: one move per
 growth, so a session that sits idle with nothing new is left alone until an event or the owner wakes it. An ask
 not yet delivered is dropped once the session works again (the owner talks with it), so it is never moved mid-talk. A session of a
-`## schedule` slot is moved the same way, outside its slot's work ([schedule wakes](scheduled-wakes.md)). PC Service
+`## schedule` slot is paused the same way, outside its slot's work ([schedule wakes](scheduled-wakes.md)). PC Service
 is never moved: Claude Code's built-in auto compact keeps it short instead, since its server starts with
 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` (only that server; its sessions inherit it). The window counts the whole
 context, about 87 thousand tokens of it taken at the start; with 100000 PC Service stopped on 2026-12-18 with
@@ -91,6 +91,18 @@ cannot carry would be lost); a refusal is logged as a critical record for the Le
 Why: owner, 2026-11-27: «Але чистку треба зробить розумнішой, щоб відбувалась без втрати проміжних данних, якщо іде якась
 робота»; «Зроби відразу що відмова від стискання має чітко пояснюватись і мати критичний ефект. Все інше стискається.»
 
+### A paused session
+An idle session that wrote its handoff does nothing more. Its chat is not cleared, so the whole talk stays readable, and its last
+text is «**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)». Your next message, or new data (a letter from a
+session, an event, a schedule slot), clears the chat, loads the handoff and is answered in the same go; with none of them there is
+no new start. A due reminder push still comes, and does not wake the paused session. A compact you ask for, and one of a session
+past a third of its context, goes on at once. If the clear fails, the message is answered in the old chat. While the Watcher does not run, or while everything
+automatic is stopped, your message is simply answered in the old chat.
+Why: owner, 2026-12-20 and 2026-12-24: the new session cost tokens to start and went cold again before he wrote («після clear
+нічого не відбувалося. І чекалось, поки я щось напишу»; «Мені треба щоб в сесії була інфа про останню розмову»; the capitals:
+«капсом бажано, щоб я чітко розумів це»). To switch the pause off for the whole PC, put a file named `compact-pause-off` into
+the `.claude/dev-kit` folder of the home folder: idle sessions then move at once as before.
+
 ## Acceptance criteria
 - A bare «?» from the owner after a reply shows as a re-ask with its rework share in the retro's findings.
 - `spend-kit stats` shows the spend by cause with last week's share next to each.
@@ -98,9 +110,12 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - Two helpers of one session reading the same files show as a duplicated-work finding.
 - A `dev-kit:coder` launch runs on Opus with low reasoning, its agent file's model (the experiment is decided).
 - An alarming experiment sign is told to the Lead of the reviewing project once, without waiting 20 hours.
-- An idle session that grew 50 thousand tokens since its start or last move is moved by a custom compact before its cache expires, or its refusal is logged with the reason.
+- An idle session that grew 50 thousand tokens since its start or last move writes its handoff before its cache expires and is paused with its chat kept, or its refusal is logged with the reason.
+- A paused session costs nothing until a message, a letter, an event or a schedule slot comes; that one clears the chat and is answered in the same go, and its text is not lost when the clear fails.
+- A paused session is not told to the Lead as waiting, is not asked again, and survives a PC restart paused.
+- A paused talk's due reminder push comes to the phone and starts no turn in the paused session.
 - A session just moved by a custom compact that stays idle is not asked to move again.
-- A session whose turn is over and that only keeps a server running is moved like an idle one; its fresh context names that server.
+- A session whose turn is over and that only keeps a server running is paused and moved like an idle one; its fresh context names that server.
 - A session with a running helper is not moved on a watcher's ask; after 15 minutes its Lead gets one line about it.
 - A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
 - A «Discuss:», «Design:» or «Interaction:» session passes a third of its context: it gets the notice itself after the talk pauses, its Lead gets no such notice; for a Manager the Lead gets it.

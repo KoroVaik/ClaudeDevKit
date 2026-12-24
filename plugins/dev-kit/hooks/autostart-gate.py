@@ -12,7 +12,11 @@ RemoteTrigger create, update or run) are refused.
 A timer's prompt carries no mark of its own; Claude Code writes a `scheduled_task_fire` line with the same text into the
 transcript right before it (`claude-facts.md`, "A `UserPromptSubmit` hook can block a timer's turn").
 
-After the stop the hook adds the held messages to the session's next turn. Any error ends it with exit code 0 and no
+After the stop the hook adds the held messages to the session's next turn.
+
+The same lock holds a paused session (`scripts/compact_pause.py`): its next message is kept, wakes the marker and is
+blocked, so the Watcher moves the session and the load prompt gets the kept texts. The load prompts always pass. With
+pauses switched off, or no Watcher to do the move, the message goes to the old chat and the pause ends. Any error ends it with exit code 0 and no
 output: the owner's message is never blocked by a fault here."""
 import json
 import re
@@ -32,6 +36,18 @@ APP = ("I hit my usage limit while you were working, but it has reset now.", '<s
 FIRE_AGE_S = 60
 TAIL_BYTES = 200_000
 REFUSED = "Everything automatic is stopped by the owner (dev-kit-autostart): no timer or cloud task may be set now."
+SELF_PUSH = re.compile(r"(?:<cross-session-message[^>]*>\s*)?\[SELF-PUSH\]")
+TASK = ("<task-notification", "<system-reminder", "<agent-message", "[SYSTEM NOTIFICATION")
+MOVING = "**Працює:** компакт (~40 с), потім відповідь на це повідомлення"
+STAYS = "**Пауза:** це автоматичне повідомлення не запускає компакт"
+STOP_HEAD = "Held back while everything automatic was stopped, shown once; act on what still matters:"
+LOAD_HEAD = ("Written to this session during its pause. First load the handoff as this prompt says, then answer these messages "
+             "in this same turn. The chat was cleared and no longer shows them, so open the reply to one marked [owner] with "
+             "his message as a one-line quote (`> ...`, a long one shortened):")
+HERE_HEAD = ("Written to this session during its pause. The chat was not compacted and goes on here: answer these messages "
+             "together with the new one:")
+WHOLE_CHARS = 9000  # the host shows a longer context only as a preview and a file path (claude-facts.md)
+CUT_NOTE = "This text is long: if you see only a preview of it, read the whole saved file before you answer."
 
 
 def fired(transcript, prompt, now):
@@ -67,6 +83,55 @@ def kind_of(prompt, transcript, now):
         return ""
 
 
+def pause_kind(prompt, transcript, now):
+    """As `kind_of`, with the rest told apart too: 'task' (running work ended), 'script' or 'owner'."""
+    import autostart
+    kind, text = kind_of(prompt, transcript, now), prompt.strip()
+    if kind:
+        return kind
+    if text.startswith(TASK):
+        return "task"
+    return "script" if autostart.SCRIPT_PROMPT.match(text) else "owner"
+
+
+def hold_for_pause(session, name, prompt, transcript, marker, now):
+    """The block of a message to a paused or moving session, or None when it must go to the old chat."""
+    import autostart
+    import compact_pause
+    path, data = marker
+    kind = pause_kind(prompt, transcript, now)
+    if kind == "watcher" and (MOVE_ASK.search(prompt[:600]) or SELF_PUSH.match(prompt[max(prompt.find("<cross-session"), 0):].strip())):
+        return {"decision": "block", "reason": STAYS}
+    text = prompt
+    if kind == "owner":
+        kept = [r.get("text") for r in autostart.held() if autostart.held_for(r, session, name)]
+        text = compact_pause.with_uploads(prompt, session, path, data, kept)
+    # Kept before the wake: the move takes what is in the file when its load prompt comes.
+    row = autostart.hold_message(session, name, kind, text, pause=True)
+    if kind == "app":
+        if compact_pause.state_of(compact_pause.read(path)):
+            return {"decision": "block", "reason": STAYS}
+    elif compact_pause.wake(path, now):
+        return {"decision": "block", "reason": MOVING}
+    # The pause ended meanwhile or the wake failed. A text already gone from the file is in the moved session.
+    return None if autostart.drop_held(row) else {"decision": "block", "reason": MOVING}
+
+
+def give(rows, load):
+    """The hook's output that adds the kept messages to this turn, or None."""
+    parts = []
+    for paused, head in ((True, LOAD_HEAD if load else HERE_HEAD), (False, STOP_HEAD)):
+        texts = list(dict.fromkeys(f"[{r['kind']}] {r['text']}" for r in rows if bool(r.get("pause")) == paused))
+        if texts:
+            parts.append("\n\n".join([head] + texts))
+    if not parts:
+        return None
+    text = "\n\n".join(parts)
+    if len(text) > WHOLE_CHARS:
+        text = CUT_NOTE + "\n\n" + text
+    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}
+
+
 def handle(call, now=None):
     """The hook's output (a dict) or None."""
     import autostart
@@ -79,20 +144,26 @@ def handle(call, now=None):
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
                                        "permissionDecisionReason": REFUSED}}
     session, name = str(call.get("session_id") or ""), str(call.get("session_title") or "")
-    prompt = str(call.get("prompt") or "")
+    prompt, transcript = str(call.get("prompt") or ""), str(call.get("transcript_path") or "")
+    import compact_pause
+    marker, load = compact_pause.find(session), compact_pause.is_load(prompt)
+    if load:
+        if marker:
+            compact_pause.end(marker[0])
+        return give(autostart.take_held(session, name, pause_only=bool(stop)), True)
     if not stop:
-        rows = autostart.take_held(session, name)
-        if not rows:
+        if marker:
+            out = hold_for_pause(session, name, prompt, transcript, marker, now) if compact_pause.keeps(marker[1], now) else None
+            if out:
+                return out
+            compact_pause.clear(marker[0])
+        return give(autostart.take_held(session, name), False)
+    kind = kind_of(prompt, transcript, now)
+    if not kind or (kind == "peer" and autostart.peer_allowed(name, prompt, stop["keep"])):
+        if not marker:
             return None
-        texts = list(dict.fromkeys(f"[{r['kind']}] {r['text']}" for r in rows))
-        return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext":
-                "Held back while everything automatic was stopped, shown once; act on what still matters:\n\n"
-                + "\n\n".join(texts)}}
-    kind = kind_of(prompt, str(call.get("transcript_path") or ""), now)
-    if not kind:
-        return None
-    if kind == "peer" and autostart.peer_allowed(name, prompt, stop["keep"]):
-        return None
+        compact_pause.clear(marker[0])  # the old chat goes on, so its handoff is out of date
+        return give(autostart.take_held(session, name, pause_only=True), False)
     if not MOVE_ASK.search(prompt[:600]):
         autostart.hold_message(session, name, kind, prompt)
     return {"decision": "block", "reason": "Автоматику зупинено (dev-kit-autostart): хід не почато."}
