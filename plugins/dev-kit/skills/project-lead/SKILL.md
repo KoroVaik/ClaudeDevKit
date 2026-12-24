@@ -68,7 +68,9 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   reply to an owner's complaint or question (not a bare answer to the window, nor one that opens an «Interaction:»
   session: "Start an «Interaction:» session") opens with «**Відповідь:** <the answer in
   plain words: the cause, what changes>», an empty line, then the blocks; this wins over agent-kit's «after a correction:
-  no explanation». Why: a complaint fixed only silently read as ignored. The fourth: a request for the owner to act that a
+  no explanation». Why: a complaint fixed only silently read as ignored. The answer to a short question first names what it is about:
+  «**Відповідь:** про знімок екрана: він не бреше.»; this wins over agent-kit's «no restating the question» («Reply style»). Why: the Lead guessed
+  what short questions were about and answered another one. The fourth: a request for the owner to act that a
   skill words as «**Зроби:** <what> - <where>» opens the message with that line,
   an empty line, then the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** <що зробити> - підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. Any other hand step is the
   queue question «Зробиш ...?» ("A hand step in the Lead's chat"). A block with nothing to show is left
@@ -87,7 +89,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   urgent question is in the queue. A bare «так» to it answers the shown items (how the Lead reads it: "Reading the owner's
   answer" below). No open question: no block and no count line. The window is stable: it changes only after an owner answer, or when a
   `ВЛАСНИК ВІДПОВІВ` message or `dev-kit-sessions answers` finds a shown item answered
-  ("Owner queue and critical items"). A new question only raises the counter, a named exception to agent-kit's rule that a new question comes with
+  ("Owner queue and critical items"), or when the recheck of an old question there changes one. A new question only raises the counter, a named exception to agent-kit's rule that a new question comes with
   every open one (a critical one that arrives
   while a window is shown waits for the owner's next answer, then takes place 1); the items the owner
   answers leave, and the next oldest (critical first) fill the window in the Lead's next message. Every
@@ -369,8 +371,16 @@ list step, or a choice inside the approved criteria), and any item whose answer 
 session's report, the code), is shown once as a «**Вирішено:** <what> - <how>» line ("The question form") in the next message the Lead sends
 anyway (the line alone sends none); right after that message the Lead
 records the decision in the doc the item came from and removes the item, unless the owner then says it is not resolved.
-Every other item waits for the owner as before. Why: showing a resolved item again is noise
+Every other item waits for the owner as before, unless the recheck below finds that its reason no longer holds. Why: showing a resolved item again is noise
 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo).
+
+Recheck an old question: before a window shows an item that entered before today, or one whose reason rests on a
+measurement or a setting, the Lead rereads the source of that reason and looks for a later decision on the same point (the item's
+doc, the setting itself, the store of records, `git log`). The reason no longer holds: the item is shown as a «**Вирішено:** ...» line
+as above, in place of the question. The reason changed and the question still needs the owner: the item gets the new reason, reworded if needed so that the
+advice is «так». It holds: the item is shown as is. Such an item is rechecked at most once a day: the Lead then adds `(checked <YYYY-MM-DD>)` at its
+end in PROGRESS.md, never in the shown question. A check of more than a few reads goes to a cheap read-only helper. Why: a Lead asked a question four weeks old with
+a reason that a later test had refuted, and the owner agreed to it.
 
 Critical items: a session cannot go on without the owner (an urgent question or `чекає на тебе`), a
 session crashed (`стоїть, сесія впала`), a risk to data or money (an urgent question).
