@@ -72,3 +72,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check from 2026-12-31 (leads on dev-kit 0.1.348 or later): of the leads' messages with no question and no request to act, how many got the app's
   «waits for you» dot (`blocked` in `~/.claude/jobs/*/timeline.jsonl`); 2026-12-18 to 24 it was 45 of 102 with a «Чекає на тебе» line on a talk, 8 of 158
   with other statuses. [The Lead's messages to the owner](docs/features/lead-messages-to-the-owner.md)
+- [ ] Defect: the question-reader asks for a picture on some questions about nothing a screen shows (a release to прод, how a list behaves),
+  against its own text; costs a needless drawing. Seen in its test runs, 2026-12-25. [The Lead's messages to the owner](docs/features/lead-messages-to-the-owner.md)
