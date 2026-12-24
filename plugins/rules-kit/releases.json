@@ -1,4 +1,5 @@
 {
+  "0.1.70": {"kind": "routine", "date": "2026-12-24", "reason": "the retro session starts through the queue for the PC's memory"},
   "0.1.69": {"kind": "routine", "date": "2026-12-24", "reason": "a project's own fix counts only its own project's returns; the note that resumes a Lead is no owner message; a waiting check alone starts no retro"},
   "0.1.68": {"kind": "routine", "date": "2026-12-24", "reason": "the retro reads talks of sessions with their helpers and random automatic actions; the spend table counts scheduled runs and helpers a rule starts"},
   "0.1.58": {"kind": "routine", "date": "2026-12-23", "reason": "the rule reviewer also reports a rule that catches only the case that triggered it"},

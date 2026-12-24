@@ -807,12 +807,13 @@ class RetroCommandsTestCase(RetroFixture):
     def findings(self, count, name="new/a.md"):
         self.put(name, "".join(f"- repo | S (1234567{n}) | many calls | x{n}\n" for n in range(count)))
 
-    def retro_start(self, claude="fake-claude"):
-        """`rules-kit start` with the spawn recorded; `(exit code, recorded commands, output)`."""
+    def retro_start(self, claude="fake-claude", memory=None):
+        """`rules-kit start` with the spawn recorded; `(exit code, recorded commands, output)`. `memory`: the pc-memory argv."""
         spawned = []
         out = io.StringIO()
         with mock.patch.object(retro, "spawn", lambda argv, cwd=None: spawned.append((argv, cwd))), \
                 mock.patch.object(claude_path, "find_claude", return_value=claude), \
+                mock.patch.object(retro.slot_plugin, "command", return_value=memory), \
                 mock.patch.dict(os.environ), mock.patch("sys.stdout", out), mock.patch("sys.stderr", io.StringIO()):
             os.environ.pop(retro.NO_START_ENV, None)
             code = retro.main(["start", "--project", str(self.repo)])
@@ -847,6 +848,13 @@ class RetroCommandsTestCase(RetroFixture):
         self.assertEqual(len(self.retro_start()[1]), 1)  # a start that long ago is dead
         self.retro_state(retro_started=hours(2), last_review=hours(1))
         self.assertEqual(len(self.retro_start()[1]), 1)  # reviewed after its start: finished
+
+    # protects: Flow
+    def test_the_retro_goes_through_the_queue_for_the_pcs_memory(self):
+        argv, folder = self.retro_start(memory=["py", "pc_memory.py"])[1][0]
+        self.assertEqual((argv, folder), (["py", "pc_memory.py", "session", "--name", "Retro: repo", "--cwd", str(self.repo), "--arg=--settings",
+                                           f"--arg={retro.NO_REMOTE_CONTROL}", "--model", "sonnet", "--effort", "medium",
+                                           "--prompt", "/rules-kit:retro"], str(self.repo)))
 
     # protects: Rule
     def test_a_stamp_with_no_retro_session_does_not_block_a_start(self):

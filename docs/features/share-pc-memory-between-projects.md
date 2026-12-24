@@ -13,7 +13,7 @@ Why: owner, 2026-12-24, «Discuss: Спільна пам'ять ПК»: «сфо
 пам'яті можна виділяти».
 
 ### Every heavy start by an agent asks first
-- A new session of any lead, a session the watcher brings back, and a program a project declared (Unity, a local app) start only
+- A new session of any lead (its retro and the weekly docs session too), a session the watcher brings back, and a program a project declared (Unity, a local app) start only
   when 1.5 GB stays free after the start. A restart or a custom compact of a running session never asks: it carries its own memory over. A fresh session
   that takes over from an old one asks as any new one.
 - A start counts with its usual size (a session 0.4 GB, a program what its project says) until it has grown, at most

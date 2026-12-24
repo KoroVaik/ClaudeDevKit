@@ -287,8 +287,8 @@ Start: `rules-kit start --project DIR` (the Lead, on a `retro` due line or the o
 no `claude` command is found; else, under the project lock, it stamps `retro_started` and `root`, writes the run file
 and starts a background `Retro: <repo folder>` session on Sonnet (a helper session the owner is not in; the approver
 runs on another model, Opus) running `/rules-kit:retro`, with the `--settings` file NO_REMOTE_CONTROL (no Remote
-Control, so it stays out of the app), in the main checkout, and prints `started: Retro: <repo folder>` (`claude --bg`
-is detached, so no session id is known here). Env RULES_KIT_NO_START=1: the stamp and the run file, no session,
+Control, so it stays out of the app), in the main checkout, and prints `started: Retro: <repo folder>` (the start
+is detached, so no session id is known here; the pc-memory slot's command starts it, later when the PC's memory is short). Env RULES_KIT_NO_START=1: the stamp and the run file, no session,
 `not started: RULES_KIT_NO_START=1 (stamped)`. The retro's `done` stamps `last_review`, which ends `retro_running`.
 
 Locks (lock files made with O_EXCL; a lock older than its limit is taken over): the global `state.json` is read,
@@ -2112,8 +2112,12 @@ def retro_running(state, project=None):
 
 
 def retro_command(claude, project):
-    """The command line of the retro session of `project` (module doc, "Start")."""
-    return [claude, "--bg", "--name", f"{RETRO_TITLE} {project.name}", "--settings", str(NO_REMOTE_CONTROL),
+    """The command line of the retro session of `project` (module doc, "Start"); through the PC's memory queue if any."""
+    name, memory = f"{RETRO_TITLE} {project.name}", slot_plugin.command("pc-memory")
+    if memory:
+        return [*memory, "session", "--name", name, "--cwd", str(project.root), "--arg=--settings",
+                f"--arg={NO_REMOTE_CONTROL}", "--model", "sonnet", "--effort", "medium", "--prompt", "/rules-kit:retro"]
+    return [claude, "--bg", "--name", name, "--settings", str(NO_REMOTE_CONTROL),
             "--model", "sonnet", "--effort", "medium", "--permission-mode", "bypassPermissions", "--", "/rules-kit:retro"]
 
 
