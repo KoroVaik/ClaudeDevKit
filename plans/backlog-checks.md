@@ -122,7 +122,10 @@ Success criterion: each of the 11 items is gone from `BACKLOG.md` with its evide
 7. «Беру айтем»: fixed and closed. The false reminders right after the shot (`2f61922a` twice, `c3b15882` three times) all had the shot and the edit in one message, which
    the host writes to the transcript only when it ended. The hook now notes the shot itself. While tuning the reminder still comes as a quiet
    note to the session; no extra message to the owner came from it.
-8. `(!?)`: BROKEN
+8. `(!?)`: not seen live, the item stays. A throwaway session killed at work got the state `crashed` and Claude itself restarted it within about 8 s, three times
+   out of three. A second try (stopped with `claude stop`, its state then set to `crashed` by hand) showed no mark in 15 minutes, but proves nothing: the stop
+   archived it in the app, and the check leaves archived sessions alone on purpose. To try again: kill an idle throwaway session's process (no
+   `claude stop`), set its state to `crashed`, wait 11 minutes. The 10-minute rule itself is covered by `test_crash_shows_after_ten_minutes_with_no_process`.
 9. `rules-kit pick` and `sweep`: closed, two defects fixed. `pick` did run (8 runs with packets since 2026-12-16). In ClaudeDevKit it took other projects' sessions
    (all 6 talk picks of 2026-12-18), and `deep-cost` counted 0 findings, so the retro made it rarer; the true counts are 4 (ClaudeDevKit), 1 (Zhratva), 5 (Job).
    Left for the Lead: `pick` still runs only every 8th retro in ClaudeDevKit and every 4th in Zhratva; `rules-kit deep-cost --every <n>` sets it back.

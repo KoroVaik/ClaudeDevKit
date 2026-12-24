@@ -20,7 +20,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   the owner's later messages verbatim (tested only by replay, 2026-12-10).
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live that a background session whose process died shows `(!?)` after 10 minutes, and its earlier mark again
-  after it comes back. [Session titles show open questions](docs/features/session-titles-show-state.md)
+  after it comes back. Waits for a real crash that nothing brings back: Claude restarted a killed throwaway session within seconds
+  ([plans/backlog-checks.md](plans/backlog-checks.md), item 8). [Session titles show open questions](docs/features/session-titles-show-state.md)
 - [ ] Check live that a button question answered from the phone shows its count in the session title and clears it after
   the answer.
   [Session titles show open questions](docs/features/session-titles-show-state.md)
