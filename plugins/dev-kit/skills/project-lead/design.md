@@ -24,8 +24,8 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
 - Its worktree is the project's fixed sandbox copy that the sandbox slots run, not a fresh one: the session works on a
   branch there, made from main at its start.
 - First prompt: the owner's words, the task file path, a feature file path when the talk is about one screen, and
-  "follow `dev-kit:project-lead`, [design.md](design.md), "How a «Design:» session works"; the self-push (with its `ЧЕКАЮ` sentence) and the
-  `ВЛАСНИК ВІДПОВІВ` lines as for a «Discuss:» session".
+  "follow `dev-kit:project-lead`, [design.md](design.md), "How a «Design:» session works"; for the self-push, waiting, `ВЛАСНИК ВІДПОВІВ`, and what to ask him
+  yourself, "The talk" of [discuss.md](discuss.md)".
 
 A running session that should become a «Design:» one: [discuss.md](discuss.md), "Change a session's kind".
 
@@ -88,23 +88,20 @@ Why: an idea put off was lost at a compact.
 - **One cause, every screen.** Before it fixes a remark about one screen, it looks whether the same cause shows on other
   screens, and fixes the cause on all of them in that step; the «**Пофіксив:**» line names the places where it is still missing:
   «**Пофіксив:** кнопка відгуку є на всіх екранах, крім входу, бо її мав лише один екран». Why: the owner met the same gap again on the next screen.
-- **What it finishes itself.** A look-only change, or a light change: no change to the shape of stored data, no
+- **What it finishes itself.** While no bigger part waits on its branch: a look-only change, or a light change: no change to the shape of stored data, no
   migration, no background job or worker change. Before the merge it runs the tests `dev-kit:test-change` picks (no
   separate ask) and a `dev-kit:reviewer` over the diff, a helper that did not write it; it fixes their confident
   findings, commits, pulls main and resolves conflicts, merges its branch into main itself with `--ff-only` (with the
   main checkout not on `main` or holding uncommitted changes, it does not merge and sends the Lead `ЗАСТРЯГ`) and sends the Lead `ДО ВІДОМА` «Злито в main: <що змінилось>».
   Prod goes only after the owner's «так» to the push, which the Lead asks ("Acceptance and merge").
-- **What it hands on.** Every change outside that light bound, judged by the bound alone: it writes the idea's
-  skeleton in code, server and front end on its branch, commits it, and sends the Lead `ДО ВІДОМА` «Передаю гілку
-  <branch>: <що в ній і чого бракує>»; the Lead starts a Manager whose worktree takes that branch, and it polishes and checks it against the whole app
-  before the merge.
+- **A bigger change.** Every change outside that light bound it builds itself too, through helpers, and the Lead merges it part by
+  part: [discuss.md](discuss.md), "Build in the talk" (what he agrees is first written into the task file's «Owner's approval»), with the sandbox as the place where he sees a part.
 - **Another kind.** When he wants this session to become another kind («переробимо це в Discuss»), it follows
   [discuss.md](discuss.md), "Change a session's kind", in place of "The end".
-- **The end.** When the owner says the work is done, it stops the sandbox and sends the Lead `ЗАКРИТО` naming what was
-  merged and what was handed on; its last line to the owner is «**Дизайн закрито:** зупинила пісочницю», with no
-  question. The Lead then closes it as after a merge ("Acceptance and merge": `end`, `claude rm`, `archive`) but
-  merges nothing, and never removes the sandbox worktree or a handed-on branch: the owner's bookmark depends on the
-  sandbox, and a Manager takes the branch.
+- **The end.** When the owner says the work is done, it stops the sandbox and sends the Lead `ЗАКРИТО` naming what is
+  merged and what is still to merge; its last line to the owner is «**Дизайн закрито:** зупинила пісочницю», with no
+  question. The Lead merges what is left, then closes it ("Acceptance and merge": `end`, `claude rm`, `archive`) but
+  never removes the sandbox worktree: the owner's bookmark depends on it.
 
 Questions to the owner follow the show rules of the show-idea slot's skill, with the live page and the step's
 shot ("Two messages per item") in place of a drawn picture: a look question names what to look at on the open page.

@@ -5,8 +5,6 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
-- [ ] One idea stays in one session: the session that talks with the owner also builds and lets him check; right after step 1 of the memory task
-  is merged, no owner ask ([plans/one-idea-one-session.md](plans/one-idea-one-session.md)). [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests.
   [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
@@ -86,3 +84,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   session could read them from the saved settings, and he could not find the button: «Подивись сам, нащо ти мене заставляєш це
   робити?», «Чому ти не міг просто додати А і Б, після чого я потестував би і ти сказав би, що є що?»
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Check live (dev-kit 0.1.343 or later): a «Discuss:» session talks, builds through helpers, shows the result and closes in one chat; the Lead merges
+  its parts and starts no Manager for them. L: Prishch reports on its own try. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)

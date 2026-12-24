@@ -11,7 +11,7 @@ and is not a relay (one exception: a short "Push test with the owner"). The owne
 the CEO: the Lead decides everything within the approved criteria, and the owner gets only the items in
 "Owner queue and critical items". The profile section `## project-lead` of `.claude/dev-kit.md` may add
 project push kinds and status sections ("Project push kinds and status sections") and the owner's app start and stop commands ("Shared app"). A Manager never asks the owner; it asks the Lead. Only the Lead, a «Discuss:»
-session and an «Interaction:» session (tests and hand steps with the owner: "Start an «Interaction:» session")
+session (one idea from the talk to the built result: [discuss.md](discuss.md)), a «Design:» and an «Interaction:» session
 talk with the owner directly. The owner's open items go to PROGRESS.md "Open questions", the
 one home of the queue (`dev-kit:documentation`); a project without that file gets the docs migration
 offer of "When the Lead starts".
@@ -136,7 +136,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   finished retro) gets only a status line in the template or no text, never plain sentences in place of
   the blocks («Nothing new needs you», «Your limit is N%»). The usual end-of-turn pressure to write
   something is not the host reminder that allows the forced-output state.
-- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"; not the window repeat there, which is a window message with its time), the one-line merge note «**Злито:** «<session name>» - <що> в main» ("Wake-up"), the spend table ("Spend
+- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"; not the window repeat there, which is a window message with its time), the one-line merge note «**Злито:** «<session name>» - <що> в main» ("Wake-up"; a talk's part: [discuss.md](discuss.md)), the spend table ("Spend
   statistics") and the pause text that answers a move ask ("Move ask" in `restarts.md`). They carry no window and change none (with a question open the spend table ends with the count line, and the pause line stands under it): a bare «так» after them still answers the window
   shown last.
 
@@ -464,11 +464,11 @@ The Lead sorts each task before starting it and says the branch in one line (the
    small rule edit is no task; the Lead does it itself ("Small rule edit").
 4. More than 3 questions, any question about how a screen looks, or any doubt from the owner on a
    question of branch 3: the Lead proposes a «Discuss:» session through the queue, not a talk in the Lead's
-   chat, and opens it (see "Start a «Discuss:» session") only after the owner's «так». After
-   the owner's yes there, the Lead starts a Manager from that feature file, unless the session builds it itself or
-   hands it to a running Manager ([discuss.md](discuss.md), "A «Discuss:» session builds small work itself").
+   chat, and opens it (see "Start a «Discuss:» session") only after the owner's «так». That session also builds what is
+   agreed there; the Lead starts no Manager for it.
 
-Before the branches: when the owner's ask is fixing front-end things live with him and the project has a design sandbox,
+Before the branches: a new ask on an idea whose «Discuss:» or «Design:» session is open goes to that session (a `ВКАЗІВКА` with his words), never to a
+new one; a new session with him starts only for a new topic. When the owner's ask is fixing front-end things live with him and the project has a design sandbox,
 the Lead starts a «Design:» session ([design.md](design.md), "Start a «Design:» session").
 
 In any branch, a "how will it work" question (the owner's or a Manager's) whose answer needs reading code
@@ -496,11 +496,11 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   touch if known, and the project folder. On "no overlap" go on. On an overlap do not start: the Lead adds its own question whether to start
   anyway («<item>» overlaps «<session>»: <same task / same files>), with a recommendation. If the Lead's session lacks that agent type (it started before the plugin update),
   follow `dev-kit:manager`, "Which subagent type", for the stand-in.
-- Name: in the owner's language, short, saying what the task is. Prefix by purpose, fixed at launch (another kind is a new
+- Name: in the owner's language, short, saying what the task is. Prefix by purpose, fixed at launch (when another kind is a new
   session: [discuss.md](discuss.md), "Change a session's kind"):
   `M:` for a session that works alone and reports to the Lead (the owner may open it and write to it, but is asked nothing there); `Discuss:`
-  for a session made to talk with the owner; `Design:` for live front-end work with the owner in the design
-  sandbox ("Start a «Design:» session"); `Interaction:` for a test or hand steps with the owner ("Start an
+  for one idea with the owner, from the talk to the built result; `Design:` for live front-end work with the owner in the design
+  sandbox ("Start a «Design:» session"); `Interaction:` for a test or hand steps of work that has no open talk ("Start an
   «Interaction:» session"). The launch, the
   registry and every message use the same name.
 - The task's estimate of active work: the registry `add` of an `M:` session takes the project's median of past
@@ -570,8 +570,7 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   worktree before the start (the owner's words, the item's links, the success criterion) and commits
 it on `c/<slug>`, so the merge and the worktree removal see no stray file. The Manager keeps its
   details there and handles it as any plan when done (`dev-kit:documentation`).
-- First prompt: the owner's words verbatim; the task file path (and the feature file, if an
-  «Discuss:» session wrote its «Approved design»; see "Build a designed screen"); the main checkout
+- First prompt: the owner's words verbatim; the task file path (and the feature file, if any); the main checkout
   path; "run the dev-kit manager skill; the Lead ran the overlap check"; the report rule (the Manager messages the Lead only
   on done, decision needed, stuck, a wait over 1 minute, a progress report of a task past 10 minutes and its end - 3
   lines: state, result, what is needed; details in the task file; and at once when the owner wrote in its chat, with
@@ -583,7 +582,7 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
   with the SendMessage tool); text in your own chat never reaches the Lead" (`plugins/dev-kit/claude-facts.md`, "A Manager's text in its own chat never reaches the
   Lead"). A Manager messages only its own Lead (sessions, not its subagents); it messages another
   session only when the first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a separate line
-  «May message: <sessions>» (a review of a built screen, "Build a designed screen"), or the owner asks in its chat
+  «May message: <sessions>» (the talk whose part it builds, an «Interaction:» session of its test), or the owner asks in its chat
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"), not in
   the ask-the-Lead list (that list holds actions needing the Lead's yes). Why: only leads and «Discuss:»
   sessions message other sessions freely; an «Interaction:» session messages only its Lead and the
@@ -625,8 +624,7 @@ project's design sandbox), read [design.md](design.md).
 
 ## Build a designed screen
 
-Before working on a feature whose file has an «Approved design» in state `approved, not built`, or acting on
-the review session of such a screen, read [designed-screen.md](designed-screen.md).
+Before working on a feature whose file has an «Approved design» in state `approved, not built`, read [designed-screen.md](designed-screen.md).
 
 ## Push test with the owner
 
@@ -637,7 +635,8 @@ read [push-test.md](push-test.md).
 
 Work with the owner (a phone test, a hand step, a step in a web console) stays in the Lead's chat when it takes at most
 two owner messages and is not hard (the push test above; a one-answer «Зробиш ...?»). Longer or hard work runs in an
-«Interaction: <що робимо>» session. The Lead judges which before it answers, from the steps it knows: on a Manager's
+«Interaction: <що робимо>» session, but hand steps on an idea whose talk is open always go to that talk (a `ВКАЗІВКА` with the steps), never to a new
+session. The Lead judges which before it answers, from the steps it knows: on a Manager's
 `ПИТАННЯ` that needs the owner's hands, for its own step, for a closed task's leftover step, and when the owner asks how
 to do a hand step («як це зробити?») or reports trouble with one. Three or more steps he reports back on (short checks gathered
 together, from one task or several, are counted together), or a failure that may take rounds, count as more than two
@@ -711,7 +710,7 @@ A watcher left from before dev-kit 0.1.78: [restarts.md](restarts.md), "A lead f
 Event lines:
 
 - `gone: <name> | <id> | <state>`: that Manager ended. If it sent a "done" report, go on with the
-  merge (a designed screen's Manager under review: not before the review's `ЗАКРИТО`, "Build a designed screen").
+  merge.
   Otherwise read [crashes.md](crashes.md), "A `gone` line with no done report". For a taken-over owner session
   `gone` only means it ended: run `end --id <id>`, no crash line.
 - `finished: <name> | <id>`: a taken-over owner session wrote «**Готово:** роботу завершено» (a Manager never
@@ -795,7 +794,8 @@ In ClaudeDevKit, before main is merged into a branch, read [merge-checks.md](mer
 
 Before every merge the Lead lists the files the branch deletes or renames (`D` and `R` lines of
 `git diff --name-status -M main...c/<slug>`); with any, it reads [merge-checks.md](merge-checks.md), "Deleted or renamed files".
-A «Discuss:» session that built its work itself is merged like a Manager's branch, on its `ЗАКРИТО` ([discuss.md](discuss.md)). A designed screen's Manager is merged only on its review session's `ЗАКРИТО` ("Build a designed screen"). An `M: Docs <date>`
+A «Discuss:» or «Design:» session's branch is merged part by part, on each `ДО ВІДОМА` «Частина готова», while the talk goes on
+([discuss.md](discuss.md), "Merge and close a «Discuss:» session"). An `M: Docs <date>`
 Manager is merged only after the check in [background.md](background.md), «`ГОТОВО` from `Docs: <project>`». If the merge
 refuses because main moved since the Manager pulled it and no new main commit touches a file the branch changes
 (files of `git log c/<slug>..main --name-only` against `git diff --name-only main...c/<slug>`; this covers the Lead's
@@ -805,13 +805,13 @@ sends the branch back. On a file overlap the Lead sends it back («ВКАЗІВ�
 resolve anything itself. Why: a send-back for the Lead's own plan edits only added messages, and a send-back for
 non-overlapping main commits let main move again and the finished «Discuss:» session hung open.
 
-The Lead's own edits (PROGRESS.md, the order of BACKLOG.md, IDEAS.md `Verdict:` lines, a feature's design state) never go into the main
+The Lead's own edits (PROGRESS.md, the order of BACKLOG.md, IDEAS.md `Verdict:` lines) never go into the main
 checkout directly: the host blocks them (`plugins/dev-kit/claude-facts.md`, "The host's worktree guard blocks writes to
 the main checkout from another worktree"). They are made in a throwaway worktree and merged `--ff-only` as a rule edit
 is ([small-rule-edit.md](small-rule-edit.md)); never a Python or shell script around the guard.
 
 Before acting on a Manager's `ГОТОВО` that an «Interaction:» session of the Lead names in «May message», read
-[interaction.md](interaction.md). Before merging or closing a «Discuss:» session, read [discuss.md](discuss.md); before closing a «Design:» session,
+[interaction.md](interaction.md); after merging a Manager that builds a part of a talk, send that talk «Частина в main» ([discuss.md](discuss.md), "Build in the talk"). Before merging a part of a «Discuss:» session or closing it, read [discuss.md](discuss.md); before closing a «Design:» session,
 read [design.md](design.md).
 
 After a merge, without asking the owner, run in the Bash tool (in PowerShell these extensionless plugin files open the

@@ -82,5 +82,5 @@ kinds in its profile.
 - `plugins/dev-kit/scripts/self_push.py`
 - `plugins/dev-kit/scripts/sessions.py`
 - `plugins/dev-kit/skills/project-lead/pushes.md` (section "Reminder push")
-- `plugins/dev-kit/skills/project-lead/discuss.md` (section "Start a «Discuss:» session")
+- `plugins/dev-kit/skills/project-lead/discuss.md` (section "The talk")
 - `plugins/dev-kit/messages.md` (the `ПУШ` kind)

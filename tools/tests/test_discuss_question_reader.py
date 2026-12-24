@@ -11,9 +11,10 @@ class DiscussQuestionReaderTests(unittest.TestCase):
         # Rule: a «Discuss:» session checks each new question with the question reader before the owner sees it.
         text = DISCUSS.read_text(encoding="utf-8")
         start = text.index("First prompt:")
-        prompt = text[start:text.index("- It ends with", start)]
-        self.assertIn("`dev-kit:question-reader`", prompt)
-        self.assertIn("plain", prompt)
+        self.assertIn('"The talk"', text[start:text.index("\n- ", start)])  # the prompt sends the session to that section
+        talk = text[text.index("\n## The talk\n"):text.index("\n## Build in the talk\n")]
+        self.assertIn("`dev-kit:question-reader`", talk)
+        self.assertIn("plain", talk)
 
     def test_reader_description_names_discuss(self):
         # Rule: the reader's own description lists «Discuss:» sessions as its callers.

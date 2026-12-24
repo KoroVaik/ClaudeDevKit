@@ -1,6 +1,6 @@
 ---
 name: design-screen
-description: Use when a screen or flow is designed with the owner, in two stages. Stage 1, structure - the owner asks to draw, sketch or mock up a screen or flow ("намалюй мокап / флоу / екран"), proposes or asks about a visual change that adds a new block, order or flow, discovery or brainstorming needs a visual of a flow (the `show-idea` slot), or the agent itself is about to put a visual proposal, a restored piece or a choice between looks to the owner. Stage 2, polish - the owner remarks on the look of a built screen polished on real components in the design sandbox (too big, clumsy corners, a screenshot with an arrow drawn on it - "зроби менше", "спробуй інакше", "бери варіант Б", "чип здоровенний", "радіуси кострубаті"), or picks a variant shown from it. Not for building the screen itself (a build session does that from the approved design) and not for checking that a scenario works (that is e2e-check).
+description: Use when a screen or flow is designed with the owner, in two stages. Stage 1, structure - the owner asks to draw, sketch or mock up a screen or flow ("намалюй мокап / флоу / екран"), proposes or asks about a visual change that adds a new block, order or flow, discovery or brainstorming needs a visual of a flow (the `show-idea` slot), or the agent itself is about to put a visual proposal, a restored piece or a choice between looks to the owner. Stage 2, polish - the owner remarks on the look of a built screen polished on real components in the design sandbox (too big, clumsy corners, a screenshot with an arrow drawn on it - "зроби менше", "спробуй інакше", "бери варіант Б", "чип здоровенний", "радіуси кострубаті"), or picks a variant shown from it. Not for building the screen itself (`dev-kit:coder` helpers do that from the approved design) and not for checking that a scenario works (that is e2e-check).
 ---
 
 # Design screen
@@ -27,7 +27,7 @@ selector, the window size and device scale of the shots, and the project's other
 the defaults here.
 
 dev-kit names this skill only as the show-idea slot's skill: its "mockup stage" is stage 1 here and its "polish
-stage" is stage 2. The review session of a built screen (`dev-kit:project-lead`, "Build a designed screen", step 2)
+stage" is stage 2. The «Discuss:» talk that shows a built screen (`dev-kit:project-lead`, "Build a designed screen", step 4)
 loads this skill before its first shot, and its other questions go one at a time as "Show to the owner" says.
 
 ## Roles

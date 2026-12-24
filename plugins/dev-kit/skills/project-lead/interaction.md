@@ -6,9 +6,9 @@ skill's `SKILL.md`.
 
 ## Start an «Interaction:» session
 
-Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap check, worktree, registration, no
-`--remote-control`, the self-push) with these differences. None of that section's talk rules apply: no
-`dev-kit:discovery-round`, no «Approved design» or «Owner's approval», no short plan, no `ЗАКРИТО`.
+Only for hand steps of work that has no open talk with the owner (a Manager's test, a closed task's leftover step); an idea with an
+open talk does its hand steps there. Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap check, worktree, registration, no
+`--remote-control`) with these differences. The talk and build rules of that file do not apply until it turns into an idea (below).
 
 - Name `Interaction: <що робимо>`. Model by how hard the steps are: `--model sonnet` for simple mechanical steps (even
   many), `--model opus --effort low` for ordinary ones, `--model opus --effort medium` for hard ones. A named exception
@@ -16,14 +16,14 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
 - First prompt: the steps and what to look for; the test's acceptance criterion (what result means the test is done); the task's Manager name, if any, with «May message: <Manager>»; the
   PROGRESS.md "In flight" line, if any; the answers the owner already gave; when his own question or trouble opened it,
   his words, what the Lead already knows, and "your first message answers him with the first step; on trouble, look for
-  the cause first"; the self-push of "Start a «Discuss:» session"; and these rules: "Run each step in the format of
+  the cause first"; the self-push of [discuss.md](discuss.md), "The talk", copied; and these rules: "Run each step in the format of
   `dev-kit:project-lead`, «Push test with the owner»: one step per message, readiness «+», one result question «+ або -»; a hand step outside a notification test
   in agent-kit's request-to-act form. In a test of the push itself, you send the push. Never ask the Lead for
   help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions and, when only another session's result can move the test on, one `ЧЕКАЮ`
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the label «**Критерії не виконані:**» and a list of
   what did not work and why; then the label «**Критерії виконані:**» and a list; last «Закриваємо?» alone under
   «**Питання:**», with no advice line, and the count line «**Чекаю на тебе (1):** кінець перевірки - так чи ні?» under it. With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more
-  steps, except his word to make this another kind of session: then follow `dev-kit:project-lead`, [discuss.md](discuss.md), "Change a session's kind". After his «так», send the Lead `ГОТОВО` with the result." Example of the last message:
+  steps. When he starts to talk over an idea or wants something built or changed that is no finding about the work under test (that goes to its Manager), or names another kind of session, follow `${CLAUDE_PLUGIN_ROOT}/skills/project-lead/discuss.md`, "Change a session's kind". After his «так», send the Lead `ГОТОВО` with the result." Example of the last message:
 
   > **Критерії не виконані:**
   >
@@ -40,7 +40,7 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   >
   > **Чекаю на тебе (1):** кінець перевірки - так чи ні?
 - With a task's Manager, the Lead also sends that Manager a `ВКАЗІВКА` «May message: <the Interaction session's name>»,
-  as in "Build a designed screen", step 2: the Manager follows its steps and replies to it (`dev-kit:manager`, "A task
+  the Manager follows its steps and replies to it (`dev-kit:manager`, "A task
   from the project lead"). The Lead answers the Manager's `ПИТАННЯ` with a `ВІДПОВІДЬ` that it opened that session, whose
   steps and result the Manager now waits for, and marks the session critical with that Manager as who waits ("Reminder push"). The Lead relays nothing between them. A `ДО ВІДОМА` letter it reads and
   answers nothing; it notes it in PROGRESS.md only when it changes a status.
@@ -51,8 +51,7 @@ Start it as a «Discuss:» session ("Start a «Discuss:» session": overlap chec
   «Discuss:» session"); with none open, the line stands alone. No push.
 - «Закриваємо?» with its count line alone under «**Питання:**», with no advice line, is a named exception to the owner's global question
   form, like the «Discuss:» closing question, and so are the two labelled blocks of criteria that come before it in
-  the same message. No short plan: it
-  builds nothing. Why: a test session asked to close with no reason; the criteria lists tell the owner why.
+  the same message. Why: a test session asked to close with no reason; the criteria lists tell the owner why.
 - On its `ГОТОВО` the Lead passes nothing on (the Manager already has the result) and closes it as in "Acceptance and
   merge"; with no commit on its branch it only removes the worktree and the session.
 
@@ -63,7 +62,7 @@ Why: a separate session pays off only for long or hard work, and its failures mu
 
 Before acting on a Manager's `ГОТОВО`, the Lead checks that no «Interaction:» session it started with «May message: <that Manager>» is still
 listed in `claude agents --json`; while one is, it merges and closes nothing, and acts on the Manager's `ГОТОВО` only after that session's own
-`ГОТОВО` closes it ("Start an «Interaction:» session"). Why: a Lead closed a Manager while its «Interaction:» session
+`ГОТОВО` closes it ("Start an «Interaction:» session") or its `ДО ВІДОМА` «Далі розмова про ідею» came. Why: a Lead closed a Manager while its «Interaction:» session
 was still open, and that session asked the owner to forward its result by hand.
 
 ## A hand step in the Lead's chat
