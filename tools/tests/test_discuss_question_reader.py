@@ -25,6 +25,14 @@ class DiscussQuestionReaderTests(unittest.TestCase):
         self.assertIn("approved goal", text.split("---")[1])
         self.assertIn("`N. вже вирішено:", text)
 
+    def test_reader_returns_advice_that_found_nothing_with_no_amount(self):
+        # Rule: a reason «не знайдено» goes to the owner only with how much was looked at (retro 2026-12-24).
+        text = READER.read_text(encoding="utf-8")
+        self.assertIn("«не знайдено»", text)
+        self.assertIn("`N. без міри:", text)
+        lead = (ROOT / "plugins" / "dev-kit" / "skills" / "project-lead" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`без міри`", lead[lead.index("The reader check."):lead.index("Reading the owner's answer.")])
+
     def test_callers_pass_settled_points(self):
         # Rule: the Lead and a «Discuss:» session brief the reader with the settled decisions.
         lead = (ROOT / "plugins" / "dev-kit" / "skills" / "project-lead" / "SKILL.md").read_text(encoding="utf-8")

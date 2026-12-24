@@ -4,7 +4,7 @@ Epic: [Run a task through the process](../epics/run-a-task.md)
 
 ## Purpose
 On Windows a shell command with one of five known traps fails after it runs and costs the agent a turn or more.
-The command is stopped before it runs, with the working form named, so the next call works; a Python launch without UTF-8 mode is fixed and runs instead. The rule itself
+The command is stopped before it runs, with the working form named, so the next call works; a Python launch without UTF-8 mode and a large quoted heredoc are fixed and run instead. The rule itself
 lives in agent-kit's [Python and files on Windows](../../plugins/agent-kit/docs/windows-tools.md); the hook enforces the narrower forms below, the ones the
 2026-11-20/21 sessions showed to fail.
 
@@ -24,8 +24,14 @@ Nothing inside a heredoc is changed, neither its body nor its closing line, what
 for the `py` launcher and became `PY -X utf8`, so the heredoc never closed and the commands after it did not run.
 
 ### A large heredoc
-A heredoc body over 7000 characters is refused with "write the file with the Write tool", or in
-smaller parts for a helper that has no Write tool ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A large heredoc
+A heredoc body over 7000 characters with a quoted delimiter (`<<'EOF'`) is not refused: the hook writes the body to a
+temporary file and the command reads that file instead. The file is deleted after a day. Only in a session that asks no
+permission (`bypassPermissions`): elsewhere a prompt would show the file's name in place of the code. Refused, with "quote the delimiter, or write the file with the Write tool" (in
+smaller parts for a helper that has no Write tool): an unquoted delimiter, whose body the shell would expand; a line that
+runs a shell or goes on after a backslash (`bash <<'EOF'`, `| sh`), whose commands the permission rules must see; two heredocs on one line.
+Why: retro of 2026-12-24 (item shell-traps-doc-never-read): 35 commands a day were refused and written again, also after
+the ban was named at the session start; that line is gone.
+The failure itself: ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A large heredoc
 in the shell fails with "unexpected EOF while looking for matching quote""). The size, not non-ASCII text, decides: in the
 2026-11-20/21 sessions every such failure was over that size, while hundreds of small heredocs and `python -c`
 strings with Cyrillic worked.
@@ -72,7 +78,8 @@ How the hook works: [hooks](../tech/hooks.md).
 - `py -3.13 x.py`: runs as `py -3.13 -X utf8 x.py`.
 - `cat > run.py <<'PY'` closed by a line `PY`, then `python run.py`: only the last line changes, to `python -X utf8 run.py`.
 - `python -I -X utf8 - <<'EOF'` with Cyrillic in a short body: runs.
-- A `cat > gen.py <<'EOF'` body over 7000 characters: refused, the reason names the Write tool.
+- A `cat > gen.py <<'EOF'` body over 7000 characters in a `bypassPermissions` session: runs, and `gen.py` holds the body unchanged.
+- The same body after `<<EOF` or `bash <<'EOF'`: refused, the reason names the Write tool.
 - `open(os.environ['CLAUDE_JOB_DIR'] + '/tmp/x.json')` in a Python heredoc body: runs.
 - `open('/tmp/x.json')` in a Python heredoc body: refused; `npm ci > /tmp/npm.log`: runs.
 - `bash -c "cd /tmp && ls"` and `git commit -F - <<'EOF'` mentioning `/tmp`: run.

@@ -48,7 +48,7 @@ run one after another; nothing unfinished is merged.
 3. The Manager fixes each remark on its own branch, only to an approved mockup (the show-idea slot's polish stage), checks the look as in step 1 and replies to the review session
    (a `ВІДПОВІДЬ`) with the new shots and clips next to the mockup. Until step 4 the Manager's `ГОТОВО` is no merge
    signal: the Lead shows it as `працює`, and a `gone:` line for it is a crash (after the check in "Wake-up"). When its context gets too
-   full, the Lead refreshes it as in "Refresh an overfull Manager": after the new Manager's «picked up» the Lead sends it the
+   full, the watcher orders the handoff and the Lead refreshes it as in "Refresh an overfull Manager": after the new Manager's «picked up» the Lead sends it the
    same «May message» line (a `ВКАЗІВКА`) and sends the review session the new Manager's `[ref]`, since the
    name stays the same.
 4. On the review session's `ЗАКРИТО` the Lead merges the Manager's branch, then the review session's, as in

@@ -79,8 +79,10 @@ session"). Owner, 2026-12-15: «я не хочу
 The idle clock counts from the last transcript row's time, not the file's write time, which may move later with no new
 turn.
 A «Discuss:», «Design:» or «Interaction:» session whose context passes a third of its window is told so itself, once and not
-while the owner talks in it, and moves at once when its turn is over, with no pause; its Lead gets no message about it. A Manager's notice still
-goes to its Lead, which starts a fresh one. Why: retro finding from Job, 2026-12-10: the Lead only passed the notice on.
+while the owner talks in it, and moves at once when its turn is over, with no pause; its Lead gets no message about it. A Manager past
+the same limit is told itself to save its notes at the next step's end and to send its Lead the file's name; the Lead is
+woken only by that answer and starts a fresh one. Why: retro findings of 2026-12-10 and 2026-12-24: the Lead only passed
+the notice on, or wrote the same order by hand.
 A move the owner asked for does not wait for an idle session: about 30 seconds after the go a busy session is stopped and
 moved, and the new one gets his later messages word for word.
 A background command that only keeps running (a server, a file watcher) does not hold a move: it goes on running through it,
@@ -138,7 +140,8 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - A session whose turn is over and that only keeps a server running gets no 50-minute ask, but its go moves it like an idle one; its fresh context names that server.
 - A session with a running helper is not moved on a watcher's ask; after 15 minutes its Lead gets one line about it.
 - A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
-- A «Discuss:», «Design:» or «Interaction:» session passes a third of its context: it gets the notice itself after the talk pauses, its Lead gets no such notice; for a Manager the Lead gets it.
+- A «Discuss:», «Design:» or «Interaction:» session passes a third of its context: it gets the notice itself after the talk pauses, its Lead gets no such notice.
+- A Manager passes a third of its context: it saves its notes and its Lead gets one letter with the file's name, then starts the fresh one.
 - PC Service is never asked to move; its server process runs with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`, and no other server or lead does.
 
 ## Built in

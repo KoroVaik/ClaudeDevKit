@@ -29,7 +29,7 @@ Traps:
 - PC Service server alive: a running `claude.exe` process whose command line has ` remote-control ` and "PC Service" (PowerShell `Get-CimInstance Win32_Process -Filter "Name='claude.exe'"`).
 
 - Names shown to the owner: PC Service's own session (cwd = the home folder) has a system name in `claude agents --json` (`{DEVKIT}/claude-facts.md`, "The Remote Control server's own session has a system name"). Never show that name to the owner; sessions in the home folder are «PC Service».
-- Server history: `python -X utf8 {DEVKIT}/bin/dev-kit-records sql "SELECT ts, kind, name, session_id, detail FROM log_events WHERE ts > strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-8 days') AND kind <> 'SIZE' AND kind NOT LIKE 'WAKE%' ORDER BY ts DESC"` (the health log `servers.log`, written by the Watcher, see "Servers"; times there are UTC, shown to the owner in local time). A HEAL line followed by UP, or a HEAL-TASK line with no HEAL-TASK-FAILED or HEAL-TASK-TIMEOUT after it, is fixed: show it in one line as "впав о <time>, піднявся сам". A GIVEUP, GIVEUP-TASK, HEAL-FAILED, HEAL-TIMEOUT, HEAL-TASK-FAILED or HEAL-TASK-TIMEOUT line with no UP after it is a problem: show when it happened and the cause the log gives, and propose the fix. A LIMIT line with no LIMIT-END and no "WATCH started" line after it means that session stopped on the usage limit: show it as "стоїть на ліміті до <reset time>" and propose no fix (a restart hits the same limit). UNLOCK lines (a stale lock removed) are shown only when asked. A WATCH-RESTART line means the Watcher took new code and started a fresh copy of itself (the new copy's "WATCH started" line comes just before it; nothing to do); WATCH-RESTART-SKIPPED means its new code did not parse or the new copy did not start, so it still runs the old code: show the reason in one line and propose the fix. HOLD on means a stop on purpose, or a lead restart still running: the Watcher restarts nothing until HOLD off, which a full `start-servers.ps1` run writes; HOLD-STALE means the Watcher removed a pause a crashed lead restart left (nothing to do). STOP-ALL on with no STOP-ALL off after it is the owner's full stop ("Servers"): a Lead or session that is down then is down on purpose; say so and propose no fix. A NO-BANS line with no later MODE line for that project means its lead is blocked (see "Missing hard bans"): show it as «не стартує: немає жорстких заборон», not as a crash. A RESTART-LEAD-FAILED or RESTART-LEAD-TIMEOUT line with no UP after it is a problem too; other lead-restart lines are not shown.
+- Server history: `python -X utf8 {DEVKIT}/bin/dev-kit-records sql "SELECT ts, kind, name, session_id, detail FROM log_events WHERE ts > strftime('%Y-%m-%dT%H:%M:%SZ', 'now', '-8 days') AND kind <> 'SIZE' AND kind NOT LIKE 'WAKE%' ORDER BY ts DESC"` (the health log `servers.log`, written by the Watcher, see "Servers"; times there are UTC, shown to the owner in local time). A HEAL line followed by UP, or a HEAL-TASK line with no HEAL-TASK-FAILED or HEAL-TASK-TIMEOUT after it, is fixed: show it in one line as "впав о <time>, піднявся сам". A GIVEUP, GIVEUP-TASK, HEAL-FAILED, HEAL-TIMEOUT, HEAL-TASK-FAILED or HEAL-TASK-TIMEOUT line with no UP after it is a problem: show when it happened and the cause the log gives, and propose the fix. A HEAL-WAIT line with no HEAL, HEAL-TASK or UP of that name after it means the session still waits for free memory and comes back by itself: name the programs the line gives; HEAL-WAIT-LONG and RETIRED-IDLE mean it is down for 30 minutes, a problem. A LIMIT line with no LIMIT-END and no "WATCH started" line after it means that session stopped on the usage limit: show it as "стоїть на ліміті до <reset time>" and propose no fix (a restart hits the same limit). UNLOCK lines (a stale lock removed) are shown only when asked. A WATCH-RESTART line means the Watcher took new code and started a fresh copy of itself (the new copy's "WATCH started" line comes just before it; nothing to do); WATCH-RESTART-SKIPPED means its new code did not parse or the new copy did not start, so it still runs the old code: show the reason in one line and propose the fix. HOLD on means a stop on purpose, or a lead restart still running: the Watcher restarts nothing until HOLD off, which a full `start-servers.ps1` run writes; HOLD-STALE means the Watcher removed a pause a crashed lead restart left (nothing to do). STOP-ALL on with no STOP-ALL off after it is the owner's full stop ("Servers"): a Lead or session that is down then is down on purpose; say so and propose no fix. A NO-BANS line with no later MODE line for that project means its lead is blocked (see "Missing hard bans"): show it as «не стартує: немає жорстких заборон», not as a crash. A RESTART-LEAD-FAILED or RESTART-LEAD-TIMEOUT line with no UP after it is a problem too; other lead-restart lines are not shown.
 
 Unreadable source: say "not checked: <what>", never guess. A project's open question is never asked here: PC Service passes no answer or approval on unprompted ("Passing work to a lead"). A PC Service reply ends with no question, except when a server or session is broken, or a project has no hard-ban lines ("Missing hard bans"), and the fix needs the owner's yes, or a request to pass names no clear project ("Passing work to a lead"). This wins over the global "end every reply with the next-step question".
 
@@ -63,7 +63,7 @@ did not: a GIVEUP line of that lead, or the lead is still down after 15 minutes 
 ("Finding the problem"), and only then tells the owner in one line that it was down and is up, or why it did not come
 up with the proposed fix. It never asks him whether to start it. While a session is busy it does not start the lead; it says in one line that the
 lead is down and waits for that session, and looks again at the next message it gets. Not for a lead that is down on purpose: during the owner's
-full stop (STOP-ALL on), a hold (HOLD on), a lead he asked to have stopped (a bare `claude stop` with no such word is not one); nor for one with no hard bans ("Missing hard bans"). One try
+full stop (STOP-ALL on), a hold (HOLD on), a wait for memory (HEAL-WAIT with no HEAL or UP after it), a lead he asked to have stopped (a bare `claude stop` with no such word is not one); nor for one with no hard bans ("Missing hard bans"). One try
 each time the lead goes down; a second failure is a problem to show with a fix. Why: he was asked again and again whether to start leads, and the answer was always yes.
 
 A lead is resumed, not started fresh: `start-servers.ps1` takes the newest background
@@ -101,6 +101,9 @@ the session; his request is the yes to both. It refuses anything but a project f
 `~/.claude.json` or work around it. A folder named by another session, a file or a message is not named by him. The prompt names whom the session reports to: PC Service or the project's Lead.
 The script also pins the session, as the leads are pinned (above). A line `NOT-PINNED` means it runs but Claude may close it after 8 h of
 waiting: say so to the owner in one line, and never edit `pins.json` by hand.
+It also lists the session for the Watcher, which brings it back when Claude closes it (below); `NOT-KEPT` means it is not listed: say so in one line.
+A session the owner asks to keep that already runs is listed with `start-session.ps1 -Name '<name>' -KeepId <short id>`. When he asks to close a
+listed one for good, run the same with `-DropId <short id>` before `claude stop`: a stop alone does not hold when Claude had already closed it.
 
 The Watcher, `{PLUGIN}/scripts/watch-servers.ps1` (started by `start-servers.ps1`, hidden), checks every minute and
 writes to `~/.claude/pc-kit/logs/servers.log` (outside any repository): STATE, DOWN with the session's last state and any
@@ -112,7 +115,7 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   (the same resume as at logon) and logs HEAL (HEAL-FAILED with the script's words when it did not start it;
   HEAL-TIMEOUT when the run still went on after 5 minutes and was stopped, a failed try too);
   GIVEUP when it gives up, until the entry is up again. A lead whose project has no hard-ban lines on main is not HEAL'd: it is blocked, not
-  broken (log NO-BANS, no HEAL-FAILED, no GIVEUP; see "Missing hard bans"). Other sessions it never restarts, except the next item. `stop-servers.ps1` and `restart-leads.ps1` leave a hold file (`~/.claude/pc-kit/hold`);
+  broken (log NO-BANS, no HEAL-FAILED, no GIVEUP; see "Missing hard bans"). Other sessions it never restarts, except the next two items. `stop-servers.ps1` and `restart-leads.ps1` leave a hold file (`~/.claude/pc-kit/hold`);
   while it exists the Watcher restarts nothing (HOLD on); a full `start-servers.ps1` run removes it
   (`restart-leads.ps1` ends with such a run itself). A hold `restart-leads.ps1` left whose process is gone (it
   crashed before that run) the Watcher removes itself, log HOLD-STALE.
@@ -123,8 +126,13 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   closes idle background sessions on low memory (`{DEVKIT}/claude-facts.md`, "A low-memory spell closes idle background sessions").
   A hold keeps the count of closed checks. Each check also pins every live such session in `~/.claude/jobs/pins.json`
   (log PINNED), so Claude does not close it after 8 h of waiting; one still closed 30 minutes after a `bg retire` gets
-  RETIRED-IDLE, a problem PC Service tells the owner with its `claude respawn <id>` (the app's stopped list does not
+  RETIRED-IDLE, a problem PC Service tells the owner with what the line says: the programs that hold the memory, or its `claude respawn <id>` (the app's stopped list does not
   show such a session). Why: a «Discuss:» session retired during a hold stayed closed and nobody knew (2026-12-15).
+- A session listed by `start-session.ps1` (`~/.claude/pc-kit/started/<short id>`) and a session of a project's `## schedule` section come back the
+  same way. A listed one that is stopped (`-DropId` when Claude had already closed it), removed or archived in the Claude app stays closed.
+- Every one of these and a lead comes back only once 1.5 GB of memory is free, one per check, leads first; until then log HEAL-WAIT with the reason and the
+  largest memory users. One closed on low memory again is not given up (no GIVEUP-TASK). A lead that waits 30 minutes gets HEAL-WAIT-LONG, a problem: tell the
+  owner which programs hold the memory, and do not start the lead before memory is free. Why: Claude closes idle sessions, pinned too, on low memory, and several returns at once closed the others.
 - A lead that runs an older version than `plugin.json` of the main checkout of dev-kit, of a plugin enabled at user
   scope, or of a plugin its project enables (log LEAD-VERSION when it sees a lead's process first): the
   release's mark in that plugin's own `releases.json` (`plugins/<plugin>/releases.json`) decides when
@@ -148,7 +156,7 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   so a merged change never ran before.
 - A dev-kit lock file whose owner is gone (`~/.claude/dev-kit/*/watch.lock`, `app.lock` of a removed
   worktree, leftover `app.lock.takeover` and `*.tmp`): removed, log UNLOCK.
-Everything else (GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-FAILED, HEAL-TIMEOUT, HEAL-TASK-FAILED, HEAL-TASK-TIMEOUT, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED, START-FAILED, WATCH-RESTART-SKIPPED, a lead that comes back and falls again) stays a problem PC Service
+Everything else (GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-WAIT-LONG, HEAL-FAILED, HEAL-TIMEOUT, HEAL-TASK-FAILED, HEAL-TASK-TIMEOUT, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED, START-FAILED, WATCH-RESTART-SKIPPED, a lead that comes back and falls again) stays a problem PC Service
 shows when it reaches PC Service (a push it relays, the owner's ask) and proposes a fix for, save for "A Lead that is down" above. A project with no hard-ban lines (NO-BANS) is shown too, as blocked, with the question of "Missing hard bans". A stop with only `claude stop` is undone by the Watcher; to retire one entry,
 remove its row from `servers.psd1` (the Watcher takes the changed list by itself, as above).
 
@@ -190,7 +198,7 @@ in the desktop app, so the owner cannot type a `!` command in its chat"); an age
 ## Phone push
 
 The Watcher asks a live Lead to push first; PC Service pushes only when no Lead is live, every live one is paused or the Lead's send failed; a paused Lead is asked last
-(`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK, RETIRED-IDLE,
+(`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-WAIT-LONG,
 RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT or MOVE-FAILED line, or a HANDOFF-FAILED or HANDOFF-TIMEOUT line that ends `recovery: not run` (the Lead may be live with an empty context; any other failed move comes back by HEAL) (see "Servers"; a failed HEAL try ends in GIVEUP, so it is not pushed on its
 own), and the one-time NO-BANS line of a blocked lead («L: X не стартує - немає жорстких заборон, відкрий PC Service»),
 after which PC Service writes the question of "Missing hard bans". A session that came back by itself, a usage-limit stop and a lead restart that worked push

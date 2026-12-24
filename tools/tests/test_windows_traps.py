@@ -1,9 +1,14 @@
 import importlib.util
 import json
+import os
+import shutil
 import subprocess
 import sys
+import tempfile
+import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "agent-kit" / "hooks" / "windows-traps.py"
 SPEC = importlib.util.spec_from_file_location("windows_traps", SCRIPT)
@@ -110,7 +115,8 @@ class TrapTests(unittest.TestCase):
         self.assertBlocked("cat > run.py <<'PY'\nx\nPY\ntimeout 5 ls", wt.BASH_TIMEOUT_FIX)
         self.assertPasses("cat > t.txt <<timeout\nx\ntimeout\nls")
 
-    def test_large_heredoc_is_blocked(self):
+    def test_large_heredoc_is_a_trap(self):  # the hook then moves a quoted one (MoveHeredocTests)
+        self.assertBlocked("cat > gen.py <<EOF\n" + BIG_BODY + "EOF\npython -I -X utf8 gen.py", wt.HEREDOC_FIX)
         self.assertBlocked("cat > gen.py <<'EOF'\n" + BIG_BODY + "EOF\npython -I -X utf8 gen.py", wt.HEREDOC_FIX)
         self.assertPasses("cat > gen.py <<'EOF'\nprint('товар')\nEOF\npython -I -X utf8 gen.py")
 
@@ -173,6 +179,86 @@ class TrapTests(unittest.TestCase):
     def test_job_tmp_folder_is_not_slash_tmp(self):
         self.assertPasses("python -I -X utf8 - <<'EOF'\nopen('C:/Users/x/.claude/jobs/1/tmp/a.txt')\nEOF")
         self.assertPasses("ls C:/repo/tmp_unused")
+
+
+class MoveHeredocTests(unittest.TestCase):
+    """Retro 2026-12-24: 35 commands a day were refused for a large heredoc and written again."""
+
+    def setUp(self):
+        job = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, job, True)
+        self.folder = job / "tmp"
+        self.folder.mkdir()
+        env = mock.patch.dict(os.environ, {"CLAUDE_JOB_DIR": str(job)})
+        env.start()
+        self.addCleanup(env.stop)
+        if not wt.SAFE_PATH.fullmatch(self.folder.as_posix()):
+            self.skipTest("the temp folder's path needs quotes")
+
+    def bodies(self):
+        return sorted(self.folder.glob("heredoc-*"))
+
+    # protects: Bug
+    def test_a_quoted_body_goes_to_a_file_and_the_rest_stays(self):
+        moved = wt.move_heredocs("cd x && cat > gen.py <<'EOF' && ls\n" + BIG_BODY + "EOF\npython gen.py")
+        path, = self.bodies()
+        self.assertEqual(f"cd x && cat > gen.py < {path.as_posix()} && ls\npython gen.py", moved)
+        self.assertEqual(BIG_BODY, path.read_bytes().decode("utf-8"))
+
+    # protects: Edge
+    def test_shapes_that_keep_their_meaning(self):
+        moved = wt.move_heredocs("cat > a.txt <<-\"EOF\"\n" + "\tx\n" * 4000 + "\tEOF\ncat <<'S'\nsmall\nS")
+        path, = self.bodies()
+        self.assertEqual("x\n" * 4000, path.read_bytes().decode("utf-8"))
+        self.assertEqual(f"cat > a.txt < {path.as_posix()}\ncat <<'S'\nsmall\nS", moved)
+        commit = wt.move_heredocs("echo 'a\nb'\ngit commit -m \"$(cat <<'EOF'\n" + "text\n" * 2000 + "EOF\n)\"")
+        self.assertRegex(commit, r"^echo 'a\nb'\ngit commit -m \"\$\(cat < \S+\n\)\"$")
+
+    # protects: Rule
+    def test_a_body_the_shell_expands_or_runs_is_not_moved(self):
+        for opener in ("cat > a.py <<EOF", "bash <<'EOF'", "cat <<'EOF' | sh", "ssh host <<'EOF'", "/bin/bash -s <<'EOF'",
+                       "powershell -Command - <<'EOF'", "cmd <<'EOF'", '"C:/Program Files/Git/bin/bash.exe" <<\'EOF\'',
+                       ". /dev/stdin <<'EOF'", "cat <<'EOF' \\\n  > out.txt",
+                       "cat <<'A' - <<'EOF'\nx\nA", "echo \"see <<'EOF'"):
+            self.assertIsNone(wt.move_heredocs(opener + "\n" + BIG_BODY + "EOF\n" + "\"" * opener.startswith("echo")), opener)
+        self.assertIsNone(wt.move_heredocs("{ cat <<'EOF'\n" + BIG_BODY + "EOF\n} | bash"))
+        self.assertEqual([], self.bodies())
+        self.assertIsNotNone(wt.move_heredocs("cat > run.sh <<'EOF'\n" + BIG_BODY + "EOF"))
+
+    # protects: Edge
+    def test_a_moved_body_older_than_a_day_is_deleted(self):
+        old, fresh, other = (self.folder / name for name in ("heredoc-a.txt", "heredoc-b.txt", "notes.txt"))
+        for path in (old, fresh, other):
+            path.write_text("x", encoding="utf-8")
+        for path in (old, other):
+            os.utime(path, (time.time() - 90000,) * 2)
+        wt.move_heredocs("cat > a.py <<'EOF'\n" + BIG_BODY + "EOF")
+        self.assertEqual([False, True, True], [path.exists() for path in (old, fresh, other)])
+
+    # protects: Flow
+    @unittest.skipUnless(sys.platform == "win32", "the hook acts only on Windows")
+    def test_the_hook_changes_the_call_with_no_permission_decision_and_bash_runs_it(self):
+        body = "# " + "x" * 8000 + "\nprint('сир', '$HOME')\n"
+        call = {"tool_name": "Bash", "tool_input": {"command": "timeout 60 python - <<'EOF'\n" + body + "EOF"},
+                "permission_mode": "bypassPermissions"}
+
+        def hook():
+            run = subprocess.run([sys.executable, str(SCRIPT)], input=json.dumps(call).encode("utf-8"), capture_output=True)
+            return json.loads(run.stdout.decode("utf-8"))["hookSpecificOutput"]
+        output = hook()
+        path, = self.bodies()
+        self.assertNotIn("permissionDecision", output)
+        self.assertEqual({"command": f"python -X utf8 - < {path.as_posix()}", "timeout": 60000}, output["updatedInput"])
+        bash = Path("C:/Program Files/Git/bin/bash.exe")
+        if bash.exists():
+            run = subprocess.run([str(bash), "-c", output["updatedInput"]["command"]], capture_output=True, timeout=60)
+            self.assertEqual("сир $HOME", run.stdout.decode("utf-8").strip(), run.stderr)
+        call["tool_input"]["command"] = "python - <<'EOF'\nopen('/tmp/x')\n" + body + "EOF"
+        self.assertEqual("deny", hook()["permissionDecision"])
+        call["tool_input"]["command"] = "python - <<'EOF'\n" + body + "EOF"
+        self.assertIn("updatedInput", hook())
+        call["permission_mode"] = "default"  # a prompt would show the file's name, not the code
+        self.assertEqual("deny", hook()["permissionDecision"])
 
 
 class PowerShellBinTests(unittest.TestCase):

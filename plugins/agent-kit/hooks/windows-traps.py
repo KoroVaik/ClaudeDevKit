@@ -6,7 +6,9 @@ refusing (docs/features/stop-the-known-windows-shell-traps.md in the plugins' re
     and `-I` ignores the UTF-8 variables"): not refused; the hook adds -X utf8 after each such launcher and returns the
     command as `updatedInput` with no permission decision, so the session's permission rules and prompts still apply
     (live check with claude 2.1.335, docs/features/stop-the-known-windows-shell-traps.md).
-(b) A large heredoc (plugins/dev-kit/claude-facts.md, "A large heredoc in the shell fails with "unexpected EOF while looking for matching quote"").
+(b) A large heredoc: with a quoted delimiter (<<'EOF') the hook writes its body to a temporary file and feeds that file
+    in instead, as in (a), in a bypassPermissions session only; refused in other modes, with an unquoted one, whose body
+    the shell would expand, and when a shell runs the body, whose commands the permission rules must see (plugins/dev-kit/claude-facts.md, "A large heredoc in the shell fails with "unexpected EOF while looking for matching quote"").
 (c) /tmp inside Python code (plugins/dev-kit/claude-facts.md, "Git Bash's `/tmp` and Python's `/tmp` are different
     folders").
 (d) PowerShell tool only: a plugin bin command (dev-kit-app, rules-kit, ...). The bin files have no extension, so
@@ -20,8 +22,12 @@ refusing (docs/features/stop-the-known-windows-shell-traps.md in the plugins' re
     refused: the hook takes it out and puts its time into the call's own timeout parameter, as in (a).
 """
 import json
+import os
 import re
 import sys
+import tempfile
+import time
+from pathlib import Path
 
 # A heredoc opener (<<EOF, <<'EOF', <<-"EOF"), not a here-string (<<<); it counts only if its closing line exists.
 HEREDOC = re.compile(r'(?<!<)<<(?!<)-?[ \t]*([\'"]?)([A-Za-z_][\w.-]*)\1')
@@ -60,6 +66,13 @@ PY_OWN_OPTION = re.compile(r'[ \t]+-(?:-list\S*|0\S*)(?=\s|$)')
 ANY_QUOTED = re.compile(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"", re.DOTALL)
 SUBSTITUTION = re.compile(r'\$\([^()]*\)|`[^`]*`')
 HEREDOC_LIMIT = 7000
+# A shell on the opener's line (bash <<'EOF', cat <<'EOF' | sh, . /dev/stdin <<'EOF'), or one that any line pipes into
+# ({ cat <<'EOF' ... } | bash): the body is commands.
+SHELL_NAME = r'(?:(?:ba|da|z|k)?sh|ssh|eval|source|pwsh|powershell|cmd|wsl)(?:\.exe)?(?=[\s;&|)<`"\']|$)'
+RUNS_SHELL = re.compile(r'(?:^|[\s;&|(`/\\"\'])(?:' + SHELL_NAME + r'|\.(?=\s))', re.IGNORECASE)
+PIPES_TO_SHELL = re.compile(r'\|&?\s*(?:[^\s|;&]+\s+)*?(?:[^\s|;&]*[/\\])?["\']?' + SHELL_NAME, re.IGNORECASE)
+BODY_PREFIX, BODY_KEEP_S = 'heredoc-', 86400  # a moved body is deleted this long after, at the next move
+SAFE_PATH = re.compile(r'[\w:/.~-]+')  # a path that needs no quotes, so it fits inside any quoting around the heredoc
 # The timeout utility in Bash command position (the same places as PYTHON), after optional prefixes such as env, sudo
 # or VAR=x, and with an optional folder before it. Checked on the masked command, so quoted text and heredoc bodies
 # never count.
@@ -99,7 +112,8 @@ PS_HERE = re.compile(r"@(['\"])[ \t]*\r?\n.*?\r?\n\1@", re.DOTALL)
 PS_QUOTED = re.compile(r"'(?:[^']|'')*'|\"(?:[^\"`]|`.)*\"")
 
 TMP_FIX = 'use the job tmp folder as a C:/ path ($CLAUDE_JOB_DIR/tmp), not /tmp: Python and the shell see different /tmp folders'
-HEREDOC_FIX = ('write the file with the Write tool (with no Write tool: in parts, cat >> file with heredocs under '
+HEREDOC_FIX = ("quote the delimiter (<<'EOF') when the body needs no shell expansion and no shell runs it, or "
+               'write the file with the Write tool (with no Write tool: in parts, cat >> file with heredocs under '
                f'{HEREDOC_LIMIT} characters each), then run it: a heredoc this large fails with '
                '"unexpected EOF while looking for matching quote"')
 BIN_FIX = ('run {name} in the Bash tool, not PowerShell: plugin bin files have no extension, so Windows opens '
@@ -138,6 +152,60 @@ def strip_heredocs(command):
     body_lines = {n for _, start, end in spans for n in range(start, end)}
     kept = '\n'.join(line for n, line in enumerate(lines) if n not in body_lines)
     return kept, [(lines[opener], '\n'.join(lines[start:end])) for opener, start, end in spans]
+
+
+def body_folder():
+    """The folder for moved heredoc bodies: the job's tmp folder, else one in the system's temp folder."""
+    job = os.environ.get('CLAUDE_JOB_DIR')
+    if job and (Path(job) / 'tmp').is_dir():
+        return Path(job) / 'tmp'
+    folder = Path(tempfile.gettempdir()) / 'claude-heredocs'
+    folder.mkdir(parents=True, exist_ok=True)
+    return folder
+
+
+def move_heredocs(command):
+    """The command with each heredoc over HEREDOC_LIMIT read from a file that now holds its body, or None when one of
+    them cannot be moved: an unquoted delimiter, a body a shell runs, an opener inside quoted text or on a line that goes
+    on after a backslash (the body starts only after the joined line), two heredocs on one line, a folder that cannot be written or whose path needs quotes."""
+    lines, masked = command.split('\n'), mask(command)
+    spans = list(heredocs(lines))
+    moves = []
+    to_shell = PIPES_TO_SHELL.search(strip_heredocs(command)[0])
+    for opener, start, end in spans:
+        body = lines[start:end]
+        if len('\n'.join(body)) <= HEREDOC_LIMIT:
+            continue
+        at = sum(len(line) + 1 for line in lines[:opener])  # the mask keeps offsets, not line breaks
+        found = [m for m in HEREDOC.finditer(lines[opener]) if masked[at + m.start():at + m.start() + 2] == '<<']
+        if len(found) != 1 or sum(1 for span in spans if span[0] == opener) != 1 or not found[0].group(1) \
+                or to_shell or RUNS_SHELL.search(lines[opener]) or lines[opener].rstrip('\r').endswith('\\'):
+            return None
+        if found[0].group(0).startswith('<<-'):
+            body = [line.lstrip('\t') for line in body]
+        moves.append((opener, start, end, found[0], '\n'.join(body) + '\n'))
+    if not moves:
+        return None
+    try:
+        folder = body_folder()
+        if not SAFE_PATH.fullmatch(folder.as_posix()):
+            return None
+        for old in folder.glob(BODY_PREFIX + '*.txt'):
+            try:
+                if time.time() - old.stat().st_mtime > BODY_KEEP_S:
+                    old.unlink()
+            except OSError:
+                pass
+        for opener, start, end, match, body in reversed(moves):
+            handle, path = tempfile.mkstemp(prefix=BODY_PREFIX, suffix='.txt', dir=folder)
+            with os.fdopen(handle, 'wb') as out:
+                out.write(body.encode('utf-8'))
+            line = lines[opener]
+            lines[opener] = line[:match.start()] + '< ' + Path(path).as_posix() + line[match.end():]
+            del lines[start:end + 1]
+    except (OSError, UnicodeError):
+        return None
+    return '\n'.join(lines)
 
 
 def segment(shell, start, end):
@@ -227,7 +295,7 @@ def slash_tmp(code):
 
 def trap(command):
     """The fix line for the first trap that is refused, or None. Python without UTF-8 mode is not refused: main() adds
-    -X utf8 (with_utf8)."""
+    -X utf8 (with_utf8); on HEREDOC_FIX main() first tries to move the body into a file (move_heredocs)."""
     if TIMEOUT.search(mask(command)):
         return BASH_TIMEOUT_FIX
     shell, bodies = strip_heredocs(command)
@@ -277,6 +345,12 @@ def main():
         changed = without_timeout(tool_input)
         command = changed['command'] if changed else command
         fix = trap(command)
+        # HEREDOC_FIX is the last check of trap(): no other trap stands in this command. Only where nobody judges the
+        # command's text: a permission prompt or the auto mode would see the file's name, not the code.
+        if fix == HEREDOC_FIX and call.get('permission_mode') == 'bypassPermissions':
+            moved = move_heredocs(command)
+            if moved is not None:
+                command, fix, changed = moved, None, dict(changed or tool_input, command=moved)
         with_mode = None if fix else with_utf8(command)
         if with_mode:
             changed = dict(changed or tool_input, command=with_mode)

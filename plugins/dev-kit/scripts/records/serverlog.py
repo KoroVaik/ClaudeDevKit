@@ -25,6 +25,7 @@ for _kinds, *_forms in (
          " LIMIT-RESUME-FAILED ERROR-STOP ERROR-RESUME ERROR-RESUME-FAILED ERROR-PUSH ERROR-END"
          " MOVE MOVE-SKIPPED MOVE-ASKED HANDOFF HANDOFF-CLEAR RESUMED STILL-RUNNING NOT-RESUMED HEAL-TASK"
          " HEAL-TASK-TIMEOUT HEAL-TASK-FAILED GIVEUP-TASK COPY-REMOVED", WITH_ID, WITH_JOB),
+        ("HEAL-WAIT RETIRED-IDLE", WITH_JOB, PAREN),
         ("WAKE WAKE-SENT WAKE-TAKEN WAKE-FAILED WAKE-FALLBACK WAKE-FALLBACK-NONE",
          r"(?P<name>.+?) (?P<rest>\d{10}-[0-9a-f]{4}\b.*)"),
         ("PUSH-DROPPED", r"(?P<rest>\d{10}-[0-9a-f]{4}\b.*)"),
@@ -40,7 +41,7 @@ for _kinds, *_forms in (
         ("RENAMED", rf"(?P<rest>.+? -> )(?P<name>.+) (?P<id>{UUID})$", r"(?P<rest>.+? -> )(?P<name>.+) (?P<job>\S+)$"),
         ("TITLE", r"(?P<rest>.+? -> )(?P<name>.+) (?P<job>[0-9a-f]{8})$"),
         ("TITLE-FAILED", r"(?P<name>.+?) (?P<job>[0-9a-f]{8}): (?P<rest>.*)"),
-        ("DOWN HEAL HEAL-TIMEOUT HEAL-FAILED GIVEUP READY-EXPIRED RESTART-ASKED RESTART-DEFERRED RESTART-LEAD RESTART-CLEARED"
+        ("DOWN HEAL HEAL-WAIT-LONG HEAL-TIMEOUT HEAL-FAILED GIVEUP READY-EXPIRED RESTART-ASKED RESTART-DEFERRED RESTART-LEAD RESTART-CLEARED"
          " RESTART-LEAD-TIMEOUT CLEAN-FALLBACK RELEASE-KIND NO-BANS HANDOFF-TIMEOUT", PAREN),
         ("RESTART-LEAD-FAILED HANDOFF-FAILED MOVE-FAILED", r"(?P<name>(?:\w+: )?.+?): (?P<rest>.*)"),
         ("HANDOFF-FALLBACK MOVE-FALLBACK", r"(?P<name>[LP]: \S+|PC Service) (?P<rest>.*)"),

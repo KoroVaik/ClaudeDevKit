@@ -1,4 +1,5 @@
 {
+  "0.2.53": {"kind": "routine", "date": "2026-12-24", "reason": "all rule sections reach a session at its start; a large quoted heredoc is moved into a file instead of refused, and the start line names no shell bans"},
   "0.2.43": {"kind": "routine", "date": "2026-12-23", "reason": "a proposed rule covers every case with the same cause, not only the one that triggered it"},
   "0.2.41": {"kind": "routine", "date": "2026-12-19", "reason": "a count over a period goes by the date of the records, not of the file"},
   "0.2.37": {"kind": "routine", "date": "2026-12-18", "reason": "a session never writes a helper's report itself before it arrives"},

@@ -292,6 +292,28 @@ class MailboxTestCase(unittest.TestCase):
         self.transcript("lead-1", [owner(3600), reply(3500)])  # no talk: all due, nothing held
         self.assertIsNone(self.next_due())
 
+    def test_progress_letters_alone_wait_for_another_letter(self):  # Bug: retro 2026-12-24, each one woke the Lead
+        first = self.put("L: Proj", "lead-1", "ПРОГРЕС - лишилось ~40 хв: тести", kind="ПРОГРЕС", token="0001", ago=900)
+        second = self.put("L: Proj", "lead-1", "ПРОГРЕС - лишилось ~20 хв: тести", kind="ПРОГРЕС", token="0002")
+        self.assertEqual([], self.due())
+        self.assertIsNone(self.next_due())
+        self.transcript("lead-1", [owner(30)])  # a talk: no 20-second looks for letters that wake nobody
+        self.assertEqual([], self.due())
+        self.assertIsNone(self.next_due())
+        self.transcript("lead-1", [owner(3600), reply(3500)])
+        self.assertEqual({first, second}, set(self.run_main("mail", "ids")[1].split()), "kept, not dropped")
+        other = self.put("L: Proj", "lead-1", "ЧЕКАЮ - ревʼю", kind="ЧЕКАЮ", token="0003")
+        self.assertEqual([{first, second, other}], [set(row["ids"]) for row in self.due()])
+
+    def test_a_grown_progress_letter_comes_at_once(self):  # Rule: the owner sees the new time left at once
+        plain = self.put("L: Proj", "lead-1", "ПРОГРЕС - лишилось ~20 хв: тести", kind="ПРОГРЕС", token="0001", ago=60)
+        code, out, err = self.send("L: Proj", "ПРОГРЕС - лишилось ~2 год: тести; виросло: запустив усі тести")
+        self.assertEqual(0, code, err)
+        grown = ECHO.match(out.splitlines()[0]).group(2)
+        self.assertEqual([{plain, grown}], [set(row["ids"]) for row in self.due()])
+        self.transcript("lead-1", [owner(30)])
+        self.assertEqual([[grown]], [row["ids"] for row in self.due()], "during a talk too")
+
     def test_due_skips_a_receiver_with_a_saved_handoff_or_not_live(self):  # Rule: no letter to a context mid-move
         self.put("L: Proj", "lead-1", "ГОТОВО - зроблено")
         (self.state / "handoff.json").write_text(json.dumps({"file": "h.md", "saved": 1}), encoding="utf-8")

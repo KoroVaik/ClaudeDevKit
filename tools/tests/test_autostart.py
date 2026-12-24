@@ -69,6 +69,15 @@ class SwitchTests(Env):
         self.assertEqual(self.run_cmd("list")[1].count("[увімкнено]"), len(autos))
 
     # protects: Rule
+    def test_a_kept_session_pc_service_started_gets_no_warning(self):  # the Watcher brings it back
+        started = self.claude / "pc-kit" / "started"
+        started.mkdir(parents=True)
+        (started / "29ca2aad").write_text("Ідеї", encoding="utf-8")
+        out = self.run_cmd("stop", "--keep", "Ідеї", "--keep", "Чужа")[1]
+        self.assertNotIn("«Ідеї» не керівник", out)
+        self.assertIn("«Чужа» не керівник", out)
+
+    # protects: Rule
     def test_a_plain_stop_over_a_timed_one_has_no_end_and_keep_leaves_the_end(self):
         self.run_cmd("stop", "--until", "2099-01-01 10:00")
         self.run_cmd("keep", "L: Job")

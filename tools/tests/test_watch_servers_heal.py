@@ -9,9 +9,11 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import unittest
 from datetime import datetime
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from test_watch_servers_restart import LEAD, PLUGINS, POWERSHELL, WatcherEnv, lead_said, owner_said, plugin_json
 
@@ -45,6 +47,20 @@ TASK = "C: Task"
 TASK_SID = "22222222-aaaa-bbbb-cccc-000000000002"
 
 
+class AppApi(BaseHTTPRequestHandler):
+    """Stands in for the Claude app's sessions API: every session has the status `status`."""
+    status = "active"
+
+    def do_GET(self):
+        body = json.dumps({"response_shape": {"status": AppApi.status}}).encode()
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):
+        pass
+
+
 def pid_alive(pid):
     out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, timeout=60)
     return str(pid) in out.stdout
@@ -63,9 +79,11 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         (self.bin / "fake_claude.py").write_text(FAKE_CLAUDE, encoding="ascii")
         (self.bin / "agents.json").write_text("[]", encoding="utf-8")  # the lead is down
         self.heal_sleep = 0
+        self.app_api = "http://127.0.0.1:9"
 
     def env(self):
-        return dict(super().env(), TEST_HEAL_SLEEP=str(self.heal_sleep))
+        return dict(super().env(), TEST_HEAL_SLEEP=str(self.heal_sleep), DEV_KIT_SESSIONS_API=self.app_api,
+                    DEV_KIT_CREDENTIALS_FILE=str(self.tmp / "creds.json"))  # never the real login or API
 
     def run_rounds(self, rounds, heal_wait=3):
         t = time.monotonic()
@@ -215,6 +233,174 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.hold().unlink()
         log, _ = self.run_rounds(2)
         self.assertEqual(1, len([l for l in log if " HEAL-TASK " in l]), log)
+
+    def started_closed(self, reason="idle-prompt, idle 13m [low memory, pinned]", state="done", name="Ідеї"):
+        """A session PC Service started for the owner (in no registry) that the session list shows closed."""
+        folder = self.tmp / "pult" / "started"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "29ca2aad").write_text(name, encoding="utf-8")
+        self.agents("idle")  # the live lead
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        listed.append({"kind": "background", "name": "(2) Ideas", "sessionId": "29ca2aad-aaaa-bbbb-cccc-000000000009",
+                       "id": "29ca2aad", "state": state})
+        (self.bin / "agents.json").write_text(json.dumps(listed), encoding="utf-8")
+        lines = "2026-12-24T12:51:08Z [bg] bg spawned 29ca2aad (fleet)\n"
+        if reason:
+            lines += f"2026-12-24T13:40:50Z [bg] bg retire 29ca2aad: {reason}\n"
+        (self.tmp / "daemon.log").write_text(lines, encoding="utf-8")
+
+    def watch_started(self, rounds, *extra, free=0):
+        """The lines about the started session that this run of the watcher logged."""
+        (self.tmp / "pult" / "logs" / "servers.log").unlink(missing_ok=True)
+        return [l for l in self.run_watch(rounds, "-MinFreeMB", str(free), *extra) if "29ca2aad" in l]
+
+    # protects: Bug
+    def test_started_session_closed_by_claude_is_brought_back(self):
+        # «Ідеї», 2026-12-24: closed on low memory, in no registry, so nothing brought it back.
+        for reason, state in (("idle-prompt, idle 13m [low memory, pinned]", "done"), ("settled, idle 8h", "stopped")):
+            with self.subTest(reason=reason):
+                self.started_closed(reason, state)
+                said = self.watch_started(2)
+                self.assertEqual(1, len([l for l in said if " HEAL-TASK Ідеї 29ca2aad " in l]), said)
+
+    # protects: Rule
+    def test_started_session_stopped_on_purpose_removed_or_unlisted_stays_closed(self):
+        self.started_closed(reason=None, state="stopped")
+        self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
+        self.agents("idle")  # `claude rm`: gone from the list
+        self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
+        self.started_closed()
+        shutil.rmtree(self.tmp / "pult" / "started")  # the owner's own session: on no list
+        self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
+
+    # protects: Rule
+    def test_started_session_stays_closed_during_a_full_stop_and_a_hold(self):
+        self.started_closed()
+        self.stop_all()
+        self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
+        (self.state / "autostart-stop.json").unlink()
+        self.write_hold("stop-servers.ps1 2000-01-01T00:00:00")
+        self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
+
+    # protects: Rule
+    def test_pinned_task_stopped_on_purpose_stays_closed(self):
+        self.task_closed()
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        listed[1]["state"] = "stopped"
+        (self.bin / "agents.json").write_text(json.dumps(listed), encoding="utf-8")
+        (self.tmp / "daemon.log").write_text("2026-12-24T01:37:42Z [bg] bg retire 22222222: idle-prompt, idle 8h\n"
+                                             "2026-12-24T02:25:19Z [bg] bg spawned 22222222 (fleet)\n"
+                                             "2026-12-24T03:00:00Z [bg] bg settled 22222222 (killed)\n", encoding="utf-8")
+        pins = self.tmp / "pins.json"
+        pins.write_text('["22222222"]', encoding="utf-8")
+        log = self.run_watch(3, "-PinFile", str(pins))
+        self.assertFalse([l for l in log if "HEAL-TASK" in l], log)
+
+    # protects: Rule
+    def test_one_session_per_round_the_one_the_owner_talks_in_first(self):
+        # Several respawns at once push the PC under Claude's memory floor, and it closes them all again.
+        self.task_closed()
+        folder = self.state / "proj-1"
+        (folder / "sessions.json").write_text(json.dumps([
+            {"id": TASK_SID, "name": "M: Task", "status": "active"},
+            {"id": "33333333-aaaa-bbbb-cccc-000000000003", "name": "Discuss: X", "status": "active"}]), encoding="utf-8")
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        listed.append({"kind": "background", "name": "Discuss: X", "sessionId": "33333333-aaaa-bbbb-cccc-000000000003",
+                       "id": "33333333", "state": "done"})
+        (self.bin / "agents.json").write_text(json.dumps(listed), encoding="utf-8")
+        heals = [l for l in self.run_watch(2) if " HEAL-TASK " in l]
+        self.assertEqual(["Discuss: X"], [l.split(" HEAL-TASK ")[1].split(" 3333")[0] for l in heals], heals)
+        heals = [l for l in self.run_watch(3) if " HEAL-TASK " in l][1:]
+        self.assertEqual(["33333333", "22222222"], [l.split(" (closed")[0][-8:] for l in heals], heals)
+
+    # protects: Rule
+    def test_lead_and_task_wait_for_free_memory(self):
+        self.task_closed()
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        (self.bin / "agents.json").write_text(json.dumps(listed[1:]), encoding="utf-8")  # the lead is down too
+        log = self.run_watch(4, "-MinFreeMB", "99999999", "-RetiredTellMin", "0")
+        self.assertEqual(1, len([l for l in log if f" HEAL-WAIT {LEAD} (" in l]), log)
+        self.assertEqual(1, len([l for l in log if f" HEAL-WAIT-LONG {LEAD} (" in l]), log)
+        self.assertEqual(1, len([l for l in log if f" HEAL-WAIT {TASK} 22222222 (" in l]), log)
+        self.assertFalse([l for l in log if " HEAL " in l or " HEAL-TASK " in l or "GIVEUP" in l], log)
+
+    # protects: Rule
+    def test_task_waiting_after_a_pc_reboot_is_told_once(self):
+        self.task_closed()  # no retire line
+        log = self.run_watch(4, "-MinFreeMB", "99999999", "-RetiredTellMin", "0")
+        told = [l for l in log if f" RETIRED-IDLE {TASK} 22222222 (" in l]
+        self.assertEqual(1, len(told), log)
+        self.assertIn("it comes back by itself once memory allows", told[0])
+
+    # protects: Rule
+    def test_lead_closed_again_on_low_memory_is_not_given_up(self):
+        (self.bin / "agents.json").write_text(json.dumps([
+            {"kind": "background", "name": LEAD, "id": "11111111", "sessionId": "11111111-aaaa-bbbb-cccc-000000000001",
+             "state": "done", "startedAt": 1}]), encoding="utf-8")
+        for reason, waits, gave_up in (("idle 13m [low memory, pinned]", 1, 0), ("settled, idle 8h", 0, 1)):
+            with self.subTest(reason=reason):
+                (self.tmp / "pult" / "logs" / "servers.log").unlink(missing_ok=True)
+                (self.tmp / "daemon.log").write_text(f"2026-12-24T13:40:50Z [bg] bg retire 11111111: {reason}\n",
+                                                     encoding="utf-8")
+                log = self.run_watch(6, "-MaxHeals", "1")
+                self.assertEqual(1, len([l for l in log if f" HEAL {LEAD} " in l]), log)
+                self.assertEqual(waits, len([l for l in log if f" HEAL-WAIT {LEAD} (" in l and "tries in the last hour" in l]), log)
+                self.assertEqual(gave_up, len([l for l in log if f" GIVEUP {LEAD} " in l]), log)
+
+    # protects: Rule
+    def test_started_session_waits_for_free_memory_and_comes_back_then(self):
+        self.started_closed()
+        said = self.watch_started(5, free=99999999)
+        self.assertEqual(1, len([l for l in said if " HEAL-WAIT Ідеї 29ca2aad (" in l and "memory free" in l and "most used by" in l]), said)
+        self.assertEqual([], [l for l in said if " HEAL-TASK " in l or "GIVEUP" in l])
+        said = self.watch_started(2)
+        self.assertEqual(1, len([l for l in said if " HEAL-TASK " in l]), said)
+
+    # protects: Rule
+    def test_started_session_closed_again_on_low_memory_is_not_looped_nor_given_up(self):
+        self.started_closed()
+        said = self.watch_started(7, "-MaxHeals", "1")
+        self.assertEqual(1, len([l for l in said if " HEAL-TASK " in l]), said)
+        self.assertEqual(1, len([l for l in said if " HEAL-WAIT " in l and "tries in the last hour" in l]), said)
+        self.assertEqual([], [l for l in said if "GIVEUP" in l], said)
+
+    # protects: Rule
+    def test_started_session_a_registry_ended_is_the_leads_business(self):
+        self.started_closed()
+        folder = self.state / "proj-1"
+        folder.mkdir()
+        (folder / "sessions.json").write_text(json.dumps([{"id": "29ca2aad-aaaa-bbbb-cccc-000000000009", "name": "M: X",
+                                                           "status": "ended"}]), encoding="utf-8")
+        self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
+
+    # protects: Rule
+    def test_started_session_archived_in_the_app_stays_closed(self):
+        self.started_closed()
+        job = self.tmp / "jobs" / "29ca2aad"
+        job.mkdir(parents=True)
+        (job / "state.json").write_text(json.dumps({"bridgeSessionId": "cse_x"}), encoding="utf-8")
+        (self.tmp / "creds.json").write_text(json.dumps({"claudeAiOauth": {"accessToken": "tok"}}), encoding="utf-8")
+        server = HTTPServer(("127.0.0.1", 0), AppApi)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        self.app_api = f"http://127.0.0.1:{server.server_port}"
+        AppApi.status = "archived"
+        said = self.watch_started(3, "-RetiredTellMin", "0")
+        self.assertEqual([], [l for l in said if " HEAL-TASK " in l or "RETIRED-IDLE" in l], said)
+        self.assertEqual(1, len([l for l in said if "archived in the Claude app" in l]), said)
+        AppApi.status = "active"
+        said = self.watch_started(2)
+        self.assertEqual(1, len([l for l in said if " HEAL-TASK " in l]), said)
+
+    # protects: Rule
+    def test_live_started_session_is_pinned(self):
+        self.started_closed()
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        listed[-1].update(pid=os.getpid(), state="blocked")
+        (self.bin / "agents.json").write_text(json.dumps(listed), encoding="utf-8")
+        pins = self.tmp / "pins.json"
+        self.watch_started(1, "-PinFile", str(pins))
+        self.assertEqual(["29ca2aad"], json.loads(pins.read_text(encoding="utf-8")))
 
     def stop_all(self, **stop):
         (self.state / "autostart-stop.json").write_text(json.dumps({"since": 1, "until": None, "keep": [], **stop}),

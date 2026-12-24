@@ -155,8 +155,11 @@ move fails or waits 15 minutes: then the `move failed:` or `move waits:` line re
 
 ## Refresh an overfull Manager
 
-1. Message the Manager (a `ВКАЗІВКА`, `${CLAUDE_PLUGIN_ROOT}/messages.md`): reach the nearest checkpoint between steps (never mid-step), run
-   `continue-work-in-another-context save`, reply with the handoff file name.
+1. The watcher sends the Manager the order itself, once, held while the owner talks in it (`FILL save: ...`): at the
+   nearest checkpoint between steps run `continue-work-in-another-context save` and send the Lead a `ВІДПОВІДЬ` with the
+   handoff file name. The Lead starts here at that answer, with step 2. It sends the same order by hand (a `ВКАЗІВКА`,
+   `${CLAUDE_PLUGIN_ROOT}/messages.md`) only to a session a `fill:` line names, or to a Manager still OVER with no file
+   name at its next report (SKILL.md, "Wake-up").
 2. Start a fresh Manager from inside the SAME worktree folder (no `-w`), same name, model, effort and
    permission mode, with the command of "Start a Manager"; first prompt: `/continue-work-in-another-context load <file>`, then "once loaded,
    send the Lead «ВІДПОВІДЬ - picked up» by SendMessage".

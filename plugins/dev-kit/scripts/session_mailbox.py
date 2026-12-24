@@ -15,6 +15,7 @@ import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 
+import message_kinds
 import session_titles
 
 MAIL = "mail"
@@ -27,6 +28,7 @@ SHORT_WAIT = 3  # minutes: a letter that can wait no longer goes during a talk t
 TALK_OWNER_MINUTES = 30  # an owner message older than this, with no reply after it, is no talk any more
 TALK_AFTER_REPLY = 20  # seconds a talk stays on after the session's reply to the owner
 READY = "ГОТОВО"  # a finished-work letter: never held by a talk
+PROGRESS = message_kinds.PROGRESS
 LATE_MIN = 5  # minutes after a ГОТОВО with its sender still active before the watcher tells the sender why
 LATE = "mail-late.json"  # {sender session id: "<letter id>|<reason key>"} of the reason last shown (`mail late`)
 LATE_HEAD = "PC Service, причина затримки злиття - покажи власнику один рядок: "
@@ -379,9 +381,18 @@ def answered(source, names, after, limit=2000):
     return False
 
 
+def only_quiet(letters):
+    """Whether every letter is a ПРОГРЕС whose time left did not grow (a grown one is stored with the wait 0): such
+    letters wake nobody, they come with the next other letter."""
+    return all(letter.get("kind") == PROGRESS and letter.get("wait_min") is None for letter in letters)
+
+
 def due_ids(letters, in_talk, at):
-    """The ids of a receiver's letters (oldest first) to deliver now: all when no talk goes on; during a talk every
-    ГОТОВО letter and the oldest other letter whose wait is SHORT_WAIT minutes or less or has run out."""
+    """The ids of a receiver's letters (oldest first) to deliver now: none when all are quiet (only_quiet); else all
+    when no talk goes on; during a talk every ГОТОВО letter and the oldest other letter whose wait is SHORT_WAIT minutes
+    or less or has run out."""
+    if only_quiet(letters):
+        return []
     if not in_talk:
         return [letter["id"] for letter in letters]
     short = None
@@ -399,9 +410,9 @@ def due_ids(letters, in_talk, at):
 def next_due(letters, due, end, at):
     """The earliest epoch at which a letter of `letters` not in `due` becomes due: its wait runs out, or the talk ends
     (`end`, from talk_end); when the talk waits on an owner message with no reply yet, a look TALK_AFTER_REPLY seconds
-    from `at` (the reply may come any time). None when nothing is held."""
+    from `at` (the reply may come any time). None when nothing is held, or only quiet letters are."""
     held = [letter for letter in letters if letter["id"] not in due]
-    if not held:
+    if not held or only_quiet(held):
         return None
     times = [] if end is None else [min(end, at + TALK_AFTER_REPLY)]
     for letter in held:

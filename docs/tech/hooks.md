@@ -13,9 +13,9 @@ SubagentStart, and adds one line with the resolved agent-kit settings (`plugins/
 defaults, then `~/.claude/agent-kit.json`, then the project's `.claude/agent-kit.json`), then the sections of agent-kit's
 `rules.md` meant for a session or a helper (narrow helpers, `NARROW` in the
 script and the setting `narrow_helpers`, get the line only). `hooks.json` runs it 5 times per event, each run printing one chunk of at
-most 9,000 characters, since the host cuts a longer hook text. While `commit` or `push` is
+most 9,000 characters, since the host cuts a longer hook text. A whole section goes into the first chunk with room for it, so the chunks fill up; what still does not fit is named at the end of the last one. While `commit` or `push` is
 unset, a session's line asks the agent to ask the user once and store the answers; a helper's line keeps only the
-resolved values. The scripts-folder part and the two shell bans (a large heredoc, `/tmp` in Python code) are on Windows only. On source `resume` a chunk the transcript already holds
+resolved values. The scripts-folder part is on Windows only. On source `resume` a chunk the transcript already holds
 after its last compaction is not printed again. Any error ends it silently.
 
 ## Narrow agents (dev-kit, PreToolUse on the `Agent` tool)
@@ -47,7 +47,7 @@ guess beside it. The rule: agent-kit's `rules.md`, "Waits" and "Launch line".
 trap, naming the working form in one line. A Python launch without UTF-8 mode is not denied: the hook returns the command
 with `-X utf8` added as `updatedInput` and no `permissionDecision`, so the session's permission check still applies
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). The insert offsets come from a copy of the command with heredoc
-bodies, their closing lines and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. It reads the shell text with heredoc bodies cut out, so a `python`
+bodies, their closing lines and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. In a `bypassPermissions` session a heredoc over 7000 characters with a quoted delimiter goes the same way: its body is written to `heredoc-*.txt` in the job's tmp folder (else `claude-heredocs` in the system's temp folder; deleted after a day) and the opener becomes `< <file>`; an unquoted one, or one on a line that runs a shell, is denied. It reads the shell text with heredoc bodies cut out, so a `python`
 written inside a file body is not a launch. A heredoc body or a `python -c` string counts only for the `/tmp`
 and size checks. The `timeout` utility in command position is denied in both tools, save a leading one in a foreground Bash call, which moves into the call's `timeout` through `updatedInput`. A PowerShell call gets otherwise only two checks: a plugin `bin` command wrapped in `bash -c`, and one run directly; the `timeout` and the direct check read its text with here-strings and quoted strings
 blanked unless a quoted path stands in command position. Any error in the hook lets the command run (no `onFailure: block`), so a hook bug never stops

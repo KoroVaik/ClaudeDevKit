@@ -213,14 +213,16 @@ class WatchServersScheduleTest(unittest.TestCase):
         rows[1]["state"] = rows[1]["status"] = "working"
         (self.bin / "agents.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
         log = self.run_watch(3)
-        self.assertEqual(["respawn " + SCHED_SID[:8]], [l.strip() for l in (self.bin / "respawn.txt").read_text(encoding="ascii").splitlines()])
-        self.assertIn(f"SCHEDULE-RESPAWN {SCHED} ({self.today}T00:00) {SCHED_SID[:8]} status=working", " ".join(log))
+        # Later tries are the heal's own (HEAL-TASK), as for any session Claude closed.
+        self.assertEqual([f"SCHEDULE-RESPAWN {SCHED} ({self.today}T00:00) {SCHED_SID[:8]} status=working"],
+                         [l for l in log if l.startswith("SCHEDULE-RESPAWN")], log)
+        self.assertEqual("respawn " + SCHED_SID[:8], (self.bin / "respawn.txt").read_text(encoding="ascii").splitlines()[0].strip())
         self.assertEqual([], self.to_session())
         self.assertEqual(f"schedule: {SCHED} не запущена ({self.today}T00:00)", self.to_lead()[0])
         self.agents(lead_live=True, sched="idle")  # the respawn took
-        self.run_watch(2)
+        log = self.run_watch(2)
         self.assertEqual(1, len(self.to_session()))
-        self.assertEqual(1, len((self.bin / "respawn.txt").read_text(encoding="ascii").splitlines()))  # once per slot
+        self.assertEqual(1, len([l for l in log if l.startswith("SCHEDULE-RESPAWN")]), log)  # once per slot
 
     # protects: Bug
     def test_session_with_a_cyrillic_name_is_woken(self):
@@ -299,6 +301,39 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.run_watch(2)
         state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))["Schedule"]
         self.assertNotIn(key, state)
+
+    # protects: Bug
+    def test_scheduled_session_closed_by_claude_comes_back_between_slots(self):
+        # «Scheduled: Вакансії», 2026-12-24: closed on low memory, it stayed closed until its next slot.
+        slot = f"{self.today}T00:00"
+        self.profile(100000)
+        (self.pult / "wake-state.json").write_text(json.dumps({"ServiceNote": True, "Schedule": {
+            f"{str(self.project).lower()}|{SCHED}|{slot}": {"Woke": datetime.now().timestamp(), "Checked": 0,
+                                                              "Created": datetime.now().timestamp(), "Out": []}}}), encoding="utf-8")
+        self.agents(lead_live=True, sched=None)
+        spawned, retired = (f"2026-12-24T0{n}:00:00Z [bg] bg {what} {SCHED_SID[:8]}" for n, what in
+                            ((1, "spawned"), (2, "retire")))
+        (self.tmp / "daemon.log").write_text(f"{spawned} (fleet)\n", encoding="utf-8")
+        self.run_watch(4)
+        self.assertFalse((self.bin / "respawn.txt").exists(), "stopped on purpose: no retire line")
+        (self.tmp / "daemon.log").write_text(f"{spawned} (fleet)\n{retired}: idle-prompt, idle 13m [low memory, pinned]\n",
+                                             encoding="utf-8")
+        log = self.run_watch(4)
+        self.assertEqual(1, len([l for l in log if l.startswith(f"HEAL-TASK {SCHED} ")]), log)
+        self.assertFalse([l for l in log if l.startswith("SCHEDULE-RESPAWN")], log)
+
+    # protects: Rule
+    def test_kept_scheduled_session_comes_back_during_a_full_stop_and_is_not_woken(self):
+        self.agents(lead_live=True, sched=None)
+        (self.tmp / "daemon.log").write_text(
+            f"2026-12-24T02:00:00Z [bg] bg retire {SCHED_SID[:8]}: idle 13m [low memory, pinned]\n", encoding="utf-8")
+        for keep, heals in (([], 0), ([SCHED], 1)):
+            with self.subTest(keep=keep):
+                (self.state / "autostart-stop.json").write_text(json.dumps({"since": 1, "until": None, "keep": keep}),
+                                                                encoding="utf-8")
+                log = self.run_watch(4)
+                self.assertEqual(heals, len([l for l in log if l.startswith(f"HEAL-TASK {SCHED} ")]), log)
+                self.assertFalse([l for l in log if l.startswith("SCHEDULE-")], log)
 
 
 if __name__ == "__main__":

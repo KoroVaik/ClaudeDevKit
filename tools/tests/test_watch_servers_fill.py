@@ -1,6 +1,6 @@
 """The Watcher (plugins/pc-kit/scripts/watch-servers.ps1, Invoke-FillAsk) tells a lead whose context passed a third of its
 window to save a handoff, once per session id, so its move no longer waits for the lead's own `fill --self`. A session the
-owner talks in is told itself (Invoke-TalkFillAsks), a Manager's `fill:` line goes to its lead. Uses the
+owner talks in and a Manager are told themselves (Invoke-SessionFillAsks); any other session's `fill:` line goes to its lead. Uses the
 harness of watch_servers_harness.py (fake `claude`, fake sessions.py whose `size` prints size.txt, fake sender)."""
 import json
 import sys
@@ -86,13 +86,30 @@ class WatchServersFillTest(WatchServersWakeHarness):
                 state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
                 self.assertIn(TASK, state["FillAsked"], "its go then counts as asked by the watcher, so it is not forced")
 
-    # protects: Rule
-    def test_overfull_manager_line_still_goes_to_its_lead(self):
+    # protects: Bug
+    def test_overfull_manager_gets_the_save_order_itself_once_and_its_lead_nothing(self):
+        # Retro 2026-12-24: the Lead was woken only to write this order by hand.
         self.overfull("M: task")
         log = self.run_watch(2)
         wakes = self.wakes()
+        self.assertEqual(["M: task"], [self.to(w) for w in wakes], log)
+        line = self.message(wakes[0]).split("\n")[1]
+        self.assertTrue(line.startswith("FILL save: "), line)
+        self.assertIn("(40% of 1000000)", line)
+        self.assertIn("continue-work-in-another-context save", line)
+        self.assertIn("ВІДПОВІДЬ - контекст заповнений, handoff: <its file name>", line)
+        self.assertNotIn("--go", line)
+        self.assertEqual([f"fill|{TASK}|fill"], self.marks(), "marked once taken")
+        state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))
+        self.assertNotIn(TASK, state["FillAsked"], "its order asks for no go, so an owner's compact is still forced")
+
+    # protects: Rule
+    def test_overfull_line_of_another_session_still_goes_to_its_lead(self):
+        self.overfull("Retro: proj")
+        log = self.run_watch(2)
+        wakes = self.wakes()
         self.assertEqual([LEAD], [self.to(w) for w in wakes], log)
-        self.assertEqual(f"fill: M: task | {TASK} | 40% of 1000000", self.message(wakes[0]).split("\n")[1])
+        self.assertEqual(f"fill: Retro: proj | {TASK} | 40% of 1000000", self.message(wakes[0]).split("\n")[1])
 
     # protects: Rule
     def test_fill_ask_waits_while_the_owner_talks_in_the_session(self):

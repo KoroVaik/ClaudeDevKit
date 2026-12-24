@@ -128,22 +128,6 @@ class AgentKitTests(unittest.TestCase):
         self.assertEqual("agent-kit: commit by yourself; ask the user before a push.",
                          module.line(values, "SessionStart", False))
 
-    def test_line_carries_the_shell_bans_on_windows_only(self):  # Rule
-        # Retro 2026-12-18: agents met these bans only as a refusal, after the command was written.
-        module = self.hook_module()
-        spec = importlib.util.spec_from_file_location("windows_traps", PLUGIN / "hooks" / "windows-traps.py")
-        traps = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(traps)
-        values = dict(settings.DEFAULTS, commit="self", push="self")
-        for event in ("SessionStart", "SubagentStart"):
-            text = module.line(values, event, True)
-            self.assertIn(f"heredoc over {traps.HEREDOC_LIMIT} characters (use the Write tool)", text)
-            self.assertIn("/tmp path in Python code", text)
-            off = module.line(values, event, False)
-            self.assertNotIn("heredoc", off)
-            self.assertNotIn("/tmp", off)
-        self.assertLessEqual(len(module.SHELL_BANS.split()), 30)
-
     def hook_module(self):
         spec = importlib.util.spec_from_file_location("session_line", SCRIPT)
         module = importlib.util.module_from_spec(spec)
@@ -176,6 +160,25 @@ class AgentKitTests(unittest.TestCase):
             self.assertNotIn(title, helper)
         self.assertNotIn("<!--", session + helper)
         self.assertNotIn("Maintainer note", session)
+
+    def test_every_section_for_a_session_reaches_it(self):  # Bug
+        # 2026-12-24: the last sections fell out while the parts before them were half empty.
+        module = self.hook_module()
+        for values in ({"commit": "self", "push": "self"}, {}):  # with {} the first line is the long setup question
+            self.write(self.project, values)
+            session = self.run_hook("SessionStart", "startup")
+            body = module.sections(module.RULES_PATH.read_text(encoding="utf-8"), False, sys.platform == "win32")
+            titles = [row for row in body.splitlines() if row.startswith("## ")]
+            self.assertGreater(len(titles), 20)
+            self.assertEqual([], [title for title in titles if title not in session.splitlines()])
+            self.assertNotIn("did not fit here", session)
+
+    def test_a_section_fills_the_room_an_earlier_part_has(self):  # Bug
+        module = self.hook_module()
+        text = "\n\n".join(f"## S{n}\n" + "x" * size for n, size in enumerate((500, 900, 400, 300)))
+        parts = module.chunks(text, budget=1000, slots=3)
+        self.assertEqual([["## S0", "## S2"], ["## S1"], ["## S3"]],
+                         [[row for row in part.splitlines() if row.startswith("## ")] for part in parts])
 
     def test_windows_sections_only_on_windows(self):  # Edge
         module = self.hook_module()
@@ -223,8 +226,16 @@ class AgentKitTests(unittest.TestCase):
         parts = module.chunks(big, budget=2000, slots=5, overflow_path="/p/rules.md")
         self.assertEqual(5, len(parts))
         self.assertTrue(all(len(p) <= 2000 for p in parts))
-        self.assertTrue(parts[-1].endswith(module.OVERFLOW.format(path="/p/rules.md")))
+        self.assertTrue(parts[-1].endswith(module.OVERFLOW.format(path="/p/rules.md", titles="Big")))
         self.assertTrue(parts[1].startswith("para "))
+
+    def test_overflow_names_every_section_left_out(self):  # Edge
+        module = self.hook_module()
+        text = "\n\n".join(f"## S{n}\n" + "x" * 900 for n in range(5))
+        parts = module.chunks(text, budget=940, slots=3, overflow_path="/p")
+        self.assertEqual(3, len(parts))
+        self.assertTrue(all(len(p) <= 940 for p in parts))
+        self.assertEqual(module.OVERFLOW.format(path="/p", titles="S2, S3, S4"), parts[-1])
 
     def test_slot_without_a_chunk_prints_nothing(self):  # Edge
         self.write(self.project, {"commit": "self", "push": "self", "rules": False})

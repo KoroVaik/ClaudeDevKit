@@ -553,14 +553,16 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A low-memory spell closes idle background sessions
-- What happens: On low memory Claude Code closes idle background sessions early. On 2026-11-16 a Manager that waited on the owner vanished; a stopped background watcher of a lead was seen in the same spell. A long low-memory spell can close pinned sessions too (see "Pinned sessions are not closed when idle"), also one respawned a minute before. A background shell command is stopped by a separate rule (see "Claude Code stops an idle background shell command under OS memory pressure (Windows too)").
-- Workaround: bring the session back with `claude respawn <id>`; the watcher heals leads.
-- App: background sessions | Claude Code: 2.1.341
+- What happens: On low memory Claude Code closes idle background sessions early. On 2026-11-16 a Manager that waited on the owner vanished; a stopped background watcher of a lead was seen in the same spell. A long low-memory spell can close pinned sessions too (see "Pinned sessions are not closed when idle"), also one respawned a minute before. A background shell command is stopped by a separate rule (see "Claude Code stops an idle background shell command under OS memory pressure (Windows too)"). The free memory logged at such spells was 372-851 MB (`bg: low memory (<N>MB free)`). The changelog says background sessions waiting on a scheduled wakeup (`/loop`) are left running through low memory (not tested).
+- Workaround: bring the session back with `claude respawn <id>`; the watcher heals leads, and also brings back the registered task sessions, the sessions started with `start-session.ps1` (its `Invoke-TaskHeal`) and the sessions of a project's `## schedule` section; it brings back one per round and only with 1536 MB of memory free. No documented setting turns the close off or changes its limit (2026-12-24: web search of the official docs, `docs/claude-news/claude-code-changelog.md` and the strings of claude.exe 2.1.358 showed none). A public bug report (https://github.com/anthropics/claude-code/issues/108100, about 2.1.319 on Windows) names an internal flag `tengu_bg_low_mem_mb`, default 1024 MB of free memory: reported, not verified by us (seen only in a search summary).
+- App: background sessions | Claude Code: 2.1.358
 - Seen: 2026-11-16 | seen live; re-check 2026-12-10 (2.1.341): `daemon.log` holds lines like `bg retire e173b177: idle-prompt, idle 5m [low memory, pinned]` (2026-12-10 18:54Z; pinned sessions were closed too); re-check 2026-12-15: more `idle-prompt ... [low memory]` lines on 2026-12-13 22:42Z; re-check 2026-12-16 (2.1.348): those lines are still the latest `low memory` ones; the same on 2026-12-17 (2.1.351) | ClaudeDevKit, watcher
 - Seen: 2026-12-18 (2.1.352) | the latest `low memory` lines are still those of 2026-12-13 | ClaudeDevKit, retro
 - Seen: 2026-12-19 (2.1.353) | the latest `low memory` lines are still those of 2026-12-13 | ClaudeDevKit, retro
 - Seen: 2026-12-23 (2.1.357) | new `bg retire ... [low memory, pinned]` lines on 2026-12-20 21:07Z and 2026-12-21 10:36Z (idle 3h to 13h, pinned ones too) | ClaudeDevKit, retro
 - Seen: 2026-12-24 | `daemon.log`, read: `bg: low memory (691MB free)` at 02:25:19Z, then `bg spawned 29ca2aad (fleet)`, and at 02:26:42Z `bg retire 29ca2aad: idle-prompt, idle 1m [low memory, pinned]` | ClaudeDevKit, `plans/pin-started-sessions.md` (deleted, in commit cb6ab03b)
+- Seen: 2026-12-24 (2.1.358) | `daemon.log`, read: at 13:40:50Z `bg: low memory persists after shedding non-pinned - retiring pinned settled workers as a last resort`, then six pinned idle sessions retired, among them `bg retire 29ca2aad: idle-prompt, idle 13m [low memory, pinned]` | ClaudeDevKit, «M: Ідеї не гаснуть»
+- Seen: 2026-12-24 | changelog read (`docs/claude-news/claude-code-changelog.md`, section 2.1.290, grep "scheduled wakeup"): "Changed background sessions waiting on a scheduled wakeup (`/loop`): they are now left running through updates and low memory" | ClaudeDevKit, «M: Ідеї не гаснуть»
 - Re-check: `tail -n 200 ~/.claude/daemon.log | grep 'bg retire'` | safe
 - Status: checked
 
@@ -577,7 +579,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### Pinned sessions are not closed when idle
 - What happens: Pins live in `~/.claude/jobs/pins.json`, a JSON array of short ids (the list `Ctrl+T` toggles in `claude agents`). A pinned session is not retired after 8 h or 1 h of waiting. Low memory can still close it (see "A low-memory spell closes idle background sessions").
-- Workaround: the watcher's start script (`start-servers.ps1`) pins the leads it starts, `start-session.ps1` pins the session it starts, and `watch-servers.ps1` pins the live task sessions with an active record (`Add-TaskPins`).
+- Workaround: the watcher's start script (`start-servers.ps1`) pins the leads it starts, `start-session.ps1` pins the session it starts, and `watch-servers.ps1` pins the live task sessions with an active record (`Add-TaskPins`), the live scheduled sessions and the live sessions `start-session.ps1` started.
 - App: background sessions | Claude Code: 2.1.351
 - Seen: 2026-12-13, 2026-12-15 (2.1.347), 2026-12-16 (2.1.348) and 2026-12-17 (2.1.351) | `pins.json` holds the leads' ids; no `bg retire` line marked `pinned` without `low memory` | ClaudeDevKit, retro
 - Seen: date not stated | check not stated | the watcher's scripts; 2026-12-10 | `pins.json` holds the leads' ids; every `bg retire` line in daemon.log marked `pinned` is also marked `low memory` (one lead, 9d8a1c43, was closed after 21 h idle only then); see "A low-memory spell closes idle background sessions" | ClaudeDevKit, retro
@@ -749,6 +751,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: `grep -c "isolated its changes yet" <claude.exe>` | safe
 - Status: checked
 - History: until 2026-11-28 the source of the guard was unknown (status doubtful).
+
+### After `EnterWorktree` in a background session, every Bash call of a subagent it starts is refused
+- What happens: In a background session that entered its worktree with `EnterWorktree`, every Bash call of a subagent started after that is refused: the working directory resolves to the shared checkout, and a command with a leading `cd` is refused too. The exact error text was not recorded. Related: see "The host's worktree guard blocks writes to the main checkout from another worktree".
+- Workaround: run the helpers that need a shell before `EnterWorktree`.
+- App: background sessions, subagents, Bash tool, Windows | Claude Code: 2.1.357
+- Seen: 2026-12-24 (2.1.357) | refusals reported by the retro scan, seen twice the same day, not re-run by the keeper | retro sessions
+- Re-check: in a throwaway background session call `EnterWorktree`, then have a subagent run `git status` in the Bash tool (starts a session and a subagent) | owner-only
+- Status: checked (2026-12-24)
 
 ### `env` in a `--settings <file>` wins over `env` in the user `settings.json` for a `claude --bg` session
 - What happens: For a `claude --bg` session, a variable set in `env` of a file passed with `--settings <file>` wins over the same variable in `env` of the user `~/.claude/settings.json`.
@@ -1407,7 +1417,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: Bash tool | Claude Code: unknown
 - Seen: 2026-11-19 | error text in retro data; again 2026-11-20 and 2026-11-21 | ClaudeDevKit
 - Seen: 2026-12-23 | official changelog 2.1.354, not tried: fixed long commands being refused or failing to start on Windows (Bash over about 30,000 characters, PowerShell over about 32,000); whether the 7000-character heredoc failure changed is not known | https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md, `docs/claude-news/claude-code-changelog.md`
-- Re-check: a heredoc of 8000 characters in the Bash tool (the agent-kit windows-traps hook refuses it, so the owner runs it) | owner-only
+- Re-check: a heredoc of 8000 characters in the Bash tool, run by the owner with the agent-kit windows-traps hook off (the hook refuses it or, in a bypassPermissions session with a quoted delimiter, moves its body into a file, so an agent's passing run proves nothing about this failure) | owner-only
 - Status: checked
 
 ### `| Select-Object -First 1` on a native command leaves a wrong exit code
