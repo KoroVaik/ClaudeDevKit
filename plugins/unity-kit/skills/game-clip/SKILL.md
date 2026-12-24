@@ -56,7 +56,7 @@ Without that section, tell the owner which facts are missing; never guess a comm
 - Send the file to the owner with `SendUserFile` (`display: render`) and a one-line caption: what moment
   and what area it shows, and what the owner is asked to look at. No verdict on the look. A
   graphic-detail clip's caption also says the resolution used and why it is enough to read the detail.
-  A built screen's clip is instead saved where its review session can read it, with the same caption
+  A built screen's clip is instead saved where the session that shows the owner the built screen can read it, with the same caption
   facts (`dev-kit:project-lead`, "Build a designed screen").
 - The GIF is temporary: it stays where the script wrote it unless the owner asks to keep it somewhere;
   old output (frames included) is deleted only at the owner's request.

@@ -51,3 +51,24 @@ Why: owner, 2026-12-24: «в тупу тушити процес також по�
 
 ## Out of scope
 - Memory of your own programs: Windows gives it with no question to the script.
+
+## Acceptance criteria
+- Three sessions start at once with room for one: one starts, two wait and start by themselves when memory is free (Not enough memory).
+- You ask for a new talk while other sessions wait: your talk starts first (Not enough memory).
+- A session waits and nobody works in the project that holds the memory: its program is lowered or closed with no question, and its lead
+  finds a letter (Memory is freed only when somebody waits).
+- A session of that project works and answers «no» or nothing: its program stays, also after that session ended its turn.
+- You opened the program yourself: it is never closed, only named to you.
+- A session has waited 11 minutes by day: one push says who waits and what you can close (A push only for a real wait).
+- The script breaks: every session and program starts as before.
+
+## Built in
+- `plugins/pc-kit/scripts/pc_memory.py`, `plugins/pc-kit/bin/pc-memory`, `plugins/pc-kit/slots.md` (the slot `pc-memory`)
+- `plugins/pc-kit/hooks/raw-session-start.py`: holds a session started past the queue
+- `plugins/pc-kit/scripts/watch-servers.ps1`, `plugins/pc-kit/scripts/start-session.ps1`
+- `plugins/dev-kit/scripts/docs_weekly.py`, `plugins/rules-kit/scripts/retro_items.py`: the weekly docs and the retro start through it
+- `plugins/dev-kit/scripts/session_mailbox.py`, `plugins/dev-kit/scripts/sessions.py`: letters that wake nobody
+- Rules: `plugins/dev-kit/skills/project-lead/SKILL.md`, `plugins/dev-kit/skills/project-lead/pushes.md`, `plugins/dev-kit/messages.md`,
+  `plugins/pc-kit/rules/hub.md`; a project's own table: [Project profile](../tech/project-profile.md), `## memory`
+- Tests: `tools/tests/test_pc_memory.py`, `tools/tests/test_start_session_pin.py`, `tools/tests/test_watch_servers_heal.py`,
+  `tools/tests/test_watch_servers_push_queue.py`
