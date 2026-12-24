@@ -67,6 +67,9 @@ Owner, 2026-12-24 (idea under discussion, not yet a decision):
    with this wording.)
 2. A phone push says that some sessions wait because memory is short, and names possible ways to free it. (2026-12-24, his own words: «І має
    приходить пуш що деякі сесії чекають через нестачу памяті і вказувать можливі шляхи очищення».) Open: after how long a wait it comes.
-3. The Lead of MyPC sends that push. (2026-12-24, dictated: «Та нехай шалає лід, май ПК», read as «нехай шле Lead MyPC».) The Watcher decides and
-   writes the text; its relay order (today: any idle live Lead first) changes for this push kind: `L: MyPC` first. When `L: MyPC` has no
-   process (Claude may close it itself on low memory), the push goes through another live Lead, as the relay does now.
+3. Who sends that push: a live Lead whose prompt cache is still warm; when no Lead's cache is warm, `L: MyPC`. (2026-12-24, dictated:
+   «А хоча ні. Тоді його доведеться будити в таких випадках. Хай краще шлете еліт, який зараз активний, щоб якого кеш не скиш. А якщо
+   скиш і в усіх, то MyPK нехай шле»; replaces his earlier word that `L: MyPC` always sends it.) The Watcher decides and writes the text.
+   How: warm = the transcript's last write is under about 50 minutes old (the Watcher already measures this for its idle move,
+   `$MoveQuietMin`); among warm Leads an idle one before a busy one. No warm Lead and `L: MyPC` has no process: any live Lead, as the
+   relay does now.
