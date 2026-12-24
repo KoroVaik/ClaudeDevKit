@@ -124,6 +124,7 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 ## Built in
 - `plugins/spend-kit/scripts/signals.py`, `spend.py` (scan, `findings`, `stats` block «Куди пішли токени», weekly `causes`)
 - `plugins/spend-kit/scripts/experiments.py`, `plugins/spend-kit/hooks/experiment.py`, `plugins/spend-kit/agents/run-reader.md`
-- `plugins/rules-kit/scripts/packets.py` (re-asks), `retro.py` (`items` by cost, `due` critical lines, `report`), `plugins/rules-kit/skills/retro/SKILL.md`
+- `plugins/rules-kit/scripts/packets.py` (re-asks), `plugins/rules-kit/scripts/retro_items.py` (`items` by cost), `plugins/rules-kit/scripts/retro_spend.py` (`report`), `plugins/rules-kit/scripts/retro.py` (`due` critical lines), `plugins/rules-kit/skills/retro/SKILL.md`
 - `plugins/pc-kit/scripts/watch-servers.ps1`, `resume-lib.ps1` (move ask and move), `plugins/dev-kit/scripts/sessions.py` (`handoff --session`, `refuse`, `rekey`)
-- `plugins/dev-kit/agents/investigator.md`, `reviewer.md`, `plugins/rules-kit/agents/rule-reviewer.md`, the `dev-kit:manager` and `dev-kit:project-lead` skills
+- `plugins/pc-kit/scripts/start-servers.ps1` (the compact window of PC Service), `plugins/dev-kit/experiments.json`, `plugins/rules-kit/experiments.json`
+- `plugins/dev-kit/agents/investigator.md`, `reviewer.md`, `coder.md`, `plugins/rules-kit/agents/rule-reviewer.md`, the `dev-kit:manager` and `dev-kit:project-lead` skills

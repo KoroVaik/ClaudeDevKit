@@ -1,7 +1,7 @@
 # Model choice experiments
 
 Results that set a helper's model, reasoning level and start text. The rules they set: [Catch wasted work](../features/catch-wasted-work.md),
-"Model choice without micromanagement"; [Global rules plugin](../features/global-rules-plugin.md), "One resolved line, no placeholders".
+"Model choice without micromanagement"; [Keep common agent rules in agent-kit](../features/global-rules-plugin.md), "One resolved line, no placeholders".
 
 ## Investigator: Opus low
 

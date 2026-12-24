@@ -39,4 +39,4 @@ tables, not skill descriptions. A project may override a slot in its profile
 
 The skills of the manager, `fix-bug`, `new-feature`, `brainstorm`, `discovery-round`, `showcase`,
 `maintain-project-docs`, `edit-rules` and the generic agents have no feature files. Their rules stay in
-the skill files (`plugins/dev-kit/skills`) until a feature is written from them.
+the skill and agent files (`plugins/dev-kit/skills`, `plugins/dev-kit/agents`; `edit-rules`: `plugins/rules-kit/skills/edit-rules`) until a feature is written from them.

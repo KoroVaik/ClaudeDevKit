@@ -81,6 +81,7 @@ Why: owner, 2026-12-03: «має буть один централізовани�
 - `plugins/spend-kit/scripts/api_client.py`
 - `plugins/spend-kit/agents/console-reader.md`
 - `plugins/spend-kit/api-prices.json`
+- `plugins/spend-kit/skills/spend/SKILL.md`
 - `docs/tech/api-spend.md`
 - `plugins/dev-kit/skills/manager/SKILL.md`
 - `plugins/dev-kit/skills/project-lead/SKILL.md`

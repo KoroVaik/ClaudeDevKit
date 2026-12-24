@@ -216,6 +216,13 @@ his picks.
 - `plugins/rules-kit/scripts/talk.py`
 - `plugins/rules-kit/scripts/packets.py`
 - `plugins/rules-kit/scripts/fixes.py`
+- `plugins/rules-kit/scripts/retro_items.py`
+- `plugins/rules-kit/scripts/retro_messages.py`
+- `plugins/rules-kit/scripts/retro_talk.py`
+- `plugins/rules-kit/scripts/retro_spend.py`
+- `plugins/rules-kit/scripts/retro_analyse.py`
+- `plugins/rules-kit/scripts/report_page.py`
+- `plugins/rules-kit/scripts/record_signs.py`
 - `plugins/rules-kit/agents/part-reader.md`
 - `plugins/rules-kit/agents/message-reader.md`
 - `plugins/rules-kit/agents/talk-reader.md`
