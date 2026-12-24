@@ -116,8 +116,7 @@ How (technical, settled by the session):
   question to him on that point was still open. Each kind is judged from the next messages of the pair, with a quote.
 - The kinds are named wherever the answer lines are parsed, counted or listed; check `scripts/retro_messages.py`, `retro.py`
   and `docs/features/fix-agent-problems-in-the-retro.md`.
-- No score of whole session-to-session talks. A session's briefs to its helpers and their reports stay unread: no loss there
-  was seen, and coder briefs were not in the sample.
+- No score of whole session-to-session talks. A session's talk with its helpers is point 5.
 
 Success: a rerun of the reader on the sends batch of 2026-12-23 that held the case below marks the replaced order and gives no
 false mark on the owner-caused change of the same day («do not build it», then «Build it in this same branch»).
@@ -150,6 +149,47 @@ How (technical, settled by the session):
 - `docs/features/lead-messages-to-the-owner.md` gets the rule.
 
 Success: a Lead given a queue with one question whose reason a later decision refutes shows «Вирішено» and not the question.
+
+### 5. The retro reads talks between a session and its helpers (approved, build now)
+
+Owner, 2026-12-24, to the advice to leave it an idea because no loss was found in a few talks: «Давай додамо якийсь базовий розбір, тому що
+все треба, ретро має покривати усе. І відкидати перевірку тільки за те, що проблеми не сталося, це помилка вижившого.» With his
+idea of 2026-12-07 («при спілкуванні сесій з помічниками, тобто для всіх видів спілкування»).
+
+What he gets: each retro run also reads talks of sessions with helpers and records a loss that came from the talk itself: work
+redone because the brief was unclear or lacked a fact or a ban, a report read wrong, a brief replaced after the launch.
+
+How (technical, settled by the session):
+
+- Size: 245-544 helper launches on each busy day of 2026-12-17 to 2026-12-24, about 0.7-1.5M characters of briefs and reports a day,
+  so not all are read. Read: every talk since the last run whose helper was sent back (a SendMessage to it), or whose task
+  was launched again; plus a few picked at random among the others, spread over helper types, coders always among them.
+  The random ones are his point: they show what no sign shows. Say in the run's report how many were read of how many.
+- One item to the reader: the brief, the report, each send-back and what the session did right after. Today `rules-kit messages`
+  skips helper files and sends to helpers (`plugins/rules-kit/scripts/retro.py`, about lines 464-470), and the whole-session read
+  shows only a launch's short description (`scripts/retro_talk.py`, about 305-307).
+- The kinds are those of point 3 plus `misread report`; the reader is `rules-kit:message-reader`, as for the letters. Leave out the retro's own
+  helpers and one-line checks such as `dev-kit:question-reader`, except in the random part.
+- A cap on items per run, so a busy week does not grow the cost; what the cap left out is counted in the report, never silent.
+
+Success: on 2026-12-23 the picked set holds the sent-back coders («Storage commands», «System, services, logs, processes», «Republish over
+human values»), the reader marks no plain defect of the code as a loss of the talk, and a random talk is in the set.
+
+### 6. The retro looks at what runs by itself (approved, build now)
+
+Owner, 2026-12-20 ([compact-waits-for-owner.md](compact-waits-for-owner.md)): «ретро має [...] більше уваги приділяти до автоматичних
+дій, бо я їх не замічаю, відповідно токени витрачаються незамітно.» With his words of 2026-12-24 in point 5: the retro covers everything.
+
+What he gets: each retro run names automatic work that was needless or cost much: moves after a compact, wakes by the Watcher, scheduled
+runs, helpers started by a rule.
+
+How (technical, settled by the session):
+
+- Point 1's sign covers the moves. First list which of the other three kinds have a sign today and which have none; build only what is missing.
+- Same way as point 5: every action with a sign (a turn that ended with no result, a cost far above the usual one of its kind) plus a few at
+  random of each kind, with a cap and an honest count.
+
+Success: on the week of 2026-12-17 the retro names the kinds with their counts and cost, and at least one random action of each kind was read.
 
 ## Dropped
 
