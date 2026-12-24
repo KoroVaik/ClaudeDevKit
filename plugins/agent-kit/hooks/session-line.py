@@ -17,7 +17,9 @@ as written. Setting `rules` false gives the line only.
 Slots: the host replaces one hook's text over 10,000 chars with a short preview, so hooks.json runs this file 5 times
 per event with the argument 0..4 (none means 0). Each run builds the same text (the line first), packs it into chunks
 of at most 9,000 chars at section boundaries (a longer section at paragraphs) and prints only its own chunk, nothing
-when there is none. Past 5 chunks the last one ends with a line naming rules.md to read. Never fails: any error ends with exit code 0, and a failure in
+when there is none. A section goes into the first chunk with room for it, so a chunk's sections may not follow each
+other in rules.md: packed strictly in order, a long section left the chunk before it half empty and the last sections
+fell out (2026-12-24). What still does not fit is named in a line at the end of the last chunk. Never fails: any error ends with exit code 0, and a failure in
 the rules part still gives the line.
 
 Resume: a resumed session still sends its old SessionStart text (checked on two transcripts: the first request after
@@ -50,7 +52,7 @@ NARROW = {  # helper types with a fixed output that never talk to the user
     "spend-kit:run-reader", "spend-kit:console-reader",
 }
 SLOTS = 5  # hooks.json runs this file once per slot 0..4 for each event
-OVERFLOW = "The rest of agent-kit's rules did not fit here: read {path} now (sections after this point)."
+OVERFLOW = "These parts of agent-kit's rules did not fit here, read them in {path} now: {titles}."
 
 
 def action_part(word, value):
@@ -151,22 +153,34 @@ def pieces(text, budget):
 
 
 def chunks(text, budget=CHUNK, slots=SLOTS, overflow_path=None):
-    """The text packed in order into at most `slots` chunks of at most `budget` chars, joined at piece boundaries.
-    When it needs more, the last chunk ends with OVERFLOW naming where the rest is."""
-    packed = []
+    """The text packed into at most `slots` chunks of at most `budget` chars, joined at piece boundaries: a whole
+    section goes into the first chunk with room for it, the paragraphs of a split section stay in order. When all of it
+    does not fit, the last chunk ends with OVERFLOW naming the sections left out and where they are."""
+    packed, title, at = [], "", 0  # packed: chunks as lists of (section title, piece); at: chunk of the last piece
+
+    def size(chunk):
+        return sum(len(piece) + 2 for _, piece in chunk) - 2
     for piece in pieces(text, budget):
-        if packed and len(packed[-1]) + 2 + len(piece) <= budget:
-            packed[-1] += "\n\n" + piece
-        else:
-            packed.append(piece)
-    if len(packed) <= slots:
-        return packed
-    note = OVERFLOW.format(path=overflow_path or RULES_PATH.as_posix())
-    last, room = packed[slots - 1], budget - len(note) - 2
-    if len(last) > room:
-        cut = last.rfind("\n\n", 0, room)
-        last = last[:cut if cut > 0 else room].rstrip()
-    return packed[:slots - 1] + [last + "\n\n" + note]
+        follows = bool(packed) and not piece.startswith("## ")  # a later paragraph of a split section
+        if not follows:
+            title = piece.split("\n", 1)[0].lstrip("# ")
+        start = at if follows else 0
+        at = next((n for n in range(start, len(packed)) if size(packed[n]) + 2 + len(piece) <= budget), len(packed))
+        if at == len(packed):
+            packed.append([])
+        packed[at].append((title, piece))
+    kept, left = packed[:slots], [entry for chunk in packed[slots:] for entry in chunk]
+    note = ""
+    while left:
+        note = OVERFLOW.format(path=overflow_path or RULES_PATH.as_posix(),
+                               titles=", ".join(dict.fromkeys(name for name, _ in left)))
+        if not kept[-1] or size(kept[-1]) + 2 + len(note) <= budget:
+            break
+        left.insert(0, kept[-1].pop())
+    out = ["\n\n".join(piece for _, piece in chunk) for chunk in kept]
+    if note:
+        out[-1] = "\n\n".join(filter(None, (out[-1], note)))
+    return out
 
 
 def already_given(transcript, text):
