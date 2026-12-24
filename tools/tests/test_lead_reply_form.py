@@ -203,7 +203,7 @@ class LeadReplyFormTests(unittest.TestCase):
         self.assertIsNone(self.run_hook("L: Zhratva", TASK, "### Чому картка зверху\n\nТак задумано.", answered=False))
         self.assertIsNotNone(self.run_hook("L: Zhratva", TASK, "### Чому картка зверху\n\nТак задумано."))
 
-    def run_hook(self, title, trigger, text, active=False, raw=None, answered=True):
+    def run_hook(self, title, trigger, text, active=False, raw=None, answered=True, last=None):
         path = self.tmp / "t.jsonl"
         earlier = assistant("old", "m0") if answered else {"type": "assistant", "message": {
             "id": "m0", "role": "assistant", "stop_reason": "end_turn", "content": [{"type": "thinking"}]}}
@@ -214,7 +214,8 @@ class LeadReplyFormTests(unittest.TestCase):
             entries.append(assistant(text))
         path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
         call = raw if raw is not None else json.dumps({"session_id": "s", "transcript_path": str(path),
-                                                       "stop_hook_active": active, "hook_event_name": "Stop"})
+                                                       "stop_hook_active": active, "hook_event_name": "Stop",
+                                                       "last_assistant_message": last})
         done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT)], input=call.encode("utf-8"),
                               capture_output=True, timeout=30)
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -226,6 +227,39 @@ class LeadReplyFormTests(unittest.TestCase):
             for trigger in (PEER, TASK, TIMER):
                 with self.subTest(text=text[:40], trigger=trigger["turnOrigin"]):
                     self.assertIsNone(self.run_hook("L: Zhratva", trigger, text))
+
+    # protects: Flow - lines the Lead's own rules prescribe
+    def test_prescribed_lines_pass(self):
+        for text in ("**Відкрий:** [«Discuss: Меню»](https://claude.ai/code/x) - там обговориш усе по задачі",
+                     "**Пуш:** надіслано (16:07)", "**Від PC Service:** перезапустити застосунок",
+                     "**Від «Discuss: Меню»:** додати кнопку"):
+            with self.subTest(text=text):
+                self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
+
+    # protects: Edge - the transcript may not hold the last message yet; the hook gets it with the call
+    def test_last_message_missing_in_the_transcript_is_checked(self):
+        self.assertIsNotNone(self.run_hook("L: Zhratva", PEER, "", last="Working as planned, nothing to change."))
+        self.assertIsNone(self.run_hook("L: Zhratva", PEER, "", last="**Без змін:**"))
+
+    # protects: Edge - `dev-kit-sessions unchanged` run after the turn's own restart line dates the forced line by it
+    def test_forced_line_after_the_turns_own_restart_line(self):
+        import datetime as dt
+        path = self.tmp / "restart.jsonl"
+        def at(entry, stamp):
+            return dict(entry, timestamp=stamp)
+        def local(stamp):
+            return dt.datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().strftime("%H:%M")
+        old, restart, last = "2026-12-13T23:16:00Z", "2026-12-13T23:21:00Z", "2026-12-13T23:21:30Z"
+        for said, passes in ((local(restart), True), (local(old), True), (local("2026-12-13T22:00:00Z"), False)):
+            entries = [{"type": "custom-title", "customTitle": "L: Zhratva"}, OWNER,
+                       at(assistant("**Готово:** меню", "m0"), old), PEER,
+                       at(assistant("**Перезапуск:** оновлення інструментів - через 30 сек", "m1"), restart),
+                       at(assistant(f"**Без змін:** з {said}", "m2"), last)]
+            path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
+            call = json.dumps({"session_id": "s", "transcript_path": str(path), "hook_event_name": "Stop"})
+            with self.subTest(said=said):
+                out = self.run_hook("L: Zhratva", PEER, "", raw=call)
+                self.assertEqual(passes, out is None)
 
     def test_free_text_beside_blocks_is_flagged(self):
         for text in BAD:

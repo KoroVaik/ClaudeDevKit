@@ -52,7 +52,8 @@ rejected.
 
 ### The time told for a wait
 The time told for a wait is the median of past runs of the same kind in that project, given by a hook before a
-background launch; with no past run it is a plain guess with no padding. The hard stop limit is never told.
+background launch, so a helper's launch line comes after the call; with no past run it is a plain guess with no padding. The hard
+stop limit is never told.
 
 How the long commands hook works: [hooks](../tech/hooks.md).
 

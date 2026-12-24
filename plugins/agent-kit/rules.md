@@ -344,8 +344,9 @@ with no result, check the process and its output, then stop it or report.
 <!-- to: session -->
 ## Launch line
 
-For every launch of a helper, with or without a yes, show one line `{{templates.launch}}`: before the call when you go
-on working in the same turn, else after it, as the text that ends the turn. It is also the status line of that work,
+For every launch of a helper, with or without a yes, show one line `{{templates.launch}}` right after the call, never
+before it: the hook's hint with its time ("Waits") comes with the call. When nothing is left to do it ends the turn; a helper whose report
+came with the call needs no time in it. It is also the status line of that work,
 never a second one; if it already stands and the host refuses an empty turn, write only `{{templates.no_change}}`.
 The type is short, with no plugin prefix (coder, reviewer), the model short (opus, sonnet, haiku); the model is the one
 the helper runs on: the one passed, else its own file's, never "default".

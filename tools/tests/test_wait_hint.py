@@ -61,8 +61,8 @@ class HintTests(unittest.TestCase):
 
     # protects: Flow - the line the session repeats to the owner
     def test_line_in_seconds_and_minutes(self):
-        self.assertEqual(waits.hint_line((40, 30, 60, True)), "такі запуски йшли 30-60 с, зазвичай 40 с")
-        self.assertEqual(waits.hint_line((150, 40, 400, False)), "запуски цього типу йшли 40 с - 7 хв, зазвичай 2 хв")
+        self.assertEqual(waits.hint_line((40, 30, 60, True)), "такі запуски йшли 30-60 с, зазвичай 40 с; у рядку для користувача пиши ~1 хв, не межу із запасом")
+        self.assertEqual(waits.hint_line((150, 40, 400, False)), "запуски цього типу йшли 40 с - 7 хв, зазвичай 2 хв; у рядку для користувача пиши ~2 хв, не межу із запасом")
 
 
 class PairingTests(RecordsTestCase):
@@ -117,8 +117,10 @@ class PairingTests(RecordsTestCase):
     def test_wait_hint_reads_the_runs_of_the_project(self):
         self.write("s1.jsonl", lines(*self.conversation()))
         self.run_import()
-        self.assertEqual(records.wait_hint(CWD, "shell", "build"), "такі запуски йшли 90 с, зазвичай 90 с")
-        self.assertEqual(records.wait_hint(CWD, "web-kit:designer", "other"), "запуски цього типу йшли 45 с, зазвичай 45 с")
+        self.assertEqual(records.wait_hint(CWD, "shell", "build"), "такі запуски йшли 90 с, зазвичай 90 с; у рядку для користувача пиши ~2 хв, "
+                         "не межу із запасом")
+        self.assertEqual(records.wait_hint(CWD, "web-kit:designer", "other"), "запуски цього типу йшли 45 с, зазвичай 45 с; у рядку для користувача "
+                         "пиши ~1 хв, не межу із запасом")
         self.assertIsNone(records.wait_hint(CWD, "dev-kit:coder", "build"))
         self.assertIsNone(records.wait_hint("C:\\elsewhere\\Beta", "shell", "build"))
 

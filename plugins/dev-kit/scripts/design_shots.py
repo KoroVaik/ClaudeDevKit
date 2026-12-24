@@ -95,13 +95,21 @@ def is_front_edit(name, data):
     return bool(CODE_RE.search(text) and WRITE_RE.search(text))
 
 
-def start_missing(entries, call_id=None):
+def with_shots(entries, shots):
+    """The entries plus the noted item shots ([[call id, caption, time]]) the transcript does not hold yet, at the end."""
+    known = {part.get("id") for entry in entries for part in _parts(entry)}
+    return [*entries, *({"type": "assistant", "message": {"content": [
+        {"type": "tool_use", "id": shot, "name": "SendUserFile", "input": {"caption": caption}}]}}
+        for shot, caption, _ in shots if shot not in known)]
+
+
+def start_missing(entries, call_id=None, shots=()):
     """The reminder at the first front-end edit of an item with no «Беру айтем», or None. An item is open from «Беру
     айтем», else from its first edit, to the next other label. Without «Беру айтем» it also ends at an owner message
     after a stretch with no edit; an owner message right after edits (he picks a variant, tunes it) goes on with it.
-    `call_id` is the call now asked about."""
+    `call_id` is the call now asked about, `shots` the item shots noted by the hook (`with_shots`)."""
     taken = edited = recent = False  # recent: an edit since the owner's last message
-    for entry in entries:
+    for entry in with_shots(entries, shots):
         if entry.get("isSidechain"):
             continue
         if entry.get("type") == "user" and (entry.get("origin") or {}).get("kind") == "human":

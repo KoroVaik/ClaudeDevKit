@@ -36,6 +36,7 @@ EVENTS = {
         ("PowerShell", {"tool_input": {"command": "Get-Date", "description": "Date", "run_in_background": True}}),
         ("Edit", {"tool_input": {"file_path": "src/a.css", "old_string": "a", "new_string": "b"}}),
         ("Write", {"tool_input": {"file_path": "src/a.css", "content": "a"}}),
+        ("SendUserFile", {"tool_input": {"files": ["a.png"], "caption": "Беру айтем: рамка"}}),
         ("SendMessage", {"tool_input": {"to": "L: project", "message": "ВЛАСНИК ВІДПОВІВ - так"}}),
         ("AskUserQuestion", {"tool_input": {"questions": [{"question": "Так?"}]}}),
         ("CronCreate", {"tool_input": {"cron": "0 9 * * *", "prompt": "x"}}),

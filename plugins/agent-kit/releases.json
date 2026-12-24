@@ -49,5 +49,6 @@
   "0.2.45": {"kind": "routine", "date": "2026-12-23", "reason": "a picture caption with a sign that cannot be printed is refused and the sign is named"},
   "0.2.46": {"kind": "routine", "date": "2026-12-24", "reason": "an explanation the user did not understand is given again on one concrete example"},
   "0.2.47": {"kind": "routine", "date": "2026-12-24", "reason": "the count-line check knows the pause line"},
-  "0.2.48": {"kind": "routine", "date": "2026-12-24", "reason": "the sample labels of the rules are settings now, English by default; the text of a user who sets them does not change"}
+  "0.2.48": {"kind": "routine", "date": "2026-12-24", "reason": "the sample labels of the rules are settings now, English by default; the text of a user who sets them does not change"},
+  "0.2.49": {"kind": "routine", "date": "2026-12-24", "reason": "the launch line of a helper comes right after the call, with the time of the hint"}
 }

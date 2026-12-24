@@ -581,7 +581,7 @@ packet, then `pick total | <tokens> of <cap>`, and appends `{"date", "run", "pac
 when `last_review` changed since the last `pick` (DEEP_RUN); a run that is not due prints only `pick: not this run
 (every N runs, next in M)` and writes nothing; a second `pick` in a due run picks again.
 `rules-kit deep-cost` prints per the last DEEP_COST_RUNS pick runs `deep run | <date> | tokens N | packets: ...`, then
-`deep findings | F | landed L | rejected R` (the items of the reviewed sets with a `seen:` line carrying `| deep: `;
+`deep findings | F | landed L | rejected R` (the items of the reviewed sets with a `seen:` line carrying `| deep: ` or the place of a finding with it;
 landed: status `fixed` or `worked`), the limit used, and `deep-cost: ~X% of the weekly limit over N runs, F findings, L
 landed; every K runs`. X: the packets' tokens over WEEKLY_LIMIT_UNITS (the spend plugin's seed, a token as one unit: a floor,
 the reader's own output and prompt not counted). `--every N --why TEXT [--saves PCT] [TEXTS]` sets DEEP_EVERY and adds a

@@ -104,4 +104,33 @@ Success criterion: each of the 11 items is gone from `BACKLOG.md` with its evide
 
 ## Status
 
-- In work since 2026-12-24.
+- In work since 2026-12-24. Spend: ~0.6% of the weekly limit, estimate; API: 0 USD
+- Released in the branch: agent-kit 0.2.49, dev-kit 0.1.329, rules-kit 0.1.66.
+
+### Result by item (times UTC)
+
+1. Zhratva's long commands: closed. The profile has the list since commit `21fefe58` (2026-11-23); real refusals by it: 2 seen (2026-11-24 20:09, 2026-11-26 22:28),
+   not 4 as the look said.
+2. The judge's shell calls: closed. `6e0c473f` helpers of 63, 52, 48, 47, 43 calls with 0 failed; `22f5036a` 61, 13 and 14 with 0. Not every batch is clean
+   (`6e0c473f`: 52 calls with 2 failed, 32 and 26 with 1).
+3. Mailbox in a live talk: closed. `867ed2f4`, 2026-12-23 17:54:50: the answer and one line «**Злито:**». The three doubts are dropped: none was seen
+   again, and a failed `mail send` is retried by the rule (`dev-kit:manager`).
+4. Closing check asks the owner about an open point: closed. `383025ce`, 2026-12-18 22:02-22:04: the reviewer's gap became a question, he answered «Добре.».
+5. `(1)` and `(Z)` of a talk: closed. `af5245b7` stands with an implied `(1)` now; `e77043d1` waited for a Manager 2026-12-24 02:08-02:14 after a `ЧЕКАЮ`.
+   That such a wait sends no reminder was not seen live (every wait was shorter than the first reminder).
+6. Time told for helper waits: fixed, the item stays for new runs. Figures and cause: [wait-estimates](wait-estimates.md), «Check of 2026-12-24».
+7. «Беру айтем»: fixed and closed. The false reminders right after the shot (`2f61922a` twice, `c3b15882` three times) all had the shot and the edit in one message, which
+   the host writes to the transcript only when it ended. The hook now notes the shot itself. While tuning the reminder still comes as a quiet
+   note to the session; no extra message to the owner came from it.
+8. `(!?)`: BROKEN
+9. `rules-kit pick` and `sweep`: closed, two defects fixed. `pick` did run (8 runs with packets since 2026-12-16). In ClaudeDevKit it took other projects' sessions
+   (all 6 talk picks of 2026-12-18), and `deep-cost` counted 0 findings, so the retro made it rarer; the true counts are 4 (ClaudeDevKit), 1 (Zhratva), 5 (Job).
+   Left for the Lead: `pick` still runs only every 8th retro in ClaudeDevKit and every 4th in Zhratva; `rules-kit deep-cost --every <n>` sets it back.
+   `sweep` ran in each retro of 2026-12-16 to 24; its list was not compared with git.
+10. Silent Lead turns: closed. 68 refusals since 2026-12-13: 44 right, 21 false, 3 unsure; 7 misses. No loops. False ones fixed: the «Відкрий» line with a link (9),
+    the no-change line after the restart line (2), «Пуш» (1), «Від «...»» (1); 7 were fixed on 2026-12-14; 1 stays on purpose (a title one minute ahead
+    of its message, an older test asks for the refusal). Misses: the hook now takes the last message from the call; that lag as their cause is assumed.
+11. Hidden controls of settled places: closed. `51aa23c0`, 2026-12-18 21:10-21:15: `hidden` held the first places' keys, their values stayed. An isolated copy of Zhratva's
+    popup (headless, no sandbox session touched): a hidden «Відступ» is not in the popup and its value 61 still sets the height; without `hidden` it shows.
+
+`plans/compact-by-session-kind.md` is deleted; its lasting part was already in `docs/features/catch-wasted-work.md`. `PROGRESS.md` still links to it (the Lead's file).

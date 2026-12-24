@@ -53,7 +53,7 @@
         ]
       },
       {
-        "matcher": "Bash|PowerShell|Edit|Write",
+        "matcher": "Bash|PowerShell|Edit|Write|SendUserFile",
         "hooks": [
           {
             "type": "command",

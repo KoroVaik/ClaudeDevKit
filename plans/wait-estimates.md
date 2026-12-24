@@ -1,6 +1,6 @@
 # Wait estimates close to the real time
 
-Status: points 1-4 built 2026-12-04 (dev-kit 0.1.173); point 5, the check in Zhratva, waits for new runs after the release (older runs have no label).
+Status: points 1-4 built 2026-12-04 (dev-kit 0.1.173); point 5 failed on 2026-12-24, its cause is fixed (below); the check runs again on new sessions.
 Spend: ~3% of the weekly limit, estimate; API: 0 USD
 
 Owner's words (2026-12-03, Zhratva «Discuss: Перевірка фото рецептів»): «передай ліду щоб додав в беклог розгояд оціночного часу виконання, бо похибка надто велика».
@@ -49,3 +49,12 @@ Settled by the session after the closing check (2026-12-04):
 - Cost: the hint is one short line per launch (a few tokens, no session work); the hook reads the store's current data without importing (a store query with import took about 1 s on 2026-12-04, measured twice), then starts the import in a detached background process so the next hint is fresh; it has its own time limit of about 2 s and adds nothing when the store is slow or has no match.
 - Scope: background launches only (Agent and shell). A foreground call gives no moment for a status line, and the owner's rule already sends every wait over about a minute to the background; median of the last runs of the same kind in the same project, the slowest run left out when there are 5 or more.
 - Kind key, owner «Так» (2026-12-04) to «Дозволяємо сховищу записувати коротку назву кожного очікування з 2-3 слів? (наприклад «перевірка мокапу»)»: the store keeps a short label of 2-3 words per wait, a named exception to its "facts only, no texts" (`plugins/dev-kit/records.md:4`; write the exception there). The importer makes the label itself from the call's description (first meaningful words, lower case), so sessions do no extra work; the key is helper type (or "shell") plus that label. Matching (decided by the session after the second closing check): lower-case words, a past run matches when it shares at least one meaningful word with the new label (Ukrainian and English stems both count); with no label match, the median of the same helper type is used; with no runs of that type, no hint.
+
+## Check of 2026-12-24
+
+Zhratva, helper runs since 2026-12-18 19:00 UTC, the launch line's time beside the real one: of 53 runs over a minute 19 were within 2 times,
+31 were said too long. Over all 141 runs with a hint the hint was within 2 times of the real time in 93; the time told was a median 8.6 times
+the hint. So the hint is good and the sessions did not use it. 96 of the 141 lines were written before the call, where the hint cannot be seen
+yet (agent-kit's "Launch line" allowed it); after the call the time told was still a median 3.2 times the hint.
+
+Fixed: the launch line always comes after the call (agent-kit 0.2.49), and the hint ends with the time to write (dev-kit 0.1.329).

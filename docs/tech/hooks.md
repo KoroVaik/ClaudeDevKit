@@ -38,7 +38,8 @@ unchanged. The rule the user sees: [Catch wasted work](../features/catch-wasted-
 wait took in this project (a shell call with `run_in_background`; a helper unless it says false, since Claude Code runs
 helpers in the background without the field), from the [store of records](record-store.md) (`plugins/dev-kit/scripts/records/waits.py`). It gives
 up after about 2 seconds, then starts a detached import so the next hint is fresh. It never denies a call; an error or no past
-run gives no output. The rule: agent-kit's `rules.md`, "Waits".
+run gives no output. The hint ends with the time to write in the line for the user, since sessions told their own padded
+guess beside it. The rule: agent-kit's `rules.md`, "Waits" and "Launch line".
 
 ## Windows traps (agent-kit, PreToolUse on the `Bash` and `PowerShell` tools)
 
@@ -171,13 +172,14 @@ bold blocks; the forced line must be the one `plugins/dev-kit/scripts/unchanged_
 a turn with an item line («Беру айтем:», «Пофіксив:», «Наступний айтем:», «Скіпаю:») and no picture sent with SendUserFile
 in that turn is sent back, at most once (`stop_hook_active`). An error lets the reply pass.
 
-## Design start (dev-kit, PreToolUse on `Bash`, `PowerShell`, `Edit` and `Write`)
+## Design start (dev-kit, PreToolUse on `Bash`, `PowerShell`, `Edit`, `Write` and `SendUserFile`)
 
 `plugins/dev-kit/hooks/design-start.py` adds one reminder in a session titled `Design:` at the first front-end edit of an item
 with no «Беру айтем» sent (`start_missing` in `plugins/dev-kit/scripts/design_shots.py`). A shell command counts as an edit when
 it names a front-end file and writes, since these sessions edit mostly through scripts; an edit a helper makes does not.
-An owner message right after edits goes on with the same item, so it brings no second reminder. It never blocks; an
-error gives no reminder.
+An owner message right after edits goes on with the same item, so it brings no second reminder. Claude Code writes a message to
+the transcript only when all of it ended, so a shot and an edit sent in one message are both missing there: the hook notes each
+item shot of the session itself (`~/.claude/dev-kit/design-shots/<session id>.json`). It never blocks; an error gives no reminder.
 
 ## Message form (dev-kit, PreToolUse on the `SendMessage` tool)
 
