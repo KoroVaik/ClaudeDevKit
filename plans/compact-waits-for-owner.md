@@ -46,6 +46,63 @@ and session moves, wakes by the watcher, scheduled runs, helpers started by a ru
 уточни там ще, щоб розглянув момент, що ретро має максимум уваги приділяти, не максимум, а більше уваги приділяти до
 автоматичних дій, бо я їх не замічаю, відповідно токени витрачаються незамітно.»
 
+## Owner's approval (2026-12-24, from «Discuss: Увесь беклог»)
+
+Owner, 2026-12-23 and 2026-12-24: «Так, все вірно ти зрозумів» (the new session is silent until he writes); «коли я сам прошу
+скомпактити сесію [...] чекати не треба. А якщо сесія прокисла від бездіяльності [...] відновлювати її тільки тоді, коли робота
+дійсно має продовжуватися [...] коли з'являються якісь дані для продовження роботи»; «Мені треба щоб в сесії була інфа про
+останню розмову»; «Ок» to clearing the chat only when he writes or data comes; «Ок» to the line and to handing it to work.
+Background: the sections above.
+
+What he gets:
+
+- A compact he asks for goes on at once, as today.
+- An idle session (50 min, grown 50K, as today) writes its handoff while its cache is warm and then does nothing. Its chat is not
+  cleared: the whole talk stays readable. Its last text is this fixed line, in capitals by his wish (a named exception to
+  agent-kit's "Message forms": «капсом бажано, щоб я чітко розумів це»):
+
+  > **Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)
+
+  102 past moves since 2026-12-12: a median of 35 s from the `/clear` to the answer, plus the stop. The build measures the
+  new chain and corrects the figure.
+- His next message, or new data (a letter from a session, a schedule slot), clears the chat, loads the handoff and is
+  answered in the same go. No event, no new start.
+- The same for sessions he does not write in: a scheduled one goes on at its next slot, a Lead at its next letter.
+- If the clear fails, the message is not lost: it is answered in the old chat.
+
+How (technical, settled by the session):
+
+- Today `Invoke-TaskMove` (`plugins/pc-kit/scripts/watch-servers.ps1:3757`) does stop, `/clear`, load prompt right after the go;
+  a Lead has its own path (`plugins/pc-kit/scripts/resume-lib.ps1:148-159`, `start-servers.ps1:146,155`). For an idle move that
+  whole step now waits for a held message; a move he asked for keeps today's path.
+- A `UserPromptSubmit` hook on a paused session blocks the prompt and keeps its text (and the paths of attached files); the
+  Watcher then moves the session with the held text in the load prompt. `Get-GoCarryOver` reads only transcript rows, so it
+  must take the text from the hook. `plugins/dev-kit/hooks/autostart-gate.py` already holds messages so.
+- Checked: a held message costs nothing. In transcript `5fb9ce54` the four model calls before two held messages sum to exactly the
+  session's own token counters after them. That covers a message between sessions and a timer; one from the phone is not
+  checked: check the whole chain from the phone in the build (a step for the owner).
+- Do not clear in advance: the phone chat then starts at `/clear` and the old talk is gone (his screenshot, 2026-12-24).
+- The saved marker blocks mail today (`session_mailbox.py:222`, `sessions.py:2586`): over a long pause a letter must wake the session, not
+  lie there. Check too: title marks, a due self-push (it must not start a paid turn in the old chat), a second idle ask to a paused session, a PC restart
+  during the pause, and a `/clear` that does not end in 120 s (2026-12-23 18:52, `MOVE-FALLBACK`, cause unknown).
+
+Cost, 2026-12-10 to 2026-12-23: 53 automatic moves; the new session spent a median of 407K units before any message (20.6M in
+48 moves), the handoff 189K. In 24 of 46 the cache was cold again when the message came. The net saving is not measured.
+
+With it, the retro sees such waste (owner, 2026-12-20, in the linked file). It missed this one: its sign for moves
+(`plugins/rules-kit/scripts/retro_spend.py:65-98`, `fixes.py:860-872`) counts only sessions he never wrote in, and only their first
+message; spend-kit's cold restart skips turns he started (`plugins/spend-kit/scripts/spend.py:352,542`). Smallest fix: one sign per move
+with the handoff cost, the cost before the first message and the gap to it.
+
+Where the approval and the older sections above differ, the approval holds (the chat is not cleared in advance).
+
+## Since the talk (Lead, 2026-12-24)
+
+- pc-kit 0.1.105 (`plans/move-with-shell.md`) changed the same code: `Test-SessionAtRest`, `Get-ShellNote`, `move waits:` after 15
+  minutes. A paused session waits for hours by design: it must not raise `move waits:`.
+- That release also found one cause of a `/clear` that never ended: a live background command kept the session `busy`.
+- Line numbers in the approval are from before it.
+
 ## Status
 
-- Not started; not now (owner).
+- In work since 2026-12-24.
