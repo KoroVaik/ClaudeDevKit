@@ -377,7 +377,7 @@ of its type; thresholds below):
   <his words>; ...` (the first QUOTES_MAX, each cut to QUOTE_CHARS, `|` made `/`). Recorded only, never fixed. A
   model's find in his messages comes as the same kind from `message-finds` (see "Messages");
 - `needless message` (from `message-finds` only, see "Messages"): a message to a named session that a model judged
-  needless; routed to the project's own set;
+  needless, or an order in it badly given (the find kind in the detail says which); routed to the project's own set;
 and per retro project (the projects of the transcripts read; the full scan also every known retro project), from
 dev-kit's registry `<state root>/<project folder name>/sessions.json` (read as a file; state root as for `docs.json`):
 - `session without result`: a Manager (title `M:`, the old `C:` too) with status `stopped` that no record names as
@@ -477,8 +477,9 @@ title made `/`; no title: `(<id8>) L<line>`). It writes `<retro folder>/messages
 (folders older than SEEN_DAYS deleted): `owner-<n>.md` (OWNER_BATCH items each, or `--batch`), the sessions in the time
 order of their first item, each `## Session <label>` with its items `### <ref>`, `time:`, `reply before:`, `owner:`,
 and at the end `## Notes of these days`: the lines of the owner's notes files (both) of the project dated on a day
-of the batch's items; `sends-<n>.md` (SENDS_BATCH items each, or `--batch`), the groups `## From <label> to <to>` in
-the time order of their first send, items `### <ref>`, `time:` (`| FAILED SEND`), `message:`; texts are on one line,
+of the batch's items; `sends-<n>.md` (SENDS_BATCH items each, or `--batch`), the pairs of sessions in the
+time order of their first send, both directions together in time order (`pair_chunks`: a pair is split over files only
+when it alone is over the size) under `## From <label> to <to>` at each change of direction, items `### <ref>`, `time:` (`| FAILED SEND`), `message:`; texts are on one line,
 cut to MESSAGE_CHARS. Each batch file starts with a 3-line header (what it holds). `counts.md`: owner messages per
 session, sends per kind word (`kind_word`) and per pair. It prints each batch path, `counts: <path>` and `messages: <N>
 owner in <S> session(s), <M> sends (<F> failed); batches: <a> owner, <b> sends`, and keeps the line counts of the
@@ -732,7 +733,7 @@ PART_FINDINGS = ("repeated call", "failed calls", "hook refusal")  # the technic
 PACKETS_FOLDER = "packets"  # in the retro folder: the packets of `rules-kit parts`
 PACKETS_MAX = 20  # the packets one `parts` run writes at most (each costs one part reader); a re-ask packet is not counted
 REASK_SIGN = "owner correction"  # the general sign of an owner's re-ask (packets.GENERAL): its packets are always written
-NEEDLESS_KIND = "needless message"  # a message between sessions a model judged needless (`message-finds`)
+NEEDLESS_KIND = "needless message"  # a needless message or a bad order between sessions (`message-finds`)
 # The find kinds of `rules-kit:message-reader` (module doc, "Messages"): an owner kind becomes REASK_SIGN, a send kind
 # NEEDLESS_KIND.
 OWNER_FINDS = ("owner re-asks", "owner says wrong", "session re-asks", "session misread")  # old kinds, still parsed
@@ -750,7 +751,7 @@ TALK_KINDS = ((session_titles.LEAD_PREFIXES, "L:"), (session_titles.MANAGER_PREF
 TALK_HISTORY = "talk-scores.jsonl"  # in the project's retro folder: one line per scored or counted conversation
 TALK_PACKETS = "talks"  # in the packets folder: the whole-conversation packets of `talk-scores`
 SEND_FINDS = ("bare ack", "repeat", "same question again", "answer in files", "relay seen", "mechanical ping",
-              "question without answer", "wrong wait")
+              "question without answer", "wrong wait", "unclear order", "missing fact", "reversed order")
 MESSAGES_FOLDER = "messages"  # in the retro folder: the batch folders of `rules-kit messages`
 MESSAGE_PACKETS = "messages"  # in the packets folder: the packets of `message-finds` (never over a `parts` packet)
 OWNER_BATCH = 12  # owner messages per batch file: a reader missed half the corrections at 40 (test 2026-12-04, docs/tech/project-lead.md)

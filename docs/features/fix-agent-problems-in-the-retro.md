@@ -78,13 +78,18 @@ status, in its own section.
 Every retro run also has a model read, in batches, every message you wrote to a session since the last run (each
 with the session's reply just before it) and every message sessions sent each other. It looks for you asking again or
 saying something is wrong in any words, a session asking you again or misreading you, and needless messages between
-sessions (a bare «ок», a repeat, the same question again, a ping a script could replace). Each find goes the same way
+sessions (a bare «ок», a repeat, the same question again, a ping a script could replace). It also looks for badly given
+orders between sessions: unclear (the receiver asked back or did another thing), lacking a fact or a ban the receiver then
+ran into, or replaced after work on it could have started. An order changed because you said something new counts only if
+the session gave it with its own question to you on that point unanswered or just about to be asked. Each find goes the same way
 as any other record. A script only counts the messages for the report. The retro is also due after 100 new messages
 (yours and between sessions) or 3 days since the last run, whichever comes first. A message to another session that
 does not start with its kind word, or holds only a bare «ок», is refused before it is sent.
 Why: owner, 2026-12-04, «Discuss: Що пропускає ретро»: «Від юзера звісно найважливіше, бо там часто я перепитую і пишу що щось
 не так»; sessions write to each other more than needed; «важливіше нічого не пропустить. Бо фолс позітіви гірші»; «Раз
-на тиждень це дуже рідко. Повідомлення швидко назбируються».
+на тиждень це дуже рідко. Повідомлення швидко назбируються». Why bad orders, with no score of whole talks between
+sessions: owner, 2026-12-07: «треба буде оформити розгляд проблем при спілкуванні між сесіями», and his «Так» of
+2026-12-24.
 
 Recorded too: a session without result, a code file fixed for bugs three times in a month (a weak code spot, no rule
 fix), and spend signs (the project's share or a helper's cost per run grew; the biggest consumer, for one saving tested
@@ -201,6 +206,8 @@ his picks.
 - You answer a session with a calm «ні, не так»: the next retro run has it as a record.
 - A conversation with 20 of your messages, 2 high and 1 medium: score 6; the lowest of its kind is read whole.
 - Five rounds of the same question between two sessions: the next retro run has them as a record.
+- A Lead sends an order that says it will ask you about the same point, and replaces it after your answer: the next
+  retro run has it as a record. A Lead that held a step back until your answer and then allowed it: no record.
 - 100 new messages since the last retro: the Lead is told a retro is due.
 - A session sends another a bare «ок»: the send is refused.
 - A week with one fix that changes what you see: the Lead offers the report once, naming the change count and effect; a

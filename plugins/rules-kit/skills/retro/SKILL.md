@@ -54,7 +54,9 @@ Spend findings (`long session`, `opus coder`, token spend and waste, `rework`, `
 back to Sonnet high. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md` of the plugin repo).
 
 Other record kinds:
-- `owner correction`, `needless message` and `session without result` are ordinary items. A `needless message` the
+- `owner correction`, `needless message` and `session without result` are ordinary items. A `needless message` whose detail
+  says `unclear order`, `missing fact` or `reversed order` is a badly given order: look for the rule that let the sender
+  give it so. A `needless message` the
   receiver could have got from a script or a flag (a mechanical ping) is fixed by a `task:` line, like `ignored rule`.
 - `spend sign`: find one concrete saving on the biggest consumer it names and test it with the existing two-variant
   experiments (`<spend> experiment`, below), never by a plain rule edit.
