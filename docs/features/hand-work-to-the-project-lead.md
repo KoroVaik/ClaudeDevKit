@@ -77,27 +77,34 @@ not bring back»); a Lead it may not or could not start, it names in one line an
 Why: owner, 2026-11-27: «Чому пульт не спілкується з тобой напряму?»; he copied a request from PC Service into the Lead's chat
 by hand. The message comes from a one-shot sender, so its name does not prove PC Service sent it: it only starts triage.
 
-### A discussion ends in the feature file
-In a «Discuss:» session you settle the meaning and the mockup with one agent, and the feature file
-ends with an «Approved design» section (acceptance criteria, the approved mockup, the user's situation).
-Then the Lead starts a Manager that builds the screen and checks its look against photos of the real thing
-first, and a new «Discuss:» session shows you its shots (and a clip of each moving state) next to the
-mockup and passes your remarks to that Manager.
-Each question there names the screen it is about in its own words, with no block of facts before it.
-When the agreed work is small (no screen, at most two helper briefs, no paid call, nothing hard to undo, this
-repository only), the «Discuss:» session builds it itself through helpers after your «так», and the plan says so in
-one point; the helpers work only from the written approval, never from the talk. Its last line is then «**Обговорення
-закрито:** будую сама, вливає Lead», and the Lead merges its branch. Your words (2026-12-13): «сесія ... цілком може
-виконати якусь невеликий скоп роботи без шкоди для якості, і тим більше це зекономить токени».
+### One idea stays in one chat
+One idea has one «Discuss:» chat from the first talk to the end: there you talk, see the mockup, see and try the built
+result and change your mind. What you agree is written down (a screen: the «Approved design» section of the feature
+file), and that session builds it itself through helpers, large work and screens too, while you go on talking: it answers
+you at once, and the build goes on unless your words change it. It builds only what you said «так» to, never a dropped
+idea from the talk.
+A finished part goes into main while the talk goes on. What you judge by eye or by hand you see before that, run from the
+session's own copy. Helpers that did not build it check every part; a built screen is checked against its mockup and photos of
+the real thing before you see it. When the idea waits on something else for days, the chat stays open and asks nothing.
+«Це все, що хотів обговорити?» comes only when all is built and shown; after your «так» the Lead merges the rest and
+closes the chat.
+A new session with you starts only when the topic changes. Work you need not take part in goes to a Manager. An
+«Interaction:» session is only for steps by hand of work that has no open chat.
+Why: owner, 2026-12-24, after one idea in Prishch went through three sessions in a day: «Чому в одній сесії не
+спілкуватися постійно, а ти там запускаєш сесії імплементації за потреби і так далі?»; «Тут взагалі має бути такий
+принцип, що зараз ми проговорюємо одну ідею основну, і в ній потрібно вести діалог далі. Зміна сесії має сенс, і то
+невеликий сенс, якщо змінюється тема розмови.»
+Known limits: a long build in a talk costs more of the weekly limit per step than in a Manager, since the talk is reread each time.
 
 ### A session changes its kind
-When a talk turns out to be another kind of work, you say so in its chat («давай переробимо це в Design») and nothing
-more is asked. The session saves the talk, the Lead opens a new chat of the right kind that picks it up, and the old
-chat's last line is the link to it: «**Відкрий:** «Design: <тема>» - там продовжимо». Then the old chat closes. The new
-one opens by saying what it continues, asks again a question you had not answered, and keeps the work done so far. It
-works between «Discuss:», «Design:» and «Interaction:», both ways. If the change is not possible (the project has no
-design sandbox, or another «Design:» session runs), the old chat says why and goes on. When what you ask the Lead for is
-fixing front-end things live and the project has a sandbox, the Lead opens a «Design:» session from the start.
+A new chat for the same idea is opened only to move into or out of a «Design:» session, which works in the project's design sandbox: you
+say so in the chat («давай переробимо це в Design») and nothing more is asked. An «Interaction:» session that turns into
+an idea goes on in the same chat; only one on the cheaper model (Sonnet) moves to a new «Discuss:» chat. At a move the session
+saves the talk, the Lead opens the new chat that picks it up, and the old chat's last line is the link to it:
+«**Відкрий:** «Design: <тема>» - там продовжимо». The new one says what it continues, asks again a question you had not
+answered, and keeps the work done so far. If the move is not possible (no design sandbox, or another «Design:» session
+runs), the old chat says why and goes on. When what you ask the Lead for is fixing front-end things live and the project
+has a sandbox, the Lead opens a «Design:» session from the start.
 Why: owner, 2026-12-18: «Давай попросим ліда, щоб подумав як додати можливість перекваліфікувать сесію в іншу. Тобто цю
 сесію було б правельно переробить в Design. І тут все фіксить в сендбоксі а не передавать це ліду щоб він плодив сесії».
 Through a new chat, not in place: his «Добре» the same day; a change in place would return to the old folder after a
@@ -172,12 +179,14 @@ stays, even with the same title. Why: owner, 2026-12-24, on 4 dead test lines: �
 - You write in a Manager's chat: it follows your words and the Lead is told at once; it asks you nothing there.
 - You ask PC Service for work in a project: the Lead gets your words verbatim and sorts the task, with no copying by hand; a «так» you give PC Service answers no Lead question.
 - You tell a «Discuss:» session to become a «Design:» one: its last line is a link to a new chat that continues the talk in the sandbox, and the old chat closes.
+- You agree an idea in a «Discuss:» chat, try the built result there and ask for a change: all of it happens in that chat, and no second session with you opens.
 - A second session already works on the same task: the Lead does not start another one.
 - A check that used throwaway sessions is over: the phone list holds none of their lines.
 
 ## Built in
 - `plugins/dev-kit/skills/project-lead/SKILL.md`
 - `plugins/dev-kit/skills/project-lead/discuss.md`
+- `plugins/dev-kit/skills/project-lead/interaction.md`
 - `plugins/dev-kit/skills/manager/SKILL.md`
 - `plugins/dev-kit/agents/overlap-checker.md`
 - `plugins/dev-kit/messages.md`

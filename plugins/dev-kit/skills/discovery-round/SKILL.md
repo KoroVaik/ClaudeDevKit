@@ -101,7 +101,7 @@ Every other reply: one line on what was recorded, then **one question**, numbere
 the most critical point still open. Before asking, settle yourself what the owner's words, the task file and
 the backlog entry already answer; ask only what they leave open, since one answer often settles the next point. In a
 «Discuss:» session a change to the rules or to the owner's own work is asked, not settled so: `dev-kit:project-lead`,
-[discuss.md](../project-lead/discuss.md), "Short plan" (the limit). The
+[discuss.md](../project-lead/discuss.md), "The talk". The
 question stands in the questions block of agent-kit's rules ("Questions to the user"). Why: rounds of several
 questions confused the owner, and one answer often settles the next point. Each question is at most 30 words: the question, its example (one real example
 from the project, within the question form of the user's rules) and

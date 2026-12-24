@@ -32,7 +32,7 @@ The lead's rules (queue, task sessions, merge) are in the epic
 3. The Lead starts a Manager named "M: <task>". It shows in the Claude app (phone and desktop) with no push
    ([Claude facts](../../plugins/dev-kit/claude-facts.md), "The «Remote control enabled» push comes with the `--remote-control` flag, not with Remote Control itself").
    You may open it and write to it: it follows your words and tells the Lead at once. It reports to the Lead when it is done, stuck, waits over a minute or needs your decision, and the Lead tells you. For a
-   talk about the details the Lead proposes a "Discuss:" session, made for talking with you (its start sends no push: the Lead tells you in one line to open it; while it
+   talk about the details the Lead proposes a "Discuss:" session, where the whole idea stays, from the talk to the built result (its start sends no push: the Lead tells you in one line to open it; while it
    waits on you it pushes by itself, step 7).
 4. The Lead checks the finished work, merges it into main, removes the Manager and tells you the result.
 5. Ask the Lead "що зараз іде?" to see what runs and what waits on you. Open the "PC Service" session only when a

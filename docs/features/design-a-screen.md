@@ -26,21 +26,18 @@ stage 2.
 The project's facts (mockups folder, palette, languages, sandbox URL, checks, shot window) go in its
 profile ([sections](../tech/project-profile.md)).
 
-### A built screen is reviewed in its own discussion
-When a Manager has built a designed screen, the Lead starts a «Discuss: <feature>» session for the review; the
-Manager waits for fixes from it. The discussion shows each state of the built screen next to its mockup and asks
-«так» / «є питання»; your remarks go straight to the Manager. The look is judged against real references first,
-and a state that moves is shown with a clip. Each paired picture carries its state on top and «Мокап» / «Зроблено»
-over its halves (`web-kit-pair`). A Manager started in the background runs the screen checks in a headless browser
-or hands them on; none is skipped silently.
-Why: owner, 2026-11-25: «Не дуже мені подобається те що через керівника я буду обговорювать мокап», then «Так. Це
-найкращий варіант. Керівник дає дозвіл чайлд сесія спілкуваться». The references and clips: owner «так», 2026-11-26,
-after a wide glow that any photo of the real thing would have ruled out reached him. The labels: owner, 2026-11-25:
-«На картинці має бути підпис!!!!!». The background checks: owner «так», 2026-11-23: they were skipped silently.
-A remark that needs a structure no mockup draws is drawn and approved in the review discussion; the Manager only
-builds approved mockups, and a mockup helper's brief lists the only shell commands it may run. Why: owner,
-2026-12-04: «А чому менеджер взагалі мокапи малює? Це ж відповідальність обговорення»; helper shell commands raised
-permission prompts on his phone: «Якого хера воно вилазить мені тут!?!?!?!?!».
+### A built screen is shown in the chat that designed it
+The «Discuss:» chat where you approved the mockup builds the screen through helpers and shows you each state of it next to
+its mockup, asking «так» / «є питання»; your remarks are fixed there. Before you see it, helpers that did not build it
+judge the look against the mockup and real references, and a state that moves is shown with a clip. Each paired picture
+carries its state on top and «Мокап» / «Зроблено» over its halves (`web-kit-pair`). The screen checks run in a headless
+browser when the session has no other; none is skipped silently. A remark that needs a structure no mockup draws is drawn and
+approved first; a mockup helper's brief lists the only shell commands it may run.
+Why: owner, 2026-12-24: one idea stays in one chat ([Hand work to the project lead](hand-work-to-the-project-lead.md)).
+The references and clips: owner «так», 2026-11-26, after a wide glow that any photo of the real thing would have ruled
+out reached him. The labels: owner, 2026-11-25: «На картинці має бути підпис!!!!!». The background checks: owner «так»,
+2026-11-23: they were skipped silently. The helper's commands: owner, 2026-12-04, on permission prompts on his phone:
+«Якого хера воно вилазить мені тут!?!?!?!?!».
 
 ### A live design session writes two messages per item
 In a «Design:» session each thing you want fixed gets two short messages, each with a picture of the screen:

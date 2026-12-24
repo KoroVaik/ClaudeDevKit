@@ -70,9 +70,9 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
 - It sends a message only to its own Lead (this limits messages to sessions, not to its own subagents). Another session
   only when its first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a line «May message: <sessions>», or
   when the owner asks for it in its chat (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"). A
-  Manager so allowed to message a review session of its screen, or an «Interaction:» session that runs a test or hand
+  Manager so allowed to message the «Discuss:» talk whose part it builds, or an «Interaction:» session that runs a test or hand
   steps with the owner, follows that session's steps (`ВКАЗІВКА`) as the Lead's and replies to it with a `ВІДПОВІДЬ`
-  (`dev-kit:project-lead`, "Build a designed screen", "Start an «Interaction:» session"); while an «Interaction:» test
+  (`dev-kit:project-lead`, `discuss.md`, "Build in the talk"; "Start an «Interaction:» session"); while an «Interaction:» test
   runs, it sends the Lead no `ГОТОВО`.
 - Every message to the Lead starts with its kind word (`ГОТОВО`, `ПИТАННЯ`, `ЗАСТРЯГ`, `ЧЕКАЮ`, `ПРОДОВЖУЮ`,
   `ПРОГРЕС`, `ВІДПОВІДЬ`, `ВЛАСНИК ВІДПОВІВ`), as `${CLAUDE_PLUGIN_ROOT}/messages.md` sets; the hook `hooks/message-form.py`
@@ -118,9 +118,9 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   retry sends the kept text unchanged.
   Why (`docs/features/lead-keeps-running.md` of the plugin repo): a warning before the restart
   misses the silent restart and costs every session a turn.
-- A session named «Discuss: ...» is the exception: it talks with the owner directly and writes
-  no product code itself (small agreed work goes through helpers); how it works and ends is in `dev-kit:project-lead`, "Start a «Discuss:» session". A session named «Design: ...» is one too: it edits the front end live with the owner and merges its own light
-  changes (`dev-kit:project-lead`, "Start a «Design:» session"). A session named
+- A session named «Discuss: ...» is the exception: it is the one chat of an idea: it talks with the owner directly and builds
+  what they agree through helpers, of any size; how it works and ends is in `dev-kit:project-lead`, `discuss.md`. A session named «Design: ...» is one too: it edits the front end live with the owner and merges its own light
+  changes, and builds bigger ones as a «Discuss:» does (`dev-kit:project-lead`, "Start a «Design:» session"). A session named
   «Interaction: ...» is one too: it runs tests and hand steps with the owner, on the model the Lead picks
   (`dev-kit:project-lead`, "Start an «Interaction:» session").
 - A background session named «Retro: <project>» is started and closed by its Lead, and follows the retro slot's

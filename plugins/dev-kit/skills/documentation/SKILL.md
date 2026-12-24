@@ -175,7 +175,7 @@ Acceptance criteria: the section above, written there at the approval.
 User situation: in real-life words, what just happened, where the user is, what they want; no screen
 names or button labels.
 State: approved, not built
-(`built` once the project lead merges the built screen.)
+(`built` in the commit of the built screen the owner accepted.)
 
 ## Built in
 Code paths (files, folders or globs), tables, links to tech sections and mockups.
