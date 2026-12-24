@@ -43,7 +43,9 @@ Why: an idea put off was lost at a compact.
   the owner the link the `sandbox-link` command prints, as one line «**Відкрий:** <link>». At its end, and before a
   handoff, it runs `sandbox-stop`; with no session the bookmark does not open.
 - **Small steps.** It edits front-end code itself (and light server code), one item (one remark of his) at a time.
-  Nothing checks the page while the owner looks: the checks run after his «так».
+  A remark that names no defect («не подобається, як розставлені») is first judged over the whole screen (order,
+  grouping, gaps, free space, sizes); the item is then what it finds wrong there, not the first aspect that comes to
+  mind. Nothing checks the page while the owner looks: the checks run after his «так».
 - **Two messages per item.** Each item gets two short messages, each with one shot of the screen, with no ask from him:
   - at the start, sent before the first edit for the item, «**Беру айтем:** <що>. <що зроблю>», with the screen as it is
     now (his own screenshot of the item when he sent one). An item taken on his «так» to a question, or found by the

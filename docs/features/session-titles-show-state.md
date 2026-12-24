@@ -35,7 +35,8 @@ While any question to you is open, a session's reply ends with one line that cou
 «**Чекаю на тебе (3):** <що чекає> - приймаєш мої 3 поради?»; with one, «**Чекаю на тебе (1):** <що чекає> - приймаєш мою пораду?». Questions with no
 advice: «**Чекаю на тебе (5):** <що чекає> - приймаєш мої 3 поради? На 2 інші питання відповідай словами.», «**Чекаю на тебе (2):**
 <що чекає> - відповідай словами.» or, for one yes/no question, «**Чекаю на тебе (1):** <що чекає> - так чи ні?». A request to do something counts
-as one: «**Чекаю на тебе (1):** <що чекає> - підтвердження "+"». An urgent question adds `!`: «(3!)».
+as one: «**Чекаю на тебе (1):** <що чекає> - підтвердження "+"». A next step you take elsewhere, with nothing in the
+session waiting for it, is a plain line and is not counted. An urgent question adds `!`: «(3!)».
 A Lead counts its whole queue: «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі.»
 The line always names what waits before the « - »; a session that leaves it out is asked once to add it.
 No such line: nothing waits on you, except in a talk ("A talk that asks nothing"). A session that forgets the line is asked once to add it.

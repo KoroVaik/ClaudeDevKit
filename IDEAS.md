@@ -24,17 +24,3 @@ What: a project's profile names its own session kind and which push level it fol
 Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind could not set its pushes. From «Discuss: Коли слати пуші», [Push fewer times](docs/features/fewer-pushes.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11: «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»).
-
-## A look check and a design session judge the whole screen
-
-What: a look check and a design session judge the whole screen, not only the controls the remark seems to be about. Owner approved the idea (2026-12-24; from Zhratva, «Design: Кнопки в телефоні»).
-Why: the owner said only "I don't like how you placed them"; the session read it as button order, showed three orders, and the designer passed all with a crowded top and an empty strip of about 105 of 812 px above the tab bar. The owner: "a lot of free space at the bottom and you crammed everything very tightly". `designer.md` check 2c lists only waste made by one block.
-Proposed edit 1, `plugins/web-kit/agents/designer.md` check 2c, replace the text up to "roughly how big." and keep its Why: "2c. **Space**, whatever the brief narrows: judge on every shot how the whole window, edge to edge, is shared. Space is right where it groups or separates (a gap between groups, room around the main action) and wrong where it is waste or badly shared: a card or block taller than its content, an empty area inside a fixed-height block, a block that pushes the working area down or covers it beyond its rank, blocks packed together while a large area stays empty elsewhere (the screen's end too), a gap between groups no clearer than the gaps inside them. Each is a defect with where it is and roughly how big."
-Proposed edit 2, `plugins/dev-kit/skills/project-lead/design.md`, "Small steps", after "at a time.": "A remark that names no defect («не подобається, як розставлені») is judged over the whole screen (order, grouping, gaps, how free space is shared, sizes), never only the first aspect that comes to mind; «**Беру айтем:**» names what you take to be wrong."
-Cheapest test: give the designer the same crowded shot (a screen with an empty strip at the end) with a brief that asks only about overlaps; it must report the empty strip.
-
-## A next step taken elsewhere asks for no confirmation
-
-What: in agent-kit's rules "Questions to the user" and "The count line", a request to act with `підтвердження "+"` and its count line is used only when the session's own work stands or changes until the user confirms. A next step the user takes elsewhere, on which nothing here depends (go on learning in another session), is one plain line, with no «Зроби:», no "+" and no count line; it also satisfies the rule that a reply after work ends with a next step. Owner approved the idea (2026-12-24: «Okay.»; from Job, «Discuss: Навчальна гра»).
-Why: the session ended a report with «Зроби: продовж навчання з учителем» and «Чекаю на тебе (1): ... підтвердження "+"»; the owner asked twice what he was to confirm («Не зрозумів, на що ти чекаєш?», «на що ти просиш мене тут плюс написати?»).
-Cheapest test: give a session on the new text a finished report whose only next step is taken in another session; it must end with one plain line, with no "+" and no count line.

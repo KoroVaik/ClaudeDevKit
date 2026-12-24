@@ -229,8 +229,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   with no advice (whether to close, whether that is all) stand under `{{templates.question}}` too. A request to act, the closing line, the
   two-section form of "Rule edits" and forms a skill names as its own keep their own form.
 - End every reply after work, an analysis or a report with the one recommended next step, asked as a question that
-  only the count line follows, even when the host shows it in a box too; this wins over a wrap-up's "no next steps". After the user's yes to closing the session or
-  topic, the reply is one line with no question: `{{templates.closing}}`, naming anything
+  only the count line follows, even when the host shows it in a box too; this wins over a wrap-up's "no next steps". A next step the user
+  takes elsewhere, with nothing here waiting for it (going on in another session), is one plain line instead: no
+  `{{templates.request}}`, no question, no "+", not counted. After the user's yes to closing the session or topic, the reply is one line with no question: `{{templates.closing}}`, naming anything
   still waiting on the user, with the count line under it when a question still waits; a skill's own closing line wins. A skill may name its own exception to the next-step
   question. "Enough for now" is not a yes to closing. A bare "ok" after finished work gets one line
   plus the question. A status update while work runs ends with no question.
@@ -249,9 +250,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   question in full in the same reply, never the pictures alone.
 - The next step is never "commit?" or "push?" unless the git rules say to ask, and never upkeep that follows from the
   finished work (notes, changelog, stale docs): do that as part of the work.
-- A request for the user to act (press a button, log in, check something) is plain text, never the interactive question
-  tool, whose window covers the chat: end the message with `{{templates.request}}` and, on the next line,
-  the count line `{{templates.count_request}}`. The user's "+" means done; "-" or other words mean it did not work. A question whose
+- A request for the user to act (press a button, log in, check something), used only when work here waits for it, is
+  plain text, never the interactive question tool, whose window covers the chat: end the message with
+  `{{templates.request}}` and, on the next line, the count line `{{templates.count_request}}`. The user's "+" means done; "-" or other words mean it did not work. A question whose
   answer needs the user to do something is such a request.
 - A live test that needs the user's hands goes one step at a time: one line on what is tested, then each step in one
   line saying what to do and what to look for; no list of steps ahead. When the test is about notifications, the readiness step does not end with the
