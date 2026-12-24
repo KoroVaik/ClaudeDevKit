@@ -78,3 +78,10 @@ Numbers are the order of the items in `BACKLOG.md`; ids are transcripts, their t
 - Waits for an event: 5 (a PC break over 4 h), 6 (a reboot with no stop on), 7 (a limit stop), 16 (repeat push), 17 (a change of kind), 22 (a
   Claude error), 25 (a logon), 26 (his «вимкни все»), 27 (Sunday 2026-12-27, 12:00), 3 (an expired sign-in), 2 (a real ask).
 - Needs a costly or owner step: 1 (a Unity run in Prishch), 11 (a button question answered on his phone).
+
+### Open on point 1: what the paused chat shows
+
+Owner, 2026-12-24: «Мені треба щоб в сесії була інфа про останню розмову. Чи моюна частково запустити сесію і потім повністю
+коли я щось напишу?» So the mark «(1)» alone is not enough. Proposed: the old session, still warm, ends its handoff turn with a
+short message (what the talk was about, the open question in full); a partial start is not needed. Holds only if the chat keeps
+the text from before the `/clear`: he is asked to look at a session moved at 02:42 («Discuss: Навчальна гра»).
