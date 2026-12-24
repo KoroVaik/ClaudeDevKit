@@ -67,11 +67,11 @@ class FixImpactTestCase(FixLoopTestCase):
         finally:
             conn.close()
 
-    def problem(self, session, ts, place=PLACE, item=None):
+    def problem(self, session, ts, place=PLACE, item=None, project="repo"):
         self.number += 1
         with self.db() as conn:
-            conn.execute("INSERT INTO problems (key, ts, kind, place_kind, place, session_id, item) "
-                         "VALUES (?, ?, ?, ?, ?, ?, ?)", (f"p{self.number}", ts, *place, session, item))
+            conn.execute("INSERT INTO problems (key, ts, kind, place_kind, place, session_id, item, project) "
+                         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (f"p{self.number}", ts, *place, session, item, project))
 
     def call(self, key, session, ts, text=None, target="python", kind="tool_denied"):
         """A Bash problem at `ts` with its tool call in the store: refused with `text` (its line in a transcript, whose
@@ -86,8 +86,8 @@ class FixImpactTestCase(FixLoopTestCase):
                          " result_chars, result_pos) VALUES (?, ?, ?, ?, 'Bash', ?, ?, ?, ?, ?)",
                          (file_id, key, session, ts, target, int(text is not None),
                           "permission-rule" if text else None, len(text or ""), len(head)))
-            conn.execute("INSERT INTO problems (key, ts, kind, place_kind, place, session_id) VALUES (?, ?, ?, 'tool', "
-                         "'Bash', ?)", (f"{kind}:{key}", ts, kind, session))
+            conn.execute("INSERT INTO problems (key, ts, kind, place_kind, place, session_id, project) VALUES (?, ?, ?, 'tool', "
+                         "'Bash', ?, 'repo')", (f"{kind}:{key}", ts, kind, session))
         return path
 
     def link(self, key, item="denials"):
@@ -167,6 +167,28 @@ class FixImpactTestCase(FixLoopTestCase):
         out = self.project_cmd("check")
         self.assertIn("returns: 2 problems after the fix", out)
         self.assertIn("returns: no linked problems", out)
+
+    # protects: Bug
+    # Broke: other projects' problems counted as returns of a project's own item (48 counted, 0 of them its own)
+    def test_a_projects_own_item_counts_only_its_own_projects_returns(self):
+        self.fixed_item()
+        self.problem("x", utc(1), project="elsewhere")
+        self.assertIn("returns: 0 problems after the fix", self.project_cmd("check"))
+        with self.db() as conn:
+            conn.executemany("INSERT INTO sessions (session_id, project) VALUES (?, ?)", [("y", "repo"), ("x", "elsewhere")])
+        self.problem("y", utc(2), project="src")  # Edge: a call in a subfolder of the project
+        self.assertIn("returns: 1 problems after the fix", self.project_cmd("check"))
+        self.run_cmd("mark", "--item", "denials", "--status", "worked")
+        self.problem("z", utc(3), project="elsewhere")
+        with self.db() as conn:
+            conn.execute("DELETE FROM problems WHERE session_id = 'y'")
+        self.assertIn("no fixed items to check", self.project_cmd("check"))
+        with self.db() as conn:  # Edge: an item of a set every project uses counts them all
+            item = fixes.Item(self.set_folder("repo") / "items" / "denials.md", "repo")
+            moment = datetime.datetime.now(datetime.timezone.utc)
+            self.assertEqual((fixes.returned_count(conn, item, moment), fixes.returned_count(conn, item, moment, "Repo")),
+                             (2, 0))
+        self.assertEqual((fixes.store_project(Path.home()), fixes.store_project(self.repo)), ("~", "repo"))
 
     # protects: Bug
     # Broke: any Bash refusal after the fix counted as a return of the fixed one, so a working fix read `not better`

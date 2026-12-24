@@ -91,7 +91,8 @@ of the [discussion](../../plans/discuss-retro-architecture.md), which numbers th
   commit, and a second run adds nothing (A build is tied to its retro item).
 - A handed task has no build for more than 7 days: the Lead hears of it once, not on every run (A build is tied to its
   retro item).
-- A problem of a linked kind and place comes back after the fix: the check counts it for that fix (A change is judged by
+- A problem of a linked kind and place comes back after the fix: the check counts it for that fix, for a project's own
+  item only from that project's sessions (A change is judged by
   numbers from 10 sessions).
 - A problem of a linked kind and place comes back after the item got `worked`: the check lists the item as returned (A
   problem that returns after `worked` reopens the check).

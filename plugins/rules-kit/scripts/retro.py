@@ -236,8 +236,8 @@ Run file: `<retro folder>/runs/<project folder name>.json`, written (atomically,
 `hook-start` of the project, by `start` and by `done`: `{"root": <main checkout>, "retro_started": <ISO time or null>,
 "last_review": <ISO time or null>, "retro_branch": <branch the retro left for its lead to merge or null>, "retro_due":
 <true when the last review is REVIEW_HOURS old or missing and, in the sets the project reviews, RETRO_ENOUGH or more
-finding lines wait in `new/`, or a revert request waits, or an item is `reverted` (its second try waits), or a `fixed`
-item of the retro's own fixes (no `edit-`/`check-` item or other session's edit) has sessions started since its fix and the last review that its check has not read; or, with no REVIEW_HOURS
+finding lines wait in `new/`, or a revert request waits, or an item is `reverted` (its second try waits); a `fixed`
+item whose check waits makes no retro due by itself (`waiting_checks`); or, with no REVIEW_HOURS
 wait, a messages detail of "Due": `retro_due`>}`. dev-kit's
 weekly docs session start reads it as a file (never an import) to wait for the retro and for the merge of its branch;
 whether the branch is merged it asks git itself. The other way, `start` and `due` read dev-kit's `<state root>/<project
@@ -249,7 +249,7 @@ Watcher runs `rules-kit due` and wakes the Lead with its lines; a Lead reads its
 message to a stopped Lead is lost. For each known retro project (its state folder records a `root` that is a retro
 project; `--project`: only that one) it prints one line per reason (`--json`: a list of `{"project", "root",
 "reason", "detail"}`), in this order:
-- `retro`: `retro_reasons` gives any (as `retro_due` above; detail e.g. `7 new records; check waits <set>/<key>`; one Claude
+- `retro`: `retro_reasons` gives any (as `retro_due` above; detail e.g. `7 new records; check waits <set>/<key>`, the check only beside another reason; one Claude
   news line is enough: `Claude news waits`), no
   retro still runs (`retro_running`: `retro_started` younger than START_GUARD_HOURS and newer than `last_review`;
   past START_GRACE_MINUTES only while a `Retro: <project>` session is live or the session list is unreadable) and

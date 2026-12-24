@@ -887,8 +887,8 @@ class RetroCommandsTestCase(RetroFixture):
         self.assertFalse(json.loads(run_file.read_text(encoding="utf-8"))["retro_due"])  # reviewed lately
 
     # protects: Rule
-    def test_a_retro_is_due_for_enough_records_a_revert_request_a_reverted_item_and_new_sessions_after_a_fix(self):
-        # With no new finding the retro would never start to carry out the last three.
+    def test_a_retro_is_due_for_enough_records_a_revert_request_and_a_reverted_item_never_for_a_waiting_check_alone(self):
+        # With no new finding the retro would never start to carry out the last two; a check alone was a needless wake.
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True).stdout.strip()
         self.retro_state()
         self.assertEqual(self.due_reasons(), [], "nothing waits")
@@ -905,7 +905,12 @@ class RetroCommandsTestCase(RetroFixture):
         self.assertEqual(self.due_reasons(), [], "a fixed item with no session after it has nothing to check")
         later = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=1)).isoformat()
         self.write("proj/cccc3333-0.jsonl", [{"type": "user", "timestamp": later, "message": {"content": "y"}}])
-        self.assertEqual(self.due()[0], ("retro", "check waits repo/bad"))
+        self.assertEqual(self.due_reasons(), [], "an unread check alone wakes no Lead")
+        self.assertIn("repo | bad |", self.project_cmd("check"))  # not lost: any run reads it
+        self.findings(retro.RETRO_ENOUGH)
+        self.assertEqual(self.due()[0], ("retro", f"{retro.RETRO_ENOUGH} new records; check waits repo/bad"))
+        for path in self.new_files():
+            path.unlink()
         self.retro_state(last_review=(retro.now_utc() - datetime.timedelta(hours=1)).isoformat())
         self.assertEqual(self.due_reasons(), [], "reviewed lately")
         self.retro_state()

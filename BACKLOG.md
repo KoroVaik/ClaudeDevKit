@@ -57,16 +57,19 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Check live: after the owner's answer in words the title shows `>` at once; after a reply of only a launch line it stays `>`
   while the helper runs, then the number returns. [Session titles show open questions](docs/features/session-titles-show-state.md)
-- [ ] Defect: the retro counts other projects' returns for a project's item (`returned_count`, `plugins/rules-kit/scripts/fixes.py`; 36 counted, 0 its own). (retro)
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: the pc-kit resume note is counted as an owner message (`plugins/rules-kit/scripts/parts.py`). (retro)
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: an unfinished check alone makes a retro due, a needless wake (`plugins/rules-kit/scripts/retro_items.py`). (retro)
-  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Defect: a session letter is refused twice in a row, kind word and then mailbox; the first refusal should name both
-  (`plugins/dev-kit/hooks/message-form.py`). (retro)
-  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live: a session Claude closed for low memory comes back through the Watcher that brings back started sessions, and one closed by
   `claude stop` and opened again is active in the app. [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Defect: `tools/release-number.py`, run during an uncommitted merge, wrongly renumbers plugins the branch did not touch (agent-kit and pc-kit,
   seen 2026-12-24 when main was merged into a branch). [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
+- [ ] Everything the owner must start by hand (a program, a game build, a script) sits in the scripts folder of `agent-kit.json`
+  (`Desktop/Claude`): the file itself, or a `.lnk` with its working directory set when the file must stay where it is. The request
+  names that folder and the file, never a deep path, e.g. «**Зроби:** відкрий ярлик `Prishch` - робочий стіл, папка `Claude`».
+  The shortcut is removed after the user confirms the work with it is over, like scripts. Where: `plugins/agent-kit/rules.md`,
+  «Questions to the user», the bullet «A console step for the user is never a command to type» (today only scripts and files
+  picked in a dialog). Why: owner agreed 2026-12-24 («Так»); in Prishch he was sent to `Builds/two-physics` to start Prishch.exe:
+  «Щоб я не шукав по комп'ютеру, де там цей файлик лежить. Тобто в даному випадку ти можеш просто ярлик туди якийсь помістити.»
+  [Common rules for every project](docs/features/global-rules-plugin.md)
+- [ ] Check live: in a running `bypassPermissions` session a quoted heredoc body is moved into a temporary file and the command runs.
+  [Tech: hooks](docs/tech/hooks.md)
+- [ ] Check live: a real Manager past a third of its context gets the Watcher's `FILL save` order, saves the handoff and sends its Lead the file name.
+  [Catch wasted work](docs/features/catch-wasted-work.md)
