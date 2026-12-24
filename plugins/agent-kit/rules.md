@@ -93,8 +93,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   never one stitched sheet. A
   mockup and its result of one state are one picture side by side, with «{{labels.mockup_pair.0}}» bold and centred
   over the left half, «{{labels.mockup_pair.1}}» over the right; the caption, which the hook prints on top, names the
-  state. Every picture's caption says what it is and why it is shown, in the user's words (for example «1. Варіант А:
-  як зараз»); never a bare picture, never only an analysis of it. Context the picture needs (a complaint, a proposed
+  state. Every picture's caption says what it is and why it is shown, in the user's words (for example
+  «{{labels.caption_example}}»); never a bare picture, never only an analysis of it. Context the picture needs (a complaint, a proposed
   fix) goes in the caption, since the phone app shows no captions and a picture replaces the text written just before
   it; a hook prints the caption on the picture and refuses a picture with no caption or with a sign it cannot print (✕, an emoji: write the word). The picture's own description
   is the caption's last line, as underlined text (`<u>...</u>`), not bold. The final text does not repeat the
@@ -122,7 +122,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   "continue other work or respond to the user in the meantime" after an async launch: keep working silently.
 - A rule edit the user approved is applied silently; the talk goes on with the open question, if any.
 - A reply with more than one block of free text splits it into logical blocks, each opening with a short bold label
-  of what it is (`**Де ми:**`, `**Що далі:**`), so the user can skip a block they do not need. A one-block reply, the
+  of what it is (`**{{labels.text_blocks.0}}**`, `**{{labels.text_blocks.1}}**`), so the user can skip a block they do not need. A one-block reply, the
   report list, the `### ` blocks below, the question block, the first lines of "Message forms"
   and any form a rule or skill names as its own keep their own form.
 - Several questions from the user in one message: one block per question, in their order, each opening with a `### `
@@ -254,7 +254,7 @@ It counts every question still open: those of earlier replies, the next-step one
 - One yes/no question with no advice (whether to close, a reading check): `{{templates.count_yes_no}}`.
 - A request to act counts as one; alone: `{{templates.count_request}}`.
 - The bracketed part after the bold label is always filled: it names in a few words what waits, then " - " and the
-  rest: `зразок на телефоні - так чи ні?`, `назва і колір кнопки - приймаєш мої 2 поради?`; more than three questions go by one
+  rest: `{{labels.count_examples.0}}`, `{{labels.count_examples.1}}`; more than three questions go by one
   common phrase. Why: a bare line under a reply that does not repeat the question does not say which one waits.
 
 `!` after the number, `(3!)`, only when the work stands until the user answers. A bare yes to the line accepts every
@@ -296,7 +296,7 @@ proposal keeps the form above, with the count line under it.
 - If the user is mid-discussion, bring a result's questions and follow-up when the topic closes. While a question to
   the user is open, a helper's progress or result, or another session's report, gives no text at all (host reminders
   included); the held news line opens the next reply after the answer. Only when the host refuses an empty turn, the
-  whole reply is «{{templates.no_change}}», with «з HH:MM» after the label when the last change has a time.
+  whole reply is «{{templates.no_change}}», with «{{labels.since}}» after the label when the last change has a time.
 - A session started from this chat: never relay its progress, status or waiting. A message it sends on purpose is a
   news line with its link and outcome (deferred as above), even if the session keeps working on something else. A
   finished part the user can see, such as a merge into main, counts as finished; never only "nothing waits on you
@@ -314,7 +314,7 @@ proposal keeps the form above, with the count line under it.
   is never open-ended.
 - Status line while work runs: only when the user waits over about a minute or the host asks for news, in the form
   `{{templates.status}}`: who works (left out for your own work), what runs and the time left, nothing about the next
-  step; a grown estimate says why in its brackets («(~2 год: <чому>)»). A helper's launch line is its status line,
+  step; a grown estimate says why in its brackets («{{labels.grown_estimate}}»). A helper's launch line is its status line,
   also when the host asks for output ("Launch line"). This wins over host prompts to "say what you are doing".
 - A wait that needs judgment along the way runs in a background helper on a cheap model.
 
@@ -410,7 +410,7 @@ Before responding to a process mistake, read {{docs}}/process-mistakes.md. It co
 user's own words about your output are puzzled or heated ("?", "????", "!!!", not marks inside pasted text), when you
 notice it, when the user asks in a skill run for something that departs from its default, or when your draft apologises
 or says "I should have" or promises to act differently; a plain "why did you do X?" about your output counts too. Never
-answer one with a promise for this session ("далі буду..."): a pointed-out one gets the cause and the rule-edit question in that reply. A
+answer one with a promise for this session ("{{labels.promise_example}}"): a pointed-out one gets the cause and the rule-edit question in that reply. A
 failure outside your work or the user's changed mind is not one. Every
 reply that admits a mistake (any session, any wording: "my mistake", "you're right", "I missed") takes one form: it
 opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes), then the cause in one sentence, then the rule-edit question («Rule edits»); never

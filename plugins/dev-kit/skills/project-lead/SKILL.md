@@ -804,9 +804,9 @@ it (`cmd /c rmdir "<worktree>\<path>"`, PowerShell tool, no `/s`; never `Remove-
 `--force` while a junction is there: `plugins/dev-kit/claude-facts.md`, "Removing a folder with a junction may
 delete the target's data"), then, from the main
 checkout (`Set-Location <main>` first if the PowerShell tool's folder is anywhere inside the worktree,
-or the folder stays behind locked), `git worktree remove <worktree>` and
-`git branch -d c/<slug>` (`plugins/dev-kit/claude-facts.md`, "`claude rm <id>` does not remove a worktree made by hand"). If `git worktree
-remove` refuses over untracked files, the Lead looks at them: nothing from the task, `--force`; otherwise it
+or the folder stays behind locked), `dev-kit-worktree remove <worktree>` (Bash tool; it runs `git worktree remove` and clears a folder the ending session still holds) and
+`git branch -d c/<slug>` (`plugins/dev-kit/claude-facts.md`, "`claude rm <id>` does not remove a worktree made by hand"). If it
+refuses over untracked files, the Lead looks at them: nothing from the task, `--force`; otherwise it
 asks the owner. A Manager that ended without a merge gets `dev-kit-sessions end --id <id> --status stopped --outcome cancelled`
 (`--outcome redone` when the same task is started again from the beginning; Bash tool),
 then `claude stop <id>` (in this order, so no `gone` event reports it), and its worktree and branch stay.

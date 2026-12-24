@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -188,6 +189,11 @@ class AgentKitTests(unittest.TestCase):
         text = self.run_hook("SessionStart", "startup")
         self.assertTrue(text.startswith("agent-kit: commit by yourself"))
         self.assertNotIn("##", text)
+
+    def test_the_rules_text_holds_no_label_in_the_owners_language(self):  # Rule
+        for name in ("rules.md", "values.json"):  # every sample is a value, so another user can change it
+            text = (PLUGIN / name).read_text(encoding="utf-8")
+            self.assertEqual([row for row in text.splitlines() if re.search("[\u0400-\u04ff]", row)], [], name)
 
     def test_unknown_placeholder_stays_and_lists_join(self):  # Edge
         module = self.hook_module()
