@@ -122,7 +122,7 @@ if to and eid and deliver and not failed and (deliver is True or to.group(1) in 
         f.write(json.dumps(entry) + "\n")
         if plan.get("relimit"):  # the turn the message starts hits the usage limit again: a new notice
             f.write(json.dumps(dict(plan["relimit"], uuid=eid.group(0))) + "\n")
-        request = re.search(r"as its text, then write nothing else\.\n(.*)\nEND-", text)
+        request = re.search(r"as its text, then write [^\n]*\.\n([^\n]*)\n", text)
         if request and to.group(1) not in plan.get("no_push", []):  # the relay makes the push it was asked for
             f.write(json.dumps({"type": "assistant", "message": {"role": "assistant", "content": [
                 {"type": "tool_use", "id": "push" + eid.group(0), "name": "PushNotification", "input": {"message": request.group(1)}}]}}) + "\n")
@@ -263,6 +263,7 @@ class WatchServersWakeHarness(unittest.TestCase):
                    DEV_KIT_PROJECTS_DIR=str(self.projects.parent), DEV_KIT_STATE_DIR=str(self.state),
                    DEV_KIT_JOBS_DIR=str(self.tmp / "jobs"), DEV_KIT_USAGE_LOG=str(self.tmp / "usage"),
                    RECORDS_DIR=str(self.tmp / "records"), RECORDS_CLAUDE_DIR=str(self.tmp / "claude"),  # never the real store
+                   PC_MEMORY_SESSIONS_DIR=str(self.tmp / "claude-sessions"),
                    TEST_DIR=str(self.bin), TEST_CALLS_FILE=str(self.tmp / "restart-calls.txt"),
                    TEST_REAL_SESSIONS=str(self.plugins / "dev-kit" / "scripts" / "sessions.py"))
         env.pop("TEST_RESTART_BUSY", None)

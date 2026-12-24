@@ -22,6 +22,7 @@ tables, never skill descriptions, to find who does a step.
 | sandbox-reset | Bring the sandbox copy up to main and give it a fresh copy of the owner's data, with the app states it needs |
 | sandbox-link | Print the one fixed link the owner opens the sandbox page with on his phone |
 | watcher | Keep the owner's sessions and servers running: start and restart leads, wake sessions, log the servers |
+| pc-memory | Decide who gets the PC's memory: start a session or a heavy program now, or keep it in one queue |
 
 An extension's table may carry two more columns, `| Slot | Skill | Command | Data |`: the plugin-relative script that
 runs its command for that slot in backticks, and the folder name of its state under `~/.claude/`, each `-` when none

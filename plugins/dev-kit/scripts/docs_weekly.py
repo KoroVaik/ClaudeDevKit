@@ -384,9 +384,14 @@ def docs_start_command(root, folder, state, run):
     write_json(folder / "docs.json", state)
     if os.environ.get(NO_START_ENV) == "1":
         return None
+    prompt = "/dev-kit:maintain-project-docs weekly"
+    import slot_plugin
+    memory = slot_plugin.command("pc-memory")  # the queue for the PC's memory: it starts the session now or later
+    if memory:
+        return [*memory, "session", "--name", f"{DOCS_TITLE} {root.name}", "--cwd", str(root), "--arg=--settings",
+                f"--arg={NO_REMOTE_CONTROL}", "--model", "opus", "--effort", "medium", "--prompt", prompt]
     return [claude, "--bg", "--name", f"{DOCS_TITLE} {root.name}", "--settings", str(NO_REMOTE_CONTROL),
-            "--model", "opus", "--effort", "medium", "--permission-mode", "bypassPermissions", "--",
-            "/dev-kit:maintain-project-docs weekly"]
+            "--model", "opus", "--effort", "medium", "--permission-mode", "bypassPermissions", "--", prompt]
 
 
 def spawn(argv, cwd=None):

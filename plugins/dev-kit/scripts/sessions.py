@@ -2737,6 +2737,35 @@ def mail_send(args, state_dir, at):
     return 0
 
 
+def mail_post(args, state_dir, at):
+    """A letter from a script of the PC, not from a session: to a lead of the project, live or not (its letters move to its
+    session id once it is live, `mailbox.rekeys`), or to a live session of the project's registry."""
+    try:
+        text = mail_text(args).strip()
+        words = message_kinds.kinds()
+        why = message_kinds.problem(text, words)
+        if why:
+            raise ValueError(why)
+        receiver = args.to_id
+        if not receiver:
+            live = [agent for agent in live_entries(agents_list()) if agent.get("name") == args.to]
+            receiver = next((str(agent["sessionId"]) for agent in live), "")
+        if not mailbox.wakeable(args.to, state_dir):
+            raise ValueError(f"the watcher cannot wake {args.to!r}")
+        if not receiver and not mailbox.is_lead(args.to):
+            raise ValueError(f"no live session is named {args.to!r}")
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"dev-kit-sessions: {exc}", file=sys.stderr)
+        return 1
+    letter = mailbox.new_letter(at, args.sender, None, args.to, receiver or "not-live", message_kinds.kind_of(text, words), text,
+                                None if args.quiet else 0, None)
+    if args.quiet:
+        letter["quiet"] = True
+    mailbox.store(state_dir, letter)
+    print(f"mail posted | to={args.to} | id={letter['id']}")
+    return 0
+
+
 def mail_due(args, state_dir, at):
     try:
         agents = agents_list()
@@ -2858,6 +2887,8 @@ def cmd_mail(args, path, records):
         mailbox.cleanup(state_dir, at)
     if args.mail_action == "send":
         return mail_send(args, state_dir, at)
+    if args.mail_action == "post":
+        return mail_post(args, state_dir, at)
     if args.mail_action == "due":
         return mail_due(args, state_dir, at)
     if args.mail_action == "read":
@@ -3175,6 +3206,14 @@ def main(argv=None):
                                        "wait longer than the next due report")
     mail_send_parser.add_argument("--self", default="", help="the sender's session id (default: env CLAUDE_CODE_SESSION_ID)")
     mail_sub.add_parser("read").add_argument("--self", default="", help="the session id (default: env CLAUDE_CODE_SESSION_ID)")
+    mail_post_parser = mail_sub.add_parser("post", help="a letter from a script of the PC (pc-memory), not from a session")
+    mail_post_parser.add_argument("--to", required=True, help="the receiver's session name")
+    mail_post_parser.add_argument("--to-id", default="", help="its session id (default: the live session of that name)")
+    mail_post_parser.add_argument("--from", dest="sender", required=True, help="the name shown as the sender")
+    post_source = mail_post_parser.add_mutually_exclusive_group(required=True)
+    post_source.add_argument("--text")
+    post_source.add_argument("--text-file")
+    mail_post_parser.add_argument("--quiet", action="store_true", help="wakes nobody: it comes with the receiver's next turn")
     mail_sub.add_parser("due")
     mail_sub.add_parser("ids")
     mail_sub.add_parser("done").add_argument("--ids", required=True, help="letter ids, comma separated")

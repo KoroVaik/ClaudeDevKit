@@ -15,6 +15,7 @@ sys.path.insert(0, str(PLUGIN / "scripts"))
 import dev_kit_state  # noqa: E402
 import docs_weekly  # noqa: E402
 import sessions  # noqa: E402
+import slot_plugin  # noqa: E402
 
 
 def git(cwd, *args):
@@ -70,10 +71,11 @@ class DocsWeeklyTestCase(unittest.TestCase):
         """Replace the retro's run file of the project (what `plugins/rules-kit/scripts/retro.py` writes)."""
         docs_weekly.write_json(self.rules / "runs" / f"{self.name}.json", values)
 
-    def start(self, title="M: task", cwd=None, claude="fake-claude"):
-        """hook_start with the spawn recorded; returns the recorded commands."""
+    def start(self, title="M: task", cwd=None, claude="fake-claude", memory=None):
+        """hook_start with the spawn recorded; returns the recorded commands. `memory`: the argv of the pc-memory slot."""
         spawned = []
         with mock.patch.object(docs_weekly, "spawn", lambda argv, cwd=None: spawned.append((argv, cwd))), \
+                mock.patch.object(slot_plugin, "command", return_value=memory), \
                 mock.patch.object(sessions, "find_claude", return_value=claude), mock.patch.dict(os.environ):
             os.environ.pop(docs_weekly.NO_START_ENV, None)
             docs_weekly.hook_start({"cwd": str(cwd or self.repo), "session_id": "s-1", "session_title": title})
@@ -150,6 +152,13 @@ class DocsWeeklyTestCase(unittest.TestCase):
         self.assertEqual(self.start(), [])  # a run with no `done` is retried once a day, not sooner
         self.stamps(docs_started=hours(docs_weekly.DOCS_GUARD_HOURS + 1), docs_done=hours(week + 1))
         self.assertEqual(self.start(), started)
+
+    # protects: Contract
+    def test_the_docs_session_goes_through_the_queue_for_the_pcs_memory(self):
+        argv = self.start(memory=["py", "pc_memory.py"])[0][0]
+        self.assertEqual(["py", "pc_memory.py", "session"], argv[:3])
+        self.assertEqual("/dev-kit:maintain-project-docs weekly", argv[-1])
+        self.assertIn(f"--arg={docs_weekly.NO_REMOTE_CONTROL}", argv)
 
     # protects: Rule
     def test_the_owners_full_stop_starts_no_docs_session_and_stamps_nothing(self):

@@ -42,12 +42,16 @@
 #   its text the name; start-session.ps1) and the session of a project's `## schedule` section, between its slots too. One a
 #   registry holds is the lead's business, not theirs (a taken-over active one counts as not held). A started one that was
 #   archived in the Claude app stays closed (sync-app-titles.py --status; an unknown status does not hold it back).
-# - Every bring-back of a lead, a task, started or scheduled session waits until $MinFreeMB MB of memory are free (Claude
+# - The PC's memory (docs/features/share-pc-memory-between-projects.md): pc_memory.py decides who starts; its state is in
+#   <StateDir>\memory. Each round runs its `serve` in the background (its own log: memory\memory.log), and every bring-back
+#   below asks it first (`return`). A push it leaves (sessions wait over 10 minutes) goes to a relay with a text for that chat
+#   (Invoke-MemoryPush, PUSH-QUEUED memory-<id>).
+# - Every bring-back of a lead, a task, started or scheduled session waits until $MinFreeMB MB of memory stay free after it (Claude
 #   closes idle sessions below about 1024), one session per round, so a respawn does not make Claude close the others:
 #   HEAL-WAIT <name> [<id>] (<why>, the largest memory users), once per wait. Order: leads, sessions the owner talks in, the
 #   other tasks. PC Service's server does not wait. A session closed on low memory is never given up: after $MaxHeals tries
 #   in an hour the next one waits for the hour to pass. A lead that waits $RetiredTellMin minutes gets HEAL-WAIT-LONG (once,
-#   a PC Service event), a session RETIRED-IDLE; a waiting task's `gone` line is not sent to its lead, who would end it for good.
+#   a PC Service event), a session RETIRED-IDLE, but not while pc_memory.py keeps it waiting, whose push names it; a waiting task's `gone` line is not sent to its lead, who would end it for good.
 #   The lead's own watcher (dev-kit-sessions watch) waits 300 s before it calls such a session gone,
 #   so this watcher gets its chance first.
 # - A live lead of the list or active task session that stopped on the usage limit (5-hour or weekly) keeps
@@ -507,6 +511,7 @@ param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 
 # A run with its own state folder is a test: its live records go nowhere unless env RECORDS_DIR says (records-lib.ps1).
 $RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.ContainsKey('DevKitStateDir')
 if ($RecordsOff -and -not $PSBoundParameters.ContainsKey('MinFreeMB')) { $MinFreeMB = 0 }  # a test does not hang on this PC's memory
+$MemoryPy = Join-Path $PSScriptRoot 'pc_memory.py'
 . (Join-Path $PSScriptRoot 'plugin-versions.ps1')
 . (Join-Path $PSScriptRoot 'resume-lib.ps1')  # Get-SessionProcessIds, Get-JobState, Get-LeadPermissionMode, $HandoffNamePattern
 . (Join-Path $PSScriptRoot 'records-lib.ps1')  # Write-Record, Test-RecordsOn
@@ -609,6 +614,8 @@ $logDir = Join-Path $StateDir 'logs'
 New-Item -ItemType Directory -Force $logDir | Out-Null
 $log = Join-Path $logDir 'servers.log'
 $hold = Join-Path $StateDir 'hold'
+$memoryDir = Join-Path $StateDir 'memory'
+if ($PSBoundParameters.ContainsKey('StateDir')) { $env:PC_MEMORY_DIR = $memoryDir }  # a test's own state
 $AutostartRoot = $DevKitStateDir  # autostart-lib.ps1: where the owner's full stop is
 
 # True while nothing may be started, sent or moved: the hold file, or the owner's full stop (see the header, STOP-ALL).
@@ -1029,11 +1036,39 @@ function Write-HealWait([string]$Key, [string]$Label, [string]$Kind, [string]$Wh
     Write-Log "HEAL-WAIT $Label ($Why)"
 }
 
+# Runs one command of pc_memory.py (see the header, «The PC's memory») on this run's state; @{ Out; Code }.
+function Invoke-Memory([string[]]$Words) {
+    return Invoke-Python (@($MemoryPy) + $Words + @('--min-free', [string]$MinFreeMB))
+}
+
+# One round of pc_memory.py `serve`, not waited for: it starts queued sessions, frees memory and leaves push.json. A round that
+# still runs makes the next one end at once.
+function Start-MemoryRound {
+    if ($MinFreeMB -le 0) { return }
+    $null = Start-Process -FilePath 'python' -WindowStyle Hidden -ArgumentList ('-X utf8 "{0}" serve --min-free {1}' -f $MemoryPy, $MinFreeMB)
+}
+
 # True when nothing more may be brought back this round: one session was already, or too little memory is free (see the header).
-function Test-RespawnWait([string]$Key, [string]$Label) {
+# $Owner: a session the owner asked for goes first in the queue, as a lead and a session he talks in do by their name.
+function Test-RespawnWait([string]$Key, [string]$Label, [string]$Name, [switch]$Owner) {
+    $ask = @('return', '--name', $Name, '--id', $Key) + $(if ($Owner) { @('--owner') } else { @() })
     if ($script:roundHealed) {
         if ($taskWaits[$Key] -cnotin 'memory', 'tries') { $taskWaits[$Key] = 'turn' }  # not logged, but its `gone` line is held back too
+        if ($MinFreeMB -gt 0) { $null = Invoke-Memory ($ask + @('--wait-only')) }  # keeps its place before new sessions
         return $true
+    }
+    $memoryAsked.Remove($Key)
+    if ($MinFreeMB -gt 0) {
+        $r = Invoke-Memory $ask
+        if ($r.Code -eq 0) { return $false }
+        if ($r.Code -eq 75) {
+            $memoryAsked[$Key] = $true
+            if ($taskWaits[$Key] -cne 'memory') {
+                Write-HealWait $Key $Label 'memory' "$(Get-FreeMB) MB of memory free, $(([string]$r.Out).Trim()); most used by $(Get-MemoryUsers)"
+            }
+            return $true
+        }
+        Write-WarnOnce 'memory' "pc_memory.py return failed (exit $($r.Code)): $($r.Out -replace '\s+', ' ')"  # the plain check below stands in
     }
     if ($null -eq $script:roundFree) { $script:roundFree = Get-FreeMB }  # read once a round
     $free = $script:roundFree
@@ -1162,7 +1197,8 @@ function Invoke-TaskHeal {
         if (Test-AutostartBlocks ([string]$r.name)) { $taskRetiredSeen.Remove($wid) }  # closed for the owner's full stop: nothing to tell
         elseif ($retiredByClaude -or $taskWaits[$wid]) {
             if (-not $taskRetiredSeen[$wid]) { $taskRetiredSeen[$wid] = Get-Date }
-            if (-not $taskRetiredTold[$wid] -and ((Get-Date) - $taskRetiredSeen[$wid]).TotalMinutes -ge $RetiredTellMin -and
+            # Waiting for memory: the push of pc_memory.py names it (Invoke-MemoryPush).
+            if (-not $taskRetiredTold[$wid] -and -not $memoryAsked[$wid] -and ((Get-Date) - $taskRetiredSeen[$wid]).TotalMinutes -ge $RetiredTellMin -and
                 -not ($r.ByStarted -and (Test-AppArchived $wid))) {
                 $whyClosed = if (-not $retiredByClaude) { 'its process ended' } elseif ($lowMemory[$shortId]) { 'Claude closed it on low memory' } else { 'Claude closed it after idle hours' }
                 $next = if ($taskWaits[$wid]) { "it comes back by itself once memory allows: $(Get-FreeMB) MB free, needs $MinFreeMB; most used by $(Get-MemoryUsers)" } else { "resume it: claude respawn $shortId" }
@@ -1190,7 +1226,7 @@ function Invoke-TaskHeal {
             $taskGaveUp[$wid] = $true; $taskWaits.Remove($wid)
             continue
         }
-        if (Test-RespawnWait $wid $label) { continue }
+        if (Test-RespawnWait $wid $label ([string]$r.name) -Owner:([bool]$r.ByStarted)) { continue }
         if ($r.ByStarted -and (Test-AppArchived $wid)) { Write-HealWait $wid $label 'archived' 'archived in the Claude app: it stays closed'; continue }
         $taskHeals[$wid] = $tries + @(Get-Date)
         $taskWaits[$wid] = 'tried'  # this round's list still shows it closed: its `gone` line stays held back
@@ -2021,12 +2057,12 @@ function Test-TurnOver([string]$SessionId, [double]$Since) {
 function New-WakeItem([string]$Target, [string]$Kind, [string]$Cause) {
     return @{ Id = (New-WakeId); Target = $Target; Kind = $Kind; Cause = $Cause; Mode = ''; Lines = @(); Kinds = @()
         EventKeys = @(); Marks = @(); Tries = 0; Created = (Get-Now); Sent = 0.0; FirstSent = 0.0; SessionId = ''
-        DownSince = 0.0; NextTry = 0.0; TakenAt = 0.0; Expires = 0.0; NoPushTurns = 0; Text = ''; From = ''; Relay = ''; RelayFailed = '' }
+        DownSince = 0.0; NextTry = 0.0; TakenAt = 0.0; Expires = 0.0; NoPushTurns = 0; Text = ''; Detail = ''; From = ''; Relay = ''; RelayFailed = '' }
 }
 
 function ConvertTo-WakeItem($o) {
     $h = @{}
-    foreach ($k in 'Id', 'Target', 'Kind', 'Cause', 'Mode', 'SessionId', 'Text', 'From', 'Relay', 'RelayFailed') { $h[$k] = [string]$o.$k }
+    foreach ($k in 'Id', 'Target', 'Kind', 'Cause', 'Mode', 'SessionId', 'Text', 'Detail', 'From', 'Relay', 'RelayFailed') { $h[$k] = [string]$o.$k }
     foreach ($k in 'Created', 'Sent', 'FirstSent', 'DownSince', 'NextTry', 'TakenAt', 'Expires') { $h[$k] = [double]$o.$k }
     # Not named "Keys": a hashtable's own Keys property would win over such an entry.
     foreach ($k in 'Lines', 'Kinds', 'EventKeys') { $h[$k] = @(@($o.$k) | Where-Object { $null -ne $_ } | ForEach-Object { [string]$_ }) }
@@ -2130,6 +2166,11 @@ function Add-WakeLine([string]$Target, [string]$Kind, [string]$Line, [string]$Ev
 # asks its relay session to push its text (a fresh session's PushNotification is refused, see the header).
 $LeadQuietLine = 'This turn: no text before or between tool calls, in any language; only the final message your rules allow (a launch line or the restart line is fine).'
 function Get-WakeText($Item) {
+    if ($Item.Kind -eq 'phone' -and $Item.Detail) {
+        return "[EVT-$($Item.Id)] Watcher: phone push request with a chat text.`n" +
+            "Call the PushNotification tool once with exactly the next line as its text, then write as your whole reply exactly the lines after it, unchanged.`n" +
+            $Item.Text + "`n" + $Item.Detail
+    }
     if ($Item.Kind -eq 'phone') {
         return "[EVT-$($Item.Id)] Watcher: phone push request.`n" +
             "Call the PushNotification tool once with exactly the next line as its text, then write nothing else.`n" + $Item.Text
@@ -2309,6 +2350,17 @@ function Get-RelayAmong($Item, $Targets, [scriptblock]$Fits) {
         Where-Object { $Targets[$_] -and $Targets[$_].Live -and (& $Fits $Targets[$_].SessionId) })
     $order = @($leads | Where-Object { $Targets[$_].Idle -and $_ -cne $failed }) + @($leads | Where-Object { -not $Targets[$_].Idle -and $_ -cne $failed }) +
         @($leads | Where-Object { $_ -ceq $failed })
+    # The memory push goes with a text for the chat: to a lead whose prompt cache is still warm (its last row is younger than
+    # $MoveQuietMin), an idle one first, else to the row marked MemoryPush, else as any push.
+    if ($Item.Cause -ceq 'memory') {
+        $warm = @($order | Where-Object { $_ -cne $failed } | Where-Object {
+                $tr = Find-Transcript ([string]$Targets[$_].SessionId)
+                $last = if ($tr) { Get-LastRowTime $tr } else { $null }
+                $last -and ([datetime]::UtcNow - $last).TotalMinutes -lt $MoveQuietMin })
+        $keeper = @($servers | Where-Object { $_.MemoryPush } | ForEach-Object { $_.Session } | Where-Object { $order -ccontains $_ -and $_ -cne $failed })
+        $first = $warm + $keeper
+        $order = $first + @($order | Where-Object { $first -cnotcontains $_ })
+    }
     $paused = $null
     foreach ($name in $order) {
         $path = $Targets[$name].Row.Path
@@ -2416,6 +2468,21 @@ function Invoke-PushQueue {
         $script:wakeDirty = $true
         Write-Log "PUSH-QUEUED $id $($item.Id)"
     }
+}
+
+# The push of pc_memory.py (push.json: id, text, detail), once per shortage: sessions wait for memory over 10 minutes. The file
+# taken away tells the script that the push is on its way; at night it stays, and is written anew each round.
+function Invoke-MemoryPush {
+    $file = Join-Path $memoryDir 'push.json'
+    if (-not (Test-Path -LiteralPath $file) -or (Test-PushNight)) { return }
+    $push = [IO.File]::ReadAllText($file, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    $item = New-WakeItem 'phone' 'phone' 'memory'
+    $item.Kinds = @('memory'); $item.Text = Get-PhoneText '' @([string]$push.text); $item.Detail = [string]$push.detail
+    $item.Expires = (Get-Now) + 1800; $item.EventKeys = @("push|memory-$([string]$push.id)")
+    Remove-Item -LiteralPath $file -Force -ErrorAction Stop
+    Add-PendingItem $item
+    $script:wakeDirty = $true
+    Write-Log "PUSH-QUEUED memory-$($push.id) $($item.Id)"
 }
 
 # Whether a queued push may be sent (again) now; one that expired while no session could push it is dropped. One a relay
@@ -2923,7 +2990,7 @@ function Invoke-Schedule($Targets, [switch]$MoveOnly) {
                     if ($c -and -not $rec.Respawned -and -not $Once -and -not (Test-Held)) {
                         # The slot stays due: tried again next round.
                         $cid = if ($c.id) { [string]$c.id } else { [string]$c.sessionId }
-                        if (Test-RespawnWait $cid "$session $cid") { continue }
+                        if (Test-RespawnWait $cid "$session $cid" $session) { continue }
                         $script:roundHealed = $true; $taskWaits.Remove($cid)
                         # It counts as a try of Invoke-TaskHeal too, which goes on when this one does not bring it back.
                         $taskHeals[$cid] = @($taskHeals[$cid] | Where-Object { $_ }) + @(Get-Date); $taskClosed[$cid] = 0
@@ -3658,6 +3725,7 @@ function Invoke-WakePass {
         try { Write-LimitHeld $targets } catch { Write-Log "WARN limit lines held failed: $_" }
         try { Invoke-RetroDue $targets } catch { Write-Log "WARN retro due failed: $_" }
         if (-not $onHold) { try { Invoke-PushQueue } catch { Write-Log "WARN push queue failed: $_" } }
+        if (-not $onHold) { try { Invoke-MemoryPush } catch { Write-WarnOnce 'memory push' "memory push failed: $_" } }
         # Not on hold: the wake goes once the hold ends (the newest slot only).
         $stopNow = Get-AutostartStop
         if (-not $onHold) { try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" } }
@@ -3678,7 +3746,7 @@ function Invoke-WakePass {
                 break
             }
             if (-not $wakePending.Contains($item)) { continue }
-            if ($item.Cause -ceq 'queued' -and -not (Test-QueuedPushDue $item)) { continue }
+            if ($item.Cause -cin 'queued', 'memory' -and -not (Test-QueuedPushDue $item)) { continue }
             if ($item.Kind -eq 'phone') { Send-PhoneItem $item $targets $handled; continue }
             if ($item.TakenAt) { Invoke-EventOutcome $item $targets $handled; continue }  # holds up no later message
             $isid = [string]$targets[$item.Target].SessionId
@@ -4400,6 +4468,7 @@ $taskHeals = @{}    # task session id -> times of HEAL-TASK tries in the last ho
 $taskGaveUp = @{}   # task session id -> $true after GIVEUP-TASK, until seen alive
 $taskRetiredSeen = @{}  # task session id -> when the watcher first saw it retired by Claude and closed
 $taskWaits = @{}     # session id or lead name -> why it is not back yet ('round', 'turn', 'memory', 'tries', 'archived', 'tried'), until seen alive or given up
+$memoryAsked = @{}   # session id or lead name -> $true while pc_memory.py keeps it waiting (Test-RespawnWait)
 $leadWaits = @{}     # lead name -> @{ Since; Told } while it waits for memory (HEAL-WAIT-LONG)
 $roundHealed = $false  # a session was brought back this round: the next one waits for the next round
 $roundFree = $null     # free memory in MB as read this round (Test-RespawnWait)
@@ -4597,10 +4666,10 @@ while ($true) {
             continue
         }
         if ($lowTries) { Write-HealWait $name $name 'tries' "closed on low memory again after $MaxHeals tries in the last hour" }
-        if ($s.Lead -and ($lowTries -or (Test-RespawnWait $name $name))) {
+        if ($s.Lead -and ($lowTries -or (Test-RespawnWait $name $name $name))) {
             Write-Decision $name 'heal' 'waits_memory_or_turn'
             if (-not $leadWaits[$name]) { $leadWaits[$name] = @{ Since = Get-Now; Told = $false } }
-            if (-not $leadWaits[$name].Told -and (Get-Age $leadWaits[$name].Since) -ge 60 * $RetiredTellMin) {
+            if (-not $leadWaits[$name].Told -and -not $memoryAsked[$name] -and (Get-Age $leadWaits[$name].Since) -ge 60 * $RetiredTellMin) {
                 $leadWaits[$name].Told = $true
                 Write-Critical "HEAL-WAIT-LONG $name (down for $RetiredTellMin min, $(Get-FreeMB) MB of memory free, needs $MinFreeMB; most used by $(Get-MemoryUsers))"
             }
@@ -4656,6 +4725,7 @@ while ($true) {
         try { Invoke-LimitCheck } catch { Write-Log "WARN usage-limit check failed: $_" }
         if (-not $Once) { try { Invoke-ErrorCheck } catch { Write-Log "WARN error-stop check failed: $_" } }
     }
+    if (-not $Once -and -not $onHold -and -not $starting) { try { Start-MemoryRound } catch { Write-WarnOnce 'memory round' "pc_memory.py serve did not start: $_" } }
     try { Clear-StaleLocks } catch { Write-Log "WARN lock check failed: $_" }
     # The wakes (see the header): after the heal work, so a message never holds up a heal.
     if (-not $Once) {

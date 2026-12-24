@@ -10,6 +10,8 @@
     {"id": "watcher-revive", "kind": "auto", "title": "Watcher піднімає закриті сесії", "when": "щохвилини, коли сесія закрита",
      "guard": "pc-kit/scripts/watch-servers.ps1#Test-HeldFor",
      "sites": ["pc-kit/scripts/watch-servers.ps1#respawn#3", "pc-kit/scripts/watch-servers.ps1#args#2"]},
+    {"id": "memory-queue", "kind": "auto", "title": "Сесії з черги за пам'яттю ПК", "when": "щохвилини, коли звільнилась пам'ять",
+     "guard": "pc-kit/scripts/watch-servers.ps1#Test-Held", "sites": ["pc-kit/scripts/pc_memory.py#bg#1"]},
     {"id": "watcher-moves", "kind": "auto", "title": "Компакти і перезапуски сесій через Watcher", "when": "після простою, заповнення або нової версії",
      "guard": "pc-kit/scripts/watch-servers.ps1#Test-Held", "sites": []},
     {"id": "restart-leads", "kind": "auto", "title": "Перезапуск керівників на нову версію плагінів", "when": "після випуску",
@@ -36,7 +38,7 @@
      "sites": ["pc-kit/scripts/start-session.ps1#bg#1"]},
     {"id": "send-to-lead", "kind": "owner", "title": "Твоє прохання керівнику через PC Service", "when": "на прохання",
      "sites": ["pc-kit/scripts/send-to-lead.ps1#send#1"]},
-    {"id": "lead-starts", "kind": "owner", "title": "Сесії, які керівник запускає у своєму ході", "when": "під час роботи керівника", "sites": [],
+    {"id": "lead-starts", "kind": "owner", "title": "Сесії, які керівник запускає у своєму ході", "when": "під час роботи керівника", "sites": ["pc-kit/hooks/raw-session-start.py#bg#1"],
      "notes": ["dev-kit/skills/project-lead/SKILL.md", "dev-kit/skills/project-lead/crashes.md", "dev-kit/skills/project-lead/hard-bans.md", "pc-kit/rules/hub.md", "pc-kit/rules-subscription.md", "pc-kit/README.md", "rules-kit/skills/retro/SKILL.md", "web-kit/browser-checks.md"]}
   ]
 }

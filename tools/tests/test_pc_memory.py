@@ -1,0 +1,442 @@
+"""plugins/pc-kit/scripts/pc_memory.py: one place decides who gets the PC's memory (docs/features/
+share-pc-memory-between-projects.md). Runs the script on a temp state folder with a fake free-memory figure, fake process and
+session lists, a stub `claude` and a stub sessions.py, so no real session, program or letter is touched."""
+import datetime
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest import mock
+
+PLUGINS = Path(__file__).resolve().parents[2] / "plugins"
+SCRIPT = PLUGINS / "pc-kit" / "scripts" / "pc_memory.py"
+HOOK = PLUGINS / "pc-kit" / "hooks" / "raw-session-start.py"
+LEAD_SID, TASK_SID, OTHER_SID = "aaaaaaaa-1", "bbbbbbbb-2", "cccccccc-3"
+
+# Records its arguments, writes the session's file and prints what `claude --bg` prints. fail.txt: it fails.
+CLAUDE = r'''import json, os, sys, time, uuid
+from pathlib import Path
+d = Path(__file__).parent
+if (d / "fail.txt").exists():
+    print("boom"); sys.exit(1)
+a = sys.argv[1:]
+short = uuid.uuid4().hex[:8]
+with open(d / "started.jsonl", "a", encoding="utf-8") as f:
+    f.write(json.dumps({"name": a[a.index("--name") + 1], "args": a, "cwd": os.getcwd()}) + "\n")
+(d / "sessions" / (short + ".json")).write_text(json.dumps({"pid": 900000 + int(short[:4], 16), "sessionId": short + "-full", "jobId": short,
+    "name": a[a.index("--name") + 1], "cwd": os.getcwd(), "status": "busy", "startedAt": time.time() * 1000}), encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8")
+print("backgrounded \u00b7 " + short + " \u00b7 x")
+'''
+SESSIONS = r'''import json, sys
+from pathlib import Path
+a = sys.argv[1:]
+row = {"args": a}
+if "--text-file" in a:
+    row["text"] = Path(a[a.index("--text-file") + 1]).read_text(encoding="utf-8")
+with open(Path(__file__).parent / "devkit.jsonl", "a", encoding="utf-8") as f:
+    f.write(json.dumps(row) + "\n")
+'''
+
+
+class PcMemoryTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.tmp = Path(temp.name)
+        for name in ("sessions", "logs", "game/.claude", "game/.git", "site/.git"):
+            (self.tmp / name).mkdir(parents=True)
+        (self.tmp / "claude.py").write_text(CLAUDE, encoding="utf-8")
+        (self.tmp / "devkit.py").write_text(SESSIONS, encoding="utf-8")
+        (self.tmp / "prompt.txt").write_text('Рядок 1\nрядок "2"', encoding="utf-8")
+        (self.tmp / "servers.psd1").write_text("", encoding="utf-8")
+        self.game, self.site = self.tmp / "game", self.tmp / "site"
+        self.free(10000)
+        self.procs()
+        self.pc_log()
+
+    # ---- the fake PC ----
+
+    def free(self, mb):
+        (self.tmp / "free.txt").write_text(str(mb))
+
+    def procs(self, *rows):
+        (self.tmp / "procs.json").write_text(json.dumps([
+            {"pid": pid, "parent": 1, "name": name, "path": "", "line": line, "mb": mb, "created": time.time()}
+            for pid, name, line, mb in rows]), encoding="utf-8")
+
+    def pc_log(self, foreground="chrome", minutes=40):
+        """The PC logger's file: a row a minute, the last one now; `foreground` in front 5 minutes ago."""
+        rows = {}
+        for back in range(minutes, -1, -1):
+            at = datetime.datetime.now() - datetime.timedelta(minutes=back)
+            rows.setdefault(f"{at:%Y-%m-%d}", []).append(f'"{at:%Y-%m-%d %H:%M:%S}","{foreground if back == 5 else "chrome"}","1"')
+        for day, lines in rows.items():
+            (self.tmp / "logs" / f"pc-{day}.csv").write_text("\n".join(['"Time","Foreground","IdleSec"', *lines]), encoding="utf-8-sig")
+
+    def session(self, sid, name, folder, status="busy"):
+        (self.tmp / "sessions" / f"{sid}.json").write_text(json.dumps(
+            {"pid": 1, "sessionId": sid, "name": name, "cwd": str(folder), "status": status}), encoding="utf-8")
+
+    def unity(self, in_use="-", lower="-", close="-"):
+        def command(code):
+            return code if code == "-" else f'"{sys.executable}" -c "{code}"'
+        (self.game / ".claude" / "dev-kit.md").write_text(
+            "# x\n\n## memory\n\n| Program | Size MB | Processes | In use | Lower | Close |\n|---|---|---|---|---|---|\n"
+            f"| Unity | 3000 | Unity.exe | {command(in_use)} | {command(lower)} | {command(close)} |\n\n## other\n", encoding="utf-8")
+
+    def env(self, sid=""):
+        env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
+        return dict(env, PC_MEMORY_DIR=str(self.tmp / "state"), PC_MEMORY_TEST_FREE=str(self.tmp / "free.txt"),
+                    PC_MEMORY_TEST_PROCS=str(self.tmp / "procs.json"), PC_MEMORY_SESSIONS_DIR=str(self.tmp / "sessions"),
+                    PC_MEMORY_TEST_ALL_ALIVE="1", PC_MEMORY_PCLOGS=str(self.tmp / "logs"), PC_MEMORY_MIN_FREE_MB="1500",
+                    PC_MEMORY_CLAUDE=str(self.tmp / "claude.py"), PC_MEMORY_SESSIONS_PY=str(self.tmp / "devkit.py"),
+                    PC_MEMORY_SERVERS=str(self.tmp / "servers.psd1"), CLAUDE_CODE_SESSION_ID=sid)
+
+    def call(self, *words, cwd=None, sid="", given=None):
+        done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT), *words], cwd=cwd or self.tmp, env=self.env(sid),
+                              capture_output=True, timeout=120, encoding="utf-8", input=given)
+        return done.returncode, done.stdout
+
+    def start(self, name, *more):
+        return self.call("session", "--name", name, "--cwd", str(self.site), "--prompt-file", str(self.tmp / "prompt.txt"), *more)
+
+    def serve(self):
+        self.assertEqual(0, self.call("serve")[0], self.log())
+
+    def state(self):
+        return json.loads((self.tmp / "state" / "state.json").read_text(encoding="utf-8"))
+
+    def shift(self, seconds):
+        """Every time in the state moves back, as if `seconds` had passed."""
+        def moved(value):
+            if isinstance(value, dict):
+                return {k: moved(v) for k, v in value.items()}
+            if isinstance(value, list):
+                return [moved(v) for v in value]
+            return value - seconds if isinstance(value, float) and value > 1e9 else value
+        (self.tmp / "state" / "state.json").write_text(json.dumps(moved(self.state())), encoding="utf-8")
+
+    def rows(self, name):
+        path = self.tmp / name
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()] if path.exists() else []
+
+    def started(self):
+        return [row["name"] for row in self.rows("started.jsonl")]
+
+    def letters(self):
+        return [row for row in self.rows("devkit.jsonl") if "post" in row["args"]]
+
+    def log(self):
+        path = self.tmp / "state" / "memory.log"
+        return path.read_text(encoding="utf-8") if path.exists() else ""
+
+    def running_unity(self, mb=5000):
+        """Unity started by the task session through the script, and grown."""
+        self.session(TASK_SID, "M: Гра", self.game)
+        self.assertEqual(0, self.call("program", "--program", "Unity", "--why", "bake", cwd=self.game, sid=TASK_SID)[0])
+        self.procs((50, "Unity.exe", f"Unity.exe -projectPath {self.game}", mb))
+        self.serve()
+        self.assertEqual("running", self.state()["programs"][0]["state"], self.log())
+
+    def one_waits(self):
+        self.free(1600)
+        self.assertEqual(75, self.start("M: Нова")[0])
+
+    # ---- the queue ----
+
+    # protects: Rule
+    def test_three_starts_at_once_with_room_for_one_give_one_start_and_two_in_the_queue(self):
+        self.free(1500 + 400 + 300)
+        with ThreadPoolExecutor(3) as pool:
+            codes = sorted(code for code, _ in pool.map(self.start, ("M: 1", "M: 2", "M: 3")))
+        self.assertEqual([0, 75, 75], codes, self.log())
+        self.assertEqual(1, len(self.started()))
+        self.free(9000)
+        self.serve()
+        self.assertEqual(["M: 1", "M: 2", "M: 3"], sorted(self.started()), self.log())
+        self.assertEqual([], self.state()["queue"])
+
+    # protects: Contract
+    def test_queued_session_starts_later_with_its_prompt_model_folder_and_registry_record(self):
+        self.free(1600)
+        code, out = self.start("M: x", "--model", "sonnet", "--effort", "low", "--arg=--add-dir=C:/a", "--task", "plans/x.md", "--estimate", "30")
+        self.assertEqual((75, True), (code, out.startswith("queued | M: x | place 1")))
+        (self.tmp / "prompt.txt").write_text("changed later", encoding="utf-8")
+        self.assertEqual(75, self.start("M: x")[0])  # asked again: still one place
+        self.free(9000)
+        self.serve()
+        self.assertEqual(["M: x"], self.started())
+        args = self.rows("started.jsonl")[0]["args"]
+        self.assertEqual('Рядок 1\nрядок "2"', args[-1])
+        self.assertEqual(("sonnet", "low"), (args[args.index("--model") + 1], args[args.index("--effort") + 1]))
+        self.assertIn("--add-dir=C:/a", args)
+        self.assertEqual(os.path.normcase(self.site), os.path.normcase(self.rows("started.jsonl")[0]["cwd"]))
+        add = next(row["args"] for row in self.rows("devkit.jsonl") if "add" in row["args"])
+        self.assertEqual(["plans/x.md", "30"], [add[add.index("--task") + 1], add[add.index("--estimate") + 1]])
+        self.assertTrue(add[add.index("--id") + 1].endswith("-full"))
+        self.assertIn("--quiet", self.letters()[0]["args"])
+        self.assertEqual([], list((self.tmp / "state" / "prompts").iterdir()))
+
+    # protects: Rule
+    def test_order_is_the_owners_talks_then_returns_then_new_sessions(self):
+        self.free(1600)
+        self.start("M: перша")
+        self.call("return", "--name", "M: стара", "--id", "r1")
+        self.start("Discuss: розмова")
+        self.free(1500 + 400 + 100)  # room for one
+        self.assertEqual(75, self.call("return", "--name", "M: стара", "--id", "r1")[0])
+        self.serve()
+        self.assertEqual(["Discuss: розмова"], self.started())
+        self.shift(200)  # its promise ended: room for one again
+        self.serve()
+        self.assertEqual(["Discuss: розмова"], self.started(), "the returning session goes before the new one")
+        self.assertEqual(0, self.call("return", "--name", "M: стара", "--id", "r1")[0])
+
+    # protects: Rule
+    def test_small_start_passes_a_large_one_that_does_not_fit(self):
+        self.unity()
+        self.session(TASK_SID, "M: Гра", self.game)
+        self.free(3000)
+        self.assertEqual(75, self.call("program", "--program", "Unity", cwd=self.game, sid=TASK_SID)[0])
+        self.assertEqual(0, self.start("M: мала")[0])
+
+    # protects: Edge
+    def test_failed_queued_start_is_tried_in_three_rounds_then_told(self):
+        self.one_waits()
+        (self.tmp / "fail.txt").write_text("")
+        self.free(9000)
+        for left in (1, 1, 0):
+            self.serve()
+            self.assertEqual(left, len(self.state()["queue"]), self.log())
+        self.assertIn("не запустилась", self.letters()[-1]["text"])
+
+    # protects: Rule
+    def test_a_broken_state_or_unknown_memory_lets_the_start_go(self):
+        self.free("?")
+        self.assertEqual(0, self.start("M: 1")[0])
+        self.free(100)
+        for name in ("state.json", "state.prev.json"):
+            (self.tmp / "state" / name).write_text("{broken", encoding="utf-8")
+        self.assertEqual(0, self.start("M: 2")[0])
+        self.assertEqual(["M: 1", "M: 2"], self.started())
+        self.assertEqual(75, self.start("M: 3")[0], "the next start is checked again")
+
+    # protects: Edge
+    def test_cancel_takes_a_session_off_the_queue(self):
+        self.one_waits()
+        self.assertEqual(0, self.call("cancel", "--name", "M: Нова")[0])
+        self.assertEqual([], self.state()["queue"])
+
+    # ---- programs ----
+
+    # protects: Contract
+    def test_queued_program_tells_its_session_and_holds_the_memory_until_it_comes(self):
+        self.unity()
+        self.session(TASK_SID, "M: Гра", self.game)
+        self.free(2000)
+        code, out = self.call("program", "--program", "Unity", cwd=self.game, sid=TASK_SID)
+        self.assertEqual((75, True), (code, "Do not retry" in out))
+        self.free(1500 + 3000 + 100)
+        self.serve()
+        self.assertIn("запусти ту саму команду", self.letters()[0]["text"])
+        self.assertIn(TASK_SID, self.letters()[0]["args"])
+        self.assertEqual(75, self.start("M: Нова")[0], "the memory is kept for Unity")
+        self.assertEqual(0, self.call("program", "--program", "Unity", cwd=self.game, sid=TASK_SID)[0])
+
+    # protects: Rule
+    def test_queued_program_is_dropped_when_its_session_is_gone(self):
+        self.unity()
+        self.free(2000)
+        self.assertEqual(75, self.call("program", "--program", "Unity", cwd=self.game, sid=TASK_SID)[0])
+        self.serve()
+        self.assertEqual([], self.state()["queue"])
+        self.assertIn("--quiet", self.letters()[0]["args"])
+
+    # protects: Rule
+    def test_program_of_a_project_where_nobody_works_is_lowered_then_closed_with_a_quiet_letter(self):
+        self.unity(lower="open('lowered','w')", close="open('closed','w')")
+        self.running_unity()
+        self.session(TASK_SID, "M: Гра", self.game, "idle")
+        self.serve()
+        self.assertFalse((self.game / "lowered").exists(), "nobody waits: nothing is touched")
+        self.one_waits()
+        self.serve()
+        self.assertEqual((True, False), ((self.game / "lowered").exists(), (self.game / "closed").exists()), self.log())
+        self.serve()
+        self.assertTrue((self.game / "closed").exists(), self.log())
+        self.assertEqual(75, self.call("use", "--program", "Unity", cwd=self.game)[0], "it is closing")
+        self.procs()
+        self.serve()
+        self.assertEqual([], self.state()["programs"])
+        self.assertEqual((5000, "bake", "M: Гра"), tuple(self.rows("state/uses.jsonl")[0][k] for k in ("peak", "why", "session_name")))
+        told = [row for row in self.letters() if "Unity" in row["text"]]
+        self.assertEqual(2, len(told))
+        self.assertTrue(all("--quiet" in row["args"] and "L: game" in row["args"] for row in told), told)
+
+    # protects: Rule
+    def test_program_in_use_is_never_closed(self):
+        def owner():
+            self.pc_log(foreground="Unity")
+
+        def gap():
+            self.pc_log(minutes=3)
+
+        def critical():
+            until = datetime.datetime.now() + datetime.timedelta(hours=1)
+            self.call("critical", "--program", "Unity", "--until", f"{until:%H:%M}", "--why", "запікання", cwd=self.game)
+
+        def runner():
+            self.call("use", "--program", "Unity", "--pid", str(os.getpid()), cwd=self.game)
+
+        def broken():
+            self.unity(in_use="raise SystemExit(1)", close="open('closed','w')")
+
+        def play():
+            self.unity(in_use="raise SystemExit(3)", close="open('closed','w')")
+
+        self.unity(close="open('closed','w')")
+        self.running_unity()
+        self.session(TASK_SID, "M: Гра", self.game, "idle")
+        self.one_waits()
+        saved = self.state()
+        for case in (owner, gap, critical, runner, broken, play):
+            with self.subTest(case=case.__name__):
+                (self.tmp / "state" / "state.json").write_text(json.dumps(saved), encoding="utf-8")
+                self.unity(close="open('closed','w')")
+                self.pc_log()
+                case()
+                self.serve()
+                self.assertFalse((self.game / "closed").exists(), self.log())
+                self.assertEqual("running", self.state()["programs"][0]["state"])
+
+    # protects: Rule
+    def test_program_with_no_start_record_or_older_than_its_record_is_the_owners(self):
+        self.unity(close="open('closed','w')")
+        self.procs((50, "Unity.exe", f"Unity.exe -projectPath {self.game}", 5000))
+        self.one_waits()
+        self.serve()
+        self.free(9000)
+        self.call("program", "--program", "Unity", cwd=self.game)
+        rows = json.loads((self.tmp / "procs.json").read_text(encoding="utf-8"))
+        rows[0]["created"] -= 600
+        (self.tmp / "procs.json").write_text(json.dumps(rows), encoding="utf-8")
+        self.free(1600)
+        self.start("M: Ще одна")
+        self.serve()
+        self.assertEqual([], self.state()["programs"])
+        self.assertFalse((self.game / "closed").exists())
+
+    # protects: Edge
+    def test_program_of_a_worktree_is_not_the_main_checkouts(self):
+        self.unity()
+        tree = self.game / ".claude" / "worktrees" / "a"
+        self.session(TASK_SID, "M: Гра", self.game)
+        self.call("program", "--program", "Unity", cwd=self.game, sid=TASK_SID)
+        self.procs((50, "Unity.exe", f"Unity.exe -projectPath {tree}", 5000))
+        self.serve()
+        self.assertEqual("granted", self.state()["programs"][0]["state"])
+
+    # ---- the ask ----
+
+    def asked(self):
+        self.free(10000)
+        self.unity(close="open('closed','w')")
+        self.running_unity()
+        self.session(LEAD_SID, "L: game", self.game, "busy")
+        self.one_waits()
+        self.serve()
+        asks = [row for row in self.letters() if row["text"].startswith("ПИТАННЯ")]
+        self.assertEqual(1, len(asks), self.log())
+        self.assertIn(TASK_SID, asks[0]["args"], "the session that used it last is asked")
+        self.assertFalse((self.game / "closed").exists())
+
+    # protects: Rule
+    def test_working_session_is_asked_and_yes_closes(self):
+        self.asked()
+        self.serve()
+        self.assertFalse((self.game / "closed").exists())
+        self.assertEqual(0, self.call("answer", "yes", cwd=self.game, sid=TASK_SID)[0])
+        self.serve()
+        self.assertTrue((self.game / "closed").exists(), self.log())
+
+    # protects: Rule
+    def test_no_or_silence_stops_nothing_and_is_not_asked_again_at_once(self):
+        for silent in (False, True):
+            with self.subTest(silent=silent):
+                self.asked()
+                if silent:
+                    self.shift(601)
+                    self.pc_log()
+                else:
+                    self.call("answer", "no", cwd=self.game, sid=TASK_SID)
+                self.serve()
+                self.serve()
+                self.assertFalse((self.game / "closed").exists())
+                self.assertEqual(1, len([row for row in self.letters() if row["text"].startswith("ПИТАННЯ")]))
+                (self.tmp / "devkit.jsonl").unlink()
+                (self.tmp / "state" / "state.json").unlink()
+
+    # ---- the push ----
+
+    # protects: Rule
+    def test_one_push_per_shortage_after_ten_minutes(self):
+        push = self.tmp / "state" / "push.json"
+        self.procs((7, "chrome.exe", "", 1800), (8, "java.exe", "", 1200), (9, "claude.exe", "", 4000))
+        self.one_waits()
+        self.serve()
+        self.assertFalse(push.exists())
+        self.shift(660)
+        self.serve()
+        data = json.loads(push.read_text(encoding="utf-8"))
+        self.assertLess(len(data["text"]), 200)
+        for word in ("«M: Нова»", "Chrome (1.8 ГБ)", "java", "11 хв"):
+            self.assertIn(word, data["text"])
+        self.assertNotIn("claude", data["text"] + data["detail"])
+        self.assertIn("Закрити можеш тільки ти: Chrome", data["detail"])
+        push.unlink()  # the Watcher took it
+        self.serve()
+        self.assertFalse(push.exists(), "one push per shortage")
+        self.free(9000)
+        self.serve()  # the queue is empty: the shortage is over
+        self.one_waits()
+        self.shift(660)
+        self.serve()
+        self.assertTrue(push.exists(), "a new shortage")
+
+    # ---- the hook and copies ----
+
+    # protects: Contract
+    def test_hook_holds_only_a_raw_new_session_without_memory(self):
+        self.free(1600)
+        for command, held in (('Push-Location x; claude --bg --name "M: a" --model opus -- "hi"', True), ("claude --bg --resume 1234 -- hi", False),
+                              ("git log -- --bg", False), ("claude agents --json", False), ("echo 'claude --bg --name x'", False)):
+            with self.subTest(command=command):
+                done = subprocess.run([sys.executable, str(HOOK)], env=self.env(), capture_output=True, encoding="utf-8", timeout=60,
+                                      input=json.dumps({"tool_name": "Bash", "tool_input": {"command": command}}))
+                self.assertEqual((0, held), (done.returncode, "deny" in done.stdout), done.stderr)
+        self.free(9000)
+        done = subprocess.run([sys.executable, str(HOOK)], env=self.env(), capture_output=True, encoding="utf-8", timeout=60,
+                              input=json.dumps({"tool_input": {"command": "claude --bg --name x -- hi"}}))
+        self.assertEqual("", done.stdout)
+
+    # protects: Contract
+    def test_owner_prefixes_match_dev_kits(self):
+        found = []
+        for path in (SCRIPT, PLUGINS / "dev-kit" / "scripts" / "session_titles.py"):
+            spec = importlib.util.spec_from_file_location(path.stem, path)
+            module = importlib.util.module_from_spec(spec)
+            with mock.patch.object(sys, "path", [str(path.parent), *sys.path]):
+                spec.loader.exec_module(module)
+            found.append(module)
+        self.assertEqual(sorted(found[0].OWNER_PREFIXES), sorted(found[1].LEAD_PREFIXES + found[1].TALK_PREFIXES))
+
+
+if __name__ == "__main__":
+    unittest.main()

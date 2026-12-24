@@ -320,9 +320,18 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         (self.bin / "agents.json").write_text(json.dumps(listed[1:]), encoding="utf-8")  # the lead is down too
         log = self.run_watch(4, "-MinFreeMB", "99999999", "-RetiredTellMin", "0")
         self.assertEqual(1, len([l for l in log if f" HEAL-WAIT {LEAD} (" in l]), log)
-        self.assertEqual(1, len([l for l in log if f" HEAL-WAIT-LONG {LEAD} (" in l]), log)
+        self.assertFalse([l for l in log if "HEAL-WAIT-LONG" in l], log)  # the push of pc_memory.py names it
         self.assertEqual(1, len([l for l in log if f" HEAL-WAIT {TASK} 22222222 (" in l]), log)
         self.assertFalse([l for l in log if " HEAL " in l or " HEAL-TASK " in l or "GIVEUP" in l], log)
+
+    # protects: Rule
+    def test_plain_memory_check_and_its_message_stay_when_the_memory_script_is_broken(self):
+        (self.scripts / "pc_memory.py").write_text("raise SystemExit(1)", encoding="utf-8")
+        (self.bin / "agents.json").write_text("[]", encoding="utf-8")
+        log = self.run_watch(4, "-MinFreeMB", "99999999", "-RetiredTellMin", "0")
+        for word in ("HEAL-WAIT", "HEAL-WAIT-LONG"):
+            self.assertEqual(1, len([l for l in log if f" {word} {LEAD} (" in l]), log)
+        self.assertFalse([l for l in log if " HEAL " in l], log)
 
     # protects: Rule
     def test_task_waiting_after_a_pc_reboot_is_told_once(self):

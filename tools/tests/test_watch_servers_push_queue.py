@@ -42,6 +42,20 @@ class PushQueueTest(WatchServersWakeHarness):
         self.run_watch(2, *DAY)  # a new Watcher run remembers the id
         self.assertEqual(1, len(self.wakes()))
 
+    # protects: Contract
+    def test_memory_push_goes_once_with_the_text_for_the_chat_and_waits_out_the_night(self):
+        file = self.pult / "memory" / "push.json"  # what plugins/pc-kit/scripts/pc_memory.py leaves
+        file.parent.mkdir(parents=True)
+        file.write_text(json.dumps({"id": "m1", "text": "Бракує пам'яті: «M: x»", "detail": "**Бракує пам'яті:** x\n\n- Чекає"},
+                                   ensure_ascii=False), encoding="utf-8")
+        self.run_watch(2, *NIGHT)
+        self.assertEqual((True, []), (file.exists(), self.wakes()))
+        log = self.run_watch(3, *DAY)
+        self.assertEqual((False, 1), (file.exists(), len(self.wakes())), log)
+        lines = self.message(self.wakes()[0]).split("\n")
+        self.assertEqual(["Бракує пам'яті: «M: x»", "**Бракує пам'яті:** x", "", "- Чекає"], lines[2:])
+        self.assertTrue([line for line in log if line.startswith("WAKE-TAKEN phone")], log)
+
     # protects: Flow
     def test_reminder_waits_for_its_first_push(self):
         self.put("b-end", "Подарунок згорить завтра", needs="b")

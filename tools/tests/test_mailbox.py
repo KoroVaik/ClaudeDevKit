@@ -305,6 +305,20 @@ class MailboxTestCase(unittest.TestCase):
         other = self.put("L: Proj", "lead-1", "ЧЕКАЮ - ревʼю", kind="ЧЕКАЮ", token="0003")
         self.assertEqual([{first, second, other}], [set(row["ids"]) for row in self.due()])
 
+    def test_a_scripts_quiet_letter_wakes_nobody_and_a_plain_one_comes_at_once(self):  # Contract: pc-kit's pc_memory.py
+        post = ("mail", "post", "--from", "пам'ять ПК", "--text", "ДО ВІДОМА - закрито", "--to")
+        code, out, err = self.run_main(*post, "L: Proj", "--quiet")
+        self.assertEqual((0, True, []), (code, out.startswith("mail posted | to=L: Proj"), self.due()), err)
+        self.assertEqual(0, self.run_main(*post, "L: Proj")[0])
+        self.assertEqual(2, len(self.due()[0]["ids"]))
+        self.assertIn("пам'ять ПК", self.run_main("mail", "read", "--self", "lead-1")[1])
+        self.agents([SENDER])  # the lead is not live: its letter waits for it
+        self.assertEqual(0, self.run_main(*post, "L: Proj")[0])
+        self.assertEqual(1, self.run_main(*post, "M: нема")[0])
+        self.agents([dict(LEAD, sessionId="lead-2"), SENDER])
+        self.assertEqual(1, len(self.due()[0]["ids"]))
+        self.assertIn("закрито", self.run_main("mail", "read", "--self", "lead-2")[1])
+
     def test_a_grown_progress_letter_comes_at_once(self):  # Rule: the owner sees the new time left at once
         plain = self.put("L: Proj", "lead-1", "ПРОГРЕС - лишилось ~20 хв: тести", kind="ПРОГРЕС", token="0001", ago=60)
         code, out, err = self.send("L: Proj", "ПРОГРЕС - лишилось ~2 год: тести; виросло: запустив усі тести")

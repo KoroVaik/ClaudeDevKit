@@ -5,7 +5,7 @@ logic, with the time passed in.
 
 Storage: `<project state folder>/mail/<receiver session id>/<letter id>.json`, one file per letter, so two senders
 never clash. Letter id `<UTC yyyymmddHHMMSS>-<4 hex>`. Fields: id, sent (ISO local time with offset), from, from_id,
-to, to_id, kind, text, wait_min (null: until the talk ends), why. A read or delivered letter moves to
+to, to_id, kind, text, wait_min (null: until the talk ends), why, and quiet (true: a script's letter that wakes nobody). A read or delivered letter moves to
 `mail/<id>/done/` with a `done` time and is deleted KEEP_DAYS after it. `<project state folder>/mail-late.json` keeps
 the reason last shown to each sender whose ГОТОВО is not merged (`mail late`)."""
 import json
@@ -382,9 +382,10 @@ def answered(source, names, after, limit=2000):
 
 
 def only_quiet(letters):
-    """Whether every letter is a ПРОГРЕС whose time left did not grow (a grown one is stored with the wait 0): such
-    letters wake nobody, they come with the next other letter."""
-    return all(letter.get("kind") == PROGRESS and letter.get("wait_min") is None for letter in letters)
+    """Whether every letter is quiet: one marked so by `mail post --quiet`, or a ПРОГРЕС whose time left did not grow (a
+    grown one is stored with the wait 0). Such letters wake nobody, they come with the next other letter."""
+    return all(letter.get("quiet") is True or (letter.get("kind") == PROGRESS and letter.get("wait_min") is None)
+               for letter in letters)
 
 
 def due_ids(letters, in_talk, at):

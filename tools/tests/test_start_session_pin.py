@@ -4,9 +4,11 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[2] / "plugins" / "pc-kit" / "scripts" / "start-session.ps1"
 POWERSHELL = shutil.which("powershell.exe")
@@ -56,6 +58,23 @@ class StartSessionPinTests(unittest.TestCase):
                                                        json.loads(self.pins.read_bytes())))
         code, _ = self.run_script("-DropId", "29ca2aad")
         self.assertEqual((0, []), (code, list(self.started.iterdir())))
+
+    # protects: Contract
+    def test_queued_session_starts_later_through_the_same_script(self):
+        shutil.copy(SCRIPT.with_name("pc_memory.py"), self.home)
+        free = self.home / "free.txt"
+        with mock.patch.dict(os.environ, {"PC_MEMORY_DIR": str(self.home / "memory"), "PC_MEMORY_TEST_FREE": str(free),
+                                          "PC_MEMORY_SESSIONS_DIR": str(self.home / "none"), "PC_MEMORY_SESSIONS_PY": str(self.home / "no.py"),
+                                          "PC_MEMORY_MIN_FREE_MB": "1500"}):
+            free.write_text("1600")
+            code, out = self.start()
+            self.assertEqual((0, True, False), (code, "QUEUED Ідеї" in out, self.started.exists()), out)
+            free.write_text("9000")
+            env = {**os.environ, "USERPROFILE": str(self.home), "HOME": str(self.home),
+                   "PATH": str(self.home) + os.pathsep + os.environ["PATH"]}
+            subprocess.run([sys.executable, "-X", "utf8", str(self.home / "pc_memory.py"), "serve"], env=env, timeout=120, check=True)
+            log = (self.home / "memory" / "memory.log").read_text(encoding="utf-8")
+            self.assertEqual({"29ca2aad": "Ідеї"}, {f.name: f.read_text(encoding="utf-8") for f in self.started.iterdir()}, log)
 
     def test_first_pin_makes_the_list(self):  # Edge
         self.start("\x1b[2mbackgrounded\x1b[0m \u00b7 \x1b[36m29ca2aad\x1b[0m \u00b7 Ideas")
