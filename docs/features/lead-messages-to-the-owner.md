@@ -22,8 +22,8 @@ or «2 ні» answers only that one and says nothing about the other (the next o
 asks back which one you meant. A question the Lead finds already answered (in a session or in the code) is not dropped unseen:
 it shows once as one line «**Вирішено:** <що> - <як>», with no reason and no advice, above the window's questions and not
 counted by the last line; the Lead then drops it. If you say it is not resolved, it comes back in full.
-A question that waits from an earlier day, or rests on a measurement or a setting, is checked again before you see it: when its
-reason no longer holds, only that «**Вирішено:** ...» line comes; when the reason changed, the question comes with the new one.
+A question that waits from an earlier day is checked again before you see it: when its reason no longer holds, only one line
+comes, here with why: «**Вирішено:** дешевша модель для помічника - не міняємо, перевірка показала, що вона дорожча»; when the reason changed, the question comes with the new one.
 Why: owner, 2026-12-24, «Так.» after the Lead of Prishch showed a question with a reason a later test had refuted.
 The Lead writes to the chat only when something waits on you or there is a result you see: a new question, a merge, a
 finished session, a failure or a stuck session. A session's progress or a step done sends no message; it appears in
@@ -169,7 +169,7 @@ screen and has no picture comes back to be drawn first).
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it shows once as one line «**Вирішено:** <що> - <як>» and is gone from the next message with no «так»; a
 message of only such lines has no last line that counts questions.
-- A question four weeks old rests on a reason that a later decision refuted: you see «**Вирішено:** <що> - <як>», not the question.
+- A question four weeks old rests on a reason that a later decision refuted: you see «**Вирішено:** <що> - <як>, <чому причина відпала>», not the question.
 - A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?». Its time left grew to 1.5 times or more: you get the status line with the reason at once.
 - A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово» once its work is merged (or had nothing to merge).
 - A session finishes but the Lead cannot merge it until you answer (for example the main checkout needs tidying): the session shows as «чекає на тебе» with the gist of the question after its name, never «готово»; its question is marked ❗ and comes first in the window; no critical-item push; the question leaves the window on your answer, and after your «так» the session shows as «працює» until the merge, then as «готово».
