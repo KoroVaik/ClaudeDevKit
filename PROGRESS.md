@@ -29,4 +29,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-none
+- 2026-12-24 · Lead: Записати: тестова сесія після перевірки прибирає всі свої рядки зі списку на телефоні? (плагін dev-kit, окрема сесія) (раджу так, бо зараз прибирається лише останній рядок) ([Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md))
+  Owner, 2026-12-24, on a screenshot of the phone list with 4 dead «M: Probe broken» lines (now archived): «Хтось наплодив смітника і не прибрав за собою». Cause: «M: Перевірки беклогу без тебе» killed and resumed two throwaway sessions; each new process made a new Remote Control entry, the job state keeps only the last id. `GET /v1/code/sessions?limit=100` lists the open entries with title and connection, so `dev-kit-sessions archive` can find a session's dead entries by title; the rule (`dev-kit:manager`, «A Manager that starts a test `claude remote-control` server») covers only test servers.
