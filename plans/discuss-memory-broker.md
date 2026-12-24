@@ -73,3 +73,8 @@ Owner, 2026-12-24 (idea under discussion, not yet a decision):
    How: warm = the transcript's last write is under about 50 minutes old (the Watcher already measures this for its idle move,
    `$MoveQuietMin`); among warm Leads an idle one before a busy one. No warm Lead and `L: MyPC` has no process: any live Lead, as the
    relay does now.
+4. The push stays short; the chat of the Lead that sent it holds the detailed text with the problem. (2026-12-24, his own words: «А в тексті в
+   сесії хай буде вже детальніша інфа з проблематикою».) How: the Watcher writes this text too, ready to copy, and the Lead posts it as it is
+   beside the push call (today a relay writes nothing else: `pushes.md`, "Push request", changes for this kind). Content: which sessions
+   wait and how long, how much memory is free and how much is needed, who holds the most, what the script already freed, what only the owner
+   can close and how much each gives. Example shown to him 2026-12-24.
