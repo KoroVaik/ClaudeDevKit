@@ -52,3 +52,11 @@ The first point (sessions come back by themselves) is built by «M: Ідеї н�
   only, 1536 MB); the PreToolUse hook `long-commands.py`, which can refuse a command with a reason. The app lock is per project, with
   no real queue. A message to a lead costs a model call plus the lead's turn.
 - Hooks see only the agents' own commands, not the owner's starts and not a script's child processes.
+- Session starts: any Lead runs `claude --bg` by its own rules; nothing counts sessions over the whole PC or checks memory first.
+  One background session holds about 0.4 GB (process plus its host), so one idle Unity import worker equals about six sessions.
+  At 16:45: 10 background sessions with a process, 5 of them idle, 2.0 GB free.
+
+Owner, 2026-12-24 (idea under discussion, not yet a decision):
+
+> Іноді треба запустити багато сесій і, відповідно, це може робити будь-який лід. Тобто треба якийсь централізований механізм, який
+> буде аналізувати, кому скільки, які сесії варто запускати, виділяти пам'ять і так далі. Як думаєш?
