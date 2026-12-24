@@ -44,8 +44,12 @@ MOVING = "**Працює:** компакт (~40 с), потім відповід
 STAYS = "**Пауза:** це автоматичне повідомлення не запускає компакт"
 STOP_HEAD = "Held back while everything automatic was stopped, shown once; act on what still matters:"
 LOAD_HEAD = ("Written to this session during its pause. First load the handoff as this prompt says, then answer these messages "
-             "in this same turn. The chat was cleared and no longer shows them, so open the reply to one marked [owner] with "
-             "his message as a one-line quote (`> ...`, a long one shortened):")
+             "in this same turn. The chat was cleared and no longer shows them, so the first text you write after the load, "
+             "even if it is only a status line, opens with each message marked [owner] as a one-line quote (`> ...`, a long "
+             "one shortened). If the answer takes longer, the line under the quote says that you look for it: "
+             "`**Працює:** шукаю відповідь <where> (~N хв)`. Every later text of yours opens with that quote too, up to and "
+             "including the answer; before the answer that status line stands under it, and a count line, if one is due, "
+             "below. This wins over a no-change line or a count line alone:")
 HERE_HEAD = ("Written to this session during its pause. The chat was not compacted and goes on here: answer these messages "
              "together with the new one:")
 WHOLE_CHARS = 9000  # the host shows a longer context only as a preview and a file path (claude-facts.md)

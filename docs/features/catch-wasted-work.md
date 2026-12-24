@@ -100,8 +100,18 @@ something that changed the work.
 
 ### A paused session
 An idle session that wrote its handoff does nothing more. Its chat is not cleared, so the whole talk stays readable, and its last
-text is «**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)». Your next message, or new data (a letter from a
-session, an event, a schedule slot), clears the chat, loads the handoff and is answered in the same go; with none of them there is
+text is «**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)». While a question to you is open, the count line
+of its last message stands above it, «**Чекаю на тебе (1):** доля ідеї - приймаєш мою пораду?»; the question itself is not repeated.
+Why: owner, 2026-12-24: «щоб не гортать вгору і перевірять суть». Your next message, or new data (a letter from a
+session, an event, a schedule slot), clears the chat, loads the handoff and is answered in the same go. The session's first text after it opens with
+your message as a one-line quote, also when the answer is still being looked for, and so does every later text until the answer
+is there; the same after a forced move, for the messages it carried:
+
+> \> І як сесія вирішила проблему в тих випадках?
+>
+> **Працює:** шукаю відповідь у записах помічників (~8 хв)
+
+Why: owner, 2026-12-24: «Сесія проігнорувала питання після автокомпакта»: its first text was only a status line. With no message and no new data there is
 no new start. A due reminder push still comes, and does not wake the paused session. A compact you ask for, and one of a session
 past a third of its context, goes on at once. If the clear fails, the message is answered in the old chat; a move that did not come in 5 minutes frees the kept message there by itself. While the Watcher does not run, or while everything
 automatic is stopped, your message is simply answered in the old chat.
@@ -121,6 +131,8 @@ the `.claude/dev-kit` folder of the home folder: idle sessions then move at once
 - A handoff of a Lead, Manager, «Design:» or scheduled session names what its kind's list asks for, and the language of the owner's last message.
 - A paused session costs nothing until a message, a letter, an event or a schedule slot comes; that one clears the chat and is answered in the same go, and its text is not lost when the clear fails.
 - A paused session is not told to the Lead as waiting, is not asked again, and survives a PC restart paused.
+- After a pause or a forced move the first text quotes your message, and later texts keep the quote until it is answered.
+- A session that pauses with a question open ends with its count line and then the pause line, and its title still counts the question; with none open it ends with the pause line alone.
 - A paused talk's due reminder push comes to the phone and starts no turn in the paused session.
 - A session just moved by a custom compact that stays idle is not asked to move again.
 - A session whose turn is over and that only keeps a server running gets no 50-minute ask, but its go moves it like an idle one; its fresh context names that server.

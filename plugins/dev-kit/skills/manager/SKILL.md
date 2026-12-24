@@ -88,8 +88,8 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
 - A `MOVE idle: ...` line from the watcher (the session idle 50 minutes, its cache about to expire) is done as
   it says, at a safe point, with no message to the Lead: `continue-work-in-another-context save`, then `dev-kit-sessions
   handoff save --session <id> --file <file> --pause`. The session is then paused: its chat stays, and its turn ends with
-  the line the command prints, «**Пауза:** ...», whose capitals are a named exception to agent-kit's "Message forms". The next message (the
-  owner's, a session's, a timer's or a schedule slot's) starts the move: the watcher resumes the session with `/clear` and
+  the text the command prints last: «**Пауза:** ...», with the count line above it while a question to the owner is open.
+  Its capitals are a named exception to agent-kit's "Message forms". The next message (the owner's, a session's, a timer's or a schedule slot's) starts the move: the watcher resumes the session with `/clear` and
   that handoff, and it answers the message in the same turn. Why: a session moved in advance paid for a new start and went
   cold again before anyone wrote. A refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>
   --reason "<that reason>"`). A

@@ -56,7 +56,8 @@ class QuestionLineTests(unittest.TestCase):
 
     def test_right_replies_pass(self):
         # Edge: a higher number counts questions of earlier replies; service lines and push test steps have no line.
-        for text in (TWO + LINE, TWO + LINE.replace("(2)", "(7)"), "Зробив.", "**Працює:** coder - меню (~5 хв)",
+        paused = "\n\n**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)"
+        for text in (TWO + LINE, LINE.strip() + paused, paused.strip(), TWO + LINE.replace("(2)", "(7)"), "Зробив.", "**Працює:** coder - меню (~5 хв)",
                      "Текст." + LINE, "**Без змін:**", TWO + LINE + "\n\n`оновлено-2026-12-18`", "> " + TWO.replace("\n", "\n> "),
                      "**Чекаю на тебе:** відповідь на 2 питання (з 14:05)\nПриймаєш мої поради до обох?",
                      "**Тест пушу:** напиши + і одразу закрий застосунок.",

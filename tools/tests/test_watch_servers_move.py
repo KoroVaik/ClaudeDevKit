@@ -178,6 +178,7 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
         self.assertNotIn("\n", load)
         self.assertIn("--- owner message --- // Чому так довго?", load)
         self.assertIn("--- owner message --- // second message", load)
+        self.assertIn("opens with each of them you still have to answer as a one-line Markdown quote", load)
         self.assertIn("the cut reply", load)
         for left_out in ("before the go", "old reply", "first answer", "injected", "inject\n", "tool_result"):
             self.assertNotIn(left_out, load)

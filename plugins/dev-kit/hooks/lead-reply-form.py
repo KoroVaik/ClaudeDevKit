@@ -69,6 +69,10 @@ LIST_LINE_RE = re.compile(r"^(\*\*[^*]+:\*\*\s+\S|\s+\S|-\s|\d+\.\s|і ще \d+ 
 # Lines of the old form, refused: the Lead list line «- працює - «M: X» (лишилось ~15 хв)», «✅ Вирішено: ...», and
 # the word «лишилось» in a time left.
 OLD_LINE_RE = re.compile(r"^(-\s+(працює|чекає на тебе|стоїть[^-]*|зроблено)\s+-\s|✅)|\(лишилось ~")
+# The end of a paused session with a question open (`handoff save --pause`): the count line, then the pause line.
+PAUSE_END_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Waiting on you) \(\d+!?\):\*\* [^\n]+\n+\*\*Пауза:\*\* [^\n]+$")
+# After a custom compact, until his message is answered (autostart-gate.py LOAD_HEAD): what stands under it as a quote.
+OWED_RE = re.compile(r"^\*\*(?:Працює|Working):\*\* [^\n]+(?:\n+\*\*(?:Чекаю на тебе|Waiting on you) \(\d+!?\):\*\* [^\n]+)?$")
 LAUNCH_RE = unchanged_line.LAUNCH_RE  # a launch line, the new and the old form
 configure()
 
@@ -239,6 +243,7 @@ def form_problem(text, expected="", moment=None):
     None)."""
     configure()
     text = LAUNCH_RE.sub("", text).strip()
+    quoted, text = bool(unchanged_line.QUOTE_RE.match(text)), unchanged_line.QUOTE_RE.sub("", text).strip()
     if unchanged_line.is_old_forced(text):
         shown = (expected or "**Без змін:** з HH:MM").replace("\n", " / ")
         return f"рядок без змін у старій формі: має бути «{shown}» з команди dev-kit-sessions unchanged"
@@ -249,7 +254,7 @@ def form_problem(text, expected="", moment=None):
             shown = expected.replace("\n", " / ")
             return f"рядок без змін не той: має бути «{shown}» з команди dev-kit-sessions unchanged"
         return None
-    if not text or text.startswith(ONE_LINERS):
+    if not text or text.startswith(ONE_LINERS) or PAUSE_END_RE.match(text) or quoted and OWED_RE.match(text):
         return None
     paragraphs = [p.strip("\n") for p in re.split(r"\n\s*\n", text) if p.strip()]
     if paragraphs[0].startswith(RESULT_LINES):  # the result of the owner's own request opens the reply, above the blocks

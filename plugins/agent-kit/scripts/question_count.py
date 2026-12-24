@@ -6,7 +6,7 @@ pushes (`title_count.py`, `self_push.py`, which load this file by its path). It 
 labels, and the old forms with no count line, which sessions that run on older rules still write. Nothing runs on
 import.
 
-    count_line(text) -> Line | None     the count line when it is the reply's last line
+    count_line(text) -> Line | None     the count line when it is the reply's last line (a pause line may stand under it)
     shown(text) -> ([question], more)   the questions the reply shows; `more` is N of the old line «і ще N питань»
     asks(text) -> int                   how many questions the reply shows, at least 1 when it ends with a question
     is_service(text) -> bool            the reply is only service lines, which change no count
@@ -32,6 +32,7 @@ QUESTION_END_RE = re.compile(r"\?[\s*_»\"']*(?:\([^()]*\)[\s*_.]*)?$")  # «?»
 # A question with its advice (the old form) or the marks of an answer («+ або -») behind it in the same line.
 ASKED_RE = re.compile(r"\?\s*(?:(?:Рекомендую|Recommend):.*|.*\+ (?:або|or) -[\s.*_]*)$")
 MARKER_RE = re.compile(r"^`[^`]+`$")  # a lone code word under a reply, such as the one a scheduled run ends with
+PAUSE_RE = re.compile(r"^\*\*(?:Пауза|Pause):\*\* ")  # the last line of a paused session, under the count line
 MORE_RE = re.compile(r"^\**(?:і ще|and) (\d+) (?:питан|more)")  # the old line of a lead's queue under its window
 REQUEST_RE = re.compile(r"^\*\*(?:Зроби|Do):\*\*\s*(.+)$")
 ACT_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Зроби|Тест пушу|Waiting on you|Do):\*\*\s*(.+)$")
@@ -87,6 +88,8 @@ def parse_line(line):
 
 def count_line(message):
     lines = [line for line in visible_lines(message) if not MARKER_RE.match(line.strip())]
+    if lines and PAUSE_RE.match(lines[-1].strip()):
+        lines.pop()
     return parse_line(lines[-1]) if lines else None
 
 

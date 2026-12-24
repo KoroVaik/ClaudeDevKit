@@ -131,7 +131,7 @@ Move ask: when the Lead has been idle 50 minutes, also while one of its Manager 
 grew since its last move, the watcher sends the line `MOVE idle: ...` before the Lead's cache expires (a Lead that did not
 grow is left to go cold: its context is small; why: `docs/features/lead-keeps-running.md` and
 `docs/features/catch-wasted-work.md` of the plugin repo). The Lead moves as in "Restart the Lead" step 1 at once (no
-OVER needed), with `handoff save --file <file> --pause`, and ends its turn with the line the command prints; it is then paused
+OVER needed), with `handoff save --file <file> --pause`, and ends its turn with the text the command prints last; it is then paused
 until the owner's message, a letter or an event, which starts the move and is handled right after it (`dev-kit:manager`, "A task from the
 project lead"). The Lead refuses only when
 the move would lose work or a decision the handoff cannot carry, with `dev-kit-sessions handoff refuse --reason
