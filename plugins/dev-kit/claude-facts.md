@@ -524,13 +524,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A low-memory spell closes idle background sessions
-- What happens: On low memory Claude Code closes idle background sessions early. On 2026-11-16 a Manager that waited on the owner vanished; a stopped background watcher of a lead was seen in the same spell. A long low-memory spell can close pinned sessions too. A background shell command is stopped by a separate rule (see "Claude Code stops an idle background shell command under OS memory pressure (Windows too)").
+- What happens: On low memory Claude Code closes idle background sessions early. On 2026-11-16 a Manager that waited on the owner vanished; a stopped background watcher of a lead was seen in the same spell. A long low-memory spell can close pinned sessions too (see "Pinned sessions are not closed when idle"), also one respawned a minute before. A background shell command is stopped by a separate rule (see "Claude Code stops an idle background shell command under OS memory pressure (Windows too)").
 - Workaround: bring the session back with `claude respawn <id>`; the watcher heals leads.
 - App: background sessions | Claude Code: 2.1.341
 - Seen: 2026-11-16 | seen live; re-check 2026-12-10 (2.1.341): `daemon.log` holds lines like `bg retire e173b177: idle-prompt, idle 5m [low memory, pinned]` (2026-12-10 18:54Z; pinned sessions were closed too); re-check 2026-12-15: more `idle-prompt ... [low memory]` lines on 2026-12-13 22:42Z; re-check 2026-12-16 (2.1.348): those lines are still the latest `low memory` ones; the same on 2026-12-17 (2.1.351) | ClaudeDevKit, watcher
 - Seen: 2026-12-18 (2.1.352) | the latest `low memory` lines are still those of 2026-12-13 | ClaudeDevKit, retro
 - Seen: 2026-12-19 (2.1.353) | the latest `low memory` lines are still those of 2026-12-13 | ClaudeDevKit, retro
 - Seen: 2026-12-23 (2.1.357) | new `bg retire ... [low memory, pinned]` lines on 2026-12-20 21:07Z and 2026-12-21 10:36Z (idle 3h to 13h, pinned ones too) | ClaudeDevKit, retro
+- Seen: 2026-12-24 | `daemon.log`, read: `bg: low memory (691MB free)` at 02:25:19Z, then `bg spawned 29ca2aad (fleet)`, and at 02:26:42Z `bg retire 29ca2aad: idle-prompt, idle 1m [low memory, pinned]` | ClaudeDevKit, `plans/pin-started-sessions.md` (deleted, in commit cb6ab03b)
 - Re-check: `tail -n 200 ~/.claude/daemon.log | grep 'bg retire'` | safe
 - Status: checked
 
@@ -546,7 +547,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### Pinned sessions are not closed when idle
-- What happens: Pins live in `~/.claude/jobs/pins.json`, a JSON array of short ids (the list `Ctrl+T` toggles in `claude agents`). A pinned session is not retired after 8 h or 1 h of waiting.
+- What happens: Pins live in `~/.claude/jobs/pins.json`, a JSON array of short ids (the list `Ctrl+T` toggles in `claude agents`). A pinned session is not retired after 8 h or 1 h of waiting. Low memory can still close it (see "A low-memory spell closes idle background sessions").
 - Workaround: the watcher's start script (`start-servers.ps1`) pins the leads it starts, `start-session.ps1` pins the session it starts, and `watch-servers.ps1` pins the live task sessions with an active record (`Add-TaskPins`).
 - App: background sessions | Claude Code: 2.1.351
 - Seen: 2026-12-13, 2026-12-15 (2.1.347), 2026-12-16 (2.1.348) and 2026-12-17 (2.1.351) | `pins.json` holds the leads' ids; no `bg retire` line marked `pinned` without `low memory` | ClaudeDevKit, retro

@@ -90,3 +90,11 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Defect: the word cap hook counts each sentence of a list item apart, so an item of two 15-word sentences passes; the
   rule is one sentence of at most 15 words per item, so it should count the whole item; `plugins/agent-kit/hooks/word-caps.py`.
   [Keep replies within the word caps](docs/features/keep-replies-within-the-word-caps.md)
+- [ ] Check live: a session PC Service starts with `start-session.ps1` is pinned at once and still open after 8 h of waiting.
+  [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
+- [ ] Check live: the next weekly retro offer opens a report with the changes the offer named, not «Змін немає».
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Check live: the start hook itself starts a docs run after a code change and starts none in an unchanged project, and the
+  next scope names 5 other old docs. [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
+- [ ] Check live: after the owner's answer in words the title shows `>` at once; after a reply of only a launch line it stays `>`
+  while the helper runs, then the number returns. [Session titles show state](docs/features/session-titles-show-state.md)
