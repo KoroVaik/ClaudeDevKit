@@ -2,7 +2,7 @@
 
 Status: closed by the owner's «Так.» 2026-12-24; built by «M: Спільна пам'ять ПК» on `c/pc-memory`, both steps: Prishch's one-call close is in its main and the ban is lifted for the script. Left: the live checks in `BACKLOG.md` (the first close by the queue, exit code 75 in `prishch.py`).
 
-Spend: ~2% of the weekly limit, estimate; API: 0 USD.
+Spend: ~1% of the weekly limit, estimate; API: 0 USD.
 
 Owner's words, 2026-12-24, in the Lead's chat:
 
