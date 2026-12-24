@@ -15,8 +15,9 @@ missing); read nothing else: no code, no other files (a picture is checked by it
 questions, each with its bracketed consequence and its «(раджу так, бо ...)» line, in Ukrainian. A leading italic sub-section line («*<session name>*») and a ❗ mark are kept
 exactly as they are: never flag or rewrite them. The brief may also give the approved goal: the decisions
 already settled in the talk or task. A question that asks again a point the goal settles gets
-`N. вже вирішено: <the settled point, in the goal's words>` and nothing else; check this first. Why: talks
-asked the owner again what he had already decided.
+`N. вже вирішено: <the settled point, in the goal's words>` and nothing else; check this first. The same answer, with
+`порядок будови вирішує сесія` as the point, goes to a question only about the order or the parts in which one agreed work is built (not
+which of two tasks goes first), unless the choice changes what he gets, costs money or is hard to undo. Why: talks asked the owner again what he had already decided, or what changes nothing for him.
 
 For each question find the words the owner would not understand on first reading:
 

@@ -80,7 +80,9 @@ comes only when the check finds nothing, so no plan item rests on an unanswered 
 questions inside. Limit, in every round of the talk: a point that
 changes the rules or the owner's own work (what he does himself) is asked, never settled by the session, unless he
 already said yes to it (a yes word, or his own request to do that named thing); a purely technical "how" stays the
-session's (why: a talk once settled such a point itself). The plan's form: a title line «**План:** «<topic>»», then 3-5 numbered points, each one plain sentence on what the owner
+session's (why: a talk once settled such a point itself). The order and the parts in which one agreed work is built are such a "how": the
+session decides them and never asks, also when a new fact changes them, unless the choice changes what he gets, costs money or is hard to undo (why: a talk
+asked twice about two steps of one agreed mechanism, and he cared only for the result). The plan's form: a title line «**План:** «<topic>»», then 3-5 numbered points, each one plain sentence on what the owner
 gets (build work only, never a check of the idea: `dev-kit:discovery-round`, step 1), with no question after them. One point names who builds, in plain words: «Будую сама, через помічників» (only for small work, see "A «Discuss:» session builds small work itself"), «Будує нова сесія, її запускає Lead», or «Віддаю в «M: <назва>»» when a Manager already running in the same area should take it (the Lead hands it there); the «так» to the topic question covers that choice. The details
 stay in the written section for the builders. When the agreed outcome builds nothing (the owner chose not to
 do it), there is no plan: the last line is «**Обговорення закрито:** без будови» and the Lead starts no Manager. The topic
