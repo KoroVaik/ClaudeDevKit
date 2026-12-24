@@ -255,7 +255,7 @@ The question form. Each question stands alone:
   window, even if they were sent before (the owner's global rule on pictures wins over no-resend);
 - an item the Lead found answered (a session's report, the code, or an old item it would have decided by its own
   advice) shows once, as one line «**Вирішено:** <what> - <how>», with no session name, no
-  reason and no recommendation line. These lines stand right under the block title, unnumbered, before the sub-sections
+  reason (except the one of "Recheck an old question") and no recommendation line. These lines stand right under the block title, unnumbered, before the sub-sections
   of the window's questions; they are not among its 2 items and the count line does not count them (a block of only such lines has no
   count line). Right after that message the Lead removes the item from the queue, with no «так» ("Stale items");
   the owner's words that it is not resolved (a bare «ні» counts only when the message he answers showed no open question) brings it back to the queue in its full text. Why: a resolved item shown again is noise, and
@@ -374,9 +374,8 @@ records the decision in the doc the item came from and removes the item, unless 
 Every other item waits for the owner as before, unless the recheck below finds that its reason no longer holds. Why: showing a resolved item again is noise
 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo).
 
-Recheck an old question: before a window shows an item that entered before today, or one whose reason rests on a
-measurement or a setting, the Lead rereads the source of that reason and looks for a later decision on the same point (the item's
-doc, the setting itself, the store of records, `git log`). The reason no longer holds: the item is shown as a «**Вирішено:** ...» line
+Recheck an old question: before a window shows an item that entered before today, the Lead rereads the source of that reason and looks for a later decision on the same point (the item's
+doc, the setting itself, the store of records, `git log`). The reason no longer holds: the item is shown as a line «**Вирішено:** <what> - <how>, <why its reason fell>»
 as above, in place of the question. The reason changed and the question still needs the owner: the item gets the new reason, reworded if needed so that the
 advice is «так». It holds: the item is shown as is. Such an item is rechecked at most once a day: the Lead then adds `(checked <YYYY-MM-DD>)` at its
 end in PROGRESS.md, never in the shown question. A check of more than a few reads goes to a cheap read-only helper. Why: a Lead asked a question four weeks old with
