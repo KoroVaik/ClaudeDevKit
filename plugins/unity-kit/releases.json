@@ -1,4 +1,5 @@
 {
+  "0.2.12": {"kind": "routine", "date": "2026-12-24", "reason": "the script pc-memory may close an unused, saved Unity; exit code 75 means wait, not a failure"},
   "0.2.11": {"kind": "routine", "date": "2026-12-24", "reason": "a built screen's clip goes to the session that shows the screen, not to a review session"},
   "0.2.10": {"kind": "routine", "date": "2026-12-16", "reason": "designers rank a screen's parts and set a supplement apart, folded by default"},
   "0.2.9": {"kind": "routine", "date": "2026-12-12", "reason": "dated owner quotes leave the rules (history stays in git)"},

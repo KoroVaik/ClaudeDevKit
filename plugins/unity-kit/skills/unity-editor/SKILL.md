@@ -60,6 +60,11 @@ the defaults here. Without that section, tell the owner which facts are missing;
   is still never restarted, closed or killed, and an editor that runs but does not answer is still
   "stop and tell". No other command-line Unity. Why: owner, 2026-11-23 (Prishch): tasks stood because
   the editor was closed and the owner had to start it on the PC.
+- Exception for the script `pc-memory` only, when the profile's `## memory` table gives Unity a Close command: when
+  other sessions wait for memory it closes the editor with that command, if nobody works with it and all is saved.
+  An agent never runs that command itself. Why: an unused editor held memory that waiting sessions needed.
+- The wrapper ends with exit code 75: too little memory now, or the editor is being closed. This is no failure: do not
+  retry and do not tell the owner; do what its text says.
 - `Editor.log` (on Windows `%LOCALAPPDATA%/Unity/Editor/Editor.log`) is a read-only error source.
 
 ## Devices
