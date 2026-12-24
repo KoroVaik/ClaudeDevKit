@@ -508,7 +508,14 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   far from that median. It is the first time left `(~N хв)` of the
   `працює` line, and the Manager reports from minute 10 of work (`dev-kit:manager`, "Progress reports").
 - Make the worktree yourself from the local main, then start the Manager inside it:
-  `git worktree add .claude/worktrees/<slug> -b c/<slug> main`, then in one PowerShell call
+  `git worktree add .claude/worktrees/<slug> -b c/<slug> main`, write the first prompt to a file in the scratchpad, then with the
+  `pc-memory` slot's command (Bash tool)
+  `pc-memory session --name "M: <feature>" --cwd <worktree> --model <model> --effort <level> --prompt-file <file> --task <file> --task-id <plan file or BACKLOG title> --reason new [--estimate <min>] [--parent <the Lead's own session id, if known>]`;
+  one more `claude` flag goes as `--arg=<flag>`. `started | ...`: it runs and is in the registry (`NOT registered`: do "Register every
+  Manager" below). `queued | ...` (exit 75): the PC has too little memory; the session starts and is registered by itself later, a
+  quiet letter tells it. Never start it a second time or another way; show it as waiting for memory; `pc-memory cancel --name "<name>"`
+  takes it off, `pc-memory status` lists the queue. Why: starts of several Leads at once made Claude close idle sessions.
+  Only when no plugin fills that slot, in one PowerShell call:
   `Push-Location <worktree>; claude --bg --name "M: <feature>" --permission-mode bypassPermissions --model <model> --effort <level> -- "<first prompt>"; Pop-Location`.
   A Manager shows in the Claude app with no push: it gets Remote Control from the owner's `remoteControlAtStartup`
   setting, and only the `--remote-control` flag pushes «Remote control enabled» (`plugins/dev-kit/claude-facts.md`,
@@ -537,7 +544,7 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   or folder; `link` makes a junction to the main checkout's folder
   (`New-Item -ItemType Junction -Path <worktree>/<path> -Target <main>/<path>`, PowerShell tool;
   folders only). A junction's real path is outside the Manager's worktree, so for each `link` row the Lead adds
-  `--add-dir=<main>/<path>` to the Manager's `claude` command, always with `=`: the flag takes several values,
+  `--arg=--add-dir=<main>/<path>` to the start command (`--add-dir=<main>/<path>` to a plain `claude`), always with `=`: the flag takes several values,
   so `--add-dir <path> -- "<prompt>"` swallows the prompt as a path (`plugins/dev-kit/claude-facts.md`,
   "`--add-dir <path> -- "<prompt>"` swallows the prompt as a path"). The Manager must never need the owner's permission for a path the Lead set up. Prefer `copy` where the Manager writes and the result need
   not reach the main checkout. Without that table, copy what the project needs (for example `.env*`,
@@ -545,11 +552,11 @@ On a `ДОРУЧЕННЯ` message, read [pc-service-request.md](pc-service-reque
   those), and never records of running processes (such as `.agent-env/`: copies would point the worktree's stop at
   the main checkout's app); `git status --ignored --short` in the main checkout lists the candidates. The first prompt
   names the main checkout path, so the Manager can copy what the Lead missed.
-- Start it with the PowerShell tool (`plugins/dev-kit/claude-facts.md`, "Git Bash rewrites a prompt that starts
+- A plain `claude --bg` start goes through the PowerShell tool (`plugins/dev-kit/claude-facts.md`, "Git Bash rewrites a prompt that starts
   with `/` and `C:/` paths"). The command prints only the 8-hex short id (`plugins/dev-kit/claude-facts.md`,
   "`claude --bg` prints only a short id"). "Workspace not trusted" means the owner must run `claude` once in
   that folder and accept the prompt (`plugins/dev-kit/claude-facts.md`, ""Workspace not trusted" blocks a background session in a new folder").
-- The first prompt holds no double quote (`"`): the prompt is cut at the first one (`plugins/dev-kit/claude-facts.md`,
+- In a plain `claude --bg` start the first prompt holds no double quote (`"`): the prompt is cut at the first one (`plugins/dev-kit/claude-facts.md`,
   "Windows PowerShell 5.1 cuts a prompt at the first double quote"). Quote the owner's words with «» and use single quotes elsewhere. Put the prompt in a
   single-quoted here-string (`@'...'@`), which keeps `$` and backticks as text.
 - Run `dev-kit-sessions` and `dev-kit-app` in the Bash tool (`plugins/dev-kit/claude-facts.md`, "Plugin `bin`
@@ -592,7 +599,7 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
     otherwise never asked."
   - On done, the Manager ends its own chat with «**Готово:** Lead - зіллє роботу і закриє сесію (до HH:MM)» and no
     question (`dev-kit:manager`, "A task from the project lead").
-- Register every Manager at once (the Watcher watches the registry's active sessions, see "Wake-up"). Take its full `sessionId` from `claude agents --json` (match by `name` or
+- Register every Manager at once (the Watcher watches the registry's active sessions, see "Wake-up"); `pc-memory session --task` does it itself. By hand: take its full `sessionId` from `claude agents --json` (match by `name` or
   `cwd`; the transcript needs the full id, not the 8-hex short id), then
   `dev-kit-sessions add --id <sessionId> --name "M: <feature>" --worktree <path> --task <file> --task-id <plan file or BACKLOG title> --reason new --estimate <min> [--parent <the Lead's own session id, if known>]`
   (`--reason fresh` for a fresh Manager of the same task, `owner` for a taken-over session).
@@ -739,7 +746,7 @@ Event lines:
 
 Move ask: on `MOVE idle: ...`, `move failed: ...` or `move waits: ...`, read [restarts.md](restarts.md), "Move ask".
 
-Push request: on an `[EVT-<id>]` message whose first line ends with `phone push request.`, read [pushes.md](pushes.md), "Push request".
+Push request: on an `[EVT-<id>]` message whose first line ends with `phone push request.` or `phone push request with a chat text.`, read [pushes.md](pushes.md), "Push request".
 
 Skill update check, on every wake-up and right after the Lead merges work that bumps the `dev-kit` version (before the Lead's next step, a new Manager included): read `version` from
 `.claude-plugin/plugin.json` two folders above this skill's base directory and compare it with the

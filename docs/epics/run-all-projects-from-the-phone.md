@@ -44,7 +44,7 @@ The lead's rules (queue, task sessions, merge) are in the epic
 7. Only urgent events reach your phone: a Lead pushes when a Manager crashed or cannot go on without you, a risk to
    data or money (each such item its own push). A session that waits on you reminds you by a push too; when, for a Manager and
    for a talk: `docs/features/fewer-pushes.md`. A push also comes when the Watcher gave up on a
-   server or session, or a session stopped on a Claude error and did not go on; news about Claude itself:
+   server or session, sessions waited over 10 minutes for memory, or a session stopped on a Claude error and did not go on; news about Claude itself:
    `docs/features/claude-updates-news.md`. You also get one push when a session's conversation grows past 0.7 of its window, so you
    move it to a new session. The Watcher cannot push by itself (a new session's push is refused: [Claude facts](../../plugins/dev-kit/claude-facts.md), "A push from a fresh session is refused"), so it asks a
    running Lead to send each push, and PC Service only when no Lead is running, every running one is paused or the Lead's send failed; a paused Lead is asked last. Nothing is shown while the Claude app is open on screen ("No push shows while the Claude app is open on the phone").
@@ -55,6 +55,7 @@ The commands behind step 6 (`list-sessions.py`, `restart-leads.ps1`) are in the 
 
 - [Start leads at logon and heal them](../features/start-leads-at-logon-and-heal-them.md)
 - [Stop everything automatic](../features/stop-everything-automatic.md)
+- [Share the PC's memory between projects](../features/share-pc-memory-between-projects.md)
 
 ## Not written yet
 

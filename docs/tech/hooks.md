@@ -311,6 +311,12 @@ seconds), so the ended session's file `sessions/<session id>.json` in the spend-
 later. The same detached run (`--archive`) appends the last closed weekly limit window's totals to `weekly.jsonl`
 when it is not there yet (`spend-kit stats`). It runs in every project, prints nothing and always exits 0.
 
+## Raw session start (pc-kit, PreToolUse on `Bash` and `PowerShell`)
+
+`plugins/pc-kit/hooks/raw-session-start.py` asks `pc_memory.py` before a typed `claude --bg` that starts a new session (not `--resume` or
+`--continue`). With too little memory it denies the call and names `pc-memory session`; any error lets the command run. The rule:
+[Share the PC's memory between projects](../features/share-pc-memory-between-projects.md).
+
 ## Hub rules (pc-kit, SessionStart)
 
 `plugins/pc-kit/hooks/hub-rules.py` adds the PC Service rules to a session whose cwd is exactly the home folder, but not

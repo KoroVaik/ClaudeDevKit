@@ -21,6 +21,9 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
 | `ВІДПОВІДЬ` | the session that was asked | the answer to a `ПИТАННЯ` (the owner's words verbatim, or the lead's own decision) or a `ВКАЗІВКА`'s reply (a Manager's to the watcher's `FILL save:` order too: its handoff file name); a build Manager's reply to a «Discuss:» talk's `ВКАЗІВКА`, with its how-questions | goes on |
 | `ВКАЗІВКА` | a Lead to its sessions; a review «Discuss:» session to the Manager whose screen it reviews; a «Discuss:» talk to a build Manager its Lead named in «May message» (what to build, before the build); an «Interaction:» session to the Manager whose test it runs (its steps) | an order that answers nothing: refresh an overfull context, a branch sent back, stop at a safe point near a usage limit or go on after its reset, «May message» for a review, the owner's remarks on a built screen (`dev-kit:project-lead`, "Build a designed screen") | does it |
 
+- A letter from «пам'ять ПК» comes from a script (the `pc-memory` slot's), not from a session: nothing is sent back to it. A `ПИТАННЯ` from
+  it asks whether a program of the project may be lowered or closed for sessions that wait for memory: any receiver answers itself, with
+  the command the letter names, and never asks its Lead or the owner. `yes` only when nothing of its work runs in the program or is unsaved.
 - On the owner's ask: every session type (a Lead, a Manager, a «Discuss:», «Interaction:», «Retro:» or «Docs:»
   session, PC Service, a session the owner started) messages the session the owner names when he asks for it in
   its chat, whatever its skill says about whom it messages. The text after the kind word opens with «На прохання

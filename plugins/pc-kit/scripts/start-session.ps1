@@ -8,7 +8,7 @@
 #        start-session.ps1 -Name '<session name>' -KeepId <short id>   puts a session that already runs on the same lists
 #        start-session.ps1 -Name '<session name>' -DropId <short id>   takes it off: once closed, it stays closed
 # Too little memory: the session waits in the queue of pc_memory.py, which runs this script again later (-Granted). Then it
-# prints QUEUED <name>: <place> and exits 0: do not start it again.
+# prints QUEUED: <place> and exits 0: do not start it again.
 # The started session is pinned, so Claude does not close it while it waits (plugins/dev-kit/claude-facts.md, "Pinned
 # sessions are not closed when idle"). A failed pin prints NOT-PINNED and the start still counts (exit 0).
 # It also gets a file ~/.claude/pc-kit/started/<short id> (its text: the name), so the watcher brings it back when Claude
@@ -120,7 +120,7 @@ if (-not $Granted) {
             '-PromptFile', '{PROMPT}', '-Model', $Model, '-Effort', $Effort, '-Granted')
         $words = @('script-session', '--name', $Name, '--cwd', $full, '--prompt-file', (Resolve-Path $PromptFile).ProviderPath, '--') + $again
         $asked = @(python -X utf8 (Join-Path $PSScriptRoot 'pc_memory.py') @($words | ForEach-Object { ConvertTo-NativeArg $_ }) 2>$null | ForEach-Object { "$_" })
-        if ($LASTEXITCODE -eq 75) { Write-Output "QUEUED ${Name}: too little memory, $($asked -join ' '). It starts by itself when memory is free."; exit 0 }
+        if ($LASTEXITCODE -eq 75) { Write-Output "QUEUED: too little memory, $($asked -join ' '). It starts by itself when memory is free."; exit 0 }
     } catch { }
 }
 Push-Location -LiteralPath $full -ErrorAction Stop

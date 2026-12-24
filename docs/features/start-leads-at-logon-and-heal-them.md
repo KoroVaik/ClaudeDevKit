@@ -99,9 +99,9 @@ Why: 2026-12-24: the notes session «Ідеї» was closed overnight and the pho
 ### A session Claude closed comes back once memory allows
 Claude closes idle sessions, pinned ones too, when the PC runs low on memory. The watcher brings back leads, the active task
 sessions of a lead, the sessions of a project's schedule (between their slots too) and the sessions PC Service started, each with the same conversation and
-its line on the phone. It waits until 1.5 GB of memory is free and brings back one session per check, so that a return does not make Claude close
-the others: leads first, then the sessions you talk in, then the rest. A session that low memory closes again is tried up to 3 times an hour and never
-given up. The log names the programs that hold the most memory; a lead or session still down after 30 minutes gets a phone push.
+its line on the phone. It brings back one session per check, in the order and with the free memory of the one queue
+([Share the PC's memory between projects](share-pc-memory-between-projects.md)), so that a return does not make Claude close the others. A session that low memory closes again is tried up to 3 times an hour and never
+given up. The log names the programs that hold the most memory; sessions that wait long get one phone push from that queue.
 
 A session stopped on purpose or removed stays closed (a scheduled one until its next slot); so does a session PC Service started that you archived in the
 Claude app. One closed during your full stop stays closed until the stop ends. One exception: a stop of a session Claude had already closed is not seen; PC Service takes such a session off its list instead. PC Service can also add

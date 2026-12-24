@@ -38,8 +38,8 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   HEAL-TIMEOUT, a failed try). A task session a project lead registered,
   closed by Claude Code (no process, not stopped on purpose), comes back with `claude respawn` (`plugins/dev-kit/claude-facts.md`, "`claude respawn <id>` brings back a session Claude Code closed"; log HEAL-TASK; HEAL-TASK-TIMEOUT when it hangs past the same bound).
   So does a session started with `scripts/start-session.ps1`, listed as a file `~/.claude/pc-kit/started/<short id>` (`-KeepId` adds a running
-  one, `-DropId` takes one off), and a session of a project's `## schedule` section. All of these and the leads wait for free memory (`-MinFreeMB`) and
-  come back one per round (log HEAL-WAIT with the largest memory users; HEAL-WAIT-LONG for a lead after 30 minutes). A live lead or task session that stopped on the
+  one, `-DropId` takes one off), and a session of a project's `## schedule` section. All of these and the leads ask `pc-memory` first (below) and
+  come back one per round (log HEAL-WAIT with the largest memory users; HEAL-WAIT-LONG for a lead after 30 minutes only when that script fails). A live lead or task session that stopped on the
   usage limit is logged once per stop (LIMIT, with the reset time; LIMIT-END when it goes on). After the reset the
   watcher sends it a «go on» message by the one-shot sender of the wakes (LIMIT-RESUME; then LIMIT-RESUME-TAKEN or
   LIMIT-END; a send the account refuses: LIMIT-RESUME-FAILED; the give-up: LIMIT-RESUME-GIVEUP, and only then the
@@ -129,6 +129,20 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   `records.py import` of dev-kit, stopped after 60 s; a failure is one WARN and never breaks the round.
 - A lead row in `servers.psd1` may set `Prompt`, `Model` and `Effort` (defaults: `/dev-kit:project-lead`,
   Opus, medium); a throwaway test lead uses a cheap model this way.
+
+## The PC's memory
+
+What it does for you: [Share the PC's memory between projects](../../docs/features/share-pc-memory-between-projects.md).
+
+- The command `pc-memory` (`scripts/pc_memory.py`; its head lists every subcommand and exit code) fills dev-kit's slot `pc-memory`. Leads start sessions with
+  `pc-memory session`; `scripts/start-session.ps1`, the Watcher and dev-kit's weekly docs session ask it too. A project's own start
+  script calls `pc_memory.py program` right before it starts a heavy program and `use` on each command that uses it. A raw
+  `claude --bg` is caught by the hook `hooks/raw-session-start.py`.
+- A project declares its programs in the section `## memory` of its profile ([format](../../docs/tech/project-profile.md)).
+- The Watcher runs `pc_memory.py serve` each round in the background, with its own `-MinFreeMB` (1536 MB kept free; 0 turns the check off), and
+  sends the push the script leaves (PUSH-QUEUED memory-<id>), first to a lead with a warm cache, else to the row marked `MemoryPush` in `scripts/servers.psd1`.
+- State in `~/.claude/pc-kit/memory`: `state.json` (the queue, promised memory, programs, asks), `uses.jsonl` (one line per ended run of a
+  program: who started it, why, its peak), `memory.log`. `pc-memory status` prints the queue.
 
 ## Start at logon
 

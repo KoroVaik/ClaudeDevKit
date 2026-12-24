@@ -68,7 +68,7 @@ class StartSessionPinTests(unittest.TestCase):
                                           "PC_MEMORY_MIN_FREE_MB": "1500"}):
             free.write_text("1600")
             code, out = self.start()
-            self.assertEqual((0, True, False), (code, "QUEUED Ідеї" in out, self.started.exists()), out)
+            self.assertEqual((0, True, False), (code, "QUEUED: " in out, self.started.exists()), out)
             free.write_text("9000")
             env = {**os.environ, "USERPROFILE": str(self.home), "HOME": str(self.home),
                    "PATH": str(self.home) + os.pathsep + os.environ["PATH"]}

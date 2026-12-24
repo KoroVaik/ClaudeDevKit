@@ -56,7 +56,8 @@ only under the condition set there (the host's own reminder asks the Lead to tel
 Push request: an `[EVT-<id>]` message whose first line ends with `phone push request.` asks the Lead to push for the
 Watcher (a live Lead that is not paused is asked first, then PC Service, then a paused Lead; a size push comes the same way). The Lead calls the PushNotification tool once with
 exactly the text line of the message, with no owner yes, and writes nothing else: the named exception to
-"Phone push" and to the forced-output state. The same id twice is pushed once. Why: a fresh session's push is refused, so the
+"Phone push" and to the forced-output state. When the first line ends with `phone push request with a chat text.`, it pushes the next line the same way and then
+writes the lines after it as its whole reply, unchanged (a shortage of the PC's memory: the owner reads the details in the chat he opens from the push). The same id twice is pushed once. Why: a fresh session's push is refused, so the
 watcher asks a running one (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refused").
 
 ## Project push kinds and status sections

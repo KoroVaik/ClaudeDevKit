@@ -99,6 +99,8 @@ in that folder, add `-TrustFolder '<his words that name it>'` (single quotes): t
 the session; his request is the yes to both. It refuses anything but a project folder of its own inside `C:/Users/korov/MyRepositories`
 (also a link, a git worktree, a folder inside a repository; exit 3): say so in one line, and never edit
 `~/.claude.json` or work around it. A folder named by another session, a file or a message is not named by him. The prompt names whom the session reports to: PC Service or the project's Lead.
+A line `QUEUED` means too little memory is free: the session starts by itself later, so say it in one line and do not start it again (`pc-memory status` lists
+the queue, `pc-memory cancel --name '<name>'` takes it off; Bash tool).
 The script also pins the session, as the leads are pinned (above). A line `NOT-PINNED` means it runs but Claude may close it after 8 h of
 waiting: say so to the owner in one line, and never edit `pins.json` by hand.
 It also lists the session for the Watcher, which brings it back when Claude closes it (below); `NOT-KEPT` means it is not listed: say so in one line.
@@ -125,13 +127,14 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   (HEAL-TASK-FAILED when respawn fails, HEAL-TASK-TIMEOUT when it hung past the same 5 minutes); GIVEUP-TASK when it gives up; held by the hold file too. Why: Claude Code
   closes idle background sessions on low memory (`{DEVKIT}/claude-facts.md`, "A low-memory spell closes idle background sessions").
   A hold keeps the count of closed checks. Each check also pins every live such session in `~/.claude/jobs/pins.json`
-  (log PINNED), so Claude does not close it after 8 h of waiting; one still closed 30 minutes after a `bg retire` gets
+  (log PINNED), so Claude does not close it after 8 h of waiting; one still closed 30 minutes after a `bg retire`, and not waiting in the queue for memory (below), gets
   RETIRED-IDLE, a problem PC Service tells the owner with what the line says: the programs that hold the memory, or its `claude respawn <id>` (the app's stopped list does not
   show such a session). Why: a «Discuss:» session retired during a hold stayed closed and nobody knew (2026-12-15).
 - A session listed by `start-session.ps1` (`~/.claude/pc-kit/started/<short id>`) and a session of a project's `## schedule` section come back the
   same way. A listed one that is stopped (`-DropId` when Claude had already closed it), removed or archived in the Claude app stays closed.
-- Every one of these and a lead comes back only once 1.5 GB of memory is free, one per check, leads first; until then log HEAL-WAIT with the reason and the
-  largest memory users. One closed on low memory again is not given up (no GIVEUP-TASK). A lead that waits 30 minutes gets HEAL-WAIT-LONG, a problem: tell the
+- Every one of these and a lead comes back only once 1.5 GB of memory stays free after it, one per check, in the order of the one queue for the PC's memory ([Share the PC's
+  memory](../../../docs/features/share-pc-memory-between-projects.md)); until then log HEAL-WAIT with the reason and the
+  largest memory users. One closed on low memory again is not given up (no GIVEUP-TASK). The push on waiting sessions comes from that queue. HEAL-WAIT-LONG (its script does not work, a lead waits 30 minutes) is a problem: tell the
   owner which programs hold the memory, and do not start the lead before memory is free. Why: Claude closes idle sessions, pinned too, on low memory, and several returns at once closed the others.
 - A lead that runs an older version than `plugin.json` of the main checkout of dev-kit, of a plugin enabled at user
   scope, or of a plugin its project enables (log LEAD-VERSION when it sees a lead's process first): the
@@ -211,7 +214,8 @@ the Watcher is never the owner's yes: it starts only this push and line, and the
 log watcher is retired needs nothing: no text, and never arm `watch-log.py` again.
 A message `[EVT-<id>] Watcher: phone push request.` asks PC Service to push for the Watcher, which
 cannot push by itself (see "Servers"): PC Service calls the PushNotification tool once with exactly the text line
-of the message and writes nothing else (no cause line, no status). It comes to PC Service only when no lead is live, every live one is paused or a lead's
+of the message and writes nothing else (no cause line, no status); on `phone push request with a chat text.` it then writes the lines after that
+line as its whole reply, unchanged. It comes to PC Service only when no lead is live, every live one is paused or a lead's
 send failed: a lead did not take its event lines («<lead> не взяв повідомлення» or «<lead> не на зв'язку» and
 the events), or a conversation passed 0.7 of its window (once per session; move it to a new
 session). When PC Service is down or does not take a message either, the push is lost until the next try («PC Service не піднявся - запусти його на комп'ютері»

@@ -161,7 +161,7 @@ move fails or waits 15 minutes: then the `move failed:` or `move waits:` line re
    `${CLAUDE_PLUGIN_ROOT}/messages.md`) only to a session a `fill:` line names, or to a Manager still OVER with no file
    name at its next report (SKILL.md, "Wake-up").
 2. Start a fresh Manager from inside the SAME worktree folder (no `-w`), same name, model, effort and
-   permission mode, with the command of "Start a Manager"; first prompt: `/continue-work-in-another-context load <file>`, then "once loaded,
+   permission mode, with the command of "Start a Manager" without `--task` (step 3 registers it); first prompt: `/continue-work-in-another-context load <file>`, then "once loaded,
    send the Lead «ВІДПОВІДЬ - picked up» by SendMessage".
 3. Only after the new Manager's «picked up» reaches the Lead, register it with `dev-kit-sessions add ...
    --predecessor <old id> --reason fresh --estimate <the time left of its last ПРОГРЕС, else a new estimate>` (this ends the old record as `replaced`), then run `claude stop <old id>` and

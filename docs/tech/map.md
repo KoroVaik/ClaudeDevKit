@@ -22,7 +22,7 @@ What each script does in detail is in the docstring at its top.
 - `plugins/spend-kit/bin` - the commands `spend-kit`, `spend-kit-statusline`, `spend-kit-api`.
 - `plugins/web-kit` - browser checks and screen design: skills, agents, `browser-checks.md`, `.mcp.json` (the headless browser server); `scripts` behind `web-kit-mockups`, `web-kit-shot` and `web-kit-pair` in `bin`; `gallery` (looks the owner approved or rejected) and `catalogue` (free components), both as mockup JSON pieces.
 - `plugins/unity-kit` - Unity: skills and agent; `scripts` behind `unity-kit-user-check` and `unity-kit-gif` in `bin`.
-- `plugins/pc-kit/scripts`, `plugins/pc-kit/rules` - PowerShell and Python that start, stop, watch and restart the leads, the status page, the session list; the PC Service rules.
+- `plugins/pc-kit/scripts`, `plugins/pc-kit/rules` - PowerShell and Python that start, stop, watch and restart the leads, the status page, the session list, `pc_memory.py` behind `pc-memory` in `bin` (who gets the PC's memory); the PC Service rules.
 - `plugins/*/hooks` - the hooks, each described in [hooks](hooks.md).
 - `.claude-plugin`, `plugins/*/.claude-plugin` - the marketplace and plugin manifests.
 - `plugins/*/releases.json` - the critical or routine mark (and the optional `clean` flag) of each release of that plugin, read by the watcher (the rule: `.claude/dev-kit.md`).
@@ -50,6 +50,7 @@ What each script does in detail is in the docstring at its top.
 - The store of records (`records` under the user's .claude folder): `records.sqlite`, `live.jsonl`, weekly copies ([Store of records](record-store.md)).
 - `.claude/dev-kit.md` in every project - its profile ([project profile](project-profile.md)).
 - The pc-kit state folder (pc-kit under the user's .claude folder): logs (`servers.log`), `heartbeat` (written every round: the Watcher lives), `lead-versions.json` (with the day a lead first fell behind), the hold file, `status.html`, the wake files (`wake-pending.json`: messages not delivered yet; `wake-state.json`: size pushes and last send per target; `size-state.json`: transcript offsets for the size log), `limit-notices.json` (the limit notices already sent).
+- `memory` in the pc-kit state folder: the queue for the PC's memory and the programs agents started, written only by `pc_memory.py` ([feature](../features/share-pc-memory-between-projects.md)).
 - `autostart-stop.json` in the dev-kit folder of the user's .claude folder: the full stop that stands now (since, until, kept sessions), read by every automatic starter; beside it `autostart-held.jsonl`, the messages held back during it.
 - `push-queue` in the same folder: dated phone pushes (one JSON file each) that rules-kit writes and the Watcher sends.
 - The dev-kit state folder of a project: the session registry, locks, `restart.json`, the delivered marks of `check` (`delivered.json`, `check-closed.json`, beside `limits.json` and `stale.json`), and the weekly docs session's `docs.json` (the stamps, the commits the runs started from and each doc's last check date) with its `docs-items` folder.

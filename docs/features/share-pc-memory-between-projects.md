@@ -1,0 +1,52 @@
+# Share the PC's memory between projects
+
+Epic: [Run all projects from the phone](../epics/run-all-projects-from-the-phone.md)
+
+## Purpose
+All projects work on one PC with 32 GB. When memory ran short, Claude closed idle sessions, while a Unity nobody used held
+several gigabytes. Now one script, `pc-memory`, decides who starts and who waits, and frees memory that nobody uses. You
+hear of a shortage only when sessions really wait. Commands and files: [the plugin README](../../plugins/pc-kit/README.md),
+«The PC's memory».
+
+## Rules
+Why: owner, 2026-12-24, «Discuss: Спільна пам'ять ПК»: «сформувати якийсь механізм, який буде контролити, скільки кому
+пам'яті можна виділяти».
+
+### Every heavy start by an agent asks first
+- A new session of any lead, a session the watcher brings back, and a program a project declared (Unity, a local app) start only
+  when 1.5 GB stays free after the start. A move or restart of a running session never asks: it carries its own memory over.
+- A start counts with its usual size (a session 0.4 GB, a program what its project says) until it has grown, at most
+  3 minutes, so several starts at once do not all pass. The sizes follow what past runs really held.
+- Programs you started yourself are never lowered or closed, only named to you. So is any program the script has no start record of.
+- A failure of the script never blocks a start.
+
+### Not enough memory: one queue
+- A session waits with everything it needs and starts by itself later, also when its lead was closed meanwhile. It stays until it
+  starts or its lead cancels it. After three failed tries to start it is dropped, and its lead gets a letter.
+- A program that must wait ends the command with «do not retry»; its session gets a message once there is memory, which is
+  held for it for 5 minutes. It is dropped after 2 hours or when that session is gone.
+- Order: sessions you talk in, leads and sessions you asked PC Service for; sessions coming back; new sessions; programs. Inside
+  each, by time. A small start may pass a large one that does not fit yet.
+- During your full stop and a hold of the watcher the queue stands still.
+
+### Memory is freed only when somebody waits
+- First a program of a project where nobody works is lowered, then closed, one action a minute.
+- «Nobody works» means all of this: no session of the project is in a turn or runs a command; no command of the project runs in the
+  program; you had it in front, with a key or the mouse, over 30 minutes ago; the project's own check says it is free; it is
+  not marked critical. Anything unknown counts as «in use».
+- When a session of that project works, the script asks the session that used the program last. It answers with one command. «No»
+  or 10 minutes of silence stops nothing, and it is not asked again before the time it named (30 minutes when it named none).
+- A lead or a session may mark a program critical until a set time; until then it is neither touched nor asked about.
+- The use is checked again right before each close. A start that meets a program being closed waits in the queue.
+- After each lowering or close the project's lead finds a letter on what was done; the letter does not wake it.
+
+Why: owner, 2026-12-24: «в тупу тушити процес також поганий варіант»; all sessions being able to work matters more than one program's speed.
+
+### A push only for a real wait
+- A session has waited over 10 minutes: one push with the waiting sessions and what you can close. The next one comes only after the
+  queue has been empty. None from 23 to 8.
+- A lead that worked in the last 50 minutes sends it, an idle one first, else `L: MyPC`. Its chat gets the longer text: who waits and how
+  long, how much is free and needed, what was freed, what was not closed and why, what only you can close.
+
+## Out of scope
+- Memory of your own programs: Windows gives it with no question to the script.

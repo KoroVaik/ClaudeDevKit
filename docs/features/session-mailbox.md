@@ -33,6 +33,7 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 ### When a letter is read
 - «ПРОГРЕС» letters alone wake nobody: they wait and come with the next other letter, or when the Lead reads its mailbox;
   one whose time left grew comes at once. Why: retro of 2026-12-24: each such letter woke the Lead with nothing to do.
+- A quiet letter of the script that shares the PC's memory (what it closed or started) wakes nobody either: it comes with the receiver's next turn.
 - With no talk going on, the watcher's next round brings all of a session's letters as one message. A busy session
   takes it into the work it is doing; an idle one answers it once.
 - The watcher looks at the mailboxes every 5 seconds between its rounds, so a letter that is due reaches an idle

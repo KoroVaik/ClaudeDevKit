@@ -28,6 +28,10 @@ project facts. Code: `plugins/dev-kit` (the profile is read by its skills, agent
   transcript for the code word after the delay, and tells the project's Lead when the session is not running or the word
   is missing ([feature](../features/scheduled-wakes.md)). The wake text must not spell the code word. A bad line is
   skipped by the watcher and reported by `tools/lint.py`.
+- `## memory` - optional, read by pc-kit: the heavy programs agents of the project start, one row each: `| Program | Size MB | Processes | In use | Lower |
+  Close |` ([feature](../features/share-pc-memory-between-projects.md)). Processes: names, comma separated; a process counts when its command line or
+  path holds the checkout's folder. The last three are commands run in that folder, `-` for none. In use never starts the program: exit 0 not in use, 3 in use.
+  Lower and Close: exit 0 done, 3 not now (unsaved work). A command that does not end in time or gives another exit counts as «in use» or «not done».
 - `## What a compact keeps: <kind>` - optional, one section per session kind of the project's own (which sessions it
   covers, then 1-3 lines): what a session of that kind must also write into its handoff
   ([feature](../features/catch-wasted-work.md), "Moving by a custom compact").

@@ -1077,7 +1077,7 @@ def act(record, known, word, agreed):
         return False
     log(f"{'CLOSED' if word == 'close' else 'LOWERED'} {record['program']} of {record['project']}, +{gain} MB")
     letter(record["project"], f"ДО ВІДОМА - {record['program']}: {verb}, бо іншим сесіям бракувало пам'яті "
-                              f"({clock(at)}, звільнено {gigabytes(gain)}). Наступна команда відкриє її сама, коли буде пам'ять.",
+                              f"({clock(at)}, звільнено {gigabytes(gain)}). Коли знову знадобиться, запусти як звичайно.",
            quiet=True)
     return True
 

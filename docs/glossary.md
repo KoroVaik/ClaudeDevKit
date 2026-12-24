@@ -23,6 +23,7 @@ approved by the owner on 2026-11-19.
 | Show a GIF of play | Feature: a short GIF of a moment of play for the owner to judge. | - |
 | Play a recipe as a user | Feature: a scripted recipe of play run in the editor, with a report. | - |
 | Start leads at logon and heal them | Feature: PC Service starts the leads at Windows logon and brings a dead one back. | - |
+| Share the PC's memory between projects | Feature: one script decides who starts and who waits when memory is short, and frees memory nobody uses. | - |
 | Stop everything automatic | Feature: one word from the owner switches off every automatic start on the PC that spends the Claude limit, and one word switches it back. | - |
 | Stop the known Windows shell traps | Feature: a shell command with a known Windows trap is stopped before it runs, with the working form named. | - |
 | Run long commands in the background | Feature: a known long command run in the foreground is refused, so the owner can still talk to the session. | - |
