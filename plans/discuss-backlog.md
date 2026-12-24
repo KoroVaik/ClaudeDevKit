@@ -94,3 +94,8 @@ stays as it is, chat whole, no turn. His next message or new data is stopped by 
 (works live for messages between sessions and timers: `claude-facts.md`, "A `UserPromptSubmit` hook can block a timer's
 turn"), then the forced-move path runs: `/clear`, load the handoff, the held message verbatim (`Get-GoCarryOver` reads only
 transcript rows, so it must take the held text from the hook; also attached files). The price: the first answer comes later by the time of the move.
+
+Owner, 2026-12-24: «Ок» to clearing the chat only when he writes or new data comes, after the chain was told to him: the hook
+holds his message, the Watcher clears the chat and starts the session with the summary and his message word for word; if the
+clear fails, the message is not lost and is answered in the old chat. Check the whole chain from the phone in the build.
+The talk on what a compact keeps (a list for learning sessions first) waits until this point is done: «Давай по черзі вирішувать проблеми».
