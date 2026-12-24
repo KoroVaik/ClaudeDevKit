@@ -335,6 +335,18 @@ class WatchServersWakeHarness(unittest.TestCase):
                         str(self.project), *words], env=dict(os.environ, DEV_KIT_STATE_DIR=str(self.state),
                        DEV_KIT_AGENTS_JSON=str(self.bin / "agents.json")), check=True, capture_output=True, timeout=60)
 
+    def pause(self, session=None, hours_ago=5):
+        """The marker `handoff save --pause` leaves (the lead's own, or a registry session's), written by hand."""
+        at = time.time() - hours_ago * 3600
+        marker = Path(self.registry) / (f"handoff-{session}.json" if session else "handoff.json")
+        marker.write_text(json.dumps({"file": "pause-1.md", "saved": at, "go": False, "paused": True, "paused_at": at,
+                                      "session": session or LEAD_SID}), encoding="utf-8")
+        return marker
+
+    def pending(self, target=LEAD):
+        items = json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8"))
+        return [i for i in (items if isinstance(items, list) else [items]) if i and i["Target"] == target]
+
     def task_chat(self, minutes):
         """The registered task session's transcript, last written `minutes` ago; the sender may deliver into it."""
         self.task_transcript = self.projects / f"{TASK}.jsonl"

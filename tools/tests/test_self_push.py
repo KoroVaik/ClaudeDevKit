@@ -139,6 +139,55 @@ class SelfPushTests(unittest.TestCase):
         self_push.wait(self.folder, "abc-1", sleep=sleep, clock=lambda: since + 6 * 3600, sender=sender)
         self.assertEqual((slept, sent), ([0], [1]))
 
+    def pause(self):
+        path = self.dir / "proj-1" / "handoff-abc-1.json"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps({"file": "h.md", "paused": True, "paused_at": 1, "session": "abc-1"}), encoding="utf-8")
+        return path
+
+    def test_paused_session_gets_no_push_and_one_the_lead_sent_is_not_sent_again(self):
+        # Rule: a push must not start a paid turn in a paused chat; the Lead's one counts.
+        for handed in (False, True):
+            with self.subTest(handed=handed):
+                self_push.clear(self.folder, "abc-1")
+                self.call("Stop")
+                since = self_push.load(self.folder, "abc-1")["since"]
+                marker, slept, sent = self.pause(), [], []
+
+                def sleep(_seconds):
+                    slept.append(self_push.load(self.folder, "abc-1")["sent"])
+                    if len(slept) > 1:  # after the pause: nothing more is due
+                        self_push.clear(self.folder, "abc-1")
+                    elif handed:
+                        self.assertTrue(self_push.pause_push("Discuss: Меню", ["abc-1"], since + 6 * 3600, self.folder))
+                    marker.unlink(missing_ok=True)
+
+                def sender(*_args):
+                    sent.append(1)
+                    self_push.clear(self.folder, "abc-1")
+                    return True
+                self_push.wait(self.folder, "abc-1", sleep=sleep, clock=lambda: since + 6 * 3600, sender=sender)
+                self.assertEqual((slept, sent), ([0, 1], []) if handed else ([0], [1]))
+
+    def test_the_turn_that_pauses_a_talk_keeps_its_question_and_wait(self):
+        # Bug: the Watcher's ask was taken for the owner's message, and the reply's Stop began the wait anew.
+        self.call("Stop", reply="**Питання:**\n\n1. Беремо синю?")
+        self_push.update(self.folder, "abc-1", since=1000)
+        self.assertEqual(self.call("UserPromptSubmit", prompt='<cross-session-message from="x">\n[EVT-1] Watcher: MOVE idle: x'),
+                         "skip")
+        self.pause()
+        self.call("Stop", reply=self_push.compact_pause.PAUSE_LINE)
+        record = self_push.load(self.folder, "abc-1")
+        self.assertEqual((record["since"], record["question"]), (1000, "Беремо синю?"))
+
+    def test_push_line_stays_short(self):
+        # Edge: a long name and a long question of a paused talk still fit one push.
+        record = {"since": 1, "question": "слово " * 60 + "?"}
+        text = self_push.push_line(record, "Discuss: " + "назва " * 40, 1 + 5 * 3600)
+        self.assertLess(len(text), 200)
+        self.assertTrue(text.endswith("... (5 год)"), text)
+        self.assertEqual(self_push.push_line({"since": 1}, "Discuss: X", 1 + 5 * 3600), "Чекає на тебе: «Discuss: X» - відповідь (5 год)")
+
     def test_daily_push_asks_to_finish_and_off_stops_it(self):
         # Rule: the daily reminder asks to finish or turn pushes off; «off» ends the pushes for this talk.
         self.call("Stop")

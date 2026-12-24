@@ -862,12 +862,13 @@ def own_set(project_of, path):
 
 def real_work(entries):
     """Whether a session is real work for a check: it has an owner prompt (`parts.prompt_kind` "owner"), or its first
-    prompt is a task another session gave it ("other"). A session that opens with a slash command and has no owner
-    prompt is not: a Lead made by a custom compact (`/clear`, then the handoff command) only resumes earlier work."""
+    prompt is a task another session gave it ("other"), or a message came with the load of a moved context
+    (`parts.carries_message`). Any other session that opens with a slash command and has no owner prompt is not: a
+    Lead made by a custom compact (`/clear`, then the handoff command) only resumes earlier work."""
     first = None
     for _, entry in entries:
         kind = parts.prompt_kind(entry)
-        if kind == "owner":
+        if kind == "owner" or parts.carries_message(entry):
             return True
         if kind and first is None:
             first = kind

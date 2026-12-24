@@ -262,7 +262,7 @@ advice; a question to be answered in words stays open. A question the user postp
 not count or ask it again, say in plain text how the user can return to it, and with nothing else open end that
 reply with `{{templates.count_none}}`. Any other reply with nothing open: no line.
 The line goes also under a reply that repeats no open question, under «{{templates.no_change}}», under a lone rule-edit
-question and under `{{templates.scheduled_answer}}`; it wins over the rules on those forms. A reply of only a launch, status or news line needs
+question and under `{{templates.scheduled_answer}}`; it wins over the rules on those forms. A reply of only a launch, status, news, restart or pause line needs
 none. A question with buttons has none. A hook sends back a reply that asks something without the line, or counts
 fewer than it shows; then send only the line, or `{{templates.count_none}}` when it took a quote for a question.
 

@@ -1,5 +1,7 @@
 # Fix agent problems in the retro
 
+<!-- size-ok: one cycle of a problem (found, fixed, checked, reported) whose rules rest on each other; the part that changes apart is already its own feature, retro-finds-patterns.md -->
+
 Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
 ## Purpose
@@ -13,7 +15,7 @@ tools](../tech/project-lead.md).
 A project with a lead (its profile has a `## project-lead` section) gets its own retro for its own rules, docs
 and profile (an old doc that sends agents to the wrong file is agent work and is fixed there). A bug in the
 project's code (a flaky test) is not: it goes to the project as a defect and the retro stops there. A cause in a
-plugin's rules (dev-kit, web-kit, unity-kit, pc-kit, rules-kit, spend-kit) or in your global rules
+plugin's rules (dev-kit, agent-kit, web-kit, unity-kit, pc-kit, rules-kit, spend-kit) or in your global rules
 (`C:/Users/korov/.claude/`, chat style included) is handled only by the ClaudeDevKit retro, so two projects never
 fix the same thing. Projects with no lead (PC Service, KnowledgeBase, a design sandbox) have no retro of their own, but
 their sessions are still read for the plugin and global sets: the talk, part and spend findings of every
@@ -178,12 +180,15 @@ your «?» and «не зрозумів», most launches), and every part where a
 since there you pointed at a problem. A token cap per run bounds the reading. Its finds become fixes the usual way, so
 the retro itself may, for example, shorten replies. The retro keeps a standing check whether this reading pays off
 against its cost and runs it rarer when it does not. The spend no session reads as talk (wakes, hooks' context,
-context moves, the retro's own sessions, paid API calls) is one token table, and a model looks only at its biggest
-consumer.
+context moves, the retro's own sessions, paid API calls) is one token table, and a model looks at two things only: its biggest
+consumer and the largest cause of what ran with no message of yours. The table also sums what ran with no message of yours, by cause (the watcher, timers, letters, ended helpers, automatic
+compacts), and that part gets more attention, since you do not see it. Each automatic compact of an idle session whose new chat had
+nothing to answer and spent 100 thousand units or more before any message is a finding of its own, with what the handoff and the start cost and how long it waited for a message.
 Why: owner, 2026-12-13: «абсолютно все, що витрачає токени» is reviewed; the four kinds and the sample by counts are
 his picks.
 
 ## Acceptance criteria
+- An idle session's automatic compact whose new chat had no message to answer and spent 100 thousand units or more before any gives one finding with its cost; one started by a message, or one you asked for, gives none.
 - A session of a project with a lead ends: its problems reach that project's own rule set folder; one of another folder does not.
 - A cause seen in one session waits; seen in a second session, a fix that the approver and the replay pass lands and shows in the Lead's retro list.
 - A cause seen once and not again in 2 weeks closes by itself and shows in the Lead's retro list.

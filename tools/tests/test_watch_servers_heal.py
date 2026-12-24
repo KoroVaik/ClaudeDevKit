@@ -120,6 +120,20 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.assertIn("handoff=handoff-1.md", self.stub_lines())
         self.assertEqual("none", handoff("status"), "the marker is cleared once the fresh lead started")
 
+    # protects: Rule
+    def test_heal_of_a_paused_lead_is_a_plain_resume_that_keeps_the_pause(self):
+        # A start with the handoff would be a paid turn with nothing to do (a PC restart during the pause).
+        words = [sys.executable, str(self.plugins / "dev-kit" / "scripts" / "sessions.py"), "--project", str(self.project), "handoff"]
+        env = dict(os.environ, DEV_KIT_STATE_DIR=str(self.state), RECORDS_DIR=str(self.tmp / "records"))
+        subprocess.run([*words, "save", "--file", "handoff-1.md"], env=env, check=True, capture_output=True, timeout=60)
+        marker = next(self.state.rglob("handoff.json"))
+        text = json.dumps({"file": "handoff-1.md", "saved": 1, "go": False, "paused": True, "paused_at": time.time() - 9000, "session": "x"})
+        marker.write_text(text, encoding="utf-8")
+        log, _ = self.run_rounds(2, heal_wait=60)
+        self.assertEqual(1, len([l for l in log if l.endswith(f" HEAL {LEAD} (down for 2 rounds, try 1 of 3)")]), log)
+        self.assertEqual([], [l for l in self.stub_lines() if l.startswith("handoff=")])
+        self.assertEqual(text, marker.read_text(encoding="utf-8"))
+
     def task_closed(self):
         """An active task session of a project that the session list shows closed (no pid)."""
         folder = self.state / "proj-1"

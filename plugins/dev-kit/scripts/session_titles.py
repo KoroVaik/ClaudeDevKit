@@ -4,6 +4,8 @@ matches a title uses the `*_PREFIXES` tuple, which holds the new prefix and the 
 old title keeps working until it ends. Drop the old prefixes once no such session is left. The retro slot's plugin keeps
 a copy of these constants in its own `scripts/session_titles.py` (no plugin imports another's code); change both together."""
 
+import re
+
 LEAD = "L:"  # the project lead, `L: <project>`
 MANAGER = "M:"  # a task session, `M: <task>`
 DISCUSS = "Discuss:"  # a discussion session, `Discuss: <topic>`
@@ -26,3 +28,14 @@ INTERACTION_PREFIXES = (INTERACTION,)
 TALK_PREFIXES = DISCUSS_PREFIXES + DESIGN_PREFIXES + INTERACTION_PREFIXES  # sessions where the owner talks; their waits are longer
 RETRO_PREFIXES = (RETRO, LEGACY_RETRO)
 DOCS_PREFIXES = (DOCS, LEGACY_DOCS)
+
+MARK_RE = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # every mark; also in pc-kit/scripts/sync-app-titles.py
+
+
+def bare(name):
+    """A session's name without marks: a session that wakes may have taken the app's title over as its own name
+    (plugins/dev-kit/claude-facts.md, "A woken session takes the app's title as its own name")."""
+    name = str(name or "").strip()
+    while MARK_RE.match(name):
+        name = MARK_RE.sub("", name).strip()
+    return name

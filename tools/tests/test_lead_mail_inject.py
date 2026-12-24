@@ -93,6 +93,22 @@ class LeadMailInjectTests(unittest.TestCase):
         stop.unlink()
         self.assertIn("x", self.run_hook())
 
+    # protects: Rule - the pause holds this prompt, so a line shown on it would be lost
+    def test_on_a_prompt_held_by_the_pause_nothing_is_shown(self):
+        self.title("L: Proj")
+        self.letter()
+        self.held({"id": "week|99|back", "text": "x", "until": 0})
+        claude = self.project.parent / "claude"
+        (claude / "pc-kit").mkdir(parents=True)
+        (claude / "pc-kit" / "wake-state.json").write_text("{}", encoding="utf-8")
+        self.env["AUTOSTART_CLAUDE_DIR"] = str(claude)
+        (Path(self.state) / "handoff.json").write_text(json.dumps(
+            {"file": "h.md", "paused": True, "paused_at": 1, "session": LEAD_ID}), encoding="utf-8")
+        self.assertEqual("", self.run_hook())
+        self.assertFalse((Path(self.state) / "limit-shown.json").exists())
+        (claude / "pc-kit" / "hold").write_text("", encoding="utf-8")  # no move now: the prompt passes
+        self.assertIn("ГОТОВО from", self.run_hook())
+
     # protects: Edge
     def test_limit_line_past_its_reset_of_another_session_or_for_a_non_lead_is_not_shown(self):
         self.title("L: Proj")

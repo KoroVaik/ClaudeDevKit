@@ -80,7 +80,7 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
         line = self.message(wakes[0]).split("\n")[1]
         self.assertTrue(line.startswith("MOVE idle: you have been idle 50 min and your cache expires at 60."), line)
         project = f'--project "{self.project}"'  # never the cwd: a lead in its handoffs folder missed the marker
-        self.assertIn(f"dev-kit-sessions {project} handoff save --file <its file name> --go", line)
+        self.assertIn(f"dev-kit-sessions {project} handoff save --file <its file name> --pause, and end the turn with exactly the line that command prints", line)
         self.assertIn(f'dev-kit-sessions {project} handoff refuse --reason "<that reason>"', line)
         self.assertNotIn("--session", line, "a lead has the project's own marker")
         self.assertTrue(any(re.match(rf"WAKE {LEAD} \S+ cause=move kinds=move \[{LEAD_SID}\]$", entry) for entry in log), log)
@@ -183,6 +183,7 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
     def test_lead_is_asked_to_move_only_when_idle_silent_and_without_a_marker(self):
         for case, setup in (("lead busy", lambda: self.agents(lead="busy", task="idle")),
                             ("lead spoke 10 min ago", lambda: self.age_transcript(10)),
+                            ("paused", self.pause),
                             ("handoff marker", lambda: self.sessions_py("handoff", "save", "--file", "h.md"))):
             with self.subTest(case):
                 self.reset_wakes()
@@ -193,7 +194,7 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
                 log = self.run_watch(1)
                 self.assertEqual([], self.move_asked(log))
                 self.assertFalse([w for w in self.wakes() if self.message(w).split("\n")[1].startswith("MOVE")])
-                if case == "handoff marker":
+                if case in ("paused", "handoff marker"):
                     self.sessions_py("handoff", "clear")
 
     # protects: Flow
@@ -203,6 +204,7 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
         for case, setup in (("task busy", lambda: self.agents(lead="busy", task="busy")),
                             ("owner session", lambda: self.registry_task(owner=True)),
                             ("spoke 10 min ago", lambda: self.task_chat(10)),
+                            ("paused", lambda: self.pause(TASK)),
                             ("handoff marker", lambda: self.sessions_py("handoff", "save", "--session", TASK, "--file", "m.md"))):
             with self.subTest(case):
                 self.reset_wakes()
@@ -212,7 +214,7 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
                 setup()
                 # (with a marker the watcher tries the move itself; this fake `claude` cannot stop, so the lead is told)
                 self.assertEqual([], self.move_asked(self.run_watch(1, "-HandoffStopWaitSec", "1")))
-                if case == "handoff marker":
+                if case in ("paused", "handoff marker"):
                     self.sessions_py("handoff", "clear", "--session", TASK)
         self.reset_wakes()
         self.agents(lead="busy", task="idle")
@@ -224,7 +226,7 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
         self.assertEqual("C: task", self.to(wakes[0]))
         line = self.message(wakes[0]).split("\n")[1]
         project = f'--project "{self.project}"'
-        self.assertIn(f"dev-kit-sessions {project} handoff save --session {TASK} --file <its file name> --go", line)
+        self.assertIn(f"dev-kit-sessions {project} handoff save --session {TASK} --file <its file name> --pause", line)
         self.assertIn(f'dev-kit-sessions {project} handoff refuse --session {TASK} --reason "<that reason>"', line)
         self.assertEqual(1, len(self.move_asked(log)), log)
         self.assertRegex(self.move_asked(log)[0], r"^MOVE-ASKED C: task 22222222 idle 5[12] min$")

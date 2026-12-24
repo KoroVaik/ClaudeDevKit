@@ -14,14 +14,15 @@ hard bans, takeovers and others): each is read only when its pointer says, so ev
   code; the `dev-kit:overlap-checker` agent then compares them with the task (who runs it and when: the
   feature, section "No two sessions on the same task").
 - `check` is one round of the watch, run by the watcher each minute for each lead: one line per event
-  not delivered yet (gone, finished, limited, stale, fill, restart), marks nothing. The watcher sends the
+  not delivered yet (gone, finished, limited, stale, fill, restart, missed, handoff), marks nothing. The watcher sends the
   lines (a `fill` line of a «Discuss:», «Design:» or «Interaction:» session goes to that session instead) to the lead as a cross-session message and, once the message reached the lead, runs `mark` for each
   (`delivered.json`, `limits.json`, `stale.json` or the restart file beside the registry). When the Lead wakes: [Lead keeps running](../features/lead-keeps-running.md),
   section "The Lead wakes only when needed".
 - `watch` is the older background watcher, kept for leads on dev-kit before 0.1.78: silent while its sessions
   live, it exits when one ends, writes the line «**Готово:** роботу завершено», stops on the usage limit, or has waited
   a push moment of `scripts/push_schedule.py` since its last reply (the moments: [Push fewer times](../features/fewer-pushes.md)).
-- `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear`
+- `fill --self` prints the caller's own fill (the lead's custom compact); `handoff save|go|request|status|clear` (`save --pause`: the move waits for the
+  session's next message, status `paused <file> <age>`)
   keeps the lead's handoff marker that the watcher acts on (`request` is the watcher's ask that reaches the lead
   as `handoff requested: <file>`); `save --session <id>` refuses an id no running session has. `restart request --version V --clean` asks for a move to a clean context (a release marked
   `"clean": true`; the event line ends with ` clean`), and `release` prints a second line `clean` for such a range.
@@ -83,7 +84,7 @@ is the project's (`dev_kit_state.project_state_dir`, the same for every worktree
   "text"}`, and one line `next-due <epoch seconds>` when a letter is still held (the earliest moment a held letter's
   wait runs out or the talk ends). Due: talk free; during a talk every `ГОТОВО`, plus the oldest letter whose wait is
   3 min or less or ran out. Skips a
-  receiver that is not live or has a saved or go handoff marker. A folder whose id is no longer live, while its
+  receiver that is not live or has a saved or go handoff marker (a paused one does not count: the letter wakes it). A folder whose id is no longer live, while its
   letters name a receiver live under a new id, moves to the new id first (a `/clear` move gives a new id).
 - Delivery text: `Mailbox: N letter(s) (read them like messages from those sessions).`, then per letter `<KIND> from
   «<name>» (<HH:MM local>): <text>`; over 1400 characters, per letter `<KIND> from «<name>»: <first 80 chars>... (wait
@@ -117,11 +118,10 @@ What the retro does and its rules: [Fix agent problems in the retro](../features
 runs: rules-kit hooks scan, with no model, each ending session's transcript (and once a day all of them) and sort the
 findings into the project's local item folder. When a retro is due (`rules-kit due`, which the watcher runs and sends to
 the Lead), the project's Lead launches a background «Retro: <project>» session with `rules-kit start` and closes it on its
-`ГОТОВО`. `rules-kit list` shows what it did, `rules-kit report` the changes made. Once a
-week, after the retro's branch is merged (or on its own in a week with no retro) and only when the project's work changed, a dev-kit hook (`dev-kit-docs`,
-`docs_weekly.py`) launches a background
-«Docs: <project>» session (`dev-kit:maintain-project-docs`, "Weekly background run"): it fixes trivial docs
-problems, hands rule-text findings to the retro (`rules-kit docs-finding`), writes the rest as local docs items and ends; the Lead asks the owner its important items after it reports. The
+`ГОТОВО`. `rules-kit list` shows what it did, `rules-kit report` the changes made. A dev-kit hook (`dev-kit-docs`,
+`docs_weekly.py`) launches the background «Docs: <project>» session (`dev-kit:maintain-project-docs`, "Weekly background run"),
+which hands rule-text findings to the retro with `rules-kit docs-finding`; when it runs and what it does:
+[Tidy the docs once a week](../features/tidy-the-docs-once-a-week.md). The
 critical token problems are listed by `spend-kit critical`. `spend-kit session` gives one session's
 units as a share of the weekly limit; the message readers (`rules-kit messages`, agent `rules-kit:message-reader`)
 take 12 owner messages or 20 sends per batch and run on Opus with low reasoning. Why: test of 2026-12-04 on one week

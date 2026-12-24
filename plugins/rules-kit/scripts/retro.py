@@ -401,8 +401,8 @@ the thresholds; written to `new/signals-<date>-<HHMMSS>.md` of the project's own
   grew (3 or more runs in both periods), and always the biggest consumer with `look for one saving here, test with a
   two-variant experiment`. A record is made once: the project state key `signals_seen` (mark -> day) keeps the mark of a
   weak code spot as `weak:<file>@<hash7 of its newest fix commit>` (a new fix makes a new record) and of the spend lines of
-  a run as `spend:<day>:<N>`, marks older than SIGNALS_KEEP_DAYS are dropped (when that state stays locked, `signals`
-  exits 1 and records nothing);
+  a run as `spend:<day>:<N>`, marks older than SIGNALS_KEEP_DAYS are dropped (when that state stays locked, `signals` exits
+  1 and records nothing); also one per wasted automatic session move, mark `move:<new id>` (`retro_spend.py`, module doc);
 and across transcripts:
 - `script candidate`: the same Bash command of SCRIPT_MIN_CHARS or more in SCRIPT_SESSIONS or more sessions (subagents
   count with their session).
@@ -590,11 +590,11 @@ made with status `worked` when missing.
 
 Spend table (point 8): `rules-kit spend-table` prints `spend-table | <project> | since <date> | ...`, then one row
 `<source> | <tokens> | <share of the weekly limit> | <USD> | <note>` per source, the largest share first, unknown ones
-last, then `top | <source> | ~<share>`. Window: `--days`, else since the last review (none: DUE_DAYS days). Sources:
-wakes (`claude -p` runs and watcher resumes: the spend plugin does not separate them, one row «пробудження: невідомо»); hook
-context (per hook-added context attachment of the project's transcripts its chars times the assistant messages after
-it, / CHARS_PER_TOKEN); custom compact and context moves (a session whose first prompt is a slash command and that is
-no real work, `fixes.real_work`: the prompt tokens of its first message); the project's «Retro:» and «Docs:» sessions
+last, then (with the store of records) `без повідомлення власника | ...` and `top | <source> | ~<share>`. Window:
+`--days`, else since the last review (none: DUE_DAYS days). Sources: wakes and custom compacts, both in units from the
+store (`retro_spend.py`, module doc; no store: «пробудження: невідомо», and the first message's prompt tokens of each
+`context_move` session); hook context (per hook-added context attachment of the project's transcripts its chars times
+the assistant messages after it, / CHARS_PER_TOKEN); the project's «Retro:» and «Docs:» sessions
 (their spend plugin session shares, as `retro_cost`); paid API calls (the spend plugin's API log files read as files, USD of the
 project's lines, `невідомо` when none is priced). Tokens become a share over WEEKLY_LIMIT_UNITS. An unknown figure is
 «невідомо», never 0.
@@ -1263,7 +1263,7 @@ def spend_stats(project, days):
 
 def signal_records(project, days):
     """`(mark, lines)` of each record `rules-kit signals` can make now (module doc, Kinds): a weak code spot per file,
-    the spend lines of this run together."""
+    the spend lines of this run together, a line per wasted session move."""
     found = [(f"weak:{spot['file']}@{spot['newest']}", [record_signs.weak_line(project.name, spot)])
              for spot in record_signs.weak_spots(project.root, now_utc())]
     stats = spend_stats(project, days)
@@ -1273,7 +1273,7 @@ def signal_records(project, days):
         lines = record_signs.spend_lines(project.name, stats, days)
         if lines:
             found.append((f"spend:{today()}:{days:g}", lines))
-    return found
+    return found + move_records(project, days)
 
 
 def signals_command(directory=None, days=SIGNALS_DAYS, out=None):

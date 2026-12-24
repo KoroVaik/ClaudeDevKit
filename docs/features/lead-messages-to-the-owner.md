@@ -135,11 +135,8 @@ sections in its profile; a section's lines come inside «Статуси сесі
 opening with the section's name. A push is one line under 200 characters in agent-kit's line template without bold, `Впала: «M: Кошик» (2 хв тому)` or
 `Чекає на тебе: «M: Каталог» - питання про видалення старих записів (10 хв)`; it is skipped while you look at the screen.
 
-A reminder push is the one time-based push, for a session that waits on you (a question from it in the Lead's queue,
-or a taken-over session of yours that shows `чекає на тебе`). When it comes, also at night, and whether the Lead or the
-session itself sends it: [Push fewer times](fewer-pushes.md). Several such sessions in one
-wake-up make one push that names the first and adds «і ще <N>». Each push goes once, also across restarts. A Manager
-that waits on the Lead pushes nothing, and sessions outside the Lead's registry are not covered.
+A reminder push is the one time-based push, for a session that waits on you. When it comes, also at night, who sends it and
+for which sessions: [Push fewer times](fewer-pushes.md).
 
 ### A push test asks you twice at most
 When a check needs a push on your phone, the Lead (or, for a longer test, an «Interaction:» session) writes one line: «**Тест пушу:** напиши + і одразу закрий застосунок.

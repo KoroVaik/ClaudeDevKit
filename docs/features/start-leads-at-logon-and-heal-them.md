@@ -69,7 +69,8 @@ it. A routine update reaches a lead once, on a later day, at its first quiet mom
 session of it works, its last message to you is not an open question and you wrote nothing to it for 5 minutes.
 A critical update restarts a quiet lead the same day with no warning; a lead in a talk with you first finishes its step,
 writes «**Перезапуск:** оновлення інструментів - через 30 сек» and restarts 30 seconds later; a
-message you send in those 30 seconds is answered after the restart. A lead's «ready» older than 10 minutes is
+message you send in those 30 seconds is answered after the restart. A [paused](catch-wasted-work.md) lead is not
+restarted: its move loads the new version. A lead's «ready» older than 10 minutes is
 dropped with no restart. A lead on dev-kit before 0.1.78 is restarted only when quiet. Each lead gets one restart
 try per version. Any restart takes every waiting
 update with it. An update that renames things moves the lead to a clean context instead, with the warning even
@@ -83,10 +84,7 @@ of a talk.
 
 ### A lead past a third of its context moves by a custom compact
 When and how a lead moves, and what happens when a move breaks off: [The Lead keeps running](lead-keeps-running.md), «The
-Lead moves itself by a custom compact». A move that hangs is cut after 10 minutes. A fresh lead started in place of a
-failed resume gives one push. A failed move itself is only logged; you get a push when the lead does not come back, or
-when it may be running with an empty context.
-Why: owner «так», 2026-11-23, to moving a long session at a third instead of half: «менше витрат на довгі сесії».
+Lead moves itself by a custom compact».
 
 ### Your own sessions are never touched
 The watcher never restarts, moves, closes or brings back your own sessions, taken-over ones included. It writes to one only

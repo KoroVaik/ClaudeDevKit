@@ -13,7 +13,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # also when run by module name, not only by discover
-from test_watch_servers_restart import LEAD, LEAD_SID, POWERSHELL, SHELLS, WatcherEnv  # noqa: E402
+from test_watch_servers_restart import LEAD, LEAD_SID, PLUGINS, POWERSHELL, SHELLS, WatcherEnv  # noqa: E402
+
+sys.path.insert(0, str(PLUGINS / "dev-kit" / "scripts"))
+import session_mailbox as mailbox  # noqa: E402
 
 TASK_SID = "22222222-aaaa-bbbb-cccc-000000000002"
 SHORT = TASK_SID[:8]
@@ -260,6 +263,51 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
         self.assertEqual([], self.fake_calls())
         self.assertEqual([f"move waits: {NAME} | {FILE} | 16 min, busy"], self.lead_lines("move waits:"))
         self.assertEqual(1, len(self.lines(log, "MOVE-WAITS")), log)
+
+    def pause(self, hours_ago=5):
+        """The marker `handoff save --pause` leaves, written by hand."""
+        at = time.time() - hours_ago * 3600
+        marker = next(self.state.rglob("sessions.json")).with_name(f"handoff-{TASK_SID}.json")
+        marker.write_text(json.dumps({"file": FILE, "saved": at, "go": False, "paused": True, "paused_at": at,
+                                      "session": TASK_SID}), encoding="utf-8")
+        return marker
+
+    # protects: Rule
+    def test_paused_session_is_left_alone_for_hours_and_moved_at_once_when_woken(self):
+        # Owner, 2026-12-23: an idle session goes on only when a message or data comes. Its ask is minutes old here: the
+        # go of the wake must not count as the answer to it, or a session shown busy would hold the message up.
+        (self.tmp / "pult").mkdir(exist_ok=True)
+        (self.tmp / "pult" / "wake-state.json").write_text(json.dumps({"MoveAsked": {TASK_SID: time.time() - 300}}), encoding="utf-8")
+        marker = self.pause()
+        log = self.run_watch(3)
+        self.assertEqual([], self.fake_calls(), log)
+        self.assertTrue(marker.exists())
+        paused = self.lines(log, "MOVE-PAUSED")
+        self.assertEqual(1, len(paused), log)
+        self.assertTrue(paused[0].endswith(f" MOVE-PAUSED {NAME} {FILE}"), paused)
+        for told in ("HANDOFF-WAIT", "MOVE-WAITS", "MOVE-ASKED"):
+            self.assertEqual([], self.lines(log, told))
+        self.sessions("handoff", "go", "--session", TASK_SID)
+        self.set_task("busy")
+        log = self.run_watch(1, "-HandoffClearWaitSec", "10")
+        self.assertEqual(4, len(self.fake_calls()), log)
+        self.assertEqual(1, len(self.lines(log, "MOVE")), log)
+
+    # protects: Flow
+    def test_letter_wakes_a_paused_session_and_comes_to_its_new_context(self):
+        # The queued message names the session id from before the move: it is dropped and the letter queued anew.
+        marker = self.pause()
+        mailbox.store(marker.parent, mailbox.new_letter(time.time() - 60, LEAD, LEAD_SID, NAME, TASK_SID, "ВІДПОВІДЬ", "go on"))
+        log = self.run_watch(5, "-HandoffClearWaitSec", "10")
+        woken = self.lines(log, "MOVE-WOKEN")
+        self.assertEqual(1, len(woken), log)
+        self.assertTrue(woken[0].endswith(f" MOVE-WOKEN {NAME} {FILE} (mail)"), woken)
+        self.assertEqual([["stop", SHORT], self.CLEAR, ["stop", SHORT], self.LOAD], self.fake_calls())
+        self.assertEqual([], [line for line in log if f"WAKE {NAME} " in line and TASK_SID in line], "not sent to the old chat")
+        pending = json.loads((self.tmp / "pult" / "wake-pending.json").read_text(encoding="utf-8"))
+        mail = [i for i in (pending if isinstance(pending, list) else [pending]) if i and i["Cause"] == "mail"]
+        self.assertEqual(["cccccccc-aaaa-bbbb-cccc-000000000001"], [i["SessionId"] for i in mail], log)
+        self.assertIn("go on", "\n".join(mail[0]["Lines"]))
 
     # protects: Rule
     def test_marker_under_the_id_the_list_shows_moves_a_session_registered_by_its_short_id(self):

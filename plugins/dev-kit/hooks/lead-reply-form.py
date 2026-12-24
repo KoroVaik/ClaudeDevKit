@@ -53,6 +53,7 @@ ONE_LINERS = (
     "Пуш «Тест",  # push test result question
     "**Перезапуск:**",  # restart lines
     "**Обговорення закрито:**",
+    "**Пауза:** ",  # the last line of a paused session (compact_pause.PAUSE_LINE)
     "**Злито:** ",  # the one-line merge note of a ГОТОВО during the owner's talk (project-lead "Wake-up")
 )
 # First line: an owner request's result, the answer to his complaint or question, or a request for him to act.
