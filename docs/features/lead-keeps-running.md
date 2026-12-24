@@ -44,7 +44,7 @@ When the Lead's own context is a third full, the watcher tells it so (once per s
 way a plugin update restarts it: no question to you and no phone push. When you and the Lead are quiet, it happens
 silently; when the Lead is in a talk with you, it writes «**Перезапуск:** кастомний компакт - через 30 сек» at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
-any time ([the wait](start-leads-at-logon-and-heal-them.md)); you type nothing else. It stays the same session
+any time ([what "quiet" means](start-leads-at-logon-and-heal-them.md), «A lead on an old version is restarted when the update allows»); you type nothing else. It stays the same session
 in the phone app. If a move breaks off halfway (it hangs or fails), the watcher stops the Lead once more and starts
 a fresh Lead with its saved notes, so it never stays running with an empty context. A move that hangs is cut after 10 minutes. A fresh Lead started in place of a
 failed resume gives one push. A failed move itself is only logged; you get a push when the Lead does not come back, or

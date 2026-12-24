@@ -344,8 +344,8 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   weekly limit hold of a retro run in `limits.md` of `dev-kit:project-lead`). It starts the background session `Retro: <repo folder>`.
 - `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in `dev-kit:project-lead`, "Acceptance and merge",
   with no «Approved design» check, then closes the session with `claude stop <id>` (its id from `claude agents --json`
-  by its name); with nothing to merge, the Lead only closes it. After the close it removes the session's worktree and branch as in
-  that section, when the branch holds no unmerged commit. Each `task:` line in it (a hook, script or check the
+  by its name); with nothing to merge, the Lead only closes it. After the close it removes the session's worktree and the branch its
+  `ГОТОВО` named, as in that section, when the branch holds no unmerged commit. Each `task:` line in it (a hook, script or check the
   retro does not build itself; it ends with `(item <set>/<key>)`, which the Manager's first prompt passes on for
   `rules-kit change --item` and as a `Retro-Item: <set>/<key>` trailer line in each of its commits, so `rules-kit
   link` ties the build to the item) becomes a Manager started with no owner ask (near the weekly limit: the hold of

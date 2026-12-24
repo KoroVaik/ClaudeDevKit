@@ -72,7 +72,7 @@ is never moved: Claude Code's built-in auto compact keeps it short instead, sinc
 `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000` (only that server; its sessions inherit it). Why this window (owner «Так», 2026-12-18): a smaller one stopped PC Service
 ([Claude facts](../../plugins/dev-kit/claude-facts.md), "`CLAUDE_CODE_AUTO_COMPACT_WINDOW` counts the whole context, and a
 window near the starting size makes autocompact thrash"). Why a built-in compact: nothing can type `/clear` into its session, and
-Claude Code's idle compaction does not fire there (the same file, "A message a Remote Control server session schedules into itself
+Claude Code's idle compaction never fired in a CLI session (the same file, "A message a Remote Control server session schedules into itself
 with `send_later` arrives as plain text, not as a command" and "Claude Code's built-in idle compaction did not fire in a `--bg`
 session"). Owner, 2026-12-15: «я не хочу
 щоб мені треба було думати про те, як воно там чиститься, все має бути автоматично».
