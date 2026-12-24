@@ -752,6 +752,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 - History: until 2026-11-28 the source of the guard was unknown (status doubtful).
 
+### After `EnterWorktree` in a background session, every Bash call of a subagent it starts is refused
+- What happens: In a background session that entered its worktree with `EnterWorktree`, every Bash call of a subagent started after that is refused: the working directory resolves to the shared checkout, and a command with a leading `cd` is refused too. The exact error text was not recorded. Related: see "The host's worktree guard blocks writes to the main checkout from another worktree".
+- Workaround: run the helpers that need a shell before `EnterWorktree`.
+- App: background sessions, subagents, Bash tool, Windows | Claude Code: 2.1.357
+- Seen: 2026-12-24 (2.1.357) | refusals reported by the retro scan, seen twice the same day, not re-run by the keeper | retro sessions
+- Re-check: in a throwaway background session call `EnterWorktree`, then have a subagent run `git status` in the Bash tool (starts a session and a subagent) | owner-only
+- Status: checked (2026-12-24)
+
 ### `env` in a `--settings <file>` wins over `env` in the user `settings.json` for a `claude --bg` session
 - What happens: For a `claude --bg` session, a variable set in `env` of a file passed with `--settings <file>` wins over the same variable in `env` of the user `~/.claude/settings.json`.
 - Workaround: none needed; to give one background session its own env value, put it in its `--settings` file.

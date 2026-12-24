@@ -12,6 +12,7 @@
         @{ Session = 'L: Prishch'; Lead = $true; Path = 'C:\Users\korov\MyRepositories\Prishch' }
         @{ Session = 'L: ClaudeDevKit'; Lead = $true; Path = 'C:\Users\korov\MyRepositories\ClaudeDevKit' }
         @{ Session = 'L: Job'; Lead = $true; Path = 'C:\Users\korov\MyRepositories\Job' }
+        @{ Session = 'L: MyPC'; Lead = $true; Path = 'C:\Users\korov\MyRepositories\MyPC' }
         @{ Session = 'PC Service'; Prefix = 'PC Service'; Hub = $true; Spawn = 'same-dir'; Capacity = 4 }
     )
 }

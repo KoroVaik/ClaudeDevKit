@@ -5,6 +5,12 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
+- [ ] Retro tasks of 2026-12-24, one Manager for all, right after «M: Ідеї не гаснуть» is merged (both touch the Watcher; owner is not asked):
+  revert c5b0985c (revert of agent-kit/shell-traps-doc-never-read); `windows-traps.py` moves a quoted heredoc body into a temporary file by
+  itself (refuses only an unquoted one) and the heredoc sentence leaves `hooks/session-line.py:55` (35 wasted commands a day) (item agent-kit/shell-traps-doc-never-read);
+  `session_mailbox.py` holds a batch of only ПРОГРЕС letters with no growth until another letter (item dev-kit/progress-letter-wakes-lead);
+  the script that prints the `fill:` line sends the save-a-handoff order itself (item dev-kit/fill-order-by-script); `question-reader` returns
+  advice with the reason «не знайдено» only with how much was looked at (item global/unchecked-guess).
 - [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests.
   [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
@@ -57,3 +63,12 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
 - [ ] Check live: after the owner's answer in words the title shows `>` at once; after a reply of only a launch line it stays `>`
   while the helper runs, then the number returns. [Session titles show open questions](docs/features/session-titles-show-state.md)
+- [ ] Defect: the retro counts other projects' returns for a project's item (`returned_count`, `plugins/rules-kit/scripts/fixes.py`; 36 counted, 0 its own). (retro)
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: the pc-kit resume note is counted as an owner message (`plugins/rules-kit/scripts/parts.py`). (retro)
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: an unfinished check alone makes a retro due, a needless wake (`plugins/rules-kit/scripts/retro_items.py`). (retro)
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: a session letter is refused twice in a row, kind word and then mailbox; the first refusal should name both
+  (`plugins/dev-kit/hooks/message-form.py`). (retro)
+  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
