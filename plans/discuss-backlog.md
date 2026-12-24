@@ -1,6 +1,6 @@
 # A talk over the whole backlog
 
-Status: the talk runs.
+Status: the talk is closed (2026-12-24); points 5 and 6 are being built.
 
 Owner, 2026-12-23 (chat of L: ClaudeDevKit): «Що в беклозі лежить?», then, after the Lead's short list of `BACKLOG.md` (27 items)
 and `IDEAS.md` (5 raw ideas): «Запусти Disqus. Будемо обговорювати усе.» («Disqus»: a dictated «Discuss».)
