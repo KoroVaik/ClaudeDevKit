@@ -104,6 +104,9 @@ Owner, 2026-12-24: «Ок. І», then «Нічого» (nothing to add), to "giv
   helper logs were compacted, all coders on 2026-12-23 (16 of that day's 31 coder-type runs), in 42 compacts. All 16 finished, none was relaunched and no loss was
   tied to a compact. Four were sent back with defects reviewers found, more often than the others, but their tasks were
   bigger, so an effect on quality is not ruled out. If quality drops, first split the task into smaller parts between helpers.
+- Retro decisions shared across projects (an idea of 2026-11-21): dropped by the owner, 2026-12-24 («Ок»). Checked on the 367
+  decisions of 2026-11-24 to 2026-12-24: one real case, a weak one (Python calls without UTF-8: Prishch 2026-12-02, Job
+  2026-12-07). Causes in shared plugins already go to the one retro that reviews them.
 
 ## What the look at the live checks found (2026-12-23, read-only; not decisions)
 

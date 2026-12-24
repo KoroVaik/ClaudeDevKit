@@ -18,13 +18,6 @@ Cheapest test: serve the page from the PC (or publish it) and open it from the p
 Verdict (2026-11-20): keep as an idea; owner: yes. Both the live page and its task history wait on one open point: where a live page lives and how the phone opens it; the own client app is parked behind it.
 Owner said (2026-12-24, asked whether he still misses such a page): «Ні, відкладаєм на по ім» (put off).
 
-## Retro: decision items reused across projects
-
-What: every retro decision (a "no, the rule is not to blame" too) becomes a local file with a short cause key; another project's retro reads only the list of keys and opens the matching decisions; one that worked in two projects becomes a dev-kit rule and its file is deleted. Needs a way to keep the number of decision files manageable over time.
-Why: owner, 2026-11-21: reuse of experience between projects; today each project's retro starts from its own items only.
-Cheapest test: replay one real case, e.g. a decision of the Zhratva retro, and see whether the ClaudeDevKit retro would have found it by its cause key.
-Verdict (2026-11-22): keep as an idea; moved from the finished retro plan, the owner has not agreed it; no case yet shows it missing. Owner: yes (2026-11-23).
-
 ## Retro reviews every kind of talk, not only talks with the owner
 
 What: the whole-conversation score and improvement search of the owner's talks also for the talk between sessions and between a session and its helpers. Built already: needless messages between sessions are marked one by one, and whole sessions are read for needless helpers and sessions (docs/features/fix-agent-problems-in-the-retro.md, "Whole sessions are read for what could be better").
