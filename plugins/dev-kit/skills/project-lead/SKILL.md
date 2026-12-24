@@ -802,7 +802,7 @@ Windows «Pick an app» window; `plugins/dev-kit/claude-facts.md`, "Plugin `bin`
 `dev-kit-sessions end --id <id> --outcome accepted` (the short id works; the outcome only for a Manager's task: it is the
 store's record of how the task ended),
 `dev-kit-app stop --project <that Manager's worktree>` (releases the app lock if the Manager left the app running),
-`claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then `dev-kit-sessions archive --id <short id>` (archives the session's Remote Control sessions, every id it had (`add`, `check` and `end` store them), so its line leaves the owner's phone list: `claude rm` does that only for a job Claude had not already retired; an `ARCHIVE-FAILED` or `ARCHIVE-SKIP` (no id found, so the line may stay) is said to the owner in one line), then removes each `link` row's junction without following
+`claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then `dev-kit-sessions archive --id <short id>` (archives the session's Remote Control sessions, every id it had (`add`, `check` and `end` store them), so its line leaves the owner's phone list: `claude rm` does that only for a job Claude had not already retired; an `ARCHIVE-FAILED`, `ARCHIVE-KEPT` (a connected line with the same title stayed) or `ARCHIVE-SKIP` (no id found, so the line may stay) is said to the owner in one line), then removes each `link` row's junction without following
 it (`cmd /c rmdir "<worktree>\<path>"`, PowerShell tool, no `/s`; never `Remove-Item`, `rm -r` or
 `--force` while a junction is there: `plugins/dev-kit/claude-facts.md`, "Removing a folder with a junction may
 delete the target's data"), then, from the main
@@ -819,6 +819,7 @@ one runs (for a refresh, after its «picked up»), `dev-kit-sessions archive --i
 the shared worktree stays. A cancelled Manager whose worktree stays for a later resume is not retired.
 Why of the retire step: a crashed Manager stayed in the phone list next to its fresh copy.
 Why of the archive step: a closed Manager stayed in the phone list.
+A throwaway session the Lead or a talk session starts for a check: `dev-kit:manager`, "A task from the project lead", sets how its lines leave the list.
 Why: a «No session matching ...» output was once ignored, and the closed discussion stayed in the owner's app list.
 
 A taken-over owner session working on main: [takeover.md](takeover.md), "A taken-over session on main".

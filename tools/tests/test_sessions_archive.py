@@ -225,6 +225,16 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual((1, "active"), (code, FakeApi.status["cse_run"]), out)
         self.assertIn("ARCHIVE-REFUSED", out)
 
+    def test_unreadable_list_is_a_failure(self):  # Edge
+        self.throwaway("b4b4b4b4", "b4b4b4b4-0000-0000-0000-000000000000", "cse_x")
+        FakeApi.status["cse_x"] = "active"  # the list does not hold it
+        code, out = self.run_main("archive", "--id", "b4b4b4b4")
+        self.assertEqual((1, "active"), (code, FakeApi.status["cse_x"]), out)
+        with mock.patch.object(sessions, "remote_call", return_value={"other": []}):
+            code, out = self.run_main("archive", "--id", "b4b4b4b4")
+        self.assertEqual(1, code, out)
+        self.assertIn("has no list", out)
+
     def test_live_pc_service_conversation_is_refused(self):
         """Bug: on 2026-12-11 the live PC Service conversation was archived with test entries and its server ended."""
         home = self.project.parent / "home"

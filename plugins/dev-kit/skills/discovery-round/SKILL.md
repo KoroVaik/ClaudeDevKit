@@ -31,7 +31,8 @@ owner's yes.
 The same holds for a new mechanism you recommend: a key fact that code and docs cannot settle (does a
 failed send succeed after a resume) is checked live during the talk, before the question to the owner,
 when the check is cheap and safe: a throwaway background session you start and stop yourself, no real
-session touched, no money spent. This is a named exception to the owner's global "offer a check that is
+session touched, no money spent; its lines leave the phone list as `dev-kit:manager`, "A task from the project lead",
+sets for a throwaway session. This is a named exception to the owner's global "offer a check that is
 not read-only". A check that needs the owner (his device, his sign-in) or is not cheap and safe is asked as a
 question during the talk. The agreed plan and the written section hold only build work, never a point
 like "check whether X works"; every key fact is checked or answered before the closing topic question is asked. Why: a

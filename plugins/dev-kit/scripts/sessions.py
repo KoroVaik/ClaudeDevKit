@@ -825,7 +825,9 @@ def app_entries(token, since):
     for _ in range(LIST_PAGES):
         # No slash before `?`: with one the server answers 404.
         page = remote_call("GET", "", token, "?limit=100" + (f"&cursor={quote(cursor)}" if cursor else ""))
-        rows = [row for row in page.get("data") or [] if isinstance(row, dict)]
+        if not isinstance(page.get("data"), list):  # else a changed answer reads as an empty list, so as "all gone"
+            raise ValueError("the answer has no list")
+        rows = [row for row in page["data"] if isinstance(row, dict)]
         found += rows
         cursor = page.get("next_cursor")
         if not cursor or not rows or (parse_time(rows[-1].get("updated_at")) or since) < since:
@@ -937,6 +939,9 @@ def cmd_archive(args, path, records):
                 if throwaway:  # whether it is stopped is unknown
                     return 1
                 rows, code = [], 1
+            if throwaway and own and not own & {bridge_key(row.get("id")) for row in rows}:
+                print(f"ARCHIVE-FAILED {name}: its entry is not in the app's list, so whether it is stopped is unknown")
+                return 1
             lost = lost_entries(record, bridges, rows, since, records)
             running = [row for row in rows if throwaway and bridge_key(row.get("id")) in own
                        and row.get("status") != "archived" and row.get("connection_status") != "disconnected"]
