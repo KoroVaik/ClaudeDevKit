@@ -477,10 +477,9 @@ title made `/`; no title: `(<id8>) L<line>`). It writes `<retro folder>/messages
 (folders older than SEEN_DAYS deleted): `owner-<n>.md` (OWNER_BATCH items each, or `--batch`), the sessions in the time
 order of their first item, each `## Session <label>` with its items `### <ref>`, `time:`, `reply before:`, `owner:`,
 and at the end `## Notes of these days`: the lines of the owner's notes files (both) of the project dated on a day
-of the batch's items; `sends-<n>.md` (SENDS_BATCH items each, or `--batch`), the pairs of sessions in the
-time order of their first send, both directions together in time order (`pair_chunks`: a pair is split over files only
-when it alone is over the size) under `## From <label> to <to>` at each change of direction, items `### <ref>`, `time:` (`| FAILED SEND`), `message:`; texts are on one line,
-cut to MESSAGE_CHARS. Each batch file starts with a 3-line header (what it holds). `counts.md`: owner messages per
+of the batch's items; `sends-<n>.md` (SENDS_BATCH items each, or `--batch`), the pairs of sessions in the time order of
+their first send, both directions together in time order (`pair_chunks`) under `## From <label> to <to>`, items
+`### <ref>`, `time:` (`| FAILED SEND`), `message:`; texts are on one line, cut to MESSAGE_CHARS. Each batch file starts with a 3-line header (what it holds). `counts.md`: owner messages per
 session, sends per kind word (`kind_word`) and per pair. It prints each batch path, `counts: <path>` and `messages: <N>
 owner in <S> session(s), <M> sends (<F> failed); batches: <a> owner, <b> sends`, and keeps the line counts of the
 transcripts it read as `messages_pending` (its start time as `messages_pending_at`); `done` moves them into
