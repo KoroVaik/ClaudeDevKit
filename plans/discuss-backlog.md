@@ -128,6 +128,29 @@ used later). An agreed way for PC Service's findings left out a ban in `hub.md` 
 cost two Critical review finds. The retro had read both letters of the first case and marked neither. One day gives no rate;
 the second case may not show in the letters alone.
 
+### 4. The Lead rechecks an old question before showing it (approved, build now)
+
+Owner, 2026-12-24: «Так.» to "make the Lead check old questions before it shows them (those waiting from earlier days)".
+Why: Prishch, 2026-12-24: the Lead showed a retro question of 2026-11-27 (move the coder to a cheaper model) with its old reason
+and the owner said yes; an experiment had decided on 2026-12-03 that Opus low costs less than Sonnet high, and its hook
+overrides a cheaper model anyway (from the idea's entry, not checked again here).
+
+What he gets: a question whose reason no longer holds comes only as one line, as he saw it:
+
+> **Вирішено:** дешевша модель для помічника - не міняємо, перевірка показала, що вона дорожча
+
+How (technical, settled by the session):
+
+- `plugins/dev-kit/skills/project-lead/SKILL.md`, "Stale items" (it asks this today only for items whose answer the Lead happens
+  to find) and "The reader check" (runs only when a question first enters the window): before the Lead shows a queue question that
+  entered before today, or whose reason rests on a measurement or a setting, it rereads the source of the reason and looks
+  for a later decision. The reason fails: a «Вирішено» line, by the rules of "Stale items". The reason changed: the
+  question gets the new one. It holds: shown as is.
+- Once per question per day, not in every window; a check of more than a few reads goes to a cheap helper.
+- `docs/features/lead-messages-to-the-owner.md` gets the rule.
+
+Success: a Lead given a queue with one question whose reason a later decision refutes shows «Вирішено» and not the question.
+
 ## Dropped
 
 - A task session with its own sub-sessions (an idea of 2026-11-15): dropped by the owner, 2026-12-24 («Ок»). Checked: 16 of 8224
