@@ -21,7 +21,7 @@ import session_titles  # noqa: E402
 OFF_FILE = "compact-pause-off"
 WARNED_S = 30  # the Watcher waits this long after `go_at` for the owner to read a warning; a wake has none
 MOVE_S = 300  # a move not done this long after the wake has failed: messages pass again
-SILENT_S = 600  # the Watcher writes its state each round, about once a minute
+SILENT_S = 600  # the Watcher writes its `heartbeat` file each round, about once a minute
 GUARD_FILE, HOLD_FILE = "guard-state.json", "hold"  # of pc-kit's state folder; the guard's file is not the Watcher's
 PAUSE_LINE = "**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)"
 # The prompts that load a handoff (pc-kit/scripts/resume-lib.ps1).
@@ -220,7 +220,7 @@ def end(path):
 # --- The Watcher and the hook's decision -------------------------------------------------------------------------------
 
 def watcher_ready(now=None):
-    """Whether pc-kit's Watcher works and may move sessions: its state was written lately and no hold file stands."""
+    """Whether pc-kit's Watcher works and may move sessions: its state folder was written to lately and no hold file stands."""
     folder = claude_home() / "pc-kit"
     if (folder / HOLD_FILE).exists():
         return False

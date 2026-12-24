@@ -187,6 +187,17 @@ class MessagesTestCase(MessagesFixture):
                 self.assertEqual(retro.message_items(entries, "L: repo")[1][0]["text"], text)
                 self.assertEqual(retro.message_at(entries[3][1], retro.mail_commands(entries)), (text, "L: repo"))
 
+    # protects: Flow
+    def test_a_pairs_two_directions_share_a_batch_in_time_order(self):
+        def item(line, to, minute):
+            return {"line": line, "time": f"2026-12-23T10:{minute:02}:00Z", "to": to, "text": "x", "failed": False}
+        lead, task = "L: repo (aaaa1111)", "M: task (bbbb2222)"
+        rows = [(lead, item(1, "M: other", 0)), (lead, item(2, "M: other", 1)), (lead, item(3, "M: task", 2)),
+                (lead, item(9, "M: task", 5)), (task, item(4, "L: repo [aaaa1111]", 3))]
+        batches = [[row[1]["line"] for row in batch] for batch in retro.pair_chunks(rows, 4)]
+        self.assertEqual(batches, [[1, 2], [3, 4, 9]])
+        self.assertEqual([len(batch) for batch in retro.pair_chunks(rows, 2)], [2, 2, 1])
+
     # protects: Edge
     def test_a_small_batch_size_splits_the_items_over_files(self):
         self.lead_session()
@@ -209,18 +220,20 @@ class MessageFindsTestCase(MessagesFixture):
         self.lead_session()
         answers = ("L: repo (aaaa1111) L3 | owner says wrong | he asked for a blue button\n"
                    "- `L: repo (aaaa1111) L9` | bare ack | a bare «ок»\n"
+                   "L: repo (aaaa1111) L4 | reversed order | replaced a minute later\n"
                    "L: repo (aaaa1111) L11 | owner re-asks | the scan has it already\n"
                    "L: repo (aaaa1111) L5 | ok\n"
                    "L: repo (aaaa1111) L7 | owner says wrong | «не так» | noted\n"
                    "none\n\nsome chatter\nL: repo (aaaa1111) L4 | no such kind | x\n")
         out, err = self.finds(answers)
-        self.assertIn("finds: 2 written, 1 already a scan re-ask", out)
+        self.assertIn("finds: 3 written, 1 already a scan re-ask", out)
         self.assertIn("1 already a notes line", out)
         self.assertIn("2 malformed line(s)", err)
         text = self.new_text()
         self.assertIn("- proj | L: repo (aaaa1111) | owner correction | L3: owner says wrong: he asked for a blue "
                       "button; owner: «кнопка не та, зроби синю» | part: session\n", text)
         self.assertIn("| needless message | L9: bare ack: a bare «ок»; to M: task: «ок» | part: session\n", text)
+        self.assertIn("| needless message | L4: reversed order: replaced a minute later; to M: task:", text)
         self.assertNotIn("L11", text)
         packet_lines = [line for line in out.splitlines() if " | signs: " in line]
         self.assertEqual(len(packet_lines), 1, out)  # both finds lie in one part
@@ -229,9 +242,10 @@ class MessageFindsTestCase(MessagesFixture):
         self.assertIn("- sign: needless message: L9 bare ack", packet.read_text(encoding="utf-8"))
         records = [json.loads(line) for line in self.live.read_text(encoding="utf-8").splitlines()]
         self.assertEqual(sorted(row["key"] for row in records if row["problem_kind"] != "packet"),
-                         [f"{self.LEAD}|message|3|owner_says_wrong", f"{self.LEAD}|message|9|bare_ack"])
+                         [f"{self.LEAD}|message|3|owner_says_wrong", f"{self.LEAD}|message|4|reversed_order",
+                          f"{self.LEAD}|message|9|bare_ack"])
         out, _ = self.finds(answers)
-        self.assertIn("finds: 0 written, 1 already a scan re-ask, 2 already written", out)
+        self.assertIn("finds: 0 written, 1 already a scan re-ask, 3 already written", out)
 
 
     # protects: Flow

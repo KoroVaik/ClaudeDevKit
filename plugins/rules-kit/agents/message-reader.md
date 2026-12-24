@@ -35,7 +35,7 @@ inside text he pasted or quoted are not his.
 
 ## Sends batch
 
-Items are messages one session sent another, grouped by sender and receiver, in time order. Find every message that
+Items are messages between sessions, the two directions of a pair together, in time order. Find every message that
 was not needed:
 - `bare ack`: only an acknowledgement («прийняв», «ок») with nothing to act on;
 - `repeat`: the same content as an earlier message of the pair (a `ПРОГРЕС` progress report is a regular kind by
@@ -49,6 +49,18 @@ was not needed:
 Also find a letter whose `stated wait` was clearly wrong, judged from the next messages of the pair:
 - `wrong wait`: it said it could wait long, yet the next messages show it was urgent (the sender pinged again or
   stalled waiting), or it asked for a short wait on something that waited hours with no harm.
+
+And find an order (or an answer the receiver works by) that was badly given, judged from the later messages between the
+two sessions in both directions:
+- `unclear order`: the receiver asked back what it meant, or did another thing than it asked;
+- `missing fact`: it left out a fact or a ban the receiver then ran into;
+- `reversed order`: the sender replaced or took back the order, or a part of it, after work on it could have started.
+  When the owner's new words caused the change, it is a find only if the sender's own question to him on that point was
+  unanswered when it gave the order, or the order itself says it is about to ask him. A step held back for a stated
+  reason («wait for the owner, do not build») and allowed once that reason is gone is no find.
+The ref is the badly given order's, not the later message's; the why quotes both. With no later message that shows the
+harm there is no find of these three kinds, and a message ending in `...` was cut by the script: what it seems to lack
+is no `missing fact`.
 
 ## Answer
 

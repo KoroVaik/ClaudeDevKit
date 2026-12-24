@@ -391,13 +391,32 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: throwaway background session, `claude stop`, PUT a new title, `claude --bg --resume <id> -- "x"`, read `state.json` `name` after 5 s (starts a session and uses the owner's login token) | owner-only
 - Status: checked (2026-12-18)
 
+### A background session that is killed and runs again may get a new Remote Control entry
+- What happens: A `claude --bg` session whose process is killed (`taskkill /F /T`) and which then runs again may get a NEW Remote Control entry in the app's session list; `bridgeSessionId` in `~/.claude/jobs/<id>/state.json` keeps only the last id. The old entry stays `active` in the list, disconnected (right after the kill it can still show `connected`, see "The sessions API lists the account's sessions, archived ones included"). Not every time: two kills of an idle session started with `--remote-control <name>` and resumed kept the same entry; a session without that flag, killed about every 5 s and resumed, got a new one. The transcript may miss some of the ids (4 entries left on 2026-12-24 04:46-05:08 UTC+1). The cause of the difference was not checked.
+- Workaround: `dev-kit-sessions archive --id <short id>` after `claude stop` and before `claude rm`.
+- App: background sessions, Remote Control, Windows | Claude Code: 2.1.358
+- Seen: 2026-12-24 (2.1.358) | live tests, throwaway `claude --bg` sessions (haiku) | ClaudeDevKit, «M: Прибирання тестових сесій»
+- Seen: 2026-12-24 | 4 left entries, 04:46-05:08 UTC+1 | ClaudeDevKit, «M: Перевірки беклогу без тебе»
+- Re-check: kill a throwaway background session with `taskkill /F /T`, resume it, list the sessions on the API (starts a session and uses the owner's login token) | owner-only
+- Status: checked (2026-12-24)
+
+### The sessions API lists the account's sessions, archived ones included
+- What happens: `GET https://api.anthropic.com/v1/code/sessions?limit=100` (no slash before `?`; headers as in "The app's session title is set once, at the first Remote Control connect") lists the account's sessions, newest `updated_at` first, archived ones included: `data[]` with `id`, `title`, `status`, `connection_status` (`connected` / `disconnected`), `created_at`, `updated_at`; the next page is taken by passing `next_cursor` as `cursor`. `connection_status` can lag: after a session's process was killed, its old entry still showed `connected` for about 40 s (one case).
+- Workaround: none needed.
+- App: Remote Control, sessions API | Claude Code: 2.1.358
+- Seen: 2026-12-24 (2.1.358) | live tests, throwaway `claude --bg` sessions (haiku) | ClaudeDevKit, «M: Прибирання тестових сесій»
+- Re-check: GET the list with `limit=100` (uses the owner's login token) | owner-only
+- Status: checked (2026-12-24)
+
 ### A background job retired by Claude and then removed with `claude rm` keeps its Remote Control session active
-- What happens: A job that Claude's background service retired by itself (daemon.log `[bg] bg retire <id>: settled, idle 8h`, then `bg settled <id> (done)`) and that the Lead later removed with `claude rm <id>` (answered "removed") kept its Remote Control session status "active", so it stayed in the phone's recent-sessions list (crossed-out folder icon). Two sessions closed the same day by `claude stop` or a kill (daemon.log `bg settled <id> (killed)`) and then `claude rm` got status "archived" and left the list. Case: job 401c9329 "M: Пульт лише для аварій і нові назви" against ee20645b and ea2b4c52. So `claude rm` archives the Remote Control session only when it stops a job that has not settled yet (cause inferred from the two cases, not from Claude Code's code).
+- What happens: A job that Claude's background service retired by itself (daemon.log `[bg] bg retire <id>: settled, idle 8h`, then `bg settled <id> (done)`) and that the Lead later removed with `claude rm <id>` (answered "removed") kept its Remote Control session status "active", so it stayed in the phone's recent-sessions list (crossed-out folder icon). Two sessions closed the same day by `claude stop` or a kill (daemon.log `bg settled <id> (killed)`) and then `claude rm` got status "archived" and left the list. Case: job 401c9329 "M: Пульт лише для аварій і нові назви" against ee20645b and ea2b4c52. `claude stop <id>` on a running session archives its current Remote Control entry itself (two cases on 2026-12-24: status already "archived" right after the stop, before any `claude rm`). A retired job is not running, so nothing archives its entry (inferred from these cases, not from Claude Code's code). Older entries left by kills are a separate case, see "A background session that is killed and runs again may get a new Remote Control entry".
 - Workaround: `POST https://api.anthropic.com/v1/code/sessions/<session_ id>/archive` with body `{}` and the same headers as in "The app's session title is set once, at the first Remote Control connect" returns 200; the status is then "archived" (the call Claude Code's own `archiveRemoteSession` makes, seen in its binary). Read the bridge id before `claude rm` (the job's `state.json` `bridgeSessionId`, or the `session_` id in the transcript); after `claude rm` the job folder is gone.
 - App: phone app, Remote Control, background sessions | Claude Code: 2.1.337
 - Seen: 2026-12-05 | status read with GET on the three sessions, the archive POST answered 200 and was read back | ClaudeDevKit, M: Назва PC Service на телефоні
+- Seen: 2026-12-24 (2.1.358) | live tests, throwaway `claude --bg` sessions (haiku): `claude stop` on a running session, status read right after (two cases) | ClaudeDevKit, «M: Прибирання тестових сесій»
 - Re-check: retire or stop a throwaway job, `claude rm` it, read the status with GET (starts a session and uses the owner's login token) | owner-only
 - Status: checked
+- History: until 2026-12-24 the entry read that `claude rm` archives the Remote Control session only when it stops a job that has not settled yet (inferred on 2026-12-05).
 
 ### A message a Remote Control server session schedules into itself with `send_later` arrives as plain text, not as a command
 - What happens: In a Remote Control server session (PC Service, the child of `claude remote-control`), a message the session schedules into itself with the tool `mcp__claude-code-remote__send_later` arrives as a plain message from the routine (trigger), not as a typed command. `/clear` sent this way at 12:20 and `/continue-work-in-another-context load <file>` at 12:21 did not run: the context was not cleared and the skill did not run. The same two lines typed from the phone do run as commands (the plan pc-service-idle-move (deleted, in commit 444c8940), 2026-12-11). Not tested, from Claude Code's binary strings only: sending a user event to a session through the cloud API (`sendEventToRemoteSession`, POST .../events) is refused unsigned by a session bound to this machine ("Refused unsigned by a session bound to this machine; resending signed").
@@ -514,10 +533,11 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A just-stopped session keeps its processes for about 1 s
-- What happens: A stopped session keeps its processes about 1 s after `claude agents` drops its pid (2026-12-18, 2.1.352: still about 2 s after `claude stop`). A `claude --bg --resume` in that gap says "already running" and starts a copy without the saved flags (default model and mode): 2 copies in 3 resumes right after the pid left the list. The same holds for a session that still runs: `claude --bg --resume <id> -- "<prompt>"` on it starts a copy under a new id without the saved options (live test 2026-12-18, ClaudeDevKit, `plans/talk-title-unknown.md`); wait until its process entry in `~/.claude/sessions` is gone.
+- What happens: A stopped session keeps its processes about 1 s after `claude agents` drops its pid (2026-12-18, 2.1.352: still about 2 s after `claude stop`). A `claude --bg --resume` in that gap says "already running" and starts a copy without the saved flags (default model and mode): 2 copies in 3 resumes right after the pid left the list. The same holds for a session that still runs: `claude --bg --resume <id> -- "<prompt>"` on it starts a copy under a new id without the saved options (live test 2026-12-18, ClaudeDevKit, `plans/talk-title-unknown.md`); wait until its process entry in `~/.claude/sessions` is gone. The same happens when the background service has already brought a session back before the `claude --bg --resume <id>`: the resume starts a copy with a new job id and a title of its own (seen: "started a copy as 3c0603b7", its name became "bash foreground sleep test").
 - Workaround: wait until the session's processes are gone (up to 60 s); if a copy appears ("started a copy as <id>"), `claude stop` and `claude rm` it (`rm` works only after it exited) and retry once.
-- App: background sessions | Claude Code: unknown
+- App: background sessions | Claude Code: 2.1.358
 - Seen: 2026-11-19 | live test | ClaudeDevKit, watcher resume
+- Seen: 2026-12-24 (2.1.358) | live test, throwaway `claude --bg` sessions (haiku): resume of a session the service had brought back | ClaudeDevKit, «M: Прибирання тестових сесій»
 - Re-check: throwaway session, `claude stop`, resume at once | owner-only
 - Status: checked
 

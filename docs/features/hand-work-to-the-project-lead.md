@@ -160,6 +160,10 @@ When the Lead removes a finished background task session, it also archives that 
 session no longer hangs in the phone's session list. Why: owner, 2026-12-05, on a closed session still in the list:
 «Що то за мертва сесія», «То я й питаю чому воно висить!!!!!»; removing a retired session alone leaves it there
 ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A background job retired by Claude and then removed with `claude rm` keeps its Remote Control session active").
+The same holds for a throwaway session an agent starts for a check: after the check none of its lines stays in the list,
+also when the session was killed and resumed and so left several. A line that is connected or belongs to another session
+stays, even with the same title. Why: owner, 2026-12-24, on 4 dead test lines: «Хтось наплодив смітника і не прибрав за
+собою».
 
 ## Acceptance criteria
 - You give the Lead a task whose outcome is not agreed: the Lead asks up to 3 questions through the queue, or proposes a «Discuss:» session when there are more or a screen is involved.
@@ -169,6 +173,7 @@ session no longer hangs in the phone's session list. Why: owner, 2026-12-05, on 
 - You ask PC Service for work in a project: the Lead gets your words verbatim and sorts the task, with no copying by hand; a «так» you give PC Service answers no Lead question.
 - You tell a «Discuss:» session to become a «Design:» one: its last line is a link to a new chat that continues the talk in the sandbox, and the old chat closes.
 - A second session already works on the same task: the Lead does not start another one.
+- A check that used throwaway sessions is over: the phone list holds none of their lines.
 
 ## Built in
 - `plugins/dev-kit/skills/project-lead/SKILL.md`
@@ -179,6 +184,7 @@ session no longer hangs in the phone's session list. Why: owner, 2026-12-05, on 
 - `plugins/dev-kit/scripts/sessions.py`
 - `plugins/dev-kit/bin/dev-kit-sessions`
 - `tools/tests/test_sessions.py`
+- `tools/tests/test_sessions_archive.py`
 - `plugins/dev-kit/scripts/hard_bans.py`
 - `plugins/dev-kit/bin/dev-kit-bans`
 - `tools/tests/test_hard_bans.py`

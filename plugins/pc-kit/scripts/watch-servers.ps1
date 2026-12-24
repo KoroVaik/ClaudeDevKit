@@ -4341,6 +4341,9 @@ $wakeFlatPrev = Get-WakeFlat  # the state at start is the first baseline of the 
 $ownStartPattern = '*' + [Management.Automation.WildcardPattern]::Escape((Join-Path $PSScriptRoot 'start-servers.ps1')) + '*'
 while ($true) {
     $round++
+    # The sign of life of each round, also one with nothing else to save: ensure-watcher.ps1 and dev-kit's compact_pause.py
+    # call the watcher dead when no file of the state folder changed for 10 minutes. A failed write: the next round's counts.
+    if (-not $Once) { try { [IO.File]::WriteAllText((Join-Path $StateDir 'heartbeat'), (Get-Date -Format s)) } catch { } }
     $mailSeen = Get-MailNewest  # a letter written after this starts the next round early (Wait-NextRound)
     $procs = @(Get-CimInstance Win32_Process -Filter "Name='claude.exe' OR Name='node.exe'" |
         Where-Object { $_.CommandLine -match '\sremote-control\s' })

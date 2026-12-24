@@ -20,6 +20,7 @@ import sessions  # noqa: E402
 class FakeApi(BaseHTTPRequestHandler):
     status = {}  # bridge -> status
     calls = []
+    rows = []  # the app's session list, the newest first
 
     def log_message(self, *a):
         pass
@@ -34,6 +35,11 @@ class FakeApi(BaseHTTPRequestHandler):
     def do_GET(self):
         bridge = self.path.rsplit("/", 1)[1]
         FakeApi.calls.append(("GET", self.path, self.headers.get("Authorization")))
+        if self.path.startswith("/v1/code/sessions?"):
+            start = int(self.path.split("cursor=")[1]) if "cursor=" in self.path else 0
+            page = [{**row, "status": FakeApi.status[row["id"]]} for row in FakeApi.rows[start:start + 2]]
+            more = start + 2 < len(FakeApi.rows)
+            return self.reply(200, {"data": page, "next_cursor": str(start + 2) if more else None})
         if bridge not in FakeApi.status:
             return self.reply(404, {})
         self.reply(200, {"response_shape": {"id": bridge, "status": FakeApi.status[bridge]}})
@@ -58,10 +64,11 @@ class ArchiveTest(unittest.TestCase):
         threading.Thread(target=server.serve_forever, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
-        FakeApi.status, FakeApi.calls = {}, []
+        FakeApi.status, FakeApi.calls, FakeApi.rows = {}, [], []
         env = mock.patch.dict(os.environ, {"DEV_KIT_STATE_DIR": str(tmp / "state"), "DEV_KIT_JOBS_DIR": str(self.jobs),
                                            "DEV_KIT_PROJECTS_DIR": str(tmp / "projects"), "RECORDS_DIR": str(tmp / "records"),
                                            "DEV_KIT_CREDENTIALS_FILE": str(creds),
+                                           "DEV_KIT_DISCONNECT_WAIT_SEC": "0",
                                            "DEV_KIT_SESSIONS_API": f"http://127.0.0.1:{server.server_port}"})
         env.start()
         self.addCleanup(env.stop)
@@ -177,6 +184,56 @@ class ArchiveTest(unittest.TestCase):
         code, out = self.run_main("archive", "--bridge", "session_rctest")
         self.assertEqual((0, "archived"), (code, FakeApi.status["session_rctest"]), out)
         self.assertEqual(1, self.run_main("archive")[0])
+
+    def entry(self, bridge, title="M: Probe", link="disconnected", created="2026-12-24T05:00:00Z"):
+        FakeApi.status[bridge] = "active"
+        FakeApi.rows.append({"id": bridge, "title": title, "connection_status": link, "created_at": created,
+                             "updated_at": created})
+
+    def throwaway(self, short, session_id, bridge):
+        self.job(short, session_id, bridge)
+        file = self.jobs / short / "state.json"
+        file.write_text(json.dumps({**json.loads(file.read_text()), "name": "M: Probe", "createdAt": "2026-12-24T04:46:00Z"}))
+
+    def test_throwaway_session_leaves_no_entry_and_others_stay(self):  # Rule
+        """Bug 2026-12-24: a killed and resumed test session left 4 dead lines, its job knew only the last id."""
+        self.throwaway("b1b1b1b1", "b1b1b1b1-0000-0000-0000-000000000000", "cse_last")
+        self.throwaway("c1c1c1c1", "c1c1c1c1-0000-0000-0000-000000000000", "session_paused")
+        self.entry("cse_last")
+        self.entry("cse_lost1", "(Z) M: Probe")
+        self.entry("cse_lost2")
+        self.entry("cse_paused")  # another stopped session's job holds it
+        self.entry("cse_other", "M: Probe two")
+        self.entry("cse_before", created="2026-12-24T04:00:00Z")
+        code, out = self.run_main("archive", "--id", "b1b1b1b1")
+        self.assertEqual(0, code, out)
+        self.assertEqual({"cse_last", "cse_lost1", "cse_lost2"},
+                         {bridge for bridge, status in FakeApi.status.items() if status == "archived"}, out)
+
+    def test_connected_entry_with_the_same_title_stays(self):  # Rule
+        self.throwaway("b2b2b2b2", "b2b2b2b2-0000-0000-0000-000000000000", "cse_last")
+        self.entry("cse_last")
+        self.entry("cse_live", link="connected")
+        code, out = self.run_main("archive", "--id", "b2b2b2b2")
+        self.assertEqual((1, "archived", "active"), (code, FakeApi.status["cse_last"], FakeApi.status["cse_live"]), out)
+        self.assertIn("ARCHIVE-KEPT", out)
+
+    def test_running_session_with_no_record_is_refused(self):  # Rule
+        self.throwaway("b3b3b3b3", "b3b3b3b3-0000-0000-0000-000000000000", "cse_run")
+        self.entry("cse_run", link="connected")
+        code, out = self.run_main("archive", "--id", "b3b3b3b3")
+        self.assertEqual((1, "active"), (code, FakeApi.status["cse_run"]), out)
+        self.assertIn("ARCHIVE-REFUSED", out)
+
+    def test_unreadable_list_is_a_failure(self):  # Edge
+        self.throwaway("b4b4b4b4", "b4b4b4b4-0000-0000-0000-000000000000", "cse_x")
+        FakeApi.status["cse_x"] = "active"  # the list does not hold it
+        code, out = self.run_main("archive", "--id", "b4b4b4b4")
+        self.assertEqual((1, "active"), (code, FakeApi.status["cse_x"]), out)
+        with mock.patch.object(sessions, "remote_call", return_value={"other": []}):
+            code, out = self.run_main("archive", "--id", "b4b4b4b4")
+        self.assertEqual(1, code, out)
+        self.assertIn("has no list", out)
 
     def test_live_pc_service_conversation_is_refused(self):
         """Bug: on 2026-12-11 the live PC Service conversation was archived with test entries and its server ended."""
