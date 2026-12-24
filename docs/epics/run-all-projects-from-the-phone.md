@@ -9,8 +9,9 @@ Watcher that brings sessions back, and runs one Remote Control server, "PC Servi
 is the emergency entry from the phone: for a problem a Lead cannot handle (the Lead is down or will not start) or
 something wrong on the PC as a whole. The state of a project you ask its Lead. PC Service reads other projects' status
 files and session state; on a problem it proposes a fix and acts after an explicit yes (a Lead that is down it starts itself and then tells you). A request you give it for
-work in a project it passes to that project's lead (the Lead's rules: Hand work to the project lead). Its PC Service rules
-act only in a session whose cwd is exactly the home folder; everywhere else they print nothing. How to operate it:
+work in a project it passes to that project's lead (the Lead's rules: Hand work to the project lead). The PC Service rules
+act only in the PC Service session, not in a session opened with «+» nor in a project; a session you start by hand in the
+home folder gets them too. How to operate it:
 [the plugin README](../../plugins/pc-kit/README.md); the PC Service rules:
 [PC Service rules](../../plugins/pc-kit/rules/hub.md).
 Why: owner, 2026-12-04: «Мені не подобається, що пульт в черговий раз фігурує як якийсь суперменеджер, а не точка
@@ -31,17 +32,20 @@ The lead's rules (queue, task sessions, merge) are in the epic
 3. The Lead starts a Manager named "M: <task>". It shows in the Claude app (phone and desktop) with no push
    ([Claude facts](../../plugins/dev-kit/claude-facts.md), "The «Remote control enabled» push comes with the `--remote-control` flag, not with Remote Control itself").
    You may open it and write to it: it follows your words and tells the Lead at once. It reports to the Lead when it is done, stuck, waits over a minute or needs your decision, and the Lead tells you. For a
-   talk about the details the Lead proposes a "Discuss:" session, made for talking with you (it sends no push; the Lead tells you in one line to open it).
+   talk about the details the Lead proposes a "Discuss:" session, made for talking with you (its start sends no push: the Lead tells you in one line to open it; while it
+   waits on you it pushes by itself, step 7).
 4. The Lead checks the finished work, merges it into main, removes the Manager and tells you the result.
 5. Ask the Lead "що зараз іде?" to see what runs and what waits on you. Open the "PC Service" session only when a
    Lead is down or will not start, or something is wrong on the PC as a whole.
 6. After a dev-kit plugin update, a running Lead keeps the old skill until it is restarted; each Lead then
-   continues its previous conversation (resumed, not fresh), reloading the skill. When and how the restart
+   continues its previous conversation with the new skill, or, after an update that renames things, goes on from its saved
+   notes with a clean context (the feature `docs/features/lead-keeps-running.md`). When and how the restart
    happens: [Start leads at logon and heal them](../features/start-leads-at-logon-and-heal-them.md).
 7. Only urgent events reach your phone: a Lead pushes when a Manager crashed or cannot go on without you, a risk to
-   data or money (each such item its own push), and reminds you of a session waiting on you after 40 minutes, 5 hours,
-   then daily; a push also comes when the Watcher gave up on a
-   server or session. You also get one push when a session's conversation grows past 0.7 of its window, so you
+   data or money (each such item its own push). A session that waits on you reminds you by a push too; when, for a Manager and
+   for a talk: `docs/features/fewer-pushes.md`. A push also comes when the Watcher gave up on a
+   server or session, or a session stopped on a Claude error and did not go on; news about Claude itself:
+   `docs/features/claude-updates-news.md`. You also get one push when a session's conversation grows past 0.7 of its window, so you
    move it to a new session. The Watcher cannot push by itself (a new session's push is refused: [Claude facts](../../plugins/dev-kit/claude-facts.md), "A push from a fresh session is refused"), so it asks a
    running Lead to send each push, and PC Service only when no Lead is running or the Lead's send failed. Nothing is shown while the Claude app is open on screen ("No push shows while the Claude app is open on the phone").
 
@@ -54,5 +58,6 @@ The commands behind step 6 (`list-sessions.py`, `restart-leads.ps1`) are in the 
 
 ## Not written yet
 
-The phone pushes and the PC Service rules (`plugins/pc-kit/rules/hub.md`) have no feature files;
-steps 5 and 7 above hold what the README stated about them.
+The PC Service rules (`plugins/pc-kit/rules/hub.md`) have no feature file of their own; "What it gives" and step 5 above
+say what you get from them. The phone pushes are features of the epic
+[Work through a project lead](work-through-a-project-lead.md): "Push fewer times" and "The Lead's messages to the owner".

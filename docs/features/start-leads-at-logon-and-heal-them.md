@@ -74,22 +74,23 @@ dropped with no restart. A lead on dev-kit before 0.1.78 is restarted only when 
 try per version. Any restart takes every waiting
 update with it. An update that renames things moves the lead to a clean context instead, with the warning even
 when it is quiet ([the Lead keeps running](lead-keeps-running.md), «The Lead moves itself by a custom compact»); a
-failed move, or no answer from the lead in 10 minutes, falls back to the plain restart. An update of the
-extension plugins web-kit and unity-kit restarts the lead under the same routine and critical release rules
-as dev-kit, by the marks in the plugin's own `releases.json`. Why: owner, 2026-11-23: updates restarted the leads several times an hour,
+failed move, or no answer from the lead in 10 minutes, falls back to the plain restart. An update of any other
+plugin the lead loads (rules-kit, spend-kit, and web-kit or unity-kit where its project uses them) restarts the lead under the
+same routine and critical release rules as dev-kit, by the marks in the plugin's own `releases.json`; an update of pc-kit or
+agent-kit restarts no lead. Why: owner, 2026-11-23: updates restarted the leads several times an hour,
 in the middle of talks; he asked to tell critical updates apart and hold the rest for the next day, not in the middle
 of a talk.
 
 ### A lead past a third of its context moves by a custom compact
-A lead that saved its notes at a third of its context is stopped and resumed with an empty context in the same
-session (no phone push), when it is quiet as for a release restart, or 30 seconds after its warning in a talk, or
-after your «перезапускай». If that resume fails, a fresh session of the same name loads the notes (one push). A
-failed move, or one that hangs and is cut after 10 minutes, is only logged: the lead comes back by itself. You get a
-push when it does not come back, or when it may be running with an empty context.
+When and how a lead moves, and what happens when a move breaks off: [The Lead keeps running](lead-keeps-running.md), «The
+Lead moves itself by a custom compact». A move that hangs is cut after 10 minutes. A fresh lead started in place of a
+failed resume gives one push. A failed move itself is only logged; you get a push when the lead does not come back, or
+when it may be running with an empty context.
 Why: owner «так», 2026-11-23, to moving a long session at a third instead of half: «менше витрат на довгі сесії».
 
 ### Your own sessions are never touched
-The watcher never touches your own sessions, taken-over ones included.
+The watcher never restarts, moves, closes or brings back your own sessions, taken-over ones included. It writes to one only
+when it stopped on a Claude error («A session stopped by a Claude error is asked to go on, then you hear of it»).
 
 ### A session PC Service starts for you stays open while it waits
 A session you asked PC Service to start is pinned at its start, so Claude does not close it after 8 hours of waiting for
@@ -146,7 +147,7 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - PC Service was renamed: after its next start, or the next start of the leads, the Claude app lists it under the new name.
 - The PC was off for two days and you write in the old PC Service talk: it answers as PC Service, and the empty second entry leaves the list.
 - You wrote in both PC Service entries: both stay, and the new one is PC Service.
-- A lead's custom compact hangs: after 10 minutes it is cut, logged, the old lead comes back, and the watcher goes on.
+- A lead's custom compact hangs: after 10 minutes it is cut, logged, a fresh lead with the saved notes starts, and the watcher goes on.
 
 ## Built in
 - `plugins/pc-kit/scripts/start-servers.ps1`

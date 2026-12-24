@@ -8,15 +8,16 @@ that are not billed. Real API money stays in dollars.
 
 ## Rules
 ### Subscription work is a share of the weekly limit, marked as an estimate
-An agent states the cost of its own work (sessions, subagents, `claude -p` on the subscription login) as «~2%
-тижневого ліміту, оцінка» (in English «~2% of the weekly limit, estimate»), never in USD. The uncertainty (about a
-third) is carried by the word «оцінка», not by a number. Claude Code's own dollar figure (`/cost`, `costUSD`) is never quoted, labelled or not
-([Claude facts](../../plugins/dev-kit/claude-facts.md), "Claude Code's own USD figure prices tokens at API rates"). A task file's spend line has the same form.
+An agent states the cost of its own work (sessions, subagents, `claude -p` on the subscription login) as «**Вартість:** ~2%
+тижневого ліміту (оцінка)» (in English «**Cost:** ~2% of the weekly limit (estimate)»), never in USD. The uncertainty
+([how big it is](../findings/token-weights-and-weekly-limit.md)) is carried by the word «оцінка», not by a number. Claude Code's own dollar figure (`/cost`, `costUSD`) is never quoted, labelled or not
+([Claude facts](../../plugins/dev-kit/claude-facts.md), "Claude Code's own USD figure prices tokens at API rates"). A task file's spend line is
+`Spend: ~N% of the weekly limit, estimate; API: N USD`.
 Why: owner, 2026-11-21: the retro counts tokens closely enough to state cost in per cent of the subscription.
 
 ### Real money stays in dollars, apart
 Calls through `spend-kit-api` keep their dollar figures ([Log and reconcile API spend](log-and-reconcile-api-spend.md)).
-A report with both writes them apart: «~1% тижневого ліміту, оцінка; API: 0.40 USD». The Lead's question about spend over
+A report with both writes them apart: «**Вартість:** ~1% тижневого ліміту (оцінка); API: 0.40 USD». The Lead's question about spend over
 $1 per task counts only the API money; subscription use never asks you.
 
 ### The figure comes from a command
@@ -31,7 +32,7 @@ Why: owner, 2026-11-21: «треба подумать як краще відка
 per cent ([Claude facts](../../plugins/dev-kit/claude-facts.md), "The status line JSON holds the subscription limits"), so no typing of `/usage`.
 
 ## Acceptance criteria
-- An agent reports its task: the report says «~N% тижневого ліміту, оцінка», no dollar figure of `/cost`.
+- An agent reports its task: the report says «**Вартість:** ~N% тижневого ліміту (оцінка)», no dollar figure of `/cost`.
 - A task also made `spend-kit-api` calls: the report shows the share and the API dollars apart.
 - `spend-kit session` prints the share of the session that runs it.
 - The status line is set: after a turn, `usage-log.jsonl` has the weekly per cent.

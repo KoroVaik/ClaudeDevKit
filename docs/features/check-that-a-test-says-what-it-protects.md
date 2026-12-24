@@ -14,7 +14,8 @@ stand out. Old tests get their marks in one pass and the clearly low-value ones 
 
 ### A wrong mark fails the check, old tests included
 Any test, new or old, with a mark value other than the four fails the check, and so does a `Bug` test with no
-`Broke: <what>` comment line within the 3 lines above it. Old tests with no mark are not errors.
+`Broke: <what>` comment line within the 3 lines above it, or any test with a `Suspect:` line that gives no reason. Old tests with no mark
+are not errors.
 
 ### The report shows marks and uncovered endpoints
 `--report` prints marks per domain and the API endpoints that no integration test mentions (a
@@ -33,7 +34,7 @@ clear low-value tests and duplicates.
 ## Acceptance criteria
 - A test is added without a mark: `dev-kit-check-tests` names it and the check fails.
 - A test is added with a valid mark in the project's test syntax: the check passes.
-- A `Bug` test has no `Broke:` line, or an old test has an invalid mark: the check names it and fails.
+- A `Bug` test has no `Broke:` line, an old test has an invalid mark, or a `Suspect:` line has no reason: the check names it and fails.
 - `dev-kit-check-tests --report` shows the marks of each domain and the endpoints no integration test mentions.
 - `dev-kit-check-tests --suspects` lists every test marked `Suspect: <why>`.
 - After a `dev-kit:prune-tests` pass a domain's old tests have marks and its duplicates are gone.

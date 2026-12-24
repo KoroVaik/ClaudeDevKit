@@ -37,7 +37,8 @@ Watcher's message reminds it, and a check nudges it after such a line (owner, 20
 цікавий, щоб він мене не відволікав»); the retro watches for lines still shown and for wrong nudges.
 When no session works any more (for example after the last one is merged), the message adds a block
 «**Стан проєкту:**» between the statuses and the question: 2-4 plain sentences on what was just finished, what the project
-waits on and what is blocked. A defect that is not large or a small follow-up of an agreed feature the Lead starts itself, and you see it as `працює` in
+waits on and what is blocked. A next task the Lead may start alone
+([Hand work to the project lead](hand-work-to-the-project-lead.md), «What the Lead decides alone») it starts itself, and you see it as `працює` in
 the next message. For any other next task the Lead's proposal («Запустити нову сесію «M: ...»?» with its
 «(раджу так, бо ...)» line) is an ordinary open question that takes its turn in the window; you usually start a discussion
 yourself. The Lead writes the block again only when the state changed. While a session works, the message has neither.
@@ -89,7 +90,9 @@ something other than the Lead or you shows as «чекає» with its reason and
 An urgent question is one where a session stands and cannot move without your answer; a session that asks and goes
 on, or a closed session with a leftover question, is not urgent. The window shows questions from sessions and the
 Lead's own the same way (the Lead's own: start a new task session, close a session, take one over, restart a crashed
-one, move the project's docs to the standard, new plugin ideas, a new current goal; the retro asks nothing: it fixes by itself and keeps a passive list you get from the Lead on ask;
+one, move the project's docs to the standard, new plugin ideas, a new current goal, and under «Питання від ретро» the rare question
+of the retro, such as a fix that failed twice: the retro itself asks nothing, fixes by itself and keeps a passive list you get from the Lead on ask
+([Fix agent problems in the retro](fix-agent-problems-in-the-retro.md));
 the Lead never asks «Яку задачу запустити?»). A
 question stands alone: the questions stand under sub-sections named by the asking session in italics (the Lead's own under
 «*Lead*»; empty ones are not shown; numbers continue through the block), with no «питає:» prefix; it is in your words (what you
@@ -132,13 +135,11 @@ sections in its profile; a section's lines come inside «Статуси сесі
 opening with the section's name. A push is one line under 200 characters in agent-kit's line template without bold, `Впала: «M: Кошик» (2 хв тому)` or
 `Чекає на тебе: «M: Каталог» - питання про видалення старих записів (10 хв)`; it is skipped while you look at the screen.
 
-A reminder push is the one time-based push. A session that waits on you (a question from it in the Lead's queue,
-or a taken-over session of yours that shows `чекає на тебе`) gets one after 40 minutes, one 5 hours later, then
-about one a day; one at night moves to the morning, a daily one to about 22:00 before. Several such sessions in one
+A reminder push is the one time-based push, for a session that waits on you (a question from it in the Lead's queue,
+or a taken-over session of yours that shows `чекає на тебе`). When it comes, also at night, and whether the Lead or the
+session itself sends it: [Push fewer times](fewer-pushes.md). Several such sessions in one
 wake-up make one push that names the first and adds «і ще <N>». Each push goes once, also across restarts. A Manager
-that waits on the Lead pushes nothing, and sessions outside the Lead's registry are not covered. A «Discuss:», «Design:» or
-«Interaction:» session pushes you itself (a quiet talk after 5 hours, a talk someone stands on after 40 minutes);
-the Lead pushes for it only when that push failed ([Push fewer times](fewer-pushes.md)).
+that waits on the Lead pushes nothing, and sessions outside the Lead's registry are not covered.
 
 ### A push test asks you twice at most
 When a check needs a push on your phone, the Lead (or, for a longer test, an «Interaction:» session) writes one line: «**Тест пушу:** напиши + і одразу закрий застосунок.

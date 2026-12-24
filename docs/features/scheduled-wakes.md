@@ -47,9 +47,6 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
   a custom compact"), but only after its newest slot was woken and checked and not within 30 minutes of its next slot.
   Why: owner, 2026-12-13 (L: Job): «Scheduled: Вакансії» grew idle to about 260k tokens with nothing to move it.
 
-### Known limits
-- Not checked: `claude respawn` on a session listed without a pid that is still running.
-
 ### When the Lead is down
 - Lead lines are kept (in `wake-state.json`, `Schedule`) and queued only while that Lead is live, so a Lead that was down
   gets them when it is back. Records older than 3 days are dropped.

@@ -11,16 +11,19 @@ and the Lead did not know.
 Why: owner, 2026-12-13, approved in «Discuss: Час виконання задач у статусах».
 
 ### Estimates
-- Before starting a Manager the Lead estimates the task's time of active work, starting from the median of the
-  project's past Manager tasks (`dev-kit-sessions estimate-basis`).
+- Every Manager starts with an estimate of the task's active work: the registry takes the median of the project's past
+  Manager tasks by itself (`dev-kit-sessions estimate-basis`), and the Lead gives its own number only when the task is
+  clearly far from that median.
 - Every clock counts the Manager's own work only: time it waits on the owner or the Lead is taken out; its own
-  background run or helper counts as work.
+  background run or helper counts as work, a command that only serves something (an app, a dev server) does not
+  ([Session titles show open questions](session-titles-show-state.md)).
 - Every estimate is stored with the task's real active time: the Manager's own turns, helper runs and background runs,
   with time covered twice counted once. The retro compares them and fixes the estimate rules when one misses by 2 times
   or more.
 
 Known limits: the stored real time does not know a wait on the owner, so a background run that goes on during one counts
-in it; the clock of the progress reports leaves that time out when the Manager's last message says it waits.
+in it; the clock of the progress reports leaves that time out when the Manager's last message says it waits. The stored
+real time, and so the median, also counts a server left running in the background.
 
 ### Progress reports
 - A task past 10 minutes of work: the Manager sends the Lead a «ПРОГРЕС» report with what it does and its own time

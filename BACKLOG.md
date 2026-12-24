@@ -76,3 +76,14 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live: a real benefit or rumour push reaches the phone through the Watcher (the first weekly one is due on Sunday 2026-12-27, 12:00),
   and one help center article does not bring several pushes the owner finds needless (Holiday 2026 would have brought 3-4).
   [Claude updates news](docs/features/claude-updates-news.md)
+- [ ] Check what `claude respawn` does to a session that is listed without a pid but still runs (a scheduled wake brings
+  such a session back). [Schedule wakes for project sessions](docs/features/scheduled-wakes.md)
+- [ ] Defect: the stored active time of a task counts a server left running in the background as work, while every clock
+  should count the Manager's own work only, so the median estimate and the misses the retro sees come out too long; the
+  view `active_spans` in `plugins/dev-kit/scripts/records/views.sql`.
+  [Time left on each running task](docs/features/task-time-left.md)
+- [ ] Defect: the weekly API credit check tells the Lead to record every `not logged` key as a defect, with no exception for
+  the known key «Factorio»; `plugins/spend-kit/skills/spend/SKILL.md`, the weekly check.
+  [Log and reconcile API spend](docs/features/log-and-reconcile-api-spend.md)
+- [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests.
+  [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)

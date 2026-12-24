@@ -30,9 +30,8 @@ background «Retro:» and «Docs:» sessions.
 You already saw the reply, so it is not sent again and the turn ends as usual. The agent gets one note with your next
 message and keeps the caps in its next reply. A reply the rules allow to be longer (a deliverable, a draft shown word
 for word) passes on the agent's own word. The note comes once per miss.
-Why: retro of ClaudeDevKit, 2026-12-03 (item talk-long-item). Since 2026-12-04 the note no longer holds the turn
-open: held turns made agents run empty commands and then write a filler line to close the turn (retro item
-word-caps-noop-loop).
+Why: retro of ClaudeDevKit, 2026-12-03 (item talk-long-item). The note does not hold the turn open, because a held turn
+makes agents run empty commands and then write a filler line to close it (retro item word-caps-noop-loop).
 The line «Count the words of every item and question before sending» stays in agent-kit's rules beside the hook. Why: Lead,
 2026-12-03: the note comes only after a reply is sent, the line prevents a miss before it.
 

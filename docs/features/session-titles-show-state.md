@@ -87,7 +87,8 @@ A background command that only serves something (an app, a dev server) or waits 
 five questions while its game server runs shows `(5)`. Tests, a build, a download, a long script and a helper show `>`, however
 long they run, also beside a server. The script tells the two apart by the command and its description; in doubt it shows `>`. The
 reminders about a long wait, a session's state for the Lead and the clock of progress reports go by the same rule. A session with a
-server still counts as busy for a restart or a move to a fresh context, since those would stop the server.
+server still counts as busy for a restart, but not for a move to a fresh context: the server goes on running through it
+([Catch wasted work](catch-wasted-work.md), «Moving by a custom compact»).
 Why: owner, 2026-12-23: «Серія позначена як та, що виконує якусь роботу, але ці фонові сесії це просто ніякої роботи не
 виконують» («серія»: the session).
 

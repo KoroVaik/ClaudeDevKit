@@ -51,9 +51,9 @@ What the numbers do not show yet:
   reliably. The projects' own logs and feedback files are not read either: they name no session or task.
 - An item with no linked problems gets no before/after figure.
 
-Agreed by the owner on 2026-12-17, in this build order (point 1 is built); the steps and their facts are in "Owner's approval"
-of the [discussion](../../plans/discuss-retro-architecture.md):
-1. **Quality signals are kept (built):** "The figure shows how good the work was" above.
+Agreed by the owner on 2026-12-17 and not built, in this build order; the steps and their facts are in "Owner's approval"
+of the [discussion](../../plans/discuss-retro-architecture.md), which numbers them differently:
+
 2. **The retro's own cost is judged like any other work (agreed, not built).**
 3. **The largest measured costs are cut (agreed, not built):** cold cache, the Zhratva catalogue work, turns where an
    agent wakes by itself and does nothing.
