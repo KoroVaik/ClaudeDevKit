@@ -578,7 +578,7 @@ def open_line(session, path=None):
     count = talk_state.read(str(path), record, name)
     if count["lost"] or count["implied"] or not count["n"]:
         return ""
-    what = "питання без відповіді"
+    what, how = "питання без відповіді", "відповідай словами."
     for event in reversed(read_events(str(path), is_lead(name))[0]):
         said = verdict(event["text"], is_lead(name)) if event["k"] == "reply" else None
         if said is None or said.n != count["n"]:
@@ -587,11 +587,11 @@ def open_line(session, path=None):
         own = [line for line in lines if question_count.parse_line(line)]
         if own and question_count.count_line(event["text"]):
             return unchanged_line.TIME_END_RE.sub("", own[-1])
-        if said.n == 1:
-            what = self_push.question_of(event["text"]) or what
+        asked_for = self_push.question_of(event["text"])
+        if said.n == 1 and asked_for:
+            what, how = asked_for, "так чи ні?" if count["advice"] == 1 else how
         break
     urgent = "!" if count["urgent"] else ""
-    how = "так чи ні?" if count["n"] == count["advice"] == 1 else "відповідай словами."
     return f"**Чекаю на тебе ({count['n']}{urgent}):** {what} - {how}"
 
 
