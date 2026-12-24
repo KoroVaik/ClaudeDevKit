@@ -23,44 +23,53 @@ build have their points in builder detail, one section per task, so the Lead can
 
 ## Owner's approval
 
-### 1. After a compact for idleness the session stays paused (build now)
+### 1. After a compact for idleness the session stays paused (approved, build now)
 
-Owner, 2026-12-23: «Так, все вірно ти зрозумів», to "it is time to build it: after an automatic compact the new session is
-silent until you write". Then his refinement: «коли я сам прошу скомпактити сесію, то дуже вірогідно, що я відразу і
-продовжу роботу. Тобто чекати не треба. А якщо сесія прокисла від бездіяльності і вона компактиться автоматично, тоді
-дійсно треба ставити на паузу відновлення сесії. І відновлювати її тільки тоді, коли робота дійсно має продовжуватися
-[...] якщо це якась сесія щось чекає, то навіть коли вона скомпактиться, їй немає сенсу відновлюватися, бо вона й далі може
-чекати. А має відновитися, коли з'являються якісь дані для продовження роботи.»
+Owner, 2026-12-23 and 2026-12-24: «Так, все вірно ти зрозумів» (the new session is silent until he writes); «коли я сам прошу
+скомпактити сесію [...] чекати не треба. А якщо сесія прокисла від бездіяльності [...] відновлювати її тільки тоді, коли робота
+дійсно має продовжуватися [...] коли з'являються якісь дані для продовження роботи»; «Мені треба щоб в сесії була інфа про
+останню розмову»; «Ок» to clearing the chat only when he writes or data comes; «Ок» to the line and to handing it to work.
+Background: [compact-waits-for-owner.md](compact-waits-for-owner.md).
 
-- A compact he asks for: the new session starts and goes on at once, as today.
-- An automatic compact of an idle session: the new session makes no model call. It loads the handoff and goes on only when
-  there is something to go on with: his message, or new data it waits for.
-- Task and background: [compact-waits-for-owner.md](compact-waits-for-owner.md).
+What he gets:
 
-How (technical, settled by the session; checked 2026-12-23):
+- A compact he asks for goes on at once, as today.
+- An idle session (50 min, grown 50K, as today) writes its handoff while its cache is warm and then does nothing. Its chat is not
+  cleared: the whole talk stays readable. Its last text is this fixed line, in capitals by his wish (a named exception to
+  agent-kit's "Message forms": «капсом бажано, щоб я чітко розумів це»):
 
-- The watcher's move (`plugins/pc-kit/scripts/watch-servers.ps1`, `Invoke-TaskMove`) keeps its `/clear` resume and drops the
-  second resume with the load prompt when the move was not asked by the owner. A forced move (his ask) keeps the load prompt.
-- A SessionStart hook on source `clear` adds the handoff text as `additionalContext`. Live test (a throwaway haiku session,
-  stopped, resumed with `/clear`): the hook got the new session id and the title, no model turn ran, the session sat idle;
-  a message from another session then woke it and it answered from the handoff at once. Limit: about 10,000 characters per
-  hook command, handoffs go up to 9.9K, so use two hook slots.
-- The rekey and the marker clear stay, right after the `/clear` (the marker blocks mail until cleared). The hook runs while
-  the marker is still under the old id: match by title or job.
-- Leads too: their load prompt also loads the Lead skill and its start steps, so for a Lead the hook text also says to run
-  them before the first answer.
-- Check in the build: title marks and the self-push over a pause (a due push still wakes the session), the size baseline
-  for the next move (`watch-servers.ps1`, about line 2340).
-- Not checked: what the phone chat shows after the `/clear`.
+  > **Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)
 
-Cost, 2026-12-10 to 2026-12-23: 53 automatic moves; the new session spent a median of 407K units before any message
-(20.6M in 48 moves), writing the handoff 189K. In 24 of 46 the cache was cold again when the message came. Part of the
-20.6M moves into the first answer; the net saving is not measured.
+  102 past moves since 2026-12-12: a median of 35 s from the `/clear` to the answer, plus the stop. The build measures the
+  new chain and corrects the figure.
+- His next message, or new data (a letter from a session, a schedule slot), clears the chat, loads the handoff and is
+  answered in the same go. No event, no new start.
+- The same for sessions he does not write in: a scheduled one goes on at its next slot, a Lead at its next letter.
+- If the clear fails, the message is not lost: it is answered in the old chat.
 
-Why the retro missed it: its sign for moves (`plugins/rules-kit/scripts/retro_spend.py:65-98`, `fixes.py:860-872`) counts only
-sessions the owner never wrote in, and only their first message; spend-kit's cold restart skips turns the owner started
-(`plugins/spend-kit/scripts/spend.py:352,542`). Smallest fix: one sign per move with the handoff cost, the cost before the first message
-and the gap to it.
+How (technical, settled by the session):
+
+- Today `Invoke-TaskMove` (`plugins/pc-kit/scripts/watch-servers.ps1:3757`) does stop, `/clear`, load prompt right after the go;
+  a Lead has its own path (`plugins/pc-kit/scripts/resume-lib.ps1:148-159`, `start-servers.ps1:146,155`). For an idle move that
+  whole step now waits for a held message; a move he asked for keeps today's path.
+- A `UserPromptSubmit` hook on a paused session blocks the prompt and keeps its text (and the paths of attached files); the
+  Watcher then moves the session with the held text in the load prompt. `Get-GoCarryOver` reads only transcript rows, so it
+  must take the text from the hook. `plugins/dev-kit/hooks/autostart-gate.py` already holds messages so.
+- Checked: a held message costs nothing. In transcript `5fb9ce54` the four model calls before two held messages sum to exactly the
+  session's own token counters after them. That covers a message between sessions and a timer; one from the phone is not
+  checked: check the whole chain from the phone in the build (a step for the owner).
+- Do not clear in advance: the phone chat then starts at `/clear` and the old talk is gone (his screenshot, 2026-12-24).
+- The saved marker blocks mail today (`session_mailbox.py:222`, `sessions.py:2586`): over a long pause a letter must wake the session, not
+  lie there. Check too: title marks, a due self-push (it must not start a paid turn in the old chat), a second idle ask to a paused session, a PC restart
+  during the pause, and a `/clear` that does not end in 120 s (2026-12-23 18:52, `MOVE-FALLBACK`, cause unknown).
+
+Cost, 2026-12-10 to 2026-12-23: 53 automatic moves; the new session spent a median of 407K units before any message (20.6M in
+48 moves), the handoff 189K. In 24 of 46 the cache was cold again when the message came. The net saving is not measured.
+
+With it, the retro sees such waste (owner, 2026-12-20, in the linked file). It missed this one: its sign for moves
+(`plugins/rules-kit/scripts/retro_spend.py:65-98`, `fixes.py:860-872`) counts only sessions he never wrote in, and only their first
+message; spend-kit's cold restart skips turns he started (`plugins/spend-kit/scripts/spend.py:352,542`). Smallest fix: one sign per move
+with the handoff cost, the cost before the first message and the gap to it.
 
 ## What the look at the live checks found (2026-12-23, read-only; not decisions)
 
@@ -78,39 +87,3 @@ Numbers are the order of the items in `BACKLOG.md`; ids are transcripts, their t
 - Waits for an event: 5 (a PC break over 4 h), 6 (a reboot with no stop on), 7 (a limit stop), 16 (repeat push), 17 (a change of kind), 22 (a
   Claude error), 25 (a logon), 26 (his «вимкни все»), 27 (Sunday 2026-12-27, 12:00), 3 (an expired sign-in), 2 (a real ask).
 - Needs a costly or owner step: 1 (a Unity run in Prishch), 11 (a button question answered on his phone).
-
-### Open on point 1: what the paused chat shows
-
-Owner, 2026-12-24: «Мені треба щоб в сесії була інфа про останню розмову. Чи моюна частково запустити сесію і потім повністю
-коли я щось напишу?» So the mark «(1)» alone is not enough. Proposed: the old session, still warm, ends its handoff turn with a
-short message (what the talk was about, the open question in full); a partial start is not needed. Holds only if the chat keeps
-the text from before the `/clear`: he is asked to look at a session moved at 02:42 («Discuss: Навчальна гра»).
-
-His look, 2026-12-24: «Ні» with a phone screenshot: the chat starts at `/clear`, the talk before it is gone. So the message
-before the `/clear` would be lost, and the design in "How" above (clear at once, pause after) shows an empty chat.
-
-Settled by the session from his words (told to him, 2026-12-24); it replaces the first three points of "How": do not clear until there is something to go on with. The warm session writes the handoff and
-stays as it is, chat whole, no turn. His next message or new data is stopped by a `UserPromptSubmit` hook with no model call
-(works live for messages between sessions and timers: `claude-facts.md`, "A `UserPromptSubmit` hook can block a timer's
-turn"), then the forced-move path runs: `/clear`, load the handoff, the held message verbatim (`Get-GoCarryOver` reads only
-transcript rows, so it must take the held text from the hook; also attached files). The price: the first answer comes later by the time of the move.
-
-Owner, 2026-12-24: «Ок» to clearing the chat only when he writes or new data comes, after the chain was told to him: the hook
-holds his message, the Watcher clears the chat and starts the session with the summary and his message word for word; if the
-clear fails, the message is not lost and is answered in the old chat. Check the whole chain from the phone in the build.
-The talk on what a compact keeps (a list for learning sessions first) waits until this point is done: «Давай по черзі вирішувать проблеми».
-
-Checked 2026-12-24 at his question: a message held by the hook reads and writes no cache. In `5fb9ce54` the four model calls before two
-held messages sum to exactly the session's own token counters after them (235576 read, 42209 written).
-
-Automatic sessions (told to him, 2026-12-24): the same, woken by their event. A scheduled one clears at its next slot's wake, a
-Lead at its next letter; with no event there is no new start.
-
-Owner, 2026-12-24: «Коли сесія створить файл контексту і чекатиме на те щоб я написав, то вона має вказать що наступне моє
-повідомлення запустить компакт, капсом бажано, щоб я чітко розумів це». The last text of the handoff turn is one fixed line; his wish
-for capitals is a named exception to agent-kit's "no ALL CAPS in a fixed line" ("Message forms"):
-
-> **Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)
-
-The time in brackets is his wish (2026-12-24: «вкажи в дужках просто час приблизно»): 102 past moves since 2026-12-12 took a
-median of 35 s from the `/clear` to the answer (most 15-80 s), plus the stop. The build measures the new chain and corrects it.
