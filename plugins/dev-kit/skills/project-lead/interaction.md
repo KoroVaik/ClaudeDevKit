@@ -13,12 +13,12 @@ open talk does its hand steps there. Start it as a «Discuss:» session ("Start 
 - Name `Interaction: <що робимо>`. Model by how hard the steps are: `--model sonnet` for simple mechanical steps (even
   many), `--model opus --effort low` for ordinary ones, `--model opus --effort medium` for hard ones. A named exception
   to the owner's global rule that a session he talks with runs on Opus with medium reasoning.
-- First prompt: the steps and what to look for; the test's acceptance criterion (what result means the test is done); the task's Manager name, if any, with «May message: <Manager>»; the
+- First prompt: the steps and what to look for (only steps of «What the owner does himself» below); the test's acceptance criterion (what result means the test is done); the task's Manager name, if any, with «May message: <Manager>»; the
   PROGRESS.md "In flight" line, if any; the answers the owner already gave; when his own question or trouble opened it,
   his words, what the Lead already knows, and "your first message answers him with the first step; on trouble, look for
   the cause first"; the self-push of [discuss.md](discuss.md), "The talk", copied; and these rules: "Run each step in the format of
   `dev-kit:project-lead`, «Push test with the owner»: one step per message, readiness «+», one result question «+ або -»; a hand step outside a notification test
-  in agent-kit's request-to-act form. In a test of the push itself, you send the push. Never ask the Lead for
+  in agent-kit's request-to-act form. Keep `dev-kit:project-lead`, `interaction.md`, «What the owner does himself»: a step of the brief that breaks it you do yourself. In a test of the push itself, you send the push. Never ask the Lead for
   help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions and, when only another session's result can move the test on, one `ЧЕКАЮ`
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the label «**Критерії не виконані:**» and a list of
   what did not work and why; then the label «**Критерії виконані:**» and a list; last «Закриваємо?» alone under
@@ -57,6 +57,14 @@ open talk does its hand steps there. Start it as a «Discuss:» session ("Start 
 
 Why: a separate session pays off only for long or hard work, and its failures must not clutter the Lead's chat
 (`docs/features/hand-work-to-the-project-lead.md` of the plugin repo).
+
+## What the owner does himself
+
+In any test with the owner (an «Interaction:», «Discuss:» or «Design:» session, the Lead's chat) he does only what needs his hands and eyes, and tells his
+impression. What the session can read itself (saved settings, logs, records, code) it reads itself and never asks him to press or read
+out; the brief of such a test holds no step of that kind. In a blind comparison the session checks in the records that every variant was really
+tried and, right after his verdict, says which was which: he says «А повільніша», it answers «А - це заміна ділянок». Why: a brief
+once had the owner find a button and read out names the session could read from the settings.
 
 ## Before acting on a Manager's `ГОТОВО`
 

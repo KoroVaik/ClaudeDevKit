@@ -59,29 +59,10 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   while the helper runs, then the number returns. [Session titles show open questions](docs/features/session-titles-show-state.md)
 - [ ] Check live: a session Claude closed for low memory comes back through the Watcher that brings back started sessions, and one closed by
   `claude stop` and opened again is active in the app. [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] Everything the owner must start by hand (a program, a game build, a script) sits in the scripts folder of `agent-kit.json`
-  (`Desktop/Claude`): the file itself, or a `.lnk` with its working directory set when the file must stay where it is. The request
-  names that folder and the file, never a deep path, e.g. «**Зроби:** відкрий ярлик `Prishch` - робочий стіл, папка `Claude`».
-  The shortcut is removed after the user confirms the work with it is over, like scripts. Where: `plugins/agent-kit/rules.md`,
-  «Questions to the user», the bullet «A console step for the user is never a command to type» (today only scripts and files
-  picked in a dialog). Why: owner agreed 2026-12-24 («Так»); in Prishch he was sent to `Builds/two-physics` to start Prishch.exe:
-  «Щоб я не шукав по комп'ютеру, де там цей файлик лежить. Тобто в даному випадку ти можеш просто ярлик туди якийсь помістити.»
-  [Common rules for every project](docs/features/global-rules-plugin.md)
 - [ ] Check live: in a running `bypassPermissions` session a quoted heredoc body is moved into a temporary file and the command runs.
   [Tech: hooks](docs/tech/hooks.md)
 - [ ] Check live: a real Manager past a third of its context gets the Watcher's `FILL save` order, saves the handoff and sends its Lead the file name.
   [Catch wasted work](docs/features/catch-wasted-work.md)
-- [ ] In a test with the owner (an «Interaction:» session) he only does what needs his hands and eyes and tells his impression.
-  Everything the session can read itself (saved settings, logs, records, code) it reads itself and never asks him to press or read
-  out. The brief a Manager or Lead writes for such a session holds no owner step of that kind; the session drops one it finds and
-  does it itself. In a blind comparison the session tells which variant was which right after his verdict, and checks from the
-  records that both were really played before it says so: he says «А повільніша», the session answers at once «А - це заміна
-  ділянок». Where: dev-kit, the `project-lead` skill: «Start an «Interaction:» session» and the first prompt it writes
-  (`SKILL.md`, `interaction.md`), and wherever its test steps are described. Why: owner agreed 2026-12-24 («Так»); in Prishch,
-  «Interaction: Гра наосліп двома фізиками шкіри», the brief had him press «Показати назви» and read the names out, though the
-  session could read them from the saved settings, and he could not find the button: «Подивись сам, нащо ти мене заставляєш це
-  робити?», «Чому ти не міг просто додати А і Б, після чого я потестував би і ти сказав би, що є що?»
-  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live: the first time the queue itself closes a Unity nobody uses in Prishch (all saved, a letter to its Lead), and `prishch.py` ends with
   exit code 75 and opens no editor when memory is really short; agreed with the Lead first. [Share the PC's memory between projects](docs/features/share-pc-memory-between-projects.md)
 - [ ] Check live (dev-kit 0.1.343 or later): a «Discuss:» session talks, builds through helpers, shows the result and closes in one chat; the Lead merges

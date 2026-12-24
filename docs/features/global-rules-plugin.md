@@ -83,6 +83,8 @@ overrides.
 ### The scripts folder
 A console step for the user is a ready `.cmd` file in the scripts folder (default `Desktop/Claude`, a setting), deleted
 after the user confirms it, and the agent closes the console window the script left open ([Clean up scripts made for the owner](clean-up-scripts-made-for-the-owner.md)).
+Whatever else you start or pick by hand (a game build, a program, a file to upload) waits there too, as a copy or a shortcut, so you never search
+the disk for it; it goes away when you say you are done with it.
 
 ### Reactions of the user
 A user message with puzzled or heated marks (`!!!`, `????`) asks the agent to look for a process mistake first. A

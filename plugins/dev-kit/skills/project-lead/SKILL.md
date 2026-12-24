@@ -341,7 +341,7 @@ Questions a Manager's end leaves: on the answer to a closed Manager's question, 
 A stuck or crashed Manager: its line is «- **Стоїть:** «<name>» - сесія впала» (crashed) or «- **Чекає на тебе:** «<name>» -
 <cause>» (it cannot go on without the owner), and the Lead adds its own question with a recommendation: restart, set
 aside, or hand to another Manager. A step the owner must do by hand: before asking it, on its answer and at its reminder,
-read [interaction.md](interaction.md), "A hand step in the Lead's chat".
+read [interaction.md](interaction.md), "What the owner does himself" and "A hand step in the Lead's chat".
 
 In an English reply the same form uses English words («Unanswered questions», «Session states», «**Waiting on you (6!):**
 do you accept my 2 pieces of advice? 4 more questions in the queue.», «**Resolved:** ...»); the Ukrainian forms above are the ones the owner approved.

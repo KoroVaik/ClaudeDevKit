@@ -11,7 +11,7 @@ Common rules for Claude Code agents in every project. It depends on no other plu
 - Windows only: moves the body of a large quoted heredoc into a temporary file, refuses the known shell traps (the
   `timeout` utility, a large unquoted heredoc, `/tmp` inside Python code, plugin
   `bin` commands in PowerShell) and adds `-X utf8` to Python runs.
-- Windows only: console steps for the user go as `.cmd` files in the scripts folder; a file left there is deleted a
+- Windows only: console steps for the user go as `.cmd` files in the scripts folder (a program or a file he starts or picks by hand as a copy or a shortcut); a file left there is deleted a
   day later, unless the user changed it.
 - Refuses commands that do nothing (`:`, `true`, a bare `echo`), a recursive `rm` whose path starts
   with a variable and any `rm` with a glob.

@@ -30,6 +30,9 @@ Why: owner, 2026-12-07 («Discuss: Тести з тобою поза чатом 
 більше, ніж 2 моїх повідомлення, або це доволі важке питання. Не потрібно відкривати сесії по пустякам.» On your own
 question or trouble: owner, 2026-12-18, after the Lead gave hand steps in its chat over three messages: «Чому ти не
 стартуєш автоматично сесію інтеракшн для цього? Або хоча б міг би запропонувать, щоб тут не смітить?»
+In any test you do only what needs your hands and eyes, and tell your impression; what the session can read itself (settings, logs, records)
+it reads itself. After a blind comparison it says which variant was which right after your verdict. Why: owner, 2026-12-24: «Подивись сам,
+нащо ти мене заставляєш це робити?».
 Data work (labelling, sorting, counting) in a task you handed to a session is done by agents, never handed back to
 you; a product choice still comes to you. Why: owner, 2026-11-24: «Які нафіг 60?! Мені зайнятись нічим?!».
 How the Lead writes to you (the question window, session states, pushes): [The Lead's messages to the owner](lead-messages-to-the-owner.md).

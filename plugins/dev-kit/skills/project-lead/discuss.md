@@ -59,7 +59,7 @@ setup, registration) with these differences:
 - When he answers here something the Lead may ask him (a question the Lead put to him, a change of scope), send the Lead
   a `ВЛАСНИК ВІДПОВІВ` message with his words.
 - Hand steps on this idea (a test, a try of the result, a push test) are done here, in the format of "Push test with the
-  owner" or agent-kit's request-to-act form, never in a new session.
+  owner" or agent-kit's request-to-act form, never in a new session; what he does and what you read yourself: [interaction.md](interaction.md), "What the owner does himself".
 - Self-push: a hook watches your waits on the owner and, when a push is due, sends you a `[SELF-PUSH]` message with the
   push text; only then send that one push (PushNotification) and do what the message says; set no timer yourself. When he
   says plainly he wants no pushes for this talk, run `dev-kit-self-push off --name "<your session name>"`.

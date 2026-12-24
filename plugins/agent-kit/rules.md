@@ -251,7 +251,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   script there with the Write tool (on Windows a `.cmd` ending with `pause`, with `chcp 65001 >nul` right after `@echo off` when it holds non-ASCII
   text; when the user shows its result, read the shown text and say if it is garbled) and ask the user to run it by name; after the
   user confirms, delete it and close the console window it left open (stop the process whose command line names it). A command goes in chat only when no script can do the step, with that reason in one line.
-  A file the user must pick by hand (an upload, a file dialog) is first copied into that folder too.
+  Everything else the user must start or pick by hand (a program, a build, a file for an upload or a file dialog) goes there too: a copy of the file,
+  or, when it must stay where it is, a shortcut (`.lnk`) with its working directory set. The request names that folder and the file, never a deep
+  path; the copy or shortcut is deleted once the user says the work with it is over. Why: the user should not search the disk for a file.
 
 <!-- to: session -->
 ## The count line
