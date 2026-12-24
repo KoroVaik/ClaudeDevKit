@@ -68,3 +68,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live: a session Claude closed for low memory comes back through the Watcher that brings back started sessions, and one closed by
   `claude stop` and opened again is active in the app. [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
+- [ ] Defect: `tools/release-number.py`, run during an uncommitted merge, wrongly renumbers plugins the branch did not touch (agent-kit and pc-kit,
+  seen 2026-12-24 when main was merged into a branch). [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
