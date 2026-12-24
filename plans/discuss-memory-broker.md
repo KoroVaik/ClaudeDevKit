@@ -60,3 +60,10 @@ Owner, 2026-12-24 (idea under discussion, not yet a decision):
 
 > Іноді треба запустити багато сесій і, відповідно, це може робити будь-який лід. Тобто треба якийсь централізований механізм, який
 > буде аналізувати, кому скільки, які сесії варто запускати, виділяти пам'ять і так далі. Як думаєш?
+
+## Owner's decisions
+
+1. When memory is short, sessions where the owner himself talks start first; the rest wait in a queue. (2026-12-24: «Так.» to the question
+   with this wording.)
+2. A phone push says that some sessions wait because memory is short, and names possible ways to free it. (2026-12-24, his own words: «І має
+   приходить пуш що деякі сесії чекають через нестачу памяті і вказувать можливі шляхи очищення».) Open: after how long a wait it comes.
