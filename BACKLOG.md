@@ -74,3 +74,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   with other statuses. [The Lead's messages to the owner](docs/features/lead-messages-to-the-owner.md)
 - [ ] Defect: the question-reader asks for a picture on some questions about nothing a screen shows (a release to прод, how a list behaves),
   against its own text; costs a needless drawing. Seen in its test runs, 2026-12-25. [The Lead's messages to the owner](docs/features/lead-messages-to-the-owner.md)
+- [ ] Defect: the process that waits to push for a talk (`self_push.py wait`) runs in the talk's own folder and outlives a stopped session, so
+  Windows refuses to rename or delete that folder. Seen 2026-12-25 at the rename of MyPC. [Push fewer times](docs/features/fewer-pushes.md)
