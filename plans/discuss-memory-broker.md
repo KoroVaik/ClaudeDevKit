@@ -92,3 +92,16 @@ Checked 2026-12-24 about 17:20: this Unity was started by an agent's tool (`-ign
 `unity-cli-loop/cli/dispatcher/internal/dispatcher/launch.go:317`). The same editor (pid 40456) now runs with no import workers, and free
 memory rose from 2.0 to 6.1 GB: workers can go while the editor stays open. The text in point 4 names such spare parts under «звільнено», so its
 example «зайвого не знайшлося» was wrong.
+7. The push of point 2 comes only when a session has waited over 10 minutes. (2026-12-24: «Перше так».)
+8. Who yields and whether anyone is asked (2026-12-24, his own words: «якщо лід проєкту, який зайняв пам'ять, спить, то дійсно можна це
+   тушити ... Ну і також це може займатися інша child-сесія. Якщо вона в процесі, то варто в неї перепитати, чи можна потушити процес, бо в
+   тупу тушити процес також поганий варіант»; replaces the advice to never ask):
+   - no session of the project that holds the memory is working: the script lowers the load itself, with no question;
+   - a session of that project is working (the Lead or a task session): the script asks that session whether it can be stopped;
+   - it answers «no» or not at all: nothing is stopped, the others wait, and the push of point 7 names it.
+   How: `claude agents --json` shows `busy` during a turn, a helper's run and a background shell (`plugins/dev-kit/claude-facts.md`, "A session
+   with a background shell shows as busy"), so a running build or bake counts as work. A session belongs to a project by its folder.
+   The «critical» mark of point 6 (with an end time) answers the ask in advance.
+   Open: may the script close the whole editor. Today's rule forbids it (`plugins/unity-kit/skills/unity-editor/SKILL.md:55`, Prishch's
+   `.claude/dev-kit.md`), since the owner works in the same editor; `prishch.py` opens a closed editor by itself (up to 20 minutes on a cold
+   start). `uloop launch --quit` is a forced kill, so a save check and a clean exit are needed.
