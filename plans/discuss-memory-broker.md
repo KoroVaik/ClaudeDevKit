@@ -196,4 +196,5 @@ themselves when memory frees up; after 10 minutes one push comes with the named 
 
 Found by the closing check, 2026-12-24: L: Prishch set Unity's standby import workers to 0 that day at 16:59 (`UserSettings/EditorUserSettings.asset:38`), with
 the owner's yes in its chat. So the 4 GB are already free without this mechanism, and lowering Unity in step 1 frees little; real freeing of Unity comes with
-step 2. Asked of the owner: does the order of the steps stay.
+step 2. The order of the steps is the builders' choice (owner, 2026-12-24: «Яка мені різниця? Якими частинами ти це робитимеш? Мені головне результат»): it
+stays as above, one task from start to end, done only when both steps work.
