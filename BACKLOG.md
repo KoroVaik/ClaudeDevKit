@@ -5,6 +5,12 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
+- [ ] Retro tasks of 2026-12-24, one Manager for all, right after «M: Ідеї не гаснуть» is merged (both touch the Watcher; owner is not asked):
+  revert c5b0985c (revert of agent-kit/shell-traps-doc-never-read); `windows-traps.py` moves a quoted heredoc body into a temporary file by
+  itself (refuses only an unquoted one) and the heredoc sentence leaves `hooks/session-line.py:55` (35 wasted commands a day) (item agent-kit/shell-traps-doc-never-read);
+  `session_mailbox.py` holds a batch of only ПРОГРЕС letters with no growth until another letter (item dev-kit/progress-letter-wakes-lead);
+  the script that prints the `fill:` line sends the save-a-handoff order itself (item dev-kit/fill-order-by-script); `question-reader` returns
+  advice with the reason «не знайдено» only with how much was looked at (item global/unchecked-guess).
 - [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests.
   [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)
 - [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
