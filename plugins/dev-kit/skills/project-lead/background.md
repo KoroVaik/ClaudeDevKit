@@ -28,3 +28,13 @@ Why: the weekly docs session: owner, 2026-11-22 (`docs/features/tidy-the-docs-on
 - `schedule missed: <session> <date> - немає слова <word>`: the session was woken but wrote no code word; `- не розбуджено` in
   place of the last part: it was never woken. Send the owner one
   push per miss (the push of "Owner queue and critical items"), saying which duty and day; do not restart anything unasked.
+
+## What a compact keeps: scheduled session
+
+For a session a project's `## schedule` section names. Read at the handoff skill's save, besides its template:
+
+- The counters of the current period (the week's count, how many are still needed), with the day they were read.
+- An open form or browser tab is finished before the save. If it cannot be (it waits on the owner), write how to open
+  it again: the address, what is filled in, what is left.
+
+Why: the week's count and a half-filled form were lost at compacts.

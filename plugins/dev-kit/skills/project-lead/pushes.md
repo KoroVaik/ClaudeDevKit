@@ -31,7 +31,8 @@ and a push of its wait is due: the watcher sends repeats on the schedule of `scr
 for every wait on the owner, urgent or not. A Manager never pushes itself; the Lead is responsible for its pushes.
 Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner
 when a question from it stands in the owner queue (a taken-over owner session in `чекає на тебе` counts); a Manager
-that waits on the Lead pushes nothing. A «Discuss:», «Design:» or «Interaction:» session gets no reminder push on a `stale:`
+that waits on the Lead pushes nothing. A `stale:` line that ends with `| push: <text>` is a talk session's own due push while it is
+paused ("Move ask" in `restarts.md`): the Lead pushes that text as it is, once. Any other «Discuss:», «Design:» or «Interaction:» session gets no reminder push on a `stale:`
 line: it pushes itself (its first prompt: "Start a «Discuss:» session"), and only when that push call returns an
 error does it send the Lead a `ПУШ` message (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the Lead then pushes once,
 the push text with the session name after its label (`Чекаю на тебе: відповідь (40 хв)` becomes `Чекає на тебе: «<session name>» - відповідь (40 хв)`), several such messages in one wake-up making one push that
@@ -53,7 +54,7 @@ only under the condition set there (the host's own reminder asks the Lead to tel
 ## Push request
 
 Push request: an `[EVT-<id>]` message whose first line ends with `phone push request.` asks the Lead to push for the
-Watcher (a live Lead is asked first, PC Service only when no Lead is live or the Lead's send failed; a size push comes the same way). The Lead calls the PushNotification tool once with
+Watcher (a live Lead that is not paused is asked first, then PC Service, then a paused Lead; a size push comes the same way). The Lead calls the PushNotification tool once with
 exactly the text line of the message, with no owner yes, and writes nothing else: the named exception to
 "Phone push" and to the forced-output state. The same id twice is pushed once. Why: a fresh session's push is refused, so the
 watcher asks a running one (`plugins/dev-kit/claude-facts.md`, "A push from a fresh session is refused").

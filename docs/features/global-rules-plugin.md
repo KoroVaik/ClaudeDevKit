@@ -68,8 +68,9 @@ Why: owner, 2026-12-11: «якраз про це і говорив, що усі 
 The shell trap checks and the scripts folder work only on Windows and do nothing elsewhere.
 
 ### Guards against wasted or risky commands
-A command with a known Windows shell trap, a known long command in the foreground, a command that does nothing and a
-recursive `rm` whose path starts with a variable are refused with the working form named. Their own features: [Stop
+A known long command in the foreground, a command that does nothing or only waits, and an `rm` that Claude's own safety
+check would hold (a path of variables, a glob) are refused with the working form named. A command with a known Windows
+shell trap is refused the same way, or corrected and run when the fix is safe. Their own features: [Stop
 the known Windows shell traps](stop-the-known-windows-shell-traps.md), [Run long commands in the
 background](run-long-commands-in-the-background.md), [Stop an rm the safety check
 holds](stop-an-rm-the-safety-check-holds.md).
@@ -101,11 +102,12 @@ check.
 - In a project with no settings file, a new session gets the line asking to ask about commits and pushes; after the
   answers are stored, the next session gets the resolved line only ("One resolved line", "Commits and pushes are
   asked once").
-- A helper's start text holds the settings line and only the sections marked for all agents; a narrow helper in the
-  experiment's `line` variant gets the settings line alone.
+- A helper's start text holds the settings line and only the sections marked for all agents; a narrow helper gets the
+  settings line alone ("One resolved line").
 - With the user's `agent-kit.json` values set, the rules text shows his numbers and labels, not the defaults
   ("Settings in layers").
-- On Windows, `timeout 5 cmd` in the shell is refused; on another system it runs ("Windows-only parts switch
+- On Windows, `echo a; timeout 5 cmd` in the shell is refused, and a foreground `timeout 5 cmd` in the Bash tool runs as
+  `cmd` with the tool's own 5-second limit; on another system both run as written ("Windows-only parts switch
   themselves off").
 - With `dated_quotes_check` on, adding a `Why: owner, <date>: «...»` line to a skill is refused, and the same line in
   a feature file passes ("History stays in git").

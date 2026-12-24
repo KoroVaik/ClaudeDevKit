@@ -296,6 +296,8 @@ class MailboxTestCase(unittest.TestCase):
         self.put("L: Proj", "lead-1", "ГОТОВО - зроблено")
         (self.state / "handoff.json").write_text(json.dumps({"file": "h.md", "saved": 1}), encoding="utf-8")
         self.assertEqual([], self.due())
+        (self.state / "handoff.json").write_text(json.dumps({"file": "h.md", "saved": 1, "paused": True}), encoding="utf-8")
+        self.assertEqual(1, len(self.due()), "a letter wakes a paused session")
         (self.state / "handoff.json").unlink()
         self.agents([SENDER])
         self.assertEqual([], self.due())

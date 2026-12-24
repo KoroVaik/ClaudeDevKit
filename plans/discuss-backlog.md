@@ -98,6 +98,13 @@ Owner, 2026-12-24: «Ок. І», then «Нічого» (nothing to add), to "giv
   `.claude/dev-kit.md`; one line in step 4 of the handoff skill's "Save" tells the session to read it. Job is another project: its
   part goes through its Lead.
 
+## Dropped
+
+- A task session with its own sub-sessions (an idea of 2026-11-15): dropped by the owner, 2026-12-24 («Ок»). Checked: 16 of 8224
+  helper logs were compacted, all coders on 2026-12-23 (16 of that day's 31 coder-type runs), in 42 compacts. All 16 finished, none was relaunched and no loss was
+  tied to a compact. Four were sent back with defects reviewers found, more often than the others, but their tasks were
+  bigger, so an effect on quality is not ruled out. If quality drops, first split the task into smaller parts between helpers.
+
 ## What the look at the live checks found (2026-12-23, read-only; not decisions)
 
 Numbers are the order of the items in `BACKLOG.md`; ids are transcripts, their times UTC.

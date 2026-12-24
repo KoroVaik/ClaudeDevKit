@@ -46,6 +46,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import autostart  # noqa: E402
+import compact_pause  # noqa: E402
 import push_schedule  # noqa: E402
 import session_titles  # noqa: E402
 import talk_state  # noqa: E402
@@ -56,6 +57,7 @@ MARKER = "[SELF-PUSH]"  # the start of the wake text; the clear hook leaves a pr
 PEER_PREFIX = "Another Claude session sent a message"  # how a message of another session reaches a session
 SEND_WAIT_SEC = 60  # a sender still running after this is stopped
 QUESTION_CHARS = 110  # with the label and the time the push stays under 200 characters
+PUSH_CHARS = 200  # a push text stays under this
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 CREATE_NO_WINDOW = 0x08000000
 DETACHED_PROCESS = 0x00000008
@@ -228,7 +230,8 @@ def arm(folder, session_id, name, now, alive=pid_alive, question="", transcript=
         record.pop("question", None)
         save(folder, session_id, record)
         return False
-    if not (record.get("sent") and record.get("since")):
+    paused = compact_pause.is_paused(session_id, now, Path(folder).parent)  # the turn that paused it is no activity
+    if not (record.get("since") and (record.get("sent") or paused)):
         record.update(since=now, sent=0)
     if question:
         record["question"] = question
@@ -245,7 +248,7 @@ def set_waiter(folder, session_id, pid):
 
 def is_owner_prompt(prompt):
     text = str(prompt or "").lstrip()
-    return not (text.startswith(MARKER) or text.startswith(PEER_PREFIX) or MARKER in text[:400])
+    return not (text.startswith((MARKER, PEER_PREFIX, "<cross-session-message")) or MARKER in text[:400])
 
 
 def clear(folder, session_id, name="", answers=True):
@@ -296,6 +299,42 @@ def push_body(record, number, now):
             return f"Чекаю на тебе: {question} ({waited}, закінчи або вимкни пуші)"
         return f"Чекаю на тебе: закінчи або вимкни пуші ({waited})"
     return f"Чекаю на тебе: {question or 'відповідь'} ({waited})"
+
+
+def push_line(record, name, now):
+    """The due push of a paused talk as the Lead sends it: one line under PUSH_CHARS, with no ` | ` and no long dash."""
+    def clean(text):
+        return " ".join(re.sub("[\u2013\u2014]", "-", str(text)).replace("|", "/").split())
+
+    def cut(text, room):
+        return text if len(text) <= room else text[:room - 3].rstrip(" ,;:-") + "..."
+
+    tail = f" ({push_schedule.waited_text(now - float(record['since']))})"
+    head = f"Чекає на тебе: «{cut(clean(name), 70)}» - "
+    return head + cut(clean(record.get("question") or "") or "відповідь", PUSH_CHARS - 1 - len(head) - len(tail)) + tail
+
+
+def pause_push(name, ids, now, folder=None):
+    """The ready push text of a talk that stands paused (any of its `ids`) with its wait on the owner standing, else ''.
+    The push counts as sent: the waiter does not send it again after the pause."""
+    folder = Path(folder or root())
+    if not is_discussion(name):
+        return ""
+    marker = next(filter(None, (compact_pause.find(sid, folder.parent) for sid in ids)), None)
+    if not marker or compact_pause.state_of(marker[1]) != "paused":
+        return ""
+    for sid in dict.fromkeys([*ids, marker[1].get("session"), *reversed(named(folder, name))]):
+        record = load(folder, sid) if sid else None
+        if not record:
+            continue
+        if record.get("off") or not record.get("since"):
+            return ""
+        number = push_schedule.latest_due(float(record["since"]), bool(record.get("critical")), now, sid)[0]
+        if max(number, 1) > int(record.get("sent") or 0):
+            record["sent"] = max(number, 1)
+            save(folder, sid, record)
+        return push_line(record, name, now)
+    return ""
 
 
 def wake_text(name, body="Чекаю на тебе: відповідь (40 хв)"):
@@ -359,6 +398,10 @@ def wait(folder, session_id, sleep=time.sleep, clock=time.time, sender=send):
             sleep(min(left + 1, RECHECK_SEC))
             continue
         if autostart.stopped(now, Path(folder).parent):  # the owner's full stop: nothing is recorded, the push goes once the stop ends
+            sleep(RECHECK_SEC)
+            continue
+        # A paused session is not woken for its own push: the Lead sends it (`pause_push`), or it goes after the pause.
+        if compact_pause.is_paused(session_id, now, Path(folder).parent) and not compact_pause.is_off(Path(folder).parent):
             sleep(RECHECK_SEC)
             continue
         if not path_of(folder, session_id).exists():  # a new id of the talk took the record over: its waiter pushes

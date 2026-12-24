@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import agent_kit_values  # noqa: E402
 
 NOTE = ("Launch line hook: the user reads one line about this helper. If its launch line is not in this turn yet, write it "
-        "as the text that ends the turn. If it is, never write a status line (such as «{status}») about this helper; "
+        "now, with the time your rules' \"Waits\" sets. If it is, never write a status line (such as «{status}») about this helper; "
         "when the host asks for visible output and you have nothing new, your whole reply is «{no_change}», or the "
         "line your role's rules give for a turn with no news.")
 

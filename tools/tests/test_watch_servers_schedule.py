@@ -57,7 +57,7 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.state = self.tmp / "devkit-state"
         self.state.mkdir()
         with mock.patch.dict(os.environ, {"DEV_KIT_STATE_DIR": str(self.state)}):
-            dev_kit_state.project_state_dir(str(self.project))
+            self.registry = dev_kit_state.project_state_dir(str(self.project))
         self.projects = self.tmp / "projects" / "p1"
         self.projects.mkdir(parents=True)
         self.bin = self.tmp / "bin"
@@ -178,6 +178,20 @@ class WatchServersScheduleTest(unittest.TestCase):
         self.run_watch(2)
         self.assertEqual(1, len(self.to_session()))
 
+    # protects: Flow
+    def test_slot_of_a_paused_session_wakes_it_and_is_sent_after_the_move(self):
+        self.profile(600)  # the check of the code word is far off
+        marker = Path(self.registry) / f"handoff-{SCHED_SID}.json"
+        marker.write_text(json.dumps({"file": "pause-1.md", "saved": 1, "go": False, "paused": True, "paused_at": 1,
+                                      "session": SCHED_SID}), encoding="utf-8")
+        log = self.run_watch(1)
+        self.assertEqual([], self.to_session(), log)
+        self.assertIn(f"MOVE-WOKEN {SCHED} pause-1.md (schedule)", log)
+        self.assertTrue(json.loads(marker.read_text(encoding="utf-8"))["go"])
+        marker.unlink()  # moved
+        self.run_watch(2)
+        self.assertEqual([f"Scheduled wake {self.today}T00:00: {WAKE_TEXT}"], self.to_session())
+
     # protects: Rule
     def test_stopped_session_is_reported_to_the_lead_once_and_woken_when_it_runs(self):
         self.profile(600)  # the session starts well before the check delay ends: no miss
@@ -265,7 +279,7 @@ class WatchServersScheduleTest(unittest.TestCase):
         log = self.run_watch(3)
         moves = [t for t in self.to_session() if "MOVE idle:" in t]
         self.assertEqual(1, len(moves), log)
-        self.assertIn(f"handoff save --session {SCHED_SID} --file <its file name> --go", moves[0])
+        self.assertIn(f"handoff save --session {SCHED_SID} --file <its file name> --pause", moves[0])
         self.assertTrue(any(line.startswith(f"MOVE-ASKED {SCHED} ") for line in log), log)
 
     # protects: Rule

@@ -72,7 +72,7 @@ BUSY = ("busy", "shell")  # a process entry's status while the session, or its b
 CRASHED = ("crashed", "failed")  # a job's state when its process ended by itself
 NO_WORK = standing_runs.NO_WORK
 PAUSES = (2, 5, 15, 45, 120)  # seconds between the sender's attempts
-MARK_RE = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # every mark; also in pc-kit/scripts/sync-app-titles.py
+MARK_RE, bare = session_titles.MARK_RE, session_titles.bare
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 
 # --- What a reply asks -------------------------------------------------------------------------------------------
@@ -209,15 +209,6 @@ def show(record, now):
     """Bring a hidden number back; the regular check must not hide it again for the same message."""
     if record["hidden"]:
         record.update(hidden=False, shown=now)
-
-
-def bare(name):
-    """A session's name without marks: a session that wakes may have taken the app's title over as its own name
-    (plugins/dev-kit/claude-facts.md, "A woken session takes the app's title as its own name")."""
-    name = str(name or "").strip()
-    while MARK_RE.match(name):
-        name = MARK_RE.sub("", name).strip()
-    return name
 
 
 def title_of(record):

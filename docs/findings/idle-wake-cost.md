@@ -46,8 +46,8 @@ Measured 2026-11-15..20 from the session transcripts and `servers.log`. The desi
   waste over 0.5%), the scans of 2026-11-16..20 gave 2, 2, 1, 5 and 6 lines a day. Spend over 2% fires on long
   Zhratva catalogue sessions most days; waste over 0.5% fires on the hub's idle wakes (0.56-0.60% a day before the fix)
   and on the Zhratva lead.
-- Consequence: the thresholds stay as the owner set them; PC Service shows each problem once and again only after it
-  grew 1.25 times.
+- Consequence: the thresholds stay as the owner set them; `spend-kit critical` prints each problem once and
+  again only after it grew 1.25 times.
 
 ## A Lead's spend follows its messages
 
@@ -62,4 +62,6 @@ Measured 2026-11-15..20 from the session transcripts and `servers.log`. The desi
 - Claim: holding letters while the owner talks costs minutes and no letter. Evidence (2026-12-08..10, the transcripts and the
   watcher log of all leads): 126 letters, none lost; 21 (17%) held for a talk, 90 s at least, about 2.5 min typically, 11.5 min
   at most; with no talk a letter waits one watcher round (55 s typically). Failed wakes of one idle Lead delayed some by 14-44 min.
+- The times are from before 2026-12-13, when the Watcher began to look at the mailboxes every 5 s, the hold after a reply
+  became 20 s and a «ГОТОВО» stopped being held; they do not describe the delays since then (not measured again).
 - Consequence: [the session mailbox](../features/session-mailbox.md) keeps its hold; a failed wake is sent again after 30 s.

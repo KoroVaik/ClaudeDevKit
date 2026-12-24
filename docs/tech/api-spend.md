@@ -9,10 +9,9 @@ One file, `~/.claude/spend-kit/api-calls.jsonl` (next to the weekly credit-check
 path in env `DEV_KIT_API_LOG`. One JSON object per line, UTF-8 without BOM, `\n` at the end, appended (never
 rewritten) by one write of the whole line.
 
-Both files used to live in `~/.claude/dev-kit/`: `spend_dir.migrate_api_files` copies them to the new folder once
-(the old files stay). Other projects' programs still append to the OLD path by their own code, so the old path is
-still read: `spend-kit-api report` and `reconcile` read both files and count a line that exists in both once
-(`read_all_lines` in `api_client.py`). With env `DEV_KIT_API_LOG` only that file is read.
+Why the old path `~/.claude/dev-kit/` is read too: [One log, one line per
+call](../features/log-and-reconcile-api-spend.md). In code: `spend_dir.migrate_api_files` makes the one copy (the old files
+stay), `read_all_lines` in `api_client.py` reads both files. With env `DEV_KIT_API_LOG` only that file is read.
 
 `spend-kit-api balance` reads the last `- <date> | balance ...` line of `credits.md` (purchased plus promotional),
 subtracts a credit past its expiry and the log's spend from 00:00 UTC of that date, and prints the estimate with
@@ -21,19 +20,16 @@ the read's age; `--min USD` exits 3 below it, and no read exits 1.
 ## The spend line
 
 The format and every field: the module docstring of `plugins/spend-kit/scripts/api_client.py` (its one home: the
-docstring ships with the installed plugin, so agents in other projects can read it).
-
-A missing token field counts as 0. Readers skip a line that is not valid JSON or has no valid `ts`, and say how
-many they skipped. Other programs that call the API from their own single call point (Zhratva's
-`AiProviderClient`, `tools/ai-api`) append the same line themselves.
+docstring ships with the installed plugin, so agents in other projects can read it). It also names the other programs
+that append the line themselves. What readers do with a broken line: the feature, "One log, one line per call".
 
 ## Cost
 
-The API returns tokens, not dollars. `plugins/spend-kit/api-prices.json` holds the USD per million tokens of each
-model; the cost rule is in the same docstring. `spend-kit-api prices` prints the table.
+Why one price table: the feature, "Cost from one price table". The cost rule is in the same docstring;
+`spend-kit-api prices` prints the table.
 
-The table comes from the claude-api skill's model table (cached 2026-11-03). Haiku 5.5's cache read price
-(0.1 times its input price) is assumed: the model table does not list it. Not priced: fast mode (Opus 5.5
+The prices were read from Anthropic's pricing page on 2026-12-23 (`source` and `as_of` in
+`plugins/spend-kit/api-prices.json`). Not priced: fast mode (Opus 5.5
 `speed: fast`, 2 times) and server tools (web search fees); nobody uses them now. The client sends the API
 version `2026-10-21`, retries on 408, 409, 429 and 5xx, takes the key from env `DEV_KIT_API_KEY` and the key's
 Console name from `--key-name` or env `DEV_KIT_API_KEY_NAME`; the project name defaults to the repository folder

@@ -38,6 +38,6 @@ all your sessions belong to [Run all projects from the phone](run-all-projects-f
 
 ## Not written yet
 
-Migrations (`dev-kit-migrations`, `plugins/dev-kit/migrations.md`) have no feature file of their own; the README
-sentences about them are kept in [project lead tools](../tech/project-lead.md). The rules for the Lead live in
+Migrations (`dev-kit-migrations`, `plugins/dev-kit/migrations.md`) have no feature file of their own; how they
+work: [project lead tools](../tech/project-lead.md). The rules for the Lead live in
 [Hand work to the project lead](../features/hand-work-to-the-project-lead.md); the skill keeps the how.

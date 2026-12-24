@@ -29,6 +29,14 @@ Start it as a «Discuss:» session ([discuss.md](discuss.md), "Start a «Discuss
 
 A running session that should become a «Design:» one: [discuss.md](discuss.md), "Change a session's kind".
 
+## What a compact keeps: «Design:» session
+
+Read at the handoff skill's save, besides its template:
+
+- Every idea put off («decide later»), the owner's or its own, each with when or after what to come back to it.
+
+Why: an idea put off was lost at a compact.
+
 ## How a «Design:» session works
 
 - **Start and end of the sandbox.** At its start it runs the `sandbox-reset` and `sandbox-start` commands, then gives

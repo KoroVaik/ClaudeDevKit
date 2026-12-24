@@ -370,7 +370,7 @@ of its type; thresholds below):
 - `hook refusal`: one hook's reason HOOK_REFUSALS_MIN or more times (an error result `<Event>:<Tool> hook error:
   <reason>`), detail `<event> x<N> (<plugin>): <reason>`;
 - `talk <check>` (not for a subagent's file; `scripts/talk.py`): the replies to the owner that break a talk rule, one
-  line per check and window, detail `<set>: <file>:<line> (<section>): x<N>; L<reply line>: <excerpt>`;
+  line per check and window, detail `<set>: <file>:<line> (<section>): x<N>; L<reply line>: <excerpt>` (`talk.HINT_ONLY`: not recorded);
 - `owner correction` (not for a subagent's file): the owner's messages that are a re-ask (`packets.reask`, the same
   check as the sign of `parts`; the first owner message of an `M:`, `Discuss:` or `Interaction:` session is its brief and left out;
   messages older than the previous scan are compared with, not counted), one line per window, detail `x<N>; L<line>:
@@ -401,8 +401,8 @@ the thresholds; written to `new/signals-<date>-<HHMMSS>.md` of the project's own
   grew (3 or more runs in both periods), and always the biggest consumer with `look for one saving here, test with a
   two-variant experiment`. A record is made once: the project state key `signals_seen` (mark -> day) keeps the mark of a
   weak code spot as `weak:<file>@<hash7 of its newest fix commit>` (a new fix makes a new record) and of the spend lines of
-  a run as `spend:<day>:<N>`, marks older than SIGNALS_KEEP_DAYS are dropped (when that state stays locked, `signals`
-  exits 1 and records nothing);
+  a run as `spend:<day>:<N>`, marks older than SIGNALS_KEEP_DAYS are dropped (when that state stays locked, `signals` exits
+  1 and records nothing); also one per wasted automatic session move, mark `move:<new id>` (`retro_spend.py`, module doc);
 and across transcripts:
 - `script candidate`: the same Bash command of SCRIPT_MIN_CHARS or more in SCRIPT_SESSIONS or more sessions (subagents
   count with their session).
@@ -581,7 +581,7 @@ packet, then `pick total | <tokens> of <cap>`, and appends `{"date", "run", "pac
 when `last_review` changed since the last `pick` (DEEP_RUN); a run that is not due prints only `pick: not this run
 (every N runs, next in M)` and writes nothing; a second `pick` in a due run picks again.
 `rules-kit deep-cost` prints per the last DEEP_COST_RUNS pick runs `deep run | <date> | tokens N | packets: ...`, then
-`deep findings | F | landed L | rejected R` (the items of the reviewed sets with a `seen:` line carrying `| deep: `;
+`deep findings | F | landed L | rejected R` (the items of the reviewed sets with a `seen:` line carrying `| deep: ` or the place of a finding with it;
 landed: status `fixed` or `worked`), the limit used, and `deep-cost: ~X% of the weekly limit over N runs, F findings, L
 landed; every K runs`. X: the packets' tokens over WEEKLY_LIMIT_UNITS (the spend plugin's seed, a token as one unit: a floor,
 the reader's own output and prompt not counted). `--every N --why TEXT [--saves PCT] [TEXTS]` sets DEEP_EVERY and adds a
@@ -590,11 +590,11 @@ made with status `worked` when missing.
 
 Spend table (point 8): `rules-kit spend-table` prints `spend-table | <project> | since <date> | ...`, then one row
 `<source> | <tokens> | <share of the weekly limit> | <USD> | <note>` per source, the largest share first, unknown ones
-last, then `top | <source> | ~<share>`. Window: `--days`, else since the last review (none: DUE_DAYS days). Sources:
-wakes (`claude -p` runs and watcher resumes: the spend plugin does not separate them, one row «пробудження: невідомо»); hook
-context (per hook-added context attachment of the project's transcripts its chars times the assistant messages after
-it, / CHARS_PER_TOKEN); custom compact and context moves (a session whose first prompt is a slash command and that is
-no real work, `fixes.real_work`: the prompt tokens of its first message); the project's «Retro:» and «Docs:» sessions
+last, then (with the store of records) `без повідомлення власника | ...` and `top | <source> | ~<share>`. Window:
+`--days`, else since the last review (none: DUE_DAYS days). Sources: wakes and custom compacts, both in units from the
+store (`retro_spend.py`, module doc; no store: «пробудження: невідомо», and the first message's prompt tokens of each
+`context_move` session); hook context (per hook-added context attachment of the project's transcripts its chars times
+the assistant messages after it, / CHARS_PER_TOKEN); the project's «Retro:» and «Docs:» sessions
 (their spend plugin session shares, as `retro_cost`); paid API calls (the spend plugin's API log files read as files, USD of the
 project's lines, `невідомо` when none is priced). Tokens become a share over WEEKLY_LIMIT_UNITS. An unknown figure is
 «невідомо», never 0.
@@ -1263,7 +1263,7 @@ def spend_stats(project, days):
 
 def signal_records(project, days):
     """`(mark, lines)` of each record `rules-kit signals` can make now (module doc, Kinds): a weak code spot per file,
-    the spend lines of this run together."""
+    the spend lines of this run together, a line per wasted session move."""
     found = [(f"weak:{spot['file']}@{spot['newest']}", [record_signs.weak_line(project.name, spot)])
              for spot in record_signs.weak_spots(project.root, now_utc())]
     stats = spend_stats(project, days)
@@ -1273,7 +1273,7 @@ def signal_records(project, days):
         lines = record_signs.spend_lines(project.name, stats, days)
         if lines:
             found.append((f"spend:{today()}:{days:g}", lines))
-    return found
+    return found + move_records(project, days)
 
 
 def signals_command(directory=None, days=SIGNALS_DAYS, out=None):
@@ -1658,13 +1658,13 @@ def scan_locked(folder, days, force, out, transcript):
         if hits and not sub:
             refs = refs or talk.rule_refs(registry)
             for check in talk.CHECKS:
-                found = [hit for hit in hits if hit["check"] == check]
-                if found:
+                if found := [hit for hit in hits if hit["check"] == check]:
                     ref = refs[check]
                     line = (f"- {project} | {label} | talk {check} | {ref.set}: {talk.ref_text(ref)}: x{len(found)}; "
-                            f"L{found[0]['line']}: {short(found[0]['excerpt'])}")
+                            f"L{found[0]['line']}: {short(found[0]['excerpt'])}{talk.HINT_ONLY.get(check, '')}")
                     route_to(project, session, line, ref.set)
-                    record_talk(found, ref, name, session, result["times"])
+                    if check not in talk.HINT_ONLY:
+                        record_talk(found, ref, name, session, result["times"])
         for command in result["bash"]:
             commands[command].add((project, session))
         if sub:

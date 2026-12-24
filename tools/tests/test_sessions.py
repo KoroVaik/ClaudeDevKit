@@ -1319,6 +1319,98 @@ class SessionsTestCase(unittest.TestCase):
         self.handoff_file().write_text(json.dumps({"file": "a.md", "saved": time.time() - 700, "go": True}), encoding="utf-8")
         self.assertTrue(700 <= int(self.run_main("handoff", "status")[1].split()[2]) < 710)
 
+    def own_id(self, session_id):
+        env = mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": session_id})
+        env.start()
+        self.addCleanup(env.stop)
+
+    # protects: Flow - an idle session stands paused instead of moving at once (plans/compact-waits-for-owner.md)
+    def test_handoff_save_pause_marks_the_session_and_go_wakes_it(self):
+        sid = "aaaa1111-2222-3333-4444-555566667777"
+        self.live_list(sid)
+        self.own_id(sid)
+        line = sessions.compact_pause.PAUSE_LINE
+        for args, marker in ((("--session", sid), self.session_marker(sid)), ((), self.handoff_file())):
+            with self.subTest(args):
+                self.run_main("handoff", "save", *args, "--file", "a.md", "--go")
+                code, out = self.run_main("handoff", "save", *args, "--file", "b.md", "--pause")
+                self.assertEqual((0, line), (code, out.splitlines()[-1]))
+                self.assertIn(" ".join(("handoff clear", *args)) + "`", out)
+                data = json.loads(marker.read_text(encoding="utf-8"))
+                self.assertEqual((False, True, sid), (data["go"], data["paused"], data["session"]))
+                self.assertNotIn("go_at", data)
+                marker.write_text(json.dumps({**data, "saved": 1, "paused_at": time.time() - 700}), encoding="utf-8")
+                self.assertRegex(self.run_main("handoff", "status", *args)[1], r"^paused b\.md 70\d\n$")
+                self.run_main("handoff", "go", *args)
+                data = json.loads(marker.read_text(encoding="utf-8"))
+                self.assertTrue(data["go"] and data["woken"] and data["paused_at"] and data["go_at"] < time.time() - 29)
+                self.assertRegex(self.run_main("handoff", "status", *args)[1], r"^go b\.md 3\d\n$")
+                for again, word in (((), "saved"), (("--go",), "go")):
+                    self.run_main("handoff", "clear", *args)
+                    self.run_main("handoff", "save", *args, "--file", "c.md", "--pause")
+                    self.run_main("handoff", "save", *args, "--file", "d.md", *again)
+                    self.assertTrue(self.run_main("handoff", "status", *args)[1].startswith(f"{word} d.md"))
+        with self.assertRaises(SystemExit):
+            self.run_main("handoff", "save", "--file", "a.md", "--go", "--pause")
+
+    # protects: Rule - with the switch off, or no own id for the hook to know the session by, a pause is a move
+    def test_handoff_save_pause_acts_as_go_when_off_or_without_an_own_id(self):
+        for own, off in (("me-1", True), ("", False)):
+            with self.subTest(own=own):
+                self.own_id(own)
+                switch = self.state / sessions.compact_pause.OFF_FILE
+                self.state.mkdir(exist_ok=True)
+                switch.write_text("", encoding="utf-8") if off else switch.unlink(missing_ok=True)
+                out = self.run_main("handoff", "save", "--file", "a.md", "--pause")[1]
+                self.assertEqual(f"handoff saved: a.md\n{sessions.GO_NOTE}\n{sessions.PAUSE_OFF_NOTE}\n", out)
+                self.assertTrue(json.loads(self.handoff_file().read_text())["go"])
+                self.run_main("handoff", "clear")
+
+    # protects: Rule - a paused lead is not told of its own handoff, nor is a paused session at work
+    def test_paused_marker_is_no_request_and_no_work(self):
+        self.own_id("me-1")
+        self.run_main("handoff", "save", "--file", "a.md")
+        self.run_main("handoff", "request")
+        self.run_main("handoff", "save", "--file", "a.md", "--pause")
+        self.assertEqual((0, ""), self.run_main("check"))
+        self.add("m1-session", name="M: task")
+        self.listing([{"sessionId": "m1-session", "pid": 5, "status": "busy"}])
+        folder = dev_kit_state.project_state_dir(self.project)
+        (folder / "handoff-m1-session.json").write_text(json.dumps({"file": "h.md", "paused": True}), encoding="utf-8")
+        self.assertFalse(sessions.session_works(sessions.agents_list(True), "m1-session", "M: task", folder))
+
+    # protects: Flow - the Lead sends the reminder of a paused talk, once, and other lines stay as they were
+    def test_stale_line_of_a_paused_talk_ends_with_its_push(self):
+        import self_push
+        names = {"t1-session": "Discuss: Меню", "t2-session": "Design: Екран", "m1-session": "M: task"}
+        folder, push = dev_kit_state.project_state_dir(self.project), self_push.root()
+        started = time.time() - 6 * 3600 - 60
+        for sid, name in names.items():
+            self.add(sid, name=name)
+            self.transcript(sid, [self.human("go"), self.reply("Так?", timestamp=self.ago(301))])
+            self_push.save(push, sid, {"name": name, "since": started, "sent": 0, "question": "Беремо | синю \u2014 чи\nні?"})
+        self.listing([{"sessionId": sid, "pid": pid, "status": "idle", "state": "idle"} for pid, sid in enumerate(names, 5)])
+
+        def pause(sid):
+            (folder / f"handoff-{sid}.json").write_text(json.dumps(
+                {"file": "h.md", "paused": True, "paused_at": time.time() - 60, "session": sid}), encoding="utf-8")
+        plain = {sid: f"stale: {name} | {sid} | waiting 301 min" for sid, name in names.items()}
+        self.assertEqual(sorted(plain.values()), sorted(self.run_main("watch", "--interval", "0")[1].splitlines()))
+        path = folder / sessions.STALE
+        path.unlink()
+        pause("t1-session")
+        pause("m1-session")
+        text = "Чекає на тебе: «Discuss: Меню» - Беремо / синю - чи ні? (6 год)"
+        checked = [line for line in self.run_main("check")[1].splitlines() if "t1-session" in line][0].split(" | ")
+        self.assertEqual(["waiting 301 min", f"push: {text}"], checked[3:-1])
+        expected = {**plain, "t1-session": f"{plain['t1-session']} | push: {text}"}
+        self.assertEqual(sorted(expected.values()), sorted(self.run_main("watch", "--interval", "0")[1].splitlines()))
+        self.assertEqual((1, 0), tuple(self_push.load(push, sid)["sent"] for sid in ("t1-session", "t2-session")))
+        for change in ({"off": True}, {"since": None}):  # no pushes wanted; or it waits for another session
+            path.unlink()
+            self_push.save(push, "t1-session", {"name": names["t1-session"], "since": started, "sent": 0, **change})
+            self.assertEqual(sorted(plain.values()), sorted(self.run_main("watch", "--interval", "0")[1].splitlines()))
+
     # protects: Flow
     def test_handoff_request_reaches_the_lead_once_through_check_and_mark(self):
         # A lead that is not quiet is asked once; the watcher delivers the event and marks it.
@@ -1431,6 +1523,9 @@ class SessionsTestCase(unittest.TestCase):
                     self.assertEqual(0, self.run_main("handoff", "refuse", "--session", given, "--reason", "busy")[0])
                 last = json.loads(refusals.read_text(encoding="utf-8").splitlines()[-1])
                 self.assertEqual((second, "M: x"), (last["session"], last["name"]))
+        self.session_marker(first).write_text(json.dumps({"file": "m-1.md", "go": True}), encoding="utf-8")  # saved before the move
+        self.assertEqual(0, self.run_main("handoff", "clear", "--session", first)[0])
+        self.assertFalse(self.session_marker(first).exists(), "the watcher clears the old id after the record took the new one")
         self.assertEqual(second, sessions.resolve(self.records(), "aaaa1111")["id"])
         self.assertEqual(0, self.run_main("end", "--id", "aaaa1111")[0])
 

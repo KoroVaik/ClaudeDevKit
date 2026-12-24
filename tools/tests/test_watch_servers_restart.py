@@ -26,6 +26,12 @@ def day(offset):
     return (datetime.now() + timedelta(days=offset)).strftime("%Y-%m-%d")
 
 
+# Two running background commands and one that ended, as a job's state.json lists them.
+SHELLS = [{"id": "bs1", "kind": "shell", "label": "node server.mjs", "startedAt": 1},
+          {"id": "bs2", "kind": "shell", "label": 'python -c "watch()"', "startedAt": 2},
+          {"id": "bs3", "kind": "shell", "label": "npm test", "startedAt": 3, "doneAt": 4}]
+
+
 def owner_said(text, minutes_ago):
     stamp = (datetime.now(timezone.utc) - timedelta(minutes=minutes_ago)).isoformat().replace("+00:00", "Z")
     return {"type": "user", "timestamp": stamp, "origin": {"kind": "human"}, "message": {"role": "user", "content": text}}
@@ -145,6 +151,20 @@ class WatcherEnv:
             {"pid": os.getpid(), "kind": "background", "name": LEAD, "sessionId": LEAD_SID,
              "id": "11111111", "state": "blocked", "status": status}]), encoding="utf-8")
 
+    def shell_job(self, pid, short, session_id, status="shell", kinds=("local_bash",), fan=None, state="blocked", since=5):
+        """The files Claude Code writes for a session with background tasks: the process file (`status` is `shell` when
+        only background commands run) and the job's tasks (as seen live, 2026-12-24)."""
+        cli = self.tmp / "cli-sessions"
+        cli.mkdir(exist_ok=True)
+        (cli / f"{pid}.json").write_text(json.dumps({"pid": pid, "jobId": short, "status": status,
+                                                      "statusUpdatedAt": (time.time() - since) * 1000}), encoding="utf-8")
+        f = self.tmp / "jobs" / short / "state.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        job = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"sessionId": session_id, "resumeSessionId": session_id}
+        fan = SHELLS if fan is None else fan
+        job.update(state=state, inFlight={"tasks": len(fan), "kinds": list(kinds)}, fan=fan)
+        f.write_text(json.dumps(job), encoding="utf-8")
+
     def plan(self, plan):
         """plan: claude call number -> list of file changes the fake claude makes before it answers."""
         (self.bin / "plan.json").write_text(json.dumps({str(k): v for k, v in plan.items()}), encoding="utf-8")
@@ -160,6 +180,7 @@ class WatcherEnv:
         return dict(os.environ, PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
                     DEV_KIT_PROJECTS_DIR=str(self.projects), DEV_KIT_STATE_DIR=str(self.state),
                     DEV_KIT_JOBS_DIR=str(self.tmp / "jobs"), DEV_KIT_USAGE_LOG=str(self.tmp / "usage"),
+                    DEV_KIT_CLI_SESSIONS_DIR=str(self.tmp / "cli-sessions"),
                     PC_KIT_USER_SETTINGS=str(self.user_settings),
                     TEST_COUNT_FILE=str(self.bin / "count"), TEST_CALLS_FILE=str(self.calls),
                     TEST_LOG_FILE=str(self.tmp / "pult" / "logs" / "servers.log"),

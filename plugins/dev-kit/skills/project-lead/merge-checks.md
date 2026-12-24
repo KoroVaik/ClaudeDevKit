@@ -15,5 +15,6 @@ Before the merge the Lead lists the files the branch deletes or renames (`D` and
 that loads from this checkout and the branch keeps no stub at its old path (removing an old stub is fine once `claude agents --json` lists no session
 started before the release that added it), the Lead does not merge and sends the
 branch back («ВКАЗІВКА - keep a stub at the old path»): running sessions still call the old path, and a missing hook
-file blocks their tool calls (`plugins/dev-kit/claude-facts.md`, "A running session keeps its plugins' hook paths").
+file blocks their tool calls (`plugins/dev-kit/claude-facts.md`, "A running session keeps its plugins' hook paths; a missing
+hook file blocks tool calls").
 Why: the merge of one plugin folder into another (a rename) blocked every session on the PC.

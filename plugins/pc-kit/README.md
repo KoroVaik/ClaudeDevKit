@@ -4,22 +4,20 @@ The plugin `pc-kit` and the session "PC Service" are different things: the plugi
 
 The machinery of this PC, a plugin of the `korov-dev` marketplace: it starts the project leads at Windows logon,
 runs the Watcher (`scripts/watch-servers.ps1`, which brings sessions back and wakes the leads), starts and stops
-sessions, and runs the PC Service session: one Remote Control server you open from the phone in an
-emergency, when a project's Lead is down or will not start, or something is wrong on the PC as a whole. For the
-state of a project ask its Lead. PC Service reads other projects' status files and session state; on a problem it
-proposes a fix and acts after an explicit yes (a Lead that is down it starts itself and then tells you). A request you give it for work in a project it passes to that
-project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes to any live session the same way.
+sessions, and runs the PC Service session, one Remote Control server. When you open it and what it does for you:
+[Run all projects from the phone](../../docs/epics/run-all-projects-from-the-phone.md). It passes a request to a project's lead, and
+on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
 
 ## How it works
 
-- The plugin is enabled at user scope, so it loads in every session on the machine. Its PC Service rules act only in a
-  session whose cwd is exactly the home folder: the SessionStart hook `hooks/hub-rules.py` then adds the
-  PC Service rules (`rules/hub.md`) to the context. Everywhere else (any project folder, including those under
+- The plugin is enabled at user scope, so it loads in every session on the machine. Its PC Service rules act only in
+  the PC Service session and in a session you start by hand in the home folder: the SessionStart hook `hooks/hub-rules.py` adds
+  them (`rules/hub.md`) to the context. In a session opened with «+» on the phone and everywhere else (any project folder, including those under
   home) the hook prints nothing.
 - The hook that keeps the `.cmd` files agents write for you in the folder `Claude` on your desktop moved to the
   `agent-kit` plugin (`plugins/agent-kit/hooks/owner-scripts.py`; rules:
   [Clean up scripts made for the owner](../../docs/features/clean-up-scripts-made-for-the-owner.md)).
-- The Remote Control server "PC Service" runs with cwd = the home folder, so its sessions get these rules.
+- The Remote Control server "PC Service" runs with cwd = the home folder, so its own session gets these rules.
 - The project list is the lead entries of `scripts/servers.psd1`. To add a project, add one row there.
 - One permission mode: every session the plugin starts (leads, PC Service, `start-session.ps1`) is started in
   `bypassPermissions`. Claude Code runs PC Service's own session in `auto` all the same
@@ -89,7 +87,8 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   your phone by a relay push (below). Every live session (a Manager, a
   `Discuss:` session, a lead, also while its task sessions work; not PC Service) idle 50 minutes, before its one-hour cache
   expires, is asked for a custom compact (log MOVE-ASKED; it is a message and is dropped, not pushed, when not taken): at a safe point it saves a
-  handoff and runs `dev-kit-sessions handoff save --go` (a task session with `--session <its id>`), or refuses with
+  handoff and runs `dev-kit-sessions handoff save --pause` (a task session with `--session <its id>`), then stays paused with its chat kept
+  (MOVE-PAUSED) until a message, a due letter or a schedule slot starts the move (MOVE-WOKEN; a move that did not come in 5 minutes: MOVE-UNMOVED, one message that has it answer in its old chat; [A paused session](../../docs/features/catch-wasted-work.md)), or refuses with
   `dev-kit-sessions handoff refuse --reason "<critical reason>"`, which is logged and reported to the retro as critical. A lead past a third of its own context that saved a handoff
   (`dev-kit-sessions handoff save`) is moved by a custom compact in the same session, a resume with `/clear`
   and then the handoff prompt, so no phone push; if that fails, a fresh session of the same name loads it (when:
@@ -97,7 +96,9 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   minutes is stopped as HANDOFF-TIMEOUT and the old lead comes back by HEAL). A task session that saved a handoff
   (`handoff save --session <id>`) is moved the same way as a plain background job, no 30-second warning: stop, `/clear`,
   stop, resume with `/continue-work-in-another-context load <file>`, then its registry record takes the new session id
-  (MOVE in the log); a failing `/clear` falls back to the load resume alone (MOVE-FALLBACK, nothing is lost). A move
+  (MOVE in the log); a failing `/clear` falls back to the load resume alone (MOVE-FALLBACK, nothing is lost).
+  A session with only background commands running counts as idle for a move; they outlive it, and the load prompt names
+  them. A go that waits 15 minutes is logged once as MOVE-WAITS and told to the lead (`move waits: <name> | <file> | <N> min, <why>`). A move
   that fails (the stop does not finish, the load resume fails, the job does not come back) is MOVE-FAILED: a problem
   that goes to PC Service and, as the event line `move failed: <session name> | <handoff file>`, to the session's lead, which
   starts a fresh session from that handoff. Letters between sessions (`dev-kit-sessions mail`, [Session mailbox](../../docs/features/session-mailbox.md)):
@@ -111,8 +112,8 @@ project's lead as a message (`scripts/send-to-lead.ps1`); on your ask it writes 
   запусти його на комп'ютері»). A push also goes once per session when a conversation passes 0.7 of its
   window, and for each dated push another plugin left in `push-queue` of the dev-kit state folder when its time comes (log PUSH-QUEUED, PUSH-EXPIRED; not at night;
   [Claude updates news](../../docs/features/claude-updates-news.md)). Every live lead that works, or has a working Manager, gets a `ЛІМІТ:` line at each limit threshold, and the leads told get one more when that limit resets; a lead that was not live then gets the last notice, or the reset line, once it is, and an idle one with its next wake (the reset line at once when it got the weekly 90% or has an open Manager; [An idle lead is not woken](../../docs/features/wind-down-at-weekly-limit.md)) (log LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE; mark `limit-notices.json`; thresholds: [Wind down work near a usage limit](../../docs/features/wind-down-at-weekly-limit.md), «Thresholds»). The watcher cannot push by itself (a fresh session's push is refused: `plugins/dev-kit/claude-facts.md`,
-  "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: a live lead first (an idle one first),
-  PC Service only when no lead is live or the lead's send failed. PC Service's own session is listed by `claude agents` under a system name, not "PC Service", so the
+  "A push from a fresh session is refused"), so every push is a message asking a relay session to push it: a live lead that is not paused first (an idle one first),
+  then PC Service (also when the lead's send failed), then a paused lead. PC Service's own session is listed by `claude agents` under a system name, not "PC Service", so the
   watcher finds it as the session in the home folder (of several, the one kept in `service-session.json`, else the one the PC Service server started) and sends to that name. Its
   messages go in default mode, since its session holds a message from a bypassPermissions sender. It logs each live session's size every 10 minutes (log WAKE, WAKE-SENT, WAKE-TAKEN,
   WAKE-FAILED, WAKE-FALLBACK, WAKE-FALLBACK-NONE, PUSH-SIZE, SIZE, LIMIT-NOTICE, LIMIT-BACK, LIMIT-NOTICE-LATE, LIMIT-BACK-LATE, and for a session stopped on a Claude error ERROR-STOP, ERROR-RESUME, ERROR-RESUME-FAILED, ERROR-PUSH, ERROR-END, PUSH-DROPPED ([the rule](../../docs/features/start-leads-at-logon-and-heal-them.md)); every WAKE* line, HANDOFF-ASKED and HANDOFF-WAIT end with

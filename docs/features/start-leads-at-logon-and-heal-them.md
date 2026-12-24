@@ -69,27 +69,31 @@ it. A routine update reaches a lead once, on a later day, at its first quiet mom
 session of it works, its last message to you is not an open question and you wrote nothing to it for 5 minutes.
 A critical update restarts a quiet lead the same day with no warning; a lead in a talk with you first finishes its step,
 writes «**Перезапуск:** оновлення інструментів - через 30 сек» and restarts 30 seconds later; a
-message you send in those 30 seconds is answered after the restart. A lead's «ready» older than 10 minutes is
+message you send in those 30 seconds is answered after the restart. A [paused](catch-wasted-work.md) lead is not
+restarted: its move loads the new version. A lead's «ready» older than 10 minutes is
 dropped with no restart. A lead on dev-kit before 0.1.78 is restarted only when quiet. Each lead gets one restart
 try per version. Any restart takes every waiting
 update with it. An update that renames things moves the lead to a clean context instead, with the warning even
 when it is quiet ([the Lead keeps running](lead-keeps-running.md), «The Lead moves itself by a custom compact»); a
-failed move, or no answer from the lead in 10 minutes, falls back to the plain restart. An update of the
-extension plugins web-kit and unity-kit restarts the lead under the same routine and critical release rules
-as dev-kit, by the marks in the plugin's own `releases.json`. Why: owner, 2026-11-23: updates restarted the leads several times an hour,
+failed move, or no answer from the lead in 10 minutes, falls back to the plain restart. An update of any other
+plugin the lead loads (rules-kit, spend-kit, and web-kit or unity-kit where its project uses them) restarts the lead under the
+same routine and critical release rules as dev-kit, by the marks in the plugin's own `releases.json`; an update of pc-kit or
+agent-kit restarts no lead. Why: owner, 2026-11-23: updates restarted the leads several times an hour,
 in the middle of talks; he asked to tell critical updates apart and hold the rest for the next day, not in the middle
 of a talk.
 
 ### A lead past a third of its context moves by a custom compact
-A lead that saved its notes at a third of its context is stopped and resumed with an empty context in the same
-session (no phone push), when it is quiet as for a release restart, or 30 seconds after its warning in a talk, or
-after your «перезапускай». If that resume fails, a fresh session of the same name loads the notes (one push). A
-failed move, or one that hangs and is cut after 10 minutes, is only logged: the lead comes back by itself. You get a
-push when it does not come back, or when it may be running with an empty context.
-Why: owner «так», 2026-11-23, to moving a long session at a third instead of half: «менше витрат на довгі сесії».
+When and how a lead moves, and what happens when a move breaks off: [The Lead keeps running](lead-keeps-running.md), «The
+Lead moves itself by a custom compact».
 
 ### Your own sessions are never touched
-The watcher never touches your own sessions, taken-over ones included.
+The watcher never restarts, moves, closes or brings back your own sessions, taken-over ones included. It writes to one only
+when it stopped on a Claude error («A session stopped by a Claude error is asked to go on, then you hear of it»).
+
+### A session PC Service starts for you stays open while it waits
+A session you asked PC Service to start is pinned at its start, so Claude does not close it after 8 hours of waiting for
+you. A pin that fails does not stop the start: the start script says it. A session stopped on purpose stays stopped: the pin
+only keeps a running session open. When memory runs low, Claude may still close a pinned session. Why: 2026-12-24: the notes session «Ідеї» was closed overnight and the phone said Claude Code did not answer.
 
 ### A stop on purpose stays stopped
 After you stop the servers on purpose (`stop-servers.ps1`), the watcher brings nothing back until the next
@@ -129,6 +133,7 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - The watcher gave up on a lead: PC Service starts it and tells you it was down and is up, with no question.
 - dev-kit gets a routine update: the leads keep running on the old version that day and restart once on a later day.
 - dev-kit gets a critical update: a quiet lead restarts the same day; a lead in a talk writes the 30-second warning first.
+- You ask PC Service for a session and write in it the next day: it answers.
 - You stop the servers on purpose: nothing is brought back until the next full start.
 - You restart the leads on purpose: they come back through the restart itself, and the watcher goes on as usual.
 - A lead's start hangs: after 5 minutes it is cut, logged, and the watcher goes on; the next try follows as usual.
@@ -140,10 +145,12 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - PC Service was renamed: after its next start, or the next start of the leads, the Claude app lists it under the new name.
 - The PC was off for two days and you write in the old PC Service talk: it answers as PC Service, and the empty second entry leaves the list.
 - You wrote in both PC Service entries: both stay, and the new one is PC Service.
-- A lead's custom compact hangs: after 10 minutes it is cut, logged, the old lead comes back, and the watcher goes on.
+- A lead's custom compact hangs: after 10 minutes it is cut, logged, a fresh lead with the saved notes starts, and the watcher goes on.
 
 ## Built in
 - `plugins/pc-kit/scripts/start-servers.ps1`
+- `plugins/pc-kit/scripts/start-session.ps1`
+- `tools/tests/test_start_session_pin.py`
 - `plugins/pc-kit/scripts/stop-servers.ps1`
 - `plugins/pc-kit/scripts/restart-leads.ps1`
 - `plugins/pc-kit/scripts/watch-servers.ps1`

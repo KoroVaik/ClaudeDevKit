@@ -14,10 +14,11 @@ ends, writes the line «**Готово:** роботу завершено», sto
 ([Push fewer times](fewer-pushes.md)), passes a third of its context (a Manager only: a session you talk in [moves
 itself](catch-wasted-work.md)), or is overdue with its progress report
 ([Time left on each running task](task-time-left.md)); on a notice that a usage limit is near or back ([Wind down work near a
-usage limit](wind-down-at-weekly-limit.md)), a due retro or its critical finding, or a scheduled wake that failed; or when a
+usage limit](wind-down-at-weekly-limit.md)), a due retro or its critical finding, a scheduled wake that failed, a session's move that failed or waits 15 minutes, or a
+push the Watcher or a session asks it to send; or when a
 plugin update or the Lead's own move waits for a safe point to restart the Lead. The Lead keeps no watcher of its own. A
 Lead silent 50 minutes, also while a task session works, gets one кастомний компакт when its conversation grew since its
-last one; otherwise it is left alone, since a small context costs little to read again.
+last one: it writes its handoff and is [paused](catch-wasted-work.md) until your message, a letter or an event; otherwise it is left alone, since a small context costs little to read again.
 A letter the Lead already read itself does not hold this back. Why: retro, 2026-12-23: read letters stayed in the
 watcher's queue from 2026-12-13 on, so the Lead was not compacted in long pauses and its whole context was paid for again.
 Why: owner, 2026-11-20: the Lead and PC Service were woken every 2 hours only to re-arm a watcher
@@ -26,8 +27,7 @@ background Bash run after 2 hours"). An hourly keep-warm ping held the Lead's ca
 ([Messages between sessions through a mailbox](session-mailbox.md)): it filled the chat with no-change lines overnight, and since
 the Lead moves itself at a third of its window, one move costs less than a ping every hour
 ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A main session's prompt cache lives about one hour").
-"Grew" means at least 50k tokens over its size right after its last start, the same for every session the watcher
-moves. Why: owner, 2026-11-30, «Ну окей» to that rule (a flat 100k floor would never skip, since a fresh Lead is
+What "grew" means: [Catch wasted work](catch-wasted-work.md), «Moving by a custom compact». Why: owner, 2026-11-30, «Ну окей» to that rule (a flat 100k floor would never skip, since a fresh Lead is
 about 120k); the purpose kept: a move while the cache is warm makes a later cold wake cheap.
 
 ### A report sent while the Lead restarts
@@ -44,11 +44,15 @@ When the Lead's own context is a third full, the watcher tells it so (once per s
 way a plugin update restarts it: no question to you and no phone push. When you and the Lead are quiet, it happens
 silently; when the Lead is in a talk with you, it writes «**Перезапуск:** кастомний компакт - через 30 сек» at a
 safe point and is moved 30 seconds later. While you keep writing, the move waits. «перезапускай» moves it at
-any time ([the wait](start-leads-at-logon-and-heal-them.md)); you type nothing else. It stays the same session
+any time ([what "quiet" means](start-leads-at-logon-and-heal-them.md), «A lead on an old version is restarted when the update allows»); you type nothing else. It stays the same session
 in the phone app. If a move breaks off halfway (it hangs or fails), the watcher stops the Lead once more and starts
-a fresh Lead with its saved notes, so it never stays running with an empty context; a Lead found down with saved
-notes is brought back the same way.
-Why: owner, 2026-11-23: the restart question and the push of a new session were noise; a move is a stop and a
+a fresh Lead with its saved notes, so it never stays running with an empty context. A move that hangs is cut after 10 minutes. A fresh Lead started in place of a
+failed resume gives one push. A failed move itself is only logged; you get a push when the Lead does not come back, or
+when it may be running with an empty context. A Lead found down with saved
+notes is brought back the same way, but a [paused](catch-wasted-work.md) one comes back in its old chat and stays paused. A server or watcher the Lead keeps running in the background does not hold its move
+([why](catch-wasted-work.md)).
+Why: owner «так», 2026-11-23, to moving a long session at a third instead of half: «менше витрат на довгі сесії»; owner,
+2026-11-23: the restart question and the push of a new session were noise; a move is a stop and a
 resume with `/clear` in the same session, so no new session and no push ([Claude facts](../../plugins/dev-kit/claude-facts.md)).
 
 A plugin update that renames things (a session prefix, a role, a command, a message format) restarts the Lead the
@@ -64,7 +68,7 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 ## Acceptance criteria
 - A task session reports while the Lead restarts: the report is not lost; the session sends it again by itself; a repeat that does reach the Lead twice is handled once.
 - The Lead's context is a third full: it moves by a custom compact with no question to you and no push; in a talk with you it warns 30 seconds ahead.
-- Nothing needs the Lead for a long time: after 50 minutes of silence it gets at most one кастомний компакт per stretch of growth, never an hourly ping, also while a task session works.
+- Nothing needs the Lead for a long time: after 50 minutes of silence it gets at most one кастомний компакт per stretch of growth, which starts only with the next message, letter or event; never an hourly ping, also while a task session works.
 - A plugin update renames a session prefix: the restarted Lead starts its next session with the new prefix; after a small fix the Lead keeps its conversation.
 
 ## Built in

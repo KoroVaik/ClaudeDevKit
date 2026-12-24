@@ -44,10 +44,10 @@ _LINE_ADVICE_RE = re.compile(r"(?:прийма\w+ (?:мою|мої)|accept my) (
 _LINE_WHOLE_RE = re.compile(r"так чи ні|yes or no|підтвердження|confirmation", re.I)
 
 # Lines that say nothing about the questions: a launch, a status, the news of a helper or a session, no change, a push, a merge
-# note, a restart, where to go on. A reply of only such lines leaves the count as it is.
+# note, a restart, where to go on, a pause. A reply of only such lines leaves the count as it is.
 SERVICE_RE = re.compile(
-    r"^\*\*(?:Помічник|Запущено|Працює|Без змін|Пуш|Злито|Перезапуск|Відкрий"
-    r"|Helper|Launched|Working|No change|Push|Merged|Restart|Open):\*\*"
+    r"^\*\*(?:Помічник|Запущено|Працює|Без змін|Пуш|Злито|Перезапуск|Відкрий|Пауза"
+    r"|Helper|Launched|Working|No change|Push|Merged|Restart|Open|Pause):\*\*"
     r"|^\*\*(?:Готово|Проблема|Done|Problem):\*\* (?:[a-z][a-z0-9:-]*(?: \([^()]*\))?|Lead|\[?«[^»]+»(?:\]\([^()]*\))?) - "
     r"|^(?:помічник|сесія|helper|session): .+ · (?:модель|model): "
     r"|^Без змін(?: з \d{2}:\d{2})?\.")

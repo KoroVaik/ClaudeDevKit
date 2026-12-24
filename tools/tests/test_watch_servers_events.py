@@ -43,6 +43,37 @@ class WatchServersEventsTest(WatchServersWakeHarness):
         self.assertEqual([], json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8")))
 
     # protects: Flow
+    def test_event_wakes_a_paused_lead_and_its_long_line_goes_whole_after_the_move(self):
+        # A `stale:` line of a paused talk ends with the ready text of its push (under 200 characters), which the lead pushes.
+        push = "Чекає на тебе: «Discuss: Довга назва розмови» - " + "п" * 140 + " (5 год)"
+        name = "Discuss: " + "Н" * 60
+        (self.bin / "check.txt").write_text(f"stale | {name} | {TASK} | waiting 300 min | push: {push} | {STALE_KEY}\n", encoding="utf-8")
+        marker = self.pause()
+        log = self.run_watch(2)
+        self.assertEqual([], self.wakes(), log)
+        self.assertIn(f"MOVE-WOKEN {LEAD} pause-1.md (event)", log)
+        self.assertEqual([0], [i["Tries"] for i in self.pending()])
+        marker.unlink()  # moved
+        self.run_watch(1)
+        self.assertEqual([f"stale: {name} | {TASK} | waiting 300 min | push: {push}"],
+                         [line for w in self.wakes() for line in self.message(w).split("\n") if line.startswith("stale:")])
+
+    # protects: Rule
+    def test_ask_to_move_or_restart_does_not_wake_a_paused_lead_nor_hold_up_what_does(self):
+        # Its move brings the new versions anyway; an ask alone would be a paid start with nothing to do.
+        (self.bin / "check.txt").write_text("restart | - | - | 0.1.79 clean | 0.1.79\n", encoding="utf-8")
+        ask = {"Id": "ask-1", "Target": LEAD, "Kind": "lead", "Cause": "move", "Lines": ["MOVE idle: x"], "Kinds": ["move"],
+               "Tries": 1, "Created": 1, "Sent": 1}
+        (self.pult / "wake-pending.json").write_text(json.dumps([ask]), encoding="utf-8")
+        self.pause()
+        log = self.run_watch(2)
+        self.assertEqual([], self.wakes(), log)
+        self.assertFalse([line for line in log if line.startswith("MOVE-WOKEN")], log)
+        self.assertEqual(["event"], [i["Cause"] for i in self.pending()], "the move ask is dropped")
+        self.mail_due((LEAD, LEAD_SID, ["L1"], "Mailbox: 1 letter(s)\nx"))
+        self.assertIn(f"MOVE-WOKEN {LEAD} pause-1.md (mail)", self.run_watch(1))
+
+    # protects: Flow
     def test_handoff_request_reaches_the_lead_as_its_line_and_is_marked(self):
         # A lead that is not quiet is asked to move by this event (the project-lead skill, "Restart the Lead").
         (self.bin / "check.txt").write_text("handoff | - | - | handoff-2.md | handoff-2.md\n", encoding="utf-8")

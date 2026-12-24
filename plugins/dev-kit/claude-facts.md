@@ -244,6 +244,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: send one long line in an untagged block and in a `console` block, look on the phone | owner-only
 - Status: checked (2026-12-18)
 
+### A picture sent from the phone to a background session is saved as a file under `~/.claude/uploads`
+- What happens: A picture the owner sends from the phone to a background session arrives in the prompt row as an image block, with the text apart. The file is saved as `~/.claude/uploads/<session id>/<8 hex>-image.jpg` and is named in an `inlined_image_paths` attachment of the transcript. Not checked: whether a `UserPromptSubmit` hook's input names it.
+- Workaround: none needed; take the file's path from the attachment.
+- App: phone app, background sessions | Claude Code: unknown
+- Seen: 2026-12-23 and 2026-12-24 | two owner transcripts read | ClaudeDevKit, «M: Пауза після компакту» (`plans/compact-waits-for-owner.md`)
+- Re-check: read a transcript that holds a phone picture, look for `inlined_image_paths` and the file | safe
+- Status: checked (2026-12-24)
+
 ## claude.ai and the Console
 
 ### The Anthropic API gives no credit balance
@@ -349,18 +357,19 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### A resume with `/clear` as its prompt clears the context and keeps the job and the Remote Control link
-- What happens: `claude --bg --resume <id> -- "/clear"` clears the context: same job (same short id), same `sessionId` in the job's `state.json` (it keeps the OLD id and gains `resumeSessionId` = the new id), same `bridgeSessionId` (the Remote Control link), no phone push. A later question showed the old context gone. The live transcript moves to a NEW `.jsonl` file (`linkScanPath` in the job's `state.json` points at it); `--resume <old id>` still wakes the job. But `claude agents --json --all` lists the job (status idle) with `sessionId` = the NEW id, so the two sources differ. Later sightings: the list may show EITHER id and may flip between them while the session lives (job 92c722d7: the Lead saw the OLD id 92c722d7-... at 2026-11-30 21:34, then the NEW id 54cde1f3-... (about 21:37), then the old id again (2026-12-01 04:38); cause unknown); `state.json` of that job on disk (read 2026-12-02) holds `sessionId` 92c722d7-... and `resumeSessionId` 54cde1f3-.... Both processes (pty host and worker) keep the OLD id in their command line (`--resume ...<old id>.jsonl ... -- /clear`). `claude stop <short id>` stops it at once. `/compact` as the resume prompt works the same way but keeps the same transcript. `/remote-control` as a resume prompt was not retested.
+- What happens: `claude --bg --resume <id> -- "/clear"` clears the context: same job (same short id), same `sessionId` in the job's `state.json` (it keeps the OLD id and gains `resumeSessionId` = the new id), same `bridgeSessionId` (the Remote Control link), no phone push. A later question showed the old context gone. The live transcript moves to a NEW `.jsonl` file (`linkScanPath` in the job's `state.json` points at it); `--resume <old id>` still wakes the job. But `claude agents --json --all` lists the job (status idle) with `sessionId` = the NEW id, so the two sources differ. Later sightings: the list may show EITHER id and may flip between them while the session lives (job 92c722d7: the Lead saw the OLD id 92c722d7-... at 2026-11-30 21:34, then the NEW id 54cde1f3-... (about 21:37), then the old id again (2026-12-01 04:38); cause unknown); `state.json` of that job on disk (read 2026-12-02) holds `sessionId` 92c722d7-... and `resumeSessionId` 54cde1f3-.... Both processes (pty host and worker) keep the OLD id in their command line (`--resume ...<old id>.jsonl ... -- /clear`). `claude stop <short id>` stops it at once. `/compact` as the resume prompt works the same way but keeps the same transcript. `/remote-control` as a resume prompt was not retested. A running background shell survives the stop and this resume (see "A background shell outlives `claude stop` and a resume with `/clear`"). Inside the moved session, both the hooks' `session_id` and the env `CLAUDE_CODE_SESSION_ID` of its commands are the NEW id, also after a later stop and resume by the job's first id.
 - Workaround: in Git Bash set `MSYS_NO_PATHCONV=1`, or `/clear` becomes a path (from PowerShell it needs nothing). Match a job by its short id or by either id, never by the list's `sessionId` alone (`agent_entries` in `plugins/dev-kit/scripts/sessions.py` does).
 - App: Remote Control, background sessions | Claude Code: unknown
 - Seen: 2026-11-23 | live test, the owner watched the phone; later a throwaway job without Remote Control, `claude stop` then resume with `/clear`, `state.json` and `claude agents --json --all` compared | ClaudeDevKit, the plan push-noise (deleted, in commit 4856803); 2026-11-30 and 2026-12-01 | the Lead's list readings, `state.json` read 2026-12-02 | ClaudeDevKit, `BACKLOG.md` "False `gone` for a moved Manager after the session list switches ids" (deleted, in commit 533b4c4)
 - Seen: 2026-12-17 | a moved background session kept its job id and had a new session id; no live session had the old full id | Job
+- Seen: 2026-12-24 (2.1.357) | live test, throwaway haiku `claude --bg` sessions: the hook input's and the env's session id after `/clear` | ClaudeDevKit, «M: Пауза після компакту» (`plans/compact-waits-for-owner.md`)
 - Re-check: throwaway background session with Remote Control, `claude stop`, then resume with `/clear`, read its `state.json` and watch the phone | owner-only
 - Status: checked
 
 ### The app's session title is set once, at the first Remote Control connect
 - What happens: (Correction 2026-12-18: the app title is not only taken at the first connect: a wake of a stopped session takes a title changed on the server as the session's local name, see "A woken session takes the app's title as its own name". The app title itself stays what PUT set.) The Claude desktop app lists a background session by the title of its Remote Control session on claude.ai (`GET https://api.anthropic.com/v1/code/sessions/<bridgeSessionId from the job's state.json>`, field `response_shape.title`); the desktop app's local files hold no such titles. The title is taken once, when the session first connects. Changing the job's `state.json` `name` and `respawnFlags` and resuming (`claude --bg --resume <id>`) keeps the old title: three leads renamed "P: X" to "L: X" this way still showed "P: X" (the server title of "L: ClaudeDevKit" was 'P: ClaudeDevKit'). `/rename <new>` as the prompt of `claude --bg --resume <id>` changes the local name (`state.json` `name`) but not the app title (that resume of a finished one-shot session made a new job and a new Remote Control session, which got the old title). `PUT https://api.anthropic.com/v1/code/sessions/<bridgeSessionId>` with JSON `{"title": "<new>"}` and the owner's Claude login token (`~/.claude/.credentials.json`, `claudeAiOauth.accessToken`; headers `anthropic-version: 2023-06-01`, `anthropic-beta: ccr-byoc-2025-07-29,oauth-2025-04-20`) returns 200; the title changed and stayed after 1 min with the session running. `PATCH` returns 405. This is the call Claude Code itself makes for a title update (seen in its code). `claude stop` then `claude rm <id>` of a background session archives its Remote Control session (status "archived"), so it leaves the app list (not so after a session Claude already retired, see "A background job retired by Claude and then removed with `claude rm` keeps its Remote Control session active").
   The same holds for the server's own session: `claude remote-control --continue --name "PC Service" ...` reattaches the server's own session created 2026-11-15 (child process `claude.exe --print --sdk-url .../v1/code/sessions/cse_<id> --session-id cse_<id>`, its parent is the server process; that child's `~/.claude/sessions/<pid>.json` holds `bridgeSessionId` session_<id>, name "korov-ca", nameSource derived). Its title stayed "Pult" (the server's first name) although the server ran with `--name "PC Service"`: `--name` does not retitle a continued session. GET works with both the `cse_` and the `session_` form of the id. PUT `{"title":"PC Service"}` on `session_<id>` set the title (read back).
-- Workaround: `sync-app-titles.py` of the watcher sets each lead's app title to its name; `start-servers.ps1` runs it. For the server's own session `start-servers.ps1` `Sync-ServerTitle` runs `sync-app-titles.py --bridge <id> <name>`; `resume-lib.ps1` `Get-ServerBridgeId` finds the id from the server's oldest child process.
+- Workaround: `sync-app-titles.py` of the watcher sets each lead's app title to its name; `start-servers.ps1` runs it. For the server's own session `start-servers.ps1` `Sync-ServerTitle` runs `sync-app-titles.py --bridge <id> <name>`; `resume-lib.ps1` `Get-ServerBridgeId` takes the id kept in `~/.claude/pc-kit/service-session.json` when that session is a live child of the server, else the server's oldest child (a session opened with «+» on the phone is another child of the same server).
 - App: desktop app, phone app, Remote Control, background sessions | Claude Code: 2.1.337
 - Seen: 2026-11-26 | live test on throwaway sessions | ClaudeDevKit, the plan lead-app-names (deleted, in commit 4856803); 2026-12-05 (2.1.337) | GET and PUT on the server's own session, read back | ClaudeDevKit, M: Назва PC Service на телефоні
 - Re-check: start a throwaway background session, rename its job, read the title with GET, set it with PUT, read again (starts a session and uses the owner's login token) | owner-only
@@ -524,13 +533,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A low-memory spell closes idle background sessions
-- What happens: On low memory Claude Code closes idle background sessions early. On 2026-11-16 a Manager that waited on the owner vanished; a stopped background watcher of a lead was seen in the same spell. A long low-memory spell can close pinned sessions too. A background shell command is stopped by a separate rule (see "Claude Code stops an idle background shell command under OS memory pressure (Windows too)").
+- What happens: On low memory Claude Code closes idle background sessions early. On 2026-11-16 a Manager that waited on the owner vanished; a stopped background watcher of a lead was seen in the same spell. A long low-memory spell can close pinned sessions too (see "Pinned sessions are not closed when idle"), also one respawned a minute before. A background shell command is stopped by a separate rule (see "Claude Code stops an idle background shell command under OS memory pressure (Windows too)").
 - Workaround: bring the session back with `claude respawn <id>`; the watcher heals leads.
 - App: background sessions | Claude Code: 2.1.341
 - Seen: 2026-11-16 | seen live; re-check 2026-12-10 (2.1.341): `daemon.log` holds lines like `bg retire e173b177: idle-prompt, idle 5m [low memory, pinned]` (2026-12-10 18:54Z; pinned sessions were closed too); re-check 2026-12-15: more `idle-prompt ... [low memory]` lines on 2026-12-13 22:42Z; re-check 2026-12-16 (2.1.348): those lines are still the latest `low memory` ones; the same on 2026-12-17 (2.1.351) | ClaudeDevKit, watcher
 - Seen: 2026-12-18 (2.1.352) | the latest `low memory` lines are still those of 2026-12-13 | ClaudeDevKit, retro
 - Seen: 2026-12-19 (2.1.353) | the latest `low memory` lines are still those of 2026-12-13 | ClaudeDevKit, retro
 - Seen: 2026-12-23 (2.1.357) | new `bg retire ... [low memory, pinned]` lines on 2026-12-20 21:07Z and 2026-12-21 10:36Z (idle 3h to 13h, pinned ones too) | ClaudeDevKit, retro
+- Seen: 2026-12-24 | `daemon.log`, read: `bg: low memory (691MB free)` at 02:25:19Z, then `bg spawned 29ca2aad (fleet)`, and at 02:26:42Z `bg retire 29ca2aad: idle-prompt, idle 1m [low memory, pinned]` | ClaudeDevKit, `plans/pin-started-sessions.md` (deleted, in commit cb6ab03b)
 - Re-check: `tail -n 200 ~/.claude/daemon.log | grep 'bg retire'` | safe
 - Status: checked
 
@@ -546,8 +556,8 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### Pinned sessions are not closed when idle
-- What happens: Pins live in `~/.claude/jobs/pins.json`, a JSON array of short ids (the list `Ctrl+T` toggles in `claude agents`). A pinned session is not retired after 8 h or 1 h of waiting.
-- Workaround: the watcher's start script pins the leads it starts.
+- What happens: Pins live in `~/.claude/jobs/pins.json`, a JSON array of short ids (the list `Ctrl+T` toggles in `claude agents`). A pinned session is not retired after 8 h or 1 h of waiting. Low memory can still close it (see "A low-memory spell closes idle background sessions").
+- Workaround: the watcher's start script (`start-servers.ps1`) pins the leads it starts, `start-session.ps1` pins the session it starts, and `watch-servers.ps1` pins the live task sessions with an active record (`Add-TaskPins`).
 - App: background sessions | Claude Code: 2.1.351
 - Seen: 2026-12-13, 2026-12-15 (2.1.347), 2026-12-16 (2.1.348) and 2026-12-17 (2.1.351) | `pins.json` holds the leads' ids; no `bg retire` line marked `pinned` without `low memory` | ClaudeDevKit, retro
 - Seen: date not stated | check not stated | the watcher's scripts; 2026-12-10 | `pins.json` holds the leads' ids; every `bg retire` line in daemon.log marked `pinned` is also marked `low memory` (one lead, 9d8a1c43, was closed after 21 h idle only then); see "A low-memory spell closes idle background sessions" | ClaudeDevKit, retro
@@ -593,12 +603,22 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: checked
 
 ### A session with a background shell shows as busy
-- What happens: A session that has a background shell running shows as busy; one with none shows as idle.
-- Workaround: none.
-- App: background sessions | Claude Code: unknown
+- What happens: `claude agents --json` shows `status: busy` while a background shell runs, also after the turn ended. The session's own process file `~/.claude/sessions/<pid>.json` says `status: shell` then (within about 0.5 s of the turn's end), `busy` during a turn or while a helper runs, `idle` with no shell, turn or helper. The same for a shell started by the Bash tool and by the PowerShell tool (both kind `local_bash` in the job's `inFlight.kinds`).
+- Workaround: read the process file (as the watcher does).
+- App: background sessions, Windows | Claude Code: 2.1.357
 - Seen: 2026-11-20 | measured from transcripts | ClaudeDevKit, `docs/findings/idle-wake-cost.md`
-- Re-check: `claude agents --json` while a throwaway session runs a background shell (starts a session) | owner-only
-- Status: checked
+- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), files polled every 0.5 s | ClaudeDevKit, `plans/move-with-shell.md` (deleted, in commit 0d4f527e)
+- Re-check: `claude agents --json` and the process file while a throwaway session runs a background shell (starts a session) | owner-only
+- Status: checked (2026-12-24)
+- History: until 2026-12-24 the entry said only that such a session shows as busy and one with none as idle, with no workaround.
+
+### A background shell outlives `claude stop` and a resume with `/clear`
+- What happens: A background shell started by the Bash tool kept running through `claude stop`, the resume with `/clear` and a further stop and resume: the same process (same pid). The resumed job listed it in `inFlight` and `fan` with the same id within about 1-5 s, and TaskStop with that id in the twice resumed session stopped the process. A shell started by the PowerShell tool was not taken through a stop and resume. So after the `/clear` resume the session shows `busy`, never `idle`, in `claude agents` (its process file says `shell`, see "A session with a background shell shows as busy"), and a wait for `idle` runs out. `servers.log` 2026-12-23 18:54:44 MOVE-FALLBACK "the /clear turn did not end in 120 s", of a session with two background servers, fits this (not reproduced for that session).
+- Workaround: do not wait for `idle` after the `/clear` resume; read the process file. Stop a shell that must not stay with TaskStop and its id.
+- App: background sessions, Windows | Claude Code: 2.1.357
+- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), files polled every 0.5 s; the `servers.log` line was not part of the test | ClaudeDevKit, `plans/move-with-shell.md` (deleted, in commit 0d4f527e)
+- Re-check: a throwaway session with a background shell, `claude stop`, resume with `/clear`, check the shell's pid and the job's `fan` (starts a session) | owner-only
+- Status: checked (2026-12-24)
 
 ### A job's `inFlight.tasks` counts scheduled timers and monitors too, and `kinds` lists each kind once
 - What happens: In `~/.claude/jobs/<id>/state.json` the field `inFlight` holds `tasks` (a count) and `kinds` (a list of kinds). `tasks` counts scheduled timers (`CronCreate`, kind `session_cron`) and monitors (kind `monitor`) as well as helpers (kind `local_agent`) and background commands (kind `local_bash`). `kinds` names each kind once, not per task. Polled every second: a timer and two background Bash commands gave `{"tasks":3,"queued":0,"kinds":["local_bash","session_cron"],"drainableMonitors":0}`, and when the commands ended `{"tasks":1,"queued":2,"kinds":["session_cron"]}`; a timer and a Monitor gave `{"tasks":2,"kinds":["monitor","session_cron"],"drainableMonitors":0}`; an idle lead with only an hourly cron gave `{"tasks":1,"kinds":["session_cron"]}` with process status idle. `local_agent` was seen in other sessions' files, not in this test. So `tasks > 0` is no sign of work; a kind other than `session_cron` and `monitor` is.
@@ -607,6 +627,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-19 | live test on this PC, `state.json` polled every second | ClaudeDevKit, title-timer worktree
 - Re-check: start a throwaway background session with a `CronCreate` timer, read `inFlight` in its `state.json` (starts a session) | owner-only
 - Status: checked (2026-12-19)
+
+### A job's `fan` lists its background tasks one by one
+- What happens: In `~/.claude/jobs/<short id>/state.json` the field `fan` holds one item per background task: `{id, kind: "shell"|"agent", label, startedAt, doneAt}`. The label of a shell is its command text (seen for Bash and PowerShell), `id` is the task id TaskStop takes, and a finished item may stay in the list with `doneAt`. When a helper ended its turn while a background command of its own still ran, `inFlight.kinds` listed only `local_bash` (no `local_agent`), with the job's `state` still `working`, for about 37 s until that command ended and the helper went on.
+- Workaround: none needed; read `fan` for the single tasks (`inFlight` has only a count and kinds, see "A job's `inFlight.tasks` counts scheduled timers and monitors too, and `kinds` lists each kind once").
+- App: background sessions, Windows | Claude Code: 2.1.357
+- Seen: 2026-12-24 (2.1.357) | live test, three throwaway haiku `claude --bg` sessions (`bypassPermissions`), `state.json` polled every 0.5 s | ClaudeDevKit, `plans/move-with-shell.md` (deleted, in commit 0d4f527e)
+- Re-check: a throwaway session with a background shell and a helper, read `fan` in its `state.json` (starts a session) | owner-only
+- Status: checked (2026-12-24)
 
 ### The host kills a background Bash run after 2 hours
 - What happens: The host kills a background Bash run after 2 hours (a 125-minute run was killed at 120). The Monitor tool caps at 30 minutes. So a watcher inside a session cannot stay armed without re-arming, and each re-arm was a paid cold turn.
@@ -677,11 +705,12 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### Resuming without `-n` renames the session after its first prompt
 - What happens: A resume without `-n` renamed the session after its first prompt.
-- Workaround: a resume keeps the name with `-n` (the watcher's resume does).
+- Workaround: not known to hold. `-n` was seen to keep the name, but any flag on a `--resume` is said to start a copy (see "`claude --bg --resume <id>` with any other flag starts a copy"); the watcher's resume passes no flag (`resume-lib.ps1`).
 - App: background sessions | Claude Code: unknown
 - Seen: 2026-11-23 | live test | ClaudeDevKit, the plan restart-notice (deleted, in commit 4856803)
 - Re-check: resume a throwaway session with and without `-n` | owner-only
-- Status: checked
+- Status: doubtful (2026-12-24)
+- History: until 2026-12-24 the workaround read "a resume keeps the name with `-n` (the watcher's resume does)".
 
 ### The host's worktree guard blocks writes to the main checkout from another worktree
 - What happens: Writes to the main checkout from outside the session's own worktree are blocked, also for a subagent (a coder sent to the main checkout was blocked four times in a minute). Shell edits were half-applied. The guard is Claude Code's own background-session check: an edit from a background session that is not in a worktree yet is refused with "This background session hasn't isolated its changes yet. Call EnterWorktree first so edits land in a worktree instead of the shared checkout, then retry this edit ..." (the text is in claude.exe 2.1.332, not in any repo hook or plugin). Whether the older "from another worktree" blocks came from the same check was not told by their text. The guard does not hold for every session: a background `bypassPermissions` session whose own folder is a worktree (not entered with `EnterWorktree`) ran `git status`, a commit and a file write with the Write tool in another worktree under `.claude/worktrees/` and in one beside the repository, and a shell edit in the second one; the host refused none of it. Not tested: a session that entered its worktree with `EnterWorktree` (the refusal above is on record for it).
@@ -729,7 +758,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A send to a stopped session fails at the sender and is not queued
 - What happens: A `SendMessage` to a stopped (or restarting) session fails at the sender and is not queued. Error text: "No agent named ... is reachable", or over Remote Control "HTTP 409 ... Session ... is not active". After a resume a send to the same name is delivered and answered. A restarting lead is unreachable about 10 s in practice. Any failed send is a refusal before delivery: in a scan of 2461 `SendMessage` calls in 3591 transcripts (21 days) 29 failed, the result JSON shows `success:false` and `is_error` is never set. Kinds: "No agent named ... is reachable" 11; "N agents are named X. Re-send with the ref" 5; "Not delivered to Claude Desktop session local_...: session not found (delivery: undelivered)" 4; "Failed to send to uds:...: ENOINBOX ... refusing to send" 3; "HTTP 409 ... not active" 2; "needs a one-time confirm before this send. Re-send with the ref" 1. None of the 29 was seen delivered; 18 were re-sent successfully 2-76 s later by the sender (one unsure text match, likely a copy). No timeout kind was seen. So in what was seen a retry after a failed send does not double-deliver; the tool's own description says a successful send means the message reached that session.
-- Workaround: send the same message again after the target is back (see `plugins/dev-kit/skills/manager/SKILL.md`, "A task from the project lead", for the retry steps). The Lead still handles a word-for-word repeat of its last message from that session once (`plugins/dev-kit/skills/project-lead/SKILL.md`, the bullet "A message to a stopped session fails at the sender").
+- Workaround: send the same message again after the target is back (see `plugins/dev-kit/skills/manager/SKILL.md`, "A task from the project lead", for the retry steps). The Lead still handles a word-for-word repeat of its last message from that session once (`plugins/dev-kit/skills/project-lead/restarts.md`, the bullet "A message to a stopped session fails at the sender").
 - App: `SendMessage` tool, background sessions, Remote Control | Claude Code: unknown
 - Seen: 2026-11-23 | live test with a throwaway background session | ClaudeDevKit, the plan restart-notice (deleted, in commit 4856803); 2026-12-03 | transcript scan, result JSON | ClaudeDevKit, plan double-report; 2026-12-13 (2.1.346) | error text "No agent named 'Discuss: <name> <date>' is reachable. Use ListAgents to see everyone you can message." on a send to a «Discuss:» session the sender then took as closed; the `ListAgents` call right after listed no such session | Zhratva, a Manager, session 5d2acef6; 2026-12-15 (2.1.347) | error text "No agent named 'L: Zhratva' is reachable. Use ListAgents to see everyone you can message." at 14:16Z, while the watcher log shows that lead down (13:56 to 15:25 local); the `ListAgents` call right after did not list it | Zhratva, «Discuss: Картка нового типу страви», session 83037e3f; 2026-12 (day and version not given) | error text "No agent named 'Discuss: Назад на телефоні' is reachable. Use ListAgents to see everyone you can message."; whether the target was stopped or named otherwise was not told | Zhratva, Manager session
 - Re-check: throwaway background session, `claude stop <id>`, send to it with a one-shot `claude -p --no-session-persistence --model haiku --safe-mode --tools SendMessage`, read the error; resume and send again | owner-only
@@ -761,7 +790,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### `SendMessage` needs the exact session name; a near name fails with "Did you mean"
-- What happens: `SendMessage` to a name that is not exactly a listed session name fails with "No agent named 'Discuss: <name>' is reachable. Use ListAgents to see everyone you can message." (several sessions). When a close name exists the error adds a hint: addressed as 'P: Prishch' it said "Did you mean: L: Prishch?"; addressed as 'M: <name> [c2d636]' (a name with a short-id suffix) it said "Did you mean: M: <name>?". So the old role letter is not part of the name. A full session id is not accepted either: a send to the `sessionId` of a running background session (listed busy in `claude agents --json`) failed with "No agent named '<session id>' is reachable. Use ListAgents to see everyone you can message." A name with a `[ref]` suffix was accepted when two sessions shared the name (see "Two sessions can share one name"). Whether a «Discuss:» name was missing because the session was stopped or because the name differs was not told by the error.
+- What happens: `SendMessage` to a name that is not exactly a listed session name fails with "No agent named 'Discuss: <name>' is reachable. Use ListAgents to see everyone you can message." (several sessions). When a close name exists the error adds a hint: addressed as 'P: Prishch' it said "Did you mean: L: Prishch?"; addressed as 'M: <name> [c2d636]' (a name with a short-id suffix) it said "Did you mean: M: <name>?". So the old role letter is not part of the name. A full session id is not accepted either: a send to the `sessionId` of a running background session (listed busy in `claude agents --json`) failed with "No agent named '<session id>' is reachable. Use ListAgents to see everyone you can message." A name with a `[ref]` suffix was accepted when two sessions shared the name (see "Two sessions can share one name during a refresh"). Whether a «Discuss:» name was missing because the session was stopped or because the name differs was not told by the error.
 - Workaround: take the exact name from `ListAgents` (or `claude agents --json`) before sending; send to the hinted name.
 - App: `SendMessage` tool | Claude Code: unknown
 - Seen: 2026-11-27 | error texts in the retro scan of 2026-11-27 | several sessions; 2026-12-07 | full session id refused, transcript result | Prishch, L: Prishch (e511fb07)
@@ -1001,16 +1030,25 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### A `UserPromptSubmit` hook can block a timer's turn
-- What happens: The prompt of a `CronCreate` timer passes the `UserPromptSubmit` hook with no mark of its own. The transcript already holds a `scheduled_task_fire` line with the same prompt just before it. `{"decision":"block"}` from the hook stops the turn with no model call. A cross-session message passes the same hook and is blocked the same way. Not checked: a `ScheduleWakeup` turn.
+- What happens: The prompt of a `CronCreate` timer passes the `UserPromptSubmit` hook with no mark of its own. The transcript already holds a `scheduled_task_fire` line with the same prompt just before it. `{"decision":"block"}` from the hook stops the turn with no model call. A cross-session message passes the same hook and is blocked the same way. A blocked prompt costs no model call (no assistant line follows), and the transcript gets only a `system`/`informational` line "UserPromptSubmit operation blocked by hook:\n<reason>" with `promptSubmitEnding.promptKept: false`. The text of another session's message still stands in the `queue-operation` enqueue line, and the hook's input holds it whole. The session stays idle and takes the next message. Not checked: a `ScheduleWakeup` turn.
 - Workaround: to tell a timer's prompt from others, look for the `scheduled_task_fire` line with the same prompt at the end of the transcript (`plugins/dev-kit/hooks/autostart-gate.py`).
 - App: hooks, background sessions, Windows | Claude Code: 2.1.357
 - Seen: 2026-12-23 | live test, a throwaway haiku background session | ClaudeDevKit, automatic-switch
+- Seen: 2026-12-24 (2.1.357) | live tests, throwaway haiku `claude --bg` sessions, transcript read | ClaudeDevKit, «M: Пауза після компакту» (`plans/compact-waits-for-owner.md`)
 - Re-check: a throwaway background session with a blocking `UserPromptSubmit` hook, a `CronCreate` timer and a message from another session, read the transcript (starts a session) | owner-only
-- Status: checked (2026-12-23)
+- Status: checked (2026-12-24)
+
+### `/clear` as a resume prompt skips the `UserPromptSubmit` hook; a skill's slash command passes it
+- What happens: `/clear` given as the prompt of `claude --bg --resume <id>` does not pass the `UserPromptSubmit` hook. A skill's slash command given as the resume prompt does: the hook's input holds the raw text `/skill args`, and the hook's `additionalContext` reaches that same turn.
+- Workaround: none.
+- App: hooks, background sessions | Claude Code: 2.1.357
+- Seen: 2026-12-24 | live tests, throwaway haiku `claude --bg` sessions | ClaudeDevKit, «M: Пауза після компакту» (`plans/compact-waits-for-owner.md`)
+- Re-check: a throwaway background session with a logging `UserPromptSubmit` hook, resume once with `/clear` and once with a skill's slash command (starts a session) | owner-only
+- Status: checked (2026-12-24)
 
 ### A `SessionStart` hook of a user-scope plugin runs in every session on the machine
 - What happens: A plugin enabled at user scope runs its `SessionStart` hook in every session on the machine. A resumed session runs it again at the resume (`claude -p --resume` fired it with source `resume`, 2026-12-11). The owner's report says a long-lived resumed session (PC Service resumes the same conversation for days) gets the hook's output only at its start; the probe does not show which holds in the app.
-- Workaround: the PC Service rules hook decides by the session's folder.
+- Workaround: the PC Service rules hook (pc-kit `hub-rules.py`) speaks only in a session whose folder is the home folder; under the PC Service server only the session kept in `~/.claude/pc-kit/service-session.json` gets the rules, not one opened with «+» on the phone.
 - App: hooks | Claude Code: 2.1.341 (probe)
 - Seen: 2026-11-16 | owner's report, not re-seen | ClaudeDevKit, watcher; 2026-12-11 | live test: headless `claude -p --resume` in a throwaway plugin, the hook fired again | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
 - Re-check: start a throwaway session in another folder and read what the hook printed | owner-only
@@ -1146,7 +1184,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### A main session's prompt cache lives about one hour
 - What happens: A main session's prompt cache lives about one hour (leads write a 1-hour cache; 5-minute writes also occur). A warm cache read costs about 1/20 of a cold rewrite. The next turn of a long-waiting session re-reads its whole context at full price: 21 of 22 watcher wakes found the cache cold, each rewrote about 110k and read about 230k tokens.
-- Workaround: none; the design on top is the move ask: a session silent 50 minutes (a Lead too, also while its task sessions work) is asked to move by a custom compact before its cache expires, and only when its conversation grew since its last move (50k tokens). The hourly keep-warm ping was removed 2026-12-04.
+- Workaround: none for the cache itself; how a session is moved before it expires: `docs/features/lead-keeps-running.md`.
 - App: Claude Code sessions | Claude Code: unknown
 - Seen: 2026-11-20 | measured from transcripts | ClaudeDevKit, `docs/findings/idle-wake-cost.md`; 2026-12-10 | main transcripts of the last 13 days: over 99% of cache write tokens are 1-hour (the cost figures were not re-measured) | ClaudeDevKit, retro; 2026-12-13 (2.1.346) | main transcripts of the last 3 days: all cache write tokens are 1-hour | ClaudeDevKit, retro; 2026-12-15 (2.1.347) | the same, all 1-hour | ClaudeDevKit, retro; 2026-12-16 (2.1.348) | the same, all 1-hour | ClaudeDevKit, retro; 2026-12-17 (2.1.351) | main transcripts of the last 36 hours, all 1-hour | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | main transcripts of the last 36 hours, all cache writes 1-hour | ClaudeDevKit, retro
@@ -1173,12 +1211,30 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Status: doubtful
 
 ### Claude Opus 5.6 and Sonnet 5.6 are the default Opus and Sonnet from Claude Code 2.1.354
-- What happens: From 2.1.354 `opus` and `sonnet` mean `claude-opus-5-6` and `claude-sonnet-5-6` on most plans (1M context; 4 / 20 USD and 2 / 10 USD per MTok). Effort starts at medium on both, and a level or auto-compact window saved for Opus 5.5 or Sonnet 5.5 does not carry over (set again with `/effort` or `/autocompact`). Picks of 5.5 saved to the account move to 5.6; model IDs in settings stay (`/model claude-opus-5-5` goes back). Sonnet 5.6 has thinking always on, its default effort is medium (5.5 had high), and it errors if `CLAUDE_CODE_EXTRA_BODY` sets thinking to `disabled` or `between_tools`. Opus 5.6 needs 30-day data retention. Anthropic announces better time estimates for both (title only). Seen here: a subagent ran as `claude-sonnet-5-6`; `modelSettings` in `~/.claude/settings.json` holds `autoCompactWindow` for the 5.5 and older models, none for the 5.6 ones.
+- What happens: From 2.1.354 `opus` and `sonnet` mean `claude-opus-5-6` and `claude-sonnet-5-6` on most plans (1M context; 4 / 20 USD and 2 / 10 USD per MTok). Effort starts at medium on both, and a level or auto-compact window saved for Opus 5.5 or Sonnet 5.5 does not carry over (set again with `/effort` or `/autocompact`). Picks of 5.5 saved to the account move to 5.6; model IDs in settings stay (`/model claude-opus-5-5` goes back). Sonnet 5.6 has thinking always on, its default effort is medium (5.5 had high), and it errors if `CLAUDE_CODE_EXTRA_BODY` sets thinking to `disabled` or `between_tools`. Opus 5.6 needs 30-day data retention. Anthropic announces better time estimates for both (title only). Seen here: a subagent ran as `claude-sonnet-5-6`; `modelSettings` in `~/.claude/settings.json` holds `autoCompactWindow` for the 5.5 and older models, none for the 5.6 ones. What such a model then does: "Without a saved window, Opus 5.6 subagents auto-compact below 400K, not near 1M".
 - Workaround: none needed.
 - App: models, Claude Code, API | Claude Code: 2.1.354
 - Seen: 2026-12-23 | official changelog and news, only the model id and the settings file read here | https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md, `docs/claude-news/claude-code-changelog.md`; https://platform.claude.com/docs/en/release-notes/overview.md, `docs/claude-news/api-release-notes.md`; https://claude.com/changelog/rss.xml, `docs/claude-news/apps-changelog.md`
 - Re-check: `claude --version`, then `/model` and `/effort` in a new session (starts a session) | owner-only
 - Status: checked (2026-12-23)
+
+### Without a saved window, Opus 5.6 subagents auto-compact below 400K, not near 1M
+- What happens: With no `modelSettings` window for `claude-opus-5-6` in `~/.claude/settings.json` (only the 5.5 and older models had one, each 1000000), Opus 5.6 `dev-kit:coder` subagents auto-compacted 42 times in 16 of 31 runs on 2026-12-23 (`compactMetadata.preTokens` 336924 to 396644, trigger `auto`); no coder run since 2026-11-07 had compacted before. Six earlier coder runs passed 337K with no compaction; the Opus 5.5 subagents with the saved 1M window reached 438K. The docs say the `auto` window is 400K on current models, compaction at about 367K (Opus 5.6 is not named there); changelog 2.1.334 says the per-model auto setting moved to near 400K. That `modelSettings` applies to subagents is inferred from this data, not documented. What it costs and what was decided: `docs/findings/model-choice-experiments.md`, "Coder: the compaction window stays at the host's 400K".
+- Workaround: none tried. A window saved for the model (`/autocompact`) is the expected way to raise it.
+- App: subagents, models | Claude Code: 2.1.357
+- Seen: 2026-12-23 (2.1.357) | compact_boundary entries of subagent transcripts, read on 2026-12-24 | local `~/.claude/projects/*/*/subagents/`, retro
+- Seen: 2026-11-26 (2.1.332) | Opus 5.5 subagents with the 1M window reached 438K, no compaction (transcripts) | retro
+- Seen: 2026-12-24 | official docs, read through a page summary | https://code.claude.com/docs/en/model-config.md; changelog 2.1.334, `docs/claude-news/claude-code-changelog.md`
+- Re-check: `grep -l '"model":"claude-opus-5-6"' ~/.claude/projects/*/*/subagents/agent-*.jsonl | xargs grep -ho '"trigger":"auto","preTokens":[0-9]*'`, and read `modelSettings` in `~/.claude/settings.json` | safe
+- Status: checked (2026-12-24)
+
+### A subagent's frontmatter can set `autoCompactWindow`, which only lowers the window
+- What happens: A subagent's frontmatter and `--agents` definitions may hold `autoCompactWindow` (integer, minimum 100000, from 2.1.296), so the subagent auto-compacts earlier than the main conversation's window. From 2.1.312 it also lowers a window set by `CLAUDE_CODE_AUTO_COMPACT_WINDOW`; it never raises it. Whether it works for a plugin's agents is not documented and not tried.
+- Workaround: none needed.
+- App: subagents | Claude Code: 2.1.312
+- Seen: 2026-12-24 | official docs and changelog, not tried | https://code.claude.com/docs/en/sub-agents.md; `docs/claude-news/claude-code-changelog.md` (2.1.296, 2.1.312)
+- Re-check: read `autoCompactWindow` on the sub-agents page of the docs | safe
+- Status: checked (2026-12-24)
 
 ### API calls written for the 5.5 models can break on the 5.6 models
 - What happens: On Opus 5.6 and Sonnet 5.6, code that edits a conversation's system prompt, tools or earlier messages can break; thinking summaries arrive after the reasoning ends, not as a stream; a response with structured outputs or strict tool use can stop with the new stop reason `schema_enforcement_failed`. Sonnet 4.5 is retired on the Claude API; Opus 4.5 retires on 2027-01-22; fast mode is gone for Opus 4.8.
@@ -1319,7 +1375,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 
 ### The `timeout` utility's expiry may kill every Claude session on Windows
 - What happens: On 2026-12-07 a dev-kit:coder subagent of L: ClaudeDevKit ran in Git Bash `timeout 170 python -I -X utf8 tools/lint.py ...; timeout 170 python -I -X utf8 -m unittest discover tools/tests`. The test run hit the 170 s limit at 12:20:20Z (no unittest output). Within 10 s the Claude Code background service (daemon, pid 16984) died with no log line, and every background session on the PC died with it. Evidence: `~/.claude/daemon.log` line 5192 is its last line, and line 5198 reads "bg adopt: adopted=0 respawned=0 dead=7"; `~/.claude/<watcher plugin>/logs/servers.log` has DOWN lines at 13:20:48-49 local; `~/PCLogs/pc-2026-12-07.csv` shows claude RAM 3.3 GB -> 1.7 GB between 13:20:19 and 13:20:29. No Windows event and no kill command in any transcript. Counter-observation: the same helper later started the same `timeout 170 ... unittest discover` again; the Lead killed only the python child before the limit, and the service survived. Likely cause, not proven: GNU `timeout` from Git Bash on expiry signals its process group, which on Windows may reach the Claude service tree.
-- Workaround: do not run the `timeout` utility in a Bash or PowerShell command; for a foreground call use the tool's own `timeout` parameter, or run a long command in the background, where that parameter does not limit it (see "The Bash tool's `timeout` parameter does not limit a background command"). agent-kit's windows-traps hook refuses it (`docs/features/stop-the-known-windows-shell-traps.md`).
+- Workaround: do not run the `timeout` utility in a Bash or PowerShell command; for a foreground call use the tool's own `timeout` parameter, or run a long command in the background, where that parameter does not limit it (see "The Bash tool's `timeout` parameter does not limit a background command"). agent-kit's windows-traps hook moves a leading `timeout` of a foreground Bash call into the tool's `timeout` parameter when it covers the whole command and is within 10 minutes, and refuses the other uses (`docs/features/stop-the-known-windows-shell-traps.md`).
 - App: Bash tool, Claude Code background service | Claude Code: unknown
 - Seen: 2026-12-07 | daemon.log, servers.log, PC log as above | ClaudeDevKit, L: ClaudeDevKit coder subagent
 - Re-check: not safe on the live PC; only in a throwaway VM or with no other sessions running | owner-only

@@ -21,7 +21,8 @@ A Manager's commits for a handed item carry `Retro-Item: <set>/<key>`, and the r
 on main. A handed task with no build after 7 days is listed once, and the Lead starts it again.
 
 ### A change is judged by numbers from 10 sessions
-For each fixed item the retro counts the problems of the same kind and place that came after the fix, and compares
+For each fixed item the retro counts the problems of the same kind and place that came after the fix (at a tool, only
+those with the same cause), and compares
 problems and cost per session before and after it. The verdict comes from 10 sessions after the fix: better only when
 problems per session dropped, the cost per session did not rise by more than 10% and no quality sign got worse. A change that is not better is
 reverted with no owner ask: a rule edit by the retro itself, a build by a Manager on a revert `task:` line.
@@ -47,13 +48,16 @@ What the numbers do not show yet:
 - Few bugs after acceptance are found: a fix that only adds lines, or a task merged without a fast-forward, is missed.
   The newest tasks had less time for a bug to show, so this sign can miss a loss.
 - A test run whose result line never reached the session is not counted.
+- Test runs alone wrongly say "worse" in about 1% of cases at 10 sessions a side, and in up to 5.5% at 5 a side.
+- A rule that makes agents write a failing test first raises the share of failed runs with no loss of quality.
+- A bug may rest on only 2-3 changed lines.
 - Reviewer verdicts are not kept: their answers are free text in many shapes, and a script cannot tell the verdict
   reliably. The projects' own logs and feedback files are not read either: they name no session or task.
 - An item with no linked problems gets no before/after figure.
 
-Agreed by the owner on 2026-12-17, in this build order (point 1 is built); the steps and their facts are in "Owner's approval"
-of the [discussion](../../plans/discuss-retro-architecture.md):
-1. **Quality signals are kept (built):** "The figure shows how good the work was" above.
+Agreed by the owner on 2026-12-17 and not built, in this build order; the steps and their facts are in "Owner's approval"
+of the [discussion](../../plans/discuss-retro-architecture.md), which numbers them differently:
+
 2. **The retro's own cost is judged like any other work (agreed, not built).**
 3. **The largest measured costs are cut (agreed, not built):** cold cache, the Zhratva catalogue work, turns where an
    agent wakes by itself and does nothing.

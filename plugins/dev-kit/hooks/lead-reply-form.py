@@ -16,14 +16,14 @@ docs/features/one-look-for-service-lines.md: «**Працює:** «M: X» - що
 «✅ Вирішено: ...» or a time left with «лишилось» is a miss; a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
 the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, or «**Зроби:** ...», a request for him to act with its
 «Чекаю на підтвердження "+"» line, may open the reply or be all of it; the window's count line ends the message; a window of older rules, with a closing question or one item with its «(бо ...)» line, passes too). The launch lines the owner's global
-rules demand («**Помічник:** ...», «**Запущено:** ...») are left out before the check: the Lead writes one before the tool call,
-and the transcript may not hold the turn's last message yet when the hook reads it. A miss is a soft nudge: the hook asks for one short
+rules demand («**Помічник:** ...», «**Запущено:** ...») are left out before the check: the Lead writes one between tool calls,
+and the transcript may not hold the turn's last message yet when the hook reads it, so that one comes with the call. A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
 (`stop_hook_active`) and any error ends it with exit code 0 and no output."""
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -49,10 +49,15 @@ def configure():
 ONE_LINERS = (
     "**Без змін:** нічого не працює і не чекає на тебе",  # forced output with nothing running
     "**Відкрий:** «",  # the one line after starting a discussion or an interaction
+    "**Відкрий:** [«",  # the same with the session name as a link
+    "**Пуш:** надіслано",  # a sent push (project-lead/pushes.md)
+    "**Від PC Service:** ",  # a request another session passed (project-lead/pc-service-request.md)
+    "**Від «",
     "**Тест пушу:**",  # push test readiness step
     "Пуш «Тест",  # push test result question
     "**Перезапуск:**",  # restart lines
     "**Обговорення закрито:**",
+    "**Пауза:** ",  # the last line of a paused session (compact_pause.PAUSE_LINE)
     "**Злито:** ",  # the one-line merge note of a ГОТОВО during the owner's talk (project-lead "Wake-up")
 )
 # First line: an owner request's result, the answer to his complaint or question, or a request for him to act.
@@ -155,6 +160,32 @@ def final_text(entries, start):
             if isinstance(part, dict) and part.get("type") == "text":
                 parts.append(part.get("text") or "")
     return "\n".join(parts).strip()
+
+
+def with_last(entries, start, last):
+    """The entries plus the turn's last message when the transcript does not hold it yet (`last`, given with the call)."""
+    last = (last or "").strip()
+    if not last or last in final_text(entries, start) or any(
+            last == str(part.get("text") or "").strip() for entry in entries[start + 1:] if entry.get("type") == "assistant"
+            for part in (entry.get("message") or {}).get("content") or [] if isinstance(part, dict)):
+        return entries
+    ids = [(entry.get("message") or {}).get("id") for entry in entries[start + 1:] if entry.get("type") == "assistant"]
+    part = [entry for entry in entries[start + 1:] if ids and (entry.get("message") or {}).get("id") == ids[-1]]
+    blocks = [block for entry in part for block in entry["message"].get("content") or [] if isinstance(block, dict)]
+    if not any(block.get("type") == "tool_use" for block in blocks) and all(
+            (block.get("text") or "").strip() in last for block in blocks if block.get("type") == "text"):
+        entries = [entry for entry in entries if entry not in part]  # the first blocks of this very message
+    return [*entries, {"type": "assistant", "timestamp": datetime.now(timezone.utc).isoformat(), "message": {
+        "id": "last", "content": [{"type": "text", "text": last}]}}]
+
+
+def forced_after_own_line(entries, start):
+    """The forced line dated by a line of this very turn (its restart line), as `dev-kit-sessions unchanged` prints it
+    when run after that line."""
+    last_id = (next(entry for entry in reversed(entries) if entry.get("type") == "assistant").get("message") or {}).get("id")
+    end = next(i for i in range(start + 1, len(entries)) if entries[i].get("type") == "assistant"
+               and (entries[i].get("message") or {}).get("id") == last_id)
+    return unchanged_line.line(entries, end)
 
 
 def early_texts(entries, start):
@@ -288,12 +319,15 @@ def check(call):
     start = turn_start(entries)
     if start is None or woken_by_owner(entries[start]) or owner_still_waits(entries, start):
         return None
+    entries = with_last(entries, start, call.get("last_assistant_message"))
     problem = None
     if early_texts(entries, start):
         problem = "текст перед викликом інструмента або між викликами: на такому кроці пиши лише кінцеве повідомлення"
     if problem is None:
         problem = form_problem(final_text(entries, start), unchanged_line.line(entries, start + 1),
                                final_moment(entries, start))
+        if problem and LAUNCH_RE.sub("", final_text(entries, start)).strip() == forced_after_own_line(entries, start):
+            problem = None
     if problem is None:
         return None
     return {"decision": "block", "reason": NUDGE.format(why=problem)}

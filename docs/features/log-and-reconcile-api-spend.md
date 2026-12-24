@@ -54,7 +54,8 @@ The project lead of the plugin repo has a helper read the Console's spend per ke
 script, read only; a sign-in page keeps its tab open and asks the owner once) and runs
 `spend-kit-api reconcile`; a key whose Console sum and log sum differ by more than 0.50 USD and 10%, a key with
 spend and no lines, or lines under a key the Console does not list, is recorded as a defect of the plugin repo: spend the log
-missed (rule: `spend-kit:spend`, "API credit check"). A Console key name that ends in a status word the Console
+missed (rule: `spend-kit:spend`, "API credit check"). The key «Factorio» is no defect: it is a known source outside the
+client ("Agents call the API only through the client", Known limits). A Console key name that ends in a status word the Console
 adds ("Expired", "Disabled") is matched to the log's name without it.
 Why: owner, 2026-11-29, after the Lead ran the check itself: «Чому ти закривав сторінку після того як побачив
 незалогінену сторінку? Також чому лід сам збирає інфу а не помічник якись? І чому кліки нативні а не все скриптами?».
@@ -81,6 +82,7 @@ Why: owner, 2026-12-03: «має буть один централізовани�
 - `plugins/spend-kit/scripts/api_client.py`
 - `plugins/spend-kit/agents/console-reader.md`
 - `plugins/spend-kit/api-prices.json`
+- `plugins/spend-kit/skills/spend/SKILL.md`
 - `docs/tech/api-spend.md`
 - `plugins/dev-kit/skills/manager/SKILL.md`
 - `plugins/dev-kit/skills/project-lead/SKILL.md`

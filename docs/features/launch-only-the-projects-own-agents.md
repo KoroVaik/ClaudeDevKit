@@ -9,8 +9,8 @@ stray agent type.
 ## Rules
 ### Allowed agents
 A project may launch only its own agents (`.claude/agents/*.md`), the agents of its enabled plugins
-(`<plugin>:<agent>`), the user-level `other-repo-editor` that the owner's global rules name, and the
-built-in `web-fetch` helper, which carries only the page-reading tool and is the only way a session without
+(`<plugin>:<agent>`), the user-level agents the owner names in the `user_agents` setting of his dev-kit values (today
+`other-repo-editor`), and the built-in `web-fetch` helper, which carries only the page-reading tool and is the only way a session without
 that tool reads a web page.
 Why: retro of 2026-11-26: the hook blocked `web-fetch` in every dev-kit project.
 

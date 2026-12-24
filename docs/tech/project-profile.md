@@ -15,7 +15,10 @@ project facts. Code: `plugins/dev-kit` (the profile is read by its skills, agent
 - `## project-lead` - optional table `| Path | How |`: the git-ignored paths a fresh worktree needs, each
   `copy` or `link` (a junction to the main checkout's folder). A `| Setting | Value |` table there holds
   `migrations applied`: the last entry of `plugins/dev-kit/migrations.md` the project has applied (written
-  by `dev-kit-migrations record`). Free text there may add the project's own signs for stopping a session near a
+  by `dev-kit-migrations record`); `main deploys`: `yes` or `no`, only with `yes` does the push-approval hook guard a push
+  to main ([feature](../features/push-to-main-after-the-owners-yes.md)); `hard bans`: when the deny lines were found present or
+  added, a record only (what counts is `dev-kit-bans check`); `docs migration`: `offered <date>: yes` or `: no`, so the
+  Lead offers it once. Free text there may add the project's own signs for stopping a session near a
   usage limit (`dev-kit:project-lead`, "Wake-up", the `ЛІМІТ:` lines), and its own push kinds and status
   sections built from a project command (`dev-kit:project-lead`, "Project push kinds and status sections").
 - `## long commands` - optional table `| Pattern | Why |`: Python regexes of the project's long commands, refused in
@@ -25,6 +28,9 @@ project facts. Code: `plugins/dev-kit` (the profile is read by its skills, agent
   transcript for the code word after the delay, and tells the project's Lead when the session is not running or the word
   is missing ([feature](../features/scheduled-wakes.md)). The wake text must not spell the code word. A bad line is
   skipped by the watcher and reported by `tools/lint.py`.
+- `## What a compact keeps: <kind>` - optional, one section per session kind of the project's own (which sessions it
+  covers, then 1-3 lines): what a session of that kind must also write into its handoff
+  ([feature](../features/catch-wasted-work.md), "Moving by a custom compact").
 - `## documentation` - table `| Setting | Value |` for the docs check (code folders, scanned folders and single files,
   size limits); the setting names are listed in `plugins/dev-kit/scripts/check_docs.py`.
 - `## check-tests` - optional table `| Setting | Value |` with one setting, `skip-dirs`: folder names the tests check

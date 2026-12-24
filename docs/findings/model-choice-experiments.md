@@ -1,7 +1,7 @@
 # Model choice experiments
 
 Results that set a helper's model, reasoning level and start text. The rules they set: [Catch wasted work](../features/catch-wasted-work.md),
-"Model choice without micromanagement"; [Global rules plugin](../features/global-rules-plugin.md), "One resolved line, no placeholders".
+"Model choice without micromanagement"; [Keep common agent rules in agent-kit](../features/global-rules-plugin.md), "One resolved line, no placeholders".
 
 ## Investigator: Opus low
 
@@ -18,8 +18,9 @@ Results that set a helper's model, reasoning level and start text. The rules the
 
 ## Coder: Opus low
 
-- Claim: 18 runs per variant; about 0.7M units per run on Opus low against 1.0M on Sonnet high, with fewer signs
-  per run (1.3 against 1.7).
+- Claim: 18 runs per variant, by 2026-12-03 (Opus 5.5); about 0.7M units per run on Opus low against 1.0M on Sonnet high,
+  with fewer signs per run (1.3 against 1.7).
+- Not repeated on Opus 5.6, where a coder run costs more: about 1.9M units (42 runs of 2026-12-22 to 2026-12-24, 79.3M).
 - Claim: in «M: Єдина база записів» (2026-12-02) four Sonnet high coders took over half of the session's 3.7% of the
   weekly limit, each 2-3 times an Opus low coder there (retro, 2026-12-03).
 - Consequence: the `dev-kit:coder` experiment is decided; `plugins/dev-kit/agents/coder.md` sets Opus with low
@@ -52,5 +53,30 @@ Half of the runs of the helpers with a fixed output got agent-kit's settings lin
   did; the tasks differed, so the cause is not known.
 - Consequence: the narrow helpers (`NARROW` in `plugins/agent-kit/hooks/session-line.py`) and those a project names in
   `narrow_helpers` always get the line alone. The types with no run in one half (`dev-kit:records-reader`,
-  `dev-kit:mechanical-editor`, `spend-kit:run-reader`, `spend-kit:console-reader`) follow the group.
-  `dev-kit:reviewer` works on judgment and keeps the full rules.
+  `dev-kit:mechanical-editor`, `spend-kit:run-reader`, `spend-kit:console-reader`) follow the group. So do
+  `rules-kit:approver` and `web-kit:shot-taker`, added 2026-12-19 with no runs compared. The approver judges too, but its
+  answer has a fixed form (`approve` or `reject: <why>`) and never goes to the owner; commit 2d984a96 records no other reason.
+  `dev-kit:reviewer` works on judgment, its answer is free text, and it keeps the full rules.
+- Claim: a trial of the line alone for `rules-kit:rule-reviewer` was dropped before it was built. In 118 runs
+  (2026-12-17 to 2026-12-24) the rules text was about 1.6% of its own units and 0.18% of all helpers' units. Its runs
+  differ so much in size (standard deviation 1.35 times the mean) that showing a 1.6% saving would take about 110,000
+  runs per variant.
+- Consequence: `rules-kit:rule-reviewer`, whose work is judgment too, keeps the full rules.
+
+## Coder: the compaction window stays at the host's 400K
+
+- Claim: on 2026-12-23 `dev-kit:coder` began to compact in the middle of its runs. Two causes, inferred from the data and
+  not documented:
+  - the 1M window saved for Opus 5.5 does not carry over to Opus 5.6. The behaviour and its measurements:
+    [Claude facts](../../plugins/dev-kit/claude-facts.md), "Without a saved window, Opus 5.6 subagents auto-compact below 400K, not near 1M";
+  - Opus 5.6 coders fill the context faster: 14.5K tokens a turn against 3.4K on Opus 5.5 (since 2026-12-10), with 5.6 tool calls
+    a turn against 1.9. The median brief grew only from 2.5K to 3.8K characters.
+- Not checked: how much of the faster growth is the model and how much the larger tasks of that day.
+- Claim: an earlier compaction saves almost nothing. All 42 Opus 5.6 runs of 2026-12-22 to
+  2026-12-24 were replayed by a script at other windows (at 400K it gives 80.1M units and 43 compactions, the real runs 79.3M and 42): 300K saves 1.6%, 250K 0.2%,
+  200K costs 10% more, 150K 53% more, 1M 25% more.
+- Claim: smaller steps cost more than a compaction. An Opus 5.6 coder spends a median of 375K units before its first edit
+  and holds 175K of context by then; the first turn after a compaction costs 102K units and holds 82K.
+- Not checked: whether a coder works worse after a compaction.
+- Consequence: no experiment, no `autoCompactWindow` in `plugins/dev-kit/agents/coder.md`, the coder's step size stays.
+  Setting the window back to 1M for Opus 5.6 would make coders dearer.

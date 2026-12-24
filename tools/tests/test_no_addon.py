@@ -36,6 +36,7 @@ EVENTS = {
         ("PowerShell", {"tool_input": {"command": "Get-Date", "description": "Date", "run_in_background": True}}),
         ("Edit", {"tool_input": {"file_path": "src/a.css", "old_string": "a", "new_string": "b"}}),
         ("Write", {"tool_input": {"file_path": "src/a.css", "content": "a"}}),
+        ("SendUserFile", {"tool_input": {"files": ["a.png"], "caption": "Беру айтем: рамка"}}),
         ("SendMessage", {"tool_input": {"to": "L: project", "message": "ВЛАСНИК ВІДПОВІВ - так"}}),
         ("AskUserQuestion", {"tool_input": {"questions": [{"question": "Так?"}]}}),
         ("CronCreate", {"tool_input": {"cron": "0 9 * * *", "prompt": "x"}}),
@@ -68,6 +69,7 @@ COMMANDS = {
                          ["list"], ["others"], ["state"], ["check"], ["fill"],
                          ["size", "--id", SESSION, "--wakes", "{home}/wakes.json"],
                          ["handoff", "refuse", "--session", SESSION, "--reason", "half-done edit"]],
+    "dev-kit-worktree": [["sweep", "--dry-run"]],
 }
 FIGURES = "dev-kit-sessions size"  # its units come from the add-on itself: only its exit code and errors are compared
 TELLS = "dev-kit-sessions handoff"  # the one run that says in a line that its slot is empty; any other line is a defect

@@ -119,4 +119,6 @@ def hint_line(found):
     else:
         spread = f"{low_n} {low_unit} - {high_n} {high_unit}"
     what = "такі запуски" if by_label else "запуски цього типу"
-    return f"{what} йшли {spread}, зазвичай {mid_n} {mid_unit}"
+    told = mid_n if mid_unit == "хв" else max(1, round(mid_n / 60))  # the unit of the line's «(~N хв)»
+    return (f"{what} йшли {spread}, зазвичай {mid_n} {mid_unit}; у рядку для користувача пиши ~{told} хв, "
+            "не межу із запасом")

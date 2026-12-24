@@ -16,7 +16,7 @@ hyphen, what, and time in brackets when there is one. Parts that do not apply ar
 allowed as long as they keep this order and look. In an English reply the same lines use English labels.
 
 No emoji and no ALL CAPS in any service line, except one 🚨 at the start of an alert the owner must not miss, which a
-project names (a job-interview invitation in Job).
+project names (a job-interview invitation in Job), and the pause line in the table below.
 Why: the bold label already says what the line is; the alarm must not be missed.
 
 Time left stands in brackets with no word «лишилось»: «(~15 хв)»; a grown estimate says why: «(~2 год: <чому>)».
@@ -45,6 +45,7 @@ Why: the label says what happened; the session name shows it is a session, not a
 | nothing changed | `**Без змін:** з 14:05` (no time when there is none), `**Без змін:** нічого не працює і не чекає на тебе` |
 | push sent | `**Пуш:** надіслано (14:05)` |
 | restart | `**Перезапуск:** кастомний компакт - через 30 сек` |
+| session paused | `**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)`, the one line in capitals ([A paused session](catch-wasted-work.md)) |
 | open a session | `**Відкрий:** «Discuss: Меню» - там обговориш усе по задачі` |
 | session closed | `**Сесію закрито:** далі можна <крок>` |
 | talk closed | `**План:** «<тема>»` with its points, then `**Обговорення закрито:** будову запускає Lead`; a design talk: `**Дизайн закрито:** зупинила пісочницю` |
@@ -58,11 +59,11 @@ Why: the label says what happened; the session name shows it is a session, not a
 | part of a long reply | `**Де ми:**`, `**Що далі:**` |
 
 The Lead's list: `**Статуси сесій:** на 14:05`, then `**Працює:** «M: Тести» - прогін тестів (~15 хв)`,
-`**Чекає на тебе:** «M: Імпорт» - питання про видалення`, `**Вирішено:** запис у main - дозволено`, and
+`**Чекає на тебе:** «M: Імпорт» - питання про видалення`, `**Чекає:** «M: Меню» - бракує пам'яті (повтор о 14:30)`, `**Вирішено:** запис у main - дозволено`, and
 `**Стан проєкту:**` ([The Lead's messages to the owner](lead-messages-to-the-owner.md)).
 
-Two waiting labels stay on purpose: «Чекає на тебе:» in the Lead's list (a session waits) and «Чекаю на тебе» from the
-session itself. The waiting label has no number only in a push.
+Three waiting labels stay on purpose: «Чекає на тебе:» in the Lead's list (a session waits on the owner), «Чекає:» there (it
+waits on something else) and «Чекаю на тебе» from the session itself. The waiting label has no number only in a push.
 
 ### Questions
 - «**Раджу погодитись:**» when every item is a yes/no question whose advice is «так». Each item is the question in
@@ -99,7 +100,7 @@ owner does not read them; so do picture captions (agent-kit rules, "Answering").
   follow «who - what (time)» ("The lines").
 - A yes/no batch with advice comes under «**Раджу погодитись:**», each reason in brackets on the next line; an open
   question comes under «**Питання:**» ("Questions").
-- No service line uses an emoji or ALL CAPS; a phone push follows the template without bold ("Template", "Phone push").
+- No service line uses an emoji or ALL CAPS, except the 🚨 of an alert and the pause line; a phone push follows the template without bold ("Template", "Phone push").
 - Only an alert the owner must not miss starts with one 🚨 ("Template").
 
 ## Built in

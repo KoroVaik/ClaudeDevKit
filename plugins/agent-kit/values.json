@@ -28,7 +28,13 @@
     "standard_effort": "standard",
     "quote_why_words": ["Why"],
     "quote_person_words": ["owner"],
-    "mockup_pair": ["Mockup", "Result"]
+    "mockup_pair": ["Mockup", "Result"],
+    "caption_example": "1. Option A: as now",
+    "text_blocks": ["Where we are:", "What next:"],
+    "count_examples": ["a sample on the phone - yes or no?", "the name and colour of the button - do you accept my 2 pieces of advice?"],
+    "since": "since HH:MM",
+    "grown_estimate": "(~2 h: <why>)",
+    "promise_example": "from now on I will..."
   },
   "templates": {
     "_status": "message forms and fixed lines of rules.md (first lines: section \"Message forms\"); the user changes them under `values`",

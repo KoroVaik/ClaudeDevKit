@@ -32,10 +32,13 @@ Why: owner, 2026-12-02: «повинні бути стандартизовані
 
 ### What it keeps
 - All spend data the records of this PC hold: tokens by kind, model, effort, skill, helper, sizes, causes of a cold cache.
-- Facts only, no conversation texts: who, when, what, how much, and a pointer to the conversation.
+- Facts only, no conversation texts: who, when, what, how much, and a pointer to the conversation. One exception: a helper's
+  launch and a background command keep 2-3 words of their description, so waits of one kind can be compared;
+  a background command also keeps a yes/no mark whether it only serves something or waits for the owner.
 - Kept forever; a copy on this PC once a week.
 - A local file outside any repository; nothing is sent anywhere.
 Why: owner, 2026-12-02, «Окей» to: no conversation texts, only facts and a pointer; kept forever; a weekly copy on this PC.
+The 2-3 words: owner, 2026-12-04.
 
 Known limits: what no file kept before the store existed cannot be restored.
 
@@ -45,7 +48,7 @@ Known limits: what no file kept before the store existed cannot be restored.
 - A question it cannot answer leaves one new work-list entry (A gap is recorded).
 - After a rotation of the watchdog's log its old lines are still in the store (What it keeps).
 - Repeats of one problem are counted by kind and place in one query (Every problem in one format).
-- No conversation text and no full command is found in the store (What it keeps).
+- No conversation text and no full command is found in the store, only the 2-3 word descriptions (What it keeps).
 
 ## Built in
 - The command and the importers: `plugins/dev-kit/scripts/records` (`records.py`, `transcripts.py`, `sources.py`,

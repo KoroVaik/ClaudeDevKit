@@ -212,6 +212,7 @@ class CountTests(unittest.TestCase):
                 ("**Проблема:** reviewer - звірка, немає файлу", None), ("**Працює:** coder - меню (~5 хв)", None),
                 ("**Готово:** [«M: X»](https://claude.ai/x) - меню", None), ("**Злито:** «M: X» - меню в main", None),
                 ("**Помічник:** coder · opus - меню (~5 хв)", None),
+                ("**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)", None),
                 ("**Готово:** coder - назви\n\n" + TWO, 2)):
             self.assertEqual(self.count(text), result, text)
 

@@ -28,7 +28,7 @@ for _kinds, *_forms in (
         ("WAKE WAKE-SENT WAKE-TAKEN WAKE-FAILED WAKE-FALLBACK WAKE-FALLBACK-NONE",
          r"(?P<name>.+?) (?P<rest>\d{10}-[0-9a-f]{4}\b.*)"),
         ("PUSH-DROPPED", r"(?P<rest>\d{10}-[0-9a-f]{4}\b.*)"),
-        ("HANDOFF-WAIT HANDOFF-ASKED", r"(?P<name>.+?) (?P<rest>\S+\.md\b.*)"),
+        ("HANDOFF-WAIT HANDOFF-ASKED MOVE-WAITS", r"(?P<name>.+?) (?P<rest>\S+\.md\b.*)"),
         ("STARTED", r"(?P<name>.+?) (?P<rest>handoff \S+\.md)$", r"(?P<name>.+)$"),
         ("STATE", r"(?P<name>.+): (?P<rest>(?:up|down)\b.*)"),
         ("UP CONTINUE-FAILED", r"(?P<name>.+?), (?P<rest>.*)"),
@@ -93,7 +93,7 @@ def parse(text):
         found.update(kind=None, detail=f"text {len(kind) + len(body) + 1} chars")
         return found
     rest = body
-    if kind.startswith("WAKE") or kind in ("HANDOFF-ASKED", "HANDOFF-WAIT"):
+    if kind.startswith("WAKE") or kind in ("HANDOFF-ASKED", "HANDOFF-WAIT", "MOVE-WAITS"):
         # WAKE-FAILED ends with free text, which may name another session: only a bracketed id counts there
         given = (BRACKET_ID if kind == "WAKE-FAILED" else ANY_ID).search(" " + body)
         if given:

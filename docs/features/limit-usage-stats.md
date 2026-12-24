@@ -20,8 +20,8 @@ split across projects, tasks, agents and skills, with past weeks kept for compar
 - Before the groups, the spend by cause with last week's share: [Catch wasted work](catch-wasted-work.md).
 - Projects: every project with a share, largest first.
 - Tasks: the top 5 sessions by share, as «project · session title».
-- Agents: subagent type and model, share and number of runs.
-- Skills: marked «приблизно»; a skill's share is the units of the session turns from its launch to the
+- Agents: the top 5 by share, as subagent type and model, share and number of runs.
+- Skills: the top 5 by share, marked «приблизно»; a skill's share is the units of the session turns from its launch to the
   turn's end. A skill works inside a session, so an exact split is not possible.
 
 ### Detailed report on request
@@ -76,7 +76,7 @@ and no `stats` run within 21 days after it is lost.
   helpers and skills with runs, cost per run with the grown helpers marked against the N days before, and the biggest consumer.
 
 ## Approved design
-Mockup (the chat reply; numbers are made up):
+Mockup: the chat reply below (numbers are made up)
 
 ```
 Тиждень ліміту: 18.11 - 25.11, витрачено 95%
@@ -113,4 +113,4 @@ State: built
 ## Built in
 - The table, `--detail`, `--week` and `--json`: `plugins/spend-kit/scripts/spend.py` (`stats`, `render_stats`).
 - The never-cut weekly totals: `plugins/spend-kit/scripts/spend.py` (`write-session --archive`, `weekly.jsonl`).
-- What the Lead runs: `plugins/dev-kit/skills/project-lead/SKILL.md` («покажи статистику витрат»).
+- What the Lead runs: `plugins/spend-kit/skills/spend/SKILL.md`, "Spend statistics".

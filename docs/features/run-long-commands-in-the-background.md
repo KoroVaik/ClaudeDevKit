@@ -21,6 +21,8 @@ the owner's own settings, so it reaches every project.
 - A command the project lists in its profile `.claude/dev-kit.md`, section `## long commands`, as a row
   `` | `<Python regex>` | <why> | ``. The why is shown in the refusal. A row with a broken regex is skipped.
   Example: `` | `court\.py\s+(repair|check)-all` | the whole-store court runs for minutes | ``.
+- A command listed the same way (a regex and a why) in the setting `long_commands` of `agent-kit.json`, the user's or
+  the project's.
 - Exception to the 60-second limit: a wait of any length in one command with a read of a background task's output
   file (`tasks/<id>.output`), such as `sleep 20; tail tasks/b1x.output`. It is a poll in short pauses; the refusal says
   to end the turn and wait for the task's notification, or to watch a condition with Monitor. Why: retro of
@@ -32,8 +34,9 @@ the owner's own settings, so it reaches every project.
 ### What passes
 - The same command with `run_in_background: true`.
 - A wait under 60 seconds in one command with other work (`sleep 5; git status`), a wait written inside text (a quoted string, a heredoc body such as a commit message)
-  and GNU `timeout N <command>`, which is a time limit, not a wait. On Windows the `timeout` utility, `timeout /t`
-  included, is refused by another hook ([Stop the known Windows shell traps](stop-the-known-windows-shell-traps.md)).
+  and GNU `timeout N <command>`, which is a time limit, not a wait. On Windows another hook refuses the `timeout`
+  utility, `timeout /t` included, or moves a leading one into the tool's own time limit
+  ([Stop the known Windows shell traps](stop-the-known-windows-shell-traps.md)).
 
 ### Both shells
 The hook is on the Bash and the PowerShell tools, on every system.
@@ -49,7 +52,8 @@ rejected.
 
 ### The time told for a wait
 The time told for a wait is the median of past runs of the same kind in that project, given by a hook before a
-background launch; with no past run it is a plain guess with no padding. The hard stop limit is never told.
+background launch, so a helper's launch line comes after the call; with no past run it is a plain guess with no padding. The hard
+stop limit is never told.
 
 How the long commands hook works: [hooks](../tech/hooks.md).
 

@@ -98,8 +98,12 @@ def main():
         if not session_id or not cwd or not transcript or not Path(transcript).is_file():
             return
         import autostart
+        import compact_pause
         import session_titles
         if not session_title(transcript).startswith(session_titles.LEAD_PREFIXES):
+            return
+        # The gate hook holds this prompt for the pause: a limit line shown on it would be lost.
+        if not autostart.stopped() and compact_pause.holds(session_id, call.get("prompt")):
             return
         letters = part(letters_text, cwd, session_id)
         # During the owner's full stop the gate hook may block this very prompt: a line shown on it would be lost.

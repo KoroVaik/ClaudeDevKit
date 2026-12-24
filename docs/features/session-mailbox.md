@@ -6,7 +6,7 @@ Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 At busy times about three sessions write to the Lead at once, every message starts a Lead turn and a reply, and
 the chat keeps changing while the owner types; on quiet nights the hourly keep-warm ping filled the chat with
 «Без змін...». Now a message that can wait lies in the receiver's mailbox until the receiver is free, the Lead
-writes the owner one message per batch with only what needs him, and a quiet Lead moves by a custom compact once instead of
+writes the owner one message per batch with only what needs him, and a quiet Lead saves its notes once and pauses instead of being
 woken every hour.
 
 ## Rules
@@ -58,9 +58,8 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 - After a batch the Lead writes the owner one message with only what needs him; the rest it handles silently.
 - A reply the host forces with nothing new shows the time of the last real change: «**Без змін:** з 14:05», or
   the waiting line with its time when a question is open ([Lead messages](lead-messages-to-the-owner.md)).
-- A Lead silent 50 minutes gets one кастомний компакт (its memory cleared, it goes on from its notes; the chat stays
-  the same), also while one of its Manager sessions works, and only when its conversation grew since the last one; no
-  hourly ping.
+- A quiet Lead gets no hourly ping; when it saves its notes and pauses instead: [The Lead keeps running](lead-keeps-running.md),
+  «The Lead wakes only when needed».
 
 Known limits: a wake of an idle Lead now and then fails because the send tool does not find that live session (cause
 inside Claude Code unknown); the Watcher sends it once more after 30 seconds, and a letter may then come up to 45

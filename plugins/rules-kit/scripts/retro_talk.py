@@ -402,6 +402,7 @@ def pick_command(directory=None, cap=PICK_CAP, out_dir=None, out=None):
 
     candidates, seen = [], set()
     paths = [(None, path) for path in project_transcripts(project, mapper, since.timestamp() - MTIME_MARGIN_S)]
+    own = {str(path) for _, path in paths}  # the rest are other projects' transcripts, wanted only for their retros
     if takes:
         paths += fixes.main_transcripts(projects_dir(), since.timestamp() - MTIME_MARGIN_S)
     for mtime, path in paths:
@@ -411,6 +412,8 @@ def pick_command(directory=None, cap=PICK_CAP, out_dir=None, out=None):
         entries, _ = complete_entries(path)
         title = parts.title_of(entries).strip()
         target = background_set(title)
+        if not target and str(path) not in own:
+            continue
         if target and (target not in takes or not background_ended(mtime or path.stat().st_mtime, entries, run_start)):
             continue
         counts = session_counts(entries, title, owns_rule)
@@ -463,6 +466,28 @@ def pick_command(directory=None, cap=PICK_CAP, out_dir=None, out=None):
     return 0
 
 
+def places_of(text):
+    """`{(id8, line)}`: every line of the session a finding or a `seen:` line names after the session's `(id8)`."""
+    id8 = fixes.ID8.search(text)
+    if not id8:
+        return set()
+    rest = text[id8.end():]
+    lines = fixes.LINE_REF.findall(rest) + [start for start, _ in fixes.LINES.findall(rest)]
+    return {(id8.group(1), int(line)) for line in lines}
+
+
+def deep_places(names):
+    """The places of the kept findings that came from a `pick` packet. The retro writes an item's `seen:` line by hand and
+    often drops the `| deep: <kind>` end, so an item is tied to its finding by the session and any shared line."""
+    places = set()
+    for name in names:
+        for part in ("new", "seen"):
+            for path in (set_dir(name) / part).glob("*.md"):
+                lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+                places.update(*(places_of(line) for line in lines if "| deep: " in line))
+    return places
+
+
 def deep_cost_command(directory=None, every=None, why="", saves=None, out=None, texts=None):
     """`rules-kit deep-cost`: the cost check of the deep analysis, or with `every` its new frequency and a change line
     (`texts`: its `fixes.TEXTS`) on the standing item DEEP_ITEM of RETRO_SET (module doc, "Pick")."""
@@ -499,8 +524,11 @@ def deep_cost_command(directory=None, every=None, why="", saves=None, out=None, 
         print(f"deep run | {row.get('date')} | tokens {row.get('tokens')} | packets: {kinds}", file=out)
     registry = prepare(roots=[project.root], out=sys.stderr)
     found = landed = rejected = 0
-    for item in fixes.items_of(retro_dir() / SETS_FOLDER, reviewed_sets(registry, project)):
-        if not any(line.startswith("- seen:") and "| deep: " in line for line in item.lines):
+    names = reviewed_sets(registry, project)
+    places = deep_places(names)
+    for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
+        seen = [line for line in item.lines if line.startswith("- seen:")]
+        if not any("| deep: " in line or places_of(line) & places for line in seen):
             continue
         found += 1
         landed += item.status.lower() in ("fixed", "worked")

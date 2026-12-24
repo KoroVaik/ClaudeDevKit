@@ -38,7 +38,8 @@ unchanged. The rule the user sees: [Catch wasted work](../features/catch-wasted-
 wait took in this project (a shell call with `run_in_background`; a helper unless it says false, since Claude Code runs
 helpers in the background without the field), from the [store of records](record-store.md) (`plugins/dev-kit/scripts/records/waits.py`). It gives
 up after about 2 seconds, then starts a detached import so the next hint is fresh. It never denies a call; an error or no past
-run gives no output. The rule: agent-kit's `rules.md`, "Waits".
+run gives no output. The hint ends with the time to write in the line for the user, since sessions told their own padded
+guess beside it. The rule: agent-kit's `rules.md`, "Waits" and "Launch line".
 
 ## Windows traps (agent-kit, PreToolUse on the `Bash` and `PowerShell` tools)
 
@@ -48,7 +49,7 @@ with `-X utf8` added as `updatedInput` and no `permissionDecision`, so the sessi
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). The insert offsets come from a copy of the command with heredoc
 bodies, their closing lines and quoted text blanked (a `$(...)` inside double quotes kept), same length. A denied trap wins over the fix. It reads the shell text with heredoc bodies cut out, so a `python`
 written inside a file body is not a launch. A heredoc body or a `python -c` string counts only for the `/tmp`
-and size checks. The `timeout` utility in command position is denied in both tools, save a leading one in a foreground Bash call, which moves into the call's `timeout` through `updatedInput`. A PowerShell call gets otherwise only the plugin `bin` command check; both PowerShell checks read its text with here-strings and quoted strings
+and size checks. The `timeout` utility in command position is denied in both tools, save a leading one in a foreground Bash call, which moves into the call's `timeout` through `updatedInput`. A PowerShell call gets otherwise only two checks: a plugin `bin` command wrapped in `bash -c`, and one run directly; the `timeout` and the direct check read its text with here-strings and quoted strings
 blanked unless a quoted path stands in command position. Any error in the hook lets the command run (no `onFailure: block`), so a hook bug never stops
 the shell. On other systems it does nothing. The rule the user sees:
 [Stop the known Windows shell traps](../features/stop-the-known-windows-shell-traps.md).
@@ -59,7 +60,8 @@ the shell. On other systems it does nothing. The rule the user sees:
 call sets `run_in_background`. It adds up the waits (`sleep`, `Start-Sleep`, `timeout /t`) in command position, reads
 the setting `long_commands` of agent-kit.json (a list of `{"pattern", "why"}`) and the rows of dev-kit's profile
 section `## long commands`. It cuts heredoc bodies out with its own copy of the windows-traps reader, so text in a file
-body or a commit message is not a command. Any error lets the command run. The rule the user sees:
+body or a commit message is not a command. A wait together with a read of a background task's output is denied with its own
+reason: the host tells when the task ends. Any error lets the command run. The rule the user sees:
 [Run long commands in the background](../features/run-long-commands-in-the-background.md).
 
 ## Word caps (agent-kit, Stop and UserPromptSubmit; dev-kit, Stop)
@@ -139,13 +141,22 @@ message clears the wait. A talk that waits for another session (`talk_state.py`)
 
 ## Autostart gate (dev-kit, UserPromptSubmit; PreToolUse on `CronCreate`, `ScheduleWakeup` and `RemoteTrigger`)
 
-`plugins/dev-kit/hooks/autostart-gate.py` acts only while the owner's full stop stands (`plugins/dev-kit/scripts/autostart.py`):
-it blocks a prompt that is a timer's, the Watcher's, a self-push wake, another session's or the Claude app's own, before any
+`plugins/dev-kit/hooks/autostart-gate.py` acts while the session is paused before its automatic compact (below) or the owner's full stop stands (`plugins/dev-kit/scripts/autostart.py`).
+During the stop it blocks a prompt that is a timer's, the Watcher's, a self-push wake, another session's or the Claude app's own, before any
 model call, and
 refuses new timers and cloud tasks. A kept session's messages, the owner's passed request and the end of running work go
 through. The blocked text is kept in `autostart-held.jsonl` (not the Watcher's move ask) and shown at the
 session's next prompt after the stop. Any error lets the prompt through. The rule the user sees:
 [Stop everything automatic](../features/stop-everything-automatic.md).
+
+For a paused session (`plugins/dev-kit/scripts/compact_pause.py`; the marker is its `handoff*.json` with `paused`) the hook keeps
+the prompt's text and the paths of files uploaded since the pause in the same `autostart-held.jsonl`, turns the marker into a go
+and blocks the prompt; the Watcher then moves the session, and the load prompt gets the kept texts as added context. A self-push
+wake is blocked and dropped. The load prompts pass and end the pause. The kept texts stay in the file, marked `given`, until the
+Watcher clears the marker, so a second load after a failed move gets them again. A marker of the session's name whose chat is gone
+(the owner's own `/clear`) is removed. With `~/.claude/dev-kit/compact-pause-off`, a silent Watcher
+(10 minutes) or a hold, the message passes to the old chat. The rule the user sees: [A paused
+session](../features/catch-wasted-work.md).
 
 ## Lead reply form (dev-kit, Stop)
 
@@ -161,13 +172,14 @@ bold blocks; the forced line must be the one `plugins/dev-kit/scripts/unchanged_
 a turn with an item line («Беру айтем:», «Пофіксив:», «Наступний айтем:», «Скіпаю:») and no picture sent with SendUserFile
 in that turn is sent back, at most once (`stop_hook_active`). An error lets the reply pass.
 
-## Design start (dev-kit, PreToolUse on `Bash`, `PowerShell`, `Edit` and `Write`)
+## Design start (dev-kit, PreToolUse on `Bash`, `PowerShell`, `Edit`, `Write` and `SendUserFile`)
 
 `plugins/dev-kit/hooks/design-start.py` adds one reminder in a session titled `Design:` at the first front-end edit of an item
 with no «Беру айтем» sent (`start_missing` in `plugins/dev-kit/scripts/design_shots.py`). A shell command counts as an edit when
 it names a front-end file and writes, since these sessions edit mostly through scripts; an edit a helper makes does not.
-An owner message right after edits goes on with the same item, so it brings no second reminder. It never blocks; an
-error gives no reminder.
+An owner message right after edits goes on with the same item, so it brings no second reminder. Claude Code writes a message to
+the transcript only when all of it ended, so a shot and an edit sent in one message are both missing there: the hook notes each
+item shot of the session itself (`~/.claude/dev-kit/design-shots/<session id>.json`). It never blocks; an error gives no reminder.
 
 ## Message form (dev-kit, PreToolUse on the `SendMessage` tool)
 
@@ -179,7 +191,8 @@ new kind needs no hook change. It also denies a mailbox kind (ГОТОВО, ДО
 marked «терміново») to a session the watcher can wake (a lead title or an active non-owner record of the
 registry of the call's cwd) and names the `mail send` command ([Messages between sessions through a mailbox](../features/session-mailbox.md)). A
 mailbox kind whose text passes the owner's ask (`owner_ask` in `message_kinds.py`) is denied to any receiver, with a
-pointer to a ДОРУЧЕННЯ. A message that is not text (a protocol object) passes.
+pointer to a ДОРУЧЕННЯ. A ЧЕКАЮ is denied while the sender's own background run or helper goes on (`own_run_problem`): that is
+no outside wait. A message that is not text (a protocol object) passes.
 It reads stdin as UTF-8 (Cyrillic otherwise arrives garbled on Windows). Any error lets the send go. The rule the
 user sees: [Fix agent problems in the retro](../features/fix-agent-problems-in-the-retro.md).
 
@@ -299,8 +312,8 @@ when it is not there yet (`spend-kit stats`). It runs in every project, prints n
 
 ## Hub rules (pc-kit, SessionStart)
 
-`plugins/pc-kit/hooks/hub-rules.py` adds the PC Service rules to a session whose cwd is exactly the home folder and
-prints nothing elsewhere; see [the plugin README](../../plugins/pc-kit/README.md).
+`plugins/pc-kit/hooks/hub-rules.py` adds the PC Service rules to a session whose cwd is exactly the home folder, but not
+to one opened with «+» on the phone under the PC Service server, and prints nothing elsewhere; see [the plugin README](../../plugins/pc-kit/README.md).
 
 ## Scripts made for the owner (agent-kit, PreToolUse, PostToolUse, SessionStart)
 

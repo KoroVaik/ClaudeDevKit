@@ -104,6 +104,7 @@ class ServerLogTests(SourcesFixture):
             f"WAKE-FAILED L: Alpha 1120223325-e489 failed: no agent {B}": ("WAKE-FAILED", "L: Alpha", None),
             f"HANDOFF-WAIT L: Alpha {B} f.md (owner active)": ("HANDOFF-WAIT", "L: Alpha", B),
             f"HANDOFF-ASKED L: Alpha f.md (owner active) [{B}]": ("HANDOFF-ASKED", "L: Alpha", B),
+            f"MOVE-WAITS M: Alpha f.md (busy, 16 min) [{B}]": ("MOVE-WAITS", "M: Alpha", B),
             "STARTED L: Alpha handoff f.md": ("STARTED", "L: Alpha", None),
             "STARTED PC Service": ("STARTED", "PC Service", None),
             f"RENAMED P: Alpha -> L: Alpha {A}": ("RENAMED", "L: Alpha", A),

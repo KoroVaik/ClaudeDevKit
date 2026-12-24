@@ -42,6 +42,20 @@ class WatchServersPushesTest(WatchServersWakeHarness):
         self.assertTrue(any(re.match(rf"WAKE-TAKEN phone \S+ via {LEAD} \(", line) for line in log), log)
 
     # protects: Rule
+    def test_paused_lead_relays_a_push_only_when_nobody_else_can_and_is_woken_first(self):
+        # A push through a paused lead costs a whole start of its new context.
+        for hub, sent, woken in ((True, [HUB], 0), (False, [], 1)):
+            with self.subTest(hub=hub):
+                self.reset_wakes()
+                self.agents(pult=hub)
+                self.sizes(LEAD_SID, 750000)
+                self.pause()
+                log = self.run_watch(2)
+                self.assertEqual(sent, [self.to(w) for w in self.wakes()], log)
+                self.assertEqual(woken, len([line for line in log if line == f"MOVE-WOKEN {LEAD} pause-1.md (phone)"]), log)
+        self.assertEqual([("phone", 0)], [(i["Kind"], i["Tries"]) for i in self.pending("phone")], "the push waits for the move")
+
+    # protects: Rule
     def test_push_with_no_live_relay_waits_and_is_kept(self):
         self.config(lead=False, server=True)
         log = self.run_watch(3, "-MaxHeals", "0", "-WakeDownSec", "0")

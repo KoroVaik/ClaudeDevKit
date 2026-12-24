@@ -23,14 +23,14 @@ if argv[:1] == ["agents"]:
 with open(d / "calls.txt", "a", encoding="utf-8") as f:
     f.write(json.dumps(argv) + "\\n")
 agents = json.loads((d / "agents.json").read_text())
+plan = json.loads((d / "plan.json").read_text()) if (d / "plan.json").exists() else {}
 def live(on, session_id=None):  # the lead's entry gets a pid (woken) or loses it (stopped)
     for a in agents:
         if a["name"] in ("L: Lead", "P: Lead"):
-            a["pid"], a["status"] = (os.getpid(), "idle") if on else (None, None)
+            a["pid"], a["status"] = (4242, plan.get("woken", "idle")) if on else (None, None)
             if session_id:
                 a["sessionId"] = session_id
     (d / "agents.json").write_text(json.dumps(agents))
-plan = json.loads((d / "plan.json").read_text()) if (d / "plan.json").exists() else {}
 if argv[:1] == ["stop"]:
     if not plan.get("stop_keeps"):
         live(False)
@@ -110,6 +110,7 @@ class StartServersHandoffTest(unittest.TestCase):
 
     def run_start(self, *extra):
         env = dict(os.environ, DEV_KIT_STATE_DIR="", PATH=str(self.bin) + os.pathsep + os.environ.get("PATH", ""), USERPROFILE=str(self.user))
+        env.pop("DEV_KIT_CLI_SESSIONS_DIR", None)
         out = subprocess.run([POWERSHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                               str(self.scripts / "start-servers.ps1"), "-ConfigFile", str(self.config),
                               "-StateDir", str(self.state), *extra],
@@ -220,6 +221,21 @@ class StartServersHandoffTest(unittest.TestCase):
         self.assertNotIn("HANDOFF-FALLBACK", log)
         flags = json.loads((self.user / ".claude" / "jobs" / SID[:8] / "state.json").read_text())["respawnFlags"]
         self.assertEqual("opus", flags[flags.index("--model") + 1], "the lead wakes on its own model")
+
+    # protects: Bug
+    def test_move_of_a_lead_with_a_running_background_command_ends_its_clear_and_names_the_command(self):
+        # The command outlives the stop, so the list shows the lead busy after the /clear, never idle.
+        self.stopped_lead({"woken": "busy"})
+        f = self.user / ".claude" / "jobs" / SID[:8] / "state.json"
+        f.write_text(json.dumps({**json.loads(f.read_text()), "fan": [{"id": "bs1", "kind": "shell", "label": 'node "my server.mjs"', "startedAt": 1}]}), encoding="utf-8")
+        cli = self.user / ".claude" / "sessions"
+        cli.mkdir()
+        (cli / "4242.json").write_text(json.dumps({"pid": 4242, "jobId": SID[:8], "status": "shell"}), encoding="utf-8")
+        code, out = self.run_move("-HandoffClearWaitSec", "5")
+        self.assertIn(f"Resumed lead: {LEAD}", out)
+        prompt = self.claude_calls()[-1][-1]
+        self.assertTrue(prompt.startswith("/dev-kit:project-lead handoff: "), prompt)
+        self.assertIn("[bs1] node 'my server.mjs'", prompt)
 
     def moved_before(self):
         """A lead already moved once: the list shows the new transcript's id, the job keeps its first id."""

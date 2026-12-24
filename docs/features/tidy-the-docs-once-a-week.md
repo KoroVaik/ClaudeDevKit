@@ -43,11 +43,9 @@ stays open.
 ### Rule text goes to the retro
 A finding that would change rule text (a rule in two homes, a clash, a stale rule, a rule that disagrees with the code,
 a term to avoid in a skill or agent) is not a docs item: it goes to the retro, which fixes it in its next run
-([Fix agent problems in the retro](fix-agent-problems-in-the-retro.md), «Three layers»). A project with no retro keeps
-it as a docs item. The three layers: the retro keeps the rules, the cleanup keeps each project's docs and everything
-that points somewhere (a broken link or path in a rule file included), and the project's own sessions keep its
-logic: the cleanup never edits code, and a docs-vs-code mismatch becomes an item for a task session. The audit checks
-every kind of content the documentation standard names.
+([Fix agent problems in the retro](fix-agent-problems-in-the-retro.md), «Three layers»). What the retro,
+the cleanup and the project's own sessions each keep is set there too. A project with no retro keeps
+it as a docs item. The audit checks every kind of content the documentation standard names.
 Why: owner, 2026-12-13 («Discuss: Ретро і прибирання документів»): the retro owns all
 rule text, the cleanup the rest of the docs.
 

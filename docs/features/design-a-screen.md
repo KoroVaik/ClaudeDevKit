@@ -11,6 +11,8 @@ screen is polished on real components.
 The `design-screen` skill first makes a mockup that the owner approves. The approval is recorded in the
 feature file. The exception is a «Design:» session: it builds a new screen at once as a live page on the owner's data,
 and his «так» to that page, saved as its shots, is the approved design.
+A page with no server part yet starts as a live draft page on made-up data and gets real data when its server part
+appears. Why: owner, 2026-12-17: «окей, нехай так».
 
 ### Stage 2: polish in the design sandbox
 Then the screen is polished on real components in the design sandbox. Each show is prepared by
@@ -90,12 +92,19 @@ Why: owner, 2026-12-17: «Коли дизайнер повертає свої в
 ## Built in
 - `plugins/web-kit/skills/design-screen`
 - `plugins/dev-kit/skills/project-lead/design.md`
+- `plugins/dev-kit/skills/project-lead/designed-screen.md`
+- `plugins/dev-kit/hooks/design-start.py`
+- `plugins/dev-kit/hooks/lead-reply-form.py`
 - `plugins/dev-kit/scripts/design_shots.py`
 - `tools/tests/test_design_shots.py`
 - `plugins/web-kit/scripts/build-mockups.mjs`
 - `plugins/web-kit/bin/web-kit-mockups`
+- `plugins/web-kit/scripts/pair.mjs`
+- `plugins/web-kit/bin/web-kit-pair`
 - `plugins/web-kit/agents/designer.md`
 - `plugins/web-kit/agents/user.md`
 - `plugins/web-kit/agents/sandbox-builder.md`
 - `plugins/web-kit/agents/shot-taker.md`
 - `tools/tests/test_build_mockups.py`
+- `tools/tests/test_design_start.py`
+- `tools/tests/test_pair.py`

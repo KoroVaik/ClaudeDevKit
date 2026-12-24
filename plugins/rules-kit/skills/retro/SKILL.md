@@ -120,8 +120,10 @@ off against its cost. When its findings that landed do not justify the cost over
 change, `rules-kit:edit-rules` step 7); that line is a change of the report; run it more often again the same way when a rarer run misses what pays.
 
 Spend no session reads as talk (wakes, hooks' per-turn context, context moves, «Retro:» and «Docs:» sessions, paid
-API calls): `rules-kit spend-table --project .`. Only its `top` consumer goes to the reviewer below, which looks for one
-saving there; it becomes an item like a `spend sign`.
+API calls): `rules-kit spend-table --project .`. Two things go to the reviewer below, which looks for one saving in
+each: its `top` consumer and the largest cause of its line `без повідомлення власника`; a saving becomes an item like a `spend sign`. What
+runs with no message of the owner gets more attention, since he does not see it: an `automatic session move`
+sign is worked before the other spend signs.
 
 Run `rules-kit parts --project .`. One `rules-kit:part-reader` (model haiku) gets up to 5 of the packet paths that it
 and `message-finds` printed, one per line, as its whole brief. Each answer `<set> | <file>:<line> | <why>` is recorded with `rules-kit add --set <set> --text "part
@@ -342,7 +344,8 @@ lost; it acts on each line it prints as on that event line, and after a `critica
   weekly limit hold of a retro run in `limits.md` of `dev-kit:project-lead`). It starts the background session `Retro: <repo folder>`.
 - `ГОТОВО` from `Retro: <project>`: the Lead merges its branch as in `dev-kit:project-lead`, "Acceptance and merge",
   with no «Approved design» check, then closes the session with `claude stop <id>` (its id from `claude agents --json`
-  by its name); with nothing to merge, the Lead only closes it. Each `task:` line in it (a hook, script or check the
+  by its name); with nothing to merge, the Lead only closes it. After the close it removes the session's worktree and the branch its
+  `ГОТОВО` named, as in that section, when the branch holds no unmerged commit. Each `task:` line in it (a hook, script or check the
   retro does not build itself; it ends with `(item <set>/<key>)`, which the Manager's first prompt passes on for
   `rules-kit change --item` and as a `Retro-Item: <set>/<key>` trailer line in each of its commits, so `rules-kit
   link` ties the build to the item) becomes a Manager started with no owner ask (near the weekly limit: the hold of

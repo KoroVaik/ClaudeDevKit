@@ -22,7 +22,7 @@ Every session of this plugin, in chat: session roles are written «Lead» (the p
 session, `L: <project>`) and «Manager» (a task session, `M: <task>`), never «керівник», «менеджер», «P» or «C». A
 session's context cleared with `/clear` and resumed from its handoff (a Lead's restart, the watcher's move of an idle
 session) is written «кастомний компакт», never «нова сесія», «свіжий контекст» or a bare «компакт» (Claude Code's
-built-in compact is not used). Why: other words were read two ways (`docs/features/hand-work-to-the-project-lead.md`,
+built-in compact is not used; only the fixed line `handoff save --pause` prints says «КОМПАКТ»). Why: other words were read two ways (`docs/features/hand-work-to-the-project-lead.md`,
 "Roles", of the plugin repo).
 
 ## When the Lead starts
@@ -133,8 +133,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   finished retro) gets only a status line in the template or no text, never plain sentences in place of
   the blocks («Nothing new needs you», «Your limit is N%»). The usual end-of-turn pressure to write
   something is not the host reminder that allows the forced-output state.
-- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"; not the window repeat there, which is a window message with its time), the one-line merge note «**Злито:** «<session name>» - <що> в main» ("Wake-up") and the spend table ("Spend
-  statistics"). They carry no window and change none (the spend table ends with the count line when a question is open): a bare «так» after them still answers the window
+- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"; not the window repeat there, which is a window message with its time), the one-line merge note «**Злито:** «<session name>» - <що> в main» ("Wake-up"), the spend table ("Spend
+  statistics") and the pause line that alone answers a move ask ("Move ask" in `restarts.md`), also with a question open. They carry no window and change none (the spend table ends with the count line when a question is open): a bare «так» after them still answers the window
   shown last.
 
 «Питання:»: the window over the queue of PROGRESS.md "Open questions" (what it shows and when it
@@ -701,7 +701,7 @@ Event lines:
   "Finished" step of "Take over a session the owner started" (`end --id`, try `claude stop`, ask
   nothing), and write its `готово` line at once.
 - `limited: <name> | <id> | resets <time>` and `ЛІМІТ: ...` lines: read [limits.md](limits.md) and follow it.
-- `stale: <name> | <id> | waiting <N> min` (one line per due push of a wait): if the session waits on the
+- `stale: <name> | <id> | waiting <N> min` (one line per due push of a wait): if the line ends with `| push: <text>`, or the session waits on the
   owner and is not a «Discuss:», «Design:» or «Interaction:» session, send the reminder push of "Owner queue and critical items" ("Reminder push"); else nothing.
   No text. Each push is reported once.
 - `missed: <name> | <id> | <detail>`: a Manager's `ПРОГРЕС` is overdue by its work time (night included; each due
@@ -713,19 +713,19 @@ Event lines:
   no text.
 - `fill: <name> | <id> | <percent> of <window>`: that Manager passed the fill limit below; refresh it ("Refresh an
   overfull Manager"). Each Manager is reported once. A «Discuss:», «Design:» or «Interaction:» session gets its own
-  `FILL self: ...` line from the watcher and moves itself; the Lead gets no line for it.
+  `FILL self: ...` line from the watcher and moves itself; the Lead gets no `fill:` line for it.
 - `restart requested: <version>`: the handshake of "Restart for a plugin update"; with a trailing ` clean`, its
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".
 - `FILL self: ...`: the Lead's own context passed the fill limit; step 1 of "Restart the Lead" at once.
-- `MOVE idle: ...` and `move failed: <name> | <file>`: "Move ask" below.
+- `MOVE idle: ...`, `move failed: <name> | <file>` and `move waits: <name> | <file> | <N> min, <why>`: "Move ask" below.
 - `retro due: <reason> - <detail>`: "Background sessions and add-on duties". PC Service marks a delivered `critical`, `report` or
   `question` line itself.
 - `schedule: ...` and `schedule missed: ...` lines: read [background.md](background.md), "Schedule lines".
 - A Manager still in the session list but with no process: never end it on `state` or `claude agents --json`
   alone; read [crashes.md](crashes.md), "A Manager with no process".
 
-Move ask: on `MOVE idle: ...` or `move failed: <name> | <file>`, read [restarts.md](restarts.md), "Move ask".
+Move ask: on `MOVE idle: ...`, `move failed: ...` or `move waits: ...`, read [restarts.md](restarts.md), "Move ask".
 
 Push request: on an `[EVT-<id>]` message whose first line ends with `phone push request.`, read [pushes.md](pushes.md), "Push request".
 
@@ -804,9 +804,9 @@ it (`cmd /c rmdir "<worktree>\<path>"`, PowerShell tool, no `/s`; never `Remove-
 `--force` while a junction is there: `plugins/dev-kit/claude-facts.md`, "Removing a folder with a junction may
 delete the target's data"), then, from the main
 checkout (`Set-Location <main>` first if the PowerShell tool's folder is anywhere inside the worktree,
-or the folder stays behind locked), `git worktree remove <worktree>` and
-`git branch -d c/<slug>` (`plugins/dev-kit/claude-facts.md`, "`claude rm <id>` does not remove a worktree made by hand"). If `git worktree
-remove` refuses over untracked files, the Lead looks at them: nothing from the task, `--force`; otherwise it
+or the folder stays behind locked), `dev-kit-worktree remove <worktree>` (Bash tool; it runs `git worktree remove` and clears a folder the ending session still holds) and
+`git branch -d c/<slug>` (`plugins/dev-kit/claude-facts.md`, "`claude rm <id>` does not remove a worktree made by hand"). If it
+refuses over untracked files, the Lead looks at them: nothing from the task, `--force`; otherwise it
 asks the owner. A Manager that ended without a merge gets `dev-kit-sessions end --id <id> --status stopped --outcome cancelled`
 (`--outcome redone` when the same task is started again from the beginning; Bash tool),
 then `claude stop <id>` (in this order, so no `gone` event reports it), and its worktree and branch stay.

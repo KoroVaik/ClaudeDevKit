@@ -71,7 +71,9 @@ Why: owner «Так», 2026-12-23: his request for a notes session did not start
 You can ask PC Service for work in a project (a plugin change belongs to ClaudeDevKit): PC Service sends your words verbatim to
 that project's Lead and says in one line that it passed them on. The Lead sorts the task as above and its line starts
 «Від PC Service:». What PC Service finds about itself it sends to ClaudeDevKit's Lead with no word to you. Only a new task of yours goes this way on its own: an answer or a «так» you give PC Service reaches a Lead only when you ask PC Service to
-pass it; else you give it in the Lead's chat. With the Lead down, PC Service says so and offers to start a session as before.
+pass it; else you give it in the Lead's chat. With the Lead down, PC Service brings it up first and then passes your task
+([Start leads at logon and heal them](start-leads-at-logon-and-heal-them.md), «PC Service starts a lead the watcher did
+not bring back»); a Lead it may not or could not start, it names in one line and offers to start a session instead.
 Why: owner, 2026-11-27: «Чому пульт не спілкується з тобой напряму?»; he copied a request from PC Service into the Lead's chat
 by hand. The message comes from a one-shot sender, so its name does not prove PC Service sent it: it only starts triage.
 
@@ -123,13 +125,16 @@ Why: owner, 2026-11-21 (his «так»): only leads and discussion sessions mess
 owner, 2026-11-29: «Абсолютно всі типи сесій повинні вміти писати іншим сесіям якщо це прошу я».
 
 ### No permission prompts in any session
-Every session a project starts, the Lead included, runs with no permission prompts, so a message between two
+Every session a project starts, the Lead included, runs with no permission prompts, so a message between two such
 sessions is never held for your approval. A project whose committed main (or master, when it has no main) has no hard-ban deny rules (push
 to main where it deploys, deleting data, and the like) starts no sessions. The Lead shows you the exact lines
 and, on your «так», writes them to `.claude/hard-bans.json` and adds them on main itself; you cannot
 decline them and type nothing. Removing a ban stays yours: you run the undo from a file the lead puts in the folder `Claude` on your desktop (only
 the latest addition), and only you remove an older ban. You accept the Claude
-Code disclaimer once per machine. PC Service and the sessions PC Service starts run the same way; a session you
+Code disclaimer once per machine. The sessions PC Service starts run the same way. PC Service is started so too, but Claude
+runs its own session in auto mode all the same and holds a message another session sends it directly, so the Watcher
+writes to it in a way it takes ([Claude facts](../../plugins/dev-kit/claude-facts.md), "A bypassPermissions sender's message
+to a Remote Control server's session is held; a default-mode sender's is taken"). A session you
 start by hand from the app keeps your own mode. A project's approved bans are listed in its
 `.claude/hard-bans.json` and act as the deny lines `dev-kit-bans add-approved` copies from it into `.claude/settings.json`;
 ClaudeDevKit's are kept the same way (no push ban, since its Lead pushes main).
@@ -181,4 +186,8 @@ session no longer hangs in the phone's session list. Why: owner, 2026-12-05, on 
 - `plugins/pc-kit/rules/hub.md`
 - `plugins/pc-kit/scripts/send-to-lead.ps1`
 - `plugins/pc-kit/scripts/send-lib.ps1`
+- `plugins/pc-kit/scripts/start-session.ps1`
+- `plugins/pc-kit/scripts/trust_folder.py`
+- `tools/tests/test_start_session_trust.py`
+- `tools/tests/test_trust_folder.py`
 - `tools/tests/test_watch_servers_handoff.py`

@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -16,6 +17,7 @@ PLUGIN = Path(__file__).resolve().parent.parent.parent / "plugins" / "rules-kit"
 sys.path.insert(0, str(PLUGIN / "scripts"))
 import claude_path  # noqa: E402
 import folder_naming  # noqa: E402
+import parts  # noqa: E402
 import retro  # noqa: E402
 import rules_dir  # noqa: E402
 import subscriptions  # noqa: E402
@@ -1902,6 +1904,113 @@ class SignalsTestCase(RetroFixture):
         self.assertNotIn("spend sign", text)
 
 
+class SessionMovesTestCase(RetroFixture):
+    """The session moves and the units with no owner message (`retro_spend.py`), on a store built from dev-kit's schema."""
+
+    RECORDS = PLUGIN.parent / "dev-kit" / "scripts" / "records"
+    FILE = "2026-12-20-1815-lead.md"
+    LOAD = {"type": "user", "origin": {"kind": "human"}, "message": {
+        "content": f"<command-name>/dev-kit:project-lead</command-name><command-args>handoff: {FILE}</command-args>"}}
+
+    def setUp(self):
+        super().setUp()
+        folder = self.tmp / "records"
+        folder.mkdir()
+        self.conn = sqlite3.connect(folder / retro.fixes.STORE_FILE)
+        self.addCleanup(self.conn.close)
+        for name in ("schema.sql", "views.sql"):
+            self.conn.executescript((self.RECORDS / name).read_text(encoding="utf-8"))
+        self.conn.execute("INSERT INTO model_rates (model, u_in, u_out, u_cr, u_c5, u_c1) VALUES ('m', 1, 1, 1, 1, 1)")
+        patcher = mock.patch.dict(os.environ, {"RECORDS_DIR": str(folder)})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.start = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)
+
+    def at(self, minute, form="%Y-%m-%dT%H:%M:%S.000Z"):
+        return (self.start + datetime.timedelta(minutes=minute)).strftime(form)
+
+    def log(self, minute, kind, session, detail):
+        self.conn.execute("INSERT INTO log_events (ts, kind, name, session_id, project, detail, line_hash) VALUES"
+                          " (?, ?, 'L: repo', ?, 'repo', ?, ?)",
+                          (self.at(minute, "%Y-%m-%dT%H:%M:%SZ"), kind, session, detail, f"{minute}{kind}{session}"))
+
+    def session(self, session, *rows, lines=()):
+        """A session with its rows `(minute, units)` (a message) or `(minute, origin, sender)` (an opened turn; the sender
+        "command" makes it a slash command), and its transcript `lines`."""
+        path = self.write(f"proj/{session}.jsonl", lines)
+        file = self.conn.execute("INSERT INTO files (path, kind) VALUES (?, 'main')", (str(path),)).lastrowid
+        self.conn.execute("INSERT INTO sessions (session_id, project, name) VALUES (?, 'repo', 'L: repo')", (session,))
+        for number, (minute, what, *sender) in enumerate(rows):
+            if sender:
+                command = sender[0] == "command"
+                self.conn.execute(
+                    "INSERT INTO turns (file_id, uuid, session_id, ts, origin, is_meta, is_result, command, from_name, pos)"
+                    " VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?, 0)", (file, str(number), session, self.at(minute), what,
+                                                              int(what != "human"), "x" if command else None, sender[0]))
+            else:
+                self.conn.execute("INSERT INTO messages (file_id, message_id, session_id, ts, project, model, input) VALUES"
+                                  " (?, ?, ?, ?, 'repo', 'm', ?)", (file, str(number), session, self.at(minute), what))
+
+    def move(self, old, new, minute, lines=(), asked=True, before=300_000, gap=100):
+        """A move at `minute`: the idle ask 2 minutes earlier, the handoff, the load and a message `gap` minutes later."""
+        rows = [(minute - 60, "human", ""), (minute - 59, 70_000), (minute - 1, 200_000)]
+        if asked:
+            self.log(minute - 2, "MOVE-ASKED", old, "idle 50 min")
+            rows.append((minute - 2, "peer", "wake-1f"))
+        self.session(old, *rows)
+        self.session(new, (minute, "human", "command"), (minute + 1, before), (minute + gap, "human", ""),
+                     (minute + gap + 1, 900_000), lines=[self.LOAD, *lines])
+        self.log(minute, "HANDOFF-CLEAR", old, self.FILE)
+
+    def moves(self):
+        """The `(session, detail)` of each move line `signals` adds."""
+        self.conn.commit()
+        with mock.patch.object(retro.slot_plugin, "run", return_value=None):
+            text = self.project_cmd("signals")
+        return [tuple(line.split(" | ")[1::2]) for line in text.splitlines() if "automatic session move" in line]
+
+    # protects: Bug - 53 automatic moves of 2026-12-10..23, a median of 407K units before any message, gave no sign
+    def test_an_automatic_move_with_no_message_to_answer_is_one_sign_with_its_cost(self):
+        self.move("old00001", "new00001", 0)
+        self.move("old00002", "new00002", 300, asked=False)  # the owner asked for it: no waste
+        self.move("old00003", "new00003", 600, before=20_000)  # its message came while the load ran
+        self.move("old00004", "new00004", 900, gap=3)  # a letter woke the paused session and was sent after the load
+        self.session("other001", (-2, "human", "command"), lines=[self.LOAD])  # another Lead's load of the same file name
+        self.assertEqual(self.moves(), [(
+            "L: repo (new00001)", "automatic session move with no message to answer: 300K units before the first message, "
+                                  "200K for the handoff; first message: after 100 min")])
+        self.assertEqual(self.moves(), [], "one sign per move")
+
+    # protects: Rule
+    def test_a_move_whose_load_carries_the_held_message_is_no_sign_and_is_real_work(self):
+        held = {"type": "attachment", "attachment": {"type": "hook_additional_context", "content": [
+            f"{parts.PAUSE_HEADING}; answer it now:\n\n[owner] go on"]}}
+        self.move("old00001", "new00001", 0, lines=[held])
+        self.assertEqual(self.moves(), [])
+        self.assertTrue(retro.fixes.real_work([(1, self.LOAD), (2, held)]))
+        self.assertFalse(retro.fixes.real_work([(1, self.LOAD)]))
+        gate = PLUGIN.parent / "dev-kit" / "hooks" / "autostart-gate.py"
+        self.assertIn(parts.PAUSE_HEADING, gate.read_text(encoding="utf-8"), "the hook writes the heading the retro looks for")
+
+    # protects: Rule
+    def test_a_move_with_no_message_yet_waits_a_day_for_its_sign(self):
+        self.start = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=1)
+        self.move("old00001", "new00001", 0)
+        self.conn.execute("DELETE FROM turns WHERE session_id = 'new00001' AND from_name = ''")
+        self.assertEqual(self.moves(), [])
+
+    # protects: Flow
+    def test_spend_table_sums_the_units_with_no_owner_message_per_cause(self):
+        self.move("old00001", "new00001", 0)
+        self.conn.commit()
+        lines = self.project_cmd("spend-table", "--days", "3").splitlines()
+        self.assertIn("пробудження | 200000 | ", "\n".join(lines))
+        self.assertIn("кастомний компакт, переїзди | 500000 | ", "\n".join(lines))
+        alone = next(line for line in lines if line.startswith("без повідомлення власника | "))
+        self.assertRegex(alone, r"\| 500000 \| ~[\d.]+% \| 34% of .* \| автоматичні переїзди ~[\d.]+%, сторож ~[\d.]+%$")
+        self.assertTrue(lines[-1].startswith("top | "))
+
+
 RULES_KIT_SUBSCRIPTION = """| Setting | Value |
 |---|---|
 | set | rules-kit |
@@ -1989,6 +2098,12 @@ class DeepTestCase(RetroFixture):
         self.assertEqual(found, {"ask": "Work aaaaaaaa1 (aaaaaaaa)", "write": "Work bbbbbbbb1 (bbbbbbbb)",
                                  "work": "Work cccccccc1 (cccccccc)"})
 
+    # protects: Bug - the project that reviews the retros of every project also picked the others' ordinary sessions
+    def test_pick_of_the_reviewing_project_leaves_out_other_projects_ordinary_sessions(self):
+        devkit, _ = self.devkit_project()
+        self.talk("aaaaaaaa1", ["one", "two", "three"], [call("a", "Agent", {}, "2026-12-10T10:02:00Z")])
+        self.assertEqual(self.picks(self.run_cmd("pick", "--project", str(devkit))), [])
+
     # protects: Rule
     def test_pick_takes_the_part_of_a_rule_edit_and_its_packet_loads_and_marks_the_finding(self):
         edit = call("e", "Edit", {"file_path": str(self.repo / "CLAUDE.md")}, "2026-12-10T10:03:00Z")
@@ -2041,8 +2156,16 @@ class DeepTestCase(RetroFixture):
         items = self.folder / "items"
         items.mkdir(parents=True)
         (items / "x.md").write_text("# X\n- status: worked\n- seen: 2026-12-10 | a | deep: work\n", encoding="utf-8")
+        # Edge: the retro writes `seen:` by hand and often without the suffix; its finding then names the session and line
+        (self.folder / "seen").mkdir(parents=True, exist_ok=True)
+        (self.folder / "seen" / "add-1.md").write_text(
+            "- 2026-12-10 | from repo | reader: a | L7: a | Work (abcdef12) L52 | b | deep: ask\n"
+            "- 2026-12-10 | from repo | reader: c | CLAUDE.md:3 | Work (abcdef12) L90 | d\n", encoding="utf-8")
+        for name, line in (("y", 52), ("z", 90)):
+            (items / f"{name}.md").write_text(f"# Y\n- status: fixed\n- seen: 2026-12-10 | Work (abcdef12) | L12, L{line}: a\n",
+                                              encoding="utf-8")
         last = self.project_cmd("deep-cost").strip().splitlines()[-1]
-        self.assertRegex(last, r"^deep-cost: ~[\d.e-]+% of the weekly limit over 1 runs, 1 findings, 1 landed; every 1 runs$")
+        self.assertRegex(last, r"^deep-cost: ~[\d.e-]+% of the weekly limit over 1 runs, 2 findings, 2 landed; every 1 runs$")
         self.project_cmd("deep-cost", "--every", "3", "--why", "few findings", "--title", "Рідший розбір")
         state = json.loads((self.pfolder / "state.json").read_text(encoding="utf-8"))
         self.assertEqual(state["deep_every"], 3)

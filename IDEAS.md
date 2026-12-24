@@ -18,13 +18,6 @@ Cheapest test: serve the page from the PC (or publish it) and open it from the p
 Verdict (2026-11-20): keep as an idea; owner: yes. Both the live page and its task history wait on one open point: where a live page lives and how the phone opens it; the own client app is parked behind it.
 Owner said (2026-12-24, asked whether he still misses such a page): «Ні, відкладаєм на по ім» (put off).
 
-## A manager (C) with its own sub-sessions
-
-What: a task session gets more freedom inside its feature and starts its own sub-sessions (a sub-C under a C for a huge dependent part), taking over part of the lead's duties. Not supported today: dependent parts stay in one C with parallel subagents, an independent part goes to P as a new task.
-Why: owner, 2026-11-15 (lead authority discussion): managers should take over part of the lead's duties with sub-managers; left unsupported for now, to revisit if a subagent's context proves too small.
-Cheapest test: give a C a dependent part too big for one subagent's context and see whether the talk between C and sub-C stays away from P.
-Verdict (2026-11-20): keep as an idea: `manager/SKILL.md` still bans a C's own sessions and no case since 2026-11-15 showed a subagent's context too small. Owner: yes.
-
 ## Retro: decision items reused across projects
 
 What: every retro decision (a "no, the rule is not to blame" too) becomes a local file with a short cause key; another project's retro reads only the list of keys and opens the matching decisions; one that worked in two projects becomes a dev-kit rule and its file is deleted. Needs a way to keep the number of decision files manageable over time.
@@ -41,10 +34,13 @@ Verdict (2026-12-09): keep as an idea; owner: yes («Поки що це дода
 
 ## A project's own session kind picks its push level
 
-What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a
-work session the Lead pushes for); dev-kit runs the pushes the same way.
-Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind
-could not set its pushes. From «Discuss: Коли слати пуші», [Push fewer times](docs/features/fewer-pushes.md).
+What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a work session the Lead pushes for); dev-kit runs the pushes the same way.
+Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind could not set its pushes. From «Discuss: Коли слати пуші», [Push fewer times](docs/features/fewer-pushes.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
-Owner said (2026-12-11): «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»
-Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11).
+Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11: «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»).
+
+## Project lead: recheck an old question before showing it
+
+What: before the Lead shows a queue question that entered before today (or whose reason rests on a measurement or a setting), it rereads the source of its reason and looks for a later decision; a question whose reason no longer holds becomes a «Вирішено» line or gets a new reason. Today "Stale items" of `plugins/dev-kit/skills/project-lead/SKILL.md` asks this only for items whose answer the Lead happens to find.
+Why: Prishch, 2026-12-24: the Lead showed a retro question of 2026-11-27 (move the coder to a cheaper model) with its old reason, and the owner said yes; the experiment had decided on 2026-12-03 that Opus low costs less than Sonnet high, and its hook overrides a cheaper model anyway. The owner agreed to record this entry on 2026-12-24.
+Cheapest test: give a Lead a queue with one question whose reason a later decision refutes, and see that it shows «Вирішено» and not the question.

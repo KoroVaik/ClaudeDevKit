@@ -143,6 +143,8 @@ function Invoke-HandoffClear([string]$Name, [string]$JobId, [string[]]$KnownIds,
     $job = Get-JobState $JobId
     if (-not $job) { return 'no job state for the session' }
     $scanBefore = [string]$job.linkScanPath
+    # `claude` may be the npm .cmd wrapper, which cuts an argument at a quote and expands %.
+    $note = (Get-ShellNote $JobId) -replace '"', "'" -replace '%', 'pct'
     $why = Invoke-HandoffResume $Name (Get-LeadClearArgs $JobId)
     if ($why) { return "the /clear resume failed: $why" }
     $until = (Get-Date).AddSeconds($HandoffClearWaitSec)
@@ -152,7 +154,7 @@ function Invoke-HandoffClear([string]$Name, [string]$JobId, [string[]]$KnownIds,
     }
     $why = Stop-HandoffSession $Name $JobId $KnownIds
     if ($why) { return "after the /clear: $why" }
-    $why = Invoke-HandoffResume $Name (Get-LeadStartArgs $Name $JobId -Handoff $File -ResumeHandoff @Opt)
+    $why = Invoke-HandoffResume $Name (Get-LeadStartArgs $Name $JobId -Handoff $File -ResumeHandoff -Extra $note @Opt)
     if ($why) { return "the handoff resume failed: $why" }
     return ''
 }
@@ -413,11 +415,12 @@ if ($leadNames) {
     Start-Sleep -Seconds 3
     try {
         $pinFile = Join-Path $env:USERPROFILE '.claude\jobs\pins.json'
-        $pins = @()
-        if (Test-Path $pinFile) { $pins = @(Get-Content -Raw $pinFile | ConvertFrom-Json) | Where-Object { $_ } }
         $ids = @((claude agents --json | Out-String | ConvertFrom-Json) | ForEach-Object { $_ } |
             Where-Object { $_.kind -eq 'background' -and $_.pid -and (Test-AnyLeadEntryName ([string]$_.name) $leadNames) } |
             ForEach-Object { $_.id })
+        # Read after the slow list call: a pin start-session.ps1 adds meanwhile would be lost by a write from an older read.
+        $pins = @()
+        if (Test-Path $pinFile) { $pins = @(Get-Content -Raw $pinFile | ConvertFrom-Json) | Where-Object { $_ } }
         $new = @($ids | Where-Object { $pins -notcontains $_ })
         if ($new) {
             $all = @($pins) + $new

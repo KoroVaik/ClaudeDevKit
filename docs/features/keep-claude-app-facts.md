@@ -40,8 +40,10 @@ Why: owner, 2026-11-23: «або ж інша сесія внесе факт по
 (the retro asks him nothing, [Fix agent problems in the retro](fix-agent-problems-in-the-retro.md)).
 
 ### Every session learns of the file
-One line in the owner's global rules, loaded in every session and subagent on the machine, says to read the
+Each session of a project that enables dev-kit gets one line at its start, from a dev-kit hook, that says to read the
 matching section before relying on how a Claude app behaves.
+
+Known limits: helpers do not get this line; one learns of the file only from its brief or its own rules.
 
 ## Acceptance criteria
 - A session in any project gets a failed send to another session: the next ClaudeDevKit retro hands it to the facts agent.
@@ -54,3 +56,4 @@ matching section before relying on how a Claude app behaves.
 - `plugins/dev-kit/agents/facts-keeper.md`
 - `plugins/rules-kit/scripts/retro.py`
 - `plugins/rules-kit/skills/retro/SKILL.md`
+- `plugins/dev-kit/scripts/install_check.py`
