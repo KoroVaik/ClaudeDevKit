@@ -66,7 +66,7 @@ Owner, 2026-12-24 (idea under discussion, not yet a decision):
 1. When memory is short, sessions where the owner himself talks start first; the rest wait in a queue. (2026-12-24: «Так.» to the question
    with this wording.)
 2. A phone push says that some sessions wait because memory is short, and names possible ways to free it. (2026-12-24, his own words: «І має
-   приходить пуш що деякі сесії чекають через нестачу памяті і вказувать можливі шляхи очищення».) Open: after how long a wait it comes.
+   приходить пуш що деякі сесії чекають через нестачу памяті і вказувать можливі шляхи очищення».) After how long a wait: point 7.
 3. Who sends that push: a live Lead whose prompt cache is still warm; when no Lead's cache is warm, `L: MyPC`. (2026-12-24, dictated:
    «А хоча ні. Тоді його доведеться будити в таких випадках. Хай краще шлете еліт, який зараз активний, щоб якого кеш не скиш. А якщо
    скиш і в усіх, то MyPK нехай шле»; replaces his earlier word that `L: MyPC` always sends it.) The Watcher decides and writes the text.
@@ -86,7 +86,7 @@ Owner, 2026-12-24 (idea under discussion, not yet a decision):
    it is told «cannot reduce for now» and the rest wait until it ends. («Бо пріоритетніше, щоб сесії всі працювали, аніж там в Unity
    пришвидшена була робота. Або ж ... лід Unity має вказівку, що це критично максимально швидко зробити ... Треба дочекатися і потім вже
    можна виділити пам'яті. Тобто має бути якийсь центр прийняття рішень по пам'яті».)
-   Open: whether the script lowers it by a ready command, or asks that project's Lead each time (his words: «запит до ліда того проєкту»).
+   Whether anyone is asked first: point 8.
 
 Checked 2026-12-24 about 17:20: this Unity was started by an agent's tool (`-ignorecompilererrors` is added only by `uloop launch`,
 `unity-cli-loop/cli/dispatcher/internal/dispatcher/launch.go:317`). The same editor (pid 40456) now runs with no import workers, and free
@@ -102,7 +102,7 @@ example «зайвого не знайшлося» was wrong.
    How: `claude agents --json` shows `busy` during a turn, a helper's run and a background shell (`plugins/dev-kit/claude-facts.md`, "A session
    with a background shell shows as busy"), so a running build or bake counts as work. A session belongs to a project by its folder.
    The «critical» mark of point 6 (with an end time) answers the ask in advance.
-   Open: may the script close the whole editor. Today's rule forbids it (`plugins/unity-kit/skills/unity-editor/SKILL.md:55`, Prishch's
+   Closing the whole editor: point 9. Today's rule forbids it (`plugins/unity-kit/skills/unity-editor/SKILL.md:55`, Prishch's
    `.claude/dev-kit.md`), since the owner works in the same editor; `prishch.py` opens a closed editor by itself (up to 20 minutes on a cold
    start). `uloop launch --quit` is a forced kill, so a save check and a clean exit are needed.
 9. The script may close the whole Unity when nobody at all works with it and everything is saved, unless a record says it runs a critical
@@ -130,20 +130,23 @@ queue and frees memory. The only model turns are the ask of a working session an
    says «in use» without starting it (`prishch.py state` would reopen a closed editor, so not that one).
 3. No memory: a session start is queued whole (name, folder, prompt file, model) and the script starts it later itself, so the Lead spends no
    turn on waiting. Unity: the wrapper ends with a «queued» exit code and the text «do not retry, you will get a message». A queued item has a
-   deadline and is dropped when its requester is gone. Reservation: the usual size counts as used until the program has grown or 3 minutes passed.
-   Order: sessions where the owner talks, sessions coming back, the rest by time.
+   deadline of 2 hours and is dropped when its requester is gone; a queued session start is not: it stays until it starts or its Lead cancels it, also when
+   that Lead was closed meanwhile. A drop is told in a quiet letter to the Lead. Reservation: the usual size counts as used until the program has grown or 3 minutes passed.
+   Order: sessions where the owner talks (`TALK_PREFIXES` in `session_titles.py:28`, and Leads), other sessions coming back, new sessions, then programs (point 6 of the
+   decisions); by time inside each. A small start may pass a large one that does not fit yet.
 4. Freeing, only when somebody waits, cheapest first: a program of a project where nobody works is lowered (Unity: its import workers), then closed;
    then the ask of a project where somebody works.
 5. «Nobody works with it» means all of: no session of the project is in a turn or runs its command (`~/.claude/sessions/<pid>.json`: `busy` against
    `shell`; the script's own waiters do not count); the wrapper holds no «command running» mark; the owner has not used it lately (the PC logger already
-   records the foreground program and idle seconds every 10 s); not in Play Mode, not compiling or importing; no critical mark. Anything unknown means «in use».
+   records the foreground program and idle seconds every 10 s); not in Play Mode, not compiling or importing; no critical mark. Anything unknown means «in use». A program with no start
+   record (one he opened himself, or one from before the mechanism) counts as his: only named to him.
 6. The ask goes to the working session that used the program last (a last-use stamp from the wrapper), not to the one that started it. It answers
    with `pc-memory answer yes|no --until HH:MM`. No answer in 10 minutes means no. A «no» is not asked again before its time.
 7. Critical mark: `pc-memory critical --program <name> --until HH:MM --why "..."`, by the Lead or the session that runs the work; ends by itself.
 8. Closing: the state `closing` is written under the lock, use is checked again, then the close. A start that meets `closing` queues behind the
    one the memory was freed for. The whole Unity closes only by one new bridge command that checks scenes, prefab and assets for unsaved work and exits in
    the same call; `uloop launch --quit` is a forced kill and is never used. Until that command exists the whole-Unity close stays off.
-9. The letter about a close is «quiet»: it waits for the Lead's next turn (`lead-mail-inject.py` already shows letters then). A usual letter is due at once
+9. A letter follows every action that ended a process (a lowering and a stop of Zhratva's app too). It is «quiet»: it waits for the Lead's next turn (`lead-mail-inject.py` already shows letters then). A usual letter is due at once
    (`session_mailbox.py:382-386`) and would wake a sleeping Lead on a cold cache for each close.
 10. The script fails or its state is unreadable: every start goes through (fail open). The Watcher dies: `ensure-watcher.ps1` revives it within 5 minutes and the
     queue goes on from the file.
@@ -167,7 +170,8 @@ What he gets, each point from his own words above («Owner's decisions», by num
 6. The whole Unity may be closed when nobody works with it, he has not used it lately himself, all is saved and no critical process is recorded (9).
 7. After a close, a letter in that project's Lead's mailbox names what was closed; it waits for the Lead's next turn (10).
 8. A session has waited over 10 minutes: a short push, and the detailed text in the chat of the Lead that sent it. The sender: a Lead with a warm
-   cache, else `L: MyPC` (2, 3, 4, 7). No such push from 23 to 8, as for the Watcher's other queued pushes.
+   cache, else `L: MyPC` (2, 3, 4, 7). No such push from 23 to 8 (the Watcher's
+   existing rule for queued pushes; told to him, he said nothing on it). One push per shortage: a new one only after the queue has been empty.
 
 Two steps (owner, 2026-12-24: «Так.» to «Спершу зробити чергу, пуш і зменшення навантаження Unity, а закриття всієї Unity - другим кроком? (питання до сесій
 теж другим)»):
@@ -175,8 +179,11 @@ Two steps (owner, 2026-12-24: «Так.» to «Спершу зробити че�
 - Step 1: `pc-memory` with its lock, records, reservations and queue; all start places go through it; lowering a program of a project where nobody
   works (Unity's import workers), with the critical mark; the letter; the push and the detailed text. While a session of that project works,
   its program is left alone.
+  Zhratva's app: `app.ps1 stop -By agent` when nobody works in Zhratva and no worker job runs; marked as the owner's, it is only named to him.
 - Step 2: the ask of a working session (`pc-memory answer`), the safe one-call close in Prishch's Unity bridge, then the close of the whole Unity and the
   change of the ban in `unity-editor/SKILL.md:55` and Prishch's profile. It follows step 1 with no new yes needed.
+
+Session's choices, not his words, named in the closing plan: 10 minutes for a session's answer, 30 minutes for «lately».
 
 For the builders: the section above («How the Watcher, the Lead and a task session work together») is the design. The memory kept free after
 a start is the Watcher's `$MinFreeMB` (1536); a session counts as 400 MB, Unity as 3000 MB, corrected from the records of real use. «Lately» for the
@@ -186,3 +193,7 @@ documentation standard keeps unbuilt behaviour out of feature files.
 
 Success of step 1: with little memory free (a test value of `$MinFreeMB`), three session starts at once give one start and two in the queue; they start by
 themselves when memory frees up; after 10 minutes one push comes with the named programs; no session of a busy project loses a program.
+
+Found by the closing check, 2026-12-24: L: Prishch set Unity's standby import workers to 0 that day at 16:59 (`UserSettings/EditorUserSettings.asset:38`), with
+the owner's yes in its chat. So the 4 GB are already free without this mechanism, and lowering Unity in step 1 frees little; real freeing of Unity comes with
+step 2. Asked of the owner: does the order of the steps stay.
