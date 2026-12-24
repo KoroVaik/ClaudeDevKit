@@ -27,7 +27,8 @@ in it; the clock of the progress reports leaves that time out when the Manager's
 
 ### Progress reports
 - A task past 10 minutes of work: the Manager sends the Lead a «ПРОГРЕС» report with what it does and its own time
-  left, and again after 30% of that time left (at least 10 minutes), and whenever its plan changes the time.
+  left, and again after 30% of that time left (at least 10 minutes), and whenever its plan changes the time. A report with
+  no growth does not wake the Lead ([mailbox](session-mailbox.md), «When a letter is read»).
 - The Lead is never woken on a timer. When a report is due and does not come, the Watcher wakes the Lead to check that
   Manager, night included.
 
@@ -42,7 +43,7 @@ in it; the clock of the progress reports leaves that time out when the Manager's
 ## Acceptance criteria
 - A Manager is registered with no estimate given: its first time left is the median active time of the project's past
   Manager tasks (Estimates).
-- A Manager works past 10 minutes: the Lead gets a «ПРОГРЕС» with the time left, and the next one is due after 30% of
+- A Manager works past 10 minutes: a «ПРОГРЕС» with the time left waits for the Lead's next letter or turn with the owner, and the next one is due after 30% of
   that time, never sooner than 10 minutes of work (Progress reports).
 - A Manager stays silent past a due report, also at night: the Lead is woken once for that due time. A Manager idle
   on the owner's answer wakes nobody (Estimates, Progress reports).

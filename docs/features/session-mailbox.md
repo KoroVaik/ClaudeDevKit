@@ -31,6 +31,8 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
   down, a session gone) goes straight.
 
 ### When a letter is read
+- «ПРОГРЕС» letters alone wake nobody: they wait and come with the next other letter, or when the Lead reads its mailbox;
+  one whose time left grew comes at once. Why: retro of 2026-12-24: each such letter woke the Lead with nothing to do.
 - With no talk going on, the watcher's next round brings all of a session's letters as one message. A busy session
   takes it into the work it is doing; an idle one answers it once.
 - The watcher looks at the mailboxes every 5 seconds between its rounds, so a letter that is due reaches an idle
@@ -73,6 +75,7 @@ minutes late.
 - Three sessions report to a busy Lead while you write to it: the Lead reads them itself before its reply to you (or they come after it, as one message), not one by one.
 - A session asks the Lead a question it can wait 10 minutes for: it reaches the Lead within those 10 minutes even if your talk goes on.
 - A session sends a report while nobody talks with the Lead: it arrives within about 10 seconds.
+- A session sends only «ПРОГРЕС» letters with no growth: the Lead sleeps on; its «ГОТОВО» brings them all in one message.
 - A Manager finishes while you talk with the Lead: the Lead merges it within about a minute and writes only the «**Злито:**» line.
 - The Manager's last line says «до HH:MM»; still not merged 5 minutes later, its chat shows one line with the reason.
 - A session sends a report from any folder, its temp folder included: it reaches the receiver, or the send fails with an error, never «sent» for a lost letter.
