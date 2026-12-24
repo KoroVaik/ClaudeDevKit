@@ -257,13 +257,16 @@ session id (`bridge`:
 the `bridgeSessionId` of its newest job state, else the newest `remote_session_change` url in its transcript) in the
 record, since `claude rm` deletes the job folder; `add --predecessor` stores the replaced record's too. A new id (a
 respawn, a move) keeps the earlier ones in `bridges`. `archive --id` (run after `claude rm`) archives every Remote Control
-session the session had (the record's ids, its jobs' and its transcript's) so the closed session leaves no line in the
-app's list; `archive --bridge <id>` archives one id with no record (a test `claude remote-control` server's session,
+session the session had (the record's ids, its jobs' and its transcript's, and each entry of the app's list,
+GET /v1/code/sessions?limit=100, with its exact title, created since it began, disconnected and held by no other session)
+so the closed session leaves no line in the app's list. It also takes a throwaway session with no record, stopped and
+before its `claude rm` (else exit 1); a session just stopped may show as connected for a while, so it waits up to 90 s
+(env DEV_KIT_DISCONNECT_WAIT_SEC, tests). `archive --bridge <id>` archives one id with no record (a test `claude remote-control` server's session,
 its `bridgeSessionId` in `~/.claude/sessions/<pid>.json`). Per id: GET /v1/code/sessions/<bridge>, and when its status is not
 "archived", POST .../archive with {} and read the status back (plugins/dev-kit/claude-facts.md, "A background job
 retired by Claude and then removed with `claude rm` keeps its Remote Control session active"). Auth: the owner's Claude
 login (~/.claude/.credentials.json, or env DEV_KIT_CREDENTIALS_FILE); base URL env DEV_KIT_SESSIONS_API (tests). One
-line per id: `ARCHIVED`, `ARCHIVE-OK` (already archived), `ARCHIVE-FAILED` (exit 1) or `ARCHIVE-SKIP` (exit 4: no id in the record, the job or the transcript, so the session may
+line per id: `ARCHIVED`, `ARCHIVE-OK` (already archived), `ARCHIVE-FAILED`, `ARCHIVE-REFUSED`, `ARCHIVE-KEPT` (still connected; exit 1) or `ARCHIVE-SKIP` (exit 4: no id in the record, the job or the transcript, so the session may
 stay in the app's list).
 
 `rekey --old <session id> --new <session id>` gives the registry record of the old id (full, or 8+ char short id as in
@@ -797,7 +800,7 @@ CREDENTIALS_ENV = "DEV_KIT_CREDENTIALS_FILE"
 def remote_call(method, bridge, token, suffix="", body=None):
     import urllib.request
     api = (os.environ.get(SESSIONS_API_ENV) or "https://api.anthropic.com").rstrip("/")
-    req = urllib.request.Request(f"{api}/v1/code/sessions/{bridge}{suffix}", method=method,
+    req = urllib.request.Request(f"{api}/v1/code/sessions{'/' + bridge if bridge else ''}{suffix}", method=method,
                                  data=None if body is None else json.dumps(body).encode("utf-8"), headers={
         "Authorization": "Bearer " + token, "anthropic-version": "2023-06-01", "Content-Type": "application/json",
         "anthropic-beta": "ccr-byoc-2025-07-29,oauth-2025-04-20", "User-Agent": "claude-cli (dev-kit)"})
@@ -811,15 +814,87 @@ def remote_status(bridge, token):
     return (data.get("response_shape") or data).get("status")
 
 
+LIST_PAGES = 30  # of 100 entries, the newest `updated_at` first: a bound, the loop ends at the session's start time
+DISCONNECT_WAIT_ENV = "DEV_KIT_DISCONNECT_WAIT_SEC"
+
+
+def app_entries(token, since):
+    """The entries of the app's session list changed at or after `since` (epoch), archived ones too."""
+    from urllib.parse import quote
+    found, cursor = [], None
+    for _ in range(LIST_PAGES):
+        # No slash before `?`: with one the server answers 404.
+        page = remote_call("GET", "", token, "?limit=100" + (f"&cursor={quote(cursor)}" if cursor else ""))
+        rows = [row for row in page.get("data") or [] if isinstance(row, dict)]
+        found += rows
+        cursor = page.get("next_cursor")
+        if not cursor or not rows or (parse_time(rows[-1].get("updated_at")) or since) < since:
+            return found
+    raise RuntimeError(f"the app's list did not reach the session's start in {LIST_PAGES} pages")
+
+
+def unregistered(wanted):
+    """A record-like dict of a background session the registry does not hold (a throwaway one), from its job state;
+    None when no job, or several, match the session id or its short id."""
+    found = {}
+    for state in jobs_dir().glob("*/state.json"):
+        try:
+            data = json.loads(state.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        ids = [i for i in (data.get("sessionId"), data.get("resumeSessionId")) if isinstance(i, str) and i]
+        if ids and (wanted == state.parent.name or (len(wanted) >= 8 and any(i.startswith(wanted) for i in ids))):
+            found[ids[0]] = {"id": ids[0], "name": session_titles.bare(data.get("name")), "started": data.get("createdAt")}
+    return next(iter(found.values())) if len(found) == 1 else None
+
+
+def held_bridges(session_id, records):
+    """The keys of the Remote Control ids another session holds: every other job's (a stopped or paused session keeps its
+    job), every other process entry's (`~/.claude/sessions/<pid>.json`) and every other active record's."""
+    held = set()
+    for file in [*jobs_dir().glob("*/state.json"), *(jobs_dir().parent / "sessions").glob("*.json")]:
+        try:
+            data = json.loads(file.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict) and session_id not in (data.get("sessionId"), data.get("resumeSessionId")):
+            held.add(bridge_key(data.get("bridgeSessionId")))
+    for record in active(records):
+        if record.get("id") != session_id:
+            held.update(bridge_key(b) for b in [record.get("bridge"), *(record.get("bridges") or [])])
+    return held - {None}
+
+
+def started_at(record):
+    """When the session began (epoch): the earliest of its record and its jobs; None when neither says."""
+    times = [record.get("started"), *(data.get("createdAt") for _, data in job_states(record["id"]))]
+    return min((t for t in map(parse_time, times) if t is not None), default=None)
+
+
+def lost_entries(record, own, rows, since, records):
+    """The entries of the app's list the session left with no local trace (a killed and resumed session gets a new entry
+    per process, its job keeps only the last id): its exact title without marks, created since it began, held by no other
+    session, not PC Service. A title alone may be a real session's, so every one of these must hold."""
+    skip = held_bridges(record["id"], records) | {bridge_key(b) for b in own} | {service_bridge_key()}
+    title = session_titles.bare(record.get("name"))
+    return [row for row in rows if title and title != "PC Service" and row.get("id") and row.get("status") != "archived"
+            and session_titles.bare(row.get("title")) == title and bridge_key(row["id"]) not in skip
+            and (parse_time(row.get("created_at")) or 0) >= since]
+
+
 def cmd_archive(args, path, records):
-    """Archive the Remote Control sessions of an ended record, so they leave the app's session list: `claude rm` does
+    """Archive the Remote Control sessions of an ended session, so they leave the app's session list: `claude rm` does
     that only for a job that had not settled yet (plugins/dev-kit/claude-facts.md, "A background job retired by Claude
     and then removed with `claude rm` keeps its Remote Control session active"). Every id the session had is archived:
-    the record's (`add`, `check` and `end` store it, earlier ones in `bridges`), its jobs' and its transcript's, so a
-    respawn or a move leaves no old entry. `--bridge <id>` archives one Remote Control id with no record (a test
-    `claude remote-control` server's session). Exit 0 all archived or already archived, 1 one failed, 4 no id found
-    (the session may stay in the app's list: the Lead tells the owner). The PC Service conversation itself is refused with
-    exit 1: archiving it once ended the live server and lost the owner his phone entry."""
+    the record's (`add`, `check` and `end` store it, earlier ones in `bridges`), its jobs', its transcript's, and the
+    entries only the app's list still has (lost_entries). `--id` also takes a session with no record (a throwaway test
+    session) while its job exists, once it is stopped. `--bridge <id>` archives one Remote Control id with no record (a
+    test `claude remote-control` server's session). Exit 0 all archived or already archived, 1 one failed, refused or
+    kept, 4 no id found (the session may stay in the app's list: the Lead tells the owner). The PC Service conversation
+    itself is refused with exit 1: archiving it once ended the live server and lost the owner his phone entry."""
+    record, throwaway = None, False
     if args.bridge:
         name, bridges = args.bridge, [args.bridge]
     else:
@@ -828,16 +903,16 @@ def cmd_archive(args, path, records):
             return 1
         record = resolve(records, args.id)
         if record is None:
-            print(f"dev-kit-sessions: id {args.id} is not registered (or the short id fits several)", file=sys.stderr)
+            record, throwaway = unregistered(args.id), True
+        if record is None:
+            print(f"dev-kit-sessions: id {args.id} is not registered and is no one background job (or the short id fits "
+                  "several); a session with no record is archived before its `claude rm`", file=sys.stderr)
             return 1
         name, bridges = record["name"], all_bridges(record)
     service = service_bridge_key()
     if service and service in [bridge_key(b) for b in bridges]:
         print(f"ARCHIVE-REFUSED {name}: this is the live PC Service conversation")
         return 1
-    if not bridges:
-        print(f"ARCHIVE-SKIP {name}: no Remote Control session id in the record, the job or the transcript")
-        return 4
     creds = Path(os.environ.get(CREDENTIALS_ENV) or Path.home() / ".claude" / ".credentials.json")
     try:
         token = json.loads(creds.read_text(encoding="utf-8"))["claudeAiOauth"]["accessToken"]
@@ -845,6 +920,40 @@ def cmd_archive(args, path, records):
         print(f"ARCHIVE-FAILED {name}: credentials: {type(exc).__name__}: {exc}")
         return 1
     code = 0
+    since = started_at(record) if record else None
+    if record and since is None:
+        print(f"ARCHIVE-FAILED {name}: no start time, so the app's list was not searched for more entries")
+        if throwaway:
+            return 1
+        code = 1
+    elif record:
+        own = {bridge_key(b) for b in bridges}
+        until = time.monotonic() + float(os.environ.get(DISCONNECT_WAIT_ENV) or 90)
+        while True:  # the app may show a session that was just stopped as connected for a while
+            try:
+                rows = app_entries(token, since)
+            except Exception as exc:  # network, an expired token, an answer of another shape
+                print(f"ARCHIVE-FAILED {name}: the app's session list: {type(exc).__name__}: {exc}")
+                if throwaway:  # whether it is stopped is unknown
+                    return 1
+                rows, code = [], 1
+            lost = lost_entries(record, bridges, rows, since, records)
+            running = [row for row in rows if throwaway and bridge_key(row.get("id")) in own
+                       and row.get("status") != "archived" and row.get("connection_status") != "disconnected"]
+            linked = [row for row in lost if row.get("connection_status") != "disconnected"]
+            if not (running or linked) or time.monotonic() >= until:
+                break
+            time.sleep(5)
+        if running:
+            print(f"ARCHIVE-REFUSED {name}: still connected; run `claude stop` on it first")
+            return 1
+        for row in linked:
+            print(f"ARCHIVE-KEPT {name} ({row['id']}): connected, so it may be a running session with the same title")
+            code = 1
+        bridges += [row["id"] for row in lost if row not in linked]
+    if not bridges:
+        print(f"ARCHIVE-SKIP {name}: no Remote Control session id in the record, the job, the transcript or the app's list")
+        return code or 4
     for bridge in bridges:
         try:
             if remote_status(bridge, token) == "archived":
