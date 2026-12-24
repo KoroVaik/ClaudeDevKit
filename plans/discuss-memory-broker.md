@@ -105,3 +105,34 @@ example «зайвого не знайшлося» was wrong.
    Open: may the script close the whole editor. Today's rule forbids it (`plugins/unity-kit/skills/unity-editor/SKILL.md:55`, Prishch's
    `.claude/dev-kit.md`), since the owner works in the same editor; `prishch.py` opens a closed editor by itself (up to 20 minutes on a cold
    start). `uloop launch --quit` is a forced kill, so a save check and a clean exit are needed.
+9. The script may close the whole Unity when nobody at all works with it and everything is saved, unless a record says it runs a critical
+   long background process; then it is not touched. (2026-12-24: «Так, якщо ніхто взагалі не працює, то закривати можна. Звісно, якщо немає десь
+   запису, що це фоновий процес критичний, який там має виконуватися довгий час».) Lifts the ban of `unity-editor/SKILL.md:55` and of
+   Prishch's profile for this script only; agents still never close it themselves.
+10. After a close the script leaves a letter in the mailbox of that project's Lead: which process was closed. («І коли закривається, то лишать
+   запис в мейлбоксі ліда, що був закритий такий-то процес».)
+11. He asked to think through how the Watcher, a Lead and a task session work together here, and to have a helper give its own view of it.
+
+## Draft: how the Watcher, the Lead and a task session work together (not yet shown to the owner)
+
+One PC-wide script `pc-memory` (pc-kit) with one state folder `~/.claude/pc-kit/memory/`; the Watcher's round (every 60 s) runs its decisions.
+Only the Watcher grants, stops and writes; a session only asks, records and answers. No model call except the ask of a working session.
+
+1. Declaration, in each project's `.claude/dev-kit.md`: its heavy programs, for each: the start command (a pattern), the usual size, a command
+   that lowers it, a command that closes it safely (refuses with an exit code when something is unsaved or a job runs), a command that says
+   «in use».
+2. Start: a PreToolUse hook sees an agent's heavy start (`claude --bg`, `start-session.ps1`, a declared pattern) and asks `pc-memory request`. Enough
+   free memory over the reserve: granted at once, recorded (project, session, program, size, time). Not enough: the hook denies the call
+   with «in the queue, number N; the Watcher tells you when you may start». The agent goes on with other work or ends its turn.
+3. Queue, each round: a granted request counts its declared size as used until the program has grown or 3 minutes passed. Order: sessions where the
+   owner talks; sessions coming back after a close; the rest by time.
+4. Freeing, only when somebody waits, from the cheapest: (a) spare parts nobody uses (idle import workers); (b) a program of a project with no busy
+   session and no critical mark: lowered, then closed; (c) a program of a project with a busy session: that session is asked.
+5. The ask: the Watcher sends the busy session that started it (else any busy one of that project) one message «can it be stopped? yes / no until HH:MM»; the
+   session answers with a command `pc-memory answer yes|no --until`, not with a message. No answer in 10 minutes = no. A «no» holds until its time,
+   and is not asked again before it.
+6. Critical mark: `pc-memory critical --program unity --until HH:MM --why "..."`, set by the Lead or the session that runs the work; ends by itself.
+7. After a stop: a letter in the Lead's mailbox (kind `ДО ВІДОМА`): what was closed, when, for whom, how to open it again. Delivered with the other letters, so it wakes
+   nobody by itself. A session whose program is gone finds it on its next call: its start goes through point 2 again.
+8. A wait over 10 minutes: the push and the detailed text (points 2-4, 7 of the decisions).
+9. The Watcher is dead or the state is unreadable: the hook lets every start through (fail open).
