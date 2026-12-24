@@ -18,13 +18,6 @@ Cheapest test: serve the page from the PC (or publish it) and open it from the p
 Verdict (2026-11-20): keep as an idea; owner: yes. Both the live page and its task history wait on one open point: where a live page lives and how the phone opens it; the own client app is parked behind it.
 Owner said (2026-12-24, asked whether he still misses such a page): «Ні, відкладаєм на по ім» (put off).
 
-## Retro reviews every kind of talk, not only talks with the owner
-
-What: the whole-conversation score and improvement search of the owner's talks also for the talk between sessions and between a session and its helpers. Built already: needless messages between sessions are marked one by one, and whole sessions are read for needless helpers and sessions (docs/features/fix-agent-problems-in-the-retro.md, "Whole sessions are read for what could be better").
-Why: owner, 2026-12-07 («Discuss: Ретро розбирає розмови з тобою»): «треба буде оформити розгляд проблем при спілкуванні між сесіями, при спілкуванні сесій з помічниками, тобто для всіх видів спілкування».
-Cheapest test: one past Lead day with its session messages scored by the agreed criteria; a loss the one-by-one marks missed is found.
-Verdict (2026-12-09): keep as an idea; owner: yes («Поки що це додаємо в беклог»).
-
 ## A project's own session kind picks its push level
 
 What: a project's profile names its own session kind and which push level it follows (quiet talk, critical talk, or a work session the Lead pushes for); dev-kit runs the pushes the same way.
