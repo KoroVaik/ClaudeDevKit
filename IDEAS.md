@@ -24,3 +24,9 @@ What: a project's profile names its own session kind and which push level it fol
 Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind could not set its pushes. From «Discuss: Коли слати пуші», [Push fewer times](docs/features/fewer-pushes.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11: «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»).
+
+## The retro report leaves out changes the owner asked for himself
+
+What: `rules-kit report` (and the count in its offer) does not list a change whose cause was the owner's own remark or request and that he said yes to in a session; only what the retro found, or sessions fixed by themselves, stays. With nothing else left there is no offer that week.
+Why: Prishch, 2026-12-25: the week's report held one item, the Windows network window (item edit-2026-12-24-5c58e95), which he had raised and approved himself the day before. He asked «А чому це винеслось в ретро, хоча це я сам робив зауваження стосовно цього?» and said «Окей» to leaving such changes out. The feature docs/features/fix-agent-problems-in-the-retro.md, "What you see", now includes them.
+Cheapest test: run the report for Prishch over that week: the offer is `none`.
