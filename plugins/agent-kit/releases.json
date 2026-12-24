@@ -47,5 +47,6 @@
   "0.2.42": {"kind": "routine", "date": "2026-12-19", "reason": "a count line must say what waits; a note after a helper launch stops the second status line; two more helpers start with the settings line only"},
   "0.2.44": {"kind": "routine", "date": "2026-12-23", "reason": "the job folder variable plus a tmp suffix is no longer refused in Python code; the heredoc refusal names a way with no Write tool"},
   "0.2.45": {"kind": "routine", "date": "2026-12-23", "reason": "a picture caption with a sign that cannot be printed is refused and the sign is named"},
-  "0.2.46": {"kind": "routine", "date": "2026-12-24", "reason": "the count-line check knows the pause line"}
+  "0.2.46": {"kind": "routine", "date": "2026-12-24", "reason": "an explanation the user did not understand is given again on one concrete example"},
+  "0.2.47": {"kind": "routine", "date": "2026-12-24", "reason": "the count-line check knows the pause line"}
 }

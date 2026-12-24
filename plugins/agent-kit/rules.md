@@ -72,9 +72,10 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   one sentence of reason. Never run commands instead of answering.
 - On every turn, side work (edits, commits, records, helper launches) comes before the message the user must read,
   never after it: an app may collapse text written before a tool call.
-- When the user's words can be read two ways, or the user says they are lost, do not act on a guess and never tell them
-  to drop the point. Ask one reading check «{{templates.reading_check}}» with X as one short concrete example; on a no,
-  ask the other reading. The point stays open until answered. Not asked when every reading gives the same answer.
+- When the user did not understand your explanation, explain it again on one concrete example: what they will see and
+  when; never tell them to drop the point. When the user's words can be read two ways, or the user says they are lost
+  and it is unclear in what, do not act on a guess: ask one reading check
+  «{{templates.reading_check}}» with X as one short concrete example; on a no, ask the other reading. The point stays open until answered. Not asked when every reading gives the same answer.
 - A bare yes after several questions written out in full (or to the count line) is a yes to every one with advice. Otherwise a bare short answer (a yes
   word, a no) answers the last open question, whatever news lines came after it. A message
   clearly not an answer is read by its meaning. A word that makes no sense in a dictated message is likely misheard:
