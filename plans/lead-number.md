@@ -1,6 +1,7 @@
 # A Lead's title keeps an old number after it opened a talk
 
-Status: built, in review (2026-12-24).
+Status: done, waits for the merge (2026-12-24).
+Spend: ~0.2% of the weekly limit, estimate; API: 0 USD
 
 The owner's words (2026-12-24, with a screenshot of «(1) L: Zhratva»): «Схоже, через те, що сесія зобов'язана задавати якесь питання після відповіді, це ламає наш механізм для індикації.»
 
@@ -36,3 +37,5 @@ Rule text goes through `rules-kit:edit-rules`; check the clash with `SKILL.md` (
 - `self_push.py` reads the count through `title_count`, so it follows. `question-line.py` is left as is: agent-kit does not know what a Lead is, and its stale count only gives the session a conditional note («if any still is»), never a number the owner sees.
 - Hand steps: `interaction.md` "A hand step in the Lead's chat", `SKILL.md` "States" and "Owner queue and critical items".
 - Decided in the build: a step a session stands on is «Зроби:» with «+» even when the Lead could see its result itself, so that a standing session never hides behind an uncounted line; it leaves once the Lead sees it done.
+- After the review: a «Зроби:» step stands in "Open questions" (so its session's state and reminder push work as before), is repeated above the blocks, and may follow a «Готово:» line (`hooks/lead-reply-form.py`).
+- Checks: the full test run passed before the review fixes; after them and the merge of main, lint and the tests of titles, the Lead's form, talks, pushes, the count line and sessions passed.
