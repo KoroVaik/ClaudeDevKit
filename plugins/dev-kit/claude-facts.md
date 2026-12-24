@@ -589,19 +589,29 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: read `~/.claude/jobs/pins.json`; `grep 'bg retire' ~/.claude/daemon.log | grep pinned | grep -v 'low memory'` should print nothing | safe
 - Status: checked (2026-12-23)
 
-### In `claude agents --json`, `blocked` with status `idle` only means the turn ended
-- What happens: In `claude agents --json` the state `blocked` with status `idle` only means the turn ended. It is not a block or a denial.
+### The app's «waits for you» dot comes from Claude's own reading of the last reply
+- What happens: After each turn of a background session Claude Code writes a summary of the last reply: in the job's `~/.claude/jobs/<short id>/state.json` as `state` (`working`, `done`, `blocked`), `detail`, `needs`; the sessions API (`GET /v1/code/sessions/<bridge id>`) shows the same as `external_metadata.post_turn_summary` and top-level `post_turn_summary` with `status_category: need_input`, `needs_action`. The history is in the job's `timeline.jsonl`. It goes by the words of the reply, so it can be wrong: «L: Job», with no question to the owner, got `needs` «напиши в сесії «Discuss: Технічна співбесіда Google», щоб почати урок» from a status line about another session, and the desktop app showed the orange dot. The link between `need_input` and the dot is inferred from this one match, not documented. In the leads' timelines of 2026-12-18 to 24, replies with a question block or count line were `blocked` in 199 of 203; replies with no question but a line «Чекає на тебе» about a talk in 45 of 102; other status replies in 8 of 158; a «Без змін» reply after a `blocked` one stayed `blocked` in 17 of 46. It cannot be cleared from outside: `PUT /v1/code/sessions/<id>` with `external_metadata.post_turn_summary` or `post_turn_summary` returned 200 and changed nothing (throwaway session). The owner says he can mark the session read in the app by hand and the dot goes. Not reproduced on demand: 20 throwaway haiku sessions told to print such a status gave `done` or `working`.
+- Workaround: with no question to the owner, write no words that say something waits on him.
+- App: background sessions, desktop app | Claude Code: 2.1.358
+- Seen: 2026-12-24 (2.1.358) | job files, sessions API, live test on a throwaway session, owner's screenshot | ClaudeDevKit, Lead
+- Re-check: read `state`, `detail`, `needs` in `~/.claude/jobs/<short id>/state.json` of an idle lead and compare them with its last reply | safe
+- Status: checked (2026-12-24)
+
+### In `claude agents --json`, `blocked` with status `idle` means the last reply was read as waiting on the user
+- What happens: In `claude agents --json` the state `blocked` with status `idle` means Claude's summary of the last reply read it as waiting on the user (see "The app's «waits for you» dot comes from Claude's own reading of the last reply"). It is still not a denial and not proof of a real question.
 - Workaround: show it as idle.
 - App: background sessions | Claude Code: 2.1.351
 - Seen: 2026-11-14 | check of the output ("Traps (checked 2026-11-14)") | the watcher's hub rules; re-check 2026-12-10 (2.1.341), 2026-12-13 (2.1.346), 2026-12-15 (2.1.347), 2026-12-16 (2.1.348) and 2026-12-17 (2.1.351): live idle leads listed `status` idle, `state` blocked | ClaudeDevKit, retro
 - Seen: 2026-12-18 (2.1.352) | a live idle lead listed `status` idle, `state` blocked | ClaudeDevKit, retro
 - Seen: 2026-12-19 (2.1.353) | live idle leads listed `status` idle, `state` blocked | ClaudeDevKit, retro
 - Seen: 2026-12-23 (2.1.357) | one idle lead listed `status` idle, `state` blocked; three other idle leads listed `status` idle, `state` working (so an idle session is not always `blocked`) | ClaudeDevKit, retro
+- Seen: 2026-12-24 (2.1.358) | job files and timelines of the leads | ClaudeDevKit, Lead
 - Re-check: `claude agents --json` | safe
-- Status: checked
+- Status: checked (2026-12-24)
+- History: until 2026-12-24 the entry said the state only means the turn ended.
 
 ### Other sessions listed as `blocked` or `done` in `claude agents --json`
-- What happens: An entry with no `pid` is not live. An idle session whose process died stays `done`. A session closed on low memory shows `blocked` with no pid. A session that hit the usage limit keeps its process and is listed `blocked`, so the list cannot tell it from an idle one. The word `blocked` has three meanings: turn ended (see the entry above), closed on low memory, usage limit.
+- What happens: An entry with no `pid` is not live. An idle session whose process died stays `done`. A session closed on low memory shows `blocked` with no pid. A session that hit the usage limit keeps its process and is listed `blocked`, so the list cannot tell it from an idle one. The word `blocked` has three meanings: the last reply read as waiting on the user (see the entry above), closed on low memory, usage limit.
 - Workaround: detect the usage limit in the transcript: its last entry is a synthetic assistant message with `apiError` usage_limit_reached (older: `error` rate_limit).
 - App: background sessions | Claude Code: unknown
 - Seen: date not stated | check not stated | the watcher's scripts, `sessions.py`; 2026-12-10 (2.1.341) | a session retired on low memory (daemon.log, f133a480) is listed `blocked` with no pid; the usage-limit and died-process parts were not re-seen | ClaudeDevKit, retro

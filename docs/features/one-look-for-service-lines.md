@@ -74,10 +74,10 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 | part of a long reply | `**Де ми:**`, `**Що далі:**` |
 
 The Lead's list: `**Статуси сесій:** на 14:05`, then `**Працює:** «M: Тести» - прогін тестів (~15 хв)`,
-`**Чекає на тебе:** «M: Імпорт» - питання про видалення`, `**Чекає:** «M: Меню» - бракує пам'яті (повтор о 14:30)`, `**Вирішено:** запис у main - дозволено`, and
+`**Чекає на тебе:** «M: Імпорт» - питання про видалення`, `**Чекає:** «M: Меню» - бракує пам'яті (повтор о 14:30)`, `**Відкриті розмови:** «Discuss: Меню»`, `**Вирішено:** запис у main - дозволено`, and
 `**Стан проєкту:**` ([The Lead's messages to the owner](lead-messages-to-the-owner.md)).
 
-Three waiting labels stay on purpose: «Чекає на тебе:» in the Lead's list (a session waits on the owner), «Чекає:» there (it
+Three waiting labels stay on purpose: «Чекає на тебе:» in the Lead's list (a session's question is in the Lead's queue), «Чекає:» there (it
 waits on something else) and «Чекаю на тебе» from the session itself. The waiting label has no number only in a push.
 
 ### Questions

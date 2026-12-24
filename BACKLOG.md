@@ -69,3 +69,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   its parts and starts no Manager for them. L: Prishch reports on its own try. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
 - [ ] Check live (web-kit 0.4.35 or later): the next stage 2 show with three or more look variants sends at most four pictures of one screen, today's look
   first, each with a one-line caption. [Design a screen](docs/features/design-a-screen.md)
+- [ ] Check from 2026-12-31 (leads on dev-kit 0.1.348 or later): of the leads' messages with no question and no request to act, how many got the app's
+  «waits for you» dot (`blocked` in `~/.claude/jobs/*/timeline.jsonl`); 2026-12-18 to 24 it was 45 of 102 with a «Чекає на тебе» line on a talk, 8 of 158
+  with other statuses. [The Lead's messages to the owner](docs/features/lead-messages-to-the-owner.md)

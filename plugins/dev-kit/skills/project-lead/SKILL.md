@@ -283,7 +283,7 @@ shown once and leaves ("The question form"). A bare answer has this one reading 
 design, so the Lead never asks back a reading check «Ти мав на увазі X?» about it. The Lead sends a Manager the owner's answer
 to its question verbatim by SendMessage, as a `ВІДПОВІДЬ` (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Why: a Lead asked back which reading a bare yes meant.
 
-«Статуси сесій»: one list line per session (shared lines: `готово` below, «ще працюють» in "Which
+«Статуси сесій»: one list line per session (shared lines: `готово` and «Відкриті розмови» below, «ще працюють» in "Which
 sessions a message lists"), the state first as a bold label (agent-kit's line template), then the session name exactly as the app
 shows it, prefix included, in «», written as its link: `[«M: Назва»](<link>)` (the link is the last column of
 `dev-kit-sessions list`; with «no link» the name stands alone, with no note), never the bare address beside the
@@ -302,7 +302,11 @@ Why: a Lead listed it in many status messages after restarting it. States:
   how long each task still runs and judges himself whether a grown task is needed
   (`docs/features/task-time-left.md` of the plugin repo);
 - `чекає на тебе` - always with the reason in the owner's words after the name:
-  «- **Чекає на тебе:** «M: Чистка гілок» - дозвіл видалити гілки»;
+  «- **Чекає на тебе:** «M: Чистка гілок» - дозвіл видалити гілки». Only for a session whose question stands in the
+  Lead's queue. A session the owner answers in its own chat («Discuss:», «Design:», «Interaction:», taken-over) and
+  that waits on him there is never written so: every message with «Статуси сесій» names
+  all such sessions in one line, names only, after «Ще працюють» when that line is there: «- **Відкриті розмови:** «Discuss: Меню»,
+  «Design: Кнопки»»;
 - `чекає` - a Manager or a talk session sent `ЧЕКАЮ` (`${CLAUDE_PLUGIN_ROOT}/messages.md`); the
   reason in the owner's words, and the resume time, if known, in brackets:
   «- **Чекає:** «M: Імпорт меню» - не вистачило пам'яті для запуску (повтор о 14:30)». The Lead sends this line at
@@ -319,6 +323,13 @@ Why: a Lead listed it in many status messages after restarting it. States:
   stood last in the queue, so the owner did not know it waited on him.
 
 Taken-over owner sessions (see "Take over a session the owner started") use the same states.
+
+With no open question and no request to act, no words of the message say that something waits on the owner («чекає на
+тебе», «чекають твоїх відповідей», «напиши там»), «Стан проєкту» included: what is open is told as a fact («у
+«Перевірці» 7 рецептів без відповіді»). The «**Відкрий:**» line and the fixed no-change line stay as they are. Why: the
+desktop app puts a «waits for you» dot on the Lead by the words of its last message (`plugins/dev-kit/claude-facts.md`,
+"The app's «waits for you» dot comes from Claude's own reading of the last reply").
+
 Which sessions a message lists:
 
 - The start status, and the answer to the owner's «що працює?» ("what runs now?"), list every session the Lead
@@ -326,7 +337,7 @@ Which sessions a message lists:
 - Every other message lists the sessions whose state changed since the Lead's previous message, plus every
   `готово` session until the owner next writes to the Lead (any message); the Lead's reply to that owner message
   already leaves it out. A new time left counts as a change only when it grew to 1.5 times or more (above); every
-  `працює` line that is shown carries the latest time left. The message's last status line is «- **Ще працюють:**
+  `працює` line that is shown carries the latest time left. The message's last status line (only «Відкриті розмови» stands after it) is «- **Ще працюють:**
   «<name>» (~15 хв), «<name>» (~1 год)» with every other session the Lead manages that still works, each with its
   latest time left when it has one, unchanged since the Lead's previous message; with none, the line is left out.
   An unchanged `чекає` session keeps its own `чекає` line, right before «ще працюють», until its `ПРОДОВЖУЮ` or the Lead's answer.
@@ -383,7 +394,7 @@ advice is «так». It holds: the item is shown as is. Such an item is recheck
 end in PROGRESS.md, never in the shown question. A check of more than a few reads goes to a cheap read-only helper. Why: a Lead asked a question four weeks old with
 a reason that a later test had refuted, and the owner agreed to it.
 
-Critical items: a session cannot go on without the owner (an urgent question or `чекає на тебе`), a
+Critical items: a session cannot go on without the owner (an urgent question, `чекає на тебе`, or a taken-over session that waits on him in its chat), a
 session crashed (`стоїть, сесія впала`), a risk to data or money (an urgent question).
 
 Phone push: a critical item of the kinds above also goes to the owner's phone. Before that push, read [pushes.md](pushes.md), "Phone push".

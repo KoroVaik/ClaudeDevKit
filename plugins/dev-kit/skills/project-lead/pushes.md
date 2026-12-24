@@ -30,7 +30,7 @@ and a push of its wait is due: the watcher sends repeats on the schedule of `scr
 200 characters in the push format above, `Чекає на тебе: «<session name>» (<N хв | N год | N днів>)` (N from the `stale:` line),
 for every wait on the owner, urgent or not. A Manager never pushes itself; the Lead is responsible for its pushes.
 Several such sessions in one wake-up make one push that names the first and adds «і ще <N>». It waits on the owner
-when a question from it stands in the owner queue (a taken-over owner session in `чекає на тебе` counts); a Manager
+when a question from it stands in the owner queue (a taken-over owner session that `state` shows waiting on the owner counts); a Manager
 that waits on the Lead pushes nothing. A `stale:` line that ends with `| push: <text>` is a talk session's own due push while it is
 paused ("Move ask" in `restarts.md`): the Lead pushes that text as it is, once. Any other «Discuss:», «Design:» or «Interaction:» session gets no reminder push on a `stale:`
 line: it pushes itself ([discuss.md](discuss.md), "The talk"), and only when that push call returns an

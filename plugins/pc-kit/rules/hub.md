@@ -24,7 +24,7 @@ Read only. PC Service looks only at what the owner's emergency needs, never a re
 - Desktop-app sessions of all projects (title, project folder, state, age): `python -X utf8 {PLUGIN}/scripts/list-sessions.py`.
 
 Traps:
-- In `claude agents --json`, state "blocked" with status "idle" is not a block or a denial (`{DEVKIT}/claude-facts.md`, "In `claude agents --json`, `blocked` with status `idle` only means the turn ended"); show it as idle. Exception: a session with a LIMIT line in the server history and no LIMIT-END or "WATCH started" after it stopped on the usage limit (see "Server history"). Name a session's state only as idle or busy ("вільна" / "зайнята"); never "працює", which the owner reads as busy on a task.
+- In `claude agents --json`, state "blocked" with status "idle" is not a block or a denial (`{DEVKIT}/claude-facts.md`, "In `claude agents --json`, `blocked` with status `idle` means the last reply was read as waiting on the user"); show it as idle. Exception: a session with a LIMIT line in the server history and no LIMIT-END or "WATCH started" after it stopped on the usage limit (see "Server history"). Name a session's state only as idle or busy ("вільна" / "зайнята"); never "працює", which the owner reads as busy on a task.
 - Lead alive: `claude agents --json --cwd <project path>` lists a live background session named "L: <project>" (the same check `start-servers.ps1` uses). None means the Lead is down.
 - PC Service server alive: a running `claude.exe` process whose command line has ` remote-control ` and "PC Service" (PowerShell `Get-CimInstance Win32_Process -Filter "Name='claude.exe'"`).
 

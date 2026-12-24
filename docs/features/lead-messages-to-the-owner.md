@@ -106,11 +106,14 @@ question just leaves the window, with no confirmation line.
 
 Each line of «Статуси сесій» is the state first as a bold label in a list item («- **Працює:** «M: Тести» - прогін тестів (~15 хв)»,
 «- **Чекає на тебе:** «M: Імпорт» - питання про видалення»), then the session name exactly as the app shows it, in «», written as its link (`[«M: Назва»](<link>)`, never the bare address beside it):
-`працює` (with the time left), `чекає на тебе` (with the reason after the name), `чекає` (a session waits more than a minute on
+`працює` (with the time left), `чекає на тебе` (with the reason after the name; only when its question is in the Lead's queue), `чекає` (a session waits more than a minute on
 something other than you, such as low memory or a retry timer; with the reason and the resume time: «- **Чекає:** «M: Імпорт меню» - не вистачило
 пам'яті для запуску (повтор о 14:30)»), `стоїть` («- **Стоїть:** «M: Кошик» - скінчився ліміт (до 14:00)» or «- **Стоїть:** «M: Кошик» -
 сесія впала»), `готово` (the work is finished and merged, or had nothing to merge). The start status and your «що працює?» list every session; any other
 message lists the sessions whose state changed, plus each `готово` one until you next write to the Lead.
+Sessions that wait on you in their own chat share one last line with no reason, «- **Відкриті розмови:** «Discuss: Меню»»; a talk's own title shows that it waits. With no question to you, no words of the message say that something waits on you.
+Why: owner, 2026-12-24, the app's yellow dot on «L: Job» with no question there: «давай тоді максимально мінімізуємо оцей
+хибне спрацювання». Claude puts that dot by the words of the last message, so it can still be wrong at times.
 A finished session whose merge the Lead could not do because it waits on you (for example you must tidy the main
 checkout first) is not `готово`: it shows as `чекає на тебе` with the gist of that question, and the
 Lead's question about the merge is urgent (❗), so it comes first in the window. The question leaves the
@@ -176,6 +179,7 @@ message of only such lines has no last line that counts questions.
 - A session finishes but the Lead cannot merge it until you answer (for example the main checkout needs tidying): the session shows as «чекає на тебе» with the gist of the question after its name, never «готово»; its question is marked ❗ and comes first in the window; no critical-item push; the question leaves the window on your answer, and after your «так» the session shows as «працює» until the merge, then as «готово».
 - The last working session finishes and the next task is not a defect that is not large or a small follow-up of an agreed feature: the Lead's message adds 2-4 sentences on the project's state and queues one proposal of the next task, which shows in the window in its turn; while a session still works, it has neither.
 - The last working session finishes and the next task is a defect that is not large or a small follow-up of an agreed feature: the Lead starts it with no question; the message lists it as `працює` and has no state block.
+- A «Discuss:» session waits on you in its own chat and the Lead has no question: the Lead's message names it only under «**Відкриті розмови:**».
 - A task session crashes: you get it at once, also as a push to your phone.
 - A task session waits on your answer for 40 minutes: you get a reminder push from the Lead, another 5 hours later, then daily; a session waiting on the Lead pushes nothing. A «Discuss:», «Design:» or «Interaction:» session pushes itself, a quiet one first after 5 hours; the Lead pushes for it only if that push failed.
 - A second urgent question arrives while one already waits on you: it gets its own push.

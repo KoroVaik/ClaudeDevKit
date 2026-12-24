@@ -27,11 +27,11 @@ adds a note at each owner message to it: it is watched, it ends with the line «
 fully done, and on main it commits its own work to main after each finished step, so the Lead does not merge
 it. Known limit (`plugins/dev-kit/claude-facts.md`, "A `UserPromptSubmit` hook note reaches a session only at the
 owner's next message"): a session already idle at takeover may never write
-«**Готово:** роботу завершено»; the Lead then shows it as `чекає на тебе`.
+«**Готово:** роботу завершено»; the Lead then lists it under «Відкриті розмови».
 
 Watching: at every message to the owner the Lead runs `dev-kit-sessions state` for these sessions (it reads
 the state and the last reply without messaging) and shows its state in «Статуси сесій» with the
-states of "Message templates" (`чекає на тебе` with the gist of its question as the reason). The owner
+states of "Message templates" (waiting on the owner: under «Відкриті розмови», with no reason). The owner
 keeps talking to the session directly; the Lead never answers for it and never relays its questions. The Lead keeps
 new tasks off its changed files (the overlap check in "Start a Manager" covers it).
 
