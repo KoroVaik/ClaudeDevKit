@@ -105,7 +105,23 @@ Where the approval and the older sections above differ, the approval holds (the 
 
 ## Status
 
-- In work since 2026-12-24.
+- Built 2026-12-24, handed in to the Lead. Reviewed twice (code, rules); the findings are fixed.
+- Switch off if it misbehaves: put a file `compact-pause-off` (any content) into `~/.claude/dev-kit`. New idle sessions then
+  move at once as before, and a paused one answers its next message in its old chat. No restart is needed.
+- Live on a throwaway session (haiku, own state folder, a Watcher of its own): the pause by the real command, a message of
+  another session, a message with an attached file as the user, the move, the answer in the new chat (three moves, the last one
+  after the review fixes). In the last one the Watcher cleared the marker before the load prompt came; the message was still given.
+- Not tested live: a Lead's move, a message typed on the phone or the desktop, a real phone photo, a `/clear` that fails, the
+  message after a failed move (unit tests only, each half apart), the 5-hour push of a paused talk.
+- Known limits: a letter that wakes a session comes as its own turn 2-3 minutes later; a skill command typed to a paused session
+  arrives as text; a resume after a Claude error or a usage limit does not look at the pause; a move that breaks off after its load prompt gives the
+  kept message again only when the same handoff is loaded again (the Lead's `move failed:` line asks for that); a paused session
+  whose registry record is ended meanwhile is not moved.
+- The first retro run will show the automatic moves of the past days at once (ClaudeDevKit 3, Zhratva 9, Job 15).
+- The owner's step after the merge: in a paused session write from the phone a message with a photo. Right: at once
+  «**Працює:** компакт (~40 с), потім відповідь на це повідомлення», then an answer that quotes the message and knows the photo.
+- Left for the Lead: 7 old `handoff-*.json` markers in `~/.claude/dev-kit` (Zhratva 3, Job 4) from an old bug fixed here; not touched.
+- Spend: ~1.8% of the weekly limit, estimate; API: 0 USD
 - Riskiest link, proven 2026-12-24 on a throwaway haiku background session (2.1.357), all steps done by hand: a cross-session
   message to the paused session was blocked by the hook with no assistant line in the transcript (0 model calls), its text
   (Cyrillic, line break, quotes) was whole in the hook's input; then stop, `/clear`, stop and a load resume with that text
