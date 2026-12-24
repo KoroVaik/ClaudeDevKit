@@ -128,7 +128,7 @@ project lead"). The Lead refuses only when
 the move would lose work or a decision the handoff cannot carry, with `dev-kit-sessions handoff refuse --reason
 "<that reason>"`; the refusal is reported to the plugin retro as critical. Its Manager, «Discuss:» and «Interaction:» sessions get the
 same ask with their own `--session <id>` and pause the same way; the event line `move failed: <name> | <file>` (the
-session stopped and did not come back) has the Lead start a fresh one from that handoff as in "Refresh an overfull
+session stopped and did not come back; one that is live again goes on in its old chat by itself: nothing to do) has the Lead start a fresh one from that handoff as in "Refresh an overfull
 Manager" step 2, with no owner ask.
 
 The event line `move waits: <name> | <file> | <N> min, <why>` comes once for a `--go` that has waited 15 minutes: a turn or

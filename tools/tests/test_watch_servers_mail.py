@@ -159,11 +159,12 @@ class WatchServersMailTest(WatchServersWakeHarness):
                 self.run_watch(1)
                 woken(200)
                 self.run_watch(1)
-                self.assertEqual([], self.wakes(), "the move may still come")
+                self.assertNotIn(name, [self.to(w) for w in self.wakes()], "the move may still come")
                 woken(400)
                 log = self.run_watch(3)
-                self.assertEqual([name], [self.to(w) for w in self.wakes()], log)
-                self.assertIn("(handoff file: pause-1.md)", self.message(self.wakes()[0]))
+                told = [self.message(w) for w in self.wakes() if self.to(w) == name]  # the lead is also told of the task's failed move
+                self.assertEqual(1, len(told), log)
+                self.assertIn("(handoff file: pause-1.md)", told[0])
                 marker.unlink()
 
     # protects: Rule
