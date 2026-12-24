@@ -112,3 +112,28 @@ Where the approval and the older sections above differ, the approval holds (the 
   answered it in the new context. `/clear` as a resume prompt does not pass `UserPromptSubmit`; the load prompt does, so the
   pause must be lifted before it. Chain: 13 s to the load resume, 20 s to the answer (small context, haiku, no handoff skill).
   Not tested: a message typed by the owner (phone, desktop) and its attached files.
+
+## Build contract (2026-12-24)
+
+- Marker (`handoff*.json`): `handoff save ... --pause` writes `go: false, paused: true, paused_at: <now>, session: <env
+  CLAUDE_CODE_SESSION_ID>`. `handoff status` prints `paused <file> <age>`. With no such env, or while the off switch stands,
+  `--pause` acts as `--go`. The command's output gives the session the fixed line to end with.
+- Off switch: the file `~/.claude/dev-kit/compact-pause-off` (any content). Then `--pause` is `--go` (the move of before this
+  task) and a paused session's next message goes through to its old chat, the marker cleared. No restart is needed.
+- Waking (`dev_kit pause` helper module `compact_pause.py`): `go: true, go_at: now - 30` (past the 30 s warning wait), `woken: now`,
+  `paused` dropped, `paused_at` kept. `handoff go` on a paused marker does the same.
+- Hook `autostart-gate.py`, matching the marker by `session` or by the id in its file name:
+  - the load prompts (`/continue-work-in-another-context load`, a prompt with `handoff: <file>.md`) always pass and end the pause in
+    the marker;
+  - during the owner's full stop his own message clears the marker and passes; others follow the stop's rules;
+  - off switch on, or the Watcher silent for 10 min or on hold: the marker is cleared, the message passes;
+  - `[SELF-PUSH]` and the `MOVE idle` ask: blocked, not kept; a turn the app starts by itself: kept, no wake;
+  - all else: kept (`autostart.hold_message`), then woken, then blocked. The same while `woken` is under 5 min old; later the
+    message passes with the kept ones and the marker is cleared.
+- The kept texts reach the new context by the existing `take_held` (the load prompt's `additionalContext`), found by the session's
+  name. So the Watcher carries no text, for a Lead and a task session alike.
+- Watcher: only the idle `$MoveLine` says `--pause`; a paused marker is never moved, asked, told as waiting or restarted; a due
+  message or schedule slot for a paused session wakes the marker and is sent after the move.
+- Attached files: the hook's `prompt` holds only the text. The app saves a phone attachment under `~/.claude/uploads/<session id>/`
+  (seen in two owner transcripts of 2026-12-23/24, `inlined_image_paths`), so the hook adds the paths of the files there newer than `paused_at` that no
+  kept message names yet. That the file is there before the hook runs is not checked: the owner's phone step shows it.
