@@ -5,6 +5,16 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
+- [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests.
+  [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)
+- [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
+  the owner's later messages verbatim (tested only by replay, 2026-12-10).
+  [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Check live (dev-kit 0.1.326, pc-kit 0.1.106 or later): a photo sent to a session that stands paused is known to its answer, and a paused Lead
+  moves on a letter. Seen 2026-12-24: the owner's text gets the line about the compact at once, then its answer in the new chat
+  ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md), «Status»). [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Check live: the start hook itself starts a docs run after a code change and starts none in an unchanged project, and the
+  next scope names 5 other old docs. [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
 - [ ] Check the built-screen review at the next designed screen in Prishch (game shots, clips of moving states). It works on web screens: Zhratva,
   2026-12-17 and 2026-12-24. No Unity run only for this check (owner, 2026-12-24). [Design a screen](docs/features/design-a-screen.md)
 - [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
@@ -16,9 +26,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check a real limit stop: the stopped session goes on by itself after the reset (not tested live).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] Check live: an owner-asked go on a busy session is force-moved within about 30-40 s and the new session gets
-  the owner's later messages verbatim (tested only by replay, 2026-12-10).
-  [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live that a background session whose process died shows `(!?)` after 10 minutes, and its earlier mark again
   after it comes back. Waits for a real crash that nothing brings back: Claude restarted a killed throwaway session within seconds
   ([plans/backlog-checks.md](plans/backlog-checks.md), item 8). [Session titles show open questions](docs/features/session-titles-show-state.md)
@@ -33,9 +40,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live from 2026-12-22 (pc-kit 0.1.98): read the ERROR-STOP, ERROR-PUSH and PUSH-DROPPED lines in `servers.log`; a real stop on a
   Claude error got one message, then at most one push ([plans/discuss-pc-service-compact.md](plans/discuss-pc-service-compact.md)).
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] Check live (dev-kit 0.1.326, pc-kit 0.1.106 or later): a photo sent to a session that stands paused is known to its answer, and a paused Lead
-  moves on a letter. Seen 2026-12-24: the owner's text gets the line about the compact at once, then its answer in the new chat
-  ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md), «Status»). [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live after the next logon with pc-kit 0.1.101 or later: a lead brought back by `claude respawn` is seen in the
   phone app and runs no turn; if it is not seen, the return goes back to the old way.
   [Stop everything automatic](docs/features/stop-everything-automatic.md)
@@ -47,13 +51,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Claude updates news](docs/features/claude-updates-news.md)
 - [ ] Check what `claude respawn` does to a session that is listed without a pid but still runs (a scheduled wake brings
   such a session back). [Schedule wakes for project sessions](docs/features/scheduled-wakes.md)
-- [ ] Check at the next week that reaches 98% of the weekly limit: the 2% left is enough for the owner's urgent requests.
-  [Wind down at the weekly limit](docs/features/wind-down-at-weekly-limit.md)
 - [ ] Check live: a session PC Service starts with `start-session.ps1` is pinned at once and still open after 8 h of waiting.
   [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Check live: the next weekly retro offer opens a report with the changes the offer named, not «Змін немає».
   [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
-- [ ] Check live: the start hook itself starts a docs run after a code change and starts none in an unchanged project, and the
-  next scope names 5 other old docs. [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
 - [ ] Check live: after the owner's answer in words the title shows `>` at once; after a reply of only a launch line it stays `>`
   while the helper runs, then the number returns. [Session titles show open questions](docs/features/session-titles-show-state.md)
