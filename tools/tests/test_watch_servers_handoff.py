@@ -215,6 +215,41 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
         self.assertTrue(any(line.endswith(f" HANDOFF {LEAD} {SID} {FILE}") for line in log), log)
         self.assertFalse([line for line in log if "HANDOFF-ASKED" in line], log)
 
+    def pause(self, hours_ago=5):
+        """The marker `handoff save --pause` leaves, written by hand."""
+        self.handoff("save", "--file", FILE)  # makes the project's state folder
+        at = time.time() - hours_ago * 3600
+        next(self.state.rglob("handoff.json")).write_text(json.dumps(
+            {"file": FILE, "saved": at, "go": False, "paused": True, "paused_at": at, "session": SID}), encoding="utf-8")
+
+    # protects: Rule
+    def test_paused_lead_is_left_alone_for_hours_and_moved_at_once_when_woken(self):
+        # Owner, 2026-12-23: an idle session goes on only when a message or data comes. The owner wrote a minute ago, so a
+        # saved handoff would be asked for here; a pending release would restart the lead.
+        self.owner_wrote(1)
+        self.set_version("dev-kit", "1.1.0", old=False)
+        self.releases({"1.1.0": "critical"})
+        self.lead_record("1.0.0", {"web-kit": "1.0.0"}, stale_since=day(-1))
+        (self.scripts / "restart-leads.ps1").write_text(STUB_PLAIN_RESTART, encoding="ascii")
+        self.pause()
+        self.run_watch(2)
+        self.owner_wrote(120)  # quiet: a direct restart would be due
+        log = self.run_watch(2)
+        self.assertEqual([], self.stops())
+        self.assertEqual([], self.restart_calls())
+        self.assertTrue(self.marker_left())
+        self.assertTrue(any(line.endswith(f" MOVE-PAUSED {LEAD} {FILE}") for line in log), log)
+        for told in ("HANDOFF-WAIT", "HANDOFF-ASKED", "MOVE-WAITS", "RESTART-ASKED", "RESTART-LEAD"):
+            self.assertFalse([line for line in log if f" {told} " in line], log)
+        # The go of the wake answers no ask, however young the idle ask is: a session shown busy is moved too.
+        (self.tmp / "pult" / "wake-state.json").write_text(
+            json.dumps({"ServiceNote": True, "MoveAsked": {LEAD: time.time() - 300}}), encoding="utf-8")
+        self.agents("busy")
+        self.handoff("go")
+        self.run_watch(1)
+        self.assertEqual(["11111111"], self.stops())
+        self.assertEqual([f"start Only={LEAD} Handoff={FILE} Session={SID}"], self.restart_calls(), "moved, not restarted")
+
     # protects: Rule
     def test_busy_lead_is_not_stopped(self):
         self.agents("busy")

@@ -2000,6 +2000,7 @@ def marker_id(path, given):
 
 
 def cmd_handoff(args, path, records):
+    given = args.session
     if args.session and not SESSION_ID.fullmatch(args.session):
         print(f"dev-kit-sessions: {args.session!r} is not a session id (letters, digits and hyphens)", file=sys.stderr)
         return 1
@@ -2084,6 +2085,9 @@ def cmd_handoff(args, path, records):
             age = int(max(0, time.time() - float(since))) if isinstance(since, (int, float)) else 0
             print(f"{word} {saved['file']} {age}")
     else:
+        # Bug 2026-12-24: after a move the old id resolves to the new one, so the marker under the old id stayed for good.
+        if given and given != args.session:
+            path.with_name(handoff_file_name(given)).unlink(missing_ok=True)
         try:
             target.unlink()
             live("handoff", args.project, action="clear", session=args.session or None, file=saved["file"] if saved else None)

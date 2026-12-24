@@ -159,7 +159,7 @@
 #     an owner session, as HEAL-TASK walks them; a Manager, a `Discuss:` session) that the list shows idle. Both: the
 #     transcript's last write and the last wake sent to it are older than $MoveQuietMin minutes, no wake for or from it
 #     is pending, no handoff marker (the lead's `handoff status`, a registry session's `handoff status --session`, not
-#     saved or go) and it is not still covered by an earlier ask or move (wake-state.json MoveAsked: the lead's name or
+#     saved, go or paused) and it is not still covered by an earlier ask or move (wake-state.json MoveAsked: the lead's name or
 #     the registry id -> the epoch of the last ask, or of the end of the last move; Test-MoveAskDue): a session asked
 #     again only when its transcript got a write more than $MoveWorkAfterSec (10 minutes) after that, real work after
 #     the ask's own turn, and it has then been idle $MoveQuietMin minutes again. So a session that was moved, or
@@ -169,13 +169,13 @@
 #     /clear move gives a new id and so a new baseline): one move per growth, not per idle hour. The ask is a wake item (cause move, kinds move)
 #     with `$MoveLine`: at a safe point (no helper or build running) the session runs
 #     `continue-work-in-another-context save`, then `dev-kit-sessions handoff save [--session <its session id>] --file
-#     <name> --go`, or refuses with `dev-kit-sessions handoff refuse [--session <id>] --reason "<critical reason>"`
+#     <name> --pause` and ends its turn: it is moved at its next message ("Pause" below). Or it refuses with `dev-kit-sessions handoff refuse [--session <id>] --reason "<critical reason>"`
 #     (sessions.py logs the refusal in refusals.jsonl and reports it as critical to the retro; the watcher does nothing
 #     for a refusal). Logged: MOVE-ASKED <name> <short id> idle <N> min, then WAKE ... cause=move kinds=move and the
 #     usual WAKE-SENT / WAKE-TAKEN. A session whose name more than one live session has is not asked (a message names
 #     the session): MOVE-SKIPPED <name> <id> once. An unsent ask lapses when the session's transcript gets a row after
 #     it (the owner talked with it meanwhile; Test-MoveAskStillDue): MOVE-LAPSED <name> <id>. An ask not taken after $WakeMaxTries sends is dropped, never pushed to
-#     the phone (as the PC Service note). A lead answers with `handoff save --go` and the lead move below runs unchanged. TIMING: the
+#     the phone (as the PC Service note). A lead answers the same way, with its own marker. TIMING: the
 #     round is 60 s plus its work, so the ask goes out at 50-51 minutes idle and the session's handoff turn must start
 #     before the cache expires at about 60; lower $MoveQuietMin if real moves do not start their handoff turn before
 #     60 minutes (not measured yet).
@@ -288,7 +288,7 @@
 #   refused"). So it is a message (`[EVT-<id>] Watcher: phone push
 #   request.`, then the instruction to call PushNotification once with the next line and write nothing else,
 #   then the text) to a relay: a live lead (an idle one first, any version, its MODE line for the mode, not one
-#   marked ready), PC Service only when no such lead is live or a lead's send of this item failed or was not taken
+#   marked ready; a paused one last of all), PC Service only when no such lead is live or a lead's send of this item failed or was not taken
 #   within the confirm window (the item keeps that lead as RelayFailed: the next try goes to PC Service, else to another lead); never the session that did not take the
 #   original message (plugins/pc-kit/rules/hub.md, "Phone push"). Logged: WAKE-SENT / WAKE-FAILED phone <id> via <relay>, WAKE-TAKEN phone
 #   <id> via <relay> once the relay called PushNotification for it and the call has a result (`sessions.py turn`;
@@ -319,6 +319,15 @@
 #   talks in it, dropped when it moved or saved a handoff meanwhile, and marked only once taken, so one that is not
 #   taken is queued again, never pushed to the phone. Its own go then waits until it is at rest (Test-WatcherAskedGo, Test-SessionAtRest).
 #   Logged FILL-ASKED <name> <registry id> <percent> of <window>.
+# - Pause: a session that answered the idle move ask (`handoff save --pause`; `handoff status` says `paused <file> <s>`)
+#   keeps its chat and does nothing until something needs it. MOVE-PAUSED <name> <file> once per marker (in this run). A
+#   paused marker is not moved, asked, told as waiting (HANDOFF-WAIT, `move waits:`) or restarted, for hours if need be; a
+#   paused lead that is down comes back by HEAL as a plain resume, its marker kept. The owner's message, or one from
+#   another session, is kept by dev-kit's hook, which turns the marker into a go. A message of this watcher (letter, event
+#   line, schedule slot, phone push with no other relay) does the same right before its send, with `handoff go`:
+#   MOVE-WOKEN <name> <file> (<cause>), Invoke-PauseWake. It stays queued with no try counted and goes after the move, which
+#   the next round makes at once (`go_at` lies 30 s back; no wait for idle, Read-Marker `woken`); a letter is then queued
+#   anew for the new session id. Not woken for a move, fill, handoff or restart ask.
 # - A lead whose context is a third full saves a handoff file and a marker (`sessions.py handoff save --file <name.md>
 #   [--go]`, handoff.json next to its registry; the project-lead skill's "Restart the Lead"). A pass after its version check
 #   each round (Invoke-HandoffCheck; not with -Once, not while the hold file or a full start runs, not while NO-BANS
@@ -367,7 +376,7 @@
 #   with the handoff (HEAL above). After the stop the round's session list is read again, so the rest of the round sees
 #   the new lead.
 # - A registry session (Manager, `Discuss:` session) that left a marker (`sessions.py handoff save --session <id> --file
-#   <name.md> [--go]`, `handoff-<id>.json` in its registry's folder; the answer to the move ask above, or its own wish) is
+#   <name.md> [--go]`, `handoff-<id>.json` in its registry's folder; the answer to a fill ask, its own wish, or a woken pause) is
 #   moved to a fresh context the same way, as a plain `--bg` job, by Invoke-TaskMoveCheck (once per round, after the
 #   leads; not with -Once, not on hold or during a full start). Read under the registry id and under the id the list
 #   shows (Get-TaskMarker; sessions.py runs for the record's worktree). Moved when it is at rest (above): `go` at once
@@ -387,7 +396,7 @@
 #   <why> (PC Service gets it) and, once per marker, the Lead of the session's project (the servers.psd1 lead whose registry
 #   folder is the session's) gets the event line `move failed: <session name> | <handoff file>` like its other event
 #   lines (Write-MoveFailed), so it starts a fresh session from that handoff; the marker stays and is not tried again for that marker until the watcher restarts (in memory,
-#   key registry id and file). A lead's move needs no change: it answers the move ask with `handoff save --go`.
+#   key registry id and file).
 # - Live records (docs/tech/record-store.md, "Live records"; records-lib.ps1 Write-Record: one JSON line each, appended to
 #   <records folder>\live.jsonl: env RECORDS_DIR, else ~\.claude\records; nothing in a test run, i.e. with its own
 #   -StateDir or -DevKitStateDir and no RECORDS_DIR): kinds wake_state (a change of wake-state.json: per target, only the
@@ -551,7 +560,9 @@ $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a 
 $MoveGrowTokens = 50000
 $MoveWaitTellSec = 900  # a go that waits this long is told once (Send-MoveWaits)
 $MoveGoAnswerSec = 900  # a go within this long after a move ask of the watcher answers that ask (Test-WatcherAskedGo)
-$MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
+$PauseHoldSec = 300  # after the wake of a paused session dev-kit's hook still keeps its messages this long (compact_pause.py)
+$PauseAskKinds = @('fillself', 'handoff', 'restart')  # event kinds that only ask a lead to move or restart: they do not wake a paused one
+$MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --pause, and end the turn with exactly the line that command prints: the watcher moves you at your next message, not now. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
 # A lead whose context reaches this share of its window is told once per session id to save a handoff ($FillLine,
 # Invoke-SizeCheck), so its move no longer waits for the lead's own `dev-kit-sessions fill --self` (owner, 2026-11-23:
 # past a third a long session costs more than a fresh one). {0}: percent, {1}: window, {P}: as in $MoveLine.
@@ -1597,7 +1608,7 @@ function Invoke-CleanRestart($s, $Plan, [string]$Name, $ProcId, [string]$Key, [s
     $id = "$Name|$ProcId|$Key"
     $h = Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')
     $marker = ''
-    if ($h.Code -eq 0 -and $h.Out -cmatch '^(saved|go) (\S+) \d+$') { $marker = $Matches[2] }
+    if ($h.Code -eq 0 -and $h.Out -cmatch '^(saved|go|paused) (\S+) \d+$') { $marker = $Matches[2] }
     $moveFailed = $marker -and $handoffTried[$Name] -ceq "$Name|$marker"
     # A handoff marker whose move was not tried yet: the move takes the pending versions with it, so the version check
     # never acts meanwhile (no plain restart either, a dropped clean or a ready mark included): one of them acts.
@@ -1724,6 +1735,15 @@ function Invoke-LeadVersionCheck($s, $m, [string]$V) {
     foreach ($c in $extList) { $items += @{ Plugin = $c.Name; From = $c.From; To = $c.To; File = (Join-Path $ext[$c.Name].Dir 'releases.json') } }
     $plan = Get-RestartPlan $s $m $st $V $busyTask $tryKey $items
     if ($plan.Stop) { return }  # a ready mark that expired (READY-EXPIRED)
+    # A paused lead (see the header, "Pause") is neither asked nor restarted, for a plain change too: its move, at its next
+    # message, is a new process on the new versions. The same between the wake and that move.
+    if ($plan.How -or $plan.Ask) {
+        $mk = Read-Marker (Get-RegistryDir ([string]$s.Path)) ''
+        if ($mk -and ($mk.Paused -or ($mk.Woken -gt 0 -and $handoffTried[$name] -cne "$name|$($mk.File)"))) {
+            Write-Decision $name 'restart' 'paused' $msid -Extra @{ version = $V; file = $mk.File }
+            return
+        }
+    }
     # A clean change that is due goes the handoff way instead of a restart (a ready mark is honoured as it is).
     if ($plan.Clean -and (Invoke-CleanRestart $s $plan $name $procId $tryKey $V ($changed -join '; ') $wokenByMessage)) { return }
     $how = $plan.How
@@ -1955,7 +1975,7 @@ function Add-WakeLine([string]$Target, [string]$Kind, [string]$Line, [string]$Ev
         Write-Decision $Target 'event_queue' 'already_pending' -MemoKey "$Target|event_queue|$Key" -Extra @{ event_kind = $EventKind }
         return
     }
-    $Line = Get-CleanLine $Line
+    $Line = Get-CleanLine $Line 600  # a `stale:` line with its ready push text (up to 200) is longer than the default 300
     $item = $wakePending | Where-Object { $_.Target -ceq $Target -and $_.Cause -eq 'event' -and -not $_.Tries -and
         (($_.Lines -join "`n").Length + $Line.Length) -le 1500 } | Select-Object -First 1
     $isNew = -not $item
@@ -2130,6 +2150,7 @@ function Send-WakeItem($Item, $T) {
 # Send-PhoneItem: then PC Service first, the failed lead last); never the session that did not take the original message.
 # A session with an open error stop (Invoke-ErrorCheck) only when no other is left, also for the push of its own stop; never one
 # whose message is still due (wait): a plain end after the push would pass for "it went on", and its cut work would be forgotten.
+# A paused lead (Get-Pause) only when neither another lead nor PC Service can do it.
 # $null: none.
 function Get-PushRelay($Item, $Targets) {
     $stopped = @($wakeState.ErrorStops.Keys | Where-Object { $wakeState.ErrorStops[$_].Phase -cne 'old' })
@@ -2150,16 +2171,22 @@ function Get-RelayAmong($Item, $Targets, [scriptblock]$Fits) {
         Where-Object { $Targets[$_] -and $Targets[$_].Live -and (& $Fits $Targets[$_].SessionId) })
     $order = @($leads | Where-Object { $Targets[$_].Idle -and $_ -cne $failed }) + @($leads | Where-Object { -not $Targets[$_].Idle -and $_ -cne $failed }) +
         @($leads | Where-Object { $_ -ceq $failed })
+    $paused = $null
     foreach ($name in $order) {
         $path = $Targets[$name].Row.Path
         if ($path -and (Invoke-LeadRestartFile $path @('status')) -match '^ready ') {
             Write-Decision $name 'phone_relay' 'relay_ready_skipped' ([string]$Targets[$name].SessionId) -Gap $DecisionGapSec
             continue
         }
+        if (Get-Pause $name $Targets[$name]) {
+            Write-Decision $name 'phone_relay' 'relay_paused_skipped' ([string]$Targets[$name].SessionId) -Gap $DecisionGapSec
+            if (-not $paused) { $paused = $name }
+            continue
+        }
         return $name
     }
     if ($serviceOk) { return 'PC Service' }
-    return $null
+    return $paused  # the last resort: Send-PhoneItem wakes it first
 }
 
 # A phone push (a size push, or event lines whose target did not take them), sent as a message asking a relay
@@ -2188,6 +2215,8 @@ function Send-PhoneItem($Item, $Targets, $Handled) {
         return
     }
     $Handled[$relay] = $true
+    $pause = Get-Pause $relay $Targets[$relay]
+    if ($pause) { Invoke-PauseWake $relay $pause 'phone' ([string]$Targets[$relay].SessionId); return }  # sent after its move
     if (-not $Item.Tries -and -not $Item.From) { Write-Log "WAKE phone $($Item.Id) cause=$($Item.Cause) kinds=$($Item.Kinds -join ',')$(Get-IdSuffix $Targets[$relay].SessionId)" }
     $Item.Relay = $relay
     $Item.Mode = $(if ($relay -ceq 'PC Service') { $ServiceWakeMode } else { $WakeMode })
@@ -2302,7 +2331,7 @@ function Invoke-FillAsk($Targets, [string]$Name, [string]$SessionId, [int64]$Tok
     if (-not $s) { return }
     $t = $Targets[$Name]
     if (-not $t -or -not $t.Live -or -not (Test-WakeLead $Name $t.Agent.pid)) { return }
-    if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go) ') { return }
+    if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go|paused) ') { return }
     $line = $FillLine.Replace('{0}', [string][Math]::Floor(100 * $Tokens / $Window)).Replace('{1}', [string]$Window).Replace('{P}', $(if ($s.Path -notmatch '"') { " --project `"$($s.Path)`"" } else { '' }))
     # A lead event line (kind fillself): held while the owner talks and retried like the other events, never dropped.
     Add-WakeLine $Name 'lead' $line 'fillself' "$Name|fillself|$SessionId" $null
@@ -2774,6 +2803,13 @@ function Invoke-Schedule($Targets) {
                     if (-not $rec.Busy) { $rec.Busy = $true; $changed = $true; Write-Log "SCHEDULE-BUSY $session ($slot) status=$($e.status)$(Get-IdSuffix ([string]$e.sessionId))" }
                     Write-Decision $session 'schedule_wake' 'busy' ([string]$e.sessionId) -Gap $DecisionGapSec; continue
                 }
+                # A paused session is moved first; the slot stays due and is sent after the move.
+                $t = $Targets[[string]$e.name]
+                if (-not $t) {  # not in the round's targets: its `move` line is not known yet in this run
+                    $t = @{ Kind = 'task'; X = @{ Id = [string]$e.sessionId; Entry = $e; Dir = (Get-RegistryDir ([string]$s.Path)); Record = @{ worktree = [string]$s.Path } } }
+                }
+                $pause = Get-Pause ([string]$e.name) $t
+                if ($pause) { Invoke-PauseWake ([string]$e.name) $pause 'schedule' ([string]$e.sessionId); continue }
                 $res = Send-Wake ([string]$e.name) (Get-CleanLine "Scheduled wake ${slot}: $text" 1000) $WakeMode ([string]$e.sessionId)
                 if (-not $res.Ok) { Write-Log "SCHEDULE-WAKE-FAILED $session ($slot) $($res.Reason)"; continue }
                 $rec.Woke = Get-Now; $changed = $true
@@ -2879,8 +2915,8 @@ function Test-MoveGrown([string]$SessionId) {
     return [double]$sessionTokens[$SessionId] -ge [double]$wakeState.MoveBase[$SessionId] + $MoveGrowTokens
 }
 
-# True when the go marker that started at $GoAt answers a move ask of the watcher (the idle $MoveLine makes a session run
-# `handoff save --go` too): wake-state.json MoveAsked under one of $Keys holds an ask from at most $MoveGoAnswerSec s
+# True when the go marker that started at $GoAt answers an ask of the watcher (a move ask whose `--pause` acted as `--go`,
+# or $TalkFillLine; never asked for the go of a woken pause, which a message waits for): wake-state.json MoveAsked under one of $Keys holds an ask from at most $MoveGoAnswerSec s
 # before the go (or a minute after it). Such a go keeps the idle wait; only a go the owner asked is forced. A fill ask
 # (FillAsked, by session id: when it was sent) counts with no such limit: the session may be at work, its safe point far.
 function Test-WatcherAskedGo([string[]]$Keys, [double]$GoAt) {
@@ -2892,6 +2928,81 @@ function Test-WatcherAskedGo([string[]]$Keys, [double]$GoAt) {
         if ($asked -gt 0 -and $asked -le $GoAt + 60) { return $true }
     }
     return $false
+}
+
+# ---- Pause (see the header, "Pause") ----
+
+# The fields of a handoff marker file that `handoff status` does not print ($Dir: the registry folder; $Id: '' for the
+# lead's own): @{ File; Paused; Woken (epoch of the wake of a paused marker, 0: none) }, $null when absent or unreadable.
+function Read-Marker([string]$Dir, [string]$Id) {
+    if (-not $Dir) { return $null }
+    $f = Join-Path $Dir $(if ($Id) { "handoff-$Id.json" } else { 'handoff.json' })
+    if (-not (Test-Path -LiteralPath $f)) { return $null }
+    try {
+        $o = Get-Content -Raw -Encoding UTF8 -LiteralPath $f -ErrorAction Stop | ConvertFrom-Json
+        return @{ File = [string]$o.file; Paused = ($o.paused -eq $true -and $o.go -ne $true); Woken = [double]$o.woken }
+    } catch { return $null }
+}
+
+# Whether the wake target $T ($Name: its key in the round's targets) is paused: @{ State; File; Id (the marker's, '' for a
+# lead); Project }, else $null. State: paused, or woken for $PauseHoldSec s after its wake (dev-kit's hook still keeps
+# every message to it, so none is sent before the move). Read once per target and round ($roundPause).
+function Get-Pause([string]$Name, $T) {
+    if ($roundPause.ContainsKey($Name)) { return $roundPause[$Name] }
+    $spots = @()
+    if ($T.Kind -eq 'lead' -and $T.Row.Path) {
+        $spots = @(@{ Dir = (Get-RegistryDir ([string]$T.Row.Path)); Id = ''; Project = [string]$T.Row.Path })
+    } elseif ($T.Kind -eq 'task' -and $T.X) {
+        $spots = @(@($T.X.Id, [string]$T.X.Entry.sessionId) | Where-Object { $_ } | Select-Object -Unique |
+            ForEach-Object { @{ Dir = $T.X.Dir; Id = [string]$_; Project = [string]$T.X.Record.worktree } })
+    }
+    $found = $null
+    foreach ($p in $spots) {
+        $mk = Read-Marker $p.Dir $p.Id
+        if (-not $mk) { continue }
+        $state = if ($mk.Paused) { 'paused' } elseif ($mk.Woken -gt 0 -and (Get-Age $mk.Woken) -lt $PauseHoldSec) { 'woken' } else { '' }
+        if ($state) { $found = @{ State = $state; File = $mk.File; Id = $p.Id; Project = $p.Project }; break }
+    }
+    $roundPause[$Name] = $found
+    return $found
+}
+
+# Something waits for a session whose pause stands ($Pause: Get-Pause): `handoff go`, so the next round moves it at once
+# and the message goes after the move. $Cause: the wake item's cause, `schedule` or `phone`. A failing call is tried again
+# next round.
+function Invoke-PauseWake([string]$Name, $Pause, [string]$Cause, [string]$SessionId) {
+    if ($Pause.State -cne 'paused') { Write-Decision $Name 'send' 'woken_waits_move' $SessionId -Extra @{ file = $Pause.File } -Gap $DecisionGapSec; return }
+    $words = @('--project', $Pause.Project, 'handoff', 'go')
+    if ($Pause.Id) { $words += @('--session', $Pause.Id) }
+    $r = Invoke-Sessions $words
+    if ($r.Code -ne 0) { Write-WarnOnce "pause wake $Name" "cannot wake the paused ${Name}: $($r.Out -replace '\s+', ' ')"; return }
+    $warnedOnce.Remove("pause wake $Name")
+    $Pause.State = 'woken'
+    Write-Log "MOVE-WOKEN $Name $($Pause.File) ($Cause)"
+}
+
+# The wake item $Item, about to be sent to the target $T whose pause $Pause stands: never sent now. A move or fill ask is
+# dropped. An unsent event message holding only asks ($PauseAskKinds) waits: the move settles them. Anything else wakes
+# the session. Returns $true when the target's next message may be looked at in this round.
+function Invoke-PausedItem($Item, $T, $Pause) {
+    $sid = [string]$T.SessionId
+    if ($Item.Cause -in 'move', 'fill') { Remove-WakeItem $Item 'receiver paused'; return $true }
+    if ($Item.Cause -eq 'event' -and -not $Item.Tries -and -not @($Item.Kinds | Where-Object { $PauseAskKinds -cnotcontains $_ }).Count) {
+        Write-Decision $Item.Target 'send' 'paused_ask_held' $sid -Extra @{ evt = $Item.Id } -Gap $DecisionGapSec
+        return $true
+    }
+    Invoke-PauseWake $Item.Target $Pause $Item.Cause $sid
+    return $false
+}
+
+# A paused marker seen by the round's move check: MOVE-PAUSED <name> <file> once per marker. $Id: as in Send-MoveWaits;
+# $Decision: the check's name in the decision records.
+function Write-MovePaused([string]$Id, [string]$Name, [string]$File, [string]$SessionId, [string]$Decision) {
+    if ($movePausedTold[$Id] -cne "$Id|$File") {
+        $movePausedTold[$Id] = "$Id|$File"
+        Write-Log "MOVE-PAUSED $Name $File"
+    }
+    Write-Decision $Name $Decision 'paused' $SessionId -Extra @{ file = $File }
 }
 
 # $Template ($MoveLine, $TalkFillLine) filled: {P} is ` --project "<folder>"` when the folder is known (a top-level option of sessions.py, so it
@@ -2997,8 +3108,9 @@ function Get-MoveSessions {
 
 # The handoff marker of a task session ($X: an item of Get-RegistrySessions), under its registry id or the sessionId its
 # list entry shows (`handoff-<id>.json` of the registry's folder, sessions.py `handoff --session`): @{ Id (the one it
-# is kept under); Kind (saved | go); File; Age; Project }, or $null when there is none. The marker file is looked for
-# first, so a session without one costs no python call. sessions.py runs for the project of the record's worktree.
+# is kept under); Kind (saved | go | paused); File; Age; Project; GoAt; AskKeys }, or $null when there is none. The marker
+# file is looked for first, so a session without one costs no python call. sessions.py runs for the project of the
+# record's worktree.
 function Get-TaskMarker($X) {
     foreach ($id in @($X.Id, [string]$X.Entry.sessionId | Where-Object { $_ } | Select-Object -Unique)) {
         if ($id -cnotmatch '^[0-9A-Za-z-]+$' -or -not (Test-Path -LiteralPath (Join-Path $X.Dir "handoff-$id.json"))) { continue }
@@ -3008,8 +3120,12 @@ function Get-TaskMarker($X) {
             continue
         }
         $r = Invoke-Sessions @('--project', $project, 'handoff', 'status', '--session', $id)
-        if ($r.Code -eq 0 -and $r.Out -cmatch '^(saved|go) (\S+) (\d+)$') {
-            return @{ Id = $id; Kind = $Matches[1]; File = $Matches[2]; Age = [int]$Matches[3]; Project = $project; GoAt = (Get-Now) - [int]$Matches[3] }
+        if ($r.Code -eq 0 -and $r.Out -cmatch '^(saved|go|paused) (\S+) (\d+)$') {
+            $mk = @{ Id = $id; Kind = $Matches[1]; File = $Matches[2]; Age = [int]$Matches[3]; Project = $project; GoAt = (Get-Now) - [int]$Matches[3] }
+            $raw = Read-Marker $X.Dir $id
+            # The ids an ask of the watcher is looked up under (Test-WatcherAskedGo): none for a woken go, which answers no ask.
+            $mk.AskKeys = @(if (-not $raw -or $raw.Woken -le 0) { [string]$X.Id; [string]$X.Entry.sessionId })
+            return $mk
         }
     }
     return $null
@@ -3033,7 +3149,7 @@ function Invoke-TaskMoveAsks($Targets) {
         }
         $taskMoveSkipped.Remove($x.Id)
         $Targets[$x.Name] = @{ Kind = 'task'; Live = $true; SessionId = [string]$x.Entry.sessionId; Idle = ($x.Entry.status -eq 'idle')
-            Row = $null; Agent = $x.Entry; Name = $x.Name }
+            Row = $null; Agent = $x.Entry; Name = $x.Name; X = $x }
         $tsid = [string]$x.Entry.sessionId
         $tx = @{ registry_id = $x.Id }
         if ($x.Entry.status -ne 'idle') { Write-Decision $x.Name 'move_ask' 'not_idle' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
@@ -3240,7 +3356,7 @@ function Test-MoveAskStillDue($Item, $T) {
 # The wake pass of a round (see the header).
 function Invoke-WakePass {
     $script:wakeDirty = $false
-    $roundTalk.Clear()
+    $roundTalk.Clear(); $roundPause.Clear()
     # Targets of this round: key -> @{ Kind; Live; SessionId; Idle; Row; Agent; Name }. The key of a lead is its session
     # name, the key of the hub is always 'PC Service' (wake state, logs, items); Name is the session name a message is sent to.
     $targets = @{}
@@ -3329,7 +3445,7 @@ function Invoke-WakePass {
                 continue
             }
             # A lead that left a handoff is about to be replaced (or the move failed): it is not asked again.
-            if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go) ') { Write-Decision $name 'move_ask' 'handoff_marker' $t.SessionId -Gap $DecisionGapSec; continue }
+            if ((Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')).Out -cmatch '^(saved|go|paused) ') { Write-Decision $name 'move_ask' 'handoff_marker' $t.SessionId -Gap $DecisionGapSec; continue }
             $item = New-WakeItem $name 'lead' 'move'
             $item.Lines = @(Get-MoveLine $s.Path ''); $item.Kinds = @('move')
             $wakeState.MoveAsked[$name] = Get-Now
@@ -3421,6 +3537,11 @@ function Invoke-WakePass {
             if ($item.Cause -eq 'mail' -and -not $item.Tries -and -not (Test-MailStillDue $item $t $mailIds)) { continue }
             if ($item.Cause -eq 'move' -and -not $item.Tries -and -not (Test-MoveAskStillDue $item $t)) { continue }
             if ($item.Cause -eq 'fill' -and -not (Test-FillAskStillDue $item $t)) { continue }
+            $pause = Get-Pause $item.Target $t
+            if ($pause) {
+                if (Invoke-PausedItem $item $t $pause) { $handled.Remove($item.Target) }
+                continue
+            }
             Write-Decision $item.Target 'send' 'sending' $isid -Extra $sx
             try { Add-HeldLimitLines $item $targets } catch { Write-Log "WARN held limit lines failed: $_" }
             Send-WakeItem $item $t
@@ -3436,8 +3557,9 @@ function Invoke-WakePass {
 # $Kind now, '' when it can: 'busy' (not idle; also for go), 'just woken' (saved: a message was sent to it less than
 # $HandoffWakeQuietSec s ago, not handled yet), else (saved) what Get-LeadActivity finds, as for a silent release
 # restart: 'idle, <task> working', 'owner active', 'open question', 'no transcript', 'unknown'.
-function Get-HandoffWhy($s, $Entry, [string]$Kind, [double]$Age = 0) {
-    if ($Entry -and $Kind -eq 'go' -and $Age -ge $ReadyWarnSec -and -not (Test-WatcherAskedGo @([string]$s.Session) ((Get-Now) - $Age))) { return '' }  # an owner-asked move is not postponed by a running turn
+# $Woken: the go is the wake of a paused marker, so it answers no ask of the watcher (Test-WatcherAskedGo).
+function Get-HandoffWhy($s, $Entry, [string]$Kind, [double]$Age = 0, [bool]$Woken = $false) {
+    if ($Entry -and $Kind -eq 'go' -and $Age -ge $ReadyWarnSec -and ($Woken -or -not (Test-WatcherAskedGo @([string]$s.Session) ((Get-Now) - $Age)))) { return '' }  # an owner-asked move is not postponed by a running turn
     if (-not (Test-SessionAtRest $Entry)) { return 'busy' }
     if ($Kind -eq 'go') { return '' }
     if ((Get-Age ([double]$wakeState.LastWake[[string]$s.Session])) -lt $HandoffWakeQuietSec) { return 'just woken' }  # keyed by the lead's name in the list, not the entry's (an old "P: X")
@@ -3513,11 +3635,11 @@ function Invoke-HandoffCheck($s, $m) {
     if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { Write-Decision $name 'handoff' 'not_looked_no_bans' $hsid; return }
     $r = Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')
     if ($r.Code -eq 0 -and $r.Out -ceq 'none') {
-        $handoffTried.Remove($name); $handoffWaited.Remove($name); $handoffAsked.Remove($name); $warnedOnce.Remove("handoff $name")
+        $handoffTried.Remove($name); $handoffWaited.Remove($name); $handoffAsked.Remove($name); $movePausedTold.Remove($name); $warnedOnce.Remove("handoff $name")
         $decisionMemo.Remove("$name|handoff")
         return
     }
-    $parsed = ($r.Code -eq 0) -and ($r.Out -cmatch '^(saved|go) (\S+) (\d+)$')
+    $parsed = ($r.Code -eq 0) -and ($r.Out -cmatch '^(saved|go|paused) (\S+) (\d+)$')
     if (-not $parsed) {
         Write-WarnOnce "handoff $name" "cannot read the handoff status of $name (exit $($r.Code)): $($r.Out -replace '\s+', ' ')"
         return
@@ -3525,10 +3647,13 @@ function Invoke-HandoffCheck($s, $m) {
     $warnedOnce.Remove("handoff $name")
     $kind = $Matches[1]; $file = $Matches[2]; $age = [int]$Matches[3]
     if ($file -cnotmatch $HandoffNamePattern) { Write-Decision $name 'handoff' 'bad_file_name' $hsid -Extra @{ file = $file }; return }  # goes on a command line: only a bare .md name
+    if ($kind -ceq 'paused') { Write-MovePaused $name $name $file $hsid 'handoff'; return }
     $key = "$name|$file"
     if ($handoffTried[$name] -ceq $key) { Write-Decision $name 'handoff' 'already_tried' $hsid -Extra @{ file = $file }; return }
     $sid = [string]$m.sessionId
-    $why = Get-HandoffWhy $s $m $kind $age
+    $raw = Read-Marker (Get-RegistryDir ([string]$s.Path)) ''
+    $woken = [bool]($raw -and $raw.Woken -gt 0)
+    $why = Get-HandoffWhy $s $m $kind $age $woken
     if ($why) {
         # Not quiet for another reason than a running turn or a message just sent: the lead is asked once, as for a
         # critical release (the `handoff` event of the wakes reaches it); it warns the owner and runs `handoff go`.
@@ -3556,7 +3681,7 @@ function Invoke-HandoffCheck($s, $m) {
     $script:agentsText = $keep
     $cur = $fresh | Where-Object { $_.kind -eq 'background' -and (Test-LeadEntryName ([string]$_.name) $name) -and $_.pid } | Select-Object -First 1
     # The same job by its short id (stable; the sessionId the list shows changes with each /clear move).
-    if (-not $cur -or [string]$cur.id -cne [string]$m.id -or (Get-HandoffWhy $s $cur $kind ([Math]::Max($age, $ReadyWarnSec)))) {
+    if (-not $cur -or [string]$cur.id -cne [string]$m.id -or (Get-HandoffWhy $s $cur $kind ([Math]::Max($age, $ReadyWarnSec)) $woken)) {
         Write-Decision $name 'handoff' 'changed_since_list' $sid -Extra @{ file = $file; still_live = [bool]$cur }
         return
     }
@@ -3785,7 +3910,7 @@ function Invoke-TaskMove($X, $Mk) {
     # Right before the stop: look again (a message may have woken the session since the round's list was read).
     $fresh = Get-AgentsQuiet
     $cur = $fresh | Where-Object { $_.kind -eq 'background' -and [string]$_.id -ceq [string]$X.Entry.id -and $_.pid } | Select-Object -First 1
-    if (-not $cur -or (Get-TaskMoveWhy $cur $Mk.Kind $name $Mk.GoAt @($X.Id, [string]$X.Entry.sessionId))) {
+    if (-not $cur -or (Get-TaskMoveWhy $cur $Mk.Kind $name $Mk.GoAt $Mk.AskKeys)) {
         Write-Decision $name 'task_move' 'changed_since_list' $oldSid -Extra @{ file = $file; registry_id = $X.Id; still_live = [bool]$cur }
         return
     }
@@ -3862,12 +3987,13 @@ function Invoke-TaskMoveCheck {
     }
     foreach ($x in @(Get-MoveSessions)) {
         $mk = Get-TaskMarker $x
-        if (-not $mk) { $taskMoveTried.Remove($x.Id); $taskMoveWaited.Remove($x.Id); $decisionMemo.Remove("$($x.Name)|task_move"); continue }
+        if (-not $mk) { $taskMoveTried.Remove($x.Id); $taskMoveWaited.Remove($x.Id); $movePausedTold.Remove($x.Id); $decisionMemo.Remove("$($x.Name)|task_move"); continue }
         $xsid = [string]$x.Entry.sessionId
         if ($mk.File -cnotmatch $HandoffNamePattern) { Write-Decision $x.Name 'task_move' 'bad_file_name' $xsid -Extra @{ file = $mk.File; registry_id = $x.Id }; continue }  # goes on a command line: only a bare .md name
+        if ($mk.Kind -ceq 'paused') { Write-MovePaused $x.Id $x.Name $mk.File $xsid 'task_move'; continue }
         $key = "$($x.Id)|$($mk.File)"
         if ($taskMoveTried[$x.Id] -ceq $key) { Write-Decision $x.Name 'task_move' 'already_tried' $xsid -Extra @{ file = $mk.File; registry_id = $x.Id }; continue }
-        $why = Get-TaskMoveWhy $x.Entry $mk.Kind $x.Name $mk.GoAt @($x.Id, $xsid)
+        $why = Get-TaskMoveWhy $x.Entry $mk.Kind $x.Name $mk.GoAt $mk.AskKeys
         if ($why) {
             if ($taskMoveWaited[$x.Id] -cne $key) { $taskMoveWaited[$x.Id] = $key; Write-Log "HANDOFF-WAIT $($x.Name) $($mk.File) ($why)$(Get-IdSuffix $xsid)" }
             if ($mk.Kind -eq 'go' -and $mk.Age -ge $MoveWaitTellSec) { Send-MoveWaits (Get-LeadOfDir $x.Dir) $x.Id $x.Name $mk.File $why $mk.Age $xsid }
@@ -4066,6 +4192,8 @@ $taskMoveSkipped = @{} # task session registry id -> the name MOVE-SKIPPED was l
 $moveFailedTold = @{}  # task session registry id -> "<id>|<file>" of the marker its `move failed:` line was queued for
 $moveFailedEvents = New-Object System.Collections.ArrayList  # @{ Lead; Kind; Text; Key } of this round, for the wake pass (Write-MoveFailed, Send-MoveWaits)
 $moveWaitTold = @{}    # task session registry id or lead name -> "<id>|<file>" of the go marker its `move waits:` line was queued for
+$movePausedTold = @{}  # task session registry id or lead name -> "<id>|<file>" of the marker MOVE-PAUSED was logged for
+$roundPause = @{}      # wake target -> its pause this round, $null: none (Get-Pause)
 $lastVersion = $null
 $versionWarned = $null
 $pluginTime = $null

@@ -122,6 +122,26 @@ class WatchServersMailTest(WatchServersWakeHarness):
                 self.assertEqual([], json.loads((self.pult / "wake-pending.json").read_text(encoding="utf-8")))
                 (self.bin / "mail-ids.txt").unlink()
 
+    # protects: Flow
+    def test_letter_to_a_paused_lead_wakes_it_and_goes_after_the_move(self):
+        text = "Mailbox: 1 letter(s)\nГОТОВО from «C: task» (10:00): done"
+        marker = self.pause()
+        self.mail_due((LEAD, LEAD_SID, ["L1"], text))
+        log = self.run_watch(2)  # the move itself is refused here (no hard bans in the test project): the marker stays woken
+        self.assertEqual([], self.wakes(), log)
+        self.assertEqual(1, len([line for line in log if line == f"MOVE-WOKEN {LEAD} pause-1.md (mail)"]), log)
+        data = json.loads(marker.read_text(encoding="utf-8"))
+        self.assertEqual((True, None), (data["go"], data.get("paused")))
+        self.assertEqual([("mail", 0)], [(i["Cause"], i["Tries"]) for i in self.pending()], "no try is counted")
+        marker.unlink()  # moved: a new session id, the letter is due for it
+        items = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        items[0]["sessionId"] = "55555555-aaaa-bbbb-cccc-000000000005"
+        (self.bin / "agents.json").write_text(json.dumps(items), encoding="utf-8")
+        self.mail_due((LEAD, items[0]["sessionId"], ["L1"], text))
+        log = self.run_watch(2)
+        self.assertEqual([LEAD], [self.to(w) for w in self.wakes()], log)
+        self.assertIn("done", self.message(self.wakes()[0]))
+
     # protects: Rule
     def test_ready_mail_skips_the_wake_cooldown_and_other_mail_keeps_it(self):
         # Owner, 2026-12-13 (docs/features/session-mailbox.md, "When a letter is read"): a ГОТОВО reaches a Lead

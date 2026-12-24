@@ -1523,6 +1523,9 @@ class SessionsTestCase(unittest.TestCase):
                     self.assertEqual(0, self.run_main("handoff", "refuse", "--session", given, "--reason", "busy")[0])
                 last = json.loads(refusals.read_text(encoding="utf-8").splitlines()[-1])
                 self.assertEqual((second, "M: x"), (last["session"], last["name"]))
+        self.session_marker(first).write_text(json.dumps({"file": "m-1.md", "go": True}), encoding="utf-8")  # saved before the move
+        self.assertEqual(0, self.run_main("handoff", "clear", "--session", first)[0])
+        self.assertFalse(self.session_marker(first).exists(), "the watcher clears the old id after the record took the new one")
         self.assertEqual(second, sessions.resolve(self.records(), "aaaa1111")["id"])
         self.assertEqual(0, self.run_main("end", "--id", "aaaa1111")[0])
 
