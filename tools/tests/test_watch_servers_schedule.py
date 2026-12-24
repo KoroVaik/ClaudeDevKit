@@ -300,6 +300,26 @@ class WatchServersScheduleTest(unittest.TestCase):
         state = json.loads((self.pult / "wake-state.json").read_text(encoding="utf-8"))["Schedule"]
         self.assertNotIn(key, state)
 
+    # protects: Bug
+    def test_scheduled_session_closed_by_claude_comes_back_between_slots(self):
+        # «Scheduled: Вакансії», 2026-12-24: closed on low memory, it stayed closed until its next slot.
+        slot = f"{self.today}T00:00"
+        self.profile(100000)
+        (self.pult / "wake-state.json").write_text(json.dumps({"ServiceNote": True, "Schedule": {
+            f"{str(self.project).lower()}|{SCHED}|{slot}": {"Woke": datetime.now().timestamp(), "Checked": 0,
+                                                              "Created": datetime.now().timestamp(), "Out": []}}}), encoding="utf-8")
+        self.agents(lead_live=True, sched=None)
+        spawned, retired = (f"2026-12-24T0{n}:00:00Z [bg] bg {what} {SCHED_SID[:8]}" for n, what in
+                            ((1, "spawned"), (2, "retire")))
+        (self.tmp / "daemon.log").write_text(f"{spawned} (fleet)\n", encoding="utf-8")
+        self.run_watch(4)
+        self.assertFalse((self.bin / "respawn.txt").exists(), "stopped on purpose: no retire line")
+        (self.tmp / "daemon.log").write_text(f"{spawned} (fleet)\n{retired}: idle-prompt, idle 13m [low memory, pinned]\n",
+                                             encoding="utf-8")
+        log = self.run_watch(4)
+        self.assertEqual(1, len([l for l in log if l.startswith(f"HEAL-TASK {SCHED} ")]), log)
+        self.assertFalse([l for l in log if l.startswith("SCHEDULE-RESPAWN")], log)
+
 
 if __name__ == "__main__":
     unittest.main()

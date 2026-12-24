@@ -481,8 +481,15 @@ def check(out, now=None):
 # --- Commands ---------------------------------------------------------------------------------------------------------
 
 def unknown_names(names):
-    """Of `names`, those no lead and no active task session has: the Watcher cannot bring them back."""
+    """Of `names`, those the Watcher cannot bring back: no lead, no active task session, no scheduled session and none PC
+    Service started (the names in pc-kit's `started` folder)."""
+    import scheduled_wakes
     known = set(lead_paths()) | {"PC Service"}
+    for path in lead_paths().values():
+        known |= {e.session for e in scheduled_wakes.parse(scheduled_wakes.read_profile(path))[0]}
+    for path in (claude_home() / "pc-kit" / "started").glob("*"):
+        with contextlib.suppress(OSError, ValueError):
+            known.add(path.read_text(encoding="utf-8-sig").strip())
     for path in root().glob("*/sessions.json"):
         try:
             records = json.loads(path.read_text(encoding="utf-8-sig"))
@@ -511,7 +518,7 @@ def do_stop(until, keep, dry, out, now=None):
     for problem in show_list(stop, out):
         print(f"ПРОБЛЕМА: {problem}", file=out)
     for name in unknown_names(stop["keep"]):
-        print(f"УВАГА: «{name}» не керівник і не активна сесія керівника: якщо Claude її закриє, вона сама не підніметься",
+        print(f"УВАГА: «{name}» не керівник, не активна сесія керівника, не сесія розкладу і не запущена PC Service: якщо Claude її закриє, вона сама не підніметься",
               file=out)
     return 0
 

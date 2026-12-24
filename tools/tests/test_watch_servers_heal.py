@@ -283,10 +283,59 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
 
     # protects: Rule
+    def test_session_with_no_process_and_no_retire_line_is_brought_back(self):
+        # A PC reboot ends the processes; Claude writes no retire line and the state is not `stopped`.
+        self.started_closed(reason=None, state="blocked")
+        said = self.watch_started(2)
+        self.assertEqual(1, len([l for l in said if " HEAL-TASK " in l]), said)
+
+    # protects: Rule
+    def test_pinned_task_stopped_on_purpose_stays_closed(self):
+        self.task_closed()
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        listed[1]["state"] = "stopped"
+        (self.bin / "agents.json").write_text(json.dumps(listed), encoding="utf-8")
+        (self.tmp / "daemon.log").write_text("2026-12-24T01:37:42Z [bg] bg retire 22222222: idle-prompt, idle 8h\n"
+                                             "2026-12-24T02:25:19Z [bg] bg spawned 22222222 (fleet)\n"
+                                             "2026-12-24T03:00:00Z [bg] bg settled 22222222 (killed)\n", encoding="utf-8")
+        pins = self.tmp / "pins.json"
+        pins.write_text('["22222222"]', encoding="utf-8")
+        log = self.run_watch(3, "-PinFile", str(pins))
+        self.assertFalse([l for l in log if "HEAL-TASK" in l], log)
+
+    # protects: Rule
+    def test_one_session_per_round_the_one_the_owner_talks_in_first(self):
+        # Several respawns at once push the PC under Claude's memory floor, and it closes them all again.
+        self.task_closed()
+        folder = self.state / "proj-1"
+        (folder / "sessions.json").write_text(json.dumps([
+            {"id": TASK_SID, "name": "M: Task", "status": "active"},
+            {"id": "33333333-aaaa-bbbb-cccc-000000000003", "name": "Discuss: X", "status": "active"}]), encoding="utf-8")
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        listed.append({"kind": "background", "name": "Discuss: X", "sessionId": "33333333-aaaa-bbbb-cccc-000000000003",
+                       "id": "33333333", "state": "done"})
+        (self.bin / "agents.json").write_text(json.dumps(listed), encoding="utf-8")
+        heals = [l for l in self.run_watch(2) if " HEAL-TASK " in l]
+        self.assertEqual(["Discuss: X"], [l.split(" HEAL-TASK ")[1].split(" 3333")[0] for l in heals], heals)
+        heals = [l for l in self.run_watch(3) if " HEAL-TASK " in l][1:]
+        self.assertEqual(["33333333", "22222222"], [l.split(" (closed")[0][-8:] for l in heals], heals)
+
+    # protects: Rule
+    def test_lead_and_task_wait_for_free_memory(self):
+        self.task_closed()
+        listed = json.loads((self.bin / "agents.json").read_text(encoding="utf-8"))
+        (self.bin / "agents.json").write_text(json.dumps(listed[1:]), encoding="utf-8")  # the lead is down too
+        log = self.run_watch(4, "-MinFreeMB", "99999999", "-RetiredTellMin", "0")
+        self.assertEqual(1, len([l for l in log if f" HEAL-WAIT {LEAD} (" in l]), log)
+        self.assertEqual(1, len([l for l in log if f" HEAL-WAIT-LONG {LEAD} (" in l]), log)
+        self.assertEqual(1, len([l for l in log if f" HEAL-WAIT {TASK} 22222222 (" in l]), log)
+        self.assertFalse([l for l in log if " HEAL " in l or " HEAL-TASK " in l or "GIVEUP" in l], log)
+
+    # protects: Rule
     def test_started_session_waits_for_free_memory_and_comes_back_then(self):
         self.started_closed()
         said = self.watch_started(5, free=99999999)
-        self.assertEqual(1, len([l for l in said if " HEAL-TASK-WAIT Ідеї 29ca2aad (" in l and "memory free" in l]), said)
+        self.assertEqual(1, len([l for l in said if " HEAL-WAIT Ідеї 29ca2aad (" in l and "memory free" in l and "most used by" in l]), said)
         self.assertEqual([], [l for l in said if " HEAL-TASK " in l or "GIVEUP" in l])
         said = self.watch_started(2)
         self.assertEqual(1, len([l for l in said if " HEAL-TASK " in l]), said)
@@ -296,7 +345,7 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.started_closed()
         said = self.watch_started(7, "-MaxHeals", "1")
         self.assertEqual(1, len([l for l in said if " HEAL-TASK " in l]), said)
-        self.assertEqual(1, len([l for l in said if " HEAL-TASK-WAIT " in l and "tries in the last hour" in l]), said)
+        self.assertEqual(1, len([l for l in said if " HEAL-WAIT " in l and "tries in the last hour" in l]), said)
         self.assertEqual([], [l for l in said if "GIVEUP" in l], said)
 
     # protects: Rule

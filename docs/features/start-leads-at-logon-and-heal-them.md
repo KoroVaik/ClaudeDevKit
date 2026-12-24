@@ -96,13 +96,18 @@ A session you asked PC Service to start is pinned at its start, so Claude does n
 you. A pin that fails does not stop the start: the start script says it. When memory runs low, Claude may still close a pinned session.
 Why: 2026-12-24: the notes session «Ідеї» was closed overnight and the phone said Claude Code did not answer.
 
-### A session PC Service started comes back after Claude closes it
-The watcher brings back such a session, with the same conversation and its line on the phone, after two checks. It waits until
-1.5 GB of memory is free and brings back one session per check. When low memory closes it again, it is tried up to 3 times an hour and never given up;
-still closed after 30 minutes, you get one push. It stays closed when it was stopped on purpose, removed, archived in the Claude app, or during
-your full stop. A session that already runs can be added to the list, and one taken off it. Your own sessions are not on it.
-Why: owner, 2026-12-24: «Ідеї знову потухли. Що ти можеш вже нарешті це пофіксити?»: Claude closed the pinned notes session on low memory twice that
-day, and the watcher knew only leads and the task sessions of a lead.
+### A session Claude closed comes back once memory allows
+Claude closes idle sessions, pinned ones too, when the PC runs low on memory. The watcher brings back leads, the active task
+sessions of a lead, the sessions of a project's schedule (between their slots too) and the sessions PC Service started, each with the same conversation and
+its line on the phone. It waits until 1.5 GB of memory is free and brings back one session per check, so that a return does not make Claude close
+the others: leads first, then the sessions you talk in, then the rest. A session that low memory closes again is tried up to 3 times an hour and never
+given up. The log names the programs that hold the most memory; a lead or session still down after 30 minutes gets a phone push.
+
+A session stopped on purpose, removed, or closed during your full stop stays closed; so does a session PC Service started that you archived in the Claude app.
+One exception: a stop of a session Claude had already closed is not seen; PC Service takes such a session off its list instead. PC Service can also add
+a session that already runs to that list.
+Why: owner, 2026-12-24: «Ідеї знову потухли», «Все частіше бачу, що сесії відпадають»: Claude closed 13 idle sessions on low memory that day; the watcher
+knew only leads and task sessions, and brought several back at once.
 
 ### A stop on purpose stays stopped
 After you stop the servers on purpose (`stop-servers.ps1`), the watcher brings nothing back until the next
@@ -143,8 +148,9 @@ sessions) came from how dev-kit started them and was fixed there ([Hand work to 
 - dev-kit gets a routine update: the leads keep running on the old version that day and restart once on a later day.
 - dev-kit gets a critical update: a quiet lead restarts the same day; a lead in a talk writes the 30-second warning first.
 - You ask PC Service for a session and write in it the next day: it answers.
-- Claude closes that session on low memory: once memory is free it is back by itself, with the same conversation.
+- Claude closes that session or a scheduled one on low memory: once memory is free it is back by itself, with the same conversation.
 - That session is stopped on purpose or archived in the app: it stays closed.
+- Claude closes several sessions at once: they come back one per check, leads first.
 - You stop the servers on purpose: nothing is brought back until the next full start.
 - You restart the leads on purpose: they come back through the restart itself, and the watcher goes on as usual.
 - A lead's start hangs: after 5 minutes it is cut, logged, and the watcher goes on; the next try follows as usual.

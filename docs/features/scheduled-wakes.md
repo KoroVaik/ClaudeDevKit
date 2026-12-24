@@ -24,7 +24,8 @@ Why: owner, 2026-12-10, «Discuss: Розклад без зайвих сесій
 - At the slot time an idle live session gets the wake text as a message. A busy one gets it as soon as it is idle; the
   slot is not dropped.
 - A session listed without a process (Claude closed it after 8 h idle, or a respawn left it without a pid) is
-  brought back once per slot with `claude respawn`; the wake goes once it is live. Only when no such entry exists or
+  brought back once per slot with `claude respawn`, once enough memory is free; the wake goes once it is live. Between slots it comes back too:
+  [Start leads at logon and heal them](start-leads-at-logon-and-heal-them.md), «A session Claude closed comes back once memory allows». Only when no such entry exists or
   the respawn fails does the line below go.
 - A session that is not running makes one event line for the project's Lead: `schedule: <session> не запущена (<slot>)`.
   The Lead starts the session; the wake goes out as soon as it is up.

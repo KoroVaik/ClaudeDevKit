@@ -38,7 +38,8 @@ on your ask a message to any live session, with `scripts/send-to-lead.ps1`.
   HEAL-TIMEOUT, a failed try). A task session a project lead registered,
   closed by Claude Code (no process, not stopped on purpose), comes back with `claude respawn` (`plugins/dev-kit/claude-facts.md`, "`claude respawn <id>` brings back a session Claude Code closed"; log HEAL-TASK; HEAL-TASK-TIMEOUT when it hangs past the same bound).
   So does a session started with `scripts/start-session.ps1`, listed as a file `~/.claude/pc-kit/started/<short id>` (`-KeepId` adds a running
-  one, `-DropId` takes one off), once enough memory is free (`-MinFreeMB`; log HEAL-TASK-WAIT while it waits). A live lead or task session that stopped on the
+  one, `-DropId` takes one off), and a session of a project's `## schedule` section. All of these and the leads wait for free memory (`-MinFreeMB`) and
+  come back one per round (log HEAL-WAIT with the largest memory users; HEAL-WAIT-LONG for a lead after 30 minutes). A live lead or task session that stopped on the
   usage limit is logged once per stop (LIMIT, with the reset time; LIMIT-END when it goes on). After the reset the
   watcher sends it a «go on» message by the one-shot sender of the wakes (LIMIT-RESUME; then LIMIT-RESUME-TAKEN or
   LIMIT-END; a send the account refuses: LIMIT-RESUME-FAILED; the give-up: LIMIT-RESUME-GIVEUP, and only then the

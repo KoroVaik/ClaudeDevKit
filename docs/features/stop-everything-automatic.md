@@ -28,7 +28,7 @@ turn, once; what the Watcher had not sent yet it sends then. A plain «вимк�
 ### Sessions you keep reachable
 You may name sessions that must stay reachable. When Claude closes one, the Watcher brings it back with no turn, and
 messages between it and other sessions arrive. Its timers and the Watcher's messages stay off. A named session that is
-neither a lead nor an active task session of one gets a warning: the Watcher cannot bring it back.
+neither a lead, an active task session of one, a scheduled session nor one PC Service started gets a warning: the Watcher cannot bring it back.
 
 ### A check after the stop
 The check shows each known start and that it is off, then every automatic turn that still came after the stop, with its

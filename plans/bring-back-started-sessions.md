@@ -33,3 +33,12 @@ Owner's words, 2026-12-24, passed by PC Service: «Ідеї знову поту�
 ## Bounds
 
 - Do not stop, restart or respawn live sessions, leads or the PC's servers; test with stubs and temporary folders.
+
+## Grown scope (the Lead, 2026-12-24; owner: «Все частіше бачу, що сесії відпадають. Потрібно детально це проінвестигейтити і пофіксити»)
+
+- Facts: «Scheduled: Вакансії» (47cc75b3) closed `[low memory, pinned]` 12-20 21:07Z, 12-24 02:25Z and 13:40Z, down until its next slot. Low-memory closes:
+  12-20: 5, 12-21: 4, 12-24: 13. The Prishch Unity editor started at 02:24:35Z; two idle import workers hold ~2.5 GB each. RAM 32 GB, 1.7-2.0 GB free at 16:27.
+- Bring back also scheduled sessions, tasks and leads; one per round, only with 1536 MB free; leads and the owner's talks first; log the largest memory users.
+- Proof (the Lead agreed): no process comes back; state `stopped` only with a `bg retire` line after the last `bg spawned`.
+- Report only: can the Watcher free something of ours before the floor. PC logger overflow: fixed in MyPC be0c8db, needs `pc-logger-setup.ps1 -Restart`.
+- No setting stops or moves the low-memory close (docs, changelog, program strings).

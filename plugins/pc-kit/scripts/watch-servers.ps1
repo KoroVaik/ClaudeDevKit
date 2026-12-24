@@ -21,7 +21,7 @@
 #   The owner's full stop (dev-kit's scripts/autostart.py, `dev-kit-autostart stop`; autostart-lib.ps1) pauses all that
 #   a hold file does, and no start script ends it: STOP-ALL on (...), STOP-ALL off. During it only PC Service and the
 #   sessions it names as kept are brought back, with no turn, and Send-Wake sends nothing.
-#   Other sessions it touches only as the next item says; never an owner session.
+#   Other sessions it touches only as the next items say; never one the owner started himself.
 #   A lead whose project has no hard-ban lines on main is never started (start-servers.ps1 prints NO-BANS): no
 #   HEAL try is counted, no HEAL-FAILED or GIVEUP; the watcher logs NO-BANS <name> (<reason>) once and sends it to
 #   PC Service (the hub prepares .claude/hard-bans.json on the owner's yes; then runs `dev-kit-bans add-approved`), looks again every $NoBansRetryMin minutes, and starts the
@@ -38,12 +38,16 @@
 #   most $MaxHeals respawns per hour per session, then GIVEUP-TASK (once, until it is seen alive again).
 #   A hold keeps the closed count. Every live such session is pinned (~\.claude\jobs\pins.json, -PinFile; PINNED), and one
 #   still closed $RetiredTellMin minutes after a `bg retire` gets RETIRED-IDLE (once, a PC Service event).
-#   A session PC Service started for the owner (a file <StateDir>\started\<short id>, its text the name; start-session.ps1)
-#   is brought back and pinned the same way, with these differences. It waits until $MinFreeMB MB of memory are free
-#   (Claude closes sessions below about 1024), one session per round: HEAL-TASK-WAIT <name> <id> (<why>), once per wait.
-#   Closed on low memory it is never given up: after $MaxHeals tries in an hour the next one waits for the hour to pass.
-#   Archived in the Claude app, it stays closed (sync-app-titles.py --status; an unknown status does not hold it back).
-#   One a registry holds is the lead's business, not this list's (a taken-over active one is this list's).
+#   Brought back and pinned the same way: a session PC Service started for the owner (a file <StateDir>\started\<short id>,
+#   its text the name; start-session.ps1) and the session of a project's `## schedule` section, between its slots too. One a
+#   registry holds is the lead's business, not theirs (a taken-over active one counts as not held). A started one that was
+#   archived in the Claude app stays closed (sync-app-titles.py --status; an unknown status does not hold it back).
+# - Every bring-back of a lead, a task, started or scheduled session waits until $MinFreeMB MB of memory are free (Claude
+#   closes idle sessions below about 1024), one session per round, so a respawn does not make Claude close the others:
+#   HEAL-WAIT <name> [<id>] (<why>, the largest memory users), once per wait. Order: leads, sessions the owner talks in, the
+#   other tasks. PC Service's server does not wait. A session closed on low memory is never given up: after $MaxHeals tries
+#   in an hour the next one waits for the hour to pass. A lead that waits $RetiredTellMin minutes gets HEAL-WAIT-LONG (once,
+#   a PC Service event), a session RETIRED-IDLE; until then a waiting task's `gone` line is not sent to its lead.
 #   The lead's own watcher (dev-kit-sessions watch) waits 300 s before it calls such a session gone,
 #   so this watcher gets its chance first.
 # - A live lead of the list or active task session that stopped on the usage limit (5-hour or weekly) keeps
@@ -485,7 +489,7 @@
 # (its command; its plugin name is the Tool of a retro mark), which the retro due check runs. -RetroDueSec: the time between those checks (default 900); -RetroDueWaitSec: the longest one may take
 # (default 120; both for tests). -ScheduleSec: the time between the scheduled-wake calls per project (default 60; for tests).
 # -PushNightFrom / -PushNightTo: the hours with no queued push (defaults 23 and 8; the same number twice: none; for tests).
-# -MinFreeMB: the free memory a session PC Service started needs before it is brought back (default 1536).
+# -MinFreeMB: the free memory needed before a session is brought back (default 1536; 0, no wait, in a run with its own state folder).
 # Keep this file saved as UTF-8 with BOM (plugins/dev-kit/claude-facts.md, "Windows PowerShell 5.1 misreads
 # Cyrillic in a script saved without a BOM").
 param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 3,
@@ -500,6 +504,7 @@ param([int]$IntervalSec = 60, [switch]$Once, [int]$Rounds = 0, [int]$MaxHeals = 
 
 # A run with its own state folder is a test: its live records go nowhere unless env RECORDS_DIR says (records-lib.ps1).
 $RecordsOff = $PSBoundParameters.ContainsKey('StateDir') -or $PSBoundParameters.ContainsKey('DevKitStateDir')
+if ($RecordsOff -and -not $PSBoundParameters.ContainsKey('MinFreeMB')) { $MinFreeMB = 0 }  # a test does not hang on this PC's memory
 . (Join-Path $PSScriptRoot 'plugin-versions.ps1')
 . (Join-Path $PSScriptRoot 'resume-lib.ps1')  # Get-SessionProcessIds, Get-JobState, Get-LeadPermissionMode, $HandoffNamePattern
 . (Join-Path $PSScriptRoot 'records-lib.ps1')  # Write-Record, Test-RecordsOn
@@ -1000,38 +1005,74 @@ function Get-FreeMB {
     try { return [int]((Get-CimInstance Win32_OperatingSystem -ErrorAction Stop).FreePhysicalMemory / 1024) } catch { return -1 }
 }
 
-# True when the session of the job $ShortId was archived in the Claude app; kept until it is seen alive. An unknown
-# status is not archived.
+# The programs that hold the most memory now: "Unity 5120 MB (3), chrome 3000 MB (40)".
+function Get-MemoryUsers {
+    try {
+        $top = @(Get-Process | Group-Object ProcessName | ForEach-Object {
+                [pscustomobject]@{ Name = $_.Name; N = $_.Count; MB = [int64](($_.Group | Measure-Object WorkingSet64 -Sum).Sum / 1MB) } } |
+                Sort-Object MB -Descending | Select-Object -First 4)
+        return (@($top | ForEach-Object { "$($_.Name) $($_.MB) MB ($($_.N))" }) -join ', ')
+    } catch { return 'unknown' }
+}
+
+# Logs why the closed session $Key is not brought back yet, once per reason.
+function Write-HealWait([string]$Key, [string]$Label, [string]$Kind, [string]$Why) {
+    if ($taskWaits[$Key] -ceq $Kind) { return }
+    $taskWaits[$Key] = $Kind
+    Write-Log "HEAL-WAIT $Label ($Why)"
+}
+
+# True when nothing more may be brought back this round: one session was already, or too little memory is free (see the header).
+function Test-RespawnWait([string]$Key, [string]$Label) {
+    if ($script:roundHealed) { return $true }
+    $free = Get-FreeMB
+    if ($free -lt 0 -or $free -ge $MinFreeMB) { return $false }
+    Write-HealWait $Key $Label 'memory' "$free MB of memory free, needs $MinFreeMB; most used by $(Get-MemoryUsers)"
+    return $true
+}
+
+# True when the session of the job $ShortId was archived in the Claude app (looked at again after 10 minutes). An
+# unknown status is not archived.
 function Test-AppArchived([string]$ShortId) {
-    if ($taskArchived[$ShortId]) { return $true }
+    if ($taskArchived[$ShortId] -and (Get-Age $taskArchived[$ShortId]) -lt 600) { return $true }
+    $taskArchived.Remove($ShortId)
     try {
         $job = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path (Get-JobsDir) "$ShortId\state.json") -ErrorAction Stop | ConvertFrom-Json
         if (-not $job.bridgeSessionId) { return $false }
         $r = Invoke-Python @((Join-Path $PSScriptRoot 'sync-app-titles.py'), '--status', [string]$job.bridgeSessionId)
-        if ($r.Out -cmatch '(?m)^STATUS archived\s*$') { $taskArchived[$ShortId] = $true; return $true }
+        if ($r.Out -cmatch '(?m)^STATUS archived\s*$') { $taskArchived[$ShortId] = Get-Now; return $true }
     } catch { }
     return $false
 }
 
+# True when a registry holds the session of the job $Id, other than as a taken-over active one. $Known: every registry record.
+function Test-RegistryHolds($Known, [string]$Id) {
+    return [bool]($Known | Where-Object { (([string]$_.id).Trim().StartsWith($Id, [StringComparison]::Ordinal) -or [string]$_.job -ceq $Id) -and
+            -not ($_.owner -eq $true -and $_.status -ceq 'active') })
+}
+
+# The sessions of the `## schedule` sections (the `move` lines of Invoke-Schedule, from the second round on), shaped as
+# registry records with Scheduled = $true: the live entry of that name, else the newest one.
+function Get-ScheduledRecords($Known) {
+    foreach ($name in @($scheduleMove.Keys)) {
+        if ((Get-Age $scheduleMove[$name].At) -gt 5 * $ScheduleSec + 120) { continue }  # no longer in the section
+        $e = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $name -and $_.id }) |
+            Sort-Object { [bool]$_.pid }, { [int64]$_.startedAt } -Descending | Select-Object -First 1
+        if (-not $e -or (Test-RegistryHolds $Known ([string]$e.id))) { continue }
+        [pscustomobject]@{ id = [string]$e.id; job = [string]$e.id; name = $name; status = 'active'; owner = $false; Scheduled = $true }
+    }
+}
+
 # The sessions PC Service started for the owner (see the header), shaped as registry records with Started = $true.
-# $Known: every registry record.
 function Get-StartedRecords($Known) {
     foreach ($f in Get-ChildItem -LiteralPath (Join-Path $StateDir 'started') -File -ErrorAction SilentlyContinue) {
         $id = $f.Name
         if ($id -cnotmatch '^[0-9a-f]{8}$') { continue }
-        if ($Known | Where-Object { (([string]$_.id).Trim().StartsWith($id, [StringComparison]::Ordinal) -or [string]$_.job -ceq $id) -and
-                -not ($_.owner -eq $true -and $_.status -ceq 'active') }) { continue }
+        if (Test-RegistryHolds $Known $id) { continue }
         $name = ''
         try { $name = [IO.File]::ReadAllText($f.FullName).Trim() } catch { }
         [pscustomobject]@{ id = $id; job = $id; name = $(if ($name) { $name } else { $id }); status = 'active'; owner = $false; Started = $true }
     }
-}
-
-# Logs why a closed started session is not brought back yet, once per reason.
-function Write-HealWait([string]$Name, [string]$Id, [string]$Kind, [string]$Why) {
-    if ($taskWaits[$Id] -ceq $Kind) { return }
-    $taskWaits[$Id] = $Kind
-    Write-Log "HEAL-TASK-WAIT $Name $Id ($Why)"
 }
 
 # Respawns the task sessions (see the header) that Claude Code closed. Uses $agents of the round
@@ -1061,15 +1102,18 @@ function Invoke-TaskHeal {
             $registry += @(Get-Content -Raw -Encoding UTF8 -LiteralPath $f | ConvertFrom-Json | ForEach-Object { $_ })
         } catch { Write-Log "WARN cannot read $f : $_" }
     }
-    $startedHealed = $false  # one started session per round: the next one sees the memory this one took
-    foreach ($r in @($registry) + @(Get-StartedRecords $registry)) {
+    # The sessions the owner talks in first: one is brought back per round.
+    $talks = @($registry | Where-Object { [string]$_.name -cmatch $TalkNamePattern })
+    $extra = @(Get-StartedRecords $registry); $extraIds = @($extra | ForEach-Object { $_.id })
+    $extra += @(Get-ScheduledRecords $registry | Where-Object { $extraIds -cnotcontains $_.id })
+    foreach ($r in $talks + $extra + @($registry | Where-Object { [string]$_.name -cnotmatch $TalkNamePattern })) {
         if ($r.status -cne 'active' -or -not $r.id -or $r.owner -eq $true -or (Test-LeadName ([string]$r.name))) { continue }
         $wid = ([string]$r.id).Trim()  # an id pasted with a CR would match no session
         $seen[$wid] = $true
         $entries = @(Get-RegistryEntries $wid ([string]$r.job))
         $states = @($entries | ForEach-Object { if ($_.state) { $_.state } else { $_.status } })
         $live = $entries | Where-Object { $_.pid -and $_.sessionId } | Select-Object -First 1
-        if ($live -and -not $r.Started) { $liveSessions[[string]$live.sessionId] = [string]$r.name }
+        if ($live -and -not $r.Started -and -not $r.Scheduled) { $liveSessions[[string]$live.sessionId] = [string]$r.name }
         if ($entries | Where-Object { $_.pid }) {  # alive
             $pinIds += @($entries | Where-Object { $_.pid -and $_.id } | ForEach-Object { [string]$_.id })
             $taskClosed.Remove($wid); $taskRetiredTold.Remove($wid); $taskGaveUp.Remove($wid); $taskWaits.Remove($wid); $taskArchived.Remove($wid); $decisionMemo.Remove("$($r.name)|heal_task|$wid"); continue
@@ -1092,7 +1136,7 @@ function Invoke-TaskHeal {
             if (-not $taskRetiredSeen[$wid]) { $taskRetiredSeen[$wid] = Get-Date }
             if (-not $taskRetiredTold[$wid] -and ((Get-Date) - $taskRetiredSeen[$wid]).TotalMinutes -ge $RetiredTellMin -and
                 -not ($r.Started -and (Test-AppArchived $wid))) {
-                $whyClosed = if ($lowMemory[$shortId]) { 'on low memory' } else { 'after idle hours' }
+                $whyClosed = if ($lowMemory[$shortId]) { "on low memory, now $(Get-FreeMB) MB free, most used by $(Get-MemoryUsers)" } else { 'after idle hours' }
                 Write-Critical "RETIRED-IDLE $($r.name) $shortId (Claude closed it $whyClosed and it is still closed; resume it: claude respawn $shortId)"
                 $taskRetiredTold[$wid] = $true
             }
@@ -1106,27 +1150,21 @@ function Invoke-TaskHeal {
         }
         if (Test-HeldFor ([string]$r.name)) { Write-Decision $r.name 'heal_task' 'hold_file' $wid -MemoKey $hk; continue }  # a stop began during this round
         $tries = @($taskHeals[$wid] | Where-Object { $_ -and ((Get-Date) - $_).TotalHours -lt 1 })
-        if ($r.Started) {
-            if ($startedHealed) { continue }
-            $free = Get-FreeMB
-            if ($free -ge 0 -and $free -lt $MinFreeMB) {
-                Write-HealWait $r.name $wid 'memory' "$free MB of memory free, needs $MinFreeMB"
-                continue
-            }
-            if ($tries.Count -ge $MaxHeals -and $retiredByClaude -and $lowMemory[$shortId]) {
-                Write-HealWait $r.name $wid 'tries' "closed on low memory again after $MaxHeals tries in the last hour"
-                continue
-            }
-            if (Test-AppArchived $wid) { Write-HealWait $r.name $wid 'archived' 'archived in the Claude app: it stays closed'; continue }
+        $label = "$($r.name) $shortId"
+        if ($tries.Count -ge $MaxHeals -and $retiredByClaude -and $lowMemory[$shortId]) {
+            Write-HealWait $wid $label 'tries' "closed on low memory again after $MaxHeals tries in the last hour"
+            continue
         }
         if ($tries.Count -ge $MaxHeals) {
             Write-Critical "GIVEUP-TASK $($r.name) $wid ($MaxHeals respawns in the last hour did not keep it up; respawn it by hand)"
             $taskGaveUp[$wid] = $true
             continue
         }
+        if (Test-RespawnWait $wid $label) { continue }
+        if ($r.Started -and (Test-AppArchived $wid)) { Write-HealWait $wid $label 'archived' 'archived in the Claude app: it stays closed'; continue }
         $taskHeals[$wid] = $tries + @(Get-Date)
         $taskWaits.Remove($wid)
-        if ($r.Started) { $startedHealed = $true }
+        $script:roundHealed = $true
         $rid = if ($entries[0].id) { [string]$entries[0].id } else { $wid }
         Write-Decision $r.name 'heal_task' 'healing' $wid -MemoKey $hk -Extra @{ state = [string]$states[0]; attempt = ($tries.Count + 1) }
         Write-Log ("HEAL-TASK {0} {1} (closed for {2} rounds, state {3}, try {4} of {5})" -f $r.name, $rid, $taskClosed[$wid], $states[0], ($tries.Count + 1), $MaxHeals)
@@ -2851,6 +2889,10 @@ function Invoke-Schedule($Targets) {
                     $c = @($agents | Where-Object { $_.kind -eq 'background' -and [string]$_.name -ceq $session -and -not $_.pid -and ($_.id -or $_.sessionId) }) |
                         Sort-Object { [int64]$_.startedAt } -Descending | Select-Object -First 1
                     if ($c -and -not $rec.Respawned -and -not $Once -and -not (Test-Held)) {
+                        # The slot stays due: tried again next round.
+                        $cid = if ($c.id) { [string]$c.id } else { [string]$c.sessionId }
+                        if (Test-RespawnWait $cid "$session $cid") { continue }
+                        $script:roundHealed = $true; $taskWaits.Remove($cid)
                         $rec.Respawned = $true; $changed = $true
                         $rid = if ($c.id) { [string]$c.id } else { [string]$c.sessionId }
                         Write-Log "SCHEDULE-RESPAWN $session ($slot) $rid status=$($c.status)"
@@ -3525,6 +3567,10 @@ function Invoke-WakePass {
                 $kind = $p[0]; $key = $p[$p.Count - 1]; $detail = $p[3..($p.Count - 2)] -join ' | '
                 if ($kind -eq 'limited' -and (Test-LimitResuming $p[2])) {  # the watcher wakes it (see the header)
                     Write-Decision $name 'limited_event' 'watcher_resumes' $p[2] -MemoKey "$name|limited_event|$key"
+                    continue
+                }
+                if ($kind -eq 'gone' -and $taskWaits[$p[2]] -and -not $taskRetiredTold[$p[2]]) {  # it comes back once memory is free
+                    Write-Decision $name 'gone_event' 'waits_for_memory' $p[2] -MemoKey "$name|gone_event|$key"
                     continue
                 }
                 if ($kind -eq 'fill' -and $p[1] -cmatch $TalkNamePattern) {
@@ -4315,8 +4361,10 @@ $taskClosed = @{}   # task session id -> rounds in a row seen closed
 $taskHeals = @{}    # task session id -> times of HEAL-TASK tries in the last hour
 $taskGaveUp = @{}   # task session id -> $true after GIVEUP-TASK, until seen alive
 $taskRetiredSeen = @{}  # task session id -> when the watcher first saw it retired by Claude and closed
-$taskWaits = @{}     # started session id -> why it waits (HEAL-TASK-WAIT), until its next try or seen alive
-$taskArchived = @{}  # started session id -> $true once seen archived in the Claude app, until seen alive
+$taskWaits = @{}     # session id or lead name -> why it waits (HEAL-WAIT), until its next try or seen alive
+$leadWaits = @{}     # lead name -> @{ Since; Told } while it waits for memory (HEAL-WAIT-LONG)
+$roundHealed = $false  # a session was brought back this round: the next one waits for the next round
+$taskArchived = @{}  # started session id -> when it was last seen archived in the Claude app
 $taskRetiredTold = @{}  # task session id -> $true once RETIRED-IDLE was sent, until seen alive
 $limitSeen = @{}    # session id -> key of the usage-limit stop already logged (LIMIT)
 $limitResume = @{}  # session id -> resume state of that stop (Invoke-LimitResume)
@@ -4433,6 +4481,7 @@ while ($true) {
     $holdLogged = $fileHold
     $devKitVersion = Get-DevKitVersion
     $liveSessions = @{}  # session id -> name of each live lead and task session this round (for Invoke-LimitCheck)
+    $roundHealed = $false
     if ($devKitVersion -and $devKitVersion -cne $lastVersion) { $leadTried.Clear(); $lastVersion = $devKitVersion }
 
     foreach ($s in $servers) {
@@ -4486,7 +4535,7 @@ while ($true) {
         # A planned stop or a running start resets the count, so the two rounds start after it.
         if ($alive -or (Test-HeldFor $name (-not $s.Lead)) -or $starting) {
             if ($alive) { $decisionMemo.Remove("$name|heal") } else { Write-Decision $name 'heal' $(if ($starting) { 'starting' } else { 'hold' }) }
-            $downRounds[$name] = 0; if ($alive) { $gaveUp.Remove($name) }; continue
+            $downRounds[$name] = 0; if ($alive) { $gaveUp.Remove($name); $taskWaits.Remove($name) }; $leadWaits.Remove($name); continue
         }
         $downRounds[$name] = [int]$downRounds[$name] + 1
         if ($Once -or $downRounds[$name] -lt 2 -or $gaveUp[$name]) {
@@ -4501,6 +4550,16 @@ while ($true) {
             $gaveUp[$name] = $true
             continue
         }
+        if ($s.Lead -and (Test-RespawnWait $name $name)) {
+            Write-Decision $name 'heal' 'waits_memory_or_turn'
+            if (-not $leadWaits[$name]) { $leadWaits[$name] = @{ Since = Get-Now; Told = $false } }
+            if (-not $leadWaits[$name].Told -and (Get-Age $leadWaits[$name].Since) -ge 60 * $RetiredTellMin) {
+                $leadWaits[$name].Told = $true
+                Write-Critical "HEAL-WAIT-LONG $name (down for $RetiredTellMin min, $(Get-FreeMB) MB of memory free, needs $MinFreeMB; most used by $(Get-MemoryUsers))"
+            }
+            continue
+        }
+        if ($s.Lead) { $roundHealed = $true; $taskWaits.Remove($name); $leadWaits.Remove($name) }
         $heals[$name] = $tries + @(Get-Date)
         Write-Decision $name 'heal' 'healing' -Extra @{ rounds = $downRounds[$name]; attempt = ($tries.Count + 1) }
         # A lead left with a handoff marker (a cut move) starts fresh with the handoff, not by a resume of its emptied job.

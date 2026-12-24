@@ -63,7 +63,7 @@ did not: a GIVEUP line of that lead, or the lead is still down after 15 minutes 
 ("Finding the problem"), and only then tells the owner in one line that it was down and is up, or why it did not come
 up with the proposed fix. It never asks him whether to start it. While a session is busy it does not start the lead; it says in one line that the
 lead is down and waits for that session, and looks again at the next message it gets. Not for a lead that is down on purpose: during the owner's
-full stop (STOP-ALL on), a hold (HOLD on), a lead he asked to have stopped (a bare `claude stop` with no such word is not one); nor for one with no hard bans ("Missing hard bans"). One try
+full stop (STOP-ALL on), a hold (HOLD on), a wait for memory (HEAL-WAIT), a lead he asked to have stopped (a bare `claude stop` with no such word is not one); nor for one with no hard bans ("Missing hard bans"). One try
 each time the lead goes down; a second failure is a problem to show with a fix. Why: he was asked again and again whether to start leads, and the answer was always yes.
 
 A lead is resumed, not started fresh: `start-servers.ps1` takes the newest background
@@ -115,7 +115,7 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   (the same resume as at logon) and logs HEAL (HEAL-FAILED with the script's words when it did not start it;
   HEAL-TIMEOUT when the run still went on after 5 minutes and was stopped, a failed try too);
   GIVEUP when it gives up, until the entry is up again. A lead whose project has no hard-ban lines on main is not HEAL'd: it is blocked, not
-  broken (log NO-BANS, no HEAL-FAILED, no GIVEUP; see "Missing hard bans"). Other sessions it never restarts, except the next item. `stop-servers.ps1` and `restart-leads.ps1` leave a hold file (`~/.claude/pc-kit/hold`);
+  broken (log NO-BANS, no HEAL-FAILED, no GIVEUP; see "Missing hard bans"). Other sessions it never restarts, except the next two items. `stop-servers.ps1` and `restart-leads.ps1` leave a hold file (`~/.claude/pc-kit/hold`);
   while it exists the Watcher restarts nothing (HOLD on); a full `start-servers.ps1` run removes it
   (`restart-leads.ps1` ends with such a run itself). A hold `restart-leads.ps1` left whose process is gone (it
   crashed before that run) the Watcher removes itself, log HOLD-STALE.
@@ -128,9 +128,11 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   (log PINNED), so Claude does not close it after 8 h of waiting; one still closed 30 minutes after a `bg retire` gets
   RETIRED-IDLE, a problem PC Service tells the owner with its `claude respawn <id>` (the app's stopped list does not
   show such a session). Why: a «Discuss:» session retired during a hold stayed closed and nobody knew (2026-12-15).
-- A session listed by `start-session.ps1` (`~/.claude/pc-kit/started/<short id>`) comes back the same way, but only once 1.5 GB of memory is free,
-  one per check; until then log HEAL-TASK-WAIT with the reason. One closed on low memory gets no GIVEUP-TASK, only RETIRED-IDLE. One stopped on
-  purpose, removed or archived in the Claude app stays closed. Why: a pinned notes session was closed on low memory and stayed closed.
+- A session listed by `start-session.ps1` (`~/.claude/pc-kit/started/<short id>`) and a session of a project's `## schedule` section come back the
+  same way. A listed one that is stopped (`-DropId` when Claude had already closed it), removed or archived in the Claude app stays closed.
+- Every one of these and a lead comes back only once 1.5 GB of memory is free, one per check, leads first; until then log HEAL-WAIT with the reason and the
+  largest memory users. One closed on low memory again is not given up (no GIVEUP-TASK). A lead that waits 30 minutes gets HEAL-WAIT-LONG, a problem: tell the
+  owner which programs hold the memory, and do not start the lead before memory is free. Why: Claude closes idle sessions, pinned too, on low memory, and several returns at once closed the others.
 - A lead that runs an older version than `plugin.json` of the main checkout of dev-kit, of a plugin enabled at user
   scope, or of a plugin its project enables (log LEAD-VERSION when it sees a lead's process first): the
   release's mark in that plugin's own `releases.json` (`plugins/<plugin>/releases.json`) decides when
@@ -154,7 +156,7 @@ five mechanical problems itself, with no yes (the owner's yes, 2026-11-16; the o
   so a merged change never ran before.
 - A dev-kit lock file whose owner is gone (`~/.claude/dev-kit/*/watch.lock`, `app.lock` of a removed
   worktree, leftover `app.lock.takeover` and `*.tmp`): removed, log UNLOCK.
-Everything else (GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-FAILED, HEAL-TIMEOUT, HEAL-TASK-FAILED, HEAL-TASK-TIMEOUT, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED, START-FAILED, WATCH-RESTART-SKIPPED, a lead that comes back and falls again) stays a problem PC Service
+Everything else (GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-WAIT-LONG, HEAL-FAILED, HEAL-TIMEOUT, HEAL-TASK-FAILED, HEAL-TASK-TIMEOUT, RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT, HANDOFF-FAILED, HANDOFF-TIMEOUT, MOVE-FAILED, START-FAILED, WATCH-RESTART-SKIPPED, a lead that comes back and falls again) stays a problem PC Service
 shows when it reaches PC Service (a push it relays, the owner's ask) and proposes a fix for, save for "A Lead that is down" above. A project with no hard-ban lines (NO-BANS) is shown too, as blocked, with the question of "Missing hard bans". A stop with only `claude stop` is undone by the Watcher; to retire one entry,
 remove its row from `servers.psd1` (the Watcher takes the changed list by itself, as above).
 
@@ -196,7 +198,7 @@ in the desktop app, so the owner cannot type a `!` command in its chat"); an age
 ## Phone push
 
 The Watcher asks a live Lead to push first; PC Service pushes only when no Lead is live, every live one is paused or the Lead's send failed; a paused Lead is asked last
-(`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK, RETIRED-IDLE,
+(`docs/epics/run-all-projects-from-the-phone.md` of the plugin repo). What is pushed: only what the Watcher gave up on: a GIVEUP, GIVEUP-TASK, RETIRED-IDLE, HEAL-WAIT-LONG,
 RESTART-LEAD-FAILED, RESTART-LEAD-TIMEOUT or MOVE-FAILED line, or a HANDOFF-FAILED or HANDOFF-TIMEOUT line that ends `recovery: not run` (the Lead may be live with an empty context; any other failed move comes back by HEAL) (see "Servers"; a failed HEAL try ends in GIVEUP, so it is not pushed on its
 own), and the one-time NO-BANS line of a blocked lead («L: X не стартує - немає жорстких заборон, відкрий PC Service»),
 after which PC Service writes the question of "Missing hard bans". A session that came back by itself, a usage-limit stop and a lead restart that worked push
