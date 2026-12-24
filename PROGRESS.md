@@ -26,3 +26,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
+- 2026-12-24 · Lead: Прибрати зі статусів Lead рядок «Чекає на тебе» про розмови, де ти відповідаєш у їхньому чаті? (зникне причина, чого там чекають) (раджу так, бо з ним крапка хибна у 45 зі 102 повідомлень, без нього у 8 зі 158).
+  For agents: Claude writes `post_turn_summary.status_category: need_input` (job `state.json`: `blocked`, `needs`) from its own reading of the last reply; counted in the leads' `~/.claude/jobs/*/timeline.jsonl` since 2026-12-18 (messages with no question). The new line: «**Відкриті розмови:** «Discuss: X»». «Без змін» after such a message keeps the dot (17 of 46). Four wordings in throwaway haiku sessions showed no difference: the dot did not come there at all. With the build: correct the `blocked` entry in `plugins/dev-kit/claude-facts.md`.
