@@ -30,5 +30,5 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-24 · Lead: Записати: коли ти бачив запуск помічника, його результат приходить одним рядком? (правила Lead у плагіні dev-kit, пряма правка) (раджу так, бо інакше ти не знаєш, чим скінчилось) ([Lead messages to the owner](docs/features/lead-messages-to-the-owner.md))
-  Owner, 2026-12-24, after a launch line of an investigator and then «Без змін»: «Ну і?». Place: `plugins/dev-kit/skills/project-lead/SKILL.md`, "Forced output" («a subagent finished» ends with no text). Not for service checks (question-reader, overlap-checker): their result is the question or the start itself.
+- 2026-12-24 · Lead: Записати: на твій знімок екрана я спершу перевіряю, чи екран показує правду? (правила Lead у плагіні dev-kit, пряма правка) (раджу так, бо знімок часто означає помилку на екрані) ([Lead messages to the owner](docs/features/lead-messages-to-the-owner.md))
+  Owner, 2026-12-24, on a screenshot of «(1>) Discuss: Навчальна гра»: «Яка ткт активна задача?»; the Lead named the background programs and missed that the `>` was wrong; then «Ну і?», «Я питав про індикатор стану сесії». Place: `plugins/dev-kit/skills/project-lead/SKILL.md`, the third exception of "Message templates" («**Відповідь:**»).
