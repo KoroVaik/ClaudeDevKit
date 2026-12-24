@@ -130,7 +130,8 @@ Stop: the minute check brings its number back. What a talk that asks nothing wai
 name, since a waking session takes the app's title as its own name
 ([Claude facts](../../plugins/dev-kit/claude-facts.md)). It prints only at a prompt of a session that did take a marked name:
 the bare name as `sessionTitle`. It never blocks; after an error the watcher's check each minute (`title_count.py sweep`)
-repairs the title. The rule the user sees: [Session titles show open questions](../features/session-titles-show-state.md).
+repairs the title. Each mark the app got is a line with its reason in `title-count/changes.log` of dev-kit's state
+(`plugins/dev-kit/scripts/title_log.py`). The rule the user sees: [Session titles show open questions](../features/session-titles-show-state.md).
 
 ## Self-push (dev-kit, Stop and UserPromptSubmit)
 

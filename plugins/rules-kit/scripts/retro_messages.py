@@ -315,6 +315,28 @@ def chunks(items, size):
     return [items[start:start + size] for start in range(0, len(items), size)] if items else []
 
 
+def pair_key(label, to):
+    """The two session titles of a send with no id or ref, sorted: the same key for both directions of a pair."""
+    return tuple(sorted(re.sub(r"\s*[(\[][0-9a-f]{4,}[)\]]$", "", " ".join(name.split()).replace("|", "/"))
+                        for name in (label, to)))
+
+
+def pair_chunks(rows, size):
+    """The sends `[(session label, item)]` in batches of at most `size`: the pairs in the time order of their first send,
+    both directions of a pair together in time order; a pair is split only when it alone is over `size`."""
+    pairs = defaultdict(list)
+    for label, item in sorted(rows, key=lambda row: (row[1]["time"] or "", row[0], row[1]["line"])):
+        pairs[pair_key(label, item["to"])].append((label, item))
+    found = []
+    for pair in pairs.values():
+        for piece in chunks(pair, size):
+            if found and len(found[-1]) + len(piece) <= size:
+                found[-1].extend(piece)
+            else:
+                found.append(list(piece))
+    return found
+
+
 def owner_batch(project, number, total, chunk):
     """The text of one owner batch file: `chunk` is `[(session label, item)]` in order (module doc, "Messages")."""
     days = sorted({day for _, item in chunk for day in [local_day(item["time"])] if day})
@@ -337,13 +359,13 @@ def owner_batch(project, number, total, chunk):
 
 
 def sends_batch(project, number, total, chunk):
-    """The text of one sends batch file: `chunk` is `[(session label, item)]`, grouped by sender and receiver."""
+    """The text of one sends batch file: `chunk` is `[(session label, item)]`, a pair's sends together (`pair_chunks`)."""
     days = sorted({day for _, item in chunk for day in [local_day(item["time"])] if day})
     span = f"{days[0]} - {days[-1]}" if days else "no dates"
     lines = [f"# Messages between sessions, batch {number} of {total}: {project.name}, {span}",
              "Each item: its ref, its time, the message text (a failed send and a letter's stated wait are marked); "
-             "grouped by sender and receiver.",
-             "Groups and items in time order; counts per kind word and pair: counts.md beside this file.",
+             "both directions of a pair together.",
+             "Pairs and their items in time order; counts per kind word and pair: counts.md beside this file.",
              ""]
     heading = None
     for label, item in chunk:
@@ -388,7 +410,8 @@ def messages_command(directory=None, batch=None, out=None):
     since = message_since(state)
     started = now_utc()
     pending = {}
-    owner_items, send_items = [], []  # (first time of the session or pair, session label, item)
+    owner_items = []  # (first time of the session, session label, item)
+    send_rows = []  # (session label, item)
     owner_by_session = Counter()
     for path in project_transcripts(project, Mapper(), since.timestamp() - MTIME_MARGIN_S):
         entries, count = complete_entries(path)
@@ -412,15 +435,9 @@ def messages_command(directory=None, batch=None, out=None):
         if not owner_by_session[label]:
             del owner_by_session[label]
         owner_items += [(owner[0]["time"] or "", label, item) for item in owner]
-        groups = defaultdict(list)
-        for item in sends:
-            groups[item["to"]].append(item)
-        for items_of_pair in groups.values():
-            send_items += [(items_of_pair[0]["time"] or "", label, item) for item in items_of_pair]
+        send_rows += [(label, item) for item in sends]
     owner_items.sort(key=lambda row: (row[0], row[1], row[2]["line"]))
-    send_items.sort(key=lambda row: (row[0], row[1], row[2]["to"], row[2]["line"]))
     owner_rows = [(label, item) for _, label, item in owner_items]
-    send_rows = [(label, item) for _, label, item in send_items]
     base = retro_dir() / MESSAGES_FOLDER
     prune_folders(base, SEEN_DAYS)
     batch_dir = base / f"{project.folder}-{datetime.datetime.now():%Y%m%d-%H%M%S}"
@@ -433,7 +450,7 @@ def messages_command(directory=None, batch=None, out=None):
         path = batch_dir / f"owner-{number}.md"
         path.write_text(owner_batch(project, number, len(owner_chunks), chunk), encoding="utf-8")
         written.append(path)
-    send_chunks = chunks(send_rows, batch or SENDS_BATCH)
+    send_chunks = pair_chunks(send_rows, batch or SENDS_BATCH)
     for number, chunk in enumerate(send_chunks, 1):
         path = batch_dir / f"sends-{number}.md"
         path.write_text(sends_batch(project, number, len(send_chunks), chunk), encoding="utf-8")

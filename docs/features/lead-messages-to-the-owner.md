@@ -13,7 +13,7 @@ Every message from the Lead has up to two short blocks (a third when nothing wor
 session's state and name) and, last, «Питання:». That block is a window: the 2 oldest open questions,
 written out in full and numbered 1 and 2 (urgent ones first, marked ❗), each after a separate cheap check that it
 reads in your own words with no agent terms. Every other open question is only counted in the last line. The
-window changes only after you answer: answered questions leave and the next oldest come in; a new question only raises
+window changes only after you answer, or when the Lead finds a shown question settled or its reason changed: answered questions leave and the next oldest come in; a new question only raises
 the counter, and an urgent one that arrives meanwhile takes the first place in the next window. Every Lead message
 that has text repeats the same window (the no-change lines below and one-line steps aside), and it also opens the Lead's first message after any restart, so your bare
 «так», sent at any moment, answers the same two questions. The window ends with «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі.»: the number is every question that waits, and the same number stands in
@@ -22,6 +22,9 @@ or «2 ні» answers only that one and says nothing about the other (the next o
 asks back which one you meant. A question the Lead finds already answered (in a session or in the code) is not dropped unseen:
 it shows once as one line «**Вирішено:** <що> - <як>», with no reason and no advice, above the window's questions and not
 counted by the last line; the Lead then drops it. If you say it is not resolved, it comes back in full.
+A question that waits from an earlier day, or rests on a measurement or a setting, is checked again before you see it: when its
+reason no longer holds, only that «**Вирішено:** ...» line comes; when the reason changed, the question comes with the new one.
+Why: owner, 2026-12-24, «Так.» after the Lead of Prishch showed a question with a reason a later test had refuted.
 The Lead writes to the chat only when something waits on you or there is a result you see: a new question, a merge, a
 finished session, a failure or a stuck session. A session's progress or a step done sends no message; it appears in
 «Статуси сесій» of the next message, and you can ask «що працює?» at any time. Two kinds of progress come at once: a time
@@ -166,6 +169,7 @@ screen and has no picture comes back to be drawn first).
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it shows once as one line «**Вирішено:** <що> - <як>» and is gone from the next message with no «так»; a
 message of only such lines has no last line that counts questions.
+- A question four weeks old rests on a reason that a later decision refuted: you see «**Вирішено:** <що> - <як>», not the question.
 - A session's progress changes, nothing else: the Lead sends no message; the change is in the next one, or on your «що працює?». Its time left grew to 1.5 times or more: you get the status line with the reason at once.
 - A session finishes while you are away: the Lead writes at once, and its message lists the session as «готово» once its work is merged (or had nothing to merge).
 - A session finishes but the Lead cannot merge it until you answer (for example the main checkout needs tidying): the session shows as «чекає на тебе» with the gist of the question after its name, never «готово»; its question is marked ❗ and comes first in the window; no critical-item push; the question leaves the window on your answer, and after your «так» the session shows as «працює» until the merge, then as «готово».

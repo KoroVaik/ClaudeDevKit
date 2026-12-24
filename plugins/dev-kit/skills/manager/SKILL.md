@@ -56,10 +56,17 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
 - A hard ban (a deny rule in the project's settings) is never edited or worked around. A Manager never writes
   a ban or `.claude/hard-bans.json`; the Lead (or PC Service when no Lead runs) writes that file and adds it with
   `dev-kit-bans add-approved` on the owner's «так»; removing a ban stays the owner's.
-- A Manager that starts a test `claude remote-control` server archives that server's sessions before it stops the
-  server: `dev-kit-sessions archive --bridge <id>` (Bash tool) for each `bridgeSessionId` in the `~/.claude/sessions/<pid>.json`
-  files of the server's child processes. Why: the Lead's close archives only registered sessions, so a test server's
-  line stayed in the owner's phone list.
+- Any session that starts a throwaway session for a check removes every line it left in the owner's phone list before it
+  reports the check, with `dev-kit-sessions archive` (Bash tool). It starts the session with its own `--name` and does not
+  rename it: the command finds a lost line by that title.
+  - a background session: `claude stop <short id>`, `dev-kit-sessions archive --id <short id>`, then `claude rm <short id>`,
+    in this order (after `rm` the command cannot find it). A resume that answered "started a copy as <id>" made one more
+    session: the same three steps for it. The command also finds the lines of earlier processes of a killed and resumed
+    session, and may wait up to 90 s. Exit 0: every line it found is gone; on `ARCHIVE-KEPT` or `ARCHIVE-FAILED` look at the
+    named line and run it again, before the `rm`;
+  - a test `claude remote-control` server: before it is stopped, `dev-kit-sessions archive --bridge <id>` for each
+    `bridgeSessionId` in the `~/.claude/sessions/<pid>.json` files of its child processes.
+  Why: the Lead's close archives only registered sessions, so dead test lines stayed in the owner's phone list.
 - It sends a message only to its own Lead (this limits messages to sessions, not to its own subagents). Another session
   only when its first prompt, or a later `ВКАЗІВКА` from the Lead, names it in a line «May message: <sessions>», or
   when the owner asks for it in its chat (`${CLAUDE_PLUGIN_ROOT}/messages.md`, "On the owner's ask"). A

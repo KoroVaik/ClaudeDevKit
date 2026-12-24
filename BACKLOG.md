@@ -5,12 +5,6 @@ The one ordered queue of agreed tasks and defects: the top item is the next one.
 plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item format: see the Backlog item kind in
 [the documentation standard](plugins/dev-kit/skills/documentation/SKILL.md).
 
-- [ ] Defect: a quiet but live Watcher counts as dead, so a paused session loses its pause and the next message runs in the old chat with
-  no compact (seen 2026-12-24 08:31: a reminder push ran a paid turn, then the idle ask came again; 10 such windows that day).
-  `watcher_ready()` in `plugins/dev-kit/scripts/compact_pause.py` wants a state file written within 600 s, a quiet round of
-  `plugins/pc-kit/scripts/watch-servers.ps1` writes none. Fix: a heartbeat file every round and a test; it also ends the false «silent
-  since» warnings of `ensure-watcher.ps1`. First prove it: run `autostart-gate.py` on a paused marker with older state files.
-  Starts once «M: Нагадування перед паузою» is merged. [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check the built-screen review at the next designed screen in Prishch (game shots, clips of moving states). It works on web screens: Zhratva,
   2026-12-17 and 2026-12-24. No Unity run only for this check (owner, 2026-12-24). [Design a screen](docs/features/design-a-screen.md)
 - [ ] Check that a message sent on the owner's ask reaches a default-mode owner session and PC Service (not tested
@@ -72,3 +66,11 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   next scope names 5 other old docs. [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
 - [ ] Check live: after the owner's answer in words the title shows `>` at once; after a reply of only a launch line it stays `>`
   while the helper runs, then the number returns. [Session titles show open questions](docs/features/session-titles-show-state.md)
+- [ ] agent-kit rule: weigh a recommendation between approaches on every quality of the project's goal. New bullet in
+  `plugins/agent-kit/rules.md`, "Check before you act or agree": a keep, replace, drop or test advice is weighed on every
+  quality the goal names, not only the one in the user's question; the reply gives one short line per quality on how the
+  approaches differ, or "not compared", and the advice reason names the deciding quality. Why: Prishch, session
+  «Discuss: Підхід до фізики шкіри», 2026-12-24: the goal is natural, stable and fast enough, yet the session advised
+  closing the alternative only because the present approach does not slow the game; owner: «Тобто для тебе показником
+  якості є те чи це гальмує гру? Дивний куоліті гейт». Idea approved by the owner («3 так»). Open doubt: also say "an
+  approach is not closed while a main quality is not compared"? It may be too strict when a comparison is costly.

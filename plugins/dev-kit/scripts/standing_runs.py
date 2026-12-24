@@ -51,6 +51,19 @@ WAITS = re.compile(r"^(?:keep\s+)?(?:wait|watch|listen)(?:s|ing)?\s+(?:\w+\s+)?(
                    r"click\w*|taps?|answers?|repl\w+|opens?|plays?|cho\w+|decides?|confirms?|input|feedback)\b)"
                    r"|(?:owner|user)['’]s\s+(?:\w+\s+)?(?:done|answers?|reply|replies|press|click|tap|choice|decision|input|"
                    r"feedback|word|yes|confirmation|verdict|message)\b)[^,;]*$", re.IGNORECASE)
+# The same wait with nobody named: for a press («the next "Done" in the game»), which only a person makes. An answer or a
+# choice counts only on a screen, since a server or another session answers too, and so does a bare «Done»; the text ends there («in the game log» is work).
+SCREEN = (r"\s+(?:in|on)\s+(?:the|his|her|their|a|an)\s+(?:(?:game|web|phone|mobile|quiz|mockup)\s+)?"
+          r"(?:game|form|page|app|mockup|browser|phone|screen|window|dialog|quiz|survey)")
+LABEL = r"(?:done|ok|yes|next|submit|save|send|start|stop|ready)"
+BUTTON = rf"[\"'«“]?{LABEL}[\"'»”]?"
+PRESSED = re.compile(r"^(?:keep\s+)?(?:wait|watch|listen)(?:s|ing)?\s+(?:"
+                     r"for\s+(?:(?:the|a|an)\s+)?(?:(?:next|first|second|last|new|another)\s+)?(?:"
+                     rf"(?:press|tap|click)(?:\s+(?:of|on)\s+(?:the\s+)?{BUTTON}(?:\s+button)?)?(?:{SCREEN})?"
+                     rf"|{BUTTON}\s+(?:button|press|tap|click)(?:{SCREEN})?"
+                     rf"|(?:done|[\"'«“]{LABEL}[\"'»”]|answer|reply|choice|pick|feedback){SCREEN})"
+                     rf"|(?:until|till)\s+(?:the\s+)?(?:{BUTTON}|button|{BUTTON}\s+button)\s+is\s+"
+                     rf"(?:pressed|tapped|clicked)(?:{SCREEN})?)\s*\.?$", re.IGNORECASE)
 # How a description of a known server command may begin when it also names work (what the server is for).
 STARTS = re.compile(r"^(?:(?:re)?start|serv|host|launch|keep|open)", re.IGNORECASE)
 # A description that also names work.
@@ -61,7 +74,7 @@ WORKS = re.compile(r"\b(?:and|then|build\w*|tests?|testing|check\w*|finish\w*|co
 def stands(command, description=""):
     """Whether a background command only serves something or waits for the owner. In doubt: no."""
     command, description = str(command or "").strip(), str(description or "").strip()
-    if WAITS.match(description) and not WORKS.search(description):
+    if (WAITS.match(description) or PRESSED.match(description)) and not WORKS.search(description):
         return True
     if not command or "<<" in command:
         return False
@@ -79,7 +92,7 @@ def task_stands(task):
     return task.get("type") == "shell" and stands(task.get("command"), task.get("description"))
 
 
-def _launches(path, wanted):
+def launches(path, wanted):
     """run id -> (command, description) of the wanted background commands, from the transcript."""
     calls, found = {}, {}
     with open(path, encoding="utf-8", errors="replace") as handle:
@@ -121,7 +134,7 @@ def only_stands(data, transcript=None):
         return True
     path = transcript or data.get("linkScanPath")
     try:
-        told = _launches(path, open_runs) if path else {}
+        told = launches(path, open_runs) if path else {}
     except OSError:
         return False
     return all(run in told and stands(*told[run]) for run in open_runs)

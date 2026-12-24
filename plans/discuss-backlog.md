@@ -143,8 +143,8 @@ How (technical, settled by the session):
 
 - `plugins/dev-kit/skills/project-lead/SKILL.md`, "Stale items" (it asks this today only for items whose answer the Lead happens
   to find) and "The reader check" (runs only when a question first enters the window): before the Lead shows a queue question that
-  entered before today, or whose reason rests on a measurement or a setting, it rereads the source of the reason and looks
-  for a later decision. The reason fails: a «Вирішено» line, by the rules of "Stale items". The reason changed: the
+  entered before today (his yes covers only those, not a question of the same day), it rereads the source of the reason and looks
+  for a later decision. The reason fails: a «Вирішено» line, by the rules of "Stale items", but with the reason in it, as in the line above. The reason changed: the
   question gets the new one. It holds: shown as is.
 - Once per question per day, not in every window; a check of more than a few reads goes to a cheap helper.
 - `docs/features/lead-messages-to-the-owner.md` gets the rule.
@@ -167,7 +167,8 @@ Success: a Lead given a queue with one question whose reason a later decision re
 ## What is left of the live checks (2026-12-24)
 
 Nine were closed by the Lead's task ([backlog-checks.md](backlog-checks.md)). The others stay in `BACKLOG.md`, each waits for an ordinary event and
-needs no step of the owner; the defects there are built in the queue's order.
+needs no special step of the owner. Four wait for an ordinary action of his: a photo sent to a paused session, the credit helper's sign-in, a
+message in the old PC Service talk after a break of over 4 hours, his next «вимкни все». The defects there are built in the queue's order.
 
 ## What the look at the live checks found (2026-12-23, read-only; not decisions)
 

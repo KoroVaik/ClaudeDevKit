@@ -89,7 +89,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   urgent question is in the queue. A bare «так» to it answers the shown items (how the Lead reads it: "Reading the owner's
   answer" below). No open question: no block and no count line. The window is stable: it changes only after an owner answer, or when a
   `ВЛАСНИК ВІДПОВІВ` message or `dev-kit-sessions answers` finds a shown item answered
-  ("Owner queue and critical items"). A new question only raises the counter, a named exception to agent-kit's rule that a new question comes with
+  ("Owner queue and critical items"), or when the recheck of an old question there changes one. A new question only raises the counter, a named exception to agent-kit's rule that a new question comes with
   every open one (a critical one that arrives
   while a window is shown waits for the owner's next answer, then takes place 1); the items the owner
   answers leave, and the next oldest (critical first) fill the window in the Lead's next message. Every
@@ -371,8 +371,16 @@ list step, or a choice inside the approved criteria), and any item whose answer 
 session's report, the code), is shown once as a «**Вирішено:** <what> - <how>» line ("The question form") in the next message the Lead sends
 anyway (the line alone sends none); right after that message the Lead
 records the decision in the doc the item came from and removes the item, unless the owner then says it is not resolved.
-Every other item waits for the owner as before. Why: showing a resolved item again is noise
+Every other item waits for the owner as before, unless the recheck below finds that its reason no longer holds. Why: showing a resolved item again is noise
 (`docs/features/lead-messages-to-the-owner.md` of the plugin repo).
+
+Recheck an old question: before a window shows an item that entered before today, or one whose reason rests on a
+measurement or a setting, the Lead rereads the source of that reason and looks for a later decision on the same point (the item's
+doc, the setting itself, the store of records, `git log`). The reason no longer holds: the item is shown as a «**Вирішено:** ...» line
+as above, in place of the question. The reason changed and the question still needs the owner: the item gets the new reason, reworded if needed so that the
+advice is «так». It holds: the item is shown as is. Such an item is rechecked at most once a day: the Lead then adds `(checked <YYYY-MM-DD>)` at its
+end in PROGRESS.md, never in the shown question. A check of more than a few reads goes to a cheap read-only helper. Why: a Lead asked a question four weeks old with
+a reason that a later test had refuted, and the owner agreed to it.
 
 Critical items: a session cannot go on without the owner (an urgent question or `чекає на тебе`), a
 session crashed (`стоїть, сесія впала`), a risk to data or money (an urgent question).
@@ -802,7 +810,7 @@ Windows «Pick an app» window; `plugins/dev-kit/claude-facts.md`, "Plugin `bin`
 `dev-kit-sessions end --id <id> --outcome accepted` (the short id works; the outcome only for a Manager's task: it is the
 store's record of how the task ended),
 `dev-kit-app stop --project <that Manager's worktree>` (releases the app lock if the Manager left the app running),
-`claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then `dev-kit-sessions archive --id <short id>` (archives the session's Remote Control sessions, every id it had (`add`, `check` and `end` store them), so its line leaves the owner's phone list: `claude rm` does that only for a job Claude had not already retired; an `ARCHIVE-FAILED` or `ARCHIVE-SKIP` (no id found, so the line may stay) is said to the owner in one line), then removes each `link` row's junction without following
+`claude rm <short id>` (the session's job state; the 8-hex `id` of its `claude agents --json` entry, not the full sessionId; any output that does not say the session was removed, such as «No session matching ...», is a failed step: the Lead runs `claude stop <short id>`, retries `claude rm <short id>`, then reads `claude agents --json`, and does not count the session as closed while it is still listed), then `dev-kit-sessions archive --id <short id>` (archives the session's Remote Control sessions, every id it had (`add`, `check` and `end` store them), so its line leaves the owner's phone list: `claude rm` does that only for a job Claude had not already retired; an `ARCHIVE-FAILED`, `ARCHIVE-KEPT` (a connected line with the same title stayed) or `ARCHIVE-SKIP` (no id found, so the line may stay) is said to the owner in one line), then removes each `link` row's junction without following
 it (`cmd /c rmdir "<worktree>\<path>"`, PowerShell tool, no `/s`; never `Remove-Item`, `rm -r` or
 `--force` while a junction is there: `plugins/dev-kit/claude-facts.md`, "Removing a folder with a junction may
 delete the target's data"), then, from the main
@@ -819,6 +827,7 @@ one runs (for a refresh, after its «picked up»), `dev-kit-sessions archive --i
 the shared worktree stays. A cancelled Manager whose worktree stays for a later resume is not retired.
 Why of the retire step: a crashed Manager stayed in the phone list next to its fresh copy.
 Why of the archive step: a closed Manager stayed in the phone list.
+A throwaway session the Lead or a talk session starts for a check: `dev-kit:manager`, "A task from the project lead", sets how its lines leave the list.
 Why: a «No session matching ...» output was once ignored, and the closed discussion stayed in the owner's app list.
 
 A taken-over owner session working on main: [takeover.md](takeover.md), "A taken-over session on main".

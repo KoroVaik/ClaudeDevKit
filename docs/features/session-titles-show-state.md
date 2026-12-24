@@ -85,7 +85,9 @@ Why: owner, 2026-12-19: «Lead job чомусь має статус, що він
 
 A background command that only serves something (an app, a dev server) or waits for you is no work either: a talk that stands with
 five questions while its game server runs shows `(5)`. Tests, a build, a download, a long script and a helper show `>`, however
-long they run, also beside a server. The script tells the two apart by the command and its description; in doubt it shows `>`. The
+long they run, also beside a server. The script tells the two apart by the command and its description; in doubt it shows `>`. A
+wait for a press («Wait for the next "Done" in the game») or for an answer on a screen counts as a wait for you, also when the
+description does not name you; a wait for a build, a log or another session's answer is work. The
 reminders about a long wait, a session's state for the Lead and the clock of progress reports go by the same rule. A session with a
 server still counts as busy for a restart, but not for a move by a custom compact: the server goes on running through it
 ([Catch wasted work](catch-wasted-work.md), «Moving by a custom compact»).
@@ -116,6 +118,15 @@ Why: owner, 2026-12-18: «Подумай як зробити все надійн
 
 Known limits: with the PC off or offline the phone keeps the last title; a background session in a project that does not
 enable dev-kit may take the marked title as its own name after a restart.
+
+### The log of the marks
+Every change of a mark is one line in a log on the PC, `changes.log` in the `title-count` folder of dev-kit's state
+(`~/.claude/dev-kit`): the time, the session, the old and the new mark and the reason in plain words, for example
+«2026-12-24 04:12:33 «Discuss: Навчальна гра»: (1) -> (1>), бо працює «Run the tests»». The reason names the running command or helper
+by its description, your message, the session or notice that began the turn, the number of open questions, a crash, an error or the
+usage limit. A change that never reached the title (a short turn) is not logged. After a restart the log shows the bare name
+and then the mark again. The log keeps about the last 1-2 MB.
+Why: owner, 2026-12-24: «То може додати логування до змін станів із вказанням причини зміну стану?».
 
 ### A push does not repeat the count
 The phone titles a push with the session's title, mark included, so the push text names the question, not its number.
@@ -148,6 +159,8 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
   «(>)» ("`>` comes after about 10 seconds").
 - A «Discuss:» session with five questions stands while its dev server and a wait for the owner's «Done» run: the title starts
   with «(5)»; with a test run beside them, with «(5>)» ("`>` comes after about 10 seconds").
+- A «Discuss:» session with one open question starts a test run and stops: the log gets one line with «(1) -> (1>)» and the
+  run's description ("The log of the marks").
 - The owner opens a session in the desktop app: in the phone's list its title starts with «(M)» ("Your own sessions").
 - A push of a session with two open questions shows «(2)» once, in its title ("A push does not repeat the count").
 
@@ -156,6 +169,7 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
 - `plugins/agent-kit/scripts/question_count.py` (reads a reply), `plugins/agent-kit/hooks/question-line.py` (a forgotten line)
 - `plugins/dev-kit/scripts/title_count.py`, `plugins/dev-kit/scripts/talk_state.py` (what a talk waits for),
   `plugins/dev-kit/scripts/standing_runs.py` (which background commands are no work)
+- `plugins/dev-kit/scripts/title_log.py` (the log of the marks and its reasons)
 - `plugins/dev-kit/hooks/title-count.py`, `plugins/dev-kit/hooks/hooks.json`
 - `plugins/dev-kit/scripts/self_push.py` (the question a push names)
 - `plugins/pc-kit/scripts/watch-servers.ps1` (the check every minute)
