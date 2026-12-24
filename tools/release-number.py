@@ -5,6 +5,8 @@ For each plugin the branch bumped (its `.claude-plugin/plugin.json` version diff
 the base's version, or is already a key of the base's `releases.json`, is renumbered to the next free patch number:
 in `plugin.json` and as the key of its release mark in `releases.json` (text edits, the rest of each file stays as
 it is). Prints one line per plugin it renumbered; changes nothing when every number is free. It does not commit.
+It also works while a merge of the base into the branch is not committed yet, once its conflicts are resolved: a version
+that only came with the merge is not the branch's bump. After the merge commit a clash can no longer be seen.
 Why: several Managers bumped the same number on their branches and the Lead had to ping «version is taken».
 """
 import argparse
@@ -35,9 +37,24 @@ def next_free(base_version, taken):
             return candidate
 
 
-def renumber(root, read_base, read_fork):
+def read_version(read, path):
+    text = read(path)
+    return json.loads(text)["version"] if text else None
+
+
+def rename_mark(text, old, new, mark=None):
+    """Rename the first release mark keyed <old>; with <mark>, the first one that holds this value (a resolved merge may
+    keep two marks under one number, the branch's and the base's)."""
+    for found in re.finditer(re.escape(f'"{old}"') + r"\s*:\s*", text):
+        if mark is None or json.JSONDecoder().raw_decode(text, found.end())[0] == mark:
+            return text[:found.start()] + f'"{new}"' + text[found.start() + len(old) + 2:]
+    return text
+
+
+def renumber(root, read_base, read_fork, read_head=None, read_merged=None):
     """Renumber taken versions under <root>/plugins. read_base / read_fork (relative path) give the text in the base
-    branch / at the branch's fork point from it, or None; a plugin whose version equals the fork point's is not bumped."""
+    branch / at the branch's fork point from it, or None; a plugin whose version equals the fork point's is not bumped.
+    During an uncommitted merge read_head / read_merged give the text in HEAD / in the commit being merged."""
     changes = []
     for manifest in sorted(Path(root).glob("plugins/*/.claude-plugin/plugin.json")):
         plugin = manifest.parent.parent
@@ -48,10 +65,19 @@ def renumber(root, read_base, read_fork):
         text = manifest.read_text(encoding="utf-8-sig")
         version = json.loads(text)["version"]
         base_version = json.loads(base_text)["version"]
-        fork_text = read_fork(rel)
-        if fork_text is not None and json.loads(fork_text)["version"] == version:
+        fork_version = read_version(read_fork, rel)
+        if fork_version == version:
             continue
-        base_marks = read_base(f"plugins/{plugin.name}/releases.json")
+        marks_rel = f"plugins/{plugin.name}/releases.json"
+        own_version, own_mark = version, None
+        if read_head is not None:
+            head_version = read_version(read_head, rel)
+            if head_version != fork_version:
+                own_version = head_version
+                own_mark = json.loads(read_head(marks_rel) or "{}").get(head_version)
+            elif version == read_version(read_merged, rel):
+                continue
+        base_marks = read_base(marks_rel)
         taken = set(json.loads(base_marks)) if base_marks else set()
         taken.add(base_version)
         if parse(version) > parse(base_version) and version not in taken:
@@ -62,7 +88,7 @@ def renumber(root, read_base, read_fork):
         marks = plugin / "releases.json"
         if marks.exists():
             marks_text = marks.read_text(encoding="utf-8-sig")
-            marks.write_text(marks_text.replace(f'"{version}":', f'"{new}":', 1), encoding="utf-8")
+            marks.write_text(rename_mark(marks_text, own_version, new, own_mark), encoding="utf-8")
         changes.append((plugin.name, version, new))
     return changes
 
@@ -77,7 +103,9 @@ def main():
     if fork.returncode != 0:
         print(f"no fork point between {args.base} and HEAD", file=sys.stderr)
         return 1
-    for name, old, new in renumber(root, git_show(root, args.base), git_show(root, fork.stdout.strip())):
+    merging = subprocess.run(["git", "-C", str(root), "rev-parse", "-q", "--verify", "MERGE_HEAD"], capture_output=True)
+    merge_reads = (git_show(root, "HEAD"), git_show(root, "MERGE_HEAD")) if merging.returncode == 0 else ()
+    for name, old, new in renumber(root, git_show(root, args.base), git_show(root, fork.stdout.strip()), *merge_reads):
         print(f"{name}: {old} -> {new}")
     return 0
 

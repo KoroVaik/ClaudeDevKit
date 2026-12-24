@@ -59,8 +59,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   while the helper runs, then the number returns. [Session titles show open questions](docs/features/session-titles-show-state.md)
 - [ ] Check live: a session Claude closed for low memory comes back through the Watcher that brings back started sessions, and one closed by
   `claude stop` and opened again is active in the app. [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
-- [ ] Defect: `tools/release-number.py`, run during an uncommitted merge, wrongly renumbers plugins the branch did not touch (agent-kit and pc-kit,
-  seen 2026-12-24 when main was merged into a branch). [Start leads at logon and heal them](docs/features/start-leads-at-logon-and-heal-them.md)
 - [ ] Everything the owner must start by hand (a program, a game build, a script) sits in the scripts folder of `agent-kit.json`
   (`Desktop/Claude`): the file itself, or a `.lnk` with its working directory set when the file must stay where it is. The request
   names that folder and the file, never a deep path, e.g. «**Зроби:** відкрий ярлик `Prishch` - робочий стіл, папка `Claude`».
