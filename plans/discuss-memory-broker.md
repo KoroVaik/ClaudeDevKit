@@ -67,3 +67,6 @@ Owner, 2026-12-24 (idea under discussion, not yet a decision):
    with this wording.)
 2. A phone push says that some sessions wait because memory is short, and names possible ways to free it. (2026-12-24, his own words: «І має
    приходить пуш що деякі сесії чекають через нестачу памяті і вказувать можливі шляхи очищення».) Open: after how long a wait it comes.
+3. The Lead of MyPC sends that push. (2026-12-24, dictated: «Та нехай шалає лід, май ПК», read as «нехай шле Lead MyPC».) The Watcher decides and
+   writes the text; its relay order (today: any idle live Lead first) changes for this push kind: `L: MyPC` first. When `L: MyPC` has no
+   process (Claude may close it itself on low memory), the push goes through another live Lead, as the relay does now.
