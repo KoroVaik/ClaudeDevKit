@@ -1417,7 +1417,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: Bash tool | Claude Code: unknown
 - Seen: 2026-11-19 | error text in retro data; again 2026-11-20 and 2026-11-21 | ClaudeDevKit
 - Seen: 2026-12-23 | official changelog 2.1.354, not tried: fixed long commands being refused or failing to start on Windows (Bash over about 30,000 characters, PowerShell over about 32,000); whether the 7000-character heredoc failure changed is not known | https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md, `docs/claude-news/claude-code-changelog.md`
-- Re-check: a heredoc of 8000 characters in the Bash tool (the agent-kit windows-traps hook refuses it, so the owner runs it) | owner-only
+- Re-check: a heredoc of 8000 characters in the Bash tool, run by the owner with the agent-kit windows-traps hook off (the hook refuses it or, in a bypassPermissions session with a quoted delimiter, moves its body into a file, so an agent's passing run proves nothing about this failure) | owner-only
 - Status: checked
 
 ### `| Select-Object -First 1` on a native command leaves a wrong exit code
