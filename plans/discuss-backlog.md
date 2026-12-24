@@ -71,7 +71,7 @@ With it, the retro sees such waste (owner, 2026-12-20, in the linked file). It m
 message; spend-kit's cold restart skips turns he started (`plugins/spend-kit/scripts/spend.py:352,542`). Smallest fix: one sign per move
 with the handoff cost, the cost before the first message and the gap to it.
 
-### 2. What a compact must keep, by kind of session (approved; his addition is awaited)
+### 2. What a compact must keep, by kind of session (approved, build now)
 
 His doubt, 2026-12-24, to "start with learning sessions only": «Втрата могла бути іще десь, просто не звернули уваги. Обдумай
 добре». Checked on 21 past moves (since 2026-12-05): 8 lost something that changed the work. Old -> new transcripts:
@@ -87,7 +87,7 @@ His doubt, 2026-12-24, to "start with learning sessions only": «Втрата м
 Ordinary «Discuss:» talks: 0 of 5 lost a fact. Never lost: his decisions, open questions, running sessions. In 3 moves his wish was kept
 word for word and still not followed: a list does not fix that. Samples per kind are small.
 
-Owner, 2026-12-24: «Ок. І» (the message breaks off) to "give each kind of session its own short list of what to remember after a compact".
+Owner, 2026-12-24: «Ок. І», then «Нічого» (nothing to add), to "give each kind of session its own short list of what to remember after a compact".
 
 - Each list is 1-3 lines, only things a past compact lost (the table). Learning: what was asked, his result on each, his weak spots,
   and the next lesson written before the compact (owner, 2026-12-22: «це гарна ідея»). Design: ideas put off and when to return to them. Lead: what is left on or
