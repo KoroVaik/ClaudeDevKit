@@ -113,26 +113,39 @@ example «зайвого не знайшлося» was wrong.
    запис в мейлбоксі ліда, що був закритий такий-то процес».)
 11. He asked to think through how the Watcher, a Lead and a task session work together here, and to have a helper give its own view of it.
 
-## Draft: how the Watcher, the Lead and a task session work together (not yet shown to the owner)
+## How the Watcher, the Lead and a task session work together
 
-One PC-wide script `pc-memory` (pc-kit) with one state folder `~/.claude/pc-kit/memory/`; the Watcher's round (every 60 s) runs its decisions.
-Only the Watcher grants, stops and writes; a session only asks, records and answers. No model call except the ask of a working session.
+Second version, after a helper's independent view (2026-12-24; the owner asked for it in point 11). The owner saw the outline of the first
+version; the changes are technical. The free-memory check for returning sessions is merged into main (`watch-servers.ps1:1026-1038`).
 
-1. Declaration, in each project's `.claude/dev-kit.md`: its heavy programs, for each: the start command (a pattern), the usual size, a command
-   that lowers it, a command that closes it safely (refuses with an exit code when something is unsaved or a job runs), a command that says
-   «in use».
-2. Start: a PreToolUse hook sees an agent's heavy start (`claude --bg`, `start-session.ps1`, a declared pattern) and asks `pc-memory request`. Enough
-   free memory over the reserve: granted at once, recorded (project, session, program, size, time). Not enough: the hook denies the call
-   with «in the queue, number N; the Watcher tells you when you may start». The agent goes on with other work or ends its turn.
-3. Queue, each round: a granted request counts its declared size as used until the program has grown or 3 minutes passed. Order: sessions where the
-   owner talks; sessions coming back after a close; the rest by time.
-4. Freeing, only when somebody waits, from the cheapest: (a) spare parts nobody uses (idle import workers); (b) a program of a project with no busy
-   session and no critical mark: lowered, then closed; (c) a program of a project with a busy session: that session is asked.
-5. The ask: the Watcher sends the busy session that started it (else any busy one of that project) one message «can it be stopped? yes / no until HH:MM»; the
-   session answers with a command `pc-memory answer yes|no --until`, not with a message. No answer in 10 minutes = no. A «no» holds until its time,
-   and is not asked again before it.
-6. Critical mark: `pc-memory critical --program unity --until HH:MM --why "..."`, set by the Lead or the session that runs the work; ends by itself.
-7. After a stop: a letter in the Lead's mailbox (kind `ДО ВІДОМА`): what was closed, when, for whom, how to open it again. Delivered with the other letters, so it wakes
-   nobody by itself. A session whose program is gone finds it on its next call: its start goes through point 2 again.
-8. A wait over 10 minutes: the push and the detailed text (points 2-4, 7 of the decisions).
-9. The Watcher is dead or the state is unreadable: the hook lets every start through (fail open).
+One PC-wide script `pc-memory` (pc-kit), state in `~/.claude/pc-kit/memory/`, every change under one lock. The script itself grants, whoever
+calls it, and writes the reservation before it frees the lock, so two starts at once cannot both pass. The Watcher's round only serves the
+queue and frees memory. The only model turns are the ask of a working session and the push.
+
+1. Where a start asks: inside the code that really starts something, not by a command pattern. Unity: `open_editor()` in Prishch's
+   `Tools/agent/prishch.py:117-143`, just before `uloop launch` (any bridge call opens a closed editor, `:78-84`). Zhratva: `tools/app.ps1 start`. Sessions:
+   `start-session.ps1`, the Lead's start of a session, and the Watcher's own returns and starts (`watch-servers.ps1:1194`, `:2926`, `:4616`). A move or restart of
+   a running session carries its own memory over and never queues, or a Lead would stay down. A PreToolUse hook is only a net for a raw `claude --bg`.
+2. Declaration by the project (its `.claude/dev-kit.md`): the program, its usual size, a command that lowers it, one that closes it safely, one that
+   says «in use» without starting it (`prishch.py state` would reopen a closed editor, so not that one).
+3. No memory: a session start is queued whole (name, folder, prompt file, model) and the script starts it later itself, so the Lead spends no
+   turn on waiting. Unity: the wrapper ends with a «queued» exit code and the text «do not retry, you will get a message». A queued item has a
+   deadline and is dropped when its requester is gone. Reservation: the usual size counts as used until the program has grown or 3 minutes passed.
+   Order: sessions where the owner talks, sessions coming back, the rest by time.
+4. Freeing, only when somebody waits, cheapest first: spare parts nobody uses (import workers); a program of a project where nobody works, lowered,
+   then closed; then the ask.
+5. «Nobody works with it» means all of: no session of the project is in a turn or runs its command (`~/.claude/sessions/<pid>.json`: `busy` against
+   `shell`; the script's own waiters do not count); the wrapper holds no «command running» mark; the owner has not used it lately (the PC logger already
+   records the foreground program and idle seconds every 10 s); not in Play Mode, not compiling or importing; no critical mark. Anything unknown means «in use».
+6. The ask goes to the working session that used the program last (a last-use stamp from the wrapper), not to the one that started it. It answers
+   with `pc-memory answer yes|no --until HH:MM`. No answer in 10 minutes means no. A «no» is not asked again before its time.
+7. Critical mark: `pc-memory critical --program <name> --until HH:MM --why "..."`, by the Lead or the session that runs the work; ends by itself.
+8. Closing: the state `closing` is written under the lock, use is checked again, then the close. A start that meets `closing` queues behind the
+   one the memory was freed for. The whole Unity closes only by one new bridge command that checks scenes, prefab and assets for unsaved work and exits in
+   the same call; `uloop launch --quit` is a forced kill and is never used. Until that command exists the whole-Unity close stays off.
+9. The letter about a close is «quiet»: it waits for the Lead's next turn (`lead-mail-inject.py` already shows letters then). A usual letter is due at once
+   (`session_mailbox.py:382-386`) and would wake a sleeping Lead on a cold cache for each close.
+10. The script fails or its state is unreadable: every start goes through (fail open). The Watcher dies: `ensure-watcher.ps1` revives it within 5 minutes and the
+    queue goes on from the file.
+
+Open: build in two steps - first the queue with reservations, the push and lowering Unity; then the ask, critical marks and the whole-Unity close.
