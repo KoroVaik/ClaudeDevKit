@@ -29,5 +29,4 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-24 · Lead: Видалити на ПК 11 старих робочих папок закритих задач? (усі файли збережені в git) (раджу так, бо вони лише захаращують проєкт і плутають пошук) ([Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md))
-  Folders of `.claude/worktrees` (checked by content, 2026-12-24): plain copies discuss-english-labels, pc-service-compact, relayed-status-line, docs-2026-11-29; worktrees retro-2026-12-02, -14, -15, -17, -18, -18-b, -19.
+none
