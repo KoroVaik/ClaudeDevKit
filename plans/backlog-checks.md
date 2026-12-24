@@ -104,7 +104,7 @@ Success criterion: each of the 11 items is gone from `BACKLOG.md` with its evide
 
 ## Status
 
-- In work since 2026-12-24. Spend: ~0.6% of the weekly limit, estimate; API: 0 USD
+- In work since 2026-12-24. Spend: ~0.8% of the weekly limit, estimate; API: 0 USD
 - Released in the branch: agent-kit 0.2.49, dev-kit 0.1.329, rules-kit 0.1.66.
 
 ### Result by item (times UTC)
@@ -127,8 +127,9 @@ Success criterion: each of the 11 items is gone from `BACKLOG.md` with its evide
    archived it in the app, and the check leaves archived sessions alone on purpose. To try again: kill an idle throwaway session's process (no
    `claude stop`), set its state to `crashed`, wait 11 minutes. The 10-minute rule itself is covered by `test_crash_shows_after_ten_minutes_with_no_process`.
 9. `rules-kit pick` and `sweep`: closed, two defects fixed. `pick` did run (8 runs with packets since 2026-12-16). In ClaudeDevKit it took other projects' sessions
-   (all 6 talk picks of 2026-12-18), and `deep-cost` counted 0 findings, so the retro made it rarer; the true counts are 4 (ClaudeDevKit), 1 (Zhratva), 5 (Job).
-   Left for the Lead: `pick` still runs only every 8th retro in ClaudeDevKit and every 4th in Zhratva; `rules-kit deep-cost --every <n>` sets it back.
+   (all 6 talk picks of 2026-12-18), and `deep-cost` counted 0 findings, so the retro made it rarer. It now
+   ties an item to a finding by the session and any shared line: 6 findings for ClaudeDevKit, 1 for Zhratva, 8 for Job (sets both review count in each).
+   On the Lead's word (2026-12-24) `pick` is set back to every retro in ClaudeDevKit and Zhratva; Job stays at every 3rd.
    `sweep` ran in each retro of 2026-12-16 to 24; its list was not compared with git.
 10. Silent Lead turns: closed. 68 refusals since 2026-12-13: 44 right, 21 false, 3 unsure; 7 misses. No loops. False ones fixed: the «Відкрий» line with a link (9),
     the no-change line after the restart line (2), «Пуш» (1), «Від «...»» (1); 7 were fixed on 2026-12-14; 1 stays on purpose (a title one minute ahead

@@ -2159,10 +2159,10 @@ class DeepTestCase(RetroFixture):
         # Edge: the retro writes `seen:` by hand and often without the suffix; its finding then names the session and line
         (self.folder / "seen").mkdir(parents=True, exist_ok=True)
         (self.folder / "seen" / "add-1.md").write_text(
-            "- 2026-12-10 | from repo | reader: a | CLAUDE.md:3 | Work (abcdef12) L52 | b | deep: ask\n"
+            "- 2026-12-10 | from repo | reader: a | L7: a | Work (abcdef12) L52 | b | deep: ask\n"
             "- 2026-12-10 | from repo | reader: c | CLAUDE.md:3 | Work (abcdef12) L90 | d\n", encoding="utf-8")
         for name, line in (("y", 52), ("z", 90)):
-            (items / f"{name}.md").write_text(f"# Y\n- status: fixed\n- seen: 2026-12-10 | Work (abcdef12) | a L{line}\n",
+            (items / f"{name}.md").write_text(f"# Y\n- status: fixed\n- seen: 2026-12-10 | Work (abcdef12) | L12, L{line}: a\n",
                                               encoding="utf-8")
         last = self.project_cmd("deep-cost").strip().splitlines()[-1]
         self.assertRegex(last, r"^deep-cost: ~[\d.e-]+% of the weekly limit over 1 runs, 2 findings, 2 landed; every 1 runs$")

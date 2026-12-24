@@ -169,6 +169,12 @@ def with_last(entries, start, last):
             last == str(part.get("text") or "").strip() for entry in entries[start + 1:] if entry.get("type") == "assistant"
             for part in (entry.get("message") or {}).get("content") or [] if isinstance(part, dict)):
         return entries
+    ids = [(entry.get("message") or {}).get("id") for entry in entries[start + 1:] if entry.get("type") == "assistant"]
+    part = [entry for entry in entries[start + 1:] if ids and (entry.get("message") or {}).get("id") == ids[-1]]
+    blocks = [block for entry in part for block in entry["message"].get("content") or [] if isinstance(block, dict)]
+    if not any(block.get("type") == "tool_use" for block in blocks) and all(
+            (block.get("text") or "").strip() in last for block in blocks if block.get("type") == "text"):
+        entries = [entry for entry in entries if entry not in part]  # the first blocks of this very message
     return [*entries, {"type": "assistant", "timestamp": datetime.now(timezone.utc).isoformat(), "message": {
         "id": "last", "content": [{"type": "text", "text": last}]}}]
 

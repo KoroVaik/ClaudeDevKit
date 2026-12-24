@@ -466,22 +466,26 @@ def pick_command(directory=None, cap=PICK_CAP, out_dir=None, out=None):
     return 0
 
 
-def place_of(text):
-    """`(id8, first line)` of the session line a finding or a `seen:` line names, or None when it lacks one."""
-    id8, _, _, lines = fixes.seen_place(text)
-    return (id8, lines[0]) if id8 and lines else None
+def places_of(text):
+    """`{(id8, line)}`: every line of the session a finding or a `seen:` line names after the session's `(id8)`."""
+    id8 = fixes.ID8.search(text)
+    if not id8:
+        return set()
+    rest = text[id8.end():]
+    lines = fixes.LINE_REF.findall(rest) + [start for start, _ in fixes.LINES.findall(rest)]
+    return {(id8.group(1), int(line)) for line in lines}
 
 
 def deep_places(names):
     """The places of the kept findings that came from a `pick` packet. The retro writes an item's `seen:` line by hand and
-    often drops the `| deep: <kind>` end, so an item is tied to its finding by the session and the line."""
+    often drops the `| deep: <kind>` end, so an item is tied to its finding by the session and any shared line."""
     places = set()
     for name in names:
         for part in ("new", "seen"):
             for path in (set_dir(name) / part).glob("*.md"):
                 lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-                places |= {place_of(line) for line in lines if "| deep: " in line}
-    return places - {None}
+                places.update(*(places_of(line) for line in lines if "| deep: " in line))
+    return places
 
 
 def deep_cost_command(directory=None, every=None, why="", saves=None, out=None, texts=None):
@@ -524,7 +528,7 @@ def deep_cost_command(directory=None, every=None, why="", saves=None, out=None, 
     places = deep_places(names)
     for item in fixes.items_of(retro_dir() / SETS_FOLDER, names):
         seen = [line for line in item.lines if line.startswith("- seen:")]
-        if not any("| deep: " in line or place_of(line) in places for line in seen):
+        if not any("| deep: " in line or places_of(line) & places for line in seen):
             continue
         found += 1
         landed += item.status.lower() in ("fixed", "worked")

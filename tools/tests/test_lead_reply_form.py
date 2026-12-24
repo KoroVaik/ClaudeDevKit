@@ -194,6 +194,10 @@ class LeadReplyFormTests(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
+    def now(self):
+        import datetime
+        return datetime.datetime.now().strftime("%H:%M")
+
     def test_nudge_bans_a_waiting_line(self):
         text = owner_values.FIXTURE.read_text(encoding="utf-8")  # the nudge text lives in the user's values
         self.assertIn("жодного іншого рядка про очікування чи стан («чекаю на сесію...»", text)
@@ -240,6 +244,8 @@ class LeadReplyFormTests(unittest.TestCase):
     def test_last_message_missing_in_the_transcript_is_checked(self):
         self.assertIsNotNone(self.run_hook("L: Zhratva", PEER, "", last="Working as planned, nothing to change."))
         self.assertIsNone(self.run_hook("L: Zhratva", PEER, "", last="**Без змін:**"))
+        whole = "**Готово:** копія запущена\n\n**Статуси сесій:** на 14:05\n\n**Працює:** «M: Х» - пошук (~10 хв)"
+        self.assertIsNone(self.run_hook("L: Zhratva", PEER, whole.split("\n")[0], last=whole.replace("14:05", self.now())))
 
     # protects: Edge - `dev-kit-sessions unchanged` run after the turn's own restart line dates the forced line by it
     def test_forced_line_after_the_turns_own_restart_line(self):
