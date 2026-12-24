@@ -4,6 +4,11 @@ binds these functions and constants to its own names (the stage loop there), so 
 `retro.py`."""
 import re
 
+SCORE_MIN_MESSAGES = 5  # a conversation with fewer owner messages is not scored
+SCORE_MAX = 10  # a score of 10 is never picked
+TALK_HISTORY = "talk-scores.jsonl"  # in the project's retro folder: one line per scored or counted conversation
+TALK_PACKETS = "talks"  # in the packets folder: the whole-conversation packets of `talk-scores`
+
 
 def parse_levels(text):
     """`{ref: (level, why)}` of the owner-batch answer lines `<ref> | <level>[ | <why>][ | noted]` (`none` included; a

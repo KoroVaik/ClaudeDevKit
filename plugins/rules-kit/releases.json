@@ -1,4 +1,5 @@
 {
+  "0.1.68": {"kind": "routine", "date": "2026-12-24", "reason": "the retro reads talks of sessions with their helpers and random automatic actions; the spend table counts scheduled runs and helpers a rule starts"},
   "0.1.58": {"kind": "routine", "date": "2026-12-23", "reason": "the rule reviewer also reports a rule that catches only the case that triggered it"},
   "0.1.57": {"kind": "routine", "date": "2026-12-19", "reason": "the Lead's part points to the weekly limit hold of work from a retro's findings"},
   "0.1.56": {"kind": "routine", "date": "2026-12-19", "reason": "a Lead checks the weekly limit before each retro start"},

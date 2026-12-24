@@ -55,8 +55,9 @@ back to Sonnet high. Why: owner, 2026-11-27 (`docs/features/catch-wasted-work.md
 
 Other record kinds:
 - `owner correction`, `needless message` and `session without result` are ordinary items. A `needless message` whose detail
-  says `unclear order`, `missing fact` or `reversed order` is a badly given order: look for the rule that let the sender
-  give it so. A `needless message` the
+  says `unclear order`, `missing fact` or `reversed order` is a badly given order (to a session or to a helper): look for
+  the rule that let the sender give it so; `misread report`: for the rule on taking a helper's report. A `needless
+  action` or `costly action` is automatic work: look for the rule, timer or hook that starts it. A `needless message` the
   receiver could have got from a script or a flag (a mechanical ping) is fixed by a `task:` line, like `ignored rule`.
 - `spend sign`: find one concrete saving on the biggest consumer it names and test it with the existing two-variant
   experiments (`<spend> experiment`, below), never by a plain rule edit.
@@ -93,10 +94,13 @@ patterns to find the cause of, beside the new findings; a single point is never 
 is also how any other count, session or spend is looked up in this run. Without the store (the command is not found or
 refuses) go on with the findings alone and note it in the closing `ГОТОВО`.
 
-Run `rules-kit messages --project .`: it writes the owner's messages (each with the reply before it) and the
-messages between sessions added since the last run into batch files. For each batch path it prints, one
-`rules-kit:message-reader` gets that path as its whole brief (model haiku for an owner batch, opus for a sends batch);
-every batch is read, none skipped. Put all their answer lines into one file and run `rules-kit message-finds --project
+Run `rules-kit messages --project .`: it writes the owner's messages (each with the reply before it), the
+messages between sessions and a capped sample of the talks of sessions with their helpers (sent-back ones and random
+ones) added since the last run into batch files. Then `rules-kit auto-picks --project .`: it prints each kind of work no
+message of the owner opened with its count and cost, and writes a few random actions of each into one more batch. For
+each batch path they print, one `rules-kit:message-reader` gets that path as its whole brief (model haiku for an owner
+batch, opus for any other); every batch is read, none skipped. Why the random ones: looking only where a sign shows
+misses every loss that gave no sign. Put all their answer lines into one file and run `rules-kit message-finds --project
 . --file <that file>`; it records each find and prints a packet path per find, read below like the packets of `parts`.
 
 Then `rules-kit talk-scores --project . --file <the owner batches' answer file>` scores each conversation by the
@@ -308,7 +312,8 @@ reason and never asked.
 Run `rules-kit done --branch <branch>` (plain `rules-kit done` when nothing was committed): the weekly docs session
 waits for that branch's merge. Then send the Lead one `ГОТОВО` in 3 lines: state, result (fixes landed, reverted, parked),
 what is needed (merge branch `<branch>`, the `task:` lines, `unbuilt:` lines, `question:` lines, or nothing); the result line also
-carries the count line `messages` printed. A decision the run needs (whether to start or merge something included) is
+carries the two count lines `messages` printed (owner messages and sends; helper talks read of how many) and the `auto`
+lines, each kind with its count and cost. A decision the run needs (whether to start or merge something included) is
 a `question: <yes/no question> (раджу так, бо <reason>)` line there, never a question in its own chat: its last
 turn is that `ГОТОВО`. The session then waits; the Lead closes it
 (`claude stop`). Why: owner, 2026-11-29 (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo): a retro session nobody closed hung.

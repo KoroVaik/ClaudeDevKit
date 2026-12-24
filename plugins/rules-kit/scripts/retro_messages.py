@@ -2,6 +2,15 @@
 messages` and the finds of `rules-kit message-finds`. A stage of `retro.py`: it binds these functions to its own names
 (the stage loop there), so the shared helpers and constants come from `retro.py`."""
 
+SEND_FINDS = ("bare ack", "repeat", "same question again", "answer in files", "relay seen", "mechanical ping",
+              "question without answer", "wrong wait", "unclear order", "missing fact", "reversed order")
+MESSAGES_FOLDER = "messages"  # in the retro folder: the batch folders of `rules-kit messages`
+MESSAGE_PACKETS = "messages"  # in the packets folder: the packets of `message-finds` (never over a `parts` packet)
+OWNER_BATCH = 12  # owner messages per batch file: a reader missed half the corrections at 40 (test 2026-12-04, docs/tech/project-lead.md)
+SENDS_BATCH = 20  # sends per batch file: shorter items, so more of them
+REPLY_CHARS = 600  # the session's reply before an owner message is cut to this
+MESSAGE_CHARS = 1500  # an owner message or a sent message is cut to this
+
 
 def named_send(block):
     """`(to, text)` of a SendMessage call to a named session (its `to` no subagent's hex id and no `uds:` pipe) whose
@@ -413,6 +422,24 @@ def messages_command(directory=None, batch=None, out=None):
     owner_items = []  # (first time of the session, session label, item)
     send_rows = []  # (session label, item)
     owner_by_session = Counter()
+    talks, running = [], 0  # the talks with helpers (`retro_samples.py`)
+    start = None  # the cursor of the transcript at hand
+
+    def fresh(item):
+        if isinstance(start, int):
+            return item["line"] > start
+        stamp = parse_time(item["time"] or "")
+        return stamp is None or stamp >= since  # a line with no time is read: nothing is missed
+
+    def take_talks(found):
+        nonlocal running
+        for item in found:
+            events = [(item["report_line"], item["report_time"]), *(send[:2] for send in item["sends"])]
+            if not item["report_line"]:
+                running += fresh(item)
+            elif any(fresh({"line": line, "time": stamp}) for line, stamp in events):
+                talks.append(item)
+
     for path in project_transcripts(project, Mapper(), since.timestamp() - MTIME_MARGIN_S):
         entries, count = complete_entries(path)
         pending[str(path)] = count
@@ -420,13 +447,6 @@ def messages_command(directory=None, batch=None, out=None):
         if title.startswith(SKIP_TITLES):
             continue
         start = cursor.get(str(path))
-
-        def fresh(item):
-            if isinstance(start, int):
-                return item["line"] > start
-            stamp = parse_time(item["time"] or "")
-            return stamp is None or stamp >= since  # a line with no time is read: nothing is missed
-
         owner, sends = message_items(entries, title)
         label = session_ref_label(title, path)
         owner = [item for item in owner if fresh(item)]
@@ -436,6 +456,15 @@ def messages_command(directory=None, batch=None, out=None):
             del owner_by_session[label]
         owner_items += [(owner[0]["time"] or "", label, item) for item in owner]
         send_rows += [(label, item) for item in sends]
+        take_talks(helper_talks(path, entries, label))
+    registry = prepare(roots=[project.root], out=sys.stderr)
+    for path, entries, title, ended in background_transcripts(project, registry, since.timestamp() - MTIME_MARGIN_S):
+        start = cursor.get(str(path))
+        if ended:
+            pending[str(path)] = entries[-1][0] if entries else 0
+            take_talks(helper_talks(path, entries, session_ref_label(title, path), background=True))
+        else:  # still running, this run included: the next run reads it whole
+            pending[str(path)] = start if isinstance(start, int) else 0
     owner_items.sort(key=lambda row: (row[0], row[1], row[2]["line"]))
     owner_rows = [(label, item) for _, label, item in owner_items]
     base = retro_dir() / MESSAGES_FOLDER
@@ -455,6 +484,8 @@ def messages_command(directory=None, batch=None, out=None):
         path = batch_dir / f"sends-{number}.md"
         path.write_text(sends_batch(project, number, len(send_chunks), chunk), encoding="utf-8")
         written.append(path)
+    helper_paths, helper_line = write_helper_batches(project, batch_dir, talks, running)
+    written += helper_paths
     counts = batch_dir / "counts.md"
     counts.write_text(counts_text(project, owner_by_session, send_rows), encoding="utf-8")
     with project_lock(folder) as held:
@@ -467,6 +498,7 @@ def messages_command(directory=None, batch=None, out=None):
     for path in written:
         print(path, file=out)
     print(f"counts: {counts}", file=out)
+    print(helper_line, file=out)
     print(f"messages: {len(owner_rows)} owner in {len(owner_by_session)} session(s), {len(send_rows)} sends "
           f"({sum(item['failed'] for _, item in send_rows)} failed); batches: {len(owner_chunks)} owner, "
           f"{len(send_chunks)} sends", file=out)
@@ -488,7 +520,7 @@ def parse_finds(text):
     batch already holds it) is counted, not returned; a line with no ref, an unknown kind or no why counts as
     malformed."""
     found, malformed, noted = [], 0, 0
-    kinds = OWNER_FINDS + OWNER_LEVELS + SEND_FINDS
+    kinds = OWNER_FINDS + OWNER_LEVELS + SEND_FINDS + HELPER_FINDS + AUTO_FINDS
     for raw in text.splitlines():
         line = raw.strip().removeprefix("- ").strip()
         if not line or line.strip("`*. ").lower() == "none":
@@ -531,7 +563,7 @@ def scan_reask_at(entries, title, line):
 
 
 def message_at(entry, commands=None):
-    """`(text, to)` of the owner message or the first named send on a transcript line; ('', None) for neither.
+    """`(text, to)` of the owner message, the first named send or a helper's brief on a transcript line; ('', None) for none.
     `commands`: the transcript's `mail_commands`, so a `mail send` letter's text comes from its call."""
     if parts.prompt_kind(entry) == "owner":
         return parts.text_of((entry.get("message") or {}).get("content")), None
@@ -540,6 +572,9 @@ def message_at(entry, commands=None):
         found = named_send(block)
         if found:
             return found[1], found[0]
+        if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("name") == parts.AGENT_TOOL:
+            given = call_input(block)
+            return str(given.get("prompt") or ""), f"helper {given.get('subagent_type') or parts.DEFAULT_AGENT}"
         letter = mail_letter(block, (commands or {}).get(block.get("tool_use_id")) if isinstance(block, dict) else None)
         # a `mail send` letter's line is its result's (`message_items`)
         if letter:
@@ -568,8 +603,8 @@ def message_finds_command(directory=None, answers=None, out=None):
     mapper = Mapper()
     hooks = parts.HookIndex()
     files = {}  # path -> (entries by line, entries, parts, title)
-    groups = {}  # (path, part start) -> [Marks, path, label, entries, {sign: [evidence]}]
-    lines, keys = [], {}
+    groups = {}  # (path, part start) -> [Marks, path, label, entries, {sign: [evidence]}, set]
+    lines, keys = defaultdict(list), {}  # `lines`: the set -> its finding lines
     counts = Counter()
     day = today()
     for ref, find, why in finds:
@@ -585,6 +620,8 @@ def message_finds_command(directory=None, answers=None, out=None):
                            parts.title_of(entries).strip(), mail_commands(entries))
         by_line, entries, found, title, commands = files[path]
         message, to = message_at(by_line.get(number) or {}, commands)
+        if find in AUTO_FINDS and to is None and by_line.get(number):  # the line that opened an automatic turn
+            message, to = parts.text_of((by_line[number].get("message") or {}).get("content")), "itself"
         if not message and to is None:
             counts["unresolved"] += 1
             continue
@@ -603,7 +640,9 @@ def message_finds_command(directory=None, answers=None, out=None):
         at = parts.innermost(found, number)
         part = parts.body(at) if at is not None else (found[0] if found else None)
         detail = f"L{number}: {find_label(find)}: {one_line(why, DETAIL_CHARS).replace('|', '/')}; {said}"
-        lines.append(f"- {path.parent.name} | {label} | {kind} | {detail}"
+        target = background_set(title)
+        target = target if target in registry.sets else own
+        lines[target].append(f"- {path.parent.name} | {label} | {kind} | {detail}"
                      + (f" | part: {part.label()}" if part is not None else ""))
         keys[key] = (kind, mapper.name_of_transcript(path), path.stem, by_line.get(number, {}).get("timestamp"), find)
         counts["written"] += 1
@@ -611,24 +650,24 @@ def message_finds_command(directory=None, answers=None, out=None):
             continue
         group = groups.get((path, part.start))
         if group is None:
-            group = groups[(path, part.start)] = [packets.Marks(part), path, label, entries, defaultdict(list)]
+            group = groups[(path, part.start)] = [packets.Marks(part), path, label, entries, defaultdict(list), target]
         marks = group[0]
         marks.lines.add(number)
         marks.evidence.append(message)
         group[4][kind].append((f"L{number} {find_label(find)}: {why} («{words}»)", packets.pattern_of(message)))
-    if lines:
+    for target, added in lines.items():
         stamp = datetime.datetime.now()
-        path = write_new(own, f"messages-{stamp.date().isoformat()}-{stamp.strftime('%H%M%S')}.md", lines)
-        print(f"added {len(lines)} finding(s) to {path}", file=out)
+        path = write_new(target, f"messages-{stamp.date().isoformat()}-{stamp.strftime('%H%M%S')}.md", added)
+        print(f"added {len(added)} finding(s) to {path}", file=out)
     for key, (kind, name, session, stamp, find) in keys.items():
         record_events.problem(kind.replace(" ", "_"), key, RECORD_SOURCE, ts=stamp, project=name, session=session,
                               detail=find)
     packet_folder = retro_dir() / PACKETS_FOLDER / MESSAGE_PACKETS
     prune(packet_folder, SEEN_DAYS)
-    for marks, path, label, entries, signs in groups.values():
+    for marks, path, label, entries, signs, target in groups.values():
         for sign, evidence in signs.items():
             marks.general[sign] = ("process", evidence[0][1], "; ".join(text for text, _ in evidence))
-        packet, data = packets.write(packet_folder, path, label, entries, marks, registry, own)
+        packet, data = packets.write(packet_folder, path, label, entries, marks, registry, target)
         first = min(marks.lines)
         stamp = next((entry.get("timestamp") for number, entry in entries if number >= first and entry.get("timestamp")),
                      None)

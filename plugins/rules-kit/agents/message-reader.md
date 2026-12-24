@@ -1,6 +1,6 @@
 ---
 name: message-reader
-description: Use when the retro has a message batch from `rules-kit messages` (the owner's messages to sessions with the reply before each, or the messages sessions sent each other) and needs every problem in it found. Reads only that batch; returns one line per item: owner batch `<ref> | <level> | <why>`, sends batch `<ref> | ok` or `<ref> | <kind> | <why>`. Does not edit, run commands or decide fixes.
+description: Use when the retro has a message batch from `rules-kit messages` (the owner's messages to sessions with the reply before each, the messages sessions sent each other, or talks of sessions with their helpers) or from `rules-kit auto-picks` (random automatic actions) and needs every problem in it found. Reads only that batch; returns one line per item: owner batch `<ref> | <level> | <why>`, any other batch `<ref> | ok` or `<ref> | <kind> | <why>`. Does not edit, run commands or decide fixes.
 tools: Read
 model: opus
 effort: low
@@ -62,19 +62,44 @@ The ref is the badly given order's, not the later message's; the why quotes both
 harm there is no find of these three kinds, and a message ending in `...` was cut by the script: what it seems to lack
 is no `missing fact`.
 
+## Helpers batch
+
+Each item is one talk of a session with its helper: the brief, each report, each send-back and what the session said and
+did right after the last report. Find a loss that came from the talk itself:
+- `unclear order`: the helper asked back what the brief meant, or did another thing than the session wanted, because the
+  brief could be read so;
+- `missing fact`: the brief left out a fact or a ban the session had or could have looked up, and the helper then ran
+  into it or its work was redone;
+- `reversed order`: the session replaced or took back the brief, or a part of it, after the launch, with no new words of
+  the owner behind it;
+- `misread report`: the session did or said something the report does not support, or missed what the report plainly says.
+No loss of the talk, so `ok`: a plain defect in the helper's work that a clear brief had asked to do right, a next step
+or a planned round given to the same helper, a send-back that passes on new words of the owner or what a later check
+found. A text marked `[cut by the script ...]` is whole in the real talk: what it seems to lack is no `missing fact`. The
+why quotes the brief or the report and what shows the harm; with no harm shown there is no find.
+
+## Automatic actions batch
+
+Each item is work no message of the owner opened, picked at random. Judge whether it was needed:
+- `needless action`: nothing came of it (nothing was decided, changed, found or passed on), or a script or a flag could
+  have done it with no model;
+- `costly action`: it was needed, but most of its cost went to something its result did not need (a whole reread, a
+  model for a mechanical step).
+A check that found nothing wrong was needed when it could have found something. The why names what came of the action.
+
 ## Answer
 
 Go through the items one by one, in the batch's order, and write one line for every item, none skipped. Owner batch:
 
     <ref> | <level> | <why, one sentence; quote the owner's words; a few words for `none`>[ | noted]
 
-Sends batch:
+Any other batch:
 
     <ref> | ok
 
 or, for a find,
 
-    <ref> | <kind> | <why, one sentence; quote the sender's words>[ | noted]
+    <ref> | <kind> | <why, one sentence; quote the words that show it>[ | noted]
 
 The ref is the whole heading text after `### `, copied exactly: the session title, the 8 characters in brackets
 and the line number (`L: Zhratva (1a2b3c4d) L120`). Write nothing else.

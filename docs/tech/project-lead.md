@@ -124,7 +124,7 @@ which hands rule-text findings to the retro with `rules-kit docs-finding`; when 
 [Tidy the docs once a week](../features/tidy-the-docs-once-a-week.md). The
 critical token problems are listed by `spend-kit critical`. `spend-kit session` gives one session's
 units as a share of the weekly limit; the message readers (`rules-kit messages`, agent `rules-kit:message-reader`)
-take 12 owner messages or 20 sends per batch and run on Opus with low reasoning. Why: test of 2026-12-04 on one week
+take 12 owner messages, 20 sends or 6 talks with helpers per batch and run on Opus with low reasoning. Why: test of 2026-12-04 on one week
 of ClaudeDevKit: at 40 per batch Haiku and Sonnet missed about half the corrections; at 12 Sonnet still missed real
 ones, Opus none that a notes line did not hold. The limit is refitted by `spend-kit scan` and `calibrate` from the log that the status
 line script `spend-kit-statusline` keeps (`usage-log.jsonl` in the spend-kit folder of the user's .claude folder); the retro takes the token findings by running `spend-kit findings`.

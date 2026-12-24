@@ -484,6 +484,7 @@ session, sends per kind word (`kind_word`) and per pair. It prints each batch pa
 owner in <S> session(s), <M> sends (<F> failed); batches: <a> owner, <b> sends`, and keeps the line counts of the
 transcripts it read as `messages_pending` (its start time as `messages_pending_at`); `done` moves them into
 `messages_cursor` and `messages_at`, so an aborted run reads the same lines again.
+It also writes `helpers-<n>.md` with its own count line before that one: talks with helpers (`retro_samples.py`).
 `rules-kit message-finds --file ANSWERS` reads the readers' lines `<ref> | <find kind> | <why>` (a `- ` before it and
 backticks around a field are allowed; `none`, `<ref> | ok`, `<ref> | none[ | <why>]` and blank lines skipped; a find ending in `| noted`, which a
 notes line of the batch already holds, is only counted; any other line is malformed: counted on stderr). Find kinds:
@@ -607,6 +608,7 @@ import datetime
 import hashlib
 import json
 import os
+import random  # noqa: F401  this and textwrap: for retro_samples.py, whose functions run on this module's names
 import re
 import secrets
 import shlex
@@ -614,6 +616,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import textwrap  # noqa: F401
 import time
 import types
 from collections import Counter, defaultdict, namedtuple
@@ -642,10 +645,11 @@ import retro_items  # noqa: E402  stage: `items`, `done`, the due reasons, `add`
 import retro_messages  # noqa: E402  stage: mail letters, the `messages` batches and `message-finds`
 import retro_talk  # noqa: E402  stage: `talk-scores`, `pick` and `deep-cost`
 import retro_spend  # noqa: E402  stage: `spend-table` and the `report` of changes
+import retro_samples  # noqa: E402  stage: the talks with helpers of `messages`, and `auto-picks`
 
 # The stage modules hold code only: each of their functions is bound here to this module's names, so they call the
 # shared helpers below and a test's patch of `retro.<name>` (today, spawn, WINDOWS, the lock waits) reaches them.
-for _stage in (retro_analyse, retro_items, retro_messages, retro_talk, retro_spend):
+for _stage in (retro_analyse, retro_items, retro_messages, retro_talk, retro_spend, retro_samples):
     for _name, _value in vars(_stage).items():
         if _name.startswith("__") or isinstance(_value, types.ModuleType):
             continue
@@ -741,22 +745,10 @@ LEVEL_POINTS = {"high": 3, "medium": 2, "low": 1, "hint": 0, "none": 0}
 # The levels that are improvement signs (ibid. 8): the one place to add a new criterion; they cost no score points.
 IMPROVEMENT_SIGNS = ("hint",)
 OWNER_LEVELS = tuple(level for level in LEVEL_POINTS if level != "none")  # the levels that are finds
-SCORE_MIN_MESSAGES = 5  # a conversation with fewer owner messages is not scored
-SCORE_MAX = 10  # a score of 10 is never picked
 TALK_KINDS = ((session_titles.LEAD_PREFIXES, "L:"), (session_titles.MANAGER_PREFIXES, "M:"),
               (session_titles.DISCUSS_PREFIXES, "Discuss:"), (session_titles.DESIGN_PREFIXES, "Design:"),
               (session_titles.INTERACTION_PREFIXES, "Interaction:"),
               (session_titles.RETRO_PREFIXES, "Retro:"), (session_titles.DOCS_PREFIXES, "Docs:"))
-TALK_HISTORY = "talk-scores.jsonl"  # in the project's retro folder: one line per scored or counted conversation
-TALK_PACKETS = "talks"  # in the packets folder: the whole-conversation packets of `talk-scores`
-SEND_FINDS = ("bare ack", "repeat", "same question again", "answer in files", "relay seen", "mechanical ping",
-              "question without answer", "wrong wait", "unclear order", "missing fact", "reversed order")
-MESSAGES_FOLDER = "messages"  # in the retro folder: the batch folders of `rules-kit messages`
-MESSAGE_PACKETS = "messages"  # in the packets folder: the packets of `message-finds` (never over a `parts` packet)
-OWNER_BATCH = 12  # owner messages per batch file: a reader missed half the corrections at 40 (test 2026-12-04, docs/tech/project-lead.md)
-SENDS_BATCH = 20  # sends per batch file: shorter items, so more of them
-REPLY_CHARS = 600  # the session's reply before an owner message is cut to this
-MESSAGE_CHARS = 1500  # an owner message or a sent message is cut to this
 MTIME_MARGIN_S = 120  # a transcript changed this little before the window still is read (clock and write delays)
 DUE_MESSAGES = 100  # new messages (owner's plus named sends) since the last review that make a retro due
 MESSAGE_COUNT = "message_count"  # project state: `{path: [byte offset, count, skipped]}` of the new messages (`due`)
@@ -2366,6 +2358,9 @@ def main(argv=None):
     command = sub.add_parser("signals")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--days", type=float, default=SIGNALS_DAYS, help="the spend window in days")
+    command = sub.add_parser("auto-picks")
+    command.add_argument("--project", help="any folder of the project (default: the current folder)")
+    command.add_argument("--days", type=float, help="the last N days (default: since the last review)")
     for name in ("replay", "fixed", "revert", "mark"):
         command = sub.add_parser(name)
         command.add_argument("--item", required=True, help="the item's cause key")
@@ -2481,6 +2476,8 @@ def main(argv=None):
         return deep_cost_command(args.project, args.every, args.why, args.saves, texts=texts_of(args))
     if args.command == "spend-table":
         return spend_table_command(args.project, args.days)
+    if args.command == "auto-picks":
+        return auto_picks_command(args.project, args.days)
     return done(args.project, branch=args.branch)
 
 

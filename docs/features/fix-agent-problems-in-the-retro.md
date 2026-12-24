@@ -164,6 +164,18 @@ a subscription, so money is the wrong measure; the goal is better ways of workin
 
 Known limits: decision items that other projects' retros reuse are not built (`IDEAS.md`).
 
+### Talks with helpers and automatic work are sampled
+Each run also reads talks of sessions with their helpers: the order, the helper's report, what was sent back and what the
+session did next. It takes up to 20 talks whose helper was sent back, the newest first, and always 10 random others, a
+coder among them and the rest spread over the kinds of helper. A find is a loss that came from the talk itself: an unclear
+order, a missing fact or ban, an order replaced after the launch, a report read wrong; a plain defect in a helper's work is
+none. It also reads 2 random actions of each kind of work that ran with no message of yours (wakes by the Watcher, timers,
+letters, ended helpers, automatic compacts, scheduled runs, helpers a rule starts, the «Retro:» and «Docs:» sessions) and
+asks whether each was needed. The run's report says how many were read of how many, what the cap left out, and each kind's
+count and cost. A task given again to a new helper gives no sign: a script cannot tell it from the parts of one job.
+Why: owner, 2026-12-24: «ретро має покривати усе. І відкидати перевірку тільки за те, що проблеми не сталося, це помилка
+вижившого.»
+
 ### The worst conversation of each kind is read whole
 Every owner message gets one level from a Haiku reader: high (nervous or angry, a repeated request, misread), medium
 (a calm «не так», disagreeing with a recommendation, «explain again», a re-asked question), low (an idea the session
@@ -187,7 +199,7 @@ the retro itself may, for example, shorten replies. The retro keeps a standing c
 against its cost and runs it rarer when it does not. The spend no session reads as talk (wakes, hooks' context,
 context moves, the retro's own sessions, paid API calls) is one token table, and a model looks at two things only: its biggest
 consumer and the largest cause of what ran with no message of yours. The table also sums what ran with no message of yours, by cause (the watcher, timers, letters, ended helpers, automatic
-compacts), and that part gets more attention, since you do not see it. Each automatic compact of an idle session whose new chat had
+compacts, scheduled runs, helpers a rule starts), and that part gets more attention, since you do not see it. Each automatic compact of an idle session whose new chat had
 nothing to answer and spent 100 thousand units or more before any message is a finding of its own, with what the handoff and the start cost and how long it waited for a message.
 Why: owner, 2026-12-13: «абсолютно все, що витрачає токени» is reviewed; the four kinds and the sample by counts are
 his picks.
@@ -208,6 +220,12 @@ his picks.
 - Five rounds of the same question between two sessions: the next retro run has them as a record.
 - A Lead sends an order that says it will ask you about the same point, and replaces it after your answer: the next
   retro run has it as a record. A Lead that held a step back until your answer and then allowed it: no record.
+- A helper is sent back with a fact its order lacked: the next retro run has it as a record. A helper sent back for a
+  plain bug in its code: no record of the talk.
+- 35 talks with helpers were sent back since the last run: 20 of them and 10 random others are read, and the report says 15
+  were left out.
+- A retro run ends: its report names each kind of automatic work with its count and cost, and a random action of each kind
+  was read.
 - 100 new messages since the last retro: the Lead is told a retro is due.
 - A session sends another a bare «ок»: the send is refused.
 - A week with one fix that changes what you see: the Lead offers the report once, naming the change count and effect; a
@@ -229,6 +247,7 @@ his picks.
 - `plugins/rules-kit/scripts/retro_messages.py`
 - `plugins/rules-kit/scripts/retro_talk.py`
 - `plugins/rules-kit/scripts/retro_spend.py`
+- `plugins/rules-kit/scripts/retro_samples.py`
 - `plugins/rules-kit/scripts/retro_analyse.py`
 - `plugins/rules-kit/scripts/report_page.py`
 - `plugins/rules-kit/scripts/record_signs.py`
@@ -254,4 +273,5 @@ his picks.
 - `tools/tests/test_subscriptions.py`
 - `tools/tests/test_parts.py`
 - `tools/tests/test_retro_messages.py`
+- `tools/tests/test_retro_samples.py`
 - `tools/tests/test_message_form.py`

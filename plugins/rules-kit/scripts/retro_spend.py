@@ -16,9 +16,11 @@ one whose load prompt near that line names the same handoff file (read in the tr
 MOVE_WASTE_UNITS and whose first message came later than MOVE_WOKEN_MIN: a letter that wakes a paused session is sent
 right after the load, so that move had something to answer. A move the owner asked for goes on with his work: no waste.
 
-Units with no owner message (`unattended_units`): each message of the project's sessions counts for what opened its
-turn. A first prompt a rule or a schedule gives to a new session is marked as the owner's in the transcript, and a
-helper does not say whether a rule asked for it: both stay in the owner's turns and are not counted."""
+Units with no owner message (`unattended_actions`): each message of the project's sessions counts for what opened its
+turn. A first prompt a schedule gives to a new session is marked as the owner's in the transcript: `scheduled_start`
+knows it by the command or the session's title. In a turn of the owner, a helper of a type only a rule's own step
+launches (`rule_helper`) counts as started by a rule; any other helper, and the first prompt of a session another session
+started, stay in the owner's turns and are not counted."""
 import collections  # the module: a function imported by name would be bound to `retro.py`'s names too
 
 # Session moves and units with no owner message (module doc)
@@ -31,8 +33,13 @@ LOAD_BEFORE_S, LOAD_AFTER_S = 300, 120  # the load prompt lies this near the mov
 WAKE_SENDER = "wake-"  # the Watcher's messages come from a throwaway session named `wake-<xx>`
 Move = collections.namedtuple("Move", "name new at automatic handoff before gap settled")
 CAUSES = ("сторож", "таймери", "листи інших сесій", "кінець помічників і фонових команд", "запуски зі скриптів",
-          "автоматичні переїзди")
-WATCHER_CAUSE, TIMER_CAUSE, LETTER_CAUSE, END_CAUSE, PRINT_CAUSE, MOVE_CAUSE = CAUSES
+          "автоматичні переїзди", "запуски за розкладом", "помічники за правилом")
+(WATCHER_CAUSE, TIMER_CAUSE, LETTER_CAUSE, END_CAUSE, PRINT_CAUSE, MOVE_CAUSE, SCHEDULE_CAUSE,
+ RULE_HELPER_CAUSE) = CAUSES
+BACKGROUND_CAUSE = "сесії Retro: і Docs:"  # a row of its own in the table, no cause of the project's other sessions
+SCHEDULED_TITLE, SCHEDULED_COMMAND = "Scheduled:", "scheduled-"  # the title and the first command of a scheduled run
+RULE_HELPERS = ("dev-kit:question-reader", "dev-kit:overlap-checker", "dev-kit:rules-checker", "dev-kit:facts-keeper")
+RULE_HELPER_PLUGINS = ("rules-kit:", "spend-kit:")  # every helper of these is launched by a step of their skills
 
 
 def turn_cause(origin, turn_origin, from_name, is_meta):
@@ -46,6 +53,20 @@ def turn_cause(origin, turn_origin, from_name, is_meta):
     if turn_origin == "sdk":
         return PRINT_CAUSE
     return "owner" if (origin == "human" or turn_origin == "human") and not is_meta else None
+
+
+def rule_helper(kind):
+    """Whether only a rule's own step launches this helper type."""
+    return str(kind or "") in RULE_HELPERS or str(kind or "").startswith(RULE_HELPER_PLUGINS)
+
+
+def scheduled_start(conn, session, name):
+    """Whether a schedule gave the session its first prompt: a scheduled command, or a plain prompt under a scheduled
+    title (another command there is the load of a custom compact)."""
+    first = conn.execute("SELECT command FROM turns WHERE session_id = ? AND agent_id = '' AND is_result = 0 AND dup = 0"
+                         " AND origin = 'human' ORDER BY ts, pos LIMIT 1", (session,)).fetchone()
+    command = str(first[0] or "") if first else ""
+    return command.startswith(SCHEDULED_COMMAND) or not command and str(name or "").startswith(SCHEDULED_TITLE)
 
 
 def turns_of(conn, session):
@@ -147,28 +168,45 @@ def move_records(project, days):
             and (move.gap is None or move.gap > MOVE_WOKEN_MIN)]
 
 
-def unattended_units(conn, project, since, moves):
-    """The project's units since `since` by what opened their turn, `Counter` with CAUSES and "owner" (module doc, "Units
-    with no owner message"). Its «Retro:» and «Docs:» sessions are left out: they have their own row. `moves`: its
+def unattended_actions(conn, project, since, moves):
+    """The project's units since `since` by what opened their turn: `{cause: Counter {(session, turn time, agent id of a
+    rule's helper or ""): units}}` with CAUSES and "owner" (module doc, "Units with no owner message"). Its «Retro:» and «Docs:» sessions are left out: they have their own row. `moves`: its
     `session_moves`; the load turn of an automatic one is a cause of its own."""
     start = fixes.store_time(since)
-    rows = conn.execute("SELECT m.session_id, m.ts, m.units, s.name FROM message_units m"
+    rows = conn.execute("SELECT m.session_id, m.ts, m.units, s.name, m.agent_id, m.helper FROM message_units m"
                         " LEFT JOIN sessions s ON s.session_id = m.session_id"
                         " WHERE m.ts >= ? AND lower(m.project) = ?", (start, project.name.lower())).fetchall()
     automatic = {move.new for move in moves if move.automatic and move.gap != 0}
-    openers, total = {}, Counter()
-    for session, ts, units, name in rows:
+    openers, total = {}, defaultdict(Counter)
+    for session, ts, units, name, agent, helper in rows:
         if str(name or "").startswith(SKIP_TITLES):
             continue
         if session not in openers:
             turns = turns_of(conn, session)
             if session in automatic and turns:
                 turns[0] = (turns[0][0], MOVE_CAUSE)  # the load prompt is the new session's first turn
+            elif turns and turns[0][1] == "owner" and scheduled_start(conn, session, name):
+                turns[0] = (turns[0][0], SCHEDULE_CAUSE)
             openers[session] = turns[::-1]
-        cause = next((cause for when, cause in openers[session] if when <= ts), None)
-        if cause:
-            total[cause] += units or 0
+        when, cause = next((turn for turn in openers[session] if turn[0] <= ts), (None, None))
+        if cause == "owner" and agent and rule_helper(helper):
+            total[RULE_HELPER_CAUSE][(session, "", agent)] += units or 0
+        elif cause:
+            total[cause][(session, when, "")] += units or 0
     return total
+
+
+def unattended_units(conn, project, since, moves):
+    """`unattended_actions` summed per cause, a `Counter`."""
+    return Counter({cause: sum(actions.values()) for cause, actions
+                    in unattended_actions(conn, project, since, moves).items()})
+
+
+def spend_since(project, days=None):
+    """The start of the window of `spend-table` and `auto-picks`: `days` back, else the last review, else DUE_DAYS."""
+    return now_utc() - datetime.timedelta(days=days) if days else (
+        parse_time(load_project(project_folder(project)).get("last_review") or "")
+        or now_utc() - datetime.timedelta(days=DUE_DAYS))
 
 
 # Spend table (module doc of `retro.py`, "Spend table")
@@ -257,9 +295,7 @@ def spend_table_command(directory=None, days=None, out=None):
     project = project_for(directory)
     if not project:
         return no_project(directory)
-    state = load_project(project_folder(project))
-    since = now_utc() - datetime.timedelta(days=days) if days else (
-        parse_time(state.get("last_review") or "") or now_utc() - datetime.timedelta(days=DUE_DAYS))
+    since = spend_since(project, days)
     hooks = moves = 0
     background, background_known = 0.0, True
     names = {f"{prefix} {project.name}".lower() for prefix in SKIP_TITLES}
@@ -285,7 +321,7 @@ def spend_table_command(directory=None, days=None, out=None):
                                                             "resumes"),
             ("контекст хуків", str(hooks), share_of(hooks), "-", "chars per turn x turns / 4"),
             ("кастомний компакт, переїзди", str(moves), share_of(moves), "-", "first-turn input of resumed sessions"),
-            ("сесії Retro: і Docs:", "-", background if background_known else None, "-", "spend plugin session share"),
+            (BACKGROUND_CAUSE, "-", background if background_known else None, "-", "spend plugin session share"),
             ("платні виклики API", "-", None, UNKNOWN if usd is None else f"{usd:.2f}", "USD, not in the limit")]
     stored = stored_spend(project, since)
     if stored:

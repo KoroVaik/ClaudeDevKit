@@ -1,4 +1,4 @@
-"""The split of retro.py into stage modules (retro_analyse, retro_items, retro_messages, retro_talk, retro_spend): each
+"""The split of retro.py into stage modules (retro_analyse, retro_items, retro_messages, retro_talk, retro_spend, retro_samples): each
 imports on its own, retro.py stays small, every command still dispatches and a patch of `retro.<name>` reaches the stage
 code."""
 import io
@@ -15,7 +15,7 @@ from test_retro import PLUGIN, RetroFixture  # noqa: E402
 import retro  # noqa: E402  (the path is set by test_retro)
 
 SCRIPTS = PLUGIN / "scripts"
-STAGES = ("retro_analyse", "retro_items", "retro_messages", "retro_talk", "retro_spend")
+STAGES = ("retro_analyse", "retro_items", "retro_messages", "retro_talk", "retro_spend", "retro_samples")
 CORE_MAX_LINES = 2500
 
 
