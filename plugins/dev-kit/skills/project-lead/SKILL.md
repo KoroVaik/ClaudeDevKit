@@ -72,7 +72,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   «**Відповідь:** про знімок екрана: він не бреше.»; this wins over agent-kit's «no restating the question» («Reply style»). Why: the Lead guessed
   what short questions were about and answered another one. The fourth: a request for the owner to act that a
   skill words as «**Зроби:** <what> - <where>», or a hand step of that form ("A hand step in the Lead's chat"), opens the message with that line,
-  an empty line, then the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** <що зробити> - підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. The fifth: a message that sends a set of pictures has
+  after a «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» line when there is one, then
+  an empty line and the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** <що зробити> - підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. The fifth: a message that sends a set of pictures has
   agent-kit's «**Висновок:** ...» ("Answering"), on one line, above the blocks, with an empty line after it. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,
@@ -125,8 +126,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   prints the window itself in full with the time now, and the Lead sends that in place of the waiting line. Why: the
   owner had to scroll up for a question. While an owner message quoted after a custom compact has no answer yet, that quote with its
   «**Працює:** шукаю відповідь ...» line stands in place of the no-change line and above a count line. The Stop hook checks the line, its N, its time and the repeat. Otherwise the Lead sends the short current state in this form: «Статуси
-  сесій» with every session, then the window when a question is open (never the counts alone). With no session
-  and no open question, it is one line: «**Без змін:** нічого не працює і не чекає на тебе». Never a
+  сесій» with every session, then the window when a question is open (never the counts alone). With no session,
+  no open question and no hand step, it is one line: «**Без змін:** нічого не працює і не чекає на тебе». Never a
   filler phrase («No response requested.») and never an unchanged status sent again. The host behaviour behind
   this: `plugins/dev-kit/claude-facts.md`, "The host forces a visible reply on some wake-ups, and an empty turn is
   not accepted".
@@ -420,7 +421,7 @@ decides alone»). An item enters the queue only when:
   credit left (`dev-kit:manager`, "Claude API calls"); smaller spend and subscription use are never asked. The Manager's spend line and its ask to the Lead are in the first prompt of "Start a Manager".
 
 A question is asked only where the owner really chooses: his «ні» would be sensible too and lead to something else. The Lead
-never asks one whose only sensible answer is «так»: it does the thing itself, or, when it needs his hands, writes it as a hand
+never asks one whose only sensible answer is «так»: it does the thing itself (a step that needs his consent by a rule is still asked), or, when it needs his hands, writes it as a hand
 step ("A hand step in the Lead's chat"). So a Lead's reply with nothing to choose ends with no question: a named exception to
 agent-kit's next-step question («Questions to the user»). Why: «will you answer the cards?» made the owner agree to the obvious.
 

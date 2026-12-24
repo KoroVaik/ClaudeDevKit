@@ -81,16 +81,18 @@ what waits, and hand work an agent can do goes aside ("Owner queue and critical 
 
 - Work here stands until the step is done (a session cannot go on, or the Lead needs his word on the result):
   «**Зроби:** <what> - <where>» above the blocks, answered with «+» or «-» and counted as 1 ("Message templates", the fourth
-  exception). Every Lead message with text repeats it until his answer, or until the Lead itself sees the step done.
+  exception). It stands in "Open questions" as an item written in this form, so its session is `чекає на тебе` and gets the
+  reminder push; it takes no place in the window. Every Lead message with blocks repeats it, one such line per step, and it follows a
+  lone «**Відкрий:**» line too, with the count line, until his answer or until the Lead itself sees the step done.
 - Any other step: a line of «Статуси сесій» ("States"), with no question, no advice line and no «+», and not counted:
 
   > - **Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю
 
-Neither form enters "Open questions": the Lead keeps the step in PROGRESS.md "In flight" (its form, its time, if any, and how
-to see that it is done). Before a message repeats the step, the Lead checks read-only whether it is done, when it can see
-that; a step only he can see is done when he says so. A done step leaves the messages and "In flight" with no confirmation line.
+A «**Можна зробити:**» step never enters "Open questions": the Lead keeps it in PROGRESS.md "In flight" (with its time, if any,
+and how to see that it is done). Before a message repeats the step, the Lead checks read-only whether it is done, when it can see
+that; a step only he can see is done when he says so. A done step leaves the messages and PROGRESS.md with no confirmation line.
 
-A timed step also gets a one-shot CronCreate reminder at its time, which sends one push and one message with the step's line (for a
+A timed step also gets a one-shot CronCreate reminder at its time, which sends one push and one message in the block form that holds the step's line (for a
 long step the Lead opens the «Interaction:» session then); after a restart the Lead first checks CronList and re-creates it
 only if it is gone (a job can outlive the restart: `plugins/dev-kit/claude-facts.md`, "A CronCreate job can outlive a lead
 restart"). This is the one timer exception to "Wake-up".

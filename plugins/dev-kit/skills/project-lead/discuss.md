@@ -34,7 +34,7 @@ setup, registration) with these differences:
 - After the launch the Lead writes the line «**Відкрий:** «Discuss:
   <feature>» - там обговориш усе по задачі», with the exact name from the launch. When a question is open,
   the «Питання:» block of the window ("The question window") follows in the same message, so the owner's
-  answer is at once followed by the next queued question; with none open, the line stands alone (the session title reads a lone line as no open question). No push, no
+  answer is at once followed by the next queued question; with none open and no «**Зроби:**» step, the line stands alone (the session title reads a lone line as no open question). No push, no
   status. Why: with the launch line alone the next queued question waited. When the owner
   answers «так» or similar to the launch line, the Lead writes nothing more about opening it.
 

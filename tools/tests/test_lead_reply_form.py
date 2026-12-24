@@ -321,6 +321,8 @@ class LeadReplyFormTests(unittest.TestCase):
             for text in (head, f"{head}\n\n{WINDOW}", f"{head}\n\n{COUNT_WINDOW}"):
                 with self.subTest(text=text[:90]):
                     self.assertIsNone(self.run_hook("L: Zhratva", PEER, text))
+        for head in (f"**Готово:** копія\n\n{act}", f"{act}\n\n**Зроби:** вхід у GitHub - вкладка Chrome"):
+            self.assertIsNone(self.run_hook("L: Zhratva", PEER, f"{head}\n\n{COUNT_WINDOW}"))
         for text in (f"{act}\n\nЩе текст.\n\n{WINDOW}", f"{wait}\n\n{WINDOW}"):
             with self.subTest(text=text[:90]):
                 self.assertEqual("block", self.run_hook("L: Zhratva", PEER, text)["decision"])

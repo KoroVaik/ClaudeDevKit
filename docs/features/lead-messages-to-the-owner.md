@@ -111,7 +111,7 @@ something other than you, such as low memory or a retry timer; with the reason a
 пам'яті для запуску (повтор о 14:30)»), `стоїть` («- **Стоїть:** «M: Кошик» - скінчився ліміт (до 14:00)» or «- **Стоїть:** «M: Кошик» -
 сесія впала»), `готово` (the work is finished and merged, or had nothing to merge). The start status and your «що працює?» list every session; any other
 message lists the sessions whose state changed, plus each `готово` one until you next write to the Lead.
-Sessions that wait on you in their own chat share one last line with no reason, «- **Відкриті розмови:** «Discuss: Меню»»; a talk's own title shows that it waits. With no question to you, no words of the message say that something waits on you.
+Sessions that wait on you in their own chat share one line with no reason, after «Ще працюють», «- **Відкриті розмови:** «Discuss: Меню»»; a talk's own title shows that it waits. With no question to you, no words of the message say that something waits on you.
 Why: owner, 2026-12-24, the app's yellow dot on «L: Job» with no question there: «давай тоді максимально мінімізуємо оцей
 хибне спрацювання». Claude puts that dot by the words of the last message, so it can still be wrong at times.
 A finished session whose merge the Lead could not do because it waits on you (for example you must tidy the main

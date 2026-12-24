@@ -260,6 +260,8 @@ def form_problem(text, expected="", moment=None):
     if paragraphs[0].startswith(RESULT_LINES):  # the result of the owner's own request opens the reply, above the blocks
         request = paragraphs[0].startswith("**Зроби:**")
         paragraphs = paragraphs[1:]
+        while paragraphs and paragraphs[0].startswith("**Зроби:**"):  # under the result line, one per step
+            request, paragraphs = True, paragraphs[1:]
         if request and paragraphs and unchanged_line.CONFIRM_RE.match(paragraphs[0]) and "\n" not in paragraphs[0]:
             paragraphs = paragraphs[1:]  # its «Чекаю на підтвердження "+"» line set apart
     if paragraphs and unchanged_line.CONCLUSION_RE.match(paragraphs[0]) and "\n" not in paragraphs[0]:
