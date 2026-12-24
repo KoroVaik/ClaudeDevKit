@@ -78,7 +78,7 @@ Claude Code's idle compaction never fired in a CLI session (two live tests, 2026
 The idle clock counts from the last transcript row's time, not the file's write time, which may move later with no new
 turn.
 A «Discuss:», «Design:» or «Interaction:» session whose context passes a third of its window is told so itself, once and not
-while the owner talks in it, and moves the same way once it is idle; its Lead gets no message. A Manager's notice still
+while the owner talks in it, and moves the same way once its turn is over; its Lead gets no message about it. A Manager's notice still
 goes to its Lead, which starts a fresh one. Why: retro finding from Job, 2026-12-10: the Lead only passed the notice on.
 A move the owner asked for does not wait for an idle session: about 30 seconds after the go a busy session is stopped and
 moved, and the new one gets his later messages word for word.
@@ -103,7 +103,7 @@ Why: owner, 2026-11-27: «Але чистку треба зробить розу
 - A session whose turn is over and that only keeps a server running is moved like an idle one; its fresh context names that server.
 - A session with a running helper is not moved on a watcher's ask; after 15 minutes its Lead gets one line about it.
 - A move ask not yet delivered is dropped when the owner talks with that session meanwhile.
-- A «Discuss:», «Design:» or «Interaction:» session passes a third of its context: it gets the notice itself after the talk pauses, its Lead gets none; for a Manager the Lead gets it.
+- A «Discuss:», «Design:» or «Interaction:» session passes a third of its context: it gets the notice itself after the talk pauses, its Lead gets no such notice; for a Manager the Lead gets it.
 - PC Service is never asked to move; its server process runs with `CLAUDE_CODE_AUTO_COMPACT_WINDOW=200000`, and no other server or lead does.
 
 ## Built in

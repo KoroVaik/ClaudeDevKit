@@ -257,7 +257,7 @@
 #     fill, limitnote or retrodue, `sessions.py --project <Path> mail talk --id <lead session id>` (at most once per lead
 #     per round); `talk` holds it (kept, sent once the answer is free; other messages of that lead may go meanwhile).
 #     The fill ask of a session the owner talks in ("FILL ask" below) is held by its own talk the same way.
-#     Any other kind (gone, stale, restart, handoff, movefailed, missed) goes at once; a failing call counts as free.
+#     Any other kind (gone, stale, restart, handoff, movefailed, movewaits, missed) goes at once; a failing call counts as free.
 #     No lead event waits for the night: a `missed` report at 03:00 wakes the lead too (owner, 2026-12-13, point 13).
 #   The lines of one target are merged into one message (`[EVT-<id>] Watcher:`, the lines, one fixed
 #   instruction line; control characters removed, each line cut at 300 characters, at most about 1500 per
@@ -551,7 +551,7 @@ $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a 
 $MoveGrowTokens = 50000
 $MoveWaitTellSec = 900  # a go that waits this long is told once (Send-MoveWaits)
 $MoveGoAnswerSec = 900  # a go within this long after a move ask of the watcher answers that ask (Test-WatcherAskedGo)
-$MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper or build running; a server or watcher you keep running in the background is fine, it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
+$MoveLine = 'MOVE idle: you have been idle 50 min and your cache expires at 60. At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Refuse only when the move would lose work or a decision the handoff cannot carry: dev-kit-sessions{P} handoff refuse{S} --reason "<that reason>".'
 # A lead whose context reaches this share of its window is told once per session id to save a handoff ($FillLine,
 # Invoke-SizeCheck), so its move no longer waits for the lead's own `dev-kit-sessions fill --self` (owner, 2026-11-23:
 # past a third a long session costs more than a fresh one). {0}: percent, {1}: window, {P}: as in $MoveLine.
@@ -560,7 +560,7 @@ $FillLine = 'FILL self: your context passed a third of its window ({0}% of {1}).
 # The same for a session the owner talks in ($TalkNamePattern; the prefixes: plugins/dev-kit/scripts/session_titles.py,
 # TALK_PREFIXES), which moves by its own marker. {0}: `<percent> of <window>`; {P}, {S}: as in $MoveLine.
 $TalkNamePattern = '^(Discuss|Обговорення|Design|Interaction):'
-$TalkFillLine = 'FILL self: your context passed a third of its window ({0}). At a safe point (no helper or build running; a server or watcher you keep running in the background is fine, it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Your Lead is not told and does nothing for it.'
+$TalkFillLine = 'FILL self: your context passed a third of its window ({0}). At a safe point (no helper or build running; leave a server or watcher running in the background: it survives the move) run continue-work-in-another-context save, then dev-kit-sessions{P} handoff save{S} --file <its file name> --go. Your Lead is not told of this line.'
 $NoteLine = 'Note: your log watcher (watch-log.py) is retired. Events now arrive as messages from the server watcher, like this one, so do not arm it again.'
 
 if (-not $ConfigFile) { $ConfigFile = Join-Path $PSScriptRoot 'servers.psd1' }
@@ -3267,7 +3267,7 @@ function Invoke-WakePass {
     foreach ($e in $serviceEvents) { Add-WakeLine 'PC Service' 'service' $e (([string]$e -split ' ')[0]) '' $null }
     $serviceEvents.Clear()
     # `move failed:` and `move waits:` lines (Write-MoveFailed, Send-MoveWaits): queued even when the list is unknown.
-    foreach ($e in $moveFailedEvents) { Add-WakeLine $e.Lead 'lead' $e.Text 'movefailed' $e.Key $null }
+    foreach ($e in $moveFailedEvents) { Add-WakeLine $e.Lead 'lead' $e.Text $e.Kind $e.Key $null }
     $moveFailedEvents.Clear()
 
     if ($null -ne $agents) {
@@ -3592,6 +3592,7 @@ function Invoke-HandoffCheck($s, $m) {
             Remove-RequestLines $name 'handoff'
             Remove-RequestLines $name 'restart'  # a moved lead is on the installed versions: a clean restart request is moot
             Remove-RequestLines $name 'fillself' 'FILL self: '  # the old context's FILL ask
+            Remove-RequestLines $name 'movewaits' "move waits: $name | "  # its own move is done
             $handoffWaited.Remove($name)  # the tried mark stays: a marker left by a failed clear is not moved again
             $handoffAsked.Remove($name)
             $noBansTold.Remove($name)
@@ -3750,7 +3751,7 @@ function Write-MoveFailed($X, [string]$File, [string]$Why) {
     $moveFailedTold[$X.Id] = $key
     $lead = Get-LeadOfDir $X.Dir
     if (-not $lead) { return }
-    [void]$moveFailedEvents.Add(@{ Lead = $lead; Text = "move failed: $($X.Name) | $File"; Key = "$lead|movefailed|$($X.Id)|$File" })
+    [void]$moveFailedEvents.Add(@{ Lead = $lead; Kind = 'movefailed'; Text = "move failed: $($X.Name) | $File"; Key = "$lead|movefailed|$($X.Id)|$File" })
 }
 
 # The name of the servers.psd1 lead whose registry folder is $Dir, '' when there is none.
@@ -3770,7 +3771,7 @@ function Send-MoveWaits([string]$Lead, [string]$Id, [string]$Name, [string]$File
     $moveWaitTold[$Id] = $key
     $min = [Math]::Floor($Age / 60)
     Write-Log "MOVE-WAITS $Name $File ($Why, $min min)$(Get-IdSuffix $SessionId)"
-    if ($Lead) { [void]$moveFailedEvents.Add(@{ Lead = $Lead; Text = "move waits: $Name | $File | $min min, $Why"; Key = "$Lead|movewaits|$key" }) }
+    if ($Lead) { [void]$moveFailedEvents.Add(@{ Lead = $Lead; Kind = 'movewaits'; Text = "move waits: $Name | $File | $min min, $Why"; Key = "$Lead|movewaits|$key" }) }
 }
 
 # Moves one live task session ($X: an item of Get-RegistrySessions, $Mk: its marker, Get-TaskMarker) to a fresh context
@@ -4063,7 +4064,7 @@ $mailSeen = [int64]0   # Get-MailNewest at the start of the round
 $wakeFailedSince = @{} # target -> epoch of the first failed wake send in a row (Send-WakeItem), for `mail late`
 $taskMoveSkipped = @{} # task session registry id -> the name MOVE-SKIPPED was logged for
 $moveFailedTold = @{}  # task session registry id -> "<id>|<file>" of the marker its `move failed:` line was queued for
-$moveFailedEvents = New-Object System.Collections.ArrayList  # @{ Lead; Text; Key } of this round, for the wake pass (Write-MoveFailed, Send-MoveWaits)
+$moveFailedEvents = New-Object System.Collections.ArrayList  # @{ Lead; Kind; Text; Key } of this round, for the wake pass (Write-MoveFailed, Send-MoveWaits)
 $moveWaitTold = @{}    # task session registry id or lead name -> "<id>|<file>" of the go marker its `move waits:` line was queued for
 $lastVersion = $null
 $versionWarned = $null

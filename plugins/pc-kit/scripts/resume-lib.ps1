@@ -262,16 +262,20 @@ function Test-ClearEnded([string]$Name, [string]$SessionId, [string]$ScanBefore,
 # A session with a background command running shows as `busy` in `claude agents` even when its turn is over
 # (plugins/dev-kit/claude-facts.md, "A session with a background shell shows as busy"); its own process file
 # `<sessions>\<pid>.json` says `shell` then. True when it does, for this very job (env DEV_KIT_CLI_SESSIONS_DIR in tests).
-function Test-ShellStatus($Entry) {
+# -MinSec: it has said so for at least that long.
+function Test-ShellStatus($Entry, [int]$MinSec = 0) {
     if (-not $Entry -or -not $Entry.pid) { return $false }
     $dir = if ($env:DEV_KIT_CLI_SESSIONS_DIR) { $env:DEV_KIT_CLI_SESSIONS_DIR } else { Join-Path $env:USERPROFILE '.claude\sessions' }
     try { $p = [IO.File]::ReadAllText((Join-Path $dir "$($Entry.pid).json")) | ConvertFrom-Json } catch { return $false }
-    return ([string]$p.jobId -ceq [string]$Entry.id -and [string]$p.status -ceq 'shell')
+    if ([string]$p.jobId -cne [string]$Entry.id -or [string]$p.status -cne 'shell') { return $false }
+    return ($MinSec -le 0 -or ($p.statusUpdatedAt -and [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() - [double]$p.statusUpdatedAt -ge 1000 * $MinSec))
 }
 
 # True when nothing of the session would be cut by a stop: the list shows it idle, or its turn is over and only
-# background commands run (they outlive the stop and stay in the job). A helper that still runs, or one of a session
-# that says it is still at work (a helper may wait for a command of its own), is not at rest.
+# background commands run (they outlive the stop and stay in the job). A running helper is not at rest. A helper that
+# waits for a command of its own is not in `inFlight` either; the job's state is `working` then, which alone proves
+# nothing (ended helpers stay in `fan`), so such a session counts as at rest only after $HelperWaitSec s of it.
+$HelperWaitSec = 600
 function Test-SessionAtRest($Entry, [string]$JobsDir) {
     if (-not $Entry) { return $false }
     if ($Entry.status -eq 'idle') { return $true }
@@ -281,14 +285,15 @@ function Test-SessionAtRest($Entry, [string]$JobsDir) {
     $kinds = @($job.inFlight.kinds | Where-Object { $_ })
     if (-not $kinds.Count -or @($kinds | Where-Object { $_ -cnotin 'local_bash', 'session_cron', 'monitor' }).Count) { return $false }
     $others = @($job.fan | Where-Object { $_ -and $_.kind -cne 'shell' })
-    return -not @($others | Where-Object { -not $_.doneAt -or $job.state -ceq 'working' }).Count
+    if (@($others | Where-Object { -not $_.doneAt }).Count) { return $false }
+    return (-not $others.Count -or $job.state -cne 'working' -or (Test-ShellStatus $Entry $HelperWaitSec))
 }
 
 # The note for the fresh context of a moved session about the background commands that go on running in it, '' when there
-# are none: a stop and a /clear end none of them, and the new context does not know them. Read before the stop.
+# are none: a stop and a /clear end none of them, and the new context does not know them. Read before the /clear.
 function Get-ShellNote([string]$SessionId, [string]$JobsDir) {
     $job = Get-JobState $SessionId $JobsDir
-    if (-not $job -or @($job.inFlight.kinds) -cnotcontains 'local_bash') { return '' }
+    if (-not $job -or ($job.inFlight -and @($job.inFlight.kinds) -cnotcontains 'local_bash')) { return '' }  # a stopped job may have no inFlight
     $shells = @($job.fan | Where-Object { $_ -and $_.kind -ceq 'shell' -and -not $_.doneAt })
     if (-not $shells.Count) { return '' }
     $list = @($shells | ForEach-Object {

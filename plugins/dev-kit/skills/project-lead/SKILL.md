@@ -713,7 +713,7 @@ Event lines:
   no text.
 - `fill: <name> | <id> | <percent> of <window>`: that Manager passed the fill limit below; refresh it ("Refresh an
   overfull Manager"). Each Manager is reported once. A «Discuss:», «Design:» or «Interaction:» session gets its own
-  `FILL self: ...` line from the watcher and moves itself; the Lead gets no line for it.
+  `FILL self: ...` line from the watcher and moves itself; the Lead gets no `fill:` line for it.
 - `restart requested: <version>`: the handshake of "Restart for a plugin update"; with a trailing ` clean`, its
   "Clean release" bullet.
 - `handoff requested: <file>`: the handshake of "Restart the Lead".

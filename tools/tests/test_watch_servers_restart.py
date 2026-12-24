@@ -151,12 +151,13 @@ class WatcherEnv:
             {"pid": os.getpid(), "kind": "background", "name": LEAD, "sessionId": LEAD_SID,
              "id": "11111111", "state": "blocked", "status": status}]), encoding="utf-8")
 
-    def shell_job(self, pid, short, session_id, status="shell", kinds=("local_bash",), fan=None, state="blocked"):
+    def shell_job(self, pid, short, session_id, status="shell", kinds=("local_bash",), fan=None, state="blocked", since=5):
         """The files Claude Code writes for a session with background tasks: the process file (`status` is `shell` when
         only background commands run) and the job's tasks (as seen live, 2026-12-24)."""
         cli = self.tmp / "cli-sessions"
         cli.mkdir(exist_ok=True)
-        (cli / f"{pid}.json").write_text(json.dumps({"pid": pid, "jobId": short, "status": status}), encoding="utf-8")
+        (cli / f"{pid}.json").write_text(json.dumps({"pid": pid, "jobId": short, "status": status,
+                                                      "statusUpdatedAt": (time.time() - since) * 1000}), encoding="utf-8")
         f = self.tmp / "jobs" / short / "state.json"
         f.parent.mkdir(parents=True, exist_ok=True)
         job = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"sessionId": session_id, "resumeSessionId": session_id}

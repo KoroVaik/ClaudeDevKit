@@ -29,7 +29,7 @@ handoff prompt of step 4; if any of that fails it starts a fresh Lead with the s
    the running one brought to a safe point, a new handoff saved if the state changed), then writes exactly
    the line «**Перезапуск:** кастомний компакт - через 30 сек» as its message, runs `dev-kit-sessions
    handoff go` right after it and ends the turn with no more text; the watcher moves the Lead 30 seconds after
-   `go`, once the Lead is idle. While the owner keeps writing, the Lead's turns keep running and the move waits. The
+   `go`, once its turn is over and no helper runs. While the owner keeps writing, the Lead's turns keep running and the move waits. The
    owner's «перезапускай» at any time does the same (with no saved handoff, the Lead first does step 1 without
    waiting for OVER). The `go` mark covers only this move.
 4. After the move the Lead gets the prompt `/dev-kit:project-lead handoff: <file>`. It runs
@@ -129,16 +129,17 @@ session stopped and did not come back) has the Lead start a fresh one from that 
 Manager" step 2, with no owner ask.
 
 The event line `move waits: <name> | <file> | <N> min, <why>` comes once for a `--go` that has waited 15 minutes: a turn or
-a helper still runs in that session (a background server or watcher does not hold a move). Look at what it does. At real work:
-leave it, the watcher moves it when it ends. Stuck: a `ВКАЗІВКА` to stop what hangs, bring the handoff file up to date
+a helper still runs in that session (a background server or watcher does not hold a move for long). Look at what it does. At real work:
+leave it, the watcher moves it when it ends. The owner talks in it: leave
+it too. Stuck: a `ВКАЗІВКА` to stop what hangs, bring the handoff file up to date
 and end its turn. When the line names the Lead itself, it does the same with its own helper. No owner ask.
 
 ## A full talk session moves itself
 
 A «Discuss:», «Design:» or «Interaction:» session past the fill limit gets the watcher's line `FILL self: ...` itself, once, held
 while the owner talks in it. It does what the line says, as for a `MOVE idle` line (`dev-kit:manager`, "A task from the
-project lead"), and the watcher moves it once it is idle. The Lead gets no line and does nothing, unless the move
-fails: then the `move failed:` line reaches it ("Move ask"). Why: the Lead only passed the notice on, a needless wake and message.
+project lead"), and the watcher moves it once its turn is over and no helper runs. The Lead gets no line and does nothing, unless the
+move fails or waits 15 minutes: then the `move failed:` or `move waits:` line reaches it ("Move ask"). Why: the Lead only passed the notice on, a needless wake and message.
 
 ## Refresh an overfull Manager
 

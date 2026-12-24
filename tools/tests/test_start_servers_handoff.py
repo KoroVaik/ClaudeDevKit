@@ -227,8 +227,7 @@ class StartServersHandoffTest(unittest.TestCase):
         # The command outlives the stop, so the list shows the lead busy after the /clear, never idle.
         self.stopped_lead({"woken": "busy"})
         f = self.user / ".claude" / "jobs" / SID[:8] / "state.json"
-        f.write_text(json.dumps({**json.loads(f.read_text()), "inFlight": {"tasks": 1, "kinds": ["local_bash"]},
-                                 "fan": [{"id": "bs1", "kind": "shell", "label": 'node "my server.mjs"', "startedAt": 1}]}), encoding="utf-8")
+        f.write_text(json.dumps({**json.loads(f.read_text()), "fan": [{"id": "bs1", "kind": "shell", "label": 'node "my server.mjs"', "startedAt": 1}]}), encoding="utf-8")
         cli = self.user / ".claude" / "sessions"
         cli.mkdir()
         (cli / "4242.json").write_text(json.dumps({"pid": 4242, "jobId": SID[:8], "status": "shell"}), encoding="utf-8")

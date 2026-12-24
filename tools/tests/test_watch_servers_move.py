@@ -207,32 +207,27 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
         self.set_task("busy")
         self.fake_plan(woken="busy")
 
-    # protects: Bug
-    def test_session_with_only_background_commands_is_moved_and_told_which_still_run(self):
-        # The list shows such a session busy for ever, before the stop and after the /clear alike (the commands outlive both).
-        for ask in ("FillAsked", "MoveAsked"):
-            with self.subTest(ask):
-                (self.bin / "calls.txt").unlink(missing_ok=True)
-                self.asked_go(ask)
-                self.shell_job(4242, SHORT, TASK_SID)
-                log = self.run_watch(1, "-HandoffClearWaitSec", "5")
-                calls = self.fake_calls()
-                self.assertEqual([["stop", SHORT], self.CLEAR, ["stop", SHORT]], calls[:3], log)
-                load = calls[3][-1]
-                self.assertTrue(load.startswith(f"/continue-work-in-another-context load {FILE} NOTE FROM THE WATCHER"), load)
-                self.assertIn("[bs1] node server.mjs; [bs2] python -c 'watch()'", load)
-                self.assertNotIn("npm test", load, "a command that ended is not named")
-                self.assertFalse([line for line in log if "MOVE-FALLBACK" in line or "MOVE-FORCED" in line], log)
-                self.assertTrue(self.lines(log, "MOVE"), log)
-            self.tearDown_task()
+    def moved_with_commands(self, ask):
+        """The list shows such a session busy for ever, before the stop and after the /clear alike (the commands outlive both)."""
+        self.asked_go(ask)
+        self.shell_job(4242, SHORT, TASK_SID)
+        log = self.run_watch(1, "-HandoffClearWaitSec", "5")
+        calls = self.fake_calls()
+        self.assertEqual([["stop", SHORT], self.CLEAR, ["stop", SHORT]], calls[:3], log)
+        load = calls[3][-1]
+        self.assertTrue(load.startswith(f"/continue-work-in-another-context load {FILE} NOTE FROM THE WATCHER"), load)
+        self.assertIn("[bs1] node server.mjs; [bs2] python -c 'watch()'", load)
+        self.assertNotIn("npm test", load, "a command that ended is not named")
+        self.assertFalse([line for line in log if "MOVE-FALLBACK" in line or "MOVE-FORCED" in line], log)
+        self.assertEqual(1, len(self.lines(log, "MOVE")), log)
 
-    def tearDown_task(self):
-        """The task session as setUp left it, for the next ask."""
-        self.sessions("end", "--id", self.registry_ids()[-1])
-        self.sessions("add", "--id", TASK_SID, "--name", NAME, "--worktree", str(self.project), "--task", "t.md")
-        f = self.tmp / "jobs" / SHORT / "state.json"
-        f.write_text(json.dumps({**json.loads(f.read_text()), "resumeSessionId": TASK_SID,
-                                 "linkScanPath": str(self.tmp / f"{TASK_SID}.jsonl")}), encoding="utf-8")
+    # protects: Bug
+    def test_fill_go_of_a_session_with_only_background_commands_moves_it_and_names_them(self):
+        self.moved_with_commands("FillAsked")
+
+    # protects: Bug
+    def test_idle_go_of_a_session_with_only_background_commands_moves_it_and_names_them(self):
+        self.moved_with_commands("MoveAsked")
 
     # protects: Rule
     def test_session_with_a_turn_or_a_helper_running_beside_its_background_command_is_not_cut(self):
@@ -247,12 +242,15 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
                 self.shell_job(4242, SHORT, TASK_SID, **job)
                 log = self.run_watch(1)
                 self.assertEqual([], self.fake_calls(), log)
+        # A helper that ended long ago stays in the job's list, and a server's session may say `working` for ever.
+        self.shell_job(4242, SHORT, TASK_SID, fan=SHELLS + [{**helper, "doneAt": 2}], state="working", since=700)
+        self.run_watch(1, "-HandoffClearWaitSec", "5")
+        self.assertEqual(4, len(self.fake_calls()))
 
     # protects: Rule
     def test_go_that_waits_15_minutes_is_told_to_the_lead_once(self):
         self.asked_go()
-        self.run_watch(1)
-        self.assertEqual([], self.lead_lines("move waits:"), "a young go is not told")
+        self.assertEqual([], self.lines(self.run_watch(1), "MOVE-WAITS"), "a young go is not told")
         marker = next(self.state.rglob(f"handoff-{TASK_SID}.json"))
         data = json.loads(marker.read_text(encoding="utf-8"))
         old = time.time() - 1000
