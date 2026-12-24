@@ -75,3 +75,11 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   next scope names 5 other old docs. [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
 - [ ] Check live: after the owner's answer in words the title shows `>` at once; after a reply of only a launch line it stays `>`
   while the helper runs, then the number returns. [Session titles show open questions](docs/features/session-titles-show-state.md)
+- [ ] agent-kit rule: weigh a recommendation between approaches on every quality of the project's goal. New bullet in
+  `plugins/agent-kit/rules.md`, "Check before you act or agree": a keep, replace, drop or test advice is weighed on every
+  quality the goal names, not only the one in the user's question; the reply gives one short line per quality on how the
+  approaches differ, or "not compared", and the advice reason names the deciding quality. Why: Prishch, session
+  «Discuss: Підхід до фізики шкіри», 2026-12-24: the goal is natural, stable and fast enough, yet the session advised
+  closing the alternative only because the present approach does not slow the game; owner: «Тобто для тебе показником
+  якості є те чи це гальмує гру? Дивний куоліті гейт». Idea approved by the owner («3 так»). Open doubt: also say "an
+  approach is not closed while a main quality is not compared"? It may be too strict when a comparison is costly.
