@@ -97,6 +97,16 @@ class PauseTests(unittest.TestCase):
                 self.assertIsNone(self.call("Так", session=session))
                 self.assertEqual([], autostart.held())
 
+    # protects: Bug (owner, 2026-12-24: «Сесія проігнорувала питання після автокомпакта») - the first text was a status line
+    # with no quote, and the next one a no-change line
+    def test_the_load_asks_to_quote_his_message_in_every_text_until_the_answer(self):
+        self.marker()
+        self.call("Як?")
+        head = self.context(self.call(LOAD)).partition("[owner] Як?")[0]
+        for part in ("the first text you write after the load, even if it is only a status line", "one-line quote (`> ...`",
+                     "`**Працює:** шукаю відповідь", "Every later text", "wins over a no-change line or a count line alone"):
+            self.assertIn(part, head)
+
     # protects: Flow - run as the real hook: UTF-8 in and out
     def test_the_hook_process_keeps_cyrillic(self):
         self.marker()

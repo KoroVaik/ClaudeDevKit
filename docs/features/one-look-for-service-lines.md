@@ -45,7 +45,7 @@ Why: the label says what happened; the session name shows it is a session, not a
 | nothing changed | `**Без змін:** з 14:05` (no time when there is none), `**Без змін:** нічого не працює і не чекає на тебе` |
 | push sent | `**Пуш:** надіслано (14:05)` |
 | restart | `**Перезапуск:** кастомний компакт - через 30 сек` |
-| session paused | `**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)`, the one line in capitals ([A paused session](catch-wasted-work.md)) |
+| session paused | `**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)`, the one line in capitals; the count line stands above it while a question is open ([A paused session](catch-wasted-work.md)) |
 | open a session | `**Відкрий:** «Discuss: Меню» - там обговориш усе по задачі` |
 | session closed | `**Сесію закрито:** далі можна <крок>` |
 | talk closed | `**План:** «<тема>»` with its points, then `**Обговорення закрито:** будову запускає Lead`; a design talk: `**Дизайн закрито:** зупинила пісочницю` |

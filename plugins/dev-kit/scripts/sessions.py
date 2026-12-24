@@ -220,7 +220,8 @@ when nothing is saved); `status` prints `none`, `saved NAME <seconds>` (since th
 `go_at`, else since the save); `clear` removes the file (fine when absent).
 `save --pause` (the watcher's idle ask) leaves the session paused until its next message (compact_pause.py): the marker gets
 `"go": false, "paused": true, "paused_at": <epoch>, "session": <env CLAUDE_CODE_SESSION_ID>`, and the command prints the
-line the session ends with. With no such env, or with the file `compact-pause-off` in the state root, it acts as `--go`.
+text the session ends with: the pause line, above it the count line while a question to the owner is open
+(`title_count.open_line`). With no such env, or with the file `compact-pause-off` in the state root, it acts as `--go`.
 `status` prints `paused NAME <seconds>` (since `paused_at`); `go` on a paused marker wakes it as a message does; a save
 with no `--pause` ends the pause.
 
@@ -1960,8 +1961,19 @@ def pause_note(session):
     """What a session does after a `save --pause` that paused it."""
     clear = "dev-kit-sessions handoff clear" + (f" --session {session}" if session else "")
     return ("this session is paused: its chat is not cleared, and its next message starts the move. If a message came during "
-            f"this turn, answer it first, then run `{clear}` and do not write the line below. Otherwise end your turn now "
-            f"with no more calls; its last text is exactly this line:\n{compact_pause.PAUSE_LINE}")
+            f"this turn, answer it first, then run `{clear}` and do not write the text below. Otherwise end your turn now "
+            f"with no more calls; its last text is exactly what stands below:\n{pause_text()}")
+
+
+def pause_text():
+    """The last text of a session that pauses: the count line of its open questions, if any, then the pause line."""
+    own = os.environ.get("CLAUDE_CODE_SESSION_ID") or ""
+    try:
+        import title_count
+        waits = title_count.open_line(own, find_transcript(own))
+    except Exception:  # the pause itself must not fail
+        waits = ""
+    return (waits + "\n\n" if waits else "") + compact_pause.PAUSE_LINE
 
 
 def no_live_session(session_id):

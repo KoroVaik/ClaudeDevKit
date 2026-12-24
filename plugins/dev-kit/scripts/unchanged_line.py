@@ -59,6 +59,9 @@ ADVICE_RE = re.compile(r"^\s*(\((бо|раджу так, бо|because|I advise y
 LAUNCH_RE = re.compile(r"^\s*(?:\*\*(?:Помічник|Запущено|Helper|Launched):\*\* .+ · .*"
                        r"|(помічник|сесія|helper|session): .+ · (модель|model): .*)$\n?", re.MULTILINE)
 
+# The owner's message a reply opens with as a quote, after a custom compact (hooks/autostart-gate.py, LOAD_HEAD).
+QUOTE_RE = re.compile(r"\A\s*(?:>[^\n]*(?:\n\s*|\Z))+")
+
 
 def parse_title(line):
     """(name without the colon, HH:MM or '', whether the line is in the old form) of a bold title line, else None.
@@ -162,7 +165,7 @@ def _find_real(entries, end, blocks_only):
         entry = entries[index]
         if entry.get("type") != "assistant" or entry.get("isSidechain"):
             continue
-        text = LAUNCH_RE.sub("", _text(entry)).strip()
+        text = QUOTE_RE.sub("", LAUNCH_RE.sub("", _text(entry))).strip()
         if not text or is_forced(text) or (blocks_only and not _is_block(text)):
             continue
         stamp = str(entry.get("timestamp") or "")

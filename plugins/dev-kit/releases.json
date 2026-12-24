@@ -666,5 +666,7 @@
   "0.1.327": {"kind": "routine", "date": "2026-12-24", "reason": "dev-kit-worktree removes a closed task's worktree and the empty folder Windows leaves; Claude facts corrected"},
   "0.1.328": {"kind": "routine", "date": "2026-12-24", "reason": "each kind of session has its own short list of what its handoff must keep at a custom compact"},
   "0.1.329": {"kind": "routine", "date": "2026-12-24", "reason": "the wait hint names the time to tell the user; no false «Беру айтем» reminder when the shot and the edit go in one message; the Lead reply check knows four prescribed lines and reads the last message"},
-  "0.1.330": {"kind": "routine", "date": "2026-12-24", "reason": "the stored active time of a task leaves out a server left running in the background"}
+  "0.1.330": {"kind": "routine", "date": "2026-12-24", "reason": "the stored active time of a task leaves out a server left running in the background"},
+  "0.1.331": {"kind": "routine", "date": "2026-12-24", "reason": "a session paused with a question open ends with its count line above the pause line; after a compact the owner's message is quoted from the first text until its answer"},
+  "0.1.332": {"kind": "routine", "date": "2026-12-24", "reason": "the Lead's answer to a short question first names what it is about"}
 }
