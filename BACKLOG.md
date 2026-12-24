@@ -71,3 +71,14 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [Tech: hooks](docs/tech/hooks.md)
 - [ ] Check live: a real Manager past a third of its context gets the Watcher's `FILL save` order, saves the handoff and sends its Lead the file name.
   [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] In a test with the owner (an «Interaction:» session) he only does what needs his hands and eyes and tells his impression.
+  Everything the session can read itself (saved settings, logs, records, code) it reads itself and never asks him to press or read
+  out. The brief a Manager or Lead writes for such a session holds no owner step of that kind; the session drops one it finds and
+  does it itself. In a blind comparison the session tells which variant was which right after his verdict, and checks from the
+  records that both were really played before it says so: he says «А повільніша», the session answers at once «А - це заміна
+  ділянок». Where: dev-kit, the `project-lead` skill: «Start an «Interaction:» session» and the first prompt it writes
+  (`SKILL.md`, `interaction.md`), and wherever its test steps are described. Why: owner agreed 2026-12-24 («Так»); in Prishch,
+  «Interaction: Гра наосліп двома фізиками шкіри», the brief had him press «Показати назви» and read the names out, though the
+  session could read them from the saved settings, and he could not find the button: «Подивись сам, нащо ти мене заставляєш це
+  робити?», «Чому ти не міг просто додати А і Б, після чого я потестував би і ти сказав би, що є що?»
+  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
