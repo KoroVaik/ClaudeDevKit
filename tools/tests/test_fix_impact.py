@@ -106,9 +106,9 @@ class FixImpactTestCase(FixLoopTestCase):
                          (TODAY.isoformat(), name, units))
         return name
 
-    def fixed_item(self, key="denials"):
+    def fixed_item(self, *options, key="denials"):
         self.item(key, f"# Відмови\n- status: waiting\n")
-        self.run_cmd("fixed", "--item", key, "--commit", self.commit("CLAUDE.md", f"rule {key}\n"))
+        self.run_cmd("fixed", "--item", key, "--commit", self.commit("CLAUDE.md", f"rule {key}\n"), *options)
         self.problem("old-session", "2020-01-01T00:00:00.000Z", item=str(self.set_folder("repo") / "items" / f"{key}.md"))
 
     def sides(self, before_problems, after_problems, before_units, after_units, after_count=10):
@@ -242,17 +242,43 @@ class FixImpactTestCase(FixLoopTestCase):
         out = self.project_cmd("check")
         self.assertIn("figure: before 2/2 (1.00M units), after 0/2 (1.00M units); not met yet (2/10)", out)
 
-    # protects: Rule - better only when problems per session dropped and the cost did not rise over 10%
+    # protects: Rule - plainly better only when problems per session dropped and the cost did not rise over 10%
     def test_the_figure_is_better_only_with_fewer_problems_and_no_cost_rise(self):
         self.fixed_item()
         self.sides(5, 1, 1e6, 1.05e6)
         self.assertIn("after 1/10 (1.05M units); better", self.project_cmd("check"))
 
-    # protects: Rule
-    def test_the_figure_is_not_better_when_the_cost_rose_over_ten_percent(self):
+    # protects: Bug
+    # Broke: a rise of the whole sessions' cost, which the change may not have touched, read `not better`: a revert
+    def test_a_cost_rise_alone_asks_for_a_check_by_hand(self):
         self.fixed_item()
         self.sides(5, 1, 1e6, 1.2e6)
-        self.assertIn("figure: before 5/10 (1.00M units), after 1/10 (1.20M units); not better", self.project_cmd("check"))
+        out = self.project_cmd("check")
+        self.assertIn("after 1/10 (1.20M units); better, but the cost per session rose: check by hand\n", out)
+        self.assertRegex(out, r"before sessions: .*b0000000-0\.jsonl")
+
+    # protects: Rule - a change meant to save tokens is not better when the cost rose
+    def test_a_cost_rise_after_a_saving_change_is_not_better(self):
+        self.fixed_item("--change", "Менше витрат", "--why", "Дорого", "--saves", "2")
+        self.sides(5, 1, 1e6, 1.2e6)
+        self.assertIn("after 1/10 (1.20M units); not better\n", self.project_cmd("check") + "\n")
+
+    # protects: Rule - as many or more problems after the fix are not better
+    def test_no_fewer_problems_is_not_better(self):
+        self.fixed_item()
+        self.sides(2, 2, 1e6, 1e6)
+        self.assertIn("after 2/10 (1.00M units); not better\n", self.project_cmd("check") + "\n")
+
+    # protects: Bug
+    # Broke: 0 problems on both sides, which shows nothing, read `not better`: a revert
+    def test_no_problems_on_either_side_is_nothing_to_compare_unless_the_quality_fell(self):
+        self.fixed_item()
+        self.sides(0, 0, 1e6, 1e6)
+        self.assertIn("before 0/10 (1.00M units), after 0/10 (1.00M units); nothing to compare\n",
+                      self.project_cmd("check") + "\n")
+        self.quality("b", 0)
+        self.quality("a", 3)
+        self.assertIn("; not better (worse: failed test runs)", self.project_cmd("check"))
 
     # protects: Bug
     # Broke: an item with no linked problems was judged by all problems of all sessions and read `not better`

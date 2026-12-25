@@ -666,6 +666,35 @@ class ReplayTestCase(RetroFixture):
         item.write_text("# Н\n- status: waiting\n- seen: 2026-11-20 | S (abcdef12) | nothing named\n", encoding="utf-8")
         self.assertIn("problem parts 0,", self.run_cmd("replay", "--item", "lead-name"))
 
+    # protects: Bug
+    # Broke: a finding about a helper's own calls got the parent session's part, with none of those calls in it
+    def test_replay_of_a_helper_finding_reads_the_helpers_own_transcript(self):
+        launch = {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "a1", "name": "Agent", "input": {
+            "subagent_type": "demo:worker", "description": "d", "prompt": "count"}}]}}
+        self.write("proj/abcdef12-0000.jsonl", [owner("Порахуй."), launch, said("Порахував."), said("Ще."), said("Все.")])
+        base = "proj/abcdef12-0000/subagents/"
+        for name, words in ((f"{base}agent-aaaa1111aaaa1111", "перший виклик"),
+                            (f"{base}workflows/wf_1/agent-bbbb2222bbbb2222", "другий виклик")):
+            path = self.write(f"{name}.jsonl", [owner("count"), said(words), said("кінець")])
+            path.with_suffix(".meta.json").write_text(json.dumps({"agentType": "demo:worker"}), encoding="utf-8")
+        refused = [line for n in range(4) for line in (
+            {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": f"r{n}", "name": "Read",
+                                                           "input": {"file_path": "a.py"}}]}},
+            {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": f"r{n}", "is_error": True,
+                                                      "content": "refused"}]}})]
+        path = self.write(f"{base}agent-cccc3333cccc3333.jsonl", [owner("count"), said("третій виклик"), *refused])
+        path.with_suffix(".meta.json").write_text(json.dumps({"agentType": "demo:worker"}), encoding="utf-8")
+        item = self.set_folder("demo") / "items" / "worker-calls.md"
+        item.parent.mkdir(parents=True)
+        for seen, words in (("subagent worker: 13 refused calls", "третій виклик"),
+                            ("agent-aaaa1111aaaa1111 did it one by one", "перший виклик"),
+                            ("125 refusals, e.g. wf_1/agent-bbbb2222bbbb2222.jsonl L2", "другий виклик")):
+            item.write_text(f"# Н\n- status: waiting\n- seen: 2026-11-20 | S (abcdef12) | {seen}\n", encoding="utf-8")
+            out = self.run_cmd("replay", "--item", "worker-calls")
+            self.assertIn("problem parts 1,", out)
+            packets = list((self.retro / "packets" / "replay-worker-calls").glob("*.md"))
+            self.assertTrue(any(words in packet.read_text(encoding="utf-8") for packet in packets), out)
+
     # protects: Rule
     def test_replay_of_a_docs_run_item_writes_good_parts_only_and_says_so(self):
         title = {"type": "custom-title", "customTitle": "S"}

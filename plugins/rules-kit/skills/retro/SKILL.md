@@ -208,8 +208,14 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
 - `sign-gap`: the fix is a new row in that set's Signs table, through step 4 like any fix (`fixed --sign`).
 - `check` verdicts: `worked` -> `rules-kit mark --item <key> --status worked`; `did not work`, a breakage the
   reviewer lays to that fix, or a `figure:` line `not better` (also `not better (worse: <signs>)`: only the quality got worse) -> step 5; `not met yet` changes nothing. `worked`
-  needs the item's `figure:` `better` once it has one (not `not met yet`); returns after the fix count against it.
+  is never marked over a `figure:` `not better` or `not met yet`; returns after the fix count against it.
   Why: the retro could not tell whether its changes helped (`docs/features/retro-finds-patterns.md`).
+- `figure:` `better, but the cost per session rose: check by hand`: this session decides in the same run, never the owner.
+  It compares in some sessions of `check`'s list and of its `before sessions:` line whether the work the change touched
+  itself grew (more calls, turns or helper runs of that work), or the change was meant to save: yes -> `not better`, step 5;
+  no -> the figure counts as `better` and the reviewer's verdict stands.
+  `nothing to compare` (no problem on either side): the figure says nothing, the reviewer's verdict alone decides, never a
+  revert for the figure. Why: the cost is that of whole sessions, and good fixes were read as failed.
 - The report's texts, once the verdicts are marked: `rules-kit report --project . --days 8 --out <scratch file>.html`
   (never without `--days`: that moves the window of the Lead's report) shows the changes the next report lists. Each
   one with a missing text, or one that breaks "The texts of a change" in `rules-kit:edit-rules` step 7, is filled or

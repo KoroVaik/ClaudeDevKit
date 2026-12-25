@@ -24,8 +24,12 @@ on main. A handed task with no build after 7 days is listed once, and the Lead s
 For each fixed item the retro counts the problems of the same kind and place that came after the fix (at a tool, only
 those with the same cause), and compares
 problems and cost per session before and after it. The verdict comes from 10 sessions after the fix: better only when
-problems per session dropped, the cost per session did not rise by more than 10% and no quality sign got worse. A change that is not better is
+problems per session dropped and no quality sign got worse. A change that is not better is
 reverted with no owner ask: a rule edit by the retro itself, a build by a Manager on a revert `task:` line.
+- Only the cost per session rose, by more than 10%: no revert by the number alone. The retro looks by itself whether the
+  work the change touched grew; if so, the change is not better. A change meant to save tokens is not better at once.
+- No problem before and none after: nothing to compare, so no revert, unless a quality sign got worse.
+Why: the cost is that of whole sessions, so other work moves it; on 2026-12-25 five changes were wrongly read as not better.
 
 ### The figure shows how good the work was
 Beside problems and cost the figure shows three quality signs of the same sessions: failed test runs, the owner's
@@ -100,8 +104,11 @@ of the [discussion](../../plans/discuss-retro-architecture.md), which numbers th
   from 10 sessions).
 - Problems and cost dropped but far more test runs failed: the verdict is `not better (worse: failed test runs)` (The
   figure shows how good the work was).
-- Problems per session dropped but the cost per session rose by 20%: the verdict is `not better`, and the change is
+- Problems per session dropped but the cost per session rose by 20%: the verdict is `better, but the cost per session
+  rose: check by hand`, and nothing is reverted by it alone; for a change meant to save it is `not better`, and the change is
   reverted with no question to the owner (A change is judged by numbers from 10 sessions).
+- No problem in the 10 sessions before and none in the 10 after: the verdict is `nothing to compare`, or `not better
+  (worse: ...)` when a quality sign got worse (A change is judged by numbers from 10 sessions).
 
 ## Built in
 - `plugins/rules-kit/scripts/fixes.py`: the commits tied to items, the handed tasks with no build, the count of returned

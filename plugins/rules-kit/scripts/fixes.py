@@ -51,7 +51,8 @@ A new line goes after the last `- ` line of the head (the lines before the first
   `fixed` dated in the last BREAKAGE_DAYS days.
 - Replay (`replay`): packets (`packets.write`) of the item's problem parts, found from its `seen:` lines (the session
   id8, a `subagent <type>`, a part label `skill|agent|hook <name>`, `lines <a>-<b>` or one `L<n>` when the line has
-  them, else a skill or agent whose short name the line holds, else a marked part; never the bare session root), and of
+  them, else a skill or agent whose short name the line holds, else a marked part; never the bare session root; a helper named by
+  its type or its file `agent-<id>` gives its own transcript, not the parent's launch), and of
   up to GOOD_MAX good parts: parts of the same skill or agent (or of the part kinds of the files `--file` names) in the
   sessions of the last GOOD_DAYS days, with no sign (`packets.mark` finds none), one per session, the problem sessions
   and «Retro:» / «Docs:» sessions (the old titles too) left out. Written to `<data>/packets/replay-<key>/`. A
@@ -74,9 +75,11 @@ A new line goes after the last `- ` line of the head (the lines before the first
   sessions, before = as many matching sessions started right before the moment; problems = rows of those sessions in
   the linked places (no linked problems: no `figure:` line, nothing to compare); cost = the mean `units` of
   the store view `session_overview`.
-  Verdict: `not met yet (<n>/FIGURE_MIN)` below FIGURE_MIN sessions after, `better` when problems per session dropped,
-  the cost per session did not rise over COST_RISE (an unknown cost is not counted as a rise) and no quality sign got
-  worse, else `not better`, with `(worse: <signs>)` when only a quality sign spoke against it.
+  Verdict: `not met yet (<n>/FIGURE_MIN)` below FIGURE_MIN sessions after; `not better` when problems per session did
+  not drop, or `not better (worse: <signs>)` when only a quality sign got worse; `nothing to compare` with no problem on
+  either side; else `better`. A cost per session up over COST_RISE (an unknown cost is no rise) gives `better, but the
+  cost per session rose: check by hand` and a `before sessions:` line with the transcripts to compare, since it is the cost of whole sessions, not of the work the change touched; for a
+  change meant to save (a `change:` line with `saves`) it is `not better`.
 - Quality signs (`quality_of`; the store's `quality_signals`), printed as `quality: <sign> <bad>/<total> in <n> sessions ->
   ...; ...` beside the figure, a sign with no record on both sides left out: failed test runs, the owner's
   correcting messages, and bugs found after acceptance (of the accepted tasks among the sessions; `later_bugs.py`). A
@@ -143,12 +146,13 @@ FIXES_PER_WEEK = 5
 BREAKAGE_DAYS = 14
 GOOD_MAX = 5
 GOOD_DAYS = 14
+HELPER_FILES = 20  # helper transcripts of one type read at most for a problem part
 GOOD_FILES = 80  # main transcripts read at most for good parts (newest first)
 CHECK_SESSIONS = 20
 FIGURE_MIN = 10  # sessions after the fix before the figure gives a verdict
 CAUSE_CHARS = 60  # the start of an error text that makes two problems at one tool the same problem
 SHELLS = ("Bash", "PowerShell")  # tools whose name says nothing about the call: its program does
-COST_RISE = 0.10  # a cost per session up by more than this share is not better
+COST_RISE = 0.10  # a cost per session up by more than this share counts as a rise
 QUALITY_MIN = 5  # sessions with a quality sign on each side before it can speak against a fix
 WORSE_ERRORS = 2.5  # standard errors a sign must rise by: three signs are looked at, and chance alone must not revert a fix
 QUALITY_SIGNS = (("test_run", "failed test runs"), ("owner_level", "owner corrections"),
@@ -199,6 +203,7 @@ ID8 = re.compile(r"\(([0-9a-f]{8})[0-9a-f-]*\)")
 SUBAGENT = re.compile(r"/ subagent ([\w:.-]+)")
 PART_LABEL = re.compile(r"\b(skill|agent) ([\w.-]+:[\w.-]+)")
 LINES = re.compile(r"\blines (\d+)-(\d+)")
+AGENT_FILE = re.compile(r"\bagent-([0-9a-f]{8,})")  # a finding's own helper transcript
 LINE_REF = re.compile(r"(?<![\w-])L(\d+)\b")  # a finding's own `L265`: one line
 REFLOG_TIME = re.compile(r"@\{(\d+)\}")
 SHARE = re.compile(r"~?([\d.]+)% of the weekly limit")
@@ -770,6 +775,18 @@ def pick_part(found, entries, registry, own, kind_name, lines, text=""):
     return None, None
 
 
+def helper_paths(main, kind):
+    """`(path, "agent", type)` of the transcripts of a session's helpers of type `kind`."""
+    return [(path, "agent", kind) for path in subagent_files(main) if parts.agent_type(path) == kind]
+
+
+def named_agent_file(main, text):
+    """The transcript of the helper a finding names by its file (`agent-<id>`, a workflow's too), or None."""
+    match = AGENT_FILE.search(text)
+    folder = Path(main).with_suffix("") / "subagents"
+    return next(iter(sorted(folder.rglob(f"agent-{match.group(1)}*.jsonl"))), None) if match and folder.is_dir() else None
+
+
 def file_kinds(registry, files):
     """The `(kind, name)` part kinds of the Files rows that own these files."""
     kinds = set()
@@ -801,17 +818,32 @@ def replay(item, registry, projects_root, data_dir, project_of=None, files=(), t
             own = own_set(project_of, main)
             title = parts.title_of(parts.read_file(main))
             label = f"{title} ({main.stem[:8]})" if title else main.stem
-            if agent:
-                paths = [(path, "agent", parts.agent_type(path)) for path in subagent_files(main)
-                         if parts.agent_type(path) == agent]
+            named = named_agent_file(main, text)
+            if named:
+                paths = [(named, "agent", parts.agent_type(named))]
+            elif agent:
+                paths = helper_paths(main, agent)
             else:
                 paths = [(main, "session", "")]
             for path, root_kind, name in paths[:3]:
                 entries = parts.read_file(path)
                 found = parts.split(entries, root_kind, name, hooks)
                 part, marks = pick_part(found, entries, registry, own, kind_name, lines, text)
+                if part is None and path == named:
+                    part = found[0]  # the finding is about this very helper
                 if part is None:
                     continue
+                own_files = helper_paths(main, part.name) if path == main and part.kind == "agent" and not lines else []
+                if own_files:  # the parent session holds only the launch: the helper's calls are in its own file
+                    root_kind, best = "agent", -1
+                    for file, _, kind in own_files[:HELPER_FILES]:  # of several, the one with the most sign lines
+                        read = parts.read_file(file)
+                        split = parts.split(read, "agent", kind, hooks)
+                        signs = packets.mark(read, split, registry, own)
+                        count = sum(len(sign.lines) for sign in signs)
+                        if count > best:
+                            best, path, name, entries, part = count, file, kind, read, split[0]
+                            marks = next((sign for sign in signs if sign.part is part), None)
                 if part.kind in ("skill", "agent") and part.name:
                     kinds.add((part.kind, part.name))
                 marks = marks or packets.Marks(part)
@@ -1157,17 +1189,24 @@ def quality_text(pairs):
     return f"{sum(bad for bad, _ in pairs)}/{sum(total for _, total in pairs)} in {len(pairs)} sessions" if pairs else "-"
 
 
-def verdict(before, after, worse=()):
+BY_HAND = "better, but the cost per session rose: check by hand"
+
+
+def verdict(before, after, worse=(), saving=False):
     """The figure's verdict (module doc, "Fix impact") from two `side` results and the names of the quality signs that got
-    worse."""
+    worse; `saving`: the change was meant to cut spend."""
     if after[1] < FIGURE_MIN:
         return f"not met yet ({after[1]}/{FIGURE_MIN})"
-    if not before[1] or after[0] / after[1] >= before[0] / before[1]:
-        return "not better"
-    if before[2] is not None and after[2] is not None and after[2] > before[2] * (1 + COST_RISE):
+    none = not before[0] and not after[0]
+    if not none and (not before[1] or after[0] / after[1] >= before[0] / before[1]):
         return "not better"
     if worse:
         return f"not better (worse: {', '.join(worse)})"
+    rose = before[2] is not None and after[2] is not None and after[2] > before[2] * (1 + COST_RISE)
+    if none:
+        return "nothing to compare"
+    if rose:
+        return "not better" if saving else BY_HAND
     return "better"
 
 
@@ -1175,7 +1214,7 @@ def cost_text(cost):
     return "-" if cost is None else f"{cost / 1e6:.2f}M units"
 
 
-def figure(conn, places, after_ids, before_ids):
+def figure(conn, places, after_ids, before_ids, saving=False):
     """The lines `figure: before ..., after ...; <verdict>` and, when the store has quality signs of these sessions,
     `quality: ...` of one fixed item's linked `places` (module doc, "Fix impact")."""
     before, after = side(conn, before_ids, places), side(conn, after_ids, places)
@@ -1183,7 +1222,7 @@ def figure(conn, places, after_ids, before_ids):
     signs = [(name, old.get(kind, []), new.get(kind, [])) for kind, name in QUALITY_SIGNS if kind in old or kind in new]
     worse = [name for name, was, now in signs if got_worse(was, now)]
     lines = [f"figure: before {before[0]}/{before[1]} ({cost_text(before[2])}), "
-             f"after {after[0]}/{after[1]} ({cost_text(after[2])}); {verdict(before, after, worse)}"]
+             f"after {after[0]}/{after[1]} ({cost_text(after[2])}); {verdict(before, after, worse, saving)}"]
     if signs:
         lines.append("quality: " + "; ".join(f"{name} {quality_text(was)} -> {quality_text(now)}" for name, was, now in signs))
     return lines
@@ -1202,7 +1241,10 @@ def impact_lines(conn, item, projects_root, moment, after, wanted=None, reads=No
         if places:
             before = matching_sessions(item, projects_root, moment, wanted, len(after), before=True,
                                        reads=reads) if after else []
-            lines.extend(figure(conn, places, [main.stem for _, _, main in after], [main.stem for _, _, main in before]))
+            lines.extend(figure(conn, places, [main.stem for _, _, main in after], [main.stem for _, _, main in before],
+                                saving=any(change.saves for change in item.changes()[-1:])))
+            if any(line.endswith(BY_HAND) for line in lines):
+                lines.append("before sessions: " + "; ".join(str(main) for _, _, main in before))
         return lines
     except sqlite3.Error:
         return ["figure: store unreadable"]
