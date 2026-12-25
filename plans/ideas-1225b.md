@@ -1,6 +1,6 @@
 # Five approved ideas of 2026-12-25 (second batch)
 
-Status: built 2026-12-25; the full test run is the last check.
+Status: done 2026-12-25, handed to the Lead.
 
 Goal: build the five entries of [IDEAS.md](../IDEAS.md) that have no `Verdict:` line. The owner said yes to each idea (entry 2 is a
 defect and needs none): do not ask him again.
@@ -32,7 +32,7 @@ work; send the Lead a `ПИТАННЯ` if the entry's words leave that open. Dec
 
 ## Spend
 
-Spend: subscription only, API: 0 USD.
+Spend: ~0.5% of the weekly limit, estimate; API: 0 USD
 
 ## Decisions
 
@@ -46,6 +46,9 @@ Spend: subscription only, API: 0 USD.
 - Item 5, the Lead: always «Чекаю на тебе». The idea speaks of the session and its helpers; a Manager is another session, its work stands
   in «Статуси сесій», and the question is open to him all the same. The window line is also repeated by `unchanged`, so it must not go stale.
 - Item 5, pushes: a talk whose last line says it works on arms no push; its next reply without that line does.
+- The longer rules no longer fit the 5 parts agent-kit gives at session start (the full run caught it: "Message forms" fell
+  out), so `session-line.py` runs 6 times per event; a test now ties `hooks.json` to that count.
+- The note added in main on `COUNT_RE` not knowing the new label is answered by this branch: `question_count.py` reads both labels.
 - No `clean` mark: nothing a running Lead writes or reads is renamed.
 
 ## Test results
@@ -59,6 +62,9 @@ Spend: subscription only, API: 0 USD.
 - Item 4, the neutral rerun of the designer check on the two shots: not run, the shots no longer exist.
 - Item 5: the Prishch reply replayed, one run each: with helpers running, old text ends with «Чекаю на тебе (1)», new with «Працюю далі, коли
   зможеш (1)»; with nothing running, new ends with «Чекаю на тебе (1!)».
+
+- Full run of 113 test files: one failed (`test_agent_kit_session_line`, the fallen-out section above). After the fix it and the
+  other test files that name agent-kit or `hooks.json` pass; the full suite was not run again.
 
 ## Review
 
