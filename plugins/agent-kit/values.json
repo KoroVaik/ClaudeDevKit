@@ -53,6 +53,7 @@
     "push": "<message, one line under 200 characters, without the sending session's own name>",
     "mistake": "**Mistake:** <what happened>",
     "reading_check": "Did you mean <X>?",
+    "rule_passed": "**Passed on:** <lead session> - <the rule idea in a few words>",
     "rule_edit": "Write this down: <the idea in a few words>? (<where: the user's global rules, a plugin or the project>, <direct edit or a backlog entry>)",
     "launch": "**Helper:** <type> · <model> - <what> (~N min)",
     "launch_short": "**Helper:** <what> (~N min)",

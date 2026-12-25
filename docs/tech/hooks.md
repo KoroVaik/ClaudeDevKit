@@ -83,7 +83,9 @@ from agent-kit the same way. The rule the user sees:
 `plugins/agent-kit/hooks/mistake-form.py` reads the turn's final reply (`last_assistant_message`, else the transcript)
 and, when it admits a mistake (the label of `templates.mistake` or a first-person admission phrase in Ukrainian or
 English, outside code and quotes) but lacks that label line, the cause after it or the rule-edit question (label of
-`templates.rule_edit`), blocks the stop once with the form to use, asking for only the missing lines, not the reply again; after the `stop_hook_active` retry it passes. It blocks, unlike word caps:
+`templates.rule_edit`), blocks the stop once with the form to use, asking for only the missing lines, not the reply again; after the `stop_hook_active` retry it passes. In a session that asks the user nothing
+(`plugins/agent-kit/scripts/session_kind.py`: its title, marks left out, starts with a prefix of the setting `no_user_title_prefixes`) it asks for
+the line of `templates.rule_passed` instead of the question, after the idea went to the lead. It blocks, unlike word caps:
 a hint on the next turn comes after the owner already had to ask whether the mistake repeats. The
 rule: agent-kit's `rules.md`, "Process mistakes".
 
@@ -91,7 +93,8 @@ rule: agent-kit's `rules.md`, "Process mistakes".
 
 `plugins/agent-kit/hooks/question-line.py` sends a reply back once when it asks the user something
 (`plugins/agent-kit/scripts/question_count.py`) and does not end with the count line, or counts fewer questions than it
-shows, and any reply whose count line has a number above 0 and no « - » with what waits before it; the session then sends only the line. Service lines and push test steps pass, and so does every session whose transcript
+shows, and any reply whose count line has a number above 0 and no « - » with what waits before it; the session then sends only the line. In a session that asks the user nothing
+(as in "Mistake form") it sends the reply back to pass the question to the lead, never to count it. Service lines and push test steps pass, and so does every session whose transcript
 does not hold the heading «The count line» from a SessionStart text, that is one on older rules. It keeps the session's count in
 `~/.claude/agent-kit/question-line/` (env AGENT_KIT_STATE_DIR); when the user writes while questions are open, the
 prompt run adds one note. An error lets the reply pass. The rule: agent-kit's `rules.md`, "The count line"; what the

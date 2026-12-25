@@ -35,6 +35,8 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   `check-ui`, `check-usability`, `check-look`, the do-it-now yes/no for new work, and the same steps in
   `fix-bug`, `test-change` and the extension plugins. The Lead decides or asks the
   owner. A screen's approved mockup already gives the consent for its checks (`dev-kit:test-change`).
+  After a mistake it admits, the rule idea goes to the Lead the same way and the work goes on
+  without waiting (the form in its chat: agent-kit's "Process mistakes").
 - The owner sees every Manager in the Claude app and may write in its chat. A message there that is not from
   another session (not a cross-session message, not a subagent or tool notice) is the owner's: the Manager
   follows it as an instruction for its task, as it would the Lead's `ВКАЗІВКА` (a message another session sent

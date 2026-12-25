@@ -25,6 +25,18 @@ exception for a session that reports to a lead. In the last 14 days a look by on
 - The real reply above, replayed through the hook under the Manager's title, gets no demand for a question; under a Lead's or a talk's title it still does.
 - Tests, lint and docs check pass; versions and release marks are set.
 
+## Built
+
+- `plugins/agent-kit/scripts/session_kind.py` and the setting `no_user_title_prefixes`; `mistake-form.py` and `question-line.py` use it.
+- Rules: agent-kit's `rules.md` ("Questions to the user", "Process mistakes"), `dev-kit:manager`. Reviewed by the rule reviewer; its 4 findings are fixed.
+
+## At the merge (the Lead)
+
+The hooks change nothing until the owner's `~/.claude/agent-kit.json` has both keys (adding them early is harmless):
+
+- top level: `"no_user_title_prefixes": ["M:", "C:", "Retro:", "Ретро:", "Docs:", "Документація:"]`
+- in `values.templates`: `"rule_passed": "**Передано:** <Lead> - <ідея правила кількома словами>"`
+
 ## Spend
 
-None yet.
+~0.1% of the weekly limit, estimate; API: 0 USD.

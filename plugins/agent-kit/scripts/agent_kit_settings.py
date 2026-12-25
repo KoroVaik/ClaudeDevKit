@@ -8,6 +8,8 @@ Keys:
     scripts_folder        the folder for script files the user runs (Windows only); `~` allowed; default ~/Desktop/Claude
     process_mistakes_doc  the doc to read when the user reacts with puzzled marks; unset by default
     skip_title_prefixes   session title prefixes whose replies the word caps hook does not check; default []
+    no_user_title_prefixes  title prefixes of sessions that report to a lead session and ask the user nothing
+                          (session_kind.py); default []
     long_commands         extra long commands, a list of {"pattern": <regex>, "why": <text>}; default []
                           (a later file's list replaces an earlier one, as for any key)
     dated_quotes_check    true: the quotes hook refuses a dated owner quote added to a rule file; default false
@@ -24,7 +26,7 @@ from pathlib import Path
 FILE_NAME = "agent-kit.json"
 CHOICES = ("self", "ask", "rules")
 DEFAULTS = {"commit": None, "push": None, "scripts_folder": "~/Desktop/Claude", "process_mistakes_doc": None,
-            "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True,
+            "skip_title_prefixes": [], "no_user_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True,
             "narrow_helpers": []}
 
 
@@ -60,7 +62,7 @@ def read_file(path):
     for key in ("dated_quotes_check", "rules"):
         if isinstance(data.get(key), bool):
             found[key] = data[key]
-    for key in ("skip_title_prefixes", "narrow_helpers"):
+    for key in ("skip_title_prefixes", "no_user_title_prefixes", "narrow_helpers"):
         if isinstance(data.get(key), list):
             found[key] = [p for p in data[key] if isinstance(p, str) and p.strip()]
     rows = data.get("long_commands")

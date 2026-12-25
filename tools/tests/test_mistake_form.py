@@ -20,6 +20,15 @@ STANDARD = ("**Помилка:** у питанні стояло «через 14 
             "1. Записати: у питаннях Lead час лише годинником? (плагін dev-kit, пряма правка)\n"
             "   (раджу так, бо черговий час не застаріває)")
 
+# Prishch session 23e1b0c1, a Manager, 2026-12-25 00:13:27: the hook sent it back and it asked the owner a question.
+MANAGER_REAL = (
+    "**Помилка:** мій прогін гри збігся в часі з прогоном іншої сесії, і її числа швидкості зіпсовані.\n"
+    "\n"
+    "- **Причина:** я перевірив, що гра не запущена, за хвилину до старту, а не безпосередньо перед ним. Lead про це вже знає.\n"
+    "- **Результат:** гра тричі запустилася позаду вікон і жодного разу не вийшла вперед.\n"
+    "- **Далі:** чекаю від Lead вікно для перевірки Unity.\n"
+    "- **Правило на майбутнє:** пропоную, щоб `prishch.py` сам відмовлявся запускати гру, поки з `Builds/agent` уже працює інша. Це рішення передам Lead.")
+
 
 class MistakeFormTests(unittest.TestCase):
     def test_real_admission_is_caught(self):
@@ -84,6 +93,34 @@ class MistakeFormTests(unittest.TestCase):
             (home / ".claude" / "agent-kit.json").write_text(json.dumps(
                 {"values": {"templates": {"mistake": "**Помилка:** <що сталося>"}}}), encoding="utf-8")
             self.assertIn("**Помилка:** <що сталося>", self.run_hook({"last_assistant_message": REAL}, home)["reason"])
+
+    def test_session_that_asks_nobody_passes_the_rule_to_its_lead(self):
+        # Bug: the hook made a Manager ask the owner a rule-edit question in its own chat.
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / ".claude").mkdir()
+            (home / ".claude" / "agent-kit.json").write_text(json.dumps(
+                {"no_user_title_prefixes": ["M:", "Retro:"], "values": {"templates": {
+                    "mistake": "**Помилка:** <що сталося>", "rule_edit": "Записати: <ідея>?",
+                    "rule_passed": "**Передано:** <Lead> - <ідея>"}}}), encoding="utf-8")
+            transcript = home / "t.jsonl"
+
+            def run(title, text, **call):
+                transcript.write_text(json.dumps({"type": "custom-title", "customTitle": title}) + "\n", encoding="utf-8")
+                return self.run_hook({"last_assistant_message": text, "transcript_path": str(transcript), **call}, home)
+            for title in ("M: Вікна гри", "(1) M: Вікна гри", "(2!>) M: Вікна гри", "Retro: Prishch"):
+                reason = run(title, MANAGER_REAL)["reason"]
+                self.assertNotIn("Записати", reason, title)
+                self.assertNotIn("question", reason, title)
+                self.assertIn("**Передано:** <Lead> - <ідея>", reason, title)
+                self.assertIsNone(run(title, MANAGER_REAL, stop_hook_active=True), title)
+                self.assertIsNone(run(title, MANAGER_REAL + "\n\n**Передано:** L: Prishch - гра не стартує двічі"), title)
+            self.assertIn("no cause", run("M: x", "**Помилка:** збіг.\n\n**Передано:** L: Prishch - правило")["reason"])
+            for title in ("L: Prishch", "Discuss: M: меню", "(1) Design: Меню"):
+                self.assertIn("Записати: <ідея>?", run(title, MANAGER_REAL)["reason"], title)
+            transcript.unlink()
+            self.assertIn("Записати: <ідея>?", self.run_hook(
+                {"last_assistant_message": MANAGER_REAL, "transcript_path": str(transcript)}, home)["reason"])
 
 
 if __name__ == "__main__":

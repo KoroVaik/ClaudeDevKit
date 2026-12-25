@@ -9,6 +9,8 @@ reply of service lines only, and only in a session that was given the rule: its 
 rule, put there by `session-line.py`. So a session that still runs on older rules is left alone. The run also keeps
 the count of the session (`<state root>/question-line/<session id>.json`, the state root env AGENT_KIT_STATE_DIR, else
 ~/.claude/agent-kit).
+A session that asks the user nothing (`scripts/session_kind.py`) is never told to add the line: a question in its reply is
+sent back once, to go to its lead, and the reply ends with the line of no open question.
 UserPromptSubmit: when the user writes while questions are open, one short note reminds the session to end with the
 line if any still is; no note after a bare yes or no that answers them all.
 
@@ -22,6 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import agent_kit_values  # noqa: E402
 import question_count  # noqa: E402
+import session_kind  # noqa: E402
 
 HEADING = "## The count line"  # the section of rules.md that a session on the new rules holds in its transcript
 NAMED_RE = re.compile(r":\*\*\s*[^\s-].*? - \S")  # «...:** <what waits> - <how to answer>»
@@ -33,6 +36,9 @@ HINT = ("Count line hook: {why} (agent-kit's rules, \"The count line\"). The use
         "it. Send only that last line (and what another hook asks for now), its number being every question that "
         "still waits on the user, those of earlier replies included, for example: {example}. If nothing waits on "
         "the user (the hook took a quote for a question), send only: {none}")
+LEAD_HINT = ("Count line hook: your reply asks the user something, and this session asks the user nothing (agent-kit's rules, "
+             "\"Questions to the user\"). If the question has not gone to your lead session yet, send it there now the way "
+             "your role says. Do not repeat the reply. Then send only this line (and what another hook asks for now): {none}")
 NOTE = ("{count} question(s) to the user were open before this message: end your reply with the count line if any still "
         "is (agent-kit's rules, \"The count line\").")
 
@@ -91,6 +97,11 @@ def on_stop(call):
         return None
     line, asks = question_count.count_line(text), question_count.asks(text)
     again = bool(call.get("stop_hook_active"))
+    if session_kind.asks_nobody(call):
+        save(session, 0, 0)
+        if again or not (asks or line and line.n) or is_script_run(call) or not has_rule(call["transcript_path"]):
+            return None
+        return {"decision": "block", "reason": LEAD_HINT.format(none=example(0))}
     if line:
         save(session, line.n, line.advice)
     elif asks or not again:  # the short text after a send-back says nothing about the questions before it

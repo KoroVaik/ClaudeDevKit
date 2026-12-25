@@ -53,6 +53,7 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 | failed request | `**Не вийшло:** <чому>` |
 | answer to a complaint | `**Відповідь:** <причина, що зміниться>` |
 | mistake | `**Помилка:** <що сталося>` |
+| rule idea sent to the Lead, under a mistake in a session that asks you nothing | `**Передано:** <Lead> - <ідея правила кількома словами>` |
 | news of a helper | `**Готово:** reviewer - перевірка плану`, `**Проблема:** coder - правка хука, тест падає` |
 | request to act | `**Зроби:** вхід у Console - вкладка Chrome` |
 | a step you may do | `**Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю`, in the Lead's list |

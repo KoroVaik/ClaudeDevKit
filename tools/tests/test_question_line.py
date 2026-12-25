@@ -77,6 +77,28 @@ class QuestionLineTests(unittest.TestCase):
                      "**Чекаю на тебе (6!):** меню - приймаєш мої 2 поради? Ще 4 питання в черзі. (з 14:05)"):
             self.assertIsNone(self.stop("Зробив.\n\n" + line), line)
 
+    def test_session_that_asks_nobody_sends_its_question_to_the_lead(self):
+        # Bug: the hook told a Manager to count its question for the owner instead of taking it to its Lead.
+        project = self.tmp / "project"
+        (project / ".claude").mkdir(parents=True)
+        (project / ".claude" / "agent-kit.json").write_text('{"no_user_title_prefixes": ["M:"]}', encoding="utf-8")
+        given = self.transcript.read_text(encoding="utf-8")
+
+        def stop(title, text, **call):
+            self.transcript.write_text(given + json.dumps({"type": "custom-title", "customTitle": title}) + "\n",
+                                       encoding="utf-8")
+            with unittest.mock.patch.dict(os.environ, {"CLAUDE_PROJECT_DIR": str(project)}):
+                return self.stop(text, **call)
+        for text in (TWO, TWO + LINE, "Текст." + LINE):
+            reason = stop("(1) M: меню", text)["reason"]
+            self.assertIn("lead session", reason)
+            self.assertIn("(0)", reason)
+            self.assertNotIn("(2)", reason)
+            self.assertIsNone(stop("(1) M: меню", text, stop_hook_active=True))
+        for text in ("Зробив.", "**Чекаю на тебе (0):** нічого"):
+            self.assertIsNone(stop("M: меню", text), text)
+        self.assertIn("(2)", stop("Discuss: меню", TWO)["reason"])
+
     def test_script_run_keeps_its_last_reply(self):
         # Edge: the last reply of `claude -p` is a script's result; PC Service runs the same way in the home folder.
         with unittest.mock.patch.dict(os.environ, {"CLAUDE_CODE_ENTRYPOINT": "sdk-cli"}):

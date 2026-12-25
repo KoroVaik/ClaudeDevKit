@@ -125,7 +125,9 @@ Why: owner, 2026-11-26: «в обговорення тих проектів я �
 ClaudeDevKit Lead.
 
 ### A Manager asks only the Lead
-A Manager never asks you in its own chat; it asks the Lead. Every Manager shows in the Claude app with no push, and you may
+A Manager never asks you in its own chat; it asks the Lead. After a mistake too: it names the mistake and the cause, and the
+line «**Передано:** Lead - <ідея правила>» says the rule idea went to the Lead. A check at the end of its turn sends any question
+back to go to the Lead; the retro and docs sessions have the same check. Every Manager shows in the Claude app with no push, and you may
 write in its chat: it follows your words, answers you in short and tells the Lead at once with your words. It messages no other session unless the Lead's brief for it
 or a later Lead instruction names one (sessions, not its own subagents). Only the Lead and a «Discuss:» session message other sessions
 freely; none of them messages a session you started yourself on its own. When you ask any session (PC Service, a Manager, a
@@ -180,6 +182,7 @@ stays, even with the same title. Why: owner, 2026-12-24, on 4 dead test lines: �
 - A session needs a paid API call that would take the task past 1 USD, or the API credit left is under 10 USD: it asks the Lead, and the Lead asks you; otherwise nobody asks.
 - A task is finished: the Lead merges it into main and tells you the result; you need not start or watch the Manager.
 - You write in a Manager's chat: it follows your words and the Lead is told at once; it asks you nothing there.
+- A Manager admits a mistake in its chat: you see what happened, the cause and that the rule idea went to the Lead, and no question.
 - You ask PC Service for work in a project: the Lead gets your words verbatim and sorts the task, with no copying by hand; a «так» you give PC Service answers no Lead question.
 - You tell a «Discuss:» session to become a «Design:» one: its last line is a link to a new chat that continues the talk in the sandbox, and the old chat closes.
 - You agree an idea in a «Discuss:» chat, try the built result there and ask for a change: all of it happens in that chat, and no second session with you opens.

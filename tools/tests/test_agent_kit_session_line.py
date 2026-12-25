@@ -62,7 +62,7 @@ class AgentKitTests(unittest.TestCase):
         self.write(self.home, {"commit": "ask", "push": "ask", "scripts_folder": "~/Run"})
         self.write(self.project, {"commit": "self"})
         self.assertEqual({"commit": "self", "push": "ask", "scripts_folder": "~/Run", "process_mistakes_doc": None,
-                          "skip_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True,
+                          "skip_title_prefixes": [], "no_user_title_prefixes": [], "long_commands": [], "dated_quotes_check": False, "rules": True,
                           "narrow_helpers": []},
                          self.load())
 

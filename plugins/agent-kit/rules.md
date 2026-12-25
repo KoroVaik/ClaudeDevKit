@@ -204,6 +204,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 <!-- to: session -->
 ## Questions to the user
 
+- A session whose role says it asks the user nothing (it reports to a lead session) writes no question, no rule-edit question,
+  no request to act and no count line above 0 in its chat, whatever else these rules or a hook ask for: each goes to its lead the way
+  its role says. An admitted mistake there: "Process mistakes".
 - Question: at most {{caps.item_words}} words, plus its example or consequence in brackets of at most
   {{caps.bracket_words}} words. Its advice is the next line, in brackets: "({{labels.advice.0}} <reason>)" under
   `{{templates.agree}}`, "({{labels.advice.1}} <reason>)" under `{{templates.question}}`; at most {{caps.advice_words}}
@@ -445,8 +448,10 @@ answer one with a promise for this session ("{{labels.promise_example}}"): a poi
 failure outside your work or the user's changed mind is not one. Every
 reply that admits a mistake (any session, any wording: "my mistake", "you're right", "I missed") takes one form: it
 opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes), then the cause in one sentence, then the rule-edit question («Rule edits»); never
-an admission without cause and fix. The hook `hooks/mistake-form.py` sends back a reply that misses it; then send only the missing lines (the
-mistake line, the cause, the rule-edit question), never the rest of the reply again. Unsure: ask the user a
+an admission without cause and fix. A session that asks the user nothing ("Questions to the user") puts the line «{{templates.rule_passed}}» in place of
+that question, once the idea went to its lead in the same turn (a role with only one report keeps it for
+that report, never sent early, and writes the line at once). The hook `hooks/mistake-form.py` sends back a reply that misses it; then send only the missing lines (the
+mistake line, the cause, the last line), never the rest of the reply again. Unsure: ask the user a
 yes/no before any analysis (a departing request is never asked about this way).
 
 <!-- to: session -->
