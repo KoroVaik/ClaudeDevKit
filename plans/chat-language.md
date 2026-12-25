@@ -33,4 +33,10 @@ Not in this talk: that a task session asks him questions; «M: Сесії зад
 
 ## Owner's approval
 
-Nothing yet.
+- 2026-12-25, to «Чи має «M: Вікна гри не вилазять наперед» писати англійською, поки ти там мовчиш? (напишеш українською - відповість українською)»:
+  «Так, вони зобов'язані там всередині робити роботу англійською. Бо це системні, типу як сабагенти.» So a system session (he does not talk in it)
+  writes its chat in English while he is silent there; when he writes there, it answers in his language.
+
+Said by him, not yet a rule edit: «Відповідно, глобальні правила на них взагалі не повинні впливати, бо глобальні правила – це про моє спілкування
+із сесіями.» Checked: true of "Reply language" and "The owner's words"; the file's other sections (no em dash, models, another project, the PC,
+the clipboard) are about the work itself and system sessions need them too.
