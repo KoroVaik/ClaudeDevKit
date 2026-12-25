@@ -21,6 +21,13 @@ Why: the bold label already says what the line is; the alarm must not be missed.
 
 Time left stands in brackets with no word «лишилось»: «(~15 хв)»; a grown estimate says why: «(~2 год: <чому>)».
 
+### The language of a session's chat
+A session made to talk with the owner (Lead, «Discuss:», «Design:», «Interaction:», one he started himself) follows his chat rules from its
+first message, also when he has typed nothing yet. A session that works alone («M:», «Retro:», «Docs:») writes its chat in
+English, fixed lines included, until he types there himself; then it follows his chat rules. Letters between sessions do not change.
+Why: owner, 2026-12-25: «вони зобов'язані там всередині робити роботу англійською. Бо це системні, типу як сабагенти.»
+Built in: `plugins/dev-kit/messages.md`, "The chat of a session that works alone", and the owner's global rules.
+
 ### Helper and session launch
 The launch line is also the status line of that work, never a second one:
 «**Помічник:** coder · opus - виправляє варіанти (~15 хв)». The helper type is short (no plugin prefix), the model short;
@@ -66,7 +73,7 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 | session closed | `**Сесію закрито:** далі можна <крок>` |
 | talk closed | `**Обговорення закрито:** решту вливає Lead` (`усе вже в main`, `без будови`); before its build `**План:** «<тема>»` with its points; a design talk: `**Дизайн закрито:** зупинила пісочницю` |
 | hand test closed | `**Критерії не виконані:**`, `**Критерії виконані:**`, each with a list |
-| task session done | `**Готово:** Lead - зіллє роботу і закриє сесію (до 14:30)` |
+| task session done | `**Done:** Lead - merges the work and closes the session (by 14:30)`; in a Ukrainian chat `**Готово:** Lead - зіллє роботу і закриє сесію (до 14:30)` |
 | merge | `**Злито:** «M: Кошик» - меню в main`, `**Не злито:** <причина>` |
 | taken-over session done | `**Готово:** роботу завершено` |
 | request from PC Service | `**Від PC Service:** <запит>` |

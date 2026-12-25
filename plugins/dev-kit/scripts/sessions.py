@@ -2723,7 +2723,8 @@ def mail_send(args, state_dir, at):
         print(line)
     if kind == "ГОТОВО":  # the Manager copies this line instead of writing the time itself
         merge_by = time.strftime("%H:%M", time.localtime(at + 300))
-        print(f"closing line: «**Готово:** Lead - зіллє роботу і закриє сесію (до {merge_by})»")
+        print(f"closing line: «**Done:** Lead - merges the work and closes the session (by {merge_by})»")
+        print(f"closing line in a Ukrainian chat: «**Готово:** Lead - зіллє роботу і закриє сесію (до {merge_by})»")
     if progress:
         live("estimate", args.sender_project, session=own_id or me or None, name=sender, source="manager", minutes=left,
              reason=reason or None)

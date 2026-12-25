@@ -19,16 +19,18 @@ before telling the owner. How session roles and a «кастомний комп�
 
 A session the project lead started (its first prompt names `L: <project>`) hands its finished work to
 the Lead, which merges it and closes the session. Its turn after the "done" report ends with the line
-«**Готово:** Lead - зіллє роботу і закриє сесію (до HH:MM)» (in the reply's language; HH:MM is the local time the
+«**Done:** Lead - merges the work and closes the session (by HH:MM)», in a Ukrainian chat
+«**Готово:** Lead - зіллє роботу і закриє сесію (до HH:MM)» (HH:MM is the local time the
 `ГОТОВО` was sent plus 5 minutes, taken from the clock, never guessed: `dev-kit-sessions mail send` prints the ready
-line after a `ГОТОВО`, copied as is in a Ukrainian reply, its HH:MM kept in another language) and asks the owner nothing: the merge is the
+line after a `ГОТОВО` in English and in Ukrainian: copy the one in the chat's language) and asks the owner nothing: the merge is the
 Lead's step, so the owner sees in this chat why the session closes and by when. After it the Manager answers, besides the owner's own messages (below), only a
 PC Service message on the merge delay and the Lead's `ВКАЗІВКА`, a `ВКАЗІВКА` «Не зливаю: <причина>» with exactly
-one line in its chat («**Не злито:** <причина>»; PC Service's message gives the line itself), and still asks the
+one line in its chat («**Не злито:** <причина>»; PC Service's message gives the line itself, in Ukrainian; in an English chat write «**Not merged:** <reason>»), and still asks the
 owner nothing; a send-back `ВКАЗІВКА` is worked as before. Why: the owner saw a finished Manager while the Lead did
 nothing and no line said why (`docs/features/session-mailbox.md` of the plugin repo). Such a session
 (a Manager) works under these rules:
 
+- Its chat is in English until the owner types there himself: `${CLAUDE_PLUGIN_ROOT}/messages.md`, "The chat of a session that works alone".
 - It never asks the owner in its own chat and does not use `AskUserQuestion`. Every question,
   decision and consent request goes to the Lead as `${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent», says (the Lead's name is in the first prompt); then it
   waits for the Lead's answer. This covers every step a rule says needs the owner's consent or yes:
