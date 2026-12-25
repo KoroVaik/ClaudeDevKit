@@ -287,8 +287,8 @@ class AgentKitTests(unittest.TestCase):
 
         def resumed(path, source="resume"):
             return [self.run_slot("SessionStart", source, slot, transcript_path=path) for slot in range(6)]
-        self.assertEqual([""] * 5, resumed(self.transcript(self.given(*used, "other hook"))))
-        self.assertEqual([""] * 5, resumed(self.transcript(compact, self.given(*used))))
+        self.assertEqual([""] * 6, resumed(self.transcript(self.given(*used, "other hook"))))
+        self.assertEqual([""] * 6, resumed(self.transcript(compact, self.given(*used))))
         self.assertEqual(texts, resumed(self.transcript(self.given(*used), compact)))
         self.assertEqual([texts[0]] + [""] * 4, resumed(self.transcript(self.given("older text", *used[1:]))))
         self.assertEqual(texts, resumed(self.transcript(self.given(*used)), source="compact"))
