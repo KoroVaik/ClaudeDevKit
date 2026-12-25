@@ -97,7 +97,8 @@ class MailboxTestCase(unittest.TestCase):
         match = ECHO.match(lines[0])
         self.assertEqual(("L: Proj", "ГОТОВО", "-"), (match.group(1), match.group(3), match.group(4)), lines[0])
         self.assertEqual(["ГОТОВО - зроблено", "деталі"], lines[1:3])
-        self.assertRegex(lines[3], r"^closing line: «\*\*Готово:\*\* Lead - зіллє роботу і закриє сесію \(до \d\d:\d\d\)»$")
+        self.assertRegex(lines[3], r"^closing line: «\*\*Done:\*\* Lead - merges the work and closes the session \(by \d\d:\d\d\)»$")
+        self.assertRegex(lines[4], r"^closing line in a Ukrainian chat: «\*\*Готово:\*\* Lead - зіллє роботу і закриє сесію \(до \d\d:\d\d\)»$")
         letter = json.loads((self.state / "mail" / "lead-1" / f"{match.group(2)}.json").read_text(encoding="utf-8"))
         self.assertEqual(("M: a", "m-1", "lead-1", None), (letter["from"], letter["from_id"], letter["to_id"],
                                                           letter["wait_min"]))

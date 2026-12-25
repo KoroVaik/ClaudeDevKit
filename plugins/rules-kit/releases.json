@@ -1,4 +1,5 @@
 {
+  "0.1.72": {"kind": "routine", "date": "2026-12-25", "reason": "a retro session writes its chat in English until the owner types there"},
   "0.1.71": {"kind": "routine", "date": "2026-12-25", "reason": "a retro session brought back with a mark before its name counts as running"},
   "0.1.70": {"kind": "routine", "date": "2026-12-24", "reason": "the retro session starts through the queue for the PC's memory"},
   "0.1.69": {"kind": "routine", "date": "2026-12-24", "reason": "a project's own fix counts only its own project's returns; the note that resumes a Lead is no owner message; a waiting check alone starts no retro"},

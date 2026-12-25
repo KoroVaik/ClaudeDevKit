@@ -47,7 +47,8 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
   waits in its open questions (owner, 2026-12-11: a finished task waited 46 minutes while the Watcher was down).
 
 ### What the Manager's chat shows
-- The Manager's last line names a time: «**Готово:** Lead - зіллє роботу і закриє сесію (до 12:13)» (the report time plus
+- The Manager's last line names a time: «**Готово:** Lead - зіллє роботу і закриє сесію (до 12:13)» (in English while the owner has not
+  typed there, as the lines below: [the language of a session's chat](one-look-for-service-lines.md); the time is the report time plus
   5 minutes).
 - Not merged 5 minutes after the report: the Manager writes one line with the reason, from PC Service or from the
   Lead: «**Не злито:** Лід - зайнятий іншою роботою з 12:08 (новий строк 12:18)», «**Не злито:** Лід - відповідає тобі з
@@ -79,7 +80,7 @@ minutes late.
 - A session sends a report while nobody talks with the Lead: it arrives within about 10 seconds.
 - A session sends only «ПРОГРЕС» letters with no growth: the Lead sleeps on; its «ГОТОВО» brings them all in one message.
 - A Manager finishes while you talk with the Lead: the Lead merges it within about a minute and writes only the «**Злито:**» line.
-- The Manager's last line says «до HH:MM»; still not merged 5 minutes later, its chat shows one line with the reason.
+- The Manager's last line says «by HH:MM» («до HH:MM» once you wrote there); still not merged 5 minutes later, its chat shows one line with the reason.
 - A session sends a report from any folder, its temp folder included: it reaches the receiver, or the send fails with an error, never «sent» for a lost letter.
 - A message that carries your words or yes reaches the Lead at once, as before.
 - Claude Code forces a Lead reply and nothing changed: the reply names the time of the Lead's last real message, «**Без змін:** з 14:05».

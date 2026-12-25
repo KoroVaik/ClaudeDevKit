@@ -40,3 +40,14 @@ Not in this talk: that a task session asks him questions; «M: Сесії зад
 Said by him, not yet a rule edit: «Відповідно, глобальні правила на них взагалі не повинні впливати, бо глобальні правила – це про моє спілкування
 із сесіями.» Checked: true of "Reply language" and "The owner's words"; the file's other sections (no em dash, models, another project, the PC,
 the clipboard) are about the work itself and system sessions need them too.
+
+- 2026-12-25: «Окей. Але якщо сесія тільки створилася, я там ще нічого не писав, відповідно, там не будуть діятися правила.», then «Так.» to
+  «Записати: у «Discuss: Мова чатів сесій» правила спілкування діють з першого повідомлення? (так само в кожній сесії для розмови)».
+  So the split is by what the session was made for. A talk session (Lead, Discuss, Design, Interaction, one he started) follows his chat rules
+  from the first message; one that works alone (M, Retro, Docs) writes English until he types there. The kinds live in DevKit, one
+  exception in the global rules; the other global rules hold everywhere.
+
+## Built 2026-12-25
+
+`plugins/dev-kit/messages.md`, "The chat of a session that works alone", with hints in the skills; the exception in the global rules. Not yet seen
+in a live task session.

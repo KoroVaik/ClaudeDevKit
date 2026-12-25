@@ -96,7 +96,8 @@ merged, or on its own in a week with no retro, and only when the project's work 
 docstring of `scripts/docs_weekly.py`). It never asks
 the owner and never uses `AskUserQuestion`; it sends its Lead, `L: <project>` (the repo folder name), only one `ГОТОВО`
 through the mailbox (`${CLAUDE_PLUGIN_ROOT}/messages.md`, «How it is sent»), plus any message the owner asks for if he writes in its chat
-(that file, "On the owner's ask"). It runs steps 1-2 and 4 as above, step 2 within «Scope» below; every "after the owner's
+(that file, "On the owner's ask"). Its chat is in English until the owner types there himself (that file, "The chat of a session
+that works alone"). It runs steps 1-2 and 4 as above, step 2 within «Scope» below; every "after the owner's
 yes" and "proposed" in them becomes an item below, never a wait.
 
 Scope: run `dev-kit-docs scope` first. It prints the docs that belong to what changed since the last run, and a few old

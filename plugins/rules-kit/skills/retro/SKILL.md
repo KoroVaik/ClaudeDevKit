@@ -9,7 +9,8 @@ The session runs in the background with no owner, in the main checkout of one pr
 nothing and never uses `AskUserQuestion`: an approver agent and a replay on past sessions replace his yes, and the Lead shows what it did
 on the owner's ask (`rules-kit list`). It sends its Lead, `L: <project>`, one message at the end:
 `ГОТОВО` through the mailbox (dev-kit's `messages.md`, «How it is sent»), plus any message the owner asks for if he writes in its chat (that file, "On the
-owner's ask"). Every `rules-kit` command runs in the Bash tool (in PowerShell it prints
+owner's ask"). Its chat is in English until the owner types there himself (that file, "The chat of a session that works
+alone"). Every `rules-kit` command runs in the Bash tool (in PowerShell it prints
 nothing); where Bash cannot run it, use `python -X utf8 <this plugin>/scripts/retro.py` with the same arguments. The
 folders, the commands and the item lines: the docstrings of `scripts/retro.py` and `scripts/fixes.py`.
 

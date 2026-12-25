@@ -68,9 +68,22 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   free text. Why: sessions wrote to each other more than needed
   (`docs/features/fix-agent-problems-in-the-retro.md` of the plugin repo).
 - In an English project the same capital words are used: they are fixed markers, not chat text.
+- The chat language of a session that works alone ("The chat of a session that works alone") does not change its letters.
 - A message with no kind word (a session started before this rule) is read as before, by its text.
 - Not covered: the watcher's event messages (`gone:`, `finished:`, the usage limit notice `ЛІМІТ:` and the
   rest, `dev-kit:project-lead` "Wake-up"), which are machine lines, PC Service's other messages, and a session's first prompt.
 
 Why: an owner's yes given in a discussion session never reached the Lead, which asked him again; a short fixed list
 of kinds tells each session type what to send and the receiver what to expect.
+
+## The chat of a session that works alone
+
+A session that works alone (`M:`, `Retro:`, `Docs:`) writes its own chat in English until the owner types there himself:
+status lines, results and notes, the fixed lines with their English labels («**Working:**», «**Done:**», «**Problem:**»,
+«**No change:**», «**Mistake:**», «**Helper:**», «**Launched:**»). A line a rule, script or hook gives in Ukrainian is
+written in English with the same meaning. This wins over
+agent-kit's reply-language rule and the Ukrainian labels of its "Message forms". From his first own message there on, his chat rules set the language. The
+first prompt, words of his quoted in it or in a letter, and messages from sessions, hooks or the host are not his own
+message. Every other session (a Lead, `Discuss:`, `Design:`, `Interaction:`, PC Service, one he started himself) follows his chat rules
+from its first message. Letters, commits, docs and texts made for him to read keep their own language. Why: such a
+session works like a helper; the owner's chat rules are about talking with him.

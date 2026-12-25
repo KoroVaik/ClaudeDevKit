@@ -617,7 +617,8 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
     before a paid API call (the paid-api slot's command) that would take the task's API total past 1 USD, or when
     its balance check (10 USD) fails before a paid run. Subscription use and API spend below 1 USD are
     otherwise never asked."
-  - On done, the Manager ends its own chat with «**Готово:** Lead - зіллє роботу і закриє сесію (до HH:MM)» and no
+  - "Write your own chat in English until the owner types there himself (`${CLAUDE_PLUGIN_ROOT}/messages.md`, «The chat of a session that works alone»)."
+  - On done, the Manager ends its own chat with «**Done:** Lead - merges the work and closes the session (by HH:MM)» and no
     question (`dev-kit:manager`, "A task from the project lead").
 - Register every Manager at once (the Watcher watches the registry's active sessions, see "Wake-up"); `pc-memory session --task` does it itself. By hand: take its full `sessionId` from `claude agents --json` (match by `name` or
   `cwd`; the transcript needs the full id, not the 8-hex short id), then
