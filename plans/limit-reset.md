@@ -49,12 +49,15 @@ a button in a Claude app, by a session)? Only then, if he wants it, how DevKit s
 2. Reminders come more often as the end gets near. The full set below is for a limit reset only: «якісь інші події, можливо, не такі важливі, а
    от резет, згорання - це просто суперкритично» (2026-12-25). Any other benefit he must press by hand gets two: at 12:00 and 20:00 of the
    last evening's day (an end later in the day: of the day before). The times for a reset (the session's "how"):
-   - it ends between 23:00 and 10:00: 12:00, 18:00 and 20:00 of the last evening's day, then every half hour from 21:00 to 22:30; one more at
-     08:00 when at least 30 minutes are left then;
-   - it ends later in the day: 12:00 and 20:00 of the day before, then 6 and 3 hours before the end, then every half hour in the last 2 hours;
+   - the times are counted, not fixed («динамічно, чим ближче до згорання», 2026-12-25). The target is the end itself, or 23:00 of the last
+     evening when it ends between 23:00 and 10:00 («або до часу згорання, або до ночі»). The first reminder comes 24 hours before the
+     target; each next one after a third of the time left, never less than 30 minutes; in the last 2 hours every 30 minutes;
+   - after a night one more at 08:00 when at least 30 minutes are left then;
    - none between 23:00 and 08:00, none in a full stop. A push whose time has passed is dropped, never sent in a heap.
    A benefit that works by itself gets no reminder, as before.
-3. Open, asked: how the reminders stop once he has pressed (his word «натиснув» to a Lead). DevKit cannot see the button itself.
+3. The reminders of a benefit stop once he writes «натиснув» in any Lead's chat («На питання так», 2026-12-25); DevKit cannot see the button
+   itself.
+4. Open: «І не тільки пуш»: where else the reminder shows (asked: a line in the Leads' chats).
 
 The build waits for the weekly reset (2026-12-30 16:00) unless he says «запускай»: the week is at 99%. With it: the feature file
 `docs/features/claude-updates-news.md` ("A reminder a day before the end", the acceptance criteria), the tests of both scripts, and a run on the
