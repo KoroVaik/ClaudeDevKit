@@ -282,13 +282,17 @@ def auto_item(kind, action, units, run_start):
                   if whole or (entry.get("timestamp") or "")[:19] == start[:19]), None)
     if place is None:
         return None
-    first, message = opened[place]
-    did = action_lines(entries, first, None if whole or place + 1 == len(opened) else opened[place + 1][0])
+    first, last = opened[place][0], place
+    while not whole and last + 1 < len(opened) and (opened[last + 1][1].get("timestamp") or "")[:19] == start[:19]:
+        last += 1  # notices of one second open one turn: the work stands after the last of them
+    opener = " | ".join(cut_text(parts.text_of((message.get("message") or {}).get("content")), MESSAGE_CHARS)
+                        for _, message in opened[place:last + 1])
+    did = action_lines(entries, first, None if whole or last + 1 == len(opened) else opened[last + 1][0])
     if len(did) > AUTO_BLOCKS:
         half = AUTO_BLOCKS // 2
         did = [*did[:half], f"[{len(did) - 2 * half} more left out by the script]", *did[-half:]]
     return [f"### {label} L{first}", cost, f"time: {start}",
-            "opened by: " + cut_text(parts.text_of((message.get("message") or {}).get("content")), MESSAGE_CHARS),
+            "opened by: " + opener,
             *(did or ["(did nothing)"]), ""]
 
 

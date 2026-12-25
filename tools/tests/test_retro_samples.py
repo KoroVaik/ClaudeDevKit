@@ -153,6 +153,20 @@ class AutoPicksTestCase(SessionMovesTestCase):
         self.assertNotIn("next", text.split("nothing to do")[1])
         self.assertIn("read 1 of 2 actions", lines[3])
 
+    # protects: Bug - two notices in one second: the action was read at the first one and showed "(did nothing)"
+    def test_notices_of_one_second_are_one_action_read_to_its_end(self):
+        self.session("aaaa0001", (0, "human", ""), (1, 10_000), (10, "peer", "wake-1f"), (11, 40_000),
+                     lines=[self.turn(0, "human", "go"), self.turn(10, "peer", "first notice"),
+                            self.turn(10, "peer", "second notice"), says("looked at both", self.at(11)),
+                            owner_says("next", self.at(20))])
+        self.conn.commit()
+        path = next(line for line in self.project_cmd("auto-picks", "--days", "3").splitlines() if line.endswith(".md"))
+        text = Path(path).read_text(encoding="utf-8")
+        self.assertIn("said: looked at both", text)
+        self.assertNotIn("(did nothing)", text)
+        self.assertIn("opened by: first notice | second notice", text)
+        self.assertNotIn("next", text.split("looked at both")[1])
+
     # protects: Bug - a retro was judged by the cost of its last words, after its own review stamp
     def test_a_background_session_shows_its_whole_cost(self):
         self.session("aaaa0001", (0, "human", ""), (1, 90_000), (100, 500))
