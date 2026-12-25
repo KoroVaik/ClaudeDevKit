@@ -1,4 +1,5 @@
 {
+  "0.1.354": {"kind": "routine", "date": "2026-12-25", "reason": "the push-to-main rule keeps the Lead's steps and links its full description; app facts re-checked"},
   "0.1.353": {"kind": "routine", "date": "2026-12-25", "reason": "a Manager sends the rule idea after its mistake to its Lead and asks the owner nothing"},
   "0.1.352": {"kind": "routine", "date": "2026-12-25", "reason": "a session that works alone (M:, Retro:, Docs:) writes its chat in English until the owner types there"},
   "0.1.351": {"kind": "routine", "date": "2026-12-25", "reason": "a talk's waiting process no longer keeps the session's folder from being renamed or deleted; letters and hooks know a session with a mark before its name"},
