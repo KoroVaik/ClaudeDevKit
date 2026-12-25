@@ -40,4 +40,20 @@ a button in a Claude app, by a session)? Only then, if he wants it, how DevKit s
 
 ## Owner's approval
 
-None yet.
+2026-12-25, «Так, тобто має бути чим ближче до згорання вигоди, тим частіше мають бути нотифікації, що щось потрібно зробити. У випадку
+резета це взагалі перед сном має спамитись цей пуш-сповіщення кожні півгодини»:
+
+1. The defect: the first copy of a judged source (`compare` in `claude_news.py` returns None) is news for the benefit check. Every article
+   already in the help center list is judged once too, the Fable reset (until 2027-03-09 08:59) included. The facts keeper still gets no news from
+   a first copy.
+2. Reminders of a benefit he must press by hand come more often as its end gets near. The times (the session's "how"):
+   - it ends between 23:00 and 10:00: 12:00, 18:00 and 20:00 of the last evening's day, then every half hour from 21:00 to 22:30; one more at
+     08:00 when at least 30 minutes are left then;
+   - it ends later in the day: 12:00 and 20:00 of the day before, then 6 and 3 hours before the end, then every half hour in the last 2 hours;
+   - none between 23:00 and 08:00, none in a full stop. A push whose time has passed is dropped, never sent in a heap.
+   A benefit that works by itself gets no reminder, as before.
+3. Open, asked: how the reminders stop once he has pressed (his word «натиснув» to a Lead). DevKit cannot see the button itself.
+
+The build waits for the weekly reset (2026-12-30 16:00) unless he says «запускай»: the week is at 99%. With it: the feature file
+`docs/features/claude-updates-news.md` ("A reminder a day before the end", the acceptance criteria), the tests of both scripts, and a run on the
+real article list.
