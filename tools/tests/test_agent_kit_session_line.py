@@ -290,7 +290,7 @@ class AgentKitTests(unittest.TestCase):
         self.assertEqual([""] * 6, resumed(self.transcript(self.given(*used, "other hook"))))
         self.assertEqual([""] * 6, resumed(self.transcript(compact, self.given(*used))))
         self.assertEqual(texts, resumed(self.transcript(self.given(*used), compact)))
-        self.assertEqual([texts[0]] + [""] * 4, resumed(self.transcript(self.given("older text", *used[1:]))))
+        self.assertEqual([texts[0]] + [""] * 5, resumed(self.transcript(self.given("older text", *used[1:]))))
         self.assertEqual(texts, resumed(self.transcript(self.given(*used)), source="compact"))
         self.assertEqual(texts, resumed(str(self.home / "missing.jsonl")))
 
