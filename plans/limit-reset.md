@@ -1,6 +1,6 @@
 # Where did the limit reset go
 
-Status: started 2026-12-25 by the Lead; a talk with the owner («Discuss: Куди дівся резет»).
+Status: the talk of 2026-12-25 is finished, nothing is built. The build goes to a Manager after 2026-12-30 16:00 (the item in BACKLOG.md).
 
 The owner's words, 2026-12-25 14:13, right after he had every session stopped at 99% of the weekly limit: «подивись куди дівся
 резет, чи він автоматично використався? Запусти діскас».

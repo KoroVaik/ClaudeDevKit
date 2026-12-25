@@ -80,3 +80,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Later, not now (owner, 2026-12-25): propose how to spend less on upkeep that is not work on his projects: the leads, the retros, the docs checks,
   the vacancies schedule. Together about 10% of the weekly limit on 2026-12-24 (an estimate); the leads are the biggest part. Figures and his words:
   [plans/limit-reset.md](plans/limit-reset.md), "For the Lead: cheaper upkeep". Nothing is switched off without his yes.
+- [ ] Build after 2026-12-30 16:00, agreed with the owner: reminders of an expiring limit reset that come more often as its end gets near, the alarm
+  line in the Leads' chats, the stop word «натиснув», and the defect that offers listed before the first check are never judged. All points:
+  [plans/limit-reset.md](plans/limit-reset.md), "Owner's approval". [Claude updates news](docs/features/claude-updates-news.md)
