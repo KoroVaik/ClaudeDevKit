@@ -86,6 +86,14 @@ after the user confirms it, and the agent closes the console window the script l
 Whatever else you start or pick by hand (a game build, a program, a file to upload) waits there too, as a copy or a shortcut, so you never search
 the disk for it; it goes away when you say you are done with it.
 
+### An opinion gets a checked verdict
+You ask what a session thinks of your idea: it checks the idea first, then says «так», «ні» or «це смак», never a bare
+«згоден». It names what is really wrong now (or that nothing is), what is only taste, and what the change makes worse. A check it gives
+a helper does not name the answer it hopes for, and the helper's doubts reach you with the advice. A plain request is still
+done at once.
+Why: owner, 2026-12-25: «потрібно дуже добре проаналізувати правила, щоб ти критичніше мислив, часто бачу що агенти
+погоджуються не подумавши добре».
+
 ### Reactions of the user
 A user message with puzzled or heated marks (`!!!`, `????`) asks the agent to look for a process mistake first. A
 dictated message that reads like a question but has no `?` reminds the agent to decide question or statement first.
@@ -101,6 +109,8 @@ Known limits: dev-kit and pc-kit do not declare `agent-kit` as a required plugin
 check.
 
 ## Acceptance criteria
+- Asked «Гадаю застосунок не повинен бути таким широким, як гадаєш?», a session opens with a verdict, says what is measured
+  wrong or that nothing is, and names what a narrower page makes worse ("An opinion gets a checked verdict").
 - In a project with no settings file, a new session gets the line asking to ask about commits and pushes; after the
   answers are stored, the next session gets the resolved line only ("One resolved line", "Commits and pushes are
   asked once").

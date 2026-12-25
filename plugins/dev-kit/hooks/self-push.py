@@ -36,7 +36,7 @@ def handle(call, folder=None, start=None):
         return "skip"
     question, now = self_push.question_of(call.get("last_assistant_message")), time.time()
     if self_push.arm(folder, session_id, title, now, question=question, transcript=str(call["transcript_path"]),
-                     event=self_push.title_count.event_of(call, now)):
+                     event=self_push.title_count.event_of(call, now), working=self_push.title_count.call_works(call)):
         start(folder, session_id)
         return "armed+waiter"
     return "armed"

@@ -1,4 +1,5 @@
 {
+  "0.1.75": {"kind": "routine", "date": "2026-12-25", "reason": "the talk scan knows the count line of a session that works on"},
   "0.1.73": {"kind": "routine", "date": "2026-12-25", "reason": "the retro report leaves out a change the owner raised and approved himself"},
   "0.1.72": {"kind": "routine", "date": "2026-12-25", "reason": "a retro session writes its chat in English until the owner types there"},
   "0.1.71": {"kind": "routine", "date": "2026-12-25", "reason": "a retro session brought back with a mark before its name counts as running"},

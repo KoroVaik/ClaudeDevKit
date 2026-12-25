@@ -2,7 +2,7 @@
 questions is never lost (agent-kit's rules, "The count line"; the reader: `scripts/question_count.py`).
 
 Stop: a reply that shows a question (a question block, a request to act, a last line that ends with «?») and has no
-count line as its last line, one whose number is below the questions it shows, or any reply whose count line has a
+count line (either label) as its last line, one whose number is below the questions it shows, or any reply whose count line has a
 number above 0 and does not name what waits before its « - », is sent back once (`decision:
 block`): the session sends only the missing line. Never a second time in a turn (`stop_hook_active`), never for a
 reply of service lines only, and only in a session that was given the rule: its transcript holds the heading of the
@@ -34,7 +34,8 @@ NOT_USER = ("<task-notification", "<system-reminder", "<agent-message", "<cross-
             "[SYSTEM NOTIFICATION", "[SELF-PUSH]", "Another Claude session sent a message", "Stop hook feedback", "/")
 HINT = ("Count line hook: {why} (agent-kit's rules, \"The count line\"). The user already saw the reply: do not repeat "
         "it. Send only that last line (and what another hook asks for now), its number being every question that "
-        "still waits on the user, those of earlier replies included, for example: {example}. If nothing waits on "
+        "still waits on the user, those of earlier replies included, for example: {example}. While your own helper or run "
+        "still works, its label is the one of {working}, unless your role's rules set the label. If nothing waits on "
         "the user (the hook took a quote for a question), send only: {none}")
 LEAD_HINT = ("Count line hook: your reply asks the user something, and this session asks the user nothing (agent-kit's rules, "
              "\"Questions to the user\"). If the question has not gone to your lead session yet, send it there now the way "
@@ -71,9 +72,9 @@ def has_rule(transcript):
         return any(HEADING in row and '"hook_additional_context"' in row and '"SessionStart"' in row for row in rows)
 
 
-def example(count):
+def example(count, key=""):
     templates = agent_kit_values.load().get("templates") or {}
-    key = {0: "count_none", 1: "count_one"}.get(count, "count_line")
+    key = key or {0: "count_none", 1: "count_one"}.get(count, "count_line")
     return str(templates.get(key) or "**Waiting on you (<N>):** ...").replace("<N>", str(count))
 
 
@@ -114,7 +115,9 @@ def on_stop(call):
     why = ("your count line does not say what waits on the user: name it in a few words before the \" - \"" if bare
            else f"your reply shows {asks} question(s), and its last line counts {line.n}" if line
            else "your reply asks the user something and does not end with the count line")
-    return {"decision": "block", "reason": HINT.format(why=why, example=example(max(asks, line.n if line else 0)), none=example(0))}
+    count = max(asks, line.n if line else 0)
+    return {"decision": "block", "reason": HINT.format(why=why, example=example(count), working=example(count, "count_working"),
+                                                       none=example(0))}
 
 
 def on_prompt(call):

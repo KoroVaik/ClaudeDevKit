@@ -86,7 +86,7 @@ SKIP_LINE = re.compile(r"^\W*(Рекомендую|Recommend|немає реко
                        r"Better:|помічник:|helper:|сесія:|session:|агент:|agent:|👆|Чекаю на підтвердження|Waiting for confirmation|"
                        # the one template of service lines (docs/features/one-look-for-service-lines.md)
                        r"(?:Помічник|Запущено|Helper|Launched|Зроби|Do):\*\*"
-                       r"|(?:Чекаю на тебе|Waiting on you) \(\d+!?\):)"
+                       r"|(?:Чекаю на тебе|Працюю далі, коли зможеш|Waiting on you|Still working, when you can) \(\d+!?\):)"
                        r"|^\s*\((?:бо|раджу так, бо|because|I advise yes, because)(?!\w)", re.IGNORECASE)
 # The advice part of a question: the old «Рекомендую: ...» or the bracketed «(бо ...)», «(раджу так, бо ...)».
 RECOMMEND = re.compile(r"\b(?:Рекомендую|Recommend|немає рекомендації|no recommendation)\b"

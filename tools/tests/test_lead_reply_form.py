@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import owner_values
@@ -123,6 +124,9 @@ EXCEPTIONS = [
     COUNT_WINDOW, COUNT_WINDOW.replace("\n\n" + COUNT, "\n" + COUNT),
     SINGLE + "\n\n**Чекаю на тебе (1):** приймаєш мою пораду?",
     COUNT + " (з 14:05)",  # Edge: the transcript dates nothing, so any count line passes
+    "**Помилка:** посилання вигадане.\nПричина: сесії немає у списку.\n\n" + COUNT_WINDOW,  # Rule: an admitted mistake opens it
+    "**Готово:** злито\n\n**Помилка:** посилання вигадане, бо я його не перевірив\n\n" + COUNT_WINDOW,
+    COUNT_WINDOW.replace("Чекаю на тебе (26!)", "Працюю далі, коли зможеш (26)"),  # Edge: the wrong label for a Lead is no reason to send a window back
     WINDOW, TWO_SUBSECTIONS, SINGLE, PROJECT_STATE, RESOLVED,
     # Rule: a step the owner may do is one plain line of the status list, alone in it too
     "**Статуси сесій:** на 14:05\n\n- **Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю",
@@ -456,6 +460,56 @@ class LeadReplyFormTests(unittest.TestCase):
         # Edge: an old transcript's window («Відкриті питання», «Рекомендую:») still counts.
         old = "**Відкриті питання**\n\nДозволити запис?\nРекомендую: так - x."
         self.assertEqual(1, unchanged_line.window_size(old))
+
+    # protects: Bug
+    # Broke: a message that opened with «Помилка:» was no window message, so the no-change line hid its open question
+    def test_window_under_any_opening_text_waits(self):
+        sys.path.insert(0, str(PLUGIN / "scripts"))
+        import unchanged_line
+        count = "**Чекаю на тебе (1):** правило - приймаєш мою пораду?"
+        for opener in ("**Помилка:** посилання вигадане.\nПричина: сесії немає у списку.", "Просте речення."):
+            shown = opener + "\n\n" + SINGLE.replace("14:05", "12:04", 1) + "\n\n" + count
+            entries = [OWNER, assistant(shown, "m0"), PEER]
+            self.assertEqual(count + " (з 12:04)", unchanged_line.line(entries))
+        # Edge: the mistake lines alone, sent after a hook asked for them, end no wait; with blocks and no window they do
+        lone = assistant("**Помилка:** посилання вигадане.\nПричина: не перевірив.", "m1")
+        self.assertEqual(count + " (з 12:04)", unchanged_line.line([*entries, lone, PEER]))
+        answered = assistant("**Помилка:** x.\n\n**Статуси сесій:** на 12:40\n\n- нічого", "m2")
+        self.assertEqual("**Без змін:** з 12:40", unchanged_line.line([*entries, answered, PEER]))
+        # Edge: the line of a session that works on never stays in a Lead's repeated line
+        works = shown.replace("Чекаю на тебе (1)", "Працюю далі, коли зможеш (1)")
+        self.assertEqual(count + " (з 12:04)", unchanged_line.line([OWNER, assistant(works, "m0"), PEER]))
+
+    # protects: Bug
+    # Broke: a Lead made up a session's address; the link led nowhere
+    def test_a_link_no_output_showed_is_sent_back(self):
+        path = self.tmp / "link.jsonl"
+        jobs = self.tmp / "jobs" / "abc"
+        jobs.mkdir(parents=True)
+        (jobs / "state.json").write_text('{"bridgeSessionId": "cse_01Live"}', encoding="utf-8")
+        listed = {"type": "user", "message": {"role": "user", "content": [
+            {"type": "tool_result", "content": "M: A | https://claude.ai/code/session_01Listed"}]}}
+        refused = {"type": "user", "isMeta": True, "message": {"role": "user", "content":
+                   "Stop hook feedback:\nhttps://claude.ai/code/session_01Made"}}
+
+        reason = "Session link hook: ... https://claude.ai/code/session_01Made"
+        blocked = [{"type": "attachment", "attachment": {"type": "hook_blocking_error", "blockingError": reason}},
+                   {"type": "system", "subtype": "stop_hook_summary", "hookErrors": [reason]}]
+
+        def run(link, wake):
+            text = f"**Злито:** [«M: A»](https://claude.ai/code/{link}) - правила в main"
+            entries = [{"type": "custom-title", "customTitle": "L: Job"}, listed, assistant(text, "m0"), refused, *blocked, wake,
+                       assistant(text, "m1")]
+            path.write_text("\n".join(json.dumps(e, ensure_ascii=False) for e in entries), encoding="utf-8")
+            call = json.dumps({"session_id": "s", "transcript_path": str(path), "hook_event_name": "Stop"})
+            with unittest.mock.patch.dict("os.environ", {"DEV_KIT_JOBS_DIR": str(self.tmp / "jobs")}):
+                done = subprocess.run([sys.executable, "-X", "utf8", str(SCRIPT)], input=call.encode("utf-8"),
+                                      capture_output=True, timeout=30)
+            return done.stdout.decode("utf-8")
+        for wake in (PEER, OWNER):  # Edge: also in an answer to the owner
+            self.assertIn("session_01Made", run("session_01Made", wake))
+            self.assertEqual("", run("session_01Listed", wake))
+            self.assertEqual("", run("session_01Live", wake))
 
     # protects: Flow
     def test_forced_line_repeats_the_count_line_of_the_window(self):

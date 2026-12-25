@@ -105,7 +105,7 @@ how a screen looks carries its shots next to the mockup every time it is shown i
 question just leaves the window, with no confirmation line.
 
 Each line of «Статуси сесій» is the state first as a bold label in a list item («- **Працює:** «M: Тести» - прогін тестів (~15 хв)»,
-«- **Чекає на тебе:** «M: Імпорт» - питання про видалення»), then the session name exactly as the app shows it, in «», written as its link (`[«M: Назва»](<link>)`, never the bare address beside it):
+«- **Чекає на тебе:** «M: Імпорт» - питання про видалення»), then the session name exactly as the app shows it, in «», written as its link (`[«M: Назва»](<link>)`, never the bare address beside it; the link comes only from a command's output, and a made-up one is sent back once):
 `працює` (with the time left), `чекає на тебе` (with the reason after the name; only when its question is in the Lead's queue), `чекає` (a session waits more than a minute on
 something other than you, such as low memory or a retry timer; with the reason and the resume time: «- **Чекає:** «M: Імпорт меню» - не вистачило
 пам'яті для запуску (повтор о 14:30)»), `стоїть` («- **Стоїть:** «M: Кошик» - скінчився ліміт (до 14:00)» or «- **Стоїть:** «M: Кошик» -

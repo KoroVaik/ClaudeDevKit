@@ -92,7 +92,7 @@ rule: agent-kit's `rules.md`, "Process mistakes".
 ## Question line (agent-kit, Stop and UserPromptSubmit)
 
 `plugins/agent-kit/hooks/question-line.py` sends a reply back once when it asks the user something
-(`plugins/agent-kit/scripts/question_count.py`) and does not end with the count line, or counts fewer questions than it
+(`plugins/agent-kit/scripts/question_count.py`) and does not end with the count line («Чекаю на тебе (N)», or «Працюю далі, коли зможеш (N)» while its own work runs), or counts fewer questions than it
 shows, and any reply whose count line has a number above 0 and no « - » with what waits before it; the session then sends only the line. In a session that asks the user nothing
 (as in "Mistake form") it sends the reply back to pass the question to the lead, never to count it. Service lines and push test steps pass, and so does every session whose transcript
 does not hold the heading «The count line» from a SessionStart text, that is one on older rules. It keeps the session's count in
@@ -140,7 +140,7 @@ repairs the title. Each mark the app got is a line with its reason in `title-cou
 
 `plugins/dev-kit/hooks/self-push.py` runs only in a talk session («Discuss:», «Design:», «Interaction:»): Stop stores the wait
 with the reply's question and starts a detached waiter when none is alive (`plugins/dev-kit/scripts/self_push.py`); an owner
-message clears the wait. A talk that waits for another session (`talk_state.py`) gets no wait. It prints nothing and never blocks. The rule the user sees:
+message clears the wait. A talk that waits for another session (`talk_state.py`) gets no wait, nor does one whose count line says it works on. It prints nothing and never blocks. The rule the user sees:
 [Push fewer times](../features/fewer-pushes.md).
 
 ## Autostart gate (dev-kit, UserPromptSubmit; PreToolUse on `CronCreate`, `ScheduleWakeup` and `RemoteTrigger`)
@@ -167,7 +167,8 @@ session](../features/catch-wasted-work.md).
 `plugins/dev-kit/hooks/lead-reply-form.py` checks a lead session's turn that the owner did not start: no text before or
 between tool calls (launch lines and named one-liners aside), and a final text that is empty, a named short line or only the
 bold blocks; the forced line must be the one `plugins/dev-kit/scripts/unchanged_line.py` gives. On a miss it asks once
-(`stop_hook_active`) for a short step that sends no new text. An error lets the reply pass. The rule the user sees:
+(`stop_hook_active`) for a short step that sends no new text. In every turn of a lead, the owner's too, it also sends back a
+`claude.ai/code/session_...` address that no output in the transcript showed and no background job has. An error lets the reply pass. The rule the user sees:
 [The Lead's messages to the owner](../features/lead-messages-to-the-owner.md).
 
 ## Design shots (dev-kit, Stop)

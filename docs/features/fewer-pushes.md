@@ -28,6 +28,11 @@ Why: owner, 2026-12-18: «Z значить, що від мене нічого н
 ### When a critical talk pushes
 A critical talk pushes after 40 minutes of your silence, then 5 hours after, then daily.
 
+### A talk that works on
+A talk whose last line says «Працюю далі, коли зможеш (1)» does not wait on you, so no push comes; the wait starts with its next
+reply without that line.
+Why: owner, 2026-12-25: «Але ж ти не чекаєш на мене, а робиш роботу.».
+
 ### A waiting Manager
 A Manager waiting on you never pushes itself; the Lead pushes for it after 40 minutes, 5 hours, then daily, naming it. A
 Manager waits on you when its question stands in the Lead's queue; a taken-over session of yours, when it shows

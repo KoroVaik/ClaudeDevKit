@@ -1,7 +1,7 @@
 """The mark at the start of a session's title in the Claude app: «(2) L: ClaudeDevKit».
 
 What the owner gets and the table of the marks: docs/features/session-titles-show-state.md. The number comes from the
-count line that ends a reply, «**Чекаю на тебе (2):** ...», or, in a reply with none, from the questions it shows
+count line that ends a reply, «**Чекаю на тебе (2):** ...» or «**Працюю далі, коли зможеш (2):** ...», or, in a reply with none, from the questions it shows
 (agent-kit's `scripts/question_count.py`); this script adds `>` (works), `Z` (neither works nor waits), `?` (it cannot
 read the session) and `!?` (the session broke). The number is computed from the end of the session's transcript plus the
 count stored before, by the same code in the hook and in the regular check. A session the owner talks with that asks
@@ -595,7 +595,7 @@ def open_line(session, path=None):
         lines = [line.strip() for line in question_count.visible_lines(event["text"])]
         own = [line for line in lines if question_count.parse_line(line)]
         if own and question_count.count_line(event["text"]):
-            return unchanged_line.TIME_END_RE.sub("", own[-1])
+            return unchanged_line.waiting_label(unchanged_line.TIME_END_RE.sub("", own[-1]))  # it stands now
         asked_for = self_push.question_of(event["text"])
         if said.n == 1 and asked_for:
             what, how = asked_for, "так чи ні?" if count["advice"] == 1 else how
@@ -791,6 +791,13 @@ def event_of(hook_call, now):
     return None
 
 
+def call_works(hook_call):
+    """Whether a Stop call names a helper or command that still works."""
+    tasks = hook_call.get("background_tasks")
+    return any(isinstance(task, dict) and task.get("status") == "running" and task.get("type") != "monitor"
+               and not standing_runs.task_stands(task) for task in (tasks if isinstance(tasks, list) else ()))
+
+
 def goes_on(hook_call, job, path):
     """Whether a helper or command of the session still works at a Stop call: the call names it, or the job file does. The
     job file may not list a new one yet. A monitor may run for days and a server only stands (`standing_runs.py`), so
@@ -798,7 +805,7 @@ def goes_on(hook_call, job, path):
     tasks = hook_call.get("background_tasks")
     runs = [task for task in (tasks if isinstance(tasks, list) else ())
             if isinstance(task, dict) and task.get("status") == "running" and task.get("type") != "monitor"]
-    if not all(standing_runs.task_stands(task) for task in runs):
+    if call_works(hook_call):
         return True
     if not job["tasks"] > 0:
         return False

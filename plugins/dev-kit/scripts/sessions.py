@@ -1321,7 +1321,7 @@ def cmd_others(args, path, records):
         rows.append({"name": name, "sessionId": session_id, "kind": agent.get("kind"),
                      "status": agent.get("state") or agent.get("status"),
                      "startedBy": "lead" if session_id in registered else "owner", "cwd": cwd, "branch": branch,
-                     "task": first_tasks(session_id), "files": files})
+                     "task": first_tasks(session_id), "files": files, "link": session_link({"id": session_id})})
     if args.json:
         print(json.dumps(rows, indent=2, ensure_ascii=False))
         return 0
@@ -1329,7 +1329,7 @@ def cmd_others(args, path, records):
         files = row["files"]
         more = f" (+{len(files) - FILES_SHOWN} more)" if len(files) > FILES_SHOWN else ""
         print(f"{row['name'] or '(no name)'} | {row['kind']} {row['status']} | started by {row['startedBy']} | "
-              f"branch {row['branch'] or '?'} | {row['cwd']}")
+              f"branch {row['branch'] or '?'} | {row['cwd']} | {row['link']}")
         print(f"  task: {row['task'] or '(no transcript)'}")
         print(f"  files: {', '.join(files[:FILES_SHOWN]) + more if files else 'none'}")
     if not rows:

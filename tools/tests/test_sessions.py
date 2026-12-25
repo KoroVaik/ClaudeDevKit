@@ -231,7 +231,7 @@ class SessionsTestCase(unittest.TestCase):
         return repo, wt
 
     def test_others_lists_sessions_of_this_repo(self):
-        self.others_setup()
+        _, wt = self.others_setup()
         self.transcript("c1", [
             {"type": "user", "isMeta": True, "message": {"content": "<local-command-caveat>x</local-command-caveat>"}},
             {"type": "user", "origin": {"kind": "human"}, "message": {"content": "<command-name>/x</command-name>"
@@ -257,6 +257,7 @@ class SessionsTestCase(unittest.TestCase):
         text = self.run_main("others")[1]
         self.assertIn("M: side | background working | started by lead | branch side |", text)
         self.assertIn("  files: a.md, b.py", text)
+        self.assertIn(f"| {wt} | no link", text)
         self.assertIn("  task: (no transcript)", text)  # o1 has none
 
     def test_others_none_self_flag_and_unreadable_list(self):

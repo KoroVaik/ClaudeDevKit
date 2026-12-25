@@ -1,5 +1,5 @@
 """What a reply asks the user: the questions it shows, and its count line, «**Чекаю на тебе (3!):** <що чекає> - приймаєш мої 3
-поради?» (agent-kit's rules, "The count line").
+поради?», or «**Працюю далі, коли зможеш (3):** ...» while the session's own work runs (agent-kit's rules, "The count line").
 
 The one reader of both for the Stop hook `hooks/question-line.py`, the word caps hook, and dev-kit's session titles and
 pushes (`title_count.py`, `self_push.py`, which load this file by its path). It knows the Ukrainian and the English
@@ -14,8 +14,9 @@ import.
 import re
 from collections import namedtuple
 
-# n: the questions that wait; urgent: `!` after the number; advice: how many of them a bare yes or no answers.
-Line = namedtuple("Line", "n urgent advice")
+# n: the questions that wait; urgent: `!` after the number; advice: how many of them a bare yes or no answers; works: the
+# line says that the session works on.
+Line = namedtuple("Line", "n urgent advice works", defaults=(False,))
 
 _ASK = r"(?:Питання|Відкриті питання|Questions?|Open questions)"
 _TIME = r"(?:на \d{2}:\d{2}|\([^()]*\))"
@@ -40,7 +41,8 @@ NOTHING_RE = re.compile(r"^(?:нічого|немає|нема|nothing|none)\b[^
 ADVICE_RE = re.compile(r"^\s*(?:\((?:бо|раджу так, бо|because|I advise yes, because)(?!\w)"
                        r"|Рекомендую:|немає рекомендації:|Recommend:|no recommendation:)")
 
-COUNT_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Waiting on you) \((\d+)(!?)\):\*\*\s*(.*)$")
+WORKS_LABELS = "Працюю далі, коли зможеш|Still working, when you can"
+COUNT_RE = re.compile(rf"^\*\*(?:Чекаю на тебе|Waiting on you|({WORKS_LABELS})) \((\d+)(!?)\):\*\*\s*(.*)$")
 _LINE_ADVICE_RE = re.compile(r"(?:прийма\w+ (?:мою|мої)|accept my) (?:(\d+) )?(?:порад|pieces? of advice|advice)", re.I)
 _LINE_WHOLE_RE = re.compile(r"так чи ні|yes or no|підтвердження|confirmation", re.I)
 
@@ -77,13 +79,13 @@ def parse_line(line):
     match = COUNT_RE.match(line.strip())
     if not match:
         return None
-    count, text = int(match.group(1)), match.group(3)
+    count, text = int(match.group(2)), match.group(4)
     advice = _LINE_ADVICE_RE.search(text)
     if advice:
         answered = int(advice.group(1) or 1)
     else:
         answered = count if _LINE_WHOLE_RE.search(text) else 0
-    return Line(count, bool(match.group(2)) and count > 0, min(answered, count))
+    return Line(count, bool(match.group(3)) and count > 0, min(answered, count), bool(match.group(1)))
 
 
 def count_line(message):

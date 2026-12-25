@@ -81,6 +81,12 @@ keep their place and look, and controls that stand together are judged as one gr
 Why: owner, 2026-12-25: «Мені щось не подобається розміщення кнопок. [...] воно взагалі стрьомно виглядає. Дивно, що це
 ти вважаєш нормальним.»
 
+### Your idea about a look is judged, not just agreed with
+You propose a look in a «Design:» talk or ask what the session thinks of it: it first says what is measured wrong on the screen
+(or that nothing is), then what is only taste, then what your change makes worse. A trial comes when seeing it helps you judge, or when you want it.
+A plain «зроби ширше» is done at once.
+Why: owner, 2026-12-25: «Ти погодився бо я так запропонував?».
+
 ### The values set on the screen are the ones that go into code
 In a «Design:» session the values set in the tweak popup when you write are the ones that go into code, whatever your
 message is about; values read earlier or the defaults never do.

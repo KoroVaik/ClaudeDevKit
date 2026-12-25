@@ -14,9 +14,9 @@ The first bold title of a Lead message carries the message's time, «**Стат�
 `dev-kit-sessions now`. When the last real message has such a time, that time is the one the forced line names, so
 the owner finds the message by it (docs/features/lead-messages-to-the-owner.md); else the message's own timestamp.
 
-The waiting form: the last real Lead message in the block form (its first line a block title, or the «**Готово:**»,
-«**Не вийшло:**», «**Відповідь:**», «**Відкрий:**» or «**Зроби:**» line that opens a message before its blocks) decides. When it ends
-with a question window (a «Питання:», «Раджу погодитись:» or old «Відкриті питання» block with open items), the line is that
+The waiting form: the last real Lead message that shows a question window, whatever text opens it, or is in the block form
+(its first line a block title, or the «**Готово:**», «**Не вийшло:**», «**Відповідь:**», «**Відкрий:**» or
+«**Зроби:**» line that opens a message before its blocks) decides. When it ends with a question window (a «Питання:», «Раджу погодитись:» or old «Відкриті питання» block with open items), the line is that
 window's count line (agent-kit's rules, "The count line"; its number is the whole queue) with that message's
 time. A window with no count line, of a Lead that still runs on older rules, gets the old line, «**Чекаю на тебе:** відповідь
 на N питання (з HH:MM)», N being its items, with «Приймаєш мої поради до обох?» under it for two. Owner, 2026-12-13 (docs/features/lead-messages-to-the-owner.md).
@@ -36,7 +36,8 @@ _CLOSING = r"(?:\n" + re.escape(QUESTION) + r")?"
 NEW_FORCED_RE = re.compile(r"^(?:\*\*Без змін:\*\*(?: з (\d{2}:\d{2}))?"
                            r"|\*\*Чекаю на тебе:\*\* відповідь на \d+ питання(?: \(з (\d{2}:\d{2})\))?" + _CLOSING
                            + r"|\*\*Чекаю на тебе \(\d+!?\):\*\* [^\n]*?(?: \(з (\d{2}:\d{2})\))?)$")
-COUNT_LINE_RE = re.compile(r"^\*\*Чекаю на тебе \(\d+!?\):\*\* ")  # the last line of a window message (agent-kit, "The count line")
+COUNT_LINE_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Працюю далі, коли зможеш) \(\d+!?\):\*\* ")  # the last line of a window message (agent-kit, "The count line")
+WORKS_LABEL = "**Працюю далі, коли зможеш ("  # the count line of a session whose own work runs
 TIME_END_RE = re.compile(r" \(з \d{2}:\d{2}\)$")
 # The old forms («Без змін з HH:MM...», the one-dot «Без змін з HH:MM.», «Чекаю на твою відповідь на N питання (з
 # HH:MM).») stay forced, so the time search skips them in old transcripts; the Stop hook refuses them in a new reply.
@@ -127,15 +128,10 @@ def window_size(text):
 
 def title_time(text):
     """The HH:MM in the first title of a Lead message (launch lines left out), or None."""
-    lines = [raw for raw in LAUNCH_RE.sub("", text).strip().splitlines() if raw.strip()]
-    if lines and LEAD_LINE_RE.match(lines[0].strip()):  # «**Готово:** ...» opens the message; the first title follows
-        lines = lines[1:]
-        if lines and CONFIRM_RE.match(lines[0].strip()):
-            lines = lines[1:]
-    if lines and CONCLUSION_RE.match(lines[0].strip()):
-        lines = lines[1:]
-    title = parse_title(lines[0]) if lines else None
-    return title[1] if title and title[0] in BLOCK_TITLES and title[1] else None
+    for raw in LAUNCH_RE.sub("", text).strip().splitlines():  # «**Готово:** ...» or other text may stand above it
+        if block_title(raw):
+            return parse_title(raw)[1] or None
+    return None
 
 
 def now():
@@ -153,12 +149,15 @@ def _text(entry):
 
 
 def _is_block(text):
+    if window_size(text):  # an open question waits, whatever line opens the message
+        return True
     lines = text.splitlines()
     if lines and CONCLUSION_RE.match(lines[0].strip()):  # above the blocks; alone it answers no question
         lines = [raw for raw in lines[1:] if raw.strip()]
     if lines and lines[0].strip().startswith("**Зроби:**"):  # a request to act alone answers no question: the wait goes on
-        return bool(window_size(text))
-    return bool(lines) and bool(block_title(lines[0]) or LEAD_LINE_RE.match(lines[0].strip()))
+        return False
+    # A block under another opener («**Помилка:** ...») is enough; that opener alone, sent to add a missing line, ends no wait.
+    return bool(lines) and bool(any(block_title(raw) for raw in lines) or LEAD_LINE_RE.match(lines[0].strip()))
 
 
 def _last_real(entries, end=None, blocks_only=False, with_index=False):
@@ -245,6 +244,11 @@ def waiting(entries, end=None):
     return (count, _time_of(text, moment)) if count else (0, "")
 
 
+def waiting_label(line):
+    """A count line as a session that stands writes it: the label «Працюю далі, коли зможеш» becomes «Чекаю на тебе»."""
+    return line.replace(WORKS_LABEL, "**Чекаю на тебе (", 1)
+
+
 def count_line(entries, end=None):
     """The count line of the window shown last, without its time: the window message's own, or the one the Lead sent
     alone after it; '' when the window has none (a Lead on older rules)."""
@@ -256,7 +260,7 @@ def count_line(entries, end=None):
                           if entry.get("type") == "assistant" and not entry.get("isSidechain")]:
         last = part.splitlines()[-1].strip() if part else ""
         if COUNT_LINE_RE.match(last):
-            found = TIME_END_RE.sub("", last)
+            found = waiting_label(TIME_END_RE.sub("", last))
     return found
 
 

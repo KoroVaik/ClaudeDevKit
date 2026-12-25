@@ -74,7 +74,11 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   skill words as «**Зроби:** <what> - <where>», or a hand step of that form ("A hand step in the Lead's chat"), opens the message with that line,
   after a «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» line when there is one, then
   an empty line and the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** <що зробити> - підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. The fifth: a message that sends a set of pictures has
-  agent-kit's «**Висновок:** ...» ("Answering"), on one line, above the blocks, with an empty line after it. A block with nothing to show is left
+  agent-kit's «**Висновок:** ...» ("Answering"), on one line, above the blocks, with an empty line after it. The sixth: a
+  mistake the Lead admits: agent-kit's «**Помилка:** <що сталося>» with its cause ("Process mistakes"), after a first line
+  above when there is one, then an empty line and the blocks. Its
+  rule-edit question always stands in the window, with two older ones there as a third item until he answers it (a named
+  exception to the 2 items; the count line then says «мої 3 поради»). A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,
   «**Статуси сесій:** на 14:05»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
@@ -86,7 +90,9 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   question form with its «(раджу так, бо ...)» line, numbered 1 and 2; the critical (urgent) ones sort before all
   others; a lone item is unnumbered. The last line is the count line (agent-kit's "The count line") with the whole queue in its number: «**Чекаю на
   тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі.» (after «Ще N»: питання when N ends in 1-4 but not
-  11-14, питань otherwise); one item shown: «приймаєш мою пораду?»; nothing more in the queue: no second sentence. `!` stands when an
+  11-14, питань otherwise); one item shown: «приймаєш мою пораду?»; nothing more in the queue: no second sentence. The label is always
+  «Чекаю на тебе», never agent-kit's label of a session that works on, a named exception: a Manager is another session, its work
+  stands in «Статуси сесій», and the question waits on the owner all the same. `!` stands when an
   urgent question is in the queue. A bare «так» to it answers the shown items (how the Lead reads it: "Reading the owner's
   answer" below). No open question: no block and no count line. The window is stable: it changes only after an owner answer, or when a
   `ВЛАСНИК ВІДПОВІВ` message or `dev-kit-sessions answers` finds a shown item answered
@@ -121,7 +127,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   HH:MM» (the time of the Lead's last real message); a question open - the count line of the window shown last with that
   message's time, «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі. (з HH:MM)», the number being the whole queue,
   so a bare «так» still answers the window; a message
-  that opens with «**Готово:**», «**Не вийшло:**», «**Відповідь:**» or «**Відкрий:**» and shows no window ends that wait. When 4 or
+  that opens with «**Готово:**», «**Не вийшло:**», «**Відповідь:**» or «**Відкрий:**», or has blocks under another line, and shows no window ends that wait. When 4 or
   more messages (the owner's and the Lead's together) stand after the message that showed the window, the command
   prints the window itself in full with the time now, and the Lead sends that in place of the waiting line. Why: the
   owner had to scroll up for a question. While an owner message quoted after a custom compact has no answer yet, that quote with its
@@ -286,7 +292,9 @@ to its question verbatim by SendMessage, as a `ВІДПОВІДЬ` (`${CLAUDE_PL
 «Статуси сесій»: one list line per session (shared lines: `готово` and «Відкриті розмови» below, «ще працюють» in "Which
 sessions a message lists"), the state first as a bold label (agent-kit's line template), then the session name exactly as the app
 shows it, prefix included, in «», written as its link: `[«M: Назва»](<link>)` (the link is the last column of
-`dev-kit-sessions list`; with «no link» the name stands alone, with no note), never the bare address beside the
+`dev-kit-sessions list`, or of a session's first line in `dev-kit-sessions others` when it is in no registry, such as a standing
+one; copied from that output, never made up: a hook sends back an address no output showed; with «no link» or no such line the
+name stands alone, with no note), never the bare address beside the
 name; never translated, shortened or retold. Every other Lead message that names a session (a question, a
 `готово` line) writes the name as the same link, before any bracket. A session the PC Service Remote
 Control server started (cwd exactly the home folder) is called «PC Service», never its system name; this

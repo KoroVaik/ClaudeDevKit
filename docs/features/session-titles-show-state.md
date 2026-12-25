@@ -38,6 +38,11 @@ advice: «**Чекаю на тебе (5):** <що чекає> - приймаєш
 as one: «**Чекаю на тебе (1):** <що чекає> - підтвердження "+"». A next step you take elsewhere, with nothing in the
 session waiting for it, is a plain line and is not counted. An urgent question adds `!`: «(3!)».
 A Lead counts its whole queue: «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі.»
+«Чекаю на тебе» stands only when the session has nothing left to do until you answer. While its own helper or background
+run still works, the same line says so: «**Працюю далі, коли зможеш (1):** нова гра - підтвердження "+"», with no `!`; when that work
+ends and the question is still open, the session writes the «Чекаю на тебе» line. A Lead always writes «Чекаю на тебе»: the
+sessions it leads work beside your question, and its status list shows them.
+Why: owner, 2026-12-25: «Але ж ти не чекаєш на мене, а робиш роботу. Нащо ти брешеш?».
 The line always names what waits before the « - »; a session that leaves it out is asked once to add it.
 No such line: nothing waits on you, except in a talk ("A talk that asks nothing"). A session that forgets the line is asked once to add it.
 Why: owner, 2026-12-18: «чи погоджуєшся ти з моїми 3 рекомендаціями».
@@ -149,6 +154,8 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
   starts with «(2)» ("The last line of a reply").
 - A reply ends with «**Чекаю на тебе (1):** так чи ні?»: the session is sent back once and writes «**Чекаю на тебе (1):**
   кінець розмови - так чи ні?» ("The last line of a reply").
+- A talk asks you to try a game while its helpers work: its last line starts with «**Працюю далі, коли зможеш (1):**» and its title
+  with «(1>)»; when the helpers are done, with «**Чекаю на тебе (1):**» and «(1)» ("The last line of a reply").
 - The owner answers a Lead's only question with «так»: the title starts with «(>)» while it works, then with «(Z)» ("What changes the number").
 - The owner writes «Поки не біля пк»: the reply ends with «**Чекаю на тебе (0):** нічого», the title starts with «(Z)» ("What changes the number").
 - Five questions, three with advice, and a bare «так»: the title starts with «(>)» at once, then with «(2)» when the session

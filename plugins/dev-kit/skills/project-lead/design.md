@@ -49,8 +49,12 @@ Why: an idea put off was lost at a compact.
   out, and also beside the approved screen one step earlier in the flow: the parts both have keep their place and look,
   save a difference he asked for. Why: a rebuilt screen gave its controls three widths and alignments, though the
   approved screen before it held them in one row.
+  The finding may be that nothing is broken: then the session says so and takes no item.
+  When he proposes a look or asks what the session thinks of it («гадаю, поля мають бути ширші, як гадаєш?»), agent-kit's
+  verdict comes first (its rules, "Check before you act or agree"), what is wrong now being measured on the page. A trial is made only when seeing it helps him judge, or
+  when he wants it. A plain request («зроби ширше») is an item at once, as before.
   When his words give a look's direction but not its exact value (a colour, a size, a spacing: «синьоватим», «менше»,
-  «може X краще?»), the value they point at (the session's own guess when they name none) is one end, not the answer.
+  «може X краще?», after the verdict above), the value they point at (the session's own guess when they name none) is one end, not the answer.
   Before any shot goes to him the session puts 3-4 levels between it and today's look on the tweak popup, has the
   check-look slot judge their shots, with no separate ask, and drops each one it names a risk for; with fewer than two
   left it makes new levels without that risk. At most 3 go to him as one set of shots, with a question that names its

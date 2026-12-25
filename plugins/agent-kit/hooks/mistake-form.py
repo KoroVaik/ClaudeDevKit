@@ -37,7 +37,7 @@ FENCE_RE = re.compile(r"^\s*(```|~~~)")
 # An advice line: the bracketed one under a question («(бо ...)», «(раджу так, бо ...)») or the old «Рекомендую: ...».
 ADVICE_LINE_RE = re.compile(r"\((?:бо|раджу так, бо|because|I advise yes, because)\b|"
                             r"(?:Рекомендую|Recommend|немає рекомендації|no recommendation)\b|"
-                            r"(?:Чекаю на тебе|Waiting on you) \(\d", re.IGNORECASE)  # the count line too
+                            r"(?:Чекаю на тебе|Працюю далі, коли зможеш|Waiting on you|Still working, when you can) \(\d", re.IGNORECASE)  # the count line too
 HINT = ("Mistake form hook: your reply admits a mistake ({found}) but is not in the standard form of agent-kit's "
         "rules (\"Process mistakes\"): {missing}. Send only the missing lines, never the rest of the reply again: "
         "the user already saw it. The form: the first line «{mistake}», then the cause in one sentence, then the "

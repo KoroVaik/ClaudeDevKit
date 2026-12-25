@@ -64,6 +64,15 @@ class QuestionLineTests(unittest.TestCase):
                      "Написав листа:\n\n«Чи зручно вам у вівторок?»", "**Чекаю на тебе (0):** нічого"):
             self.assertIsNone(self.stop(text), text)
 
+    # protects: Rule - while its own work runs, a session's last line says so and still counts the questions
+    def test_line_of_a_session_that_works_on_is_a_count_line(self):
+        works = LINE.replace("Чекаю на тебе", "Працюю далі, коли зможеш")
+        for text in (TWO + works, "Зробив.\n\n**Still working, when you can (1):** the new game - yes or no?"):
+            self.assertIsNone(self.stop(text), text)
+        for text in (TWO + works.replace("(2)", "(1)"), "Зробив.\n\n**Працюю далі, коли зможеш (1):** так чи ні?"):
+            self.assertEqual(self.stop(text)["decision"], "block", text)
+        self.assertIn("Still working, when you can (2)", self.stop(TWO)["reason"])
+
     def test_line_that_does_not_say_what_waits_is_sent_back_once(self):
         # Flow: «Чекаю на тебе (1): так чи ні?» left the owner asking «Що, так чи ні?».
         for line in ("**Чекаю на тебе (1):** так чи ні?", "**Чекаю на тебе (3!):** приймаєш мої 3 поради?",

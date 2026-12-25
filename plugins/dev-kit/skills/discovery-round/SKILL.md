@@ -132,7 +132,7 @@ solution) gets the session's own view in the same reply, as an ordinary user of 
 eyes go, where the hand clicks): one line on why it may be weak, if it is, and the session's better option worded or
 drawn beside the given one, with the recommendation resting on that user view. Silence or a bare swap is a miss. This
 applies agent-kit's "Check before you act or agree" to look and wording talks; in the first reply it stays one
-sentence beside the guess, with no advice line.
+sentence beside the guess, with no advice line, save an opinion question of his, which gets its whole verdict.
 An idea about how a mechanism works (a script, a flow, a restart) gets the same: the session first reads how it
 works now in the code and scripts, then replies with the weak spots found there and its own better design; never
 the idea repeated as a list with a question to record it.

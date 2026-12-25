@@ -14,6 +14,9 @@ The hook `hooks/self-push.py` arms and clears the wait, so the session makes no 
   question (a push line, a no-change line) keeps the earlier one, and the owner's message drops it.
 - A talk that waits for something else (another session's answer, its own timer: `talk_state.py`, the check the title
   uses too) has no wait, so no push comes; its first Stop in another state arms a new one with that reply's question.
+- A talk whose reply ends with the count line of a session that works on («Працюю далі, коли зможеш (N)», agent-kit's rules)
+  has no wait either, nor while a later reply has no count line and the Stop call still names its work (`works` in the
+  record); its first other Stop arms one, with the question kept.
 - UserPromptSubmit of an owner message clears the wait (the marks stay). A message of another session and the
   self-push wake itself are not the owner's and leave it as it is.
 - The waiter (`self_push.py wait --session <id>`) sleeps until the next push moment, reads the record again and, when
@@ -214,7 +217,14 @@ def waits_for_other(record, name, transcript, event):
         return False
 
 
-def arm(folder, session_id, name, now, alive=pid_alive, question="", transcript=None, event=None):
+def works_on(event, before=False, working=False):
+    """Whether the session's own work goes on beside its question: the reply's count line says so, or it has none, the
+    reply `before` said so and the work still runs."""
+    line = title_count.question_count.count_line((event or {}).get("text"))
+    return line.works if line else bool(before and working)
+
+
+def arm(folder, session_id, name, now, alive=pid_alive, question="", transcript=None, event=None, working=False):
     """Arm the wait at `now`. Returns whether a waiter must be started (none alive); False when pushes are off. With the
     transcript (and the Stop call's event of `title_count.event_of`), a talk that waits for something else gets no wait,
     and the one that stood ends."""
@@ -228,6 +238,13 @@ def arm(folder, session_id, name, now, alive=pid_alive, question="", transcript=
     if transcript and waits_for_other(record, name, transcript, event):
         record.update(since=None, sent=0)
         record.pop("question", None)
+        save(folder, session_id, record)
+        return False
+    record["works"] = works_on(event, record.get("works"), working)
+    if record["works"]:
+        record.update(since=None, sent=0)
+        if question:
+            record["question"] = question
         save(folder, session_id, record)
         return False
     paused = compact_pause.is_paused(session_id, now, Path(folder).parent)  # the turn that paused it is no activity

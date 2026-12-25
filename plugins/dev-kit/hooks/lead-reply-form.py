@@ -15,12 +15,14 @@ free text before, between or after them (block lines are bold-label lines in the
 docs/features/one-look-for-service-lines.md: «**Працює:** «M: X» - що (~15 хв)»; the old list line «- працює - ...»,
 «✅ Вирішено: ...» or a time left with «лишилось» is a miss; a first line «**Готово:** ...» or «**Не вийшло:** ...», the result of
 the owner's own request, or «**Відповідь:** ...», the answer to his complaint or question, or «**Зроби:** ...», a request for him to act with its
-«Чекаю на підтвердження "+"» line, may open the reply or be all of it, and so may the one-line «**Висновок:** ...» under a set of pictures, after it; the window's count line ends the message; a window of older rules, with a closing question or one item with its «(бо ...)» line, passes too). The launch lines the owner's global
+«Чекаю на підтвердження "+"» line, or «**Помилка:** ...», an admitted mistake with its cause, may open the reply or be all of it, and so may the one-line «**Висновок:** ...» under a set of pictures, after it; the window's count line ends the message; a window of older rules, with a closing question or one item with its «(бо ...)» line, passes too). The launch lines the owner's global
 rules demand («**Помічник:** ...», «**Запущено:** ...») are left out before the check: the Lead writes one between tool calls,
 and the transcript may not hold the turn's last message yet when the hook reads it, so that one comes with the call. A miss is a soft nudge: the hook asks for one short
 extra step that sends no new text, so the owner never sees the message twice. The hook never blocks twice in a row
-(`stop_hook_active`) and any error ends it with exit code 0 and no output."""
+(`stop_hook_active`) and any error ends it with exit code 0 and no output.
+In every turn, the owner's too, a session address that no output showed and no job has is sent back (`link_problem`)."""
 import json
+import os
 import re
 import sys
 from datetime import datetime, timezone
@@ -70,9 +72,13 @@ LIST_LINE_RE = re.compile(r"^(\*\*[^*]+:\*\*\s+\S|\s+\S|-\s|\d+\.\s|і ще \d+ 
 # the word «лишилось» in a time left.
 OLD_LINE_RE = re.compile(r"^(-\s+(працює|чекає на тебе|стоїть[^-]*|зроблено)\s+-\s|✅)|\(лишилось ~")
 # The end of a paused session with a question open (`handoff save --pause`): the count line, then the pause line.
-PAUSE_END_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Waiting on you) \(\d+!?\):\*\* [^\n]+\n+\*\*Пауза:\*\* [^\n]+$")
+PAUSE_END_RE = re.compile(r"^\*\*(?:Чекаю на тебе|Працюю далі, коли зможеш|Waiting on you|Still working, when you can) \(\d+!?\):\*\* [^\n]+\n+\*\*Пауза:\*\* [^\n]+$")
 # After a custom compact, until his message is answered (autostart-gate.py LOAD_HEAD): what stands under it as a quote.
-OWED_RE = re.compile(r"^\*\*(?:Працює|Working):\*\* [^\n]+(?:\n+\*\*(?:Чекаю на тебе|Waiting on you) \(\d+!?\):\*\* [^\n]+)?$")
+OWED_RE = re.compile(r"^\*\*(?:Працює|Working):\*\* [^\n]+(?:\n+\*\*(?:Чекаю на тебе|Працюю далі, коли зможеш|Waiting on you|Still working, when you can) \(\d+!?\):\*\* [^\n]+)?$")
+LINK_RE = re.compile(r"claude\.ai/code/(session_\w+)")
+LINK_REASON = ("Session link hook: no command output of this session shows the address {link}, so it may be made up "
+               "(dev-kit:project-lead, «Статуси сесій»). Take the session's link from `dev-kit-sessions list` or "
+               "`dev-kit-sessions others`, then send only the corrected line with it; with no link there, the name alone.")
 LAUNCH_RE = unchanged_line.LAUNCH_RE  # a launch line, the new and the old form
 configure()
 
@@ -264,6 +270,10 @@ def form_problem(text, expected="", moment=None):
             request, paragraphs = True, paragraphs[1:]
         if request and paragraphs and unchanged_line.CONFIRM_RE.match(paragraphs[0]) and "\n" not in paragraphs[0]:
             paragraphs = paragraphs[1:]  # its «Чекаю на підтвердження "+"» line set apart
+    if paragraphs and paragraphs[0].startswith("**Помилка:**"):  # an admitted mistake, its cause in the same or the next paragraph
+        paragraphs = paragraphs[1:]
+        if paragraphs and "\n" not in paragraphs[0] and not paragraphs[0].startswith("**"):
+            paragraphs = paragraphs[1:]
     if paragraphs and unchanged_line.CONCLUSION_RE.match(paragraphs[0]) and "\n" not in paragraphs[0]:
         paragraphs = paragraphs[1:]  # the one conclusion under a set of pictures
     if not paragraphs:
@@ -311,6 +321,35 @@ def form_problem(text, expected="", moment=None):
     return None
 
 
+def known_link(entries, link):
+    """Whether a session's address was shown to this session (a tool result, a message, a hook's context; never its own
+    texts or a hook's send-back that repeats one) or belongs to a background job of this PC."""
+    for entry in entries:
+        kind = str((entry.get("attachment") or {}).get("type") or "")
+        if entry.get("type") in ("user", "attachment") and not kind.startswith("hook_blocking"):
+            row = json.dumps(entry, ensure_ascii=False)
+            if link in row and "Stop hook feedback" not in row and "Session link hook:" not in row:
+                return True
+    base = os.environ.get("DEV_KIT_JOBS_DIR")
+    key = re.compile(r"_" + re.escape(link.split("_", 1)[1]) + r"\b")
+    for state in (Path(base) if base else Path.home() / ".claude" / "jobs").glob("*/state.json"):
+        try:
+            if key.search(state.read_text(encoding="utf-8-sig")):
+                return True
+        except (OSError, ValueError):
+            continue
+    return False
+
+
+def link_problem(entries, start):
+    """The reason to send back a turn whose texts name a session address that no output showed, or None."""
+    text = "\n".join([*early_texts(entries, start), final_text(entries, start)])
+    for link in dict.fromkeys(LINK_RE.findall(text)):
+        if not known_link(entries, link):
+            return LINK_REASON.format(link=link)
+    return None
+
+
 def check(call):
     """The Stop hook's output dict, or None to let the turn end."""
     if call.get("stop_hook_active"):
@@ -326,9 +365,14 @@ def check(call):
     if not title.startswith(session_titles.LEAD):
         return None
     start = turn_start(entries)
-    if start is None or woken_by_owner(entries[start]) or owner_still_waits(entries, start):
+    if start is None:
         return None
     entries = with_last(entries, start, call.get("last_assistant_message"))
+    made_up = link_problem(entries, start)
+    if made_up:
+        return {"decision": "block", "reason": made_up}
+    if woken_by_owner(entries[start]) or owner_still_waits(entries, start):
+        return None
     problem = None
     if early_texts(entries, start):
         problem = "текст перед викликом інструмента або між викликами: на такому кроці пиши лише кінцеве повідомлення"

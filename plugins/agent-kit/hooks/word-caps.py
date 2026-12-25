@@ -29,7 +29,7 @@ import agent_kit_settings  # noqa: E402
 import agent_kit_values  # noqa: E402
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
-SKIP_LINE_RE = re.compile(r"^\s*(>|\||#{1,6}\s|\*\*(?:Чекаю на тебе|Waiting on you) \(\d+!?\):\*\*|\*\*[^*]+\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$|\*[^*]+\*\s*$)")
+SKIP_LINE_RE = re.compile(r"^\s*(>|\||#{1,6}\s|\*\*(?:Чекаю на тебе|Працюю далі, коли зможеш|Waiting on you|Still working, when you can) \(\d+!?\):\*\*|\*\*[^*]+\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$|\*[^*]+\*\s*$)")
 ITEM_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$")
 WORD_RE = re.compile(r"\w", re.UNICODE)
 SENTENCE_RE = re.compile(r"(?<=[.!?…])\s+")

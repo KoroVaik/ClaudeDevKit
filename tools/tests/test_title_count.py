@@ -193,6 +193,8 @@ class CountTests(unittest.TestCase):
                 ("**Чекаю на тебе (5):** приймаєш мої 3 поради? На 2 інші питання відповідай словами.", line(5, False, 3)),
                 ("**Чекаю на тебе (2):** відповідай словами.", line(2, False, 0)),
                 ("**Чекаю на тебе (1):** так чи ні?", line(1, False, 1)),
+                ("Текст.\n\n**Працюю далі, коли зможеш (2):** гра і колір - приймаєш мої 2 поради?", line(2, False, 2, True)),
+                ('**Still working, when you can (1):** the game - confirmation "+"', line(1, False, 1, True)),
                 ('**Зроби:** вхід - Chrome\n**Чекаю на тебе (1):** підтвердження "+"', line(1, False, 1)),
                 # Rule: the count line above the pause line of a paused session still counts.
                 (LEAD_LINE + "\n\n**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)", line(6, True, 2)),

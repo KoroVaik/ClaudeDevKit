@@ -135,7 +135,10 @@ remarks outrank the mockup walk.
 - **Show, do not describe.** While a screen or a visual idea is discussed, draw it (a temporary board, a
   variants board or sandbox variants) and send the pictures instead of explaining the change in text. A
   temporary mockup is not a code or doc edit, so the global "yes before edit" does not apply to drawing it:
-  when the owner proposes a visual change, draw it at once, never ask "redraw?". A change the owner himself
+  when the owner proposes a visual change, draw it at once, never ask "redraw?". Exception: an opinion question about a look
+  («як гадаєш?», «чи не завузько?») first gets a checked verdict in words (agent-kit's rules, "Check before you act or agree"); a
+  drawing goes with it only when it helps him judge, and a verdict to leave the look as it is needs no drawn variant (this wins over the
+  two bullets below). His proposal with no such question is drawn at once with the verdict beside it. A change the owner himself
   asked for is shown with no «робимо?»: his reaction to the picture is the answer; ask only about a detail the
   mockup leaves open (a wording the spec leaves open; whether a part starts folded follows dev-kit `slots.md`, section "Screen parts by
   rank"), and with none left the show asks nothing.

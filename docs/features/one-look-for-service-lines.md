@@ -65,6 +65,7 @@ Why: owner, 2026-12-24: «мені оцей текст він дуже-дуже 
 | request to act | `**Зроби:** вхід у Console - вкладка Chrome` |
 | a step you may do | `**Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю`, in the Lead's list |
 | questions wait | `**Чекаю на тебе (3):** <що чекає> - приймаєш мої 3 поради?`, the last line of the reply ([Session titles show open questions](session-titles-show-state.md)) |
+| a question waits while the session works on | `**Працюю далі, коли зможеш (1):** <що чекає> - <той самий кінець>`, in place of the line above |
 | nothing changed | `**Без змін:** з 14:05` (no time when there is none), `**Без змін:** нічого не працює і не чекає на тебе` |
 | push sent | `**Пуш:** надіслано (14:05)` |
 | restart | `**Перезапуск:** кастомний компакт - через 30 сек` |

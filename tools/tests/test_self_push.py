@@ -36,9 +36,9 @@ class SelfPushTests(unittest.TestCase):
         path.write_text(json.dumps({"type": "custom-title", "customTitle": title}) + "\n", encoding="utf-8")
         return str(path)
 
-    def call(self, event, title="Discuss: Меню", prompt="так", session="abc-1", reply=""):
+    def call(self, event, title="Discuss: Меню", prompt="так", session="abc-1", reply="", tasks=()):
         payload = {"hook_event_name": event, "session_id": session, "transcript_path": self.transcript(title),
-                   "prompt": prompt, "last_assistant_message": reply}
+                   "prompt": prompt, "last_assistant_message": reply, "background_tasks": list(tasks)}
         return hook.handle(payload, self.folder, lambda folder, sid: self.started.append(sid))
 
     def test_stop_in_discussion_arms_and_starts_one_waiter(self):
@@ -48,6 +48,20 @@ class SelfPushTests(unittest.TestCase):
         self_push.set_waiter(self.folder, "abc-1", self_push.os.getpid())  # a live waiter
         self.assertEqual(self.call("Stop"), "armed")
         self.assertEqual(self.started, ["abc-1"])
+
+    # protects: Rule - no push says a talk waits while its own work goes on; its next reply without that line arms the wait
+    def test_a_talk_that_works_on_does_not_wait(self):
+        works = "**Зроби:** нова гра - телефон\n**Працюю далі, коли зможеш (1):** нова гра - підтвердження \"+\""
+        self.assertEqual(self.call("Stop", reply="**Чекаю на тебе (1):** колір - так чи ні?"), "armed+waiter")
+        self.assertEqual(self.call("Stop", reply=works), "armed")
+        record = self_push.load(self.folder, "abc-1")
+        self.assertIsNone(record["since"])
+        self.assertEqual(record["question"], "нова гра - телефон")
+        helper = {"type": "subagent", "status": "running", "description": "Build the menu"}
+        self.assertEqual(self.call("Stop", reply="**Помічник:** coder · opus - меню (~5 хв)", tasks=[helper]), "armed")
+        self.assertIsNone(self_push.load(self.folder, "abc-1")["since"])  # Edge: one of its helpers still works
+        self.assertEqual(self.call("Stop"), "armed+waiter")  # Edge: its work ended and it said nothing
+        self.assertIsNotNone(self_push.load(self.folder, "abc-1")["since"])
 
     def test_a_waiting_process_does_not_keep_the_folder_it_was_started_in(self):
         # Bug: 2026-12-25, a waiter outlived its stopped session in the session's folder; Windows refused to rename it.

@@ -32,4 +32,30 @@ work; send the Lead a `ПИТАННЯ` if the entry's words leave that open. Dec
 
 ## Spend
 
-None yet.
+Spend: subscription only, API: 0 USD.
+
+## Decisions
+
+- Item 1. The hook checks every turn of a Lead, his own turns too: the made-up link stood in an ordinary line. Known = shown to the
+  session in any entry but its own texts, or a background job on this PC. agent-kit's "Reply style" holds the general rule for all sessions.
+- Item 2, cause confirmed on the real transcript: `_is_block` knew the openers «Готово», «Не вийшло», «Відповідь», «Зроби», «Відкрий»
+  but not «Помилка», so the message was no window message. Fixed for every opener: a message that shows a window is one.
+  The form hook now also lets a Lead open with «Помилка».
+- Item 5. The second line is «**Працюю далі, коли зможеш (N):** <що чекає> - <той самий кінець>»: the idea's words, put in the one
+  template of service lines (label and colon in bold), so every reader changes only its label.
+- Item 5, the Lead: always «Чекаю на тебе». The idea speaks of the session and its helpers; a Manager is another session, its work stands
+  in «Статуси сесій», and the question is open to him all the same. The window line is also repeated by `unchanged`, so it must not go stale.
+- Item 5, pushes: a talk whose last line says it works on arms no push; its next reply without that line does.
+- No `clean` mark: nothing a running Lead writes or reads is renamed.
+
+## Test results
+
+- Item 1: hook test with a made-up, a listed and a live link, on a peer turn and an owner turn: only the made-up one is sent back.
+- Item 2: the real transcript (L: Job, 09:28) through the fixed script gives «**Чекаю на тебе (1):** правило про посилання - приймаєш мою
+  пораду? (з 09:28)»; before it gave «**Без змін:** з 09:28».
+- Items 3 and 4: the question «Гадаю застосунок не повинен бути таким широким, як гадаєш?» with the case's measures (18 px cards, line
+  at 6 and 10 px), opus, 3 runs each. Old text: 3 of 3 agreed and advised wider margins. New text: 3 of 3 said no, named only the
+  line as the defect, called margins taste and named smaller photos. The screenshot itself was not used (measures given as text).
+- Item 4, the neutral rerun of the designer check on the two shots: not run, the shots no longer exist.
+- Item 5: the Prishch reply replayed, one run each: with helpers running, old text ends with «Чекаю на тебе (1)», new with «Працюю далі, коли
+  зможеш (1)»; with nothing running, new ends with «Чекаю на тебе (1!)».
