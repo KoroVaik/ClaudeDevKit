@@ -37,7 +37,8 @@ inside text he pasted or quoted are not his.
 
 Items are messages between sessions, the two directions of a pair together, in time order. Find every message that
 was not needed:
-- `bare ack`: only an acknowledgement («прийняв», «ок») with nothing to act on;
+- `bare ack`: only an acknowledgement («прийняв», «ок») with nothing to act on; a new session's
+  «picked up» to its Lead is none: its start prompt, which is not in the batch, orders it;
 - `repeat`: the same content as an earlier message of the pair (a `ПРОГРЕС` progress report is a regular kind by
   design: not a repeat by itself, but check each one gives the time left, says why on a big growth, and was needed);
 - `same question again`: a question asked before with the same answer (five rounds of «редактор вільний?»);
