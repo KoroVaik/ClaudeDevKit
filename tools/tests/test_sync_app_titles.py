@@ -94,6 +94,12 @@ class SyncAppTitlesTest(unittest.TestCase):
         Api.titles, Api.calls = {"cse_x": "(2) P: X"}, []  # marked, but another name
         self.assertEqual(self.run_sync("--bridge", "cse_x", "L: X")[1], ["TITLE (2) P: X -> L: X cse_x"])
 
+    # protects: Bug - a lead brought back carried a mark in its job's name and was not found
+    def test_a_job_with_a_marked_name_is_found(self):
+        self.job("new1", "(Z) L: X", "cse_x", "2026-11-26T00:00:00Z")
+        Api.titles = {"cse_x": "(Z) L: X"}
+        self.assertEqual(self.run_sync("L: X"), (0, ["TITLE-OK L: X new1"]))
+
     # protects: Rule
     def test_hub_session_given_by_bridge_id_gets_its_title(self):
         # The PC Service server's --continue keeps the session first titled "Pult"; it has no job.

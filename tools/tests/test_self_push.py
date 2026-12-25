@@ -73,6 +73,17 @@ class SelfPushTests(unittest.TestCase):
         self.assertEqual(self.call("Stop", title="(Z) Discuss: Меню"), "armed+waiter")
         self.assertEqual(self_push.load(self.folder, "abc-1")["name"], "Discuss: Меню")
 
+    def test_the_wake_names_the_session_as_it_is_called_now(self):
+        # Bug: a talk brought back is called «(1) Discuss: Меню»; a message to the bare name does not reach it.
+        def called(stdout):
+            with unittest.mock.patch.object(self_push.subprocess, "run", return_value=unittest.mock.Mock(
+                    stdout=stdout.encode("utf-8"))):
+                return self_push.called_now("Discuss: Меню", "claude")
+        marked, bare = {"name": "(1) Discuss: Меню", "pid": 1}, {"name": "Discuss: Меню", "pid": 2}
+        self.assertEqual(called(json.dumps([marked])), "(1) Discuss: Меню")
+        self.assertEqual(called(json.dumps([marked, bare])), "Discuss: Меню")
+        self.assertEqual(called("no list"), "Discuss: Меню")
+
     def test_other_sessions_are_not_armed(self):
         # Rule: only discussion sessions push the owner.
         for title in ("L: Proj", "M: Task", ""):

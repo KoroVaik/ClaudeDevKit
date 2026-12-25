@@ -95,11 +95,12 @@ def stopped(now=None, folder=None):
 
 
 def peer_allowed(receiver, text, keep):
-    """Whether another session's message may start a turn during a stop: one end of it is a kept session, or it carries the
-    owner's own request (a `ДОРУЧЕННЯ`, or «На прохання власника»; messages.md)."""
+    """Whether another session's message may start a turn during a stop: one end of it is a kept session (a mark before its
+    name aside), or it carries the owner's own request (a `ДОРУЧЕННЯ`, or «На прохання власника»; messages.md)."""
     sender, tag = FROM_NAME.search(text[:600]), PEER_BODY.search(text[:900])
     body = text[tag.end():] if tag else text
-    return (receiver in keep or bool(sender and sender.group(1) in keep) or body.startswith("ДОРУЧЕННЯ")
+    ends = {session_titles.bare(receiver), session_titles.bare(sender.group(1)) if sender else ""}
+    return (bool(ends & {session_titles.bare(name) for name in keep} - {""}) or body.startswith("ДОРУЧЕННЯ")
             or "На прохання власника" in body[:300])
 
 

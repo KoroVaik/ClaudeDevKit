@@ -344,11 +344,24 @@ def wake_text(name, body="Чекаю на тебе: відповідь (40 хв)
             f"`ПУШ - {name} {body}` (messages.md, «How it is sent»). Then end the turn.")
 
 
+def called_now(name, exe):
+    """The name the live session `name` has now, which a message must use: one brought back carries its app title's mark
+    before it. `name` itself when the session list cannot tell."""
+    try:
+        out = subprocess.run([exe, "agents", "--json"], capture_output=True, timeout=30,
+                             creationflags=CREATE_NO_WINDOW if os.name == "nt" else 0)
+        live = [str(a.get("name") or "") for a in json.loads(out.stdout.decode("utf-8", "replace")) if a.get("pid")]
+    except (OSError, ValueError, AttributeError, TypeError, subprocess.SubprocessError):
+        return name
+    return name if name in live else next((n for n in live if session_titles.bare(n) == name), name)
+
+
 def send(name, text, folder):
     """Send `text` to the session `name` by a one-shot `claude -p` (as the watcher's Send-Wake). Returns True when sent."""
     exe = shutil.which("claude")
     if not exe:
         return False
+    name = called_now(name, exe)
     work = Path(folder) / "wake"  # its own folder: never home, where the hub rules would load
     work.mkdir(parents=True, exist_ok=True)
     prompt = (f"Call the SendMessage tool exactly once. Its to parameter is exactly this session name, with no quotes "

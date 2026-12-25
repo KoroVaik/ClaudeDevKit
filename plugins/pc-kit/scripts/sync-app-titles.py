@@ -38,7 +38,7 @@ MARK = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # the marks of dev-kit's t
 
 
 def newest_jobs():
-    """name -> (job folder name, bridgeSessionId) of the most recently updated job with that name and a link."""
+    """name -> (job folder name, bridgeSessionId) of the most recently updated job with that name (marks left out) and a link."""
     found = {}
     for f in JOBS.glob("*/state.json"):
         try:
@@ -48,6 +48,8 @@ def newest_jobs():
         name, bridge = s.get("name"), s.get("bridgeSessionId")
         if not isinstance(name, str) or not isinstance(bridge, str) or not bridge:
             continue
+        while MARK.match(name):  # a session brought back may carry its app title's mark
+            name = MARK.sub("", name)
         at = str(s.get("updatedAt") or "")
         if name not in found or at > found[name][0]:
             found[name] = (at, f.parent.name, bridge)

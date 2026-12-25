@@ -238,6 +238,7 @@ class GateTests(Env):
         self.run_cmd("stop", "--keep", "L: Job")
         self.assertIsNone(self.call(self.peer("ГОТОВО")))
         self.assertIsNone(self.call(self.peer("ВКАЗІВКА", sender="L: Job"), name="M: Task"))
+        self.assertIsNone(self.call(self.peer("ГОТОВО"), name="(Z) L: Job"))  # brought back, its app title's mark stays
         self.assertEqual(self.call(self.peer("ВКАЗІВКА", sender="L: X"), name="M: Task")["decision"], "block")
         self.assertEqual(self.call("TICK", fire="TICK")["decision"], "block")
 
