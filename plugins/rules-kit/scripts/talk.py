@@ -20,8 +20,9 @@ Checks, each the finding kind `talk <check>`:
   message is mostly Cyrillic and a prose paragraph of more than `force_when_paragraph_sentences_over` sentences is not;
 The caps (MAX_SENTENCES, MAX_ITEMS, MAX_ITEM_WORDS, BRACKET_WORDS) come from the user's values too (`configure`);
 - `yes-no first`: the owner asked one yes/no question (the last sentence, 2-25 words after a leading number or filler
-  word, no question word first or inside it, no «чи» or "or" between two options; «що», «шо», «як» inside count as
-  question words only before «же» or in a sentence of at most SHORT_QUESTION words with no comma) and the reply does
+  word, no question word first or inside it, no «чи» or "or" between two options; «що», «шо», «як», «чим» inside
+  count as question words only before «же», in a phrase of ASKS_WHAT («на що», «що це за») or in a sentence of at most
+  SHORT_QUESTION words with no comma) and the reply does
   not start with «так», «ні», yes or no; a reply that opens with a status or launch line (STATUS_START) is no answer
   yet and is not checked;
 - `why no cause`: the owner asked «чому» (WHY_WORDS first, after a leading filler word) and the reply has a
@@ -113,9 +114,14 @@ LEADING = {"а", "і", "й", "ну", "так", "and", "so", "but", "ok", "ок",
 QUESTION_WORDS = {
     "що", "шо", "як", "яка", "яке", "які", "який", "якого", "якій", "якої", "якому", "яким", "якими", "якою", "яку", "чому", "чого", "навіщо", "нащо",
     "де", "куди", "звідки", "коли", "хто", "кого", "кому", "ким", "скільки", "котрий", "котра", "котре", "чий", "чия",
-    "чиє", "чиї", "чо", "нахера", "яком", "яких", "скіки", "скіко", "what", "why", "how", "where", "when", "who", "whom", "which", "whose",
+    "чиє", "чиї", "чим", "чо", "нахера", "нашо", "яком", "яких", "скіки", "скіко", "what", "why", "how", "where", "when", "who", "whom", "which", "whose",
 }
-CONJUNCTIONS = {"що", "шо", "як"}  # inside a sentence mostly "that" / "as": no question word there
+CONJUNCTIONS = {"що", "шо", "як", "чим"}  # inside a sentence mostly "that" / "as" / "than": no question word there
+# «на що ти чекаєш», «що це за процеси», «... що це значить?»: a «що» that asks also in the middle of a sentence. No «ні на
+# що» ("for nothing"); «що це означає» and «що за» ask only at the end («думаю, що це означає збій» has "that").
+ASKS_WHAT = re.compile(r"(?<!\w)(?:(?<!ні )(?:на|про|за|до|від|з|із|у|в|для|під|через|по|о) (?:що|шо)(?!\w)"
+                       r"|(?:що|шо) (?:це|то) (?:за(?!\w)|(?:таке|значить|означає)\W*$)|(?<!, )(?:що|шо) за \w+\W*$)",
+                       re.IGNORECASE)
 SHORT_QUESTION = 4  # «А дизайнер що каже?»: so few words with no comma hold no "that" clause
 Ref = namedtuple("Ref", "set path rel line section")
 
@@ -211,7 +217,10 @@ def is_yes_no(text):
             word in QUESTION_WORDS and word not in CONJUNCTIONS for word in words[1:]) or any(
             word in CONJUNCTIONS and after == "же" for word, after in zip(words, words[1:])):  # «як же» asks how
         return False
-    if len(words) <= SHORT_QUESTION and "," not in found[-1] and any(word in CONJUNCTIONS for word in words):
+    if ASKS_WHAT.search(found[-1]):
+        return False
+    if len(words) <= SHORT_QUESTION and "," not in found[-1] and any(
+            word in CONJUNCTIONS and word != "чим" for word in words):  # «краще чим учора» is "than"
         return False
     return "чи" not in words[1:] and "or" not in words
 

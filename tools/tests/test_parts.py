@@ -238,6 +238,19 @@ class TalkTestCase(unittest.TestCase):
                          [("Тести зелені?", "Так, усі пройшли.")])
         self.assertFalse(talk.is_yes_no("А якому файлу це писати?"))
 
+    # protects: Bug
+    # Broke: «на що ти чекаєш?» and «що це за процеси?» were read as yes/no questions
+    def test_a_what_question_with_the_word_inside_is_no_yes_no_question(self):
+        for question in ("Не зрозумів, на що ти чекаєш?", "Так, а на що ти просиш мене тут плюс написати?",
+                         "А ці процеси, що це за процеси?", "разом із кнопкою «+» на телефоні Що це значить?",
+                         "Це меню внизу екрана, шо то за меню таке?", "Чим стало краще?"):
+            self.assertFalse(talk.is_yes_no(question), question)
+        for question in ("Ти думаєш, що це добре?", "Він сказав, що за тиждень усе буде готово?",
+                         "Ти зважаєш на те, що тести падають?", "Стало краще, ніж було, чим учора?",
+                         "Я правильно розумію, що це означає видалення всіх файлів?", "Це ні на що не вплине?",
+                         "Стало краще чим учора?", "Ти впевнений що за день встигнеш?"):
+            self.assertTrue(talk.is_yes_no(question), question)
+
     # protects: Edge
     def test_bold_or_italic_title_lines_are_not_counted_as_sentences(self):
         reply = "**Питання:** (14:18)\n\n*Lead*\n\nOne. Two. Three. Four. Five."
