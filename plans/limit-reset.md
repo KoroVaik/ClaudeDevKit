@@ -62,3 +62,13 @@ a button in a Claude app, by a session)? Only then, if he wants it, how DevKit s
 The build waits for the weekly reset (2026-12-30 16:00) unless he says «запускай»: the week is at 99%. With it: the feature file
 `docs/features/claude-updates-news.md` ("A reminder a day before the end", the acceptance criteria), the tests of both scripts, and a run on the
 real article list.
+
+## For the Lead: cheaper upkeep (the owner's order, 2026-12-25)
+
+His words: «треба сказати DevKit ліду, щоб подумав, як зменшити витрати на цих ретро і перевірку документів. Бо виглядає це як величезні
+витрати по 10% на день тільки на не бізнес роботу».
+
+The figures (store, `message_cost`, list price, 2026-12-24 UTC; about 23 USD per weekly 1% this week, 2303 USD at 99%, an estimate): leads 151 USD
+(about 6.5%), retros 39 (1.7%), docs checks 23 (1%), the vacancies schedule 28 (1.2%); together about 10%. So the leads are the biggest part, not
+the retros and the docs. How much of the leads' part is upkeep and how much leads real tasks is not measured.
+Wanted: a proposal to him with the saving of each step; nothing is built or switched off without his yes.
