@@ -46,7 +46,9 @@ a button in a Claude app, by a session)? Only then, if he wants it, how DevKit s
 1. The defect: the first copy of a judged source (`compare` in `claude_news.py` returns None) is news for the benefit check. Every article
    already in the help center list is judged once too, the Fable reset (until 2027-03-09 08:59) included. The facts keeper still gets no news from
    a first copy.
-2. Reminders of a benefit he must press by hand come more often as its end gets near. The times (the session's "how"):
+2. Reminders come more often as the end gets near. The full set below is for a limit reset only: «якісь інші події, можливо, не такі важливі, а
+   от резет, згорання - це просто суперкритично» (2026-12-25). Any other benefit he must press by hand gets two: at 12:00 and 20:00 of the
+   last evening's day (an end later in the day: of the day before). The times for a reset (the session's "how"):
    - it ends between 23:00 and 10:00: 12:00, 18:00 and 20:00 of the last evening's day, then every half hour from 21:00 to 22:30; one more at
      08:00 when at least 30 minutes are left then;
    - it ends later in the day: 12:00 and 20:00 of the day before, then 6 and 3 hours before the end, then every half hour in the last 2 hours;
