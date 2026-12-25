@@ -61,5 +61,6 @@
   "0.2.49": {"kind": "routine", "date": "2026-12-24", "reason": "the launch line of a helper comes right after the call, with the time of the hint"},
   "0.2.50": {"kind": "routine", "date": "2026-12-24", "reason": "the count line is read when a pause line stands under it"},
   "0.2.51": {"kind": "routine", "date": "2026-12-24", "reason": "advice between approaches is weighed on every quality of the project's goal; the word cap counts a whole list item, not each sentence"},
-  "0.2.52": {"kind": "routine", "date": "2026-12-24", "reason": "a user's doubt why a thing is there is checked for whether it is needed at all, not answered with a label"}
+  "0.2.52": {"kind": "routine", "date": "2026-12-24", "reason": "a user's doubt why a thing is there is checked for whether it is needed at all, not answered with a label"},
+  "0.2.61": {"kind": "routine", "date": "2026-12-25", "reason": "a helper that compacts gets only its helper rules again; plain agreement with the user is no admission of a mistake"}
 }
