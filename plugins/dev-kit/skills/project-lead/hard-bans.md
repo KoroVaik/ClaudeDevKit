@@ -54,11 +54,9 @@ and the docker lines are project-specific placeholders: the Lead fills them from
 Push to main where main deploys (the profile's `## project-lead` row `| main deploys | yes |`): before a deploy the
 Lead asks the owner one plain question naming what goes to prod («Викладаємо на прод обід на одного? (пуш у main)»).
 Right after his «так» to it the Lead runs `dev-kit-push-approve --words "<his words>"` in the main checkout and pushes
-itself; it never hands the owner a file to run for a push. dev-kit's push-approval hook stops any push that updates
-main unless it comes from the main checkout, within 10 minutes of that approval and with main still at the approved
-commit; one approval opens one push, so each further push needs a new «так». The hook stops mistakes, not a session
-that writes the approval itself. Why: a clear yes from the owner is the guard, not a file he runs
-(`docs/features/push-to-main-after-the-owners-yes.md`).
+itself; it never hands the owner a file to run for a push. One approval opens one push, from the main checkout, within
+10 minutes and with main still at the approved commit, so each further push needs a new «так». What dev-kit's
+push-approval hook stops, and why: `docs/features/push-to-main-after-the-owners-yes.md`.
 
 ## Permission mode
 

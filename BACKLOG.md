@@ -77,3 +77,15 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live (dev-kit 0.1.352 or later): a session that works alone (M, Retro, Docs) writes its chat in English until the owner types there, then
   in his language. First case, 2026-12-25, a Manager he did not write to: English throughout; its first prompt also said so. Still to see: a Retro, a
   Docs, and the switch after he types. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Defect: after a compaction a `dev-kit:coder` subagent gets the whole agent-kit rules again (38K characters, 12 times in 6 coders): the start
+  hook does not see it is a subagent; dump one hook input first, then re-check the matching claude-facts entry (retro).
+  [Global rules as a plugin](docs/features/global-rules-plugin.md)
+- [ ] Defect: the mistake-form hook fires on plain agreement with the owner («ти правий», "you're right") and he gets a confusing correction line:
+  drop the agreement phrases in `plugins/agent-kit/hooks/mistake-form.py` (retro). [Global rules as a plugin](docs/features/global-rules-plugin.md)
+- [ ] Defect: the retro's check says «not better» when only the shared cost per session rose, and also on 0 of 20 against 0 of 20
+  (`plugins/rules-kit/scripts/fixes.py`, the figure verdict), so a good fix can be reverted (retro).
+  [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: the talk scan counts «на що» and «що це за» questions as yes/no questions with no yes/no answer, `plugins/rules-kit/scripts/talk.py`
+  (retro). [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
+- [ ] Defect: two notices in one second make the automatic-action sample read «(did nothing)»: it takes the first prompt of the second, not the last,
+  `plugins/rules-kit/scripts/retro_samples.py` (retro). [Fix agent problems in the retro](docs/features/fix-agent-problems-in-the-retro.md)
