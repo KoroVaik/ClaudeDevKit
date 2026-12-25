@@ -24,3 +24,15 @@ What: a project's profile names its own session kind and which push level it fol
 Why: today only the «Discuss:»/«Interaction:» title prefix (and the Lead's critical mark) picks the self-push; a project with its own session kind could not set its pushes. From «Discuss: Коли слати пуші», [Push fewer times](docs/features/fewer-pushes.md).
 Cheapest test: wait until a project adds its own session kind, then map it in its profile by hand.
 Verdict (2026-12-13): keep as an idea; owner: yes (2026-12-11: «Поки відкладаємо як ідею, просто не обов'язково до імплементації. Хай воно буде.»).
+
+## A Lead writes a session link only from a command's output
+
+What: a session's link in a Lead's message is copied only from command output seen in that session (`dev-kit-sessions list`, or the `bridgeSessionId` of the session's job state); with no such line the name stands alone. Best held by `plugins/dev-kit/hooks/lead-reply-form.py`: a `claude.ai/code/session_...` link that no known session has is sent back. Also let `dev-kit-sessions others` print the link, since a standing session of a `## schedule` section is in no registry.
+Why: L: Job, 2026-12-25: naming «Scheduled: Вакансії» (not in the registry), the Lead made up `session_01Scheduled`; the link led nowhere. The Lead found it itself. Owner, 2026-12-25: «Ок» to recording this.
+Cheapest test: feed the hook a reply with a made-up session link and one with a real link: only the first is sent back.
+
+## `dev-kit-sessions unchanged` misses an open question after a «Помилка:» message
+
+What: after a Lead message that opens with «**Помилка:**» and ends with the question window, `dev-kit-sessions unchanged` prints the waiting count line, not «**Без змін:** з HH:MM».
+Why: L: Job, 2026-12-25 09:28: the message held one open question and its count line, yet at the next event the command printed «**Без змін:** з 09:28», and the Stop hook refused the count line the rules ask for. The cause is not checked.
+Cheapest test: run the command on a transcript whose last Lead message opens with «**Помилка:**» and holds a window: it prints the count line.
