@@ -15,8 +15,8 @@ Rules: a section of rules.md is given when its marker `<!-- to: ... -->` names `
 indexes a list, a whole list is joined with ", "), `{{docs}}` the plugin's docs folder; an unknown placeholder stays
 as written. Setting `rules` false gives the line only.
 
-Slots: the host replaces one hook's text over 10,000 chars with a short preview, so hooks.json runs this file 5 times
-per event with the argument 0..4 (none means 0). Each run builds the same text (the line first), packs it into chunks
+Slots: the host replaces one hook's text over 10,000 chars with a short preview, so hooks.json runs this file 6 times
+per event with the argument 0..5 (none means 0). Each run builds the same text (the line first), packs it into chunks
 of at most 9,000 chars at section boundaries (a longer section at paragraphs) and prints only its own chunk, nothing
 when there is none. A section goes into the first chunk with room for it, so a chunk's sections may not follow each
 other in rules.md: packed strictly in order, a long section left the chunk before it half empty and the last sections
@@ -52,7 +52,7 @@ NARROW = {  # helper types with a fixed output that never talk to the user
     "rules-kit:approver", "web-kit:shot-taker",
     "spend-kit:run-reader", "spend-kit:console-reader",
 }
-SLOTS = 5  # hooks.json runs this file once per slot 0..4 for each event
+SLOTS = 6  # hooks.json runs this file once per slot 0..5 for each event
 OVERFLOW = "These parts of agent-kit's rules did not fit here, read them in {path} now: {titles}."
 
 

@@ -32,7 +32,7 @@ class AgentKitTests(unittest.TestCase):
 
     def run_hook(self, event, source=None):
         """The text of all five slots, joined as the host joins the hooks' contexts."""
-        texts = [self.run_slot(event, source, slot) for slot in range(5)]
+        texts = [self.run_slot(event, source, slot) for slot in range(6)]
         for text in texts:
             self.assertLessEqual(len(text), 9500)
         return "\n\n".join(text for text in texts if text)
@@ -54,9 +54,9 @@ class AgentKitTests(unittest.TestCase):
     def test_a_helper_that_compacts_gets_its_own_rules_again_not_the_session_ones(self):
         # Bug: a compaction inside a helper fires SessionStart with `agent_id`; it was given all rules, 38K characters.
         def after_compact(**extra):
-            return "".join(self.run_slot("SessionStart", "compact", slot, **extra) for slot in range(5))
+            return "".join(self.run_slot("SessionStart", "compact", slot, **extra) for slot in range(6))
         helper = {"agent_id": "a6940d323077f62d7", "agent_type": "dev-kit:coder"}
-        started = "".join(self.run_slot("SubagentStart", None, slot, **helper) for slot in range(5))
+        started = "".join(self.run_slot("SubagentStart", None, slot, **helper) for slot in range(6))
         self.assertIn("## ", started)
         self.assertEqual(started, after_compact(**helper))
         self.assertNotIn("## ", after_compact(**{**helper, "agent_type": "dev-kit:question-reader"}))
@@ -185,6 +185,14 @@ class AgentKitTests(unittest.TestCase):
             self.assertEqual([], [title for title in titles if title not in session.splitlines()])
             self.assertNotIn("did not fit here", session)
 
+    def test_hooks_json_runs_every_slot(self):  # Rule
+        module = self.hook_module()
+        wired = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+        for event in ("SessionStart", "SubagentStart"):
+            commands = [hook["command"] for group in wired[event] for hook in group["hooks"]]
+            slots = [command.split()[-1] for command in commands if "session-line.py" in command]
+            self.assertEqual([str(n) for n in range(module.SLOTS)], slots)
+
     def test_a_section_fills_the_room_an_earlier_part_has(self):  # Bug
         module = self.hook_module()
         text = "\n\n".join(f"## S{n}\n" + "x" * size for n, size in enumerate((500, 900, 400, 300)))
@@ -255,7 +263,7 @@ class AgentKitTests(unittest.TestCase):
         self.assertEqual("", self.run_slot("SessionStart", "startup", 1))
 
     def test_each_part_says_its_place_when_there_are_several(self):  # Bug
-        texts = [self.run_slot("SessionStart", "startup", slot) for slot in range(5)]
+        texts = [self.run_slot("SessionStart", "startup", slot) for slot in range(6)]
         used = [text for text in texts if text]
         if len(used) > 1:
             for number, text in enumerate(used, 1):
@@ -274,11 +282,11 @@ class AgentKitTests(unittest.TestCase):
         # Retro 2026-12-18: a resumed session got all rules a second time, about 30k chars.
         self.write(self.project, {"commit": "self", "push": "self"})
         compact = {"type": "system", "subtype": "compact_boundary"}
-        texts = [self.run_slot("SessionStart", "startup", slot) for slot in range(5)]
+        texts = [self.run_slot("SessionStart", "startup", slot) for slot in range(6)]
         used = [text for text in texts if text]
 
         def resumed(path, source="resume"):
-            return [self.run_slot("SessionStart", source, slot, transcript_path=path) for slot in range(5)]
+            return [self.run_slot("SessionStart", source, slot, transcript_path=path) for slot in range(6)]
         self.assertEqual([""] * 5, resumed(self.transcript(self.given(*used, "other hook"))))
         self.assertEqual([""] * 5, resumed(self.transcript(compact, self.given(*used))))
         self.assertEqual(texts, resumed(self.transcript(self.given(*used), compact)))
@@ -288,7 +296,7 @@ class AgentKitTests(unittest.TestCase):
 
     def start_text(self, kind, agent_id="a0"):
         return "\n\n".join(filter(None, (self.run_slot("SubagentStart", None, slot, agent_type=kind, agent_id=agent_id)
-                                         for slot in range(5))))
+                                         for slot in range(6))))
 
     def test_narrow_helper_gets_only_the_line_and_any_other_the_rules(self):  # Rule
         self.write(self.home, {"commit": "self", "push": "self"})

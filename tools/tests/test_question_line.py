@@ -24,7 +24,7 @@ class QuestionLineTests(unittest.TestCase):
         self.transcript = self.tmp / "t.jsonl"
         self.rules(subprocess.run([sys.executable, "-I", str(PLUGIN / "hooks" / "session-line.py"), str(slot)],
                                   input=b'{"hook_event_name": "SessionStart"}', capture_output=True).stdout
-                   for slot in range(5))
+                   for slot in range(6))
 
     def rules(self, outputs):
         """The transcript of a session that got these SessionStart texts."""
