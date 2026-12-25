@@ -952,12 +952,13 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 ## Headless claude -p
 
 ### `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in the environment wins over `modelSettings.<model>.autoCompactWindow`
-- What happens: The env variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` wins over `modelSettings.<model>.autoCompactWindow` in `settings.json`. With 40000 a `claude -p --model haiku` run auto-compacted twice in one turn (trigger `auto`). It also works inside a `--sdk-url` Remote Control session: compact_boundary entries with trigger `auto` at 125160, 101448 and 89826 tokens (PC Service, window 100000).
+- What happens: The env variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW` wins over `modelSettings.<model>.autoCompactWindow` in `settings.json`. With 40000 a `claude -p --model haiku` run auto-compacted twice in one turn (trigger `auto`). It also works inside a `--sdk-url` Remote Control session: compact_boundary entries with trigger `auto` at 125160, 101448 and 89826 tokens (PC Service, window 100000). A value under 100000 is raised to it: with 60000 Claude Code 2.1.358 printed "reads as 60,000 tokens, so Claude Code treats it as the 100k minimum", so the 40000 runs above are not evidence that a window below 100000 takes effect.
 - Workaround: none needed; set the env variable to cap a session's context (PC Service's server does, see "A message a Remote Control server session schedules into itself with `send_later` arrives as plain text, not as a command").
-- App: headless `claude -p`, `claude` CLI, Remote Control server session | Claude Code: 2.1.352
+- App: headless `claude -p`, `claude` CLI, Remote Control server session | Claude Code: 2.1.358
 - Seen: 2026-12-14 | live test, two auto compactions in one turn | ClaudeDevKit, the plan pc-service-idle-move (deleted, in commit 444c8940) "Route search 2"
 - Seen: 2026-12-18 (2.1.352) | transcript compact_boundary entries (lines 1260-1397) | `remote-control` server session, transcript 7966c247-5da3-505e-9f88-279448e31671
-- Re-check: `CLAUDE_CODE_AUTO_COMPACT_WINDOW=40000 claude -p --model haiku` with a long task, read the transcript for compact entries with trigger `auto` (starts a session) | owner-only
+- Seen: 2026-12-25 (2.1.358) | live test, the printed message for 60000 | ClaudeDevKit, «M: Дефекти ретро», plans/retro-defects.md
+- Re-check: `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000 claude -p --model haiku` with a long task, read the transcript for compact entries with trigger `auto` (starts a session) | owner-only
 - Status: checked
 
 ### A one-shot `claude -p` delivers a message into a running session
@@ -1126,7 +1127,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - History: until 2026-12-11 the entry read only "A long-lived resumed session gets the hook's output only at its start", with no check.
 
 ### After `/compact` a `SessionStart` hook's `additionalContext` is lost unless the hook prints it again
-- What happens: After `/compact` the `additionalContext` of a `SessionStart` hook is lost from the session, unless the hook prints it again. `SessionStart` fires again with source `compact` after `/compact`, and with source `resume` on `claude -p --resume`. A resume keeps the old `additionalContext` text (the first request after a resume still carried it); only a compaction loses it.
+- What happens: After `/compact` the `additionalContext` of a `SessionStart` hook is lost from the session, unless the hook prints it again. `SessionStart` fires again with source `compact` after `/compact` (also when a subagent auto-compacts, see "A `SessionStart` hook's `additionalContext` reaches a subagent only after the subagent compacts; a `SubagentStart` hook's reaches it at its start"), and with source `resume` on `claude -p --resume`. A resume keeps the old `additionalContext` text (the first request after a resume still carried it); only a compaction loses it.
 - Workaround: print the context again on source `compact`, so the session keeps it after a `/compact`. On source `resume` the old text is kept, so printing there only repeats it (unless a compaction came after the last print).
 - App: hooks, `claude` CLI | Claude Code: 2.1.341
 - Seen: 2026-12-11 | live test: headless `claude -p --plugin-dir` with a throwaway plugin, `/compact` in the prompt, model haiku | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
@@ -1354,13 +1355,16 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-25 (2.1.358) | 253 of 265 main transcripts of the last 36 hours repeat a message id | ClaudeDevKit, retro
 - Re-check: count equal message ids in one transcript | safe
 - Status: checked
-### A `SessionStart` hook's `additionalContext` does not reach subagents; a `SubagentStart` hook's does
-- What happens: A `SessionStart` hook's `additionalContext` does not reach a subagent. A `SubagentStart` hook's `additionalContext` does.
-- Workaround: give a subagent its extra context from a `SubagentStart` hook, not from a `SessionStart` one.
-- App: subagents, hooks | Claude Code: 2.1.341
-- Seen: 2026-12-11 | live test: headless `claude -p --plugin-dir` with a throwaway plugin, model haiku | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
-- Re-check: `claude -p --plugin-dir <throwaway plugin>` with a `SessionStart` and a `SubagentStart` hook, each printing a marker, a subagent asked to repeat its context (starts a session and a subagent) | owner-only
-- Status: checked (2026-12-11)
+### A `SessionStart` hook's `additionalContext` reaches a subagent only after the subagent compacts; a `SubagentStart` hook's reaches it at its start
+- What happens: At a subagent's start a `SessionStart` hook's `additionalContext` does not reach it, a `SubagentStart` hook's does. When the subagent auto-compacts, `SessionStart` fires for it with `source: "compact"`; the hook input then holds the subagent's `agent_id` and `agent_type`, while `session_id` and `transcript_path` are the parent session's. A main session's `SessionStart` at startup holds no `agent_id`. `SubagentStart` does not fire again after the compaction (2 compactions: 2 `SessionStart`, 1 `SubagentStart`). So a hook that prints session rules on `SessionStart` without looking at `agent_id` gives a compacted subagent the full session text (seen in 6 `dev-kit:coder` subagents, 12 injections of 38K characters). Per the changelog, 2.1.323 fixed `PreCompact`, `PostCompact` and post-compaction `SessionStart` hooks not receiving `agent_id` and `agent_type` in a subagent.
+- Workaround: give a subagent its extra context from a `SubagentStart` hook; in a `SessionStart` hook, treat an input with `agent_id` as a subagent (agent-kit `hooks/session-line.py` does so).
+- App: subagents, hooks | Claude Code: 2.1.358
+- Seen: 2026-12-11 (2.1.341) | live test: headless `claude -p --plugin-dir` with a throwaway plugin, model haiku (start of a subagent only) | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
+- Seen: 2026-12-25 (2.1.358) | live test: headless `claude -p --plugin-dir` with a throwaway plugin that dumps the hook input, a haiku subagent with auto-compact window 100000 | ClaudeDevKit, «M: Дефекти ретро», plans/retro-defects.md
+- Seen: 2026-12-25 | official changelog 2.1.323 | `docs/claude-news/claude-code-changelog.md`
+- Re-check: `claude -p --plugin-dir <throwaway plugin>` with `SessionStart` and `SubagentStart` hooks that dump their input and print a marker, a subagent given enough reading to auto-compact with window 100000 (starts a session and a subagent) | owner-only
+- Status: checked (2026-12-25)
+- History: until 2026-12-25 the entry read that a `SessionStart` hook's `additionalContext` does not reach a subagent at all (only its start had been tested).
 
 ### A deny rule with a leading `*` blocks
 - What happens: A deny rule with a leading `*` blocks. `Bash(*example.com*)` refused `curl -sI https://example.com`, the same after `echo hi &&`, and with the URL in a variable set in the same command; `PowerShell(*example.com*)` refused `Invoke-WebRequest ... https://example.com`, also after `Write-Output hi;`. A middle `*` (`Bash(curl*example.com*)`) blocks too (Bash only tested). Controls: with the same rule example.org ran; with no rule example.com ran. Error: "Permission to use Bash with command ... has been denied."

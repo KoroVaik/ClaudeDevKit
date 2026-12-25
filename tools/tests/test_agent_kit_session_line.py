@@ -51,6 +51,18 @@ class AgentKitTests(unittest.TestCase):
         self.assertEqual(event, hook["hookEventName"])
         return hook["additionalContext"]
 
+    def test_a_helper_that_compacts_gets_its_own_rules_again_not_the_session_ones(self):
+        # Bug: a compaction inside a helper fires SessionStart with `agent_id`; it was given all rules, 38K characters.
+        def after_compact(**extra):
+            return "".join(self.run_slot("SessionStart", "compact", slot, **extra) for slot in range(5))
+        helper = {"agent_id": "a6940d323077f62d7", "agent_type": "dev-kit:coder"}
+        started = "".join(self.run_slot("SubagentStart", None, slot, **helper) for slot in range(5))
+        self.assertIn("## ", started)
+        self.assertEqual(started, after_compact(**helper))
+        self.assertNotIn("## ", after_compact(**{**helper, "agent_type": "dev-kit:question-reader"}))
+        self.assertGreater(len(after_compact()), len(started))
+        self.assertEqual(after_compact(), after_compact(agent_type="dev-kit:coder"))  # a main session under --agent
+
     def load(self):
         code = ("import sys, json; sys.path.insert(0, sys.argv[1]); import agent_kit_settings as s; "
                 "print(json.dumps(s.load(sys.argv[2])))")

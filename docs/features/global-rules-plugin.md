@@ -33,7 +33,7 @@ project's file in the project's `.claude/` folder; a later one wins and a file t
 ### One resolved line, no placeholders
 At every session start (startup, resume, clear, compact) and every helper start the agent gets one short line with
 the resolved settings, then the rules with the merged numbers and labels filled in. Every section meant for a session
-reaches it at the start; a section that does not fit is named with the file to read. A helper gets only the sections
+reaches it at the start; a section that does not fit is named with the file to read. A helper, also after it compacts, gets only the sections
 marked for all agents; Windows-only sections are left out on other systems. The narrow helpers (fixed output, no talk
 with the user), and those a project names in `narrow_helpers`, get only the settings line: the rules cost them input on
 every turn, and runs without them showed no loss ([measured](../findings/model-choice-experiments.md)). A user who

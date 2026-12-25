@@ -4,7 +4,8 @@ merged values (scripts/agent_kit_values.py).
 
 A helper does not see the SessionStart text, and a compacted session loses it unless the hook prints it again, so the
 text is printed on every SessionStart source and on SubagentStart (docs/features/global-rules-plugin.md, "One
-resolved line, no placeholders").
+resolved line, no placeholders"). A compaction inside a helper fires SessionStart too (source compact), with the helper's
+`agent_id` and `agent_type`: it gets the helper's text again, never the session's.
 While `commit` or `push` is unset in every settings file, the session's line asks the agent to ask the user once and
 store the answers; a helper never asks the user, so its line keeps only the resolved values. The scripts-folder part
 is on Windows only.
@@ -69,9 +70,9 @@ def setup_part():
             "\"ask\" or \"rules\") to .claude/agent-kit.json of the project")
 
 
-def line(settings, event, windows):
+def line(settings, helper, windows):
     parts = [action_part(key, settings[key]) for key in ("commit", "push") if settings.get(key)]
-    if event != "SubagentStart" and (not settings.get("commit") or not settings.get("push")):
+    if not helper and (not settings.get("commit") or not settings.get("push")):
         parts = [setup_part()]
     if windows and settings.get("scripts_folder"):
         folder = agent_kit_settings.expand(settings["scripts_folder"]).as_posix()
@@ -220,8 +221,8 @@ def main():
         event = call.get("hook_event_name") or "SessionStart"
         settings = agent_kit_settings.load(call.get("cwd"))
         windows = sys.platform == "win32"
-        text = line(settings, event, windows)
-        helper = event == "SubagentStart"
+        helper = event == "SubagentStart" or bool(call.get("agent_id"))
+        text = line(settings, helper, windows)
         kind = call.get("agent_type")
         narrow = helper and (kind in NARROW or kind in settings["narrow_helpers"])
         if settings.get("rules", True) and not narrow:
