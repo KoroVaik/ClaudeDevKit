@@ -96,7 +96,8 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   urgent question is in the queue. A bare «так» to it answers the shown items (how the Lead reads it: "Reading the owner's
   answer" below). No open question: no block and no count line. The window is stable: it changes only after an owner answer, or when a
   `ВЛАСНИК ВІДПОВІВ` message or `dev-kit-sessions answers` finds a shown item answered
-  ("Owner queue and critical items"), or when the recheck of an old question there changes one. A new question only raises the counter, a named exception to agent-kit's rule that a new question comes with
+  ("Owner queue and critical items"), or when the recheck of an old question there changes one, or when a mistake's rule-edit question joins it (the sixth
+  first line above). A new question only raises the counter, a named exception to agent-kit's rule that a new question comes with
   every open one (a critical one that arrives
   while a window is shown waits for the owner's next answer, then takes place 1); the items the owner
   answers leave, and the next oldest (critical first) fill the window in the Lead's next message. Every

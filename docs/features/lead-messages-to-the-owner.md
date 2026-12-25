@@ -14,9 +14,10 @@ session's state and name) and, last, «Питання:». That block is a window
 written out in full and numbered 1 and 2 (urgent ones first, marked ❗), each after a separate cheap check that it
 reads in your own words with no agent terms. Every other open question is only counted in the last line. The
 window changes only after you answer, or when the Lead finds a shown question settled or its reason changed: answered questions leave and the next oldest come in; a new question only raises
-the counter, and an urgent one that arrives meanwhile takes the first place in the next window. Every Lead message
+the counter, and an urgent one that arrives meanwhile takes the first place in the next window. When the Lead admits a mistake,
+its question about a new rule joins the window at once, as a third one if two stand there, and stays until you answer. Every Lead message
 that has text repeats the same window (the no-change lines below and one-line steps aside), and it also opens the Lead's first message after any restart, so your bare
-«так», sent at any moment, answers the same two questions. The window ends with «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі.»: the number is every question that waits, and the same number stands in
+«так», sent at any moment, answers the same shown questions. The window ends with «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі.»: the number is every question that waits, and the same number stands in
 the session's title ([Session titles show open questions](session-titles-show-state.md)). A bare «так» or «ні» answers the shown questions; «1 так»
 or «2 ні» answers only that one and says nothing about the other (the next oldest then takes its place). The Lead never
 asks back which one you meant. A question the Lead finds already answered (in a session or in the code) is not dropped unseen:
@@ -181,7 +182,7 @@ say how much was looked at, since a short look then reads as a checked fact).
 ## Acceptance criteria
 - A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and the last line counts the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).
 - You answer a Lead message with a bare «так»: the Lead takes it as the answer to the questions shown in the window, whatever it wrote since, and acts, never asking «1 чи 2?». «1 так» answers only the first.
-- Several Lead messages come one after another (a merge, a finished session): each repeats the same two questions, so your «так» is never taken for another line.
+- Several Lead messages come one after another (a merge, a finished session): each repeats the same shown questions, so your «так» is never taken for another line.
 - Claude Code forces a reply and nothing changed: with no open question you get only «**Без змін:** з 14:05», 14:05 being the time of the Lead's last real message; with a question open, «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі. (з 14:05)», 6 being every question that waits and 14:05 the time of the last window. A later message that opens with «**Готово:**», «**Не вийшло:**», «**Відповідь:**» or «**Відкрий:**» and shows no question ends that wait. Once 4 or more messages (yours and the Lead's) stand after the window, the Lead shows the window again in full, with the time now, so you never scroll up for it.
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it shows once as one line «**Вирішено:** <що> - <як>» and is gone from the next message with no «так»; a

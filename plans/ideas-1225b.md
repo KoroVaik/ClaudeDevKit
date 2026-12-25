@@ -1,6 +1,6 @@
 # Five approved ideas of 2026-12-25 (second batch)
 
-Status: started 2026-12-25 by the Lead.
+Status: built 2026-12-25; the full test run is the last check.
 
 Goal: build the five entries of [IDEAS.md](../IDEAS.md) that have no `Verdict:` line. The owner said yes to each idea (entry 2 is a
 defect and needs none): do not ask him again.
@@ -59,3 +59,9 @@ Spend: subscription only, API: 0 USD.
 - Item 4, the neutral rerun of the designer check on the two shots: not run, the shots no longer exist.
 - Item 5: the Prishch reply replayed, one run each: with helpers running, old text ends with «Чекаю на тебе (1)», new with «Працюю далі, коли
   зможеш (1)»; with nothing running, new ends with «Чекаю на тебе (1!)».
+
+## Review
+
+An independent rule review (two rounds) found 8 problems and 3 doubts, then 2 more brought in by the fixes; all are fixed. The two last
+fixes (a Lead's third window item in the feature file; `design-screen` pointing to the «Design:» rule for trials) were not reviewed again.
+The replays above ran before these fixes.
