@@ -20,6 +20,18 @@ a button in a Claude app, by a session)? Only then, if he wants it, how DevKit s
   time (`~/.claude/pc-kit/logs/servers.log`, LIMIT-BACK). Whether a return came before its due time is not compared.
 - Not looked at: what the account itself shows (his Chrome needs his yes), the pushes about the promotion sent to him, transcripts.
 
+## Found in the talk (2026-12-25)
+
+- The holiday reset was never used and expired on 2026-12-25 at 08:59 local time. The article: "Use your reset by December 24 at 11:59pm PT", "It
+  expires if you don't use it", "Your limits don't reset automatically". It would have cleared the weekly usage; the weekly limit shows no fall
+  from its start (2026-12-21) to its end other than the usual one of 2026-12-23 16:00.
+- He believed it was still there: at 11:50 on 2026-12-25 he told a session he had a reset and must use the week up fast. It had expired by then.
+  The Lead had told him the date on 2026-12-23 at 18:02.
+- No reminder came. The help center was a new source; its first copy (2026-12-24 00:03) counts as old news (`compare` in `claude_news.py`), so the
+  article already on the list was never judged, and `benefits.json` holds no benefit. A defect.
+- Another reset, for Fable (article 17506494, until 2027-03-09 08:59), gives back only what Fable used, and refills the 5-hour window. A
+  «Скинути безкоштовно» button was on his screen on 2026-12-21. Whether it is still there: not checked, only his account shows it.
+
 ## Limits of this talk
 
 - 99% of the weekly limit is used; it resets on Wednesday 2026-12-30 at 16:00. Few turns, few and cheap helpers.
