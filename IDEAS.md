@@ -36,3 +36,9 @@ Cheapest test: feed the hook a reply with a made-up session link and one with a 
 What: after a Lead message that opens with «**Помилка:**» and ends with the question window, `dev-kit-sessions unchanged` prints the waiting count line, not «**Без змін:** з HH:MM».
 Why: L: Job, 2026-12-25 09:28: the message held one open question and its count line, yet at the next event the command printed «**Без змін:** з 09:28», and the Stop hook refused the count line the rules ask for. The cause is not checked.
 Cheapest test: run the command on a transcript whose last Lead message opens with «**Помилка:**» and holds a window: it prints the count line.
+
+## A verdict on the owner's proposed look splits measured defects from taste
+
+What: in `plugins/dev-kit/skills/project-lead/design.md`, "Small steps": when the owner proposes a look or asks what the session thinks of it, the reply first says what is measured wrong on the screen (or "nothing"), then what is only taste, with the main minus of his change.
+Why: Zhratva «Design:», 2026-12-25: the session agreed to wider side margins as if they were a defect, when only one line was misaligned; the owner asked «Ти погодився бо я так запропонував?». Owner approved recording this.
+Cheapest test: replay that question with the shot: the reply must name the misaligned line as the only defect and call the margins taste, with smaller photos as the minus.
