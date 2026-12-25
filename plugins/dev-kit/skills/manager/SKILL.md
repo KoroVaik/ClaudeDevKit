@@ -478,7 +478,7 @@ Work on the owner's subscription (sessions, subagents, `claude -p` on the subscr
 in money: a report or plan states its cost as a share of the owner's weekly subscription limit, marked as an
 estimate, never in USD: «**Вартість:** ~2% тижневого ліміту (оцінка)» (in English «**Cost:** ~2% of the weekly limit (estimate)»). The
 figure comes from the `paid-api` slot's session-share command (the session that runs it and its subagents; `--id` or `--path` for
-another). Its uncertainty, about a third, is carried by the word «оцінка», not by a number. Claude Code's own
+another). Its uncertainty (`docs/findings/token-weights-and-weekly-limit.md` in the plugin repo) is carried by the word «оцінка», not by a number. Claude Code's own
 USD figure (`/cost`, `costUSD` in session records) is never quoted, labelled or
 not (`plugins/dev-kit/claude-facts.md`, "Claude Code's own USD figure prices tokens at API rates"). Real money, calls through the `paid-api` slot, stays in USD; a report with both writes them apart: «**Вартість:** ~1%
 тижневого ліміту (оцінка); API: 0.40 USD». A task file's spend line takes the same form: `Spend: ~N% of the

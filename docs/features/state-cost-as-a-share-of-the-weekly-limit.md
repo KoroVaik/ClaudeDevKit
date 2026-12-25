@@ -10,7 +10,7 @@ that are not billed. Real API money stays in dollars.
 ### Subscription work is a share of the weekly limit, marked as an estimate
 An agent states the cost of its own work (sessions, subagents, `claude -p` on the subscription login) as «**Вартість:** ~2%
 тижневого ліміту (оцінка)» (in English «**Cost:** ~2% of the weekly limit (estimate)»), never in USD. The uncertainty
-(about a third; [the measured limit](../findings/token-weights-and-weekly-limit.md)) is carried by the word «оцінка», not by a number. Claude Code's own dollar figure (`/cost`, `costUSD`) is never quoted, labelled or not
+([the measured limit](../findings/token-weights-and-weekly-limit.md)) is carried by the word «оцінка», not by a number. Claude Code's own dollar figure (`/cost`, `costUSD`) is never quoted, labelled or not
 ([Claude facts](../../plugins/dev-kit/claude-facts.md), "Claude Code's own USD figure prices tokens at API rates"). A task file's spend line is
 `Spend: ~N% of the weekly limit, estimate; API: N USD`.
 Why: owner, 2026-11-21: the retro counts tokens closely enough to state cost in per cent of the subscription.
