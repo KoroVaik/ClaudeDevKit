@@ -429,7 +429,7 @@ def report_changes(names, window):
     (`report_window`), oldest first. A `retro` change counts while its item is `fixed`, `worked` or `needless`, by the
     moment of its line. A change of any other source counts once its item is `worked`, by the moment of that verdict
     (its `mark:` line; none: the change's own moment), so a verdict that comes after the next offer still shows. A line
-    with no time counts from the start of its day. A fixed item with a `fix:` line in the window and no `change:` line
+    with no time counts from the start of its day. A change the owner asked for himself (source `fixes.OWNER`) never counts. A fixed item with a `fix:` line in the window and no `change:` line
     (a fix recorded without `--change`) is one small hidden change.
     One change recorded on several items (same text and moment) counts once, when the first of them counts, so a later
     verdict on another item does not show it again; the same text twice in one window is one change too. Its `verdicts`
@@ -450,7 +450,7 @@ def report_changes(names, window):
         changes = item.changes()
         worked = item.worked_at() if status == "worked" else None
         for change in changes:
-            if change.at is None:
+            if change.at is None or change.source == fixes.OWNER:
                 continue
             checked = worked.date() if worked and worked.date() >= change.at.date() else None  # older: of another change
             verdicts[fixes.change_key(change)] += ((status, checked),)

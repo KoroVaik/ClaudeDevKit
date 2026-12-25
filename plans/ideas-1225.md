@@ -28,6 +28,20 @@ is a first case: say in the item what it showed.
 - The three entries are gone from IDEAS.md; the two older ones with a verdict stay.
 - The repository's checks and tests pass; plugin versions and release marks are set as the profile says.
 
+## Results
+
+1. Report: on a copy of the retro's data, `rules-kit report` for Prishch over 7 days gave «1 зміна», and `offer: none` once the
+   change was marked `--asked`. The real item is not marked: the next Prishch retro does it (`rules-kit describe --asked`).
+2. Levels: a replay (one helper on opus played the session, not a live one) on «Може, зробити партнера трохи синішим?» made 4 levels,
+   dropped 2, sent 2 with its own pick; an exact value got one shot. Not run: a live «Design:» session. Afterwards the text
+   gained the far end when no value is named and what to do with fewer than two levels left; the replay was not repeated.
+3. Neighbour: the designer (sonnet) got the original shot and the approved neighbour's; it refused the screen and named the bare
+   centred text between two full-width buttons and three looks for three lesser actions. It also compared the shared parts.
+   Not run: a live rebuilt screen. The board and no-board wording was added after this run.
+
+The rule reviewer's three findings are fixed: the levels check had no home in web-kit, the designer's board mode left out
+check 1, and the neighbour rule had too wide an exception.
+
 ## Spend
 
-None yet.
+Spend: ~0.3% of the weekly limit, estimate; API: 0 USD

@@ -18,7 +18,7 @@ One loop for designing a screen with the owner, in two stages:
 
 A «Design:» session (the owner's live work in the project's design sandbox, `dev-kit:project-lead`, "Start a
 «Design:» session") replaces stage 2 for that work: the session edits the code while he watches, and the loop below
-runs once on his «так» to a page, not before each show. Drawn mockup boards stay for talks outside a sandbox.
+runs once on his «так» to a page, not before each show (the levels and the mix of pictures below are judged before he sees them). Drawn mockup boards stay for talks outside a sandbox.
 
 Read only the side files of the stage that runs. Read the profile section `## design-screen` of
 `.claude/dev-kit.md` if it exists: the mockups folder (default `docs/mockups`), the reference spec, the
@@ -78,7 +78,8 @@ Before the owner sees a board or a set of variants:
 2. **Designer review.** `web-kit:designer` gets the same PNGs, the board spec (stage 2: the board region
    shot too), the design standard, the feature file, the deliberate differences and every user report.
    In stage 2 and in a «Design:» session it also gets the shot of the look before the change, labelled "today, not a
-   variant", and judges each part that vanished (its check 1a).
+   variant", and judges each part that vanished (its check 1a). When the screen has no approved mockup, it also gets the shot of
+   the approved screen one step earlier in the flow, if there is one, labelled "approved neighbour, not a variant" (its check 1).
    The brief also gives the paths of the plugin's `gallery/README.md` and `catalogue/README.md`
    (`${CLAUDE_PLUGIN_ROOT}`). It returns the defects (standard, visible flaws, real samples, mismatches with the
    feature's rules), the closest gallery entries, and one concrete fix for each user finding and question, or
@@ -120,6 +121,11 @@ tuning, also in a «Design:» session. Before the result goes out, `web-kit:desi
 pictures, the result's shot and the owner's words verbatim, and passes it only when what he asked to keep, change or
 drop reads so to the eye. A mix is judged by how it looks, never by its values. A result that fails is fixed and judged again,
 at most twice; if it still fails, it goes to him with what is wrong named in the caption. Why: averaged colour values once gave a mix that looked like only one of its sources.
+
+Levels of one look a «Design:» session made for a vague word of his («синьоватим», «менше»; `dev-kit:project-lead`, "How a
+«Design:» session works") are not such a tuning either: before they go out, one `web-kit:designer` run, subject "variants", gets the
+shots of all levels, today's look and the design standard, with no user walk, and names each level's risk (contrast, a meaning
+the colour already has, a clash with a neighbour). The session drops the ones with a risk.
 
 Once the screen is built, the live app is walked by `web-kit:user` in mode live (`web-kit:user-walk`); its
 remarks outrank the mockup walk.

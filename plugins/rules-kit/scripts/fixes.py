@@ -15,7 +15,9 @@ Item file (`<sets folder>/<set>/items/<key>.md`, written by the retro session, `
 
 A `change:` line is one change for the retro report (`retro.py`, "Report"; docs/features/fix-agent-problems-in-the-retro.md,
 "What you see"): `source` `retro` (`fixed --change`), `session` or `sweep` (an edit another session made, later
-`rules-kit change`); `saves` the estimated share of the weekly limit it saves per week (a number, `-` for none);
+`rules-kit change`), `handed` (it builds a finding the retro handed over) or `owner` (OWNER: an edit whose cause was the
+owner's own remark or request and that he said yes to, `change --asked` or `describe --asked`; the report leaves it out);
+`saves` the estimated share of the weekly limit it saves per week (a number, `-` for none);
 `change` (the solution), `why` (the cause: the problem in plain words) and `effect` (the mechanic it fixes, `-` for none;
 kept, shown nowhere) one plain Ukrainian line each, `|` made `/`. `texts`: the report's other texts, a JSON object on the
 same line with those of TEXTS that are filled: `title`, `where` (who sees the change), `case`, `details`, `what_fixed`;
@@ -202,6 +204,7 @@ REFLOG_TIME = re.compile(r"@\{(\d+)\}")
 SHARE = re.compile(r"~?([\d.]+)% of the weekly limit")
 CHANGE = re.compile(r"^- change:\s*(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?\s*\|(.*)$")
 MARK = re.compile(r"^- mark:\s*(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?\s*\|\s*([^|]*?)\s*(?:\|.*)?$")
+OWNER = "owner"  # the source of a `change:` line the owner asked for himself: never in the report
 INTERESTING_SAVES = 3.0  # a hidden change saving this share of the weekly limit per week or more is interesting
 TEXTS = ("title", "where", "case", "details", "what_fixed")  # the report's texts in the JSON field of a `change:` line
 # saves: float or None; effect "" for none; at: the local moment (a line with no time: the start of its day); verdicts:
@@ -1356,14 +1359,16 @@ def recorded_changes(item):
 
 
 def described_line(line, texts):
-    """A `change:` line with the texts of `texts` (`change`, `why`, the TEXTS) that are not None put in; the rest of the
-    line is kept."""
+    """A `change:` line with the texts of `texts` (`change`, `why`, the TEXTS) that are not None put in, and the source
+    OWNER with a true `asked`; the rest of the line is kept."""
     head, _, rest = line.partition("|")
     fields = [part.strip() for part in rest.split("|")]
     known = line_texts(fields)
     if known is not None:
         fields.pop()
     given = {name: text for name, text in texts.items() if text is not None}
+    if given.get("asked"):
+        fields[0] = OWNER
     if "change" in given:
         fields[3] = field(given["change"])
     if "why" in given:
@@ -1489,7 +1494,7 @@ def self_fix_refusal(item, set_name, files, sets_root, today=None):
 def edit_item(sets_root, set_name, key, title, commit, files, when, source, change, item=None):
     """Write (or, for an existing key or `item`, update) the item of an edit another session made (module doc,
     "Edits of other sessions"): status `fixed`, a `fix:` line whose last field is `source` and a `change:` line.
-    `change`: the dict of `line_of`. Never a done-list line: these fixes do not count to the weekly cap."""
+    `change`: the dict of `line_of`; with a true `asked` its line has the source OWNER, the `fix:` line keeps `source`. Never a done-list line: these fixes do not count to the weekly cap."""
     if item is None:
         path = Path(sets_root) / set_name / "items" / f"{key}.md"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -1501,7 +1506,7 @@ def edit_item(sets_root, set_name, key, title, commit, files, when, source, chan
     else:  # no git: a date-only fix (module doc, the old retro's form), the check goes by its date
         item.add(f"- fix: {when.isoformat()} | {', '.join(files)} | {source} edit")
     if field(change.get("change")):
-        item.add(line_of(when, source, change))
+        item.add(line_of(when, OWNER if change.get("asked") else source, change))
     item.set_status("fixed")
     item.write()
     return item

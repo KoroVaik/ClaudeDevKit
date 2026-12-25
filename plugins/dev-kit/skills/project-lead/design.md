@@ -44,9 +44,22 @@ Why: an idea put off was lost at a compact.
   handoff, it runs `sandbox-stop`; with no session the bookmark does not open.
 - **Small steps.** It edits front-end code itself (and light server code), one item (one remark of his) at a time.
   A remark that names no defect («не подобається, як розставлені») is first judged over the whole screen (order,
-  grouping, gaps, free space, sizes); the item is then what it finds wrong there, not the first aspect that comes to
-  mind. Nothing checks the page while the owner looks: the checks run after his «так».
-  Two exceptions: the check of what a shot shows ("Two messages per item"), and a request that points at pictures he
+  grouping, gaps, free space, sizes, controls that stand together as one group); the item is then what it finds wrong
+  there, not the first aspect that comes to mind. Every screen it rebuilds is judged the same way before its shot goes
+  out, and also beside the approved screen one step earlier in the flow: the parts both have keep their place and look,
+  save a difference he asked for. Why: a rebuilt screen gave its controls three widths and alignments, though the
+  approved screen before it held them in one row.
+  When his words give a look's direction but not its exact value (a colour, a size, a spacing: «синьоватим», «менше»,
+  «може X краще?»), the value they point at (the session's own guess when they name none) is one end, not the answer.
+  Before any shot goes to him the session puts 3-4 levels between it and today's look on the tweak popup, has the
+  check-look slot judge their shots, with no separate ask, and drops each one it names a risk for; with fewer than two
+  left it makes new levels without that risk. At most 3 go to him as one set of shots, with a question that names its
+  own pick and why: a named exception to the one shot of "Two messages per item". The level he chooses goes to the other
+  themes and screens only after his choice (a named exception to "One cause, every screen"). An exact value he named
+  gets one shot. Why: one guess at a vague word missed, and he had to say what to try next.
+  Nothing else checks the page while the owner looks: the checks run after his «так».
+  Three exceptions: the check of what a shot shows ("Two messages per item"), the check of the levels above, and a
+  request that points at pictures he
   already saw (a mix of two, «like the second but ...»). Before that result goes out, the check-look slot, with no
   separate ask, gets the shots of the named pictures, the result's shot and his words verbatim, and passes it only when
   what he asked to keep, change or drop reads so to the eye; a mix is judged by how it looks, never by its values. One
@@ -82,7 +95,7 @@ Why: an idea put off was lost at a compact.
   before a tool call; only the turn's last line is text instead, right after its shot, whose caption then just names the
   screen. Nothing else: no report
   list, no checks, no next-step question, no count line (the title shows `(1)` by itself until he writes), save the question that closes a screen (above). Apart from the
-  two exceptions of "Small steps", helpers are launched together, once, after the fix; none gets a launch, status or news line; they are mentioned only when something
+  exceptions of "Small steps", helpers are launched together, once, after the fix; none gets a launch, status or news line; they are mentioned only when something
   broke («**Проблема:** <що>»). A named exception to agent-kit's caption form and conclusion ("Answering"), "Launch line", "Waits", "News from helpers and
   sessions" and its report list and next-step question. A question to him follows the last paragraph of this section.
   Why: report lists and helper lines buried the fix he was looking at.
@@ -102,7 +115,8 @@ Why: an idea put off was lost at a compact.
   code. It rereads the popup's saved values (the project's state file) right after every owner message, whatever it says,
   and again right before it writes values into code and before a merge; it never works from values read earlier or from the defaults. Why: the owner moves a slider and answers about something else.
   The look check on his «так» to the changed page (as for a new screen) also gets the shot from before the change (the
-  «Беру айтем» one), so it can judge what the change dropped.
+  «Беру айтем» one), so it can judge what the change dropped, and, when the page has no approved mockup, the shot of the
+  approved screen one step earlier in the flow, labelled "approved neighbour, not a variant".
 - **One cause, every screen.** Before it fixes a remark about one screen, it looks whether the same cause shows on other
   screens, and fixes the cause on all of them in that step; the «**Пофіксив:**» line names the places where it is still missing:
   «**Пофіксив:** кнопка відгуку є на всіх екранах, крім входу, бо її мав лише один екран». Why: the owner met the same gap again on the next screen.

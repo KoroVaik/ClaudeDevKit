@@ -216,6 +216,8 @@ waiting, handed or reverted, `fixed` for fixed and worked, `not_a_problem` for n
   rewritten with `rules-kit describe --item <key> --set <set> [--at <its time>]` and the same options, from the item
   (found by the change's text in the item files), its commit and the session of the case. Why: sessions write these
   texts in inner words, and the owner could not tell what the problem was.
+  A listed change of another session whose case shows the owner raised it himself and said yes to it there gets
+  `rules-kit describe ... --asked`, which takes it out of the report. Why: he already knows a change he asked for.
 - A revert request `items` lists -> step 5 at once, with no check.
 - Every rule edit is checked, not only the retro's own: a session's edit already has an `edit-<date>-<hash>` item
   (`rules-kit:edit-rules` writes it); `rules-kit sweep` of step 1 gives each other commit to this project's sets

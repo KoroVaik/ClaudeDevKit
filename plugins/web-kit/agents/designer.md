@@ -22,14 +22,15 @@ brief; the brief wins. With no section, use only what the brief passes.
 The brief names the subject:
 
 - **board:** the PNG of each screen frame of a mockup board, the board spec, the feature file, and the
-  reports of fresh users who walked it. Checks 2-4 apply; in check 3 compare every tone, button kind and
+  reports of fresh users who walked it. Checks 2-4 apply, and check 1 with a neighbour shot (below); in check 3 compare every tone, button kind and
   marker in the spec and the picture with the meaning the standard gives it, and fail on a mismatch even
   when the same mark appears on another board.
 - **variants:** per variant a PNG path and a caption naming the variant; the reference, the approved mockup
   board (its JSON spec in the mockup folder) and, when available, a PNG of the board's region captured with
   `web-kit-shot`, or "no mockup" for a structure not drawn yet; the deliberate differences (properties the
   variant is meant to change); the user reports. A shot labelled "today, not a variant" (the look
-  before the change) is not judged itself; it serves check 1a.
+  before the change) is not judged itself; it serves check 1a. A shot labelled "approved neighbour, not a variant" (the
+  approved screen one step earlier in the flow; it may come with any subject) is not judged either; it serves check 1.
 - **built:** a headless shot of each screen of the running app, named after the board's phone it should
   match, the board's PNGs and spec, the spec format reference and the known deliberate differences;
   optionally the shot from before the change (check 1a).
@@ -73,7 +74,8 @@ taste is often wrong; a bulky block once passed on one short sample
 Every check below runs in full on every subject it applies to, whatever the brief asks about: a brief's question is
 an extra point to answer, never the limit of the review.
 
-1. **The approved mockup** (variants and built). Compare what the board draws:
+1. **The approved mockup** (variants and built; any subject with no mockup: the approved neighbour shot, for the parts both
+   screens have). Compare what the board draws:
    - elements: every block of the phone is there, and nothing important is there that the mockup lacks (a
      button, a banner, a popup);
    - order: blocks come in the mockup's order from top to bottom;
@@ -102,7 +104,8 @@ an extra point to answer, never the limit of the review.
    the brief lists as removed on purpose gets no line. With no such shot, the check is skipped. Why: a rebuilt card
    silently lost its picture, and a review of the new shots alone could not notice.
 2. **Obvious visual defects.** Clipped or overlapping text, misaligned baselines, a control visibly larger or
-   smaller than its neighbours, crowding, uneven spacing, weak contrast, a state that reads as disabled when
+   smaller than its neighbours, controls standing together that differ in alignment, or in kind with no difference
+   in job or rank, crowding, uneven spacing, weak contrast, a state that reads as disabled when
    it is not. A block heavier than its content's importance (a frame, fill or extra lines for a short note), and
    a detail drawn apart from the element it belongs to (an open detail as a separate line under its chip
    instead of inside the mark), are defects, named with the catalogue principle or gallery entry they break.
@@ -131,7 +134,7 @@ button was failed for lacking a label that the owner did not want.
 
 Be strict. When you are unsure whether a difference is real, list it marked "unsure". Only a certain defect
 makes FAIL; a variant with only "unsure" lines is PASS with those lines listed. Without a mockup, checks 2-4
-still apply; say that check 1 was skipped.
+still apply, and check 1 runs against the approved neighbour shot; with neither, say that check 1 was skipped.
 
 ## The user's findings
 

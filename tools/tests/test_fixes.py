@@ -342,6 +342,13 @@ class FixLoopTestCase(RetroFixture):
         self.assertEqual(self.status("handed-one"), "fixed")
         handed = fixes.Item(self.set_folder("repo") / "items" / "handed-one.md", "repo")
         self.assertEqual([change.source for change in handed.changes()], ["handed"])
+        asked = ("change", "--project", str(self.repo), "--file", "CLAUDE.md", "--change", "Прохання", "--why", "x", "--asked")
+        self.assertEqual(self.code(*asked, "--commit", commit, "--item", "handed-one")[0], 2)  # the retro found it
+        second = self.commit("CLAUDE.md", "rule 2\n", repo=work)
+        self.run_cmd(*asked, "--commit", second)
+        his = fixes.Item(self.set_folder("repo") / "items" / f"edit-{TODAY}-{second[:7]}.md", "repo")
+        self.assertEqual([change.source for change in his.changes()], ["owner"])
+        self.assertTrue(his.others_edit)
 
     # protects: Bug - every session edit made `due` read every project's sessions for its item, and `due` got slow
     def test_only_the_retros_own_fixes_make_a_check_due_other_sessions_edits_wait_for_the_run(self):

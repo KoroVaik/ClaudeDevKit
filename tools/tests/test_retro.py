@@ -1620,6 +1620,20 @@ class LimitSpendTestCase(RetroFixture):
         self.assertEqual(self.exit_code("report", "--project", str(self.tmp), "--out", "x.html"), 2)  # no retro project
 
     # protects: Rule
+    def test_a_change_the_owner_asked_for_is_in_neither_the_offer_nor_the_page(self):
+        self.change_item("his", "worked", (1, "session", "Його правка", "x", "", None, True))
+        self.assertIn("1 зміна", self.offer())  # not marked: a session's own change
+        self.run_cmd("describe", "--item", "his", "--asked")
+        self.assertEqual(self.offer(), "none")
+        self.assertIn("Змін немає.", self.report_body())
+        self.assertNotIn("report", [reason for reason, _ in self.due()])
+        self.change_item("own", "worked", (1, "session", "Сама виправила", "x", "", None, True))
+        self.change_item("found", "fixed", (1, "retro", "Знайшло ретро", "x", "", None, True))
+        self.assertIn("2 зміни", self.offer())
+        self.assertNotIn("Його правка", self.report_body())
+        self.assertEqual(self.exit_code("describe", "--item", "found", "--asked"), 2)  # the retro found it: it stays
+
+    # protects: Rule
     def test_the_report_is_due_a_week_after_the_last_offer_and_only_with_an_interesting_change(self):
         def due():
             return [line.split(" | ")[3] for line in self.run_cmd("due", "--project", str(self.repo)).splitlines()]

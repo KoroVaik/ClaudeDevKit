@@ -459,6 +459,12 @@ def change_arguments(command, required=False):
     text_arguments(command)
 
 
+def asked_argument(command):
+    """`--asked` (`change`, `describe`): the report leaves the change out (`fixes.OWNER`)."""
+    command.add_argument("--asked", action="store_true",
+                         help="the owner's own remark or request caused the change and he said yes to it: not in the report")
+
+
 def describe_arguments(command):
     command.add_argument("--item", required=True, help="the item's cause key")
     command.add_argument("--set", dest="set_name", help="the set of the item (when the key is in several)")
@@ -467,6 +473,7 @@ def describe_arguments(command):
     command.add_argument("--change", help="the solution, a new text of the change itself")
     command.add_argument("--why", help="the cause")
     text_arguments(command, default=None)
+    asked_argument(command)
 
 
 def texts_of(args):
@@ -478,15 +485,20 @@ def change_of(args):
             **texts_of(args)}
 
 
+RETRO_FOUND = ("retro", "handed")  # the sources of a change that comes from a finding of the retro
+ASKED_REFUSAL = "--asked is not for a change that comes from a finding of the retro: the report shows it"
+
+
 def describe_command(key, texts, set_name=None, at=None, directory=None, out=None):
     """`rules-kit describe`: fill or rewrite the texts of one recorded change in every set that holds it
-    (`fixes.describe`); `texts`: `change`, `why` and the `fixes.TEXTS`, None for one left as it is. Exit 2 when the
-    item holds several changes and `at` names none of them (they are listed)."""
+    (`fixes.describe`); `texts`: `change`, `why` and the `fixes.TEXTS`, None for one left as it is; a true `asked`
+    marks the change as asked for by the owner (`fixes.OWNER`). Exit 2 when the item holds several changes and `at` names
+    none of them (they are listed), or when `asked` meets a change the retro found."""
     out = out or sys.stdout
     if directory and not project_for(directory):
         return no_project(directory)
     if all(text is None for text in texts.values()):
-        print("nothing to write: give at least one text", file=sys.stderr)
+        print("nothing to write: give at least one text or --asked", file=sys.stderr)
         return 2
     if texts["change"] is not None and not filled(texts["change"]):
         print("--change cannot be empty", file=sys.stderr)
@@ -503,6 +515,9 @@ def describe_command(key, texts, set_name=None, at=None, directory=None, out=Non
     if len(found) != 1:
         print(f"{item.set}/{item.key}: " + (f"no change at {wanted}" if wanted else "several changes") + ", add --at:",
               *(f"  {label} | {change.change}" for label, change in rows), sep="\n", file=sys.stderr)
+        return 2
+    if texts.get("asked") and found[0].source in RETRO_FOUND:
+        print(ASKED_REFUSAL, file=sys.stderr)
         return 2
     for written in fixes.describe(retro_dir() / SETS_FOLDER, found[0], texts):
         print(f"described: {written.set}/{written.key}", file=out)
@@ -629,6 +644,9 @@ def change_command(directory, files, commit, change, key=None, set_name=None, ou
     project = project_for(directory)
     if not project:
         return no_project(directory)
+    if key and change.get("asked"):
+        print(ASKED_REFUSAL, file=sys.stderr)
+        return 2
     commit = (commit or "").strip()
     if not commit:
         absolute = [Path(name) if Path(name).is_absolute() else Path.cwd() / name for name in files]

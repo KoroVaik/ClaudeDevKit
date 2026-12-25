@@ -103,10 +103,11 @@ keeps only its short reason, step 4). Why: without that history nobody could say
 Once the edit is committed (a plain project, a plugin branch or the global folder), run in Bash `rules-kit change
 --project <the project root> --file <each edited file> --commit <hash>` with the texts of the change (below), `--saves
 <estimated % of the weekly limit saved a week>` and `--visible` (it changes what the owner sees or does) where they fit,
+`--asked` when the owner's own remark or request caused the edit and he said yes to it (the report then leaves it out; never with `--item`),
 and `--item <key> --set
 <set>` (both from the task's `(item <set>/<key>)`) when the edit builds a finding the retro handed over. Such a commit
 also carries the trailer line `Retro-Item: <set>/<key>` (`rules-kit link` ties it to the item). The retro then
-checks the edit in later sessions and lists it in its report once it worked. A «Retro:» fix skips this: `rules-kit
+checks the edit in later sessions and, without `--asked`, lists it in its report once it worked. A «Retro:» fix skips this: `rules-kit
 fixed` records it. Why: every rule edit, not only the retro's, is checked (`docs/features/fix-agent-problems-in-the-retro.md`
 of the plugin repo).
 

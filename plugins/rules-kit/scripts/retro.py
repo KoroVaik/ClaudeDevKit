@@ -75,23 +75,24 @@ default one when it has no file, is reviewed by that project).
                                                   [--where TEXT] [--case TEXT] [--details TEXT] [--what-fixed TEXT] (see
                                                   "Report"; --effect is accepted, shown nowhere); exit 3 with the
                                                   reason for a refused self-fix (`scripts/fixes.py`, "Self-fix")
-    rules-kit describe --item KEY [--set S] [--at "YYYY-MM-DD HH:MM"] [--change TEXT] [--why TEXT] [TEXTS] [--project DIR]
+    rules-kit describe --item KEY [--set S] [--at "YYYY-MM-DD HH:MM"] [--change TEXT] [--why TEXT] [TEXTS] [--asked] [--project DIR]
                                                   fill or rewrite the given texts of one recorded change, in every set
-                                                  that holds it (`scripts/fixes.py`); an empty text clears it; several
-                                                  changes on the item: exit 2 lists what --at takes
+                                                  that holds it (`scripts/fixes.py`); an empty text clears it; --asked
+                                                  as in `change`; several changes on the item: exit 2 lists what --at takes
     rules-kit self-check --item KEY [--set S] --file F [--file F ...]
                                                   before a fix is made: the self-fix rules of `fixed`
                                                   (`scripts/fixes.py`, "Self-fix"); prints `ok` (exit 0) or the
                                                   refusal (exit 3)
     rules-kit change [--project DIR] --file F [--file F ...] [--commit HASH] --change TEXT --why TEXT
-                     [--saves PCT] [--visible] [TEXTS] [--item KEY [--set S]]
+                     [--saves PCT] [--visible] [TEXTS] [--asked | --item KEY [--set S]]
                                                   (--commit is needed unless the files are in no git repo: exit 2;
                                                   without it the key ends a short hash of the file paths)
                                                   any session after a rule edit: per set owning a file (the file, its
                                                   main-checkout path, or `plugins/<plugin>/...`), item
                                                   `edit-<date>-<hash7>` status `fixed` with a `fix:` line and a
                                                   `change:` line, source `session`; --item: that retro item gets them,
-                                                  source `handed`; a file of no set: `no set: <file>` (see "Sweep")
+                                                  source `handed`; --asked: source `owner` (`scripts/fixes.py`), never in the
+                                                  report; a file of no set: `no set: <file>` (see "Sweep")
     rules-kit docs-finding [--project DIR] --file F --passage TEXT --change TEXT [--key KEY]
                                                   the weekly docs run's rule-text finding as a retro item of the set
                                                   owning F (see "Docs finding"); `docs item: <set>/<key>`, `known:
@@ -435,7 +436,7 @@ several items (same text) shows and counts once. Changes: the `change:` lines (`
 time of day, a line with none counts from the start of its day) of the items of the sets the project reviews; one with
 source `retro` counts by its own moment while its item is `fixed`, `worked` or `needless` (the removal of a needless
 edit, `revert --change`), one of any other source (`session`, `handed`, `sweep`) only once its item is `worked`, by the
-moment of that verdict (its `mark:` line), so a verdict after the next offer still shows; a `fixed` or `worked` item with a `fix:` line in the window and no `change:` line is
+moment of that verdict (its `mark:` line), so a verdict after the next offer still shows; one with source `owner` (he asked for it himself) never; a `fixed` or `worked` item with a `fix:` line in the window and no `change:` line is
 one small hidden change with no saving. The page, plain Ukrainian, every recorded text escaped, a missing one left out:
 - the heading `Ретро <repo folder> за тиждень` (`за N днів` for `--days` other than 7);
 - each interesting change: the title line `<n>. <title>` bold and ` (<where>)` not bold (no title: `<n>.` before the
@@ -2303,6 +2304,7 @@ def main(argv=None):
     command.add_argument("--item", help="the retro item whose handed finding this edit builds")
     command.add_argument("--set", dest="set_name", help="the set of --item (when the key is in several)")
     change_arguments(command, required=True)
+    asked_argument(command)
     command = sub.add_parser("docs-finding")
     command.add_argument("--project", help="any folder of the project (default: the current folder)")
     command.add_argument("--file", help="the rule file of the finding")
@@ -2419,12 +2421,13 @@ def main(argv=None):
         return fixed_command(args.item, args.commit, args.set_name, args.what, args.sign,
                              change=change_of(args))
     if args.command == "describe":
-        return describe_command(args.item, {"change": args.change, "why": args.why, **texts_of(args)}, args.set_name,
-                                args.at, args.project)
+        return describe_command(args.item, {"change": args.change, "why": args.why, "asked": args.asked or None,
+                                            **texts_of(args)}, args.set_name, args.at, args.project)
     if args.command == "revert":
         return revert_command(args.item, args.set_name, change=change_of(args), dry_run=args.dry_run)
     if args.command == "change":
-        return change_command(args.project, args.files, args.commit, change_of(args), args.item, args.set_name)
+        return change_command(args.project, args.files, args.commit, {**change_of(args), "asked": args.asked}, args.item,
+                              args.set_name)
     if args.command == "news-copies":
         return claude_news.copy_into(retro_dir(), args.into)
     if args.command == "benefits":

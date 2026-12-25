@@ -144,7 +144,8 @@ changes. Each has a short title with who works differently now in brackets, then
 plain words), «Рішення» (what is different now) and, when it saves limit, «Економія». A closed «Детальніше» under it
 holds the real case, the change more fully, what was fixed (a skill, an agent, a command) and whether it helped. A change
 recorded with no such details shows without them; the retro fills the missing texts before the report. The list includes
-the edits other sessions made from the retro's findings or by themselves, once checked. Interesting means it changes
+the edits other sessions made from the retro's findings or by themselves, once checked. A change you raised yourself
+(your remark or request) and said yes to in a session is left out, of the count in the offer too. Interesting means it changes
 what you see or do, or saves at least 3% of the weekly limit; the rest is one line at the end («Ще 10 дрібних змін,
 разом ~5% ліміту»), and the report ends with what the retro itself cost. On your ask the Lead shows what the retros
 did in the last 7 days (fixed, reverted, parked, expired) as a passive list. Your «поверни ...» to PC Service or a lead reverts that change at the next retro run. Each run stops at
@@ -152,7 +153,8 @@ did in the last 7 days (fixed, reverted, parked, expired) as a passive list. You
 this replaces the weekly «розібрати N пунктів?» question of 2026-11-22. Why the report of changes: owner, 2026-12-12/13:
 the report of problems meant nothing out of context, «не треба перечисляти весь смітник»; offered weekly, only with
 an interesting change. Why this form: owner, 2026-12-18 («Discuss: Шаблон звіту ретро»): «щоб я легенько прочитав,
-без отих всяких деталей», with the details in a fold under each change.
+без отих всяких деталей», with the details in a fold under each change. Why your own changes are left out: owner, 2026-12-25: «А чому це винеслось в
+ретро, хоча це я сам робив зауваження стосовно цього?»
 
 ### Token spend is counted in units and shown as ordinary items
 The scan counts spend in units, not dollars (weights and the weekly limit: [token units and the weekly
@@ -231,6 +233,7 @@ his picks.
 - A session sends another a bare «ок»: the send is refused.
 - A week with one fix that changes what you see: the Lead offers the report once, naming the change count and effect; a
   week with only wording tweaks: no offer.
+- A week whose only change is one you raised and approved yourself: no offer; one a session made by itself: the offer.
 - A session edits a rule through the rule-edit skill: the next retro run lists it as a check item and gives a verdict.
 - A rule edited in a session right after your correction: the next run reads that part whole.
 - The retro's second fix of its own files in one week, on its own finding: refused.

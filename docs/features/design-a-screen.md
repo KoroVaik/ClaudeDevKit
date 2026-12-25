@@ -68,6 +68,19 @@ When you ask for something between two pictures, or like one of them with a chan
 those pictures and your words before you get it. A mix that looks like only one of them is redone.
 Why: owner, 2026-12-24: «Я ж попросив щось середнє взяти, а ти взяв коричневе.»
 
+### A direction gets a few levels to choose from
+When your words give only a direction («синьоватим», «менше»), the session prepares 3-4 levels between today's look and
+the value your words point at, drops the ones with a visible risk and sends at most three, naming its own pick and why. The
+level you choose then goes to the other screens. An exact value you name gets one picture.
+Why: owner, 2026-12-25: «Надто синій. Ану, зроби декілька відтінків між синім і зеленим [...] І я хочу, щоб ти сам також
+думав, а не я тобі все вказував, що робити.»
+
+### A rebuilt screen matches its approved neighbour
+Before you see a rebuilt screen, it is compared with the approved screen one step earlier in the flow: the parts both have
+keep their place and look, and controls that stand together are judged as one group.
+Why: owner, 2026-12-25: «Мені щось не подобається розміщення кнопок. [...] воно взагалі стрьомно виглядає. Дивно, що це
+ти вважаєш нормальним.»
+
 ### The values set on the screen are the ones that go into code
 In a «Design:» session the values set in the tweak popup when you write are the ones that go into code, whatever your
 message is about; values read earlier or the defaults never do.

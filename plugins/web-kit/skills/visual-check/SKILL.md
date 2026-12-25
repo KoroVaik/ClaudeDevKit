@@ -17,12 +17,15 @@ from headless shots, and `web-kit:layout-checker` for the layout, with the layou
 for the app (phone app or admin). Whether the screens are clear to a user is `web-kit:user-walk`.
 A result the owner asked for by pictures he already saw (a mix of two, «like the second but ...») goes to
 `web-kit:designer`, subject "asked by pictures", with the shots of the named pictures, the result's shot and his words;
-it needs no separate yes (`web-kit:design-screen`, "The loop before each show").
+it needs no separate yes, nor do the levels of one look a «Design:» session sends to choose from (subject "variants", `web-kit:design-screen`, "The loop before each show").
 
 They are separate calls: one mockup board or one layout profile per call, one call after another. When
 both are asked for, run the mockup comparison first.
 
 ## Mockup comparison
+
+With no board (a page built live in a «Design:» session) skip steps 1 and 2, shoot only the app in step 3, and in step 4 say "no
+mockup" and pass the approved neighbour's shot.
 
 1. Find the board: `<mockups folder>/src/<flow>.json` is the source the agent reads (texts, blocks,
    arrows and notes); the HTML next to it is generated from it. The mockups folder is in the profile
@@ -40,7 +43,8 @@ both are asked for, run the mockup comparison first.
 4. Call `web-kit:designer`, subject "built", with the shots of the app and of the board, the spec path,
    the spec format reference (`${CLAUDE_PLUGIN_ROOT}/skills/design-screen/spec-format.md`), the path of the
    project's design standard, the feature file, the known differences, the shot from before the
-   change when the caller gives one (labelled "today, not a variant"), and the paths of
+   change when the caller gives one (labelled "today, not a variant"), the approved neighbour's shot when the caller gives
+   one (labelled "approved neighbour, not a variant"), and the paths of
    `${CLAUDE_PLUGIN_ROOT}/gallery/README.md` and `${CLAUDE_PLUGIN_ROOT}/catalogue/README.md`.
 5. Check every difference it reports against the feature rules and the standard before calling it a
    defect: a newer rule wins over the mockup. A deviation from the standard is a defect of the app, and
