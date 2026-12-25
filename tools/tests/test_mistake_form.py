@@ -44,10 +44,19 @@ class MistakeFormTests(unittest.TestCase):
 
     def test_other_phrases_caught(self):
         # Rule: other admission phrases in Ukrainian and English count too.
-        for text in ("Ти правий, я не перевірив лог.", "Маєш рацію, виправив.", "Я забув оновити план.",
+        for text in ("Ти правий, я не перевірив лог.", "Я забув оновити план.",
                      "Вибач, переробив.", "You're right, I missed the second file.", "My mistake, fixed now.",
-                     "Sorry, I forgot the test."):
+                     "Sorry, I forgot the test.", "Так, ти правий: сервер працює, мій висновок був хибний.",
+                     "Маєш рацію, це мій недогляд.", "Ти правий, я неправильно прочитав лог.", "You're right, I misread the log.",
+                     "Ти правий. Я порушив правило: кожен пункт займав кілька речень."):
             self.assertIsNotNone(mf.check(text, MISTAKES, EDITS), text)
+
+    def test_plain_agreement_passes(self):
+        # Bug: agreeing with the owner's opinion was sent back as an admission, and he got a confusing correction line.
+        for text in ("Ти правий: мишка діє тільки на палець, а шкіру тягне вже він.",
+                     "Так, маєш рацію: стара межа швидкості вже зайва.", "You're right, the phone has no part in it.",
+                     "Ви праві, ділити їх простіше.", "Готово. Я не перевірив її на телефоні."):
+            self.assertIsNone(mf.check(text, MISTAKES, EDITS), text)
 
     def test_label_without_question_caught(self):
         # Rule: the mistake line alone, with no rule-edit question, is not the form.

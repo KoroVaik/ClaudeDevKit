@@ -20,13 +20,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import agent_kit_values  # noqa: E402
 import session_kind  # noqa: E402
 
-# First-person admissions only: «пропустив тест» in a report is not one, «я пропустив» is.
+# First-person admissions only: «пропустив тест» in a report is not one, «я пропустив» is. Agreement («ти правий», "you're
+# right") is none by itself: it mostly answers the user's opinion on the subject (39 of 44 real replies, 2026-12-25).
 PHRASES = [
     r"моя помилка", r"мо[яї] провина", r"я помили?вс[яь]", r"я помилився", r"я помилилась", r"помилився я",
-    r"ти правий", r"ти прав\b", r"маєш рацію", r"ви праві", r"(?:я )?не помітив", r"я пропустив", r"я забув",
+    r"(?:я )?не помітив", r"я пропустив", r"я забув", r"я поруши(?:в|ла)", r"я неправильно", r"мій недогляд", r"я зроби(?:в|ла) не те",
+    # «я не перевірив» alone says honestly what is untested; right after an agreement it admits
+    r"(?:ти правий|маєш рацію|ви праві)\W{1,3}я не (?:перевіри|врахува|зроби|поміти)(?:в|ла)",
+    r"мій висновок (?:був )?(?:хибн|неправильн|помилков)\w*",
     r"забув (?:я|оновити|перевірити|додати|написати)", r"вибач(?:те)?\b", r"перепрошую", r"даруй",
-    r"my mistake", r"my bad", r"my fault", r"i was wrong", r"i made a mistake", r"you'?re right", r"you are right",
-    r"i missed", r"i forgot", r"i overlooked", r"i should have", r"\bsorry\b", r"i apologi[sz]e",
+    r"my mistake", r"my bad", r"my fault", r"i was wrong", r"i made a mistake",
+    r"i missed", r"i forgot", r"i overlooked", r"i should(?:'ve| have)", r"i mis(?:read|understood)", r"\bsorry\b", r"i apologi[sz]e",
 ]
 PHRASE_RE = re.compile(r"(?<!\w)(?:" + "|".join(PHRASES) + r")", re.IGNORECASE)
 FENCE_RE = re.compile(r"^\s*(```|~~~)")

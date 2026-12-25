@@ -446,7 +446,7 @@ notice it, when the user asks in a skill run for something that departs from its
 or says "I should have" or promises to act differently; a plain "why did you do X?" about your output counts too. Never
 answer one with a promise for this session ("{{labels.promise_example}}"): a pointed-out one gets the cause and the rule-edit question in that reply. A
 failure outside your work or the user's changed mind is not one. Every
-reply that admits a mistake (any session, any wording: "my mistake", "you're right", "I missed") takes one form: it
+reply that admits a mistake (any session, any wording: "my mistake", "I was wrong", "I missed"; agreeing with the user's opinion is none) takes one form: it
 opens with the line «{{templates.mistake}}» (right after a first line a role's own form fixes), then the cause in one sentence, then the rule-edit question («Rule edits»); never
 an admission without cause and fix. A session that asks the user nothing ("Questions to the user") puts the line «{{templates.rule_passed}}» in place of
 that question, once the idea went to its lead in the same turn (a role with only one report keeps it for
