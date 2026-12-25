@@ -57,9 +57,17 @@ a button in a Claude app, by a session)? Only then, if he wants it, how DevKit s
    A benefit that works by itself gets no reminder, as before.
 3. The reminders of a benefit stop once he writes «натиснув» in any Lead's chat («На питання так», 2026-12-25); DevKit cannot see the button
    itself.
-4. Open: «І не тільки пуш»: where else the reminder shows (asked: a line in the Leads' chats).
+4. Beside the push, for a limit reset only: a line in every Lead's chat in capitals with the alarm sign, for example
+   «🚨 РЕЗЕТ ЗГОРИТЬ ЗАВТРА О 08:59. НАТИСНИ: САЙТ CLAUDE, НАЛАШТУВАННЯ, ВИКОРИСТАННЯ» («капсом у чаті писати з червоним позначкою цієї
+   сигналізації, щоб я на це 100% звернув увагу разом із пушем. Це для таких суперкритичних моментів», 2026-12-25). It is the named exception to
+   agent-kit's ban on capitals in a fixed line. The session's "how": it stands on top of a Lead's replies from the first reminder until
+   «натиснув» or the end, and starts no paid turn of its own.
+5. Everything automatic stays off until 2026-12-30 16:00 sharp and then comes back by itself (set with `dev-kit-autostart stop --until`).
 
-The build waits for the weekly reset (2026-12-30 16:00) unless he says «запускай»: the week is at 99%. With it: the feature file
+He pressed the Fable reset on 2026-12-25 at about 14:38: the week went from 99% to 83%. So the Fable article must queue no reminder for it:
+mark it as pressed at the build.
+
+The build waits for the weekly reset (2026-12-30 16:00) unless he says «запускай»: what is left of the week is for his interview preparation. With it: the feature file
 `docs/features/claude-updates-news.md` ("A reminder a day before the end", the acceptance criteria), the tests of both scripts, and a run on the
 real article list.
 
