@@ -957,7 +957,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - App: headless `claude -p`, `claude` CLI, Remote Control server session | Claude Code: 2.1.358
 - Seen: 2026-12-14 | live test, two auto compactions in one turn | ClaudeDevKit, the plan pc-service-idle-move (deleted, in commit 444c8940) "Route search 2"
 - Seen: 2026-12-18 (2.1.352) | transcript compact_boundary entries (lines 1260-1397) | `remote-control` server session, transcript 7966c247-5da3-505e-9f88-279448e31671
-- Seen: 2026-12-25 (2.1.358) | live test, the printed message for 60000 | ClaudeDevKit, «M: Дефекти ретро», plans/retro-defects.md
+- Seen: 2026-12-25 (2.1.358) | live test, the printed message for 60000 | ClaudeDevKit, the plan retro-defects (deleted, in commit 498ed1f7)
 - Re-check: `CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000 claude -p --model haiku` with a long task, read the transcript for compact entries with trigger `auto` (starts a session) | owner-only
 - Status: checked
 
@@ -1360,7 +1360,7 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Workaround: give a subagent its extra context from a `SubagentStart` hook; in a `SessionStart` hook, treat an input with `agent_id` as a subagent (agent-kit `hooks/session-line.py` does so).
 - App: subagents, hooks | Claude Code: 2.1.358
 - Seen: 2026-12-11 (2.1.341) | live test: headless `claude -p --plugin-dir` with a throwaway plugin, model haiku (start of a subagent only) | ClaudeDevKit, the plan discuss-rules-plugin (deleted, in commit 444c8940), «Build log» (a)
-- Seen: 2026-12-25 (2.1.358) | live test: headless `claude -p --plugin-dir` with a throwaway plugin that dumps the hook input, a haiku subagent with auto-compact window 100000 | ClaudeDevKit, «M: Дефекти ретро», plans/retro-defects.md
+- Seen: 2026-12-25 (2.1.358) | live test: headless `claude -p --plugin-dir` with a throwaway plugin that dumps the hook input, a haiku subagent with auto-compact window 100000 | ClaudeDevKit, the plan retro-defects (deleted, in commit 498ed1f7)
 - Seen: 2026-12-25 | official changelog 2.1.323 | `docs/claude-news/claude-code-changelog.md`
 - Re-check: `claude -p --plugin-dir <throwaway plugin>` with `SessionStart` and `SubagentStart` hooks that dump their input and print a marker, a subagent given enough reading to auto-compact with window 100000 (starts a session and a subagent) | owner-only
 - Status: checked (2026-12-25)
