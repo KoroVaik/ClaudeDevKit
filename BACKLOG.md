@@ -77,3 +77,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live (dev-kit 0.1.352 or later): a session that works alone (M, Retro, Docs) writes its chat in English until the owner types there, then
   in his language. First case, 2026-12-25, a Manager he did not write to: English throughout; its first prompt also said so. Still to see: a Retro, a
   Docs, and the switch after he types. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Later, not now (owner, 2026-12-25): propose how to spend less on upkeep that is not work on his projects: the leads, the retros, the docs checks,
+  the vacancies schedule. Together about 10% of the weekly limit on 2026-12-24 (an estimate); the leads are the biggest part. Figures and his words:
+  [plans/limit-reset.md](plans/limit-reset.md), "For the Lead: cheaper upkeep". Nothing is switched off without his yes.
