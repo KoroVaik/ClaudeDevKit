@@ -32,3 +32,9 @@ Why: owner, 2026-12-26: «як в тестуванні ... знаходиш де
 Already there, in part: `plugins/agent-kit/rules.md:33` (find the cause before a fix, nothing on its other traces); `plugins/agent-kit/rules.md:325` (every case with the same cause, rules only, not work results); `plugins/dev-kit/skills/fix-bug/SKILL.md:33` (compare with similar code that works, to diagnose, not to find further defects).
 Worth it (the recording agent's view): yes, with the limit above, as the cost is extra reading on fixes. Open for the lead: where it lives (agent-kit "Verify before you claim", or dev-kit `fix-bug` and the reviewer) and what bounds the look.
 Cheapest test: replay the Job case with the rule text and see whether the session checks the ad and the role page unasked and reports the result.
+
+## The cost of work names the subscription and the API apart
+
+What: every session that states what work has cost or will cost gives two figures, each named: the share of the weekly limit (from past records, `spend-kit session`) and the API money (0 when none); one of them alone is not an answer. E.g. «Завершити дослідження: ~1% ліміту підписки, API 0 доларів». Likely places: `plugins/dev-kit/records.md` ("The cost of a proposed step") and `dev-kit:manager` ("Stating the cost of work").
+Why: the owner asked what finishing a research would cost; the Lead gave only the API money of its trials, though the research itself runs on the subscription, which he had just asked to spare (L: Zhratva; owner: yes to the idea, 2026-12-26). `records.md` already asks for a share of the weekly limit, but nothing says what to do when the work uses both.
+Cheapest test: ask a lead for the cost of a task that has both a session and paid API calls; the reply holds both figures.
