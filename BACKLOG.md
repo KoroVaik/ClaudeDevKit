@@ -92,3 +92,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   only work he did not ask for) with the spend of that turn from the store, and decide how the mode treats a large job he agreed to: do it, put it in
   BACKLOG.md until the reset, or a cheaper way.
   [Stop everything automatic](docs/features/stop-everything-automatic.md)
+- [ ] Defect, not urgent (owner, 2026-12-27): a session whose background commands only stand shows `(>)` as if it worked. Seen in «Discuss: Навчальна
+  гра»: its game server and `node learning-game/watch.mjs` (it waits for his «Done»). Two causes, both checked: after a custom compact the launch of
+  a command stands in the older transcript, while `standing_runs.launches` reads only the newest, so its description is not found; and that description,
+  «Start the watcher for finished levels», says nothing of a wait for the owner, so `standing_runs.stands` would still take it for work. Guessing by
+  words missed again: look for a sign that needs none, such as a command that runs for hours while the session stands.
+  [Session titles show open questions](docs/features/session-titles-show-state.md)
