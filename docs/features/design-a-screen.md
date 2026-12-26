@@ -42,7 +42,8 @@ out reached him. The labels: owner, 2026-11-25: «На картинці має �
 ### A live design session writes two messages per item
 In a «Design:» session each thing you want fixed gets two short messages, each with a picture of the screen:
 «**Беру айтем:** <що>. <що зроблю>» at the start and «**Пофіксив:** <що змінилось>, бо <чому>» after the fix, with the
-link to open it. No report list, no checks, no lines about helpers unless something broke.
+link to open it. No report list, no checks, no lines about helpers unless something broke. When the session stops for your look, it asks one question
+(«так добре?»).
 A skipped item gets two parts: «**Наступний айтем:** <що за айтем>» and «**Скіпаю:** <чому>». Every mention of an item,
 a question about it too, comes with its picture and one plain sentence on what it is. A reply with one of these
 lines and no picture sent in that turn is sent back to the session by a hook.

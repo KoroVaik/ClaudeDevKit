@@ -4,8 +4,8 @@ The one check for the title (`title_count.py`) and the reminders (`self_push.py`
 hook's own event and the record the caller stored before. Each caller keeps its own copy of the result, for the two hooks
 run on the same Stop in no set order.
 
-Only a talk (a title with one of `session_titles.TALK_PREFIXES`) has waits, and only its reply with no count line and no
-question is the implied 1 (`title_count.fold`). Its waits for another session, counted from the owner's last message:
+Only an open question waits for the owner: a talk that wants his look asks for it. Only a talk (a title with one of
+`session_titles.TALK_PREFIXES`) has waits. Its waits for another session, counted from the owner's last message:
 - a SendMessage or a shell `mail send` of a WAITING kind whose result says it was sent. It ends with a message from its
   receiver; a `ЧЕКАЮ` that names another session («M: X») ends with that one's instead, and with the sender's `ПРОДОВЖУЮ`;
 - a ScheduleWakeup or CronCreate of the turn that just ended. A monitor is none: it may run for days.
@@ -53,20 +53,20 @@ def read(path, record, name, event=None):
     """`title_count.compute` of a session now plus "waits" ([{"kind", "to": [names]}]) and "state" (OWNER, OTHER or
     NOTHING). `record` is what the caller stored before ({} for none), `event` the one of the hook that calls."""
     talk = is_talk(name)
-    out = title_count.compute(path, record, title_count.is_lead(title_count.bare(name)), event, talk)
+    out = title_count.compute(path, record, title_count.is_lead(title_count.bare(name)), event)
     waits = []
     if talk and not (event and event["k"] in ("owner", "answered")):
         try:
             waits = standing(path, record.get("waits") or [], name)
-        except Exception:  # an unknown form of a transcript must not silence the talk: no wait, the owner is waited for
+        except Exception:  # an unknown form of a transcript: no wait is known
             waits = []
     out.update(waits=waits, state=state_of(out, waits))
     return out
 
 
 def state_of(count, waits):
-    """An open question wins over a wait, and a wait over the implied 1 of a reply that asks nothing."""
-    if count["n"] and not (count["implied"] and waits):
+    """An open question to the owner wins over a wait."""
+    if count["n"]:
         return OWNER
     return OTHER if waits else NOTHING
 

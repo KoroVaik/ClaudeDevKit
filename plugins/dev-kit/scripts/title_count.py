@@ -4,8 +4,8 @@ What the owner gets and the table of the marks: docs/features/session-titles-sho
 count line that ends a reply, «**Чекаю на тебе (2):** ...» or «**Працюю далі, коли зможеш (2):** ...», or, in a reply with none, from the questions it shows
 (agent-kit's `scripts/question_count.py`); this script adds `>` (works), `Z` (neither works nor waits), `?` (it cannot
 read the session) and `!?` (the session broke). The number is computed from the end of the session's transcript plus the
-count stored before, by the same code in the hook and in the regular check. A session the owner talks with that asks
-nothing waits for his verdict, an implied 1, unless it waits for something else (`talk_state.py`, which calls `compute`).
+count stored before, by the same code in the hook and in the regular check. Only a real question counts, in a talk too.
+What a talk waits for besides the owner: `talk_state.py`, which calls `compute`.
 
 - `hooks/title-count.py` (SessionStart, see `on_start`; Stop, UserPromptSubmit, PreToolUse and PostToolUse of AskUserQuestion) adds its own event to
   what the transcript holds (the transcript may lag behind the hook), stores the count and, when the title differs from
@@ -26,7 +26,7 @@ Only a session whose job (`~/.claude/jobs/*/state.json`) has a `bridgeSessionId`
 job's `name` without a mark (`bare`), never the app's title, so a mark is never doubled.
 Every mark the app got, from the sender or the check, is one line with its reason in `changes.log` there (`title_log.py`).
 State: `<root>/title-count/<bridge id>.json` = {"name", "job", "mark" (what stands in the brackets), "n", "urgent",
-"advice", "buttons", "hidden", "implied" (see `fold`), "waits", "state" (see `talk_state.read`), "shown" (when the hidden number last came back), "work", "broken", "lost"
+"advice", "buttons", "hidden" (see `fold`), "waits", "state" (see `talk_state.read`), "shown" (when the hidden number last came back), "work", "broken", "lost"
 (`>`, `!?`, `?`), "turn" (when the running turn began),
 "error" (the Claude error the transcript ends with), "down" (since when no process of it was seen),
 "woken" (when the session last woke), "set" (the last title set, null when unknown), "event" (digest of the last event handled), "at" (its time, epoch s),
@@ -154,12 +154,14 @@ def is_bare(text):
 
 # --- The mark ----------------------------------------------------------------------------------------------------
 
-NOTHING = {"n": 0, "urgent": False, "advice": 0, "buttons": False, "hidden": False, "implied": False}
+NOTHING = {"n": 0, "urgent": False, "advice": 0, "buttons": False, "hidden": False}
 FIELDS = tuple(NOTHING)
 
 
 def count_of(record):
     """The count fields of a stored record; one written before the count line held only "mark"."""
+    if record.get("implied"):  # an older version's 1 of a talk that asked nothing
+        return dict(NOTHING)
     if "n" in record:
         return {key: record.get(key, NOTHING[key]) for key in FIELDS}
     mark = str(record.get("mark") or "0")
@@ -167,10 +169,9 @@ def count_of(record):
     return dict(NOTHING, n=count, advice=count)
 
 
-def fold(events, start=None, lead=False, shown=0, talk=False):
+def fold(events, start=None, lead=False, shown=0):
     """The count after the events, oldest first: n = the questions that wait, advice = how many of them a bare yes or no
     answers, buttons = a question with buttons is open now, hidden = the owner wrote and no reply set the number since,
-    implied = the 1 of a talk's reply with no question and no count line: the owner's verdict, no question.
     shown = when a hidden number last came back: his messages up to then hide nothing."""
     now = dict(NOTHING, **(start or {}))
     for event in events:
@@ -192,10 +193,7 @@ def fold(events, start=None, lead=False, shown=0, talk=False):
             line = verdict(event["text"], lead)
             if says_nothing(event, line):
                 continue
-            if talk and not line.n and not question_count.count_line(unchanged_line.LAUNCH_RE.sub("", event["text"])):
-                now = dict(NOTHING, n=1, implied=True)
-            else:
-                now = dict(NOTHING, n=line.n, urgent=line.urgent, advice=line.advice)
+            now = dict(NOTHING, n=line.n, urgent=line.urgent, advice=line.advice)
     return now
 
 
@@ -207,8 +205,6 @@ def mark_of(record):
         return "?"
     count = count_of(record)
     number = f"{count['n']}{'!' if count['urgent'] else ''}" if count["n"] and not count["hidden"] else ""
-    if count["implied"] and (record.get("work") or record.get("state") == "other"):  # `talk_state.OTHER`
-        number = ""
     return number + (">" if record.get("work") else "") or "Z"
 
 
@@ -396,7 +392,7 @@ def add_event(events, extra):
     events.append(extra)
 
 
-def compute(path, record, lead, extra=None, talk=False):
+def compute(path, record, lead, extra=None):
     """{the count fields, "error", "lost", "event", "at"} of a session now. `record` is the state stored before ({} for
     none), `extra` the event of the hook that calls. With no reply or question in the transcript the stored count
     goes on (a move to a new transcript keeps its questions open). Callers use `talk_state.read`, which adds the waits."""
@@ -409,9 +405,7 @@ def compute(path, record, lead, extra=None, talk=False):
         add_event(events, extra)
         error = None
     start = None if decided else count_of(record)
-    if start and start["implied"] and not talk:  # it was a talk before and got another kind of title
-        start = None
-    out = dict(fold(events, start, lead, record.get("shown"), talk), error=error, lost=lost)
+    out = dict(fold(events, start, lead, record.get("shown")), error=error, lost=lost)
     if events:
         out.update(event=digest(events[-1]), at=extra["at"] if extra else events[-1]["at"], kind=events[-1]["k"],
                    last={"k": events[-1]["k"], "text": title_log.short(own_words(events[-1]["text"]))
@@ -585,7 +579,7 @@ def open_line(session, path=None):
     if not path:
         return ""
     count = talk_state.read(str(path), record, name)
-    if count["lost"] or count["implied"] or not count["n"]:
+    if count["lost"] or not count["n"]:
         return ""
     what, how = "питання без відповіді", "відповідай словами."
     for event in reversed(read_events(str(path), is_lead(name))[0]):
@@ -874,6 +868,7 @@ def handle(hook_call, folder=None, start=start_sender, now=None):
                 result.pop("lost")
             record.update(result, transcript=str(path), seen=None)
         record.update(count_of(record), name=job["name"], job=job["job"])
+        record.pop("implied", None)
         changed = count_of(record) != before
         if name == "UserPromptSubmit":  # any prompt, another session's letter too, starts a turn
             record["turn"] = turn = now
@@ -946,7 +941,7 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
         young = now - (record.get("turn") or 0) < WORK_SEC
         if not path:
             record["lost"] = bool(process) and now - job["created"] >= LAG_SEC  # a new session has none yet
-        elif record.get("seen") != seen or "implied" not in record or record.get("name") != job["name"]:
+        elif record.get("seen") != seen or "waits" not in record or "implied" in record or record.get("name") != job["name"]:
             # Also a record of an older version, and a session that got another name, so maybe another kind.
             result = talk_state.read(path, record, job["name"])
             at, kind = result.get("at", 0.0), result.pop("kind", None)
@@ -957,6 +952,7 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
             if not hook_ahead and not being_written:
                 record.update(result, seen=None if result["lost"] else seen, transcript=path)  # lost: read again next time
         record.update(count_of(record), name=job["name"], job=job["job"])
+        record.pop("implied", None)
         record.setdefault("set", None)
         if process and process.get("status") != "busy" and job["tasks"] > 0 and standing_runs.only_stands(job["data"], path):
             # Only a server or the like runs, so the session stands: its status is "shell" for that alone.

@@ -19,6 +19,9 @@ hook = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(hook)
 
 
+WAITS = "**Чекаю на тебе (1):** відповідай словами."  # a question is open; it names none
+
+
 class SelfPushTests(unittest.TestCase):
     def setUp(self):
         self.dir = Path(tempfile.mkdtemp())
@@ -36,7 +39,7 @@ class SelfPushTests(unittest.TestCase):
         path.write_text(json.dumps({"type": "custom-title", "customTitle": title}) + "\n", encoding="utf-8")
         return str(path)
 
-    def call(self, event, title="Discuss: Меню", prompt="так", session="abc-1", reply="", tasks=()):
+    def call(self, event, title="Discuss: Меню", prompt="так", session="abc-1", reply=WAITS, tasks=()):
         payload = {"hook_event_name": event, "session_id": session, "transcript_path": self.transcript(title),
                    "prompt": prompt, "last_assistant_message": reply, "background_tasks": list(tasks)}
         return hook.handle(payload, self.folder, lambda folder, sid: self.started.append(sid))
@@ -263,6 +266,8 @@ class SelfPushTests(unittest.TestCase):
             self.assertLess(len(self_push.push_body(long, number, record["since"] + 4 * 86400)), 200)
         self.call("UserPromptSubmit")
         self.call("Stop", reply="Готово.")
+        self.assertIsNone(self_push.load(self.folder, "abc-1")["since"])  # it asks nothing: no push (owner, 2026-12-27)
+        self.call("Stop", reply=WAITS)
         record = self_push.load(self.folder, "abc-1")
         self.assertEqual(self_push.push_body(record, 1, record["since"] + 5 * 3600), "Чекаю на тебе: відповідь (5 год)")
 

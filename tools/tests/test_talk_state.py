@@ -26,6 +26,7 @@ SPEC.loader.exec_module(push_hook)
 TALK, LEAD, TASK = "Discuss: Меню", "L: Proj", "M: Кнопка"
 ONE = "**Питання:**\n\nВидалити старі файли?\n(бо вони зайві)"
 DONE = "**Пофіксив:** кнопка вища"
+ASKS = DONE + "\n\n**Питання:**\n\nТак добре?"
 ZERO = "**Чекаю на тебе (0):** нічого"
 PIPE = "uds:\\\\.\\pipe\\LOCAL\\cc-msg-"
 MESSAGE_ID = "5e01261d-23f9-4feb-99df-ba52eed9de6b"
@@ -113,7 +114,7 @@ class WaitTests(Base):
     def test_kinds_that_wait(self):
         # Rule: a question, a block, a wait and a closing letter wait for their receiver; any other kind does not.
         for kind, state in (("ПИТАННЯ", "other"), ("ЗАСТРЯГ", "other"), ("ЧЕКАЮ", "other"), ("ГОТОВО", "other"),
-                            ("ЗАКРИТО", "other"), ("ВКАЗІВКА", "owner"), ("ДО ВІДОМА", "owner"), ("ВЛАСНИК ВІДПОВІВ", "owner")):
+                            ("ЗАКРИТО", "other"), ("ВКАЗІВКА", "nothing"), ("ДО ВІДОМА", "nothing"), ("ВЛАСНИК ВІДПОВІВ", "nothing")):
             for way in ("SendMessage", "Bash", "PowerShell"):
                 with self.subTest(kind=kind, way=way):
                     self.new_transcript()
@@ -124,7 +125,7 @@ class WaitTests(Base):
                         self.mail(LEAD, f"{kind} - меню", kind, way)
                     self.says("Написав.")
                     self.assertEqual(self.state(), state)
-                    self.assertEqual(self.mark(), "Z" if state == "other" else "1")
+                    self.assertEqual(self.mark(), "Z")
 
     def test_message_that_was_not_sent_is_no_wait(self):
         # Edge: each result of a real send that reached nobody, and a subagent; a wait on it would never end.
@@ -141,12 +142,12 @@ class WaitTests(Base):
                 self.owner("Роби")
                 self.send(to, "ПИТАННЯ - меню", answer, error)
                 self.says("Написав.")
-                self.assertEqual(self.state(), "owner")
+                self.assertEqual(self.state(), "nothing")
         self.new_transcript()
         self.tool("Bash", {"command": f'dev-kit-sessions mail send --to "{LEAD}" --text "ПИТАННЯ - меню"'},
                   f"send this with SendMessage: the watcher cannot wake '{LEAD}'", True)
         self.says("Не пішло.")
-        self.assertEqual(self.state(), "owner")
+        self.assertEqual(self.state(), "nothing")
 
     def test_message_held_after_all_is_no_wait(self):
         # Edge: the send says «in its inbox», and a later notice of the host says it was held.
@@ -156,7 +157,7 @@ class WaitTests(Base):
             "[Cross-session delivery notice] Your message to another session was held by that session (recipient: x; "
             f"msg_id: {MESSAGE_ID}). NOT delivered: its Claude has not seen it.")}})
         self.says("Лист не дійшов.")
-        self.assertEqual(self.state(), "owner")
+        self.assertEqual(self.state(), "nothing")
 
     def test_wait_ends_with_its_receivers_message_only(self):
         # Rule: an unrelated message ends nothing; a prompt, a message taken mid-turn, letters of one wake and a read
@@ -166,10 +167,10 @@ class WaitTests(Base):
                 [{"kind": "ВІДПОВІДЬ", "from": LEAD, "sent": "2026-12-18T10:00:00Z", "text": "так"}]))
         for how, state in ((lambda: self.peer(TASK, "ВКАЗІВКА - інше"), "other"), (lambda: self.letters(TASK), "other"),
                            (lambda: self.letters("?"), "other"), (lambda: self.peer("", "так"), "other"),
-                           (lambda: self.peer(LEAD, "ВІДПОВІДЬ - так"), "owner"),
-                           (lambda: self.peer("(2>) " + LEAD, "ВІДПОВІДЬ - так"), "owner"),
-                           (lambda: self.peer(LEAD, "ВІДПОВІДЬ - так", attachment=True), "owner"),
-                           (lambda: self.letters(TASK, LEAD), "owner"), (read_mailbox, "owner")):
+                           (lambda: self.peer(LEAD, "ВІДПОВІДЬ - так"), "nothing"),
+                           (lambda: self.peer("(2>) " + LEAD, "ВІДПОВІДЬ - так"), "nothing"),
+                           (lambda: self.peer(LEAD, "ВІДПОВІДЬ - так", attachment=True), "nothing"),
+                           (lambda: self.letters(TASK, LEAD), "nothing"), (read_mailbox, "nothing")):
             self.new_transcript()
             self.owner("Роби")
             self.mail(LEAD, "ПИТАННЯ - меню", "ПИТАННЯ")
@@ -189,12 +190,12 @@ class WaitTests(Base):
         self.assertEqual(talk_state.read(self.transcript, {}, TALK)["waits"], [{"kind": "ПИТАННЯ", "to": [LEAD]}])
         self.peer(LEAD, "ВІДПОВІДЬ - так")
         self.says(DONE)
-        self.assertEqual(self.state(), "owner")
+        self.assertEqual(self.state(), "nothing")
 
     def test_wait_about_a_third_session(self):
         # Rule: a ЧЕКАЮ that names a third session ends with that one's message or ПРОДОВЖУЮ, not with its receiver's.
-        for how, state in ((lambda: self.peer(LEAD, "ВКАЗІВКА - інше"), "other"), (lambda: self.peer(TASK, "ГОТОВО - є"), "owner"),
-                           (lambda: self.mail(LEAD, "ПРОДОВЖУЮ - далі", "ПРОДОВЖУЮ"), "owner")):
+        for how, state in ((lambda: self.peer(LEAD, "ВКАЗІВКА - інше"), "other"), (lambda: self.peer(TASK, "ГОТОВО - є"), "nothing"),
+                           (lambda: self.mail(LEAD, "ПРОДОВЖУЮ - далі", "ПРОДОВЖУЮ"), "nothing")):
             self.new_transcript()
             self.owner("Роби")
             self.mail(LEAD, f"ЧЕКАЮ - доки «{TASK}» закінчить «нову» кнопку", "ЧЕКАЮ")
@@ -206,7 +207,7 @@ class WaitTests(Base):
         self.mail(TASK, f"ЧЕКАЮ - твій результат, він потрібен і для «{LEAD}»", "ЧЕКАЮ")
         self.peer(TASK, "ГОТОВО - є")  # Edge: a receiver that is no Lead is waited for, whomever the letter names
         self.says(DONE)
-        self.assertEqual(self.state(), "owner")
+        self.assertEqual(self.state(), "nothing")
         self.new_transcript()
         self.mail(LEAD, "ЧЕКАЮ - на «нову» кнопку", "ЧЕКАЮ")  # Edge: a quoted word is no session
         self.mail(LEAD, "ПИТАННЯ - меню", "ПИТАННЯ")
@@ -223,7 +224,7 @@ class WaitTests(Base):
         self.assertEqual(self.state(), "other")
         self.peer(LEAD, "ВІДПОВІДЬ - це", "new")
         self.says(DONE)
-        self.assertEqual(self.state(), "owner")
+        self.assertEqual(self.state(), "nothing")
 
     def test_owner_message_ends_every_wait(self):
         # Rule: his message, typed mid-work or an answer by a button too, ends the waits sent before it, not later ones.
@@ -241,7 +242,7 @@ class WaitTests(Base):
             self.assertEqual(self.mark(), "Z")
             how()
             self.says(DONE)
-            self.assertEqual(self.mark(), "1")
+            self.assertEqual(self.mark(), "Z")
             self.send(LEAD, "ЗАКРИТО - меню")
             self.says("Закрито.")
             self.assertEqual(self.mark(), "Z")
@@ -251,10 +252,10 @@ class WaitTests(Base):
         wakeup = ("ScheduleWakeup", {"delaySeconds": 240, "prompt": "x"}, "Next wakeup scheduled for 15:37:00 (in 282s).")
         cron = ("CronCreate", {"cron": "7 * * * *", "prompt": "x"}, "Scheduled one-shot task 9ea8cbee (7 * * * *). Next run: x")
         refused = ("CronCreate", {"cron": "x"}, "bad cron", True)
-        for tools, state in (((wakeup,), "other"), ((cron,), "other"), ((refused,), "owner"),
-                             ((wakeup, ("ScheduleWakeup", {"stop": True}, "Loop stopped")), "owner"),
-                             ((cron, ("CronDelete", {"id": "9ea8cbee"}, "Cancelled job 9ea8cbee.")), "owner"),
-                             ((("Monitor", {"command": "x"}, "Monitor started"),), "owner")):
+        for tools, state in (((wakeup,), "other"), ((cron,), "other"), ((refused,), "nothing"),
+                             ((wakeup, ("ScheduleWakeup", {"stop": True}, "Loop stopped")), "nothing"),
+                             ((cron, ("CronDelete", {"id": "9ea8cbee"}, "Cancelled job 9ea8cbee.")), "nothing"),
+                             ((("Monitor", {"command": "x"}, "Monitor started"),), "nothing")):
             with self.subTest(tools=tools):
                 self.new_transcript()
                 self.owner("Роби")
@@ -270,7 +271,7 @@ class WaitTests(Base):
         stored = talk_state.read(self.transcript, {}, TALK)
         self.entry({"type": "user", "isMeta": True, "turnOrigin": "scheduled", "message": {"role": "user", "content": "x"}})
         self.says(DONE)
-        self.assertEqual(self.state(stored), "owner")
+        self.assertEqual(self.state(stored), "nothing")
 
     def test_question_to_the_owner_wins(self):
         # Rule: an open question, of this reply or kept from before, shows its number while another session is awaited too.
@@ -294,16 +295,19 @@ class WaitTests(Base):
             self.says(line)
             self.assertEqual((self.state(), self.mark()), ("nothing", "Z"), line)
         self.says(DONE)
-        self.assertEqual(self.mark(), "1")
+        self.assertEqual(self.mark(), "Z")
 
-    def test_only_talks_have_waits_and_the_implied_number(self):
-        # Rule: a Lead, a Manager, a docs and a retro session that ask nothing need nothing.
+    def test_a_reply_that_asks_nothing_shows_no_number(self):
+        # Rule (owner, 2026-12-27): a number with no question behind it cannot be answered away, so only a question counts.
         self.owner("Роби")
         self.says(DONE)
-        for name, mark in ((TALK, "1"), ("(2) Design: Меню", "1"), ("Interaction: Тест", "1"), (LEAD, "Z"), (TASK, "Z"),
+        for name, mark in ((TALK, "Z"), ("(2) Design: Меню", "Z"), ("Interaction: Тест", "Z"), (LEAD, "Z"), (TASK, "Z"),
                            ("Docs: Proj", "Z"), ("Retro: Proj", "Z")):
             self.name = name
             self.assertEqual(self.mark(), mark, name)
+        self.name = TALK
+        self.says(ASKS)
+        self.assertEqual((self.state(), self.mark()), ("owner", "1"))
 
     def test_count_line_with_what_is_waited_for(self):
         # Edge: the count line that names what waits is read like the old one.
@@ -322,7 +326,7 @@ class WaitTests(Base):
         self.assertEqual(self.mark(stored), "Z")
         self.peer(LEAD, "ВІДПОВІДЬ - так")
         self.says(DONE)
-        self.assertEqual(self.mark(stored), "1")
+        self.assertEqual(self.mark(stored), "Z")
 
     def test_long_transcript_goes_on_from_the_stored_waits(self):
         # Edge: the owner's message and the letter stand further back than the bounded read reaches.
@@ -334,14 +338,16 @@ class WaitTests(Base):
         self.says("Чекаю.")
         with unittest.mock.patch.object(title_count, "READ_LIMIT", 5000), \
                 unittest.mock.patch.object(title_count, "CHUNK", 1000):
-            self.assertEqual((self.state(stored), self.state()), ("other", "owner"))
+            self.assertEqual((self.state(stored), self.state()), ("other", "nothing"))
 
-    def test_unknown_transcript_form_never_silences(self):
-        # Rule: an error in the check means the owner is waited for, also with a stored wait.
+    def test_unknown_transcript_form_never_hides_a_question(self):
+        # Rule: an error in the check of the waits leaves no wait and keeps the owner's question.
         self.says(DONE)
         stored = {"waits": [{"kind": "ПИТАННЯ", "to": [LEAD]}]}
         self.assertEqual(self.state(stored), "other")
         with unittest.mock.patch.object(talk_state, "scan", side_effect=KeyError("new form")):
+            self.assertEqual(self.state(stored), "nothing")
+            self.says(ASKS)
             self.assertEqual(self.state(stored), "owner")
 
 
@@ -383,16 +389,18 @@ class HookTests(Base):
     def push(self, session="s-1"):
         return self_push.load(self.folder, session)
 
-    def test_result_shows_one_until_the_owner_writes(self):
-        # Flow (the case that started it): «Пофіксив» with a shot waits for his verdict; his message shows `>` at once.
+    def test_result_with_its_question_shows_one_until_the_owner_writes(self):
+        # Flow (the case that started it): «Пофіксив» with a question waits for his verdict; his message shows `>` at once.
         self.name = "Design: Меню"
         self.new_transcript(self.name)
         self.job()
         self.prompt("Зроби вище")
-        self.assertEqual(self.stop(DONE + "\n[знімок](shot.png)"), "1")
-        self.assertEqual(self.stop("**Пофіксив:** ще одне"), "1")  # several results are one
+        self.assertEqual(self.stop(ASKS), "1")
+        self.assertEqual(self.stop("**Пофіксив:** ще одне\n\n**Питання:**\n\nТак добре?"), "1")
         self.assertIsNotNone(self.push()["since"])
         self.assertEqual(self.prompt("Трохи не так"), ">")
+        self.assertIsNone(self.push()["since"])
+        self.assertEqual(self.stop(DONE), "Z")  # it asks nothing: no number and no push
         self.assertIsNone(self.push()["since"])
 
     def test_no_reminder_while_another_session_is_awaited(self):
@@ -419,20 +427,20 @@ class HookTests(Base):
                                                 sender=lambda *a: self.fail("sent")), "gone")
                 self.peer(LEAD, "ВІДПОВІДЬ - так")
                 before = time.time()
-                self.assertEqual(self.stop(DONE), "1")
+                self.assertEqual(self.stop(ASKS), "1")
                 record = self.push()
                 self.assertGreaterEqual(record["since"], before)
-                self.assertNotIn("question", record)
+                self.assertEqual(record["question"], "Так добре?")
                 self.assertEqual(self.started, ["s-1"])
 
     def test_closed_talk_the_owner_writes_in_again(self):
-        # Flow: after ЗАКРИТО nothing waits for him; he writes there again and the reply asks nothing.
+        # Flow: after ЗАКРИТО nothing waits for him; he writes there again and the reply asks him.
         self.prompt("так")
         self.send(LEAD, "ЗАКРИТО - меню")
         self.assertEqual(self.stop("**Сесію закрито:** далі злиття"), "Z")
         self.assertIsNone(self.push()["since"])
-        self.assertEqual(self.prompt("Ще одне"), ">")
-        self.assertEqual(self.stop(DONE), "1")
+        self.prompt("Ще одне")
+        self.assertEqual(self.stop(ASKS), "1")
         self.assertIsNotNone(self.push()["since"])
 
     def test_wait_outlives_a_custom_compact_in_both_records(self):
@@ -463,11 +471,11 @@ class HookTests(Base):
         self.assertIsNone(self.stop("Питаю в Lead."))
         self.assertIsNone(self.push()["since"])
         self.peer(LEAD, "ВІДПОВІДЬ - так")
-        self.stop(DONE)
+        self.stop(ASKS)
         self.assertIsNotNone(self.push()["since"])
 
     def test_regular_check_keeps_the_hooks_mark(self):
-        # Flow: the check recomputes from the transcript; it repairs a record of the version before (a talk held at 0).
+        # Flow: the check recomputes from the transcript; it repairs a record of the version before (a talk that asks nothing held at 1).
         self.prompt("Роби")
         self.mail(LEAD, "ПИТАННЯ - меню", "ПИТАННЯ")
         self.assertEqual(self.stop("Питаю в Lead."), "Z")
@@ -475,15 +483,14 @@ class HookTests(Base):
         ahead = time.time() + 60
         self.assertEqual(title_count.refresh(folder, job, ahead)["mark"], "Z")
         self.peer(LEAD, "ВІДПОВІДЬ - так")
-        self.says(DONE)
+        self.says(ASKS)
         self.assertEqual(title_count.refresh(folder, job, ahead + 200)["mark"], "1")
         record = title_count.load(folder, "cse_1")
-        for key in ("implied", "waits", "state"):
-            record.pop(key)
-        title_count.save(folder, "cse_1", dict(record, n=0, mark="Z"))
-        self.assertEqual(title_count.refresh(folder, job, ahead + 300)["mark"], "1")
-        job["name"] = "M: Меню"  # a talk that became a task
-        self.assertEqual(title_count.refresh(folder, job, ahead + 400)["mark"], "Z")
+        self.assertNotIn("implied", record)
+        self.says(DONE)
+        title_count.save(folder, "cse_1", dict(record, n=1, implied=True, mark="1"))
+        record = title_count.refresh(folder, job, ahead + 300)
+        self.assertEqual((record["mark"], "implied" in record), ("Z", False))
 
 
 if __name__ == "__main__":

@@ -308,21 +308,22 @@ class MarkTests(Base):
                 (talk, [("session", ONE), ("owner", "Поки не біля пк"),
                         ("session", joblog + "\n\n**Чекаю на тебе (0):** нічого")], "0"),
                 (task, [("session", ONE), ("owner", "Поки не біля пк"), ("session", joblog)], "0"),
-                # A talk's reply that asks nothing waits for his verdict; a bare yes takes no such 1 off before the reply.
+                # A talk's reply that asks nothing counts nothing (owner, 2026-12-27).
                 # Bug: the Lead's answered question came back after it opened a talk.
                 (lead, [("session", ONE), ("owner", "так"), ("session", "**Відкрий:** [«Discuss: X»](https://c/x) - там")], "0"),
                 (task, [("session", ONE), ("owner", "А що це?"), ("session", "**Відкрий:** «Discuss: X» - там")], "1"),
-                (talk, [("session", "**Пофіксив:** кнопка вища")], "1"),
-                ("Design: Меню", [("session", "Раз."), ("owner", "так"), ("session", "**Пофіксив:** два")], "1"),
-                ("Interaction: Тест", [("session", "Крок."), ("owner", "так")], "1"),
-                (talk, [("session", "**Пофіксив:** два"), ("session", "**Без змін:**")], "1"),
+                (talk, [("session", "**Пофіксив:** кнопка вища")], "0"),
+                (talk, [("session", "**Пофіксив:** кнопка вища\n\nТак добре?")], "1"),
+                ("Design: Меню", [("session", "Раз."), ("owner", "так"), ("session", "**Пофіксив:** два")], "0"),
+                ("Interaction: Тест", [("session", "Крок.")], "0"),
+                (talk, [("session", "**Пофіксив:** два"), ("session", "**Без змін:**")], "0"),
                 (task, [("session", "**Пофіксив:** кнопка вища")], "0"),
                 ("Docs: Proj", [("session", "Зробив.")], "0"), ("Retro: Proj", [("session", "Зробив.")], "0"),
                 (lead, [("session", "Зробив.")], "0"),
                 (talk, [("session", TWO), ("owner", "Шрифт малий"),
                         ("session", "Так, малий.\n\n**Чекаю на тебе (2):** приймаєш мої 2 поради?")], "2"),
                 (talk, [("session", TWO), ("owner", "Роби"), ("session", "**Працює:** coder - меню (~5 хв)")], "2"),
-                (talk, [("session", TWO), ("owner", "Роби"), ("session", "**Готово:** меню перероблено")], "1"),
+                (talk, [("session", TWO), ("owner", "Роби"), ("session", "**Готово:** меню перероблено")], "0"),
                 (talk, [("session", TWO), ("owner", "Роби"), ("session", ONE)], "1"),
                 (talk, [("session", "Почати?"), ("owner", "Так"), ("session", "Зробив. Запустити тести?")], "1")):
             with self.subTest(steps=steps):
@@ -499,10 +500,10 @@ class HiddenNumberTests(Base):
         two = ("session", TWO, 0, "2")
         for name, steps in (
                 (talk, [two, ("owner", "1 так", 0, ">"), ("session", one, 0, "1"),
-                        ("owner", "А що це дасть?", 0, ">"), ("session", "Зробив.", 0, "1"),
+                        ("owner", "А що це дасть?", 0, ">"), ("session", "Зробив. Так добре?", 0, "1"),
                         ("owner", "Ще вище", 0, ">"), ("limit", "", 0, "Z")]),
-                (talk, [("session", "Запускаю перевірку.", 1, ">"), ("session", "**Пофіксив:** два", 0, "1"),
-                        ("peer", self.PEER, 0, ">"), ("session", "**Без змін:**", 0, "1")]),
+                (talk, [("session", "Запускаю перевірку.", 1, ">"), ("session", "**Пофіксив:** два\n\nТак добре?", 0, "1"),
+                        ("peer", self.PEER, 0, "1>"), ("session", "**Без змін:**", 0, "1")]),
                 ("M: Меню", [two, ("owner", "Роби", 0, ">"), ("session", "Зробив.", 0, "Z")]),
                 (lead, [("session", LEAD_WINDOW + "\n\n" + LEAD_LINE, 0, "6!"), ("owner", "так", 0, ">"),
                         ("session", "**Без змін:**", 0, "6!")]),
@@ -585,7 +586,7 @@ class HookTests(Base):
         run(hook_event_name="UserPromptSubmit", prompt="Зроби шрифт більшим")
         shows("(>) Discuss: Меню")
         self.owner("Зроби шрифт більшим")
-        run(hook_event_name="Stop", last_assistant_message="Зробив.")
+        run(hook_event_name="Stop", last_assistant_message="Зробив. Так добре?")
         shows("(1) Discuss: Меню")
         run(hook_event_name="Stop", last_assistant_message="**Чекаю на тебе (0):** нічого")
         shows("(Z) Discuss: Меню")

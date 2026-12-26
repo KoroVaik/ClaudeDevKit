@@ -20,9 +20,9 @@ anyway). It pushes 5 hours after its last activity, then about every 24 hours fr
 say you want no pushes for it. While the talk is [paused](catch-wasted-work.md), its Lead sends the due push for it, so the
 talk is not started for it; a Lead that is paused itself is started by it.
 
-### A talk that waits for another session
-While a talk waits for another session or for its own timer and nothing waits on you, it sends no push, quiet or critical. When
-that wait ends and the talk waits on you, the time runs from that moment and the push names no older question. A question you postponed keeps its pushes.
+### A talk with no question to you
+While a talk has no question open to you (it waits for another session or its own timer, or only told you a result), it sends no push, quiet
+or critical. When it asks you something, the time runs from that moment and the push names no older question. A question you postponed keeps its pushes.
 Why: owner, 2026-12-18: «Z значить, що від мене нічого не потрібно».
 
 ### When a critical talk pushes

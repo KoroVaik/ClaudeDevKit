@@ -96,8 +96,6 @@ def reason(old, new, record):
         if after:
             if record.get("buttons"):
                 said.append(f"питання з кнопками: {after}")
-            elif record.get("implied"):
-                said.append("розмова чекає на твоє слово")
             elif last.get("k") == "owner":
                 said.append(f"хід перервано без відповіді, питання знову чекають: {after}")
             elif record.get("shown") and record["shown"] >= record.get("at", 0):
@@ -108,7 +106,7 @@ def reason(old, new, record):
             said.append(his)
         elif last.get("k") == "answered":
             said.append("ти відповів на питання з кнопками")
-        elif not record.get("implied"):
+        else:
             said.append("відповідь сесії нічого не питає")
     others = sorted({name for wait in record.get("waits") or () for name in wait.get("to") or ()})
     if new == "Z" and record.get("state") == "other":

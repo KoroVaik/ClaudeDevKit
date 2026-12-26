@@ -63,6 +63,10 @@ setup, registration) with these differences:
 - Self-push: a hook watches your waits on the owner and, when a push is due, sends you a `[SELF-PUSH]` message with the
   push text; only then send that one push (PushNotification) and do what the message says; set no timer yourself. When he
   says plainly he wants no pushes for this talk, run `dev-kit-self-push off --name "<your session name>"`.
+- When you stand waiting on him, a question to him is open, with its count line: at a step in the middle «Подивись <що>: так добре?»,
+  at the end the one of "The end of the talk". A reply that asks nothing says that nothing waits on him, and no push comes. So a talk
+  that only writes down what he says (a notebook of ideas) asks nothing after a record. Why: owner, 2026-12-27: a number with no
+  question behind it cannot be answered away.
 - Waiting on something outside the talk (another session or project, a result that comes in days): when no `ПИТАННЯ`,
   `ЗАСТРЯГ`, `ГОТОВО` or `ЗАКРИТО` of yours waits there, send the Lead one `ЧЕКАЮ` that names in «»
   the session it waits for, if any (`${CLAUDE_PLUGIN_ROOT}/messages.md`), and stand still. The talk stays open: no closing, no question about it,

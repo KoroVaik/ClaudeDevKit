@@ -12,8 +12,8 @@ The hook `hooks/self-push.py` arms and clears the wait, so the session makes no 
   pushes are off. When no waiter process of the session is alive, the hook starts one, detached.
 - Stop also keeps the question the reply ends with (`question_of`), so the push names what waits; a later reply with no
   question (a push line, a no-change line) keeps the earlier one, and the owner's message drops it.
-- A talk that waits for something else (another session's answer, its own timer: `talk_state.py`, the check the title
-  uses too) has no wait, so no push comes; its first Stop in another state arms a new one with that reply's question.
+- A talk with no question open to the owner (`talk_state.py`, the check the title uses too) has no wait, so no push comes; its
+  first Stop with a question arms a new one. A question he postponed («(0)») keeps its pushes while nothing else is awaited.
 - A talk whose reply ends with the count line of a session that works on («Працюю далі, коли зможеш (N)», agent-kit's rules)
   has no wait either, nor while a later reply has no count line and the Stop call still names its work (`works` in the
   record); its first other Stop arms one, with the question kept.
@@ -206,13 +206,14 @@ def question_of(message):
     return _plain(found[0]) if found else ""
 
 
-def waits_for_other(record, name, transcript, event):
-    """Whether the talk waits for something else now; keeps what the check needs next time in the record. A check that
+def asks_nothing(record, name, transcript, event):
+    """Whether the talk waits for something else now or asks the owner nothing; keeps what the check needs next time in the record. A check that
     fails says no: a talk must not go silent by an error."""
     try:
         found = talk_state.read(transcript, record.get("talk") or {}, name, event)
         record["talk"] = {key: found[key] for key in (*title_count.FIELDS, "waits")}
-        return found["state"] == talk_state.OTHER
+        postponed = title_count.question_count.count_line((event or {}).get("text"))
+        return found["state"] == talk_state.OTHER or (found["state"] == talk_state.NOTHING and not postponed)
     except Exception:
         return False
 
@@ -226,7 +227,7 @@ def works_on(event, before=False, working=False):
 
 def arm(folder, session_id, name, now, alive=pid_alive, question="", transcript=None, event=None, working=False):
     """Arm the wait at `now`. Returns whether a waiter must be started (none alive); False when pushes are off. With the
-    transcript (and the Stop call's event of `title_count.event_of`), a talk that waits for something else gets no wait,
+    transcript (and the Stop call's event of `title_count.event_of`), a talk that asks him nothing gets no wait,
     and the one that stood ends."""
     record = load(folder, session_id)
     if record is None:  # the first reply, or a new id after a `/clear` resume: take over the records of this title
@@ -235,7 +236,7 @@ def arm(folder, session_id, name, now, alive=pid_alive, question="", transcript=
     if record.get("off"):
         save(folder, session_id, record)  # a record just taken over exists nowhere else
         return False
-    if transcript and waits_for_other(record, name, transcript, event):
+    if transcript and asks_nothing(record, name, transcript, event):
         record.update(since=None, sent=0)
         record.pop("question", None)
         save(folder, session_id, record)
