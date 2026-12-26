@@ -59,6 +59,8 @@ SCRIPT_PROMPT = re.compile(r"^(resume: you are still|/dev-kit:project-lead\s+(re
                            r"|/dev-kit:maintain-project-docs weekly|/rules-kit:retro"
                            r"|/continue-work-in-another-context load )")
 COMMAND = re.compile(r"<command-name>(.*?)</command-name>.*?(?:<command-args>(.*?)</command-args>|$)", re.S)
+# The Watcher's messages a kept session still gets: its idle move ask, and the one on a failed move (hooks/autostart-gate.py).
+COMPACT_ASK = re.compile(r"\[EVT-[^\]]*\] Watcher:\s*(?:MOVE idle:|The compact of your pause did not happen)")
 LOAD_PROMPT = re.compile(r"^(/dev-kit:project-lead\s+handoff:|/continue-work-in-another-context load )")
 LOG_TURN = re.compile(r"^\S+ (WAKE-SENT|SCHEDULE-WAKE|LIMIT-RESUME|ERROR-RESUME|MOVE|RESTART-LEAD|STARTED|RESUMED) (.*)$")
 FOREIGN = re.compile(r"\bclaude(\.exe|\.cmd)?\b|pc-kit|dev-kit", re.I)
@@ -423,6 +425,8 @@ def turns_since(since, keep=()):
         for at, kind, text in found:
             if kind == KINDS["peer"] and peer_allowed(name, text, keep):
                 allowed += 1
+            elif name in keep and COMPACT_ASK.search(text[:600]):
+                allowed += 1
             elif LOAD_PROMPT.match(text) and name in keep:
                 compacts += 1
             else:
@@ -467,8 +471,8 @@ def check(out, now=None):
     elif not seen:
         print("Watcher ще не підтвердив стоп (до 3 хв): повтори перевірку.", file=out)
     turns, ends, allowed, compacts = turns_since(stop["since"], stop["keep"])
-    # A kept session's own custom compact, already counted by its load prompt.
-    rows = [r for r in rows if not (r[2] == "MOVE" and r[3].startswith(tuple(f"{n} " for n in stop["keep"])))]
+    # A kept session's custom compact and its ask: judged by the turns in its own transcript above.
+    rows = [r for r in rows if not (r[2] in ("MOVE", "WAKE-SENT") and r[3].startswith(tuple(f"{n} " for n in stop["keep"])))]
     turns = sorted(turns + rows)
     for at, name, kind, text in turns:
         print(f"ПРОЙШЛО ПІСЛЯ СТОПУ: {clock(at)} | {name} | {kind} | {text}", file=out)

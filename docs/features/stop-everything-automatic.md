@@ -27,7 +27,10 @@ turn, once; what the Watcher had not sent yet it sends then. A plain «вимк�
 
 ### Sessions you keep reachable
 You may name sessions that must stay reachable. When Claude closes one, the Watcher brings it back with no turn, and
-messages between it and other sessions arrive. Its timers and the Watcher's messages stay off.
+messages between it and other sessions arrive. Its timers and the Watcher's messages stay off, save one:
+the idle ask. Such a session that grew in your talk writes its notes after 50 minutes of silence, while its cache is warm, and your
+next message starts the compact ([a paused session](catch-wasted-work.md)). One that is already cold is never asked: the notes would cost a
+whole reread. Why: owner, 2026-12-26: a return to a cold, grown session costs more than the one turn.
 A custom compact that such a session asks for in a turn you started runs as always: one turn that loads its notes. Why: owner,
 2026-12-26: sessions wrote their notes and then waited until the command was typed by hand.
 A named lead also gets a note with each of your messages: do only what is asked, start nothing by itself. Why: owner,

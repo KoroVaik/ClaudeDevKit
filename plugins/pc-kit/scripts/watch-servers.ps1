@@ -20,7 +20,8 @@
 #   (<its text>). A hold file of stop-servers.ps1, or one with no pid, stays until a full start as before.
 #   The owner's full stop (dev-kit's scripts/autostart.py, `dev-kit-autostart stop`; autostart-lib.ps1) pauses all that
 #   a hold file does, and no start script ends it: STOP-ALL on (...), STOP-ALL off. During it only PC Service and the
-#   sessions it names as kept are brought back, with no turn, and Send-Wake sends nothing.
+#   sessions it names as kept are brought back, with no turn, and Send-Wake sends nothing but the move ask (and the
+#   message on a failed move) of a kept session (Test-SendHeld).
 #   Other sessions it touches only as the next items say; never one the owner started himself.
 #   A lead whose project has no hard-ban lines on main is never started (start-servers.ps1 prints NO-BANS): no
 #   HEAL try is counted, no HEAL-FAILED or GIVEUP; the watcher logs NO-BANS <name> (<reason>) once and sends it to
@@ -574,6 +575,7 @@ $RecordsLogShare = 0.9    # the import runs every round while servers.log is at 
 # (the lead's folder, a registry session's worktree; a session that runs the command from its handoffs folder would
 # leave the marker where the watcher never looks, L: Zhratva 2026-11-30); {S}: ` --session <id>` for a registry session.
 $MoveQuietMin = 50
+$MoveColdMin = 58   # during the owner's full stop a kept session idle this long is not asked: its cache is about to expire
 $MoveWorkAfterSec = 600  # a session asked or moved is asked again only after a transcript write this long after that (real work), then 50 idle minutes again
 # A session is asked to move only when its context grew this many tokens over its baseline: the size the first SIZE
 # check saw while the session was idle after its start or last move (wake-state.json MoveBase, by session id; a /clear
@@ -629,11 +631,21 @@ function Test-HeldFor([string]$Name, [bool]$Server = $false) {
 }
 
 # The same for the custom compact of the session $Name. The owner's full stop lets one kind through: a kept session's
-# `go` marker, which only a turn he started can have written by then (no compact is asked for during a stop). Without
+# `go` marker, written by a turn he started or by dev-kit's hook when he wrote to it in its pause. Without
 # $Kind: whether its marker need not be read at all.
 function Test-MoveHeld([string]$Name, [string]$Kind = 'go') {
     if (Test-Path -LiteralPath $hold) { return $true }
     return [bool]((Test-AutostartBlocks $Name) -or ($Kind -cne 'go' -and (Test-AutostartStopped)))
+}
+
+# Whether the full stop stands and names the session $Name as kept.
+function Test-KeptInStop([string]$Name) { return [bool]((Test-AutostartStopped) -and -not (Test-AutostartBlocks $Name)) }
+
+# The same for sending the wake item $Item. During a full stop only a kept session's idle move ask goes (one turn while its
+# cache is warm costs less than the owner's return to a cold, grown chat), and the message that ends a failed move.
+function Test-SendHeld($Item) {
+    if (Test-Path -LiteralPath $hold) { return $true }
+    return [bool]((Test-AutostartStopped) -and -not ($Item.Cause -cin 'move', 'unmoved' -and (Test-KeptInStop $Item.Target)))
 }
 
 function Write-Log($msg) {
@@ -2316,6 +2328,7 @@ function Send-WakeItem($Item, $T) {
     $script:wakeDirty = $true
     $wakeState.LastWake[$Item.Target] = $Item.Sent
     Save-WakeState
+    $OwnerAsk = -not (Test-SendHeld $Item)  # for send-lib.ps1: what the full stop lets through
     $r = Send-Wake $T.Name (Get-WakeText $Item) $Item.Mode $Item.SessionId  # the session name: for the hub its system name, not 'PC Service'
     # Stopgap (cause: a SendMessage failure in Claude Code, cause unknown; docs/features/session-mailbox.md): the tool now and then
     # says a live session is not reachable, and the same send goes through minutes later. One resend after
@@ -3227,7 +3240,8 @@ function Invoke-Unmoved($Targets) {
         $file = Get-UnmovedFile $t
         if (-not $file) { $unmovedTold.Remove($name); continue }
         if ($unmovedTold.ContainsKey($name) -and (Get-Age $unmovedTold[$name]) -lt $UnmovedAgainSec) { continue }
-        if ($wakePending | Where-Object { $_.Target -ceq $name }) { continue }
+        if (Test-MoveHeld $name) { continue }
+        if ($wakePending | Where-Object { $_.Target -ceq $name -and -not (Test-SendHeld $_) }) { continue }
         $unmovedTold[$name] = Get-Now
         $item = New-WakeItem $name $t.Kind 'unmoved'
         $item.Lines = @($UnmovedLine.Replace('{0}', $file)); $item.Kinds = @('unmoved')
@@ -3288,7 +3302,9 @@ function Get-IdleInfo([string]$Key, [string]$SessionId) {
     if (-not $last) { $last = $tr.LastWriteTimeUtc }
     $sinceWrite = ([datetime]::UtcNow - $last).TotalMinutes
     # Its cache expired during the owner's full stop: a move now would only cost a turn.
-    if (([DateTimeOffset]$last).ToUnixTimeSeconds() + $MoveQuietMin * 60 -le [double]$wakeState.LastStopped) {
+    $cold = if (Test-KeptInStop $Key) { $sinceWrite -ge $MoveColdMin }
+        else { ([DateTimeOffset]$last).ToUnixTimeSeconds() + $MoveQuietMin * 60 -le [double]$wakeState.LastStopped }
+    if ($cold) {
         Write-Decision $Key 'idle_info' 'cold_after_stop' $SessionId -Gap $DecisionGapSec
         return $null
     }
@@ -3409,7 +3425,7 @@ function Invoke-TaskMoveAsks($Targets) {
         $tsid = [string]$x.Entry.sessionId
         $tx = @{ registry_id = $x.Id }
         if ($x.Entry.status -ne 'idle') { Write-Decision $x.Name 'move_ask' 'not_idle' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
-        if ($wakePending | Where-Object { $_.Target -ceq $x.Name -or $_.From -ceq $x.Name }) { Write-Decision $x.Name 'move_ask' 'message_pending' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
+        if ($wakePending | Where-Object { ($_.Target -ceq $x.Name -or $_.From -ceq $x.Name) -and -not (Test-SendHeld $_) }) { Write-Decision $x.Name 'move_ask' 'message_pending' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
         if ($x.Scheduled -and -not $x.MoveOk) { Write-Decision $x.Name 'move_ask' 'schedule_slot' $tsid -Extra $tx -Gap $DecisionGapSec; continue }
         $idle = Get-IdleInfo $x.Name $tsid
         if (-not $idle) { continue }  # Get-IdleInfo recorded why
@@ -3595,7 +3611,7 @@ function Test-MailStillDue($Item, $T, $Cache) {
 # moved it) refreshed the cache the ask was about, so the ask lapses: MOVE-LAPSED <target> <id>. MoveAsked keeps its
 # time, so Test-MoveAskDue asks again only after that work and a new idle period.
 function Test-MoveAskStillDue($Item, $T) {
-    if ([double]$Item.Created -le [double]$wakeState.LastStopped) {
+    if ([double]$Item.Created -le [double]$wakeState.LastStopped -and -not (Test-KeptInStop $Item.Target)) {
         Write-Log "MOVE-LAPSED $($Item.Target) $($Item.Id) (the full stop came after the ask)$(Get-IdSuffix $T.SessionId)"
         Remove-WakeItem $Item 'full stop after the ask'
         return $false
@@ -3696,7 +3712,7 @@ function Invoke-WakePass {
             # Idle, nothing pending for it, silent and not woken for 50 minutes: the ask to move to a fresh context,
             # also while a task session of its registry works.
             if (-not $t.Idle) { Write-Decision $name 'move_ask' 'not_idle' $t.SessionId -Gap $DecisionGapSec; continue }
-            if ($wakePending | Where-Object { $_.Target -ceq $name -or $_.From -ceq $name }) { Write-Decision $name 'move_ask' 'message_pending' $t.SessionId -Gap $DecisionGapSec; continue }
+            if ($wakePending | Where-Object { ($_.Target -ceq $name -or $_.From -ceq $name) -and -not (Test-SendHeld $_) }) { Write-Decision $name 'move_ask' 'message_pending' $t.SessionId -Gap $DecisionGapSec; continue }
             $idle = Get-IdleInfo $name $t.SessionId
             if (-not $idle) { continue }  # Get-IdleInfo recorded why
             if ($idle.Minutes -lt $MoveQuietMin) { Write-Decision $name 'move_ask' 'idle_short' $t.SessionId -Extra @{ minutes = [int]$idle.Minutes } -Gap $DecisionGapSec; continue }
@@ -3741,21 +3757,23 @@ function Invoke-WakePass {
         if (-not $onHold) { try { Invoke-Schedule $targets } catch { Write-Log "WARN schedule failed: $_" } }
         elseif ($stopNow -and @($stopNow.Keep).Count) { try { Invoke-Schedule $targets -MoveOnly } catch { Write-Log "WARN schedule failed: $_" } }
         # Last: any message queued above does its work.
-        if (-not $onHold) { try { Invoke-Unmoved $targets } catch { Write-Log "WARN failed pause moves not told: $_" } }
+        if (-not (Test-Path -LiteralPath $hold)) { try { Invoke-Unmoved $targets } catch { Write-Log "WARN failed pause moves not told: $_" } }
     }
 
     # Sends: one sender at a time; per target only its oldest message, at most one per round. The pass stops after
     # $WakeSendBudgetSec s (the rest waits for the next round) and when a hold file appears (a stop began).
-    if ($null -ne $agents -and -not $onHold -and -not $starting) {
+    if ($null -ne $agents -and -not (Test-Path -LiteralPath $hold) -and -not $starting) {
         $handled = @{}
         $mailIds = @{}  # project -> the letters still waiting (Test-MailStillDue, once per project per round)
         $passStart = Get-Now
         foreach ($item in @($wakePending)) {
-            if ((Get-Now) - $passStart -ge $WakeSendBudgetSec -or (Test-Held)) {
-                Write-Decision 'watcher' 'send_pass' $(if (Test-Held) { 'hold' } else { 'budget' }) -Extra @{ pending = $wakePending.Count } -Gap $DecisionGapSec
+            $holdNow = Test-Path -LiteralPath $hold
+            if ((Get-Now) - $passStart -ge $WakeSendBudgetSec -or $holdNow) {
+                Write-Decision 'watcher' 'send_pass' $(if ($holdNow) { 'hold' } else { 'budget' }) -Extra @{ pending = $wakePending.Count } -Gap $DecisionGapSec
                 break
             }
             if (-not $wakePending.Contains($item)) { continue }
+            if (Test-SendHeld $item) { Write-Decision $item.Target 'send' 'full_stop' '' -Extra @{ evt = $item.Id } -Gap $DecisionGapSec; continue }
             if ($item.Cause -cin 'queued', 'memory' -and -not (Test-QueuedPushDue $item)) { continue }
             if ($item.Kind -eq 'phone') { Send-PhoneItem $item $targets $handled; continue }
             if ($item.TakenAt) { Invoke-EventOutcome $item $targets $handled; continue }  # holds up no later message

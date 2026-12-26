@@ -57,13 +57,13 @@ class PauseTests(unittest.TestCase):
         path.write_text(json.dumps(data), encoding="utf-8")
         return path
 
-    def payload(self, prompt, session=SID, fire=None):
+    def payload(self, prompt, session=SID, fire=None, name=NAME):
         path = self.tmp / "t.jsonl"
         stamp = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
         entry = {"type": "system", "subtype": "scheduled_task_fire", "prompt": fire, "timestamp": stamp}
         path.write_text(json.dumps(entry if fire else {"type": "assistant"}) + "\n", encoding="utf-8")
         return {"hook_event_name": "UserPromptSubmit", "prompt": prompt, "transcript_path": str(path),
-                "session_id": session, "session_title": NAME}
+                "session_id": session, "session_title": name}
 
     def call(self, prompt, **options):
         return gate.handle(self.payload(prompt, **options))
@@ -238,6 +238,22 @@ class PauseTests(unittest.TestCase):
         path = self.marker()
         self.assertIsNone(self.call(LOAD))
         self.assertFalse(path.exists())
+
+    # protects: Rule - a kept session is compacted during the stop too, by the owner's message only
+    def test_full_stop_keeps_the_pause_of_a_kept_session(self):
+        path = self.marker()
+        name = "L: Job"
+        autostart.write({"since": 1, "until": None, "keep": [name]}, self.state)
+        ask = peer("[EVT-1] Watcher:\nMOVE idle: you have been idle 50 min")
+        self.assertEqual(gate.STAYS, self.call(ask, name=name)["reason"])
+        self.assertNotIn(self.call(peer("[EVT-2] Watcher:\nstale: x"), name=name)["reason"], (gate.MOVING, gate.STAYS))
+        self.assertEqual("paused", compact_pause.state_of(compact_pause.read(path)))
+        self.assertEqual(gate.MOVING, self.call("Так", name=name)["reason"])
+        self.assertEqual("woken", compact_pause.state_of(compact_pause.read(path)))
+        self.assertIn("Так", self.context(self.call(LOAD, name=name)))
+        path.unlink(missing_ok=True)
+        self.assertIsNone(self.call(ask, name=name), "with no pause the ask starts its turn")
+        self.assertEqual("block", self.call(ask, name="L: X")["decision"])
 
     # protects: Flow - the lead's marker has no id in its name, and its load prompt has another form
     def test_lead_marker_is_found_by_its_session_and_ended_by_its_load_prompt(self):

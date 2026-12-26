@@ -42,7 +42,8 @@ function Write-SendRecord([string]$Target, [string]$TargetId, [string]$Text, [st
 # $TargetId (optional): its session id, for the live record only.
 # Returns @{ Ok; Reason }.
 function Send-Wake([string]$Target, [string]$Text, [string]$Mode, [string]$TargetId = '') {
-    # The owner's full stop: nothing automatic is sent; $OwnerAsk of the caller marks his own request (send-to-lead.ps1).
+    # The owner's full stop: nothing automatic is sent; $OwnerAsk of the caller marks what goes all the same:
+    # his own request (send-to-lead.ps1), a kept session's idle move ask (watch-servers.ps1, Test-SendHeld).
     if (-not $OwnerAsk -and (Test-AutostartStopped)) { return @{ Ok = $false; Reason = 'autostart stopped' } }
     if (-not $WakeExe) { return @{ Ok = $false; Reason = 'no claude program found' } }
     $dir = Join-Path $StateDir 'wake'  # its own folder: never home, where the hub rules would load

@@ -4,7 +4,7 @@ While the stop stands, a message that is not the owner's starts no turn: a timer
 of the Watcher, the self-push wake, a message of another session, a turn the Claude app starts by itself. The prompt is
 blocked before any model call, and its text is kept (`autostart.hold_message`): the Watcher's too, since one that was on
 its way when the stop began already counts there as taken; only its move ask is dropped (the cache it is about is cold
-after the stop). A message goes through when the receiver or the sender is a kept session, or it carries the owner's
+after the stop). A kept session does get its move ask, and the message on a failed move. A message goes through when the receiver or the sender is a kept session, or it carries the owner's
 request (`autostart.peer_allowed`). The end of a helper or a background
 command goes through too: that work was already running. With each of his messages a kept lead gets SAVING,
 so that its turn starts nothing he did not ask for. New timers and cloud tasks (CronCreate, ScheduleWakeup,
@@ -16,7 +16,8 @@ transcript right before it (`claude-facts.md`, "A `UserPromptSubmit` hook can bl
 After the stop the hook adds the held messages to the session's next turn.
 
 The same lock holds a paused session (`scripts/compact_pause.py`): its next message is kept, wakes the marker and is
-blocked, so the Watcher moves the session and the load prompt gets the kept texts. The load prompts always pass. With
+blocked, so the Watcher moves the session and the load prompt gets the kept texts; during the stop only for a kept session.
+The load prompts always pass. With
 pauses switched off, or no Watcher to do the move, the message goes to the old chat and the pause ends. Any error ends it with exit code 0 and no
 output: the owner's message is never blocked by a fault here."""
 import json
@@ -31,6 +32,7 @@ PEER = ("<cross-session-message", "Another Claude session sent a message")
 # The start of a message that a script sent, not a session: [EVT-..], a scheduled wake, the self-push.
 WATCHER = re.compile(r"(?:<cross-session-message[^>]*>\s*)?(?:\[EVT-|Scheduled wake \d{4}-|\[SELF-PUSH\])")
 MOVE_ASK = re.compile(r"\[EVT-[^\]]*\] Watcher:\s*MOVE idle:")
+UNMOVED = re.compile(r"\[EVT-[^\]]*\] Watcher:\s*The compact of your pause did not happen")  # watch-servers.ps1 $UnmovedLine
 # Turns the app starts itself (`turnOrigin` host_synthetic): after a limit reset, and news of linked sessions.
 APP = ("I hit my usage limit while you were working, but it has reset now.", '<system-reminder>\nThe session "',
        "<system-reminder>\nLinked sessions now")
@@ -144,12 +146,18 @@ def give(rows, load):
     return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}
 
 
+def is_kept(name, stop):
+    """Whether the stop names this session (a mark before its name aside) as kept."""
+    import session_titles
+    own = session_titles.bare(name)
+    return bool(own) and own in {session_titles.bare(n) for n in stop["keep"]}
+
+
 def saving(out, name, stop):
     """`out` with the token-saving note added, for a kept lead during the stop."""
     import autostart
     import session_titles
-    own = session_titles.bare(name)
-    if not (stop and own.startswith("L: ") and own in {session_titles.bare(n) for n in stop["keep"]}):
+    if not (stop and session_titles.bare(name).startswith("L: ") and is_kept(name, stop)):
         return out
     note = SAVING.format(until=f" until {autostart.clock(stop['until'])}" if stop["until"] else "")
     more = ((out or {}).get("hookSpecificOutput") or {}).get("additionalContext")
@@ -187,7 +195,13 @@ def handle(call, now=None):
             compact_pause.clear(marker[0])
         return give(autostart.take_held(session, name), False)
     kind = kind_of(prompt, transcript, now)
-    if not kind or (kind == "peer" and autostart.peer_allowed(name, prompt, stop["keep"])):
+    kept = is_kept(name, stop)
+    compact = kept and kind == "watcher" and (MOVE_ASK.search(prompt[:600]) or UNMOVED.search(prompt[:600]))
+    if not kind or compact or (kind == "peer" and autostart.peer_allowed(name, prompt, stop["keep"])):
+        if marker and kept and compact_pause.keeps(marker[1], now):
+            out = hold_for_pause(session, name, prompt, transcript, marker, now)
+            if out:
+                return out
         his = stop if not kind and not prompt.strip().startswith(TASK) else None
         if not marker:
             return saving(None, name, his)

@@ -44,6 +44,20 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
         self.assertEqual([], [w for w in self.wakes() if "MOVE idle" in self.message(w)], log)
 
     # protects: Rule
+    def test_full_stop_lets_the_ask_of_a_kept_warm_lead_through(self):
+        # Owner, 2026-12-26: coming back to a cold, grown lead costs more than the one turn that writes its notes.
+        self.agents(lead="idle", task="busy")
+        self.registry_task()
+        stop = self.state / "autostart-stop.json"
+        for minutes, keep, asks in ((51, [], 0), (59, [LEAD], 0), (51, [LEAD], 1)):
+            with self.subTest(minutes=minutes, keep=keep):
+                self.age_transcript(minutes)
+                stop.write_text(json.dumps({"since": 1, "until": None, "keep": keep}), encoding="utf-8")
+                log = self.run_watch(1)
+                self.assertEqual(asks, len(self.wakes()), log)
+        self.assertIn("MOVE idle", self.message(self.wakes()[0]))
+
+    # protects: Rule
     def test_lead_with_a_handoff_marker_gets_no_move_ask(self):
         # It is about to be replaced (or its move failed): asking it again would only cost a turn.
         self.agents(lead="idle", task="busy")
