@@ -137,6 +137,22 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
             self.assertLess(abs(time.time() - state["MoveAsked"][key]), 300, state)
 
     # protects: Rule
+    def test_full_stop_lets_only_a_kept_sessions_own_go_through(self):
+        # Owner, 2026-12-26: during the stop sessions saved their notes and the custom compact never came.
+        stop = lambda *keep: (self.state / "autostart-stop.json").write_text(json.dumps({"since": 1, "until": None, "keep": list(keep)}))  # noqa: E731
+        self.sessions("handoff", "save", "--session", TASK_SID, "--file", FILE)
+        stop(NAME)
+        self.run_watch(1)
+        self.assertEqual([], self.fake_calls(), "notes with no go wait for the end of the stop")
+        self.sessions("handoff", "save", "--session", TASK_SID, "--file", FILE, "--go")
+        stop()
+        self.run_watch(1)
+        self.assertEqual([], self.fake_calls(), "a session that is not kept stays as it is")
+        stop(NAME)
+        log = self.run_watch(1, "-HandoffClearWaitSec", "10")
+        self.assertEqual([["stop", SHORT], self.CLEAR, ["stop", SHORT], self.LOAD], self.fake_calls(), log)
+
+    # protects: Rule
     def test_saved_marker_of_an_idle_manager_moves_it_but_a_busy_one_waits_with_the_reason(self):
         self.sessions("handoff", "save", "--session", TASK_SID, "--file", FILE)
         self.set_task("busy")

@@ -14,7 +14,9 @@ starter looks at it right before it starts something (`stopped`; pc-kit's `scrip
 once, whoever reads it. A file that cannot be read counts as a stop with no end: a broken switch must not spend.
 
 keep: sessions that must stay reachable for the owner. The Watcher brings a closed one back with no turn, and messages
-between a kept session and any other still arrive. Its timers and the Watcher's messages stay off.
+between a kept session and any other still arrive. A custom compact it asks for in its own turn (`handoff save --go`) runs.
+Its timers and the Watcher's messages stay off. A kept lead gets a note with each owner message (the gate hook): only what he
+asks, nothing else started.
 
 The list of starters is `autostart.json` of this plugin; `tools/lint.py` refuses a start call it does not name.
 `list` shows each with its state now, and what only this PC knows: timers set in live sessions, the projects' schedules,
@@ -57,6 +59,7 @@ SCRIPT_PROMPT = re.compile(r"^(resume: you are still|/dev-kit:project-lead\s+(re
                            r"|/dev-kit:maintain-project-docs weekly|/rules-kit:retro"
                            r"|/continue-work-in-another-context load )")
 COMMAND = re.compile(r"<command-name>(.*?)</command-name>.*?(?:<command-args>(.*?)</command-args>|$)", re.S)
+LOAD_PROMPT = re.compile(r"^(/dev-kit:project-lead\s+handoff:|/continue-work-in-another-context load )")
 LOG_TURN = re.compile(r"^\S+ (WAKE-SENT|SCHEDULE-WAKE|LIMIT-RESUME|ERROR-RESUME|MOVE|RESTART-LEAD|STARTED|RESUMED) (.*)$")
 FOREIGN = re.compile(r"\bclaude(\.exe|\.cmd)?\b|pc-kit|dev-kit", re.I)
 KNOWN_TASK, KNOWN_LINK = "pc-kit watcher guard", "pc-kit - project servers.lnk"
@@ -275,7 +278,7 @@ def lead_paths():
         text = (PLUGIN.parent / "pc-kit" / "scripts" / "servers.psd1").read_text(encoding="utf-8-sig")
     except OSError:
         return {}
-    return dict(re.findall(r"Session = '([^']+)'; Lead = \$true; Path = '([^']+)'", text))
+    return dict(re.findall(r"Session = '([^']+)'; Lead = \$true;[^}\n]*?Path = '([^']+)'", text))
 
 
 def schedules():
@@ -381,9 +384,10 @@ def prompt_text(entry):
 
 
 def turns_since(since, keep=()):
-    """(automatic turns, count of helper or command ends, count of allowed messages: `peer_allowed`) after `since`:
+    """(automatic turns, count of helper or command ends, count of allowed messages: `peer_allowed`, count of
+    the kept sessions' custom compacts) after `since`:
     turns [(epoch, session name, kind, text)]."""
-    turns, ends, allowed = [], 0, 0
+    turns, ends, allowed, compacts = [], 0, 0, 0
     for path in (claude_home() / "projects").glob("*/*.jsonl"):
         try:
             if path.stat().st_mtime < since:
@@ -419,9 +423,11 @@ def turns_since(since, keep=()):
         for at, kind, text in found:
             if kind == KINDS["peer"] and peer_allowed(name, text, keep):
                 allowed += 1
+            elif LOAD_PROMPT.match(text) and name in keep:
+                compacts += 1
             else:
                 turns.append((at, name or path.stem, kind, " ".join(text.split())[:100]))
-    return sorted(turns), ends, allowed
+    return sorted(turns), ends, allowed, compacts
 
 
 def watcher_log(since):
@@ -460,7 +466,9 @@ def check(out, now=None):
         problems.append("Watcher не підтвердив стоп: він не працює або на старому коді")
     elif not seen:
         print("Watcher ще не підтвердив стоп (до 3 хв): повтори перевірку.", file=out)
-    turns, ends, allowed = turns_since(stop["since"], stop["keep"])
+    turns, ends, allowed, compacts = turns_since(stop["since"], stop["keep"])
+    # A kept session's own custom compact, already counted by its load prompt.
+    rows = [r for r in rows if not (r[2] == "MOVE" and r[3].startswith(tuple(f"{n} " for n in stop["keep"])))]
     turns = sorted(turns + rows)
     for at, name, kind, text in turns:
         print(f"ПРОЙШЛО ПІСЛЯ СТОПУ: {clock(at)} | {name} | {kind} | {text}", file=out)
@@ -468,6 +476,8 @@ def check(out, now=None):
         print(f"Робота, що вже йшла, завершила фонових кроків: {ends}", file=out)
     if allowed:
         print(f"Дозволених повідомлень (твої прохання і сесії на зв'язку): {allowed}", file=out)
+    if compacts:
+        print(f"Кастомних компактів у сесіях на зв'язку: {compacts}", file=out)
     blocked = len([r for r in held() if r.get("ts", 0) >= stop["since"] and not r.get("pause")])
     if blocked:
         print(f"Затримано на вході повідомлень і таймерів: {blocked}", file=out)

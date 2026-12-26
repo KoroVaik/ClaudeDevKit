@@ -191,6 +191,16 @@ class CheckTests(Env):
         self.assertIn("| L: Job | таймер | alert-push", out)
 
     # protects: Rule
+    def test_custom_compact_of_a_kept_session_is_no_leak(self):
+        self.turn("/dev-kit:project-lead handoff: h.md", "human")
+        self.log("MOVE L: Job 1 h.md")
+        self.assertEqual(2, self.run_cmd("check")[1].count("ПРОЙШЛО"))
+        autostart.write({"since": self.since, "until": None, "keep": ["L: Job"]}, self.state)
+        code, out = self.run_cmd("check")
+        self.assertEqual(0, code, out)
+        self.assertIn("Кастомних компактів у сесіях на зв'язку: 1", out)
+
+    # protects: Rule
     def test_app_turn_is_named_and_allowed_messages_are_not(self):
         self.turn("I hit my usage limit while you were working", "host_synthetic")
         self.turn('<cross-session-message from="x" from-name="wake-1">\nДОРУЧЕННЯ - «x»', "peer")
@@ -241,6 +251,16 @@ class GateTests(Env):
         self.assertIsNone(self.call(self.peer("ГОТОВО"), name="(Z) L: Job"))  # brought back, its app title's mark stays
         self.assertEqual(self.call(self.peer("ВКАЗІВКА", sender="L: X"), name="M: Task")["decision"], "block")
         self.assertEqual(self.call("TICK", fire="TICK")["decision"], "block")
+
+    # protects: Rule
+    def test_kept_lead_is_told_to_do_only_what_the_owner_asks(self):
+        # Owner, 2026-12-26: leads he can write to must start nothing by themselves until the limit resets.
+        self.assertIsNone(self.call("Так"))
+        self.run_cmd("stop", "--keep", "L: Job", "--keep", "Discuss: X")
+        for prompt in ("Так", "/dev-kit:project-lead handoff: h.md"):
+            self.assertIn("Token-saving mode", self.call(prompt, name="(Z) L: Job")["hookSpecificOutput"]["additionalContext"])
+        self.assertIsNone(self.call("Так", name="Discuss: X"))
+        self.assertIsNone(self.call("<task-notification> done"))
 
     # protects: Rule
     def test_held_messages_reach_their_session_once_after_the_stop(self):

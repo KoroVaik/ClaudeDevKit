@@ -248,9 +248,10 @@ foreach ($p in $projects) {
                 Where-Object { $_.kind -eq 'background' -and $_.pid -and (Test-LeadEntryName ([string]$_.name) $sessionName) })
             if ($now) { Write-Output "Already running: $sessionName"; continue }
         } catch { }
-        # The owner's full stop (dev-kit's autostart.py): only a kept lead comes back, and with no turn (below).
+        # The owner's full stop (dev-kit's autostart.py): only a kept lead comes back, with no turn (below) or,
+        # when the watcher moves it on a `go` of its own turn, with its handoff.
         $stopAll = Test-AutostartStopped
-        if ((Test-AutostartBlocks $sessionName) -or ($stopAll -and $Handoff)) {
+        if (Test-AutostartBlocks $sessionName) {
             Write-Log "STOP-ALL not started: $sessionName"
             Write-Output "Not started, everything automatic is stopped (dev-kit-autostart): $sessionName"
             continue
@@ -333,7 +334,7 @@ foreach ($p in $projects) {
                 Write-Log "RESPAWN-FAILED $sessionName $resumeId ($why)"
             } else { $reload = $true }
         }
-        if ($stopAll) { Pop-Location; Write-Output "Not started, a start would run a turn during the full stop: $sessionName"; continue }
+        if ($stopAll -and -not $Handoff) { Pop-Location; Write-Output "Not started, a start would run a turn during the full stop: $sessionName"; continue }
         $leadArgs = Get-LeadStartArgs $sessionName $resumeId -Restarted:$reload -Handoff $Handoff @opt
         $copyLeft = $null
         $exitCode = 0

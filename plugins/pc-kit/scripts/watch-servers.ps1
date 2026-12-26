@@ -628,6 +628,14 @@ function Test-HeldFor([string]$Name, [bool]$Server = $false) {
     return [bool](-not $Server -and (Test-AutostartBlocks $Name))
 }
 
+# The same for the custom compact of the session $Name. The owner's full stop lets one kind through: a kept session's
+# `go` marker, which only a turn he started can have written by then (no compact is asked for during a stop). Without
+# $Kind: whether its marker need not be read at all.
+function Test-MoveHeld([string]$Name, [string]$Kind = 'go') {
+    if (Test-Path -LiteralPath $hold) { return $true }
+    return [bool]((Test-AutostartBlocks $Name) -or ($Kind -cne 'go' -and (Test-AutostartStopped)))
+}
+
 function Write-Log($msg) {
     if ((Test-Path $log) -and (Get-Item $log).Length -gt 1MB) {
         Move-Item -Force $log "$log.old"
@@ -3891,7 +3899,7 @@ function Invoke-HandoffCheck($s, $m) {
     if ($Once -or -not $s.Path -or -not (Test-Path -LiteralPath $s.Path)) { return }
     $hsid = [string]$m.sessionId
     # Not looked at (a marker may be waiting; the status is not read while the gate is shut).
-    if ($onHold -or $starting -or (Test-Held)) { Write-Decision $name 'handoff' $(if ($starting) { 'not_looked_starting' } else { 'not_looked_hold' }) $hsid; return }
+    if ($starting -or (Test-MoveHeld $name)) { Write-Decision $name 'handoff' $(if ($starting) { 'not_looked_starting' } else { 'not_looked_hold' }) $hsid; return }
     if ($noBansUntil[$name] -and (Get-Date) -lt $noBansUntil[$name]) { Write-Decision $name 'handoff' 'not_looked_no_bans' $hsid; return }
     $r = Invoke-Sessions @('--project', $s.Path, 'handoff', 'status')
     if ($r.Code -eq 0 -and $r.Out -ceq 'none') {
@@ -3908,6 +3916,7 @@ function Invoke-HandoffCheck($s, $m) {
     $kind = $Matches[1]; $file = $Matches[2]; $age = [int]$Matches[3]
     if ($file -cnotmatch $HandoffNamePattern) { Write-Decision $name 'handoff' 'bad_file_name' $hsid -Extra @{ file = $file }; return }  # goes on a command line: only a bare .md name
     if ($kind -ceq 'paused') { Write-MovePaused $name $name $file $hsid 'handoff'; return }
+    if (Test-MoveHeld $name $kind) { Write-Decision $name 'handoff' 'hold' $hsid -Extra @{ file = $file }; return }
     $key = "$name|$file"
     if ($handoffTried[$name] -ceq $key) { Write-Decision $name 'handoff' 'already_tried' $hsid -Extra @{ file = $file }; return }
     $sid = [string]$m.sessionId
@@ -4242,7 +4251,7 @@ function Invoke-TaskMove($X, $Mk) {
 # try per marker (registry id and file) in this run.
 function Invoke-TaskMoveCheck {
     if ($null -eq $agents -or $Once) { return }
-    if ($onHold -or $starting -or (Test-Held)) {
+    if ($starting -or (Test-Path -LiteralPath $hold)) {
         Write-Decision 'watcher' 'task_move' $(if ($starting) { 'not_looked_starting' } else { 'not_looked_hold' })
         return
     }
@@ -4252,6 +4261,7 @@ function Invoke-TaskMoveCheck {
         $xsid = [string]$x.Entry.sessionId
         if ($mk.File -cnotmatch $HandoffNamePattern) { Write-Decision $x.Name 'task_move' 'bad_file_name' $xsid -Extra @{ file = $mk.File; registry_id = $x.Id }; continue }  # goes on a command line: only a bare .md name
         if ($mk.Kind -ceq 'paused') { Write-MovePaused $x.Id $x.Name $mk.File $xsid 'task_move'; continue }
+        if (Test-MoveHeld $x.Name $mk.Kind) { Write-Decision $x.Name 'task_move' 'hold' $xsid -Extra @{ file = $mk.File; registry_id = $x.Id }; continue }
         $key = "$($x.Id)|$($mk.File)"
         if ($taskMoveTried[$x.Id] -ceq $key) { Write-Decision $x.Name 'task_move' 'already_tried' $xsid -Extra @{ file = $mk.File; registry_id = $x.Id }; continue }
         $why = Get-TaskMoveWhy $x.Entry $mk.Kind $x.Name $mk.GoAt $mk.AskKeys

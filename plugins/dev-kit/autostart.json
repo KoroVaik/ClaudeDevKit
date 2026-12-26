@@ -12,7 +12,7 @@
      "sites": ["pc-kit/scripts/watch-servers.ps1#respawn#3", "pc-kit/scripts/watch-servers.ps1#args#2"]},
     {"id": "memory-queue", "kind": "auto", "title": "Сесії з черги за пам'яттю ПК", "when": "щохвилини, коли звільнилась пам'ять",
      "guard": "pc-kit/scripts/pc_memory.py#stopped", "sites": ["pc-kit/scripts/pc_memory.py#bg#1"]},
-    {"id": "watcher-moves", "kind": "auto", "title": "Компакти і перезапуски сесій через Watcher", "when": "після простою, заповнення або нової версії",
+    {"id": "watcher-moves", "kind": "auto", "title": "Компакти після простою і перезапуски сесій через Watcher (кастомний компакт, який сесія на зв'язку просить сама, працює)", "when": "після простою, заповнення або нової версії",
      "guard": "pc-kit/scripts/watch-servers.ps1#Test-Held", "sites": []},
     {"id": "restart-leads", "kind": "auto", "title": "Перезапуск керівників на нову версію плагінів", "when": "після випуску",
      "guard": "pc-kit/scripts/restart-leads.ps1#Test-AutostartStopped", "sites": []},

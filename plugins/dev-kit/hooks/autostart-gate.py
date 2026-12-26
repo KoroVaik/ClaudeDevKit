@@ -6,7 +6,8 @@ blocked before any model call, and its text is kept (`autostart.hold_message`): 
 its way when the stop began already counts there as taken; only its move ask is dropped (the cache it is about is cold
 after the stop). A message goes through when the receiver or the sender is a kept session, or it carries the owner's
 request (`autostart.peer_allowed`). The end of a helper or a background
-command goes through too: that work was already running. New timers and cloud tasks (CronCreate, ScheduleWakeup,
+command goes through too: that work was already running. With each of his messages a kept lead gets SAVING,
+so that its turn starts nothing he did not ask for. New timers and cloud tasks (CronCreate, ScheduleWakeup,
 RemoteTrigger create, update or run) are refused.
 
 A timer's prompt carries no mark of its own; Claude Code writes a `scheduled_task_fire` line with the same text into the
@@ -36,6 +37,9 @@ APP = ("I hit my usage limit while you were working, but it has reset now.", '<s
 FIRE_AGE_S = 60
 TAIL_BYTES = 200_000
 REFUSED = "Everything automatic is stopped by the owner (dev-kit-autostart): no timer or cloud task may be set now."
+SAVING = ("Token-saving mode: the owner stopped everything automatic{until} to spare the weekly limit. Do only what this message "
+          "asks, in as few calls as you can. Start nothing else, whatever your skill says to do by itself: no start checks, no "
+          "session, helper, retro, docs run or next backlog item. The project's own work goes on only when he asks for it here.")
 # A lead back after a PC restart with newer plugins: its move brings the new versions, so this wakes nothing.
 RESTART_NOTE = re.compile(r"/dev-kit:project-lead\s+restart:")
 SELF_PUSH = re.compile(r"(?:<cross-session-message[^>]*>\s*)?\[SELF-PUSH\]")
@@ -140,6 +144,18 @@ def give(rows, load):
     return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": text}}
 
 
+def saving(out, name, stop):
+    """`out` with the token-saving note added, for a kept lead during the stop."""
+    import autostart
+    import session_titles
+    own = session_titles.bare(name)
+    if not (stop and own.startswith("L: ") and own in {session_titles.bare(n) for n in stop["keep"]}):
+        return out
+    note = SAVING.format(until=f" until {autostart.clock(stop['until'])}" if stop["until"] else "")
+    more = ((out or {}).get("hookSpecificOutput") or {}).get("additionalContext")
+    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": f"{note}\n\n{more}" if more else note}}
+
+
 def handle(call, now=None):
     """The hook's output (a dict) or None."""
     import autostart
@@ -159,7 +175,7 @@ def handle(call, now=None):
         if marker:
             compact_pause.end(marker[0])
         paused_at = compact_pause.number(marker[1].get("paused_at")) if marker else None
-        return give(autostart.load_held(session, name, paused_at, pause_only=bool(stop)), True)
+        return saving(give(autostart.load_held(session, name, paused_at, pause_only=bool(stop)), True), name, stop)
     marker = compact_pause.find(session) or compact_pause.of_cleared(name, transcript, now)
     if not marker:
         compact_pause.drop_stray(name, now)
@@ -172,10 +188,11 @@ def handle(call, now=None):
         return give(autostart.take_held(session, name), False)
     kind = kind_of(prompt, transcript, now)
     if not kind or (kind == "peer" and autostart.peer_allowed(name, prompt, stop["keep"])):
+        his = stop if not kind and not prompt.strip().startswith(TASK) else None
         if not marker:
-            return None
+            return saving(None, name, his)
         compact_pause.clear(marker[0])  # the old chat goes on, so its handoff is out of date
-        return give(autostart.take_held(session, name, pause_only=True), False)
+        return saving(give(autostart.take_held(session, name, pause_only=True), False), name, his)
     if not MOVE_ASK.search(prompt[:600]):
         autostart.hold_message(session, name, kind, prompt)
     return {"decision": "block", "reason": "Автоматику зупинено (dev-kit-autostart): хід не почато."}

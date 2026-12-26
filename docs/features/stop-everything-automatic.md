@@ -27,7 +27,11 @@ turn, once; what the Watcher had not sent yet it sends then. A plain «вимк�
 
 ### Sessions you keep reachable
 You may name sessions that must stay reachable. When Claude closes one, the Watcher brings it back with no turn, and
-messages between it and other sessions arrive. Its timers and the Watcher's messages stay off. A named session that is
+messages between it and other sessions arrive. Its timers and the Watcher's messages stay off.
+A custom compact that such a session asks for in a turn you started runs as always: one turn that loads its notes. Why: owner,
+2026-12-26: sessions wrote their notes and then waited until the command was typed by hand.
+A named lead also gets a note with each of your messages: do only what is asked, start nothing by itself. Why: owner,
+2026-12-26: «ліди не повинні автоматично там нічого робити в бекграунді, тобто не тратить токени». A named session that is
 neither a lead, an active task session of one, a scheduled session nor one PC Service started gets a warning: the Watcher cannot bring it back.
 
 ### A check after the stop
@@ -61,6 +65,7 @@ Why: 2026-12-20: Claude closed idle leads on low memory, and each return cost a 
 - A stop with an end time passes it: everything works again without you.
 - A timer inside a session fires during a stop: no turn runs.
 - Claude closes a kept session during a stop: it comes back and runs no turn.
+- A kept session saves its notes for a custom compact during a stop: it is compacted within a minute.
 - An agent adds a script that starts a session and leaves it out of the list: the repo check fails.
 
 ## Built in

@@ -142,6 +142,19 @@ class WatchServersHandoffTest(WatcherEnv, unittest.TestCase):
     def owner_wrote(self, minutes_ago):
         self.transcript.write_text(json.dumps(owner_said("still here", minutes_ago)) + "\n", encoding="utf-8")
 
+    # protects: Rule
+    def test_full_stop_lets_a_kept_leads_own_go_through(self):
+        self.start_output = "Resumed lead: {name}"
+        stop = self.state / "autostart-stop.json"
+        self.handoff("save", "--file", FILE, "--go")
+        stop.write_text(json.dumps({"since": 1, "until": None, "keep": []}))
+        self.run_watch(1, "-ReadyWarnSec", "0")
+        self.assertEqual([], self.starts())
+        stop.write_text(json.dumps({"since": 1, "until": None, "keep": [LEAD]}))
+        log = self.run_watch(1, "-ReadyWarnSec", "0")
+        self.assertEqual(1, len(self.starts()), log)
+        self.assertFalse(self.marker_left(), log)
+
     # protects: Flow
     def test_saved_handoff_of_a_quiet_lead_moves_it_within_the_same_session(self):
         # No new session, so no phone push (docs/features/lead-keeps-running.md); start-servers.ps1 does the /clear move.

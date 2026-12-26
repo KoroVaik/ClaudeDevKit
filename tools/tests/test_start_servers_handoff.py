@@ -338,6 +338,14 @@ class StartServersHandoffTest(unittest.TestCase):
         self.run_start("-Only", LEAD)
         self.assertEqual([["respawn", SID[:8]]], self.claude_calls(), "no fallback that would run a turn")
 
+    # protects: Rule
+    def test_full_stop_lets_a_kept_lead_load_its_own_handoff(self):
+        # Owner, 2026-12-26: during the stop a session saved its notes and the custom compact never came.
+        self.stopped_lead({})
+        self.stop_all(keep=[LEAD])
+        code, out = self.run_move()
+        self.assertIn(f"Resumed lead: {LEAD}", out)
+
     def assert_fresh_fallback(self, out, reason):
         self.assertIn(f"Started lead: {LEAD}", out)
         fresh = self.claude_calls()[-1]
