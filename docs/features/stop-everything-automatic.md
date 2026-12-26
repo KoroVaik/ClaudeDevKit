@@ -23,11 +23,10 @@ retro and the docs alone still let the Watcher wake the leads at night, each tim
 ### It comes back on your word or by itself
 «Увімкни» ends the stop. A stop may also have an end time (for example the weekly reset); then it ends by itself. The
 Watcher then brings the closed sessions back. Messages that were held back are shown to their session at its next
-turn, once; what the Watcher had not sent yet it sends then. A plain «вимкни все» over a stop with an end time drops the end.
+turn, once (letters of other sessions already with your next message during the stop); what the Watcher had not sent yet it sends then. A plain «вимкни все» over a stop with an end time drops the end.
 
 ### Sessions you keep reachable
-You may name sessions that must stay reachable. When Claude closes one, the Watcher brings it back with no turn, and
-messages between it and other sessions arrive. Its timers and the Watcher's messages stay off, save one:
+You may name sessions that must stay reachable. When Claude closes one, the Watcher brings it back with no turn. Its timers and the Watcher's messages stay off, save one:
 the idle ask. Such a session that grew in your talk writes its notes after 50 minutes of silence, while its cache is warm, and your
 next message starts the compact ([a paused session](catch-wasted-work.md)). One that is already cold is never asked: the notes would cost a
 whole reread. Why: owner, 2026-12-26: a return to a cold, grown session costs more than the one turn.
@@ -36,6 +35,14 @@ A custom compact that such a session asks for in a turn you started runs as alwa
 A named lead also gets a note with each of your messages: do only what is asked, start nothing by itself. Why: owner,
 2026-12-26: «ліди не повинні автоматично там нічого робити в бекграунді, тобто не тратить токени». A named session that is
 neither a lead, an active task session of one, a scheduled session nor one PC Service started gets a warning: the Watcher cannot bring it back.
+
+### Sessions write to each other without waking anyone
+During a stop a letter wakes another session only when it carries your request, or when work stands on it and one of the two is a session
+you keep: an answer to a question, an urgent question, a stuck session. Every other letter (finished, for information, progress,
+waiting) stays unread at no cost; the receiver sees it with your next message to it, once. So finished work of a talk is merged when
+you next write to its lead. The sender is told that nobody wakes, and each session you write to is reminded to
+write to others as little as it can. Why: owner, 2026-12-26: «звести до мінімуму спілкування лідів із їхніми сесіями, щоб не будити лідів без надобності і
+сесій також».
 
 ### A check after the stop
 The check shows each known start and that it is off, then every automatic turn that still came after the stop, with its
@@ -66,14 +73,16 @@ Why: 2026-12-20: Claude closed idle leads on low memory, and each return cost a 
 - You say «вимкни все»: the answer lists every automatic start as off; the check a few minutes later names no turn.
 - The PC restarts during a stop: no lead starts; PC Service answers from the phone.
 - A stop with an end time passes it: everything works again without you.
-- A timer inside a session fires during a stop: no turn runs.
+- A timer inside a session fires during a stop: no turn runs, also when its text is long.
+- A talk session tells its lead that a part is ready during a stop: the lead does not wake; your next message to it shows the letter.
 - Claude closes a kept session during a stop: it comes back and runs no turn.
 - A kept session saves its notes for a custom compact during a stop: it is compacted within a minute.
 - An agent adds a script that starts a session and leaves it out of the list: the repo check fails.
 
 ## Built in
 - `plugins/dev-kit/scripts/autostart.py` (the command `dev-kit-autostart`), `plugins/dev-kit/autostart.json` (the list)
-- `plugins/dev-kit/hooks/autostart-gate.py` (timers and messages of other sessions)
+- `plugins/dev-kit/hooks/autostart-gate.py` (timers and messages of other sessions), `plugins/dev-kit/hooks/message-form.py` (the note
+  to the sender), `plugins/dev-kit/messages.md`
 - `plugins/pc-kit/scripts/autostart-lib.ps1`, read by the pc-kit scripts; `plugins/rules-kit/scripts/retro.py`,
   `plugins/rules-kit/scripts/autostart_stop.py`, `plugins/rules-kit/scripts/claude_benefits.py`,
   `plugins/dev-kit/scripts/docs_weekly.py`, `plugins/dev-kit/scripts/self_push.py`

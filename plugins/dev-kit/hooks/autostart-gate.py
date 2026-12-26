@@ -4,16 +4,18 @@ While the stop stands, a message that is not the owner's starts no turn: a timer
 of the Watcher, the self-push wake, a message of another session, a turn the Claude app starts by itself. The prompt is
 blocked before any model call, and its text is kept (`autostart.hold_message`): the Watcher's too, since one that was on
 its way when the stop began already counts there as taken; only its move ask is dropped (the cache it is about is cold
-after the stop). A kept session does get its move ask, and the message on a failed move. A message goes through when the receiver or the sender is a kept session, or it carries the owner's
-request (`autostart.peer_allowed`). The end of a helper or a background
+after the stop). A kept session does get its move ask, and the message on a failed move. A message goes through when it
+carries the owner's request, or work stands on it and the receiver or the sender is a kept session
+(`autostart.peer_allowed`); any other waits, and the receiver sees it with the owner's next message, when it is awake
+anyway. The end of a helper or a background
 command goes through too: that work was already running. With each of his messages a kept lead gets SAVING,
-so that its turn starts nothing he did not ask for. New timers and cloud tasks (CronCreate, ScheduleWakeup,
+so that its turn starts nothing he did not ask for, and a task or talk session SAVING_WORK. New timers and cloud tasks (CronCreate, ScheduleWakeup,
 RemoteTrigger create, update or run) are refused.
 
 A timer's prompt carries no mark of its own; Claude Code writes a `scheduled_task_fire` line with the same text into the
-transcript right before it (`claude-facts.md`, "A `UserPromptSubmit` hook can block a timer's turn").
+transcript right before it (`claude-facts.md`, "A `UserPromptSubmit` hook can block a timer's turn"), cut at FIRE_CHARS.
 
-After the stop the hook adds the held messages to the session's next turn.
+After the stop the hook adds the other held messages to the session's next turn.
 
 The same lock holds a paused session (`scripts/compact_pause.py`): its next message is kept, wakes the marker and is
 blocked, so the Watcher moves the session and the load prompt gets the kept texts; during the stop only for a kept session.
@@ -37,11 +39,16 @@ UNMOVED = re.compile(r"\[EVT-[^\]]*\] Watcher:\s*The compact of your pause did n
 APP = ("I hit my usage limit while you were working, but it has reset now.", '<system-reminder>\nThe session "',
        "<system-reminder>\nLinked sessions now")
 FIRE_AGE_S = 60
+FIRE_CHARS = 200  # the `scheduled_task_fire` line holds no more of the timer's text
 TAIL_BYTES = 200_000
 REFUSED = "Everything automatic is stopped by the owner (dev-kit-autostart): no timer or cloud task may be set now."
 SAVING = ("Token-saving mode: the owner stopped everything automatic{until} to spare the weekly limit. Do only what this message "
           "asks, in as few calls as you can. Start nothing else, whatever your skill says to do by itself: no start checks, no "
-          "session, helper, retro, docs run or next backlog item. The project's own work goes on only when he asks for it here.")
+          "session, helper, retro, docs run or next backlog item. The project's own work goes on only when he asks for it here. "
+          "Write to another session only when he asks (open it with «На прохання власника:») or to answer a question it stands on.")
+SAVING_WORK = ("Token-saving mode{until}: a letter to another session wakes nobody, it waits for the owner's next message there. Send no "
+               "progress, waiting or for-information letters. Decide yourself or ask the owner here (a task session never asks him); only when your work stands "
+               "without your Lead send «ПИТАННЯ терміново - ...» or «ЗАСТРЯГ терміново - ...».")
 # A lead back after a PC restart with newer plugins: its move brings the new versions, so this wakes nothing.
 RESTART_NOTE = re.compile(r"/dev-kit:project-lead\s+restart:")
 SELF_PUSH = re.compile(r"(?:<cross-session-message[^>]*>\s*)?\[SELF-PUSH\]")
@@ -56,6 +63,8 @@ LOAD_HEAD = ("Written to this session during its pause. First load the handoff a
              "`**Працює:** шукаю відповідь <where> (~N хв)`. Every later text of yours opens with that quote too, up to and "
              "including the answer; before the answer that status line stands under it, and a count line, if one is due, "
              "below. This wins over a no-change line or a count line alone:")
+NOW_HEAD = ("Letters of other sessions, kept while you were idle to save tokens, shown once. Answer the owner's message first; then "
+            "do only what finished work or a waiting session needs, in as few calls as you can:")
 HERE_HEAD = ("Written to this session during its pause. The chat was not compacted and goes on here: answer these messages "
              "together with the new one:")
 WHOLE_CHARS = 9000  # the host shows a longer context only as a preview and a file path (claude-facts.md)
@@ -76,7 +85,8 @@ def fired(transcript, prompt, now):
             entry = json.loads(line)
         except ValueError:
             continue
-        if str(entry.get("prompt") or "").strip() == prompt:
+        text = str(entry.get("prompt") or "")
+        if text.strip() == prompt or (len(text) >= FIRE_CHARS and prompt.startswith(text.strip())):
             return now - autostart.epoch(entry.get("timestamp")) < FIRE_AGE_S
     return False
 
@@ -131,13 +141,13 @@ def hold_for_pause(session, name, prompt, transcript, marker, now):
     return None if autostart.drop_held(row) else {"decision": "block", "reason": MOVING}
 
 
-def give(rows, load):
+def give(rows, load, head=STOP_HEAD):
     """The hook's output that adds the kept messages to this turn, or None."""
     parts = []
-    for paused, head in ((True, LOAD_HEAD if load else HERE_HEAD), (False, STOP_HEAD)):
+    for paused, title in ((True, LOAD_HEAD if load else HERE_HEAD), (False, head)):
         texts = list(dict.fromkeys(f"[{r['kind']}] {r['text']}" for r in rows if bool(r.get("pause")) == paused))
         if texts:
-            parts.append("\n\n".join([head] + texts))
+            parts.append("\n\n".join([title] + texts))
     if not parts:
         return None
     text = "\n\n".join(parts)
@@ -154,12 +164,14 @@ def is_kept(name, stop):
 
 
 def saving(out, name, stop):
-    """`out` with the token-saving note added, for a kept lead during the stop."""
+    """`out` with the token-saving note added, for a kept lead, a task session or a talk session during the stop."""
     import autostart
     import session_titles
-    if not (stop and session_titles.bare(name).startswith("L: ") and is_kept(name, stop)):
+    own = session_titles.bare(name)
+    work = own.startswith(session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFIXES)
+    if not (stop and (work or (own.startswith("L: ") and is_kept(name, stop)))):
         return out
-    note = SAVING.format(until=f" until {autostart.clock(stop['until'])}" if stop["until"] else "")
+    note = (SAVING_WORK if work else SAVING).format(until=f" until {autostart.clock(stop['until'])}" if stop["until"] else "")
     more = ((out or {}).get("hookSpecificOutput") or {}).get("additionalContext")
     return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": f"{note}\n\n{more}" if more else note}}
 
@@ -183,7 +195,8 @@ def handle(call, now=None):
         if marker:
             compact_pause.end(marker[0])
         paused_at = compact_pause.number(marker[1].get("paused_at")) if marker else None
-        return saving(give(autostart.load_held(session, name, paused_at, pause_only=bool(stop)), True), name, stop)
+        return saving(give(autostart.load_held(session, name, paused_at, pause_only="peers" if stop else False), True, NOW_HEAD if stop else STOP_HEAD),
+                      name, stop)
     marker = compact_pause.find(session) or compact_pause.of_cleared(name, transcript, now)
     if not marker:
         compact_pause.drop_stray(name, now)
@@ -203,10 +216,12 @@ def handle(call, now=None):
             if out:
                 return out
         his = stop if not kind and not prompt.strip().startswith(TASK) else None
-        if not marker:
-            return saving(None, name, his)
-        compact_pause.clear(marker[0])  # the old chat goes on, so its handoff is out of date
-        return saving(give(autostart.take_held(session, name, pause_only=True), False), name, his)
+        if marker:
+            compact_pause.clear(marker[0])  # the old chat goes on, so its handoff is out of date
+        # Letters come only with his words: a bare command of the app (`/clear`) would lose them.
+        letters = his and not prompt.strip().startswith("/")
+        rows = autostart.take_held(session, name, pause_only="peers" if letters else True) if marker or letters else []
+        return saving(give(rows, False, NOW_HEAD), name, his)
     if not MOVE_ASK.search(prompt[:600]):
         autostart.hold_message(session, name, kind, prompt)
     return {"decision": "block", "reason": "Автоматику зупинено (dev-kit-autostart): хід не почато."}

@@ -61,6 +61,10 @@ skills' rule (`dev-kit:project-lead`, `dev-kit:manager`), except the owner's ask
   whatever a «queued until that machine reconnects» answer says. A Manager's failed send to its Lead is the
   exception: it retries silently (`dev-kit:manager`, "A task from the project lead").
   Why: a message queued for an offline session sat unseen while the sender showed the work as running.
+- During the owner's full stop (`dev-kit-autostart`) a message wakes its receiver only when it carries the owner's ask, or work
+  stands on it: a `ВІДПОВІДЬ`, a `ПИТАННЯ терміново` or a `ЗАСТРЯГ терміново`. Every other letter is shown there with the owner's next
+  message; the send says so. The sender sends no `ПРОГРЕС`, `ЧЕКАЮ` or `ПРОДОВЖУЮ`, does not send again and does not wait. Why: owner,
+  2026-12-26: talks between leads and their sessions must not wake either side without need.
 - One kind per message. A message that needs two kinds (a result and a question) is sent as two.
 - No bare ack: a message whose whole text after the kind word is «ок», «прийняв», «зрозумів», «дякую» or the like
   is not sent; the receiver needs nothing from it. The dev-kit hook `hooks/message-form.py` refuses a SendMessage to a

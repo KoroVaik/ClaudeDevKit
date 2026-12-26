@@ -241,16 +241,40 @@ class GateTests(Env):
             self.assertEqual(self.call(prompt, fire="TICK")["decision"], "block", prompt)
         for prompt in ("Так", "TICK tock", "<task-notification> done", "/clear", self.peer("ВКАЗІВКА - На прохання власника: x"),
                        self.peer("ДОРУЧЕННЯ - «додай X»", sender="wake-a1")):
-            self.assertIsNone(self.call(prompt, fire="TICK"), prompt)
+            self.assertNotIn("decision", self.call(prompt, fire="TICK") or {}, prompt)
 
     # protects: Rule
-    def test_kept_session_still_talks_with_others_but_gets_no_timer(self):
+    def test_kept_session_is_woken_only_by_a_letter_that_work_stands_on(self):
+        # Owner, 2026-12-26: leads and their sessions wake each other only when they must.
         self.run_cmd("stop", "--keep", "L: Job")
-        self.assertIsNone(self.call(self.peer("ГОТОВО")))
-        self.assertIsNone(self.call(self.peer("ВКАЗІВКА", sender="L: Job"), name="M: Task"))
-        self.assertIsNone(self.call(self.peer("ГОТОВО"), name="(Z) L: Job"))  # brought back, its app title's mark stays
-        self.assertEqual(self.call(self.peer("ВКАЗІВКА", sender="L: X"), name="M: Task")["decision"], "block")
+        for text in ("ПИТАННЯ терміново - x", "ЗАСТРЯГ терміново - x", "ВІДПОВІДЬ - x"):
+            self.assertIsNone(self.call(self.peer(text)), text)
+        self.assertIsNone(self.call(self.peer("ВІДПОВІДЬ - x", sender="L: Job"), name="M: Task"))
+        self.assertIsNone(self.call(self.peer("ВІДПОВІДЬ - x"), name="(Z) L: Job"))  # brought back, its app title's mark stays
+        self.assertEqual(self.call(self.peer("ВІДПОВІДЬ - x", sender="L: X"), name="M: Task")["decision"], "block")
+        for text in ("ГОТОВО - x", "ДО ВІДОМА - x", "ЗАКРИТО - x", "ПИТАННЯ - x", "ВКАЗІВКА - x", "ВЛАСНИК ВІДПОВІВ - x"):
+            self.assertEqual(self.call(self.peer(text))["decision"], "block", text)
         self.assertEqual(self.call("TICK", fire="TICK")["decision"], "block")
+
+    # protects: Rule
+    def test_held_letters_come_once_with_the_owners_next_message_during_the_stop(self):
+        self.run_cmd("stop", "--keep", "L: Job")
+        self.call(self.peer("ДО ВІДОМА - Частина готова"))
+        self.call("TICK", fire="TICK")
+        for prompt in (self.peer("ВІДПОВІДЬ - x"), "<task-notification> done", "/clear"):
+            self.assertNotIn("Частина готова", str(self.call(prompt)), prompt)
+        text = str(self.call("Так"))
+        self.assertIn("Частина готова", text)
+        self.assertNotIn("TICK", text)
+        self.assertNotIn("Частина готова", str(self.call("Так")))
+
+    # protects: Regression
+    def test_timer_with_a_long_text_is_held(self):
+        # L: Job, 2026-12-26: the fire line holds only 200 characters, so an hourly timer passed the stop.
+        prompt = "alert-push: " + "x y " * 100
+        self.run_cmd("stop", "--keep", "L: Job")
+        self.assertEqual(self.call(prompt, fire=prompt[:200])["decision"], "block")
+        self.assertNotIn("decision", self.call("Так, " + prompt, fire=prompt[:200]))
 
     # protects: Rule
     def test_kept_lead_is_told_to_do_only_what_the_owner_asks(self):
@@ -259,7 +283,8 @@ class GateTests(Env):
         self.run_cmd("stop", "--keep", "L: Job", "--keep", "Discuss: X")
         for prompt in ("Так", "/dev-kit:project-lead handoff: h.md"):
             self.assertIn("Token-saving mode", self.call(prompt, name="(Z) L: Job")["hookSpecificOutput"]["additionalContext"])
-        self.assertIsNone(self.call("Так", name="Discuss: X"))
+        self.assertIn("wakes nobody", str(self.call("Так", name="Discuss: X")))
+        self.assertIsNone(self.call("Так", name="Own idea"))
         self.assertIsNone(self.call("<task-notification> done"))
 
     # protects: Rule

@@ -233,10 +233,10 @@ class PauseTests(unittest.TestCase):
         autostart.write({"since": 1, "until": None, "keep": []}, self.state)
         self.assertNotEqual(gate.MOVING, self.call(peer("ГОТОВО"))["reason"])
         self.assertEqual("paused", compact_pause.state_of(compact_pause.read(path)))
-        self.assertIsNone(self.call("Так"))
+        self.assertNotIn("decision", self.call("Так"))  # with the letters held meanwhile
         self.assertFalse(path.exists())
         path = self.marker()
-        self.assertIsNone(self.call(LOAD))
+        self.assertNotIn("decision", self.call(LOAD))
         self.assertFalse(path.exists())
 
     # protects: Rule - a kept session is compacted during the stop too, by the owner's message only

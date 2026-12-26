@@ -2721,6 +2721,8 @@ def mail_send(args, state_dir, at):
     print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={'-' if wait is None else wait}")
     for line in letter["text"].splitlines():
         print(line)
+    if autostart.stopped(at):
+        print(autostart.WAKES_NOBODY)
     if kind == "ГОТОВО":  # the Manager copies this line instead of writing the time itself
         merge_by = time.strftime("%H:%M", time.localtime(at + 300))
         print(f"closing line: «**Done:** Lead - merges the work and closes the session (by {merge_by})»")

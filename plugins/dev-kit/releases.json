@@ -695,5 +695,6 @@
   "0.1.338": {"kind": "routine", "date": "2026-12-24", "reason": "the full stop knows that scheduled sessions and the ones PC Service started come back; the log import reads the new wait lines"},
   "0.1.356": {"kind": "routine", "date": "2026-12-25", "reason": "the cost estimate rule links the measured uncertainty instead of an old number"},
   "0.1.358": {"kind": "routine", "date": "2026-12-26", "reason": "during the full stop a kept session's own custom compact runs, and a kept lead is told to do only what the owner asks"},
-  "0.1.359": {"kind": "routine", "date": "2026-12-26", "reason": "during the full stop a kept session gets the idle move ask, and a message to it in its pause starts the compact"}
+  "0.1.359": {"kind": "routine", "date": "2026-12-26", "reason": "during the full stop a kept session gets the idle move ask, and a message to it in its pause starts the compact"},
+  "0.1.360": {"kind": "routine", "date": "2026-12-26", "reason": "during the full stop a letter between sessions wakes its receiver only when work stands on it or it carries the owner's ask, and a timer with a long text is held too"}
 }

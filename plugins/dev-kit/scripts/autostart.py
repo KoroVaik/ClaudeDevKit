@@ -54,6 +54,9 @@ KINDS = {"scheduled": "таймер", "peer": "повідомлення іншо
          "host_synthetic": "запуск самого Claude"}
 FROM_NAME = re.compile(r'from-name="([^"]*)"')
 PEER_BODY = re.compile(r"<cross-session-message[^>]*>\s*")
+STANDS = re.compile(r"ВІДПОВІДЬ\b|(?:ПИТАННЯ|ЗАСТРЯГ) терміново\b")
+WAKES_NOBODY = ("The owner's token-saving stop stands: this message starts no turn of the receiver, it is shown there with the "
+                "owner's next message. Do not send it again and do not wait for a reply; go on, or end your turn.")
 # The first prompts scripts send: the transcript calls them typed by a human.
 SCRIPT_PROMPT = re.compile(r"^(resume: you are still|/dev-kit:project-lead\s+(restart:|handoff:)"
                            r"|/dev-kit:maintain-project-docs weekly|/rules-kit:retro"
@@ -99,14 +102,23 @@ def stopped(now=None, folder=None):
     return current(now, folder) is not None
 
 
+def cannot_wait(body):
+    """'owner' for a message with the owner's own request (a `ДОРУЧЕННЯ`, or «На прохання власника»; messages.md), 'work' for
+    one that work stands on (an answer, an urgent question or a stuck session), else '': it waits for the receiver's next turn."""
+    body = body.lstrip()
+    if body.startswith("ДОРУЧЕННЯ") or "На прохання власника" in body[:300]:
+        return "owner"
+    return "work" if STANDS.match(body) else ""
+
+
 def peer_allowed(receiver, text, keep):
-    """Whether another session's message may start a turn during a stop: one end of it is a kept session (a mark before its
-    name aside), or it carries the owner's own request (a `ДОРУЧЕННЯ`, or «На прохання власника»; messages.md)."""
+    """Whether another session's message may start a turn during a stop: it carries the owner's own request, or work stands
+    on it (`cannot_wait`) and one end of it is a kept session (a mark before its name aside)."""
     sender, tag = FROM_NAME.search(text[:600]), PEER_BODY.search(text[:900])
     body = text[tag.end():] if tag else text
     ends = {session_titles.bare(receiver), session_titles.bare(sender.group(1)) if sender else ""}
-    return (bool(ends & {session_titles.bare(name) for name in keep} - {""}) or body.startswith("ДОРУЧЕННЯ")
-            or "На прохання власника" in body[:300])
+    why = cannot_wait(body)
+    return why == "owner" or (why == "work" and bool(ends & {session_titles.bare(name) for name in keep} - {""}))
 
 
 def write(stop, folder):
@@ -213,10 +225,16 @@ def held_for(row, session, name):
     return row.get("session") == session or bool(own and session_titles.bare(row.get("name")) == own)
 
 
+def due(row, pause_only):
+    """Whether a held row may be shown now. pause_only: False: every one; True: only those of the session's own pause;
+    "peers": those and the letters of other sessions (the owner's message during the stop: the session is awake anyway)."""
+    return bool(row.get("pause") or not pause_only or (pause_only == "peers" and row.get("kind") == "peer"))
+
+
 def take_held(session, name, folder=None, pause_only=False):
-    """The messages held for this session, removed from the file. pause_only: only those of its own pause. One that a load
+    """The messages held for this session, removed from the file. pause_only: `due`. One that a load
     prompt already got (`given`) is not given again."""
-    rows = take_rows(lambda r: held_for(r, session, name) and (r.get("pause") or not pause_only)
+    rows = take_rows(lambda r: held_for(r, session, name) and due(r, pause_only)
                      and not (r.get("given") and compact_pause.standing(r["pause"], folder)), Path(folder or root()))
     return [r for r in rows if not r.get("given")]
 
@@ -227,7 +245,7 @@ def load_held(session, name, paused_at, folder=None, pause_only=False):
     at the end of the move; then they are removed at the next look."""
     def wanted(row):
         return bool(row.get("pause") and row["pause"] == paused_at) or (
-            held_for(row, session, name) and bool(row.get("pause") or not pause_only))
+            held_for(row, session, name) and due(row, pause_only))
 
     def stays(row):
         return {**row, "given": True} if row.get("pause") and compact_pause.standing(row["pause"], folder) else None

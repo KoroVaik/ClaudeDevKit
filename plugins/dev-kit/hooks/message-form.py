@@ -15,6 +15,9 @@ the refusal names the kind words and the mailbox command (NO_KIND_HINT), so the 
 
 The form checks live in `scripts/message_kinds.py`, shared with `dev-kit-sessions mail send`.
 
+During the owner's full stop a message that will start no turn of the receiver (`autostart.cannot_wait`) goes out with a
+note that says so, so the sender does not wait for a reply or send it again.
+
 Why: owner, 2026-12-04 (`docs/features/fix-agent-problems-in-the-retro.md`): sessions write to each other too much;
 «Ок» to: keep free text, but a send with no kind word, or a bare ack, is refused."""
 import json
@@ -73,6 +76,15 @@ def mailbox_problem(message, to, cwd):
     return MAILBOX_HINT.format(to=to.strip(), wait=wait)
 
 
+def stop_note(message):
+    """The note for a message that the full stop keeps from waking its receiver, or None."""
+    try:
+        import autostart
+        return autostart.WAKES_NOBODY if autostart.stopped() and not autostart.cannot_wait(message) else None
+    except Exception:  # never block a message on an error of the lookup
+        return None
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
     try:
@@ -92,6 +104,10 @@ def main():
         json.dump({'hookSpecificOutput': {
             'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
             'permissionDecisionReason': 'Message form: ' + why}}, sys.stdout, ensure_ascii=False)
+        return
+    note = stop_note(message)
+    if note:
+        json.dump({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'additionalContext': note}}, sys.stdout, ensure_ascii=False)
 
 
 if __name__ == '__main__':

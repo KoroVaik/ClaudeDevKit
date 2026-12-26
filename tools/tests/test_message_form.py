@@ -32,6 +32,18 @@ def run(tool_input, cwd=None):
     return json.loads(out) if out else None
 
 
+class FullStopTests(unittest.TestCase):
+    # protects: Rule
+    def test_sender_is_told_when_the_stop_lets_the_letter_wake_nobody(self):
+        stop = Path(STATE) / "autostart-stop.json"
+        stop.write_text('{"since": 1, "until": null, "keep": []}', encoding="utf-8")
+        self.addCleanup(stop.unlink)
+        out = run({"to": OWN, "message": "ДО ВІДОМА - x"})["hookSpecificOutput"]
+        self.assertIn("starts no turn", out["additionalContext"])
+        self.assertNotIn("permissionDecision", out)
+        self.assertIsNone(run({"to": OWN, "message": "ВІДПОВІДЬ - зелений"}))
+
+
 class MessageFormTests(unittest.TestCase):
     def test_kinds_come_from_messages_md(self):
         words = mf.kinds()
