@@ -117,3 +117,10 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Checked 2026-12-27 in the Claude app on his Android phone: `*text*` in the `caption` of `SendUserFile` shows in italic above the picture;
   `<u>text</u>` shows with its tags.
   [One look for service lines](docs/features/one-look-for-service-lines.md)
+- [ ] Defect (owner, 2026-12-27; passed on by «Discuss: Компакт відкриває новий чат»; fix later): a session writes the owner step notes between tool
+  calls, in English too. His words: «Чому ти пишеш мені ці проміжні тексти ще англійською? Чому ігноруються правила?», «Я не розумію, що змінилось.
+  Раніше ж не було цієї проблеми.» Seen in that session (job 84cc91ce, claude-opus-5-6, medium, Claude Code 2.1.358) on 2026-12-27 at 21:49-21:50,
+  3 such texts by its report, though agent-kit's rule «No service text, on every turn and also between tool calls» was in its context. That
+  session found no hook for it in `plugins/agent-kit/hooks/` (searched by the rule's name only); the Lead has a nudge, `hooks/lead-reply-form.py` of dev-kit.
+  First the cause, not known yet: compare how often such texts come in the transcripts by date, model and Claude Code version. An idea the owner has
+  not agreed to: a reminder hook; it would act only after the first text, and whether it helps is not checked.
