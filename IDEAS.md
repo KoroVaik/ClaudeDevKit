@@ -47,3 +47,9 @@ A first rough sum, not a measurement (weights of `model_weights`, `plans/retro-c
 Measure: the real context right after a compact and what it is made of (rules, skill, handoff); calls per session after a compact until the next one or its end; the cost of writing and loading the notes; how often a session comes back to a cold cache; what was read again or lost after a compact. Whether the weekly limit counts cache reads by the same weights is not known: check it first.
 Cheapest test: queries over past compacts, no new runs: for each, its cost against what the calls after it saved; the share that never paid back, by size before the compact.
 When: after the reset (2026-12-30 16:00), with the token-saving mode in BACKLOG.md.
+
+## Italic for the system lines of a chat
+
+What: the fixed service lines a session writes (helper launched, session launched, still working, no change, the count line and the like) are written in italic, so they stand apart from the reply's own text. Which lines count as system messages is open: ask the owner when the idea is taken up.
+Why: owner, 2026-12-27 (session «Discuss: Технічна співбесіда Google», project Job): «додай ідею в DevKit проект, щоб використовувати курсив для системних повідомлень.» Seen that day in the Claude app on his Android phone: a `SendUserFile` caption written as `*text*` shows in italic above the picture, `<u>text</u>` shows the tags as plain text. He said of the italic caption that it «не відразу кидається в очі, хоча видно його», so italic alone may be too weak for a line he must notice.
+Cheapest test: write a few such lines in italic in one chat and let the owner read them on the phone.
