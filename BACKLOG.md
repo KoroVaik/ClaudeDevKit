@@ -124,3 +124,10 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   move of 2026-12-26 20:40 left one too and kept the link. Tokens are not touched: the first turns after a move cost the same with either link.
   Wanted: the link always stays; if that cannot be, the old chat leaves the list. `claude-facts.md`, "A resume with `/clear` as its prompt clears the
   context and keeps the job and the Remote Control link", then needs this case.
+- [ ] Defect (owner, 2026-12-27; passed on by «Discuss: Компакт відкриває новий чат»; fix later): a session writes the owner step notes between tool
+  calls, in English too. His words: «Чому ти пишеш мені ці проміжні тексти ще англійською? Чому ігноруються правила?», «Я не розумію, що змінилось.
+  Раніше ж не було цієї проблеми.» Seen in that session (job 84cc91ce, claude-opus-5-6, medium, Claude Code 2.1.358) on 2026-12-27 at 21:49-21:50,
+  3 such texts by its report, though agent-kit's rule «No service text, on every turn and also between tool calls» was in its context. That
+  session found no hook for it in `plugins/agent-kit/hooks/` (searched by the rule's name only); the Lead has a nudge, `hooks/lead-reply-form.py` of dev-kit.
+  First the cause, not known yet: compare how often such texts come in the transcripts by date, model and Claude Code version. An idea the owner has
+  not agreed to: a reminder hook; it would act only after the first text, and whether it helps is not checked.
