@@ -117,6 +117,16 @@ class WatchServersTaskMoveTest(WatcherEnv, unittest.TestCase):
     CLEAR = ["--bg", "--resume", TASK_SID, "--", "/clear"]
     LOAD = ["--bg", "--resume", TASK_SID, "--", f"/continue-work-in-another-context load {FILE}"]
 
+    # protects: Bug
+    def test_move_waits_for_the_app_link_after_the_clear_and_goes_on_without_it(self):
+        # A stop before the link is back opens a new chat in the Claude app. Here it never comes: a warning, then the move.
+        state = self.tmp / "jobs" / SHORT / "state.json"
+        state.write_text(json.dumps({**json.loads(state.read_text(encoding="utf-8")), "bridgeSessionId": "cse_1"}), encoding="utf-8")
+        self.sessions("handoff", "save", "--session", TASK_SID, "--file", FILE, "--go")
+        log = self.run_watch(2, "-HandoffClearWaitSec", "10")
+        self.assertEqual([["stop", SHORT], self.CLEAR, ["stop", SHORT], self.LOAD], self.fake_calls())
+        self.assertTrue([line for line in log if "the app link did not come back" in line], log)
+
     # protects: Flow
     def test_go_marker_of_an_idle_manager_moves_it_to_a_fresh_context_and_rekeys_the_registry(self):
         # The move ask's answer (`handoff save --session <id> --go`): stop, /clear, stop, load, same job, no new session.

@@ -117,10 +117,3 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Checked 2026-12-27 in the Claude app on his Android phone: `*text*` in the `caption` of `SendUserFile` shows in italic above the picture;
   `<u>text</u>` shows with its tags.
   [One look for service lines](docs/features/one-look-for-service-lines.md)
-- [ ] Defect (owner, 2026-12-27; look for the cause after 2026-12-30 16:00): a custom compact sometimes opens a new chat in the Claude app, so his pin in
-  the app and the visible history stay on the old one. Seen in «Discuss: Технічна співбесіда Google» (b34b4dea) in 2 of its 5 compacts of 2026-12-27:
-  the moves of 01:18 (`cse_0118yroCCxvd1TKTXgYtkxPf` to `cse_0118yroCiJ2b32vYBx52zBUM`) and 21:44 (to `cse_0118yroDwpQMbJtg96EufRRR`); those of 16:34, 17:32 and
-  19:13 kept the link. Cause unknown. A clue, not a proof: both new-link moves left a `<session id>.orphaned-*.jsonl` next to the transcript, but the
-  move of 2026-12-26 20:40 left one too and kept the link. Tokens are not touched: the first turns after a move cost the same with either link.
-  Wanted: the link always stays; if that cannot be, the old chat leaves the list. `claude-facts.md`, "A resume with `/clear` as its prompt clears the
-  context and keeps the job and the Remote Control link", then needs this case.

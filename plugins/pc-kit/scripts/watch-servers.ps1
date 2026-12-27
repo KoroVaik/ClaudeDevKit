@@ -403,7 +403,7 @@
 #   ago; else HANDOFF-WAIT <name> <file> (<busy | just woken>) [<session id>] once per marker (a go: MOVE-WAITS too, its line to the Lead of the session's project). Then, the lead's way (the session list is
 #   read again right before the stop: the same short id, still idle): `claude stop <short id>` and the wait
 #   (Wait-HandoffStopped, bounded by $HandoffStopWaitSec), `claude --bg --resume <job id> -- /clear`, a wait up to
-#   $HandoffClearWaitSec s until that turn ended (Test-ClearEnded), stop and wait again, `claude --bg --resume <job id> --
+#   $HandoffClearWaitSec s until that turn ended (Test-ClearEnded) and the app link is back (Wait-LinkBack), stop and wait again, `claude --bg --resume <job id> --
 #   "/continue-work-in-another-context load <file>"` (Get-TaskLoadArgs; no other flag on a resume; each resume bounded by
 #   $TaskResumeWaitSec s, a copy `claude` started instead is stopped and removed), and the job must show in the session
 #   list again within $TaskComeBackWaitSec s. Then `sessions.py rekey --old <registry id> --new <session id the list shows
@@ -4136,7 +4136,7 @@ function Stop-TaskSession([string]$Name, [string]$JobId, [string]$Short, [string
 }
 
 # The /clear of a stopped task session's move, as start-servers.ps1 Invoke-HandoffClear does it for a lead: a resume with
-# `/clear` as its prompt, a wait until that turn ended (Test-ClearEnded), then the stop. $JobId: the job's first sessionId
+# `/clear` as its prompt, a wait until that turn ended (Test-ClearEnded) and the app link is back (Wait-LinkBack), then the stop. $JobId: the job's first sessionId
 # (Get-JobResumeId), the one id that stays across moves. '' when done, else why not.
 function Invoke-TaskClear([string]$Name, [string]$JobId, [string[]]$KnownIds, [string]$Short) {
     $job = Get-JobState $JobId
@@ -4149,6 +4149,7 @@ function Invoke-TaskClear([string]$Name, [string]$JobId, [string[]]$KnownIds, [s
         if ((Get-Date) -gt $until) { return "the /clear turn did not end in $HandoffClearWaitSec s" }
         Start-Sleep -Seconds 1
     }
+    if (-not (Wait-LinkBack $JobId ([string]$job.bridgeSessionId))) { Write-Log "WARN ${Name}: the app link did not come back after the /clear" }
     if (-not (Stop-TaskSession $Name $JobId $Short $KnownIds)) { return 'after the /clear: still running after the stop' }
     return ''
 }

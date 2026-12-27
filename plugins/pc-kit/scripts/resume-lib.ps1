@@ -271,6 +271,31 @@ function Test-ClearEnded([string]$Name, [string]$SessionId, [string]$ScanBefore,
     return [bool]($m -and ($m.status -eq 'idle' -or (Test-ShellStatus $m)))
 }
 
+# Waits, after the /clear turn of a move ended (Test-ClearEnded) and before the stop that follows, until the session has
+# its Remote Control link again: a stop before that drops the link from the job, and the next resume opens a new chat in
+# the Claude app (plugins/dev-kit/claude-facts.md, "A stop right after a `/clear` resume loses the Remote Control link").
+# The sign is `bridgeSessionId` in the process file `<sessions>\<pid>.json` of the new transcript's id (the file of the
+# process before the /clear has another id); $SettleMs more, since a stop at the very moment it appears still loses it.
+# $Bridge: the job's bridgeSessionId before the /clear; '' (no link): no wait. $false when it did not come in $MaxSec s;
+# the move goes on all the same.
+function Wait-LinkBack([string]$JobId, [string]$Bridge, [int]$MaxSec = 20, [int]$SettleMs = 2000, [string]$JobsDir) {
+    if (-not $Bridge) { return $true }
+    $dir = if ($env:DEV_KIT_CLI_SESSIONS_DIR) { $env:DEV_KIT_CLI_SESSIONS_DIR } else { Join-Path $env:USERPROFILE '.claude\sessions' }
+    $until = (Get-Date).AddSeconds($MaxSec)
+    while ($true) {
+        $job = Get-JobState $JobId $JobsDir
+        $sid = if ($job -and $job.linkScanPath) { [IO.Path]::GetFileNameWithoutExtension([string]$job.linkScanPath) } else { '' }
+        if ($sid) {
+            foreach ($f in @(Get-ChildItem -LiteralPath $dir -Filter '*.json' -ErrorAction SilentlyContinue)) {
+                try { $p = [IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json } catch { continue }
+                if ([string]$p.sessionId -ceq $sid -and $p.bridgeSessionId) { Start-Sleep -Milliseconds $SettleMs; return $true }
+            }
+        }
+        if ((Get-Date) -gt $until) { return $false }
+        Start-Sleep -Milliseconds 200
+    }
+}
+
 # A session with a background command running shows as `busy` in `claude agents` even when its turn is over
 # (plugins/dev-kit/claude-facts.md, "A session with a background shell shows as busy"); its own process file
 # `<sessions>\<pid>.json` says `shell` then. True when it does, for this very job (env DEV_KIT_CLI_SESSIONS_DIR in tests).

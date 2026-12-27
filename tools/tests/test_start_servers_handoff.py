@@ -193,6 +193,16 @@ class StartServersHandoffTest(unittest.TestCase):
         self.assertIn(f"Already running: {LEAD}", out)
         self.assertEqual([], self.claude_calls())
 
+    # protects: Bug
+    def test_handoff_move_waits_for_the_app_link_after_the_clear_and_goes_on_without_it(self):
+        self.stopped_lead({})
+        state = self.user / ".claude" / "jobs" / SID[:8] / "state.json"
+        state.write_text(json.dumps({**self.job_state(), "bridgeSessionId": "cse_1"}), encoding="utf-8")
+        code, out = self.run_move()
+        self.assertEqual(0, code, out)
+        self.assertIn(f"Resumed lead: {LEAD}", out)
+        self.assertIn("the app link did not come back", self.log())
+
     # protects: Flow
     def test_handoff_move_of_a_lead_with_the_old_name_renames_it_and_moves_it(self):
         self.stopped_lead({}, name="P: Lead")

@@ -41,7 +41,7 @@
 # -HandoffSessionId <id> (only with -Handoff): the session the watcher just stopped is moved without a new session, so
 # no phone push (docs/features/lead-keeps-running.md): after the hard-ban gate and the saved flags (Set-LeadRespawnModel) it is resumed
 # with `/clear` (resume-lib.ps1 Get-LeadClearArgs); the turn has ended once its job's linkScanPath names a new file and
-# the session list shows it idle (Test-ClearEnded, up to -HandoffClearWaitSec s, default 120); it is stopped again (a
+# the session list shows it idle (Test-ClearEnded, up to -HandoffClearWaitSec s, default 120) and the app link is back (Wait-LinkBack); it is stopped again (a
 # resumed session stays alive while idle, and a resume of a running one starts a copy) and waited for up to
 # -HandoffStopWaitSec s (default 60); then it is resumed with the handoff prompt (Get-LeadStartArgs -ResumeHandoff).
 # After a /clear the session list shows the new transcript's id as the entry's sessionId, while the job keeps its first
@@ -152,6 +152,7 @@ function Invoke-HandoffClear([string]$Name, [string]$JobId, [string[]]$KnownIds,
         if ((Get-Date) -gt $until) { return "the /clear turn did not end in $HandoffClearWaitSec s" }
         Start-Sleep -Seconds 1
     }
+    if (-not (Wait-LinkBack $JobId ([string]$job.bridgeSessionId))) { Write-Log "WARN ${Name}: the app link did not come back after the /clear" }
     $why = Stop-HandoffSession $Name $JobId $KnownIds
     if ($why) { return "after the /clear: $why" }
     $why = Invoke-HandoffResume $Name (Get-LeadStartArgs $Name $JobId -Handoff $File -ResumeHandoff -Extra $note @Opt)
