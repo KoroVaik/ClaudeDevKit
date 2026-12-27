@@ -91,6 +91,12 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   only for a real question: code, tests and docs in its own context), with no word on its size and no offer to put it off. Find the cause (the note bans
   only work he did not ask for) with the spend of that turn from the store, and decide how the mode treats a large job he agreed to: do it, put it in
   BACKLOG.md until the reset, or a cheaper way.
+  Part of it, the owner on 2026-12-27: a session he uses must not go out in this mode. «Discuss: Ідеї» (91be21be, MyLife) was closed by Claude Code at
+  2026-12-27 03:58Z (`daemon.log`: `settled, idle 8h`). Cause, checked: L: MyLife started it with `pc-memory session` and no `--task`, as it was to live
+  apart from the Lead until the reset, so it stood in no registry and nothing pinned it (`start-session.ps1` and the watcher's `Add-TaskPins` pin; plain
+  `pc-memory session` does not). The stop does not switch pinning off, but it holds the watcher's bring-back of closed task sessions (`Test-HeldFor` in
+  `watch-servers.ps1`), so a session closed in the mode stays closed. To do: `pc-memory session` pins every session it starts, registered or not;
+  decide which sessions the mode brings back. Stopgap done: pinned and respawned by hand.
   [Stop everything automatic](docs/features/stop-everything-automatic.md)
 - [ ] Defect, not urgent (owner, 2026-12-27): a session whose background commands only stand shows `(>)` as if it worked. Seen in «Discuss: Навчальна
   гра»: its game server and `node learning-game/watch.mjs` (it waits for his «Done»). Two causes, both checked: after a custom compact the launch of
