@@ -94,7 +94,10 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   and it is unclear in what, do not act on a guess: ask one reading check
   «{{templates.reading_check}}» with X as one short concrete example; on a no, ask the other reading. The point stays open until answered. Not asked when every reading gives the same answer.
 - A bare yes after several questions written out in full (or to the count line) is a yes to every one with advice. Otherwise a bare short answer (a yes
-  word, a no) answers the last open question, whatever news lines came after it. A message
+  word, a no) answers the last open question, whatever news lines came after it. A number in the user's answer is always
+  a question's number, never how many questions they answer, also when it equals that count: «2, yes» after two questions
+  answers question 2 only, the others stay open and nothing is done on them. With a number in it, a yes to all needs words
+  that say so («yes to all»). Why: «2, yes» was read as two yeses and a paused task was restarted. A message
   clearly not an answer is read by its meaning. A word that makes no sense in a dictated message is likely misheard:
   go by the meant word, and ask only when two readings change the outcome. A dictated message may also lose its
   punctuation, its "?" most of all: judge from meaning and context whether it asks or states; when unsure, ask a

@@ -63,5 +63,6 @@
   "0.2.50": {"kind": "routine", "date": "2026-12-24", "reason": "the count line is read when a pause line stands under it"},
   "0.2.51": {"kind": "routine", "date": "2026-12-24", "reason": "advice between approaches is weighed on every quality of the project's goal; the word cap counts a whole list item, not each sentence"},
   "0.2.52": {"kind": "routine", "date": "2026-12-24", "reason": "a user's doubt why a thing is there is checked for whether it is needed at all, not answered with a label"},
-  "0.2.61": {"kind": "routine", "date": "2026-12-25", "reason": "a helper that compacts gets only its helper rules again; plain agreement with the user is no admission of a mistake"}
+  "0.2.61": {"kind": "routine", "date": "2026-12-25", "reason": "a helper that compacts gets only its helper rules again; plain agreement with the user is no admission of a mistake"},
+  "0.2.63": {"kind": "routine", "date": "2026-12-27", "reason": "a number in the answer is a question's number, never how many questions are answered"}
 }
