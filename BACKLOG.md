@@ -87,6 +87,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   usual, but no expensive automatic start; only critical or very cheap ones run («щоб все працювало нормально, але не було автоматичних дорогих
   запусків, а були тільки ті, що як критичні або дуже дешеві»). Go through every starter of `plugins/dev-kit/autostart.json` with its cost from the
   store of records. The base that works now: the stop with kept leads, their own custom compact, the token-saving note.
+  Also in this mode (owner, 2026-12-28): the Lead gives code and tests longer than a minute to a Sonnet helper and stays free to answer him; the
+  mode's note («in as few calls as you can») now pulls it to do them itself. Measured: the Lead's own build of a small fix on 2026-12-28 took about
+  0.08% of the weekly limit, an average Sonnet helper run since 2026-12-10 takes 0.01-0.04% (`spend_rollup`; not the same tasks).
   Part of it, the owner's question of 2026-12-27: why the Lead, in this mode, did a large change itself right after his «так» (a session's number
   only for a real question: code, tests and docs in its own context), with no word on its size and no offer to put it off. Find the cause (the note bans
   only work he did not ask for) with the spend of that turn from the store, and decide how the mode treats a large job he agreed to: do it, put it in
