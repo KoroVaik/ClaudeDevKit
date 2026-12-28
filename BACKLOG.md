@@ -127,3 +127,9 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   session found no hook for it in `plugins/agent-kit/hooks/` (searched by the rule's name only); the Lead has a nudge, `hooks/lead-reply-form.py` of dev-kit.
   First the cause, not known yet: compare how often such texts come in the transcripts by date, model and Claude Code version. An idea the owner has
   not agreed to: a reminder hook; it would act only after the first text, and whether it helps is not checked.
+- [ ] Defect (owner, 2026-12-28; fix later): a screenshot sent from the PC in the message that starts a custom compact is lost; only the text reaches
+  the new chat. Seen in L: ClaudeDevKit on 2026-12-28 at 19:03: the Lead answered that it found no picture, and he had to send it again.
+  Cause, checked: `uploads` in `plugins/dev-kit/scripts/compact_pause.py` looks only in `~/.claude/uploads/<session>`. This picture lay in
+  `%LOCALAPPDATA%/Temp/claude/<folder>/<old session id>/images/1.png`, written at 19:03 with the same size (33860 bytes) as the one he sent again.
+  To do: look in that folder too for files newer than `paused_at`, copy them to a place that lives past the move, and test it live from the PC and
+  from the phone (the phone photo is still the open check above). [Catch wasted work](docs/features/catch-wasted-work.md)
