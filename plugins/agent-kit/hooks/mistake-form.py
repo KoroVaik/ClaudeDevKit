@@ -18,6 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import agent_kit_values  # noqa: E402
+import question_count  # noqa: E402
 import session_kind  # noqa: E402
 
 # First-person admissions only: «пропустив тест» in a report is not one, «я пропустив» is. Agreement («ти правий», "you're
@@ -147,6 +148,8 @@ def on_stop(call):
         if not path or not Path(path).is_file():
             return None
         text = final_text(path)
+    if question_count.is_paused(text):  # a send-back after the pause line costs a pass on a full chat
+        return None
     mistakes, edits, mistake_form, edit_form = labels()
     passed, passed_form = passed_labels() if session_kind.asks_nobody(call) else (None, "")
     miss = check(text, mistakes, edits, passed)

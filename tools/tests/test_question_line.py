@@ -44,6 +44,10 @@ class QuestionLineTests(unittest.TestCase):
     def stop(self, text, **call):
         return self.run_hook("Stop", last_assistant_message=text, **call)
 
+    def test_a_paused_session_is_not_sent_back(self):
+        # Rule: owner, 2026-12-28: a send-back after the pause line costs a pass on a full chat.
+        self.assertIsNone(self.stop(TWO + "\n\n**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)"))
+
     def test_reply_with_a_question_and_no_line_is_sent_back_once(self):
         # Flow: a forgotten line leaves the owner without the number; a second send-back would loop.
         for text in (TWO, "Зробив. Запустити тести?", "**Зроби:** вхід - Chrome", TWO + LINE.replace("(2)", "(1)"),

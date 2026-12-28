@@ -12,6 +12,8 @@ import owner_values
 
 PLUGIN = Path(__file__).resolve().parents[2] / "plugins" / "dev-kit"
 SCRIPT = PLUGIN / "hooks" / "lead-reply-form.py"
+sys.path.insert(0, str(PLUGIN / "scripts"))
+import unchanged_line  # noqa: E402
 
 PEER = {"type": "user", "isMeta": True, "turnOrigin": "peer",
         "origin": {"kind": "peer", "name": "M: Пошук"},
@@ -159,7 +161,6 @@ BAD = [
     "> І як сесія вирішила проблему?\n\n**Працює:** шукаю відповідь у записах помічників (~8 хв)\n\nЩе текст.",
     "> І як?\n\nЩе шукаю.",
     "**Працює:** шукаю відповідь (~8 хв)",  # Edge: no quote above it
-    "Прийняв.\n\n" + COUNT + "\n\n**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)",  # Edge: no other text above them
     COUNT + " (з 14:05)\nЧекаю на «M: Пошук».",
     "**Без змін:** з 9:30",  # Edge: two-digit hours only
     "**Чекаю на тебе:** відповідь на 2 питання (з 14:05) Приймаєш мої поради до обох?",  # Edge: two lines, not one
@@ -381,6 +382,15 @@ class LeadReplyFormTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         out = done.stdout.decode("utf-8").strip()
         return json.loads(out) if out else None
+
+    def test_nothing_sends_a_paused_lead_back(self):
+        # Rule: owner, 2026-12-28: a step note made the check wake a paused Lead for two passes over a full chat.
+        pause = "**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)"
+        for text in (pause, COUNT + "\n\n" + pause, "Прийняв.\n\n" + pause):
+            self.assertIsNone(self.run_hook("L: X", PEER, "Пишу файл передачі.", last=text), text)
+            self.assertEqual(unchanged_line.line([assistant(text)]), text)
+            self.assertEqual(unchanged_line.line([assistant(text), assistant("**Без змін:** з 14:05", "m2")]), text)
+        self.assertEqual(unchanged_line.line([assistant(pause), assistant("**Готово:** злито", "m2")]), "**Без змін:**")
 
     def test_forced_line_names_the_time_of_the_last_real_message(self):
         """The time is the last real Lead text (a forced line does not move it), in local time; another time or none

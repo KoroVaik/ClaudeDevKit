@@ -355,7 +355,7 @@ def check(call):
     if call.get("stop_hook_active"):
         return None
     path = call.get("transcript_path")
-    if not path:
+    if not path or unchanged_line.is_pause(call.get("last_assistant_message")):  # a send-back would cost a pass on a full chat
         return None
     entries = read_entries(path)
     title = session_title(entries)

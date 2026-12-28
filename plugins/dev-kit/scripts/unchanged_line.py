@@ -264,11 +264,21 @@ def count_line(entries, end=None):
     return found
 
 
+def is_pause(text):
+    """Whether the text ends with the pause line of a custom compact (compact_pause.PAUSE_LINE)."""
+    lines = text.strip().splitlines() if isinstance(text, str) else []
+    return bool(lines) and lines[-1].strip().startswith("**Пауза:** ")
+
+
 def line(entries, end=None):
     """The forced line, as `dev-kit-sessions unchanged` prints it: «**Чекаю на тебе:** відповідь на N питання (з
     HH:MM)» while a window waits (its count line with the window's time, «**Чекаю на тебе (6!):** ... (з HH:MM)»; for
     a window with no count line the old form with its closing question), else «**Без змін:** з HH:MM», or
-    «**Без змін:**» with no real message to date it; the window itself in full when it is due again (`repeat`)."""
+    «**Без змін:**» with no real message to date it; the window itself in full when it is due again (`repeat`). In a paused session
+    (its last real text ends with the pause line) it is that text again, so the pause line stays the last one."""
+    last = _last_real(entries, end)[0]
+    if is_pause(last):
+        return last
     again = repeat(entries, end)
     if again:
         return again

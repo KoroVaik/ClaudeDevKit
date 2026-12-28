@@ -67,7 +67,7 @@ the Lead mixed up names at about a fifth of its context, so a lower limit would 
 ## Acceptance criteria
 - A task session reports while the Lead restarts: the report is not lost; the session sends it again by itself; a repeat that does reach the Lead twice is handled once.
 - The Lead's context is a third full: it moves by a custom compact with no question to you and no push; in a talk with you it warns 30 seconds ahead.
-- Nothing needs the Lead for a long time: after 50 minutes of silence it gets at most one кастомний компакт per stretch of growth, which starts only with the next message, letter or event; never an hourly ping, also while a task session works.
+- Nothing needs the Lead for a long time: 50 minutes after its own last work (a message held back meanwhile does not restart the count) it gets at most one кастомний компакт per stretch of growth, which starts only with the next message, letter or event; never an hourly ping, also while a task session works.
 - A plugin update renames a session prefix: the restarted Lead starts its next session with the new prefix; after a small fix the Lead keeps its conversation.
 
 ## Built in

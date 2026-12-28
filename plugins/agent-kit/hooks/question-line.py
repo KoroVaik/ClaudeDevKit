@@ -107,6 +107,8 @@ def on_stop(call):
         save(session, line.n, line.advice)
     elif asks or not again:  # the short text after a send-back says nothing about the questions before it
         save(session, asks, asks)
+    if question_count.is_paused(text):  # a send-back after the pause line costs a pass on a full chat
+        return None
     if text.lstrip().startswith("**Тест пушу:**"):  # a push test step has its own form (dev-kit's push test)
         return None
     bare = unnamed(text, line)

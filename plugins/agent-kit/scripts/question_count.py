@@ -95,6 +95,12 @@ def count_line(message):
     return parse_line(lines[-1]) if lines else None
 
 
+def is_paused(message):
+    """Whether the reply ends with the pause line of a session that waits for its custom compact."""
+    lines = visible_lines(message)
+    return bool(lines) and bool(PAUSE_RE.match(lines[-1].strip()))
+
+
 def is_service(message):
     lines = visible_lines(message)
     if lines and OLD_WAIT_RE.match(lines[0].strip()):

@@ -3313,7 +3313,10 @@ function Get-IdleInfo([string]$Key, [string]$SessionId) {
     return @{ Minutes = [Math]::Min($sinceWake, $sinceWrite); Written = ([DateTimeOffset]$last).ToUnixTimeSeconds() }
 }
 
-# The UTC time of the last transcript row that carries a "timestamp" (read from the file's last 256 KB), or $null.
+# The UTC time of the session's last own work: the last transcript row of a model call (type assistant or api-request) in
+# the file's last 256 KB, since only such a call refreshes the cache. A message a hook held back (the full stop) also
+# leaves rows, with no call: counted as work, it moved the ask of L: ClaudeDevKit to 88 min idle (2026-12-27). With no
+# such row: the last row that carries a "timestamp", or $null.
 function Get-LastRowTime([System.IO.FileInfo]$File) {
     try {
         $fs = [System.IO.File]::Open($File.FullName, 'Open', 'Read', 'ReadWrite')
@@ -3321,7 +3324,10 @@ function Get-LastRowTime([System.IO.FileInfo]$File) {
             $n = [Math]::Min($fs.Length, 262144); [void]$fs.Seek(-$n, 'End')
             $buf = New-Object byte[] $n; [void]$fs.Read($buf, 0, $n)
         } finally { $fs.Dispose() }
-        $ms = [regex]::Matches([Text.Encoding]::UTF8.GetString($buf), '"timestamp"\s*:\s*"([^"]+)"')
+        $text = [Text.Encoding]::UTF8.GetString($buf)
+        $calls = @($text -split "`n" | Where-Object { $_ -match '"type"\s*:\s*"(assistant|api-request)"' -and $_ -match '"timestamp"\s*:' })
+        if ($calls.Count) { $text = $calls[-1] }
+        $ms = [regex]::Matches($text, '"timestamp"\s*:\s*"([^"]+)"')
         if ($ms.Count -eq 0) { return $null }
         return ([DateTimeOffset]::Parse($ms[$ms.Count - 1].Groups[1].Value, [Globalization.CultureInfo]::InvariantCulture)).UtcDateTime
     } catch { return $null }

@@ -139,6 +139,26 @@ class WatchServersMoveAskTest(WatchServersWakeHarness):
         self.assertRegex(asked[0], rf"^MOVE-ASKED {LEAD} 11111111 idle 5[12] min$")
 
     # protects: Rule
+    def test_a_held_message_does_not_restart_the_idle_clock(self):
+        # L: ClaudeDevKit, 2026-12-27: a letter the full stop held left rows 38 min after the last turn, so the ask came
+        # 88 min idle, on a cold cache. Only a model call refreshes the cache.
+        from datetime import datetime, timedelta, timezone
+        self.agents(lead="idle", task="idle")
+        self.registry_task()
+        def at(minutes):
+            return (datetime.now(timezone.utc) - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+        rows = [{"type": "assistant", "message": {"role": "assistant", "content": "x"}, "timestamp": at(51)},
+                {"type": "system", "subtype": "turn_duration", "timestamp": at(51)},
+                {"type": "queue-operation", "operation": "enqueue", "timestamp": at(13), "content": '"type":"assistant"'},
+                {"type": "system", "subtype": "informational", "timestamp": at(13)}]
+        self.lead_transcript.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        self.age_transcript(13)
+        log = self.run_watch(1)
+        asked = self.move_asked(log)
+        self.assertEqual(1, len(asked), log)
+        self.assertRegex(asked[0], rf"^MOVE-ASKED {LEAD} 11111111 idle 5[12] min$")
+
+    # protects: Rule
     def test_lead_asked_to_move_in_an_idle_period_is_not_asked_again_in_it(self):
         # A move ask the lead did not take (dropped after its tries) must not come back every round: the ask time is
         # kept in wake-state.json (Test-MoveAskDue).
