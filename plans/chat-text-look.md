@@ -35,3 +35,17 @@ Spend: subscription only, no API.
   - text he must attend to: last in the reply, in a quote (line at the side), its first word orange: `> $\color{orange}{\textsf{Виріши:}}$ ...`.
 - Coloured squares are dropped: «Вони дуже сильно забирають на себе фокус». Colour stands only where he is waited for.
 - Open: the phone view; the rule "look at his screenshots before showing styles" (dev-kit), to ask at the end of the topic.
+
+### The sampler in his desktop app (his screenshots, 2026-12-29, dark theme)
+
+- Changed since the first «Окей»: `›` is dropped (reads as a spoiler to open); the quote is dropped for every kind (its text is grey, he reads it as
+  a citation or an example). Service text of finished work tells him nothing («мені нахер не потрібна»). He wants grey shades used for service text.
+- Grey in the app's own font: headings `#####` and `######` (grey, bold, body size), strikethrough, quote text. `#` is a little larger than the body;
+  `##`, `###`, `####` look like bold text.
+- Formula colours: always a serif font. The app evens out greys: light, middle and dark come out the same. Hex works without the hash (`\color{D9A05B}`),
+  also muted orange, green, blue. `\tiny`, `\small`, `\large`, `\boxed`, `\colorbox`, `\fcolorbox`, `\underline` work; `\colorbox` is dimmed.
+- Marks: `$\color{orange}{\bullet}$` is a small dot of letter height, `\cdot` a tiny one, both with the text after in the normal font. Emoji are the loudest.
+- Inline code is a grey chip in a monospace font; `<kbd>` a smaller chip; `<u>` underlines; links are blue.
+- Shown as source: `sub`, `sup`, `mark`, `small`, `details`, `[!NOTE]`. A checked task item is grey and struck through.
+- Code block: `diff` gives green `+`, red `-`, orange `!`, grey `#`; a comment is grey; every block has a frame and a copy button.
+- The phone is not seen yet.
