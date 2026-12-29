@@ -38,11 +38,17 @@ Then check each question for one concrete example. A question that asks about se
 example: the question itself must ask about one case, and only its brackets may say the same goes for the rest. This
 alone never makes it `flagged`. No such line for a question whether to write a rule, when an example of the result stands with it.
 
-Then check each question for its pictures. A question whose «так» would add, remove or change anything the owner sees
-in an app or on a screen (a mark, a label, a button, a note, a layout, on the phone or the computer) needs two pictures
-of the same view, named by file or link next to it in the brief: the look as it is now and the proposed one (a
-screenshot, a mockup or a drawing). Something with no present look (a new screen) needs only the proposed one. A question about when or whether
-something happens (a time, a release, how a list behaves), with no change of how it looks, needs none. With one
+Then check each question for its pictures. First decide what its «так» changes:
+
+- when, whether or how something happens: a release to прод, a start, stop, deletion or restart of something, a time, a push
+  that comes or not, which items a list holds, their order, when they come or go. It needs no picture and never gets the
+  `без картинки` line, also when the question names an app, a screen or a list;
+- how something on a screen is drawn: a mark, a label, a button, a note, a colour, a size, a layout is added, removed or
+  changed, on the phone or the computer. It needs two pictures of the same view, named by file or link next to it in the brief:
+  the look as it is now and the proposed one (a screenshot, a mockup or a drawing). Something with no present look (a new
+  screen) needs only the proposed one.
+
+For the second kind, with one
 missing, or when the brief does not tell which is which, return `N. без картинки: <the missing one: зараз or
 пропозиція> - <what would change on which screen>` in place of the `ok` or `flagged` answer; the session draws it before asking.
 
