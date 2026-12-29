@@ -493,10 +493,10 @@ The Lead sorts each task before starting it and says the branch in one line (the
 4. More than 3 questions, any question about how a screen looks, or any doubt from the owner on a
    question of branch 3: the Lead proposes a «Discuss:» session through the queue, not a talk in the Lead's
    chat, and opens it (see "Start a «Discuss:» session") only after the owner's «так». That session also builds what is
-   agreed there; the Lead starts no Manager for it.
+   agreed there; the Lead starts no Manager for it. A build that talk left in `BACKLOG.md` for later starts as the kind of session the item names, a Manager when it names none, with the plan it names.
 
 Before the branches: a new ask on an idea whose «Discuss:» or «Design:» session is open goes to that session (a `ВКАЗІВКА` with his words), never to a
-new one; a new session with him starts only for a new topic. When the owner's ask is fixing front-end things live with him and the project has a design sandbox,
+new one; a new session with him starts only for a new topic or a large build its long talk hands over ([discuss.md](discuss.md), "Build in the talk"). When the owner's ask is fixing front-end things live with him and the project has a design sandbox,
 the Lead starts a «Design:» session ([design.md](design.md), "Start a «Design:» session").
 
 In any branch, a "how will it work" question (the owner's or a Manager's) whose answer needs reading code
