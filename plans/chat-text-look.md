@@ -82,3 +82,8 @@ Spend: subscription only, no API.
 - A pure grey (`gray`, `808080`) turns white on the phone, a tinted one stays grey: `7A8494` is the most neutral (thin, the phone's own font),
   `94877A` is warmer, `6B7F99` bluish. Form on trial for service text: `$\color{7A8494}{\small\textsf{Працює: ... (1 хв)}}$` (a `~` inside is a space).
   Still to see: the same line on the desktop (serif there), and whether a long one wraps on the phone.
+- Owner, 2026-12-29, on service text in `$\color{5F6875}{\small\textsf{Працює: ... (3 хв)}}$` within a whole reply, on both screens: «О, отак уже непогано.»
+  Taken. `8A8F99` stays bright on the phone; both apps lighten dark colours, so the shades differ between screens.
+- The accepted samples hold no count line: the dot line (`**Виріши:**`, `**Виріши (3):**`) stands in its place. The build must teach
+  `question_count.py`, the title number and the other readers of these forms.
+- Asked next: one grey line on the whole work in place of a line per helper.
