@@ -630,6 +630,13 @@ function Test-HeldFor([string]$Name, [bool]$Server = $false) {
     return [bool](-not $Server -and (Test-AutostartBlocks $Name))
 }
 
+# The same for bringing back the session of the record $Record. The owner's full stop does not hold one he talks in: a
+# respawn runs no turn (plugins/dev-kit/claude-facts.md, "`claude respawn <id>` brings back a session Claude Code closed").
+function Test-TaskHeld($Record) {
+    if ($Record.ByStarted -or [string]$Record.name -cmatch $TalkNamePattern) { return (Test-Path -LiteralPath $hold) }
+    return (Test-HeldFor ([string]$Record.name))
+}
+
 # The same for the custom compact of the session $Name. The owner's full stop lets one kind through: a kept session's
 # `go` marker, written by a turn he started or by dev-kit's hook when he wrote to it in its pause. Without
 # $Kind: whether its marker need not be read at all.
@@ -1228,14 +1235,14 @@ function Invoke-TaskHeal {
             }
         }
         # A hold keeps the closed-round count: zeroing it left a session retired during a hold closed for good (2026-12-15).
-        if ((Test-HeldFor ([string]$r.name)) -or $Once) { if (-not $Once) { Write-Decision $r.name 'heal_task' 'hold' $wid -MemoKey $hk }; continue }
+        if ((Test-TaskHeld $r) -or $Once) { if (-not $Once) { Write-Decision $r.name 'heal_task' 'hold' $wid -MemoKey $hk }; continue }
         $taskClosed[$wid] = [int]$taskClosed[$wid] + 1
         if (-not $taskGaveUp[$wid] -and -not $taskWaits[$wid]) { $taskWaits[$wid] = 'round' }
         if ($taskClosed[$wid] -lt 2 -or $taskGaveUp[$wid]) {
             Write-Decision $r.name 'heal_task' $(if ($taskGaveUp[$wid]) { 'gave_up' } else { 'waiting_second_round' }) $wid -MemoKey $hk -Extra @{ rounds = $taskClosed[$wid] }
             continue
         }
-        if (Test-HeldFor ([string]$r.name)) { Write-Decision $r.name 'heal_task' 'hold_file' $wid -MemoKey $hk; continue }  # a stop began during this round
+        if (Test-TaskHeld $r) { Write-Decision $r.name 'heal_task' 'hold_file' $wid -MemoKey $hk; continue }  # a stop began during this round
         $tries = @($taskHeals[$wid] | Where-Object { $_ -and ((Get-Date) - $_).TotalHours -lt 1 })
         $label = "$($r.name) $shortId"
         if ($tries.Count -ge $MaxHeals -and (Test-LowMemoryClose $shortId)) {

@@ -44,7 +44,8 @@ Why: owner, 2026-12-24, «Discuss: Спільна пам'ять ПК»: «сфо
 Why: owner, 2026-12-24: «в тупу тушити процес також поганий варіант»; all sessions being able to work matters more than one program's speed.
 
 ### A push only for a real wait
-- A session has waited over 10 minutes: one push with the waiting sessions and what you can close. The next one comes only after the
+- A session has waited over 10 minutes, or 5 sessions wait at once: one push with the waiting sessions, what you can close, and how many
+  sessions are open and what they take. The next one comes only after the
   queue has been empty. None from 23 to 8.
 - A lead that worked in the last 50 minutes sends it, an idle one first, else `L: MyLife`. Its chat gets the longer text: who waits and how
   long, how much is free and needed, what was freed, what was not closed and why, what only you can close.

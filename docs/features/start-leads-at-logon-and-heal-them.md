@@ -93,10 +93,11 @@ Lead moves itself by a custom compact».
 The watcher never restarts, moves, closes or brings back the sessions you started yourself, taken-over ones included, save one you ask PC Service to keep. It writes to one only
 when it stopped on a Claude error («A session stopped by a Claude error is asked to go on, then you hear of it»).
 
-### A session PC Service starts for you stays open while it waits
-A session you asked PC Service to start is pinned at its start, so Claude does not close it after 8 hours of waiting for
+### A session started for you stays open while it waits
+A session you asked PC Service to start, or one another session started with `pc-memory session` and no lead's record, is pinned, so Claude does not close it after 8 hours of waiting for
 you. A pin that fails does not stop the start: the start script says it. When memory runs low, Claude may still close a pinned session.
-Why: 2026-12-24: the notes session «Ідеї» was closed overnight and the phone said Claude Code did not answer.
+Why: 2026-12-24: the notes session «Ідеї» was closed overnight and the phone said Claude Code did not answer; 2026-12-27: closed again, started
+by its lead with no record.
 
 ### A session Claude closed comes back once memory allows
 Claude closes idle sessions, pinned ones too, when the PC runs low on memory. The watcher brings back leads, the active task

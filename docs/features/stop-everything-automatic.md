@@ -25,8 +25,13 @@ retro and the docs alone still let the Watcher wake the leads at night, each tim
 Watcher then brings the closed sessions back. Messages that were held back are shown to their session at its next
 turn, once (letters of other sessions already with your next message during the stop); what the Watcher had not sent yet it sends then. A plain «вимкни все» over a stop with an end time drops the end.
 
+### Sessions you talk with come back
+A talk with you («Discuss:», «Design:», «Interaction:») and a session PC Service or another session started for you is brought back also during
+a stop when Claude closes it; a return runs no turn, save one that was cut in the middle of its work. Why: owner, 2026-12-29: «ті сесії, з якими
+я спілкуюсь, повинні бути мені доступні».
+
 ### Sessions you keep reachable
-You may name sessions that must stay reachable. When Claude closes one, the Watcher brings it back with no turn. Its timers and the Watcher's messages stay off, save one:
+You may name more sessions that must stay reachable, such as a lead. When Claude closes one, the Watcher brings it back with no turn. Its timers and the Watcher's messages stay off, save one:
 the idle ask. Such a session that grew in your talk writes its notes after 50 minutes of silence, while its cache is warm, and your
 next message starts the compact ([a paused session](catch-wasted-work.md)). One that is already cold is never asked: the notes would cost a
 whole reread. Why: owner, 2026-12-26: a return to a cold, grown session costs more than the one turn.

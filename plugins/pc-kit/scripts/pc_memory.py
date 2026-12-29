@@ -59,6 +59,7 @@ STARTING_SEC = 300  # a start cut by a crash goes back to the queue after this
 CLOSING_SEC = 600
 UNSEEN_SEC = 600  # a granted program whose process never showed up
 PUSH_AFTER_SEC = 600
+PUSH_MANY = 5  # this many waiting sessions are pushed about at once, without the wait above
 ASK_SEC = 600
 NO_SEC = 1800  # a «no» without --until, and no answer, hold this long
 YES_SEC = 900
@@ -75,6 +76,7 @@ RANK_OWNER, RANK_RETURN, RANK_NEW, RANK_PROGRAM = 0, 1, 2, 3
 # Sessions where the owner talks, and Leads: a copy of LEAD_PREFIXES and TALK_PREFIXES of dev-kit's
 # scripts/session_titles.py (no plugin imports another's code; test_pc_memory.py compares them).
 OWNER_PREFIXES = ("L:", "P:", "Discuss:", "Обговорення:", "Design:", "Interaction:")
+ALONE_PREFIXES = ("M:", "Retro:", "Docs:")  # sessions that work alone: they end by themselves, nobody writes to them later
 MARK = re.compile(r"^\((?:\d+!?>?|>|Z|\?|!\?|M)\) ")  # the marks of dev-kit's session_titles.py (its MARK_RE; test_pc_memory.py compares them)
 SENDER = "пам'ять ПК"
 # Windows itself and the sessions: never named to the owner as something to close.
@@ -639,7 +641,21 @@ def finish(item, short):
             message = "registered" if ok or "already registered" in out else f"NOT registered ({out[:300]}): run dev-kit-sessions add"
         else:
             message = "NOT registered (its full id is not known yet): run dev-kit-sessions add"
+    elif not job.get("argv") and not bare(item["name"]).startswith(ALONE_PREFIXES):
+        message = keep_started(short, item["name"])
     return short, full, message
+
+
+def keep_started(short, name):
+    """Put a session no registry holds on the Watcher's list of started ones (as start-session.ps1 does): it pins them, so
+    Claude does not close them while they wait, and brings a closed one back."""
+    try:
+        folder = state_dir().parent / "started"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / short).write_text(name, encoding="utf-8")
+        return ""
+    except OSError as exc:
+        return f"NOT kept ({exc}): Claude may close it after 8 h of waiting"
 
 
 def keep_prompt(item, prompt):
@@ -1308,6 +1324,11 @@ def push_text(state, waiting, floor, procs, at):
         line = f"Бракує пам'яті: чекають сесії, {len(waiting)} - {advice} (до {longest} хв)"[:199]
     text = [f"**Бракує пам'яті:** сесії в черзі - чекають до {longest} хв", ""]
     text += [f"- Чекає «{q['name']}» ({round((at - q['short']) / 60)} хв)." for q in waiting[:6]]
+    pids = {s["pid"] for s in sessions() or [] if s["pid"]}
+    if pids:
+        held = f"відкрито сесій: {len(pids)}, {gigabytes(sum(p['mb'] for p in procs or [] if p['pid'] in pids))}"
+        line = f"{line}; {held}" if len(f"{line}; {held}") < 200 else line
+        text.append(f"- {held[0].upper()}{held[1:]}.")
     text.append(f"- Вільно {gigabytes(free)}, для наступної треба {gigabytes(waiting[0]['mb'] + floor)}.")
     freed = state["shortage"].get("freed") or []
     text.append(f"- Уже звільнено: {'; '.join(freed[-4:])}." if freed else "- Скрипт поки нічого не звільнив.")
@@ -1332,8 +1353,9 @@ def make_push(floor, procs, at):
         shortage = state["shortage"]
         if shortage.get("push") and not path.exists():
             shortage["pushed"] = True
-        waiting = [q for q in state["queue"] if q["kind"] != "program" and q["state"] == "waiting" and q.get("short")
-                   and at - q["short"] >= PUSH_AFTER_SEC]
+        waiting = [q for q in state["queue"] if q["kind"] != "program" and q["state"] == "waiting" and q.get("short")]
+        if len(waiting) < PUSH_MANY:
+            waiting = [q for q in waiting if at - q["short"] >= PUSH_AFTER_SEC]
         if shortage.get("pushed"):
             return
         if not waiting:
