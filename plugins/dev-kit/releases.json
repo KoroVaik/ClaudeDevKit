@@ -1,4 +1,5 @@
 {
+  "0.1.365": {"kind": "routine", "date": "2026-12-29", "reason": "a fix only the owner can prove comes with an offer of the live check"},
   "0.1.364": {"kind": "routine", "date": "2026-12-29", "reason": "a session whose background commands have run for 3 hours with no turn of it no longer shows `>` in its title"},
   "0.1.363":{"kind": "routine", "date": "2026-12-29", "reason": "a screenshot sent from the PC in the message that starts a custom compact reaches the new chat"},
   "0.1.362": {"kind": "routine", "date": "2026-12-28", "reason": "after the pause line the form checks stay silent and the forced line repeats the pause line"},

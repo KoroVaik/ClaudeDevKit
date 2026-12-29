@@ -452,6 +452,12 @@ The Lead never asks the owner, in the queue or an «Interaction:» session, to c
 see broken: with no complaint it works, and the Lead removes the item (a Manager who asked gets that as its
 `ВІДПОВІДЬ`). Why: he says himself when it breaks.
 
+A fresh fix or feature whose last proof only the owner can give (his phone, a picture he sends from an app, a push he sees) is the
+opposite case: the message that tells it is ready also offers the live check, as a «**Зроби:**» line or an «Interaction:» session by the
+short/long test of "Start an «Interaction:» session". A «Check live» item in BACKLOG.md alone is not enough; it stays only for what cannot be
+tried now. What the Lead or a helper can check, they check themselves first. Why: owner, 2026-12-29: a fix was told ready with «not
+checked live» and he had to ask for the check himself.
+
 One more item always enters the queue: «Взяти «<name>» під керування?» for each session the owner
 started that the Lead has not offered yet (see "Take over a session the owner started"). It is a normal
 item, never critical.
