@@ -1,9 +1,9 @@
-"""Stop and UserPromptSubmit hook: a reply that asks the user something ends with the count line, so the number of open
-questions is never lost (agent-kit's rules, "The count line"; the reader: `scripts/question_count.py`).
+"""Stop and UserPromptSubmit hook: a reply that asks the user something shows it in dot lines or ends with the count line,
+so the number of open questions is never lost (agent-kit's rules, "The count line"; the reader: `scripts/question_count.py`).
 
-Stop: a reply that shows a question (a question block, a request to act, a last line that ends with «?») and has no
+Stop: a reply that shows a question (a question block, a request to act, a last line that ends with «?») with no dot line and no
 count line (either label) as its last line, one whose number is below the questions it shows, or any reply whose count line has a
-number above 0 and does not name what waits before its « - », is sent back once (`decision:
+number above 0 and does not name what waits (without the dot: before its « - »), is sent back once (`decision:
 block`): the session sends only the missing line. Never a second time in a turn (`stop_hook_active`), never for a
 reply of service lines only, and only in a session that was given the rule: its transcript holds the heading of the
 rule, put there by `session-line.py`. So a session that still runs on older rules is left alone. The run also keeps
@@ -28,12 +28,14 @@ import session_kind  # noqa: E402
 
 HEADING = "## The count line"  # the section of rules.md that a session on the new rules holds in its transcript
 NAMED_RE = re.compile(r":\*\*\s*[^\s-].*? - \S")  # «...:** <what waits> - <how to answer>»
+# After the dot the line has no « - <how to answer>»; how to answer alone still names nothing.
+DOT_NAMED_RE = re.compile(r":\*\*\s*(?!-|так чи ні|yes or no|прийма\w+ (?:мою|мої)|do you accept|відповідай|answer in words)\S", re.I)
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 BARE = {"так", "ні", "ага", "угу", "да", "ок", "окей", "добре", "yes", "yeah", "yep", "no", "nope", "ok", "okay", "+", "-"}
 HINT = ("Count line hook: {why} (agent-kit's rules, \"The count line\"). The user already saw the reply: do not repeat "
         "it. Send only that last line (and what another hook asks for now), its number being every question that "
         "still waits on the user, those of earlier replies included, for example: {example}. While your own helper or run "
-        "still works, its label is the one of {working}, unless your role's rules set the label. If nothing waits on "
+        "still works, {working}. If nothing waits on "
         "the user (the hook took a quote for a question), send only: {none}")
 LEAD_HINT = ("Count line hook: your reply asks the user something, and this session asks the user nothing (agent-kit's rules, "
              "\"Questions to the user\"). If the question has not gone to your lead session yet, send it there now the way "
@@ -73,13 +75,27 @@ def has_rule(transcript):
 def example(count, key=""):
     templates = agent_kit_values.load().get("templates") or {}
     key = key or {0: "count_none", 1: "count_one"}.get(count, "count_line")
-    return str(templates.get(key) or "**Waiting on you (<N>):** ...").replace("<N>", str(count))
+    found = templates.get(key) or count and templates.get("count_line")
+    return str(found or f"**Waiting on you (<N>):** {'...' if count else 'nothing'}").replace("<N>", str(count))
+
+
+def working(count):
+    """How a reply says that the session's own work goes on: a label of the count line in values with
+    `templates.count_working`, else the status line under it."""
+    templates = agent_kit_values.load().get("templates") or {}
+    if templates.get("count_working"):
+        return f"its label is the one of {example(count, 'count_working')}, unless your role's rules set the label"
+    return f"your status line ({templates.get('status') or '**Working:** ...'}) stands under it"
 
 
 def unnamed(text, line):
     """Whether the reply's count line counts a question and does not say what waits."""
-    last = [row for row in question_count.visible_lines(text) if question_count.parse_line(row)][-1] if line else ""
-    return bool(line) and line.n > 0 and not NAMED_RE.search(last)
+    rows = [(row, question_count.old_form(row).strip()) for row in question_count.visible_lines(text)]
+    rows = [(row, old) for row, old in rows if question_count.parse_line(old)]
+    if not line or not line.n or not rows:  # with no count line the dot lines show the questions themselves
+        return False
+    row, old = rows[-1]
+    return not (NAMED_RE if row.strip() == old else DOT_NAMED_RE).search(old)
 
 
 def is_script_run(call):
@@ -107,17 +123,16 @@ def on_stop(call):
         save(session, asks, asks)
     if question_count.is_paused(text):  # a send-back after the pause line costs a pass on a full chat
         return None
-    if text.lstrip().startswith("**Тест пушу:**"):  # a push test step has its own form (dev-kit's push test)
+    if question_count.old_form(text).lstrip().startswith("**Тест пушу:**"):  # a push test step has its own form (dev-kit's push test)
         return None
     bare = unnamed(text, line)
     if again or not (bare or asks and not (line and line.n >= asks)) or is_script_run(call) or not has_rule(call["transcript_path"]):
         return None
-    why = ("your count line does not say what waits on the user: name it in a few words before the \" - \"" if bare
+    why = ("your count line does not say what waits on the user: name it in a few words right after the label" if bare
            else f"your reply shows {asks} question(s), and its last line counts {line.n}" if line
-           else "your reply asks the user something and does not end with the count line")
+           else "your reply asks the user something with no question line of the rules and does not end with the count line")
     count = max(asks, line.n if line else 0)
-    return {"decision": "block", "reason": HINT.format(why=why, example=example(count), working=example(count, "count_working"),
-                                                       none=example(0))}
+    return {"decision": "block", "reason": HINT.format(why=why, example=example(count), working=working(count), none=example(0))}
 
 
 def on_prompt(call):

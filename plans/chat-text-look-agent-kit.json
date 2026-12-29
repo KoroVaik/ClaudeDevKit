@@ -1,0 +1,124 @@
+{
+  "commit": "self",
+  "push": "rules",
+  "scripts_folder": "~/Desktop/Claude",
+  "dated_quotes_check": true,
+  "no_user_title_prefixes": ["M:", "C:", "Retro:", "Ретро:", "Docs:", "Документація:"],
+  "skip_title_prefixes": [
+    "L:",
+    "P:",
+    "Retro:",
+    "Ретро:",
+    "Docs:",
+    "Документація:"
+  ],
+  "values": {
+    "language": {
+      "force": "uk",
+      "force_when_paragraph_sentences_over": 2
+    },
+    "caps": {
+      "item_words": 15,
+      "bracket_words": 6,
+      "advice_words": 12,
+      "paragraph_sentences": 5,
+      "list_items": 5,
+      "reply_sentences": 5,
+      "verdict_sentences": 3,
+      "verdict_points": 3,
+      "heading_words": 6,
+      "inline_read_lines": 100
+    },
+    "labels": {
+      "questions_titles": [
+        "Питання:",
+        "Раджу погодитись:",
+        "Відкриті питання",
+        "Open questions",
+        "Recommend agreeing:",
+        "Questions:"
+      ],
+      "advice": [
+        "бо",
+        "раджу так, бо",
+        "because",
+        "I advise yes, because"
+      ],
+      "rule_edit_yes_words": [
+        "так",
+        "запиши",
+        "роби",
+        "ок",
+        "окей",
+        "okay"
+      ],
+      "taste": "це смак",
+      "unmeasured": "не виміряно",
+      "unchecked": "не перевірено",
+      "quote_why_words": [
+        "Why",
+        "Чому"
+      ],
+      "quote_person_words": [
+        "owner",
+        "власник"
+      ],
+      "mockup_pair": [
+        "Мокап",
+        "Зроблено"
+      ],
+      "caption_example": "1. Щипок, деталізація 6,6 мм (складка широка й м'яка)",
+      "text_blocks": [
+        "Причина:",
+        "Скільки чекати:"
+      ],
+      "since": "з HH:MM",
+      "grown_estimate": "(2 год: <чому>)",
+      "promise_example": "далі буду..."
+    },
+    "templates": {
+      "question": "$\\color{D9A05B}{\\bullet}$ **Виріши:** <питання>?",
+      "questions": "$\\color{D9A05B}{\\bullet}$ **Виріши (<N>):**",
+      "question_words": "$\\color{D9A05B}{\\bullet}$ **Розкажи:** <питання>?",
+      "question_numbered": "$\\color{D9A05B}{\\bullet}$ **1. Виріши:** <питання>?",
+      "done": "**Готово:** <що змінилось>",
+      "count_line": "$\\color{D9A05B}{\\bullet}$ **Чекаю на тебе (<N>):** <що чекає>",
+      "count_none": "$\\color{5F6875}{\\small\\textsf{Чекаю на тебе (0): нічого}}$",
+      "status": "$\\color{5F6875}{\\small\\textsf{Працює: <хто> - <що> (N хв)}}$",
+      "request": "$\\color{D9A05B}{\\bullet}$ **Зроби:** <дія> - <де>",
+      "request_answer": "(напиши \"+\", коли готово)",
+      "closing": "**Сесію закрито:** далі можна <крок>",
+      "mistake": "**Помилка:** <що сталося>",
+      "reading_check": "$\\color{D9A05B}{\\bullet}$ **Виріши:** ти мав на увазі <X>?",
+      "rule_passed": "**Передано:** <Lead> - <ідея правила кількома словами>",
+      "rule_edit": "$\\color{D9A05B}{\\bullet}$ **Виріши:** записати <ідея кількома словами>? (<де: глобальні правила, плагін чи проєкт>, <пряма правка чи запис у беклог іншого проєкту>)",
+      "launch": "$\\color{5F6875}{\\small\\textsf{Помічник: <type>, <model> - <що> (N хв)}}$",
+      "launch_short": "$\\color{5F6875}{\\small\\textsf{Помічник: <що> (N хв)}}$",
+      "launch_session": "**Запущено:** «<сесія>» · <model> - <що>",
+      "launch_session_short": "**Запущено:** «<сесія>»",
+      "conclusion": "**Висновок:** <що видно з усіх картинок разом>",
+      "news_done": "$\\color{5F6875}{\\small\\textsf{Готово: <helper type> - <задача>}}$",
+      "news_problem": "**Проблема:** <helper type> - <задача>, <що, кількома словами>",
+      "scheduled_answer": "так / ні",
+      "no_change": "$\\color{5F6875}{\\small\\textsf{Без змін:}}$",
+      "rule_title": "# Нове правило",
+      "rule_why": "**Чому:** <чому потрібне правило>",
+      "rule_how": "**Як буде:** <один приклад результату>",
+      "line": "**<Мітка>:** <хто> - <що> (<час>)",
+      "grey": "$\\color{5F6875}{\\small\\textsf{<Мітка>: <хто> - <що> (<час>)}}$",
+      "dot": "$\\color{D9A05B}{\\bullet}$"
+    },
+    "texts": {
+      "word_caps_hint": "Хук лімітів слів: твоя попередня відповідь перевищила ліміти відповіді (правила agent-kit, «Reply style», і глобальні правила власника): {why}. Власник її вже бачив: не повторюй її і не виправляй окремо, а цю відповідь тримай у лімітах. Все одно відповідай на останнє повідомлення власника по суті; ніколи не відповідай одним словом («Ок.», «Зрозумів.»). Якщо та відповідь була винятком із правил (результат зі своїми правилами, чернетка, яку скіл велить показати дослівно), нічого не роби.",
+      "word_caps_reasons": {
+        "advice": "рядок «{label}» має {count} слів (ліміт {cap})",
+        "bracket": "дужки питання мають {count} слів (ліміт {cap})",
+        "item": "пункт «{start} ...» має {count} слів (ліміт {cap})",
+        "paragraph": "абзац має {count} речень (ліміт {cap})",
+        "sentence": "речення «{start} ...» має {count} слів (ліміт {cap})",
+        "list": "список має {count} пунктів (ліміт {cap})",
+        "reply": "відповідь має {count} речень поза списком (ліміт {cap})"
+      }
+    }
+  }
+}

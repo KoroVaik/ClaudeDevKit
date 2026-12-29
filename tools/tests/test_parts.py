@@ -224,6 +224,16 @@ class TalkTestCase(unittest.TestCase):
         self.assertEqual(self.hits("Тести зелені?", "**Так**, усі тести пройшли."), [])
         self.assertEqual(self.hits("Ти думаєш, що це добре?", "Думаю, так."), ["yes-no first"])  # «що» as "that"
 
+    # protects: Rule - dot and grey lines are no prose, and the caps count per topic
+    def test_dot_grey_and_topics(self):
+        dot, grey = r"$\color{D9A05B}{\bullet}$ ", r"$\color{5F6875}{\small\textsf{Працює: меню (5 хв)}}$"
+        three = "Раз. Два. Три."
+        self.assertEqual(self.hits("ok", f"# Меню\n\n{three}\n\n{dot}**Виріши:** лишити?\n(раджу так, бо добре)\n\n---\n\n"
+                                         f"# Вхід\n\n{three}\n\n{grey}"), [])
+        self.assertEqual(self.hits("ok", f"{three}\n\n{three}\n\n{grey}"), ["long reply"])
+        self.assertEqual(self.hits("Тести зелені?", grey), [])  # a status line is no answer yet
+        self.assertEqual(self.hits("Чому впало?", f"Впало вчора.\n\n{dot}**Виріши:** лишити?"), ["why no cause"])
+
     # protects: Edge
     def test_an_event_wake_ends_the_owner_turn_and_yakomu_asks(self):
         def say(text):

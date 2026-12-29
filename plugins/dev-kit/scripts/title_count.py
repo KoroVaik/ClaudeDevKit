@@ -1,7 +1,7 @@
 """The mark at the start of a session's title in the Claude app: «(2) L: ClaudeDevKit».
 
-What the owner gets and the table of the marks: docs/features/session-titles-show-state.md. The number comes from the
-count line that ends a reply, «**Чекаю на тебе (2):** ...» or «**Працюю далі, коли зможеш (2):** ...», or, in a reply with none, from the questions it shows
+What the owner gets and the table of the marks: docs/features/session-titles-show-state.md. The number comes from the dot
+lines of a reply («● **Виріши:** ...») or the count line that ends it, «**Чекаю на тебе (2):** ...» or «**Працюю далі, коли зможеш (2):** ...», or, in a reply with none, from the questions it shows
 (agent-kit's `scripts/question_count.py`); this script adds `>` (works), `Z` (neither works nor waits), `?` (it cannot
 read the session) and `!?` (the session broke). The number is computed from the end of the session's transcript plus the
 count stored before, by the same code in the hook and in the regular check. Only a real question counts, in a talk too.
@@ -97,11 +97,12 @@ def verdict(reply, lead=False):
     """What a reply does to the count: a `question_count.Line` (how many questions wait, urgent or not, how many a bare
     yes answers), or None when it says nothing about them (no text, a forced line, only service lines). A Lead's lone
     «**Відкрий:** ...» is 0: with a question open its window stands under that line (project-lead/discuss.md).
-    The number is the one of its count line, its last line; with no such line, the questions it shows."""
+    The number is the one of its dot lines or its count line; with neither, the questions it shows."""
     text = unchanged_line.LAUNCH_RE.sub("", str(reply or "")).strip()
     if not text:
         return None
-    line = question_count.count_line(text)
+    # The whole reply first: a grey launch line under a dot line says that the session works on.
+    line = question_count.count_line(reply) or question_count.count_line(text)
     if line:
         return line
     if unchanged_line.is_forced(text):
@@ -587,16 +588,20 @@ def open_line(session, path=None):
         said = verdict(event["text"], is_lead(name)) if event["k"] == "reply" else None
         if said is None or said.n != count["n"]:
             continue
-        lines = [line.strip() for line in question_count.visible_lines(event["text"])]
+        made = unchanged_line.made_count_line(event["text"])
+        if made:
+            return question_count.dot(made)
+        lines = [line.strip() for line in question_count.visible_lines(question_count.old_form(event["text"]))]
         own = [line for line in lines if question_count.parse_line(line)]
         if own and question_count.count_line(event["text"]):
-            return unchanged_line.waiting_label(unchanged_line.TIME_END_RE.sub("", own[-1]))  # it stands now
+            # it stands now
+            return question_count.dot(unchanged_line.waiting_label(unchanged_line.TIME_END_RE.sub("", own[-1])))
         asked_for = self_push.question_of(event["text"])
         if said.n == 1 and asked_for:
             what, how = asked_for, "так чи ні?" if count["advice"] == 1 else how
         break
     urgent = "!" if count["urgent"] else ""
-    return f"**Чекаю на тебе ({count['n']}{urgent}):** {what} - {how}"
+    return question_count.dot(f"**Чекаю на тебе ({count['n']}{urgent}):** {what} - {how}")
 
 
 def transcript_of(job, record):

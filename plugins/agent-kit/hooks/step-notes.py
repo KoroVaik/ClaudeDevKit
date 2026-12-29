@@ -3,7 +3,7 @@ message, to stop (agent-kit's rules, "Reply style", the bullet on service text).
 the context is not filled with a reminder at every message.
 
 A step note is a short text (at most two lines and `NOTE_CAP` characters) with a tool call after it in the same turn, once the quotes, code
-fences and lines that open with a bold label (the launch line, the status line that names the whole task, news) are
+fences, grey lines and lines that open with a bold label (the launch line, the status line that names the whole task, news) are
 taken out. Left out: a longer text (an answer followed by late work), a text the host asked for (`silent_turn_reminder`), a
 helper's texts. Only the stretch since the user's previous message is read, from the last `TAIL` bytes of the
 transcript. Not for a session the user does not talk with (`scripts/session_kind.py`), nor for a prompt that is not the
@@ -68,7 +68,8 @@ def is_user_message(entry):
 
 def free_text(text):
     """The part of a text that is no fixed line, on one line; '' when nothing is left or it is too long for a note."""
-    rows = [row.strip() for row in question_count.visible_lines(text) if not LABEL_RE.match(row)]
+    rows = [row.strip() for row in question_count.visible_lines(text)
+            if not question_count.is_grey(row) and not LABEL_RE.match(question_count.old_form(row))]
     found = " ".join(rows)
     return found if len(rows) <= 2 and len(found) <= NOTE_CAP else ""
 

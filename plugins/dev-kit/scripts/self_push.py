@@ -14,8 +14,8 @@ The hook `hooks/self-push.py` arms and clears the wait, so the session makes no 
   question (a push line, a no-change line) keeps the earlier one, and the owner's message drops it.
 - A talk with no question open to the owner (`talk_state.py`, the check the title uses too) has no wait, so no push comes; its
   first Stop with a question arms a new one. A question he postponed («(0)») keeps its pushes while nothing else is awaited.
-- A talk whose reply ends with the count line of a session that works on («Працюю далі, коли зможеш (N)», agent-kit's rules)
-  has no wait either, nor while a later reply has no count line and the Stop call still names its work (`works` in the
+- A talk whose reply says that the session works on (a grey «Працює» or «Помічник» line under its dot lines, or the older
+  count line «Працюю далі, коли зможеш (N)», agent-kit's rules) has no wait either, nor while a later reply has no count line and the Stop call still names its work (`works` in the
   record); its first other Stop arms one, with the question kept.
 - UserPromptSubmit of an owner message clears the wait (the marks stay). A message of another session and the
   self-push wake itself are not the owner's and leave it as it is.
@@ -356,9 +356,10 @@ def pause_push(name, ids, now, folder=None):
 
 
 def wake_text(name, body="Чекаю на тебе: відповідь (40 хв)"):
+    grey = title_count.question_count.grey
     return (f"{MARKER} The owner has not answered. Call PushNotification once with exactly this text: `{body}`. "
-            "If it answers «Not sent ...», write only `**Без змін:**`; if it sent the push, write only `**Пуш:** "
-            "надіслано (<HH:MM>)` with the local time now. Only if the call itself returns an error, send the Lead "
+            f"If it answers «Not sent ...», write only `{grey('Без змін:')}`; if it sent the push, write only "
+            f"`{grey('Пуш: надіслано (<HH:MM>)')}` with the local time now. Only if the call itself returns an error, send the Lead "
             f"`ПУШ - {name} {body}` (messages.md, «How it is sent»). Then end the turn.")
 
 

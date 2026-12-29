@@ -4,7 +4,7 @@ Epic: [Work through a project lead](../epics/work-through-a-project-lead.md)
 
 ## Purpose
 In the session list of the Claude phone app you see at once how many questions wait on you in each session, whether one is
-urgent, and whether the session works, sleeps or broke. The same number stands in the last line of the session's reply.
+urgent, and whether the session works, sleeps or broke. The number is the one of the session's last reply.
 Why: owner, 2026-12-17: «я хочу бачити в списку сесій на телефоні в назвах, типу в дужках, скільки чи там питання
 відкрите, чи скільки їх».
 
@@ -29,22 +29,19 @@ The mark stands first, in brackets, since the phone cuts a long title at its end
 Why: owner, 2026-12-18: «одиничка більш інформативна, ніж знак питання в назві»; «якщо в сесії нічого не чекає, то в
 дужках писати букву Z, типу спить».
 
-### The last line of a reply
-While any question to you is open, a session's reply ends with one line that counts them all:
-«**Чекаю на тебе (3):** <що чекає> - приймаєш мої 3 поради?»; with one, «**Чекаю на тебе (1):** <що чекає> - приймаєш мою пораду?». Questions with no
-advice: «**Чекаю на тебе (5):** <що чекає> - приймаєш мої 3 поради? На 2 інші питання відповідай словами.», «**Чекаю на тебе (2):**
-<що чекає> - відповідай словами.» or, for one yes/no question, «**Чекаю на тебе (1):** <що чекає> - так чи ні?». A request to do something counts
-as one: «**Чекаю на тебе (1):** <що чекає> - підтвердження "+"». A next step you take elsewhere, with nothing in the
+### The dot lines of a reply
+A question to you is a line with an orange dot (`●` here; the forms: [One look for service lines](one-look-for-service-lines.md)).
+A reply that shows every open question needs no other line: its dot lines are counted, «● **Виріши:** ...» as one, «● **Виріши (3):**» as
+three, a request «● **Зроби:** ...» as one. When an open question is not shown, the last line before the grey ones counts
+them all, the shown ones too: «● **Чекаю на тебе (3):** <що чекає>». A next step you take elsewhere, with nothing in the
 session waiting for it, is a plain line and is not counted. An urgent question adds `!`: «(3!)».
-A Lead counts its whole queue: «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі.»
-«Чекаю на тебе» stands only when the session has nothing left to do until you answer. While its own helper or background
-run still works, the same line says so: «**Працюю далі, коли зможеш (1):** нова гра - підтвердження "+"», with no `!`; when that work
-ends and the question is still open, the session writes the «Чекаю на тебе» line. A Lead always writes «Чекаю на тебе»: the
-sessions it leads work beside your question, and its status list shows them.
+A Lead counts its whole queue: «● **Чекаю на тебе (6!):** ще 4 питання в черзі» under the two it shows.
+While the session's own helper or background run still works, its grey line («Працює», «Помічник») under the dot says so.
 Why: owner, 2026-12-25: «Але ж ти не чекаєш на мене, а робиш роботу. Нащо ти брешеш?».
-The line always names what waits before the « - »; a session that leaves it out is asked once to add it.
-No such line: nothing waits on you. A session that forgets the line is asked once to add it.
-Why: owner, 2026-12-18: «чи погоджуєшся ти з моїми 3 рекомендаціями».
+The count line always names what waits; a session that leaves it out is asked once to add it.
+No dot line: nothing waits on you. A session that asks with no dot line is asked once to add it.
+Questions held back while one thing is tried step by step in a talk are not counted until its topic is settled.
+Why: owner, 2026-12-29: «Не задавай мені оцих купу всяких питань, поки ми робимо discussion».
 
 ### A session that waits on you asks
 The number counts only real questions, so your answer always takes it off. A session of any kind that needs your word asks for it: at a
@@ -54,7 +51,7 @@ Why: owner, 2026-12-27: «Якщо я просто подивлюсь і ніч�
 100% є якесь питання до мене». Before that a talk with no question showed `(1)`.
 
 ### What changes the number
-The number is the one of the last line. If a reply has questions and no line, the script counts the questions it finds, at
+The number is the one of the count line, else of the dot lines. If a reply has questions and no such line, the script counts the questions it finds, at
 least 1. A question quoted at the end of a reply (a letter, a sample) is not one to you.
 
 Any message of yours takes the number and `!` off at once and the title shows `(>)`: a plain «так», «1 так», an answer in
@@ -69,11 +66,11 @@ background command of the session still runs, the title stays `(>)`. If the usag
 session before it replied, the title shows `(Z)`, since you have answered; `(!?)` still shows as below.
 
 A question you postpone («потім», «поки не біля пк») is no longer counted or asked; the session says how to return to it
-and, with nothing else open, ends with «**Чекаю на тебе (0):** нічого».
+and, with nothing else open, ends with the grey line «Чекаю на тебе (0): нічого».
 After a session move (a handoff load, a custom compact) an open question about a later step, whose earlier step is not
 finished, is neither asked nor counted until its step comes; one the current step needs is asked at once.
 Why: owner, 2026-12-24: «Нащо ти мене зараз це питаєш, ми ж ще не закінчили подачі. Не забивай чат лишнім текстом.»
-A step a Lead only tells you about («**Можна зробити:** ...») is not counted; its request «**Зроби:** ...» counts as one
+A step a Lead only tells you about («**Можна зробити:** ...») is not counted; its request «● **Зроби:** ...» counts as one
 ([The Lead's messages](lead-messages-to-the-owner.md), «A step you do by hand»).
 A message of another session changes no number.
 Why: owner, 2026-12-18: «чому там число лишається, а не стрілочка, йде робота?».
@@ -112,7 +109,7 @@ the title follows the other rules again. With the Claude login broken no mark ca
 A session you started yourself (the desktop app, a terminal, the phone) gets `(M)` once and is then left alone: no number,
 no check, no archiving; a name you give it later stays. While its name is still an automatic one, the mark waits up to 10
 minutes for the real name. PC Service and the sessions its server opens in the home folder get no mark. The desktop app's own list may keep its
-local title; the promise is the phone's list. The last line of a reply applies there too.
+local title; the promise is the phone's list. The dot lines of a reply apply there too.
 Why: owner, 2026-12-18: «Якщо я сам стартонув сесію то вони уже не частина процесу того що веде лід, тому їй треьа
 позначить і ігнорувать».
 
@@ -146,14 +143,14 @@ Built as a trial; the owner looks at it in use and then keeps, changes or drops 
 Why: owner, 2026-12-18: «це буде пілотна спроба».
 
 ## Acceptance criteria
-- A session asks two questions with advice: its reply ends with «**Чекаю на тебе (2):** <що чекає> - приймаєш мої 2 поради?» and its title
-  starts with «(2)» ("The last line of a reply").
-- A reply ends with «**Чекаю на тебе (1):** так чи ні?»: the session is sent back once and writes «**Чекаю на тебе (1):**
-  кінець розмови - так чи ні?» ("The last line of a reply").
-- A talk asks you to try a game while its helpers work: its last line starts with «**Працюю далі, коли зможеш (1):**» and its title
-  with «(1>)»; when the helpers are done, with «**Чекаю на тебе (1):**» and «(1)» ("The last line of a reply").
+- A session asks two questions with advice: its reply shows them under «● **Виріши (2):**», with no count line, and its title
+  starts with «(2)» ("The dot lines of a reply").
+- A reply ends with «● **Чекаю на тебе (1):**» and does not say what waits: the session is sent back once and writes
+  «● **Чекаю на тебе (1):** кінець розмови» ("The dot lines of a reply").
+- A talk asks you to try a game while its helpers work: a grey «Працює» line stands under «● **Зроби:** ...» and its title
+  starts with «(1>)»; when the helpers are done, with «(1)» ("The dot lines of a reply").
 - The owner answers a Lead's only question with «так»: the title starts with «(>)» while it works, then with «(Z)» ("What changes the number").
-- The owner writes «Поки не біля пк»: the reply ends with «**Чекаю на тебе (0):** нічого», the title starts with «(Z)» ("What changes the number").
+- The owner writes «Поки не біля пк»: the reply ends with the grey «Чекаю на тебе (0): нічого», the title starts with «(Z)» ("What changes the number").
 - Five questions, three with advice, and a bare «так»: the title starts with «(>)» at once, then with «(2)» when the session
   has replied ("What changes the number").
 - Two questions and «1 так»: the title starts with «(>)» at once, then with «(1)» when the reply still asks one ("What
@@ -161,7 +158,7 @@ Why: owner, 2026-12-18: «це буде пілотна спроба».
 - A Lead with «(6!)» gets «так» and replies only that nothing changed: «(>)» at once, then «(6!)» again ("What changes the
   number").
 - A Lead with «(1)» gets the answer and replies only with «**Відкрий:** «Discuss: Меню» - ...»: the title ends on «(Z)»; with questions
-  and a count line under that line, on their number ("What changes the number").
+  under that line, on their number ("What changes the number").
 - A «Design:» session shows a fix and asks «Кнопка тепер добра?»: «(1)»; you answer: «(>)» at once ("A session that waits on you asks").
 - A talk writes down your idea and asks nothing: «(Z)», and no push comes ("A session that waits on you asks").
 - A «Discuss:» session sends the Lead a question and stops with none to the owner: «(Z)»; the Lead answers and the session shows

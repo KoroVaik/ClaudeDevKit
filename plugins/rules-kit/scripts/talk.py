@@ -10,8 +10,8 @@ Before any check the text that is not the agent's own prose is left out: fenced 
 table rows, and text in «», “” or "" quotes (a verbatim quote may keep a dash).
 Checks, each the finding kind `talk <check>`:
 - `dash`: an em dash or an en dash;
-- `long reply`: a block (the reply, or one `### ` block of a reply to several questions) with more than MAX_SENTENCES
-  sentences of prose; list items, headings, the closing question and the recommendation, hint and launch lines
+- `long reply`: a block (the reply, or one topic of it: `# <Topic>`, the older `### ` block) with more than MAX_SENTENCES
+  sentences of prose; grey lines, dot lines (a question), list items, headings, the closing question and the recommendation, hint and launch lines
   (SKIP_LINE: «**Помічник:**», «**Запущено:**», «**Зроби:**», the advice line «(бо ...)» or «(раджу так, бо ...)»,
   their English forms, and the old «Рекомендую:», «помічник:», «сесія:», «агент:», «👆») are not counted;
 - `long list`: a list of more than MAX_ITEMS items; `long item`: an item over MAX_ITEM_WORDS words (a name or path is
@@ -58,7 +58,7 @@ STARTED_BY_SESSION = session_titles.MANAGER_PREFIXES + session_titles.TALK_PREFI
 EXCERPT_CHARS = 80
 PROBES = {  # check -> (words of the rule line, the section of the fallback); the words match agent-kit's rules.md
     "dash": ("em dash", "No em dash"),
-    "long reply": ("Ordinary reply", "Reply style"),
+    "long reply": ("at most {{caps.reply_sentences}}", "Reply style"),
     "long list": ("{{caps.list_items}} items", "Reply style"),
     "long item": ("at most {{caps.item_words}} words", "Reply style"),
     "not ukrainian": ("Reply in Ukrainian whenever", "Reply language"),
@@ -67,7 +67,8 @@ PROBES = {  # check -> (words of the rule line, the section of the fallback); th
     "no example": ("says they are lost", "Answering"),
 }
 WHY_WORDS = {"чому", "навіщо", "нащо", "нахера", "чо", "why"}
-QUESTION_BLOCK = re.compile(r"^\W*(((Відкриті\s+)?питання|(Open\s+)?questions?)\W*|(Питання|Тема|Topic|Question)\s*:.*)$",
+QUESTION_BLOCK = re.compile(r"^\W*(((Відкриті\s+)?питання|(Open\s+)?questions?)\W*|(Питання|Тема|Topic|Question)\s*:.*)$"
+                            r"|^\s*\$\\color\{\w+\}\{\\bullet\}\$",  # a dot line asks too
                             re.IGNORECASE | re.MULTILINE)  # the topic title stands for it beside a rule proposal
 CAUSE = re.compile(r"(?<!\w)(бо|тому|через|причин\w*|because|since|cause\w*)(?!\w)", re.IGNORECASE)
 LOST = re.compile(r"не\s+зрозумі\w*|не\s+розумі\w*|заплута\w*|don'?t\s+understand|(?<!\w)i'?m\s+lost", re.IGNORECASE)
@@ -81,8 +82,11 @@ INLINE_CODE = re.compile(r"`[^`\n]*`")
 QUOTED = re.compile(r"«[^»\n]*»|“[^”\n]*”|\"[^\"\n]*\"")
 ITEM = re.compile(r"^(\s*)([-*+•]|\d+[.)])\s+(.*)$")
 HEADING = re.compile(r"^\s*#{1,6}\s")
-BLOCK_HEADING = re.compile(r"^\s*###\s")
-SKIP_LINE = re.compile(r"^\W*(Рекомендую|Recommend|немає рекомендації|no recommendation|In English:|I read it as:|"
+BLOCK_HEADING = re.compile(r"^\s*#(?:##)?\s")  # a topic (`# <Topic>`) or the older `### ` block
+# The two marks of chat text (agent-kit's `scripts/question_count.py`): the dot before a question, a grey service line.
+DOT = r"\$\\color\{\w+\}\{\\bullet\}\$"
+GREY_LINE = re.compile(r"^\s*\$\\color\{\w+\}\{(?:\\small)?\\textsf\{(.*)\}\}\$\s*$", re.MULTILINE)
+SKIP_LINE = re.compile(r"^\s*" + DOT + r"|^\s*-{3,}\s*$|^\W*(Рекомендую|Recommend|немає рекомендації|no recommendation|In English:|I read it as:|"
                        r"Better:|помічник:|helper:|сесія:|session:|агент:|agent:|👆|Чекаю на підтвердження|Waiting for confirmation|"
                        # the one template of service lines (docs/features/one-look-for-service-lines.md)
                        r"(?:Помічник|Запущено|Helper|Launched|Зроби|Do):\*\*"
@@ -127,9 +131,9 @@ Ref = namedtuple("Ref", "set path rel line section")
 
 
 def cleaned(text):
-    """The agent's own prose of a text: no code, quote lines, table rows or quoted words (module doc)."""
+    """The agent's own prose of a text: no code, quote lines, table rows, grey lines or quoted words (module doc)."""
     text = FENCE.sub("\n", COMMENT.sub("", text or ""))
-    lines =[line for line in text.splitlines() if not line.lstrip().startswith((">", "|"))]
+    lines =[line for line in text.splitlines() if not line.lstrip().startswith((">", "|")) and not GREY_LINE.match(line)]
     return QUOTED.sub("", INLINE_CODE.sub("", "\n".join(lines)))
 
 
@@ -233,7 +237,8 @@ STATUS_START = re.compile(r"^(працює|помічник|запущено)\s*
 
 def reply_start(text):
     """The first words of a reply with its Markdown marks and an «Відповідь:» label taken off."""
-    start = re.sub(r"^[\s#*_>`-]+", "", text or "")
+    text = re.sub(DOT, "", GREY_LINE.sub(r"\1", text or ""))
+    start = re.sub(r"^[\s#*_>`-]+", "", text)
     return re.sub(r"^[\s*_]+", "", ANSWER_LABEL.sub("", start))
 
 

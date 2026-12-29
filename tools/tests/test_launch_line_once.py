@@ -23,7 +23,7 @@ class LaunchLineOnceTests(unittest.TestCase):
         out = self.run_hook()
         self.assertEqual(list(out), ["hookSpecificOutput"])
         self.assertEqual(out["hookSpecificOutput"]["hookEventName"], "PostToolUse")
-        self.assertIn("**", out["hookSpecificOutput"]["additionalContext"])
+        self.assertIn("never write a status line", out["hookSpecificOutput"]["additionalContext"])
 
     def test_other_calls_get_nothing(self):
         # Edge: a finished helper's report is followed by real text; a helper has no reader of launch lines.

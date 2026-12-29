@@ -79,6 +79,7 @@ LINK_RE = re.compile(r"claude\.ai/code/(session_\w+)")
 LINK_REASON = ("Session link hook: no command output of this session shows the address {link}, so it may be made up "
                "(dev-kit:project-lead, «Статуси сесій»). Take the session's link from `dev-kit-sessions list` or "
                "`dev-kit-sessions others`, then send only the corrected line with it; with no link there, the name alone.")
+question_count = unchanged_line.question_count  # agent-kit's reader of dot and grey lines
 LAUNCH_RE = unchanged_line.LAUNCH_RE  # a launch line, the new and the old form
 configure()
 
@@ -195,7 +196,7 @@ def forced_after_own_line(entries, start):
     last_id = (next(entry for entry in reversed(entries) if entry.get("type") == "assistant").get("message") or {}).get("id")
     end = next(i for i in range(start + 1, len(entries)) if entries[i].get("type") == "assistant"
                and (entries[i].get("message") or {}).get("id") == last_id)
-    return unchanged_line.line(entries, end)
+    return unchanged_line.old_line(entries, end)
 
 
 def early_texts(entries, start):
@@ -213,7 +214,7 @@ def early_texts(entries, start):
         for part in message.get("content") or []:
             if isinstance(part, dict) and part.get("type") == "text":
                 text = LAUNCH_RE.sub("", part.get("text") or "").strip()
-                if text and not text.startswith(ONE_LINERS):  # a named one-liner, the restart line most of all
+                if text and not question_count.old_form(text).startswith(ONE_LINERS):  # a named one-liner, the restart line most of all
                     texts.append(text)
     return texts
 
@@ -244,24 +245,32 @@ def time_problem(given, moment):
 
 def form_problem(text, expected="", moment=None):
     """None when the text keeps the form, else a short reason in Ukrainian. `expected` is the forced line the
-    transcript gives (unchanged_line.line), '' or an undated line when it dates none: then any forced line
-    passes. `moment` is the message's own local time; the first block title must carry a time near it (any time when
-    None)."""
+    transcript gives (unchanged_line.old_line; the same line in the look passes too), '' or an undated line when it dates
+    none: then any forced line passes. `moment` is the message's own local time; the first block title must carry a time
+    near it (any time when None). Dot lines with their questions, the grey lines beside other text and the `# <Topic>`
+    headings are left out before the blocks are read."""
     configure()
     text = LAUNCH_RE.sub("", text).strip()
     quoted, text = bool(unchanged_line.QUOTE_RE.match(text)), unchanged_line.QUOTE_RE.sub("", text).strip()
+    look, text = text, question_count.old_form(text)
     if unchanged_line.is_old_forced(text):
-        shown = (expected or "**Без змін:** з HH:MM").replace("\n", " / ")
+        shown = unchanged_line.new_look(expected or "**Без змін:** з HH:MM").replace("\n", " / ")
         return f"рядок без змін у старій формі: має бути «{shown}» з команди dev-kit-sessions unchanged"
     if unchanged_line.is_forced(text):  # forced output with nothing changed: only this line, nothing after it
         if expected and not unchanged_line.is_forced(expected):  # the window is due again (unchanged_line.repeat)
             return "вікно питань уже далеко в чаті: покажи його знову повністю, як дає команда dev-kit-sessions unchanged"
-        if expected and unchanged_line.given_time(expected) and text != expected:
-            shown = expected.replace("\n", " / ")
+        if expected and unchanged_line.given_time(expected) and not unchanged_line.same(text, expected):
+            shown = unchanged_line.new_look(expected).replace("\n", " / ")
             return f"рядок без змін не той: має бути «{shown}» з команди dev-kit-sessions unchanged"
         return None
     if not text or text.startswith(ONE_LINERS) or PAUSE_END_RE.match(text) or quoted and OWED_RE.match(text):
         return None
+    if look != text:  # the reply has dot or grey lines
+        text = question_count.without_marks(look)
+        if not text:
+            if question_count.dots(look):
+                return None
+            text = question_count.old_form(look)  # only grey lines: each must be a line the form allows
     paragraphs = [p.strip("\n") for p in re.split(r"\n\s*\n", text) if p.strip()]
     if paragraphs[0].startswith(RESULT_LINES):  # the result of the owner's own request opens the reply, above the blocks
         request = paragraphs[0].startswith("**Зроби:**")
@@ -272,7 +281,8 @@ def form_problem(text, expected="", moment=None):
             paragraphs = paragraphs[1:]  # its «Чекаю на підтвердження "+"» line set apart
     if paragraphs and paragraphs[0].startswith("**Помилка:**"):  # an admitted mistake, its cause in the same or the next paragraph
         paragraphs = paragraphs[1:]
-        if paragraphs and "\n" not in paragraphs[0] and not paragraphs[0].startswith("**"):
+        if paragraphs and "\n" not in paragraphs[0] and (
+                paragraphs[0].startswith("**Причина:**") or not paragraphs[0].startswith("**")):
             paragraphs = paragraphs[1:]
     if paragraphs and unchanged_line.CONCLUSION_RE.match(paragraphs[0]) and "\n" not in paragraphs[0]:
         paragraphs = paragraphs[1:]  # the one conclusion under a set of pictures
@@ -377,9 +387,10 @@ def check(call):
     if early_texts(entries, start):
         problem = "текст перед викликом інструмента або між викликами: на такому кроці пиши лише кінцеве повідомлення"
     if problem is None:
-        problem = form_problem(final_text(entries, start), unchanged_line.line(entries, start + 1),
+        problem = form_problem(final_text(entries, start), unchanged_line.old_line(entries, start + 1),
                                final_moment(entries, start))
-        if problem and LAUNCH_RE.sub("", final_text(entries, start)).strip() == forced_after_own_line(entries, start):
+        if problem and unchanged_line.same(LAUNCH_RE.sub("", final_text(entries, start)).strip(),
+                                           forced_after_own_line(entries, start)):
             problem = None
     if problem is None:
         return None

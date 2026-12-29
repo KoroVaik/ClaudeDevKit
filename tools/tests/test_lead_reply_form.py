@@ -101,6 +101,17 @@ RESOLVED = """**Питання:** на 14:05
 **Вирішено:** «Нові іконки» - закрито
 **Вирішено:** гілки - видалено"""
 
+DOT = r"$\color{D9A05B}{\bullet}$ "
+DOT_WINDOW = (DOT + "**Виріши (2):**\n\n1. Дозволити запис у main? (інакше тести стоять)\n   (раджу так, бо запис лише у тестову гілку)\n"
+              "2. Запустити «M: Меню»?")
+# One item: the asking session stands above the dot line.
+DOT_ONE = "*M: Тести хуків*\n\n" + DOT + "**Виріши:** Дозволити запис у main? (інакше тести стоять)\n(раджу так, бо запис лише у тестову гілку)"
+
+
+def grey(text):
+    return r"$\color{5F6875}{\small\textsf{" + text + "}}$"
+
+
 EXCEPTIONS = [
     "",
     "**Без змін:** нічого не працює і не чекає на тебе",
@@ -144,9 +155,20 @@ EXCEPTIONS = [
     "**Запущено:** «M: Пошук» · opus - пошук у журналі\n" + SINGLE,
     "помічник: dev-kit:reviewer · модель: sonnet · reasoning: стандартний · скіл: немає\n\n" + WINDOW,  # Edge: an old launch line is still left out
     WINDOW_STATUS + "\n\nГлянь у сповіщення Claude на телефоні: є пуш о 17:27? + або -",
+    # Rule: the look of chat text: dot lines ask, grey lines tell service news
+    WINDOW_STATUS + "\n\n" + DOT_WINDOW, DOT_WINDOW, DOT_ONE, WINDOW_STATUS + "\n\n" + DOT_ONE,
+    WINDOW_STATUS + "\n\n" + DOT + "**Виріши (2!):**\n\n" + WINDOW_ITEMS + "\n\n" + DOT + "**Чекаю на тебе (26!):** ще 24 питання в черзі",
+    "**Готово:** злито.\n\n" + DOT + "**Зроби:** вхід - Chrome\n(напиши \"+\", коли готово)\n\n" + WINDOW_STATUS + "\n\n" + DOT_ONE,
+"**Готово:** злито.\n\n" + DOT_WINDOW + "\n\n" + grey("Працює: «M: X» - меню (5 хв)"),
+    "**Помилка:** посилання вигадане.\n\n**Причина:** не перевірив.\n\n" + DOT_WINDOW,
+    grey("Без змін: з 14:05"), grey("Злито: «M: X» - меню в main"), grey("Перезапуск: кастомний компакт - через 30 сек"),
+    grey("Помічник: reviewer, sonnet - перевіряє план (5 хв)") + "\n\n" + WINDOW, DOT + COUNT + " (з 14:05)",
+    "> І як сесія вирішила проблему?\n\n" + grey("Працює: шукаю відповідь (8 хв)"),
 ]
 
 BAD = [
+    "Прийняв.\n\n" + DOT_WINDOW, DOT_WINDOW + "\n\nПеревірю ще раз за 10 хвилин.",  # Edge: free text beside dot lines
+    grey("Працює: шукаю відповідь (8 хв)"),  # Edge: no quote above it
     LAUNCH + "\n\nПеревіряю питання.",  # Edge: only the launch line is let through
     "**Помічник:** " + "читає питання " * 8,  # Edge: too long for the short launch line and names no model
     "**Висновок:** А читається легше.\n\nЩе текст.\n\n" + WINDOW,  # Edge: only the conclusion itself is let through
@@ -388,9 +410,9 @@ class LeadReplyFormTests(unittest.TestCase):
         pause = "**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)"
         for text in (pause, COUNT + "\n\n" + pause, "Прийняв.\n\n" + pause):
             self.assertIsNone(self.run_hook("L: X", PEER, "Пишу файл передачі.", last=text), text)
-            self.assertEqual(unchanged_line.line([assistant(text)]), text)
-            self.assertEqual(unchanged_line.line([assistant(text), assistant("**Без змін:** з 14:05", "m2")]), text)
-        self.assertEqual(unchanged_line.line([assistant(pause), assistant("**Готово:** злито", "m2")]), "**Без змін:**")
+            self.assertEqual(unchanged_line.old_line([assistant(text)]), text)
+            self.assertEqual(unchanged_line.old_line([assistant(text), assistant("**Без змін:** з 14:05", "m2")]), text)
+        self.assertEqual(unchanged_line.old_line([assistant(pause), assistant("**Готово:** злито", "m2")]), "**Без змін:**")
 
     def test_forced_line_names_the_time_of_the_last_real_message(self):
         """The time is the last real Lead text (a forced line does not move it), in local time; another time or none
@@ -409,15 +431,15 @@ class LeadReplyFormTests(unittest.TestCase):
                 self.assertIsNotNone(out)
                 self.assertIn(hhmm, out["reason"])
         lines = [json.loads(line) for line in (self.tmp / "timed.jsonl").read_text(encoding="utf-8").splitlines()]
-        self.assertEqual(f"**Без змін:** з {hhmm}", unchanged_line.line(lines))
-        self.assertEqual("**Без змін:**", unchanged_line.line([OWNER, PEER]))  # Edge: nothing to date it
+        self.assertEqual(f"**Без змін:** з {hhmm}", unchanged_line.old_line(lines))
+        self.assertEqual("**Без змін:**", unchanged_line.old_line([OWNER, PEER]))  # Edge: nothing to date it
 
     # protects: Rule - a lone «Відкрий:» line answers the window before it, so the no-change line does not bring it back
     def test_lone_open_line_ends_the_wait(self):
         sys.path.insert(0, str(PLUGIN / "scripts"))
         import unchanged_line
         entries = [assistant(SINGLE, "m0"), OWNER, assistant("**Відкрий:** «Discuss: Меню» - там обговориш", "m1"), PEER]
-        self.assertEqual("**Без змін:**", unchanged_line.line(entries))
+        self.assertEqual("**Без змін:**", unchanged_line.old_line(entries))
 
     def test_waiting_line_names_the_window_size_and_its_time(self):
         """A question window shown last: the forced line waits on its N items (1 or 2, never the queue size) from its
@@ -435,7 +457,7 @@ class LeadReplyFormTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertIsNone(self.run_timed(expected, real_text))
                 lines = [json.loads(line) for line in (self.tmp / "timed.jsonl").read_text(encoding="utf-8").splitlines()]
-                self.assertEqual(expected, unchanged_line.line(lines))
+                self.assertEqual(expected, unchanged_line.old_line(lines))
         for text in ("**Чекаю на тебе:** відповідь на 1 питання (з 12:04)",  # Edge: N must be the window's 2
                      "**Чекаю на тебе:** відповідь на 2 питання (з 12:04)",  # Edge: two items keep the closing question
                      "**Чекаю на тебе:** відповідь на 2 питання (з 12:05)\nПриймаєш мої поради до обох?",
@@ -450,20 +472,20 @@ class LeadReplyFormTests(unittest.TestCase):
         real = dict(assistant(two, "m0"), timestamp="2026-12-04T12:05:30Z")
         reply = dict(assistant("### Чому\n\nТак задумано.", "m1"), timestamp="2026-12-04T12:30:00Z")
         self.assertEqual("**Чекаю на тебе:** відповідь на 2 питання (з 12:04)\nПриймаєш мої поради до обох?",
-                         unchanged_line.line([OWNER, real, OWNER, reply, PEER]))
+                         unchanged_line.old_line([OWNER, real, OWNER, reply, PEER]))
         # Edge: a later «**Готово:**» or «**Відповідь:**» message with no window ends the wait (docs/features/lead-messages-to-the-owner.md).
         for first in ("**Готово:** злито.", "**Не вийшло:** тест впав.", "**Відповідь:** так задумано."):
             with self.subTest(first=first):
                 done = dict(assistant(first + "\n\n**Статуси сесій:**\n\n- нічого", "m2"), timestamp="2026-12-04T12:42:00Z")
                 hhmm = datetime.fromisoformat("2026-12-04T12:42:00+00:00").astimezone().strftime("%H:%M")
-                self.assertEqual(f"**Без змін:** з {hhmm}", unchanged_line.line([OWNER, real, OWNER, done, PEER]))
+                self.assertEqual(f"**Без змін:** з {hhmm}", unchanged_line.old_line([OWNER, real, OWNER, done, PEER]))
         self.assertEqual("12:04", unchanged_line.title_time("**Готово:** злито.\n\n" + two))  # Edge: title after it
         act = '**Зроби:** вхід - Chrome\nЧекаю на підтвердження "+"\n\n' + two  # Edge: a request to act above the window
         self.assertEqual("12:04", unchanged_line.title_time(act))
         self.assertEqual(2, unchanged_line.window_size(act))
         alone = dict(assistant('**Зроби:** вхід - Chrome\nЧекаю на підтвердження "+"', "m3"), timestamp="2026-12-04T12:50:00Z")
         self.assertEqual("**Чекаю на тебе:** відповідь на 2 питання (з 12:04)\nПриймаєш мої поради до обох?",
-                         unchanged_line.line([OWNER, real, PEER, alone, PEER]))  # Edge: alone it ends no wait
+                         unchanged_line.old_line([OWNER, real, PEER, alone, PEER]))  # Edge: alone it ends no wait
         self.assertEqual(2, unchanged_line.window_size(TWO_SUBSECTIONS))
         self.assertEqual(1, unchanged_line.window_size(SINGLE))  # Rule: one unnumbered item with its «(бо ...)» line
         self.assertEqual(0, unchanged_line.window_size(WINDOW_STATUS))
@@ -480,15 +502,15 @@ class LeadReplyFormTests(unittest.TestCase):
         for opener in ("**Помилка:** посилання вигадане.\nПричина: сесії немає у списку.", "Просте речення."):
             shown = opener + "\n\n" + SINGLE.replace("14:05", "12:04", 1) + "\n\n" + count
             entries = [OWNER, assistant(shown, "m0"), PEER]
-            self.assertEqual(count + " (з 12:04)", unchanged_line.line(entries))
+            self.assertEqual(count + " (з 12:04)", unchanged_line.old_line(entries))
         # Edge: the mistake lines alone, sent after a hook asked for them, end no wait; with blocks and no window they do
         lone = assistant("**Помилка:** посилання вигадане.\nПричина: не перевірив.", "m1")
-        self.assertEqual(count + " (з 12:04)", unchanged_line.line([*entries, lone, PEER]))
+        self.assertEqual(count + " (з 12:04)", unchanged_line.old_line([*entries, lone, PEER]))
         answered = assistant("**Помилка:** x.\n\n**Статуси сесій:** на 12:40\n\n- нічого", "m2")
-        self.assertEqual("**Без змін:** з 12:40", unchanged_line.line([*entries, answered, PEER]))
+        self.assertEqual("**Без змін:** з 12:40", unchanged_line.old_line([*entries, answered, PEER]))
         # Edge: the line of a session that works on never stays in a Lead's repeated line
         works = shown.replace("Чекаю на тебе (1)", "Працюю далі, коли зможеш (1)")
-        self.assertEqual(count + " (з 12:04)", unchanged_line.line([OWNER, assistant(works, "m0"), PEER]))
+        self.assertEqual(count + " (з 12:04)", unchanged_line.old_line([OWNER, assistant(works, "m0"), PEER]))
 
     # protects: Bug
     # Broke: a Lead made up a session's address; the link led nowhere
@@ -537,14 +559,41 @@ class LeadReplyFormTests(unittest.TestCase):
         shown = dict(assistant(window, "m0"), timestamp="2026-12-04T12:05:30Z")
         # Edge: the count line sent alone after the window (the question-line hook asked for it) is the newer number.
         alone = dict(assistant(COUNT.replace("26!", "27!"), "m1"), timestamp="2026-12-04T12:06:00Z")
-        self.assertEqual(COUNT.replace("26!", "27!") + " (з 12:04)", unchanged_line.line([OWNER, shown, alone, PEER]))
+        self.assertEqual(COUNT.replace("26!", "27!") + " (з 12:04)", unchanged_line.old_line([OWNER, shown, alone, PEER]))
         # Edge: a forced line repeated does not grow a second time.
         forced = dict(assistant(COUNT + " (з 12:04)", "m2"), timestamp="2026-12-04T13:00:00Z")
-        self.assertEqual(COUNT + " (з 12:04)", unchanged_line.line([OWNER, shown, PEER, forced, PEER]))
+        self.assertEqual(COUNT + " (з 12:04)", unchanged_line.old_line([OWNER, shown, PEER, forced, PEER]))
         # Edge: the window shown again in full keeps its count line.
         reply = lambda n: dict(assistant("### Чому\n\nТак задумано.", f"r{n}"), timestamp="2026-12-04T12:30:00Z")
         again = unchanged_line.repeat([OWNER, shown, OWNER, reply(1), OWNER, reply(2), PEER], hhmm="13:10")
         self.assertTrue(again.startswith("**Раджу погодитись:** на 13:10\n") and again.endswith(COUNT), again)
+
+    # protects: Rule - `dev-kit-sessions unchanged` prints the look, from a window in the look and from an older one
+    def test_forced_line_in_the_look(self):
+        def said(text, name="m0"):
+            return dict(assistant(text, name), timestamp="2026-12-04T12:05:30Z")
+        hhmm = datetime.fromisoformat("2026-12-04T12:05:30+00:00").astimezone().strftime("%H:%M")
+        waits = DOT + f"**Чекаю на тебе (2):** Дозволити запис у main? і ще 1 (з {hhmm})"
+        older, count = WINDOW.replace("14:05", "12:04", 1), DOT + "**Чекаю на тебе (3!):** назви і меню"
+        for text, expected in (
+                (DOT_WINDOW, waits), ("**Готово:** злито.\n\n" + DOT_WINDOW + "\n\n" + grey("Працює: меню (5 хв)"), waits),
+                ("**Готово:** злито.\n\n" + count + "\n\n" + grey("Працює: меню (5 хв)"), count + f" (з {hhmm})"),
+                (DOT_WINDOW + "\n\n" + DOT + "**Чекаю на тебе (6!):** ще 4 питання в черзі", waits.replace("(2)", "(6!)").replace("ще 1", "ще 5")),
+                (DOT_ONE, DOT + f"**Чекаю на тебе (1):** Дозволити запис у main? (з {hhmm})"),
+                (older, DOT + "**Чекаю на тебе (2):** відповідь на 2 питання (з 12:04)"),
+                (COUNT_WINDOW.replace("14:05", "12:04", 1), DOT + COUNT + " (з 12:04)"),
+                ("**Готово:** злито.", grey(f"Без змін: з {hhmm}"))):
+            with self.subTest(text=text):
+                entries = [OWNER, said(text), PEER]
+                self.assertEqual(unchanged_line.line(entries), expected)
+                self.assertEqual(unchanged_line.line([*entries, said(expected, "m1"), PEER]), expected)  # said once, it changes nothing
+                self.assertEqual(unchanged_line.line([*entries, said(grey("Готово: coder - меню"), "m2"), PEER]), expected)
+                self.assertIsNone(self.run_timed(expected, text))
+        self.assertIn(waits, self.run_timed(grey(f"Без змін: з {hhmm}"), DOT_WINDOW)["reason"])
+        # Edge: far up, the dot lines come again as they are
+        for window in (DOT_WINDOW, DOT_ONE):
+            far = [OWNER, said("**Готово:** злито.\n\n" + window), *[said("Так задумано.", f"r{n}") for n in range(4)], PEER]
+            self.assertEqual(unchanged_line.line(far), window)
 
     def test_window_far_up_is_shown_again(self):
         """Four or more messages after the window's message: the forced output is the window again in full, with
@@ -555,7 +604,7 @@ class LeadReplyFormTests(unittest.TestCase):
         real = dict(assistant(two, "m0"), timestamp="2026-12-04T12:05:30Z")
         reply = lambda n: dict(assistant("### Чому\n\nТак задумано.", f"r{n}"), timestamp="2026-12-04T12:30:00Z")
         three = [OWNER, real, OWNER, reply(1), OWNER, PEER]  # Edge: three messages after it, peer notes not counted
-        self.assertTrue(unchanged_line.line(three).startswith("**Чекаю на тебе:** відповідь на 2 питання (з 12:04)"))
+        self.assertTrue(unchanged_line.old_line(three).startswith("**Чекаю на тебе:** відповідь на 2 питання (з 12:04)"))
         four = [OWNER, real, OWNER, reply(1), OWNER, reply(2), PEER]
         again = unchanged_line.repeat(four, hhmm="13:10")
         self.assertTrue(again.startswith("**Раджу погодитись:** на 13:10\n"), again)
@@ -563,10 +612,10 @@ class LeadReplyFormTests(unittest.TestCase):
         self.assertTrue(again.endswith("Приймаєш мої поради до обох?"))
         self.assertNotIn("Статуси сесій", again)
         self.assertEqual(unchanged_line.window_size(two), unchanged_line.window_size(again))
-        self.assertTrue(unchanged_line.line(four).startswith("**Раджу погодитись:** на "))
+        self.assertTrue(unchanged_line.old_line(four).startswith("**Раджу погодитись:** на "))
         # Edge: the repeat sent is the window's message, so the count starts over.
         shown = dict(assistant(again, "m9"), timestamp="2026-12-04T13:10:00Z")
-        self.assertTrue(unchanged_line.line(four + [shown, PEER]).startswith(
+        self.assertTrue(unchanged_line.old_line(four + [shown, PEER]).startswith(
             "**Чекаю на тебе:** відповідь на 2 питання (з 13:10)"))
         path = self.tmp / "far.jsonl"
         entries = [{"type": "custom-title", "customTitle": "L: Zhratva"}] + four + [
@@ -619,23 +668,23 @@ class LeadReplyFormTests(unittest.TestCase):
         forced = dict(assistant("**Чекаю на тебе:** відповідь на 1 питання (з 12:04)", "m0b"),
                       timestamp="2026-12-04T13:00:00Z")
         self.assertEqual("**Чекаю на тебе:** відповідь на 1 питання (з 12:04)",
-                         unchanged_line.line([OWNER, real, PEER, forced, PEER]))
+                         unchanged_line.old_line([OWNER, real, PEER, forced, PEER]))
         plain = dict(assistant("**Статуси сесій:** на 12:04\n\n**Працює:** «M: Пошук» - пошук", "m0"),
                      timestamp="2026-12-04T12:05:30Z")
-        self.assertEqual("**Без змін:** з 12:04", unchanged_line.line([OWNER, plain, PEER]))
+        self.assertEqual("**Без змін:** з 12:04", unchanged_line.old_line([OWNER, plain, PEER]))
         # Edge: an old transcript's title «**Статуси сесій** (12:04)» still dates the forced line.
         old = dict(assistant("**Статуси сесій** (12:04)\n\n- ще працюють: «M: Пошук»", "m0"), timestamp="2026-12-04T12:05:30Z")
-        self.assertEqual("**Без змін:** з 12:04", unchanged_line.line([OWNER, old, PEER]))
+        self.assertEqual("**Без змін:** з 12:04", unchanged_line.old_line([OWNER, old, PEER]))
         for launch in ("**Запущено:** «M: Х» · opus - пошук\n", "сесія: M: Х · модель: opus · reasoning: medium\n"):
             self.assertEqual("12:04", unchanged_line.title_time(launch + SINGLE.replace("14:05", "12:04", 1)))
         # Rule: a message that opens with the conclusion under pictures is still a block message with its window and time.
         shown = dict(assistant("**Висновок:** А легше.\n\n" + SINGLE.replace("14:05", "12:10", 1), "m1"),
                      timestamp="2026-12-04T12:10:30Z")
         self.assertEqual("12:10", unchanged_line.title_time("**Висновок:** А легше.\n\n" + SINGLE.replace("14:05", "12:10", 1)))
-        self.assertIn("12:10", unchanged_line.line([OWNER, plain, PEER, shown, PEER]))
-        self.assertIn("**Чекаю на тебе", unchanged_line.line([OWNER, plain, PEER, shown, PEER]))
+        self.assertIn("12:10", unchanged_line.old_line([OWNER, plain, PEER, shown, PEER]))
+        self.assertIn("**Чекаю на тебе", unchanged_line.old_line([OWNER, plain, PEER, shown, PEER]))
         alone = dict(assistant("**Висновок:** А легше.", "m2"), timestamp="2026-12-04T12:20:30Z")
-        self.assertIn("**Чекаю на тебе", unchanged_line.line([OWNER, real, PEER, alone, PEER]))
+        self.assertIn("**Чекаю на тебе", unchanged_line.old_line([OWNER, real, PEER, alone, PEER]))
         self.assertIsNone(unchanged_line.title_time("**Статуси сесій:**\n\n- x"))
         self.assertRegex(unchanged_line.now(), r"^\d{2}:\d{2}$")
 

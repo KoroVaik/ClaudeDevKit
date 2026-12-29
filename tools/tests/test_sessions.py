@@ -600,6 +600,7 @@ class SessionsTestCase(unittest.TestCase):
         cases = {"Роботу завершено": True, "  **Роботу завершено**!  ": True, "«Роботу завершено»": True,
                  "Work finished.": True, "роботу завершено": True,
                  "**Готово:** роботу завершено": True,  # Rule: the line in the one template of service lines
+                 r"$\color{5F6875}{\small\textsf{Готово: роботу завершено}}$": True,
                  "**Готово:** роботу завершено частково": False,
                  "Я напишу «Роботу завершено», коли закінчу": False, "Роботу завершено частково": False}
         for text, finished in cases.items():
@@ -1362,12 +1363,16 @@ class SessionsTestCase(unittest.TestCase):
         ask = "**Раджу погодитись:**\n\n1. Лишити ідею?\n   (бо так)"
         mixed = "**Чекаю на тебе (3!):** назви - приймаєш мої 2 поради? На 1 інше питання відповідай словами."
         noise = "**Без змін:**"  # a service line after it changes nothing
+        dot, grey = r"$\color{D9A05B}{\bullet}$ ", r"$\color{5F6875}{\small\textsf{Готово: reviewer - помилок нема}}$"
         cases = (("open", (ask + "\n\n" + one, noise), one), ("no question", ("Готово.",), ""),
                  ("closed by a yes", (ask + "\n\n" + one, "так"), ""), ("nothing waits", ("**Чекаю на тебе (0):** нічого",), ""),
                  ("urgent, dated", (one.replace("(1)", "(1!)") + " (з 14:05)",), one.replace("(1)", "(1!)")),
                  ("already paused once", (one + "\n\n" + pause,), one),
                  ("no count line", (ask,), "**Чекаю на тебе (1):** Лишити ідею? - так чи ні?"),
-                 ("partly answered", (mixed, "так"), "**Чекаю на тебе (1!):** питання без відповіді - відповідай словами."), ("no transcript", None, ""))
+                 ("partly answered", (mixed, "так"), "**Чекаю на тебе (1!):** питання без відповіді - відповідай словами."), ("no transcript", None, ""),
+                 ("a dot count line", (dot + one + "\n\n" + grey,), one),
+                 ("dot lines", (f"{dot}**1. Виріши:** Лишити ідею?\n(раджу так, бо так)\n\n---\n\n{dot}**2. Зроби:** вхід - Chrome",),
+                  "**Чекаю на тебе (2):** Лишити ідею? і ще 1"))
         for case, texts, waits in cases:
             for title in ("Discuss: Меню", "M: Меню", "L: Work"):
                 with self.subTest(case, title=title):
@@ -1385,7 +1390,7 @@ class SessionsTestCase(unittest.TestCase):
                     if title.startswith("L: ") and "так" in (texts or ()):  # a bare yes to a Lead takes nothing off
                         expected = texts[0].splitlines()[-1]
                     out = self.run_main("handoff", "save", "--file", "a.md", "--pause")[1]
-                    self.assertEqual((expected + "\n\n" if expected else "") + pause,
+                    self.assertEqual((dot + expected + "\n\n" if expected else "") + pause,
                                      out.partition("exactly what stands below:\n")[2].rstrip("\n"))
                     self.run_main("handoff", "clear")
 
@@ -1893,6 +1898,9 @@ class SessionsTestCase(unittest.TestCase):
                   "active open question"),
                  ("owner wrote 2 min ago", [self.owner("go on", 2), self.reply("Done.")], "active owner "),
                  ("question with its recommendation", [self.owner("go", 10), self.reply(question)], "active open question"),
+                 ("dot question above a grey line", [self.owner("go", 10), self.reply(
+                     r"$\color{D9A05B}{\bullet}$ **Виріши:** Лишаємо X?" "\n\n" r"$\color{5F6875}{\small\textsf{Готово: coder - меню}}$")],
+                  "active open question"),
                  ("bold question", [self.owner("go", 10), self.reply("Merge it?**  ")], "active open question"),
                  ("answered long ago", [self.reply(question), self.owner("так", 10), self.reply("Merged.")], "quiet"),
                  ("question answered", [self.reply(question), self.owner("так", 10)], "quiet"),

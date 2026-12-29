@@ -47,8 +47,8 @@ Console in his Chrome (Billing and Cost pages).` (every later brief to it ends w
 2026-11-29 test run); the Lead itself never drives Chrome. The helper reads the
 Console pages Billing and Cost by script in a new tab of the owner's Chrome, read only, and returns the credit balance,
 each credit's sum left and expiry date, and each API key's spend over 30 days. When it returns `sign-in needed: tab
-<id>`, the tab stays open and the Lead asks the owner once, as agent-kit's plain-text request to act: «**Зроби:** вхід у Console - вкладка Chrome,
-яку відкрив помічник». «+»: the Lead sends the same helper `continue tab <id>` by
+<id>`, the tab stays open and the Lead asks the owner once, as agent-kit's plain-text request to act: «`$\color{D9A05B}{\bullet}$ **Зроби:** вхід у Console - вкладка Chrome,
+яку відкрив помічник`». «+»: the Lead sends the same helper `continue tab <id>` by
 `SendMessage` (a new helper with that brief if that fails). «-», other words that it did not work, or no answer by the Lead's next start: a new
 helper gets `close tab <id>`, and the Lead skips the check until its next start. `chrome unavailable`: the Lead skips and tries at its next start,
 with no question to the owner. Why (`docs/features/log-and-reconcile-api-spend.md`): the Lead closed a sign-in page,

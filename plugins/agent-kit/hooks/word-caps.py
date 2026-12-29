@@ -5,9 +5,9 @@ project's values): `caps`, `labels.questions_titles`, `labels.advice`, `texts.wo
 `texts.word_caps_reasons`. It counts, in the final text only: each list item (at most `item_words` in the whole item, however many sentences; a question item
 under a questions title may add a bracket of at most `bracket_words`; an advice line at most `advice_words` after the
 label), and each prose paragraph (at most `paragraph_sentences` sentences, each at most `item_words`). The whole reply,
-or each `### ` block of it, has at most `list_items` list items and at most `reply_sentences` prose sentences outside
+or each topic of it (`# <Topic>`, the older `### ` block), has at most `list_items` list items and at most `reply_sentences` prose sentences outside
 the questions: a reply of many short lines keeps no cap otherwise (talk replies of 100-160 words passed). A word is any whitespace-separated piece with a letter or digit, so a name or path is one
-word. Left out before the count: code blocks, quoted lines, tables, headings, bold title lines, the count line and the launch lines,
+word. Left out before the count: code blocks, quoted lines, tables, headings, bold title lines, grey lines, the mark and label of a dot line (its question is a question item), the count line and the launch lines,
 and the turn's picture-captions list (a numbered item that repeats a caption of the turn's `SendUserFile` calls in the
 transcript). The topic title (`templates.topic` up to its "<") opens the questions like a questions title.
 Not checked at all: a session whose title starts with one of the setting `skip_title_prefixes` (agent-kit.json; a
@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import agent_kit_settings  # noqa: E402
 import agent_kit_values  # noqa: E402
+import question_count  # noqa: E402
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 SKIP_LINE_RE = re.compile(r"^\s*(>|\||#{1,6}\s|\*\*(?:Чекаю на тебе|Працюю далі, коли зможеш|Waiting on you|Still working, when you can) \(\d+!?\):\*\*|\*\*[^*]+\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$|\*[^*]+\*\s*$)")
@@ -50,9 +51,9 @@ def launch_pattern(sources):
         templates = values.get("templates") or {}
         for key in ("launch", "launch_session"):
             launch = templates.get(key)
-            if not isinstance(launch, str) or "·" not in launch:
+            if not isinstance(launch, str) or "·" not in launch and not question_count.is_grey(launch):
                 continue
-            label = BOLD_LABEL_RE.match(launch)
+            label = BOLD_LABEL_RE.match(question_count.old_form(launch))  # a grey template: its older bold line still counts
             if label:
                 bold.add(label.group(1))
             elif key == "launch":
@@ -95,9 +96,10 @@ def configure(cwd=None):
     labels = values["labels"]
     ADVICE_RE = advice_pattern(labels["advice"])
     titles = r"^\s*\*\*(" + "|".join(map(re.escape, labels["questions_titles"])) + r")\*\*(?:\s*\(\d{2}:\d{2}\))?\s*$"
+    titles += r"|^\s*\*\*(?:Тема|Питання|Topic|Question): [^*]+\*\*\s*$"  # the topic title of sessions on older rules
     topic = (values.get("templates") or {}).get("topic")
     prefix = topic.split("<")[0].strip() if isinstance(topic, str) else ""
-    if prefix:  # the topic title of a reply that also proposes a rule edit opens the questions too
+    if prefix.strip("#"):  # not `# <Topic>`, which opens a whole topic; the topic title of a reply that also proposes a rule edit opens the questions too
         titles += r"|^\s*" + re.escape(prefix) + r".*$"
     QUESTIONS_RE = re.compile(titles)
     HINT, REASONS = values["texts"]["word_caps_hint"], values["texts"]["word_caps_reasons"]
@@ -274,12 +276,22 @@ def caps_problem(text, cwd=None, captions=()):
     for original, line in zip(raw.splitlines(), content_lines(text)):
         if FENCE_RE.match(original):
             fenced = not fenced
+        dot = None if fenced else next(iter(question_count.dots(original)), None)
         if fenced:
             pass
+        elif question_count.is_grey(original):
+            line = ""
+        elif dot:  # a question line: its text is a question item, a list may follow under it
+            flush_paragraph()
+            in_questions = True
+            item = ["" if dot.count is not None else " ".join(dot.texts), True, False]
+            blocks.append(("item", item, section))
+            continue
         elif QUESTIONS_RE.match(original):
             flush_paragraph()  # a paragraph right above the title is not part of the questions block
             in_questions = True
-        elif re.match(r"^\s*###\s", original):  # a block of «Several questions in one message»: its own caps
+        # a topic (`# <Topic>`, the older `### ` block) has its own caps
+        elif re.match(r"^\s*#(?:##)?\s", original):
             flush_paragraph()
             section += 1
             in_questions = False

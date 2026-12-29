@@ -10,19 +10,20 @@ critical items also reach your phone. The Lead's other rules: [Hand work to the 
 ## Rules
 ### The Lead's messages: session states and the question window
 Every message from the Lead has up to two short blocks (a third when nothing works, below): «Статуси сесій» (each
-session's state and name) and, last, «Питання:». That block is a window: the 2 oldest open questions,
-written out in full and numbered 1 and 2 (urgent ones first, marked ❗), each after a separate cheap check that it
+session's state and name) and, last, the question window: the 2 oldest open questions,
+written out in full under «● **Виріши (2):**» and numbered 1 and 2 (urgent ones first, marked ❗; one alone is «● **Виріши:** <питання>?»;
+`●` is the orange dot of [One look for service lines](one-look-for-service-lines.md)), each after a separate cheap check that it
 reads in your own words with no agent terms. Every other open question is only counted in the last line. The
 window changes only after you answer, or when the Lead finds a shown question settled or its reason changed: answered questions leave and the next oldest come in; a new question only raises
 the counter, and an urgent one that arrives meanwhile takes the first place in the next window. When the Lead admits a mistake,
 its question about a new rule joins the window at once, as a third one if two stand there, and stays until you answer. Every Lead message
 that has text repeats the same window (the no-change lines below and one-line steps aside), and it also opens the Lead's first message after any restart, so your bare
-«так», sent at any moment, answers the same shown questions. The window ends with «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі.»: the number is every question that waits, and the same number stands in
+«так», sent at any moment, answers the same shown questions. When more wait, the window ends with «● **Чекаю на тебе (6!):** ще 4 питання в черзі»: the number is every question that waits, and the same number stands in
 the session's title ([Session titles show open questions](session-titles-show-state.md)). A bare «так» or «ні» answers the shown questions; «1 так»
 or «2 ні» answers only that one and says nothing about the other (the next oldest then takes its place). The Lead never
 asks back which one you meant. A question the Lead finds already answered (in a session or in the code) is not dropped unseen:
-it shows once as one line «**Вирішено:** <що> - <як>», with no reason and no advice, above the window's questions and not
-counted by the last line; the Lead then drops it. If you say it is not resolved, it comes back in full.
+it shows once as one line «**Вирішено:** <що> - <як>», with no reason and no advice, at the end of «Статуси сесій» and not
+counted; the Lead then drops it. If you say it is not resolved, it comes back in full.
 A question that waits from an earlier day is checked again before you see it: when its reason no longer holds, only one line
 comes, here with why: «**Вирішено:** дешевша модель для помічника - не міняємо, перевірка показала, що вона дорожча»; when the reason changed, the question comes with the new one.
 Why: owner, 2026-12-24, «Так.» after the Lead of Prishch showed a question with a reason a later test had refuted.
@@ -59,23 +60,23 @@ The next-task proposal is an ordinary queue item, not a closing line of its own:
 прощу почати обговорення».
 A check at the end of each Lead turn keeps this form: when a session's message, an event or a finished
 helper woke the Lead (not your own message, and not while the Lead still owes you a reply), the Lead's reply must be empty,
-one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the merge note «**Злито:** «<name>» - <що> в main» during your talk) or only the blocks.
+one of the named short steps (a discussion start, a push test, a restart notice, the no-change lines, the grey merge note «Злито: «<name>» - <що> в main» during your talk) or only the blocks.
 The text allowed above the blocks: when the Lead finishes or fails something you asked for in its chat, the reply
 opens with «**Готово:** <result>» or «**Не вийшло:** <why>», so the result is not lost among the status lines; when you
 complain or ask the Lead something, it opens with «**Відповідь:** <the cause, what changes>», so a fix is never silent, and the answer to a short question first names what it is about («**Відповідь:** про знімок екрана: він не бреше.»); when work here stands until you act outside the
-chat (a sign-in), it opens with «**Зроби:** <what> - <where>», which you answer with «+» or «-», never through a window with buttons
+chat (a sign-in), it opens with «● **Зроби:** <what> - <where>», which you answer with «+» or «-», never through a window with buttons
 (a long hand step gets only the «**Відкрий:**» line instead).
-A launch line («**Помічник:** ...» / «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text; nor is the one-line «**Висновок:** ...» under a set of pictures. On free
+A launch line (the grey «Помічник: ...» or «**Запущено:** ...»), which agent-kit's rules demand, is not counted as free text; nor is the one-line «**Висновок:** ...» under a set of pictures. On free
 text before, between or after the blocks, the Lead gets a note to write the next message in form; the
 message you saw is not sent again.
 Why: retro of 2026-11-25: Lead replies broke the form with free text beside the blocks; owner, 2026-11-25, after
 events were answered in free English text: «Чому на англ? Чому не показуєш статистику а пишеш цей текст?». When Claude Code forces a
-reply and nothing changed since the Lead's last message, the reply is only «**Без змін:** з 14:05» (the time of the Lead's
+reply and nothing changed since the Lead's last message, the reply is only the grey «Без змін: з 14:05» (the time of the Lead's
 last real message, from a command, never guessed; it is the time that message shows after its first
 title, «**Статуси сесій:** на 14:05», so you can find it: owner, 2026-12-05, L: ClaudeDevKit: «Давай дописувати до
 Статуси сесій ще й час в дужках, щоб я міг знайти референс до цього вказаного часу», «Час має дописуваться до
-найвищого тайтла по ідеї»), or with a question open that window's last line with its time, «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в
-черзі. (з 14:05)»: the number is every question that waits, as in the title;
+найвищого тайтла по ідеї»), or with a question open a count line with that window's time, «● **Чекаю на тебе (6!):** <що чекає>
+(з 14:05)»: the number is every question that waits, as in the title;
 your bare «так» answers the window shown last (owner, 2026-12-13, L: ClaudeDevKit: «Давай, коли ти пишеш без змін, а
 зверху було питання, на яке я маю відповісти, ти також маєш вказати, що є якесь питання до мене»). Why: a turn Claude Code forces to answer with nothing got
 fillers from the Lead, so the owner decided on 2026-11-20 that the Lead shows the current state then; owner,
@@ -130,7 +131,7 @@ do is told, not asked:
 - nothing here stands without it: one line at the end of «Статуси сесій», «- **Можна зробити:** 4 нові картки в «Перевірці» - до того 4
   правила діють не повністю». No advice, no «+», not counted in the title. It stays in later status messages until the step is
   done; the Lead sees that itself where it can;
-- work here stands until it is done: «**Зроби:** <what> - <where>», which you answer with «+» or «-», counted as one.
+- work here stands until it is done: «● **Зроби:** <what> - <where>», which you answer with «+» or «-», counted as one.
 
 A long or hard step still goes to an «Interaction:» session, and a step with a set time still gets one reminder.
 Why: owner, 2026-12-24, on «Відповіси на 4 нові картки в «Перевірці»?»: «Ну, і мені, звісно, що я хочу, але нащо це питати? Можна
@@ -183,7 +184,7 @@ say how much was looked at, since a short look then reads as a checked fact).
 - A new question arrives: the Lead's message shows the 2 oldest open questions in full, numbered, in your own words with no agent terms (a separate checker rewrites them first), and the last line counts the rest; the new question only raises the counter, unless it is urgent (then it takes the first place after your next answer).
 - You answer a Lead message with a bare «так»: the Lead takes it as the answer to the questions shown in the window, whatever it wrote since, and acts, never asking «1 чи 2?». «1 так» answers only the first.
 - Several Lead messages come one after another (a merge, a finished session): each repeats the same shown questions, so your «так» is never taken for another line.
-- Claude Code forces a reply and nothing changed: with no open question you get only «**Без змін:** з 14:05», 14:05 being the time of the Lead's last real message; with a question open, «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі. (з 14:05)», 6 being every question that waits and 14:05 the time of the last window. A later message that opens with «**Готово:**», «**Не вийшло:**», «**Відповідь:**» or «**Відкрий:**» and shows no question ends that wait. Once 4 or more messages (yours and the Lead's) stand after the window, the Lead shows the window again in full, with the time now, so you never scroll up for it.
+- Claude Code forces a reply and nothing changed: with no open question you get only the grey «Без змін: з 14:05», 14:05 being the time of the Lead's last real message; with a question open, «● **Чекаю на тебе (6!):** <що чекає> (з 14:05)», 6 being every question that waits and 14:05 the time of the last window. A later message that opens with «**Готово:**», «**Не вийшло:**», «**Відповідь:**» or «**Відкрий:**» and shows no question ends that wait. Once 4 or more messages (yours and the Lead's) stand after the window, the Lead shows the window again in full, so you never scroll up for it.
 - The Lead restarts: its first message shows the two oldest open questions again, read from PROGRESS.md "Open questions"; none was kept only in the chat.
 - The Lead finds a question already answered: it shows once as one line «**Вирішено:** <що> - <як>» and is gone from the next message with no «так»; a
 message of only such lines has no last line that counts questions.

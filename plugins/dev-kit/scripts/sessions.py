@@ -248,7 +248,8 @@ question window the Lead showed last waits, that window's count line with its me
 (з HH:MM)» (the old «**Чекаю на тебе:** відповідь на N питання (з HH:MM)» for a window with no count line); else «**Без змін:** з HH:MM»
 with the time of its last real message, or «**Без змін:**» when the transcript holds no real message yet. A message
 opening with «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» with no window ends the wait; with 4 or more messages
-after the window's message it prints that window again in full, its title time now.
+after the window's message it prints that window again in full, its title time now. It prints the look of chat text: the count
+line with its dot, the no-change line in grey (agent-kit's `scripts/question_count.py`).
 The id defaults to env CLAUDE_CODE_SESSION_ID (none: stderr, exit 1); no transcript: «**Без змін:**». The Lead writes
 exactly what it prints (dev-kit:project-lead, "Message templates"). The registry is not read.
 
@@ -1396,12 +1397,14 @@ def reset_text(resets_at):
 
 
 def is_marker_line(line):
+    line = unchanged_line.question_count.old_form(line)
     line = re.sub(r"[*_`]", "", line).strip().strip("#> «»\"'").rstrip(".,;:!?…»\"' ")
     return line.casefold() in {marker.casefold() for marker in FINISHED_MARKERS}
 
 
 def gist_of(text):
     """The reply as one line without marker lines, cut from the front to GIST_CHARS."""
+    text = unchanged_line.question_count.old_form(text)
     flat = " ".join(" ".join(line for line in text.splitlines() if not is_marker_line(line)).split())
     if not flat:
         return " ".join(text.split()) or "(no reply text)"
@@ -2544,8 +2547,12 @@ def cmd_release(args, path, records):
 
 def asks_question(text):
     """Whether a reply ends with a question: its last non-empty line that is not a recommendation line, without
-    trailing emphasis marks and spaces, ends with `?` (a bracketed example after it allowed)."""
-    lines = [line for line in text.splitlines() if line.strip()]
+    trailing emphasis marks and spaces, ends with `?` (a bracketed example after it allowed). A dot line asks, whatever
+    grey lines stand under it."""
+    reader = unchanged_line.question_count
+    if reader.dots(text):
+        return bool(reader.count_line(text).n)
+    lines = [line for line in text.splitlines() if line.strip() and not reader.is_grey(line)]
     while lines and RECOMMENDATION_LINE.match(lines[-1]):
         lines.pop()
     return bool(lines) and bool(QUESTION_END.search(lines[-1].rstrip(" \t*_`")))
@@ -2725,8 +2732,9 @@ def mail_send(args, state_dir, at):
         print(autostart.WAKES_NOBODY)
     if kind == "ГОТОВО":  # the Manager copies this line instead of writing the time itself
         merge_by = time.strftime("%H:%M", time.localtime(at + 300))
-        print(f"closing line: «**Done:** Lead - merges the work and closes the session (by {merge_by})»")
-        print(f"closing line in a Ukrainian chat: «**Готово:** Lead - зіллє роботу і закриє сесію (до {merge_by})»")
+        grey = unchanged_line.question_count.grey
+        print(f"closing line: «{grey(f'Done: Lead - merges the work and closes the session (by {merge_by})')}»")
+        print(f"closing line in a Ukrainian chat: «{grey(f'Готово: Lead - зіллє роботу і закриє сесію (до {merge_by})')}»")
     if progress:
         live("estimate", args.sender_project, session=own_id or me or None, name=sender, source="manager", minutes=left,
              reason=reason or None)

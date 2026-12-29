@@ -150,16 +150,16 @@ class AgentKitTests(unittest.TestCase):
         # The user's caps and labels replace the defaults in the rules every session reads.
         self.write(self.project, {"commit": "self", "push": "self"})
         text = self.run_hook("SessionStart", "startup")
-        self.assertIn("at most 8 short sentences", text)
-        self.assertIn("**Questions:**", text)
+        self.assertIn("at most 8 sentences", text)
+        self.assertIn("**Decide:** <question>?", text)
         self.assertNotIn("{{caps.", text)
         self.assertIn((PLUGIN / "docs").as_posix() + "/git.md", text)
         self.write(self.home, {"values": {"caps": {"reply_sentences": 5}, "labels": {"advice": ["бо", "раджу так, бо"]},
                                           "templates": {"question": "**Питання:**"}}})
         text = self.run_hook("SessionStart", "compact")
-        self.assertIn("at most 5 short sentences", text)
+        self.assertIn("at most 5 sentences", text)
         self.assertIn("**Питання:**", text)
-        self.assertIn("(бо <reason>)", text)
+        self.assertIn("(раджу так, бо <reason>)", text)
 
     def test_helpers_get_only_the_sections_for_all(self):  # Rule
         self.write(self.project, {"commit": "self", "push": "self"})

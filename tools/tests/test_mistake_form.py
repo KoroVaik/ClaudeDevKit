@@ -70,6 +70,18 @@ class MistakeFormTests(unittest.TestCase):
             text = f"**Помилка:** не оновив час.\n\n{title}\n\n1. Записати: час годинником? (dev-kit)\n   {advice}"
             self.assertIn("no cause", mf.check(text, MISTAKES, EDITS)[1], advice)
 
+    # protects: Rule - the form in dot lines passes, with the user's old template and with the new one; another question does not
+    def test_dot_question_closes_the_form(self):
+        dot = r"$\color{D9A05B}{\bullet}$ "
+        new = mf.edit_label(dot + "**Виріши:** записати <ідея>? (<де>)")
+        self.assertEqual((new, mf.edit_label("Записати: <ідея>?")), ("записати", "Записати"))
+        mistake, ask = "**Помилка:** не оновив час.\n\n", dot + "**2. Виріши:** записати час годинником? (dev-kit)\n(раджу так, бо x)"
+        for edits in (EDITS, [new]):
+            self.assertIsNone(mf.check(mistake + "**Причина:** правила не було.\n\n" + ask, MISTAKES, edits))
+            self.assertIn("no cause", mf.check(mistake + ask, MISTAKES, edits)[1])
+            self.assertIn("no rule-edit question", mf.check(mistake + "**Причина:** x.\n\n" + dot + "**Виріши:** лишити?", MISTAKES, edits)[1])
+            self.assertIsNone(mf.check(STANDARD, MISTAKES, edits))
+
     def test_lead_first_line_then_mistake_passes(self):
         # Rule: a role's own first line may come before the mistake line.
         self.assertIsNone(mf.check("**Відповідь:** так.\n\n" + STANDARD, MISTAKES, EDITS))

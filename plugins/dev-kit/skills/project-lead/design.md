@@ -98,7 +98,7 @@ Why: an idea put off was lost at a compact.
   Each line stands once. It is its shot's caption (without the bold marks and the link), since an app may collapse text
   before a tool call; only the turn's last line is text instead, right after its shot, whose caption then just names the
   screen. Nothing else: no report
-  list, no checks, no next-step question, no count line, save one question when the turn stops for him: «<що змінилось> - так добре?» (or the one that closes a screen, above) with its count line; the title counts only a question. Apart from the
+  list, no checks, no next-step question, no count line, save one question line when the turn stops for him: «`$\color{D9A05B}{\bullet}$ **Виріши:** <що змінилось> - так добре?`» (or the one that closes a screen, above); the title counts only a question. Apart from the
   exceptions of "Small steps", helpers are launched together, once, after the fix; none gets a launch, status or news line; they are mentioned only when something
   broke («**Проблема:** <що>»). A named exception to agent-kit's caption form and conclusion ("Answering"), "Launch line", "Waits", "News from helpers and
   sessions" and its report list and next-step question. A question to him follows the last paragraph of this section.

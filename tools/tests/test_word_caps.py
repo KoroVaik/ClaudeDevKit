@@ -120,6 +120,20 @@ class CapsTest(unittest.TestCase):
         self.assertIsNone(caps.caps_problem("Раз.\n\n**Відкриті питання**\n\n" + batch))  # the old title still parses
         self.assertIsNone(caps.caps_problem("Раз.\n\n**Питання:**\n\n" + batch))  # Rule: the new title opens the block
 
+    # protects: Rule - marks and grey lines are no words; the caps count per topic; the advice bracket keeps its cap
+    def test_dot_and_grey_lines(self):
+        dot, long = r"$\color{D9A05B}{\bullet}$ ", " ".join(["слово"] * 15)
+        grey = r"$\color{5F6875}{\small\textsf{Помічник: coder, opus - " + long + r" (5 хв)}}$"
+        block = "Раз. Два. Три.\n" + "\n".join(f"- Пункт {n}." for n in range(4))
+        ask = f"{dot}**Виріши:** {long}? (для меню)\n(раджу так, бо добре)"
+        self.assertIsNone(caps.caps_problem(f"# Перше\n\n{block}\n\n{ask}\n\n---\n\n# Друге\n\n{block}\n\n{ask}\n\n{grey}"))
+        self.assertIn("6 речень", caps.caps_problem("# Перше\n\nРаз. Два. Три.\n\nЧотири. Пять. Шість."))
+        self.assertIsNone(caps.caps_problem(f"Раз. Два. Три. Чотири. Пять.\n{grey}"))
+        batch = "\n".join(f"{n}. Лишаємо {n}?\n   (раджу так, бо добре)" for n in range(1, 8))
+        self.assertIsNone(caps.caps_problem(f"Раз.\n\n{dot}**Виріши (7):**\n\n{batch}"))
+        self.assertIn("16 слів", caps.caps_problem(f"{dot}**Виріши:** {long} ще?"))
+        self.assertIn("має 13", caps.caps_problem(f"{dot}**Виріши:** Робимо?\n(раджу так, бо " + "б " * 13 + ")"))
+
     def test_topic_title_opens_the_questions(self):
         # Rule: a reply with a rule-edit proposal puts its questions under the topic title, not the questions title.
         batch = "\n".join(f"{n}. Лишаємо {n}?\n   (бо добре)" for n in range(1, 8))

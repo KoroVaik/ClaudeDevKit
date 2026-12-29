@@ -42,7 +42,7 @@ its result, and may set or take off the mark at any point, with `dev-kit-self-pu
 --critical on --by "<who waits>"` (`--critical off` to take it off; «A build starts after the talk» does not make it
 critical); a critical talk pushes much sooner. Each push
 is sent once; a push the tool skips while the owner is at the screen still counts. When a reply must follow a
-push turn ("Forced output"), a sent push makes it «**Пуш:** надіслано (<HH:MM>)» in place of the no-change line; a «Not
+push turn ("Forced output"), a sent push makes it «`$\color{5F6875}{\small\textsf{Пуш: надіслано (<HH:MM>)}}$`» in place of the no-change line; a «Not
 sent ...» answer leaves the no-change line as it is. Why: the Lead is responsible for its Manager sessions' pushes,
 and a talk the owner returns to on his own is not worth a push every 40 minutes (`docs/features/fewer-pushes.md` of the
 plugin repo).
@@ -67,5 +67,5 @@ Project push kinds and status sections: the profile section `## project-lead` of
 characters in the push template of agent-kit's `plugins/agent-kit/rules.md`, with no own session name in the body, a named exception to "only urgent events reach the phone" above) and (b) its own status sections,
 each a name and a project command whose output fills it. A status section is no new bold title: its lines go as
 list items inside «Статуси сесій», after the session lines, each opening with the section's name («- Гідні
-вакансії: ...»); a forced «**Без змін:** ...» reply does not show it. The Lead reads that section again at each status and each mailbox letter, so a change there holds at
+вакансії: ...»); a forced «Без змін» reply does not show it. The Lead reads that section again at each status and each mailbox letter, so a change there holds at
 once. Why: a project may need its own pushes and status lines that the plugin does not know.

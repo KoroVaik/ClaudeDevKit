@@ -2,7 +2,7 @@
 
 The form (agent-kit's rules, "Process mistakes" and "Message forms"): a first line of the label of `templates.mistake`
 («**Mistake:** <what happened>»), then the cause, then the rule-edit question whose label opens `templates.rule_edit`
-(«Write this down: ...?»). The labels come from `agent_kit_values.load()` merged with the plugin's own defaults, so
+(«Write this down: ...?», or a dot line that opens with those words, «● **Decide:** write down ...?»). The labels come from `agent_kit_values.load()` merged with the plugin's own defaults, so
 both the user's labels and the English ones count. A reply admits a mistake when it has the mistake label or one of
 the admission phrases below (Ukrainian and English), outside code blocks and quoted lines. Such a reply that lacks the
 mistake label line, a cause line after it (not the rule-edit question, a title or an advice line) or the
@@ -57,21 +57,29 @@ def passed_labels():
     user = agent_kit_values.load()
     sources = [user, agent_kit_values.read_object(agent_kit_values.DEFAULTS_PATH) or {}]
     forms = [str((values.get("templates") or {}).get("rule_passed") or "") for values in sources]
-    return [form.split(":")[0].strip(" *") for form in forms if ":" in form], forms[0]
+    old = [question_count.old_form(form) for form in forms]
+    return [form.split(":")[0].strip(" *") for form in old if ":" in form], forms[0]
+
+
+def edit_label(template):
+    """The words that open the rule-edit question: the label («Записати: <idea>?»), or, in a dot line
+    («● **Виріши:** записати <idea>?»), the words before the idea; '' when the template has neither."""
+    found = question_count.dots(template)
+    if found:
+        return " ".join(found[0].texts).split("<")[0].strip(" :")
+    return template.split(":")[0].strip(" *") if ":" in template else ""
 
 
 def labels():
-    """(mistake labels, rule-edit labels, the user's mistake template, the user's rule-edit template)."""
+    """(mistake labels, words that open the rule-edit question, the user's mistake template, the user's rule-edit template)."""
     sources = [agent_kit_values.load(), agent_kit_values.read_object(agent_kit_values.DEFAULTS_PATH) or {}]
-    mistakes, edits = [], []
+    mistakes, edits = [], ["Write this down"]  # the older neutral label, which sessions on older rules still write
     for values in sources:
         templates = values.get("templates") or {}
         mistake = str(templates.get("mistake") or "")
         if ":" in mistake:
             mistakes.append(mistake.split(":")[0].strip(" *"))
-        edit = str(templates.get("rule_edit") or "")
-        if ":" in edit:
-            edits.append(edit.split(":")[0].strip(" *"))
+        edits.append(edit_label(str(templates.get("rule_edit") or "")))
     user = sources[0].get("templates") or {}
     return [m for m in mistakes if m], [e for e in edits if e], str(user.get("mistake") or ""), \
         str(user.get("rule_edit") or "")
@@ -91,12 +99,14 @@ def prose(text):
 
 
 def is_cause(line, edits):
-    """A line after the mistake line that is not the rule-edit question, a title or an advice line."""
+    """A line after the mistake line that is not a grey or dot line, the rule-edit question, a title or an advice line."""
+    if question_count.is_grey(line) or question_count.dots(line):
+        return False
     bare = re.sub(r"[*_`]", "", line).strip()
     bare = re.sub(r"^\d+[.)]\s*", "", bare)
     if not re.search(r"\w", bare) or bare.endswith(":") and len(bare.split()) <= 2:
         return False
-    if any(re.match(re.escape(label) + r":", bare) for label in edits):
+    if any(re.match(re.escape(label) + r":", bare, re.IGNORECASE) for label in edits):
         return False
     return not ADVICE_LINE_RE.match(bare)
 
@@ -105,7 +115,7 @@ def check(text, mistakes, edits, passed=None):
     """None when the reply passes, else (what admits, what is missing). `passed`: the labels that close the form in place
     of the rule-edit question, in a session that asks the user nothing."""
     lines = prose(text)
-    body = "\n".join(lines)
+    body = question_count.old_form("\n".join(lines))
     plain = re.sub(r"[*_`]", "", body)
     label_at = None
     for index, line in enumerate(lines):
@@ -122,7 +132,9 @@ def check(text, mistakes, edits, passed=None):
         missing.append("no mistake line")
     elif not any(is_cause(line, edits + (passed or [])) for line in lines[label_at + 1:]):
         missing.append("no cause")
-    if not any(re.search(r"(?<!\w)" + re.escape(label) + r":", plain) for label in (edits if passed is None else passed)):
+    asked = [text for item in question_count.dots(text) for text in item.texts] if passed is None else []
+    if not (any(re.search(r"(?<!\w)" + re.escape(label) + r":", plain, re.IGNORECASE) for label in (edits if passed is None else passed))
+            or any(re.match(r"\W*" + re.escape(label) + r"(?!\w)", question, re.IGNORECASE) for question in asked for label in edits)):
         missing.append("no rule-edit question" if passed is None else "no line that the rule idea went to your lead")
     return (found, ", ".join(missing)) if missing else None
 

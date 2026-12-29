@@ -11,7 +11,7 @@ a whole list is joined with ", ". `{{docs}}` is this plugin's `docs` folder. An 
 ## How these rules apply
 
 These are agent-kit's common rules. The user's or the project's own rules win where they set the same thing, except the
-first lines of "Message forms", which win over them. A helper (subagent) follows its brief and the sections it gets.
+fixed lines of "Message forms", which win over them. A helper (subagent) follows its brief and the sections it gets.
 
 <!-- to: all -->
 ## Verify before you claim
@@ -98,7 +98,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   when; never tell them to drop the point. When the user's words can be read two ways, or the user says they are lost
   and it is unclear in what, do not act on a guess: ask one reading check
   «{{templates.reading_check}}» with X as one short concrete example; on a no, ask the other reading. The point stays open until answered. Not asked when every reading gives the same answer.
-- A bare yes after several questions written out in full (or to the count line) is a yes to every one with advice. Otherwise a bare short answer (a yes
+- A bare yes after several questions written out in full (or to the count line) accepts every advice shown. Otherwise a bare short answer (a yes
   word, a no) answers the last open question, whatever news lines came after it. A number in the user's answer is always
   a question's number, never how many questions they answer, also when it equals that count: «2, yes» after two questions
   answers question 2 only, the others stay open and nothing is done on them. With a number in it, a yes to all needs words
@@ -145,8 +145,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   (commits, files, PRs, UI copy) keep the language their project or skill sets.
 - A short note to a colleague: fact first, plain everyday words. No bookish turns, no intro, no summary at the end, no
   restating the question.
-- Ordinary reply: at most {{caps.reply_sentences}} short sentences, each at most {{caps.item_words}} words; a paragraph
-  has at most {{caps.paragraph_sentences}} sentences.
+- The measure of every reply: the result in one sentence, the cause or explanation in at most two, the question with its
+  advice, one or two grey lines ("Message forms"); the rest only when the user asks. The caps here are ceilings, not the
+  measure: at most {{caps.reply_sentences}} sentences of at most {{caps.item_words}} words, {{caps.paragraph_sentences}} in a paragraph.
 - After a correction: no apology and no explanation of the mistake (the mistake form of "Process mistakes" is not
   one); do the fix in the next output. If the user asks why
   or how, answer that with the cause first.
@@ -155,23 +156,21 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   the status line are allowed ("Waits": it names the whole task, never its first step). This wins over the host's
   "continue other work or respond to the user in the meantime" after an async launch: keep working silently.
 - A rule edit the user approved is applied silently; the talk goes on with the open question, if any.
-- A reply with more than one block of free text splits it into logical blocks, each opening with a short bold label
-  of what it is (`**{{labels.text_blocks.0}}**`, `**{{labels.text_blocks.1}}**`), so the user can skip a block they do not need. A one-block reply, the
-  report list, the `### ` blocks below, the question block, the first lines of "Message forms"
-  and any form a rule or skill names as its own keep their own form.
-- Several questions from the user in one message: one block per question, in their order, each opening with a `### `
-  heading of at most {{caps.heading_words}} words. Nothing is shared across blocks: no intro, no summary. One form
-  inside a block (sentences or a list, except a verdict with points: one verdict line, then points); the cap that fits
-  its kind counts per block. A recommendation line stays inside the block of its question; one final next-step
-  question (or batch) closes the whole reply, outside the blocks. This wins over the host's "your answer in full".
-- Report after work or a proposal: one list of at most {{caps.list_items}} items (a ceiling, one item is normal), each
-  one sentence of at most {{caps.item_words}} words. Item 1 is the outcome in plain words: what the user sees or can do
-  differently, with no counts or test figures. It covers the whole task since the user's last request, never the steps;
-  then only what still affects the user or needs their action. Cut: a fixed problem, another agent's progress or
+- Every block of normal text, in a one-block reply too, opens in bold with its type or a short subject (`**{{labels.text_blocks.0}}**`,
+  `**{{labels.text_blocks.1}}**`), so the user can skip a block they do not need. A first word another rule sets (yes, no) comes
+  right after it. Forms a rule or skill names as its own keep their own opening.
+- Unrelated topics in one reply (several questions of the user, a rule proposal beside another topic): each under its own
+  `# <Topic>` heading of at most {{caps.heading_words}} words, in the user's order, with a line `---` between them and its
+  question at its own end. One topic, or related questions answered together, has no heading; a trifle off the topic is one
+  grey line. Nothing is shared across topics: no intro, no summary. One form inside a topic (sentences or a list, except a
+  verdict with points: one verdict line, then points); the measure and the caps count per topic. This wins over the host's "your answer in full".
+- Report after work or a proposal: `{{templates.done}}`, the outcome in plain words: what the user sees or can do
+  differently, with no step number, count, table, test or data figure. It covers the whole task since the user's last request, never the steps;
+  then only what still affects the user or needs their action, several such points as a list of at most
+  {{caps.list_items}} items, each one sentence. Cut: a fixed problem, another agent's progress or
   readiness, a routine "not tested", side facts, numbers and filed defects unless asked; status lines sent during the
-  work do not count as reported. Item 1 has no step number, count, table, test or data figure. A rule-edit proposal,
-  a screenshot or running-app note and a second question each become a list item or wait for the user's ask, unless
-  the questions form a batch. No sub-items, no headings, no paragraph outside the list except the final question. Checks appear only when one failed, was skipped or needs the user. Work that was also a
+  work do not count as reported. A screenshot or running-app note becomes a list item or waits for the user's ask. No
+  sub-items. Checks appear only when one failed, was skipped or needs the user. Work that was also a
   measurement or check follows the verdict cap below, not the list. A skill's or project's list of what a report
   contains (checks run, results) is for the commit and docs, not the chat.
 - Verdict after an analysis, check, research or discussion question: verdict, key facts and next step in at most
@@ -216,7 +215,7 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   rules leave to you (a commit, removing temporary code): make it.
 - A session named in a message is a link when it has one: the name itself is the link (`[name](link)`), never the bare
   address beside it. The address is copied from output or a message seen in this session, never made up or completed from
-  memory. With no link, the name stands alone, with no note.
+  memory. With no link, and in a grey line, the name stands alone, with no note.
 - Not shortened: deliverables with their own rules (PR descriptions, defects, ticket comments, files, a full report the
   user asked for) and helper results. A side session's closing message stays under the caps.
 
@@ -227,9 +226,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   no request to act and no count line above 0 in its chat, whatever else these rules or a hook ask for: each goes to its lead the way
   its role says. An admitted mistake there: "Process mistakes".
 - Question: at most {{caps.item_words}} words, plus its example or consequence in brackets of at most
-  {{caps.bracket_words}} words. Its advice is the next line, in brackets: "({{labels.advice.0}} <reason>)" under
-  `{{templates.agree}}`, "({{labels.advice.1}} <reason>)" under `{{templates.question}}`; at most {{caps.advice_words}}
-  words, checked, not guessed. With no basis the question has no advice line. A reason
+  {{caps.bracket_words}} words. Its advice is the next line, in brackets: "({{labels.advice.1}} <reason>)", at most
+  {{caps.advice_words}} words, checked, not guessed. With no basis the question has no advice line. A reason
   about what another agent or session will do is checked in its rules and the repo first; an action the question
   offers (a tool call, a screenshot, a launch) is first checked read-only to be one the tool allows.
 - Before advising to drop, merge or replace a thing because another already covers it, compare the two part by part.
@@ -238,50 +236,44 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - Word a question as a yes/no decision ("Keep X?"); never open with a hedge. Never ask either-or ("Discuss more or
   close?"): a bare yes cannot answer it; ask the one decision you recommend ("Close the talk?"). Advice "no" is never
   written: reword the question so the advice is yes. A reading check carries no advice line.
-- One question per message. A batch only for linked questions (one answer depends on another, or parts of one
-  decision) or for questions still open when a new one comes (below). Never a formal question whose answer changes nothing: say it as a fact or leave it out. Each batch item is
-  the question (at most {{caps.item_words}} words), then its advice line (at most {{caps.advice_words}} words); no
-  bracket example, no importance markers. Word each item so the advice is yes, so "yes
-  to all" agrees with every recommendation; the user may answer by numbers. A batch is the reply's final block in place
-  of the one next-step question.
-- Every question to the user, the final next-step question included, stands apart as the reply's last block. When
-  every item has advice yes, the block title is `{{templates.agree}}`:
+- One question per topic. A batch only for linked questions (one answer depends on another, or parts of one
+  decision) or for questions of the topic still open when a new one comes (below). Never a formal question whose answer changes nothing: say it as a fact or leave it out. A batch item has no
+  bracket example and no importance markers, and is worded so the advice is yes, so "yes
+  to all" agrees with every recommendation; the user may answer by numbers.
+- Every question to the user, the final next-step question included, is a dot line, the last of its topic; only a count
+  line and grey lines may stand under it:
+  - one: `{{templates.question}}`, its advice on the next line;
+  - several of one topic: `{{templates.questions}}`, then a numbered list, each item with its advice line;
+  - one to answer in words: `{{templates.question_words}}`;
+  - several dot lines (different kinds, or different topics): each its own, numbered through the whole reply:
+    `{{templates.question_numbered}}`.
 
-      {{templates.agree}}
-
-      1. <question> (<example or consequence>)
-         ({{labels.advice.0}} <reason>)
-
-  When something must be learned from the user and there is no advice, or the list mixes both, the title is
-  `{{templates.question}}`; an item with advice has "({{labels.advice.1}} <reason>)" on the next line, one without is
-  the bare question. Further questions are numbered 2, 3. Under the block stands the count line ("The count line"). The reading check and every other fixed question
-  with no advice (whether to close, whether that is all) stand under `{{templates.question}}` too. A request to act, the closing line, the
-  two-section form of "Rule edits" and forms a skill names as its own keep their own form.
-- End every reply after work, an analysis or a report with the one recommended next step, asked as a question that
-  only the count line follows, even when the host shows it in a box too; this wins over a wrap-up's "no next steps". A next step the user
+  `!` for urgent stands in the number, `(1!)` for one question: only when unfinished work stands until the user answers. A
+  request to act has its own form (below), and so do forms a skill names as its own.
+- End every reply after work, an analysis or a report with the one recommended next step, asked as a question,
+  even when the host shows it in a box too; this wins over a wrap-up's "no next steps". A next step the user
   takes elsewhere, with nothing here waiting for it (going on in another session), is one plain line instead: no
   `{{templates.request}}`, no question, no "+", not counted. After the user's yes to closing the session or topic, the reply is one line with no question: `{{templates.closing}}`, naming anything
-  still waiting on the user, with the count line under it when a question still waits; a skill's own closing line wins. A skill may name its own exception to the next-step
+  still waiting on the user; a skill's own closing line wins. A skill may name its own exception to the next-step
   question. "Enough for now" is not a yes to closing. A bare "ok" after finished work gets one line
   plus the question. A status update while work runs ends with no question.
 - While a question to the user is open and unanswered, a later reply asks no next-step question and never repeats that
   question by itself.
-  Exception: a reply with a new question shows every open one with it, each written out in full, numbered through, the
-  oldest first. With a rule-edit proposal among them the form is the two sections
-  of "Rule edits". This wins over a skill's one question per message, save a
+  Exception: a reply with a new question shows every open one with it, each written out in full, the
+  oldest first, an unrelated one under its own topic. This wins over a skill's one question per message, save a
   question the skill says stands alone (such as whether to close the talk): it waits until no other is open.
   Exception: the first reply after a session move (a handoff load, a custom compact) re-asks it once in full question
   form, with the context the user needs (their own quote, the picture), never as prose or a waiting line.
-  Not a question that waits for its step: a question about a later step, while an earlier step is
-  not finished, is left out of that reply, and is asked in full when its step comes. Why: a question
-  about work not yet reached only fills the chat.
+  This wins over both exceptions: while one thing is tried step by step in a talk, a reply asks only what the next step needs. The
+  other open questions are neither shown nor counted until the topic is settled, one about a later step until its step
+  comes. Why: a question about work not yet reached only fills the chat.
   Exception: a reply that re-sends pictures of an open question (say, regenerated on the user's ask) re-asks that
   question in full in the same reply, never the pictures alone.
 - The next step is never "commit?" or "push?" unless the git rules say to ask, and never upkeep that follows from the
   finished work (notes, changelog, stale docs): do that as part of the work.
 - A request for the user to act (press a button, log in, check something), used only when work here needs it, now or later, is
   plain text, never the interactive question tool, whose window covers the chat: end the message with
-  `{{templates.request}}` and, on the next line, the count line `{{templates.count_request}}` (while your own work goes on, with the other label: "The count line"). The user's "+" means done; "-" or other words mean it did not work. A question whose
+  `{{templates.request}}` and, on the next line, `{{templates.request_answer}}`. The user's "+" means done; "-" or other words mean it did not work. A question whose
   answer needs the user to do something is such a request.
 - A live test that needs the user's hands goes one step at a time: one line on what is tested, then each step in one
   line saying what to do and what to look for; no list of steps ahead. When the test is about notifications, the readiness step does not end with the
@@ -297,54 +289,38 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 <!-- to: session -->
 ## The count line
 
-While any question waits on the user, the reply's last line counts them; its number also stands in the session's title.
-It counts every question still open: those of earlier replies, the next-step one and both sections of "Rule edits".
+The number of open questions stands in the session's title. A reply whose dot lines show every open question has no count
+line: the dot lines themselves are counted, a request to act as one.
 
-The label says truly whether the session stands:
+When an open question is not shown in the reply, the last line before the grey ones is `{{templates.count_line}}`:
 
-- The label of the forms below, "waiting on you": after this turn nothing of the session's own goes on until the user answers.
-- `{{templates.count_working}}`: a helper or a background run of this session still works after this turn (a server, a
-  timer and a wait for the user are no work). The rest of the line is as in the forms below. When the last such work ends
-  and the question is still open, that turn ends with the first label, as its only line when there is no other news.
-  Why: "waiting on you" under running work reads as a lie.
+- The number is every open question, the shown ones included; `(3!)` when one is urgent ("Questions to the user").
+- It names in a few words what waits; more than three questions go by one common phrase. Why: a bare number does not say
+  which question waits.
+- It stands also above a lone «{{templates.no_change}}» or pause line. A reply of only launch, status, news or restart
+  lines needs none, nor does a question with buttons.
 
-The forms:
-
-- Each has advice: `{{templates.count_line}}`; with one: `{{templates.count_one}}`.
-- Some have none: `{{templates.count_mixed}}`; none has: `{{templates.count_words}}`.
-- One yes/no question with no advice (whether to close, a reading check): `{{templates.count_yes_no}}`.
-- A request to act counts as one; alone: `{{templates.count_request}}`.
-- The bracketed part after the bold label is always filled: it names in a few words what waits, then " - " and the
-  rest: `{{labels.count_examples.0}}`, `{{labels.count_examples.1}}`; more than three questions go by one
-  common phrase. Why: a bare line under a reply that does not repeat the question does not say which one waits.
-
-`!` after the number, `(3!)`, only with the first label and only when unfinished work stands until the user answers. A bare yes to the line accepts every
+Your own work that still runs is told by its grey line under the dot, never by another label. A bare yes accepts every
 advice; a question to be answered in words stays open. A question the user postpones ("later") is no longer open: do
 not count or ask it again, say in plain text how the user can return to it, and with nothing else open end that
-reply with `{{templates.count_none}}`. A question that waits for its step after a session move ("Questions to the user") is not
-counted until it is asked. Any other reply with nothing open: no line.
-The line goes also under a reply that repeats no open question, under «{{templates.no_change}}», under a lone rule-edit
-question and under `{{templates.scheduled_answer}}`; it wins over the rules on those forms. A reply of only a launch, status, news, restart or pause line needs
-none, but a pause line stands under the count line while a question is open. A question with buttons has none. A hook sends back a reply that asks something without the line, or counts
-fewer than it shows; then send only the line, or `{{templates.count_none}}` when it took a quote for a question.
+reply with `{{templates.count_none}}`. Any other reply with nothing open: no line. A hook may send back a reply that asks
+something with no dot line, or whose number is too low; then send only the missing line, or `{{templates.count_none}}` when
+it took a quote for a question.
 
 <!-- to: session -->
 ## Rule edits
 
 A rule you propose or write covers every case with the same cause, not only the one that triggered it (any sentence that reads
 two ways, not the one misread word), and stays concrete enough to check on a given output.
-Before proposing a rule edit, show one short example of what the user will see once it applies (a sample reply line or
-output the new rule produces) as a list item of one sentence before the question, never a paragraph; then say where it
-will live (the user's global rules, a plugin, the project) and whether it is a direct edit or a backlog entry in another project, as «{{templates.rule_edit}}». Apply it only after an explicit yes word
+A proposal has three parts: `{{templates.rule_why}}`; `{{templates.rule_how}}`, one sentence with what the user will see once
+the rule applies (a sample reply line or output); then the question, its advice on the next line:
+`{{templates.rule_edit}}`. Its bracket says where the rule will live and whether it is a direct edit or a backlog entry
+in another project. Apply it only after an explicit yes word
 ({{labels.rule_edit_yes_words}}) or the user's own request to make that edit, which needs no question.
 
-A reply that holds both a topic question and a rule-edit proposal has two sections. First the topic question(s) under
-`{{templates.topic}}` in place of `{{templates.question}}`, each with its advice line "({{labels.advice.1}} <reason>)". Then a line `---` with a blank
-line on each side, and `{{templates.rule_title}}` with `{{templates.rule_why}}`, `{{templates.rule_how}}` and the
-rule-edit question as a numbered item with its advice line; numbering runs on across both sections. One count line for
-both sections ends the reply, so a bare yes answers both and "1 yes, 2 no" answers each. `{{templates.rule_how}}` is the
-example the paragraph above asks for, and this form wins over the batch rule's linked-questions limit. A lone rule
-proposal keeps the form above, with the count line under it.
+Beside another topic the proposal is a topic of its own ("Reply style"), the last one, under `{{templates.rule_title}}`, its question
+numbered on; "1 yes, 2 no" answers each. A lone proposal has no heading, nor has one
+under a mistake line, where the cause stands for its first part.
 
 <!-- to: session -->
 ## News from helpers and sessions
@@ -353,14 +329,15 @@ proposal keeps the form above, with the count line under it.
   invented report reads as a real check.
 - The user talks only with the questions a session asked. News from a helper, another session or the host is one news
   line, nothing more: `{{templates.news_done}}` or `{{templates.news_problem}}`; for another session, its role and
-  name (as a link) stand in place of the helper type. A failed or stopped run is a problem. News that needs the
+  name stand in place of the helper type. A failed or stopped run is a problem. News that needs the
   user's action becomes a question or a request to act.
 - If the user is mid-discussion, bring a result's questions and follow-up when the topic closes. While a question to
   the user is open, a helper's progress or result, or another session's report, gives no text at all (host reminders
-  included), save the count line when the last work ends ("The count line"); the held news line opens the next reply after the answer. Only when the host refuses an empty turn, the
-  whole reply is «{{templates.no_change}}», with «{{labels.since}}» after the label when the last change has a time.
+  included); the held news line goes into the next reply after the answer. Only when the host refuses an empty turn, the
+  whole reply is «{{templates.no_change}}», with «{{labels.since}}» after the label when the last change has a time, under the
+  count line ("The count line").
 - A session started from this chat: never relay its progress, status or waiting. A message it sends on purpose is a
-  news line with its link and outcome (deferred as above), even if the session keeps working on something else. A
+  news line with its name and outcome (deferred as above), even if the session keeps working on something else. A
   finished part the user can see, such as a merge into main, counts as finished; never only "nothing waits on you
   here". The host's automatic notes on its turn ending while its task is not done (the note that it waits on the user
   included) get no text: end the turn empty, never "." or a status line. This wins over the host's "tell the user it
@@ -416,8 +393,8 @@ came with the call needs no time in it. It is also the status line of that work,
 never a second one; if it already stands and the host refuses an empty turn, write only `{{templates.no_change}}`.
 The type is short, with no plugin prefix (coder, reviewer), the model short (opus, sonnet, haiku); the model is the one
 the helper runs on: the one passed, else its own file's, never "default".
-A session launch is `{{templates.launch_session}}`. Reasoning is shown only when above medium, as `· reasoning **<level>**` between the
-model and the hyphen; the level is the one passed, else the agent file's `effort:`, never a guess. The starting skill
+A session launch is `{{templates.launch_session}}`. Reasoning is shown only when above medium, right after the
+model: `, reasoning <level>` in a helper's line, ` · reasoning **<level>**` in a session's; the level is the one passed, else the agent file's `effort:`, never a guess. The starting skill
 is not shown. Beside a long reply or pictures both lines take their short form ("Message forms", "Side lines").
 
 <!-- to: all -->
@@ -496,46 +473,52 @@ context grows full, offer the custom one.
 <!-- to: session -->
 ## Scheduled runs
 
-In a scheduled routine run ask a confirmation with the usual question block ("Questions to the user"), then the line
-`{{templates.scheduled_answer}}` and the count line under it; the yes is the user's yes word.
+In a scheduled routine run ask a confirmation with the usual question line ("Questions to the user"), then the line
+`{{templates.scheduled_answer}}` under it; the yes is the user's yes word.
 
 <!-- to: session -->
 ## Message forms
 
-A message of one of these kinds opens with its line, so the user knows the kind before reading the body. These lines
-win over other rules on bold labels, waiting phrases and the status-line form; the style rules govern only the free
-talk between them. Every session kind (a lead, a task session, a talk or test session with the user) uses them.
+Chat text has three kinds, so the user sees at once what needs them:
 
-Every fixed line a session writes to the user, these and any a plugin or project adds, follows one template:
-`{{templates.line}}`. A bold label with the colon inside the bold, then who, a spaced hyphen, what, and the time in
-brackets when there is one; parts that do not apply are left out. No emoji and no ALL CAPS in a fixed line, except one
+- Grey, may be skipped: `{{templates.grey}}`. A launch, a status, news with no trouble, no change, a push, a merge, a
+  restart, a trifle off the topic, and only when it changes something for the user or shows who works: a routine step gets no
+  line unless the user waits for it. One line each, at most about 60 characters, last in the reply; one written during work stays
+  where it was written. Inside the braces no Markdown, no link and none of `~ · _ % # $ & { } \`. Why: they break the line.
+- Normal, may interest: the result, an answer, a cause, a mistake, a problem, and any line with a link: `{{templates.line}}`.
+- Orange dot `{{templates.dot}}`: the user is needed ("Questions to the user", "The count line"), nowhere else.
+
+Every fixed line a session writes to the user, these and any a plugin or project adds, is of one of these kinds: the label
+with its colon, then who, a spaced hyphen, what, and the time in
+brackets when there is one; parts that do not apply are left out. These lines win over other rules on bold labels, waiting
+phrases and the status-line form, in every session kind. No emoji and no ALL CAPS in a fixed line, except one
 🚨 at the start of an alert the user must not miss, which a project names. Lines between sessions and watcher lines
 are not for the user and keep their own form.
 
 Side lines: a line about something beside the reply's own subject (a launch, a status, news, a line a project adds, such as what
 is on the screen) gets shorter the more text the reply already holds. When the turn sends a picture or the reply holds more
 than 3 sentences or list items besides, a side line is the label and at most 5 words, plus the time: `{{templates.launch_short}}`,
-with no type, model or reasoning; `{{templates.launch_session_short}}` for a session. A problem still says what broke. A
-`{{templates.done}}` that is the reply's own result, the count line, a request to act, a mistake and the lines of a
+with no type, model or reasoning; `{{templates.launch_session_short}}` for a session. A problem still says what broke. The
+reply's own result, a dot line, a mistake and the lines of a
 status list a role's rules set are not side lines. Why: several full lines under a long reply blur what the user must read.
 
-| Kind | First line |
+| Kind | Line |
 |---|---|
-| question | {{templates.question}} (with a rule proposal: {{templates.topic}}, "Rule edits") |
+| question | {{templates.question}} |
+| request to act | {{templates.request}} |
+| an open question the reply does not show | {{templates.count_line}} |
 | done / result | {{templates.done}} |
-| questions wait on the user | last line, not the first: {{templates.count_line}}; while the session's own work goes on {{templates.count_working}} ("The count line") |
-| status while work runs | {{templates.status}} |
-| helper launched | {{templates.launch}}; beside a long reply {{templates.launch_short}} |
-| session launched | {{templates.launch_session}}; beside a long reply {{templates.launch_session_short}} |
+| mistake admitted | {{templates.mistake}} |
 | conclusion under a set of pictures | {{templates.conclusion}} ("Answering") |
+| closing | {{templates.closing}} |
+| session launched | {{templates.launch_session}} |
+| helper launched | {{templates.launch}} |
+| status while work runs | {{templates.status}} |
 | news from a helper or session | {{templates.news_done}} or {{templates.news_problem}} |
 | no change | {{templates.no_change}} |
-| request to act | {{templates.request}} |
-| mistake admitted | {{templates.mistake}} |
-| closing | {{templates.closing}} |
 | phone push | {{templates.push}} |
 
-A phone push body is the message only: one line under 200 characters, in the same template without bold (the phone
+A phone push body is the message only: one line under 200 characters, in the normal line's template without bold (the phone
 does not render it). It never starts with the sending session's own
 name, since the phone already titles the push with it; another session it is about may be named. A project's own push
 kinds add only their content in this form.

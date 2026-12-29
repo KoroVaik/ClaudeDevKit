@@ -15,6 +15,8 @@ HOOK = PLUGIN / "hooks" / "question-line.py"
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "owner-overrides.json"
 TWO = "**Раджу погодитись:**\n\n1. Перше?\n   (бо так)\n2. Друге?\n   (бо так)"
 LINE = "\n\n**Чекаю на тебе (2):** назва і колір - приймаєш мої 2 поради?"
+DOT = r"$\color{D9A05B}{\bullet}$ "
+GREY = r"$\color{5F6875}{\small\textsf{Працює: меню (5 хв)}}$"
 
 
 class QuestionLineTests(unittest.TestCase):
@@ -75,7 +77,28 @@ class QuestionLineTests(unittest.TestCase):
             self.assertIsNone(self.stop(text), text)
         for text in (TWO + works.replace("(2)", "(1)"), "Зробив.\n\n**Працюю далі, коли зможеш (1):** так чи ні?"):
             self.assertEqual(self.stop(text)["decision"], "block", text)
-        self.assertIn("Still working, when you can (2)", self.stop(TWO)["reason"])
+        self.assertIn("Працює: <хто>", self.stop(TWO)["reason"])  # the status line stands under the count line now
+
+    # protects: Rule - dot lines show their questions themselves, so they need no count line; what they hide does
+    def test_dot_lines_need_no_count_line(self):
+        ask = DOT + "**Виріши:** лишити?\n(раджу так, бо добре)"
+        topics = f"# Меню\n\n**Готово:** меню.\n\n{ask}\n\n---\n\n# Вхід\n\n{DOT}**2. Зроби:** вхід - Chrome\n(напиши \"+\", коли готово)"
+        for text in (ask, ask + "\n\n" + GREY, topics, DOT + "**Виріши (2):**\n\n1. Перше?\n2. Друге?", GREY,
+                     DOT + "**Чекаю на тебе (3):** назва і колір\n\n" + GREY, DOT + "**Tell me:** which colour?",
+                     "Зробив.\n\n" + GREY.replace("Працює: меню (5 хв)", "Чекаю на тебе (0): нічого"),
+                     DOT + "**Тест пушу:** напиши + і одразу закрий застосунок."):
+            self.assertIsNone(self.stop(text), text)
+        for text in ("Зробив. Запустити тести?\n\n" + GREY, DOT + "**Чекаю на тебе (1):** так чи ні?",
+                     DOT + "**Чекаю на тебе (2):**", f"{ask}\n\n{DOT}**2. Виріши:** ще?\n\n{DOT}**Чекаю на тебе (1):** назва",
+                     "> " + ask.splitlines()[0] + "\n\nЗапустити?"):
+            self.assertEqual(self.stop(text)["decision"], "block", text)
+        self.assertIn(DOT + "**Чекаю на тебе (2):**", self.stop(TWO)["reason"])
+
+    # protects: Rule - a bare «так» answers only the advice shown
+    def test_note_after_dot_lines(self):
+        self.stop(f"{DOT}**Виріши (2):**\n\n1. Перше?\n   (раджу так, бо раз)\n2. Друге?")
+        note = self.run_hook("UserPromptSubmit", prompt="так")["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("1 question(s)", note)
 
     def test_line_that_does_not_say_what_waits_is_sent_back_once(self):
         # Flow: «Чекаю на тебе (1): так чи ні?» left the owner asking «Що, так чи ні?».

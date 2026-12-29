@@ -204,6 +204,37 @@ class CountTests(unittest.TestCase):
                 ("> **Чекаю на тебе (3):** приймаєш мої 3 поради?", line(0, False, 0))):
             self.assertEqual(title_count.verdict(text), result, text)
 
+    # protects: Rule - the dot lines of a reply give the number, with no count line
+    def test_dot_lines_are_counted(self):
+        line, dot = title_count.question_count.Line, r"$\color{D9A05B}{\bullet}$ "
+        grey = lambda text: "\n\n" + r"$\color{5F6875}{\small\textsf{" + text + "}}$"
+        advice, zero = "\n(раджу так, бо швидше)", grey("Чекаю на тебе (0): нічого")
+        three = dot + "**Виріши (3):**\n\n1. Перше?\n   (раджу так, бо раз)\n2. Друге?\n   (раджу так, бо два)\n3. Третє?"
+        topics = (f"# Меню\n\n**Готово:** меню.\n\n{dot}**1. Виріши:** лишити?{advice}\n\n---\n\n# Вхід\n\n"
+                  f"{dot}**2. Зроби:** вхід - Chrome\n(напиши \"+\", коли готово)\n\n---\n\n# Нове правило\n\n**Чому:** так.\n\n"
+                  f"**Як буде:** ось.\n\n{dot}**3. Розкажи:** який колір?")
+        for text, result in (
+                (f"{dot}**Виріши:** лишити?", line(1, False, 0)), (f"{dot}**Виріши:** лишити?{advice}", line(1, False, 1)),
+                (three, line(3, False, 2)), (three.replace("(3)", "(3!)"), line(3, True, 2)), (topics, line(3, False, 2)),
+                (topics + grey("Працює: меню (5 хв)"), line(3, False, 2, True)),
+                (f"{dot}**Виріши:** лишити?" + grey("Помічник: coder, opus - меню (5 хв)"), line(1, False, 0, True)),
+                (f"{dot}**Виріши:** лишити?" + grey("Готово: reviewer - помилок нема"), line(1, False, 0)),
+                (f"{dot}**Чекаю на тебе (4!):** назви" + grey("Готово: reviewer - помилок нема"), line(4, True, 0)),
+                (f"{dot}**Виріши:** лишити?{advice}\n\n{dot}**Чекаю на тебе (4):** назви і меню", line(4, False, 1)),
+                (f"{dot}**Decide (2):**\n\n1. One?\n   (I advise yes, because x)\n2. Two?", line(2, False, 1)),
+                (f"{dot}**Tell me:** which?" + grey("Helper: coder, opus - menu (5 min)"), line(1, False, 0, True)),
+                (f"{dot}**Do:** sign in - Chrome", line(1, False, 0)),
+                (f"{dot}**Виріши:** який колір?\n1. червоний\n2. синій", line(1, False, 0)),  # Edge: options of one question
+                ("Зробив." + zero, line(0, False, 0)), (zero, line(0, False, 0)),
+                (f"> {dot}**Виріши:** лишити?\n\nОсь зразок.", line(0, False, 0)),
+                (f"```\n{dot}**Виріши:** лишити?\n```\nОсь зразок.", line(0, False, 0)),
+                (grey("Працює: меню (5 хв)"), None), (grey("Помічник: coder, opus - меню (5 хв)"), None),
+                (grey("Без змін: з 14:05"), None), (grey("Пуш: надіслано (14:20)") + grey("дрібниця поза темою"), None),
+                (TWO + "\n\n**Чекаю на тебе (2):** назви - приймаєш мої 2 поради?" + grey("Готово: reviewer - ок"), line(2, False, 2))):
+            self.assertEqual(title_count.verdict(text), result, text)
+        self.assertEqual(self_push.question_of(three), "Перше?")
+        self.assertEqual(self_push.question_of(topics), "лишити?")
+
     def test_samples_and_service_lines_are_not_questions(self):
         # Edge: a quoted or fenced sample asks nothing; a service line says nothing about the questions before it.
         for text, result in (

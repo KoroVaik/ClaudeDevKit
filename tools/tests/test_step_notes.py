@@ -56,6 +56,7 @@ class StepNotesTests(unittest.TestCase):
     def test_nothing_to_say(self):
         ask = user("виправ кнопку")
         for turn in ([ask, says("**Працює:** виправляю кнопку (~10 хв)", TOOL), RESULT, says("**Готово:** зелена.")],
+                     [ask, says(r"$\color{5F6875}{\small\textsf{Працює: виправляю кнопку (10 хв)}}$", TOOL), RESULT],
                      [ask, says("Кнопка зелена."), user("<task-notification> done"), says(TOOL), RESULT],
                      [ask, says("Довга відповідь. " * 40, TOOL), RESULT],
                      [ask, says("# Задача\n\nУмова.\n\nПитання.", TOOL), RESULT],

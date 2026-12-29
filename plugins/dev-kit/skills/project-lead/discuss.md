@@ -33,8 +33,8 @@ setup, registration) with these differences:
   "Reminder push").
 - After the launch the Lead writes the line «**Відкрий:** «Discuss:
   <feature>» - там обговориш усе по задачі», with the exact name from the launch. When a question is open,
-  the «Питання:» block of the window ("The question window") follows in the same message, so the owner's
-  answer is at once followed by the next queued question; with none open and no «**Зроби:**» step, the line stands alone (the session title reads a lone line as no open question). No push, no
+  the window ("The question window") follows in the same message, so the owner's
+  answer is at once followed by the next queued question; with none open and no «Зроби» step, the line stands alone (the session title reads a lone line as no open question). No push, no
   status. Why: with the launch line alone the next queued question waited. When the owner
   answers «так» or similar to the launch line, the Lead writes nothing more about opening it.
 
@@ -63,7 +63,9 @@ setup, registration) with these differences:
 - Self-push: a hook watches your waits on the owner and, when a push is due, sends you a `[SELF-PUSH]` message with the
   push text; only then send that one push (PushNotification) and do what the message says; set no timer yourself. When he
   says plainly he wants no pushes for this talk, run `dev-kit-self-push off --name "<your session name>"`.
-- When you stand waiting on him, a question to him is open, with its count line: at a step in the middle «Подивись <що>: так добре?»,
+- A new look of chat text is shown on a recent real reply (the Lead's or another session's), short, as a pair «Було» / «Стало».
+  Why: on a made-up sample he cannot see whether it got better.
+- When you stand waiting on him, a question to him is open: at a step in the middle «Подивись <що>: так добре?»,
   at the end the one of "The end of the talk". A reply that asks nothing says that nothing waits on him, and no push comes. So a talk
   that only writes down what he says (a notebook of ideas) asks nothing after a record. Why: owner, 2026-12-27: a number with no
   question behind it cannot be answered away.
@@ -112,8 +114,7 @@ context and turned his decisions into letters.
 
 ## The end of the talk
 
-The session asks, under «**Питання:**» with no advice line (its count line: «**Чекаю на тебе (1):** кінець розмови - так
-чи ні?»), «Це все, що хотів обговорити?» only when every agreed point is built (or he chose not to build it), he saw what
+The session asks, with no advice line, «`$\color{D9A05B}{\bullet}$ **Виріши:** Це все, що хотів обговорити?`» only when every agreed point is built (or he chose not to build it), he saw what
 he judges himself, nothing waits ("The talk", waiting; a result he said he will look at first: «почекаєм», «потім подивимося»; new work agreed
 but not yet discussed) and the section check found nothing. The question is always alone in its message: a «так» to a batch
 or a «так всім» never closes the talk (a named exception to the owner's global "Batches of questions"). His own words that the talk is done do not skip this: the session finishes, then asks.
@@ -121,8 +122,8 @@ Before that it asks no topic question, never offers closing and never decides by
 asks what else he wants and never picks a topic itself. Why: a session that judged the talk done by itself once closed a
 talk the owner had not finished.
 
-An owner message after the question that starts new work (a check, a fix, a new point) withdraws it: the reply ends with
-the count line of what is still open (`(0)` when nothing is, also under a lone launch line: a named exception to
+An owner message after the question that starts new work (a check, a fix, a new point) withdraws it: the reply shows or counts
+what is still open (the count line with `(0)` when nothing is, also beside a lone launch line: a named exception to
 agent-kit's "The count line"), and it is asked anew when that work is done.
 
 On his «так», in the same turn, the session sends the Lead its done report, `ЗАКРИТО`
@@ -134,7 +135,7 @@ a `ВЛАСНИК ВІДПОВІВ` with his words and closes again on a new «�
 ## Merge and close a «Discuss:» session
 
 - On `ДО ВІДОМА` «Частина готова» the Lead merges the branch as in "Acceptance and merge", runs none of its closing steps
-  and writes only the line «**Злито:** «<session name>» - <що> в main». A merge it cannot do, or a
+  and writes only the line «`$\color{5F6875}{\small\textsf{Злито: «<session name>» - <що> в main}}$`». A merge it cannot do, or a
   part with a new screen whose feature file has no «Approved design», goes back as a `ВКАЗІВКА` with the reason.
 - On `ЗАКРИТО`, before the merge and before `claude rm`, the Lead reads the transcript and finds the owner's «так» to
   «Це все, що хотів обговорити?». If an owner message follows it, the Lead does not

@@ -57,8 +57,8 @@ global caps. A bare «так» or «ні» to such a message has the one reading
 read-two-ways rule («Ти мав на увазі X?») does not apply to it. A hook may check these messages' form and the word caps
 (`hooks/lead-reply-form.py`, `hooks/word-caps.py`, which hands the count to agent-kit's word-caps check).
 
-- Two bold blocks, in this order: «**Статуси сесій:**» and «**Питання:**» (a third,
-  «**Стан проєкту:**», only when nothing works, between them: "The project state" below). Each bold title
+- Two blocks, in this order: «**Статуси сесій:**» and the question window in agent-kit's dot forms (a third,
+  «**Стан проєкту:**», only when nothing works, between them: "The project state" below). Each block title
   is followed by an empty line, so the list under it renders as a list. Nothing else: no intro, no
   «прийняв», no confirmation of an owner's answer, no other parts. The one named exception: a project status
   section ("Project push kinds and status sections") and a step the owner may do («**Можна зробити:**», "States") go as list items inside «Статуси сесій». The second: the turn
@@ -71,30 +71,29 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   no explanation». Why: a complaint fixed only silently read as ignored. The answer to a short question first names what it is about:
   «**Відповідь:** про знімок екрана: він не бреше.»; this wins over agent-kit's «no restating the question» («Reply style»). Why: the Lead guessed
   what short questions were about and answered another one. The fourth: a request for the owner to act that a
-  skill words as «**Зроби:** <what> - <where>», or a hand step of that form ("A hand step in the Lead's chat"), opens the message with that line,
+  skill words as «`$\color{D9A05B}{\bullet}$ **Зроби:** <what> - <where>`», or a hand step of that form ("A hand step in the Lead's chat"), opens the message with that line
+  and «(напиши "+", коли готово)» under it,
   after a «**Готово:**», «**Не вийшло:**» or «**Відповідь:**» line when there is one, then
-  an empty line and the blocks (the window too when a question is open); it adds 1 to the number of the count line, which is «**Чекаю на тебе (1):** <що зробити> - підтвердження "+"» when no question is open; «+» or «-» answers the request, «так» or «ні» the window. The fifth: a message that sends a set of pictures has
+  an empty line and the blocks (the window too when a question is open); it counts as 1 and carries no number beside a window (a named exception to agent-kit's numbered dot lines): «+» or «-» answers the request, «так» or «ні» the window. The fifth: a message that sends a set of pictures has
   agent-kit's «**Висновок:** ...» ("Answering"), on one line, above the blocks, with an empty line after it. The sixth: a
   mistake the Lead admits: agent-kit's «**Помилка:** <що сталося>» with its cause ("Process mistakes"), after a first line
   above when there is one, then an empty line and the blocks. Its
   rule-edit question always stands in the window, with two older ones there as a third item until he answers it (a named
-  exception to the 2 items; the count line then says «мої 3 поради»). A block with nothing to show is left
+  exception to the 2 items). A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - The time. The message's first block title, whichever block comes first, carries the message's time after it,
-  «**Статуси сесій:** на 14:05»: the line `dev-kit-sessions now` prints just before the message, never guessed. The
+  «**Статуси сесій:** на 14:05» (a window alone has no title, so no time): the line `dev-kit-sessions now` prints just before the message, never guessed. The
   other titles carry none. The forced-output line ("Forced output") later names this same time
   (`dev-kit-sessions unchanged` reads it from the title), so the owner finds the message by it. The Stop hook
   checks that the time is there and current. The "Exceptions" below carry none.
-- The question window. A message with any open question ends with the window, the block «Питання:»:
+- The question window. A message with any open question ends with the window:
   the 2 oldest open questions of PROGRESS.md "Open questions", each written out in full in the
-  question form with its «(раджу так, бо ...)» line, numbered 1 and 2; the critical (urgent) ones sort before all
-  others; a lone item is unnumbered. The last line is the count line (agent-kit's "The count line") with the whole queue in its number: «**Чекаю на
-  тебе (6!):** приймаєш мої 2 поради? Ще 4 питання в черзі.» (after «Ще N»: питання when N ends in 1-4 but not
-  11-14, питань otherwise); one item shown: «приймаєш мою пораду?»; nothing more in the queue: no second sentence. The label is always
-  «Чекаю на тебе», never agent-kit's label of a session that works on, a named exception: a Manager is another session, its work
-  stands in «Статуси сесій», and the question waits on the owner all the same. `!` stands when an
-  urgent question is in the queue. A bare «так» to it answers the shown items (how the Lead reads it: "Reading the owner's
-  answer" below). No open question: no block and no count line. The window is stable: it changes only after an owner answer, or when a
+  question form with its «(раджу так, бо ...)» line, under «`$\color{D9A05B}{\bullet}$ **Виріши (2):**`» and numbered 1 and 2; the critical (urgent) ones sort before all
+  others; a lone item is «`$\color{D9A05B}{\bullet}$ **Виріши:** <question>?`». When the queue holds more, the last line is the count line (agent-kit's "The count line") with the whole queue in its number:
+  «`$\color{D9A05B}{\bullet}$ **Чекаю на тебе (6!):** ще 4 питання в черзі`» (питання when the count ends in 1-4 but not
+  11-14, питань otherwise); nothing more in the queue: no such line. `!` stands in a dot line's number when an
+  urgent question is among those it counts (a lone one: `(1!)`). A bare «так» to it answers the shown items (how the Lead reads it: "Reading the owner's
+  answer" below). No open question: no window and no count line. The window is stable: it changes only after an owner answer, or when a
   `ВЛАСНИК ВІДПОВІВ` message or `dev-kit-sessions answers` finds a shown item answered
   ("Owner queue and critical items"), or when the recheck of an old question there changes one, or when a mistake's rule-edit question joins it (the sixth
   first line above). A new question only raises the counter, a named exception to agent-kit's rule that a new question comes with
@@ -124,17 +123,17 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   Watcher's event and mail messages carry a reminder of it, and `hooks/lead-reply-form.py` nudges on such a line.
   When nothing changed since the Lead's previous message (an owner's answer that emptied or changed the window, or any
   other queue change, is a change: send the current state below, not the no-change line), the forced-output state is,
-  with nothing else, exactly what `dev-kit-sessions unchanged` prints, never guessed: no question open - «**Без змін:** з
-  HH:MM» (the time of the Lead's last real message); a question open - the count line of the window shown last with that
-  message's time, «**Чекаю на тебе (6!):** <що чекає> - приймаєш мої 2 поради? Ще 4 питання в черзі. (з HH:MM)», the number being the whole queue,
+  with nothing else, exactly what `dev-kit-sessions unchanged` prints, never guessed: no question open - «`$\color{5F6875}{\small\textsf{Без змін: з HH:MM}}$`»
+  (the time of the Lead's last real message); a question open - a count line with the time of the message that showed the window last,
+  «`$\color{D9A05B}{\bullet}$ **Чекаю на тебе (6!):** <що чекає> (з HH:MM)`», the number being the whole queue,
   so a bare «так» still answers the window; a message
   that opens with «**Готово:**», «**Не вийшло:**», «**Відповідь:**» or «**Відкрий:**», or has blocks under another line, and shows no window ends that wait. When 4 or
   more messages (the owner's and the Lead's together) stand after the message that showed the window, the command
-  prints the window itself in full with the time now, and the Lead sends that in place of the waiting line. Why: the
+  prints the window itself in full, and the Lead sends that in place of the waiting line. Why: the
   owner had to scroll up for a question. While an owner message quoted after a custom compact has no answer yet, that quote with its
-  «**Працює:** шукаю відповідь ...» line stands in place of the no-change line and above a count line. The Stop hook checks the line, its N, its time and the repeat. Otherwise the Lead sends the short current state in this form: «Статуси
+  grey «Працює: шукаю відповідь ...» line stands in place of the no-change line and under a count line. The Stop hook checks the line, its N, its time and the repeat. Otherwise the Lead sends the short current state in this form: «Статуси
   сесій» with every session, then the window when a question is open (never the counts alone). With no session,
-  no open question and no hand step, it is one line: «**Без змін:** нічого не працює і не чекає на тебе». Never a
+  no open question and no hand step, it is one line: «`$\color{5F6875}{\small\textsf{Без змін: нічого не працює і не чекає на тебе}}$`». Never a
   filler phrase («No response requested.») and never an unchanged status sent again. The host behaviour behind
   this: `plugins/dev-kit/claude-facts.md`, "The host forces a visible reply on some wake-ups, and an empty turn is
   not accepted".
@@ -144,11 +143,11 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   finished retro) gets only a status line in the template or no text, never plain sentences in place of
   the blocks («Nothing new needs you», «Your limit is N%»). The usual end-of-turn pressure to write
   something is not the host reminder that allows the forced-output state.
-- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"; not the window repeat there, which is a window message with its time), the one-line merge note «**Злито:** «<session name>» - <що> в main» ("Wake-up"; a talk's part: [discuss.md](discuss.md)), the spend table ("Spend
+- Exceptions: the steps of a push test ("Push test with the owner"), the no-change lines ("Forced output"; not the window repeat there, which is a window message with its time), the one-line merge note «`$\color{5F6875}{\small\textsf{Злито: «<session name>» - <що> в main}}$`» ("Wake-up"; a talk's part: [discuss.md](discuss.md)), the spend table ("Spend
   statistics") and the pause text that answers a move ask ("Move ask" in `restarts.md`). They carry no window and change none (with a question open the spend table ends with the count line, and the pause line stands under it): a bare «так» after them still answers the window
   shown last.
 
-«Питання:»: the window over the queue of PROGRESS.md "Open questions" (what it shows and when it
+The window's queue is PROGRESS.md "Open questions" (what it shows and when it
 changes: "The question window" above). The queue is ordered urgent first, then oldest first. Urgent: the
 session stands and cannot move without the answer (the Lead's own question for a merge it could not do
 is urgent too: "Acceptance and merge"); the shown question is marked ❗. A session that asks
@@ -162,7 +161,7 @@ never the whole queue.
 > - **Чекає на тебе:** «M: Тести хуків» - дозвіл на запис у main
 > - **Ще працюють:** «M: Пошук у журналі», «M: Нові іконки»
 >
-> **Питання:**
+> $\color{D9A05B}{\bullet}$ **Виріши (2!):**
 >
 > *M: Тести хуків*
 > 1. ❗ Дозволити запис у main? (інакше тести стоять)
@@ -172,11 +171,11 @@ never the whole queue.
 > 2. Видалити 12 гілок, вже влитих у main? (їх можна відновити місяць)
 >    (раджу так, бо вони лише засмічують список)
 >
-> **Чекаю на тебе (26!):** <що чекає> - приймаєш мої 2 поради? Ще 24 питання в черзі.
+> $\color{D9A05B}{\bullet}$ **Чекаю на тебе (26!):** ще 24 питання в черзі
 
 A window with the Lead's own question and a session's (two sub-sections, numbers continue through the block):
 
-> **Питання:** на 14:05
+> $\color{D9A05B}{\bullet}$ **Виріши (2):**
 >
 > *Lead*
 > 1. Запустити нову сесію «M: Меню налаштувань»? (з'явиться екран налаштувань)
@@ -185,22 +184,17 @@ A window with the Lead's own question and a session's (two sub-sections, numbers
 > *M: Тести хуків*
 > 2. Дозволити запис у main? (інакше тести стоять)
 >    (раджу так, бо запис лише у тестову гілку)
->
-> **Чекаю на тебе (2):** <що чекає> - приймаєш мої 2 поради?
 
-A window with one item (unnumbered under its sub-section):
+A window with one item (unnumbered, the asking session above it):
 
 > **Статуси сесій:** на 14:05
 >
 > - **Ще працюють:** «M: Нові іконки»
 >
-> **Питання:**
->
 > *M: Тести хуків*
-> Дозволити запис у main? (інакше тести стоять)
-> (раджу так, бо запис лише у тестову гілку)
 >
-> **Чекаю на тебе (1):** <що чекає> - приймаєш мою пораду?
+> $\color{D9A05B}{\bullet}$ **Виріши:** Дозволити запис у main? (інакше тести стоять)
+> (раджу так, бо запис лише у тестову гілку)
 
 The Lead's own questions include its proposals: start a new Manager, close a task or session, take
 over a session, restart a crashed session, the docs migration offer, new plugin idea
@@ -236,10 +230,9 @@ state and the start status after `restart: plugin update` (same chat) keep their
 > Каталог продуктів закінчено: пошук і фільтри працюють. Далі за планом - кошик. Оплата стоїть, поки
 > немає ключа платіжного сервісу.
 >
-> **Питання:**
->
 > *Lead*
-> Запустити нову сесію «M: Кошик»? (з'явиться кошик у застосунку)
+>
+> $\color{D9A05B}{\bullet}$ **Виріши:** Запустити нову сесію «M: Кошик»? (з'явиться кошик у застосунку)
 > (раджу так, бо від тебе нічого не треба)
 
 The question form. Each question stands alone:
@@ -263,9 +256,8 @@ The question form. Each question stands alone:
   window, even if they were sent before (the owner's global rule on pictures wins over no-resend);
 - an item the Lead found answered (a session's report, the code, or an old item it would have decided by its own
   advice) shows once, as one line «**Вирішено:** <what> - <how>», with no session name, no
-  reason (except the one of "Recheck an old question") and no recommendation line. These lines stand right under the block title, unnumbered, before the sub-sections
-  of the window's questions; they are not among its 2 items and the count line does not count them (a block of only such lines has no
-  count line). Right after that message the Lead removes the item from the queue, with no «так» ("Stale items");
+  reason (except the one of "Recheck an old question") and no recommendation line. These lines stand as list items at the end of «Статуси сесій»;
+  they are not among its 2 items and no dot line counts them. Right after that message the Lead removes the item from the queue, with no «так» ("Stale items");
   the owner's words that it is not resolved (a bare «ні» counts only when the message he answers showed no open question) brings it back to the queue in its full text. Why: a resolved item shown again is noise, and
   the mark spares the owner reading what is settled (`docs/features/lead-messages-to-the-owner.md` of the plugin repo).
 
@@ -281,8 +273,8 @@ that agent type, follow `dev-kit:manager`, "Which subagent type", for the stand-
 alone did not keep jargon out of questions (rules of the check: `docs/features/lead-messages-to-the-owner.md` in the plugin repo).
 
 Reading the owner's answer. The numbers are those of the window in the Lead's last message. A bare «так», «ні»
-or «так всім» answers the window shown last, whatever messages came after it: both items («так» to
-«приймаєш мої 2 поради?» is «так всім», «ні» is no to both; the rest of the queue stays open), or the one item when one is shown. «1 так»,
+or «так всім» answers the window shown last, whatever messages came after it: both items («так»
+is «так всім», «ні» is no to both; the rest of the queue stays open), or the one item when one is shown. «1 так»,
 «2 ні» answers only that item and says nothing about the other; a number answer is the rare case, the usual
 one is a bare «так». Answered items leave the queue and the window, with no confirmation line; the next oldest
 (critical first) fill the window in the Lead's next message. A «**Вирішено:** ...» line is no question: it is
@@ -368,8 +360,8 @@ A stuck or crashed Manager: its line is «- **Стоїть:** «<name>» - се�
 aside, or hand to another Manager. A step the owner must do by hand: before showing it, when it is done and at its reminder,
 read [interaction.md](interaction.md), "What the owner does himself" and "A hand step in the Lead's chat".
 
-In an English reply the same form uses English words («Unanswered questions», «Session states», «**Waiting on you (6!):**
-do you accept my 2 pieces of advice? 4 more questions in the queue.», «**Resolved:** ...»); the Ukrainian forms above are the ones the owner approved.
+In an English reply the same form uses English words («Session states», «**Decide (2):**», «**Waiting on you (6!):**
+4 more questions in the queue», «**Resolved:** ...»); the Ukrainian forms above are the ones the owner approved.
 
 ## Owner queue and critical items
 
@@ -633,7 +625,7 @@ it on `c/<slug>`, so the merge and the worktree removal see no stray file. The M
     its balance check (10 USD) fails before a paid run. Subscription use and API spend below 1 USD are
     otherwise never asked."
   - "Write your own chat in English until the owner types there himself (`${CLAUDE_PLUGIN_ROOT}/messages.md`, «The chat of a session that works alone»)."
-  - On done, the Manager ends its own chat with «**Done:** Lead - merges the work and closes the session (by HH:MM)» and no
+  - On done, the Manager ends its own chat with the grey line «Done: Lead - merges the work and closes the session (by HH:MM)» and no
     question (`dev-kit:manager`, "A task from the project lead").
 - Register every Manager at once (the Watcher watches the registry's active sessions, see "Wake-up"); `pc-memory session --task` does it itself. By hand: take its full `sessionId` from `claude agents --json` (match by `name` or
   `cwd`; the transcript needs the full id, not the 8-hex short id), then
@@ -725,7 +717,7 @@ Mailbox: most reports reach the Lead as one PC Service message «Mailbox: N lett
 after the Lead's reply), a question or a «stuck» letter at most as long as its sender said it can wait; a `ГОТОВО` is never
 held by the talk. A `ГОТОВО` that comes during the talk (`dev-kit-sessions mail talk --id <its id>` says `talk`, or the
 turn answers the owner) is merged as in "Acceptance and merge"; a turn of its own for the letter shows exactly one line
-«**Злито:** «<session name>» - <що> в main», a turn that answers the owner shows the answer and then that line: no status block, no window, no «**Без змін:**»; the full «готово» message of "Message templates",
+«`$\color{5F6875}{\small\textsf{Злито: «<session name>» - <що> в main}}$`», a turn that answers the owner shows the answer and then that line: no status block, no window, no «Без змін»; the full «готово» message of "Message templates",
 the window and the next item's start wait until the talk ends. A `ГОТОВО` the Lead reads and does not merge at once
 (a dirty main checkout, a wait for another step) also gets a `ВКАЗІВКА` «Не зливаю: <причина>» to that Manager, the reason worded for the owner in the third person
 («Лід не зливає, бо в головній копії твої незбережені зміни. Чекає на тебе.»), so its chat shows why; a send-back keeps its own `ВКАЗІВКА`. The Lead handles each letter as the message it carries and then writes the owner one
@@ -879,7 +871,7 @@ Why: a «No session matching ...» output was once ignored, and the closed discu
 A taken-over owner session working on main: [takeover.md](takeover.md), "A taken-over session on main".
 
 After the clean-up the Lead re-reads the next-work sections of PROGRESS.md and writes the message
-of "Message templates": the Manager's `готово` line and the window (during the owner's talk only «**Злито:** «<session name>» - <що> в main», the rest after the talk: "Wake-up"); when no session works, the next item is started by the Lead itself
+of "Message templates": the Manager's `готово` line and the window (during the owner's talk only the grey «Злито» line, the rest after the talk: "Wake-up"); when no session works, the next item is started by the Lead itself
 or its start proposal enters the queue as an ordinary item ("The project state"), and when no session works then the message
 also has the «Стан проєкту» block.
 

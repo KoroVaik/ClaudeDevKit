@@ -66,6 +66,16 @@ class SelfPushTests(unittest.TestCase):
         self.assertEqual(self.call("Stop"), "armed+waiter")  # Edge: its work ended and it said nothing
         self.assertIsNotNone(self_push.load(self.folder, "abc-1")["since"])
 
+    # protects: Rule - the same in the dot and grey lines; the push names the question without the marks
+    def test_a_talk_with_a_grey_work_line_does_not_wait(self):
+        ask = r"$\color{D9A05B}{\bullet}$ **1. Виріши:** лишити **синій**? (для меню)" + "\n(раджу так, бо видно)"
+        works = "\n\n" + r"$\color{5F6875}{\small\textsf{Помічник: coder, opus - меню (5 хв)}}$"
+        self.assertEqual(self.call("Stop", reply=ask + works), "armed")
+        record = self_push.load(self.folder, "abc-1")
+        self.assertIsNone(record["since"])
+        self.assertEqual(record["question"], "лишити синій?")
+        self.assertEqual(self.call("Stop", reply=ask), "armed+waiter")
+
     def test_a_waiting_process_does_not_keep_the_folder_it_was_started_in(self):
         # Bug: 2026-12-25, a waiter outlived its stopped session in the session's folder; Windows refused to rename it.
         here, folder = os.getcwd(), self.dir / "talk"
@@ -170,8 +180,8 @@ class SelfPushTests(unittest.TestCase):
         self.assertEqual(result, "gone")
         self.assertEqual(len(sent), 1)
         self.assertIn("`Чекаю на тебе: відповідь (6 год)`", sent[0])
-        self.assertIn("`**Пуш:** надіслано (<HH:MM>)`", sent[0])
-        self.assertIn("`**Без змін:**`", sent[0])
+        self.assertIn(r"`$\color{5F6875}{\small\textsf{Пуш: надіслано (<HH:MM>)}}$`", sent[0])
+        self.assertIn(r"`$\color{5F6875}{\small\textsf{Без змін:}}$`", sent[0])
 
     def test_full_stop_sends_no_push_and_it_goes_after_the_stop(self):
         # Rule: during the owner's full stop no reminder is sent or counted as sent.

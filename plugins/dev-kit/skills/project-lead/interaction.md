@@ -21,8 +21,8 @@ open talk does its hand steps there. Start it as a «Discuss:» session ("Start 
   in agent-kit's request-to-act form. Keep `dev-kit:project-lead`, `interaction.md`, «What the owner does himself»: a step of the brief that breaks it you do yourself. In a test of the push itself, you send the push. Never ask the Lead for
   help, a failure included: tell the owner. You may send the Lead `ДО ВІДОМА` letters about important actions and, when only another session's result can move the test on, one `ЧЕКАЮ`
   (`${CLAUDE_PLUGIN_ROOT}/messages.md`). Your last message is: the label «**Критерії не виконані:**» and a list of
-  what did not work and why; then the label «**Критерії виконані:**» and a list; last «Закриваємо?» alone under
-  «**Питання:**», with no advice line, and the count line «**Чекаю на тебе (1):** кінець перевірки - так чи ні?» under it. With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more
+  what did not work and why; then the label «**Критерії виконані:**» and a list; last the line
+  «`$\color{D9A05B}{\bullet}$ **Виріши:** Закриваємо?`», with no advice line. With no unmet criteria, leave the first block out. Each criterion names its situation in the owner's words, never by an internal mark (A, B, a step number): «службовий текст не з'явився на телефоні, поки сесія працювала», «... поки сесія стояла без роботи». Any other owner reply goes on with more
   steps. When he starts to talk over an idea or wants something built or changed that is no finding about the work under test (that goes to its Manager), or names another kind of session, follow `${CLAUDE_PLUGIN_ROOT}/skills/project-lead/discuss.md`, "Change a session's kind". After his «так», send the Lead `ГОТОВО` with the result." Example of the last message:
 
   > **Критерії не виконані:**
@@ -34,11 +34,7 @@ open talk does its hand steps there. Start it as a «Discuss:» session ("Start 
   > - пуш прийшов на телефон
   > - текст пуша починається з «Тест»
   >
-  > **Питання:**
-  >
-  > Закриваємо?
-  >
-  > **Чекаю на тебе (1):** кінець перевірки - так чи ні?
+  > $\color{D9A05B}{\bullet}$ **Виріши:** Закриваємо?
 - With a task's Manager, the Lead also sends that Manager a `ВКАЗІВКА` «May message: <the Interaction session's name>»,
   the Manager follows its steps and replies to it (`dev-kit:manager`, "A task
   from the project lead"). The Lead answers the Manager's `ПИТАННЯ` with a `ВІДПОВІДЬ` that it opened that session, whose
@@ -47,9 +43,9 @@ open talk does its hand steps there. Start it as a «Discuss:» session ("Start 
 - The self-push text starts with «Чекаю на тебе:», never «Тест», so it is not taken for a test push;
   a `[SELF-PUSH]` that comes while a push-test step waits on the owner is answered with no push.
 - After the launch the Lead writes the line «**Відкрий:** «Interaction: <що робимо>» - там пройдемо <що>»;
-  when a question is open, the «Питання:» block of the window follows in the same message (as in "Start a
+  when a question is open, the window follows in the same message (as in "Start a
   «Discuss:» session"); with none open, the line stands alone. No push.
-- «Закриваємо?» with its count line alone under «**Питання:**», with no advice line, is a named exception to the owner's global question
+- «Закриваємо?» with no advice line is a named exception to the owner's global question
   form, like the «Discuss:» closing question, and so are the two labelled blocks of criteria that come before it in
   the same message. Why: a test session asked to close with no reason; the criteria lists tell the owner why.
 - On its `ГОТОВО` the Lead passes nothing on (the Manager already has the result) and closes it as in "Acceptance and
@@ -80,10 +76,10 @@ what waits, and hand work an agent can do goes aside ("Owner queue and critical 
 «Interaction:» session (the short/long test: "Start an «Interaction:» session"). A short one takes one of two forms:
 
 - Work here stands until the step is done (a session cannot go on, or the Lead needs his word on the result):
-  «**Зроби:** <what> - <where>» above the blocks, answered with «+» or «-» and counted as 1 ("Message templates", the fourth
+  «`$\color{D9A05B}{\bullet}$ **Зроби:** <what> - <where>`» above the blocks, answered with «+» or «-» and counted as 1 ("Message templates", the fourth
   exception). It stands in "Open questions" as an item written in this form, so its session is `чекає на тебе` and gets the
   reminder push; it takes no place in the window. Every Lead message with blocks repeats it, one such line per step, and it follows a
-  lone «**Відкрий:**» line too, with the count line, until his answer or until the Lead itself sees the step done.
+  lone «**Відкрий:**» line too, until his answer or until the Lead itself sees the step done.
 - Any other step: a line of «Статуси сесій» ("States"), with no question, no advice line and no «+», and not counted:
 
   > - **Можна зробити:** 4 нові картки в «Перевірці» - до того 4 правила діють не повністю

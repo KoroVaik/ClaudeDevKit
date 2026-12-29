@@ -25,9 +25,31 @@ The repeat: when REPEAT_AFTER or more messages (the owner's and the Lead's toget
 after the message that showed the waiting window, the owner would have to scroll for it, so the forced output is the
 window again in full: `line` gives that message's «Питання:» block with its title time set to now. Sent, it is
 itself the window's message, so the count starts over. Owner, 2026-12-13 (docs/features/lead-messages-to-the-owner.md).
+
+The look: a window may also be dot lines («● **Виріши:** ...», agent-kit's `scripts/question_count.py`). Its line
+names its first question and the number of the others (with no question shown: its own «● **Чекаю на тебе (N):**» line); its repeat is those dot lines, with no title
+time. `line` gives every line in the look (grey «Без змін: з HH:MM», the count line with its dot), `old_line` the same
+in the older form, which `same` also takes, since a Lead on older rules writes it.
 """
 import re
+import sys
 from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import agent_kit_path  # noqa: E402
+
+
+class _OldFormOnly:
+    """Stands for agent-kit's reader where agent-kit is missing: `sessions.py` must still run, so only the older form is
+    read and written."""
+    old_form = without_marks = dot = staticmethod(lambda text: text)
+    grey = staticmethod(lambda text: re.sub(r"^([^:]+:)", r"**\1**", text))
+    is_grey = staticmethod(lambda line: False)
+    dots = staticmethod(lambda text: [])
+
+
+question_count = agent_kit_path.load(Path("scripts") / "question_count.py", "question_count") or _OldFormOnly
 
 QUESTION = "Приймаєш мої поради до обох?"  # under the waiting line when the window shown last has two items; one item: the line alone
 _CLOSING = r"(?:\n" + re.escape(QUESTION) + r")?"
@@ -63,6 +85,7 @@ ADVICE_RE = re.compile(r"^\s*(\((бо|раджу так, бо|because|I advise y
 # A launch line: «**Помічник:** coder · opus - ...», «**Запущено:** «M: X» · opus - ...», its short form beside a long reply
 # («**Помічник:** готує гру (~7 хв)», at most 80 characters), or the old «помічник: ... · модель: ...».
 LAUNCH_RE = re.compile(r"^\s*(?:\*\*(?:Помічник|Запущено|Helper|Launched):\*\* (?:.+ · .*|.{1,80})"
+                       r"|\$\\color\{\w+\}\{(?:\\small)?\\textsf\{(?:Помічник|Запущено|Helper|Launched): .*\}\}\$"  # the grey one
                        r"|(помічник|сесія|helper|session): .+ · (модель|model): .*)$\n?", re.MULTILINE)
 
 # The owner's message a reply opens with as a quote, after a custom compact (hooks/autostart-gate.py, LOAD_HEAD).
@@ -87,6 +110,7 @@ def block_title(line):
 
 
 def _forced(text):
+    text = question_count.old_form(text)
     return NEW_FORCED_RE.match(text) or OLD_FORCED_RE.match(text)
 
 
@@ -96,6 +120,7 @@ def is_old_forced(text):
     return bool(OLD_FORCED_RE.match(text)) and not NEW_FORCED_RE.match(text)
 
 
+WHAT_CHARS = 80  # a question in a count line made from dot lines is cut to this
 REPEAT_AFTER = 4  # messages after the window's message from which the window is shown again in full
 
 
@@ -111,7 +136,12 @@ def given_time(text):
 
 
 def window_size(text):
-    """The number of open items in the question window of a block message, 0 when it has none."""
+    """The number of open items in the question window of a block message, 0 when it has none. A window of dot lines: the
+    questions it shows, requests to act left out, else the number of its count line."""
+    dots = question_count.dots(text)
+    if dots:
+        return sum(item.size for item in dots if not item.act) or next(
+            (item.count for item in reversed(dots) if item.count is not None), 0)
     titles = []  # [title, [lines]]
     for raw in LAUNCH_RE.sub("", text).strip().splitlines():
         title = block_title(raw)
@@ -151,7 +181,8 @@ def _text(entry):
 def _is_block(text):
     if window_size(text):  # an open question waits, whatever line opens the message
         return True
-    lines = text.splitlines()
+    # A grey line is service text: alone it answers no question.
+    lines = question_count.old_form("\n".join(raw for raw in text.splitlines() if not question_count.is_grey(raw))).strip().splitlines()
     if lines and CONCLUSION_RE.match(lines[0].strip()):  # above the blocks; alone it answers no question
         lines = [raw for raw in lines[1:] if raw.strip()]
     if lines and lines[0].strip().startswith("**Зроби:**"):  # a request to act alone answers no question: the wait goes on
@@ -206,7 +237,16 @@ def messages_after(entries, index, end=None):
 
 
 def window_block(text):
-    """The «Питання:» or «Відкриті питання» block of a message, from its title to the end, or ''."""
+    """The «Питання:» or «Відкриті питання» block of a message, from its title to the end, or its dot lines; '' with none."""
+    dots = question_count.dots(text)
+    if dots:
+        rows = [raw.strip() for raw in question_count.visible_lines(text)]
+        found = []
+        for item in dots:
+            at = rows.index(item.lines[0])
+            asker = rows[at - 1] + "\n\n" if at and question_count.ASKER_RE.match(rows[at - 1]) else ""
+            found.append(asker + "\n".join(item.lines).replace("**\n", "**\n\n", 1))
+        return "\n\n".join(found)
     lines = LAUNCH_RE.sub("", text).strip().splitlines()
     starts = [i for i, raw in enumerate(lines) if block_title(raw) in WINDOW_TITLES]
     return "\n".join(lines[starts[-1]:]).strip() if starts else ""
@@ -219,6 +259,8 @@ def repeat(entries, end=None, hhmm=None):
         return ""
     block = window_block(text)
     first, _, rest = block.partition("\n")
+    if not block_title(first):  # dot lines have no title to carry the time
+        return block
     return f"**{block_title(first)}:** на {hhmm or now()}" + ("\n" + rest if rest else "")
 
 
@@ -251,27 +293,62 @@ def waiting_label(line):
 
 def count_line(entries, end=None):
     """The count line of the window shown last, without its time: the window message's own, or the one the Lead sent
-    alone after it; '' when the window has none (a Lead on older rules)."""
+    alone after it; '' when the window has none (a Lead on older rules). Dot lines with no count line give one."""
     text, _, index = _last_real(entries, end, blocks_only=True, with_index=True)
     if text is None:
         return ""
-    found = ""
-    for part in [text] + [LAUNCH_RE.sub("", _text(entry)).strip() for entry in entries[index + 1:end]
+    found = made_count_line(text)  # its own line may say only «ще 4 питання в черзі», which names nothing alone
+    for part in ([] if found else [text]) + [LAUNCH_RE.sub("", _text(entry)).strip() for entry in entries[index + 1:end]
                           if entry.get("type") == "assistant" and not entry.get("isSidechain")]:
-        last = part.splitlines()[-1].strip() if part else ""
+        dotted = [item.lines[0] for item in question_count.dots(part) if item.count is not None]
+        last = question_count.old_form(dotted[-1] if dotted else part.splitlines()[-1].strip() if part else "")
         if COUNT_LINE_RE.match(last):
             found = waiting_label(TIME_END_RE.sub("", last))
     return found
 
 
+def made_count_line(text):
+    """The count line of a reply whose dot lines show its questions, in the older form: the first question and how many
+    others there are; '' with no dot line."""
+    if not question_count.dots(text):
+        return ""
+    line, asked = question_count.count_line(text), question_count.shown(text)[0]
+    if not line.n or not asked:
+        return ""
+    what = re.sub(r"\s*\([^()]*\)$", "", asked[0].replace("**", ""))
+    what = what if len(what) <= WHAT_CHARS else what[:WHAT_CHARS].rsplit(" ", 1)[0].rstrip(" ,;:-") + "..."
+    return f"**Чекаю на тебе ({line.n}{'!' if line.urgent else ''}):** {what}" + (f" і ще {line.n - 1}" if line.n > 1 else "")
+
+
+def new_look(text):
+    """A forced line of the older form in the look; any other text as it is."""
+    if "\n" not in text and COUNT_LINE_RE.match(text):
+        return question_count.dot(text)
+    old = re.match(r"^\*\*Чекаю на тебе:\*\* (відповідь на (\d+) питання(?: \(з \d{2}:\d{2}\))?)" + _CLOSING + "$", text)
+    if old:
+        return question_count.dot(f"**Чекаю на тебе ({old.group(2)}):** {old.group(1)}")
+    return question_count.grey(text.replace("**", "")) if re.match(r"^\*\*Без змін:\*\*[^\n]*$", text) else text
+
+
+def same(text, expected):
+    """Whether the text is the forced line `old_line` gives, in the look or in the older form."""
+    text = question_count.old_form(text)
+    return text == question_count.old_form(expected) or text == question_count.old_form(new_look(expected))
+
+
 def is_pause(text):
     """Whether the text ends with the pause line of a custom compact (compact_pause.PAUSE_LINE)."""
     lines = text.strip().splitlines() if isinstance(text, str) else []
-    return bool(lines) and lines[-1].strip().startswith("**Пауза:** ")
+    return bool(lines) and question_count.old_form(lines[-1]).strip().startswith("**Пауза:** ")
 
 
 def line(entries, end=None):
-    """The forced line, as `dev-kit-sessions unchanged` prints it: «**Чекаю на тебе:** відповідь на N питання (з
+    """The forced line in the look, as `dev-kit-sessions unchanged` prints it."""
+    return new_look(old_line(entries, end))
+
+
+def old_line(entries, end=None):
+    """The forced line in the older form: «**Чекаю на тебе:** відповідь на N питання (з
     HH:MM)» while a window waits (its count line with the window's time, «**Чекаю на тебе (6!):** ... (з HH:MM)»; for
     a window with no count line the old form with its closing question), else «**Без змін:** з HH:MM», or
     «**Без змін:**» with no real message to date it; the window itself in full when it is due again (`repeat`). In a paused session

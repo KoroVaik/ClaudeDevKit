@@ -19,8 +19,8 @@ before telling the owner. How session roles and a «кастомний комп�
 
 A session the project lead started (its first prompt names `L: <project>`) hands its finished work to
 the Lead, which merges it and closes the session. Its turn after the "done" report ends with the line
-«**Done:** Lead - merges the work and closes the session (by HH:MM)», in a Ukrainian chat
-«**Готово:** Lead - зіллє роботу і закриє сесію (до HH:MM)» (HH:MM is the local time the
+«`$\color{5F6875}{\small\textsf{Done: Lead - merges the work and closes the session (by HH:MM)}}$`», in a Ukrainian chat
+«`$\color{5F6875}{\small\textsf{Готово: Lead - зіллє роботу і закриє сесію (до HH:MM)}}$`» (HH:MM is the local time the
 `ГОТОВО` was sent plus 5 minutes, taken from the clock, never guessed: `dev-kit-sessions mail send` prints the ready
 line after a `ГОТОВО` in English and in Ukrainian: copy the one in the chat's language) and asks the owner nothing: the merge is the
 Lead's step, so the owner sees in this chat why the session closes and by when. After it the Manager answers, besides the owner's own messages (below), only a
@@ -99,7 +99,7 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
 - A `MOVE idle: ...` line from the watcher (the session idle 50 minutes, its cache about to expire) is done as
   it says, at a safe point, with no message to the Lead: `continue-work-in-another-context save`, then `dev-kit-sessions
   handoff save --session <id> --file <file> --pause`. The session is then paused: its chat stays, and its turn ends with
-  the text the command prints last: «**Пауза:** ...», with the count line above it while a question to the owner is open.
+  the text the command prints last: «**Пауза:** ...», with the dot lines above it while a question to the owner is open (agent-kit's "The count line").
   Its capitals are a named exception to agent-kit's "Message forms". The next message (the owner's, a session's, a timer's or a schedule slot's) starts the move: the watcher resumes the session with `/clear` and
   that handoff, and it answers the message in the same turn. Why: a session moved in advance paid for a new start and went
   cold again before anyone wrote. A refusal only when the move would lose work or a decision the handoff cannot carry (`handoff refuse --session <id>

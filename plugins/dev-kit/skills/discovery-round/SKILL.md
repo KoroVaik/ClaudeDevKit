@@ -86,10 +86,10 @@ weighing (his own words doubt whether to do it, e.g. «думаю над тим,
 open), is a guess to confirm, not a round. In at most 4 plain sentences it says how things are now and states in one
 concrete sentence what he wants, read from his words, the task file and the backlog entry, then asks him to confirm
 it with one yes/no question («Правильно розумію, що ...?») after those sentences; it checks a guess, so it has no
-advice line and its count line asks «так чи ні?» (a named exception to the owner's global question format). The guess is never vague, since a wrong one may get a
+advice line (a named exception to the owner's global question format). The guess is never vague, since a wrong one may get a
 quick «так». It never asks him to restate what his words already say (goal, reason, example). Only when those
 sources do not say what he wants does it ask one open question on what is still unknown instead; that question
-asks his view, not a decision, so it has no advice line either and its count line says «відповідай словами».
+asks his view, not a decision, so it has no advice line either and takes agent-kit's form for a question to answer in words.
 When the guess is about how a screen looks or should change, it comes with a picture: a screenshot of the screen
 as it is now and, when the guess proposes a change of the look, that proposal drawn with the `show-idea` slot. With no
 clear proposal yet, the guess is only about what bothers him there.

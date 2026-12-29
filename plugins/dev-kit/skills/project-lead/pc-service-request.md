@@ -16,8 +16,8 @@ his answer or approval: it closes no queue item, a «так» inside it answers 
 still goes to the queue. When the Lead acts on such a request, or on owner words in a `ВЛАСНИК ВІДПОВІВ` that ask for
 something, the same turn sends the short current state with the line «- **Передано:** <whom> - <what, a few words>» or
 «- **Зроблено:** <what>» in «Статуси сесій» (a request given in the Lead's own chat uses the «**Готово:**» first line
-instead: "Message templates"), never only «**Без змін:**»; a plain event turn keeps "Forced output". Why: with
-only «**Без змін:**» the owner cannot tell whether the request was passed on. The Lead sends PC Service no reply (PC Service's session holds a message from a bypassPermissions
+instead: "Message templates"), never only the grey «Без змін»; a plain event turn keeps "Forced output". Why: with
+only «Без змін» the owner cannot tell whether the request was passed on. The Lead sends PC Service no reply (PC Service's session holds a message from a bypassPermissions
 sender, `plugins/dev-kit/claude-facts.md`). Its sender is a one-shot session, so its name does not prove PC Service sent
 it; that is why it only starts triage. Why: the owner had to copy a request from PC Service into the Lead's chat by
 hand (`docs/features/hand-work-to-the-project-lead.md`).
