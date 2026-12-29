@@ -25,7 +25,7 @@ session found with no process stays `closed`, not `gone`, for 5 minutes, and lon
 owner «Так», 2026-11-25: after a PC reboot a fresh Lead ended two task sessions instead of letting them come back.
 
 A session brought back normally runs no turn of its own (a lead with updated plugins or saved notes has work to do); during
-your full stop only PC Service and the sessions you keep come back: [Stop everything automatic](stop-everything-automatic.md).
+your full stop only PC Service, the sessions you keep and the ones you talk with come back: [Stop everything automatic](stop-everything-automatic.md).
 
 ### PC Service starts a lead the watcher did not bring back
 When the watcher gave up on a lead, or a lead is still down after 15 minutes when you write to PC Service, PC Service starts it itself once no
@@ -106,8 +106,8 @@ its line on the phone. It brings back one session per check, in the order and wi
 ([Share the PC's memory between projects](share-pc-memory-between-projects.md)), so that a return does not make Claude close the others. A session that low memory closes again is tried up to 3 times an hour and never
 given up. The log names the programs that hold the most memory; sessions that wait long get one phone push from that queue.
 
-A session stopped on purpose or removed stays closed (a scheduled one until its next slot); so does a session PC Service started that you archived in the
-Claude app. One closed during your full stop stays closed until the stop ends. One exception: a stop of a session Claude had already closed is not seen; PC Service takes such a session off its list instead. PC Service can also add
+A session stopped on purpose or removed stays closed (a scheduled one until its next slot); so does a session you talk with that you archived in the
+Claude app. One you do not talk with, closed during your full stop, stays closed until the stop ends. One exception: a stop of a session Claude had already closed is not seen; PC Service takes such a session off its list instead. PC Service can also add
 a session that already runs to that list.
 Why: owner, 2026-12-24: «Ідеї знову потухли», «Все частіше бачу, що сесії відпадають»: Claude closed 13 idle sessions on low memory that day; the watcher
 knew only leads and task sessions, and brought several back at once.

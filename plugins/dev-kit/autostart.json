@@ -7,7 +7,7 @@
     {"id": "watcher-messages", "kind": "auto", "title": "Повідомлення Watcher сесіям: листи, події, ліміти, ретро, компакт, розклад, продовження після ліміту чи помилки, пуші", "when": "щохвилини, коли є привід",
      "guard": "pc-kit/scripts/send-lib.ps1#Test-AutostartStopped",
      "sites": ["pc-kit/scripts/watch-servers.ps1#send#6", "pc-kit/scripts/send-lib.ps1#print#1", "pc-kit/scripts/send-lib.ps1#args#1"]},
-    {"id": "watcher-revive", "kind": "auto", "title": "Watcher піднімає закриті сесії", "when": "щохвилини, коли сесія закрита",
+    {"id": "watcher-revive", "kind": "auto", "title": "Watcher піднімає закриті сесії (розмови з власником піднімає й під час стопу, без ходу)", "when": "щохвилини, коли сесія закрита",
      "guard": "pc-kit/scripts/watch-servers.ps1#Test-HeldFor",
      "sites": ["pc-kit/scripts/watch-servers.ps1#respawn#3", "pc-kit/scripts/watch-servers.ps1#args#2"]},
     {"id": "memory-queue", "kind": "auto", "title": "Сесії з черги за пам'яттю ПК", "when": "щохвилини, коли звільнилась пам'ять",

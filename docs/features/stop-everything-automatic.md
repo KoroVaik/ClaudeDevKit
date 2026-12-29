@@ -10,7 +10,7 @@ back. One list shows every such start, so nobody has to search for them.
 ### One stop for every automatic start
 You tell a Lead or PC Service «вимкни все»; it runs one command. From then on no lead or session is started, moved,
 restarted or woken by a script, no reminder, retro, weekly docs run or schedule begins, and a timer set inside a session
-or a message of another session starts no turn. There is no exception by kind. The stop also holds after a PC restart.
+or a message of another session starts no turn. The one exception by kind is a session you talk with ("Sessions you talk with come back"). The stop also holds after a PC restart.
 Why: owner, 2026-12-21: «заборонити абсолютно любу автоматику, типу як красна кнопка стоп на такі випадки»: a pause of the
 retro and the docs alone still let the Watcher wake the leads at night, each time for a paid turn with nothing to do.
 
@@ -27,7 +27,8 @@ turn, once (letters of other sessions already with your next message during the 
 
 ### Sessions you talk with come back
 A talk with you («Discuss:», «Design:», «Interaction:») and a session PC Service or another session started for you is brought back also during
-a stop when Claude closes it; a return runs no turn, save one that was cut in the middle of its work. Why: owner, 2026-12-29: «ті сесії, з якими
+a stop when Claude closes it; a return runs no turn, save one that was cut in the middle of its work.
+A new talk you asked for that waits for memory starts too. Why: owner, 2026-12-29: «ті сесії, з якими
 я спілкуюсь, повинні бути мені доступні».
 
 ### Sessions you keep reachable
@@ -38,7 +39,9 @@ whole reread. Why: owner, 2026-12-26: a return to a cold, grown session costs mo
 A custom compact that such a session asks for in a turn you started runs as always: one turn that loads its notes. Why: owner,
 2026-12-26: sessions wrote their notes and then waited until the command was typed by hand.
 A named lead also gets a note with each of your messages: do only what is asked, start nothing by itself. Why: owner,
-2026-12-26: «ліди не повинні автоматично там нічого робити в бекграунді, тобто не тратить токени». A named session that is
+2026-12-26: «ліди не повинні автоматично там нічого робити в бекграунді, тобто не тратить токени». Before large work it asks once
+whether to start now or after the limit reset, and says that the work is large; small work it does at once, and it gives code and long tests
+to a cheaper helper. Why: 2026-12-27: a lead did a large change right after his «так», and he learned its size only afterwards. A named session that is
 neither a lead, an active task session of one, a scheduled session nor one PC Service started gets a warning: the Watcher cannot bring it back.
 
 ### Sessions write to each other without waking anyone

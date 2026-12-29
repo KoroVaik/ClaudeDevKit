@@ -256,6 +256,20 @@ class PcMemoryTest(unittest.TestCase):
         self.serve()
         self.assertEqual(["M: Нова"], self.started())
 
+    # protects: Rule
+    def test_a_talk_the_owner_asked_for_starts_from_the_queue_during_the_full_stop(self):
+        self.free(1600)
+        self.start("M: Нова")
+        self.start("Discuss: розмова")
+        (self.tmp / "autostart-stop.json").write_text('{"since": 1, "until": null}', encoding="utf-8")
+        self.free(9000)
+        (self.tmp / "hold").write_text("", encoding="utf-8")
+        self.serve()
+        self.assertEqual([], self.started())
+        (self.tmp / "hold").unlink()
+        self.serve()
+        self.assertEqual(["Discuss: розмова"], self.started())
+
     # protects: Edge
     def test_start_whose_answer_was_lost_is_not_made_twice(self):
         self.free(1600)

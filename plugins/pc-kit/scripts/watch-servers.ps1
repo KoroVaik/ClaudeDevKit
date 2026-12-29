@@ -19,8 +19,8 @@
 #   watcher removes it at the start of a round (not with -Once, not while a full start runs) and logs HOLD-STALE
 #   (<its text>). A hold file of stop-servers.ps1, or one with no pid, stays until a full start as before.
 #   The owner's full stop (dev-kit's scripts/autostart.py, `dev-kit-autostart stop`; autostart-lib.ps1) pauses all that
-#   a hold file does, and no start script ends it: STOP-ALL on (...), STOP-ALL off. During it only PC Service and the
-#   sessions it names as kept are brought back, with no turn, and Send-Wake sends nothing but the move ask (and the
+#   a hold file does, and no start script ends it: STOP-ALL on (...), STOP-ALL off. During it only PC Service, the
+#   sessions it names as kept and the talks of the owner (Test-TaskHeld) are brought back, with no turn, and Send-Wake sends nothing but the move ask (and the
 #   message on a failed move) of a kept session (Test-SendHeld).
 #   Other sessions it touches only as the next items say; never one the owner started himself.
 #   A lead whose project has no hard-ban lines on main is never started (start-servers.ps1 prints NO-BANS): no
@@ -45,7 +45,7 @@
 #   archived in the Claude app stays closed (sync-app-titles.py --status; an unknown status does not hold it back).
 # - The PC's memory (docs/features/share-pc-memory-between-projects.md): pc_memory.py decides who starts; its state is in
 #   <StateDir>\memory. Each round runs its `serve` in the background (its own log: memory\memory.log), and every bring-back
-#   below asks it first (`return`). A push it leaves (sessions wait over 10 minutes) goes to a relay with a text for that chat
+#   below asks it first (`return`). A push it leaves (sessions wait over 10 minutes, or 5 at once) goes to a relay with a text for that chat
 #   (Invoke-MemoryPush, PUSH-QUEUED memory-<id>).
 # - Every bring-back of a lead, a task, started or scheduled session waits until $MinFreeMB MB of memory stay free after it (Claude
 #   closes idle sessions below about 1024), one session per round, so a respawn does not make Claude close the others:
@@ -631,7 +631,7 @@ function Test-HeldFor([string]$Name, [bool]$Server = $false) {
 }
 
 # The same for bringing back the session of the record $Record. The owner's full stop does not hold one he talks in: a
-# respawn runs no turn (plugins/dev-kit/claude-facts.md, "`claude respawn <id>` brings back a session Claude Code closed").
+# respawn runs no turn, save one that was cut in its middle (plugins/dev-kit/claude-facts.md, "`claude respawn <id>` brings back a session Claude Code closed").
 function Test-TaskHeld($Record) {
     if ($Record.ByStarted -or [string]$Record.name -cmatch $TalkNamePattern) { return (Test-Path -LiteralPath $hold) }
     return (Test-HeldFor ([string]$Record.name))
@@ -1211,6 +1211,7 @@ function Invoke-TaskHeal {
         }
         if ($r.ByStarted -and $entries.Count -eq 0) { $taskClosed.Remove($wid); $taskWaits.Remove($wid); continue }  # removed with `claude rm`
         $hk = "$($r.name)|heal_task|$wid"
+        $talk = [bool]($r.ByStarted -or [string]$r.name -cmatch $TalkNamePattern)  # the owner talks in it
         $shortId = ($entries | Where-Object { $_.id } | Select-Object -First 1).id
         if (-not $shortId -and $wid.Length -ge 8) { $shortId = $wid.Substring(0, 8) }
         $shortId = [string]$shortId
@@ -1222,12 +1223,12 @@ function Invoke-TaskHeal {
         }
         # Retired by Claude, or waiting for memory, and still closed $RetiredTellMin minutes later (a hold, failed respawns): the owner is
         # told once (PC Service), so he can resume it himself; the app's stopped list does not show a retired job.
-        if (Test-AutostartBlocks ([string]$r.name)) { $taskRetiredSeen.Remove($wid) }  # closed for the owner's full stop: nothing to tell
+        if (-not $talk -and (Test-AutostartBlocks ([string]$r.name))) { $taskRetiredSeen.Remove($wid) }  # closed for the owner's full stop: nothing to tell
         elseif ($retiredByClaude -or $taskWaits[$wid]) {
             if (-not $taskRetiredSeen[$wid]) { $taskRetiredSeen[$wid] = Get-Date }
             # Waiting for memory: the push of pc_memory.py names it (Invoke-MemoryPush).
             if (-not $taskRetiredTold[$wid] -and -not $memoryAsked[$wid] -and ((Get-Date) - $taskRetiredSeen[$wid]).TotalMinutes -ge $RetiredTellMin -and
-                -not ($r.ByStarted -and (Test-AppArchived $wid))) {
+                -not ($talk -and (Test-AppArchived $wid))) {
                 $whyClosed = if (-not $retiredByClaude) { 'its process ended' } elseif ($lowMemory[$shortId]) { 'Claude closed it on low memory' } else { 'Claude closed it after idle hours' }
                 $next = if ($taskWaits[$wid]) { "it comes back by itself once memory allows: $(Get-FreeMB) MB free, needs $MinFreeMB; most used by $(Get-MemoryUsers)" } else { "resume it: claude respawn $shortId" }
                 Write-Critical "RETIRED-IDLE $($r.name) $shortId ($whyClosed and it is still closed; $next)"
@@ -1255,7 +1256,7 @@ function Invoke-TaskHeal {
             continue
         }
         # Before the ask for memory: one that stays closed must not hold a place in the queue.
-        if ($r.ByStarted -and (Test-AppArchived $wid)) { Write-HealWait $wid $label 'archived' 'archived in the Claude app: it stays closed'; continue }
+        if ($talk -and (Test-AppArchived $wid)) { Write-HealWait $wid $label 'archived' 'archived in the Claude app: it stays closed'; continue }
         if (Test-RespawnWait $wid $label ([string]$r.name) -Owner:([bool]$r.ByStarted)) { continue }
         $taskHeals[$wid] = $tries + @(Get-Date)
         $taskWaits[$wid] = 'tried'  # this round's list still shows it closed: its `gone` line stays held back
