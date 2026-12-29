@@ -60,3 +60,5 @@ Spend: subscription only, no API.
 - To test: a long explanation with two lists and two questions (session `8521d7e3`, 2026-12-28 15:08); the phone; `question_count.py` with the dot
   before the count line (its patterns want the line to start with `**`).
 - Rule ideas to ask at the end of the topic: look at his screenshots first; try a look on a real long reply.
+- Owner, 2026-12-29, «Так» to the rule (dev-kit, `discuss.md`), to write with this build: a new look of chat text is shown on a recent real long reply
+  (the Lead's or another session's) as a pair «Було» / «Стало». «Я тоді чітко бачу, наскільки це покращило або погіршило.»
