@@ -274,10 +274,11 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
 
     # protects: Rule
-    def test_started_session_stays_closed_during_a_full_stop_and_a_hold(self):
+    def test_started_session_comes_back_during_a_full_stop_but_not_during_a_hold(self):
+        # Owner, 2026-12-29: the sessions he talks with must be reachable, also in the token-saving stop.
         self.started_closed()
         self.stop_all()
-        self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
+        self.assertEqual(1, len([l for l in self.watch_started(2) if "HEAL-TASK" in l]))
         (self.state / "autostart-stop.json").unlink()
         self.write_hold("stop-servers.ps1 2000-01-01T00:00:00")
         self.assertEqual([], [l for l in self.watch_started(3) if "HEAL-TASK" in l])
@@ -429,6 +430,16 @@ class WatchServersHealTest(WatcherEnv, unittest.TestCase):
         log, _ = self.run_rounds(2)
         self.assertEqual(1, len([l for l in log if " HEAL-TASK " in l]), log)
         self.assertFalse([l for l in log if " HEAL " in l], log)
+
+    # protects: Rule
+    def test_full_stop_brings_back_a_talk_with_the_owner(self):
+        self.task_closed()
+        for path in (self.bin / "agents.json", *self.state.glob("*/sessions.json")):
+            path.write_text(path.read_text(encoding="utf-8").replace(json.dumps(TASK)[1:-1], "Discuss: x").replace(TASK, "Discuss: x"),
+                            encoding="utf-8")
+        self.stop_all()
+        log, _ = self.run_rounds(2)
+        self.assertEqual(1, len([l for l in log if " HEAL-TASK Discuss: x " in l]), log)
 
     # protects: Rule
     def test_full_stop_whose_time_passed_ends_and_the_lead_comes_back(self):

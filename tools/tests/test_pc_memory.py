@@ -184,6 +184,16 @@ class PcMemoryTest(unittest.TestCase):
         self.assertIn("--quiet", self.letters()[0]["args"])
         self.assertEqual([], list((self.tmp / "state" / "prompts").iterdir()))
 
+    # protects: Bug
+    def test_session_in_no_registry_is_kept_open_by_the_watcher(self):
+        # «Discuss: Ідеї», 2026-12-27: started with no --task, so nothing pinned it and Claude closed it after 8 h.
+        self.assertEqual(0, self.start("Discuss: Ідеї")[0])
+        self.start("Retro: x")
+        self.start("Discuss: у реєстрі", "--task", "plans/x.md")
+        kept = list((self.tmp / "started").iterdir())
+        self.assertEqual(["Discuss: Ідеї"], [path.read_text(encoding="utf-8") for path in kept])
+        self.assertRegex(kept[0].name, "^[0-9a-f]{8}$")
+
     # protects: Rule
     def test_order_is_the_owners_talks_then_returns_then_new_sessions(self):
         self.free(1600)
@@ -245,6 +255,20 @@ class PcMemoryTest(unittest.TestCase):
             (self.tmp / name).unlink()
         self.serve()
         self.assertEqual(["M: Нова"], self.started())
+
+    # protects: Rule
+    def test_a_talk_the_owner_asked_for_starts_from_the_queue_during_the_full_stop(self):
+        self.free(1600)
+        self.start("M: Нова")
+        self.start("Discuss: розмова")
+        (self.tmp / "autostart-stop.json").write_text('{"since": 1, "until": null}', encoding="utf-8")
+        self.free(9000)
+        (self.tmp / "hold").write_text("", encoding="utf-8")
+        self.serve()
+        self.assertEqual([], self.started())
+        (self.tmp / "hold").unlink()
+        self.serve()
+        self.assertEqual(["Discuss: розмова"], self.started())
 
     # protects: Edge
     def test_start_whose_answer_was_lost_is_not_made_twice(self):
@@ -551,6 +575,28 @@ class PcMemoryTest(unittest.TestCase):
         self.shift(660)
         self.serve()
         self.assertTrue(push.exists(), "a new shortage")
+
+    # protects: Rule
+    def test_five_waiting_sessions_are_pushed_about_at_once(self):
+        self.free(1600)
+        for n in range(1, 6):
+            self.serve()
+            self.assertFalse((self.tmp / "state" / "push.json").exists(), n)
+            self.start(f"M: {n}")
+        self.serve()
+        self.assertTrue((self.tmp / "state" / "push.json").exists())
+
+    # protects: Rule
+    def test_the_push_counts_the_open_sessions(self):
+        self.start("Discuss: стара")
+        pid = json.loads(next((self.tmp / "sessions").glob("*.json")).read_text(encoding="utf-8"))["pid"]
+        self.procs((pid, "claude.exe", "", 2048))
+        self.one_waits()
+        self.shift(660)
+        self.serve()
+        data = json.loads((self.tmp / "state" / "push.json").read_text(encoding="utf-8"))
+        self.assertIn("відкрито сесій: 1, 2.0 ГБ", data["text"])
+        self.assertLess(len(data["text"]), 200)
 
     # ---- the hook and copies ----
 

@@ -46,6 +46,10 @@ sessions he never writes in.
   with his next message («Ага, окей. Добре, нехай буде так.»). Built: `step-notes.py`, agent-kit 0.2.67.
 - A count of what he sees covers only the sessions he writes in («Два так»). Built: agent-kit 0.2.66.
 
+- The sessions he talks with stay open, also in the token-saving mode («повинні бути мені доступні»); the memory push comes at once when 5 sessions wait and
+  counts the open ones. Built: pc-kit 0.1.119.
+- In the token-saving mode the Lead asks before large work: now or after the reset («Так, звісно.»). Built: dev-kit 0.1.369.
+
 ### The look of chat text
 
 Moved on his word (2026-12-29) to the talk «Discuss: Вигляд тексту в чаті», `plans/chat-text-look.md` on the branch c/chat-look. The rule edit he asked

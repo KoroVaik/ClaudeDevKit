@@ -88,19 +88,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   usual, but no expensive automatic start; only critical or very cheap ones run («щоб все працювало нормально, але не було автоматичних дорогих
   запусків, а були тільки ті, що як критичні або дуже дешеві»). Go through every starter of `plugins/dev-kit/autostart.json` with its cost from the
   store of records. The base that works now: the stop with kept leads, their own custom compact, the token-saving note.
-  Also in this mode (owner, 2026-12-28): the Lead gives code and tests longer than a minute to a Sonnet helper and stays free to answer him; the
-  mode's note («in as few calls as you can») now pulls it to do them itself. Measured: the Lead's own build of a small fix on 2026-12-28 took about
-  0.08% of the weekly limit, an average Sonnet helper run since 2026-12-10 takes 0.01-0.04% (`spend_rollup`; not the same tasks).
-  Part of it, the owner's question of 2026-12-27: why the Lead, in this mode, did a large change itself right after his «так» (a session's number
-  only for a real question: code, tests and docs in its own context), with no word on its size and no offer to put it off. Find the cause (the note bans
-  only work he did not ask for) with the spend of that turn from the store, and decide how the mode treats a large job he agreed to: do it, put it in
-  BACKLOG.md until the reset, or a cheaper way.
-  Part of it, the owner on 2026-12-27: a session he uses must not go out in this mode. «Discuss: Ідеї» (91be21be, MyLife) was closed by Claude Code at
-  2026-12-27 03:58Z (`daemon.log`: `settled, idle 8h`). Cause, checked: L: MyLife started it with `pc-memory session` and no `--task`, as it was to live
-  apart from the Lead until the reset, so it stood in no registry and nothing pinned it (`start-session.ps1` and the watcher's `Add-TaskPins` pin; plain
-  `pc-memory session` does not). The stop does not switch pinning off, but it holds the watcher's bring-back of closed task sessions (`Test-HeldFor` in
-  `watch-servers.ps1`), so a session closed in the mode stays closed. To do: `pc-memory session` pins every session it starts, registered or not;
-  decide which sessions the mode brings back. Stopgap done: pinned and respawned by hand.
+  Settled on 2026-12-29 ([plans/collected-defects.md](plans/collected-defects.md)): large work waits for his yes, code goes to a Sonnet helper, his talks
+  stay open.
   [Stop everything automatic](docs/features/stop-everything-automatic.md)
 - [ ] A new form of picture captions in agent-kit, approved by the owner on 2026-12-27 (session «Discuss: Технічна співбесіда Google», project Job):
   one line in square brackets and italic, `*[Два комутатори з'єднані кабелем через port 49]*`, with no number and no word such as «Рисунок». A number
@@ -119,6 +108,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   the sessions the owner talks with by `plugins/agent-kit/hooks/step-notes.py` (`step_notes`), per message of his. Before, from 2026-12-23: a note
   after 30 of 1240 messages, the texts the reminder asked for left out; with them, 199 notes from 2026-12-18 to 29.
   [One look for service lines](docs/features/one-look-for-service-lines.md)
+- [ ] Check live (pc-kit 0.1.119, dev-kit 0.1.369 or later): a talk Claude closed comes back during the owner's token-saving stop with no turn; a kept lead asks
+  before large work whether to start now. [Stop everything automatic](docs/features/stop-everything-automatic.md)
 - [ ] Write through `dev-kit:facts-keeper` why the desktop Claude app showed a live session twice: it joins a chat with its Remote Control row by
   `bridgeSessionId` of `~/.claude/sessions/<pid>.json` and skips a record whose `updatedAt` is 24 hours old; `archived.json` takes the chat's row away
   and the Remote Control row stays (seen live, 2026-12-29, after an app restart). Not checked: that this row still opens the chat.

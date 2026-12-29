@@ -25,7 +25,7 @@ session found with no process stays `closed`, not `gone`, for 5 minutes, and lon
 owner «Так», 2026-11-25: after a PC reboot a fresh Lead ended two task sessions instead of letting them come back.
 
 A session brought back normally runs no turn of its own (a lead with updated plugins or saved notes has work to do); during
-your full stop only PC Service and the sessions you keep come back: [Stop everything automatic](stop-everything-automatic.md).
+your full stop only PC Service, the sessions you keep and the ones you talk with come back: [Stop everything automatic](stop-everything-automatic.md).
 
 ### PC Service starts a lead the watcher did not bring back
 When the watcher gave up on a lead, or a lead is still down after 15 minutes when you write to PC Service, PC Service starts it itself once no
@@ -93,10 +93,11 @@ Lead moves itself by a custom compact».
 The watcher never restarts, moves, closes or brings back the sessions you started yourself, taken-over ones included, save one you ask PC Service to keep. It writes to one only
 when it stopped on a Claude error («A session stopped by a Claude error is asked to go on, then you hear of it»).
 
-### A session PC Service starts for you stays open while it waits
-A session you asked PC Service to start is pinned at its start, so Claude does not close it after 8 hours of waiting for
+### A session started for you stays open while it waits
+A session you asked PC Service to start, or one another session started with `pc-memory session` and no lead's record, is pinned, so Claude does not close it after 8 hours of waiting for
 you. A pin that fails does not stop the start: the start script says it. When memory runs low, Claude may still close a pinned session.
-Why: 2026-12-24: the notes session «Ідеї» was closed overnight and the phone said Claude Code did not answer.
+Why: 2026-12-24: the notes session «Ідеї» was closed overnight and the phone said Claude Code did not answer; 2026-12-27: closed again, started
+by its lead with no record.
 
 ### A session Claude closed comes back once memory allows
 Claude closes idle sessions, pinned ones too, when the PC runs low on memory. The watcher brings back leads, the active task
@@ -105,8 +106,8 @@ its line on the phone. It brings back one session per check, in the order and wi
 ([Share the PC's memory between projects](share-pc-memory-between-projects.md)), so that a return does not make Claude close the others. A session that low memory closes again is tried up to 3 times an hour and never
 given up. The log names the programs that hold the most memory; sessions that wait long get one phone push from that queue.
 
-A session stopped on purpose or removed stays closed (a scheduled one until its next slot); so does a session PC Service started that you archived in the
-Claude app. One closed during your full stop stays closed until the stop ends. One exception: a stop of a session Claude had already closed is not seen; PC Service takes such a session off its list instead. PC Service can also add
+A session stopped on purpose or removed stays closed (a scheduled one until its next slot); so does a session you talk with that you archived in the
+Claude app. One you do not talk with, closed during your full stop, stays closed until the stop ends. One exception: a stop of a session Claude had already closed is not seen; PC Service takes such a session off its list instead. PC Service can also add
 a session that already runs to that list.
 Why: owner, 2026-12-24: «Ідеї знову потухли», «Все частіше бачу, що сесії відпадають»: Claude closed 13 idle sessions on low memory that day; the watcher
 knew only leads and task sessions, and brought several back at once.
