@@ -30,6 +30,8 @@ restarts 0.5%. Unlabelled turns in Manager sessions are not split.
 - The points of his words above.
 - The thresholds: percent of the weekly limit left, divided by the days to its reset. At most 4.5 a day: saving; at most 1.5 a day: super saving («Так» to 3 and
   1, then «помножимо на 1,5 іще оці відсотки всі», as he had judged by the weeks of doubled limits).
+- The saving mode switches on by itself, with a push; the super saving mode asks him first, and that request comes as a push too («Так, і [...] запит на
+  суперекономію має надіслати push також»).
 
 ## The doubled limits (Holiday 2026)
 
@@ -40,4 +42,4 @@ the collected list, but the benefit check never judged it: the known defect of `
 
 ## Open
 
-- Do the modes switch on by themselves or on his yes; what a session shows about the mode; the proof that nothing automatic spends.
+- Whether helpers of a session need his yes in the super saving mode; what a session shows about the mode; the proof that nothing automatic spends.
