@@ -98,3 +98,28 @@ Spend: subscription only, no API.
 3. While one thing is tried step by step in a talk, a reply asks only what the next step needs; the other open questions wait (his own request, 2026-12-29).
 4. `discuss.md`: a new look of chat text is shown on a recent real reply, short, as «Було» / «Стало».
 5. The feature file and `claude-facts.md` (through `dev-kit:facts-keeper`): what each app can show.
+
+- Owner, 2026-12-29, after the plan and the word that the limit is at 95%: «Будуть зараз.» (dictated: «Будуй зараз»). The build does not wait for the reset.
+
+### The forms (what the build gives)
+
+`●` below stands for `$\color{D9A05B}{\bullet}$`; `grey(...)` for `$\color{5F6875}{\small\textsf{...}}$`. In the grey text: no Markdown, no `~` (a space there),
+no `·`, no `_ % # $ & { } \`; time as `(5 хв)`; a link cannot stand there, so a session goes by its name.
+
+| Kind | Form |
+|---|---|
+| service: a launch, a status, news of a helper or session with no trouble, no change, a push, a merge, a restart, a trifle off the topic | `grey(Помічник: coder, opus - виправляє меню (5 хв))`, `grey(Працює: ...)`, `grey(Готово: reviewer - помилок нема)`: one line each, the type first; last in the reply |
+| may interest him: the result, an answer, a cause, a mistake, a problem | normal text, every block opens with its type in bold: `**Готово:** ...`, `**Причина:** ...` |
+| one question | `● **Виріши:** <question>?`, next line `(раджу так, бо ...)` when there is advice |
+| several questions of one topic | `● **Виріши (3):**`, then a numbered list, each with its advice line in brackets |
+| a question to answer in words | `● **Розкажи:** <question>?` |
+| a request to act | `● **Зроби:** <what> - <where>`, next line `(напиши "+", коли готово)` |
+| several unrelated topics | each under its own `# <Тема>` with `---` between; its question at its end, numbered through: `● **1. Виріши:** ...`, `● **2. Виріши:** ...` |
+| a rule proposal beside another topic | its own topic `# Нове правило`: `**Чому:** ...`, `**Як буде:** ...`, `● **2. Виріши:** записати ...?` |
+
+- The count line goes when the reply shows every open question itself: the dot lines are counted for the session's title. When an open question is not
+  shown in the reply, the last line before the grey ones is `● **Чекаю на тебе (N):** <що чекає>`, with N for all open ones.
+- `!` for urgent stays: `● **Виріши (1!):** ...`. A bare «так» accepts every advice shown.
+- One topic: no heading. A quote and a code block stay for samples and real quotes only.
+- A phone push, letters between sessions and files keep their own forms. The old forms are still read by the scripts, since running sessions write them.
+- In an English reply the same forms with `Decide`, `Tell me`, `Do`, `Waiting on you`.
