@@ -159,6 +159,8 @@ def _dot(label, number, urgent, text, items, advice, lines):
     # Numbered lines under one question are its options.
     texts = items if items and not act and ((number or 1) > 1 or not text) else [text] if text else []
     size = max(len(texts), number or 1)
+    if label in ("Виріши", "Decide") and not items:
+        advice = 1  # a yes/no question: a bare yes answers it with or without advice
     return Dot(label, None, size, urgent, texts, min(advice, size), act, lines)
 
 
@@ -176,6 +178,9 @@ def _dot_count(message):
             works = False
         elif body and RUNS_RE.match(body.group(1).strip()):
             works = True
+    closing = _last_count(message)  # a count line with no dot at the end wins too: a session on mixed rules, or the grey zero
+    if closing:
+        counts.append(closing)
     if counts:
         last = counts[-1]
         size, advice, works = last.n, max(advice, last.advice), works or last.works
@@ -226,9 +231,11 @@ def parse_line(line):
 
 
 def count_line(message):
-    counted = _dot_count(message)
-    if counted:
-        return counted
+    return _dot_count(message) or _last_count(message)
+
+
+def _last_count(message):
+    """The Line of a count line with no dot at the end of the reply (a pause line and grey lines may stand under it)."""
     lines = [line for line in visible_lines(message) if not MARKER_RE.match(line.strip())]
     if lines and PAUSE_RE.match(_old_line(lines[-1]).strip()):
         lines.pop()

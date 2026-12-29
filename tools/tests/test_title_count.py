@@ -214,7 +214,10 @@ class CountTests(unittest.TestCase):
                   f"{dot}**2. Зроби:** вхід - Chrome\n(напиши \"+\", коли готово)\n\n---\n\n# Нове правило\n\n**Чому:** так.\n\n"
                   f"**Як буде:** ось.\n\n{dot}**3. Розкажи:** який колір?")
         for text, result in (
-                (f"{dot}**Виріши:** лишити?", line(1, False, 0)), (f"{dot}**Виріши:** лишити?{advice}", line(1, False, 1)),
+                (f"{dot}**Виріши:** лишити?", line(1, False, 1)),
+                (f"{dot}**Розкажи:** що ще?", line(1, False, 0)),
+                (f"{dot}**Decide (2):**\n1. a?\n2. b?\n\n**Чекаю на тебе (5):** злиття - приймаєш мої 2 поради?", line(5, False, 2)),
+                (f"{dot}**Виріши:** злити?\n\n{zero}", line(0, False, 0)), (f"{dot}**Виріши:** лишити?{advice}", line(1, False, 1)),
                 (three, line(3, False, 2)), (three.replace("(3)", "(3!)"), line(3, True, 2)), (topics, line(3, False, 2)),
                 (topics + grey("Працює: меню (5 хв)"), line(3, False, 2, True)),
                 (f"{dot}**Виріши:** лишити?" + grey("Помічник: coder, opus - меню (5 хв)"), line(1, False, 0, True)),

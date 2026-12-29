@@ -98,13 +98,13 @@ confirmed, or when he asks for them; until then each reply is one plain sentence
 guess or open question of the same kind. Why: talks that opened with a flood of numbered questions, or
 made the owner restate his task, stalled; he wants the session to read what he wants and let him confirm it.
 
-Every other reply: one line on what was recorded, then **one question**, numbered 1 as the block below sets:
+Every other reply: one line on what was recorded, then **one question**:
 the most critical point still open. Before asking, settle yourself what the owner's words, the task file and
 the backlog entry already answer, and what has only one sensible answer: record that answer without asking (a step that needs his consent by a rule is still asked). Ask only what
 is left open, since one answer often settles the next point. In a
 «Discuss:» session a change to the rules or to the owner's own work is asked, not settled so: `dev-kit:project-lead`,
 [discuss.md](../project-lead/discuss.md), "The talk". The
-question stands in the questions block of agent-kit's rules ("Questions to the user"). Why: rounds of several
+question has the one-question form of agent-kit's rules ("Questions to the user"). Why: rounds of several
 questions confused the owner, and one answer often settles the next point. Each question is at most 30 words: the question, its example (one real example
 from the project, within the question form of the user's rules) and
 the **recommendation** with its reason. This skill's questions are its own exception to the owner's global reply cap. A

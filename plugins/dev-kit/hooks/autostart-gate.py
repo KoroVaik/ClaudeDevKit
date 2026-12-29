@@ -53,14 +53,14 @@ SAVING_WORK = ("Token-saving mode{until}: a letter to another session wakes nobo
 RESTART_NOTE = re.compile(r"/dev-kit:project-lead\s+restart:")
 SELF_PUSH = re.compile(r"(?:<cross-session-message[^>]*>\s*)?\[SELF-PUSH\]")
 TASK = ("<task-notification", "<system-reminder", "<agent-message", "[SYSTEM NOTIFICATION")
-MOVING = "**Працює:** компакт (~40 с), потім відповідь на це повідомлення"
+MOVING = "$\\color{5F6875}{\\small\\textsf{Працює: компакт (40 с), потім відповідь на це повідомлення}}$"
 STAYS = "**Пауза:** це автоматичне повідомлення не запускає компакт"
 STOP_HEAD = "Held back while everything automatic was stopped, shown once; act on what still matters:"
 LOAD_HEAD = ("Written to this session during its pause. First load the handoff as this prompt says, then answer these messages "
              "in this same turn. The chat was cleared and no longer shows them, so the first text you write after the load, "
              "even if it is only a status line, opens with each message marked [owner] as a one-line quote (`> ...`, a long "
              "one shortened). If the answer takes longer, the line under the quote says that you look for it: "
-             "`**Працює:** шукаю відповідь <where> (~N хв)`. Every later text of yours opens with that quote too, up to and "
+             "`$\\color{5F6875}{\\small\\textsf{Працює: шукаю відповідь <where> (N хв)}}$` (without the backticks). Every later text of yours opens with that quote too, up to and "
              "including the answer; before the answer that status line stands under it, and a count line, if one is due, "
              "below. This wins over a no-change line or a count line alone:")
 NOW_HEAD = ("Letters of other sessions, kept while you were idle to save tokens, shown once. Answer the owner's message first; then "

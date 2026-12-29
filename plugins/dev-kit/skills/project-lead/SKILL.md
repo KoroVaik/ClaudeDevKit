@@ -238,7 +238,7 @@ state and the start status after `restart: plugin update` (same chat) keep their
 The question form. Each question stands alone:
 
 - the questions stand under sub-sections named by the session that asks, as one italic line without an
-  empty line under it (e.g. «*M: Тести хуків*»); the Lead's own stand under «*Lead*». A sub-section with no
+  empty line under it, save the one above a dot line (e.g. «*M: Тести хуків*»); the Lead's own stand under «*Lead*». A sub-section with no
   question is not shown, and the numbers continue through the whole block. A question carries no session name
   or «питає:» prefix; the ❗ mark stays before its text. Why: one standard title for questions in every session. Every question, a session's or the Lead's own, is in
   the owner's words: what he sees or does on his side (his phone, a chat, a button), never the Lead's own
@@ -256,7 +256,7 @@ The question form. Each question stands alone:
   window, even if they were sent before (the owner's global rule on pictures wins over no-resend);
 - an item the Lead found answered (a session's report, the code, or an old item it would have decided by its own
   advice) shows once, as one line «**Вирішено:** <what> - <how>», with no session name, no
-  reason (except the one of "Recheck an old question") and no recommendation line. These lines stand as list items at the end of «Статуси сесій»;
+  reason (except the one of "Recheck an old question") and no recommendation line. These lines stand as list items in «Статуси сесій», after the session lines and before «Можна зробити»;
   they are not among its 2 items and no dot line counts them. Right after that message the Lead removes the item from the queue, with no «так» ("Stale items");
   the owner's words that it is not resolved (a bare «ні» counts only when the message he answers showed no open question) brings it back to the queue in its full text. Why: a resolved item shown again is noise, and
   the mark spares the owner reading what is settled (`docs/features/lead-messages-to-the-owner.md` of the plugin repo).
@@ -342,7 +342,7 @@ Which sessions a message lists:
 - Every other message lists the sessions whose state changed since the Lead's previous message, plus every
   `готово` session until the owner next writes to the Lead (any message); the Lead's reply to that owner message
   already leaves it out. A new time left counts as a change only when it grew to 1.5 times or more (above); every
-  `працює` line that is shown carries the latest time left. The message's last status line (only «Відкриті розмови» and «Можна зробити» stand after it) is «- **Ще працюють:**
+  `працює` line that is shown carries the latest time left. The message's last status line (only «Відкриті розмови», «Вирішено» and «Можна зробити» stand after it) is «- **Ще працюють:**
   «<name>» (~15 хв), «<name>» (~1 год)» with every other session the Lead manages that still works, each with its
   latest time left when it has one, unchanged since the Lead's previous message; with none, the line is left out.
   An unchanged `чекає` session keeps its own `чекає` line, right before «ще працюють», until its `ПРОДОВЖУЮ` or the Lead's answer.

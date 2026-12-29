@@ -142,7 +142,7 @@ Why: an idea put off was lost at a compact.
 Questions to the owner follow the show rules of the show-idea slot's skill, with the live page and the step's
 shot ("Two messages per item") in place of a drawn picture: a look question names what to look at on the open page. A question that proposes a change of
 the look carries the proposed look too, its shot or a drawing over the same frame when it is not built (agent-kit's rules, "Answering").
-A question about a screen opens, after its shot and any counter, above the question block, with one or two short plain
+A question about a screen opens, after its shot and any counter, above the question's dot line, with one or two short plain
 sentences in the message text: what is happening there for the user and what changes («Ви вже обрали обід, а Оля
 пропонує інший. Її запит був унизу, тепер він нагорі.»). They stand there even when the caption says the same: a named
 exception to the show rules' text with only the question and to agent-kit's "The final text does not repeat the

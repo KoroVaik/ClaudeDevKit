@@ -104,7 +104,7 @@ class PauseTests(unittest.TestCase):
         self.call("Як?")
         head = self.context(self.call(LOAD)).partition("[owner] Як?")[0]
         for part in ("the first text you write after the load, even if it is only a status line", "one-line quote (`> ...`",
-                     "`**Працює:** шукаю відповідь", "Every later text", "wins over a no-change line or a count line alone"):
+                     "Працює: шукаю відповідь", "Every later text", "wins over a no-change line or a count line alone"):
             self.assertIn(part, head)
 
     # protects: Flow - run as the real hook: UTF-8 in and out
