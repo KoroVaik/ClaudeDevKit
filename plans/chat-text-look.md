@@ -75,5 +75,7 @@ Spend: subscription only, no API.
 ### The phone (his screenshots, 2026-12-29, dark theme)
 
 - Works: the muted orange dot, bold types, advice in brackets, `#` headings (much larger than on the desktop), `---`.
-- No grey text at all: `#####` and `######` are white and bold (they shout), quote text is white, a `\color{gray}` on `\textsf` or `\textit` text is white
-  (the colour works on the dot only). Inline code is blue. The quietest line is plain italics, `*...*`.
+- Coloured formula text works, and in the phone's own font: `orange`, muted orange `D9A05B`, green `7FB58A`, blue `7FA6D9`. The name `gray` on
+  `\textit` and `\small\textsf` came out white; a grey by its number is on trial. Sizes (`\tiny`, `\small`, `\large`) do nothing; `\boxed` works.
+- `#####` and `######` are white and bold (they shout), quote text is white, inline code is blue, a `diff` `#` line is white, a Python comment grey.
+- The quietest line in plain Markdown is thin italics, `*...*`.
