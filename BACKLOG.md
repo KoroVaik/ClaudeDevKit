@@ -133,3 +133,15 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   `%LOCALAPPDATA%/Temp/claude/<folder>/<old session id>/images/1.png`, written at 19:03 with the same size (33860 bytes) as the one he sent again.
   To do: look in that folder too for files newer than `paused_at`, copy them to a place that lives past the move, and test it live from the PC and
   from the phone (the phone photo is still the open check above). [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Defect, agreed with the owner on 2026-12-29, after the weekly reset (2026-12-30 16:00): the desktop Claude app lists the old chats a custom
+  compact leaves («L: ClaudeDevKit» 3 extra rows, «Discuss: Технічна співбесіда Google» 7 rows), one more after each compact; closed sessions and
+  throwaway test sessions stay there too. They must not show in the list.
+  Checked: the app lists the chat files of `~/.claude/projects` by their `customTitle`: the rows of ClaudeDevKit matched the files by name and order, and
+  the 56 «Test: link check» rows went after their files were moved away and the app was restarted. All those sessions were already archived on the
+  server, so `dev-kit-sessions archive` does not help. Not checked: that it began with app version 20.3155.2 (first start 2026-12-28 06:53), and
+  that the «Технічна співбесіда Google» rows come from compacts.
+  To do: first look for a mark or an app setting that hides a chat (none found in the app's config files or by one web search; the filter icon by the
+  project name was not looked at). Moving the files is the last way: the retro and the store of records read them. Throwaway test sessions: their files
+  can go at the clean-up step of `dev-kit:manager`. Write the app's behaviour into `plugins/dev-kit/claude-facts.md`.
+  The moved test chats lie in `~/.claude/hidden-test-chats/2026-12-29-link-check`; delete them when this is done.
+  [Catch wasted work](docs/features/catch-wasted-work.md)
