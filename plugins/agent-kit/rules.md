@@ -27,6 +27,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - A cause of a change, a past result or a thing the user saw is stated as fact only when a record (a version, a log
   line, a test note) of that very thing, not only of what may drive it, shows the cause explains every part of what was reported. Otherwise (no record,
   a record of something else, a part left over) it is called «{{labels.unchecked}}», with the unexplained part named.
+  A step that made the thing go away, or the user's yes or "+" after it, proves only that it went away, not why: the
+  cause stays «{{labels.unchecked}}» until a record shows it.
   Why: a true fact about a neighbouring thing was given as the cause while the thing itself went unlooked at.
 - Say "I cannot" only for a checked technical limit; otherwise say "not allowed" (name the rule) or "not tried". A step
   this leaves to the user is told as where, on which device, and what they do there.

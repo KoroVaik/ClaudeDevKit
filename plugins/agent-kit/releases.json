@@ -65,5 +65,6 @@
   "0.2.51": {"kind": "routine", "date": "2026-12-24", "reason": "advice between approaches is weighed on every quality of the project's goal; the word cap counts a whole list item, not each sentence"},
   "0.2.52": {"kind": "routine", "date": "2026-12-24", "reason": "a user's doubt why a thing is there is checked for whether it is needed at all, not answered with a label"},
   "0.2.61": {"kind": "routine", "date": "2026-12-25", "reason": "a helper that compacts gets only its helper rules again; plain agreement with the user is no admission of a mistake"},
-  "0.2.63": {"kind": "routine", "date": "2026-12-27", "reason": "a number in the answer is a question's number, never how many questions are answered"}
+  "0.2.63": {"kind": "routine", "date": "2026-12-27", "reason": "a number in the answer is a question's number, never how many questions are answered"},
+  "0.2.65": {"kind": "routine", "date": "2026-12-29", "reason": "a fix that worked, or the user's yes after it, does not prove the cause"}
 }
