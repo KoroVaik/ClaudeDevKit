@@ -84,13 +84,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Build after 2026-12-30 16:00, agreed with the owner: reminders of an expiring limit reset that come more often as its end gets near, the alarm
   line in the Leads' chats, the stop word «натиснув», and the defect that offers listed before the first check are never judged. All points:
   [plans/limit-reset.md](plans/limit-reset.md), "Owner's approval". [Claude updates news](docs/features/claude-updates-news.md)
-- [ ] After the weekly reset (2026-12-30 16:00), asked by the owner on 2026-12-26: a full token-saving mode, looked through in great detail. All works as
-  usual, but no expensive automatic start; only critical or very cheap ones run («щоб все працювало нормально, але не було автоматичних дорогих
-  запусків, а були тільки ті, що як критичні або дуже дешеві»). Go through every starter of `plugins/dev-kit/autostart.json` with its cost from the
-  store of records. The base that works now: the stop with kept leads, their own custom compact, the token-saving note.
-  Settled on 2026-12-29 ([plans/collected-defects.md](plans/collected-defects.md)): large work waits for his yes, code goes to a Sonnet helper, his talks
-  stay open.
-  [Stop everything automatic](docs/features/stop-everything-automatic.md)
+- [ ] Build after 2026-12-30 16:00: two saving modes for the weekly limit, a saving and a super saving one. His words, the costs and what is agreed:
+  [plans/economy-modes.md](plans/economy-modes.md). [Stop everything automatic](docs/features/stop-everything-automatic.md)
 - [ ] A new form of picture captions in agent-kit, approved by the owner on 2026-12-27 (session «Discuss: Технічна співбесіда Google», project Job):
   one line in square brackets and italic, `*[Два комутатори з'єднані кабелем через port 49]*`, with no number and no word such as «Рисунок». A number
   stands in it only when the owner has to choose between several pictures of one set.
