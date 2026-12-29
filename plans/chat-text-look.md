@@ -1,0 +1,28 @@
+# The look of text in his chats
+
+Owner, 2026-12-29: «наступна тема обговорення – це форматування тексту оцього системного і той, на який я маю звертати увагу. Той, який мені може бути
+цікавий, і той, на який я дійсно маю звертати увагу. Щоб було мінімум 3 види таких текстів у чаті.» Then: «Створи ще один discussion [...] на оцей роботу
+із стилями. Там будемо вже бавитись, нехай сесія навалить мені своїх бачень, як можна красиво це намалювати, організувати, все форматувати.»
+
+Also: «в кожне речення агента починалося з жирного із типу речення, тобто це помічник щось робить, це чекає на тебе, це знайдене рішення»; «системні
+паралельно з тим, що вони курсивом, на початку додається кутова дужка, типу, це якась робота виконалась там»; «Найбільше засмічують оці помічники, їх
+багато запускається, для кожного іде запис, що можемо тут придумати».
+
+Success: he picks one look of all text kinds, sees it live in the desktop app and on the phone, and the rules, values and hooks give it.
+
+The last step tried: a coloured square before the type, the text in the normal font. In his desktop app it showed well; a coloured bar stood too high.
+`$\color{gray}{\blacksquare}$ *Працює: ...*`, `$\color{limegreen}{\blacksquare}$ **Причина:** ...`, `$\color{orange}{\blacksquare}$ **Чекаю на тебе:** ...`.
+The phone is still to be checked: ask him for a screenshot. Many hooks and scripts read the bold labels (`docs/features/one-look-for-service-lines.md`,
+"Built in"), and a phone push shows no Markdown. That feature bans emoji in service lines (his decision, 2026-12-17).
+
+### The look of chat text: tried in his desktop app (his screenshots, 2026-12-29)
+
+- Bold is hardly seen by him; a `diff` code block shows green and red; an emoji circle works; HTML `span` shows as text.
+- `$\color{orange}{\textsf{...}}$` shows in colour, Cyrillic in a serif font whatever the font command; `\textbf` is bolder. A colour as `#hex` breaks: the
+  source shows as text. Not seen on the phone yet.
+- His wishes: service lines in italics with an angle sign first; every block opens with its type; at least 3 kinds of text; helper lines clutter most
+  (532 in his chats from 2026-12-23 to 29, 72% for runs of up to 2 minutes); proposed, not answered: one line on the whole work in their place.
+- His own request, to build with this part: «Не задавай мені оцих купу всяких питань, поки ми робимо discussion». While one thing is being tried step by step,
+  a reply asks only what the next step needs; the other open questions wait until the topic is settled (agent-kit's "Questions to the user" and "The count line").
+
+Spend: subscription only, no API.
