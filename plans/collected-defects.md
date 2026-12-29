@@ -1,0 +1,29 @@
+# Collected defects: one talk with the owner
+
+Owner's words (dictated, 2026-12-29): «Створиш зараз discuss SEO, який будемо розбирати всі дефекти накопичення. І це» - read by the
+Lead as: a «Discuss:» session where he and the session go through all the collected defects, this one (the step notes) included.
+Earlier the same day: «Окей, поки робимо тільки дефекти.»; the Lead advised to wait with the notes until the limit reset, he answered «роби зараз».
+
+Success: each defect is fixed and proven, or dropped or put off by his word; BACKLOG.md holds none of the settled ones.
+
+## Which defects
+
+- The items marked `Defect` in BACKLOG.md, and other items there that describe something broken («Check live» items are checks, not defects).
+- The step notes (BACKLOG.md, "a session writes the owner step notes between tool calls"). Findings below.
+
+## The step notes: what is known (2026-12-29)
+
+Measured by a script over 1626 transcripts of 30 days by file date, a text counted when a tool call follows it in the same turn:
+- English notes per 100 tool calls: about 4.4 on 2026-12-03 to 12-17 (1396 notes), about 1 or less since 2026-12-18 (211 notes).
+- The model is not the cause of the drop: claude-opus-5-5 fell from 5.1 (Claude Code 2.1.348) to 0.8 (2.1.353) before claude-opus-5-6 came on 12-23.
+- The drop falls on the days of the service-line rules (12-17 18:16 «One look for service lines», 12-18 the count line) and of Claude Code
+  2.1.352: neither is proven as the cause.
+- About 27% of the English notes (57 of 211 since 12-18; 378 of 1396 before) came right after the host's reminder «The user hasn't heard
+  from you in a while», recorded as the attachment `silent_turn_reminder`. The 3 notes he complained about (84cc91ce) came with no reminder.
+- Claude Code 2.1.358 holds the env names `CLAUDE_CODE_SILENT_TURN_REMINDER_SECONDS`, `_TEXT` and `_TURNS`; what they accept is not tested.
+- Some counted sessions work alone and may write English (since dev-kit 0.1.352), so the real number is lower.
+
+Open with him: turn the reminder off (or change its text) for all sessions as a first step? He said «Думаю, що це пофіксить проблему.»;
+the Lead answered that it covers about a quarter. He has not said yes.
+
+Spend: subscription only, no API.
