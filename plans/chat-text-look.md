@@ -71,3 +71,9 @@ Spend: subscription only, no API.
 - Owner, 2026-12-29, «Звучить ок» to topics: a reply on unrelated topics gives each its own `#` heading and a line `---` between them, and each
   question stands in its own topic, not in a heap at the end; one topic has no heading; a trifle off the topic is one grey line. Shown to him next, no answer yet:
   questions of several topics numbered through (`**1. Виріши:**`, `**2. Виріши:**`).
+
+### The phone (his screenshots, 2026-12-29, dark theme)
+
+- Works: the muted orange dot, bold types, advice in brackets, `#` headings (much larger than on the desktop), `---`.
+- No grey text at all: `#####` and `######` are white and bold (they shout), quote text is white, a `\color{gray}` on `\textsf` or `\textit` text is white
+  (the colour works on the dot only). Inline code is blue. The quietest line is plain italics, `*...*`.
