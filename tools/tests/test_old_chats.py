@@ -69,6 +69,18 @@ class OldChatsTest(unittest.TestCase):
         self.chat("out-of-the-window", age=49 * HOUR)
         self.assertEqual((["before-compact"], []), old_chats.run())
 
+    def test_current_chat_is_marked_only_when_it_shows_beside_its_remote_control_row(self):
+        # Rule: a live session keeps one row; with no Remote Control row its chat is the only one, so it stays.
+        now = time.time()
+        for pid, (sid, age, link) in enumerate((("idle-a-day", 25, "session_a"), ("idle-an-hour", 1, "session_b"),
+                                                ("no-remote-control", 25, None), ("two-processes", 25, "session_c"),
+                                                ("two-processes", 1, "session_c"))):
+            record = {"pid": pid, "sessionId": sid, "updatedAt": (now - age * HOUR) * 1000, "bridgeSessionId": link}
+            (self.tmp / "sessions" / f"{pid}.json").write_text(json.dumps(record), encoding="utf-8")
+            self.chat(sid)
+        self.job("j1", sessionId="idle-a-day")
+        self.assertEqual((["idle-a-day"], []), old_chats.run(now))
+
     def test_unreadable_jobs_or_sessions_mark_nothing(self):
         # Edge: without them a current chat looks like an old one.
         self.chat("old")

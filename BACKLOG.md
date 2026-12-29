@@ -124,6 +124,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   session found no hook for it in `plugins/agent-kit/hooks/` (searched by the rule's name only); the Lead has a nudge, `hooks/lead-reply-form.py` of dev-kit.
   First the cause, not known yet: compare how often such texts come in the transcripts by date, model and Claude Code version. An idea the owner has
   not agreed to: a reminder hook; it would act only after the first text, and whether it helps is not checked.
-- [ ] Check live (dev-kit 0.1.366 or later): the rows a custom compact and a closed background session leave in the desktop Claude app go by
-  themselves after an app restart. Then delete the moved test chats in `~/.claude/hidden-test-chats/2026-12-29-link-check`.
+- [ ] Check live (dev-kit 0.1.367 or later): after an app restart a session idle for over a day has one row in the desktop Claude app, and
+  that row opens. Then the facts file gets the cause (the 24 hours, what ends a mark) through `dev-kit:facts-keeper`.
   [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)

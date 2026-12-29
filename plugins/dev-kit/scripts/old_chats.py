@@ -15,6 +15,10 @@ The current chat of a job (`<jobs>/*/state.json`) is its `resumeSessionId`, whic
 `sessionId`; the file of `linkScanPath` counts too. Every file of `<sessions>/*.json` counts, also of a dead process.
 When one of those files cannot be read, nothing is marked.
 
+A current chat is marked too when it shows as a second row: the app joins a chat with its Remote Control row by the
+`bridgeSessionId` of the session's `<sessions>/<pid>.json`, and skips that file once its `updatedAt` is LINK_SEC old. The
+Remote Control row stays: the app takes no archived state from the chat (read from the app's code).
+
 `tick` is the regular run, called by `title_count.py sweep` (the Watcher, each minute), at most once in EVERY_SEC; it
 starts no turn, so it runs during the owner's stop too. Its last result stands in `<state>/old-chats.json`:
 {"at", "marked": [ids], "failed": [texts]}.
@@ -31,6 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 WINDOW_SEC = 48 * 3600  # the app lists the chats written this lately
+LINK_SEC = 24 * 3600  # the app joins no chat with its Remote Control row by a session record this old
 QUIET_SEC = 600  # a chat written later than this may be in the middle of a move
 EVERY_SEC = 600
 HEAD_BYTES = 1024 * 1024  # where the first message row is looked for
@@ -81,6 +86,17 @@ def current_ids():
             raise ValueError(f"no session id in {path}")
         ids.add(str(data["sessionId"]))
     return ids
+
+
+def doubled_ids(now):
+    """The current chats the app lists beside their Remote Control row (see the module doc). Raises as current_ids."""
+    old, joined = set(), set()
+    for path in (jobs_dir().parent / "sessions").glob("*.json"):
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        updated = data.get("updatedAt") or data.get("startedAt")
+        linked = data.get("bridgeSessionId") and isinstance(updated, (int, float))
+        (old if linked and now - updated / 1000 >= LINK_SEC else joined).add(str(data["sessionId"]))
+    return old - joined
 
 
 def lately_written(now):
@@ -134,6 +150,7 @@ def read_chat(path):
 def judge(now):
     """[(path, last write, why it is kept or "" when it is to be marked, title)] of the chats in the window."""
     current, out = current_ids(), []
+    current -= doubled_ids(now)
     for path, written in lately_written(now):
         title = ""
         try:

@@ -183,6 +183,8 @@ list by themselves: about 10 to 20 minutes after their last message they are mar
 app's next start. It works during the full stop too. The current chat of a session, also of a stopped one that can be
 resumed, and every chat you run yourself in a terminal or the app stay. Nothing is deleted: the chat file stays as it is, and a
 chat that is written to again shows again. Why: owner, 2026-12-29: one more row of the same name stood in the list after each compact.
+A live session has one row: after a day with no turn the app loses the link between the chat on this PC and the session's
+Remote Control row and shows both, so the chat's own row is taken away the same way and the Remote Control row stays.
 
 ## Acceptance criteria
 - You give the Lead a task whose outcome is not agreed: the Lead asks up to 3 questions through the queue, or proposes a «Discuss:» session when there are more or a screen is involved.
