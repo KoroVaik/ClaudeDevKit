@@ -46,7 +46,7 @@ sessions he never writes in.
   with his next message («Ага, окей. Добре, нехай буде так.»). Built: `step-notes.py`, agent-kit 0.2.67.
 - A count of what he sees covers only the sessions he writes in («Два так»). Built: agent-kit 0.2.66.
 
-### Next topic, after the step notes (his words)
+### The look of chat text
 
-«наступна тема обговорення – це форматування тексту оцього системного і той, на який я маю звертати увагу. Той, який мені може бути
-цікавий, і той, на який я дійсно маю звертати увагу. Щоб було мінімум 3 види таких текстів у чаті.»
+Moved on his word (2026-12-29) to the talk «Discuss: Вигляд тексту в чаті», `plans/chat-text-look.md` on the branch c/chat-look. The rule edit he asked
+for (no pile of open questions while one thing is tried) goes with it.
