@@ -256,5 +256,6 @@
   "0.1.110": {"kind": "routine", "date": "2026-12-24", "reason": "sessions Claude closed, the ones PC Service started and scheduled ones too, come back by themselves, one at a time and only with memory to spare"},
   "0.1.115": {"kind": "routine", "date": "2026-12-26", "reason": "during the full stop the Watcher does the custom compact a kept session asked for"},
   "0.1.116": {"kind": "routine", "date": "2026-12-26", "reason": "during the full stop the Watcher asks a kept, grown session to write its notes before its cache expires"},
-  "0.1.117": {"kind": "routine", "date": "2026-12-27", "reason": "a custom compact keeps the session's chat and pin in the Claude app: the stop after the /clear waits for the app link"}
+  "0.1.117": {"kind": "routine", "date": "2026-12-27", "reason": "a custom compact keeps the session's chat and pin in the Claude app: the stop after the /clear waits for the app link"},
+  "0.1.120": {"kind": "routine", "date": "2026-12-29", "reason": "PC Service writes its lines in the new look of chat text"}
 }

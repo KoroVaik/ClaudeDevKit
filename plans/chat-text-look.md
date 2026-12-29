@@ -143,3 +143,11 @@ no `·`, no `_ % # $ & { } \`; time as `(5 хв)`; a link cannot stand there, so
   The reading check: `● **Виріши:** ти мав на увазі ...?`.
 - A grey line written during work stands where it was written; in a reply it is the last. At most about 60 characters (the length he saw whole on both screens).
 - The numbering through topics is on trial, like the helper lines. To ask him at the end: the rule «дивитися твої скріншоти перед показом стилів».
+
+### State
+
+- Built and reviewed on `c/chat-look` (agent-kit 0.2.68, dev-kit 0.1.371, web-kit 0.4.40, pc-kit 0.1.120, spend-kit 0.1.33, rules-kit 0.1.76).
+- After the merge and the release: `python -I -X utf8 plans/chat-text-look-live.py` once (the owner's `agent-kit.json` and global `CLAUDE.md`; commit
+  the latter in his `.claude` repository). The old keys stay in `agent-kit.json` for sessions on older rules.
+- After it is live: he looks how it goes («подивимося, як воно піде далі»); ask him the rule «дивитися твої скріншоти перед показом стилів»; the app facts go to
+  `claude-facts.md` through `dev-kit:facts-keeper`; then remove the two `plans/chat-text-look-*` helper files.
