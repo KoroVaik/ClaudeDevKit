@@ -26,3 +26,12 @@ The phone is still to be checked: ask him for a screenshot. Many hooks and scrip
   a reply asks only what the next step needs; the other open questions wait until the topic is settled (agent-kit's "Questions to the user" and "The count line").
 
 Spend: subscription only, no API.
+
+## Owner's approval
+
+- 2026-12-29, «Окей» to the base of the look (details still open):
+  - service text: quiet italics with `›` first, one line on the whole work, no colour;
+  - text that may interest him: normal font, a bold word of its type first, no colour;
+  - text he must attend to: last in the reply, in a quote (line at the side), its first word orange: `> $\color{orange}{\textsf{Виріши:}}$ ...`.
+- Coloured squares are dropped: «Вони дуже сильно забирають на себе фокус». Colour stands only where he is waited for.
+- Open: the phone view; the rule "look at his screenshots before showing styles" (dev-kit), to ask at the end of the topic.
