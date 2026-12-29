@@ -76,6 +76,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: `python -I -X utf8 <watcher plugin>/scripts/list-sessions.py` | safe
 - Status: checked
 
+### The desktop app lists every chat file of the last 48 hours
+- What happens: The session list of the desktop app also shows each chat file `~/.claude/projects/<dir>/<session id>.jsonl` written in the last 48 hours that no session record of the app owns (see "Desktop app data layout"), under its `customTitle`. `"sessionKind":"bg"` in the file does not exclude it, so the chat a `/clear` leaves and the chat of a closed background session each show as a row. A file `~/.claude/projects/<dir>/<session id>/archived.json` with `{"archived":true,"at":"2026-12-29T12:01:57.335Z","by":"sdk"}` (UTC, `at` later than the chat's last write) takes the row away after an app restart; the app writes the same file when the owner archives a row. The mark stops counting once the chat file is written after `at`. The same content with spaces after `:` and `,` did not work on the first try; whether the spaces were the reason is not known.
+- Workaround: `plugins/dev-kit/scripts/old_chats.py` writes the mark for old background chats, in the compact form.
+- App: desktop app 20.3155.2 | Claude Code: 2.1.358
+- Seen: 2026-12-29 | the mark: live test with the owner, the row went after an app restart; the 48 hours and the end of a mark's effect: read from the app's code, not tested | ClaudeDevKit, L: ClaudeDevKit
+- Re-check: write the mark for an old chat that shows in the list, restart the app and look for the row | owner-only
+- Status: checked (2026-12-29)
+
 ### The in-app browser screenshot is at most about 800 px wide
 - What happens: The in-app browser (`mcp__Claude_Browser__*`, only in the desktop app) returns a screenshot at most about 800 px wide whatever the window size: 3840x2160 comes back 800x452, 1024 px wide 800 px, a phone window 375 px wide 657 px (its real size). `zoom` only crops the small image.
 - Workaround: a headless capture (a design plugin's shot command) renders the page at its real size (full resolution).

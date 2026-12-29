@@ -124,15 +124,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   session found no hook for it in `plugins/agent-kit/hooks/` (searched by the rule's name only); the Lead has a nudge, `hooks/lead-reply-form.py` of dev-kit.
   First the cause, not known yet: compare how often such texts come in the transcripts by date, model and Claude Code version. An idea the owner has
   not agreed to: a reminder hook; it would act only after the first text, and whether it helps is not checked.
-- [ ] Defect, agreed with the owner on 2026-12-29, after the weekly reset (2026-12-30 16:00): the desktop Claude app lists the old chats a custom
-  compact leaves («L: ClaudeDevKit» 3 extra rows, «Discuss: Технічна співбесіда Google» 7 rows), one more after each compact; closed sessions and
-  throwaway test sessions stay there too. They must not show in the list.
-  Checked: the app lists the chat files of `~/.claude/projects` by their `customTitle`: the rows of ClaudeDevKit matched the files by name and order, and
-  the 56 «Test: link check» rows went after their files were moved away and the app was restarted. All those sessions were already archived on the
-  server, so `dev-kit-sessions archive` does not help. Not checked: that it began with app version 20.3155.2 (first start 2026-12-28 06:53), and
-  that the «Технічна співбесіда Google» rows come from compacts.
-  To do: first look for a mark or an app setting that hides a chat (none found in the app's config files or by one web search; the filter icon by the
-  project name was not looked at). Moving the files is the last way: the retro and the store of records read them. Throwaway test sessions: their files
-  can go at the clean-up step of `dev-kit:manager`. Write the app's behaviour into `plugins/dev-kit/claude-facts.md`.
-  The moved test chats lie in `~/.claude/hidden-test-chats/2026-12-29-link-check`; delete them when this is done.
-  [Catch wasted work](docs/features/catch-wasted-work.md)
+- [ ] Check live (dev-kit 0.1.366 or later): the rows a custom compact and a closed background session leave in the desktop Claude app go by
+  themselves after an app restart. Then delete the moved test chats in `~/.claude/hidden-test-chats/2026-12-29-link-check`.
+  [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)

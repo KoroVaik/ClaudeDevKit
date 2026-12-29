@@ -177,6 +177,13 @@ also when the session was killed and resumed and so left several. A line that is
 stays, even with the same title. Why: owner, 2026-12-24, on 4 dead test lines: «Хтось наплодив смітника і не прибрав за
 собою».
 
+### Old chats leave the desktop app's list
+The chat a custom compact leaves behind and the chat of a removed background session leave the desktop Claude app's
+list by themselves: about 10 to 20 minutes after their last message they are marked as archived, and the row is gone after the
+app's next start. It works during the full stop too. The current chat of a session, also of a stopped one that can be
+resumed, and every chat you run yourself in a terminal or the app stay. Nothing is deleted: the chat file stays as it is, and a
+chat that is written to again shows again. Why: owner, 2026-12-29: one more row of the same name stood in the list after each compact.
+
 ## Acceptance criteria
 - You give the Lead a task whose outcome is not agreed: the Lead asks up to 3 questions through the queue, or proposes a «Discuss:» session when there are more or a screen is involved.
 - A session needs a paid API call that would take the task past 1 USD, or the API credit left is under 10 USD: it asks the Lead, and the Lead asks you; otherwise nobody asks.
@@ -188,6 +195,7 @@ stays, even with the same title. Why: owner, 2026-12-24, on 4 dead test lines: �
 - You agree an idea in a «Discuss:» chat, try the built result there and ask for a change: all of it happens in that chat, and no second session with you opens.
 - A second session already works on the same task: the Lead does not start another one.
 - A check that used throwaway sessions is over: the phone list holds none of their lines.
+- A session moved by a custom compact shows once in the desktop app's list after the app's next start, with its current chat.
 
 ## Built in
 - `plugins/dev-kit/skills/project-lead/SKILL.md`
@@ -200,6 +208,7 @@ stays, even with the same title. Why: owner, 2026-12-24, on 4 dead test lines: �
 - `plugins/dev-kit/bin/dev-kit-sessions`
 - `tools/tests/test_sessions.py`
 - `tools/tests/test_sessions_archive.py`
+- `plugins/dev-kit/scripts/old_chats.py`, `tools/tests/test_old_chats.py`
 - `plugins/dev-kit/scripts/hard_bans.py`
 - `plugins/dev-kit/bin/dev-kit-bans`
 - `tools/tests/test_hard_bans.py`
