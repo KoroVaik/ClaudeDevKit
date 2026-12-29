@@ -1,4 +1,5 @@
 {
+  "0.2.66": {"kind": "routine", "date": "2026-12-29", "reason": "a count of what the user sees covers only the sessions they write in"},
   "0.2.64": {"kind": "routine", "date": "2026-12-28", "reason": "the question and mistake checks do not send a session back after its pause line"},
   "0.2.62": {"kind": "routine", "date": "2026-12-25", "reason": "an opinion question gets a checked verdict and not agreement; a last line of its own says that the session works on while a question is open; a session link is never made up"},
   "0.2.60": {"kind": "routine", "date": "2026-12-25", "reason": "a session that reports to a lead asks the user nothing, also after a mistake: the hooks send its question and rule idea to the lead"},

@@ -24,6 +24,9 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   Write "not checked: X" only when no read-only source is left, or the check costs money or needs the user.
 - A count over a period goes by the date inside each record, never by the date of the file that holds it. Why: a file
   changed lately also holds old records.
+- A count of what the user sees covers only what reached them (for chat text: the sessions they
+  write in), never all records. A figure taken from a file or another session is checked for this before advice rests on
+  it. Why: advice rested on sessions the user never opens.
 - A cause of a change, a past result or a thing the user saw is stated as fact only when a record (a version, a log
   line, a test note) of that very thing, not only of what may drive it, shows the cause explains every part of what was reported. Otherwise (no record,
   a record of something else, a part left over) it is called «{{labels.unchecked}}», with the unexplained part named.
