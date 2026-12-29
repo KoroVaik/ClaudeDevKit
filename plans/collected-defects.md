@@ -36,12 +36,15 @@ sessions he never writes in.
 
 - Dropped: hiding notes with a `MessageDisplay` hook. It works in the terminal only; the desktop Claude app shows the original (he looked).
 - Dropped by him: a corrected line written after a note («лишній рядок – це погано»).
-- Open: remind the session at each of his messages: long work opens with one `**Працює:** <the whole task> (~N хв)`, then silence until
-  the result; short work gets no line. He said the first line is fine when it is right and has a time.
+- Dropped by him: a reminder with each of his messages (it fills the context).
 
 ### Owner's approval
 
-- Turn off the host's reminder about silence for all sessions («перше згоден»). Which value turns it off is being tested.
+- Turn off the host's reminder about silence for all sessions («перше згоден»). Done: `CLAUDE_CODE_SILENT_TURN_REMINDER_SECONDS` = 999999 in
+  `~/.claude/settings.json`; two trial pairs of 16 calls gave 0 reminders with it and 2 without. A running session keeps the old value until it restarts.
+- Long work opens with one line on the whole task and its time, then silence until the result; the reminder comes only after a step note,
+  with his next message («Ага, окей. Добре, нехай буде так.»). Built: `step-notes.py`, agent-kit 0.2.67.
+- A count of what he sees covers only the sessions he writes in («Два так»). Built: agent-kit 0.2.66.
 
 ### Next topic, after the step notes (his words)
 

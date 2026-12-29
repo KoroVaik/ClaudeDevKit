@@ -115,13 +115,10 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   Checked 2026-12-27 in the Claude app on his Android phone: `*text*` in the `caption` of `SendUserFile` shows in italic above the picture;
   `<u>text</u>` shows with its tags.
   [One look for service lines](docs/features/one-look-for-service-lines.md)
-- [ ] Defect (owner, 2026-12-27; passed on by «Discuss: Компакт відкриває новий чат»; fix later): a session writes the owner step notes between tool
-  calls, in English too. His words: «Чому ти пишеш мені ці проміжні тексти ще англійською? Чому ігноруються правила?», «Я не розумію, що змінилось.
-  Раніше ж не було цієї проблеми.» Seen in that session (job 84cc91ce, claude-opus-5-6, medium, Claude Code 2.1.358) on 2026-12-27 at 21:49-21:50,
-  3 such texts by its report, though agent-kit's rule «No service text, on every turn and also between tool calls» was in its context. That
-  session found no hook for it in `plugins/agent-kit/hooks/` (searched by the rule's name only); the Lead has a nudge, `hooks/lead-reply-form.py` of dev-kit.
-  First the cause, not known yet: compare how often such texts come in the transcripts by date, model and Claude Code version. An idea the owner has
-  not agreed to: a reminder hook; it would act only after the first text, and whether it helps is not checked.
+- [ ] Check live from 2027-01-05 (agent-kit 0.2.67 or later, Claude Code's reminder about silence off since 2026-12-29): count the step notes in
+  the sessions the owner talks with by `plugins/agent-kit/hooks/step-notes.py` (`step_notes`), per message of his. Before, from 2026-12-23: a note
+  after 30 of 1240 messages, the texts the reminder asked for left out; with them, 199 notes from 2026-12-18 to 29.
+  [One look for service lines](docs/features/one-look-for-service-lines.md)
 - [ ] Write through `dev-kit:facts-keeper` why the desktop Claude app showed a live session twice: it joins a chat with its Remote Control row by
   `bridgeSessionId` of `~/.claude/sessions/<pid>.json` and skips a record whose `updatedAt` is 24 hours old; `archived.json` takes the chat's row away
   and the Remote Control row stays (seen live, 2026-12-29, after an app restart). Not checked: that this row still opens the chat.

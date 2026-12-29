@@ -10,6 +10,9 @@ import re
 
 import agent_kit_settings
 
+# How a prompt that the user did not write begins (a host or helper notice, another session's letter, a command).
+NOT_USER = ("<task-notification", "<system-reminder", "<agent-message", "<cross-session-message", "<local-command", "<command-",
+            "[SYSTEM NOTIFICATION", "[SELF-PUSH]", "Another Claude session sent a message", "Stop hook feedback", "/")
 MARKS_RE = re.compile(r"^(?:\([^()\s]{1,6}\)\s+)+")
 TITLE_KEYS = {"custom-title": "customTitle", "agent-name": "agentName"}
 

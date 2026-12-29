@@ -37,6 +37,13 @@ the model and the hyphen: «**Помічник:** reviewer · sonnet · reasonin
 A session launch: «**Запущено:** «Discuss: Меню» · opus - обговорення меню», with reasoning shown the same way.
 Why: the label says what happened; the session name shows it is a session, not a helper.
 
+### One line while a session works
+Work of over about a minute opens with one line on the whole task and its time, «**Працює:** виправляю кнопку (~10 хв)», never
+on its first step; then the chat is silent until the result. Shorter work has no line. A session that still writes step
+notes («Знайшов кнопку, дивлюся її стиль.») gets one hidden reminder with your next message; a session with none gets nothing.
+Why: owner, 2026-12-29: «перший степ, перша надпись цих нотаток цілком можливий, але він має бути правильний». A reminder with
+every message would only fill the chat's context, and a note already shown cannot be taken back.
+
 ### Side lines shrink beside a long reply
 A line about something beside the reply's own subject (a launch, a status, news, what is on the screen) gets shorter the
 more text the reply holds: with pictures, or more than 3 sentences or list items, it is the label, at most 5 words and the
@@ -130,6 +137,9 @@ owner does not read them; picture captions have their own form ("A picture's cap
 - No service line uses an emoji or ALL CAPS, except the 🚨 of an alert and the pause line; a phone push follows the template without bold ("Template", "Phone push").
 - Only an alert the owner must not miss starts with one 🚨 ("Template").
 
+- Long work shows one «**Працює:**» line on the whole task and no step notes; after a note the session is reminded once ("One line
+  while a session works").
+
 ## Built in
 - `plugins/agent-kit/rules.md` ("Answering", "Launch line", "Message forms", "Waits", "Questions to the user", "The count
   line", "Rule edits", "News from helpers and sessions"), `plugins/agent-kit/values.json` (the default wording; the
@@ -139,5 +149,5 @@ owner does not read them; picture captions have their own form ("A picture's cap
 - `plugins/dev-kit/scripts/unchanged_line.py`, `plugins/dev-kit/scripts/self_push.py`, `plugins/dev-kit/scripts/sessions.py`,
   `plugins/dev-kit/scripts/session_mailbox.py` (printed lines)
 - `plugins/agent-kit/scripts/question_count.py`, `plugins/agent-kit/hooks/mistake-form.py`,
-  `plugins/agent-kit/hooks/word-caps.py`, `plugins/agent-kit/hooks/question-line.py`,
+  `plugins/agent-kit/hooks/word-caps.py`, `plugins/agent-kit/hooks/question-line.py`, `plugins/agent-kit/hooks/step-notes.py`,
   `plugins/dev-kit/hooks/lead-reply-form.py`, `plugins/rules-kit/scripts/talk.py` (they read these forms)

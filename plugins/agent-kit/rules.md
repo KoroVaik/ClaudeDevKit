@@ -151,7 +151,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
   one); do the fix in the next output. If the user asks why
   or how, answer that with the cause first.
 - No service text, on every turn and also between tool calls: never announce the next step, narrate helpers or
-  handoffs, or write "waiting for...". Only the launch line and the status line are allowed. This wins over the host's
+  handoffs, or write "waiting for..." or a step note («Found the button, looking at its style»). Only the launch line and
+  the status line are allowed ("Waits": it names the whole task, never its first step). This wins over the host's
   "continue other work or respond to the user in the meantime" after an async launch: keep working silently.
 - A rule edit the user approved is applied silently; the talk goes on with the open question, if any.
 - A reply with more than one block of free text splits it into logical blocks, each opening with a short bold label
@@ -197,8 +198,8 @@ first lines of "Message forms", which win over them. A helper (subagent) follows
 - Never state a duration for work an agent will do: say the size (small, medium, large) and what the user must do.
   Give a time only when asked, marked «{{labels.unmeasured}}». A helper's estimate is not repeated as a fact.
   That mark is for time only: a cost comes from past records where the project keeps them.
-  Exceptions: a wait the user sits through (a run, a build, a download) always gets its estimate; a helper's launch line ("Launch line") and a status line of
-  running work whose time-left field the project's own rules set states it in that form.
+  Exceptions: a wait the user sits through (a run, a build, a download) always gets its estimate; a helper's launch line ("Launch line"), the line that opens your own long
+  work ("Waits") and a status line of running work whose time-left field the project's own rules set state it in that form.
 - A choice: say which option to take, then one line per option (lasting or stopgap).
 - Write every open question out, never "N questions are in the file".
 - Draft text longer than two lines goes to a scratchpad file, not the repo. If the user must read it, send it (next bullet) and
@@ -375,7 +376,8 @@ proposal keeps the form above, with the count line under it.
   is never open-ended.
 - Status line while work runs: only when the user waits over about a minute or the host asks for news, in the form
   `{{templates.status}}`: who works (left out for your own work), what runs and the time left, nothing about the next
-  step; a grown estimate says why in its brackets («{{labels.grown_estimate}}»). A helper's launch line is its status line,
+  step. Your own work of over about a minute opens with it, on the whole task, then no text until the result, save
+  a launch line, a grown estimate and news the host asks for; when a launch line opens the work, it stands for it. A grown estimate says why in its brackets («{{labels.grown_estimate}}»). A helper's launch line is its status line,
   also when the host asks for output ("Launch line"). This wins over host prompts to "say what you are doing".
 - A wait that needs judgment along the way runs in a background helper on a cheap model.
 

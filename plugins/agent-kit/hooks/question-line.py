@@ -30,8 +30,6 @@ HEADING = "## The count line"  # the section of rules.md that a session on the n
 NAMED_RE = re.compile(r":\*\*\s*[^\s-].*? - \S")  # «...:** <what waits> - <how to answer>»
 SAFE_ID = re.compile(r"^[A-Za-z0-9_-]{1,100}$")
 BARE = {"так", "ні", "ага", "угу", "да", "ок", "окей", "добре", "yes", "yeah", "yep", "no", "nope", "ok", "okay", "+", "-"}
-NOT_USER = ("<task-notification", "<system-reminder", "<agent-message", "<cross-session-message", "<local-command",
-            "[SYSTEM NOTIFICATION", "[SELF-PUSH]", "Another Claude session sent a message", "Stop hook feedback", "/")
 HINT = ("Count line hook: {why} (agent-kit's rules, \"The count line\"). The user already saw the reply: do not repeat "
         "it. Send only that last line (and what another hook asks for now), its number being every question that "
         "still waits on the user, those of earlier replies included, for example: {example}. While your own helper or run "
@@ -124,7 +122,7 @@ def on_stop(call):
 
 def on_prompt(call):
     session, text = str(call.get("session_id") or ""), str(call.get("prompt") or "").strip()
-    if not SAFE_ID.match(session) or text.startswith(NOT_USER):
+    if not SAFE_ID.match(session) or text.startswith(session_kind.NOT_USER):
         return None
     count, advice = load(session)
     own = "\n".join(row for row in re.sub(r"<!--.*?-->", "", text, flags=re.S).splitlines()
