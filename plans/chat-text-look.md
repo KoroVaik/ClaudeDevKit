@@ -49,3 +49,14 @@ Spend: subscription only, no API.
 - Shown as source: `sub`, `sup`, `mark`, `small`, `details`, `[!NOTE]`. A checked task item is grey and struck through.
 - Code block: `diff` gives green `+`, red `-`, orange `!`, grey `#`; a comment is grey; every block has a frame and a copy button.
 - The phone is not seen yet.
+
+### The whole system on trial (not approved yet)
+
+- After his «запусти subagent, хай скаже, що ти робиш не так»: trials go on real long replies from his chats, never on a toy sample; think the whole
+  system through before he sees it.
+- Grey line (`###### *...*`): may be skipped, one line each, never above a block it could seem to head. White with a bold type first: worth reading.
+  Muted orange dot (`$\color{D9A05B}{\bullet}$`): he is needed, one per reply, at the end, with everything asked under it.
+- Likely meant by «Ну так мені й треба сірий рядок увесь»: the type and its text go grey together.
+- To test: a long explanation with two lists and two questions (session `8521d7e3`, 2026-12-28 15:08); the phone; `question_count.py` with the dot
+  before the count line (its patterns want the line to start with `**`).
+- Rule ideas to ask at the end of the topic: look at his screenshots first; try a look on a real long reply.
