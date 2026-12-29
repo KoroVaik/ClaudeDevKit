@@ -28,9 +28,16 @@ restarts 0.5%. Unlabelled turns in Manager sessions are not split.
 
 - In the saving mode a Lead is woken only when work stands without it: finished work to merge, a question, a stuck session («Ну да»).
 - The points of his words above.
+- The thresholds: percent of the weekly limit left, divided by the days to its reset. At most 4.5 a day: saving; at most 1.5 a day: super saving («Так» to 3 and
+  1, then «помножимо на 1,5 іще оці відсотки всі», as he had judged by the weeks of doubled limits).
+
+## The doubled limits (Holiday 2026)
+
+From 2026-12-21 to 2027-01-04 01:00 local time usage counts half toward the 5-hour and weekly limits, Max included (help center article 19096155, read
+2026-12-29). The per cent Claude shows already holds it. DevKit's own shares («N% of the weekly limit» of a session or a task) do not: `weekly_limit()` of
+`plugins/spend-kit/scripts/spend.py` keeps one size of the limit. Rough check in the store: about 6.8M units per 1% before, 10-12M after. The article was in
+the collected list, but the benefit check never judged it: the known defect of `plans/limit-reset.md`, point 1.
 
 ## Open
 
-- The thresholds as one number: percent left divided by days left. At most 3 a day: saving; at most 1 a day: super saving. All his examples fit
-  (10/5, 10/4, 5/4, 8/3 give saving; 3/4, 4/5, 3/3 super).
 - Do the modes switch on by themselves or on his yes; what a session shows about the mode; the proof that nothing automatic spends.

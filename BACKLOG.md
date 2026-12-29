@@ -86,6 +86,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   [plans/limit-reset.md](plans/limit-reset.md), "Owner's approval". [Claude updates news](docs/features/claude-updates-news.md)
 - [ ] Build after 2026-12-30 16:00: two saving modes for the weekly limit, a saving and a super saving one. His words, the costs and what is agreed:
   [plans/economy-modes.md](plans/economy-modes.md). [Stop everything automatic](docs/features/stop-everything-automatic.md)
+- [ ] Defect: a task's or session's share of the weekly limit is told about 1.5-2 times too high while Claude counts usage at half (2026-12-21 to 2027-01-04): spend-kit
+  keeps one size of the limit. [plans/economy-modes.md](plans/economy-modes.md), «The doubled limits».
 - [ ] A new form of picture captions in agent-kit, approved by the owner on 2026-12-27 (session «Discuss: Технічна співбесіда Google», project Job):
   one line in square brackets and italic, `*[Два комутатори з'єднані кабелем через port 49]*`, with no number and no word such as «Рисунок». A number
   stands in it only when the owner has to choose between several pictures of one set.
