@@ -7,11 +7,14 @@ wakes the marker (`go`, `woken`), the Watcher moves the session, and the load pr
 - "woken": a message came and the Watcher moves the session;
 - "": any other handoff marker, not this module's business.
 `<root>` is env DEV_KIT_STATE_DIR if set, else `~/.claude/dev-kit`. The file OFF_FILE there (any content) switches pauses off.
-For tests: env AUTOSTART_CLAUDE_DIR in place of `~/.claude`. Standard library only: hooks import this at every prompt."""
+For tests: env AUTOSTART_CLAUDE_DIR in place of `~/.claude`, its folder `temp` in place of the app's Temp folder.
+Standard library only: hooks import this at every prompt."""
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -28,6 +31,7 @@ PAUSE_LINE = "**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ
 LOAD_RE = re.compile(r"\s*/(?:\S*continue-work-in-another-context\s+load\b(?:\s+(\S+\.md)\b)?|\S+\s+handoff:\s*(\S+\.md)\b)")
 FRESH_BYTES = 2_000_000  # the transcript of a chat just cleared holds only what the start hooks printed
 FILE_LINE = "Attached file: "
+EMPTY = "(an empty message: no text and no file reached the hook)"
 
 
 def root():
@@ -37,6 +41,14 @@ def root():
 
 def claude_home():
     return Path(os.environ.get("AUTOSTART_CLAUDE_DIR") or Path.home() / ".claude")
+
+
+def claude_temp():
+    """Where the desktop app writes the pictures sent from the PC; in a test, the folder `temp` of its `~/.claude`."""
+    if os.environ.get("AUTOSTART_CLAUDE_DIR"):
+        return claude_home() / "temp"
+    local = os.environ.get("LOCALAPPDATA")
+    return (Path(local) / "Temp" if local else Path(tempfile.gettempdir())) / "claude"
 
 
 def is_off(folder=None):
@@ -249,25 +261,84 @@ def holds(session, prompt, now=None):
 
 # --- Attached files ----------------------------------------------------------------------------------------------------
 
+def lasting_copy(source, info, folder):
+    """The path of a copy of a picture in `folder`: the Temp folder gets cleaned. The same picture gives the same path."""
+    target = folder / f"pc-{int(info.st_ctime * 1000)}-{source.name}"
+    if target.exists() and target.stat().st_size == info.st_size:
+        return target
+    folder.mkdir(parents=True, exist_ok=True)
+    part = folder.parent / f"{folder.name}-{os.getpid()}.tmp"  # outside `folder`: a part of a copy is never listed
+    try:
+        shutil.copy2(source, part)
+        os.replace(part, target)
+    finally:
+        part.unlink(missing_ok=True)
+    return target
+
+
+def pc_pictures(session, since, named):
+    """The pictures sent from the PC in this session after `since`, as {path to name: time}: a copy, or the picture itself
+    when the copy fails. They lie in `<temp>/<folder>/<session>/images`; only these folders are looked into."""
+    found = {}
+    try:
+        folders = [entry.path for entry in os.scandir(claude_temp())]
+    except OSError:
+        return found
+    for folder in folders:
+        try:
+            pictures = [Path(entry.path) for entry in os.scandir(os.path.join(folder, session, "images"))]
+        except OSError:
+            continue
+        for path in pictures:
+            try:
+                info = path.stat()
+                if not path.is_file() or max(info.st_mtime, info.st_ctime) <= since or FILE_LINE + str(path) in named:
+                    continue
+            except OSError:
+                continue
+            try:
+                found[str(lasting_copy(path, info, claude_home() / "uploads" / session))] = info.st_mtime
+            except OSError:
+                found[str(path)] = info.st_mtime
+    return found
+
+
 def uploads(ids, since, texts):
     """The files the app saved for these session ids after `since` that no text in `texts` names yet, oldest first."""
     named = {line for text in texts for line in str(text).splitlines()}
-    found = []
+    found = {}
     for session in dict.fromkeys(ids):
         if not re.fullmatch(r"[0-9A-Za-z-]+", str(session or "")):
             continue
+        found.update(pc_pictures(session, since, named))
         for path in (claude_home() / "uploads" / session).rglob("*"):
             try:
                 info = path.stat()
-                if path.is_file() and max(info.st_mtime, info.st_ctime) > since and FILE_LINE + str(path) not in named:
-                    found.append((info.st_mtime, str(path)))
+                if path.is_file() and max(info.st_mtime, info.st_ctime) > since:
+                    found[str(path)] = info.st_mtime
             except OSError:
                 continue
-    return [path for _at, path in sorted(found)]
+    return sorted((path for path in found if FILE_LINE + path not in named), key=lambda path: (found[path], path))
 
 
 def with_uploads(text, session, path, data, texts):
     """The message's text with a line for each file attached to it."""
     ids = (session, data.get("session"), Path(path).stem.partition("-")[2])
     files = [FILE_LINE + name for name in uploads(ids, number(data.get("paused_at")), texts)]
-    return "\n".join(([text] if text.strip() else []) + files) or "(an empty message: no text and no file reached the hook)"
+    return "\n".join(([text] if text.strip() else []) + files) or EMPTY
+
+
+def with_late_files(rows, session, path, data):
+    """The held rows for a load prompt, with the files that came after their message was held: the app writes a picture at
+    about the moment the hook runs. Such a file goes to the owner's message with nothing in it, else to his last one."""
+    paused_at = number(data.get("paused_at"))
+    his = [row for row in rows if paused_at and row.get("pause") == paused_at and row.get("kind") == "owner"]
+    if not his:
+        return rows
+    ids = (*(row.get("session") for row in his), session, data.get("session"), Path(path).stem.partition("-")[2])
+    files = [FILE_LINE + name for name in uploads(ids, paused_at, [row.get("text") for row in rows])]
+    if not files:
+        return rows
+    target = next((row for row in his if row.get("text") == EMPTY), his[-1])
+    text = "\n".join(([] if target.get("text") == EMPTY else [str(target.get("text"))]) + files)
+    return [{**row, "text": text} if row is target else row for row in rows]

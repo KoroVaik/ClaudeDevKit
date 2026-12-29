@@ -152,7 +152,10 @@ Where the approval and the older sections above differ, the approval holds (the 
   message or schedule slot for a paused session wakes the marker and is sent after the move.
 - Attached files: the hook's `prompt` holds only the text. The app saves a phone attachment under `~/.claude/uploads/<session id>/`
   (seen in two owner transcripts of 2026-12-23/24, `inlined_image_paths`), so the hook adds the paths of the files there newer than `paused_at` that no
-  kept message names yet. That the file is there before the hook runs is not checked: the owner's phone step shows it.
+  kept message names yet. A picture sent from the PC lies in `%LOCALAPPDATA%/Temp/claude/<folder>/<session id>/images/`; the hook copies it to
+  `~/.claude/uploads/<session id>/`, since Temp gets cleaned, and names the copy (the picture itself when the copy fails). The one PC picture
+  looked at (2026-12-28) was written 15 ms after its message was queued, so it may come after the hook: the load prompt looks for new files once more.
+  Not checked live yet, from the phone or from the PC.
 - Reminder pushes hold through a pause (Lead, 2026-12-24: the owner approved them apart; a quiet talk's first one comes only after 5 hours):
   the paused session is not woken for its own push, its `self_push.py` waiter only waits. `sessions.py watch` ends the `stale:` line of a
   paused talk session whose self-push wait stands (not `off`, not waiting for another session) with ` | push: <ready text>`,

@@ -154,8 +154,10 @@ session's next prompt after the stop. Any error lets the prompt through. The rul
 [Stop everything automatic](../features/stop-everything-automatic.md).
 
 For a paused session (`plugins/dev-kit/scripts/compact_pause.py`; the marker is its `handoff*.json` with `paused`) the hook keeps
-the prompt's text and the paths of files uploaded since the pause in the same `autostart-held.jsonl`, turns the marker into a go
-and blocks the prompt; the Watcher then moves the session, and the load prompt gets the kept texts as added context. A self-push
+the prompt's text and the paths of files sent since the pause in the same `autostart-held.jsonl`, turns the marker into a go
+and blocks the prompt; the Watcher then moves the session, and the load prompt gets the kept texts as added context. Files are
+looked for in `~/.claude/uploads/<session id>/` (phone) and `%LOCALAPPDATA%/Temp/claude/*/<session id>/images/` (PC; copied to the
+first folder), when a message is kept and again at the load prompt. A self-push
 wake is blocked and dropped. The load prompts pass and end the pause. The kept texts stay in the file, marked `given`, until the
 Watcher clears the marker, so a second load after a failed move gets them again. A marker of the session's name whose chat is gone
 (the owner's own `/clear`) is removed. With `~/.claude/dev-kit/compact-pause-off`, a silent Watcher

@@ -11,7 +11,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   the owner's later messages verbatim (tested only by replay, 2026-12-10).
   [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live (dev-kit 0.1.326, pc-kit 0.1.106 or later): a photo sent to a session that stands paused is known to its answer, and a paused Lead
-  moves on a letter. Seen 2026-12-24: the owner's text gets the line about the compact at once, then its answer in the new chat
+  moves on a letter. Check a phone photo and also a screenshot sent from the PC (dev-kit 0.1.363 or later).
+  Seen 2026-12-24: the owner's text gets the line about the compact at once, then its answer in the new chat
   ([plans/compact-waits-for-owner.md](plans/compact-waits-for-owner.md), «Status»). [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Check live: the start hook itself starts a docs run after a code change and starts none in an unchanged project, and the
   next scope names 5 other old docs. [Tidy the docs once a week](docs/features/tidy-the-docs-once-a-week.md)
@@ -127,12 +128,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   session found no hook for it in `plugins/agent-kit/hooks/` (searched by the rule's name only); the Lead has a nudge, `hooks/lead-reply-form.py` of dev-kit.
   First the cause, not known yet: compare how often such texts come in the transcripts by date, model and Claude Code version. An idea the owner has
   not agreed to: a reminder hook; it would act only after the first text, and whether it helps is not checked.
-- [ ] Defect (owner, 2026-12-28; fix later): a screenshot sent from the PC in the message that starts a custom compact is lost; only the text reaches
-  the new chat. Seen in L: ClaudeDevKit on 2026-12-28 at 19:03: the Lead answered that it found no picture, and he had to send it again.
-  Cause, checked: `uploads` in `plugins/dev-kit/scripts/compact_pause.py` looks only in `~/.claude/uploads/<session>`. This picture lay in
-  `%LOCALAPPDATA%/Temp/claude/<folder>/<old session id>/images/1.png`, written at 19:03 with the same size (33860 bytes) as the one he sent again.
-  To do: look in that folder too for files newer than `paused_at`, copy them to a place that lives past the move, and test it live from the PC and
-  from the phone (the phone photo is still the open check above). [Catch wasted work](docs/features/catch-wasted-work.md)
 - [ ] Defect, agreed with the owner on 2026-12-29, after the weekly reset (2026-12-30 16:00): the desktop Claude app lists the old chats a custom
   compact leaves («L: ClaudeDevKit» 3 extra rows, «Discuss: Технічна співбесіда Google» 7 rows), one more after each compact; closed sessions and
   throwaway test sessions stay there too. They must not show in the list.

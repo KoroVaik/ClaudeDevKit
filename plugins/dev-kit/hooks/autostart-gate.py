@@ -195,8 +195,13 @@ def handle(call, now=None):
         if marker:
             compact_pause.end(marker[0])
         paused_at = compact_pause.number(marker[1].get("paused_at")) if marker else None
-        return saving(give(autostart.load_held(session, name, paused_at, pause_only="peers" if stop else False), True, NOW_HEAD if stop else STOP_HEAD),
-                      name, stop)
+        rows = autostart.load_held(session, name, paused_at, pause_only="peers" if stop else False)
+        if marker:
+            try:
+                rows = compact_pause.with_late_files(rows, session, *marker)
+            except Exception:  # the held texts are already out of the file: a fault here must not lose them
+                pass
+        return saving(give(rows, True, NOW_HEAD if stop else STOP_HEAD), name, stop)
     marker = compact_pause.find(session) or compact_pause.of_cleared(name, transcript, now)
     if not marker:
         compact_pause.drop_stray(name, now)

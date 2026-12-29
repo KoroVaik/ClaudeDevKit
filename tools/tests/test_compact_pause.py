@@ -295,6 +295,55 @@ class PauseTests(unittest.TestCase):
         self.assertEqual([f"Attached file: {folder / 'old.jpg'}", f"Attached file: {folder / 'one.jpg'}"], sorted(texts[1].splitlines()))
         self.assertEqual("ще текст", texts[2])
 
+    def picture(self, name="1.png", content=b"png"):
+        path = self.claude / "temp" / "15dc3e485b3e62a4" / SID / "images" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+        return path
+
+    def files(self, text):
+        return [line.removeprefix(compact_pause.FILE_LINE) for line in text.splitlines() if line.startswith(compact_pause.FILE_LINE)]
+
+    # protects: Bug (owner, 2026-12-28: a screenshot sent from the PC did not reach the chat after the compact)
+    def test_pc_picture_is_copied_and_named_once(self):
+        picture = self.picture()
+        self.marker(paused_at=time.time() + 100)  # the picture is older than this pause
+        self.call("Глянь")
+        self.assertEqual("Глянь", autostart.held()[0]["text"])
+        self.assertFalse((self.claude / "uploads").exists())
+        (self.state / autostart.HELD_FILE).unlink()
+        self.marker()
+        self.call("Глянь")
+        self.call("ще текст")
+        first, second = (row["text"] for row in autostart.held())
+        self.assertTrue(first.startswith("Глянь\n"))
+        [copy] = self.files(first)
+        self.assertEqual("ще текст", second)
+        self.assertEqual(self.claude / "uploads" / SID, Path(copy).parent)
+        picture.unlink()  # the Temp folder gets cleaned
+        self.assertEqual(b"png", Path(copy).read_bytes())
+        self.assertEqual([copy], self.files(self.context(self.call(LOAD, session=NEW))))
+
+    # protects: Edge - the app writes the picture at the moment the hook runs, so it may come after the message was held
+    def test_picture_that_comes_after_the_hold_reaches_every_load(self):
+        self.marker()
+        self.call("")
+        self.assertEqual(compact_pause.EMPTY, autostart.held()[0]["text"])
+        self.picture()
+        for _load in range(2):  # the second one comes after a failed move
+            context = self.context(self.call(LOAD, session=NEW))
+            self.assertEqual(1, context.count("pc-"))
+            self.assertNotIn(compact_pause.EMPTY, context)
+
+    # protects: Edge - a full disk or a locked folder: the message still names the picture, by its own path and once
+    def test_failed_copy_names_the_picture_itself(self):
+        picture = self.picture()
+        self.marker()
+        with mock.patch.object(compact_pause.shutil, "copy2", side_effect=OSError):
+            self.call("Глянь")
+        self.call("ще текст")
+        self.assertEqual([f"Глянь\nAttached file: {picture}", "ще текст"], [row["text"] for row in autostart.held()])
+
     # protects: Edge - a message is neither lost nor given twice when the wake fails or the pause ends meanwhile
     def test_failed_wake_lets_the_message_through(self):
         path = self.marker()
