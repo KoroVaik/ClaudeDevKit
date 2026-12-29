@@ -27,3 +27,23 @@ Open with him: turn the reminder off (or change its text) for all sessions as a 
 the Lead answered that it covers about a quarter. He has not said yes.
 
 Spend: subscription only, no API.
+
+## The talk (2026-12-29)
+
+Correction: in the sessions the owner talks with, 2026-12-18 to 29, there were 199 free notes; 74 came right after the host's reminder
+(almost all Ukrainian, 1 English of 60), 56 more within 30 minutes of an earlier note of the same session. The "quarter" above counted
+sessions he never writes in.
+
+- Dropped: hiding notes with a `MessageDisplay` hook. It works in the terminal only; the desktop Claude app shows the original (he looked).
+- Dropped by him: a corrected line written after a note («лишній рядок – це погано»).
+- Open: remind the session at each of his messages: long work opens with one `**Працює:** <the whole task> (~N хв)`, then silence until
+  the result; short work gets no line. He said the first line is fine when it is right and has a time.
+
+### Owner's approval
+
+- Turn off the host's reminder about silence for all sessions («перше згоден»). Which value turns it off is being tested.
+
+### Next topic, after the step notes (his words)
+
+«наступна тема обговорення – це форматування тексту оцього системного і той, на який я маю звертати увагу. Той, який мені може бути
+цікавий, і той, на який я дійсно маю звертати увагу. Щоб було мінімум 3 види таких текстів у чаті.»
