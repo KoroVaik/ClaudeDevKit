@@ -68,3 +68,6 @@ Spend: subscription only, no API.
   three kinds is accepted: bold type first in white blocks; the dot with «**Виріши:**», several as «**Виріши (3):**» and a numbered list; the advice in
   brackets under its question («оце раджу так, в дужки варто би взяти»); one grey italic line last.
 - His next point: one reply on several unrelated topics glues them together (the wait after an interview and the Dell vacancy).
+- Owner, 2026-12-29, «Звучить ок» to topics: a reply on unrelated topics gives each its own `#` heading and a line `---` between them, and each
+  question stands in its own topic, not in a heap at the end; one topic has no heading; a trifle off the topic is one grey line. Shown to him next, no answer yet:
+  questions of several topics numbered through (`**1. Виріши:**`, `**2. Виріши:**`).
