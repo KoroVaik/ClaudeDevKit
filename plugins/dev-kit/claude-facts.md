@@ -836,6 +836,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Re-check: `grep -c "this call was stopped while running" <transcript>.jsonl` | safe
 - Status: checked (2026-12-25)
 
+### Claude Code reminds the model to speak in a long silent turn, and the model then writes a step note
+- What happens: Claude Code adds the attachment `silent_turn_reminder` ("The user hasn't heard from you in a while — say in a few words what you're doing, then continue.") to a long silent turn, and the model then writes a step note. Two pairs of opus `claude --bg` sessions, 16 short Bash calls each: 0 reminders with the env variable of the workaround, 2 without it, in both pairs. With the value 20 there was one reminder (one run). Haiku got none by default in one run of 13 calls, but a hook refused those commands, so that run says nothing about haiku.
+- Workaround: `CLAUDE_CODE_SILENT_TURN_REMINDER_SECONDS`=999999 through `env` in settings stops the reminder; set in the owner's `~/.claude/settings.json` since 2026-12-29. Not tested: the value 0 on opus, the `_TURNS` and `_TEXT` variables.
+- App: background sessions, `claude` CLI | Claude Code: 2.1.358
+- Seen: 2026-12-29 | live test | ClaudeDevKit, «Discuss: Накопичені дефекти» (`plans/collected-defects.md`)
+- Re-check: a pair of throwaway opus `claude --bg` sessions with and without the variable, 16 short Bash calls each, count `silent_turn_reminder` in the transcripts (starts sessions) | owner-only
+- Status: checked (2026-12-29)
+
 ## Messages between sessions
 
 ### A send to a stopped session fails at the sender and is not queued
@@ -1210,6 +1218,14 @@ One entry per behaviour. A newer direct observation replaces an older one; the o
 - Seen: 2026-12-05 | seen (merge of `plugins/pult` -> the watcher's plugin folder; `plugins/pult/hooks/owner-scripts.py` gone, every Bash/PowerShell/Write call blocked until the file was copied back by hand) | ClaudeDevKit
 - Re-check: none cheap | owner-only
 - Status: checked
+
+### A `MessageDisplay` hook's replacement shows in `claude logs`, but not in the desktop app
+- What happens: In a `claude --bg` session a `MessageDisplay` hook (`hookSpecificOutput.displayContent`) fires also for texts between tool calls, and its replacement shows in `claude logs` (terminal). The desktop app (Remote Control) shows the original text, both for an empty replacement and for another text. Seen in one haiku session. The phone app was not looked at.
+- Workaround: none found.
+- App: hooks, desktop app, Remote Control, background sessions | Claude Code: 2.1.358
+- Seen: 2026-12-29 | live test | ClaudeDevKit, «Discuss: Накопичені дефекти» (`plans/collected-defects.md`)
+- Re-check: a throwaway `claude --bg` session with a `MessageDisplay` hook, compare `claude logs` with the desktop app (starts a session) | owner-only
+- Status: checked (2026-12-29)
 
 ## Subagents and models
 
