@@ -79,3 +79,6 @@ Spend: subscription only, no API.
   `\textit` and `\small\textsf` came out white; a grey by its number is on trial. Sizes (`\tiny`, `\small`, `\large`) do nothing; `\boxed` works.
 - `#####` and `######` are white and bold (they shout), quote text is white, inline code is blue, a `diff` `#` line is white, a Python comment grey.
 - The quietest line in plain Markdown is thin italics, `*...*`.
+- A pure grey (`gray`, `808080`) turns white on the phone, a tinted one stays grey: `7A8494` is the most neutral (thin, the phone's own font),
+  `94877A` is warmer, `6B7F99` bluish. Form on trial for service text: `$\color{7A8494}{\small\textsf{Працює: ... (1 хв)}}$` (a `~` inside is a space).
+  Still to see: the same line on the desktop (serif there), and whether a long one wraps on the phone.
