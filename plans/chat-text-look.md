@@ -64,3 +64,7 @@ Spend: subscription only, no API.
   (the Lead's or another session's) as a pair «Було» / «Стало». «Я тоді чітко бачу, наскільки це покращило або погіршило.»
 - Owner on the first pair, 2026-12-29: «яке ти мені полотно тексту скинув. Я цю хуйню читати не збираюсь.» Both halves were long: length comes before
   style. The next trial: the same reply in two lines, the rest only when he asks. A pair is shown only when both halves are short.
+- Owner, 2026-12-29, on three short real replies in the new look (one question, several questions, none): «В принципі, воно все ок.» The look of the
+  three kinds is accepted: bold type first in white blocks; the dot with «**Виріши:**», several as «**Виріши (3):**» and a numbered list; the advice in
+  brackets under its question («оце раджу так, в дужки варто би взяти»); one grey italic line last.
+- His next point: one reply on several unrelated topics glues them together (the wait after an interview and the Dell vacancy).
