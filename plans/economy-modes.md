@@ -32,6 +32,8 @@ restarts 0.5%. Unlabelled turns in Manager sessions are not split.
   1, then «помножимо на 1,5 іще оці відсотки всі», as he had judged by the weeks of doubled limits).
 - The saving mode switches on by itself, with a push; the super saving mode asks him first, and that request comes as a push too («Так, і [...] запит на
   суперекономію має надіслати push також»).
+- Super saving mode: a session starts its helpers with no question, whatever the model; it asks only before more than two at once («питати є сенс, коли треба
+  запустити [...] більше, ніж два»). A new session always needs his yes, with its model, reasoning and why the current session cannot do it.
 
 ## The doubled limits (Holiday 2026)
 
@@ -40,6 +42,10 @@ From 2026-12-21 to 2027-01-04 01:00 local time usage counts half toward the 5-ho
 `plugins/spend-kit/scripts/spend.py` keeps one size of the limit. Rough check in the store: about 6.8M units per 1% before, 10-12M after. The article was in
 the collected list, but the benefit check never judged it: the known defect of `plans/limit-reset.md`, point 1.
 
-## Open
+## For the builder to decide
 
-- Whether helpers of a session need his yes in the super saving mode; what a session shows about the mode; the proof that nothing automatic spends.
+- What a session is told about the mode: short, from the script, no new rule text in the skills (his «не повинно нам роздуть правила»). The bans (letters, wakes, new
+  sessions) are held by the hooks and scripts.
+- In the saving mode a session that works alone is closed once it stands idle, never in the middle of its work.
+- Both modes end by themselves at the weekly reset; the closed sessions come back then.
+- The proof: after each switch and once a day, a check of the store that no turn ran without him; a turn that did is named to him.
