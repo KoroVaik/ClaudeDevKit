@@ -87,3 +87,14 @@ Spend: subscription only, no API.
 - The accepted samples hold no count line: the dot line (`**Виріши:**`, `**Виріши (3):**`) stands in its place. The build must teach
   `question_count.py`, the title number and the other readers of these forms.
 - Asked next: one grey line on the whole work in place of a line per helper.
+- Owner, 2026-12-29: «Окей, давай поки писати усіх сірим, подивимося, як воно піде далі.» Every helper line (launch, status, result without trouble) stays,
+  in the service grey; a trial. A problem that needs him or may interest him stays white with its bold type.
+
+### To build
+
+1. agent-kit rules, "Message forms", "Launch line", "Questions to the user", "The count line", "Rule edits", "News from helpers", "Reply style" (several topics),
+   and `values.json` with the owner's `agent-kit.json`: the three kinds of text as above.
+2. The readers of the forms: the files under "Built in" of `docs/features/one-look-for-service-lines.md`, with their tests; the title number counts the dot lines.
+3. While one thing is tried step by step in a talk, a reply asks only what the next step needs; the other open questions wait (his own request, 2026-12-29).
+4. `discuss.md`: a new look of chat text is shown on a recent real reply, short, as «Було» / «Стало».
+5. The feature file and `claude-facts.md` (through `dev-kit:facts-keeper`): what each app can show.
