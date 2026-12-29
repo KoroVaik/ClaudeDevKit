@@ -6,7 +6,7 @@ skill's `SKILL.md`.
 
 One idea has one chat with the owner: in a «Discuss:» session he talks, sees the mockup, the built result and its fixes,
 checks it by hand and changes his mind, until the idea is done. The session builds the agreed work itself through
-helpers. A new session with him starts only when the topic changes. Why: one idea once went through three sessions in a
+helpers. A new session with him starts only when the topic changes, or for a large build after a long talk ("Build in the talk", «Where»). Why: one idea once went through three sessions in a
 day, and his decisions passed between them by letters.
 
 ## Start a «Discuss:» session
@@ -76,14 +76,26 @@ setup, registration) with these differences:
 
 The session builds the agreed work itself, of any size, screens included, through `dev-kit:coder` helpers in the
 background; it writes no code itself beyond a fix of a few lines. Why: a second session for the build cost the talk's
-context and turned his decisions into letters.
+context and turned his decisions into letters. The one exception is the next point.
 
+- **Where.** Before the first build and before each later large part run `dev-kit-sessions fill --self`. Small work (a few edits, one helper) is built here at once, never put off:
+  the chat's cache goes cold after an hour. Large work (several helpers or parts) in a chat that is OVER the limit, or will be before the build ends, goes to
+  a new session, since this chat would be compacted anyway (a `FILL self` line that comes with such a build not started yet: hand it over first, then move
+  only if the talk goes on):
+  1. Bring the written section to the state of a handoff: his words, each decision with its reason, what was dropped, the files and facts found, what the
+     builder decides. The section check (below) reads it against the talk; nothing may live only in this chat. Commit it and hand it in as a
+     part ("Merge of a part"): the new session starts from main.
+  2. Hand it to the Lead as a `ДОРУЧЕННЯ` with the section's path: the Lead starts a Manager (`M: <what is built>`), since the talk is over; its rare questions go through the
+     Lead. Only when he must judge or try parts himself, name a «Discuss:» session there instead. When the build must wait (the weekly limit), put the item with
+     that path and the session's kind in `BACKLOG.md`: the Lead starts it when its time comes, with no new «так».
+  3. Tell him in one line where it is built, and go on here with what is left, or to "The end of the talk": work handed over so counts as built and seen,
+     the new session shows him what he judges.
 - **What.** Only points that have his «так» and stand in the written section; the helpers' briefs are cut from that
   section, never from the talk, so dropped ideas never reach them. His «так» to the points is the yes to build: no
   separate question. A point found undecided is asked first; the rest goes on.
 - **The plan** is information, never a question: before the first build one message «**План:** «<topic>»» with 3-5 numbered
   points, each one plain sentence on what he gets.
-- **The section check**, before the first build and again before the topic question when points were added since: a
+- **The section check**, before the first build, before each handover to a new session («Where») and again before the topic question when points were added since: a
   `dev-kit:reviewer` (opus) gets the talk's transcript file (or, if it cannot be found, every owner message and question of
   the talk verbatim), the task file and the written section, and returns each question still open, each ambiguity and each
   gap. The session settles what his words already answer (except a point he must be asked, "The talk"), writes it into the section, and asks

@@ -84,7 +84,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Build after 2026-12-30 16:00, agreed with the owner: reminders of an expiring limit reset that come more often as its end gets near, the alarm
   line in the Leads' chats, the stop word «натиснув», and the defect that offers listed before the first check are never judged. All points:
   [plans/limit-reset.md](plans/limit-reset.md), "Owner's approval". [Claude updates news](docs/features/claude-updates-news.md)
-- [ ] Build after 2026-12-30 16:00: two saving modes for the weekly limit, a saving and a super saving one. His words, the costs and what is agreed:
+- [ ] Build after 2026-12-30 16:00: two saving modes for the weekly limit, a saving and a super saving one, by a Manager «M: Режими економії» that works from the plan alone (the
+  talk is over). His words, the costs and what is agreed:
   [plans/economy-modes.md](plans/economy-modes.md). [Stop everything automatic](docs/features/stop-everything-automatic.md)
 - [ ] Defect: a task's or session's share of the weekly limit is told about 1.5-2 times too high while Claude counts usage at half (2026-12-21 to 2027-01-04): spend-kit
   keeps one size of the limit. [plans/economy-modes.md](plans/economy-modes.md), «The doubled limits».
