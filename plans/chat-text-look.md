@@ -62,3 +62,5 @@ Spend: subscription only, no API.
 - Rule ideas to ask at the end of the topic: look at his screenshots first; try a look on a real long reply.
 - Owner, 2026-12-29, «Так» to the rule (dev-kit, `discuss.md`), to write with this build: a new look of chat text is shown on a recent real long reply
   (the Lead's or another session's) as a pair «Було» / «Стало». «Я тоді чітко бачу, наскільки це покращило або погіршило.»
+- Owner on the first pair, 2026-12-29: «яке ти мені полотно тексту скинув. Я цю хуйню читати не збираюсь.» Both halves were long: length comes before
+  style. The next trial: the same reply in two lines, the rest only when he asks. A pair is shown only when both halves are short.
