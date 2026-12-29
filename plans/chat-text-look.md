@@ -123,3 +123,23 @@ no `·`, no `_ % # $ & { } \`; time as `(5 хв)`; a link cannot stand there, so
 - One topic: no heading. A quote and a code block stay for samples and real quotes only.
 - A phone push, letters between sessions and files keep their own forms. The old forms are still read by the scripts, since running sessions write them.
 - In an English reply the same forms with `Decide`, `Tell me`, `Do`, `Waiting on you`.
+
+### Settled after the section check (2026-12-29)
+
+- All places that write the forms change, dev-kit's too: `project-lead/` (`SKILL.md`, `discuss.md`, `interaction.md`, `pushes.md`, `pc-service-request.md`),
+  `manager/SKILL.md`, web-kit's `design-screen`, pc-kit's `hub.md`. The Lead's question window: the same dot forms.
+- A line with a link in it (a session launched, «Відкрий») stays normal text with its bold type, since a link cannot stand in grey: `**Запущено:** [«...»](link)`.
+- Work still going on: the grey «Працює» or «Помічник» line under the dot says it; the label «Працюю далі, коли зможеш» goes (old ones are still read).
+- Questions held back while one thing is tried step by step are neither shown nor counted until the topic is settled.
+- Length: the result in one sentence, the cause or explanation in at most two, the question with its advice, at most one or two grey lines; the rest only when
+  he asks. His measure: the «середина» sample.
+- Grey is only for what changes something for him or shows who works; a routine step (a commit, a push) gets no line at all, unless he waits for it.
+- Several of his questions at once: unrelated ones each under `# <Тема>`; related ones in one answer with no heading. This replaces the `### ` blocks.
+- The bold opening is the type or a short subject («Скільки чекати:», «Dell:»).
+- More than one dot line of different kinds or in different topics: each its own numbered dot line (`● **1. Виріши:**`, `● **2. Зроби:**`); the list form
+  `● **Виріши (3):**` only for questions of one topic.
+- A lone rule proposal or a mistake with its rule question: the same lines with no heading.
+- «Без змін» is grey; «Висновок», «Сесію закрито», «Передано», «Помилка» are normal text with the bold type; nothing waits: `grey(Чекаю на тебе (0): нічого)`.
+  The reading check: `● **Виріши:** ти мав на увазі ...?`.
+- A grey line written during work stands where it was written; in a reply it is the last. At most about 60 characters (the length he saw whole on both screens).
+- The numbering through topics is on trial, like the helper lines. To ask him at the end: the rule «дивитися твої скріншоти перед показом стилів».
