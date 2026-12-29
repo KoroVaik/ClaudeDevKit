@@ -61,7 +61,7 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
 
 ### What the owner sees
 - After a batch the Lead writes the owner one message with only what needs him; the rest it handles silently.
-- A reply the host forces with nothing new shows the time of the last real change: «**Без змін:** з 14:05», or
+- A reply the host forces with nothing new shows the time of the last real change: a grey «Без змін: з 14:05», or
   the waiting line with its time when a question is open ([Lead messages](lead-messages-to-the-owner.md)).
 - A quiet Lead gets no hourly ping; when it saves its notes and pauses instead: [The Lead keeps running](lead-keeps-running.md),
   «The Lead wakes only when needed».
@@ -83,8 +83,8 @@ minutes late.
 - The Manager's last line says «by HH:MM» («до HH:MM» once you wrote there); still not merged 5 minutes later, its chat shows one line with the reason.
 - A session sends a report from any folder, its temp folder included: it reaches the receiver, or the send fails with an error, never «sent» for a lost letter.
 - A message that carries your words or yes reaches the Lead at once, as before.
-- Claude Code forces a Lead reply and nothing changed: the reply names the time of the Lead's last real message, «**Без змін:** з 14:05».
-- A Lead stays silent overnight while a task session works: no hourly «**Без змін:**»; at most one кастомний компакт.
+- Claude Code forces a Lead reply and nothing changed: the reply names the time of the Lead's last real message, a grey «Без змін: з 14:05».
+- A Lead stays silent overnight while a task session works: no hourly «Без змін:»; at most one кастомний компакт.
 
 ## Built in
 - `plugins/dev-kit/scripts/session_mailbox.py`, `plugins/dev-kit/scripts/message_kinds.py`, `plugins/dev-kit/scripts/sessions.py` (`mail`, `unchanged`, `answers`)

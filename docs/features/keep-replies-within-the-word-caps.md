@@ -9,12 +9,11 @@ words after the agent too; the rules still tell agents to count by hand before s
 
 ## Rules
 ### What is counted
-Only the turn's final reply. A list item has at most 15 words, all its sentences together; a question in «**Питання:**» may add a bracket of
+Only the turn's final reply. A list item has at most 15 words, all its sentences together; a question after the orange dot may add a bracket of
 at most 6 words; its advice line, «(бо ...)» or «(раджу так, бо ...)», has at most 12 words. A paragraph has at most 5 sentences, each
 at most 15 words. The whole reply has at most 5 list items and at most 5 sentences outside a list; with
-`### ` blocks (one per question you asked) these caps count per block, and «**Питання:**» is not counted in
-them; nor are the questions under «**Питання: <тема>**», the title that stands for it in a reply that also proposes a
-rule edit. A name or path is one word. Code blocks, quotes, tables, headings, bold titles and launch lines are
+several topics (`# <Тема>`) these caps count per topic, and the questions after a dot and the grey lines are not
+counted in them. A name or path is one word. Code blocks, quotes, tables, headings, bold titles and launch lines are
 not counted, nor is the numbered list of the turn's picture captions (an item that repeats the caption of a picture
 the agent sent you in that turn).
 

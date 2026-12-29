@@ -101,8 +101,8 @@ rule: agent-kit's `rules.md`, "Process mistakes".
 ## Question line (agent-kit, Stop and UserPromptSubmit)
 
 `plugins/agent-kit/hooks/question-line.py` sends a reply back once when it asks the user something
-(`plugins/agent-kit/scripts/question_count.py`) and does not end with the count line («Чекаю на тебе (N)», or «Працюю далі, коли зможеш (N)» while its own work runs), or counts fewer questions than it
-shows, and any reply whose count line has a number above 0 and no « - » with what waits before it; the session then sends only the line. In a session that asks the user nothing
+(`plugins/agent-kit/scripts/question_count.py`) with neither a dot line nor a count line, or counts fewer questions than it
+shows; the session then sends only the missing line. The old forms, which sessions on older rules write, are read as before. In a session that asks the user nothing
 (as in "Mistake form") it sends the reply back to pass the question to the lead, never to count it. Service lines and push test steps pass, and so does every session whose transcript
 does not hold the heading «The count line» from a SessionStart text, that is one on older rules. It keeps the session's count in
 `~/.claude/agent-kit/question-line/` (env AGENT_KIT_STATE_DIR); when the user writes while questions are open, the

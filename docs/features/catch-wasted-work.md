@@ -103,7 +103,7 @@ something that changed the work.
 ### A paused session
 An idle session that wrote its handoff does nothing more. Its chat is not cleared, so the whole talk stays readable, and its last
 text is «**Пауза:** НАСТУПНЕ ТВОЄ ПОВІДОМЛЕННЯ ЗАПУСТИТЬ КОМПАКТ (~40 с)». While a question to you is open, the count line
-of its last message stands above it, «**Чекаю на тебе (1):** доля ідеї - приймаєш мою пораду?»; the question itself is not repeated.
+of its last message stands above it, the dot line «**Чекаю на тебе (1):** доля ідеї»; the question itself is not repeated.
 Why: owner, 2026-12-24: «щоб не гортать вгору і перевірять суть». Your next message, or new data (a letter from a
 session, an event, a schedule slot), clears the chat, loads the handoff and is answered in the same go. The session's first text after it opens with
 your message as a one-line quote, also when the answer is still being looked for, and so does every later text until the answer
@@ -111,7 +111,7 @@ is there; the same after a forced move, for the messages it carried:
 
 > \> І як сесія вирішила проблему в тих випадках?
 >
-> **Працює:** шукаю відповідь у записах помічників (~8 хв)
+> $\color{5F6875}{\small\textsf{Працює: шукаю відповідь у записах помічників (8 хв)}}$
 
 Why: owner, 2026-12-24: «Сесія проігнорувала питання після автокомпакта»: its first text was only a status line. With no message and no new data there is
 no new start. A due reminder push still comes, and does not wake the paused session. A compact you ask for, and one of a session
