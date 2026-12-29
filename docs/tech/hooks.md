@@ -127,7 +127,8 @@ questions and starts a detached sender that sets the mark in the app's title. A 
 (state fields `hidden`, `shown`) and the title shows `(>)`; a Stop whose reply speaks of questions sets a new number, one
 that does not brings the old one back unless a helper or background command still runs (the job file, or the Stop call's
 `background_tasks`, since the file may lag; a monitor, a scheduled timer or a command that only serves or waits for the owner,
-`plugins/dev-kit/scripts/standing_runs.py`, does not count in either). An interrupted turn has no
+`plugins/dev-kit/scripts/standing_runs.py`, does not count in either). A command that has run for 3 hours in a session quiet for as long (the job's `updatedAt`) stops
+counting at the minute check, whatever its words say. An interrupted turn has no
 Stop: the minute check brings its number back. What a talk that asks nothing waits for comes from
 `plugins/dev-kit/scripts/talk_state.py`, read from the transcript and shared with the self-push hook below. On SessionStart with source `resume` it first sets the title to the bare
 name, since a waking session takes the app's title as its own name

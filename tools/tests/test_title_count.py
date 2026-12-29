@@ -996,6 +996,16 @@ class SweepTests(Base):
                 self.says(ONE)
                 self.assertEqual(self.mark(), mark)  # the regular check
 
+    def test_long_command_in_a_quiet_session_loses_the_sign(self):
+        # Bug: the regular check, with no turn, must take `>` off once a command only stands by its hours.
+        self.stop(ONE)
+        hours_ago = lambda hours: time.time() - hours * 3600  # noqa: E731
+        for status, turn, mark in (("shell", 2, "1>"), ("shell", 4, "1"), ("busy", 4, "1>")):
+            self.process(status=status)
+            self.job(updatedAt=stamp(hours_ago(turn)), inFlight={"tasks": 1, "kinds": ["local_bash"]}, fan=[
+                {"id": "b1", "kind": "shell", "label": "node game/watch.mjs", "startedAt": int(hours_ago(5) * 1000)}])
+            self.assertEqual(self.mark(), mark, (status, turn))
+
     def test_claude_error_breaks_the_session(self):
         # Rule ("When `(!?)` shows"): the safeguards at once, another error after 10 minutes, never the usage limit.
         self.process()

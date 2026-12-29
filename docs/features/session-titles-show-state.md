@@ -87,11 +87,16 @@ Why: owner, 2026-12-19: «Lead job чомусь має статус, що він
 ніякої роботи не виконується взагалі».
 
 A background command that only serves something (an app, a dev server) or waits for you is no work either: a talk that stands with
-five questions while its game server runs shows `(5)`. Tests, a build, a download, a long script and a helper show `>`, however
-long they run, also beside a server. The script tells the two apart by the command and its description; in doubt it shows `>`. A
+five questions while its game server runs shows `(5)`. Tests, a build, a download, a long script and a helper show `>`, also
+beside a server. The script tells the two apart by the command and its description; in doubt it shows `>`. A
 wait for a press («Wait for the next "Done" in the game») or for an answer on a screen counts as a wait for you, also when the
-description does not name you; a wait for a build, a log or another session's answer is work. The
-reminders about a long wait, a session's state for the Lead and the clock of progress reports go by the same rule. A session with a
+description does not name you; a wait for a build, a log or another session's answer is work.
+
+Whatever its words say, a background command that has run for 3 hours or more, in a session with no turn for as long, no longer
+shows `>`: it most likely only stands. So a real job of many hours loses `>` too, until the session's next turn; a helper keeps it. This
+sign is for the title alone.
+
+The reminders about a long wait, a session's state for the Lead and the clock of progress reports go by the words only. A session with a
 server still counts as busy for a restart, but not for a move by a custom compact: the server goes on running through it
 ([Catch wasted work](catch-wasted-work.md), «Moving by a custom compact»).
 Why: owner, 2026-12-23: «Серія позначена як та, що виконує якусь роботу, але ці фонові сесії це просто ніякої роботи не

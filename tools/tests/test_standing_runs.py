@@ -66,5 +66,27 @@ class StandsTests(unittest.TestCase):
             self.assertFalse(standing_runs.stands(command, about), (command, about))
 
 
+class LongQuietTests(unittest.TestCase):
+    # Bug: «Discuss: Навчальна гра» showed `(>)` for days: its watcher's description named no wait for the owner
+    def test_a_command_that_runs_for_hours_in_a_quiet_session_stands(self):
+        turn = 1798220629.318  # 2026-12-25T17:43:49.318Z, the job's `updatedAt`
+        hours = 3600
+        server = {"id": "b3di9kcy2", "kind": "shell", "label": "node learning-game/server.mjs", "startedAt": 1798206119647}
+        watch = {"id": "bv7nel11x", "kind": "shell", "label": "node learning-game/watch.mjs", "startedAt": 1798206119652}
+        young = {**watch, "startedAt": (turn + 1 * hours) * 1000}
+        for run, after, updated, stands in (
+                (watch, 3 * hours + 1, "2026-12-25T17:43:49.318Z", True),
+                (watch, 3 * hours - 60, "2026-12-25T17:43:49.318Z", False),  # it runs for 7 h, but a turn was 3 h ago at most
+                (young, 3 * hours + 1, "2026-12-25T17:43:49.318Z", False),
+                ({**watch, "startedAt": None}, 90 * hours, "2026-12-25T17:43:49.318Z", False),
+                ({**watch, "startedAt": "1798206119652"}, 90 * hours, "2026-12-25T17:43:49.318Z", False),
+                ({**watch, "startedAt": 1798206119}, 90 * hours, "2026-12-25T17:43:49.318Z", False),  # seconds
+                (watch, 90 * hours, None, False), (watch, 90 * hours, "soon", False)):
+            data = {"inFlight": {"tasks": 2, "kinds": ["local_bash"]}, "fan": [server, run], "updatedAt": updated}
+            with self.subTest(run=run, after=after, updated=updated):
+                self.assertEqual(standing_runs.only_stands(data, now=turn + after), stands)
+                self.assertFalse(standing_runs.only_stands(data))  # the waits and the report clock go by the words alone
+
+
 if __name__ == "__main__":
     unittest.main()

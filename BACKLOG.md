@@ -78,6 +78,8 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check live (dev-kit 0.1.352 or later): a session that works alone (M, Retro, Docs) writes its chat in English until the owner types there, then
   in his language. First case, 2026-12-25, a Manager he did not write to: English throughout; its first prompt also said so. Still to see: a Retro, a
   Docs, and the switch after he types. [Hand work to the project lead](docs/features/hand-work-to-the-project-lead.md)
+- [ ] Check live (dev-kit 0.1.364 or later): the title of «Discuss: Навчальна гра», whose game server and watcher only stand, loses `>` at the next
+  minute check with no turn of it. [Session titles show open questions](docs/features/session-titles-show-state.md)
 - [ ] Later, not now (owner, 2026-12-25): propose how to spend less on upkeep that is not work on his projects: the leads, the retros, the docs checks,
   the vacancies schedule. Together about 10% of the weekly limit on 2026-12-24 (an estimate); the leads are the biggest part. Figures and his words:
   [plans/limit-reset.md](plans/limit-reset.md), "For the Lead: cheaper upkeep". Nothing is switched off without his yes.
@@ -102,12 +104,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   `watch-servers.ps1`), so a session closed in the mode stays closed. To do: `pc-memory session` pins every session it starts, registered or not;
   decide which sessions the mode brings back. Stopgap done: pinned and respawned by hand.
   [Stop everything automatic](docs/features/stop-everything-automatic.md)
-- [ ] Defect, not urgent (owner, 2026-12-27): a session whose background commands only stand shows `(>)` as if it worked. Seen in «Discuss: Навчальна
-  гра»: its game server and `node learning-game/watch.mjs` (it waits for his «Done»). Two causes, both checked: after a custom compact the launch of
-  a command stands in the older transcript, while `standing_runs.launches` reads only the newest, so its description is not found; and that description,
-  «Start the watcher for finished levels», says nothing of a wait for the owner, so `standing_runs.stands` would still take it for work. Guessing by
-  words missed again: look for a sign that needs none, such as a command that runs for hours while the session stands.
-  [Session titles show open questions](docs/features/session-titles-show-state.md)
 - [ ] A new form of picture captions in agent-kit, approved by the owner on 2026-12-27 (session «Discuss: Технічна співбесіда Google», project Job):
   one line in square brackets and italic, `*[Два комутатори з'єднані кабелем через port 49]*`, with no number and no word such as «Рисунок». A number
   stands in it only when the owner has to choose between several pictures of one set.

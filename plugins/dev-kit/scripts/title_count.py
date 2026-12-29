@@ -525,7 +525,7 @@ def read_jobs():
                "ids": [sid for sid in (data.get("resumeSessionId"), data.get("sessionId")) if sid],
                "updated": str(data.get("updatedAt") or ""), "created": _epoch(data.get("createdAt")),
                "state": data.get("state"), "tasks": _tasks(data),
-               "data": {key: data.get(key) for key in ("inFlight", "fan")}}
+               "data": {key: data.get(key) for key in ("inFlight", "fan", "updatedAt")}}
         if bridge not in jobs or job["updated"] > jobs[bridge]["updated"]:
             jobs[bridge] = job
     return list(jobs.values()), complete
@@ -954,7 +954,8 @@ def refresh(folder, job, now, process=None, known=False, hold=False, awake=0.0):
         record.update(count_of(record), name=job["name"], job=job["job"])
         record.pop("implied", None)
         record.setdefault("set", None)
-        if process and process.get("status") != "busy" and job["tasks"] > 0 and standing_runs.only_stands(job["data"], path):
+        if (process and process.get("status") != "busy" and job["tasks"] > 0
+                and standing_runs.only_stands(job["data"], path, now)):
             # Only a server or the like runs, so the session stands: its status is "shell" for that alone.
             job, process = dict(job, tasks=0), dict(process, status="idle")
         record["down"] = None if process or hold else record.get("down") or now

@@ -8,12 +8,17 @@ records (`records/transcripts.py`).
 
 Where the two texts come from: a Stop call's `background_tasks` holds both. A job file's `fan` holds only the command,
 cut at about 200 signs; `only_stands` finds the rest in the transcript by the run's id.
+
+The title alone also uses a sign that needs no words, `long_quiet`: a real long job looks the same, and a wrong mark costs
+less than a wait or a report taken as over.
 """
 import json
 import os
 import re
+from datetime import datetime
 from pathlib import Path
 
+STANDS_SEC = 3 * 3600  # a command that has run this long in a session quiet for as long only stands
 SHELLS = ("Bash", "PowerShell")
 NO_WORK = ("session_cron", "monitor")  # the kinds of a job's tasks in flight that are no work
 LAUNCHED = re.compile(r"running in background with ID:\s*([A-Za-z0-9_-]+)", re.IGNORECASE)
@@ -116,9 +121,25 @@ def launches(path, wanted):
     return found
 
 
-def only_stands(data, transcript=None):
+def long_quiet(data, now):
+    """The ids of a job's commands that have run for STANDS_SEC while the session had no turn. `updatedAt` tells the end of
+    the last turn; the transcript's write time does not, since Claude Code writes to it with no turn too."""
+    try:
+        quiet = now - datetime.fromisoformat(str(data.get("updatedAt")).replace("Z", "+00:00")).timestamp()
+    except (ValueError, OSError, OverflowError):
+        return set()
+    fan = data.get("fan")
+    if quiet < STANDS_SEC or not isinstance(fan, list):
+        return set()
+    started = {str(run.get("id")): run.get("startedAt") for run in fan if isinstance(run, dict)}
+    # Below 1e12 it is no time in milliseconds.
+    return {run for run, at in started.items()
+            if type(at) in (int, float) and at > 1e12 and now - at / 1000 >= STANDS_SEC}
+
+
+def only_stands(data, transcript=None, now=None):
     """Whether something of a job (its `state.json` data) runs and all of it only stands: background commands that serve
-    or wait for the owner, beside timers and monitors at most."""
+    or wait for the owner, beside timers and monitors at most. With `now` (the title), `long_quiet` counts too."""
     flying = data.get("inFlight")
     kinds = flying.get("kinds") if isinstance(flying, dict) else None
     if not isinstance(kinds, list) or set(kinds) - set(NO_WORK) != {"local_bash"}:
@@ -130,6 +151,8 @@ def only_stands(data, transcript=None):
         return False  # the list and the count disagree: one of them lags
     # A cut command may hide work after the cut.
     open_runs = {run for run, label in runs.items() if label.endswith("…") or not stands(label)}
+    if now is not None:
+        open_runs -= long_quiet(data, now)
     if not open_runs:
         return True
     path = transcript or data.get("linkScanPath")
