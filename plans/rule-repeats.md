@@ -43,4 +43,7 @@ Dropped: the search in the docs cleanup (rule text is the retro's); tracking the
 
 ## Next step
 
-Build after the token-saving stop ends (2026-12-30 16:00): the section check, then the retro skill, `rules-kit` scripts with tests, both feature files.
+A new Manager builds it after 2026-12-30 16:00: the weekly limit was at 96%, and the owner asked why the talk should stay open for the build.
+The section check (`dev-kit:reviewer` over this file) was not run in the talk because of the limit: the Manager runs it first and sends the Lead only what it
+cannot settle from «Owner's approval». Then: the retro skill, the `rules-kit` scripts with tests, both feature files. Rule text goes through
+`rules-kit:edit-rules`; agree with «Discuss: Вигляд тексту в чаті» only if the build touches agent-kit rules.
