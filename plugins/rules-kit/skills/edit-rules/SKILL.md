@@ -87,14 +87,15 @@ the task's work, so that it lands at once and an undo is exact.
 
 ## 6. Approval
 
-One `rules-kit:approver` gets the step-3 text, the diff and the read set; it is the review too. Pass `model: sonnet` when this session runs
-on another model, else leave its file's model: the approver is never the writer's model. The brief never says which answer you want.
-- `approve`: land it.
+One `rules-kit:approver` gets the step-3 text, the diff and the read set; it is the review too. Pass `model: sonnet`, or, when this session itself runs
+on Sonnet, no model (its file's opus): the approver is never the writer's model. The brief never says which answer you want.
+- `approve`: land it. A `gap:` line under it is added first when it is one sentence within the idea, with no second approval; else it is left.
 - `reject: <why>`: mend the edit once and send it to a fresh approver. After a second reject drop it (agent-kit's "Rule edits", step 5).
 - `reject: ask the owner: <part>`: split that part off, as step 3 says.
 
-Land it at once, before the task's other work: merge the edit's commit by the project's usual way (a session with a Lead sends it as a finished part and
-waits in the background until `git merge-base --is-ancestor <commit> main` holds). Only when it is on main does
+Land it at once, before the task's other work: merge the edit's commit by the project's usual way. A session with other unfinished work makes the edit on a branch of its own off main (a throwaway worktree).
+A Manager whose task is the edit hands it in as its task. A «Discuss:» or «Design:» session sends its Lead the part letter (dev-kit's `messages.md`, `ДО ВІДОМА`, «Частина готова») and
+waits in the background until `git merge-base --is-ancestor <commit> main` holds. Only when it is on main does
 the owner see the changed-rule line, in the turn that finds it there, and does step 7 run.
 
 After the approval, an edit of the owner's global rules (`CLAUDE.md` and `docs/` in the owner's `.claude`
@@ -104,7 +105,7 @@ keeps only its short reason, step 4). Why: without that history nobody could say
 
 ## 7. Check item
 
-Once the edit is on main (the global folder: committed), with the hash it has there, run in Bash `rules-kit change
+An edit outside git (a memory or infra note) has no commit: its old text goes into the process notes before the edit, and this step is skipped. Once the edit is on main (the global folder: committed), with the hash it has there, run in Bash `rules-kit change
 --project <the project root> --file <each edited file> --commit <hash>` with the texts of the change (below), `--saves
 <estimated % of the weekly limit saved a week>` and `--visible` (it changes what the owner sees or does) where they
 fit, `--asked` when the owner's own remark or request caused the edit and he sees its changed-rule line (the report then leaves it

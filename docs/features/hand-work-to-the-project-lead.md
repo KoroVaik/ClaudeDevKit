@@ -60,7 +60,7 @@ Lead looks at what really waits there, names the right screen and gives data wor
 ### The Lead sorts each task
 The Lead sorts each task and says the branch in one line: the Manager alone (a small change with no new screen or user
 flow); the Lead and the Manager (an agreed feature, technical details); or, for what you get that is not agreed yet (a
-«Так» to a task title does not agree it; a task that changes a rule's effect on you counts), a question
+«Так» to a task title does not agree it), a question
 first: up to 3 text questions through the queue. More than 3, any doubt from you, or any question about
 how a screen looks: the Lead proposes a «Discuss:» session and opens it after your «так». A small rule edit
 is no task: the Lead does it itself, approved by a helper and not asked of you ([Rules change without asking you](global-rules-plugin.md)). A "how will it work" question whose answer needs reading code or docs the Lead

@@ -102,7 +102,7 @@ Every other reply: one line on what was recorded, then **one question**:
 the most critical point still open. Before asking, settle yourself what the owner's words, the task file and
 the backlog entry already answer, and what has only one sensible answer: record that answer without asking (a step that needs his consent by a rule is still asked). Ask only what
 is left open, since one answer often settles the next point. In a
-«Discuss:» session a change to the rules or to the owner's own work is asked, not settled so: `dev-kit:project-lead`,
+«Discuss:» session a change to the owner's own work is asked, not settled so (a change of the agents' rules: agent-kit's "Rule edits"): `dev-kit:project-lead`,
 [discuss.md](../project-lead/discuss.md), "The talk". The
 question has the one-question form of agent-kit's rules ("Questions to the user"). Why: rounds of several
 questions confused the owner, and one answer often settles the next point. Its story is one real example

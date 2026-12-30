@@ -19,7 +19,7 @@ exception to "no task work"; any other rule edit the Lead makes follows the edit
   under "Still asked" enters the owner queue as a yes/no item; the rest of the edit does not wait for it.
 - Up to 3 items at once: one `dev-kit:reviewer`, whose brief carries steps 1-2 of the edit-rules slot's skill,
   reviews them together and returns, per item, a recommendation with its reason, the idea in one plain
-  line and the exact edit. An item it advises against is not made.
+  line and the exact edit. An item it advises against is not made; when it came from the owner, he gets the not-changed line with the reason (agent-kit's "Rule edits", step 5).
 - An IDEAS.md entry gets a `Verdict:` line with the recommendation and is removed after the edit (in the
   worktree's commit, with its `ideas-evidence/<topic>` folder unless another entry links it) or once the reviewer or the approver turned it down
   (the reason in the commit message). An owner-chat or process-mistake item has no entry.

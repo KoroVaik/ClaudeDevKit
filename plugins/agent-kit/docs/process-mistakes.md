@@ -30,9 +30,9 @@ happened, the user's words), the idea in one line, the diff and the rule files o
 hold, else it rejects and names every problem with its place; a doubt is a reject:
 
 - the case is real, and this rule text, or the lack of it, caused it; an edit the user asked for outright needs no other case;
-- the edit is the smallest one that covers every case of that cause, and says neither more nor less than the idea;
+- the edit is the smallest one after which the case would not happen again, and says neither more nor less than the idea;
 - it repeats and contradicts no other rule, and points at nothing that does not exist;
-- it holds nothing the rules still ask the user ("Rule edits"); this section and that list are guards themselves.
+- it holds nothing the rules still ask the user ("Rule edits"), unless the case quotes the user's explicit yes to that very part; this section and that list are guards themselves.
 
 ## Undo
 
@@ -44,4 +44,4 @@ The user's word to undo a changed rule:
    reverse edit from git; outside git, from the old text in the process notes (an edit there puts the old text in them first).
 3. When a later edit changed the same lines, take the change out by hand and let the approver check that only it is gone.
 4. Put it in force as a rule edit ("Rule edits", step 4), then write the undone line of the rules' "Message forms". The edit is not made
-   again, in other words either, unless the user asks. The undo itself needs no approver and no question: it is the user's order.
+   again, in other words either, unless the user asks. The undo needs no approval to start and no question: it is the user's order.

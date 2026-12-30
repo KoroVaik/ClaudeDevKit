@@ -33,8 +33,8 @@ the pending entries and the list's path. Exit 2 (a broken list or level): the Le
   waits for the answer (it never records past an entry it has not applied). The Lead puts that choice in the
   owner queue and passes the answer back; a step the entry leaves to the Lead after the yes (entry 4: the Lead writes
   `.claude/hard-bans.json` and runs `dev-kit-bans add-approved`), the Lead does itself, and the Manager does not wait for it. With a migration Manager registered, the Lead starts no second one.
-- The Manager's edits of rule text run steps 1-2 and 5-6 of the edit-rules slot's skill: the owner's yes to the
-  entry, given when it was added to the list, is their approval (as in `dev-kit:migrate-docs`). The Lead does
+- The Manager's edits of rule text run steps 1-3 and 5-6 of the edit-rules slot's skill: the owner's yes to the
+  entry, given when it was added to the list, is quoted to its approver, which then checks only the text (as in `dev-kit:migrate-docs`). The Lead does
   not apply entries itself.
 - The recorded number reaches main with the Lead's merge (see "Acceptance and merge"); until then `pending`
   still lists the entries.

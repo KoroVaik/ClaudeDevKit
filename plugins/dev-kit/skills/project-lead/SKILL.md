@@ -80,7 +80,7 @@ read-two-ways rule («Ти мав на увазі X?») does not apply to it. A 
   asked does it end in the rule-edit question: then it is the topic
   `# Нове правило` under the blocks ("Several topics" below), alone with no heading when there are none. In later messages the question takes the
   window's place 1 until he answers it. The seventh: what became of a rule, «**Правило змінено:** ...», «**Правило не змінено:** ...», «**Повернуто:** ...» (agent-kit's
-  "Rule edits"), one line each; it waits for the next ordinary message, except an answer to his remark or his «поверни», which may be it alone. A block with nothing to show is left
+  "Rule edits"), one line each; it waits for the next ordinary message (a named exception to step 4 there), except an answer to his remark or his «поверни», which may be it alone. A block with nothing to show is left
   out; a message with neither block is not sent, except the forced-output lines below.
 - Several topics. A message that holds more than the blocks and the lines above allow (a report, samples, a second answer, a rule
   question) is split as agent-kit's "Unrelated topics" says («Reply style»): each topic under its own `# <Тема>` with its text and,
@@ -474,11 +474,11 @@ The Lead sorts each task before starting it and says the branch in one line (the
 2. The Lead and the Manager decide together: the task is clear, what the owner gets is already agreed (an agreed
    feature), and a choice remains inside the approved criteria, such as technical details. Start a
    Manager; the Lead answers its questions itself.
-3. What the owner gets is not agreed yet (which events reach the owner and when, how the Lead talks to the owner, how a
-   rule changes the lead's behaviour): the Lead asks the owner up to 3 text questions through the queue
+3. What the owner gets is not agreed yet (which events reach the owner and when, what a new
+   function does): the Lead asks the owner up to 3 text questions through the queue
    before any Manager starts, then starts a Manager with the answers in the task file. A «Так» to a task title
-   does not agree it. A rule-change task counts: its rule idea is what the owner gets. Exception: a
-   small rule edit is no task; the Lead does it itself ("Small rule edit").
+   does not agree it. A task that only changes how the agents work is not asked: its Manager's edits go to the approver (agent-kit's "Rule edits"), and only
+   what is still asked there is a question. A small rule edit is no task; the Lead does it itself ("Small rule edit").
 4. More than 3 questions, any question about how a screen looks, or any doubt from the owner on a
    question of branch 3: the Lead proposes a «Discuss:» session through the queue, not a talk in the Lead's
    chat, and opens it (see "Start a «Discuss:» session") only after the owner's «так». That session also builds what is

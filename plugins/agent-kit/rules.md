@@ -366,7 +366,8 @@ two ways, not the one misread word), and stays concrete enough to check on a giv
 The user is not asked about it: an independent approver, not the user, says yes. This holds for every rule edit in every session kind: a
 mistake the user points out or you notice, an idea in a talk, a request, an entry another project left.
 
-1. Write the smallest edit, in a commit of its own. An edit of a rule that belongs to another project is passed on as
+1. Write the smallest edit, in a commit of its own (outside git: first copy the old text into the process notes). A session that asks the user nothing passes an
+   idea outside its task to its lead instead. An edit of a rule that belongs to another project is passed on as
    its rules say, with the line `{{templates.rule_passed}}`.
 2. Give it to the approver: the helper your rule-edit procedure names, else a fresh read-only helper, on another model than yours where
    possible, with the criteria of {{docs}}/process-mistakes.md ("The approver"). A doubt is a reject. After a reject mend the edit once
@@ -375,7 +376,7 @@ mistake the user points out or you notice, an idea in a talk, a request, an entr
 4. Approved: put the edit in force at once, apart from the task's other work: on main by the project's usual merge (global rules: committed).
    Only then write, in the reply of that turn, `{{templates.rule_changed}}` It says in plain words what the user will see differently,
    never where the rule lives. Do not close the session while a rule edit runs.
-5. Dropped: when the user had pointed the problem out, the next reply says `{{templates.rule_kept}}` with no question; an edit you
+5. Dropped: when the user had pointed the problem out, or asked for or proposed the edit, the next reply says `{{templates.rule_kept}}` with no question; an edit you
    thought of yourself gets only a line in the process notes.
 
 Still asked, since it is not the wording of a rule: money, a loosened guard or hard ban (the approver's own file and this list are guards), what the user
@@ -385,8 +386,8 @@ the rule applies (a sample reply line or output); then the question, whose story
 `{{templates.rule_edit}}` The user's word for "write down" stays in it (a hook knows the proposal by it). Apply that part only after an explicit yes word
 ({{labels.rule_edit_yes_words}}) or the user's own request to make that edit or flat statement of how it must be ("Check before you act or agree"), which needs no question.
 
-The user's word to undo a changed rule (it stands in the changed-rule line) takes that one edit out in the session where they write it, with nothing else
-undone: {{docs}}/process-mistakes.md, "Undo". It is never asked back.
+The user's word to undo a changed rule (it stands in the changed-rule line) takes that one edit out, with nothing else
+undone; the session where they write it does it, or passes it on when the rule belongs to another project: {{docs}}/process-mistakes.md, "Undo". It is never asked back.
 
 A reply with a proposal asks no work question: one on the work, new or already open, the next step too, is neither shown
 nor counted in it. The next reply after the user's answer asks it in full, changed by that answer where it matters. When the user goes on

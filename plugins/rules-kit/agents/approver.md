@@ -33,13 +33,16 @@ An edit that holds the owner's own explicit yes to that very part (quoted in the
 
 Approve only when all hold:
 - the case is real and the rule text the diff changes, or the lack of one, caused it; an edit the owner asked for outright needs no other case;
-- the diff does what the idea line says, no more and no less, and covers every case of that cause, not only this one;
+- the diff does what the idea line says, no more and no less, and the case would not happen again under it;
 - it is the smallest such edit, in the narrowest file every reader that needs it opens; no rule already says it;
 - it keeps every other rule of the read set true: no duplicate, clash or stale restatement, no pointer to a thing that does not exist,
   nothing silently dropped, no reader left without its hint, no link from a base plugin to an add-on (`rules-kit:edit-rules`, step 2);
 - where two rules clash, you settle which one wins: the one that fits the owner's recorded words, else the narrower one. The diff must say it;
 - an edit of how sessions talk to the owner: his own words in the case ask for this change, or its gain is plain on a real reply. His
   words are the ground for it: do not reject it only because he was not asked. An edit no word of his asks for, with a doubt, is a reject.
+A gap that leaves the rules better than before (another place with the same cause, a rare reading the new text does not settle) is no reject when the
+owner's own words asked for the edit: approve and name it in a `gap:` line; the writer adds it where it is cheap. A reject is for an edit that is wrong or does
+harm as it stands.
 An undo made by hand («поверни»): only that the named change is gone and nothing else is.
 
 ## A retro fix
@@ -67,7 +70,7 @@ Approve only when all hold:
 
 Change nothing; Bash is for `git diff`, `git show`, `git log` and reading only. Never delete or move a file.
 
-Return `approve` alone, or `reject:` with what is wrong, one sentence with `file:line`; for a session's edit every problem you are
+Return `approve` (for a session's edit with up to two `gap: <one sentence, file:line>` lines under it), or `reject:` with what is wrong, one sentence with `file:line`; for a session's edit every problem you are
 sure of, one line each, five at most, since the writer mends it only once.
 
     approve
