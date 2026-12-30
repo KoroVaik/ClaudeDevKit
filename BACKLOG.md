@@ -124,3 +124,5 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
 - [ ] Check from 2027-01-13 (rules-kit 0.1.83): the retro in parts over its first two weeks, from the store of records and `rules-kit list`: units a week of all retro work with the daily
   read (expected ~30M, before ~60M), how many days later the fixes land (expected 2 at the median), finds from calm sessions. Over 35M a week, or a find he had to repeat to a session: look at the
   start conditions again. [What each part of the retro costs and gives](docs/findings/retro-parts-cost-and-yield.md)
+- [ ] Check live (dev-kit 0.1.386, pc-kit 0.1.127): the next real compact of a full talk: the notice is the last line of every reply, his answer is not cleared before he read it, and a
+  message typed on the phone during the clear is answered in the new chat ([plans/compact-process.md](plans/compact-process.md)). [Catch wasted work](docs/features/catch-wasted-work.md)
