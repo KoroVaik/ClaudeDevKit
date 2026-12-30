@@ -20,16 +20,14 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## In flight
 
-- 2026-12-30, 17:54 · «M: Частка ліміту» (branch `c/limit-share`): the shares of the weekly limit told too high ([plans/limit-share.md](plans/limit-share.md)).
+- 2026-12-30, 18:27 · «M: Очікування в Unity» (branch `c/unity-waits`): a long Unity run in a helper no longer wakes the session that waits
+  ([plans/unity-waits.md](plans/unity-waits.md)). After the merge write L: Prishch what to look at in the helper's record (plan, «Check»).
 - Hand step, no hurry (reset offer ends 2027-03-09 08:59): the owner looks on the Claude site, Settings, Usage, whether one more Fable reset is there. The offer gives 1-3
   by length of subscription and he pressed one on 2026-12-25. Done when he says what he sees; if one is left: `python -X utf8 plugins/dev-kit/scripts/benefit_alarm.py list`,
   then `not-pressed <key>`, so its reminders run ([Claude updates news](docs/features/claude-updates-news.md)).
 - 2026-12-30, 17:51 · The two saving modes are in main ([Save the weekly limit](docs/features/save-the-weekly-limit.md)); «Discuss: Режими економії» was told so and closes with the
   owner's word. After it: delete `plans/economy-modes.md` and the talk's `plans/economy-modes-talk.md`.
-- 2026-12-30 · From the retro, not started: a Manager for `unity-kit/operator-background-waits` (a live Unity run, agreed with L: Prishch first; trailer
-  `Retro-Item: unity-kit/operator-background-waits`). Settled with L: Prishch, 2026-12-30: no Unity run
-  of our own (its editor waits for the owner's licence sign-in). The Manager finds in past transcripts how a run over 180 s ends in a helper, the fix is merged, and Prishch's next
-  usual long run from a new session checks it: after the merge write L: Prishch what to look at in the helper's record. Starts after «M: Частка ліміту». The fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
+- 2026-12-30 · From the retro: the fixes `agent-kit/word-caps-hint-lost` and `dev-kit/lead-context-grows-long` stay with no revert (the
   Lead, 2026-12-30: the count adds unrelated cases).
 - Title marks and the last line of a reply: built 2026-12-18; two live checks are left in [the backlog](BACKLOG.md)
   ([the approved section](plans/talk-title-unknown.md)).

@@ -41,6 +41,9 @@ The weights are in `plugins/spend-kit/scripts/spend.py` (`WEIGHTS`, `MODEL_WEIGH
 - Check on whole weeks (our summed shares against the per cent Claude showed): 95.6 / 94, 101.1 / 98, 97.4 / 99, and 97.9 / 99
   for the week of 2026-12-23 up to its last reading. In that week work of 18% more went on after the meter stood at 99%
   (2026-12-25 to 30); what paid for it is not checked.
+- Told wrong before the fix of 2026-12-30 and not rewritten: `limit_units` of the week 2026-12-23..30 in `weekly.jsonl` of the spend-kit data folder
+  (829M, right is about 1113M; its `pct` and units are right), `share_pct` and `limit_units` of the session files of 2026-12-21..30 there, and the shares in the
+  retro's findings of those days. A comparison by units is not affected.
 
 ## Habits that cost most
 
