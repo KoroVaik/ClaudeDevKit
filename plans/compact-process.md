@@ -73,6 +73,6 @@ The compact he asks for and the pause of an idle session (50 minutes) stay as th
   the load was held, then quoted and answered once in the new chat, and the open question was asked again in full. Not checked: the same
   message typed from the phone.
 - Review (dev-kit:reviewer): 4 problems, all fixed. Approver: 2 rejects; the second only on the Lead's part of the rule, so a Lead keeps its old
-  line «Перезапуск: кастомний компакт (30 с)». The rest needs the Lead's word on a further approval.
+  line «Перезапуск: кастомний компакт (30 с)». The rest, with the Lead's word for one more round, was approved; its two gaps are closed.
 - The gap from `/clear` to the first text gets no new step; not measured live.
 - Spend: ~0.5% of the weekly limit, estimate; API: 0 USD.

@@ -1412,7 +1412,7 @@ class SessionsTestCase(unittest.TestCase):
                 self.state.mkdir(exist_ok=True)
                 switch.write_text("", encoding="utf-8") if off else switch.unlink(missing_ok=True)
                 out = self.run_main("handoff", "save", "--file", "a.md", "--pause")[1]
-                self.assertEqual(f"handoff saved: a.md\n{sessions.GO_NOTE}\n{sessions.PAUSE_OFF_NOTE}\n", out)
+                self.assertEqual(f"handoff saved: a.md\n{sessions.LEAD_GO_NOTE}\n{sessions.PAUSE_OFF_NOTE}\n", out)
                 self.assertTrue(json.loads(self.handoff_file().read_text())["go"])
                 self.run_main("handoff", "clear")
 

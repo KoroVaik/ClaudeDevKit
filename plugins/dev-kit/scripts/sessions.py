@@ -2088,11 +2088,14 @@ def needs_project(args):
 
 
 # Bug 2026-12-09: a session kept polling after --go, stayed busy, and called the pending move a failure.
-GO_NOTE = ("the move starts within about a minute (a message of the owner that comes first is answered here, the move waits): "
+GO_NOTE = ("the move starts within about a minute (a message of the owner that comes first is answered here, the move waits; "
+           "a compact he asked for himself does not wait): "
            "end your turn now with no more calls; a pending move is not a failure. Until the move the very last line of every reply, "
            f"below the count line and grey lines, is «{compact_talk.SOON[0]}» (in an English chat «{compact_talk.SOON[1]}»)")
 
 
+# A Lead has its own warning line, not the notice.
+LEAD_GO_NOTE = "end your turn now with no more calls; a pending move is not a failure"
 PAUSE_OFF_NOTE = "the pause is off or this session's own id is unknown: the move starts now, as with --go"
 
 
@@ -2278,7 +2281,7 @@ def cmd_handoff(args, path, records):
         if pause:
             print(pause_note(args.session))
         elif go and (args.session or args.pause):  # a Lead's own --go has its own warning flow
-            print(GO_NOTE)
+            print(GO_NOTE if args.session else LEAD_GO_NOTE)
             if args.pause:
                 print(PAUSE_OFF_NOTE)
     elif args.handoff_action in ("go", "request"):
