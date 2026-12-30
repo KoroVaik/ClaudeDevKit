@@ -43,7 +43,8 @@
 
 | Pattern | Why |
 |---|---|
-| `python[^\n;&]*run-tests\.py` | the full run takes minutes; for one quick test file use `python -m unittest` |
+| `python[^\n;&]*run-tests\.py` | the full run takes minutes; one quick test file runs alone: `python -m unittest discover -s tools/tests -p <file>` |
+| `python[^\n;&]*unittest discover(?![^\n;&]*-p\s+\S*test_[a-z])` | with no single file named it runs every test one by one, over 20 minutes |
 | `python[^\n;&]*test_watch_servers` | the watcher tests start real PowerShell processes and take minutes |
 
 ## documentation

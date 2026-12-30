@@ -88,7 +88,8 @@ class ProfileTests(unittest.TestCase):
         # Bug: the repo's profile had no such section, so its Lead sat in 100 s foreground test runs.
         patterns = lc.profile_patterns(Path(__file__).resolve().parents[2])
         for command in ("python -I -X utf8 tools/run-tests.py", "python tools/run-tests.py watch_servers_mail | tail -5",
-                        "cd x && python -I -X utf8 -m unittest discover -s tools/tests -p 'test_watch_servers*.py'"):
+                        "cd x && python -I -X utf8 -m unittest discover -s tools/tests -p 'test_watch_servers*.py'",
+                        "python -m unittest discover -s tools/tests", "python -m unittest discover -s tools/tests -p 'test_*.py'"):
             self.assertIsNotNone(lc.reason(command, patterns), command)
         for command in ("cat tools/run-tests.py", "git diff tools/tests/test_watch_servers_mail.py",
                         "python -I -X utf8 -m unittest discover -s tools/tests -p test_parts.py"):
