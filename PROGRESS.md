@@ -28,4 +28,3 @@ Agreed tasks and defects, in order: [BACKLOG.md](BACKLOG.md).
 
 ## Open questions
 
-- 2026-12-30 · «Lead»: на телефоні під «L: MyLife» стоїть стара назва MyPC, бо так досі зветься репозиторій на GitHub. Перейменувати його на MyLife? (старі посилання GitHub перенаправить) (раджу так, бо папка на ПК уже зветься MyLife)
