@@ -140,8 +140,16 @@ The split of the leads' letters and restarts was not recounted.
   For L: Job (its lead does it): add to `## schedule` of its `.claude/dev-kit.md` the line
   `- L: Job | every 60 min | run .venv/Scripts/python scripts/reviews.py alert-push | Interview invite push: кожен рядок після двокрапки надішли як PushNotification і покажи в чаті:`
   (several printed lines come joined by « / »), and delete the hourly CronCreate job and its rule in «Interview invite push».
+- Step 2, built: `plugins/dev-kit/scripts/acceptance.py`. Of the 199 `ГОТОВО` letters of Managers kept in the mailboxes (the last two weeks) it would have taken
+  113 (57%; ClaudeDevKit 65, Zhratva 41); the rest: a deleted or renamed file 20, a letter that asks for more 43, a talk 13, a docs task 7, the
+  owner wrote there 3. A main copy with unsaved changes at the time is not in the records, so the true share is lower: on 2026-12-30 the main copies
+  of Job and Prishch had some. The saving is then about 0.6% a week, not 1%. Replayed on a clone with the 12 newest merges of ClaudeDevKit's main: 9
+  merged to exactly the commit the lead's merge gave, 3 left to the lead for a deleted file. The closing steps ran only in tests, with a fake `claude`.
 
 After a week (from 2027-01-06), the saving:
+
+- Step 2: the turns of the leads whose text holds `ГОТОВО`, split by «Скрипт злив» in it, and the units of each kind (was 161 turns in two weeks at 0.026% of
+  the limit each).
 
 - Step 3: `SELECT substr(started,1,10) AS day, name FROM registry WHERE name LIKE 'Docs:%' OR name LIKE 'M: Docs%'`, and the units of those sessions with
   `SELECT name, SUM(units) FROM message_cost JOIN sessions USING (session_id) WHERE ts >= '<from>' AND (name LIKE 'Docs:%' OR name LIKE 'M: Docs%') GROUP BY name`

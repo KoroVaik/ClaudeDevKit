@@ -337,7 +337,8 @@ more, or a text with «виросло:», stores the letter with wait 0 (`wait=0
 live `estimate` record (source `manager`, minutes, reason = the words after «виросло:»). `read` prints the
 caller's letters whole and moves them to done (`no letters` when none). `due` first moves the letters of a receiver id
 that is no longer live to the one live lead or registry session of the same name, then prints one JSON line
-`{"to", "to_id", "ids", "text"}` per live receiver with no saved handoff marker whose letters are due (no talk, or a
+`{"to", "to_id", "ids", "text"}` per live receiver with no saved handoff marker (a ГОТОВО whose plain case a script accepts is staged by `send` and comes only with the
+result: acceptance.py, `due` starts it, `accept --letter` does it) whose letters are due (no talk, or a
 short or expired wait, or a ГОТОВО, which a talk never holds), then, when a letter is still held, one line
 `next-due <epoch seconds>`: the earliest time a held letter's wait runs out or the talk ends (a talk on an owner
 message with no reply yet: TALK_AFTER_REPLY seconds from now), for the watcher's 5-second look. `ids` prints every
@@ -385,6 +386,7 @@ import autostart  # noqa: E402  the owner's full stop
 import compact_pause  # noqa: E402  the pause after an idle handoff (`handoff save --pause`)
 import slot_plugin  # noqa: E402  the plugins that fill the retro, paid-api and watcher slots
 import scheduled_wakes  # noqa: E402  the scheduled wakes (`schedule`)
+import acceptance  # noqa: E402  a script accepts a Manager's finished work
 import scheduled_scripts  # noqa: E402  the script lines of the schedule
 import push_schedule  # noqa: E402  when a waiting session is pushed
 import report_clock  # noqa: E402  the due time of a Manager's next progress report
@@ -2796,7 +2798,10 @@ def mail_send(args, state_dir, at):
                                 "sent at once by a session whose SendMessage cannot reach the receiver" if args.at_once
                                 else "the estimate grew: the owner sees the new time left at once" if grown
                                 else args.why.strip() if waits else None)
-    mailbox.store(store, letter)
+    if kind == mailbox.READY and store == state_dir and by_script(letter, records, state_dir, args.sender_project, find_transcript(me), at):
+        acceptance.stage(state_dir, letter)
+    else:
+        mailbox.store(store, letter)
     print(f"mail sent | to={args.to} | id={letter['id']} | kind={kind} | wait={'-' if wait is None else wait}")
     for line in letter["text"].splitlines():
         print(line)
@@ -2821,6 +2826,47 @@ def mail_send(args, state_dir, at):
         else:
             print("no report clock: the sender is not an active session of this project's registry")
     return 0
+
+
+def by_script(letter, records, state_dir, project, transcript, at):
+    """Whether the script accepts this finished work (acceptance.py): a plain case to the project's own Lead."""
+    if not mailbox.is_lead(letter["to"]):
+        return False
+    try:
+        return not acceptance.reason(state_dir, project, letter, find(records, letter["from_id"]), transcript, at)
+    except Exception as exc:  # the letter must reach the Lead whatever fails here
+        print(f"warning: the finished work goes to the Lead unmerged ({type(exc).__name__}: {exc})")
+        return False
+
+
+def mail_accept(args, state_dir, at):
+    """Accept one staged letter (started detached by mail_due)."""
+    letter = next((item for item in acceptance.staged(state_dir) if item["id"] == args.letter), None)
+    if letter is None:
+        print(f"dev-kit-sessions: no staged letter {args.letter}", file=sys.stderr)
+        return 1
+    records = mailbox.registry(state_dir)
+    record = find(records, letter["from_id"])
+    entry = next((agent for agent in live_entries(agents_list()) if agent["sessionId"] == letter["from_id"]), {})
+    print(acceptance.accept(state_dir, args.project, letter, record, find_transcript(letter["from_id"]), entry.get("id"),
+                            find_claude(), at))
+    return 0
+
+
+def start_acceptance(args, state_dir, agents, at):
+    """Give back late staged letters and start the acceptance of the next one, outside this process."""
+    if autostart.mode(at) in (autostart.FULL, autostart.SUPER):
+        return
+
+    def idle(sender):
+        entry = next((agent for agent in live_entries(agents) if str(agent["sessionId"]) == sender), None)
+        return entry is not None and not agent_busy(entry)
+
+    letter = acceptance.due(state_dir, at, idle)
+    if letter:
+        import docs_weekly  # late: only a start needs it
+        docs_weekly.spawn([sys.executable, "-X", "utf8", str(Path(__file__).resolve()), "--project", str(args.project), "mail",
+                           "accept", "--letter", letter["id"]], cwd=str(args.project))
 
 
 def mail_post(args, state_dir, at):
@@ -2863,6 +2909,7 @@ def mail_due(args, state_dir, at):
     except (OSError, ValueError) as exc:
         print(f"dev-kit-sessions: the registry is unreadable: {exc}", file=sys.stderr)
         return 2
+    start_acceptance(args, state_dir, agents, at)
     live = live_entries(agents)
     receivers = [(str(agent.get("name") or ""), str(agent["sessionId"])) for agent in live
                  if mailbox.is_lead(agent.get("name")) or mailbox.registry_session(agent.get("name"), records)]
@@ -2992,6 +3039,8 @@ def cmd_mail(args, path, records):
         return mail_post(args, state_dir, at)
     if args.mail_action == "due":
         return mail_due(args, state_dir, at)
+    if args.mail_action == "accept":
+        return mail_accept(args, state_dir, at)
     if args.mail_action == "read":
         return mail_read(args, state_dir, at)
     if args.mail_action == "ids":
@@ -3341,6 +3390,8 @@ def main(argv=None):
     post_source.add_argument("--text-file")
     mail_post_parser.add_argument("--quiet", action="store_true", help="wakes nobody: it comes with the receiver's next turn")
     mail_sub.add_parser("due")
+    mail_sub.add_parser("accept", help="merge a Manager's staged finished work and close its session (started by `mail due`)"
+                        ).add_argument("--letter", required=True, help="the letter id")
     mail_sub.add_parser("ids")
     mail_sub.add_parser("done").add_argument("--ids", required=True, help="letter ids, comma separated")
     mail_sub.add_parser("talk").add_argument("--id", required=True, help="the full session id")

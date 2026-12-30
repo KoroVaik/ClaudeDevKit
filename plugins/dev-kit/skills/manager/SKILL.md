@@ -54,6 +54,10 @@ nothing and no line said why (`docs/features/session-mailbox.md` of the plugin r
   balance check before a paid run ("Claude API calls").
 - Within the approved acceptance criteria it decides alone. Before handing in, it checks the result
   against the feature's criteria (and its «Approved design», if any) and fixes the gaps.
+- A `ГОТОВО` whose branch is a plain case is merged and its session closed by a script, with no look of the Lead before it
+  (`dev-kit:project-lead`, "Acceptance and merge"). So everything is committed and nothing of the session's own still runs before the send. A `ГОТОВО`
+  for a part, after which the session goes on, says so in its first line: «ГОТОВО - частина: <що>, сесію не закривай»; the
+  script leaves it to the Lead.
 - An independent part found mid-work goes to the Lead as a new task, in one line. Dependent parts stay in
   this Manager: it fixes in the task file how the parts fit, then runs parallel subagents. A Manager never starts
   sessions of its own.

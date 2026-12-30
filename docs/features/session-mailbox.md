@@ -42,6 +42,8 @@ Why: owner, 2026-12-04, «Discuss: Скринька для повідомлен�
   the owner says nothing; a letter that can wait only a few minutes, or whose wait runs out, comes at once.
 - A «ГОТОВО» is never held by the talk: the Lead merges it as soon as it is free and writes the owner one line,
   «Злито: <що> в main»; the full report and the next task's start wait until the talk ends.
+- A «ГОТОВО» a script can accept waits aside until the script has merged the work, then comes with the result ([A script merges the plain
+  cases](hand-work-to-the-project-lead.md)). When the script cannot start within 5 minutes or dies, the letter comes as it is.
 - The session may read its mailbox itself at any time. The Lead reads it in every turn that answers the owner, before
   the answer: a finished task is merged at once, a letter on the talk's topic goes into the answer, the rest for the owner
   waits in its open questions (owner, 2026-12-11: a finished task waited 46 minutes while the Watcher was down).
