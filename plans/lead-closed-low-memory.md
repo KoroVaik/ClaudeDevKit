@@ -43,7 +43,7 @@ Free memory from the PC log (`~/PCLogs/pc-2026-12-30.csv`), starts from `~/.clau
 
 How much each program gave of the shortage is not split further: the PC log keeps only the three largest.
 
-## Fix proposed
+## Fix (Lead's yes, 2026-12-30)
 
 A new session (not a talk with the owner, not a return) counts as 1 GB for 10 minutes, in place of 0.4 GB for at most 3. A model of the same
 starts on the PC log (growth per session assumed 450 to 690 MB, not measured apart): lowest free memory 1.5 GB in place of 0.4-0.5 GB; 3-4 sessions start at
@@ -52,5 +52,10 @@ Not prevented: a session at work may start a build or tests at any time, with no
 
 ## State
 
-Cause found; the changed numbers of the feature file wait for the Lead's yes.
-Spend: not counted yet; API: 0 USD
+Done: pc-kit 0.1.124 (the queue) and `tools/run-tests.py` (its own commits). The replay test fails with the old numbers (0.4-0.7 GB free) and passes with
+the new ones (1.5 GB and more). A new session idle 2 minutes after its start gives its promise back.
+The 1 GB is an assumption: no record holds a session's growth with its processes. One look at the PC on 2026-12-30 at 19:37 showed 260-700 MB for
+sessions at work, without Docker and the antivirus.
+A side effect: after a reset five sessions may wait at once, and then the agreed push about memory comes.
+Not checked: a real mass start; the next weekly reset shows it (`memory.log`, `daemon.log`).
+Spend: ~0.1% of the weekly limit, estimate; API: 0 USD
