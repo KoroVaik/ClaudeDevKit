@@ -104,10 +104,10 @@ then, to a script that merges and closes the chat with no lead: «Це тіки 
 
 ## State (2026-12-30, evening)
 
-Spend: ~1% of the weekly limit, estimate; API: 0 USD.
+Spend: ~1.3% of the weekly limit, estimate; API: 0 USD.
 
-Built, both reviews' findings fixed, on branch c/economy-modes. The rules as built: [Save the weekly limit](../docs/features/save-the-weekly-limit.md). His word on the list of what still starts: «Так» (2026-12-30, plans/economy-modes-talk.md). Left:
-the full test run on the final code and the live check (needs the Lead's yes).
+Built, both reviews' findings fixed, on branch c/economy-modes. The rules as built: [Save the weekly limit](../docs/features/save-the-weekly-limit.md). His word on the list of what still starts: «Так» (2026-12-30, plans/economy-modes-talk.md). The full test run passed on the final code, main merged in
+(only `test_no_addon` fails, as on main). Left: the live check (needs the Lead's yes).
 
 Settled by the builder, for the Lead to show the owner:
 - A Manager is not closed in the saving mode: at rest it waits for its lead's answer, which could not reach a closed one (the table says «sessions that work alone: closed once idle»).
