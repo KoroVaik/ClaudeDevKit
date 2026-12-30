@@ -116,3 +116,6 @@ plugin change requests from other projects go to [IDEAS.md](IDEAS.md). Item form
   The figures (store, `message_cost`, list price, 2026-12-24 UTC; about 23 USD per weekly 1%, an estimate): leads 151 USD (about 6.5%), retros 39 (1.7%),
   docs checks 23 (1%), the vacancies schedule 28 (1.2%); together about 10%. The leads are the biggest part, not the retros and the docs; how much of it
   is upkeep and how much leads real tasks is not measured.
+- [ ] Check live (dev-kit 0.1.376, pc-kit 0.1.122 or later), the first time a saving mode is on: the push comes, `dev-kit-autostart check` names no turn the mode does not
+  allow, a finished Manager still wakes its lead, and at the reset the closed sessions come back with no turn. Tried on 2026-12-30 only with `--dry-run`.
+  [Save the weekly limit](docs/features/save-the-weekly-limit.md)
