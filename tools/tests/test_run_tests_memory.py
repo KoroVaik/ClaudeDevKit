@@ -40,6 +40,16 @@ class GateTest(unittest.TestCase):
     def test_enough_or_unknown_memory_runs_all_jobs(self):
         self.assertEqual((6, 6), (self.most_at_once(20000), self.most_at_once(None)))
 
+    # protects: Edge
+    def test_ended_files_do_not_count_as_growing(self):
+        gate = RUN.Gate(lambda: RUN.KEEP_FREE_MB + 2 * RUN.FILE_MB)
+        for _ in range(20):
+            with gate:
+                pass
+        with gate:
+            self.assertFalse(gate.waited)
+            self.assertEqual(1, len(gate.starts))
+
 
 if __name__ == "__main__":
     unittest.main()

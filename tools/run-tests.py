@@ -40,20 +40,20 @@ class Gate:
     """Lets a file start when memory allows, or when no other file runs."""
 
     def __init__(self, free=free_mb, pause=2):
-        self.free, self.pause, self.lock, self.running, self.starts, self.waited = free, pause, threading.Lock(), 0, [], False
+        self.free, self.pause, self.lock, self.running, self.starts, self.waited = free, pause, threading.Lock(), 0, {}, False
 
     def try_enter(self):
         with self.lock:
             now = time.monotonic()
-            self.starts = [t for t in self.starts if now - t < GROW_SEC]
+            growing = sum(1 for t in self.starts.values() if now - t < GROW_SEC)
             free = self.free() if self.running else None
-            if free is not None and free - FILE_MB * (len(self.starts) + 1) < KEEP_FREE_MB:
+            if free is not None and free - FILE_MB * (growing + 1) < KEEP_FREE_MB:
                 if not self.waited:
                     print(f"little free memory ({free} MB): fewer files at once", flush=True)
                 self.waited = True
                 return False
             self.running += 1
-            self.starts.append(now)
+            self.starts[threading.get_ident()] = now
             return True
 
     def __enter__(self):
@@ -63,6 +63,7 @@ class Gate:
     def __exit__(self, *_):
         with self.lock:
             self.running -= 1
+            self.starts.pop(threading.get_ident(), None)  # an ended file takes no memory
 
 
 def kill_tree(pid):
